@@ -1,1 +1,1 @@
-ani_test_any_call/AnyCallTest.AnyCall_RecursiveFunction
+ani_test_bind_ops_class_bind_static_native_methods/ClassBindStaticNativeMethodsTest.success_with_overload_methods

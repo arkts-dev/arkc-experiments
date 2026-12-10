@@ -13,11 +13,18 @@
  * limitations under the License.
  */
 
+#include "plugins/ets/tests/ani/ani_gtest/retired_slots_test.h"
 #include "plugins/ets/tests/ani/ani_gtest/verify_ani_gtest.h"
 
 namespace ark::ets::ani::verify::testing {
 
 class GetEnvTest : public VerifyAniTest {};
+
+TEST_F(GetEnvTest, retired_interaction_slots)
+{
+    ani::testing::CheckRetiredSlots(env_);
+    ASSERT_NO_ABORT_MESSAGE();
+}
 
 TEST_F(GetEnvTest, wrong_vm)
 {

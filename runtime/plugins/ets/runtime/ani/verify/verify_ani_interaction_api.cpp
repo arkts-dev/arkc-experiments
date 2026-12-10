@@ -24,6 +24,7 @@
 #include "libarkbase/macros.h"
 #include "plugins/ets/runtime/ani/ani_checkers.h"
 #include "plugins/ets/runtime/ani/ani_converters.h"
+#include "plugins/ets/runtime/ani/ani_interaction_api.h"
 #include "plugins/ets/runtime/ani/scoped_objects_fix.h"
 #include "plugins/ets/runtime/ani/verify/types/internal_ref.h"
 #include "plugins/ets/runtime/ani/verify/types/venv.h"
@@ -9502,226 +9503,6 @@ NO_UB_SANITIZE static ani_status PromiseResolver_Reject(VEnv *venv, VResolver *v
 }
 
 // NOLINTNEXTLINE(readability-identifier-naming)
-NO_UB_SANITIZE static ani_status Any_InstanceOf(VEnv *venv, VRef *vref, VRef *vtype, ani_boolean *result)
-{
-    // clang-format off
-    VERIFY_ANI_ARGS(
-        ANIArg::MakeForEnv(venv, "env"),
-        ANIArg::MakeForAnyRef(vref, "ref"),
-        ANIArg::MakeForAnyRef(vtype, "type"),
-        ANIArg::MakeForBooleanStorage(result, "result")
-    );
-    // clang-format on
-    CHECK_PTR_ARG(venv);
-    CHECK_PTR_ARG(vref);
-    CHECK_PTR_ARG(vtype);
-    return GetInteractionAPI(venv)->Any_InstanceOf(venv->GetEnv(), vref->GetRef(), vtype->GetRef(), result);
-}
-
-// NOLINTNEXTLINE(readability-identifier-naming)
-NO_UB_SANITIZE static ani_status Any_GetProperty(VEnv *venv, VRef *vref, const char *name, VRef **vresult)
-{
-    // clang-format off
-    VERIFY_ANI_ARGS(
-        ANIArg::MakeForEnv(venv, "env"),
-        ANIArg::MakeForAnyRef(vref, "ref"),
-        ANIArg::MakeForUTF8String(name, "name"),
-        ANIArg::MakeForRefStorage(vresult, "result")
-    );
-    // clang-format on
-    CHECK_PTR_ARG(venv);
-    CHECK_PTR_ARG(vref);
-    CHECK_PTR_ARG(name);
-    CHECK_PTR_ARG(vresult);
-
-    ani_ref result {};
-    ani_status status = GetInteractionAPI(venv)->Any_GetProperty(venv->GetEnv(), vref->GetRef(), name, &result);
-    ADD_VERIFIED_LOCAL_REF_IF_OK(status, venv, result, vresult);
-    return status;
-}
-
-// NOLINTNEXTLINE(readability-identifier-naming)
-NO_UB_SANITIZE static ani_status Any_SetProperty(VEnv *venv, VRef *vref, const char *name, VRef *vvalue)
-{
-    // clang-format off
-    VERIFY_ANI_ARGS(
-        ANIArg::MakeForEnv(venv, "env"),
-        ANIArg::MakeForAnyRef(vref, "ref"),
-        ANIArg::MakeForUTF8String(name, "name"),
-        ANIArg::MakeForRef(vvalue, "value")
-    );
-    // clang-format on
-    CHECK_PTR_ARG(venv);
-    CHECK_PTR_ARG(vref);
-    CHECK_PTR_ARG(name);
-    CHECK_PTR_ARG(vvalue);
-
-    return GetInteractionAPI(venv)->Any_SetProperty(venv->GetEnv(), vref->GetRef(), name, vvalue->GetRef());
-}
-
-// NOLINTNEXTLINE(readability-identifier-naming)
-NO_UB_SANITIZE static ani_status Any_GetByIndex(VEnv *venv, VRef *vref, ani_size index, VRef **vresult)
-{
-    // clang-format off
-    VERIFY_ANI_ARGS(
-        ANIArg::MakeForEnv(venv, "env"),
-        ANIArg::MakeForAnyRef(vref, "ref"),
-        ANIArg::MakeForSize(index, "index"),
-        ANIArg::MakeForRefStorage(vresult, "result")
-    );
-    // clang-format on
-    CHECK_PTR_ARG(venv);
-    CHECK_PTR_ARG(vref);
-    CHECK_PTR_ARG(vresult);
-
-    ani_ref result {};
-    ani_status status = GetInteractionAPI(venv)->Any_GetByIndex(venv->GetEnv(), vref->GetRef(), index, &result);
-    ADD_VERIFIED_LOCAL_REF_IF_OK(status, venv, result, vresult);
-    return status;
-}
-
-// NOLINTNEXTLINE(readability-identifier-naming)
-NO_UB_SANITIZE static ani_status Any_SetByIndex(VEnv *venv, VRef *vref, ani_size index, VRef *vvalue)
-{
-    // clang-format off
-    VERIFY_ANI_ARGS(
-        ANIArg::MakeForEnv(venv, "env"),
-        ANIArg::MakeForAnyRef(vref, "ref"),
-        ANIArg::MakeForSize(index, "index"),
-        ANIArg::MakeForRef(vvalue, "value")
-    );
-    // clang-format on
-    CHECK_PTR_ARG(venv);
-    CHECK_PTR_ARG(vref);
-    CHECK_PTR_ARG(vvalue);
-
-    return GetInteractionAPI(venv)->Any_SetByIndex(venv->GetEnv(), vref->GetRef(), index, vvalue->GetRef());
-}
-
-// NOLINTNEXTLINE(readability-identifier-naming)
-NO_UB_SANITIZE static ani_status Any_GetByValue(VEnv *venv, VRef *vref, VRef *vkey, VRef **vresult)
-{
-    // clang-format off
-    VERIFY_ANI_ARGS(
-        ANIArg::MakeForEnv(venv, "env"),
-        ANIArg::MakeForAnyRef(vref, "ref"),
-        ANIArg::MakeForRef(vkey, "key"),
-        ANIArg::MakeForRefStorage(vresult, "result")
-    );
-    // clang-format on
-    CHECK_PTR_ARG(venv);
-    CHECK_PTR_ARG(vref);
-    CHECK_PTR_ARG(vkey);
-    CHECK_PTR_ARG(vresult);
-
-    ani_ref result {};
-    ani_status status =
-        GetInteractionAPI(venv)->Any_GetByValue(venv->GetEnv(), vref->GetRef(), vkey->GetRef(), &result);
-    ADD_VERIFIED_LOCAL_REF_IF_OK(status, venv, result, vresult);
-    return status;
-}
-
-// NOLINTNEXTLINE(readability-identifier-naming)
-NO_UB_SANITIZE static ani_status Any_SetByValue(VEnv *venv, VRef *vref, VRef *vkey, VRef *vvalue)
-{
-    // clang-format off
-    VERIFY_ANI_ARGS(
-        ANIArg::MakeForEnv(venv, "env"),
-        ANIArg::MakeForAnyRef(vref, "ref"),
-        ANIArg::MakeForRef(vkey, "key"),
-        ANIArg::MakeForRef(vvalue, "value")
-    );
-    // clang-format on
-    CHECK_PTR_ARG(venv);
-    CHECK_PTR_ARG(vref);
-    CHECK_PTR_ARG(vkey);
-    CHECK_PTR_ARG(vvalue);
-
-    return GetInteractionAPI(venv)->Any_SetByValue(venv->GetEnv(), vref->GetRef(), vkey->GetRef(), vvalue->GetRef());
-}
-
-// NOLINTNEXTLINE(readability-identifier-naming)
-NO_UB_SANITIZE static ani_status Any_Call(VEnv *venv, VRef *vfunc, ani_size argc, VRef **vargv, VRef **vresult)
-{
-    VRefCallArgs refArgs(argc, vargv);
-    // clang-format off
-    VERIFY_ANI_ARGS(
-        ANIArg::MakeForEnv(venv, "env"),
-        ANIArg::MakeForAnyRef(vfunc, "func"),
-        ANIArg::MakeForSize(argc, "argc"),
-        ANIArg::MakeForRefCallArgs(&refArgs, "argv"),
-        ANIArg::MakeForRefStorage(vresult, "result")
-    );
-    // clang-format on
-    CHECK_PTR_ARG(venv);
-    CHECK_PTR_ARG(vfunc);
-    if (argc > 0) {
-        CHECK_PTR_ARG(vargv);
-    }
-    CHECK_PTR_ARG(vresult);
-    ani_ref result {};
-    ani_status status =
-        GetInteractionAPI(venv)->Any_Call(venv->GetEnv(), vfunc->GetRef(), argc, refArgs.GetReleaseArgv(), &result);
-    ADD_VERIFIED_LOCAL_REF_IF_OK(status, venv, result, vresult);
-    return status;
-}
-
-// NOLINTNEXTLINE(readability-identifier-naming)
-NO_UB_SANITIZE static ani_status Any_CallMethod(VEnv *venv, VRef *vself, const char *name, ani_size argc, VRef **vargv,
-                                                VRef **vresult)
-{
-    VRefCallArgs refArgs(argc, vargv);
-    // clang-format off
-    VERIFY_ANI_ARGS(
-        ANIArg::MakeForEnv(venv, "env"),
-        ANIArg::MakeForAnyRef(vself, "self"),
-        ANIArg::MakeForMethodName(name, "name"),
-        ANIArg::MakeForSize(argc, "argc"),
-        ANIArg::MakeForRefCallArgs(&refArgs, "argv"),
-        ANIArg::MakeForRefStorage(vresult, "result")
-    );
-    // clang-format on
-    CHECK_PTR_ARG(venv);
-    CHECK_PTR_ARG(vself);
-    CHECK_PTR_ARG(name);
-    if (argc > 0) {
-        CHECK_PTR_ARG(vargv);
-    }
-    CHECK_PTR_ARG(vresult);
-    ani_ref result {};
-    ani_status status = GetInteractionAPI(venv)->Any_CallMethod(venv->GetEnv(), vself->GetRef(), name, argc,
-                                                                refArgs.GetReleaseArgv(), &result);
-    ADD_VERIFIED_LOCAL_REF_IF_OK(status, venv, result, vresult);
-    return status;
-}
-
-// NOLINTNEXTLINE(readability-identifier-naming)
-NO_UB_SANITIZE static ani_status Any_New(VEnv *venv, VRef *vctor, ani_size argc, VRef **vargv, VRef **vresult)
-{
-    VRefCallArgs refArgs(argc, vargv);
-    // clang-format off
-    VERIFY_ANI_ARGS(
-        ANIArg::MakeForEnv(venv, "env"),
-        ANIArg::MakeForAnyRef(vctor, "ctor"),
-        ANIArg::MakeForSize(argc, "argc"),
-        ANIArg::MakeForRefCallArgs(&refArgs, "argv"),
-        ANIArg::MakeForRefStorage(vresult, "result")
-    );
-    // clang-format on
-    CHECK_PTR_ARG(venv);
-    CHECK_PTR_ARG(vctor);
-    if (argc > 0) {
-        CHECK_PTR_ARG(vargv);
-    }
-    CHECK_PTR_ARG(vresult);
-    ani_ref result {};
-    ani_status status =
-        GetInteractionAPI(venv)->Any_New(venv->GetEnv(), vctor->GetRef(), argc, refArgs.GetReleaseArgv(), &result);
-    ADD_VERIFIED_LOCAL_REF_IF_OK(status, venv, result, vresult);
-    return status;
-}
-
-// NOLINTNEXTLINE(readability-identifier-naming)
 NO_UB_SANITIZE static ani_status Class_BindStaticNativeMethods(VEnv *venv, VClass *vclass,
                                                                const ani_native_function *methods, ani_size nrMethods)
 {
@@ -10393,16 +10174,17 @@ const __ani_interaction_api VERIFY_INTERACTION_API = {
     VERIFY_ANI_CAST_API(Promise_New),
     VERIFY_ANI_CAST_API(PromiseResolver_Resolve),
     VERIFY_ANI_CAST_API(PromiseResolver_Reject),
-    VERIFY_ANI_CAST_API(Any_InstanceOf),
-    VERIFY_ANI_CAST_API(Any_GetProperty),
-    VERIFY_ANI_CAST_API(Any_SetProperty),
-    VERIFY_ANI_CAST_API(Any_GetByIndex),
-    VERIFY_ANI_CAST_API(Any_SetByIndex),
-    VERIFY_ANI_CAST_API(Any_GetByValue),
-    VERIFY_ANI_CAST_API(Any_SetByValue),
-    VERIFY_ANI_CAST_API(Any_Call),
-    VERIFY_ANI_CAST_API(Any_CallMethod),
-    VERIFY_ANI_CAST_API(Any_New),
+    // The reserved slots retain their original calling conventions.
+    RejectRetiredOperation,
+    RejectRetiredOperation,
+    RejectRetiredOperation,
+    RejectRetiredOperation,
+    RejectRetiredOperation,
+    RejectRetiredOperation,
+    RejectRetiredOperation,
+    RejectRetiredOperation,
+    RejectRetiredOperation,
+    RejectRetiredOperation,
     VERIFY_ANI_CAST_API(Class_BindStaticNativeMethods),
     VERIFY_ANI_CAST_API(Primitive_Box_Boolean),
     VERIFY_ANI_CAST_API(Primitive_Unbox_Boolean),

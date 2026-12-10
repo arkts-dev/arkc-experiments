@@ -46,27 +46,6 @@ EtsString *EtsGetTypeof(EtsExecutionContext *executionCtx, EtsObject *obj);
 
 bool EtsGetIstrue(EtsExecutionContext *executionCtx, EtsObject *obj);
 
-// Property access and calls for the ANI Any APIs.
-EtsObject *EtsLdbyname(ManagedThread *mThread, EtsObject *thisObj, panda_file::File::StringData name);
-
-bool EtsStbyname(ManagedThread *mThread, EtsObject *thisObj, panda_file::File::StringData name, EtsObject *value);
-
-EtsObject *EtsLdbyidx(ManagedThread *mThread, EtsObject *thisObj, uint32_t index);
-
-bool EtsStbyidx(ManagedThread *mThread, EtsObject *thisObj, uint32_t idx, EtsObject *value);
-
-bool EtsStbyval(ManagedThread *mThread, EtsObject *thisObj, EtsObject *key, EtsObject *value);
-
-EtsObject *EtsLdbyval(ManagedThread *mThread, EtsObject *thisObj, EtsObject *valObj);
-
-bool EtsIsinstance(ManagedThread *mThread, EtsObject *lhsObj, EtsObject *rhsObj);
-
-EtsObject *EtsCall(ManagedThread *mThread, EtsObject *funcObj, Span<VMHandle<ObjectHeader>> args);
-
-EtsObject *EtsCallThis(ManagedThread *mThread, EtsObject *thisObj, panda_file::File::StringData name,
-                       Span<VMHandle<ObjectHeader>> args);
-EtsObject *EtsCallNew(ManagedThread *mThread, EtsObject *ctor, Span<VMHandle<ObjectHeader>> args);
-
 }  // namespace ark::ets
 
 #endif  // PANDA_PLUGINS_ETS_RUNTIME_STUBS_H

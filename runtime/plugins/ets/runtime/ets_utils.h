@@ -28,9 +28,6 @@ namespace ark::ets {
 static constexpr char const ETSGLOBAL_CLASS_NAME[] = "ETSGLOBAL";
 // NOLINTEND(modernize-avoid-c-arrays)
 
-static constexpr std::string_view INDEXED_INT_GET_METHOD_SIGNATURE = "I:LY;";
-static constexpr std::string_view INDEXED_INT_SET_METHOD_SIGNATURE = "ILY;:V";
-
 bool IsEtsGlobalClassName(const std::string &descriptor);
 
 EtsObject *GetBoxedValue(EtsExecutionContext *executionCtx, Value value, EtsType type);

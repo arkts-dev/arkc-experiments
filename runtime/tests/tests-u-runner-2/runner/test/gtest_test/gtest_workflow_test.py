@@ -54,7 +54,8 @@ class GTestFlowTest(TestCase):
 
     @patch('runner.utils.get_config_workflow_folder', data_folder)
     @patch('runner.utils.get_config_test_suite_folder', data_folder)
-    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file", "ani_test_any_call/AnyCallTest"])
+    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file",
+                        "ani_test_bind_ops_class_bind_static_native_methods/ClassBindStaticNativeMethodsTest"])
     @patch.dict(os.environ, test_environ, clear=True)
     @patch('runner.suites.test_lists.TestLists._cmake_build_properties', test_utils.test_cmake_build)
     @patch('runner.suites.test_lists.TestLists._gn_build_properties', test_utils.test_gn_build)
@@ -62,10 +63,11 @@ class GTestFlowTest(TestCase):
     @patch("runner.suites.one_step_runner.subprocess.run")
     def test_gtest_runner_all_tests_in_class(self, mock_run: MagicMock) -> None:
         config = self.config_test()
-        stdout = ("AnyCallTest.\n AnyCall_Valid\n AnyCall_NonFunctionObject\n AnyCall_WithClosure\n "
-                  "AnyCall_NestedFunction\n AnyCall_RecursiveFunction\n AnyCall_InvalidFunc\n "
-                  "AnyCall_InvalidArgsPointerWhenArgcNotZero\n AnyCall_NullResult\n "
-                  "AnyCall_ZeroArgcWithNullArgv\n")
+        stdout = ("ClassBindStaticNativeMethodsTest.\n success\n wrong_null_args\n wrong_bind_to_instance_method\n "
+                  "wrong_bind_to_parent_instance_method\n success_with_overload_methods\n "
+                  "wrong_bind_to_parent_static_method\n "
+                  "method_not_found\n wrong_bind_to_overload\n "
+                  "wrong_bind_to_not_native_method\n")
 
         self.set_up_mock(mock_run, stdout=stdout)
 
@@ -75,7 +77,7 @@ class GTestFlowTest(TestCase):
 
         for test in tests:
             test = cast(GTest, test)
-            self.assertEqual(test.gtest_class, "AnyCallTest")
+            self.assertEqual(test.gtest_class, "ClassBindStaticNativeMethodsTest")
             self.assertIn(test.gtest_name, stdout)
 
         work_dir = Path(os.environ["WORK_DIR"])
@@ -84,7 +86,7 @@ class GTestFlowTest(TestCase):
     @patch('runner.utils.get_config_workflow_folder', data_folder)
     @patch('runner.utils.get_config_test_suite_folder', data_folder)
     @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file",
-                        "ani_test_any_call/AnyCallTest.AnyCall_Valid"])
+                        "ani_test_bind_ops_class_bind_static_native_methods/ClassBindStaticNativeMethodsTest.success"])
     @patch.dict(os.environ, test_environ, clear=True)
     @patch('runner.suites.test_lists.TestLists._cmake_build_properties', test_utils.test_cmake_build)
     @patch('runner.suites.test_lists.TestLists._gn_build_properties', test_utils.test_gn_build)
@@ -123,7 +125,7 @@ class GTestFlowTest(TestCase):
     def test_gtest_runner_test_list(self) -> None:
         config = self.config_test()
         runner = RunnerStandardFlow(config)
-        test_from_list = "ani_test_any_call/AnyCallTest.AnyCall_RecursiveFunction"
+        test_from_list = "ani_test_bind_ops_class_bind_static_native_methods/ClassBindStaticNativeMethodsTest.success_with_overload_methods"
 
         tests = runner.tests
         self.assertEqual(len(tests), 1)

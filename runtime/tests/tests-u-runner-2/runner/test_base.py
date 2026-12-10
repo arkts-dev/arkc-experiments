@@ -327,7 +327,7 @@ class Test:
         return True
 
     def get_test_names(self) -> tuple[str, str]:
-        # if --test-file is set to test, e.g. ani_test_any_call/AnyTestClass.ani_test_valid
+        # if --test-file is set to test, e.g. ani_test_get_vm/GetVMTest.valid_argument
         test_id_re = re.compile(r'^[A-Z][A-Za-z0-9_]*\.[A-Za-z][A-Za-z0-9_]+$')
         if test_id_re.match(PurePosixPath(self.test_id).name):
             test_class_name, test_name = PurePosixPath(self.test_id).name.split(".")

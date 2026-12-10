@@ -85,7 +85,8 @@ class EtsGeneratorTest(TestCase):
 
     @patch('runner.utils.get_config_workflow_folder', data_folder)
     @patch('runner.utils.get_config_test_suite_folder', data_folder)
-    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file", "ani_test_any_call/AnyCallTest"])
+    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file",
+                        "ani_test_bind_ops_class_bind_static_native_methods/ClassBindStaticNativeMethodsTest"])
     @patch.dict(os.environ, test_environ, clear=True)
     @patch('runner.options.local_env.LocalEnv.get_instance_id', get_instance_id)
     def test_gtest_ets_compile(self) -> None:
@@ -121,7 +122,8 @@ class EtsGeneratorTest(TestCase):
 
     @patch('runner.utils.get_config_workflow_folder', data_folder)
     @patch('runner.utils.get_config_test_suite_folder', data_folder)
-    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file", "ani_test_any_call/AnyCallTest"])
+    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file",
+                        "ani_test_bind_ops_class_bind_static_native_methods/ClassBindStaticNativeMethodsTest"])
     @patch.dict(os.environ, test_environ, clear=True)
     @patch('runner.options.local_env.LocalEnv.get_instance_id', get_instance_id)
     def test_gtest_ets_j2_compile(self) -> None:
@@ -168,7 +170,8 @@ class EtsGeneratorTest(TestCase):
 
     @patch('runner.utils.get_config_workflow_folder', data_folder)
     @patch('runner.utils.get_config_test_suite_folder', data_folder)
-    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file", "ani_test_any_call/AnyCallTest"])
+    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file",
+                        "ani_test_bind_ops_class_bind_static_native_methods/ClassBindStaticNativeMethodsTest"])
     @patch.dict(os.environ, test_environ, clear=True)
     @patch('runner.options.local_env.LocalEnv.get_instance_id', get_instance_id)
     def test_gtest_ets_j2_with_config_compile(self) -> None:
@@ -219,7 +222,8 @@ class EtsGeneratorTest(TestCase):
 
     @patch('runner.utils.get_config_workflow_folder', data_folder)
     @patch('runner.utils.get_config_test_suite_folder', data_folder)
-    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file", "ani_test_any_call/AnyCallTest"])
+    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file",
+                        "ani_test_bind_ops_class_bind_static_native_methods/ClassBindStaticNativeMethodsTest"])
     @patch.dict(os.environ, test_environ, clear=True)
     @patch('runner.options.local_env.LocalEnv.get_instance_id', get_instance_id)
     def test_gtest_ets_partial_compile_failure(self) -> None:
@@ -246,7 +250,8 @@ class EtsGeneratorTest(TestCase):
 
     @patch('runner.utils.get_config_workflow_folder', data_folder)
     @patch('runner.utils.get_config_test_suite_folder', data_folder)
-    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file", "ani_test_any_call/AnyCallTest"])
+    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file",
+                        "ani_test_bind_ops_class_bind_static_native_methods/ClassBindStaticNativeMethodsTest"])
     @patch.dict(os.environ, test_environ, clear=True)
     @patch('runner.options.local_env.LocalEnv.get_instance_id', get_instance_id)
     @patch("runner.extensions.generators.gtests_ets_compiler.gtests_ets_compiler.subprocess.run")
@@ -282,7 +287,8 @@ class EtsGeneratorTest(TestCase):
 
     @patch('runner.utils.get_config_workflow_folder', data_folder)
     @patch('runner.utils.get_config_test_suite_folder', data_folder)
-    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file", "ani_test_any_call/AnyCallTest"])
+    @patch('sys.argv', ["runner.sh", "ani_tests_wf", "ani_suite", "--test-file",
+                        "ani_test_bind_ops_class_bind_static_native_methods/ClassBindStaticNativeMethodsTest"])
     @patch.dict(os.environ, test_environ, clear=True)
     @patch('runner.options.local_env.LocalEnv.get_instance_id', get_instance_id)
     @patch("runner.extensions.generators.gtests_ets_compiler.gtests_ets_compiler.subprocess.run")

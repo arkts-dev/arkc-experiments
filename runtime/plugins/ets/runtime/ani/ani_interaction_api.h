@@ -19,11 +19,19 @@
 #include <cstdint>
 #include <string_view>
 
-struct __ani_interaction_api;  // CC-OFF(G.NAM.01) Interface from external header
+#include "plugins/ets/runtime/ani/ani.h"
 
 namespace ark::ets::ani {
 const __ani_interaction_api *GetInteractionAPI();
 bool IsVersionSupported(uint32_t version);
+
+// Keep the exact legacy signatures in both dispatch tables. A stale binary calling a retired slot receives
+// ANI_ERROR without inspecting its arguments, modifying its output, or entering managed/verified code.
+template <typename... Args>
+static constexpr ani_status RejectRetiredOperation(Args...)
+{
+    return ANI_ERROR;
+}
 
 struct EnumArrayNames {
     static constexpr std::string_view NAMES = "#NamesArray";
