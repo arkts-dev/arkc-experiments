@@ -70,4 +70,39 @@ TEST_F(AnnotationsforFunctionalObjects, annotations_for_functional_objects)
     RunAnnotationEmitTest(text);
 }
 
+TEST_F(AnnotationsforFunctionalObjects, retired_function_annotations)
+{
+    auto program = GetCurrentProgram(R"(
+    function optional(value?: int): int { return value ?? 0; }
+    function main() {
+        let named = optional;
+        let lambda = (value: int = 1): int => value;
+        let asyncLambda = async (): Promise<int> => 42;
+        named();
+        lambda();
+        asyncLambda();
+    })");
+    ASSERT_NE(program, nullptr);
+
+    bool hasAsyncFunctionObject = false;
+    for (const auto &[name, record] : program->recordTable) {
+        EXPECT_NE(name, "arkruntime.annotation.NamedFunctionObject");
+        EXPECT_NE(name, "arkruntime.annotation.OptionalParametersAnnotation");
+        for (const auto &annotation : record.metadata->GetAnnotations()) {
+            EXPECT_NE(annotation.GetName(), "arkruntime.annotation.NamedFunctionObject");
+            hasAsyncFunctionObject |= annotation.GetName() == "arkruntime.annotation.AsyncFunctionObject";
+        }
+    }
+    EXPECT_TRUE(hasAsyncFunctionObject);
+    auto checkFunctions = [](const auto &functions) {
+        for (const auto &[name, function] : functions) {
+            for (const auto &annotation : function.metadata->GetAnnotations()) {
+                EXPECT_NE(annotation.GetName(), "arkruntime.annotation.OptionalParametersAnnotation") << name;
+            }
+        }
+    };
+    checkFunctions(program->functionStaticTable);
+    checkFunctions(program->functionInstanceTable);
+}
+
 }  // namespace ark::es2panda::compiler::test

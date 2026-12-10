@@ -46,17 +46,6 @@ export namespace annotation {
 
     /**
     * An annotation that marks that a functional
-    * object is named function.
-    * @typedef { namedFunctionObject }
-    * @since 24
-    */
-    @annotation.BytecodeAPI
-    export @interface NamedFunctionObject {
-        name: string
-    }
-
-    /**
-    * An annotation that marks that a functional
     * object was lowered from an async function.
     * @typedef { AsyncFunctionObject }
     * @since 24
@@ -76,18 +65,5 @@ export namespace annotation {
         */
         declaration: string;
     }
-
-    /**
-     * Defines OptionalParametersAnnotation annotation
-     * Mark function which contain optional param and rest param.
-     * @since 24
-     */
-    export @interface OptionalParametersAnnotation {
-        /**
-         * Minimum number of optional param and rest param.
-         * @since 24
-         */
-        minArgCount: int
-    };
 
 }

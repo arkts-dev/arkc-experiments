@@ -59,10 +59,6 @@ public:
 
     PANDA_PUBLIC_API uint32_t GetNumArgSlots() const;
 
-    uint32_t GetNumMandatoryArgs();
-
-    std::optional<uint32_t> TryGetMinArgCount();
-
     EtsType GetArgType(size_t idx) const
     {
         EtsType etsType = ConvertPandaTypeToEtsType(GetPandaMethod()->GetArgType(idx));
@@ -184,11 +180,6 @@ public:
             return GetProxyPointer();
         }
         return this;
-    }
-
-    bool HasRestParam() const
-    {
-        return (this->GetAccessFlags() & ACC_VARARGS) != 0;
     }
 
     bool IsFinal() const

@@ -21,6 +21,13 @@ reflection use `Type.getInstanceFields` or `reflect.getInstanceFieldsRecursive`
 field reflection and the same internal exact-type array allocator. Existing ABCs
 that reference the removed Object methods must be rebuilt with migrated source.
 
+Function values do not expose `Function.name`. Keep a separate label if the
+application needs one; explicitly named tasks still accept a name. Declaration
+names used by reflection and ANI are unchanged. Rebuild ABCs that reference
+`Function.name` or the retired `arkruntime.annotation.NamedFunctionObject` and
+`OptionalParametersAnnotation` descriptors with the matching compiler and library.
+Optional, default and rest arguments retain their invocation rules.
+
 ```
 ETS application layer (Type.from<T>() / method.invoke() / field.getValue())
   │ intrinsic

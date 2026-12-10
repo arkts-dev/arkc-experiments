@@ -99,7 +99,6 @@ struct LambdaInfo final {
     ir::TSInterfaceDeclaration *calleeInterface = nullptr;
     ir::ScriptFunction *enclosingFunction = nullptr;
     util::StringView name = "";
-    util::StringView originalFuncName = "";
     ArenaSet<varbinder::Variable *> *capturedVars = nullptr;
     ir::Expression *callReceiver = nullptr;
     bool isFunctionReference = false;
@@ -1452,11 +1451,6 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
     auto classIdent = allocator->New<ir::Identifier>(lambdaClassName.View(), allocator);
 
     std::stringstream ss;
-    if (!info->originalFuncName.Empty()) {
-        ss << "@" << ARKRUNTIME_IMPORT_ALIAS_PREFIX << "annotation." << Signatures::NAMED_FUNCTION_OBJECT
-           << "({name: \"" << info->originalFuncName << "\"})";
-    }
-
     if (info->isFunctionAsync) {
         ss << "@" << ARKRUNTIME_IMPORT_ALIAS_PREFIX << "annotation." << Signatures::ASYNC_FUNCTION_OBJECT << "()";
     }
@@ -1693,15 +1687,6 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     }
     info.name = CreateCalleeName(ctx);
 
-    if ((lambda->Parent() != nullptr) && lambda->Parent()->IsVariableDeclarator()) {
-        info.originalFuncName = lambda->Parent()->AsVariableDeclarator()->Id()->AsIdentifier()->Name();
-    } else if ((lambda->Parent() != nullptr) && lambda->Parent()->IsClassProperty()) {
-        info.originalFuncName = lambda->Parent()->AsClassProperty()->Id()->Name();
-    } else if ((lambda->Parent() != nullptr) && lambda->Parent()->IsAssignmentExpression() &&
-               lambda->Parent()->AsAssignmentExpression()->Left()->IsIdentifier()) {
-        info.originalFuncName = lambda->Parent()->AsAssignmentExpression()->Left()->AsIdentifier()->Name();
-    }
-
     auto capturedVars = varbinder::FindCaptured(allocator, lambda);
     info.capturedVars = &capturedVars;
     if (auto *thisOrSuper = FindIfNeedThis(lambda, checker); thisOrSuper != nullptr) {
@@ -1836,7 +1821,6 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
 
     info.enclosingFunction = nullptr;
     info.name = CreateCalleeName(ctx);
-    info.originalFuncName = method->Id()->Name();
     info.isFunctionAsync = method->HasAnyModifier(ir::ModifierFlags::ASYNC);
     info.capturedVars = allocator->New<ArenaSet<varbinder::Variable *>>(allocator->Adapter());
     info.isFunctionReference = true;

@@ -61,7 +61,6 @@
 :@phases/ExpressionLambdaConstruction       :  time=13.82ms       maxrss=0.14MB      
 :@phases/PromiseVoidInferencePhase          :  time=13.58ms       maxrss=0.00MB      
 :@phases/AmbientLowering                    :  time=13.39ms       maxrss=0.00MB      
-:@phases/InsertOptionalParametersAnnotation :  time=13.38ms       maxrss=0.35MB      
 :@phases/SetJumpTargetPhase                 :  time=12.88ms       maxrss=0.00MB      
 :@phases/DynamicImport                      :  time=0.02ms        maxrss=0.00MB      
 :@phases/MetadataEmittingPhase              :  time=0.01ms        maxrss=0.00MB      

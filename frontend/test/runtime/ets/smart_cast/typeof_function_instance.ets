@@ -17,7 +17,6 @@ class Base {}
 final class Plain extends Base {}
 final class Callable extends Base implements Function {
     unsafeCall(...args: FixedArray<Any>): Any { return undefined; }
-    get name(): string { return "callable"; }
 }
 
 function tag(x: Base): "object" | "function" { return typeof x; }

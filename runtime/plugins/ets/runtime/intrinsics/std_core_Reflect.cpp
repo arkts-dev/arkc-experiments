@@ -48,37 +48,4 @@ extern "C" EtsBoolean IsFuncObjAsyncImpl(EtsObject *target)
     return ToEtsBoolean(result);
 }
 
-extern "C" EtsString *GetFunctionObjectNameFromAnnotation(EtsObject *functionObj)
-{
-    static constexpr std::string_view ANNO_NAME = EtsPlatformTypes::DESCRIPTOR_arkruntimeAnnotationNamedFunctionObject;
-
-    auto *executionCtx = EtsExecutionContext::GetCurrent();
-    [[maybe_unused]] EtsHandleScope scope(executionCtx);
-
-    auto *etsClass = functionObj->GetClass();
-    auto *runtimeClass = etsClass->GetRuntimeClass();
-    const panda_file::File &pf = *runtimeClass->GetPandaFile();
-    panda_file::ClassDataAccessor cda(pf, runtimeClass->GetFileId());
-    EtsHandle<EtsString> retStrHandle;
-    cda.EnumerateAnnotations([&pf, &retStrHandle, &executionCtx](panda_file::File::EntityId annId) {
-        panda_file::AnnotationDataAccessor ada(pf, annId);
-        const char *className = utf::Mutf8AsCString(pf.GetStringData(ada.GetClassId()).data);
-        if (className == ANNO_NAME) {
-            const auto value = ada.GetElement(0).GetScalarValue();
-            const auto id = value.Get<panda_file::File::EntityId>();
-            auto stringData = pf.GetStringData(id);
-            retStrHandle = EtsHandle<EtsString>(
-                executionCtx, EtsString::CreateFromMUtf8(reinterpret_cast<const char *>(stringData.data)));
-        }
-    });
-
-    if (retStrHandle.GetPtr() == nullptr) {
-        auto *emptyString = EtsString::CreateNewEmptyString();
-        ASSERT(emptyString != nullptr);
-        retStrHandle = EtsHandle<EtsString>(executionCtx, emptyString);
-    }
-
-    return retStrHandle.GetPtr();
-}
-
 }  // namespace ark::ets::intrinsics

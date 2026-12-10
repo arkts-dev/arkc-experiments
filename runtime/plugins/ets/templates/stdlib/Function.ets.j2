@@ -66,20 +66,14 @@ r[{{i}}]{% if not loop.last %}, {% endif %}
 
 {%- macro invokeName(narg, suffix) %}invoke{{suffix}}{{narg}}{% endmacro %}
 
-native function getFunctionObjectNameFromAnnotation(func: Object): string;
-
 export interface Function {
     unsafeCall(...r: FixedArray<Any>): Any
-    get name(): string
 }
 
 export interface FunctionN<R> extends Function {
 }
 
 export abstract class LambdaN implements FunctionN<Any> {
-    get name(): string {
-        return getFunctionObjectNameFromAnnotation(this as Object);
-    }
 }
 
 // Implementation body for the Runtime.lambdaUnsafeCallStub
@@ -144,7 +138,6 @@ export abstract class LambdaR{{narg}}{{typeParamsDeclList(narg, True)}}
             ...Runtime.addFrontElementsStub(r, [{{listArgs(narg, extNarg)}}]))
     }
 {%- endfor %}
-    get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
 }
 export abstract class Lambda{{narg}}{{typeParamsDeclList(narg, False)}}
     implements Function{{narg}}{{typeParamsList(narg, None)}} {
@@ -163,6 +156,5 @@ export abstract class Lambda{{narg}}{{typeParamsDeclList(narg, False)}}
         return this.{{invokeName(narg, "")}}({{listArgs(0, narg)}})
     }
 {%- endfor %}
-    get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
 }
 {% endfor %}

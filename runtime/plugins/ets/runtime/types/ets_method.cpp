@@ -15,15 +15,10 @@
 
 #include "plugins/ets/runtime/types/ets_method.h"
 
-#include "ets_platform_types.h"
 #include "plugins/ets/runtime/ets_vm.h"
 #include "libarkbase/macros.h"
-#include "libarkbase/utils/utf.h"
-#include "libarkfile/param_annotations_data_accessor.h"
 #include "plugins/ets/runtime/ani/ani_checkers.h"
 #include "plugins/ets/runtime/ani/scoped_objects_fix.h"
-#include "plugins/ets/runtime/ets_annotation.h"
-#include "plugins/ets/runtime/ets_panda_file_items.h"
 #include "plugins/ets/runtime/types/ets_primitives.h"
 #include "plugins/ets/runtime/types/ets_type.h"
 #include "plugins/ets/runtime/ets_utils.h"
@@ -71,53 +66,6 @@ uint32_t EtsMethod::GetNumArgSlots() const
         ++numOfSlots;
     }
     return numOfSlots;
-}
-
-inline std::optional<uint32_t> TryGetMinArgCountFromAnnotation(const panda_file::AnnotationDataAccessor &accessor,
-                                                               const panda_file::File &pandaFile)
-{
-    for (uint32_t i = 0; i < accessor.GetCount(); i++) {
-        panda_file::AnnotationDataAccessor::Elem accessorElem = accessor.GetElement(i);
-        if (utf::IsEqual(pandaFile.GetStringData(accessorElem.GetNameId()).data, utf::CStringAsMutf8("minArgCount"))) {
-            // annotation value is int in ets code which must be positive, so it is be casted to uint32_t safely
-            auto minArgCount = accessorElem.GetScalarValue().Get<int32_t>();
-            ASSERT(minArgCount >= 0);
-            return static_cast<uint32_t>(minArgCount);
-        }
-    }
-    return std::nullopt;
-}
-
-std::optional<uint32_t> EtsMethod::TryGetMinArgCount()
-{
-    panda_file::MethodDataAccessor mda(*(GetPandaMethod()->GetPandaFile()), GetPandaMethod()->GetFileId());
-    auto annotationId = EtsAnnotation::OptionalParameters(GetPandaMethod());
-    if (!annotationId.IsValid()) {
-        return std::nullopt;
-    }
-    panda_file::AnnotationDataAccessor accessor(mda.GetPandaFile(), annotationId);
-    std::optional<uint32_t> minArgCountOpt = TryGetMinArgCountFromAnnotation(accessor, mda.GetPandaFile());
-    return minArgCountOpt.has_value() ? minArgCountOpt : std::nullopt;
-}
-
-uint32_t EtsMethod::GetNumMandatoryArgs()
-{
-    // NOTE(MockMockBlack, #IC787J): support default parameters and optional parameters for lambda functon
-    size_t numMandatoryArgs = 0;
-
-    if (this->HasRestParam()) {
-        // rest param is not mandatory
-        numMandatoryArgs = this->GetParametersNum() - 1;
-    } else {
-        numMandatoryArgs = this->GetParametersNum();
-    }
-
-    auto minArgCountOpt = this->TryGetMinArgCount();
-    if (minArgCountOpt.has_value()) {
-        numMandatoryArgs = minArgCountOpt.value();
-    }
-
-    return numMandatoryArgs;
 }
 
 static EtsClass *ResolveTypePrimitive(panda_file::Type type, EtsClassLinker *classLinker)

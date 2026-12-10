@@ -147,7 +147,7 @@ function main(): void {
     checkArrayFields();
     checkRecords();
     checkArrayDomain();
-    arktest.assertEQ(named.name, "named");
+    arktest.assertEQ(named(11), 11);
     arktest.assertEQ(Type.ofAny(null), Type.from<null>());
     arktest.assertEQ(Type.ofAny(undefined), undefined);
 }

@@ -1106,8 +1106,7 @@ class DataFrame {
                 mapping.set(`${entry[0]}`, `${entry[1]}`);
             }
         } else if (obj instanceof Function) {
-            const fnName = obj.name
-            mapping.set("Values", (fnName == "") ? "[Function (anonymous)]" : `[Function: ${fnName}]`)
+            mapping.set("Values", "[Function]")
         } else if (obj instanceof Set) {
             const values = obj.values();
             let i = 0;
@@ -1237,8 +1236,7 @@ class DataFrame {
             res.append("], byteLength: ").append(byteLength).append("}")
             return res.toString()
         } else if (val instanceof Function) {
-            const fnName = val.name
-            return (fnName == "") ? "[Function (anonymous)]" : `[Function: ${fnName}]`
+            return "[Function]"
         }
 
         const objVal = val as object

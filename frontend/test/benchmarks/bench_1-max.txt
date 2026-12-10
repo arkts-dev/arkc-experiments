@@ -60,7 +60,6 @@
 :@phases/PromiseVoidInferencePhase          :  time=0.24ms        maxrss=0.00MB      
 :@phases/AnnotationCopyLowering             :  time=0.24ms        maxrss=0.00MB      
 :@phases/FixedArrayLowering                 :  time=0.23ms        maxrss=0.00MB      
-:@phases/InsertOptionalParametersAnnotation :  time=0.22ms        maxrss=0.00MB      
 :@phases/AmbientLowering                    :  time=0.21ms        maxrss=0.00MB      
 :@phases/SetJumpTargetPhase                 :  time=0.21ms        maxrss=0.00MB      
 :@phases/plugins-after-parse                :  time=0.01ms        maxrss=0.00MB      

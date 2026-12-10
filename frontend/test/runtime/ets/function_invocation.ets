@@ -13,25 +13,25 @@
  * limitations under the License.
  */
 
-let global_f1: Function = (): void => {}
+let global_f1: Function = (): int => 11
 let global_f2: Function;
 global_f2 = global_f1;
 let global_f3: Function;
-global_f3 = (): void => {}
+global_f3 = (): int => 13
 
 function main(): void {
-    arktest.assertEQ(global_f1.name, "global_f1")
-    arktest.assertEQ(global_f2.name, "global_f1")
-    arktest.assertEQ(global_f3.name, "global_f3")
+    arktest.assertEQ(global_f1.unsafeCall(), 11)
+    arktest.assertEQ(global_f2.unsafeCall(), 11)
+    arktest.assertEQ(global_f3.unsafeCall(), 13)
 
-    let f1: Function = (): void => {}
-    arktest.assertEQ(f1.name, "f1")
+    let f1: Function = (): int => 17
+    arktest.assertEQ(f1.unsafeCall(), 17)
 
     let f2: Function;
     f2 = f1;
-    arktest.assertEQ(f2.name, "f1")
+    arktest.assertEQ(f2.unsafeCall(), 17)
 
     let f3: Function;
-    f3 = (): void => {}
-    arktest.assertEQ(f3.name, "f3")
+    f3 = (): int => 19
+    arktest.assertEQ(f3.unsafeCall(), 19)
 }

@@ -2196,58 +2196,13 @@ of the arguments are valid.
    f.unsafeCall(3.14) // correct call and execution
    f.unsafeCall() // Runtime error, wrong number of arguments
 
-Another important property of type ``Function`` is ``name``.
-It is a string that contains the name associated with the function object
-in the following way:
+Function values do not expose a ``name`` property. Unlike in the 7.0 delivery
+specification, reading ``name`` on a function value is a compile-time error.
+Use a separate string if the application needs a label for a function value.
+This does not change declaration names or the rules for calling functions with
+optional, default, or rest parameters.
 
--  If a function or a method is assigned to a function object, then the
-   associated name is that of the function or of the method;
-
--  If a lambda is assigned to a variable of ``Function`` type, then the
-   associated name is that of the variable;
-
--  Otherwise, the string is empty.
-
-.. index::
-   function type
-   predefined type
-   direct superinterface
-   value
-   method
-   argument
-   runtime error
-   assignment
-   function object
-   lambda
-   string
-
-.. code-block:: typescript
-   :linenos:
-
-   function print_name (f: Function) {
-      console.log (f.name)
-   }
-
-   function foo() {}
-   print_name (foo) // Output: "foo"
-
-   class A {
-      static sm() {}
-      m() {}
-   }
-   print_name (A.sm)      // Output: "sm"
-   print_name (new A().m) // Output: "m"
-
-   let x: Function = (): void => {}
-   print_name (x) // Output: "x"
-
-   let y = x
-   print_name (y) // Output: "x"
-
-   print_name (():void=>{}) // Output: ""
-
-The declarations of the ``unsafeCall`` method, ``name`` property, and all other
-methods and properties of type ``Function`` are included in the |LANG|
+The declaration of the ``unsafeCall`` method is included in the |LANG|
 :ref:`Standard Library`.
 
 .. index::

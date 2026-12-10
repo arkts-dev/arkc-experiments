@@ -53,9 +53,6 @@
     AN("Larkruntime/annotation/FunctionReference;", arkruntimeAnnotationFunctionReference)                           \
     AN("Larkruntime/annotation/Async;", arkruntimeAnnotationAsync)                                                   \
     AN("Lstd/annotations/InterfaceObjectLiteral;", annotationsInterfaceObjectLiteral)                                 \
-    AN("Larkruntime/annotation/OptionalParametersAnnotation;",                                                       \
-       arkruntimeAnnotationFunctionsOptionalParametersAnnotation)                                                     \
-    AN("Larkruntime/annotation/NamedFunctionObject;", arkruntimeAnnotationNamedFunctionObject)                       \
     AN("Larkruntime/annotation/AsyncFunctionObject;", arkruntimeAnnotationAsyncFunctionObject)                       \
     /* ANI */                                                                                                         \
     AN("Larkruntime/ani/unsafe/Quick;", arkruntimeAniUnsafeQuick)                                                    \

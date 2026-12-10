@@ -31,8 +31,8 @@ function foo(arr: Array<A>): void {
 }
 foo([new A()])
 
-function goo(arr: Array<()=>void>): void {
-  let an: (() => void)| null = null;
+function goo(arr: Array<()=>int>): void {
+  let an: (() => int)| null = null;
   for(let i = 0; i < arr.length; i = i + 1) {
      an = arr[i];
   }
@@ -41,7 +41,7 @@ function goo(arr: Array<()=>void>): void {
     return
   }
 
-  arktest.assertTrue(an.name == 'testLambda')
+  arktest.assertEQ(an(), 42)
 }
-let testLambda = () => {}
+let testLambda = () => 42
 goo([testLambda])

@@ -292,7 +292,8 @@ bool MethodDefinition::FilterForDeclGen() const
         return true;
     }
 
-    if (compiler::HasGlobalClassParent(this) && !ir::IsExported(key_->Parent()) && !ir::IsDefaultExported(key_->Parent())) {
+    if (compiler::HasGlobalClassParent(this) && !ir::IsExported(this) && !ir::IsDefaultExported(this) &&
+        !ir::HasExportAlias(this) && !(Parent()->IsMethodDefinition() && ir::HasExportAlias(Parent()))) {
         return true;
     }
 
@@ -321,11 +322,8 @@ static void DumpSingleOverload(const ir::MethodDefinition *m, ir::SrcDumper *dum
     auto value = m->Value();
     if (value->AsFunctionExpression()->Function()->HasAnnotations()) {
         for (auto *anno : value->AsFunctionExpression()->Function()->Annotations()) {
-            // NOTE(zhelyapov): workaround, see #26031
-            if (anno->GetBaseName()->Name() != compiler::Signatures::DEFAULT_ANNO_FOR_FUNC) {
-                anno->Dump(dumper);
-                dumper->Endl();
-            }
+            anno->Dump(dumper);
+            dumper->Endl();
         }
     }
 

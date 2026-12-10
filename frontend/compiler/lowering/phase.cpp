@@ -42,7 +42,6 @@
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/fixedarrayLowering.h"
 #include "compiler/lowering/ets/initModuleLowering.h"
-#include "compiler/lowering/ets/insertOptionalParametersAnnotation.h"
 #include "compiler/lowering/ets/instantiateMethodsPhase.h"
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
 #include "compiler/lowering/ets/interfacePropertyDeclarations.h"
@@ -100,7 +99,6 @@ std::vector<Phase *> GetPhaseList()
         new TopLevelStatements,
         new ResizableArrayConvert,  // NOTE(dkofanov): #32419 should be a PhaseForSourcePrograms.
         new ExpressionLambdaConstructionPhase,
-        new InsertOptionalParametersAnnotation,
         new DefaultParametersLowering,
         new AmbientLowering,
         new ScopesInitPhase,

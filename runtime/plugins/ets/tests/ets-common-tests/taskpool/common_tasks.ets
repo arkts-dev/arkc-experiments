@@ -359,7 +359,7 @@ async function testTaskpoolInfoOfNoneNameTask() {
     arktest.assertEQ(isNonEmptyWorker, true);
     // NOTE(ipetrov, #20349): uncomment when frontend fix enum comparison
     arktest.assertEQ(info2.taskInfos[0].state.valueOf(), taskpool.State.RUNNING.valueOf());
-    arktest.assertEQ(info2.taskInfos[0].name, 'namedTaskFunction');
+    arktest.assertEQ(info2.taskInfos[0].name, "");
 
     arktest.assertEQ('result', await p)
 }

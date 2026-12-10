@@ -12,7 +12,7 @@
 # limitations under the License.
 
 set(functions_tests
-    name
+    invocation
 )
 
 set(functions_tests_in_dir "${CMAKE_CURRENT_SOURCE_DIR}")

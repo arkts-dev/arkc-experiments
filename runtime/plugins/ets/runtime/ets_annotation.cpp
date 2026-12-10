@@ -16,9 +16,9 @@
 #include "plugins/ets/runtime/ets_annotation.h"
 
 #include "ets_platform_types.h"
+#include "libarkbase/utils/utf.h"
 #include "libarkfile/annotation_data_accessor.h"
 #include "libarkfile/method_data_accessor-inl.h"
-#include "plugins/ets/runtime/ets_panda_file_items.h"
 #include "runtime/include/method.h"
 
 namespace ark::ets {
@@ -27,14 +27,6 @@ namespace ark::ets {
 panda_file::File::EntityId EtsAnnotation::FindAsyncAnnotation(const Method *method)
 {
     return FindAnnotation(method, utf::CStringAsMutf8(EtsPlatformTypes::DESCRIPTOR_arkruntimeAnnotationAsync));
-}
-
-/*static*/
-panda_file::File::EntityId EtsAnnotation::OptionalParameters(const Method *method)
-{
-    return FindAnnotation(
-        method,
-        utf::CStringAsMutf8(EtsPlatformTypes::DESCRIPTOR_arkruntimeAnnotationFunctionsOptionalParametersAnnotation));
 }
 
 /*static*/

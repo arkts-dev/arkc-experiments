@@ -1541,13 +1541,13 @@ export namespace taskpool {
         }
 
         /**
-         * Create a Task instance
+         * Create a Task instance with an empty name.
          *
          * @param { Function } func Concurrent function to execute in the taskpool
          * @param { ...Any } args arguments for function to execute with
          */
         constructor(func: Function, ...args: FixedArray<Any>) {
-            this(func.name, func, ...args);
+            this("", func, ...args);
         }
 
         /**
@@ -2370,7 +2370,7 @@ export namespace taskpool {
      * @returns { Promise<Any> } Promise for result of executed task
      */
     export function execute(func: Function, ...args: FixedArray<Any>): Promise<Any> {
-        let task = new Task(func.name, func, ...args);
+        let task = new Task("", func, ...args);
         return execute(task);
     }
 

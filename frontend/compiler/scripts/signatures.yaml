@@ -113,10 +113,6 @@ defines:
     ref: ARKRUNTIME_ANNOTATION_ASYNC
   - name: std.annotations.InterfaceObjectLiteral
     ref: ARKRUNTIME_ANNOTATION_INTERFACE_OBJECT_LITERAL
-  - name: arkruntime.annotation.OptionalParametersAnnotation
-    ref: ARKRUNTIME_ANNOTATION_OPTIONAL_PARAMETERS
-  - name: arkruntime.annotation.NamedFunctionObject
-    ref: ARKRUNTIME_ANNOTATION_NAMED_FUNCTION_OBJECT
   - name: arkruntime.annotation.AsyncFunctionObject
     ref: ARKRUNTIME_ANNOTATION_ASYNC_FUNCTION_OBJECT
   - name: 'L'
@@ -197,12 +193,8 @@ defines:
     ref: FROM
   - name: 'Numeric'
     ref: NUMERIC
-  - name: 'OptionalParametersAnnotation'
-    ref: DEFAULT_ANNO_FOR_FUNC
   - name: 'SkipVarianceCheckDontUseItWillBeRemoved'
     ref: ANNO_UNSAFE_VARIANCE
-  - name: 'minArgCount'
-    ref: MIN_ARGSCOUNT_OF_FUNC
   - name: 'gensym%%_anonymous_const'
     ref: EXPORT_DEFAULT_CONSTANT_ANONYMOUSLY
   - name: 'gensym%%_default_anonymous'
@@ -223,8 +215,6 @@ defines:
     ref: DOUBLE_CAST
   - name: 'toChar'
     ref: CHAR_CAST
-  - name: 'NamedFunctionObject'
-    ref: NAMED_FUNCTION_OBJECT
   - name: 'AsyncFunctionObject'
     ref: ASYNC_FUNCTION_OBJECT
   - name: 'InterfaceObjectLiteral'

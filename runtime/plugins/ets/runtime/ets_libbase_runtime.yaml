@@ -7515,16 +7515,6 @@ intrinsics:
         - std.core.String
     impl: ark::ets::intrinsics::StdCoreRegExpParse
 
-  - name: GetFunctionObjectNameFromAnnotation
-    space: ets
-    class_name: std.core.ETSGLOBAL
-    method_name: getFunctionObjectNameFromAnnotation
-    static: true
-    signature:
-      ret: std.core.String
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::GetFunctionObjectNameFromAnnotation
-
 #################
 # std.core.Char #
 #################

@@ -160,9 +160,6 @@ function testUnion() {
 
 class A implements Function {
     unsafeCall(...r: FixedArray<Any>): Any { return null }
-    get name() {
-        return "A";
-    }
 }
 class B extends Numeric {
     public toByte(): byte { return 1 };

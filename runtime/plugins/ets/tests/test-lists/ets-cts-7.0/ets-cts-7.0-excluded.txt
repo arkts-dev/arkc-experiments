@@ -42,3 +42,7 @@
 
 # The retired std.core.UndefinedType reflection class no longer resolves; this case expects an assignment error to it.
 13.modules_and_namespaces/05.top-level_declarations/top_level_declarations_negative_21.ets
+# Function.name removed: these cases assert the retired function-object name property.
+03.types/18.function_types/01.type_function/positive_7.ets
+03.types/18.function_types/01.type_function/positive_8.ets
+03.types/18.function_types/01.type_function/positive_9.ets

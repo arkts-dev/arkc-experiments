@@ -52,7 +52,7 @@ export class Formatter {
         } else if (Formatter.isObject(subObj)) {
             strB.append(this.subObjectDescription(subObj, subObjName, this.isCircular(subObj), delimiter, depth))
         } else if (Formatter.isFunction(subObj)) {
-            strB.append(Formatter.functionDescription(subObj, delimiter, true, full))
+            strB.append(subObjName + ':' + delimiter + Formatter.functionDescription(subObj, delimiter, full))
         } else {
             strB.append(Formatter.simpleObjectDescription(subObj, subObjName, true))
         }
@@ -112,7 +112,7 @@ export class Formatter {
         if (obj instanceof Array) {
             strB.append(Formatter.arrayToString(delimiter, obj, depth, full))
         } else if (Formatter.isFunction(obj)) {
-            strB.append(Formatter.functionDescription(obj, delimiter, false, full))
+            strB.append(Formatter.functionDescription(obj, delimiter, full))
             if (!full) {
                 strB = (new StringBuilder).append('{ ').append(strB.toString()).append(' }')
             }
@@ -137,25 +137,12 @@ export class Formatter {
         return ('[ ' + stringifiedArray + postfix + ' ]')
     }
 
-    private static functionDescription(obj: Object, delimiter: string = '\n', isSub: boolean = false, full: boolean = false, inArray: boolean = false): string {
-        let strB = new StringBuilder
-        let functionName = Formatter.getName(obj)
-        strB.append((isSub && functionName !== '') ? (functionName + ':' + delimiter) : '');
-
-        let baseFunctionStr = '[Function: ' + functionName + ']'
-
-        if (full) {
-            let end = delimiter + (inArray || isSub) ? '  ' : '';
-            let length = Formatter.getLength(obj)
-            strB.append('{ ' + baseFunctionStr + end +
-                '[length]: ' + (length ? length : 0) + ',' + end +
-                '[name] :\'' + functionName + '\',' + end +
-                '[prototype]: ' + functionName + ' { [constructor]: [Circular] } }')
-        } else {
-            strB.append(baseFunctionStr)
+    private static functionDescription(obj: Object, delimiter: string, full: boolean): string {
+        if (!full) {
+            return '[Function]'
         }
-
-        return strB.toString()
+        return '{ [Function]' + delimiter + '[length]: ' + Formatter.getLength(obj) + ',' + delimiter +
+            '[prototype]: { [constructor]: [Circular] } }'
     }
 
     private static arrayToStringImpl(delimiter: string, arr: ReadonlyArray<Any>, depth: int, full: boolean = false): string {
@@ -179,7 +166,7 @@ export class Formatter {
             } else if (Formatter.isObject(item)) {
                 strB.append((new Formatter).stringifyObject(item, delimiter + '  ', depth + 1, full))
             } else if (Formatter.isFunction(item)) {
-                strB.append(Formatter.functionDescription(item, delimiter, false, full, true))
+                strB.append(Formatter.functionDescription(item, delimiter, full))
             } else {
                 strB.append(Formatter.simpleObjectDescription(item, full ? Formatter.getName(item) : ''))
             }
