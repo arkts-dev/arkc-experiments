@@ -99,7 +99,7 @@ async function generic<T extends Item>(initial: T): Promise<Awaited<T>> {
         if (value !== undefined) {
             await Promise.resolve<int>(0);
             value = initial;
-            return value;
+            return initial;
         }
         return initial;
     };

@@ -21,7 +21,8 @@
 function main(): void {
     let c: number | undefined = 0;
     let f: () => number|undefined = () => {
-        if (c !== undefined && c <= 0) {
+        const current = c;
+        if (current !== undefined && current <= 0) {
             c = 1.0;
         }
         return c

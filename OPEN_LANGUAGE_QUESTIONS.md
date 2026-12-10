@@ -697,13 +697,13 @@ function setValue(x: string | undefined): string {
 ```
 
 **Decision.** Reject the return. A call through a local function value does
-not establish a type for the captured variable in the caller. A lambda
-that can assign `undefined` also prevents a caller's guard from establishing
-that the shared variable is a string, even if the lambda is never called.
+not establish a type for the captured variable in the caller. A local
+that a nested function or class can write keeps its declared read type.
+To narrow the value, assign it to a local copy and test that copy.
 
-**Implementation.** The checker rejects both uses of the shared variable
-as a string. Testing a local copy taken after the call can establish
-the type of that copy.
+**Implementation.** The checker rejects direct narrowing of such a
+binding, including when every captured write has the same narrower type.
+A test of a local copy narrows the value read into that copy.
 
 ## 36. Which relationships between local variables survive a control-flow join?
 

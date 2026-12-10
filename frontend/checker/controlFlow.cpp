@@ -98,9 +98,7 @@ Type const *GetCompletedStoreType(Checker *checker, Type const *stored, varbinde
 {
     // Record the checked result after storage conversion. A refinement
     // requires proof that this result belongs to the binding's type.
-    // Recording a store does not establish a stable read. Keep this
-    // evidence for captured locals too; consumers publishing refinements
-    // must separately prove that replacements preserve them. Method and
+    // Whether a read can use the type depends on later writes. Method and
     // accessor groups do not describe a variable's stored value.
     return HasLocalStorage(variable) && stored != nullptr && variable->TsType() != nullptr &&
                    !ContainsTypeError(stored) && checker->Relation()->IsSubtypeOf(stored, variable->TsType())
@@ -416,9 +414,8 @@ static bool HasAlternativeEntries(ir::AstNode const *source)
     return parent->IsConditionalExpression() || IsShortCircuit(parent);
 }
 
-// Store preparation uses these ranges both for loop inputs and for captured
-// bindings anywhere in a function. A declarator or a statement's expression
-// owns its children, including their conversion and storage steps.
+// A declarator or statement expression owns its children, including
+// conversion and storage steps. Loop preparation checks them as a unit.
 static bool HasEvaluationRange(ir::AstNode const *source)
 {
     auto *parent = source->Parent();

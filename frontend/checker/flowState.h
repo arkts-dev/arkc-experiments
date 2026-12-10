@@ -134,8 +134,6 @@ private:
     friend void RecordConditionValue(Checker *checker, ir::Expression *expression);
     friend void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
     bool diagnosticOnly_ {false};
-
-    std::unordered_map<ir::AstNode const *, Type const *> stores_;
 };
 
 }  // namespace ark::es2panda::checker

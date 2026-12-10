@@ -423,24 +423,8 @@ void CheckedOperations::Preparation::CheckStores(AssignedVariables const &variab
         }
     }
     for (auto const &operation : operations_) {
-        if (!operation.checked.has_value()) {
-            continue;
-        }
-        owner.checked_.emplace(operation.source, *operation.checked);
-        for (auto point : operation.stores) {
-            auto const &node = nodes[point];
-            auto *binding = node.WrittenVariable();
-            ES2PANDA_ASSERT(binding != nullptr);
-            if (!binding->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
-                continue;
-            }
-            auto *stored = graph_.StoredTypeAt(checker_, point);
-            if (stored == nullptr && IterationFor(operation.source) != nullptr) {
-                stored = GetCompletedStoreType(checker_, operation.checked->type, binding);
-            }
-            if (stored != nullptr) {
-                owner.RecordStore(node.source, binding, stored);
-            }
+        if (operation.checked.has_value()) {
+            owner.checked_.emplace(operation.source, *operation.checked);
         }
     }
 }
@@ -501,26 +485,6 @@ FlowFacts::Types CheckedOperations::Prepare(ControlFlowGraph const &graph, FlowP
     return covers;
 }
 
-static std::optional<std::pair<ir::AstNode const *, varbinder::Variable const *>> LocalStore(ir::AstNode const *node)
-{
-    if (node->IsAssignmentExpression()) {
-        auto *left = node->AsAssignmentExpression()->Left();
-        if (left->IsIdentifier()) {
-            return std::make_pair(left, left->AsIdentifier()->Variable());
-        }
-    } else if (node->IsVariableDeclarator()) {
-        auto *id = node->AsVariableDeclarator()->Id();
-        auto *parent = node->Parent();
-        // Iteration checking publishes the element store separately from the
-        // declaration's default-initialization check. Never certify the latter
-        // as the value assigned on each iteration.
-        if (id->IsIdentifier() && (parent == nullptr || IterationFor(parent) == nullptr)) {
-            return std::make_pair(node, id->AsIdentifier()->Variable());
-        }
-    }
-    return std::nullopt;
-}
-
 static bool HasFreshValues(ir::AstNode const *node)
 {
     if ((node->IsExpression() && node->AsExpression()->IsTypeNode()) ||
@@ -534,81 +498,6 @@ static bool HasFreshValues(ir::AstNode const *node)
     bool fresh = true;
     node->Iterate([&](auto *child) { fresh = fresh && HasFreshValues(child); });
     return fresh;
-}
-
-bool CheckedOperations::IsFreshStore(ir::AstNode const *node) const
-{
-    auto store = LocalStore(node);
-    return flow_ == &checker_->Analyzer().State() && function_ != nullptr && store.has_value() &&
-           HasLocalStorage(store->second) && store->second->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) &&
-           util::Helpers::GetContainingFunction(node) == function_ && HasFreshValues(node);
-}
-
-void CheckedOperations::RecordStore(ir::AstNode const *operation, Type const *type)
-{
-    auto store = LocalStore(operation);
-    ES2PANDA_ASSERT(store.has_value());
-    RecordStore(store->first, store->second, type);
-}
-
-void CheckedOperations::RecordStore(ir::AstNode const *source, varbinder::Variable const *variable, Type const *type)
-{
-    if (!HasLocalStorage(variable) || !variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) ||
-        util::Helpers::GetContainingFunction(source) != function_) {
-        return;
-    }
-    auto *stored = GetCompletedStoreType(checker_, type, variable);
-    if (stored == nullptr) {
-        return;
-    }
-    auto &state = checker_->Analyzer().State();
-    ES2PANDA_ASSERT(&state == flow_);
-    auto [entry, inserted] = state.stores_.emplace(source, stored);
-    if (!inserted && entry->second != stored) {
-        // A loop's prepared visit and its enclosing region can supply different
-        // covers for one store. Capture checking needs to account for both.
-        entry->second = CreateUnionType(checker_, {const_cast<Type *>(entry->second), const_cast<Type *>(stored)});
-    }
-}
-
-Type *CheckedOperations::StoredType(ir::AstNode const *source) const
-{
-    auto *function = util::Helpers::GetContainingFunction(source);
-    for (auto *owner = this; owner != nullptr; owner = owner->previous_) {
-        if (owner->function_ != function) {
-            continue;
-        }
-        auto const &stores = owner->flow_->stores_;
-        auto stored = stores.find(source);
-        if (stored != stores.end()) {
-            return const_cast<Type *>(stored->second);
-        }
-        if (IsFunctionBody(owner->region_)) {
-            break;
-        }
-    }
-    return nullptr;
-}
-
-bool CheckedOperations::StorePreservesType(ControlFlowGraph const &graph, ir::AstNode const *source,
-                                           Type const *type) const
-{
-    if (auto *stored = StoredType(source); stored != nullptr) {
-        return checker_->Relation()->IsSubtypeOf(stored, type);
-    }
-    // An absent graph point is unmodelled, not unreachable. In particular a
-    // class initializer or another function's write cannot be checked by
-    // borrowing only this function's flow facts and lexical scope.
-    bool modelled = false;
-    for (auto point : graph.PointsFor(source)) {
-        if (graph.Nodes()[point].WrittenVariable() != nullptr) {
-            modelled = true;
-            if (graph.IsReachable(point)) {
-                return false;
-            }
-        }
-    }
-    return modelled;
 }
 
 template <class Visit>
@@ -627,63 +516,6 @@ static bool VisitBindingStores(ir::ScriptFunction const *function, varbinder::Va
         }
         return false;
     });
-}
-
-bool CheckedOperations::WritesPreserveType(varbinder::Variable const *variable, Type const *type)
-{
-    // This sufficient proof includes the initial value domain. Parameter entry
-    // has no owned source initializer, so retain its declared cover. Excluding
-    // entry stores after a guard requires a separate lifetime proof; never
-    // substitute a parameter's constraint for its possible incoming values.
-    auto *declaration = variable->Declaration();
-    auto *declaringFunction =
-        declaration->Node() != nullptr ? util::Helpers::GetContainingFunction(declaration->Node()) : nullptr;
-    if (declaringFunction == nullptr || declaration->IsParameterDecl() || !preserving_.insert(variable).second) {
-        return false;
-    }
-    struct Finish final {
-        AssignedVariables &active;
-        varbinder::Variable const *variable;
-        ~Finish()
-        {
-            active.erase(variable);
-        }
-    } finish {preserving_, variable};
-    auto const &graph = BoundGraph();
-    // LEGACY capture admission requires a cover for all reachable writes,
-    // including the current closure's writes after this guard. Check eligible
-    // stores whose input types are known independently of this guard and
-    // keep the result for the ordinary visit. A store depending on this proof
-    // cannot supply its own evidence. A broader cover keeps the guard from
-    // refining the slot.
-    (void)Prepare(graph, graph.Entry(), {variable});
-    bool initialized = false;
-    // Initialization is a store too. An async initializer can resume after
-    // its parent publishes a Promise into the captured binding.
-    bool const preserves = VisitBindingStores(declaringFunction, variable, [&](auto *source) {
-        initialized |= source->IsVariableDeclarator();
-        return StorePreservesType(graph, source, type);
-    });
-    return initialized && preserves;
-}
-
-bool CheckedOperations::AllWritesPreserveType(Checker *checker, varbinder::Variable const *variable, Type const *type)
-{
-    auto const *flow = &checker->Analyzer().State();
-    if (checker->Analyzer().IsCheckingUnreachable()) {
-        return false;
-    }
-    for (auto *owner = checker->Analyzer().checkedOperations_; owner != nullptr; owner = owner->previous_) {
-        if (owner->preserving_.count(variable) != 0) {
-            return false;
-        }
-    }
-    for (auto *owner = checker->Analyzer().checkedOperations_; owner != nullptr; owner = owner->previous_) {
-        if (owner->flow_ == flow && owner->function_ != nullptr && IsFunctionBody(owner->region_)) {
-            return owner->WritesPreserveType(variable, type);
-        }
-    }
-    return false;
 }
 
 // Source stores that finish before a closure/class is created, and cannot
@@ -919,29 +751,28 @@ std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
     return values;
 }
 
-Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Variable const *variable,
-                                                 ir::ScriptFunction const *function)
+bool CheckedOperations::MayBeReplaced(Checker *checker, varbinder::Variable const *variable,
+                                      ir::ScriptFunction const *function)
 {
-    ES2PANDA_ASSERT(HasLocalStorage(variable) && variable->TsType() != nullptr);
+    ES2PANDA_ASSERT(HasLocalStorage(variable));
     auto *declaration = variable->Declaration();
     auto *declaringFunction =
         declaration->Node() != nullptr ? util::Helpers::GetContainingFunction(declaration->Node()) : nullptr;
-    auto *declared = variable->TsType();
-    if (function == nullptr || declaringFunction == nullptr || !declaringFunction->HasBody()) {
-        return declared;
+    if (!CanRefineVariable(variable) || function == nullptr || declaringFunction == nullptr ||
+        !declaringFunction->HasBody()) {
+        return true;
     }
     // Each activation owns its parameters and locals. Other activations of the
     // same function cannot change those slots. The binder marks locals written
     // across a function or class boundary.
-    if (declaringFunction == function && !variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
-        return checker->GlobalNeverType();
+    if (declaringFunction == function) {
+        return false;
     }
     auto *graph = FunctionFrame(checker, declaringFunction) != nullptr ? BoundBody(checker, declaringFunction) : nullptr;
-    if (graph != nullptr && !declaration->IsVarDecl() &&
-        !variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) && !graph->Assigns(variable)) {
+    if (graph != nullptr && !declaration->IsVarDecl() && !graph->Assigns(variable)) {
         // A lexical initialization creates a fresh slot. Its body graph and
         // the binder together exclude later stores in any activation.
-        return checker->GlobalNeverType();
+        return false;
     }
     std::vector<ir::AstNode const *> writes;
     std::vector<ir::AstNode const *> initializers;
@@ -950,14 +781,13 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
         return true;
     });
     if (!known) {
-        return declared;
+        return true;
     }
     // A lexical binding that is never assigned after initialization cannot be
     // replaced. Repeated declarations in a loop create independent captures.
     if (writes.empty() && !declaration->IsVarDecl()) {
-        return checker->GlobalNeverType();
+        return false;
     }
-    auto *owner = checker->Analyzer().checkedOperations_;
     if (graph == nullptr) {
         graph = BoundBody(checker, declaringFunction);
     }
@@ -966,44 +796,21 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
         temporary = std::make_unique<ControlFlowGraph const>(declaringFunction->Body());
         graph = temporary.get();
     }
-    std::vector<Type *> covers;
-    auto replacement = [&](ir::AstNode const *source) {
+    auto mayReplace = [&](ir::AstNode const *source) {
         bool modelled = false;
         bool reachable = false;
-        bool localStore = true;
-        auto *writer = util::Helpers::GetContainingFunction(source);
-        auto *writeGraph = writer == declaringFunction ? graph : BoundBody(checker, writer);
-        if (writeGraph != nullptr) {
-            for (auto point : writeGraph->PointsFor(source)) {
-                auto const &node = writeGraph->Nodes()[point];
-                if (node.WrittenVariable() == variable && node.operation != FlowOperation::DECLARATION) {
-                    modelled = true;
-                    reachable = reachable || writeGraph->IsReachable(point);
-                    localStore = localStore && node.operation != FlowOperation::UNKNOWN_WRITE;
-                }
+        for (auto point : graph->PointsFor(source)) {
+            auto const &node = graph->Nodes()[point];
+            if (node.WrittenVariable() == variable && node.operation != FlowOperation::DECLARATION) {
+                modelled = true;
+                reachable = reachable || graph->IsReachable(point);
             }
         }
-        if (modelled && (!reachable || (declaringFunction == function && writer == function && localStore))) {
-            return;  // Not another activation's write to this activation's slot.
-        }
-        if (declaringFunction != function && CompletesBeforeCapture(*graph, source, function)) {
-            return;
-        }
-        auto *stored = owner != nullptr ? owner->StoredType(source) : nullptr;
-        covers.push_back(stored != nullptr ? stored : declared);
+        return (!modelled || reachable) && !CompletesBeforeCapture(*graph, source, function);
     };
-    for (auto *source : writes) {
-        replacement(source);
-    }
-    if (declaringFunction != function) {
-        for (auto *initializer : initializers) {
-            replacement(initializer);
-        }
-    }
-    if (initializers.empty() && !declaration->IsParameterDecl()) {
-        covers.push_back(declared);
-    }
-    return covers.empty() ? checker->GlobalNeverType() : CreateUnionType(checker, std::move(covers));
+    return std::any_of(writes.begin(), writes.end(), mayReplace) ||
+           std::any_of(initializers.begin(), initializers.end(), mayReplace) ||
+           (initializers.empty() && !declaration->IsParameterDecl());
 }
 
 FunctionExits CheckedOperations::Exits(ir::ScriptFunction *function)

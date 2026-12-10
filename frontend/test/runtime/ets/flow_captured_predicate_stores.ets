@@ -27,7 +27,8 @@ function nextItem(): Item { return new Item(9); }
 function numeric(): number {
     let value: number | undefined = 0;
     const replace = (): void => {
-        if (value !== undefined && value <= 0) { value = 1.0; }
+        const current = value;
+        if (current !== undefined && current <= 0) { value = 1.0; }
     };
     replace();
     replace();
@@ -37,8 +38,9 @@ function numeric(): number {
 function constructed(): int {
     let value: Item | undefined = new Item(4);
     const replace = (): int => {
-        if (value !== undefined) {
-            const previous = value.value;
+        const current = value;
+        if (current !== undefined) {
+            const previous = current.value;
             value = nextItem();
             return previous;
         }
@@ -53,10 +55,11 @@ function constructed(): int {
 function generic<T extends Item>(initial: T): T {
     let value: T | undefined = initial;
     const replace = (): T => {
-        if (value !== undefined) {
-            arktest.assertTrue(value.value > 0);
+        const current = value;
+        if (current !== undefined) {
+            arktest.assertTrue(current.value > 0);
             value = initial;
-            return value;
+            return initial;
         }
         return initial;
     };
@@ -67,8 +70,9 @@ enum Count { FIRST = 3, SECOND = 5 }
 function converted(): int {
     let value: int | undefined = Count.FIRST;
     const replace = (): int => {
-        if (value !== undefined) {
-            const previous = value + 1;
+        const current = value;
+        if (current !== undefined) {
+            const previous = current + 1;
             value = Count.SECOND;
             return previous;
         }
@@ -81,8 +85,9 @@ function converted(): int {
 function arrowContract(): int {
     let callback: ((x: int) => int) | undefined = () => 7;
     const replace = (): int => {
-        if (callback !== undefined) {
-            const result = callback(1);
+        const current = callback;
+        if (current !== undefined) {
+            const result = current(1);
             callback = (x: int): int => x;
             return result;
         }
@@ -97,9 +102,12 @@ async function suspended(): Promise<number> {
     const replace = async (): Promise<number> => {
         if (value !== undefined) {
             await Promise.resolve<int>(1);
-            const previous = value + 1;
-            value = 2.0;
-            return previous;
+            const current = value;
+            if (current !== undefined) {
+                const previous = current + 1;
+                value = 2.0;
+                return previous;
+            }
         }
         return 0;
     };

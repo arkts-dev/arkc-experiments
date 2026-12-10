@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "checker/checkedOperations.h"
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
 #include "checker/flowState.h"
@@ -43,11 +42,7 @@ void FlowFacts::Refine(Checker *checker, varbinder::Variable const *variable, Ty
         return;
     }
     auto *binding = GetRefinementOrigin(checker, variable);
-    if (!HasLocalStorage(binding)) {
-        return;
-    }
-    if (binding->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) &&
-        !CheckedOperations::AllWritesPreserveType(checker, binding, type)) {
+    if (!CanRefineVariable(binding)) {
         return;
     }
     // Facts retain immutable set expressions. Normalization belongs to a read;

@@ -60,8 +60,6 @@
 
 namespace ark::es2panda::checker {
 
-// Predicate extraction describes membership of a local value. Publishing the
-// result separately requires a proof that replacement writes preserve it.
 static bool IsBindingRead(ir::Expression const *expression)
 {
     return expression->IsIdentifier() || (expression->IsThisExpression() && expression->Variable() != nullptr);
@@ -73,8 +71,7 @@ static varbinder::Variable const *GetRefinableVariable(ir::Expression const *val
         return nullptr;
     }
     auto *variable = value->Variable();
-    if (!HasLocalStorage(variable) || variable->TsType() == nullptr ||
-        variable->TsType()->IsMethodType()) {
+    if (!CanRefineVariable(variable) || variable->TsType() == nullptr || variable->TsType()->IsMethodType()) {
         return nullptr;
     }
     return value->TsType()->IsPrimitiveType() ? nullptr : variable;
@@ -330,9 +327,7 @@ struct ConditionEffects final {
     {
         return writes.count(variable) != 0 || writes.count(nullptr) != 0 ||
                (suspends && HasLocalStorage(variable) &&
-                (variable->TsType() == nullptr ||
-                 !checker->Relation()->IsSubtypeOf(CheckedOperations::ExternalReplacementType(checker, variable, function),
-                                                   checker->GlobalNeverType())));
+                (variable->TsType() == nullptr || CheckedOperations::MayBeReplaced(checker, variable, function)));
     }
 };
 

@@ -2180,8 +2180,7 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
             } else if (localSlot(binding) && futureWrites.has_value()) {
                 replaces = futureWrites->count(nullptr) != 0 || futureWrites->count(binding) != 0;
             } else {
-                replaces = !checker->Relation()->IsSubtypeOf(
-                    CheckedOperations::ExternalReplacementType(checker, binding, expr->Function()), fact->second);
+                replaces = CheckedOperations::MayBeReplaced(checker, binding, expr->Function());
             }
             fact = replaces ? lambdaFacts.types.erase(fact) : std::next(fact);
         }
@@ -6999,18 +6998,12 @@ VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
             return {node, *cached};
         }
     }
-    auto *owner = checkedOperations_;
-    bool const freshStore =
-        owner != nullptr && !IsCheckingUnreachable() && State().HasNormalContinuation() && owner->IsFreshStore(node);
     auto *type = NodeChecker(checker_).Check(node);
     bool const evaluated = node->IsExpression() && !node->AsExpression()->IsTypeNode() &&
                            !node->IsParameterExpression() &&
                            (!node->IsIdentifier() || node->AsIdentifier()->IsReference());
     if (evaluated && !CanCompleteNormally(checker_, node->AsExpression(), type)) {
         State().EndPath();
-    }
-    if (freshStore && State().HasNormalContinuation()) {
-        owner->RecordStore(node, type);
     }
     return {node, type};
 }

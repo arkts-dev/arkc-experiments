@@ -62,8 +62,9 @@ public:
     static ControlFlowGraph const *BoundBody(Checker *checker, ir::ScriptFunction const *function);
     static FlowFacts TransferExpression(Checker *checker, ir::Expression const *expression, FlowFacts entry,
                                         ir::Expression const *operand = nullptr);
-    static Type *ExternalReplacementType(Checker *checker, varbinder::Variable const *variable,
-                                         ir::ScriptFunction const *function);
+    // A closure can observe writes from its declaring function after creation.
+    static bool MayBeReplaced(Checker *checker, varbinder::Variable const *variable,
+                              ir::ScriptFunction const *function);
 
 private:
     ControlFlowGraph const &BoundGraph();
@@ -72,9 +73,6 @@ private:
     static CheckedOperations *FunctionFrame(Checker *checker, ir::ScriptFunction const *function);
     friend class LoopFlow;
     friend class SemanticAnalyzer;
-    friend struct FlowFacts;
-    friend class FlowTypes;
-    friend class FlowConditions;
     friend class StableConditions;
     friend FunctionExits CheckFunctionBody(Checker *, ir::ScriptFunction *);
 
@@ -95,13 +93,6 @@ private:
     class Preparation;
     FlowFacts::Types Prepare(ControlFlowGraph const &graph, FlowPoint entry, AssignedVariables const &variables);
     std::optional<Type *> ApplyCheckedOperation(ir::AstNode *node) const;
-    static bool AllWritesPreserveType(Checker *checker, varbinder::Variable const *variable, Type const *type);
-    bool IsFreshStore(ir::AstNode const *node) const;
-    void RecordStore(ir::AstNode const *source, varbinder::Variable const *variable, Type const *type);
-    void RecordStore(ir::AstNode const *operation, Type const *type);
-    bool WritesPreserveType(varbinder::Variable const *variable, Type const *type);
-    bool StorePreservesType(ControlFlowGraph const &graph, ir::AstNode const *source, Type const *type) const;
-    Type *StoredType(ir::AstNode const *source) const;
 
     Checker *const checker_;
     ir::AstNode const &region_;
@@ -112,7 +103,6 @@ private:
     Records checked_;
     std::unique_ptr<ControlFlowGraph const> boundGraph_;
     std::unique_ptr<FlowConditions> guards_;
-    AssignedVariables preserving_;
 };
 }  // namespace ark::es2panda::checker
 

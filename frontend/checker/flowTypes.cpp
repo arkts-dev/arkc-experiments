@@ -146,9 +146,7 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
             auto changed = [&](varbinder::Variable const *variable) {
                 return node.MayWrite(variable) ||
                        (suspended && (variable->TsType() == nullptr ||
-                                      !checker->Relation()->IsSubtypeOf(CheckedOperations::ExternalReplacementType(
-                                                                            checker, variable, graph.Function()),
-                                                                        checker->GlobalNeverType())));
+                                      CheckedOperations::MayBeReplaced(checker, variable, graph.Function())));
             };
             output.erase(std::remove_if(output.begin(), output.end(),
                                         [&](auto observation) {
@@ -243,6 +241,8 @@ bool HasLocalStorage(varbinder::Variable const *variable)
 
 bool CanRefineVariable(varbinder::Variable const *variable)
 {
+    // A closure or class initializer can replace a shared slot. A local
+    // copy has its own slot and can be narrowed independently.
     return HasLocalStorage(variable) && !variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED);
 }
 
@@ -445,11 +445,11 @@ void FlowTypes::RecordBound(FlowPoint point, varbinder::Variable const *variable
         return;
     }
     variable = GetRefinementOrigin(checker_, variable);
+    if (!CanRefineVariable(variable)) {
+        return;
+    }
     typeBounds_[point].emplace_back(variable, type);
     needsQuery_.insert(variable);
-    if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
-        testedCaptures_.insert(variable);
-    }
 }
 
 void FlowTypes::RecordOperationBounds(FlowPoint point)
@@ -504,9 +504,8 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                             auto found = caseEffects->find(test);
                             if (found != caseEffects->end() &&
                                 (found->second.writes.count(binding) != 0 ||
-                                 (found->second.suspends && !checker_->Relation()->IsSubtypeOf(
-                                      CheckedOperations::ExternalReplacementType(checker_, binding, graph_.Function()),
-                                      checker_->GlobalNeverType())))) {
+                                 (found->second.suspends &&
+                                  CheckedOperations::MayBeReplaced(checker_, binding, graph_.Function())))) {
                                 // The dispatch still tests the saved value after a
                                 // replacement. Its outcomes no longer refine this local.
                                 break;
@@ -537,9 +536,7 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
             for (auto const &[variable, type] : entryTypes_) {
                 (void)type;
                 if (HasLocalStorage(variable) && variable->TsType() != nullptr &&
-                    (unknownWrite || !checker_->Relation()->IsSubtypeOf(CheckedOperations::ExternalReplacementType(
-                                                                            checker_, variable, graph_.Function()),
-                                                                        checker_->GlobalNeverType()))) {
+                    (unknownWrite || CheckedOperations::MayBeReplaced(checker_, variable, graph_.Function()))) {
                     needsQuery_.insert(variable);
                 }
             }
@@ -634,9 +631,9 @@ void FlowTypes::ReachingTypes(Span<FlowPoint const> points, varbinder::Variable 
             }
             auto *bound = TypeBoundAt(predecessor, binding);
             auto const &node = nodes[predecessor];
-            if (node.operation == FlowOperation::SUSPEND) {
-                join(demands[i], CheckedOperations::ExternalReplacementType(checker_, binding, graph_.Function()),
-                     bound);
+            if (node.operation == FlowOperation::SUSPEND &&
+                CheckedOperations::MayBeReplaced(checker_, binding, graph_.Function())) {
+                join(demands[i], binding->TsType(), bound);
             }
             if (!node.MayWrite(binding)) {
                 demands[demand(predecessor, binding)].uses.emplace_back(i, bound);
@@ -684,20 +681,6 @@ void FlowTypes::ReachingTypes(Span<FlowPoint const> points, varbinder::Variable 
     for (size_t i = 0; i < points.Size(); ++i) {
         types[i] = demands[indices.at({points[i], variable})].type;
     }
-}
-
-// Publish value covers without introducing stored-signature narrowing for a
-// captured binding. Its existing fact was established by a predicate with an
-// all-writes proof: retain that contract if still valid, otherwise discard it.
-static Type *TransferredFact(Checker *checker, varbinder::Variable const *variable, Type *previous, Type *cover)
-{
-    if (ContainsTypeError(cover) || cover == variable->TsType()) {
-        return nullptr;
-    }
-    if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
-        return previous != nullptr && checker->Relation()->IsSubtypeOf(cover, previous) ? previous : nullptr;
-    }
-    return cover;
 }
 
 FlowTypes FlowTypes::CheckedRegion(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
@@ -788,26 +771,11 @@ void FlowTypes::PublishCover(FlowFacts &facts, varbinder::Variable const *variab
     // A reachable edge with an empty source cover uses the declared type.
     // An unchecked cast can still reach an explicit switch default after
     // all literals of the declared union have been excluded.
-    if (cover->IsNeverType()) {
+    if (!CanRefineVariable(variable) || cover->IsNeverType() || ContainsTypeError(cover) ||
+        cover == variable->TsType()) {
         facts.types.erase(variable);
-        return;
-    }
-    auto found = facts.types.find(variable);
-    auto *previous = found != facts.types.end() ? found->second : nullptr;
-    auto *type = TransferredFact(checker_, variable, previous, cover);
-    // A newly observed cover for a captured slot must hold across every
-    // possible replacement. Ordinary writes alone do not refine it.
-    if (type != cover && testedCaptures_.count(variable) != 0 && !ContainsTypeError(cover) &&
-        !checker_->Relation()->IsIdenticalTo(cover, variable->TsType()) &&
-        CheckedOperations::AllWritesPreserveType(checker_, variable, cover)) {
-        type = cover;
-    }
-    if (type == nullptr) {
-        if (found != facts.types.end()) {
-            facts.types.erase(found);
-        }
     } else {
-        facts.types.insert_or_assign(variable, type);
+        facts.types.insert_or_assign(variable, cover);
     }
 }
 
@@ -818,10 +786,7 @@ bool FlowTypes::MayReplaceLocal(Checker *checker, ir::Expression const *expressi
     if (graph == nullptr) {
         graph = CheckedOperations::BoundBody(checker, function);
     }
-    auto externallyReplaceable = [&]() {
-        return !checker->Relation()->IsSubtypeOf(CheckedOperations::ExternalReplacementType(checker, binding, function),
-                                                  checker->GlobalNeverType());
-    };
+    auto externallyReplaceable = [&]() { return CheckedOperations::MayBeReplaced(checker, binding, function); };
     if (graph != nullptr && !binding->Declaration()->IsVarDecl() && !graph->Assigns(binding) &&
         !externallyReplaceable()) {
         return false;
@@ -867,21 +832,11 @@ void FlowTypes::ApplySuspension(Checker *checker, ir::AwaitExpression const *sou
     auto facts = state.SaveFlowFacts();
     auto *function = util::Helpers::GetContainingFunction(source);
     for (auto fact = facts.types.begin(); fact != facts.types.end();) {
-        if (!HasLocalStorage(fact->first) || fact->first->TsType() == nullptr) {
-            fact = facts.types.erase(fact);
-            continue;
-        }
-        auto *replacement = CheckedOperations::ExternalReplacementType(checker, fact->first, function);
-        if (checker->Relation()->IsSubtypeOf(replacement, checker->GlobalNeverType())) {
-            ++fact;
-            continue;
-        }
-        auto *cover = CreateUnionType(checker, {fact->second, replacement});
-        auto *type = TransferredFact(checker, fact->first, fact->second, cover);
-        if (type == nullptr) {
+        auto *binding = fact->first;
+        if (!CanRefineVariable(binding) || binding->TsType() == nullptr ||
+            CheckedOperations::MayBeReplaced(checker, binding, function)) {
             fact = facts.types.erase(fact);
         } else {
-            fact->second = type;
             ++fact;
         }
     }

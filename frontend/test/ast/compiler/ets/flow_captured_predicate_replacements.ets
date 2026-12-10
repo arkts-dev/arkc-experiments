@@ -48,6 +48,17 @@ function savedPredicate(): () => int {
     };
 }
 
+function replacementOfSameType(): () => int {
+    let value: Item | undefined = new Item();
+    return (): int => {
+        if (value === undefined) { return 0; }
+        const previous = /* @@ same_type */value.value;
+        value = new Item();
+        return previous;
+    };
+}
+
 /* @@@ own Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ sibling Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ saved Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ same_type Error Semantic error ESE0010: Value is possibly nullish. */
