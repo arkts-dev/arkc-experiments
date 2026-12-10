@@ -34,7 +34,7 @@ class EventLoop {
     }
 
     static createTimer(callback: Callback, delay: int, repeat: boolean): Timer {
-        return EventLoop.timerTable.createTimer(callback, delay, repeat, 0);
+        return EventLoop.timerTable.createTimer(callback, delay, repeat);
     }
 
     static clearTimer(id: TimerId) {
@@ -130,11 +130,10 @@ class Registry {
 };
 
 class Timer {
-    constructor(callback: Callback, delay: int, repeat: boolean, linkedTimer: long, id: TimerId) {
+    constructor(callback: Callback, delay: int, repeat: boolean, id: TimerId) {
         this.callback = callback;
         this.delay = delay;
         this.repeat = repeat;
-        this.linkedTimer = linkedTimer;
         this.id = id;
         this.startTime = Date.now();
         this.elapsedTime = 0;
@@ -166,14 +165,9 @@ class Timer {
         this.elapsedTime = 0;
     }
 
-    public hasLinkedTimer(): boolean {
-        return this.linkedTimer != 0;
-    }
-
     private callback: Callback;
     private delay: int;
     private repeat: boolean;
-    private linkedTimer: long;
     private id: TimerId;
     private startTime: number;
     private elapsedTime: number;
@@ -187,19 +181,14 @@ class TimerTable {
         this.timers = new Map<TimerId, Timer>();
     }
 
-    public createTimer(callback: Callback, delay: int, repeat: boolean, linkedTimer: long): Timer {
+    public createTimer(callback: Callback, delay: int, repeat: boolean): Timer {
         let timer: Timer | undefined;
         ConcurrencyHelpers.spinlockGuard(this.tableSpinlock, () => {
             let timerId = this.nextFreeId++;
-            timer = new Timer(callback, delay, repeat, linkedTimer, timerId);
+            timer = new Timer(callback, delay, repeat, timerId);
             this.timers.set(timerId, timer!);
         });
         return timer!;
-    }
-
-    public createTimer(callback: Object, delay: int, repeat: boolean, linkedTimer: long): Timer {
-        // @SuppressWarnings("W369037")
-        return this.createTimer(callback as Callback, delay, repeat, linkedTimer);
     }
 
     public findTimer(id: TimerId): Timer | undefined {
@@ -212,13 +201,6 @@ class TimerTable {
 
     public clearTimer(id: TimerId) {
         ConcurrencyHelpers.spinlockGuard(this.tableSpinlock, () => {
-            let timer = this.timers.get(id);
-            if (timer === undefined) {
-                return;
-            }
-            if (timer.hasLinkedTimer() && !CoroutineExtras.workerHasExternalScheduler()) {
-                throw new Error('EventLoop:: Cannot clear interop timer from non-interop worker');
-            }
             this.timers.delete(id);
         });
     }
