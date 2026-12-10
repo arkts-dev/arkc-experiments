@@ -564,15 +564,14 @@ static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker
                                                                          const ArenaVector<ir::TypeNode *> &params,
                                                                          const lexer::SourcePosition &pos)
 {
-    auto &sigParams = signature->GetSignatureInfo()->typeParams;
+    auto const &sigParams = signature->TypeParams();
     auto substitution = Substitution {};
-    auto constraintsSubstitution = Substitution {};
     ArenaVector<Type *> instArgs {checker->Allocator()->Adapter()};
 
     for (size_t ix = 0; ix < params.size(); ++ix) {
         instArgs.push_back(checker::TypeResolver(checker).Resolve(params[ix]));
         if (ix < sigParams.size()) {
-            checker->EmplaceSubstituted(&constraintsSubstitution, sigParams[ix]->AsTypeParameter(), instArgs[ix]);
+            checker->EmplaceSubstituted(&substitution, sigParams[ix]->AsTypeParameter(), instArgs[ix]);
         }
     }
     for (size_t ix = instArgs.size(); ix < sigParams.size(); ++ix) {
@@ -582,9 +581,9 @@ static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker
             break;
         }
 
-        dflt = dflt->Substitute(checker->Relation(), &constraintsSubstitution);
+        dflt = dflt->Substitute(checker->Relation(), &substitution);
         instArgs.push_back(dflt);
-        checker->EmplaceSubstituted(&constraintsSubstitution, typeParam, instArgs[ix]);
+        checker->EmplaceSubstituted(&substitution, typeParam, instArgs[ix]);
     }
     if (sigParams.size() != instArgs.size()) {
         checker->LogError(diagnostic::RTYPE_PARAM_COUNT_MISMATCH, {sigParams.size(), instArgs.size()}, pos);
@@ -593,14 +592,13 @@ static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker
 
     for (size_t ix = 0; ix < sigParams.size(); ix++) {
         if (!IsCompatibleTypeArgument(checker, sigParams[ix]->AsTypeParameter(), instArgs[ix],
-                                      &constraintsSubstitution)) {
+                                      &substitution)) {
             auto *constraintType = sigParams[ix]->AsTypeParameter()->GetConstraintType()->Substitute(
-                checker->Relation(), &constraintsSubstitution);
+                checker->Relation(), &substitution);
             checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {instArgs[ix], constraintType}, pos);
 
             return std::nullopt;
         }
-        checker->EmplaceSubstituted(&substitution, sigParams[ix]->AsTypeParameter(), instArgs[ix]);
     }
     return substitution;
 }
@@ -1371,13 +1369,14 @@ static void InferArguments(Signature const *signature, CallOperands arguments, C
             if (parameter == nullptr) {
                 continue;
             }
+            bool const dependsOnInference = ContainsLocalParameter(parameter, parameters);
             Type *type = nullptr;
             if (argument == nullptr) {
                 type = arguments.ValueAt(checker, i);
             } else {
-                auto *preferred = parameter->Substitute(checker->Relation(), substitution);
+                auto *preferred = dependsOnInference ? parameter->Substitute(checker->Relation(), substitution)
+                                                     : parameter;
                 if (argument->IsObjectExpression()) {
-                    bool const dependsOnInference = ContainsLocalParameter(parameter, parameters);
                     preferred = ObjectLiteralExpectedType(checker, preferred, parameters, *substitution);
                     if (ContainsLocalParameter(preferred, parameters)) {
                         if (!HasKnownObjectLiteralTarget(preferred, parameters)) {
@@ -1389,12 +1388,6 @@ static void InferArguments(Signature const *signature, CallOperands arguments, C
                             preferred = preferred->Substitute(checker->Relation(), literalContext);
                         }
                     }
-                    if (!dependsOnInference) {
-                        argument->SetPreferredType(preferred);
-                        checker->Analyzer().CheckNode(argument);
-                        inferred[i] = true;
-                        continue;
-                    }
                 }
                 argument->SetPreferredType(preferred);
                 auto [checked, deferred] = GetArgumentTypeForInfer(checker, argument);
@@ -1402,6 +1395,10 @@ static void InferArguments(Signature const *signature, CallOperands arguments, C
                     continue;
                 }
                 type = checked;
+            }
+            if (!dependsOnInference) {
+                inferred[i] = true;
+                continue;
             }
             if (!AddCallArgumentConstraint(checker, constraints, signature, parameter, type, argument, i)) {
                 continue;
@@ -1462,18 +1459,22 @@ static bool IsInvalidArgumentAsIdentifier(ir::Identifier const *identifier)
                                                     varbinder::VariableFlags::TYPE_ALIAS);
 }
 
-static bool ValidateCallArity(Checker *checker, Signature const *signature, CallOperands arguments,
-                              lexer::SourcePosition const &pos)
+static bool CheckCallArity(Checker *checker, Signature const *signature, CallOperands arguments,
+                           lexer::SourcePosition const &pos, bool report)
 {
     size_t const argCount = arguments.Size();
     auto const hasRestParameter = signature->HasRestParameter();
 
     if (!hasRestParameter && argCount > 0 && arguments.IsSpreadAt(argCount - 1)) {
-        checker->LogError(diagnostic::ERROR_ARKTS_SPREAD_ONLY_WITH_REST, {}, pos);
+        if (report) {
+            checker->LogError(diagnostic::ERROR_ARKTS_SPREAD_ONLY_WITH_REST, {}, pos);
+        }
         return false;
     }
     if (argCount < signature->MinArgCount() || (argCount > signature->ArgCount() && !hasRestParameter)) {
-        checker->LogError(diagnostic::PARAM_COUNT_MISMATCH, {signature->MinArgCount(), argCount}, pos);
+        if (report) {
+            checker->LogError(diagnostic::PARAM_COUNT_MISMATCH, {signature->MinArgCount(), argCount}, pos);
+        }
         return false;
     }
     return true;
@@ -2408,18 +2409,21 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
                                        sourceArity < std::min<size_t>(sig->MinArgCount(), sig->ArgCount() - 1U))) {
             continue;
         }
+        const auto omitted = trailing != nullptr ? sig->ArgCount() - sourceArity - 1U : 0U;
+        CallOperands callOperands {operands, source.values, source.first, omitted};
+        if (!CheckCallArity(checker, sig, callOperands, pos, reportErrorsWhileChecking)) {
+            if (trailingCall != nullptr && reportErrorsWhileChecking) {
+                return std::nullopt;
+            }
+            continue;
+        }
+        hasArityMatch = true;
+        InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, expr->Range(), reportErrorsWhileChecking);
         std::optional<FlowState> entry;
         if (!reportErrorsWhileChecking) {
             entry.emplace(checker->Analyzer().State().ForkForTrial());
         }
-        InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, expr->Range(), reportErrorsWhileChecking);
-        const auto omitted = trailing != nullptr ? sig->ArgCount() - sourceArity - 1U : 0U;
-        CallOperands callOperands {operands, source.values, source.first, omitted};
-        std::optional<SignatureApplication> match;
-        if (ValidateCallArity(checker, sig, callOperands, pos)) {
-            hasArityMatch = true;
-            match = ValidateOrderSignature(checker, sig, typeArguments, callOperands, expr->Range(), diagnostics);
-        }
+        auto match = ValidateOrderSignature(checker, sig, typeArguments, callOperands, expr->Range(), diagnostics);
         if (match.has_value()) {
             if (IsSignatureAccessible(sig, owner, checker->Relation())) {
                 if (check == CallCheck::SELECT) {
@@ -2648,11 +2652,11 @@ static std::optional<UnionCallApplication> SelectCheckedUnionOverload(Checker *c
     auto *owner = util::Helpers::GetContainingObjectType(call.source);
     for (size_t i = 0; i < signatures.size(); ++i) {
         auto *source = signatures[i];
-        InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, call.source->Range(),
-                                      i + 1U == signatures.size());
-        if (!ValidateCallArity(checker, source, call.operands, call.source->Start())) {
+        bool const reportErrors = i + 1U == signatures.size();
+        if (!CheckCallArity(checker, source, call.operands, call.source->Start(), reportErrors)) {
             continue;
         }
+        InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, call.source->Range(), reportErrors);
         auto substitution = BuildSignatureSubstitution(checker, source, call.typeParams, call.operands,
                                                        call.source->Range(), arguments);
         if (!substitution.has_value()) {
