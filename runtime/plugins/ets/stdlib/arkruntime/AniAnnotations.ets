@@ -13,21 +13,16 @@
  * limitations under the License.
  */
 
+package arkruntime;
 
-package std.annotations;
+export namespace ani {
+    export namespace unsafe {
+        /** Keep managed mode and pass ANI environment and object references as usual. */
+        @Retention("BYTECODE")
+        export @interface Quick {};
 
-/**
- * Defines ani.unsafe
- */
-export namespace ani.unsafe {
-    /**
-     * Defines Quick annotation
-     */
-    @Retention("BYTECODE")
-    export @interface Quick {};
-    /**
-     * Defines Direct annotation
-     */
-    @Retention("BYTECODE")
-    export @interface Direct {};
+        /** Keep managed mode and pass primitive arguments directly, without ANI arguments. */
+        @Retention("BYTECODE")
+        export @interface Direct {};
+    }
 }

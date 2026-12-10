@@ -6,7 +6,7 @@ One can write native code in C/C++ languages in order to use some other native c
 
 ## Rationality
 
-Reduce overhead of Managed-to-Native calling convention transformations in calling Native methods from JIT/AOT code. Currently, we have 3 Native calling modes:
+Reduce overhead of Managed-to-Native calling convention transformations in calling Native methods from JIT/AOT code. Currently, we have 3 Native calling modes (import `ani` explicitly from `arkruntime`):
 1. @ani.unsafe.Direct: no objects allowed (in params (so, no virtual methods) / ret value), no coroutine state switch (managed-native and vice versa)
 2. @ani.unsafe.Quick: objects are allowed, but there is no coroutine state switch
 3. default (no annotation): objects are allowed, coroutine switches to native state (and back to managed after execution of method)

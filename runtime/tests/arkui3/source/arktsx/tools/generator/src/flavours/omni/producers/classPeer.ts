@@ -38,7 +38,7 @@ import {
 import { T, FunctionDeclaration, DD, Md, S, E, Vs, D, std, Ts, LWStatement, LWType, DecoratorKind } from '@idlizer/ost';
 import { GO } from '../../../seed';
 import { produceAlways, receiveAlways, selectDeclaration, SelectorBuilder } from '../../../engine/selector';
-import { NATIVE_TYPES, TYPES } from '../../../shared';
+import { DIRECT_ANNOTATION, NATIVE_TYPES, TYPES } from '../../../shared';
 import { KNOWN_PRIMITIVE_TYPES } from './common';
 import { terminate } from '@idlizer/kit';
 import { GeneratorLibrary } from '../../../library';
@@ -131,7 +131,7 @@ export const classPeerProducer = SelectorBuilder.single<IDLInterface>({
         [],
         T.c(TYPES.pointer),
         undefined,
-        lib.config.generated.useDirect ? [{ kind: DecoratorKind.SimpleAnnotation, name: 'ani.unsafe.Direct' }] : []
+        lib.config.generated.useDirect ? [{ kind: DecoratorKind.SimpleAnnotation, name: DIRECT_ANNOTATION }] : []
       )
     );
     lib.config.generated.native.forEach((desc) => {
@@ -141,7 +141,12 @@ export const classPeerProducer = SelectorBuilder.single<IDLInterface>({
           [],
           T.c(NATIVE_TYPES.nativePointer),
           S.block([S.return(E.cast(E.unary('&', E.v('defaultFinalizer')), T.c(NATIVE_TYPES.nativePointer)))]),
-          [{ kind: DecoratorKind.SimpleAnnotation, name: 'backendTag', value: desc.tag }]
+          [
+            { kind: DecoratorKind.SimpleAnnotation, name: 'backendTag', value: desc.tag },
+            ...(lib.config.generated.useDirect
+              ? [{ kind: DecoratorKind.SimpleAnnotation, name: DIRECT_ANNOTATION } as const]
+              : []),
+          ]
         )
       );
     });

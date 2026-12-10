@@ -1,0 +1,63 @@
+{
+  "arktsx.assembler/lib/generated/framework.ets": {
+    "original": "c66976c120b9081e3ac269ad64141a5c6e5796c36a61636d7b04811d4c3427cf",
+    "adapted": "e0118d7c542d990fe5640129528ee08a2dcd38cd6010b2b6c034588f2c668d91"
+  },
+  "arktsx.audio/lib/generated/framework.ets": {
+    "original": "d981c6276b099a805f294fe1df13752958e0d246f3f535529ee4f70380498a2f",
+    "adapted": "1ecfc0005fa3e129d1c076b48e0b219116f97f92c88dcbe08b174164cdba7f57"
+  },
+  "arktsx.camera/lib/generated/framework.ets": {
+    "original": "08ac699c3871054623c6dd1bae6f2e419c8fc443f68c7d039da9b6ce038b0822",
+    "adapted": "60bba095f876cb420a7fef9672db270508d0ad58a8aee133867995c01baf7056"
+  },
+  "arktsx.compress/lib/generated/framework.ets": {
+    "original": "6181cb3a8f6b2f56bfaaf33cbade401a551f504be775e820afd0819c3e37792d",
+    "adapted": "862b311246a73599874f227100bd1107cce363d81f6a9c689bf512563da98706"
+  },
+  "arktsx.curl/lib/generated/framework.ets": {
+    "original": "83f0a22aa3f7571a78bc2976b9343ac1d2291250f0b71cadee49bfd489452efc",
+    "adapted": "d89343ba56a04286c3e5bfbbbe127855dd58838912fe7f8e336dab51d9c9fed8"
+  },
+  "arktsx.cv/lib/generated/framework.ets": {
+    "original": "0c21127dfcbaf685dfccf0487bd1a058d76cddef6c63d9b141c572494aa1b306",
+    "adapted": "13434669de1e98b578982cccef6f262c2ef64b76027ec0008ad757779be72dc7"
+  },
+  "arktsx.device/lib/generated/framework.ets": {
+    "original": "9ec5dc65ce8e9c45f482975242c29fc60139b552a5c0000e8d2ec092d4279916",
+    "previous": "dd46b408c03c7450f18a38e1660aedbfe807f930a44cb82e226be945ea724650",
+    "adapted": "33678d176c10002d1a1d41daaea86f5d6c750f47cb371e8b3405bc425f885396"
+  },
+  "arktsx.graphics/lib/generated/framework.ets": {
+    "original": "eb9b0564dedbb0dd80b361761580ade835624aa92f8954e85582a080c426d766",
+    "adapted": "38a8c3caa51e9e02bc4339d772732ba6f72ce7f08d61498c8254fcfce14463b8"
+  },
+  "arktsx.haptics/lib/generated/framework.ets": {
+    "original": "83d12f1ba2fd570c2f36cf9e58a098184f4f1afc4c83d58c531519f3bdb43521",
+    "adapted": "e7b2c02f661bad45e599ac80398f713c0e88165d5351135c9d70a023adec343c"
+  },
+  "arktsx.libc/lib/generated/framework.ets": {
+    "original": "a8abf4ca3abd39f290f17d3f3cfdea390ce838f19c9f621877e8ed779bd90ec7",
+    "adapted": "e233b0a35b5d6cd13df20cf986ab2464468d050eed7e049cfee3bc6ab89482a0"
+  },
+  "arktsx.scene/lib/generated/framework.ets": {
+    "original": "7286e1893be77cbe6227bfef6176419680dd3b43722e557c7143f618a5483ca1",
+    "adapted": "e4b3435dd97727f222596f5597f01c6845347b740b42692eef44318f5d5f52c4"
+  },
+  "arktsx.sqlite/lib/generated/framework.ets": {
+    "original": "7ba7d569218d1bb8a76ee3afa7bacca98dcaf44b1d1c4f6e14cafc85afd675ff",
+    "adapted": "e70a7d305a8d01b46b13c82fcb3532fd19c72ea1717f35747723e0c2e0045df4"
+  },
+  "arktsx.video-codec-gav1/lib/generated/framework.ets": {
+    "original": "c0ae33c8e326ea38ad93f0742771b45314cbc9355334a0c2529f62c4ea6e7954",
+    "adapted": "ff8c6c0ec178476e7800bed6236ddf73f78dcd1a69f82261968a991b98895115"
+  },
+  "arktsx.video/lib/generated/framework.ets": {
+    "original": "36771606a24d9c87f37fd1cd5c66a5823e79d0dab51fed04bc05a5d56ca5596c",
+    "adapted": "a9bd2a857d3375c27df45518dc35e4d01e7350bb24aecfa17bea49b28fa92196"
+  },
+  "arktsx.webview/lib/generated/framework.ets": {
+    "original": "63a2eceb097f2b51f817f71112b57de6a87b3063c2a8cd8671f8dcd67802b269",
+    "adapted": "a76ee5af6a303808fd6ad8875c6f23bab65ac4d1f24228d870e9e95f2c5e82c0"
+  }
+}

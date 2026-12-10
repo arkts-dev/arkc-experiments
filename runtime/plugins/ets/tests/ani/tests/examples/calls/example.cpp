@@ -15,6 +15,7 @@
 
 #include "ani.h"
 #include "ani_gtest.h"
+#include "plugins/ets/runtime/ani/ani_converters.h"
 
 namespace ark::ets::ani::testing {
 
@@ -24,6 +25,17 @@ public:
     static constexpr const char *MODULE_NAME = "example";
     // CC-OFFNXT(G.FMT.10-CPP) project code style
     static constexpr const char *TEST_CLASS_DESCRIPTOR = "example.Test";
+
+    std::vector<ani_option> GetExtraAniOptions() override
+    {
+        const char *mode = std::getenv("ANI_EXAMPLE_STACKLESS");
+        const char *coroutineOption = mode != nullptr && std::string_view(mode) == "1"
+                                          ? "--ext:coroutine-impl=stackless"
+                                          : "--ext:coroutine-impl=stackful";
+        return {{"--ext:compiler-enable-jit=false", nullptr},
+                {"--ext:compiler-enable-osr=false", nullptr},
+                {coroutineOption, nullptr}};
+    }
 };
 
 // NOLINTBEGIN(readability-magic-numbers)
@@ -89,6 +101,10 @@ TEST_F(ExampleTest, CallNativeQuickFunction)
 
     ani_class klass {};
     ASSERT_EQ(env_->FindClass(TEST_CLASS_DESCRIPTOR, &klass), ANI_OK);
+    ani_static_method method {};
+    ASSERT_EQ(env_->Class_FindStaticMethod(klass, METHOD_NAME, SIGNATURE, &method), ANI_OK);
+    ASSERT_TRUE(ToInternalMethod(method)->IsFastNative());
+    ASSERT_FALSE(ToInternalMethod(method)->IsCriticalNative());
     ani_native_function fn {METHOD_NAME, SIGNATURE, reinterpret_cast<void *>(QuickFunction)};
     ASSERT_EQ(env_->Class_BindStaticNativeMethods(klass, &fn, 1), ANI_OK);
 
@@ -136,6 +152,10 @@ TEST_F(ExampleTest, CallNativeDirectFunction)
 
     ani_class cls {};
     ASSERT_EQ(env_->FindClass(TEST_CLASS_DESCRIPTOR, &cls), ANI_OK);
+    ani_static_method method {};
+    ASSERT_EQ(env_->Class_FindStaticMethod(cls, METHOD_NAME, SIGNATURE, &method), ANI_OK);
+    ASSERT_TRUE(ToInternalMethod(method)->IsCriticalNative());
+    ASSERT_FALSE(ToInternalMethod(method)->IsFastNative());
     ani_native_function fn {METHOD_NAME, SIGNATURE, reinterpret_cast<void *>(DirectFunction)};
     ASSERT_EQ(env_->Class_BindStaticNativeMethods(cls, &fn, 1), ANI_OK);
 

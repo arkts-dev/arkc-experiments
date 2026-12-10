@@ -220,6 +220,43 @@ const runCommand = require('node:vm').runInNewContext(
     subprocess.run(['node', '-e', probe, body], check=True)
     return str(path.relative_to(sdk))
 
+def adapt_pinned_ani_bindings(package, source, dest):
+    """Migrate only the immutable 0.4.13 bootstrap inputs, never generated source."""
+    if VERSION != '0.4.13':
+        return
+    patches = pathlib.Path(__file__).resolve().parent / 'patches'
+    inventory = json.loads((patches / 'arkui3-0.4.13-ani-bindings.json').read_text())
+    entry = inventory.get(package + '/lib/generated/framework.ets')
+    if entry is None:
+        return
+    original = source / 'framework.ets'
+    binding = dest / 'framework.ets'
+    if digest(original) != entry['original']:
+        raise RuntimeError('Unexpected pinned ANI binding: ' + str(original))
+    if not binding.exists():
+        return  # A locally generated module may have a different layout.
+    actual = digest(binding)
+    if actual == entry['adapted']:
+        return
+    if actual not in (entry['original'], entry.get('previous')):
+        return  # Locally regenerated source belongs to the generator, not this adapter.
+    if package == 'arktsx.device' and actual == entry['original']:
+        # The checked-in device IDLs use [ForceContext] and the native definitions
+        # use KOALA_INTEROP_CTX. Apply the fixed diff only to the exact archive member.
+        patch = patches / 'arkui3-0.4.13-device-force-context.patch'
+        text = subprocess.run(['patch', '--batch', '--forward', '--fuzz=0', '--silent', '--reject-file=-',
+                               '--output=-', str(original), str(patch)], check=True, stdout=subprocess.PIPE).stdout
+        if hashlib.sha256(text).hexdigest() != entry['previous']:
+            raise RuntimeError('Unexpected pinned device ForceContext patch result')
+    else:
+        text = binding.read_bytes()
+    text = text.replace(b'\nimport { registerNativeModuleLibraryName,',
+                        b'\nimport { ani } from "arkruntime";\nimport { registerNativeModuleLibraryName,', 1)
+    if hashlib.sha256(text).hexdigest() != entry['adapted']:
+        raise RuntimeError('Unexpected patched ANI binding: ' + str(binding))
+    binding.write_bytes(text)
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--clean',action='store_true',help='Re-extract the cached archive and reassemble the development SDK')
@@ -288,19 +325,8 @@ def main():
                 if not str(dest.resolve()).startswith(str(BASE)+'/'): raise RuntimeError('Foreign generated source link')
                 dest.unlink()
             if not dest.exists(): shutil.copytree(gen,dest)
+            adapt_pinned_ani_bindings(name, gen, dest)
             generated.append(str(dest.relative_to(REPO)))
-    # The bundled SDK predates the source IDL fix for Promise-resolving methods.
-    # Regenerate their native-call annotation from the corrected source contract.
-    framework=REPO/'arktsx/device/lib/generated/framework.ets'
-    if framework.exists():
-        managed=framework.read_text()
-        for name in ['Location_StopLocationUpdates','Location_UnblockWaitForLocation','Nfc_StopTagReading','Nfc_UnblockWaitForTag','Sensor_StopSensor','Sensor_UnblockWaitForSensorEvent']:
-            old='  @ani.unsafe.Direct\n  static native _'+name+'('
-            if old in managed:
-                managed=managed.replace(old,'  static native _'+name+'(')
-            elif '  static native _'+name+'(' not in managed:
-                raise RuntimeError('Missing device binding: '+name)
-        framework.write_text(managed)
     rc=REPO/'.apmrc'
     desired='cache: '+str(BASE/'arkts-cache')+'\nregistry: https://nexus.cn.bz-openlab.ru:10443/repository/arkts-npm/\n'
     if rc.exists() and rc.read_text()!=desired: raise RuntimeError('Existing .apmrc differs; preserve and reconcile it')

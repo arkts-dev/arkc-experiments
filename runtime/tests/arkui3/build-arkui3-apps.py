@@ -98,6 +98,11 @@ def prepare_sdk_source_compatibility(env,out):
              'b84d53bdafab7356f65e45166e55aa8aed972dcda7112ab839fbde7b294b6877',
              '0200339a589bc08fb9936cad22681b0a8c2650efc550a05aa0b08c2472da294f'),
         ]),
+        ('interop', 'src/arkts/InteropNativeModule.ts', [
+            ('koalaui-interop-ani-annotations.patch',
+             'fdbe38295be0b0944c22bb67733c23776e6ff25dec8aa413c77e7bcfaaee8b95',
+             '9f85b7ab2d530068f375ec11f5467216f7bd15f2ddd5cd3e0a7ab50fe7e12a7e'),
+        ]),
         ('runtime', 'src/common/Observable.ets', [
             ('koalaui-runtime-collect-result.patch',
              'cf4d896953c32b82afed8239422e64395bcca2d99f508b21cf8bfbc76221e064',

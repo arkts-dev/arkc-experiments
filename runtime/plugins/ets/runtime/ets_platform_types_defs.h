@@ -58,8 +58,8 @@
     AN("Larkruntime/annotation/NamedFunctionObject;", arkruntimeAnnotationNamedFunctionObject)                       \
     AN("Larkruntime/annotation/AsyncFunctionObject;", arkruntimeAnnotationAsyncFunctionObject)                       \
     /* ANI */                                                                                                         \
-    AN("Lstd/annotations/ani/unsafe/Quick;", annotationsAniUnsafeQuick)                                               \
-    AN("Lstd/annotations/ani/unsafe/Direct;", annotationsAniUnsafeDirect)                                             \
+    AN("Larkruntime/ani/unsafe/Quick;", arkruntimeAniUnsafeQuick)                                                    \
+    AN("Larkruntime/ani/unsafe/Direct;", arkruntimeAniUnsafeDirect)                                                  \
     /* Runtime linkage */                                                                                             \
     TP("Larkruntime/Linker;", coreRuntimeLinker)                                                                     \
     TP("Larkruntime/BootLinker;", coreBootRuntimeLinker)                                                             \

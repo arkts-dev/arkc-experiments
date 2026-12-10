@@ -16,6 +16,7 @@
 import { std } from '@idlizer/ost';
 
 export const OUT_TYPE_NAME = 'Out';
+export const DIRECT_ANNOTATION = 'ani.unsafe.Direct';
 
 export const ARKTSX_TYPES = {
   OutI8: 'arktsx.utils.OutI8',

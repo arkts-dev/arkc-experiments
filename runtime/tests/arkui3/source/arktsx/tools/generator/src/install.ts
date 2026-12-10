@@ -28,7 +28,7 @@ import {
 import { moduleLike, legacy, IdlizerAppInstallFile } from '@idlizer/kit';
 import { join } from 'node:path';
 import { Language } from '@idlizer/core';
-import { makeKnownImports, makeKnownReferences } from './shared';
+import { DIRECT_ANNOTATION, makeKnownImports, makeKnownReferences } from './shared';
 import { force } from './utils';
 
 class MapArkTsTypes extends IdentityTransformer {
@@ -105,6 +105,19 @@ export function print(outDir: string, declarations: LWDeclaration[], packages: S
     let text = '';
     text += importPrinter.getOutput().join('\n');
 
+    // Annotations are not type references and do not participate in moduleLike's import discovery.
+    // All generated Direct declarations are native methods of the native module class.
+    if (
+      module.body.some(
+        (declaration) =>
+          declaration.kind === LWKind.ClassDeclaration &&
+          declaration.methods.some((method) =>
+            method.annotations.some((annotation) => annotation.name === DIRECT_ANNOTATION)
+          )
+      )
+    ) {
+      text += '\nimport { ani } from "arkruntime";';
+    }
     text += '\n\n';
     module.body.forEach((declaration) => {
       declaration = new MapArkTsTypes().goDeclaration(declaration);
@@ -185,6 +198,9 @@ export function printNative(
         args.push(E.type(declaration.returnType));
       }
       suffix += declaration.parameters.length.toFixed(0);
+      if (declaration.annotations.some((annotation) => annotation.name === DIRECT_ANNOTATION)) {
+        suffix = '_DIRECT' + suffix;
+      }
       text += processNPrintCXX([
         {
           kind: LWKind.TopLevelExpression,

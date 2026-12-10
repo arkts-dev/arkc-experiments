@@ -16,6 +16,8 @@
 file_name: ani_test_example_calls
 ---*/
 
+import { ani } from "arkruntime";
+
 class Test {
     constructor(a: double, b: double) {
         this.a = a;

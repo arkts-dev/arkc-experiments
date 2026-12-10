@@ -16,6 +16,8 @@
 file_name: ani_test_frame_iterator
 ---*/
 
+import { ani } from "arkruntime";
+
 class Test {
     public native genericMethod(a: int, b: long, c: boolean): boolean;
     public static native staticMethod(a: int, b: long, c: boolean): boolean;

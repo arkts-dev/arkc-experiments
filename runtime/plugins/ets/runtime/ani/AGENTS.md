@@ -40,7 +40,7 @@ The assembly code calls into C++ hooks defined in `ani_helpers.cpp` to manage th
 - **Object End Hooks**: `EtsNapiObjEnd` / `EtsNapiObjEndVerify` (specialized for object returns).
 
 ## Fast Native Annotations
-To further optimize performance, ANI supports special annotations that reduce the overhead of native calls by bypassing certain runtime state transitions or frame management.
+To further optimize performance, ANI supports special annotations that reduce the overhead of native calls by bypassing certain runtime state transitions or frame management. Import them explicitly using `import { ani } from "arkruntime";`.
 
 - **`@ani.unsafe.Direct`**:
   - **Constraints**: No objects allowed in parameters or return values.
@@ -49,7 +49,7 @@ To further optimize performance, ANI supports special annotations that reduce th
   - **Capabilities**: Objects are allowed.
   - **Optimization**: Skips the coroutine state switch but still performs necessary frame management to handle object references safely.
 
-These annotations are particularly useful for high-frequency, low-latency native operations where the full overhead of a standard ANI call is not justified.
+These annotations are particularly useful for high-frequency, low-latency native operations where the full overhead of a standard ANI call is not justified. Rebuild the boot library and all dependent ABC files when migrating to these declarations; the VM no longer recognizes the old descriptors.
 
 ## Testing Commands
 To run tests for the ANI module, ensure you are in the project's build output directory (e.g., `static_core/out/`).

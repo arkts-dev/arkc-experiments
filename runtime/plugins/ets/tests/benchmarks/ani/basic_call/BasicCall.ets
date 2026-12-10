@@ -17,7 +17,7 @@
  * @State
  * @Tags ani, native
  */
-import { loadLibrary } from "arkruntime";
+import { ani, loadLibrary } from "arkruntime";
 
 class BasicCall {
     static {

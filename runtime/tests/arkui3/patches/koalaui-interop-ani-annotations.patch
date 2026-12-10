@@ -1,0 +1,10 @@
+--- a/src/arkts/InteropNativeModule.ts
++++ b/src/arkts/InteropNativeModule.ts
+@@ -13,6 +13,7 @@
+  * limitations under the License.
+ */
+ 
++import { ani } from "arkruntime";
+ import { KPointer, KUint8ArrayPtr, KLong, KInt, KSerializerBuffer, KBoolean, KStringPtr } from './InteropTypes';
+ import { callCallback } from './callback'
+ import { loadNativeModuleLibrary } from './loadLibraries'

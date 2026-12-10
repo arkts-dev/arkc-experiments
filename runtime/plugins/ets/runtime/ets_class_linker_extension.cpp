@@ -65,10 +65,9 @@ static AniMethodType GetAniMethodType(Method *method)
     mda.EnumerateAnnotations([&pf, &napiType](panda_file::File::EntityId annId) {
         panda_file::AnnotationDataAccessor ada(pf, annId);
         auto className = pf.GetStringData(ada.GetClassId()).data;
-        if (utf::IsEqual(className, utf::CStringAsMutf8(EtsPlatformTypes::DESCRIPTOR_annotationsAniUnsafeQuick))) {
+        if (utf::IsEqual(className, utf::CStringAsMutf8(EtsPlatformTypes::DESCRIPTOR_arkruntimeAniUnsafeQuick))) {
             napiType = AniMethodType::FAST;
-        } else if (utf::IsEqual(className,
-                                utf::CStringAsMutf8(EtsPlatformTypes::DESCRIPTOR_annotationsAniUnsafeDirect))) {
+        } else if (utf::IsEqual(className, utf::CStringAsMutf8(EtsPlatformTypes::DESCRIPTOR_arkruntimeAniUnsafeDirect))) {
             napiType = AniMethodType::CRITICAL;
         }
     });

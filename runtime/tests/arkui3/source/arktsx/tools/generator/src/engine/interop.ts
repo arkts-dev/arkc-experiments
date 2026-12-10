@@ -41,6 +41,7 @@ import {
 } from '@idlizer/ost';
 import { GeneratorLibrary } from '../library';
 import { GO } from '../seed';
+import { DIRECT_ANNOTATION } from '../shared';
 import { Selector } from './selector';
 import { guessNativeModuleFunctionName } from '../configuration/naming';
 import { logger } from '@idlizer/kit';
@@ -251,7 +252,7 @@ export function generateInteropBridge(
   if (directMethod) {
     nativeModule.annotations.push({
       kind: DecoratorKind.SimpleAnnotation,
-      name: 'ani.unsafe.Direct',
+      name: DIRECT_ANNOTATION,
     });
   }
   const nativeBridgeFunctions = nativeFunctionsDesc
@@ -263,7 +264,7 @@ export function generateInteropBridge(
           ? [
               {
                 kind: DecoratorKind.SimpleAnnotation,
-                name: 'ani.unsafe.Direct',
+                name: DIRECT_ANNOTATION,
               } as const,
             ]
           : []),

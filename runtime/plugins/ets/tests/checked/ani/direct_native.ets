@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { loadLibrary } from "arkruntime";
+import { ani, loadLibrary } from "arkruntime";
 
 export class NativeModule {
     static {
