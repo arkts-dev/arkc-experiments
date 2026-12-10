@@ -145,8 +145,6 @@ void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested)
                                 : missed);
 }
 
-using ConditionFacts = std::map<varbinder::Variable const *, Type *>;
-
 // A written arm with no value in the declared input domain still receives
 // ordinary name and member checking. Never cannot supply a receiver for it.
 static Type *DiagnosticBindingType(Checker *checker, varbinder::Variable const *variable, Type *selected)
@@ -156,8 +154,26 @@ static Type *DiagnosticBindingType(Checker *checker, varbinder::Variable const *
                : selected;
 }
 
-static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression const *expression, bool value)
+static Type *LocalTypeBound(Checker *checker, varbinder::Variable const *variable, Type *type)
 {
+    auto *relation = checker->Relation();
+    return type != nullptr && !ContainsTypeError(type) && !relation->IsSubtypeOf(variable->TsType(), type) &&
+                   !relation->IsSubtypeOf(type, checker->GlobalNeverType()) &&
+                   relation->IsSubtypeOf(type, variable->TsType())
+               ? type
+               : nullptr;
+}
+
+std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBounds(Checker *checker,
+                                                                                   ir::Expression const *expression,
+                                                                                   bool value)
+{
+    std::vector<std::pair<varbinder::Variable const *, Type *>> bounds;
+    auto add = [&](varbinder::Variable const *variable, Type *type) {
+        if (auto *bound = LocalTypeBound(checker, variable, type); bound != nullptr) {
+            bounds.emplace_back(variable, bound);
+        }
+    };
     auto *operand = expression;
     Type *target = nullptr;
     if (expression->IsBinaryExpression()) {
@@ -170,22 +186,24 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression con
                 return {};
             }
         } else {
-            bool strict = op == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
-                          op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
-            bool negate = op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
-                          op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
             if (!binary->IsEquality()) {
                 return {};
             }
-            ConditionFacts facts;
-            auto add = [&](ir::Expression const *arg, Type *tested) {
-                if (auto compared = GetComparedOperand(arg, tested)) {
-                    facts.emplace(compared->variable, compared->Narrow(checker, tested, strict, value != negate));
-                }
-            };
-            add(binary->Left(), const_cast<Type *>(binary->Right()->TsType()));
-            add(binary->Right(), const_cast<Type *>(binary->Left()->TsType()));
-            return facts;
+            bool const strict =
+                op == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
+            bool const negate =
+                op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
+            auto *leftType = const_cast<Type *>(binary->Left()->TsType());
+            auto *rightType = const_cast<Type *>(binary->Right()->TsType());
+            auto left = GetComparedOperand(binary->Left(), rightType);
+            auto right = GetComparedOperand(binary->Right(), leftType);
+            if (left.has_value()) {
+                add(left->variable, left->Narrow(checker, rightType, strict, value != negate));
+            }
+            if (right.has_value() && (!left.has_value() || right->variable != left->variable)) {
+                add(right->variable, right->Narrow(checker, leftType, strict, value != negate));
+            }
+            return bounds;
         }
     }
     auto *variable = GetRefinableVariable(operand);
@@ -196,30 +214,7 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression con
     auto *selected = target == nullptr ? NarrowByTruthiness(checker, source, value)
                      : value ? NarrowByInstanceof(checker, source, target, false)
                              : ExcludeInstanceof(checker, source, target);
-    return selected == nullptr ? ConditionFacts {} : ConditionFacts {{variable, selected}};
-}
-
-static Type *LocalTypeBound(Checker *checker, varbinder::Variable const *variable, Type *type)
-{
-    auto *relation = checker->Relation();
-    return type != nullptr && !ContainsTypeError(type) &&
-                   !relation->IsSubtypeOf(variable->TsType(), type) &&
-                   !relation->IsSubtypeOf(type, checker->GlobalNeverType()) &&
-                   relation->IsSubtypeOf(type, variable->TsType())
-               ? type
-               : nullptr;
-}
-
-std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBounds(
-    Checker *checker, ir::Expression const *expression, bool value)
-{
-    std::vector<std::pair<varbinder::Variable const *, Type *>> bounds;
-    auto types = ComputeConditionFacts(checker, expression, value);
-    for (auto [variable, type] : types) {
-        if (auto *bound = LocalTypeBound(checker, variable, type); bound != nullptr) {
-            bounds.emplace_back(variable, bound);
-        }
-    }
+    add(variable, selected);
     return bounds;
 }
 
@@ -594,7 +589,7 @@ public:
         return checker_->Relation()->IsSubtypeOf(cover, prior) ? cover : current;
     }
 
-    Type *Refine(bool declaredInputs, Type *readType = nullptr)
+    Type *Refine(FlowFacts const &input, FlowFacts *output, bool declaredInputs, Type *readType = nullptr)
     {
         auto feasible = Observations();
         if (!declaredInputs) {
@@ -607,7 +602,6 @@ public:
             return nullptr;
         }
         auto values = diagram_.ForcedValues(feasible, nextAtom_);
-        auto &state = checker_->Analyzer().State();
         auto *readBinding = read_ == nullptr ? nullptr : read_->Variable();
         // An observation about a replaceable value applies to this read only.
         // Other facts derived along the way are local to the query.
@@ -621,13 +615,13 @@ public:
             if (declaredInputs) {
                 return variable->TsType();
             }
-            return variable == readBinding && readType != nullptr ? readType : state.GetSmartCast(variable);
+            return variable == readBinding && readType != nullptr ? readType : input.GetType(checker_, variable);
         };
         auto publish = [&](auto *variable, Type *type) {
             if (read_ != nullptr || declaredInputs) {
                 local.insert_or_assign(variable, type);
             } else {
-                state.RefineByPredicate(variable, type);
+                output->Refine(checker_, variable, type);
             }
         };
         // Copies query the origin's refinement lazily. Materializing a separate
@@ -661,8 +655,8 @@ public:
         RefineComparisons(get, publish, values);
         if (declaredInputs) {
             for (auto [variable, type] : local) {
-                state.RemoveSmartCast(Canonical(variable));
-                state.RefineByPredicate(variable, type);
+                output->types.erase(Canonical(variable));
+                output->Refine(checker_, variable, type);
             }
         }
         auto result = local.find(readBinding);
@@ -1422,11 +1416,11 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
         // Alias implications are valid in this counterfactual declared domain,
         // but prefix observations and prefix-specific type covers are not inputs.
         state.facts_.conditions.push_back({expression, value});
-        inference.Refine(true);
+        inference.Refine(state.facts_, &state.facts_, true);
     }
 }
 
-void ApplyConditionObservations(Checker *checker, Span<ConditionObservation const> observations)
+void RefineConditions(Checker *checker, FlowFacts &facts, Span<ConditionObservation const> observations)
 {
     if (observations.Empty()) {
         return;
@@ -1436,7 +1430,7 @@ void ApplyConditionObservations(Checker *checker, Span<ConditionObservation cons
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
     StableConditions inference(checker, *state.conditionInputs_);
-    auto &conditions = state.facts_.conditions;
+    auto &conditions = facts.conditions;
     auto const previousCount = conditions.size();
     bool hasObservation = false;
     for (auto const &observation : observations) {
@@ -1451,7 +1445,7 @@ void ApplyConditionObservations(Checker *checker, Span<ConditionObservation cons
         for (auto const &condition : Span<ConditionObservation const>(conditions.data(), previousCount)) {
             inference.Observe(condition.expression, condition.value);
         }
-        inference.Refine(false);
+        inference.Refine(facts, &facts, false);
     }
 }
 
@@ -1490,7 +1484,7 @@ Type *FlowState::GetSmartCast(ir::Expression const *read) const
             observed |= inference.Observe(condition.expression, condition.value);
         }
     }
-    auto *selected = observed ? inference.Refine(false, type) : nullptr;
+    auto *selected = observed ? inference.Refine(facts_, nullptr, false, type) : nullptr;
     return selected == nullptr ? type : selected;
 }
 

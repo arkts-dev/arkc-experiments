@@ -103,6 +103,7 @@ public:
         Type const *storedType {nullptr};
 
         varbinder::Variable const *WrittenVariable() const;
+        bool MayWrite(varbinder::Variable const *binding) const;
     };
 
     ControlFlowGraph(Checker *checker, ir::AstNode const *root);

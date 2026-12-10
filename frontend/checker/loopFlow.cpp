@@ -93,17 +93,17 @@ bool LoopFlow::Enter(FlowOperation operation) const
         }
     }
     auto transfer = FlowTypes::Transfer(checker_, *graph, *header, loop_, std::move(exits), std::move(entry));
-    if (operation == FlowOperation::LOOP_BODY && !transfer.facts.reachable) {
+    if (operation == FlowOperation::LOOP_BODY && !transfer.reachable) {
         return false;
     }
     if (operation == FlowOperation::LOOP_EXIT) {
-        auto &types = transfer.facts.types;
+        auto &types = transfer.types;
         for (auto fact = types.begin(); fact != types.end();) {
             auto *scope = fact->first->GetScope();
             fact = scope != nullptr && ir::IsInSubtree(scope->Node(), &loop_) ? types.erase(fact) : std::next(fact);
         }
     }
-    state.ApplyTransfer(std::move(transfer));
+    state.RestoreFlowFacts(std::move(transfer));
     return state.HasNormalContinuation();
 }
 

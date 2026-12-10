@@ -60,8 +60,8 @@ public:
                                                    ControlFlowGraph::BranchFilter const &possible = {});
     static bool IsReadGuardedBy(Checker *checker, ir::Expression const *read, ConditionObservation const &guard);
     static ControlFlowGraph const *BoundBody(Checker *checker, ir::ScriptFunction const *function);
-    static FlowTransfer TransferExpression(Checker *checker, ir::Expression const *expression, FlowFacts entry,
-                                           ir::Expression const *operand = nullptr);
+    static FlowFacts TransferExpression(Checker *checker, ir::Expression const *expression, FlowFacts entry,
+                                        ir::Expression const *operand = nullptr);
     static Type *ExternalReplacementType(Checker *checker, varbinder::Variable const *variable,
                                          ir::ScriptFunction const *function);
 
@@ -72,7 +72,7 @@ private:
     static CheckedOperations *FunctionFrame(Checker *checker, ir::ScriptFunction const *function);
     friend class LoopFlow;
     friend class SemanticAnalyzer;
-    friend class FlowState;
+    friend struct FlowFacts;
     friend class FlowTypes;
     friend class FlowConditions;
     friend class StableConditions;
@@ -89,7 +89,7 @@ private:
         ControlFlowGraph::Evaluation range;
         bool continues;
 
-        FlowTransfer Transfer(Checker *checker, ir::AstNode const *source, FlowFacts facts) const;
+        FlowFacts Transfer(Checker *checker, ir::AstNode const *source, FlowFacts facts) const;
     };
     using Records = std::unordered_map<ir::AstNode const *, Effect>;
     class Preparation;

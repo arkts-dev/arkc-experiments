@@ -193,13 +193,11 @@ TEST_F(ControlFlowTest, SuspensionTransfersItsArgumentsOnceBeforeResuming)
                 input.types = {{value, checker->GlobalUndefinedType()}, {other, checker->GlobalObjectType()}};
                 auto output = checker::FlowTypes::Transfer(checker, graph, graph.Entry(), *node, {graph.NormalExit()},
                                                            std::move(input));
-                EXPECT_TRUE(output.facts.reachable);
-                auto typeAtExit = [&](varbinder::Variable const *variable) {
-                    auto found = output.facts.types.find(variable);
-                    return found == output.facts.types.end() ? variable->TsType() : found->second;
-                };
-                EXPECT_TRUE(checker->Relation()->IsIdenticalTo(typeAtExit(value), checker->GlobalObjectType()));
-                EXPECT_TRUE(checker->Relation()->IsIdenticalTo(typeAtExit(other), checker->GlobalUndefinedType()));
+                EXPECT_TRUE(output.reachable);
+                EXPECT_TRUE(
+                    checker->Relation()->IsIdenticalTo(output.GetType(checker, value), checker->GlobalObjectType()));
+                EXPECT_TRUE(
+                    checker->Relation()->IsIdenticalTo(output.GetType(checker, other), checker->GlobalUndefinedType()));
                 ++awaits;
             });
             EXPECT_EQ(awaits, 1U);

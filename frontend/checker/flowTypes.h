@@ -67,11 +67,11 @@ private:
 // bound. Runtime equality requires separate evidence.
 class FlowTypes final {
 public:
-    static FlowTransfer Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
-                                 ir::AstNode const &scope, std::vector<FlowPoint> exits, FlowFacts facts);
-    static std::vector<FlowTransfer> TransferEach(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
-                                                  ir::AstNode const &scope, std::vector<FlowPoint> const &exits,
-                                                  FlowFacts const &facts);
+    static FlowFacts Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
+                              ir::AstNode const &scope, std::vector<FlowPoint> exits, FlowFacts facts);
+    static std::vector<FlowFacts> TransferEach(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
+                                               ir::AstNode const &scope, std::vector<FlowPoint> const &exits,
+                                               FlowFacts const &facts);
     static bool MayReplaceLocal(Checker *checker, ir::Expression const *expression,
                                  varbinder::Variable const *binding, ControlFlowGraph const *graph = nullptr);
     static void ApplySuspension(Checker *checker, ir::AwaitExpression const *source);
@@ -87,7 +87,7 @@ private:
     static FlowTypes CheckedRegion(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
                                    ir::AstNode const &scope, std::vector<FlowPoint> const &exits);
     static void Project(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, ir::AstNode const &scope,
-                        std::vector<FlowPoint> const &exits, FlowFacts facts, Span<FlowTransfer> results);
+                        std::vector<FlowPoint> const &exits, FlowFacts facts, Span<FlowFacts> results);
     Type *At(FlowPoint point, varbinder::Variable const *variable) const;
     void ReachingTypes(Span<FlowPoint const> points, varbinder::Variable const *variable, Span<Type *> types) const;
     void PublishCover(FlowFacts &facts, varbinder::Variable const *variable, Type *cover) const;

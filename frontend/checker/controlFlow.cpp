@@ -1192,6 +1192,13 @@ varbinder::Variable const *ControlFlowGraph::Node::WrittenVariable() const
     return nullptr;
 }
 
+bool ControlFlowGraph::Node::MayWrite(varbinder::Variable const *binding) const
+{
+    ES2PANDA_ASSERT(binding != nullptr);
+    auto *written = WrittenVariable();
+    return written == binding || (written == nullptr && operation == FlowOperation::UNKNOWN_WRITE);
+}
+
 ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root)
     : nodes_ {{FlowOperation::NONE, nullptr, {}}, {FlowOperation::NONE, nullptr, {}}},
       function_(root != nullptr ? util::Helpers::GetContainingFunction(root) : nullptr),
@@ -1534,7 +1541,7 @@ std::vector<FlowPoint> ControlFlowGraph::ReachingStores(ir::AstNode const *read,
             stores.push_back(point);
             return node.operation == FlowOperation::WRITE;
         }
-        if (preserved != nullptr && written == preserved) {
+        if (node.MayWrite(variable) || (preserved != nullptr && node.MayWrite(preserved))) {
             return false;
         }
         if (possible &&
@@ -1558,7 +1565,7 @@ bool ControlFlowGraph::IsReadGuardedBy(ir::AstNode const *read, varbinder::Varia
         if (node.source == condition && node.operation == selected) {
             return true;
         }
-        if (node.WrittenVariable() == variable) {
+        if (node.MayWrite(variable)) {
             return false;
         }
         return std::nullopt;
@@ -1569,16 +1576,12 @@ bool ControlFlowGraph::ReadsSameValue(ir::Expression const *left, ir::Expression
 {
     auto *binding = left->Variable();
     ES2PANDA_ASSERT(CanRefineVariable(binding) && binding == right->Variable());
-    auto replaces = [binding](Node const &node) {
-        auto *written = node.WrittenVariable();
-        return written == binding || (written == nullptr && node.operation == FlowOperation::UNKNOWN_WRITE);
-    };
     auto observes = [&](ir::Expression const *later, ir::Expression const *earlier) {
         return BeforeRead(later, [&](FlowPoint, Node const &node) -> std::optional<bool> {
             if (node.source == earlier && node.operation == FlowOperation::READ) {
                 return true;
             }
-            if (replaces(node)) {
+            if (node.MayWrite(binding)) {
                 return false;
             }
             return std::nullopt;
@@ -1611,7 +1614,7 @@ bool ControlFlowGraph::ReadsSameValue(ir::Expression const *left, ir::Expression
             if (!after[point]) {
                 return true;
             }
-            if (replaces(node)) {
+            if (node.MayWrite(binding)) {
                 return false;
             }
             return point == entry_ ? std::optional<bool> {true} : std::nullopt;

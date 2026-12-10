@@ -140,15 +140,15 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
         return;
     }
     auto transfer = [&](FlowPoint point, std::vector<size_t> &output) {
-        auto *written = nodes[point].WrittenVariable();
-        bool const suspended = nodes[point].operation == FlowOperation::SUSPEND;
-        if (written != nullptr || suspended) {
+        auto const &node = nodes[point];
+        bool const suspended = node.operation == FlowOperation::SUSPEND;
+        if (node.WrittenVariable() != nullptr || node.operation == FlowOperation::UNKNOWN_WRITE || suspended) {
             auto changed = [&](varbinder::Variable const *variable) {
-                return variable == written ||
+                return node.MayWrite(variable) ||
                        (suspended && (variable->TsType() == nullptr ||
-                                      !checker->Relation()->IsSubtypeOf(
-                                          CheckedOperations::ExternalReplacementType(checker, variable, graph.Function()),
-                                          checker->GlobalNeverType())));
+                                      !checker->Relation()->IsSubtypeOf(CheckedOperations::ExternalReplacementType(
+                                                                            checker, variable, graph.Function()),
+                                                                        checker->GlobalNeverType())));
             };
             output.erase(std::remove_if(output.begin(), output.end(),
                                         [&](auto observation) {
@@ -286,16 +286,7 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
 {
     auto kind = node.operation;
     if (kind == FlowOperation::CONDITION_TRUE || kind == FlowOperation::CONDITION_FALSE) {
-        auto *expression = node.source->AsExpression();
-        // A combined Boolean outcome records an observation. Its constituent
-        // tests already contribute their type effects on the evaluated paths.
-        if (ReadBinding(expression) != nullptr ||
-            (expression->IsBinaryExpression() &&
-             (expression->AsBinaryExpression()->IsEquality() ||
-              expression->AsBinaryExpression()->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF))) {
-            return GetConditionTypeBounds(checker, expression, kind == FlowOperation::CONDITION_TRUE);
-        }
-        return {};
+        return GetConditionTypeBounds(checker, node.source->AsExpression(), kind == FlowOperation::CONDITION_TRUE);
     }
     if (kind != FlowOperation::NON_NULLISH && kind != FlowOperation::NULLISH && kind != FlowOperation::TYPE_CAST) {
         return {};
@@ -539,14 +530,16 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
         if (auto *written = nodes[point].WrittenVariable(); written != nullptr && input != written) {
             needsQuery_.insert(written);
         }
-        if (nodes[point].operation == FlowOperation::SUSPEND) {
-            auto *function = graph_.Function();
+        bool const suspends = nodes[point].operation == FlowOperation::SUSPEND;
+        bool const unknownWrite =
+            nodes[point].operation == FlowOperation::UNKNOWN_WRITE && nodes[point].WrittenVariable() == nullptr;
+        if (suspends || unknownWrite) {
             for (auto const &[variable, type] : entryTypes_) {
                 (void)type;
                 if (HasLocalStorage(variable) && variable->TsType() != nullptr &&
-                    !checker_->Relation()->IsSubtypeOf(
-                        CheckedOperations::ExternalReplacementType(checker_, variable, function),
-                        checker_->GlobalNeverType())) {
+                    (unknownWrite || !checker_->Relation()->IsSubtypeOf(CheckedOperations::ExternalReplacementType(
+                                                                            checker_, variable, graph_.Function()),
+                                                                        checker_->GlobalNeverType()))) {
                     needsQuery_.insert(variable);
                 }
             }
@@ -645,7 +638,7 @@ void FlowTypes::ReachingTypes(Span<FlowPoint const> points, varbinder::Variable 
                 join(demands[i], CheckedOperations::ExternalReplacementType(checker_, binding, graph_.Function()),
                      bound);
             }
-            if (node.WrittenVariable() != binding) {
+            if (!node.MayWrite(binding)) {
                 demands[demand(predecessor, binding)].uses.emplace_back(i, bound);
                 continue;
             }
@@ -715,25 +708,25 @@ FlowTypes FlowTypes::CheckedRegion(Checker *checker, ControlFlowGraph const &gra
     return FlowTypes(checker, graph, entry, nullptr, scope, exits, std::move(edges), std::move(points));
 }
 
-FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
-                                 ir::AstNode const &scope, std::vector<FlowPoint> exits, FlowFacts facts)
+FlowFacts FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
+                              ir::AstNode const &scope, std::vector<FlowPoint> exits, FlowFacts facts)
 {
-    FlowTransfer result {FlowFacts::Unreachable(), {}};
-    Project(checker, graph, entry, scope, exits, std::move(facts), Span<FlowTransfer>(&result, 1));
+    auto result = FlowFacts::Unreachable();
+    Project(checker, graph, entry, scope, exits, std::move(facts), Span<FlowFacts>(&result, 1));
     return result;
 }
 
-std::vector<FlowTransfer> FlowTypes::TransferEach(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
-                                                   ir::AstNode const &scope, std::vector<FlowPoint> const &exits,
-                                                   FlowFacts const &facts)
+std::vector<FlowFacts> FlowTypes::TransferEach(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
+                                               ir::AstNode const &scope, std::vector<FlowPoint> const &exits,
+                                               FlowFacts const &facts)
 {
-    std::vector<FlowTransfer> results(exits.size(), {FlowFacts::Unreachable(), {}});
-    Project(checker, graph, entry, scope, exits, facts, Span<FlowTransfer>(results));
+    std::vector<FlowFacts> results(exits.size(), FlowFacts::Unreachable());
+    Project(checker, graph, entry, scope, exits, facts, Span<FlowFacts>(results));
     return results;
 }
 
 void FlowTypes::Project(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, ir::AstNode const &scope,
-                        std::vector<FlowPoint> const &exits, FlowFacts facts, Span<FlowTransfer> results)
+                        std::vector<FlowPoint> const &exits, FlowFacts facts, Span<FlowFacts> results)
 {
     if (!facts.reachable || exits.empty()) {
         return;
@@ -747,7 +740,7 @@ void FlowTypes::Project(Checker *checker, ControlFlowGraph const &graph, FlowPoi
             reached.push_back(exits[i]);
             if (separate) {
                 indices.push_back(i);
-                results[i].facts = facts;
+                results[i] = facts;
             }
         }
     }
@@ -757,7 +750,7 @@ void FlowTypes::Project(Checker *checker, ControlFlowGraph const &graph, FlowPoi
     values.KeepPathsTo(reached, !separate);
     values.CollectOperations(facts);
     if (!separate) {
-        results[0].facts = std::move(facts);
+        results[0] = std::move(facts);
     }
     std::vector<Type *> covers(reached.size());
     for (auto *variable : values.needsQuery_) {
@@ -767,17 +760,19 @@ void FlowTypes::Project(Checker *checker, ControlFlowGraph const &graph, FlowPoi
         values.ReachingTypes(Span<FlowPoint const>(reached), variable, Span<Type *>(covers));
         if (separate) {
             for (size_t i = 0; i < indices.size(); ++i) {
-                values.PublishCover(results[indices[i]].facts, variable, covers[i]);
+                values.PublishCover(results[indices[i]], variable, covers[i]);
             }
         } else {
-            values.PublishCover(results[0].facts, variable, CreateUnionType(checker, Span<Type *const>(covers)));
+            values.PublishCover(results[0], variable, CreateUnionType(checker, Span<Type *const>(covers)));
         }
     }
     FlowConditions conditions(checker, graph, entry, &values);
-    auto addGuards = [&](FlowTransfer &result, std::vector<FlowPoint> const &points) {
+    auto addGuards = [&](FlowFacts &result, std::vector<FlowPoint> const &points) {
+        std::vector<ConditionObservation> guards;
         for (auto *guard : conditions.CommonAt(points)) {
-            result.guards.push_back({guard->expression, guard->value});
+            guards.push_back({guard->expression, guard->value});
         }
+        RefineConditions(checker, result, Span<ConditionObservation const>(guards));
     };
     if (separate) {
         for (size_t i = 0; i < indices.size(); ++i) {
@@ -855,8 +850,7 @@ bool FlowTypes::MayReplaceLocal(Checker *checker, ir::Expression const *expressi
     auto const &nodes = graph->Nodes();
     for (auto point : values.points_) {
         auto const &node = nodes[point];
-        if (node.WrittenVariable() == binding ||
-            (node.operation == FlowOperation::UNKNOWN_WRITE && node.WrittenVariable() == nullptr)) {
+        if (node.MayWrite(binding)) {
             return true;
         }
         suspends |= node.operation == FlowOperation::SUSPEND;

@@ -77,7 +77,7 @@ static bool NeedsStructuredEntry(ir::AstNode const *root, ir::AstNode const *nod
     return false;
 }
 
-FlowTransfer CheckedOperations::Effect::Transfer(Checker *checker, ir::AstNode const *source, FlowFacts facts) const
+FlowFacts CheckedOperations::Effect::Transfer(Checker *checker, ir::AstNode const *source, FlowFacts facts) const
 {
     std::vector<FlowPoint> exits {range.exit};
     if (range.otherExit.has_value()) {
@@ -350,7 +350,7 @@ bool CheckedOperations::Preparation::Check(size_t index)
             observations.push_back({observation->expression, observation->value});
         }
     }
-    ApplyConditionObservations(checker_, Span<ConditionObservation const>(observations));
+    RefineConditions(checker_, state.facts_, Span<ConditionObservation const>(observations));
     ScopeContext scope(checker_, ir::EnclosingScope(operation.source));
     Type *type;
     auto *iteration = IterationFor(operation.source);
@@ -775,8 +775,8 @@ ControlFlowGraph const &CheckedOperations::BoundGraph()
     return *boundGraph_;
 }
 
-FlowTransfer CheckedOperations::TransferExpression(Checker *checker, ir::Expression const *expression, FlowFacts entry,
-                                                   ir::Expression const *operand)
+FlowFacts CheckedOperations::TransferExpression(Checker *checker, ir::Expression const *expression, FlowFacts entry,
+                                                ir::Expression const *operand)
 {
     auto const *graph = BoundBody(checker, util::Helpers::GetContainingFunction(expression));
     std::optional<ControlFlowGraph> detached;
@@ -826,14 +826,6 @@ ControlFlowGraph const *CheckedOperations::BoundBody(Checker *checker, ir::Scrip
     return frame != nullptr ? &frame->BoundGraph() : nullptr;
 }
 
-static bool WritesBinding(ir::AstNode const *node, varbinder::Variable const *variable)
-{
-    return variable != nullptr && node->IsAnyChild([&](auto *child) {
-        return child->IsIdentifier() && child->AsIdentifier()->Variable() == variable &&
-               ir::IsBindingWrite(child->AsIdentifier());
-    });
-}
-
 CheckedOperations *CheckedOperations::ReadFrame(Checker *checker, ir::Expression const *read)
 {
     auto *variable = read->Variable();
@@ -858,8 +850,12 @@ bool CheckedOperations::IsReadGuardedBy(Checker *checker, ir::Expression const *
         // A captured immutable binding can be tested inside this closure.
         frame = FunctionFrame(checker, util::Helpers::GetContainingFunction(read));
     }
-    return frame != nullptr && !WritesBinding(guard.expression, variable) &&
-           frame->BoundGraph().IsReadGuardedBy(read, variable, guard.expression, guard.value);
+    if (frame == nullptr) {
+        return false;
+    }
+    auto const &graph = frame->BoundGraph();
+    return !FlowTypes::MayReplaceLocal(checker, guard.expression, variable, &graph) &&
+           graph.IsReadGuardedBy(read, variable, guard.expression, guard.value);
 }
 
 std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
@@ -872,7 +868,8 @@ std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
         // immutable initializer still supplies this activation's value.
         if (binding == read->Variable()) {
             if (auto *initializer = StableInitializer(checker, binding);
-                initializer != nullptr && !WritesBinding(initializer, preserved)) {
+                initializer != nullptr &&
+                (preserved == nullptr || !FlowTypes::MayReplaceLocal(checker, initializer, preserved))) {
                 return {{initializer, {}}};
             }
         }
@@ -911,8 +908,8 @@ std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
         // Conversion can change truthiness (for example by rounding to zero).
         // A source predicate survives only a value-preserving store. Future or
         // untyped loop stores supply no evidence about the completed conversion.
-        if (value == nullptr || value->TsType() == nullptr || WritesBinding(value, preserved) ||
-            ContainsTypeError(value->TsType()) ||
+        if (value == nullptr || value->TsType() == nullptr || ContainsTypeError(value->TsType()) ||
+            (preserved != nullptr && FlowTypes::MayReplaceLocal(checker, value, preserved, &graph)) ||
             !checker->Relation()->IsSubtypeOf(checker->MaybeBoxType(value->TsType()),
                                               checker->MaybeBoxType(binding->TsType()))) {
             return {};
@@ -1060,7 +1057,7 @@ std::optional<Type *> CheckedOperations::ApplyCheckedOperation(ir::AstNode *node
     auto const &effect = found->second;
     auto &state = checker_->Analyzer().State();
     if (effect.continues) {
-        state.ApplyTransfer(effect.Transfer(checker_, node, state.SaveFlowFacts()));
+        state.RestoreFlowFacts(effect.Transfer(checker_, node, state.SaveFlowFacts()));
     } else {
         state.EndPath();
     }

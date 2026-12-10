@@ -41,7 +41,7 @@ Type *GetLiteralSwitchMissBound(Checker *checker, ir::SwitchStatement const *sta
 varbinder::Variable const *SwitchSubject(ir::Expression const *value);
 void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested);
 
-void ApplyConditionObservations(Checker *checker, Span<ConditionObservation const> observations);
+void RefineConditions(Checker *checker, FlowFacts &facts, Span<ConditionObservation const> observations);
 // Complete a checked predicate once in its execution context. Later graph and
 // lowering consumers read the expression's evidence without consulting live flow.
 void RecordConditionValue(Checker *checker, ir::Expression *expression);

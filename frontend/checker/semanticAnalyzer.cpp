@@ -4112,13 +4112,13 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
             return nullptr;
         }
         auto next = CheckedOperations::TransferExpression(checker, expr, entry, branch);
-        if (!next.facts.reachable) {
+        if (!next.reachable) {
             state.RestoreFlowFacts(diagnosticFacts);
             ApplyDiagnosticConditionRefinements(checker, expr->Test(), whenTrue);
             analyzer.CheckUnreachable(branch);
             return nullptr;
         }
-        state.ApplyTransfer(std::move(next));
+        state.RestoreFlowFacts(std::move(next));
         Type *type = analyzer.CheckNode(branch);
         return state.HasNormalContinuation() ? type : nullptr;
     };
@@ -4127,8 +4127,8 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
     Type *consequentType = visit(consequent, true);
     Type *alternateType = visit(alternate, false);
     auto flow = CheckedOperations::TransferExpression(checker, expr, std::move(entry));
-    if (flow.facts.reachable) {
-        state.ApplyTransfer(std::move(flow));
+    if (flow.reachable) {
+        state.RestoreFlowFacts(std::move(flow));
     } else {
         diagnosticFacts.reachable = false;
         state.RestoreFlowFacts(std::move(diagnosticFacts));
@@ -5957,8 +5957,8 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
     return nullptr;
 }
 
-static FlowTransfer TransferStatement(Checker *checker, ir::Statement const *statement, ir::AstNode const *source,
-                                      ir::AstNode const *destination, FlowOperation operation, FlowFacts entry)
+static FlowFacts TransferStatement(Checker *checker, ir::Statement const *statement, ir::AstNode const *source,
+                                   ir::AstNode const *destination, FlowOperation operation, FlowFacts entry)
 {
     auto entryPoint = [source](ControlFlowGraph const &graph) -> std::optional<FlowPoint> {
         if (source->IsExpression()) {
@@ -5990,12 +5990,12 @@ static void ContinueAfterStatement(Checker *checker, ir::Statement const *statem
 {
     auto transfer = TransferStatement(checker, statement, statement, statement, FlowOperation::STATEMENT_EXIT,
                                       std::move(entry));
-    auto &types = transfer.facts.types;
+    auto &types = transfer.types;
     for (auto fact = types.begin(); fact != types.end();) {
         auto *scope = fact->first->GetScope();
         fact = scope != nullptr && ir::IsInSubtree(scope->Node(), statement) ? types.erase(fact) : std::next(fact);
     }
-    checker->Analyzer().State().ApplyTransfer(std::move(transfer));
+    checker->Analyzer().State().RestoreFlowFacts(std::move(transfer));
 }
 
 checker::Type *NodeChecker::Check(ir::IfStatement *st)
@@ -6011,8 +6011,8 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
             return;
         }
         auto input = TransferStatement(checker, st, st->Test(), arm, FlowOperation::STATEMENT, entry);
-        if (input.facts.reachable) {
-            state.ApplyTransfer(std::move(input));
+        if (input.reachable) {
+            state.RestoreFlowFacts(std::move(input));
             analyzer.CheckNode(arm);
             return;
         }
@@ -6023,8 +6023,8 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
     visit(st->Consequent(), true);
     visit(st->Alternate(), false);
     auto output = TransferStatement(checker, st, st, st, FlowOperation::STATEMENT_EXIT, std::move(entry));
-    if (output.facts.reachable) {
-        state.ApplyTransfer(std::move(output));
+    if (output.reachable) {
+        state.RestoreFlowFacts(std::move(output));
     } else {
         diagnosticFacts.reachable = false;
         state.RestoreFlowFacts(std::move(diagnosticFacts));
@@ -6284,7 +6284,7 @@ static bool CasesCoverFiniteType(Checker *checker, ir::SwitchStatement *statemen
     return !covered.empty() && checker->Relation()->IsSubtypeOf(remaining, CreateUnionType(checker, std::move(covered)));
 }
 
-static std::unordered_map<ir::SwitchCaseStatement const *, std::vector<FlowTransfer>> SwitchEntries(
+static std::unordered_map<ir::SwitchCaseStatement const *, std::vector<FlowFacts>> SwitchEntries(
     Checker *checker, ir::SwitchStatement const *statement, FlowFacts const &input)
 {
     if (!input.reachable) {
@@ -6315,9 +6315,9 @@ static std::unordered_map<ir::SwitchCaseStatement const *, std::vector<FlowTrans
         }
     }
     auto outputs = FlowTypes::TransferEach(checker, *graph, *entry, *statement, exits, input);
-    std::unordered_map<ir::SwitchCaseStatement const *, std::vector<FlowTransfer>> entries;
+    std::unordered_map<ir::SwitchCaseStatement const *, std::vector<FlowFacts>> entries;
     for (size_t i = 0; i < outputs.size(); ++i) {
-        if (outputs[i].facts.reachable) {
+        if (outputs[i].reachable) {
             entries[clauses[i]].push_back(std::move(outputs[i]));
         }
     }
@@ -6390,7 +6390,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
             // A case receives its checked dispatch paths and any normal
             // completion of the preceding case body.
             for (auto &transferred : found->second) {
-                state.JoinTransfer(std::move(transferred));
+                state.JoinFacts(std::move(transferred));
             }
         } else if (!state.HasNormalContinuation()) {
             state.RestoreFlowFacts(FlowFacts::Unreachable());
@@ -6419,7 +6419,7 @@ checker::Type *NodeChecker::Check(ir::ThrowStatement *st)
     return nullptr;
 }
 
-static void KeepHandlerScope(varbinder::Scope const *scope, FlowTransfer &transfer)
+static void KeepHandlerScope(varbinder::Scope const *scope, FlowFacts &transfer)
 {
     auto outOfScope = [scope](auto const &fact) {
         for (auto *owner = scope; owner != nullptr; owner = owner->Parent()) {
@@ -6429,7 +6429,7 @@ static void KeepHandlerScope(varbinder::Scope const *scope, FlowTransfer &transf
         }
         return true;
     };
-    auto &types = transfer.facts.types;
+    auto &types = transfer.types;
     for (auto fact = types.begin(); fact != types.end();) {
         fact = outOfScope(*fact) ? types.erase(fact) : std::next(fact);
     }
@@ -6446,7 +6446,7 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
     // A catch may observe any completed prefix of the try, not its normal exit.
     // Conversely the continuation must include the normal try exit itself.
     checker->Analyzer().CheckNode(st->Block());
-    FlowTransfer catchEntry {FlowFacts::Unreachable(), {}};
+    auto catchEntry = FlowFacts::Unreachable();
     if (!st->CatchClauses().empty()) {
         catchEntry = TransferStatement(checker, st, st->Block(), st, FlowOperation::CATCH_DISPATCH, entry);
         KeepHandlerScope(scope, catchEntry);
@@ -6464,18 +6464,18 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
             exceptions.emplace_back(clauseType);
         }
         defaultCatchFound = catchClause->IsDefaultCatchClause();
-        if (!catchEntry.facts.reachable) {
+        if (!catchEntry.reachable) {
             checker->Analyzer().CheckUnreachable(catchClause);
             continue;
         }
-        state.ApplyTransfer(catchEntry);
+        state.RestoreFlowFacts(catchEntry);
         checker->Analyzer().CheckNode(catchClause);
     }
 
     if (st->HasFinalizer()) {
         auto incoming = TransferStatement(checker, st, st, st->FinallyBlock(), FlowOperation::FINALLY_ENTRY, entry);
         KeepHandlerScope(scope, incoming);
-        state.ApplyTransfer(std::move(incoming));
+        state.RestoreFlowFacts(std::move(incoming));
         if (state.HasNormalContinuation()) {
             checker->Analyzer().CheckNode(st->FinallyBlock());
         } else {

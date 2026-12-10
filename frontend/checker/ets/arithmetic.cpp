@@ -946,7 +946,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
 
     bool const leftCompletes = state.HasNormalContinuation();
     std::optional<bool> takeRight;
-    FlowTransfer rightEntry {FlowFacts::Unreachable(), {}};
+    auto rightEntry = FlowFacts::Unreachable();
     if (shortCircuit) {
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             if (Relation()->IsDisjointFromNullish(leftType)) {
@@ -974,7 +974,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
             right->SetPreferredType(preferred);
         }
     }
-    if (shortCircuit && !rightEntry.facts.reachable) {
+    if (shortCircuit && !rightEntry.reachable) {
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             auto *variable = left->IsIdentifier() ? left->AsIdentifier()->Variable() : nullptr;
             if (HasLocalStorage(variable) && variable->TsType() != nullptr) {
@@ -985,7 +985,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
             ApplyDiagnosticConditionRefinements(this, left, operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND);
         }
         Analyzer().CheckUnreachable(right);
-        state.ApplyTransfer(CheckedOperations::TransferExpression(this, expr, std::move(entry)));
+        state.RestoreFlowFacts(CheckedOperations::TransferExpression(this, expr, std::move(entry)));
         if (!leftCompletes) {
             return {GlobalNeverType(), GlobalNeverType()};
         }
@@ -996,14 +996,14 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         return {leftType, leftType};
     }
     if (shortCircuit) {
-        state.ApplyTransfer(std::move(rightEntry));
+        state.RestoreFlowFacts(std::move(rightEntry));
     }
     Type *rightType = Analyzer().CheckNode(right);
     if (shortCircuit) {
         if (!state.HasNormalContinuation()) {
             rightType = GlobalNeverType();
         }
-        state.ApplyTransfer(CheckedOperations::TransferExpression(this, expr, std::move(entry)));
+        state.RestoreFlowFacts(CheckedOperations::TransferExpression(this, expr, std::move(entry)));
     }
 
     if (rightType == nullptr) {

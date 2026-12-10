@@ -36,36 +36,40 @@ void FlowState::SetSmartCast(varbinder::Variable const *const variable, checker:
     }
 }
 
-void FlowState::RefineByPredicate(varbinder::Variable const *variable, Type *type)
+void FlowFacts::Refine(Checker *checker, varbinder::Variable const *variable, Type *type)
 {
     ES2PANDA_ASSERT(variable != nullptr);
     if (type == nullptr) {
         return;
     }
-    auto *binding = GetRefinementOrigin(parent_, variable);
+    auto *binding = GetRefinementOrigin(checker, variable);
     if (!HasLocalStorage(binding)) {
         return;
     }
     if (binding->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) &&
-        !CheckedOperations::AllWritesPreserveType(parent_, binding, type)) {
+        !CheckedOperations::AllWritesPreserveType(checker, binding, type)) {
         return;
     }
     // Facts retain immutable set expressions. Normalization belongs to a read;
     // recording membership need not prove a distinct normal form first.
     if (binding->TsType() == type) {
-        facts_.types.erase(binding);
+        types.erase(binding);
     } else {
-        facts_.types.insert_or_assign(binding, type);
+        types.insert_or_assign(binding, type);
     }
 }
 
-void FlowState::JoinTransfer(FlowTransfer transfer)
+void FlowState::RefineByPredicate(varbinder::Variable const *variable, Type *type)
 {
-    if (!transfer.facts.reachable) {
+    facts_.Refine(parent_, variable, type);
+}
+
+void FlowState::JoinFacts(FlowFacts facts)
+{
+    if (!facts.reachable) {
         return;
     }
-    auto other = std::move(facts_);
-    ApplyTransfer(std::move(transfer));
+    auto other = std::exchange(facts_, std::move(facts));
     if (!other.reachable) {
         return;
     }
@@ -95,22 +99,18 @@ void FlowState::JoinTransfer(FlowTransfer transfer)
     }
 }
 
-checker::Type *FlowState::GetSmartCast(varbinder::Variable const *variable) const noexcept
+Type *FlowFacts::GetType(Checker *checker, varbinder::Variable const *variable) const noexcept
 {
-    if (facts_.types.empty()) {
+    if (types.empty()) {
         return nullptr;
     }
-    auto const it = facts_.types.find(GetRefinementOrigin(parent_, variable));
-    return it == facts_.types.end() ? nullptr : it->second;
+    auto const it = types.find(GetRefinementOrigin(checker, variable));
+    return it == types.end() ? nullptr : it->second;
 }
 
-void FlowState::ApplyTransfer(FlowTransfer transfer)
+Type *FlowState::GetSmartCast(varbinder::Variable const *variable) const noexcept
 {
-    ES2PANDA_ASSERT(&parent_->Analyzer().State() == this);
-    RestoreFlowFacts(std::move(transfer.facts));
-    // LEGACY saved Boolean aliases still use the observation solver. Direct
-    // predicate bounds were already applied to the values on this path.
-    ApplyConditionObservations(parent_, Span<ConditionObservation const>(transfer.guards));
+    return facts_.GetType(parent_, variable);
 }
 
 }  // namespace ark::es2panda::checker

@@ -62,17 +62,15 @@ struct FlowFacts final {
         return {{}, {}, false};
     }
 
+    Type *GetType(Checker *checker, varbinder::Variable const *variable) const noexcept;
+    void Refine(Checker *checker, varbinder::Variable const *variable, Type *type);
+
     Types types;
     // Only predicates of stable source values may enter this path environment.
     std::vector<ConditionObservation> conditions;
     // A snapshot can carry bindings for diagnostic-only checking even when
     // there is no executable normal predecessor.
     bool reachable {true};
-};
-
-struct FlowTransfer final {
-    FlowFacts facts;
-    std::vector<ConditionObservation> guards;
 };
 
 using AssignedVariables = std::unordered_set<varbinder::Variable const *>;
@@ -112,8 +110,7 @@ public:
     {
         facts_ = std::move(facts);
     }
-    void ApplyTransfer(FlowTransfer transfer);
-    void JoinTransfer(FlowTransfer transfer);
+    void JoinFacts(FlowFacts facts);
 
     bool HasNormalContinuation() const noexcept
     {
@@ -133,7 +130,7 @@ private:
     FlowFacts facts_;
     mutable std::shared_ptr<ConditionInputs> conditionInputs_;
     friend varbinder::Variable const *GetRefinementOrigin(Checker *checker, varbinder::Variable const *variable);
-    friend void ApplyConditionObservations(Checker *checker, Span<ConditionObservation const> observations);
+    friend void RefineConditions(Checker *checker, FlowFacts &facts, Span<ConditionObservation const> observations);
     friend void RecordConditionValue(Checker *checker, ir::Expression *expression);
     friend void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
     bool diagnosticOnly_ {false};
