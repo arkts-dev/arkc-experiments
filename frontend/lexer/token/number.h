@@ -202,6 +202,17 @@ public:
             num_);
     }
 
+    template <typename Floating>
+    bool IntegerFitsFloating() const
+    {
+        static_assert(std::is_floating_point_v<Floating>);
+        ES2PANDA_ASSERT(IsInteger());
+        const auto integer = GetValue<int64_t>();
+        const auto floating = static_cast<Floating>(integer);
+        constexpr auto signedLimit = static_cast<Floating>(0x1p63);
+        return floating < signedLimit && static_cast<int64_t>(floating) == integer;
+    }
+
     int8_t GetByte() const
     {
         return GetValue<int8_t>();

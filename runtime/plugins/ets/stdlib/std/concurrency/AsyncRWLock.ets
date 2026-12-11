@@ -125,7 +125,8 @@ class State {
      * @throws { RangeError } If the reader count would overflow the maximum allowed value
      */
     public static PrepareReadLock(state: long): long {
-        return State.IncReaders(state) | (State.HasWriteLock(state) ? 0 : State.READ_LOCKED);
+        const flag: long = State.HasWriteLock(state) ? 0 : State.READ_LOCKED;
+        return State.IncReaders(state) | flag;
     }
 
     /**
@@ -151,7 +152,8 @@ class State {
      * @throws { RangeError } If the writer count would overflow the maximum allowed value
      */
     public static PrepareWriteLock(state: long): long {
-        return State.IncWriters(state) | (State.HasReadLock(state) ? 0 : State.WRITE_LOCKED);
+        const flag: long = State.HasReadLock(state) ? 0 : State.WRITE_LOCKED;
+        return State.IncWriters(state) | flag;
     }
 
     /**

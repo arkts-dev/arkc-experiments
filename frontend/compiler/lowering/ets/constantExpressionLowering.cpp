@@ -1261,14 +1261,18 @@ static bool TryCastNumber(lexer::Number &number, ir::PrimitiveKind dst)
             // Keep the original floating-point literal kind. An unsuffixed real literal
             // must stay 'double', while an 'f'-suffixed literal must stay 'float'.
             // The checker applies regular assignment/widening rules afterwards.
-            converted = (!EXPLICIT && number.IsReal()) || TryCastInteger<double>(number);
+            converted = EXPLICIT ? TryCastInteger<double>(number)
+                                 : number.IsReal() ||
+                                       (number.IntegerFitsFloating<double>() && TryCastInteger<double>(number));
             break;
         case ir::PrimitiveKind::FLOAT:
             // Do not narrow a real literal to 'float' during constant-expression lowering:
             // `3.14` must remain `double` so the checker can report the CTE for
             // `double -> float`, while `3.14f` already has the correct type. Explicit
             // `as float` is different: it must perform the conversion.
-            converted = (!EXPLICIT && number.IsReal()) || TryCastInteger<float>(number);
+            converted = EXPLICIT ? TryCastInteger<float>(number)
+                                 : number.IsReal() ||
+                                       (number.IntegerFitsFloating<float>() && TryCastInteger<float>(number));
             break;
         case ir::PrimitiveKind::LONG:
             converted = TryCastInteger<int64_t>(number);

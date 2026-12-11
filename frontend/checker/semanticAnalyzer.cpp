@@ -1730,10 +1730,6 @@ static Type *GetAppropriatePreferredType(Type *originalType, std::function<bool(
         originalType = targetType;
     }
 
-    if (originalType->IsTypeParameter()) {
-        return GetAppropriatePreferredType(originalType->AsTypeParameter()->GetConstraintType(), predicate);
-    }
-
     if (predicate(originalType)) {
         return originalType;
     }
@@ -4032,48 +4028,6 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     return expr->TsType();
 }
 
-// Conditional value conversion applies only to concrete numeric operands.
-// A declared numeric upper bound is not permission to discard a symbolic binder.
-static bool IsNumericType(Checker *checker, Type *type)
-{
-    ES2PANDA_ASSERT(!type->IsNeverType());
-    return checker->MaybeUnboxType(type)->HasTypeFlag(TypeFlag::NUMERIC);
-}
-
-static Type *BiggerNumericType(Checker *checker, Type *t1, Type *t2)
-{
-    ES2PANDA_ASSERT(IsNumericType(checker, t1));
-    ES2PANDA_ASSERT(IsNumericType(checker, t2));
-
-    auto *rel = checker->Relation();
-
-    if (rel->IsSubtypeOf(t1, checker->GlobalDoubleBuiltinType()) ||
-        rel->IsSubtypeOf(t2, checker->GlobalDoubleBuiltinType())) {
-        return checker->GlobalDoubleBuiltinType();
-    }
-    if (rel->IsSubtypeOf(t1, checker->GlobalFloatBuiltinType()) ||
-        rel->IsSubtypeOf(t2, checker->GlobalFloatBuiltinType())) {
-        return checker->GlobalFloatBuiltinType();
-    }
-    if (rel->IsSubtypeOf(t1, checker->GlobalLongBuiltinType()) ||
-        rel->IsSubtypeOf(t2, checker->GlobalLongBuiltinType())) {
-        return checker->GlobalLongBuiltinType();
-    }
-    if (rel->IsSubtypeOf(t1, checker->GlobalIntBuiltinType()) ||
-        rel->IsSubtypeOf(t2, checker->GlobalIntBuiltinType())) {
-        return checker->GlobalIntBuiltinType();
-    }
-    if (rel->IsSubtypeOf(t1, checker->GlobalShortBuiltinType()) ||
-        rel->IsSubtypeOf(t2, checker->GlobalShortBuiltinType())) {
-        return checker->GlobalShortBuiltinType();
-    }
-    if (rel->IsSubtypeOf(t1, checker->GlobalByteBuiltinType()) ||
-        rel->IsSubtypeOf(t2, checker->GlobalByteBuiltinType())) {
-        return checker->GlobalByteBuiltinType();
-    }
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::Type *NodeChecker::Check(ir::ChainExpression *chain)
 {
     auto *expression = chain->GetExpression();
@@ -4163,22 +4117,15 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
         return expr->SetTsType(type == nullptr ? checker->GlobalNeverType() : checker->GetNormalizedType(type));
     }
 
-    if (checker->IsTypeIdenticalTo(consequentType, alternateType)) {
-        expr->SetTsType(consequentType);
-    } else {
-        Type *consequentTypeUnderly =
-            consequentType->IsNumericEnumType() ? consequentType->AsEnumType()->Underlying() : consequentType;
-        Type *alternateTypeUnderly =
-            alternateType->IsNumericEnumType() ? alternateType->AsEnumType()->Underlying() : alternateType;
-        if (IsNumericType(GetChecker(), consequentTypeUnderly) && IsNumericType(GetChecker(), alternateTypeUnderly)) {
-            expr->SetTsType(BiggerNumericType(GetChecker(), consequentTypeUnderly, alternateTypeUnderly));
-        } else {
-            expr->SetTsType(
-                checker->GetNormalizedType(checker::CreateUnionType(checker, {consequentType, alternateType})));
-        }
+    auto *expected = expr->PreferredType();
+    auto *relation = checker->Relation();
+    if (expected != nullptr && checker->MaybeUnboxType(expected)->HasTypeFlag(TypeFlag::NUMERIC) &&
+        relation->IsAssignableTo(consequentType, expected) && relation->IsAssignableTo(alternateType, expected)) {
+        return expr->SetTsType(expected);
     }
 
-    return expr->TsType();
+    return expr->SetTsType(
+        checker->GetNormalizedType(checker::CreateUnionType(checker, {consequentType, alternateType})));
 }
 
 static bool HasGenericTypeParams(const checker::Type *type)
@@ -5491,6 +5438,14 @@ static Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *expr, 
                    checker->Relation()->IsIdenticalTo(tp, checker->Relation()->GetConversionBound(tp));
         });
         preferredType != nullptr && CheckIfLiteralValueIsAppropriate(checker, preferredType, expr)) {
+        auto *numeric = checker->MaybeUnboxType(preferredType);
+        auto const &number = expr->Number();
+        if (number.IsInteger() &&
+            ((numeric->IsDoubleType() && !number.IntegerFitsFloating<double>()) ||
+             (numeric->IsFloatType() && !number.IntegerFitsFloating<float>()))) {
+            checker->LogError(diagnostic::CONSTANT_VALUE_OUT_OF_RANGE, {}, expr->Start());
+            return checker->GlobalTypeError();
+        }
         type = preferredType;
     } else if (expr->Number().IsDouble()) {
         type = checker->GlobalDoubleBuiltinType();
@@ -6744,6 +6699,10 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
 
     auto *castExpr = expr->Expr();
     castExpr->SetPreferredType(targetType);
+    if (castExpr->IsNumberLiteral() && targetType->IsTypeParameter()) {
+        // Check the literal against the erased carrier of the explicit assertion.
+        castExpr->SetPreferredType(const_cast<Type *>(checker->Relation()->GetConversionBound(targetType)));
+    }
 
     auto const sourceType = checker->Analyzer().CheckNode(castExpr);
     FORWARD_TYPE_ERROR(checker, sourceType, expr);

@@ -2788,7 +2788,7 @@ static std::optional<SignatureApplication> ValidateOrderSignature(Checker *check
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam)
 {
     if (argument->IsArrowFunctionExpression()) {
-        auto *context = checker->GetMemberLookupType(paramType);
+        auto *context = paramType->IsTypeParameter() ? paramType : checker->GetMemberLookupType(paramType);
         if (checker->IsCheckingSource() && argument->TsType() != nullptr && argument->PreferredType() != context) {
             DiscardExpressionTrial(checker, argument);
         }

@@ -667,7 +667,7 @@ function testTypedUArrayIncludesOneParamWithAbnormalNum(): number {
   }
 
   //with large Number
-  let large_number: FixedArray<number> = [Long.MIN_VALUE, 0x7FFFFFFFFFFFFFFF];
+  let large_number: FixedArray<number> = [Long.toDouble(Long.MIN_VALUE), Long.toDouble(Long.MAX_VALUE)];
   let convertedValues: FixedArray<number> = [0, 0];
   typedUArray = new {{.item.objectType}}(large_number);
 

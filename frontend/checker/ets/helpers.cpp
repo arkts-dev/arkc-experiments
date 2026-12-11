@@ -515,75 +515,6 @@ Type *Checker::ApplyUnaryOperatorPromotion(Type *type, bool isCondExpr)
     return type;
 }
 
-static Type *GetElementTypeFromNumericLiterals(Checker *checker, ArenaVector<ir::Expression *> &elements)
-{
-    ES2PANDA_ASSERT(!elements.empty());
-
-    lexer::Number::TypeRank inferredTypeRank = elements[0]->AsNumberLiteral()->Number().GetTypeRank();
-    for (auto *e : elements) {
-        ES2PANDA_ASSERT(e->IsNumberLiteral());
-        if (inferredTypeRank != e->AsNumberLiteral()->Number().GetTypeRank()) {
-            inferredTypeRank = lexer::Number::TypeRank::DOUBLE;
-            break;
-        }
-    }
-    switch (inferredTypeRank) {
-        case lexer::Number::TypeRank::INT32:
-            return checker->GlobalIntBuiltinType();
-        case lexer::Number::TypeRank::INT64:
-            return checker->GlobalLongBuiltinType();
-        case lexer::Number::TypeRank::FLOAT:
-            return checker->GlobalFloatBuiltinType();
-        case lexer::Number::TypeRank::DOUBLE:
-        default:
-            return checker->GlobalDoubleBuiltinType();
-    }
-}
-
-static checker::Type *CheckArrayElements(Checker *checker, ir::ArrayExpression *init)
-{
-    std::vector<checker::Type *> elementTypes;
-    for (auto *elementNode : init->AsArrayExpression()->Elements()) {
-        Type *elementType = checker->Analyzer().CheckNode(elementNode);
-        if (elementType->IsTypeError()) {
-            return elementType;
-        }
-
-        if (elementNode->IsSpreadElement() && elementType->IsTupleType()) {
-            for (auto *typeFromTuple : elementType->AsTupleType()->GetTupleTypesList()) {
-                elementTypes.emplace_back(typeFromTuple);
-            }
-            continue;
-        }
-
-        if (elementNode->IsSpreadElement()) {
-            elementType = checker->GetElementTypeOfSpreadType(elementType, elementNode);
-        }
-
-        elementTypes.emplace_back(elementType);
-    }
-
-    if (elementTypes.empty()) {
-        if (init->PreferredType() != nullptr) {
-            return init->PreferredType();
-        }
-        checker->LogError(diagnostic::UNRESOLVABLE_ARRAY, {}, init->Start());
-        return checker->GetGlobalTypesHolder()->GlobalTypeError();
-    }
-    for (auto *&elementType : elementTypes) {
-        elementType = checker->WidenStringLiterals(elementType);
-    }
-
-    auto const allNumericLiterals =
-        std::all_of(init->AsArrayExpression()->Elements().begin(), init->AsArrayExpression()->Elements().end(),
-                    [](ir::Expression *elementNode) { return elementNode->IsNumberLiteral(); });
-    auto const elementType = allNumericLiterals
-                                 ? GetElementTypeFromNumericLiterals(checker, init->AsArrayExpression()->Elements())
-                                 : checker::CreateUnionType(checker, std::move(elementTypes));
-
-    return checker->CreateResizableArrayType(elementType);
-}
-
 static void SetTypeforLambdaParamWithoutTypeAnnotation(ir::ParameterExpression *param, Type *type)
 {
     auto *const lambdaParam = param->Ident();
@@ -757,9 +688,7 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
         LogError(diagnostic::INVALID_TYPE_AS_VALUE, {init->AsTypeReference()->BaseName()->Name()}, init->Start());
     }
     if (typeAnnotation == nullptr) {
-        if (init->IsArrayExpression()) {
-            annotationType = CheckArrayElements(this, init->AsArrayExpression());
-        } else if (init->IsNewArrayInstanceExpression()) {
+        if (init->IsNewArrayInstanceExpression()) {
             annotationType = checker::TypeResolver(this).Resolve(init->AsNewArrayInstanceExpression()->TypeReference());
             annotationType = CreateResizableArrayType(annotationType);
         } else if (init->IsNewMultiDimArrayInstanceExpression()) {

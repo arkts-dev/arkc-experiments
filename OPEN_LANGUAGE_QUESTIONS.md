@@ -1203,20 +1203,13 @@ literals and their use in declarations, assignments, arguments, and returns,
 including generic calls. Equivalent contexts must agree. A lossy conversion
 introduced by inference must produce a diagnostic.
 
-**Open.** The proposed rule is to infer standalone children and join their
-types when there is no expected type. A known expected type supplies context
-to fresh literal children at each level. Literals that need context require
-an explicit target when one is unavailable. Under this rule, `flat` would be
-`Array<int | double>` and `nested` would be `Array<int[] | double[]>`.
-The annotation on `typed` supplies `double` as the element type of both rows.
-A previously constructed mutable array keeps its element contract.
-
-**Implementation.** `flat` is inferred as `double[]` by a special case for
-direct numeric literal elements. `nested` has the proposed union of row
-types, and `typed` has two double rows. The flat initializer
-`[9007199254740993, 1.0]` rounds the first element to 9007199254740992.
-`choose` also rounds the selected `long` before boxing, while separate
-`return` statements preserve it.
+**Implementation.** A known expected type supplies context to fresh literal
+children. With no expected type, the checker infers the children and joins
+their types. It infers `Array<int | double>` for `flat` and
+`Array<int[] | double[]>` for `nested`. The two rows of `typed` have double
+elements. The uncontextualized conditional in `choose` preserves the
+selected value's representation. A contextual integer literal that cannot
+be represented exactly in its floating-point target produces a diagnostic.
 
 ## 59. Which width governs constant integer arithmetic?
 
@@ -1249,9 +1242,9 @@ or lambda literal gets a contextual type from a known parameter shape or an
 already determined type argument. Bounds can still relate inferred type
 arguments when the checker validates a substitution.
 
-**Implementation.** The literal call compiles and returns 16777216 as a float.
-The int variable call is rejected. Numeric literal checking uses the upper
-bound as an expected type before the literal supplies evidence for inference.
+**Implementation.** The checker infers `Int` for both arguments and rejects
+both calls at constraint checking. An unresolved bare type parameter also
+provides no object, tuple, array, or lambda context.
 
 ## 61. Which mixed numeric operations are valid, and how does equality compare their values?
 
@@ -1398,5 +1391,6 @@ leaves every permitted substitution unchanged. For `T extends string` the
 reduction preserves `T`, including any string literal subtype. Keep the
 operator when such a proof is unavailable. An `Object` bound admits promises.
 
-**Implementation.** The concrete return compiles. The generic return is
-rejected because the checker keeps `Awaited<T>` symbolic.
+**Implementation.** The checker reduces `Awaited<T>` to `T` for a string
+bound, other scalar bounds that cannot contain promises, and unions of those
+bounds. A bound that admits promises keeps the operator symbolic.

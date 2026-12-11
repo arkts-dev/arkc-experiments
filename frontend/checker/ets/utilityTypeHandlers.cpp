@@ -229,6 +229,21 @@ Type *Checker::HandleAwaitedUtilityType(Type *input)
     auto projection = ClassifyLegacyAwaitedInput(Types(), input);
     if (projection.kind == LegacyAwaitedInput::Kind::VALUE)
         return input;
+    if (input->IsTypeParameter()) {
+        auto *bound = Relation()->GetConversionBound(input);
+        auto identityOnBound = [&](const auto &check, Type const *type) -> bool {
+            if (type->IsUnionType()) {
+                auto const &members = type->AsUnionType()->ConstituentTypes();
+                return std::all_of(members.begin(), members.end(), [&](auto *member) { return check(check, member); });
+            }
+            auto *value = MaybeUnboxType(type);
+            return value->IsPrimitiveType() || value->IsStringType() || value->IsBigIntType() ||
+                   value->IsNullType() || value->IsUndefinedType() || value->IsNeverType();
+        };
+        if (bound != nullptr && identityOnBound(identityOnBound, bound)) {
+            return input;
+        }
+    }
     // Reserve the exact immutable operator before traversing recursive syntax.
     // Proved Promise membership never licenses downcasting a utility to Object.
     auto *deferred = Allocator()->New<AwaitedType>(Types(), input);

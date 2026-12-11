@@ -26,5 +26,4 @@ function main(): void {
     });
 }
 
-/* @@? 18:29 Error Semantic error ESE0091: Type 'Promise<Awaited<X>>' is not compatible with the enclosing method's return type 'Promise<X>' */
 /* @@? 18:45 Warning Warning W369037: Unchecked cast from 'Short' to 'X'. */
