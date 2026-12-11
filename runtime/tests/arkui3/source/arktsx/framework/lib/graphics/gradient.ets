@@ -81,7 +81,7 @@ export abstract class GradientBase implements Gradient {
 
     public isOpaque(): boolean {
         for (let i = 0; i < this.colors.length; i++) {
-            if (((this.colors[i] >> 24) & 0xFF) != 0xFF) {
+            if (((this.colors[i].toLong() >> 24) & 0xFF) != 0xFF) {
                 return false
             }
         }

@@ -166,9 +166,9 @@ export function main(): void {
             )
             textStyle.getDecorationStyle(intView.buffer)
 
-            Assert.isTrue((intView[0] & (1 << 0)) != 0)
-            Assert.isTrue((intView[0] & (1 << 2)) != 0)
-            Assert.isTrue((intView[0] & (1 << 3)) != 0)
+            Assert.isTrue((intView[0].toInt() & (1 << 0)) != 0)
+            Assert.isTrue((intView[0].toInt() & (1 << 2)) != 0)
+            Assert.isTrue((intView[0].toInt() & (1 << 3)) != 0)
             Assert.equal(intView[1], 0xFF123456.toInt())
             Assert.equal(intView[2], TextDecorationStyle.DOTTED.valueOf())
 

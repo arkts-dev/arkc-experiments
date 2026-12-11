@@ -1043,7 +1043,8 @@ function galleryDispatch(state: MutableState<Value>): ActionDispatcher {
             next.set("expanded", Value.ofBool(expanded === undefined ? true : !expanded.asBool()))
         } else if (name === "IncrementRequested") {
             const count = next.get("count")
-            next.set("count", Value.ofInt((count === undefined ? 0 : count.longValue) + 1))
+            const currentCount: long = count === undefined ? 0 : count.longValue
+            next.set("count", Value.ofInt(currentCount + 1))
         }
         state.value = next
     }

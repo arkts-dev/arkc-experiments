@@ -359,7 +359,8 @@ export class VideoPlayer {
     positionUs(): long {
         if (this.stateValue === PlaybackState.PLAYING) {
             const elapsed = this.clock.nowUs() - this.anchorClockUs
-            return this.anchorPositionUs + (elapsed > 0 ? elapsed : 0)
+            const advance: long = elapsed > 0 ? elapsed : 0
+            return this.anchorPositionUs + advance
         }
         return this.anchorPositionUs
     }
@@ -1139,7 +1140,7 @@ export class VideoPlayer {
     /** Shared seek preamble: reset pipeline state and land the demuxer. */
     private seekPipelinePrepare(targetUs: long): long {
         const invalidSeek: long = -1
-        const bounded = targetUs < 0 ? 0 : (targetUs > this.durationUsValue ? this.durationUsValue : targetUs)
+        const bounded: long = targetUs < 0 ? 0 : (targetUs > this.durationUsValue ? this.durationUsValue : targetUs)
         this.session!.flushToIdle()
         this.pendingReady = false
         this.pendingSlot = undefined

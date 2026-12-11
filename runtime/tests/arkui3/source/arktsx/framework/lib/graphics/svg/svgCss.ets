@@ -103,7 +103,7 @@ export function parseSvgTransform(text: string | undefined): SvgTransform[] {
         } else if (name === "translatey") {
             result.push(SvgTransform.translate(0, values.length > 0 ? values[0] : 0))
         } else if (name === "scale") {
-            const sx = values.length > 0 ? values[0] : 1
+            const sx = values.length > 0 ? values[0] : 1.0f
             const sy = values.length > 1 ? values[1] : sx
             result.push(SvgTransform.scale(sx, sy))
         } else if (name === "rotate") {

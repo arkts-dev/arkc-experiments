@@ -202,8 +202,8 @@ export function A2UIWeather(options: WeatherOptions): void {
     const condition = resolver.resolveDynamicString(options.condition) ?? "sunny"
     const location = resolver.resolveDynamicString(options.location) ?? ""
     const unit = options.unit !== undefined ? (resolver.resolveDynamicString(options.unit!) ?? "C") : "C"
-    const humidity = options.humidity !== undefined ? (resolver.resolveDynamicNumber(options.humidity!) ?? 0) : 0
-    const windSpeed = options.windSpeed !== undefined ? (resolver.resolveDynamicNumber(options.windSpeed!) ?? 0) : 0
+    const humidity = options.humidity !== undefined ? (resolver.resolveDynamicNumber(options.humidity!) ?? 0.0) : 0.0
+    const windSpeed = options.windSpeed !== undefined ? (resolver.resolveDynamicNumber(options.windSpeed!) ?? 0.0) : 0.0
     const windSpeedUnit = options.windSpeedUnit !== undefined ? (resolver.resolveDynamicString(options.windSpeedUnit!) ?? "km/h") : "km/h"
     const forecastDays: string[] = options.forecastDays !== undefined ? (resolver.resolveDynamicStringList(options.forecastDays!) ?? [] as string[]) : [] as string[]
     const forecastDaysTemps: string[] = options.forecastDaysTemps !== undefined ? (resolver.resolveDynamicStringList(options.forecastDaysTemps!) ?? [] as string[]) : [] as string[]

@@ -179,7 +179,7 @@ export function drawDiagram(
             canvas.drawRect(rect.left, rect.top, rect.right, rect.bottom, painter.fillPaint)
         }
         const fit = Math.min(rect.width / positioned.width, rect.height / positioned.height).toFloat()
-        const scale = (fit * (zoom !== undefined && zoom > 0 ? zoom! : 1)).toFloat()
+        const scale = (fit * (zoom !== undefined && zoom > 0 ? zoom! : 1.0f)).toFloat()
         const offsetX = (rect.left + (rect.width - positioned.width * scale) / 2f).toFloat()
         const offsetY = (rect.top + (rect.height - positioned.height * scale) / 2f).toFloat()
         canvas.translate(offsetX, offsetY)
@@ -366,8 +366,8 @@ function drawNodeShape(
 function drawPieSlice(painter: DiagramPainter, canvas: CanvasBase, node: PositionedNode): void {
     const left = node.centerX - node.width / 2f
     const top = node.centerY - node.height / 2f
-    const start = node.startAngle !== undefined ? node.startAngle! : 0
-    const sweep = node.sweepAngle !== undefined ? node.sweepAngle! : 0
+    const start = node.startAngle !== undefined ? node.startAngle! : 0.0f
+    const sweep = node.sweepAngle !== undefined ? node.sweepAngle! : 0.0f
     if (sweep <= 0) return
     canvas.drawArc(left, top, left + node.width, top + node.height, start, sweep, true, painter.fillPaint)
     canvas.drawArc(left, top, left + node.width, top + node.height, start, sweep, false, painter.strokePaint)

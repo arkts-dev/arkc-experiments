@@ -441,7 +441,7 @@ function SliderImpl(
                     //     })
                     // }
                     // progress
-                    const progressSize = () => { return style.reversed
+                    const progressSize = (): number => { return style.reversed
                         ? position >= trackSize.value + trackOffset.value
                             ? 0 : trackSize.value + trackOffset.value + trackThickness - position
                         : position <= trackOffset.value

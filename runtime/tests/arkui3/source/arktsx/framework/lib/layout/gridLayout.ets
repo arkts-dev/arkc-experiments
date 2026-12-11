@@ -751,7 +751,7 @@ export class GridSupport {
         const sizes: number[] = []
         for (let index: int = 0; index < children.length; index++) {
             const region = placements[index]
-            const size = children[index].style.visible
+            const size: number = children[index].style.visible
                 ? (horizontal ? children[index].boxWidth : children[index].boxHeight)
                 : 0
             while (sizes.length < region.track + region.trackSpan) sizes.push(0)
@@ -777,7 +777,7 @@ export class GridSupport {
         let extent: number = (span - 1) * gap
         const end: int = start + span
         for (let t: int = start; t < end; t++) {
-            extent += t < sizes.length ? sizes[t] : 0
+            extent += t < sizes.length ? sizes[t] : 0.0
         }
         return extent
     }

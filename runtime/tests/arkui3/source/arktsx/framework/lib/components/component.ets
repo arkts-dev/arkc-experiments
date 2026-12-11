@@ -539,12 +539,12 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
 
     public childrenHitBoxIntersectsWith(rect: Rect): boolean {
         const parent = this.parentComponent
-        const x = parent ? parent.globalX : 0
+        const x = parent ? parent.globalX : 0.0f
         let intersectionL = Math.max(x + this.childrenHitBoxLeft, rect.left)
         let intersectionR = Math.min(x + this.childrenHitBoxRight, rect.right)
         if (intersectionR <= intersectionL) return false
 
-        const y = parent ? parent.globalY : 0
+        const y = parent ? parent.globalY : 0.0f
         let intersectionT = Math.max(y + this.childrenHitBoxTop, rect.top)
         let intersectionB = Math.min(y + this.childrenHitBoxBottom, rect.bottom)
         if (intersectionB <= intersectionT) return false
@@ -877,8 +877,8 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
         if (constraints == undefined) return
         const offeredWidth = constraints.maxWidth
         const offeredHeight = constraints.maxHeight
-        const excessWidth = isFinite(offeredWidth) ? this.boxWidth - offeredWidth : 0
-        const excessHeight = isFinite(offeredHeight) ? this.boxHeight - offeredHeight : 0
+        const excessWidth = isFinite(offeredWidth) ? this.boxWidth - offeredWidth : 0.0
+        const excessHeight = isFinite(offeredHeight) ? this.boxHeight - offeredHeight : 0.0
         if (excessWidth <= BOUNDS_TOLERANCE && excessHeight <= BOUNDS_TOLERANCE) return
 
         let excess = ""

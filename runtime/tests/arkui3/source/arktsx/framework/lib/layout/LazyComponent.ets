@@ -393,9 +393,6 @@ export abstract class LazyNode extends ComponentNode {
         for (let i = 0; i < len; i++) {
             const group = this.groups[i]
             size += group.model.entireRange.size
-            if (size == Number.POSITIVE_INFINITY) {
-                break
-            }
         }
         this.model.rangesComposite.size = size
 
@@ -417,7 +414,6 @@ export abstract class LazyNode extends ComponentNode {
             group.computeItemsRanges(first)
 
             const groupSize = group.model.entireRange.size
-            if (groupSize == Number.POSITIVE_INFINITY) break
             first += groupSize
         }
 

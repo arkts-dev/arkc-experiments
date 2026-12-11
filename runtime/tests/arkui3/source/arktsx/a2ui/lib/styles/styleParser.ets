@@ -246,7 +246,7 @@ function parseLinearGradient(obj: jsonx.JsonElement): LinearGradientProps | unde
                     const colorElem = inner[0]
                     if (colorElem.jsonType === jsonx.JsonType.JsonString) {
                         const stopElem = inner[1]
-                        const stop = stopElem.jsonType === jsonx.JsonType.JsonNumber ? stopElem.asDouble() : 0
+                        const stop = stopElem.jsonType === jsonx.JsonType.JsonNumber ? stopElem.asDouble() : 0.0
                         lg.colors.push([colorElem.asString(), stop])
                     }
                 }

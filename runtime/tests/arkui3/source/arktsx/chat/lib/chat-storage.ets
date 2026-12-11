@@ -448,7 +448,7 @@ export class ChatStorage {
                     const element = JSON.parseJsonElement(content)
                     const tsElem = element.tryGetElement("timestamp")
                     const msgsElem = element.tryGetElement("messages")
-                    const timestamp = tsElem !== undefined ? tsElem.asDouble() : 0
+                    const timestamp = tsElem !== undefined ? tsElem.asDouble() : 0.0
                     const messageCount = msgsElem !== undefined && msgsElem.jsonType === jsonx.JsonType.JsonArray
                         ? msgsElem.asArray().length : 0
                     const firstQuery = extractFirstQuery(msgsElem)

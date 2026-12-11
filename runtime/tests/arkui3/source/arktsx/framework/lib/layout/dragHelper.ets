@@ -372,7 +372,7 @@ export class DragHelper implements OverDragSupport, DragSupport, WheelSupport {
             this.animationState.value = DragAnimationState.Restore
             this.animateRestore(offset, this.max)
         } else {
-            const speed = velocity != undefined ? Math.abs(velocity) : 0
+            const speed = velocity != undefined ? Math.abs(velocity) : 0.0f
             if (speed < FLING_MIN_VELOCITY || !this.velocityTracker.sampled) {
                 this.animationState.value = DragAnimationState.None
             } else {

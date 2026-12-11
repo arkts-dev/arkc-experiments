@@ -339,7 +339,7 @@ export class ItemsRangesModel {
      * Whether the index is at the {@link range}'s bound.
      */
     indexAtBound(index: number, bound: IntegerRangeBound, range: IntegerRange = this.entireRange): boolean {
-        return bound == IntegerRangeBound.First ? index == range.first : index == range.last
+        return bound == IntegerRangeBound.First ? index == range.first.toDouble() : index == range.last.toDouble()
     }
 
     private flushRange(src: IntegerRange, dst: IntegerRange): boolean {

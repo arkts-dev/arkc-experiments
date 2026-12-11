@@ -33,7 +33,7 @@ function assertContrast(color: Color, other: Color, expected: number) {
 }
 
 function assertNumber(actual: number, expected: number, name: string) {
-    if (Math.abs(actual - expected) > (name === 'hue' ? 1 : 0.015)) {
+    if (Math.abs(actual - expected) > (name === 'hue' ? 1.0 : 0.015)) {
         assert.fail(`${name} should be ${expected}, but is ${actual}`)
     }
 }

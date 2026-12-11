@@ -662,7 +662,7 @@ export class ImagePainterLoader {
     private static sizeOf(painter: ImagePainter): int {
         const bytes = painter.width * painter.height * 4.0
         if (!isFinite(bytes) || bytes <= 0) return 0
-        const cap = ImagePainterLoader.byteBudget > 0 ? ImagePainterLoader.byteBudget : bytes
+        const cap: number = ImagePainterLoader.byteBudget > 0 ? ImagePainterLoader.byteBudget : bytes
         return (bytes > cap ? cap : bytes).toInt()
     }
 

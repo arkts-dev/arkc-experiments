@@ -165,7 +165,7 @@ function parseLinearGradient(props: LinearGradientProps): LinearGradient | undef
         if (Array.isArray(colorItem) && colorItem.length >= 2) {
             const colorStr = colorItem[0]
             const stopRaw = colorItem[1]
-            const stop = typeof stopRaw === "number" ? stopRaw as number : 0
+            const stop = typeof stopRaw === "number" ? stopRaw as number : 0.0
             const color = parseHexColor(colorStr as string)
             if (color !== undefined) {
                 colors.push(color)

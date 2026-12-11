@@ -281,7 +281,7 @@ export class TileDiskCache {
         const tilePath = this.getTilePath(tileId)
         const tempPath = tilePath + '.tmp'
         const oldStat = Dir.stat(tilePath)
-        const oldSize = oldStat && oldStat.ino !== 0 ? oldStat.size : 0
+        const oldSize: long = oldStat && oldStat.ino !== 0 ? oldStat.size : 0
         const dataLength = data.length()
 
         try {

@@ -123,8 +123,8 @@ export class BoxLayout implements Layout {
 
     protected layoutChild(child: ComponentNode, x: number, y: number, width?: number, height?: number): void {
         const style = child.style
-        const realWidth = width === undefined ? 0 : alignX(style.horizontalAlignment, width!, child.boxWidth, this._rtl)
-        const realHeight = (height === undefined ? 0 : alignY(style.verticalAlignment, height!, child.boxHeight))
+        const realWidth = width === undefined ? 0.0 : alignX(style.horizontalAlignment, width!, child.boxWidth, this._rtl)
+        const realHeight = (height === undefined ? 0.0 : alignY(style.verticalAlignment, height!, child.boxHeight))
         child.layout.layout(child, x + realWidth, y + realHeight)
     }
 

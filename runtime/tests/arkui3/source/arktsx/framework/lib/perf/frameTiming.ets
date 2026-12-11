@@ -309,7 +309,7 @@ export class FrameTimingObserver {
         if (!this.enabled) {
             return
         }
-        const totalUs = this.lastFrameStartUs === 0 ? 0 : frameStartUs - this.lastFrameStartUs
+        const totalUs: long = this.lastFrameStartUs === 0 ? 0 : frameStartUs - this.lastFrameStartUs
         this.lastFrameStartUs = frameStartUs
         if (this.framesSinceRss >= RSS_SAMPLE_EVERY) {
             this.lastRssKb = Libc.getProcessMemoryRSS()
@@ -381,7 +381,7 @@ export class FrameTimingObserver {
                 jank++
             }
         }
-        const coldStart = this.firstFrameUs === 0 ? 0 : this.firstFrameUs - this.startUs
+        const coldStart: long = this.firstFrameUs === 0 ? 0 : this.firstFrameUs - this.startUs
         const report = RuntimeProfiler.enabled() ? RuntimeProfiler.instance?.getReport() ?? "" : ""
         const snapshot: PerfSnapshot = {
             enabled: this.enabled,

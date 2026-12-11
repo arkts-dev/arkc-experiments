@@ -1,0 +1,30 @@
+--- a/src/arkts/strings.ts
++++ b/src/arkts/strings.ts
+@@ -183,21 +183,21 @@
+                 count = 1;
+                 value = elem;
+             } else if (lead >> 5 == 0x6) {
+-                value = (((elem << 6) & 0x7ff) + (input[index + 1] & 0x3f)).toInt();
++                value = (((elem << 6) & 0x7ff) + (input[index + 1].toInt() & 0x3f)).toInt();
+                 count = 2;
+             } else if (lead >> 4 == 0xe) {
+                 value = (
+                     ((elem << 12) & 0xffff) +
+-                    ((input[index + 1] << 6) & 0xfff) +
+-                    (input[index + 2] & 0x3f)
++                    ((input[index + 1].toInt() << 6) & 0xfff) +
++                    (input[index + 2].toInt() & 0x3f)
+                 ).toInt();
+                 count = 3;
+             } else if (lead >> 3 == 0x1e) {
+                 value = (
+                     ((elem << 18) & 0x1fffff) +
+-                    ((input[index + 1] << 12) & 0x3ffff) +
+-                    ((input[index + 2] << 6) & 0xfff) +
+-                    (input[index + 3] & 0x3f)
++                    ((input[index + 1].toInt() << 12) & 0x3ffff) +
++                    ((input[index + 2].toInt() << 6) & 0xfff) +
++                    (input[index + 3].toInt() & 0x3f)
+                 ).toInt();
+                 count = 4;
+             }

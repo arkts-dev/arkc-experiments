@@ -254,7 +254,7 @@ export class KeyboardModifiers {
     }
 
     has(modifiers: KeyboardModifiers): boolean {
-        if ((modifiers.value & this.value) != 0) {
+        if ((modifiers.value.toLong() & this.value.toLong()) != 0) {
             return true
         }
         return false
@@ -299,11 +299,11 @@ export class KeyboardModifiers {
  * Combines a list of modifiers to a single {@link KeyboardModifiers} value.
  */
 export function keyboardModifiers(...modifiers: KeyboardModifiers[]): KeyboardModifiers {
-    let value = KeyboardModifiers.Empty.value
+    let value = KeyboardModifiers.Empty.value.toLong()
     for (let m of modifiers) {
-        value |= m.value
+        value |= m.value.toLong()
     }
-    return new KeyboardModifiers(value)
+    return new KeyboardModifiers(value.toDouble())
 }
 
 export enum KeyboardEventType {

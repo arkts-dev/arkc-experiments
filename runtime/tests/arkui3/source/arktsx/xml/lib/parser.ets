@@ -374,7 +374,7 @@ class XmlScanner {
             throw this.error(`invalid character reference '&#${hex ? "x" : ""}${digits};'`)
         }
         if (code > 0xFFFF) {
-            const offset = code - 0x10000
+            const offset = code.toInt() - 0x10000
             const high = 0xD800 + (offset >> 10)
             const low = 0xDC00 + (offset & 0x3FF)
             return String.fromCharCode(high.toInt()) + String.fromCharCode(low.toInt())

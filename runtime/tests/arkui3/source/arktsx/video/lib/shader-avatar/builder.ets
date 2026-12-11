@@ -362,8 +362,8 @@ export class ShaderAvatarBuilder {
         let pi = 0
         let ei = 0
         while (pi < compParts.length || ei < compEffects.length) {
-            const partOrder = pi < compParts.length ? compParts[pi].compositingOrder : 999
-            const effectOrder = ei < compEffects.length ? compEffects[ei].compositingOrder : 999
+            const partOrder = pi < compParts.length ? compParts[pi].compositingOrder : 999.0
+            const effectOrder = ei < compEffects.length ? compEffects[ei].compositingOrder : 999.0
             if (partOrder <= effectOrder) {
                 s += compParts[pi].compositingCode
                 s += "\n"

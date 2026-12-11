@@ -236,7 +236,7 @@ function getAdaptiveLengths(
                     lengths.gap?.value
                 )
                 if (repeated.allPixels !== maxSize && repeated.count < maxCount) {
-                    repeated.allPixels += (repeated.count === 0 || lengths.gap === undefined ? 0 : lengths.gap!.value)
+                    repeated.allPixels += (repeated.count === 0 || lengths.gap === undefined ? 0.0 : lengths.gap!.value)
                             + sourcePixels
                     repeated.count = repeated.count + 1
                 }
@@ -287,7 +287,7 @@ function getAdaptiveLengths(
             if (pixelsArray.length > 0) {
                 const repeated = countRepeats(pixelsArray, maxSize, componentsCount, lengths.gap?.value)
                 if (repeated.allPixels !== maxSize && repeated.count < componentsCount) {
-                    repeated.allPixels += (repeated.count === 0 || lengths.gap === undefined ? 0 : lengths.gap!.value)
+                    repeated.allPixels += (repeated.count === 0 || lengths.gap === undefined ? 0.0 : lengths.gap!.value)
                             + pixelsArray[(repeated.count % pixelsArray.length).toInt()]
                     repeated.count = repeated.count + 1
                 }

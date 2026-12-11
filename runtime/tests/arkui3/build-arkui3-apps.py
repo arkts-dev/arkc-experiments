@@ -108,6 +108,21 @@ def prepare_sdk_source_compatibility(env,out):
              'cf4d896953c32b82afed8239422e64395bcca2d99f508b21cf8bfbc76221e064',
              'fab457a57fdd3a5c4b9fe0aed9cbcb5e50431b83cbe24b5575a85bb939307e62'),
         ]),
+        ('compat', 'src/arkts/strings.ts', [
+            ('koalaui-compat-decoder-integer-bytes.patch',
+             '130c2fee87754f5e4ce1ef3a07468bfe427a8879f2c31b280c11f26133da3215',
+             'b26de029c8d035f23761de19f68d7b74ccf394eead747b4d0874d1ead8c2261b'),
+        ]),
+        ('common', 'src/sha1.ts', [
+            ('koalaui-common-sha1-integer-words.patch',
+             'd44d7041de2826e89167e2293cc730a82a7f6d89dfb2d174f8de4c39b8c5f5af',
+             '0d20a8ab2fb503b744b25bd428bb418c2c4cda7c4da26b0ed3729719649ac878'),
+        ]),
+        ('runtime', 'src/animation/Easing.ets', [
+            ('koalaui-runtime-easing-fallback-type.patch',
+             'd4eb6ece0d30be2a6c0b97395f9b21f0dc97091c82eb7c174446eb4dc17a6d0e',
+             '83ae211dd6269b774bb3a6fb1501dd235e59e3b78ba53c7be6acebebe8f645d1'),
+        ]),
     ]
     # The pinned SDK predates explicit runtime imports. Keep these edits confined
     # to its cached sources and check every file before applying a package patch.

@@ -117,7 +117,7 @@ export function TabVideo(): void {
         const current = video.value
         if (current === undefined) return
         const target = current.positionUs() + deltaUs
-        const bounded = target < 0 ? 0 : (target > current.durationUs() ? current.durationUs() : target)
+        const bounded: long = target < 0 ? 0 : (target > current.durationUs() ? current.durationUs() : target)
         current.seekTo(bounded)
     }
 

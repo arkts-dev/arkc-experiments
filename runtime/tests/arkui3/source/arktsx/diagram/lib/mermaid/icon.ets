@@ -149,7 +149,7 @@ export function parseHexColor(text: string): int | undefined {
     }
     if (text.length === 7) {
         const rgb = parseInt(text.substring(1), 16)
-        return (0xFF000000 | rgb).toInt()
+        return (0xFF000000 | rgb.toLong()).toInt()
     }
     // #AARRGGBB: reorder the pairs — the source reads alpha-first, the color
     // int is ARGB already, so a plain parse of the 8 digits is the value.

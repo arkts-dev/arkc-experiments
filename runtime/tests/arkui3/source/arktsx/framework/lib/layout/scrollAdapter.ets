@@ -705,7 +705,7 @@ export class ScrollAdapterBase implements ScrollAdapter {
      */
     private eliminateOverDrag(): boolean {
         if (this.onOverDrag) {
-            const target = this.offsetAnimated > this.scrollAmount ? this.scrollAmount : 0
+            const target = this.offsetAnimated > this.scrollAmount ? this.scrollAmount : 0.0f
             // settle-back time grows with the overscroll amount
             const duration = clamp(Math.abs(this.offsetAnimated - target) * 2.5 + 150, 250, 550).toInt()
             this.animateScrollLocal(target, {
@@ -801,7 +801,7 @@ export class ScrollAdapterBase implements ScrollAdapter {
 
         // FLING_MIN_VELOCITY is a threshold, not a floor: a still or slow
         // release leaves the content where the finger left it
-        const speed = this._velocityTracker.sampled ? Math.abs(flingVelocity) : 0
+        const speed = this._velocityTracker.sampled ? Math.abs(flingVelocity) : 0.0f
         if (speed < FLING_MIN_VELOCITY) {
             this.dragAnimationState = DragAnimationState.None
             this.onAnimationEnds?.(this.contentOffset)

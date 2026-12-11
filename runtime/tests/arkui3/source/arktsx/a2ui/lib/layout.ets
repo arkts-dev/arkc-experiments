@@ -130,7 +130,7 @@ export class WeightedFlowLayout extends BoxLayout {
         // Calculate distributable space (container - padding - gaps)
         const mainPadding = isRow ? padding.amountByX : padding.amountByY
         const visibleChildren = children.filter(c => c.style.visible)
-        const totalGapSpace = visibleChildren.length > 1 ? this.gap * (visibleChildren.length - 1) : 0
+        const totalGapSpace = visibleChildren.length > 1 ? this.gap * (visibleChildren.length - 1) : 0.0
         const distributableSpace = containerMainSize - mainPadding - totalGapSpace
 
         let outerWidth = node.style.widthPolicy === SizePolicy.Wrapped ? constraints.maxWidth : width
@@ -180,13 +180,13 @@ export class WeightedFlowLayout extends BoxLayout {
         let totalFlowWeight = 0.0
         for (const child of visibleChildren) {
             const flowWeight = child.style.flowWeight
-            totalFlowWeight += flowWeight > 0.001 ? flowWeight : 1
+            totalFlowWeight += flowWeight > 0.001 ? flowWeight : 1.0
         }
 
         // Measure each child with allocated space
         for (const child of visibleChildren) {
             const flowWeight = child.style.flowWeight
-            const effectiveWeight = flowWeight > 0 ? flowWeight : 1
+            const effectiveWeight = flowWeight > 0 ? flowWeight : 1.0
             const allocatedSpace = (distributableSpace * effectiveWeight) / totalFlowWeight
 
             const baseConstraints = Constraints.someThatFitsWithOffset(constraints, padding.amountByX, padding.amountByY)

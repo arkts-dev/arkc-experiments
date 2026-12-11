@@ -552,29 +552,29 @@ export class ControlInterfaceImpl implements ApplicationControl {
     }
 
     pressKeyWithModifiers(key: int, modifiers: int, window?: int | string): void {
-        if (modifiers & KeyboardModifiers.Control.value) {
+        if (modifiers & KeyboardModifiers.Control.value.toLong()) {
             this.injectKey(this.keyToPlatformCode(Key.LeftControl), 0, 1, window);
         }
-        if (modifiers & KeyboardModifiers.Shift.value) {
+        if (modifiers & KeyboardModifiers.Shift.value.toLong()) {
             this.injectKey(this.keyToPlatformCode(Key.LeftShift), 0, 1, window);
         }
-        if (modifiers & KeyboardModifiers.Alt.value) {
+        if (modifiers & KeyboardModifiers.Alt.value.toLong()) {
             this.injectKey(this.keyToPlatformCode(Key.LeftAlt), 0, 1, window);
         }
-        if (modifiers & KeyboardModifiers.Meta.value) {
+        if (modifiers & KeyboardModifiers.Meta.value.toLong()) {
             this.injectKey(this.keyToPlatformCode(Key.LeftMeta), 0, 1, window);
         }
         this.pressKey(key, 0, window);
-        if (modifiers & KeyboardModifiers.Control.value) {
+        if (modifiers & KeyboardModifiers.Control.value.toLong()) {
             this.injectKey(this.keyToPlatformCode(Key.LeftControl), 0, 0, window);
         }
-        if (modifiers & KeyboardModifiers.Shift.value) {
+        if (modifiers & KeyboardModifiers.Shift.value.toLong()) {
             this.injectKey(this.keyToPlatformCode(Key.LeftShift), 0, 0, window);
         }
-        if (modifiers & KeyboardModifiers.Alt.value) {
+        if (modifiers & KeyboardModifiers.Alt.value.toLong()) {
             this.injectKey(this.keyToPlatformCode(Key.LeftAlt), 0, 0, window);
         }
-        if (modifiers & KeyboardModifiers.Meta.value) {
+        if (modifiers & KeyboardModifiers.Meta.value.toLong()) {
             this.injectKey(this.keyToPlatformCode(Key.LeftMeta), 0, 0, window);
         }
     }
@@ -1166,11 +1166,11 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
             // direct interop calls — skip them entirely when recording is off
             const observer = this.perfObserver
             const trackFrameTiming = observer !== undefined && observer!.isEnabled()
-            const frameStartUs = trackFrameTiming ? Libc.gettimeofday_us() : 0
+            const frameStartUs: long = trackFrameTiming ? Libc.gettimeofday_us() : 0
             updateStateManager()
-            const afterUpdateUs = trackFrameTiming ? Libc.gettimeofday_us() : 0
+            const afterUpdateUs: long = trackFrameTiming ? Libc.gettimeofday_us() : 0
             this.recomputeInnerState()
-            const afterRecomputeUs = trackFrameTiming ? Libc.gettimeofday_us() : 0
+            const afterRecomputeUs: long = trackFrameTiming ? Libc.gettimeofday_us() : 0
             this.waitDrawComplete()
             for (let win of this.windows) {
                 this.pendingDraws.fetchAdd(1)
@@ -1197,11 +1197,11 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
         try {
             const observer = this.perfObserver
             const trackFrameTiming = observer !== undefined && observer!.isEnabled()
-            const frameStartUs = trackFrameTiming ? Libc.gettimeofday_us() : 0
+            const frameStartUs: long = trackFrameTiming ? Libc.gettimeofday_us() : 0
             updateStateManager()
-            const afterUpdateUs = trackFrameTiming ? Libc.gettimeofday_us() : 0
+            const afterUpdateUs: long = trackFrameTiming ? Libc.gettimeofday_us() : 0
             this.recomputeInnerState()
-            const afterRecomputeUs = trackFrameTiming ? Libc.gettimeofday_us() : 0
+            const afterRecomputeUs: long = trackFrameTiming ? Libc.gettimeofday_us() : 0
             // Damage is recorded by recomputeInnerState and drained by drawSync;
             // capture it here — the only window where damage-driven work
             // (animations, state updates) is visible to the idle gate. Without it
