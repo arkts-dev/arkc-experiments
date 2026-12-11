@@ -1124,6 +1124,11 @@ local. An earlier argument or a declared default can also supply the target.
 When a parameter already names a class or interface, inference can complete
 its type arguments from the call.
 
+**Implementation.** Object literal checking uses the target available at
+the argument. The checker uses completed initializer writes when it infers
+from later arguments, including when a later argument determines the numeric
+width of a property of the known target.
+
 ## 55. May a constructor pass `this` before initializing required fields?
 
 ```ets
@@ -1150,9 +1155,15 @@ class Parent {
 class Child extends Parent {}
 ```
 
-**Decision. Open on receiver identity.** The checker must reject `forward`
-because a call on `Child` can return a plain `Parent`. When the returned value
-is known to have the receiver's type, must it also be the same object?
+**Decision. Open.** An ordinary declared class return uses the existing type
+rules but loses the subclass type in inherited fluent calls. A polymorphic
+return preserves the call receiver's static type. It requires checking the
+body and overrides against an abstract receiver type `S` and allows another
+value proven to have type `S`. A return-only receiver identity contract also
+preserves fluent calls but allows only the receiver itself. It requires proof
+that a forwarded call returns the same receiver. Both receiver-preserving
+contracts reject `forward`, which can return a plain `Parent` to a call on
+`Child`.
 
 **Implementation.** Both calls compile. `new Child().forward(new Parent())`
 throws on the implicit check to `Child`. Passing a second `Child` returns that
@@ -1166,32 +1177,46 @@ class Child extends Parent { override score(x: int = 2): int { return x; } }
 function call(p: Parent): int { return p.score(); }
 ```
 
-**Decision. Open.** Should the inherited declaration own the default, with
-replacement defaults rejected, or may an override change what a caller supplies
-by omission? If repetition is allowed, decide how a repeated default is checked.
+**Decision.** Omission supplies `undefined`. The callee evaluates its own
+default if the argument is `undefined`. An override may declare a different
+default.
 
 **Implementation.** `call(new Parent())` returns 1 and `call(new Child())`
-returns 2. Passing an explicit argument uses that argument in both cases.
+returns 2 because the call dispatches before the default is evaluated.
+Passing an explicit int uses that argument in both cases.
 
-## 58. When does an inferred common type convert numeric values?
+## 58. When may a literal receive a different representation?
 
 ```ets
+let flat = [1, 1.0];
+let nested = [[1], [1.0]];
+let typed: double[][] = [[1], [1.0]];
 function choose(flag: boolean, a: long, b: double): Object {
     return flag ? a : b;
 }
-function collect(a: int, b: long) { return [a, b]; }
 ```
 
-**Decision. Open.** Should either expression widen its operands to a common
-numeric type without an explicit numeric target? Preserving the branch and
-element types keeps their representations. Numeric promotion can lose precision
-and changes which types callers can observe.
+**Decision.** Reassess numeric, array, tuple, lambda, and object literals
+together. The primary goal is a uniform rule for where a literal gets its
+expected type and when inference may change its representation. Audit nested
+literals and their use in declarations, assignments, arguments, and returns,
+including generic calls. Equivalent contexts must agree. A lossy conversion
+introduced by inference must produce a diagnostic.
 
-**Implementation.** `choose` boxes a `double` even when it selects a `long`.
-The conditional rounds 9007199254740993 to 9007199254740992. Separate
-`return` statements preserve the `long`. In contrast, `collect` infers
-`Array<int | long>`. Giving the literal a `double[]` target converts both
-elements to double.
+**Open.** The proposed rule is to infer standalone children and join their
+types when there is no expected type. A known expected type supplies context
+to fresh literal children at each level. Literals that need context require
+an explicit target when one is unavailable. Under this rule, `flat` would be
+`Array<int | double>` and `nested` would be `Array<int[] | double[]>`.
+The annotation on `typed` supplies `double` as the element type of both rows.
+A previously constructed mutable array keeps its element contract.
+
+**Implementation.** `flat` is inferred as `double[]` by a special case for
+direct numeric literal elements. `nested` has the proposed union of row
+types, and `typed` has two double rows. The flat initializer
+`[9007199254740993, 1.0]` rounds the first element to 9007199254740992.
+`choose` also rounds the selected `long` before boxing, while separate
+`return` statements preserve it.
 
 ## 59. Which width governs constant integer arithmetic?
 
@@ -1199,13 +1224,15 @@ elements to double.
 const sum: long = 2147483647 + 1;
 ```
 
-**Decision. Open.** Should the sum use the operands' usual arithmetic width,
-the declared destination width, or exact constant arithmetic followed by a
-range check? The rule must also explain what happens when the same calculation
-is moved into an expression with nonconstant operands.
+**Decision.** Keep the operands' arithmetic width. Constant
+evaluation should yield the same result as evaluating the same operation on
+values of the same operand types at runtime. A long operand selects long
+addition. A long destination converts the result after the addition.
 
 **Implementation.** The compiler wraps the addition at 32 bits and stores
-`-2147483648` in the `long`. The literal `2147483648` stores the positive value.
+`-2147483648` in the `long`, matching the result of adding two int
+parameters before returning a long. Both the single literal `2147483648` and
+adding one to `const base: long = 2147483647` produce the positive value.
 
 ## 60. Can a generic bound choose a numeric literal's type?
 
@@ -1216,29 +1243,44 @@ const exact: int = 16777217;
 const fromVariable = keep(exact);
 ```
 
-**Decision. Open.** Should `T extends float` supply a numeric target for
-the literal, or should a bare type parameter infer the literal independently
-and check the bound afterward? An explicit float argument can express the
-conversion in either model.
+**Decision.** Reject `keep(16777217)`. The bound on an unresolved bare type
+parameter constrains the inferred argument. A numeric, object, array, tuple,
+or lambda literal gets a contextual type from a known parameter shape or an
+already determined type argument. Bounds can still relate inferred type
+arguments when the checker validates a substitution.
 
 **Implementation.** The literal call compiles and returns 16777216 as a float.
-The int variable call is rejected.
+The int variable call is rejected. Numeric literal checking uses the upper
+bound as an expected type before the literal supplies evidence for inference.
 
-## 61. Must boxed numeric equality preserve these distinct integers?
+## 61. Which mixed numeric operations are valid, and how does equality compare their values?
 
 ```ets
-function equal(a: Object, b: Object): boolean { return a == b; }
+function equal(a: Any, b: Any): boolean { return a == b; }
 const low: long = 9007199254740992;
 const middle: double = 9007199254740992.0;
 const high: long = 9007199254740993;
 ```
 
-**Decision. Open.** Should mixed boxed numbers compare by exact mathematical
-value, by value and numeric type, or after the usual pairwise numeric conversion?
-An exact comparison can equate `low` and `middle` while keeping `high` distinct.
+**Decision.**
 
-**Implementation.** `low == middle` and `middle == high` through `equal` are true.
-`low == high` is false.
+1. Reject direct equality between statically known `Long` and `Double`
+   operands. Audit numeric operators by operand pair, including equality,
+   ordering, arithmetic, bitwise and shift operators, and compound assignments.
+   Reject equivalent operations that both Java and Kotlin reject. Compare
+   primitive promotion and boxed comparison separately where the rules differ.
+2. For comparisons admitted by the checker that use numeric value equality,
+   compare the exact represented values at runtime, including operands passed
+   through `Any`. `equal(low, middle)` must be true and
+   `equal(high, middle)` must be false. The numeric result for a permitted
+   pair must agree across static operand types and boxing.
+
+**Open.** Specify the treatment of NaN and signed zero and whether `==` and
+`===` share the same numeric rule.
+
+**Implementation.** Direct mixed equality currently compiles. Both
+`equal(low, middle)` and `equal(high, middle)` return true because the mixed
+comparison converts the long to double. `equal(low, high)` returns false.
 
 ## 62. How does ordering compare a character with a signed short?
 
@@ -1247,11 +1289,13 @@ function small(c: char, zero: short): boolean { return c > zero; }
 function wide(c: char, zero: int): boolean { return c > zero; }
 ```
 
-**Decision. Open.** Require a common type that represents both operands, or
-require an explicit conversion for mixed character and numeric comparisons.
+**Decision.** Reject direct relational comparisons between a character and a
+number. Character ordering takes two character operands. Character arithmetic
+is governed separately by question 13.
 
 **Implementation.** For `c'\u8000'` and zero, `small` returns false while
 `wide` returns true. The short comparison treats the code unit as negative.
+Mixed character and numeric arithmetic such as `char + int` is already rejected.
 
 ## 63. Does admitting `undefined` make an interface property optional?
 
@@ -1263,10 +1307,11 @@ class Empty implements Optional {}
 function write(x: Optional): void { x.value = "set"; }
 ```
 
-**Decision. Open.** Should only `?` permit omitting a property, and should
-omitting a writable property in an implementation supply storage or require
-an explicit setter? Question 39 decides how `Required` treats an explicitly
-supplied undefined value. Question 19 covers inherited setter contracts.
+**Decision.** Under the current interface model, both declarations describe an
+optional property of type `string | undefined` with default accessors.
+The default getter returns `undefined`. The default setter of a writable
+property throws unless an implementation supplies a writable property or setter.
+Question 39 covers `Required`, and question 19 covers inherited setters.
 
 **Implementation.** `omitted` compiles. `write(new Empty())` throws
 `InvalidStoreAccessError` on the synthesized setter, while `write({})`
@@ -1284,9 +1329,8 @@ class Ledger {
 }
 ```
 
-**Decision. Open.** Should `keyof Ledger` always describe the public surface,
-or may a use inside `Ledger` include private keys? A use-site rule must also
-define what happens when a type alias or generic result crosses that boundary.
+**Decision. Postponed.** Deprecate and remove `keyof`. Its current visibility
+rules are deferred pending removal.
 
 **Implementation.** The member `this.total` is accessible inside the class,
 but `"total"` is rejected as a `keyof Ledger` there.
@@ -1299,7 +1343,7 @@ function one(key: string): Record<string, int> {
 }
 ```
 
-**Decision. Open.** Should the bare name denote the literal string `"key"`?
+**Decision. Postponed.** Should the bare name denote the literal string `"key"`?
 If record literals admit computed keys, decide whether to require a distinct
 spelling or use an indexed write after construction.
 
@@ -1307,7 +1351,7 @@ spelling or use an indexed write after construction.
 property. It accepts `{ "key": 1 }` and `counts[key] = 1`. The bracketed
 literal spelling `{ [key]: 1 }` is a syntax error.
 
-## 66. May an enum initializer name a constant?
+## 66. May an enum member have a runtime initializer?
 
 ```ets
 const answer: int = 20 + 22;
@@ -1315,13 +1359,16 @@ enum Inline { Value = 20 + 22 }
 enum Named { Value = answer }
 ```
 
-**Decision. Open.** Define the initializer expressions that are safe to
-evaluate at declaration time, including whether the enum may read a local
-constant declared before it. This does not change the rule against evaluating
-another enum's member as a compile-time constant.
+**Decision.** An enum initializer may be any expression compatible with the
+base type. Evaluate it when initializing the enum. A reference to a
+module-level constant retains its ordinary meaning as a value read. Access
+to an enum member and to its payload uses the initialized member at runtime,
+even when the initializer is a literal. **Open.** Define the rule for an
+omitted initializer after an explicit runtime initializer.
 
 **Implementation.** The inline expression is accepted. The named constant is
-rejected even when the enum declares `int` as its base type.
+rejected even when the enum declares `int` as its base type. An ordinary
+function call returning int is also rejected as an initializer.
 
 ## 67. Do static fields and blocks initialize in declaration order?
 
@@ -1333,8 +1380,8 @@ class Settings {
 }
 ```
 
-**Decision. Open.** Should a field initializer see preceding static blocks
-in source order, or do fields complete before the blocks execute?
+**Decision.** Execute static field initializers and static blocks in a single
+sequence in source order. `Settings.saved` must be `"new"`.
 
 **Implementation.** `Settings.mode` is `"new"` and `Settings.saved` is
 `"old"`. The compiler executes all field initializers before the block.
@@ -1346,15 +1393,10 @@ function concrete(value: Awaited<string>): string { return value; }
 function generic<T extends string>(value: Awaited<T>): T { return value; }
 ```
 
-**Decision. Open.** Reduce `Awaited<T>` when its bound proves no permitted
-substitution can be a promise, or leave it symbolic until substitution.
-The reduction would preserve `T` for the string bound, including any string
-literal subtype. It could not apply to `T extends Object`.
+**Decision.** Reduce `Awaited<T>` to `T` when the bound proves that awaiting
+leaves every permitted substitution unchanged. For `T extends string` the
+reduction preserves `T`, including any string literal subtype. Keep the
+operator when such a proof is unavailable. An `Object` bound admits promises.
 
 **Implementation.** The concrete return compiles. The generic return is
 rejected because the checker keeps `Awaited<T>` symbolic.
-
-**Implementation.** Object literal checking uses the target available at
-the argument. The checker uses completed initializer writes when it infers
-from later arguments, including when a later argument determines the numeric
-width of a property of the known target.
