@@ -22,6 +22,7 @@
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/classStaticBlock.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/parameterExpression.h"
@@ -61,30 +62,24 @@ void FunctionCompiler::CompileSourceBlock(CodeGen *etsg, const ir::BlockStatemen
 
     if (scriptFunc->IsEnum()) {
         // NOTE: add enum methods
-    } else if (scriptFunc->IsStaticBlock()) {
-        CompileAsStaticBlock(etsg);
     } else if (scriptFunc->IsConstructor()) {
         CompileAsConstructor(etsg, scriptFunc);
     }
 
     const auto &statements = block->Statements();
+    etsg->SetFirstStmt(statements.empty() ? static_cast<const ir::Statement *>(block) : statements.front());
 
-    if (statements.empty()) {
-        etsg->SetFirstStmt(block);
-        ExtendWithDefaultReturn(etsg, block, scriptFunc);
-        return;
-    }
-
-    etsg->SetFirstStmt(statements.front());
-
-    if (scriptFunc->IsConstructor() && scriptFunc->IsExplicitSuperCall()) {
+    if (scriptFunc->IsStaticBlock()) {
+        CompileAsStaticBlock(etsg, block);
+    } else if (scriptFunc->IsConstructor() && scriptFunc->IsExplicitSuperCall()) {
         CompileConstructorWithExplicitSuper(etsg, statements);
     } else {
         etsg->CompileStatements(statements);
     }
 
-    if (!statements.back()->IsReturnStatement()) {
-        ExtendWithDefaultReturn(etsg, statements.back(), scriptFunc);
+    if (statements.empty() || !statements.back()->IsReturnStatement()) {
+        ExtendWithDefaultReturn(etsg, statements.empty() ? static_cast<const ir::AstNode *>(block) : statements.back(),
+                                scriptFunc);
     }
 }
 
@@ -105,25 +100,25 @@ void FunctionCompiler::ExtendWithDefaultReturn(CodeGen *etsg, const ir::AstNode 
     etsg->ReturnAcc(node);
 }
 
-void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg)
+void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg, const ir::BlockStatement *block)
 {
     const auto *classDef = etsg->ContainingObjectType()->GetDeclNode()->AsClassDefinition();
 
-    if (classDef->IsGlobal() && classDef->IsInitInCctor()) {
-        return;
-    }
-
+    const bool fieldsInBody = classDef->IsGlobal() && classDef->IsInitInCctor();
+    bool compiledBlock = false;
     for (const auto *prop : classDef->Body()) {
-        if (!prop->IsClassProperty() || !prop->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-            continue;
+        if (!classDef->IsGlobal() && prop->IsClassStaticBlock() &&
+            prop->AsClassStaticBlock()->Function()->Body() == block) {
+            etsg->CompileStatements(block->Statements());
+            compiledBlock = true;
         }
-
-        // Don't compile variable initializers if they present in '_$init$_" method
-        auto *const item = prop->AsClassProperty();
-
-        if (item->Value() != nullptr) {
-            etsg->Compile(item);
+        if (!fieldsInBody && prop->IsClassProperty() && prop->HasAnyModifier(ir::ModifierFlags::STATIC) &&
+            prop->AsClassProperty()->Value() != nullptr) {
+            etsg->Compile(prop->AsClassProperty());
         }
+    }
+    if (!compiledBlock) {
+        etsg->CompileStatements(block->Statements());
     }
 }
 

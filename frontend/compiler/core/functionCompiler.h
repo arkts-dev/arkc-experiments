@@ -36,7 +36,7 @@ private:
     static void GenerateEnumMembers(CodeGen *etsg, const ir::AstNode *node, VReg arrayObj,
                                     const ir::TSEnumMember *enumMember, int32_t index);
     static void CompileSourceBlock(CodeGen *etsg, const ir::BlockStatement *block);
-    static void CompileAsStaticBlock(CodeGen *etsg);
+    static void CompileAsStaticBlock(CodeGen *etsg, const ir::BlockStatement *block);
     static void CompileAsConstructor(CodeGen *etsg, const ir::ScriptFunction *scriptFunc);
     static void CompileInstanceFieldInitializers(CodeGen *etsg);
     static void CompileFunction(CodeGen *etsg);

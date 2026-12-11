@@ -719,6 +719,12 @@ void AssignmentAnalysis::ProcessClassDefStaticFields(const ir::ClassDefinition *
 
     for (const auto it : classDef->Body()) {
         inStaticFieldInit_ = false;
+        if (!classDef->IsGlobal() && IsStaticInitNode(it)) {
+            auto *body = it->IsClassStaticBlock() ? it->AsClassStaticBlock()->Function()->Body()
+                                                  : it->AsMethodDefinition()->Function()->Body();
+            AnalyzeGraph(body);
+            continue;
+        }
         if (!IsStaticClassProperty(it)) {
             continue;
         }
@@ -732,11 +738,14 @@ void AssignmentAnalysis::ProcessClassDefStaticFields(const ir::ClassDefinition *
         AnalyzeNode(prop->Value());
         LetInit(prop);
     }
-    for (const auto it : classDef->Body()) {
-        if (IsStaticInitNode(it)) {
-            auto *body = it->IsClassStaticBlock() ? it->AsClassStaticBlock()->Function()->Body()
-                                                  : it->AsMethodDefinition()->Function()->Body();
-            AnalyzeGraph(body);
+    if (classDef->IsGlobal()) {
+        inStaticFieldInit_ = false;
+        for (const auto it : classDef->Body()) {
+            if (IsStaticInitNode(it)) {
+                auto *body = it->IsClassStaticBlock() ? it->AsClassStaticBlock()->Function()->Body()
+                                                      : it->AsMethodDefinition()->Function()->Body();
+                AnalyzeGraph(body);
+            }
         }
     }
 
