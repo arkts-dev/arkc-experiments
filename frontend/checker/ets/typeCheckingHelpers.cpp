@@ -1220,20 +1220,35 @@ void Checker::CheckStandardAnnotation(ir::AnnotationUsage *anno)
     }
 }
 
-static bool IsValidAnnotationPropInitializer(ir::Expression *init)
+static bool IsValidAnnotationPropInitializer(Checker *checker, ir::Expression *init, Type *target)
 {
     if (init == nullptr) {
         return true;
     }
     if (init->IsArrayExpression()) {
         auto const &elements = init->AsArrayExpression()->Elements();
-        return std::all_of(elements.begin(), elements.end(), IsValidAnnotationPropInitializer);
+        auto *element = target != nullptr && target->IsArrayType() ? target->AsArrayType()->ElementType() : nullptr;
+        return std::all_of(elements.begin(), elements.end(),
+                           [checker, element](auto *value) {
+                               return IsValidAnnotationPropInitializer(checker, value, element);
+                           });
     }
     if (init->IsLiteral()) {
         return !init->IsNullLiteral() && !init->IsUndefinedLiteral();
     }
     auto *type = init->TsType();
-    return type != nullptr && type->IsEnumType() && type->AsEnumType()->NodeIsEnumLiteral(init);
+    if (type == nullptr || !type->IsEnumType() || target == nullptr ||
+        !checker->Relation()->IsSubtypeOf(type, target) || !type->AsEnumType()->NodeIsEnumLiteral(init)) {
+        return false;
+    }
+    // Enum-typed annotation metadata uses the member's literal payload.
+    // A runtime initializer cannot supply that metadata.
+    auto *var = init->AsMemberExpression()->PropVar();
+    if (var == nullptr || !var->Declaration()->Node()->IsClassProperty()) {
+        return false;
+    }
+    auto *member = var->Declaration()->Node()->AsClassProperty()->OriginEnumMember();
+    return member != nullptr && member->Init()->IsLiteral();
 }
 
 static bool IsAnnotationFieldType(Checker *checker, Type *type)
@@ -1260,7 +1275,7 @@ static bool IsAnnotationFieldType(Checker *checker, Type *type)
 static void CheckAnnotationValue(Checker *checker, ir::ClassProperty *property)
 {
     auto *value = property->Value();
-    if (!IsValidAnnotationPropInitializer(value) && !value->IsBrokenExpression()) {
+    if (!IsValidAnnotationPropInitializer(checker, value, property->TsType()) && !value->IsBrokenExpression()) {
         checker->LogError(diagnostic::ANNOTATION_FIELD_NONLITERAL, {}, value->Start());
     }
 }

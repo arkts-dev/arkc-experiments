@@ -2050,7 +2050,7 @@ class DateStringReader {
     }
 }
 
-enum DateValueType {
+enum DateValueType: int {
     DATE_INVALID,
     DATE_UNKNOWN,
     DATE_NUMBER,
@@ -2061,7 +2061,7 @@ enum DateValueType {
     DATE_TIME_FALG,
     DATE_MONTH,
     DATE_INVALID_WORD,
-    DATE_WORD_START = DATE_TIME_ZONE,
+    DATE_WORD_START = DateValueType.DATE_TIME_ZONE.valueOf(),
 }
 
 class DateUnit {

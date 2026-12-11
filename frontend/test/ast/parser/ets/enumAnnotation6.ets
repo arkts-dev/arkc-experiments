@@ -17,9 +17,9 @@ enum Test1: byte{
 	A = 0x1,
 	B = 0x01 + 1,
 	C = B,
-	D = C + 0x02,
-	E = D - 2,
-	F = D * C,
+	D = (C + 0x02).toByte(),
+	E = (D - 2).toByte(),
+	F = (D * C).toByte(),
 }
 
 enum Test2: double{

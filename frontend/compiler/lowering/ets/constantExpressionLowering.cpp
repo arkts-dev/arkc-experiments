@@ -1549,17 +1549,6 @@ static varbinder::Variable *ResolveIdentifier(const ir::Identifier *ident)
     return nullptr;
 }
 
-// NOTE(dkofanov): Remove after enum refactoring. The reason for this function is to limit contexts where
-// enum literals are folded because checker is not ready for implicit int->enum conversions required by the spec, while
-// there are requirements for them being folded. Also note, that type of enum literals is not taken into account.
-static bool AllowedEnumLiteralFoldingPosition(const ir::MemberExpression *enumLiteral)
-{
-    auto anotherEnumLitDecl = util::Helpers::FindAncestorGivenByType(enumLiteral, ir::AstNodeType::TS_ENUM_MEMBER);
-    ES2PANDA_ASSERT((anotherEnumLitDecl == nullptr) || (anotherEnumLitDecl->AsTSEnumMember()->Key() != enumLiteral));
-
-    return anotherEnumLitDecl != nullptr;
-}
-
 static varbinder::Variable *ResolveMemberExpressionProperty(const ir::MemberExpression *me)
 {
     varbinder::Variable *var = nullptr;
@@ -1587,10 +1576,6 @@ static varbinder::Variable *ResolveMemberExpressionProperty(const ir::MemberExpr
         // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
         scope = classDef->Scope();
 
-        // NOTE(dkofanov): For some reason, EnumLiteralDecl relates to enum-declaration, while EnumDecl - to enum
-        // members (i.e. enum literals declaration).
-    } else if (decl->IsEnumLiteralDecl() && AllowedEnumLiteralFoldingPosition(me)) {
-        scope = decl->AsEnumLiteralDecl()->Node()->AsTSEnumDeclaration()->Scope();
     } else {
         return nullptr;
     }
@@ -1704,15 +1689,7 @@ void ConstantExpressionLoweringImpl::PopulateDAGs(ir::Expression *node)
             return;
         }
 
-        auto *declNode = decl->Node();
-        ir::Expression *init = nullptr;
-
-        if (auto *enumMember = Cast<ir::TSEnumMember>(declNode); enumMember != nullptr) {
-            init = enumMember->Init();
-        } else {
-            init = GetConstSubstitutionInitializer(decl, var, identOrMExp);
-        }
-
+        auto *init = GetConstSubstitutionInitializer(decl, var, identOrMExp);
         if (init != nullptr) {
             HandleUndefinedInLogicalExpression(context_, node, init);
             AddDNode(identOrMExp, init);

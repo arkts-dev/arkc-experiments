@@ -14,7 +14,7 @@
  */
 
 enum Color { Red, Green = 3, Blue }
-enum Color2 { a = Color.Red, b = Color.Green}
+enum Color2: int { a = Color.Red, b = Color.Green}
 
 arktest.assertEQ(Color2.a.valueOf(), 0)
 arktest.assertEQ(Color2.b.valueOf(), 3)

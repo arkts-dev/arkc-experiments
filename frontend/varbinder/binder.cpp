@@ -335,6 +335,19 @@ static void RecordCapturedWrite(Scope const *scope, ir::Identifier const *identi
     }
 }
 
+static bool IsOwnEnumMemberReference(const ir::Identifier *identifier, const Variable *variable)
+{
+    const auto *declaration = variable->Declaration()->Node();
+    if (!declaration->IsClassProperty() || declaration->AsClassProperty()->OriginEnumMember() == nullptr) {
+        return false;
+    }
+
+    // Enum initializer expressions can name another member of the same enum.
+    const auto *initializer = util::Helpers::FindAncestorGivenByType(identifier, ir::AstNodeType::CLASS_PROPERTY);
+    return initializer != nullptr && initializer->Parent() == declaration->Parent() &&
+           initializer->AsClassProperty()->OriginEnumMember() != nullptr;
+}
+
 void Binder::LookupIdentReference(ir::Identifier *ident)
 {
     if (ident->IsErrorPlaceHolder() || ident->IsLabel()) {
@@ -371,6 +384,8 @@ void Binder::LookupIdentReference(ir::Identifier *ident)
         auto *local = GetScope()->FindInFunctionScope(name, options).variable;
         if (local != nullptr && local->HasFlag(VariableFlags::LOCAL)) {
             ident->SetVariable(local);
+        } else if (IsOwnEnumMemberReference(ident, res.variable)) {
+            ident->SetVariable(res.variable);
         }
     }
     RecordCapturedWrite(GetScope(), ident);

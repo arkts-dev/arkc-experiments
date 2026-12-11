@@ -15,23 +15,23 @@
  
 enum Color { Red = 100, Green, Blue }
 
-enum ColorB {
+enum ColorB: int {
     A = Color.Red,
     B = Color.Green
 }
-enum ColorC {
+enum ColorC: int {
     C = Color.Green,
-    D
+    D = ColorC.C.valueOf() + 1
 }
 enum ColorD {
     E = Color.Red,
     F = 1
 }
-enum ColorE {
+enum ColorE: int {
     G = Color.Red | 1
 }
-enum ColorF {
-    H = Color.Red ? ColorE.G : (ColorD.E | 1),
+enum ColorF: int {
+    H = Color.Red.valueOf() !== 0 ? ColorE.G.valueOf() : (ColorD.E | 1),
     I = (ColorE.G / 25)
 }
 

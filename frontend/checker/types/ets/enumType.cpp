@@ -13,10 +13,6 @@
  * limitations under the License.
  */
 
-#include "ir/astNodeHelpers.h"
-#include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ts/tsEnumMember.h"
-#include "ir/ts/tsEnumDeclaration.h"
 #include "enumType.h"
 
 #include "checker/checker.h"
@@ -24,46 +20,12 @@
 
 namespace ark::es2panda::checker {
 
-static ArenaMap<util::StringView, size_t> BuildMemberOrdinals(ir::ClassDefinition *declaration,
-                                                              ArenaAllocator *allocator)
-{
-    ArenaMap<util::StringView, size_t> ordinals(allocator->Adapter());
-    size_t ordinal = 0;
-    for (auto *member : declaration->OrigEnumDecl()->Members()) {
-        ordinals.insert({member->AsTSEnumMember()->Name(), ordinal++});
-    }
-    return ordinals;
-}
-
-static ArenaVector<ir::Expression *> BuildMemberValues(ir::ClassDefinition *declaration, ArenaAllocator *allocator)
-{
-    ArenaVector<ir::Expression *> values(allocator->Adapter());
-    auto const &members = declaration->OrigEnumDecl()->Members();
-    for (auto *member : members) {
-        auto name = member->AsTSEnumMember()->Name();
-        for (auto *element : declaration->Body()) {
-            if (ir::AsClassElement(element)->Key()->AsIdentifier()->Name() == name) {
-                values.push_back(
-                    ir::AsClassElement(element)->Value()->AsNewClassInstanceExpression()->GetArguments()[1]);
-                break;
-            }
-        }
-    }
-    ES2PANDA_ASSERT(values.size() == members.size());
-    for ([[maybe_unused]] auto *value : values) {
-        ES2PANDA_ASSERT(value->IsStringLiteral() || value->IsNumberLiteral());
-    }
-    return values;
-}
-
 EnumType::EnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
                    util::StringView internalName, ir::AstNode *declNode, ObjectFlags flag,
                    UtilityProjection const *projection, bool readonly, ObjectType *base, Type *annotatedType)
     : ObjectType(types, allocator, name, internalName, declNode, ObjectFlags::CLASS | flag, projection, readonly,
                  (flag & ObjectFlags::NUMERIC_ENUM_OBJECT) != 0 ? TypeFlag::NUMERIC_ENUM : TypeFlag::STRING_ENUM, base),
-      enumType_(annotatedType),
-      memberNameToOrdinal_(BuildMemberOrdinals(declNode->AsClassDefinition(), allocator)),
-      membersValues_(BuildMemberValues(declNode->AsClassDefinition(), allocator))
+      enumType_(annotatedType)
 {
     CheckDomain(annotatedType);
 }

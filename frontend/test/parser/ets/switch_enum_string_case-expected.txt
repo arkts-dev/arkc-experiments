@@ -856,12 +856,12 @@
                   "loc": {
                     "start": {
                       "line": 20,
-                      "column": 1,
+                      "column": 17,
                       "program": "switch_enum_string_case.ets"
                     },
                     "end": {
                       "line": 20,
-                      "column": 1,
+                      "column": 20,
                       "program": "switch_enum_string_case.ets"
                     }
                   }
@@ -1051,12 +1051,12 @@
                   "loc": {
                     "start": {
                       "line": 20,
-                      "column": 1,
+                      "column": 27,
                       "program": "switch_enum_string_case.ets"
                     },
                     "end": {
                       "line": 20,
-                      "column": 1,
+                      "column": 30,
                       "program": "switch_enum_string_case.ets"
                     }
                   }
@@ -1246,12 +1246,12 @@
                   "loc": {
                     "start": {
                       "line": 20,
-                      "column": 1,
+                      "column": 37,
                       "program": "switch_enum_string_case.ets"
                     },
                     "end": {
                       "line": 20,
-                      "column": 1,
+                      "column": 40,
                       "program": "switch_enum_string_case.ets"
                     }
                   }

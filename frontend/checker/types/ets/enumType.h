@@ -45,17 +45,6 @@ public:
     static constexpr std::string_view DOLLAR_GET_METHOD_NAME {"$_get"};
     static constexpr std::string_view ITEMS_ARRAY_NAME {"#ItemsArray"};
 
-    auto GetOrdinalFromMemberName(std::string_view name) const
-    {
-        return memberNameToOrdinal_.at(name);
-    }
-
-    auto GetValueLiteralFromOrdinal(size_t ord) const
-    {
-        ES2PANDA_ASSERT(ord < membersValues_.size());
-        return membersValues_[ord];
-    }
-
     bool NodeIsEnumLiteral(ir::Expression *node) const
     {
         ES2PANDA_ASSERT(node->TsType() == this);
@@ -95,9 +84,6 @@ protected:
 
     Type *const enumType_;  // NOLINT(misc-non-private-member-variables-in-classes)
 
-private:
-    ArenaMap<util::StringView, size_t> const memberNameToOrdinal_;
-    ArenaVector<ir::Expression *> const membersValues_;
 };
 
 class NumericEnumType final : public EnumType {

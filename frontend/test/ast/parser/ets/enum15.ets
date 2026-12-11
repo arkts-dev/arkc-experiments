@@ -22,5 +22,5 @@ enum InvalidInitTypeEnum {
 
 
 
-/* @@? 18:11 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
-/* @@? 19:7 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+/* @@? 18:11 Error Semantic error ESE0127: No matching construct signature for enum15.InvalidInitTypeEnum(Int, a2b, "Green") */
+/* @@? 18:11 Error Semantic error ESE0143: Unresolved reference a2b */

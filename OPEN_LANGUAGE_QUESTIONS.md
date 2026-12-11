@@ -1361,9 +1361,12 @@ to an enum member and to its payload uses the initialized member at runtime,
 even when the initializer is a literal. **Open.** Define the rule for an
 omitted initializer after an explicit runtime initializer.
 
-**Implementation.** The inline expression is accepted. The named constant is
-rejected even when the enum declares `int` as its base type. An ordinary
-function call returning int is also rejected as an initializer.
+**Implementation.** A declared base or a literal initializer supplies the
+base type. Runtime initializer expressions are checked against that type and
+evaluated in declaration order. An omitted initializer after a runtime
+initializer remains rejected. Whether to infer a base from a runtime
+initializer alone remains open. Annotation metadata still requires a
+compile-time value.
 
 ## 67. Do static fields and blocks initialize in declaration order?
 
@@ -1378,8 +1381,8 @@ class Settings {
 **Decision.** Execute static field initializers and static blocks in a single
 sequence in source order. `Settings.saved` must be `"new"`.
 
-**Implementation.** `Settings.mode` is `"new"` and `Settings.saved` is
-`"old"`. The compiler executes all field initializers before the block.
+**Implementation.** The compiler emits the field initializers and static block
+in declaration order. Both `Settings.mode` and `Settings.saved` are `"new"`.
 
 ## 68. Can a bound prove that `Awaited<T>` equals `T`?
 

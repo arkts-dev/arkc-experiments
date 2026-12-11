@@ -1,0 +1,42 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+class Source {
+    static evaluations: int = 0;
+
+    static evaluate(): int {
+        Source.evaluations++;
+        return 41 + Source.evaluations;
+    }
+
+    static name(value: string): string { return value + "!"; }
+}
+
+enum Numbered: int {
+    First = Source.evaluate(),
+    Second = Numbered.First.valueOf() + 1,
+}
+
+enum Named: string { Greeting = Source.name("hello") }
+
+function take(value: int): int { return value; }
+
+function main(): void {
+    arktest.assertEQ(take(Numbered.First), 42);
+    arktest.assertEQ(take(Numbered.Second), 43);
+    arktest.assertEQ(take(Numbered.First), 42);
+    arktest.assertEQ(Source.evaluations, 1);
+    arktest.assertEQ(Named.Greeting.valueOf(), "hello!");
+}

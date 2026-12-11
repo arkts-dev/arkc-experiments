@@ -21,7 +21,7 @@ enum Test: int {
 
 enum Test2: byte {
 	A = 1,
-	B = 0x01 + A
+	B = (0x01 + A).toByte()
 }
 
 enum Test3{

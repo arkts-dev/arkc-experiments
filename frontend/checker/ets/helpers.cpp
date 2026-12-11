@@ -307,7 +307,7 @@ static void NotResolvedError(Checker *checker, ir::Identifier *const ident, cons
     }
 }
 
-static varbinder::Variable *ExtraCheckForResolvedError(Checker *checker, ir::Identifier *const ident)
+static void ExtraCheckForResolvedError(Checker *checker, ir::Identifier *const ident)
 {
     const auto [class_var, class_type] =
         FindVariableInClassOrEnclosing(checker, ident->Name(), util::Helpers::GetContainingObjectType(ident));
@@ -319,7 +319,6 @@ static varbinder::Variable *ExtraCheckForResolvedError(Checker *checker, ir::Ide
                           ident->Start());
     }
     NotResolvedError(checker, ident, class_var, class_type);
-    return nullptr;
 }
 
 PropertySearchFlags GetInitialSearchFlags(const ir::Expression *const expr)
@@ -466,12 +465,8 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident, Type *extracted)
     }
 
     if (resolved == nullptr) {
-        resolved = ExtraCheckForResolvedError(this, ident);
-        if (resolved == nullptr) {
-            return ident->SetTsType(GlobalTypeError());
-        }
-        ident->SetVariable(resolved);
-        return GetIdentifierReadType(this, ident, GetTypeOfVariable(resolved));
+        ExtraCheckForResolvedError(this, ident);
+        return ident->SetTsType(GlobalTypeError());
     }
 
     ident->SetVariable(resolved);

@@ -154,6 +154,10 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ArenaVector<ir::AstNode *> &en
             return typeCondition;
         };
 
+        if (!init->IsLiteral()) {
+            continue;  // The generated constructor checks the value against the enum base.
+        }
+
         if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::STRING) {
             mixedTypesError(init->IsStringLiteral(), true);
             continue;
@@ -236,63 +240,11 @@ template <typename ElementMaker>
     return arrayIdent;
 }
 
-ir::Expression *EnumLoweringPhase::CheckEnumTypeForItemFields(EnumType enumType, ir::TSEnumMember *const member)
-{
-    ir::Expression *valueArgument = nullptr;
-
-    switch (enumType) {
-        case EnumType::INT: {
-            auto enumFieldValue =
-                member->AsTSEnumMember()->Init()->AsNumberLiteral()->Number().GetValue<std::int32_t>();
-            valueArgument = AllocNode<ir::NumberLiteral>(lexer::Number(enumFieldValue));
-            break;
-        }
-        case EnumType::LONG: {
-            auto enumFieldValue =
-                member->AsTSEnumMember()->Init()->AsNumberLiteral()->Number().GetValue<std::int64_t>();
-            valueArgument = AllocNode<ir::NumberLiteral>(lexer::Number(enumFieldValue));
-            break;
-        }
-        case EnumType::DOUBLE: {
-            auto enumFieldValue = member->AsTSEnumMember()->Init()->AsNumberLiteral()->Number().GetValue<double>();
-            valueArgument = AllocNode<ir::NumberLiteral>(lexer::Number(enumFieldValue));
-            break;
-        }
-        case EnumType::FLOAT: {
-            auto enumFieldValue = member->AsTSEnumMember()->Init()->AsNumberLiteral()->Number().GetValue<float>();
-            valueArgument = AllocNode<ir::NumberLiteral>(lexer::Number(enumFieldValue));
-            break;
-        }
-        case EnumType::BYTE: {
-            auto enumFieldValue = member->AsTSEnumMember()->Init()->AsNumberLiteral()->Number().GetValue<int8_t>();
-            valueArgument = AllocNode<ir::NumberLiteral>(lexer::Number(enumFieldValue));
-            break;
-        }
-        case EnumType::SHORT: {
-            auto enumFieldValue = member->AsTSEnumMember()->Init()->AsNumberLiteral()->Number().GetValue<int16_t>();
-            valueArgument = AllocNode<ir::NumberLiteral>(lexer::Number(enumFieldValue));
-            break;
-        }
-        case EnumType::STRING: {
-            auto enumFieldValue = member->AsTSEnumMember()->Init()->AsStringLiteral()->Str();
-            valueArgument = AllocNode<ir::StringLiteral>(enumFieldValue);
-            break;
-        }
-        case EnumType::NOT_SPECIFIED: {
-            LogError(diagnostic::ENUM_INVALID_INIT, {}, member->AsTSEnumMember()->Init()->Start());
-            break;
-        }
-    }
-
-    return valueArgument;
-}
-
-void EnumLoweringPhase::CreateEnumItemFields(const ir::TSEnumDeclaration *const enumDecl,
-                                             ir::ClassDefinition *const enumClass, EnumType enumType)
+void EnumLoweringPhase::CreateEnumItemFields(const ir::TSEnumDeclaration *enumDecl, ir::ClassDefinition *enumClass)
 {
     static_assert(ORDINAL_TYPE == ir::PrimitiveKind::INT);
     int32_t ordinal = 0;
-    auto createEnumItemField = [this, enumClass, enumType, &ordinal](ir::TSEnumMember *const member) {
+    auto createEnumItemField = [this, enumClass, &ordinal](ir::TSEnumMember *const member) {
         auto *const enumMemberIdent =
             AllocNode<ir::Identifier>(member->AsTSEnumMember()->Key()->AsIdentifier()->Name(), Allocator());
         auto *const enumTypeAnnotation = MakeTypeReference(context_, enumClass->Ident()->Name());
@@ -302,8 +254,7 @@ void EnumLoweringPhase::CreateEnumItemFields(const ir::TSEnumDeclaration *const 
         ArenaVector<ir::Expression *> newExprArgs(Allocator()->Adapter());
         newExprArgs.push_back(ordinalLiteral);
 
-        ir::Expression *valueArgument = CheckEnumTypeForItemFields(enumType, member);
-        newExprArgs.push_back(valueArgument);
+        newExprArgs.push_back(member->Init()->Clone(Allocator(), nullptr)->AsExpression());
 
         auto *const nameIdent = member->AsTSEnumMember()->Key()->AsIdentifier();
         auto *const nameLiteral = AllocNode<ir::StringLiteral>(nameIdent->Name());
@@ -610,7 +561,7 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateEnumNumericClassFromEnumDeclarati
     auto *const enumClassDecl = CreateClass(enumDecl, flags, TYPE);
     auto *const enumClass = enumClassDecl->Definition();
 
-    CreateEnumItemFields(enumDecl, enumClass, TYPE);
+    CreateEnumItemFields(enumDecl, enumClass);
     auto *const itemsArrayIdent = CreateEnumItemsArray(enumDecl, enumClass);
 
     CreateEnumGetValueOfMethod(enumDecl, enumClass, itemsArrayIdent);
@@ -709,7 +660,7 @@ ir::AstNode *EnumLoweringPhase::TransformAnnotedEnumChildrenRecursively(ir::AstN
 
     bool hasLoggedError = false;
     auto *const itemInit = enumDecl->Members().front()->AsTSEnumMember()->Init();
-    ir::TypeNode *typeAnnotation = enumDecl->TypeAnnotation();
+    auto *const typeAnnotation = enumDecl->TypeAnnotation();
 
     auto isStringEnum = typeAnnotation->IsTypeReference() &&
                         (typeAnnotation->AsTypeReference()->BaseName()->Name() == STRING_REFERENCE_TYPE ||
@@ -764,8 +715,13 @@ ir::AstNode *EnumLoweringPhase::TransformEnumChildrenRecursively(ir::AstNode *&a
 
     bool hasLoggedError = false;
     bool hasLongLiteral = false;
-    auto *const itemInit = enumDecl->Members().front()->AsTSEnumMember()->Init();
-
+    auto explicitTypeWitness = std::find_if(enumDecl->Members().begin(), enumDecl->Members().end(), [](auto *member) {
+        auto *init = member->AsTSEnumMember()->Init();
+        return init->IsNumberLiteral() || init->IsStringLiteral();
+    });
+    auto *const itemInit = (explicitTypeWitness == enumDecl->Members().end() ? enumDecl->Members().front()
+                                                                          : *explicitTypeWitness)
+                               ->AsTSEnumMember()->Init();
     if (itemInit->IsNumberLiteral()) {
         if (((itemInit->AsNumberLiteral()->Number().IsInteger() || itemInit->AsNumberLiteral()->Number().IsLong()) &&
              CheckEnumMemberType<EnumType::INT>(enumDecl->Members(), hasLoggedError, false, &hasLongLiteral))) {

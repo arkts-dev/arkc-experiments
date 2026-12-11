@@ -63,11 +63,9 @@ enum MissingLeftBrace
 /* @@? 22:22 Error Syntax error ESY0228: Unexpected token, expected '{'. */
 /* @@? 32:1 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 32:1 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
-/* @@? 37:10 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
 /* @@? 38:1 Error Syntax error ESY0227: Unexpected token '}'. */
 /* @@? 40:1 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
 /* @@? 43:10 Error Syntax error ESY0227: Unexpected token '?'. */
-/* @@? 43:10 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
 /* @@? 48:3 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
 /* @@? 48:3 Error Semantic error ESE0143: Unresolved reference Member2 */
 /* @@? 49:1 Error Syntax error ESY0227: Unexpected token '}'. */

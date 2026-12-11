@@ -20,10 +20,12 @@ enum MyEnum {
 
 // Step 2: Define an annotation with a field initialized using the enum value
 @interface ClassAnnotation {
-  field: number = MyEnum.EnumField;
+  field: number = /* @@ member */MyEnum.EnumField;
 }
 
 // Step 3: Apply the annotation to a class
 @ClassAnnotation
 class MyClass {
 }
+
+/* @@@ member Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */

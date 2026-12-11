@@ -14,9 +14,9 @@
  */
 
 enum Color { Red }
-enum Color2 { Red = Color.Red }
-enum Color3 { Red = Color2.Red }
-enum Color4 { Red = Color3.Red }
+enum Color2: int { Red = Color.Red }
+enum Color3: int { Red = Color2.Red }
+enum Color4: int { Red = Color3.Red }
 
 arktest.assertEQ(Color2.Red.valueOf(), 0)
 arktest.assertEQ(Color3.Red.valueOf(), 0)

@@ -36,7 +36,6 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/statements/doWhileStatement.h"
@@ -53,29 +52,8 @@
 
 namespace ark::es2panda::compiler {
 
-static auto *InlineValueOf(ir::MemberExpression *enumMemberRef, ArenaAllocator *allocator)
-{
-    auto key = enumMemberRef->Property()->AsIdentifier()->Name().Utf8();
-    auto enumType = enumMemberRef->TsType()->AsEnumType();
-    auto ord = enumType->GetOrdinalFromMemberName(key);
-    auto origLiteral = enumType->GetValueLiteralFromOrdinal(ord);
-    auto literal = origLiteral->Clone(allocator, enumMemberRef->Parent())->AsExpression();
-    literal->SetTsType(enumType->Underlying());
-    literal->SetRange(enumMemberRef->Range());
-    if (literal->IsNumberLiteral()) {
-        literal->AsNumberLiteral()->SetNarrowingBlocked();
-    }
-    return literal;
-}
-
 static ir::Expression *ExtractValue(public_lib::Context *ctx, ir::Expression *expression)
 {
-    auto *source = expression->TsType();
-    if (source->IsEnumType() && source->AsEnumType()->NodeIsEnumLiteral(expression) &&
-        source->AsEnumType()->EnumAnnotedType() == nullptr) {
-        return InlineValueOf(expression->AsMemberExpression(), ctx->Allocator());
-    }
-
     auto *allocator = ctx->Allocator();
     auto *parent = expression->Parent();
     auto *method = ctx->AllocNode<ir::Identifier>(checker::EnumType::VALUE_OF_METHOD_NAME, allocator);

@@ -25,5 +25,6 @@ enum ColorC {
 }
 
 
-/* @@@ label Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
-/* @@@ label1 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+/* @@? 19:11 Error Semantic error ESE0127: No matching construct signature for enum31.ColorB(Int, Color, "Red") */
+/* @@? 19:11 Error Semantic error ESE0046: Type 'Color' is not compatible with type 'String' at index 2 */
+/* @@? 23:11 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */

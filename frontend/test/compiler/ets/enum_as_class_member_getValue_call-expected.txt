@@ -793,13 +793,13 @@
                   "value": 0,
                   "loc": {
                     "start": {
-                      "line": 20,
-                      "column": 1,
+                      "line": 21,
+                      "column": 11,
                       "program": "enum_as_class_member_getValue_call.ets"
                     },
                     "end": {
-                      "line": 20,
-                      "column": 1,
+                      "line": 21,
+                      "column": 12,
                       "program": "enum_as_class_member_getValue_call.ets"
                     }
                   }
@@ -988,13 +988,13 @@
                   "value": 1,
                   "loc": {
                     "start": {
-                      "line": 20,
-                      "column": 1,
+                      "line": 22,
+                      "column": 13,
                       "program": "enum_as_class_member_getValue_call.ets"
                     },
                     "end": {
-                      "line": 20,
-                      "column": 1,
+                      "line": 22,
+                      "column": 14,
                       "program": "enum_as_class_member_getValue_call.ets"
                     }
                   }
@@ -1183,13 +1183,13 @@
                   "value": 2,
                   "loc": {
                     "start": {
-                      "line": 20,
-                      "column": 1,
+                      "line": 23,
+                      "column": 12,
                       "program": "enum_as_class_member_getValue_call.ets"
                     },
                     "end": {
-                      "line": 20,
-                      "column": 1,
+                      "line": 23,
+                      "column": 13,
                       "program": "enum_as_class_member_getValue_call.ets"
                     }
                   }
@@ -4905,13 +4905,13 @@
                   "value": "CIRCLE",
                   "loc": {
                     "start": {
-                      "line": 26,
-                      "column": 1,
+                      "line": 27,
+                      "column": 14,
                       "program": "enum_as_class_member_getValue_call.ets"
                     },
                     "end": {
-                      "line": 26,
-                      "column": 1,
+                      "line": 27,
+                      "column": 22,
                       "program": "enum_as_class_member_getValue_call.ets"
                     }
                   }
@@ -5100,13 +5100,13 @@
                   "value": "SQUARE",
                   "loc": {
                     "start": {
-                      "line": 26,
-                      "column": 1,
+                      "line": 28,
+                      "column": 14,
                       "program": "enum_as_class_member_getValue_call.ets"
                     },
                     "end": {
-                      "line": 26,
-                      "column": 1,
+                      "line": 28,
+                      "column": 22,
                       "program": "enum_as_class_member_getValue_call.ets"
                     }
                   }
@@ -5295,13 +5295,13 @@
                   "value": "TRIANGLE",
                   "loc": {
                     "start": {
-                      "line": 26,
-                      "column": 1,
+                      "line": 29,
+                      "column": 16,
                       "program": "enum_as_class_member_getValue_call.ets"
                     },
                     "end": {
-                      "line": 26,
-                      "column": 1,
+                      "line": 29,
+                      "column": 26,
                       "program": "enum_as_class_member_getValue_call.ets"
                     }
                   }
