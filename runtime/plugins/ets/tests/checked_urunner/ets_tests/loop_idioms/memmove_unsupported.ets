@@ -38,7 +38,7 @@
 //!
 //! METHOD        "memmove_unsupported.TestUnsupported::noAlias_UpdateFirst_inLoop_ref"
 //! PASS_AFTER    "LoopIdioms"
-//! IN_BLOCK      "head, loop .*, depth 1, bc: 0x00000024"
+//! IN_BLOCK      "head, loop .*, depth 1"
 //! INST_NOT      /Intrinsic.*CompilerEtsMemmoveUnchecked_Ref/
 //! INST          /CallStatic.*__noinline__updateFirst/
 //! INST_NEXT     /LoadArray/
@@ -115,7 +115,7 @@ class TestUnsupported {
         return check(TestUnsupported.__noinline__noAlias_RefTypeCheck(src), src);
     }
     static __noinline__noAlias_RefTypeCheck(src: FixedArray<string>): FixedArray<string> {
-        let dst: FixedArray<string> = new FixedArray<string>(4);
+        let dst: FixedArray<string> = new FixedArray<string>(4, '');
         for (let i: int = 0; i < src.length; i++) {
             dst[i] = src[i];
         }
@@ -123,15 +123,15 @@ class TestUnsupported {
     }
     
     static noAlias_UpdateFirst_inLoop_ref(): int {
-        let src: FixedArray<string> = ['1', '2', '3', '4'];
-        let dst: FixedArray<string> = new FixedArray<string>(4);
+        let src: FixedArray<string | undefined> = ['1', '2', '3', '4'];
+        let dst: FixedArray<string | undefined> = new FixedArray<string | undefined>(4);
         for (let i: int = 0; i < src.length; i++) {
             TestUnsupported.__noinline__updateFirst(dst);
             dst[i] = src[i];
         }
         return check(dst, ['', '2', '3', '4']);
     }
-    static __noinline__updateFirst(a: FixedArray<string>) {
+    static __noinline__updateFirst(a: FixedArray<string | undefined>) {
         a[0] = '';
     }
 };

@@ -31,8 +31,8 @@ const expected = 'expected';
 const empty = '';
 
 function bugfixConcatLoopTest0(): string {
-    let c = initial;
-    let b = expected;
+    let c: string = initial;
+    let b: string = expected;
     for(let a = 0; a < 1; a++) {
         b += empty;
         c = b;
@@ -41,8 +41,8 @@ function bugfixConcatLoopTest0(): string {
 }
 
 function bugfixConcatLoopTest1(): string {
-    let c = initial;
-    let b = expected;
+    let c: string = initial;
+    let b: string = expected;
     for(let a = 0; a < 1; a++) {
         if (a == 1) {
             b += empty;
@@ -54,8 +54,8 @@ function bugfixConcatLoopTest1(): string {
 }
 
 function bugfixConcatLoopTest2(): string {
-    let c = initial;
-    let b = expected;
+    let c: string = initial;
+    let b: string = expected;
     for(let a = 0; a < 1; a++) {
         if (a == 1) {
             b += empty;
@@ -66,8 +66,8 @@ function bugfixConcatLoopTest2(): string {
 }
 
 function bugfixConcatLoopTest3(): string {
-    let c = initial;
-    let b = expected;
+    let c: string = initial;
+    let b: string = expected;
     for(let a = 0; a < 1; a++) {
         b += empty;
         if (a == 0) {
@@ -78,8 +78,8 @@ function bugfixConcatLoopTest3(): string {
 }
 
 function bugfixConcatLoopTest4(): string {
-    let c = initial;
-    let b = expected;
+    let c: string = initial;
+    let b: string = expected;
     for(let a = 0; a < 1; a++) {
         b += empty;
         if (a == 1) {
@@ -91,8 +91,8 @@ function bugfixConcatLoopTest4(): string {
 }
 
 function bugfixConcatLoopTest5(): string {
-    let c = initial;
-    let b = expected;
+    let c: string = initial;
+    let b: string = expected;
     for(let a = 0; a < 1; a++) {
         if (a == 1) {
         } else {

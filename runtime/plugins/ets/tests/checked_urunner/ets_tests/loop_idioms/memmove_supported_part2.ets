@@ -102,8 +102,8 @@ class TestSupported {
     }
 
     static testNoAloasLocalsRef(): int {
-        let src: FixedArray<string> = ['1', '2', '3', '4'];
-        let dst: FixedArray<string> = new FixedArray<string>(4);
+        let src: FixedArray<string | undefined> = ['1', '2', '3', '4'];
+        let dst: FixedArray<string | undefined> = new FixedArray<string | undefined>(4);
         for (let i: int = 0; i < src.length; i++) {
             dst[i] = src[i];
         }
@@ -111,8 +111,8 @@ class TestSupported {
     }
 
     static testNoAliasUpdateFirstOnlyRef(): int {
-        let src: FixedArray<string> = ['1', '2', '3', '4'];
-        let dst: FixedArray<string> = new FixedArray<string>(4);
+        let src: FixedArray<string | undefined> = ['1', '2', '3', '4'];
+        let dst: FixedArray<string | undefined> = new FixedArray<string | undefined>(4);
         TestSupported.__noinline__updateFirst(dst);
         for (let i: int = 0; i < src.length; i++) {
             dst[i] = src[i];
@@ -120,7 +120,7 @@ class TestSupported {
         return check(dst, ['1', '2', '3', '4']);
     }
 
-    static __noinline__updateFirst(a: FixedArray<string>) {
+    static __noinline__updateFirst(a: FixedArray<string | undefined>) {
         a[0] = '';
     }
 
@@ -149,8 +149,8 @@ class TestSupported {
     }
 
     static testBackwardsClosedRef(): int {
-        let src: FixedArray<string> = ['6', '7', '8'];
-        let dst: FixedArray<string> = ['1', '2', '3', '4', '5'];
+        let src: FixedArray<string | undefined> = ['6', '7', '8'];
+        let dst: FixedArray<string | undefined> = ['1', '2', '3', '4', '5'];
         for (let i: int = src.length - 1; i >= 0; i--) {
             dst[i + 1] = src[i];
         }
@@ -168,8 +168,8 @@ class TestSupported {
     }
 
     static testBackwardsOpenRef(): int {
-        let src: FixedArray<string> = ['6', '7', '8'];
-        let dst: FixedArray<string> = ['1', '2', '3', '4', '5'];
+        let src: FixedArray<string | undefined> = ['6', '7', '8'];
+        let dst: FixedArray<string | undefined> = ['1', '2', '3', '4', '5'];
         for (let i: int = src.length - 1; i > 0; i--) {
             dst[i - 1] = src[i];
         }
@@ -188,8 +188,8 @@ class TestSupported {
     }
 
     static testForwardClosedRef(): int {
-        let src: FixedArray<string> = ['6', '7', '8'];
-        let dst: FixedArray<string> = ['1', '2', '3', '4', '5'];
+        let src: FixedArray<string | undefined> = ['6', '7', '8'];
+        let dst: FixedArray<string | undefined> = ['1', '2', '3', '4', '5'];
         for (let i: int = 0; i <= src.length - 1; i++) {
             dst[i + 1] = src[i];
         }

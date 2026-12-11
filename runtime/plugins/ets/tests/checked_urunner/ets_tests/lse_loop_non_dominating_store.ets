@@ -18,9 +18,9 @@
 //!              entry: "lse_loop_non_dominating_store.ETSGLOBAL::main"
 //! METHOD       "lse_loop_non_dominating_store.__lambda-lambda_invoke_0::invoke1"
 //! PASS_BEFORE  "LSE"
-//! INST_COUNT   /LoadObject.*std\.core\.IntBox\.value/, 4
+//! INST_COUNT   /LoadObject.*arkruntime\.IntBox\.value/, 4
 //! PASS_AFTER   "LSE"
-//! INST_COUNT   /LoadObject.*std\.core\.IntBox\.value/, 2
+//! INST_COUNT   /LoadObject.*arkruntime\.IntBox\.value/, 2
 
 function test(flag: Boolean): int {
     let i = 0;

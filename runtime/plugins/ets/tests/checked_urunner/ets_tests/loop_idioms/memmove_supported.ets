@@ -116,8 +116,8 @@ class TestSupported {
     }
 
     static testPatternMatchOffsets1Ref(): int {
-        let src: FixedArray<string> = ['6', '7', '8'];
-        let dst: FixedArray<string> = ['1', '2', '3', '4', '5'];
+        let src: FixedArray<string | undefined> = ['6', '7', '8'];
+        let dst: FixedArray<string | undefined> = ['1', '2', '3', '4', '5'];
         let offs = dst.length - src.length;
         for (let i: int = 0; i < src.length; i++) {
             dst[i + offs] = src[i];
@@ -136,8 +136,8 @@ class TestSupported {
     }
 
     static testPatternMatchOffsets2Ref(): int {
-        let src: FixedArray<string> = ['6', '7', '8'];
-        let dst: FixedArray<string> = ['1', '2', '3', '4', '5'];
+        let src: FixedArray<string | undefined> = ['6', '7', '8'];
+        let dst: FixedArray<string | undefined> = ['1', '2', '3', '4', '5'];
         let offs = dst.length - src.length;
         for (let i: int = offs; i < dst.length; i++) {
             dst[i] = src[i - offs];
@@ -156,8 +156,8 @@ class TestSupported {
     }
 
     static testPatternMatchOffsets3Ref(): int {
-        let src: FixedArray<string> = ['6', '7', '8'];
-        let dst: FixedArray<string> = ['1', '2', '3', '4', '5'];
+        let src: FixedArray<string | undefined> = ['6', '7', '8'];
+        let dst: FixedArray<string | undefined> = ['1', '2', '3', '4', '5'];
         let offs = dst.length - src.length;
         for (let i: int = 0; i < src.length; i++) {
             dst[i + offs] = src[i];
@@ -176,8 +176,8 @@ class TestSupported {
     }
 
     static testPatternMatchOffsets4Ref(): int {
-        let src: FixedArray<string> = ['6', '7', '8'];
-        let dst: FixedArray<string> = ['1', '2', '3', '4', '5'];
+        let src: FixedArray<string | undefined> = ['6', '7', '8'];
+        let dst: FixedArray<string | undefined> = ['1', '2', '3', '4', '5'];
         let offs = dst.length - src.length;
         for (let i: int = offs; i < dst.length; i++) {
             dst[i] = src[i - offs];
@@ -195,8 +195,8 @@ class TestSupported {
     }
 
     static testPatternMatchOffsetsSameNegOffsetRef(): int {
-        let src: FixedArray<string> = ['6', '7', '8'];
-        let dst: FixedArray<string> = ['1', '2', '3', '4', '5'];
+        let src: FixedArray<string | undefined> = ['6', '7', '8'];
+        let dst: FixedArray<string | undefined> = ['1', '2', '3', '4', '5'];
         for (let i: int = 1; i < src.length; i++) {
             dst[i - 1] = src[i - 1];
         }
@@ -213,8 +213,8 @@ class TestSupported {
     }
 
     static testPatternMatchOffsetsNegOffsetsRef(): int {
-        let src: FixedArray<string> = ['6', '7', '8'];
-        let dst: FixedArray<string> = ['1', '2', '3', '4', '5'];
+        let src: FixedArray<string | undefined> = ['6', '7', '8'];
+        let dst: FixedArray<string | undefined> = ['1', '2', '3', '4', '5'];
         for (let i: int = 2; i < src.length + 1; i++) {
             dst[i - 1] = src[i - 2];
         }
