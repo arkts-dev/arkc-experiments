@@ -21,15 +21,11 @@
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
-#include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/srcDump.h"
 #include "ir/statements/annotationUsage.h"
-#include "ir/ts/tsQualifiedName.h"
 #include "parser/program/program.h"
-#include "util/nodeAllocator.h"
 
 #include <string>
 #include <string_view>
@@ -40,37 +36,18 @@ namespace ark::es2panda::compiler {
 constexpr std::string_view MODULE_DECLARATION_NAME {"ModuleDeclaration"};
 constexpr std::string_view DECLARATION_STRING {"declaration"};
 
-using UAlloc = util::NodeAllocator;
-
 static void GenerateAnnotation(public_lib::Context *ctx, ir::ClassDefinition *globalClass, const std::string &decls)
 {
     auto *checker = ctx->GetChecker();
     auto *allocator = ctx->Allocator();
 
-    auto *const annoUsageIdent = checker->AllocNode<ir::Identifier>(
-        util::UString(std::string(ARKRUNTIME_IMPORT_ALIAS_PREFIX) + "annotation", allocator).View(), allocator);
-    annoUsageIdent->SetAnnotationUsage();
-
-    auto *const annoName = checker->AllocNode<ir::Identifier>(MODULE_DECLARATION_NAME, allocator);
-
-    auto defaultQualifiedAnnoName =
-        UAlloc::ForceSetParent<ir::TSQualifiedName>(allocator, annoUsageIdent, annoName, allocator);
-    auto defaultRefPart =
-        UAlloc::ForceSetParent<ir::TypeReferencePart>(allocator, defaultQualifiedAnnoName, nullptr, nullptr, allocator);
-
-    auto defaultRef = UAlloc::ForceSetParent<ir::TypeReference>(allocator, defaultRefPart, allocator);
-
-    auto flags = ir::ModifierFlags::ANNOTATION_USAGE;
-    ArenaVector<ir::AstNode *> properties(checker->Allocator()->Adapter());
-    auto *valueParamName = checker->AllocNode<ir::Identifier>(DECLARATION_STRING, checker->Allocator());
+    auto *annotationUsage = CreateArkruntimeAnnotation(ctx, MODULE_DECLARATION_NAME);
+    auto *valueParamName = checker->AllocNode<ir::Identifier>(DECLARATION_STRING, allocator);
     auto *declarationLiteral = checker->AllocNode<ir::StringLiteral>(util::UString(decls, allocator).View());
-    auto *valueProp = checker->AllocNode<ir::ClassProperty>(valueParamName, declarationLiteral, nullptr, flags,
-                                                            checker->Allocator(), false);
-    properties.push_back(valueProp);
-
-    auto *annotationUsage = checker->AllocNode<ir::AnnotationUsage>(defaultRef, std::move(properties));
-    annotationUsage->AddModifiers(flags);
-    annotationUsage->SetParent(globalClass);
+    auto *valueProp = checker->AllocNode<ir::ClassProperty>(valueParamName, declarationLiteral, nullptr,
+                                                           ir::ModifierFlags::ANNOTATION_USAGE, allocator, false);
+    valueProp->SetParent(annotationUsage);
+    annotationUsage->AddProperty(valueProp);
 
     globalClass->EmplaceAnnotation(annotationUsage);
     CheckLoweredNode(checker->Binder(), checker, annotationUsage);

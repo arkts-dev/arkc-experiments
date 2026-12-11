@@ -28,6 +28,8 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/ets/module.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/functionExpression.h"
@@ -35,9 +37,11 @@
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
+#include "ir/statements/annotationUsage.h"
 #include "ir/statements/functionDeclaration.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "parser/parser.h"
 #include "parser/program/program.h"
@@ -47,6 +51,26 @@
 #include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
+
+util::StringView ArkruntimeImportName(util::StringView name, ArenaAllocator *allocator)
+{
+    // '%' cannot be part of a source identifier. Generated references still use ordinary binding.
+    return util::UString(std::string_view {"%%arkruntime%%"}, allocator).Append(name).View();
+}
+
+ir::AnnotationUsage *CreateArkruntimeAnnotation(public_lib::Context *ctx, std::string_view name)
+{
+    auto *allocator = ctx->Allocator();
+    auto *ns = ctx->AllocNode<ir::Identifier>(ArkruntimeImportName("annotation", allocator), allocator);
+    auto *ident = ctx->AllocNode<ir::Identifier>(name, allocator);
+    ident->SetAnnotationUsage();
+    auto *qualified = ctx->AllocNode<ir::TSQualifiedName>(ns, ident, allocator);
+    auto *part = ctx->AllocNode<ir::TypeReferencePart>(qualified, nullptr, nullptr, allocator);
+    auto *reference = ctx->AllocNode<ir::TypeReference>(part, allocator);
+    auto *annotation = ctx->AllocNode<ir::AnnotationUsage>(reference, allocator);
+    annotation->AddModifiers(ir::ModifierFlags::ANNOTATION_USAGE);
+    return annotation;
+}
 
 ir::Expression *CreateMethodReference(public_lib::Context *ctx, MethodInvocation invocation,
                                       checker::ObjectType const *owner, checker::Signature const *method,

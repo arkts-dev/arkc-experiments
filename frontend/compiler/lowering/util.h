@@ -19,12 +19,19 @@
 #include "libarkbase/utils/span.h"
 #include "varbinder/binder.h"
 
+#include <string_view>
+
+namespace ark::es2panda::ir {
+class AnnotationUsage;
+}  // namespace ark::es2panda::ir
+
 namespace ark::es2panda::compiler {
 
 class PhaseManager;
 
-inline constexpr std::string_view const ARKRUNTIME_IMPORT_ALIAS_PREFIX =
-    "__es2panda_internal__arkruntime_import_alias_";
+util::StringView ArkruntimeImportName(util::StringView name, ArenaAllocator *allocator);
+ir::AnnotationUsage *CreateArkruntimeAnnotation(public_lib::Context *ctx, std::string_view name);
+
 inline constexpr std::string_view const GENSYM_CORE = "gensym%%_";
 inline constexpr std::string_view const DUMMY_ID = "_";
 ir::AstNode *RefineSourceRanges(ir::AstNode *node);

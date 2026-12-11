@@ -18,6 +18,7 @@
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/ets/stringConstructorLowering.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
@@ -26,7 +27,6 @@
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/opaqueTypeNode.h"
 #include "parser/parser.h"
-#include "stringConstructorLowering.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
 
@@ -163,7 +163,7 @@ static ir::Expression *ReplaceConstructorFixedArray(public_lib::Context *const c
     auto *allocator = checker->Allocator();
     auto *argTypeNode = checker->AllocNode<ir::OpaqueTypeNode>(arg->TsType(), allocator);
     auto *convertedArg = parser->CreateFormattedExpression(
-        std::string(ARKRUNTIME_IMPORT_ALIAS_PREFIX) + "stub.toValueArray(@@E1 as @@T2)", arg, argTypeNode);
+        "@@I1.toValueArray(@@E2 as @@T3)", ArkruntimeImportName("stub", allocator), arg, argTypeNode);
     auto *newExpr = parser->CreateFormattedExpression("new String(@@E1)", convertedArg);
     newExpr->SetParent(newClassInstExpr->Parent());
     auto *scope = NearestScope(newClassInstExpr);

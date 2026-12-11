@@ -55,6 +55,7 @@
 #include "ir/expressions/thisExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
+#include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
 #include "ir/statements/expressionStatement.h"
@@ -1450,24 +1451,16 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
     auto providerTypeNode = allocator->New<ir::OpaqueTypeNode>(lambdaProviderClass, allocator);
     auto classIdent = allocator->New<ir::Identifier>(lambdaClassName.View(), allocator);
 
-    std::stringstream ss;
-    if (info->isFunctionAsync) {
-        ss << "@" << ARKRUNTIME_IMPORT_ALIAS_PREFIX << "annotation." << Signatures::ASYNC_FUNCTION_OBJECT << "()";
-    }
-
-    std::vector<ir::AstNode *> statementParams;
-
-    if (fnInterface == nullptr) {
-        ss << " final class @@I1 extends @@T2 {}";
-        statementParams = {classIdent, providerTypeNode};
-    } else {
-        ss << " final class @@I1 extends @@T2 implements @@T3 {}";
-        auto fnInterfaceTypeNode = allocator->New<ir::OpaqueTypeNode>(fnInterface, allocator);
-        statementParams = {classIdent, providerTypeNode, fnInterfaceTypeNode};
-    }
-
-    auto *classDeclaration = parser->CreateFormattedTopLevelStatement(ss.str(), statementParams)->AsClassDeclaration();
+    auto *statement = fnInterface == nullptr
+                          ? parser->CreateFormattedTopLevelStatement("final class @@I1 extends @@T2 {}", classIdent,
+                                                                    providerTypeNode)
+                          : parser->CreateFormattedTopLevelStatement("final class @@I1 extends @@T2 implements @@T3 {}",
+                                                                    classIdent, providerTypeNode, fnInterface);
+    auto *classDeclaration = statement->AsClassDeclaration();
     auto *classDefinition = classDeclaration->Definition();
+    if (info->isFunctionAsync) {
+        classDefinition->EmplaceAnnotation(CreateArkruntimeAnnotation(ctx, Signatures::ASYNC_FUNCTION_OBJECT));
+    }
 
     // Adjust the class definition compared to what the parser gives.
     classDefinition->ClearBody();  // remove the default empty constructor

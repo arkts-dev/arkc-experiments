@@ -14,7 +14,7 @@
  */
 
 import { Type as RuntimeType, BootLinker, Coroutine, coroutine, Linker, getBootLinker, reflect } from "arkruntime";
-import { CoroutineExtras } from "arkruntime/debug";
+import { CoroutineExtras as __es2panda_internal__arkruntime_import_alias_Box } from "arkruntime/debug";
 import { memory } from "arkruntime/unsafe";
 
 class Type {
@@ -34,7 +34,11 @@ function main(): void {
     arktest.assertTrue(boot === BootLinker.instance);
     arktest.assertTrue(boot.loadClass("arkruntime.Type") === RuntimeType.from<RuntimeType>());
     arktest.assertTrue(RuntimeType.of(coroutine) === RuntimeType.from<Coroutine>());
-    arktest.assertTrue(CoroutineExtras.isMainWorker());
+    arktest.assertTrue(__es2panda_internal__arkruntime_import_alias_Box.isMainWorker());
+    let captured = "before";
+    const read = (): string => captured;
+    captured = "after";
+    arktest.assertEQ(read(), "after");
     // Moving the API must not relax its existing boot-context restriction.
     arktest.expectThrow(() => { memory.getStringSizeInBytes("abc"); },
         (e) => e instanceof IllegalStateError);

@@ -13,19 +13,23 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
+#include "compiler/lowering/ets/topLevelStmts/importExportDecls.h"
+#include "compiler/lowering/util.h"
+#include "generated/diagnostic.h"
+#include "generated/signatures.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
 #include "ir/astNodeHelpers.h"
+#include "ir/base/overloadDeclaration.h"
+#include "ir/ets/destructuring.h"
+#include "ir/ets/module.h"
+#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/expressions/identifier.h"
+#include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/module/importDefaultSpecifier.h"
 #include "ir/module/importNamespaceSpecifier.h"
-#include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
-#include "ir/base/overloadDeclaration.h"
-#include "ir/ets/destructuring.h"
-#include "ir/ets/resolvedImportDeclaration.h"
-#include "ir/ets/module.h"
-#include "ir/expressions/identifier.h"
-#include "ir/module/exportNamedDeclaration.h"
+#include "ir/module/importSpecifier.h"
 #include "ir/statement.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/classDeclaration.h"
@@ -35,23 +39,15 @@
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
-#include "compiler/lowering/ets/topLevelStmts/importExportDecls.h"
-#include "generated/diagnostic.h"
-#include "generated/signatures.h"
-#include "compiler/lowering/util.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::compiler {
 
 static std::string GetArkruntimeImports()
 {
-    std::string importString = "import {";
-    const auto append = [&importString](std::string_view name) {
-        importString.append(name).append(" as ").append(ARKRUNTIME_IMPORT_ALIAS_PREFIX).append(name).append(", ");
-    };
-    append("stub");
-    append("annotation");
+    std::string importString = "import {stub, annotation";
     for (auto name : Signatures::ARKRUNTIME_CLASS_IMPORTS) {
-        append(name);
+        importString.append(", ").append(name);
     }
     importString += "} from 'arkruntime';";
     return importString;
@@ -62,16 +58,6 @@ void ImportExportDecls::IntroduceStdlibImportProgram()
     std::string importStdlibFile;
     for (const auto &path : util::Helpers::StdLib()) {
         if (path == "arkruntime") {
-            /*
-             * NOTE(knazarov): workaround to be able to work with arkruntime entities
-             * in lowerings. Needs to be reworked, since it may lead to user name collisions
-             * or exploitations by users. Currently, we are unable to:
-             * 1. import * as Ident from 'arkruntime', since `AddImportNamespaceSpecifiersToTopBindings`
-             *    does not account correctly for this case
-             * 2. import * as %%gensym%%, since parser will reject such symbols
-             * When both these blockers are resolved, this line should be reworked to the
-             * importStdlibFile += "import * as %%arkruntime%% from \'arkruntime\';";
-             */
             importStdlibFile += GetArkruntimeImports();
             continue;
         }
@@ -84,9 +70,17 @@ void ImportExportDecls::IntroduceStdlibImportProgram()
     ArenaVector<ir::ResolvedImportDeclaration *> imports(varbinder_->Allocator()->Adapter());
     const auto *importManager = parser_->GetImportPathManager();
     for (auto *statement : stdlibImportProgram->Ast()->Statements()) {
-        if (statement->IsResolvedImportDeclaration()) {
-            imports.push_back(statement->AsResolvedImportDeclaration());
+        if (!statement->IsResolvedImportDeclaration()) {
+            continue;
         }
+        auto *import = statement->AsResolvedImportDeclaration();
+        if (import->Source()->Str().Is("arkruntime")) {
+            for (auto *specifier : import->Specifiers()) {
+                auto *named = specifier->AsImportSpecifier();
+                named->Local()->SetName(ArkruntimeImportName(named->Imported()->Name(), ctx_->Allocator()));
+            }
+        }
+        imports.push_back(import);
     }
 
     if (UNLIKELY(ctx_->config->options->IsGenStdlib())) {
