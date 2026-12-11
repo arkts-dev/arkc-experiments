@@ -14,7 +14,7 @@
  */
 
 function xorEncrypt(data: Int32Array, key: number): Int32Array {
-    return new Int32Array(data.map(val => val ^ key));
+    return new Int32Array(data.map(val => val.toLong() ^ key.toLong()));
 }
 
 function testInt32ArrayMapXor() {

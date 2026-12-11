@@ -86,7 +86,7 @@ function testDynamicReallocation(): void {
 	arktest.assertEQ(ta.length, 20);
 	let idx: int = 0;
 	for (const v of iterable) {
-		const mod = v & 0xFFFF;
+		const mod = v.toInt() & 0xFFFF;
 		arktest.assertEQ(ta.$_get(idx).toDouble(), mod);
 		idx++;
 	}

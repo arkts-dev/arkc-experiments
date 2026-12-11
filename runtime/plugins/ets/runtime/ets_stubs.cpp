@@ -22,6 +22,8 @@
 #include "plugins/ets/runtime/types/ets_object.h"
 #include "plugins/ets/runtime/types/ets_string.h"
 
+#include <cmath>
+
 namespace ark::ets {
 
 template <typename T>
@@ -84,6 +86,14 @@ static bool CompareBoxedPrimitive(EtsObject *obj1, EtsObject *obj2)
 {
     return EtsBoxPrimitive<BoxedType>::FromCoreType(obj1)->GetValue() ==
            EtsBoxPrimitive<BoxedType>::FromCoreType(obj2)->GetValue();
+}
+
+static bool LongEqualsDouble(EtsObject *integer, EtsDouble number)
+{
+    // The upper bound is exclusive: double rounds INT64_MAX to 2^63.
+    constexpr EtsDouble LIMIT = 0x1p63;
+    return number >= -LIMIT && number < LIMIT && std::trunc(number) == number &&
+           EtsBoxPrimitive<EtsLong>::FromCoreType(integer)->GetValue() == static_cast<EtsLong>(number);
 }
 
 static bool EqualityResursionAllowed(EtsObject *obj)
@@ -177,9 +187,20 @@ bool EtsValueTypedEquals(EtsExecutionContext *executionCtx, EtsObject *obj1, Ets
     if (auto num1 = GetBoxedNumericValue<EtsDouble>(ptypes, obj1); num1.has_value()) {
         if (UNLIKELY(cls2->IsEtsEnum())) {
             obj2 = EtsBaseEnum::FromEtsObject(obj2)->GetValue();
+            cls2 = obj2->GetClass();
         }
         auto num2 = GetBoxedNumericValue<EtsDouble>(ptypes, obj2);
-        return num2.has_value() && num2.value() == num1.value();
+        if (!num2.has_value()) {
+            return false;
+        }
+        if (cls1 == ptypes->coreLong) {
+            return cls2 == ptypes->coreLong ? CompareBoxedPrimitive<EtsLong>(obj1, obj2)
+                                            : LongEqualsDouble(obj1, *num2);
+        }
+        if (cls2 == ptypes->coreLong) {
+            return LongEqualsDouble(obj2, *num1);
+        }
+        return *num1 == *num2;
     }
     if (cls1->IsEtsEnum()) {
         auto *value1 = EtsBaseEnum::FromEtsObject(obj1)->GetValue();

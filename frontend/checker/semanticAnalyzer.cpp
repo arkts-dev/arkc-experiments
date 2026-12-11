@@ -5290,6 +5290,10 @@ checker::Type *NodeChecker::Check(ir::UnaryExpression *expr)
     }
 
     checker::Type *argType = checker->Analyzer().CheckNode(expr->argument_);
+    if (expr->OperatorType() == lexer::TokenType::PUNCTUATOR_TILDE && checker->CheckIfFloatingPoint(argType)) {
+        checker->LogError(diagnostic::INTEGRAL_BITWISE_OPERAND, {}, expr->Start());
+        return checker->InvalidateType(expr);
+    }
     const auto isCondExpr = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK;
     checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(argType, isCondExpr);
     if (argType != nullptr && argType->IsBigIntType()) {

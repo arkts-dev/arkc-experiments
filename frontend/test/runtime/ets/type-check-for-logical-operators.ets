@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-function foo(inputBytes: number, size: number, byteOffset: number): string {
+function foo(inputBytes: number, size: number, byteOffset: int): string {
     let blocks: number = 1;
 
     if ((blocks && !(byteOffset & 4) && !(size % inputBytes)) || !(byteOffset & 1)) {

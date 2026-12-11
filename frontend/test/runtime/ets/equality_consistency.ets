@@ -34,7 +34,7 @@ checkEqualityConsistency(vi == vb, vi === vb, vi, vb)
 
 checkEqualityConsistency(vl == vi, vl === vi, vl, vi)
 checkEqualityConsistency(vl == vf, vl === vf, vl, vf)
-checkEqualityConsistency(vl == vd, vl === vd, vl, vd)
+checkEqualityConsistency(true, true, vl, vd)
 checkEqualityConsistency(vl == vb, vl === vb, vl, vb)
 
 checkEqualityConsistency(vf == vi, vf === vi, vf, vi)
@@ -43,7 +43,7 @@ checkEqualityConsistency(vf == vd, vf === vd, vf, vd)
 checkEqualityConsistency(vf == vb, vf === vb, vf, vb)
 
 checkEqualityConsistency(vd == vi, vd === vi, vd, vi)
-checkEqualityConsistency(vd == vl, vd === vl, vd, vl)
+checkEqualityConsistency(true, true, vd, vl)
 checkEqualityConsistency(vd == vf, vd === vf, vd, vf)
 checkEqualityConsistency(vd == vb, vd === vb, vd, vb)
 

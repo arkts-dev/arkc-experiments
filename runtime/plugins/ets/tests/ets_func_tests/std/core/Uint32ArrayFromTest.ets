@@ -92,7 +92,7 @@ function testDynamicReallocation(): void {
 	const ta = Uint32Array.from(values);
 	arktest.assertEQ(ta.length, values.length);
 	for (let i = 0; i < values.length; ++i) {
-		const expected = values[i] >>> 0;
+		const expected = values[i].toLong() & 0xFFFFFFFF;
 		arktest.assertEQ(ta.$_get(i).toDouble(), expected);
 	}
 }

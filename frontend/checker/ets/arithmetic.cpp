@@ -400,10 +400,10 @@ static Type *IntegralOperatorResult(Checker *checker, Type *promotedType)
 {
     auto const isPrimitive = promotedType->IsPrimitiveType();
     auto *unboxed = checker->MaybeUnboxType(promotedType);
-    if (unboxed->IsFloatType() || unboxed->IsIntType()) {
+    if (unboxed->IsIntType()) {
         return isPrimitive ? checker->GlobalIntType() : checker->GlobalIntBuiltinType();
     }
-    if (unboxed->IsLongType() || unboxed->IsDoubleType()) {
+    if (unboxed->IsLongType()) {
         return isPrimitive ? checker->GlobalLongType() : checker->GlobalLongBuiltinType();
     }
     if (unboxed->IsByteType() || unboxed->IsShortType()) {
@@ -421,6 +421,10 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
     if (kind == NumericOperatorKind::BITWISE &&
         CheckOpArgsTypeEq(checker, op.unboxedL, op.unboxedR, checker->GlobalBooleanType())) {
         return checker->GetGlobalTypesHolder()->GlobalBooleanBuiltinType();
+    }
+    if (checker->CheckIfFloatingPoint(op.leftType) || checker->CheckIfFloatingPoint(op.rightType)) {
+        LogOperatorCannotBeApplied(checker, op.operationType, op.leftType, op.rightType, op.pos);
+        return checker->GlobalTypeError();
     }
 
     Type *promotedType;
@@ -552,18 +556,20 @@ static bool HasBigIntNonBigIntEqualityPairing(Checker *checker, Type *leftType, 
     return ul->IsBigIntType() != ur->IsBigIntType();
 }
 
-static Type *GetEqualityOperandType(Checker *checker, BinaryArithmOperands const &ops)
+static Type *GetEqualityOperandType(Checker *checker, BinaryArithmOperands const &ops, lexer::TokenType operation)
 {
     [[maybe_unused]] auto const [expr, typeL, typeR, reducedL, reducedR] = ops;
     ERROR_TYPE_CHECK(checker, typeL, return checker->GlobalTypeError());
     ERROR_TYPE_CHECK(checker, typeR, return checker->GlobalTypeError());
 
+    if ((reducedL->IsLongType() && reducedR->IsDoubleType()) ||
+        (reducedL->IsDoubleType() && reducedR->IsLongType())) {
+        LogOperatorCannotBeApplied(checker, operation, typeL, typeR, expr->Start());
+        return checker->GlobalTypeError();
+    }
     if (reducedL->IsBooleanType() && reducedR->IsBooleanType()) {
         return reducedL;
     }
-    // Equality has no overlap/admission gate. This is a representation hint;
-    // unboxing selects numeric or Boolean value comparison only for matching
-    // operand families. Other values use the existing reference equality path.
     return checker::CreateUnionType(checker, {checker->MaybeBoxType(typeL), checker->MaybeBoxType(typeR)});
 }
 
@@ -638,18 +644,7 @@ static bool CharRelationalOperandIsValid(Checker *checker, Type *leftType, Type 
     if (leftUnboxed == nullptr || rightUnboxed == nullptr) {
         return true;
     }
-    auto const leftIsChar = leftUnboxed->IsCharType();
-    auto const rightIsChar = rightUnboxed->IsCharType();
-    if (!leftIsChar && !rightIsChar) {
-        return true;
-    }
-    if (leftIsChar && rightIsChar) {
-        return true;
-    }
-    auto const &otherUnboxed = leftIsChar ? rightUnboxed : leftUnboxed;
-    // Check original type to exclude enums — enum is not a "numeric type" per spec
-    auto const &otherOriginal = leftIsChar ? rightType : leftType;
-    return checker->CheckIfNumeric(otherUnboxed) && !otherOriginal->IsEnumType() && !otherOriginal->IsStringEnumType();
+    return leftUnboxed->IsCharType() == rightUnboxed->IsCharType();
 }
 
 static bool CheckCharRelationalError(Checker *checker, Type *leftType, Type *rightType, const RelationalContext &ctx)
@@ -830,7 +825,7 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(Checker *checker,
         case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
-            return {checker->GlobalBooleanBuiltinType(), GetEqualityOperandType(checker, opsRepaired)};
+            return {checker->GlobalBooleanBuiltinType(), GetEqualityOperandType(checker, opsRepaired, op.operationType)};
         }
         case lexer::TokenType::PUNCTUATOR_LESS_THAN:
         case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:

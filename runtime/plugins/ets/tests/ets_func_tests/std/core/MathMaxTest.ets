@@ -136,7 +136,7 @@ function testLongOverload() {
     arktest.assertEQ(Math.max(b, a), b)
     arktest.assertEQ(Math.max(c, d), d)
     arktest.assertEQ(Math.max(a, c), a)
-    arktest.assertEQ(Math.max(Long.MAX_VALUE, Long.MIN_VALUE), Long.MAX_VALUE)
+    arktest.assertEQ(Math.max(Long.MAX_VALUE, Long.MIN_VALUE), Long.toDouble(Long.MAX_VALUE))
 }
 
 function testFloatOverload() {

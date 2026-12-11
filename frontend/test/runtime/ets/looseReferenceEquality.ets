@@ -38,7 +38,7 @@ function test_numerics() {
 function test_numeric_precision() {
     const maxsafe = Double.toLong(Double.MAX_SAFE_INTEGER)
     arktest.assertTrue(!eq(maxsafe * 4 + 1, maxsafe * 4))
-    arktest.assertTrue(eq(maxsafe * 4 + 1, Long.toDouble(maxsafe * 4)))
+    arktest.assertTrue(!eq(maxsafe * 4 + 1, Long.toDouble(maxsafe * 4)))
     const rounded: float = 16777216;
     arktest.assertTrue(eq(box<float>(rounded), box<long>(16777216)));
     arktest.assertTrue(!eq(box<float>(rounded), box<long>(16777217)));

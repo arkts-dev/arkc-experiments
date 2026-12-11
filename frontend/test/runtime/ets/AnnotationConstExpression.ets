@@ -25,7 +25,7 @@
     c: string = "a" + "b"
 }
 
-@MyAnno({a = 1 + -1, b = 1554.4 ^ 10, c = 12 >= 10})
+@MyAnno({a = 1 + -1, b = 1554 ^ 10, c = 12 >= 10})
 function foo() {}
 
 @MyAnno({a = 10 as int, b = 1.0f as float, c = (123 as int) > (10 as int)})

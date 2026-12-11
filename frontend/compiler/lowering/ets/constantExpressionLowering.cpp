@@ -458,6 +458,9 @@ private:
 
     ir::NumberLiteral *FoldUnaryNumericConstant(const ir::UnaryExpression *unary, ir::NumberLiteral *literal)
     {
+        if (unary->OperatorType() == lexer::TokenType::PUNCTUATOR_TILDE && literal->Number().IsReal()) {
+            return nullptr;
+        }
         auto rank = literal->Number().GetTypeRank();
         switch (rank) {
             case TypeRank::DOUBLE: {
@@ -802,14 +805,15 @@ private:
     ir::Literal *HandleShiftExpression(const ir::BinaryExpression *expr, const ir::NumberLiteral *left,
                                        const ir::NumberLiteral *right)
     {
+        if (left->Number().IsReal() || right->Number().IsReal()) {
+            return nullptr;
+        }
         auto opType = expr->OperatorType();
         switch (std::max(left->Number().GetTypeRank(), right->Number().GetTypeRank())) {
-            case TypeRank::DOUBLE:
             case TypeRank::INT64: {
                 return PerformShiftOperation(ExtractFromLiteral<int64_t>(left), ExtractFromLiteral<int64_t>(right),
                                              opType);
             }
-            case TypeRank::FLOAT:
             case TypeRank::INT32:
             case TypeRank::INT16:
             case TypeRank::INT8: {
@@ -903,6 +907,16 @@ private:
                                                      const ir::NumberLiteral *right)
     {
         auto opType = expr->OperatorType();
+        if (expr->IsEquality() && (left->Number().IsReal() || right->Number().IsReal())) {
+            // Mixed long comparisons need the checked runtime path. In particular,
+            // a direct long/double comparison must still reach the checker.
+            if (left->Number().GetTypeRank() == TypeRank::INT64 ||
+                right->Number().GetTypeRank() == TypeRank::INT64) {
+                return nullptr;
+            }
+            return PerformRelationOperation(ExtractFromLiteral<double>(left), ExtractFromLiteral<double>(right),
+                                            opType);
+        }
         switch (std::max(left->Number().GetTypeRank(), right->Number().GetTypeRank())) {
             case TypeRank::DOUBLE: {
                 return PerformRelationOperation(ExtractFromLiteral<double>(left), ExtractFromLiteral<double>(right),
@@ -955,13 +969,17 @@ private:
         }
 
         if (left->IsCharLiteral() && right->IsNumberLiteral()) {
-            auto leftVal = static_cast<double>(left->AsCharLiteral()->Char());
-            return PerformRelationOperation(leftVal, ExtractFromLiteral<double>(right->AsNumberLiteral()), opType);
+            return expr->IsEquality() ? PerformRelationOperation(static_cast<double>(left->AsCharLiteral()->Char()),
+                                                                 ExtractFromLiteral<double>(right->AsNumberLiteral()),
+                                                                 opType)
+                                      : nullptr;
         }
 
         if (left->IsNumberLiteral() && right->IsCharLiteral()) {
-            auto rightVal = static_cast<double>(right->AsCharLiteral()->Char());
-            return PerformRelationOperation(ExtractFromLiteral<double>(left->AsNumberLiteral()), rightVal, opType);
+            return expr->IsEquality() ? PerformRelationOperation(ExtractFromLiteral<double>(left->AsNumberLiteral()),
+                                                                 static_cast<double>(right->AsCharLiteral()->Char()),
+                                                                 opType)
+                                      : nullptr;
         }
 
         LogError(diagnostic::WRONG_OPERAND_TYPE_FOR_BINARY_EXPRESSION, {}, expr->Start());
@@ -999,17 +1017,15 @@ private:
     ir::Literal *HandleNumericBitwiseLogicalExpression(const ir::BinaryExpression *expr, const ir::NumberLiteral *left,
                                                        const ir::NumberLiteral *right)
     {
+        if (left->Number().IsReal() || right->Number().IsReal()) {
+            return nullptr;
+        }
         auto opType = expr->OperatorType();
         switch (std::max(left->Number().GetTypeRank(), right->Number().GetTypeRank())) {
-            case TypeRank::DOUBLE: {
-                return PerformBitwiseLogicalOperation(ExtractFromLiteral<int64_t>(left),
-                                                      ExtractFromLiteral<int64_t>(right), opType);
-            }
             case TypeRank::INT64: {
                 return PerformBitwiseLogicalOperation(ExtractFromLiteral<int64_t>(left),
                                                       ExtractFromLiteral<int64_t>(right), opType);
             }
-            case TypeRank::FLOAT:
             case TypeRank::INT32:
             case TypeRank::INT16:
             case TypeRank::INT8: {
@@ -1148,8 +1164,14 @@ private:
             return nullptr;
         }
 
-        if (auto *res = HandleBinaryExpression(expr, left, right); res != nullptr) {
-            return res;
+        if (left->IsNumberLiteral() && right->IsNumberLiteral()) {
+            // The checker diagnoses numeric operands when folding declines the operation.
+            return HandleBinaryExpression(expr, left, right);
+        }
+        auto *result = HandleBinaryExpression(expr, left, right);
+        // The checker diagnoses numeric operands when folding declines the operation.
+        if (result != nullptr || (left->IsNumberLiteral() && right->IsNumberLiteral())) {
+            return result;
         }
 
         // If the expression cannot be folded, it has no sence (like `1 ?? 2`), so raise type error.

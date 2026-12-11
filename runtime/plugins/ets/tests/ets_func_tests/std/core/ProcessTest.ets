@@ -291,7 +291,7 @@ function testGetStartRealTime(): int {
     let expected = Math.floor(parseInt(values[21]) / ticksPerSecond * milisecondsPerSecond);
     let actual = StdProcess.getStartRealtime();
 
-    return actual == expected ? 0 : 1;
+    return actual == Double.toLong(expected) ? 0 : 1;
 }
 
 function testGetPastCpuTime(): int {

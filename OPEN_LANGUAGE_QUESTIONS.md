@@ -1271,9 +1271,12 @@ const high: long = 9007199254740993;
 **Open.** Specify the treatment of NaN and signed zero and whether `==` and
 `===` share the same numeric rule.
 
-**Implementation.** Direct mixed equality currently compiles. Both
-`equal(low, middle)` and `equal(high, middle)` return true because the mixed
-comparison converts the long to double. `equal(low, high)` returns false.
+**Implementation.** Direct `Long`/`Double` equality is rejected. Bitwise
+and shift operators reject floating-point operands. Other mixed numeric
+arithmetic and ordering retain their existing promotion. The runtime
+compares a boxed long with a floating-point operand by checking that the
+latter represents an in-range integer and comparing the resulting integer
+values.
 
 ## 62. How does ordering compare a character with a signed short?
 
@@ -1286,9 +1289,8 @@ function wide(c: char, zero: int): boolean { return c > zero; }
 number. Character ordering takes two character operands. Character arithmetic
 is governed separately by question 13.
 
-**Implementation.** For `c'\u8000'` and zero, `small` returns false while
-`wide` returns true. The short comparison treats the code unit as negative.
-Mixed character and numeric arithmetic such as `char + int` is already rejected.
+**Implementation.** Both comparisons are rejected. Character equality
+continues to use the ordinary equality operation.
 
 ## 63. Does admitting `undefined` make an interface property optional?
 
