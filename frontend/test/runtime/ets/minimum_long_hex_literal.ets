@@ -16,6 +16,11 @@
 function main(): void {
     const decimal: long = -9223372036854775808;
     const hexadecimal: long = -0x8000_0000_0000_0000;
+    const octal: long = -0o1000000000000000000000;
+    const binary: long = -0b10000000_00000000_00000000_00000000_00000000_00000000_00000000_00000000;
     arktest.assertEQ(hexadecimal, decimal);
+    arktest.assertEQ(octal, decimal);
+    arktest.assertEQ(binary, decimal);
+    arktest.assertTrue(-0x8000_0000 instanceof Int);
     arktest.assertEQ(hexadecimal, -0x7fff_ffff_ffff_ffff - 1);
 }

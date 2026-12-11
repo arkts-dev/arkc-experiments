@@ -351,11 +351,11 @@ private:
 
     void ScanDecimalNumbers();
 
-    template <typename RadixType, typename RadixLimit = RadixType>
-    bool ScanNumberLeadingZeroImpl(bool const leadingMinus);
+    void ScanNumberLeadingZero(bool leadingMinus);
+    bool ScanNumberLeadingZeroImpl(bool leadingMinus);
     void ScanNumberLeadingZeroImplNonAllowedCases();
-    template <bool RANGE_CHECK(char32_t), int RADIX, typename RadixType, typename RadixLimit>
-    bool ScanNumberRadix(bool leadingMinus, bool allowNumericSeparator = true);
+    template <bool RANGE_CHECK(char32_t), int RADIX>
+    bool ScanNumberRadix(bool leadingMinus);
     void ScanNumber(bool const leadingMinus = false, bool allowBigInt = true);
     std::optional<std::size_t> ScanCharLex(bool parseExponent, bool &allowBigInt, NumberFlags &flags);
     std::optional<std::size_t> ScanSignOfNumber() noexcept;
@@ -405,30 +405,6 @@ public:
     void NextToken(NextTokenFlags flags = NextTokenFlags::NONE);
     void ScanHashMark();
     bool ScanCharLiteral();
-
-    void ScanNumberLeadingZero(bool const leadingMinus)
-    {
-        const auto savedLexerPosition = Save();
-
-        bool allowBigint = false;
-        if (Iterator().Peek() == LEX_CHAR_LOWERCASE_N) {
-            // 0n is the only allowed bigint literal with leading 0
-            allowBigint = true;
-        }
-
-        if (!ScanNumberLeadingZeroImpl<int32_t>(leadingMinus)) {
-            Rewind(savedLexerPosition);
-            if (!ScanNumberLeadingZeroImpl<int64_t>(leadingMinus)) {
-                LogError(diagnostic::TOO_LARGE_NUM);
-            }
-        }
-
-        if ((GetToken().flags_ & TokenFlags::NUMBER_BIGINT) != 0) {
-            if (!allowBigint) {
-                LogError(diagnostic::INVALID_BIGINT);
-            }
-        }
-    }
 
     void CheckNumberLiteralEnd();
     bool CheckUtf16Compatible(char32_t cp) const;
@@ -551,126 +527,6 @@ char32_t Lexer::ScanHexEscape()
     }
 
     return code;
-}
-
-template <typename RadixType, typename RadixLimit>
-bool Lexer::ScanNumberLeadingZeroImpl(bool const leadingMinus)
-{
-    GetToken().type_ = TokenType::LITERAL_NUMBER;
-    GetToken().keywordType_ = TokenType::LITERAL_NUMBER;
-
-    switch (Iterator().Peek()) {
-        case LEX_CHAR_LOWERCASE_X:
-        case LEX_CHAR_UPPERCASE_X: {
-            Iterator().Forward(1);
-            constexpr auto RADIX = 16;
-            if (!ScanNumberRadix<IsHexDigit, RADIX, RadixType, RadixLimit>(leadingMinus)) {
-                return false;
-            }
-            CheckNumberLiteralEnd();
-            return true;
-        }
-        case LEX_CHAR_LOWERCASE_B:
-        case LEX_CHAR_UPPERCASE_B: {
-            Iterator().Forward(1);
-            constexpr auto RADIX = 2;
-            if (!ScanNumberRadix<IsBinaryDigit, RADIX, RadixType, RadixLimit>(leadingMinus)) {
-                return false;
-            }
-            CheckNumberLiteralEnd();
-            return true;
-        }
-        case LEX_CHAR_LOWERCASE_O:
-        case LEX_CHAR_UPPERCASE_O: {
-            Iterator().Forward(1);
-            constexpr auto RADIX = 8;
-            if (!ScanNumberRadix<IsOctalDigit, RADIX, RadixType, RadixLimit>(leadingMinus)) {
-                return false;
-            }
-            CheckOctal();
-            CheckNumberLiteralEnd();
-            return true;
-        }
-        default: {
-            ScanNumberLeadingZeroImplNonAllowedCases();
-            break;
-        }
-    }
-
-    ScanNumber(leadingMinus);
-    return true;
-}
-
-template <int RADIX, typename RadixType, typename RadixLimit>
-bool ScanTooLargeNumber(RadixType const number, std::int32_t const digit, bool leadingMinus = false)
-{
-    // NOTE (DZ): probably more sophisticates check will be required for general usage
-    if constexpr (std::is_integral_v<RadixLimit>) {
-        auto const limit = static_cast<RadixType>(leadingMinus ? std::numeric_limits<RadixLimit>::min()
-                                                               : std::numeric_limits<RadixLimit>::max());
-        if ((leadingMinus ? number < (limit / RADIX) : number > (limit / RADIX)) ||
-            (number == (limit / RADIX) && digit > limit % RADIX)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-template <bool RANGE_CHECK(char32_t), int RADIX, typename RadixType, typename RadixLimit>
-bool Lexer::ScanNumberRadix(bool leadingMinus, bool allowNumericSeparator)
-{
-    RadixType number {};
-
-    auto cp = Iterator().Peek();
-    if (!RANGE_CHECK(cp)) {
-        LogError(diagnostic::INVALID_DIGIT);
-    }
-
-    bool allowNumericOnNext = true;
-
-    do {
-        cp = Iterator().Peek();
-        if (RANGE_CHECK(cp)) {
-            auto const digit = SignedHexValue(cp);
-            if (!ScanTooLargeNumber<RADIX, RadixType, RadixLimit>(number, digit)) {
-                GetToken().number_ = lexer::Number();
-                return false;
-            }
-            number = number * RADIX + digit;
-            Iterator().Forward(1);
-            allowNumericOnNext = true;
-            continue;
-        }
-
-        if (cp == LEX_CHAR_UNDERSCORE) {
-            if (!allowNumericSeparator || !allowNumericOnNext) {
-                LogError(diagnostic::INVALID_NUMERIC_SEP);
-            }
-
-            GetToken().flags_ |= TokenFlags::NUMBER_HAS_UNDERSCORE;
-            Iterator().Forward(1);
-            allowNumericOnNext = false;
-            continue;
-        }
-
-        if (!allowNumericOnNext) {
-            Iterator().Backward(1);
-            LogError(diagnostic::INVALID_NUMERIC_SEP_AT_END_OF_NUM);
-        }
-
-        break;
-    } while (true);
-
-    if (leadingMinus) {
-        number = -number;
-    }
-
-    GetToken().number_ = lexer::Number(number);
-    if (leadingMinus && number == 0) {
-        GetToken().number_.SetNegativeZero(true);
-    }
-    GetToken().number_.SetStr(SourceView(GetToken().Start().index, Iterator().Index()));
-    return true;
 }
 
 inline uint32_t Lexer::HexValue(char32_t ch)

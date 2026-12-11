@@ -19,6 +19,8 @@
 #include "generated/keywords.h"
 
 #include <charconv>
+#include <limits>
+#include <optional>
 
 namespace ark::es2panda::lexer {
 constexpr int32_t QUOTE_PAIR_MODULO = 2;
@@ -448,6 +450,128 @@ void Lexer::ScanNumber(bool const leadingMinus, bool allowBigInt)
     GetToken().src_ = needConversion ? util::UString(utf8, Allocator()).View() : sv;
 
     ConvertNumber(flags);
+}
+
+bool Lexer::ScanNumberLeadingZeroImpl(bool leadingMinus)
+{
+    GetToken().type_ = TokenType::LITERAL_NUMBER;
+    GetToken().keywordType_ = TokenType::LITERAL_NUMBER;
+
+    switch (Iterator().Peek()) {
+        case LEX_CHAR_LOWERCASE_X:
+        case LEX_CHAR_UPPERCASE_X: {
+            Iterator().Forward(1);
+            constexpr auto RADIX = 16;
+            if (!ScanNumberRadix<IsHexDigit, RADIX>(leadingMinus)) {
+                return false;
+            }
+            CheckNumberLiteralEnd();
+            return true;
+        }
+        case LEX_CHAR_LOWERCASE_B:
+        case LEX_CHAR_UPPERCASE_B: {
+            Iterator().Forward(1);
+            constexpr auto RADIX = 2;
+            if (!ScanNumberRadix<IsBinaryDigit, RADIX>(leadingMinus)) {
+                return false;
+            }
+            CheckNumberLiteralEnd();
+            return true;
+        }
+        case LEX_CHAR_LOWERCASE_O:
+        case LEX_CHAR_UPPERCASE_O: {
+            Iterator().Forward(1);
+            constexpr auto RADIX = 8;
+            if (!ScanNumberRadix<IsOctalDigit, RADIX>(leadingMinus)) {
+                return false;
+            }
+            CheckOctal();
+            CheckNumberLiteralEnd();
+            return true;
+        }
+        default: {
+            ScanNumberLeadingZeroImplNonAllowedCases();
+            break;
+        }
+    }
+
+    ScanNumber(leadingMinus);
+    return true;
+}
+
+template <bool RANGE_CHECK(char32_t), int RADIX>
+bool Lexer::ScanNumberRadix(bool leadingMinus)
+{
+    // Accumulate negative literals in the signed range so MIN_VALUE is representable.
+    const auto limit = leadingMinus ? std::numeric_limits<int64_t>::min() : std::numeric_limits<int64_t>::max();
+    const auto cutoff = limit / RADIX;
+    int64_t number {};
+
+    auto cp = Iterator().Peek();
+    if (!RANGE_CHECK(cp)) {
+        LogError(diagnostic::INVALID_DIGIT);
+    }
+
+    bool allowNumericOnNext = true;
+
+    do {
+        cp = Iterator().Peek();
+        if (RANGE_CHECK(cp)) {
+            const auto digit = SignedHexValue(cp) * (leadingMinus ? -1 : 1);
+            const bool overflow = leadingMinus ? number < cutoff || (number == cutoff && digit < limit % RADIX)
+                                               : number > cutoff || (number == cutoff && digit > limit % RADIX);
+            if (overflow) {
+                GetToken().number_ = lexer::Number();
+                return false;
+            }
+            number = number * RADIX + digit;
+            Iterator().Forward(1);
+            allowNumericOnNext = true;
+            continue;
+        }
+
+        if (cp == LEX_CHAR_UNDERSCORE) {
+            if (!allowNumericOnNext) {
+                LogError(diagnostic::INVALID_NUMERIC_SEP);
+            }
+
+            GetToken().flags_ |= TokenFlags::NUMBER_HAS_UNDERSCORE;
+            Iterator().Forward(1);
+            allowNumericOnNext = false;
+            continue;
+        }
+
+        if (!allowNumericOnNext) {
+            Iterator().Backward(1);
+            LogError(diagnostic::INVALID_NUMERIC_SEP_AT_END_OF_NUM);
+        }
+
+        break;
+    } while (true);
+
+    if (number >= std::numeric_limits<int32_t>::min() && number <= std::numeric_limits<int32_t>::max()) {
+        GetToken().number_ = lexer::Number(static_cast<int32_t>(number));
+    } else {
+        GetToken().number_ = lexer::Number(number);
+    }
+    if (leadingMinus && number == 0) {
+        GetToken().number_.SetNegativeZero(true);
+    }
+    GetToken().number_.SetStr(SourceView(GetToken().Start().index, Iterator().Index()));
+    return true;
+}
+
+void Lexer::ScanNumberLeadingZero(bool leadingMinus)
+{
+    // 0n is the only allowed bigint literal with leading 0.
+    const bool allowBigint = Iterator().Peek() == LEX_CHAR_LOWERCASE_N;
+    if (!ScanNumberLeadingZeroImpl(leadingMinus)) {
+        LogError(diagnostic::TOO_LARGE_NUM);
+    }
+
+    if ((GetToken().flags_ & TokenFlags::NUMBER_BIGINT) != 0 && !allowBigint) {
+        LogError(diagnostic::INVALID_BIGINT);
+    }
 }
 
 std::optional<std::size_t> Lexer::ScanCharLex(bool const parseExponent, bool &allowBigInt, NumberFlags &flags)

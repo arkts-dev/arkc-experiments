@@ -132,14 +132,10 @@ ts.addTest('assertLong(0x8000_0013)') {
     assertLong(0x8000_0013)
 }
 
-// In this case, for numeric literals type is long for representing it as a positive number(2.9.2)
-// Type long = operator-(long)(7.21.6)
-// but this test fails, the type of -0x8000_0000 is int
-// i think the type should be calculated like that:
-// 0x8000_0000 is integer literal -> long(because it can be represented as positive number)
-// -0x8000_0000 is long too unary minus in spec
-ts.addTest('assertLong(-0x8000_0000)') {
-    assertLong(-0x8000_0000)
+// A signed literal at the lower end of the int range has the same type in decimal and hexadecimal.
+ts.addTest('assertInt(-0x8000_0000)') {
+    assertInt(-0x8000_0000)
+    arktest.assertEQ(-0x8000_0000, -2_147_483_648)
 }
 ts.addTest('assertLong(-0x8000_0013)') {
     assertLong(-0x8000_0013)

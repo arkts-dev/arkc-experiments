@@ -103,10 +103,9 @@ finallyClauseThrow.ets
 #31690 to review after merge
 namespace_tests/namespace_import_type_test/namespace_import.ets
 
-# Default parameter scope, async result inference and the minimum hexadecimal long.
+# Default parameter scope and async result inference.
 default_parameter_scope.ets
 awaited_tests/inferred_async_generic_payload.ets
-minimum_long_hex_literal.ets
 
 # Closure storage, enum enumeration and bound superclass methods.
 captured_for_counter_writes.ets
