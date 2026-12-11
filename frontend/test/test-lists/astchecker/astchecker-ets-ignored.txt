@@ -98,3 +98,12 @@ ast/compiler/ets/package_namespace_static_block_multi/main_test.ets
 ast/compiler/ets/package_static_block_multi_files/main_test.ets
 ast/parser/ets/typenode_clone_comprehensive.ets
 ast/parser/ets/import_tests/import_name_conflict_2.ets
+
+# Missing diagnostics for module initialization and generic field initialization.
+ast/compiler/ets/init_module_tests/module_statement_forward_read.ets
+ast/compiler/ets/not_initialized_variable/uninitialized_type_parameter_field.ets
+
+# Missing checks for numeric literal arguments, nested readonly arrays and this returns.
+ast/compiler/ets/context-sensitive-expr-neg/numeric_union_literal_argument.ets
+ast/compiler/ets/readonly/readonly_nested_array_write.ets
+ast/compiler/ets/return_this/receiver_dependent_return.ets

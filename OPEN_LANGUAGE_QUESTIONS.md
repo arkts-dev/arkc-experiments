@@ -470,6 +470,21 @@ implement `PromiseLike<null>` and pass `null` to its fulfillment callback. Passi
 instance to `resolve` through a parameter declared as `Array<int>` produces the same
 failure when the caller tries to read the result as an array.
 
+The open resolver contract also affects `.then()` directly.
+
+```ets
+function wrap(x: Object): Promise<Object> {
+    return new Promise<Object>((resolve) => resolve(x));
+}
+const outer = wrap(Promise.resolve<null>(null));
+const observed = outer.then<boolean>((x: Object | null) => x === null);
+```
+
+`observed` fulfills with `true`. Should resolving through the plain-value
+parameter adopt the inner promise or store it as a value? If it adopts the
+promise, the public result contract must allow the adopted payload or the
+resolver must reject the input.
+
 ## 25. What element type does `Promise.all` give an array with an undefined slot?
 
 ```ets
@@ -1108,6 +1123,236 @@ reaches it. The first call requires an explicit type argument or a typed
 local. An earlier argument or a declared default can also supply the target.
 When a parameter already names a class or interface, inference can complete
 its type arguments from the call.
+
+## 55. May a constructor pass `this` before initializing required fields?
+
+```ets
+class Person {
+    name: string;
+    constructor() { inspect(this); this.name = "Ada"; }
+}
+function inspect(p: Person): int { return p.name.length; }
+```
+
+**Decision. Open.** Warn or reject when the constructor exposes `this` before
+its required fields are initialized. Define which visible uses constitute an escape.
+
+**Implementation.** Passing `this` here produces no warning with warnings enabled.
+The helper reads an uninitialized field and throws `NullPointerError`.
+
+## 56. Does a method returning `this` promise the receiver itself?
+
+```ets
+class Parent {
+    final self(): this { return this; }
+    final forward(other: Parent): this { return other.self(); }
+}
+class Child extends Parent {}
+```
+
+**Decision. Open on receiver identity.** The checker must reject `forward`
+because a call on `Child` can return a plain `Parent`. When the returned value
+is known to have the receiver's type, must it also be the same object?
+
+**Implementation.** Both calls compile. `new Child().forward(new Parent())`
+throws on the implicit check to `Child`. Passing a second `Child` returns that
+second object.
+
+## 57. May an override change an omitted argument's value?
+
+```ets
+class Parent { score(x: int = 1): int { return x; } }
+class Child extends Parent { override score(x: int = 2): int { return x; } }
+function call(p: Parent): int { return p.score(); }
+```
+
+**Decision. Open.** Should the inherited declaration own the default, with
+replacement defaults rejected, or may an override change what a caller supplies
+by omission? If repetition is allowed, decide how a repeated default is checked.
+
+**Implementation.** `call(new Parent())` returns 1 and `call(new Child())`
+returns 2. Passing an explicit argument uses that argument in both cases.
+
+## 58. When does an inferred common type convert numeric values?
+
+```ets
+function choose(flag: boolean, a: long, b: double): Object {
+    return flag ? a : b;
+}
+function collect(a: int, b: long) { return [a, b]; }
+```
+
+**Decision. Open.** Should either expression widen its operands to a common
+numeric type without an explicit numeric target? Preserving the branch and
+element types keeps their representations. Numeric promotion can lose precision
+and changes which types callers can observe.
+
+**Implementation.** `choose` boxes a `double` even when it selects a `long`.
+The conditional rounds 9007199254740993 to 9007199254740992. Separate
+`return` statements preserve the `long`. In contrast, `collect` infers
+`Array<int | long>`. Giving the literal a `double[]` target converts both
+elements to double.
+
+## 59. Which width governs constant integer arithmetic?
+
+```ets
+const sum: long = 2147483647 + 1;
+```
+
+**Decision. Open.** Should the sum use the operands' usual arithmetic width,
+the declared destination width, or exact constant arithmetic followed by a
+range check? The rule must also explain what happens when the same calculation
+is moved into an expression with nonconstant operands.
+
+**Implementation.** The compiler wraps the addition at 32 bits and stores
+`-2147483648` in the `long`. The literal `2147483648` stores the positive value.
+
+## 60. Can a generic bound choose a numeric literal's type?
+
+```ets
+function keep<T extends float>(value: T): T { return value; }
+const inferred = keep(16777217);
+const exact: int = 16777217;
+const fromVariable = keep(exact);
+```
+
+**Decision. Open.** Should `T extends float` supply a numeric target for
+the literal, or should a bare type parameter infer the literal independently
+and check the bound afterward? An explicit float argument can express the
+conversion in either model.
+
+**Implementation.** The literal call compiles and returns 16777216 as a float.
+The int variable call is rejected.
+
+## 61. Must boxed numeric equality preserve these distinct integers?
+
+```ets
+function equal(a: Object, b: Object): boolean { return a == b; }
+const low: long = 9007199254740992;
+const middle: double = 9007199254740992.0;
+const high: long = 9007199254740993;
+```
+
+**Decision. Open.** Should mixed boxed numbers compare by exact mathematical
+value, by value and numeric type, or after the usual pairwise numeric conversion?
+An exact comparison can equate `low` and `middle` while keeping `high` distinct.
+
+**Implementation.** `low == middle` and `middle == high` through `equal` are true.
+`low == high` is false.
+
+## 62. How does ordering compare a character with a signed short?
+
+```ets
+function small(c: char, zero: short): boolean { return c > zero; }
+function wide(c: char, zero: int): boolean { return c > zero; }
+```
+
+**Decision. Open.** Require a common type that represents both operands, or
+require an explicit conversion for mixed character and numeric comparisons.
+
+**Implementation.** For `c'\u8000'` and zero, `small` returns false while
+`wide` returns true. The short comparison treats the code unit as negative.
+
+## 63. Does admitting `undefined` make an interface property optional?
+
+```ets
+interface Explicit { value: string | undefined; }
+interface Optional { value?: string; }
+const omitted: Explicit = {};
+class Empty implements Optional {}
+function write(x: Optional): void { x.value = "set"; }
+```
+
+**Decision. Open.** Should only `?` permit omitting a property, and should
+omitting a writable property in an implementation supply storage or require
+an explicit setter? Question 39 decides how `Required` treats an explicitly
+supplied undefined value. Question 19 covers inherited setter contracts.
+
+**Implementation.** `omitted` compiles. `write(new Empty())` throws
+`InvalidStoreAccessError` on the synthesized setter, while `write({})`
+can store the value.
+
+## 64. Does `keyof` depend on the use site's visibility?
+
+```ets
+class Ledger {
+    private total: int = 0;
+    key(): string {
+        const name: keyof Ledger = "total";
+        return name;
+    }
+}
+```
+
+**Decision. Open.** Should `keyof Ledger` always describe the public surface,
+or may a use inside `Ledger` include private keys? A use-site rule must also
+define what happens when a type alias or generic result crosses that boundary.
+
+**Implementation.** The member `this.total` is accessible inside the class,
+but `"total"` is rejected as a `keyof Ledger` there.
+
+## 65. How does a record literal spell a computed key?
+
+```ets
+function one(key: string): Record<string, int> {
+    return { key: 1 };
+}
+```
+
+**Decision. Open.** Should the bare name denote the literal string `"key"`?
+If record literals admit computed keys, decide whether to require a distinct
+spelling or use an indexed write after construction.
+
+**Implementation.** The compiler rejects the bare key here as an unknown
+property. It accepts `{ "key": 1 }` and `counts[key] = 1`. The bracketed
+literal spelling `{ [key]: 1 }` is a syntax error.
+
+## 66. May an enum initializer name a constant?
+
+```ets
+const answer: int = 20 + 22;
+enum Inline { Value = 20 + 22 }
+enum Named { Value = answer }
+```
+
+**Decision. Open.** Define the initializer expressions that are safe to
+evaluate at declaration time, including whether the enum may read a local
+constant declared before it. This does not change the rule against evaluating
+another enum's member as a compile-time constant.
+
+**Implementation.** The inline expression is accepted. The named constant is
+rejected even when the enum declares `int` as its base type.
+
+## 67. Do static fields and blocks initialize in declaration order?
+
+```ets
+class Settings {
+    static mode: string = "old";
+    static { Settings.mode = "new"; }
+    static saved: string = Settings.mode;
+}
+```
+
+**Decision. Open.** Should a field initializer see preceding static blocks
+in source order, or do fields complete before the blocks execute?
+
+**Implementation.** `Settings.mode` is `"new"` and `Settings.saved` is
+`"old"`. The compiler executes all field initializers before the block.
+
+## 68. Can a bound prove that `Awaited<T>` equals `T`?
+
+```ets
+function concrete(value: Awaited<string>): string { return value; }
+function generic<T extends string>(value: Awaited<T>): T { return value; }
+```
+
+**Decision. Open.** Reduce `Awaited<T>` when its bound proves no permitted
+substitution can be a promise, or leave it symbolic until substitution.
+The reduction would preserve `T` for the string bound, including any string
+literal subtype. It could not apply to `T extends Object`.
+
+**Implementation.** The concrete return compiles. The generic return is
+rejected because the checker keeps `Awaited<T>` symbolic.
 
 **Implementation.** Object literal checking uses the target available at
 the argument. The checker uses completed initializer writes when it infers

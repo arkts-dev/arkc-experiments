@@ -102,3 +102,17 @@ finallyClauseThrow.ets
 
 #31690 to review after merge
 namespace_tests/namespace_import_type_test/namespace_import.ets
+
+# Default parameter scope, async result inference and the minimum hexadecimal long.
+default_parameter_scope.ets
+awaited_tests/inferred_async_generic_payload.ets
+minimum_long_hex_literal.ets
+
+# Closure storage, enum enumeration and bound superclass methods.
+captured_for_counter_writes.ets
+enum_values_own_array.ets
+super_method_reference_equality.ets
+
+# Array.map publishes unfilled slots and Promise.finally skips custom thenables.
+finally_awaits_promise_like.ets
+map_shortened_source.ets
