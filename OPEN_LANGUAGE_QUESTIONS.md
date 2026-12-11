@@ -1211,6 +1211,11 @@ elements. The uncontextualized conditional in `choose` preserves the
 selected value's representation. A contextual integer literal that cannot
 be represented exactly in its floating-point target produces a diagnostic.
 
+**Open.** For a `byte | long` context, decide whether `127` should
+require an explicit member type or use its standalone `int` type and
+widen to `long`. A declaration currently reports an ambiguity. A call
+with the same parameter type accepts the literal and passes a `long`.
+
 ## 59. Which width governs constant integer arithmetic?
 
 ```ets

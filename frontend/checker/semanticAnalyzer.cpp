@@ -3162,6 +3162,8 @@ static std::optional<varbinder::Variable *> ResolveAssignmentExpressionTarget(ir
     return std::nullopt;
 }
 
+// LEGACY: declarations, assignments, and returns reject 127 for byte | long,
+// while ordinary calls pass it as long. See the open literal context rule.
 static void IsAmbiguousUnionInit(checker::UnionType *unionType, ir::Expression *initExpr, Checker *checker)
 {
     // A folded `as` expression already carries the explicit target type; the
@@ -5290,12 +5292,12 @@ checker::Type *NodeChecker::Check(ir::UnaryExpression *expr)
     }
 
     checker::Type *argType = checker->Analyzer().CheckNode(expr->argument_);
-    if (expr->OperatorType() == lexer::TokenType::PUNCTUATOR_TILDE && checker->CheckIfFloatingPoint(argType)) {
+    const auto isCondExpr = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK;
+    checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(argType, isCondExpr);
+    if (expr->OperatorType() == lexer::TokenType::PUNCTUATOR_TILDE && checker->CheckIfFloatingPoint(operandType)) {
         checker->LogError(diagnostic::INTEGRAL_BITWISE_OPERAND, {}, expr->Start());
         return checker->InvalidateType(expr);
     }
-    const auto isCondExpr = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK;
-    checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(argType, isCondExpr);
     if (argType != nullptr && argType->IsBigIntType()) {
         switch (expr->OperatorType()) {
             case lexer::TokenType::PUNCTUATOR_MINUS:

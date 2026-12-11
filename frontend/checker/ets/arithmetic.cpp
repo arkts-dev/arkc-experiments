@@ -37,11 +37,9 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/unaryExpression.h"
 #include "lexer/token/token.h"
-#include "libarkbase/utils/bit_utils.h"
 #include "util/helpers.h"
 
 #include <cstdint>
-#include <limits>
 #include <optional>
 #include <utility>
 
@@ -345,43 +343,6 @@ static checker::Type *CheckBinaryOperatorForNumericEnums(Checker *checker, check
     return nullptr;
 }
 
-static checker::Type *CheckBinaryBitwiseOperatorForNumericEnums(Checker *checker, checker::Type *const leftType,
-                                                                checker::Type *const rightType)
-{
-    if (!leftType->IsEnumType() && !rightType->IsEnumType()) {
-        return nullptr;
-    }
-
-    auto checkForEnumType = [=](auto type, bool hasLong) -> bool {
-        ObjectFlags floatingPointType = hasLong ? ObjectFlags::BUILTIN_DOUBLE : ObjectFlags::BUILTIN_FLOAT;
-        ObjectFlags integralType = hasLong ? ObjectFlags::BUILTIN_LONG : ObjectFlags::BUILTIN_INT;
-        return (type->AsNumericEnumType()->CheckBuiltInType(checker, floatingPointType) ||
-                type->AsNumericEnumType()->CheckBuiltInType(checker, integralType));
-    };
-
-    if (TypeIsAppropriateForArithmetic(leftType, checker) && TypeIsAppropriateForArithmetic(rightType, checker)) {
-        if (leftType->IsNumericEnumType() && rightType->IsNumericEnumType()) {
-            if (checkForEnumType(leftType, false) || checkForEnumType(rightType, false)) {
-                return checker->GlobalIntBuiltinType();
-            }
-            if (checkForEnumType(leftType, true) || checkForEnumType(rightType, true)) {
-                return checker->GlobalLongBuiltinType();
-            }
-        }
-        if (leftType->IsFloatType() || rightType->IsFloatType()) {
-            return checker->GlobalIntBuiltinType();
-        }
-        if (leftType->IsDoubleType() || rightType->IsDoubleType()) {
-            return checker->GlobalLongBuiltinType();
-        }
-        if (leftType->IsLongType() || rightType->IsLongType()) {
-            return checker->GlobalLongBuiltinType();
-        }
-        return checker->GlobalIntBuiltinType();
-    }
-    return nullptr;
-}
-
 static checker::Type *CheckBinaryOperatorPlusForEnums(Checker *checker, checker::Type *const leftType,
                                                       checker::Type *const rightType)
 {
@@ -422,7 +383,10 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
         CheckOpArgsTypeEq(checker, op.unboxedL, op.unboxedR, checker->GlobalBooleanType())) {
         return checker->GetGlobalTypesHolder()->GlobalBooleanBuiltinType();
     }
-    if (checker->CheckIfFloatingPoint(op.leftType) || checker->CheckIfFloatingPoint(op.rightType)) {
+    auto *left = op.leftType->IsNumericEnumType() ? op.leftType->AsEnumType()->Underlying() : op.leftType;
+    auto *right = op.rightType->IsNumericEnumType() ? op.rightType->AsEnumType()->Underlying() : op.rightType;
+    if ((checker->CheckIfFloatingPoint(left) && checker->CheckIfNumeric(right)) ||
+        (checker->CheckIfFloatingPoint(right) && checker->CheckIfNumeric(left))) {
         LogOperatorCannotBeApplied(checker, op.operationType, op.leftType, op.rightType, op.pos);
         return checker->GlobalTypeError();
     }
@@ -430,20 +394,16 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
     Type *promotedType;
     bool numeric;
     if (kind == NumericOperatorKind::SHIFT) {
-        promotedType = GetShiftOperandType(checker, op.leftType, !op.isEqualOp);
-        auto *promotedRight = GetShiftOperandType(checker, op.rightType, !op.isEqualOp);
+        promotedType = GetShiftOperandType(checker, left, !op.isEqualOp);
+        auto *promotedRight = GetShiftOperandType(checker, right, !op.isEqualOp);
         numeric = promotedType != nullptr && promotedRight != nullptr && checker->CheckIfNumeric(promotedType) &&
                   checker->CheckIfNumeric(promotedRight);
     } else {
-        promotedType = BinaryGetPromotedType(checker, op.leftType, op.rightType, !op.isEqualOp);
-        numeric = promotedType != nullptr && checker->CheckIfNumeric(op.rightType) &&
-                  checker->CheckIfNumeric(op.leftType);
+        promotedType = BinaryGetPromotedType(checker, left, right, !op.isEqualOp);
+        numeric = promotedType != nullptr && checker->CheckIfNumeric(right) &&
+                  checker->CheckIfNumeric(left);
     }
     if (!numeric) {
-        if (auto *type = CheckBinaryBitwiseOperatorForNumericEnums(checker, op.leftType, op.rightType);
-            type != nullptr) {
-            return type;
-        }
         checker->LogError(diagnostic::OP_NONNUMERIC, {}, op.pos);
         return checker->GlobalTypeError();
     }
@@ -915,12 +875,7 @@ static bool CanContextualizeIntegerLiteral(Checker *checker, Type const *target,
     if (!unboxed->IsFloatType() && !unboxed->IsDoubleType()) {
         return true;  // The literal checker validates the integral range.
     }
-    auto value = number.GetValue<int64_t>();
-    auto magnitude = value < 0 ? uint64_t {0} - static_cast<uint64_t>(value) : static_cast<uint64_t>(value);
-    auto precision = unboxed->IsFloatType() ? std::numeric_limits<float>::digits : std::numeric_limits<double>::digits;
-    // A floating-point value can represent this integer exactly if the bits
-    // from its highest to its lowest set bit fit in the significand.
-    return magnitude == 0 || MinimumBitsToStore(magnitude >> Ctz(magnitude)) <= static_cast<size_t>(precision);
+    return unboxed->IsFloatType() ? number.IntegerFitsFloating<float>() : number.IntegerFitsFloating<double>();
 }
 
 std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir::Expression *right,

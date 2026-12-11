@@ -31,6 +31,11 @@ enum Numbered: int {
 
 enum Named: string { Greeting = Source.name("hello") }
 
+enum LongBits: long {
+    Value = 4294967296,
+    Shifted = Value >> 2,
+}
+
 function take(value: int): int { return value; }
 
 function main(): void {
@@ -39,4 +44,5 @@ function main(): void {
     arktest.assertEQ(take(Numbered.First), 42);
     arktest.assertEQ(Source.evaluations, 1);
     arktest.assertEQ(Named.Greeting.valueOf(), "hello!");
+    arktest.assertEQ(LongBits.Shifted.valueOf(), 1073741824 as long);
 }
