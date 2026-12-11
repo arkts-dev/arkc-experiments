@@ -30,7 +30,7 @@ function AllocateAndMoveTest(): void {
 }
 
 function HumongousObjectTest(): void {
-    let h_obj: FixedArray<long> = new FixedArray<long>(1024 * 1024);
+    const h_obj = new FixedArray<long | undefined>(1024 * 1024);
     arktest.assertEQ(GC.getObjectSpaceType(h_obj), GC.ObjectSpaceType.HUMONGOUS, "Must be humongous space");
 }
 

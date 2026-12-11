@@ -16,13 +16,13 @@
 import { GC } from "arkruntime";
 
 function simpleTestCall(): void {
-    let obj_array: FixedArray<Object> = new FixedArray<Object>(4);
+    const obj_array = new FixedArray<Object | undefined>(4);
     for (let i = 0; i < 4; i++) {
         obj_array[i] = new Object();
-        arktest.assertLT(0, GC.getObjectAddress(obj_array[i]), "getObjectAddress for regular object must return value > 0");
+        arktest.assertLT(0, GC.getObjectAddress(obj_array[i]!), "getObjectAddress for regular object must return value > 0");
     }
     for (let i = 0; i < 4; i++) {
-        arktest.assertLT(0, GC.getObjectAddress(obj_array[i]), "getObjectAddress for regular object must return value > 0");
+        arktest.assertLT(0, GC.getObjectAddress(obj_array[i]!), "getObjectAddress for regular object must return value > 0");
     }
 }
 

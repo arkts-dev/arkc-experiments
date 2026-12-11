@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { ani } from "arkruntime";
+import { ani, loadLibrary } from "arkruntime";
 
 {% if type != "string" and (arm32 == "false" or type != "float") -%}
 @ani.unsafe.Direct

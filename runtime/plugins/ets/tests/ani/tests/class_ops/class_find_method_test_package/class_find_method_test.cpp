@@ -479,8 +479,8 @@ TEST_F(ClassFindMethodTest, find_intrinsics)
         CheckIntrinsicsFindMethod(moduleName, className, "setValues", "C{std.core.ArrayBuffer}i:");
     }
     {
-        const char *moduleName = "std.core";
-        const char *className = "Class";
+        const char *moduleName = "arkruntime";
+        const char *className = "Type";
 
         CheckIntrinsicsFindMethod(moduleName, className, "createInstance", ":C{std.core.Object}");
         CheckIntrinsicsFindMethod(moduleName, className, "getDescriptor", ":C{std.core.String}");
