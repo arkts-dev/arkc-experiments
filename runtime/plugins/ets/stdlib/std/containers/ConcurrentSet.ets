@@ -54,7 +54,7 @@ export namespace containers {
         * Constructs a ConcurrentSet from a Set
         * @param { Set<T> } set another Set
         */
-        // @SuppressWarnings("W2323")
+        // @SuppressWarnings("unreachable-overload")
         constructor(set: Set<T>) {
             this.elements = new ConcurrentHashMap<T, T>();
             set.forEach((value: T) => {
@@ -196,7 +196,7 @@ export namespace containers {
             if (inputIterRes.done) {
                 return new IteratorResult<O>();
             } else {
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 const output = this.mappingFn(inputIterRes.value as I);
                 return new IteratorResult<O>(output);
             }

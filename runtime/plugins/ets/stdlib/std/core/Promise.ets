@@ -165,7 +165,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         let fn: () => void = (): void => {
             try {
                 if (this.state == Promise.STATE_RESOLVED) {
-                    // @SuppressWarnings("W369037")
+                    // @SuppressWarnings("unchecked-cast")
                     promise.doResolve<T>(this.value as T);
                 } else {
                     promise.rejectImpl(this.value as Error, false);
@@ -192,7 +192,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         let fn: () => void = (): void => {
             try {
                 if (this.state == Promise.STATE_RESOLVED) {
-                    // @SuppressWarnings("W369037")
+                    // @SuppressWarnings("unchecked-cast")
                     promise.doResolve<U>(onFulfilled(this.value as T));
                 } else {
                     if (onRejected) {
@@ -226,7 +226,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     let res: PromiseLike<U>|U = onRejected();
                     promise.doResolve<U>(res);
                 } else {
-                    // @SuppressWarnings("W369037")
+                    // @SuppressWarnings("unchecked-cast")
                     promise.doResolve<T>(this.value as T);
                 }
             } catch (e) {
@@ -257,7 +257,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                         promise.rejectImpl(this.value as Error, false);
                     }
                 } else {
-                    // @SuppressWarnings("W369037")
+                    // @SuppressWarnings("unchecked-cast")
                     promise.doResolve<T>(this.value as T);
                 }
             } catch (e) {
@@ -285,7 +285,7 @@ export final class Promise<out T> implements PromiseLike<T> {
 
                 const resolveOriginalPromise = (): void => {
                     if (this.state == Promise.STATE_RESOLVED) {
-                        // @SuppressWarnings("W369037")
+                        // @SuppressWarnings("unchecked-cast")
                         promise.resolveImpl(this.value as T, false);
                     } else {
                         promise.rejectImpl(this.value as Error, false);
@@ -343,7 +343,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      */
     static resolve<U>(value: PromiseLike<U>|U): Promise<Awaited<U>> {
         if (value instanceof Promise) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             return value as Promise<Awaited<U>>;
         }
         let p = new Promise<Awaited<U>>();
@@ -394,7 +394,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                 resolve(new Array<Awaited<U>>());
                 return;
             }
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             const values: Array<Awaited<U>> = Array.create<Awaited<U>>(promises.length, new Object() as Awaited<U>);
 
             let index = 0;
@@ -450,7 +450,7 @@ export final class Promise<out T> implements PromiseLike<T> {
 
                 const getResults = (): PromiseSettledResult<Awaited<U>>[] => {
                     // Exploit the type erasure: `results` don't carry their full type
-                    // @SuppressWarnings("W369037")
+                    // @SuppressWarnings("unchecked-cast")
                     return results as Object as PromiseSettledResult<Awaited<U>>[];
                 };
 
@@ -663,7 +663,7 @@ export final class Promise<out T> implements PromiseLike<T> {
             // LEGACY: An Array<int> subclass can implement PromiseLike<null>. Resolving a
             // Promise<Array<int>> with it adopts null. The erased test cannot establish which
             // type the thenable fulfills with. The contract for such subclasses is open.
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             this.subscribeOnAnotherPromise<U>(value as PromiseLike<U>);
         } else {
             this.resolveImpl(value, false);

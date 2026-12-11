@@ -144,7 +144,7 @@ module Diagnostic
       'warning', 'syntax', 'semantic', 'fatal',
       'arkts_config_error'
     ]
-    allowed_fields = Set['name', 'id', 'message', 'strict', 'softlist', 'hardlist', 'code_fix_ids']
+    allowed_fields = Set['name', 'id', 'message', 'strict', 'softlist', 'hardlist', 'code_fix_ids', 'suppression_name']
 
     diagnostic_types = data.each_pair.map { |k, _| k.to_s }.select { |k| valid_kinds.include?(k) }
 
@@ -219,6 +219,15 @@ module Diagnostic
         normalization_error
       end
       diagnostics.each do |diagnostic|
+        if diagnostic.respond_to?(:suppression_name)
+          name = diagnostic.suppression_name
+          unless diagnostic_type.to_s == 'warning' && name.is_a?(String) && name.match?(/\A[a-z]+(?:-[a-z]+)*\z/)
+            configuration_error("Invalid warning suppression name '#{name}' for '#{diagnostic.name}'")
+          end
+          if @diagnostics.any? { |existing| existing.suppression_name == name }
+            configuration_error("Duplicate warning suppression name '#{name}'")
+          end
+        end
         diagnostic.type = diagnostic_type
         if (diagnostic.softlist || diagnostic.hardlist) && !diagnostic.strict
           warn "=========="

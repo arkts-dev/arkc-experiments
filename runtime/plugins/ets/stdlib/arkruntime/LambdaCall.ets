@@ -24,103 +24,103 @@ export namespace stub {
         switch (arity) {
             case 0:
                 if (!(fn instanceof FunctionR0)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR0<Any, Any>)
                     .invokeR0(
                     ...dropFrontElements(r, 0))
             case 1:
                 if (!(fn instanceof FunctionR1)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR1<Any, Any, Any>)
                     .invokeR1(r[0],
                     ...dropFrontElements(r, 1))
             case 2:
                 if (!(fn instanceof FunctionR2)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR2<Any, Any, Any, Any>)
                     .invokeR2(r[0], r[1],
                     ...dropFrontElements(r, 2))
             case 3:
                 if (!(fn instanceof FunctionR3)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR3<Any, Any, Any, Any, Any>)
                     .invokeR3(r[0], r[1], r[2],
                     ...dropFrontElements(r, 3))
             case 4:
                 if (!(fn instanceof FunctionR4)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR4<Any, Any, Any, Any, Any, Any>)
                     .invokeR4(r[0], r[1], r[2], r[3],
                     ...dropFrontElements(r, 4))
             case 5:
                 if (!(fn instanceof FunctionR5)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR5<Any, Any, Any, Any, Any, Any, Any>)
                     .invokeR5(r[0], r[1], r[2], r[3], r[4],
                     ...dropFrontElements(r, 5))
             case 6:
                 if (!(fn instanceof FunctionR6)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR6<Any, Any, Any, Any, Any, Any, Any, Any>)
                     .invokeR6(r[0], r[1], r[2], r[3], r[4], r[5],
                     ...dropFrontElements(r, 6))
             case 7:
                 if (!(fn instanceof FunctionR7)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR7<Any, Any, Any, Any, Any, Any, Any, Any, Any>)
                     .invokeR7(r[0], r[1], r[2], r[3], r[4], r[5], r[6],
                     ...dropFrontElements(r, 7))
             case 8:
                 if (!(fn instanceof FunctionR8)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR8<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>)
                     .invokeR8(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7],
                     ...dropFrontElements(r, 8))
             case 9:
                 if (!(fn instanceof FunctionR9)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR9<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>)
                     .invokeR9(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8],
                     ...dropFrontElements(r, 9))
             case 10:
                 if (!(fn instanceof FunctionR10)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR10<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>)
                     .invokeR10(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9],
                     ...dropFrontElements(r, 10))
             case 11:
                 if (!(fn instanceof FunctionR11)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR11<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>)
                     .invokeR11(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10],
                     ...dropFrontElements(r, 11))
             case 12:
                 if (!(fn instanceof FunctionR12)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR12<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>)
                     .invokeR12(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11],
                     ...dropFrontElements(r, 12))
             case 13:
                 if (!(fn instanceof FunctionR13)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR13<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>)
                     .invokeR13(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12],
                     ...dropFrontElements(r, 13))
             case 14:
                 if (!(fn instanceof FunctionR14)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR14<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>)
                     .invokeR14(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12], r[13],
                     ...dropFrontElements(r, 14))
             case 15:
                 if (!(fn instanceof FunctionR15)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR15<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>)
                     .invokeR15(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12], r[13], r[14],
                     ...dropFrontElements(r, 15))
             case 16:
                 if (!(fn instanceof FunctionR16)) { break }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return (fn as FunctionR16<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>)
                     .invokeR16(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12], r[13], r[14], r[15],
                     ...dropFrontElements(r, 16))

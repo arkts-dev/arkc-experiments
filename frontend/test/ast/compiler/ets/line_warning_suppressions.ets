@@ -15,11 +15,11 @@
 
 
 function exact(value: string): "yes" {
-    // @SuppressWarnings("W369037")
+    // @SuppressWarnings("unchecked-cast")
     return value as "yes";
 }
 function multiple(value: string): "yes" {
-    // @SuppressWarnings("W369037", "W0015")
+    // @SuppressWarnings("unchecked-cast", "W0015")
     return value! as "yes";
 }
 function nextLineOnly(value: string): "yes" {
@@ -67,6 +67,11 @@ function errorsRemain(value: string): int {
     let invalid: int = /* @@ error */value;
     return invalid;
 }
+function wrongName(value: string): "yes" {
+    // @SuppressWarnings("unreachable-statement")
+    return /* @@ wrongName */value as "yes";
+}
+/* @@@ wrongName Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */
 /* @@@ next Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */
 /* @@@ blank Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */
 /* @@@ body Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */

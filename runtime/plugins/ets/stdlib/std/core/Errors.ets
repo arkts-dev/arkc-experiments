@@ -419,7 +419,7 @@ export class AggregateError extends Error {
      * @param { String } [message] - Error text
      * @param { ErrorOptions } [options] - Error options
      */
-    // @SuppressWarnings("W2323")
+    // @SuppressWarnings("unreachable-overload")
     constructor(errors: Error[], message?: String, options?: ErrorOptions) {
         super("AggregateError", message, options)
         this.errors = Array.from<Error>(errors)
@@ -445,7 +445,7 @@ export class AggregateError extends Error {
      * @param { ErrorOptions } [options] - Error options
      * @returns { AggregateError } - Newly created AggregateError instance
      */
-    // @SuppressWarnings("W2323")
+    // @SuppressWarnings("unreachable-overload")
     static $_invoke(errors: Error[], message?: String, options?: ErrorOptions): AggregateError {
         return new AggregateError(errors, message, options)
     }

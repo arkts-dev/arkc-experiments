@@ -55,7 +55,7 @@ export function iteratorForEach<V>(x: Iterator<V>, fn: (x: V) => void): void {
         if (v.done) {
             return
         }
-        // @SuppressWarnings("W369037")
+        // @SuppressWarnings("unchecked-cast")
         fn(v.value as V)
     }
 }

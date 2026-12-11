@@ -88,7 +88,7 @@ export namespace containers {
             try {
                 const val = this.array[this.curHeadIdx];
                 this.increaseHeadIdx();
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return val as T;
             } finally {
                 this.condVar.notifyOne(this.mutex);

@@ -95,6 +95,11 @@ options:
   default: false
   description: Compile the input as ets-module
 
+- name: ets-modernize
+  type: bool
+  default: false
+  description: Report source constructs that can be expressed more explicitly in ArkTS
+
 - name: ets-warnings
   description: Enable ETS-warnings
   enum: &Warnings

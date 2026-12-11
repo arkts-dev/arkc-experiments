@@ -1115,7 +1115,7 @@ export final class BigInt {
         } else if (value instanceof Boolean) {
             return new BigInt(value as Boolean)
         }
-        // @SuppressWarnings("W0026")
+        // @SuppressWarnings("unreachable-statement")
         return new BigInt(0)
     }
 

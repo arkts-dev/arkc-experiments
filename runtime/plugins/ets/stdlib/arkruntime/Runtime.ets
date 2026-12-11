@@ -57,6 +57,6 @@ export final class Runtime {
  * @returns { T } The value with type T
  */
 export function __narrowAny<T = (object | null | undefined)>(v: Any): T {
-    // @SuppressWarnings("W369037")
+    // @SuppressWarnings("unchecked-cast")
     return v as T
 }

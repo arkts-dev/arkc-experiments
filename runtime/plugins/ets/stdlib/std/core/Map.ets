@@ -129,7 +129,7 @@ function getDataIdxLength(this: DataArrType): int {
 
 // Replace with reciver (like getBucketsIdxLength) here and later after issue 31223
 function getKeyByIdx<K>(data: DataArrType, idx: int): K {
-    // @SuppressWarnings("W369037")
+    // @SuppressWarnings("unchecked-cast")
     return data[idx + Const.KEY_DATA_OFS] as K
 }
 function getKeyAt<K>(data: DataArrType, at: At): K {
@@ -137,7 +137,7 @@ function getKeyAt<K>(data: DataArrType, at: At): K {
 }
 
 function getValueByIdx<V>(data: DataArrType, idx: int): V {
-    // @SuppressWarnings("W369037")
+    // @SuppressWarnings("unchecked-cast")
     return data[idx + Const.VAL_DATA_OFS] as V
 }
 function getValueAt<V>(data: DataArrType, at: At): V {
@@ -478,7 +478,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
             this.buckets = alloc[1]
             this.cap = Map.MIN_CAPACITY
         } else if (entries instanceof Array) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             const array = entries as Array<(readonly [K, V]) | null | undefined>
             const capacity = Map.computeCapacity(array.length.toInt())
             const alloc = this.allocDataAndBuckets(capacity)
@@ -495,7 +495,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
                 this.set(pair[/*Map.ENTRY_KEY*/0] as K, pair[/*Map.ENTRY_VAL*/1] as V)
             }
         } else {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             const entriesIter = (entries as Iterable<[K, V]>).$_iterator()
             const entriesBuf = new Array<[K, V]>()
             for (let iterRes = entriesIter.next(); !iterRes.done; iterRes = entriesIter.next()) {

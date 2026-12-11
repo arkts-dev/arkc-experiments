@@ -1319,14 +1319,14 @@ export class DateTimeFormat {
             if (arr.length == 0) {
                 return new Array<FormatToPartsResult>()
             }
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             const squashed = ListFormat.formatToPartsNative(arr, this.locale, this.style, this.type) as string[]
             if (squashed.length % 2 != 0) {
                 throw Error('ListFormat.formatToPartsNative incorrect result')
             }
             const result = new Array<FormatToPartsResult>(squashed.length / 2, (i) => {
                 return {
-                    // @SuppressWarnings("W369037")
+                    // @SuppressWarnings("unchecked-cast")
                     type: squashed[i * 2] as 'element' | 'literal',
                     value: squashed[i * 2 + 1]
                 } as FormatToPartsResult
@@ -2651,7 +2651,7 @@ export class DateTimeFormat {
             const localeMatcher = options?.localeMatcher ?? 'best fit'
             const locale = this.resolveLocale(localeMatcher, locales)
             const type: PluralRuleType = options?.type ?? 'cardinal'
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             const categories = PluralRules.getPluralCategories(locale, type) as FixedArray<LDMLPluralRule>
             this.options = {
                 locale: locale,

@@ -139,7 +139,7 @@ export namespace containers {
                 if (c - 1 > 0) {
                     this.popCondVar.notifyOne(this.popMutex);
                 }
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 return first as T;
             } finally {
                 this.popMutex.unlock();

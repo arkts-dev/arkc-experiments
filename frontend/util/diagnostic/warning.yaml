@@ -29,7 +29,9 @@ warning:
 
 - name: AWAIT_ASYNC_USAGE
   id: 67
-  message: "Avoid using the awaitSync method unless it is absolutely necessary: please refer to its description in standard library documentation to make sure that you fully understand the implications and consequences."
+  suppression_name: await-sync
+  message: "Avoid using the awaitSync method unless it is absolutely necessary: please refer to its description in standard
+    library documentation to make sure that you fully understand the implications and consequences."
 
 - name: BOOST_EQUALITY_STATEMENT
   id: 4
@@ -149,6 +151,21 @@ warning:
   strict: true
   softlist: ["ambient_context_and_missing_type_annotation"]
 
+- name: MODERNIZE_NUMERIC_PRECISION
+  id: 696598
+  message: "Implicit conversion to '{}' can lose precision. Use an explicit conversion if rounding is intended."
+  suppression_name: numeric-precision
+
+- name: MODERNIZE_TRUTHINESS
+  id: 65467
+  message: "This condition uses implicit truthiness. Write an explicit Boolean test."
+  suppression_name: implicit-truthiness
+
+- name: MODERNIZE_UNION_CALL
+  id: 6529
+  message: "This method call dispatches across a union. Narrow the receiver before calling the method."
+  suppression_name: union-call
+
 - name: NON_EXHAUSTIVE_SWITCH
   id: 192773
   message: "Switch over '{}' may finish without matching a case."
@@ -176,6 +193,7 @@ warning:
 
 - name: OVERLOAD_UNREACHABLE_WARNING
   id: 2323
+  suppression_name: unreachable-overload
   message: "The order of entities in an overload set implies that the overloaded entity with the signature '{}' will never
     be selected for a call, as the preceding entity with the signature '{}' prevails."
 
@@ -187,6 +205,7 @@ warning:
 
 - name: PACKAGE_DEPRECATED_WARNING
   id: 163154
+  suppression_name: deprecated-package
   message: "Consider do not use the keyword 'package'. This keyword will be deprecated soon"
 
 - name: PROHIBIT_TOP_LEVEL_STATEMENTS
@@ -227,10 +246,12 @@ warning:
 
 - name: UNCHECKED_CAST
   id: 369037
+  suppression_name: unchecked-cast
   message: "Unchecked cast from '{}' to '{}'."
 
 - name: UNREACHABLE_STMT
   id: 26
+  suppression_name: unreachable-statement
   message: "Unreachable statement."
   code_fix_ids: [FixUnreachableCode]
 

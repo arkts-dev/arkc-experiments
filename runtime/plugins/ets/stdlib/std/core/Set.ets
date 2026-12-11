@@ -327,7 +327,7 @@ export class Set<K> implements ReadonlySet<K> {
             if (v.done) {
                 return
             }
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             callbackfn(v.value as K, v.value as K, this)
         }
     }
@@ -368,7 +368,7 @@ class MappingIterator<I, O> implements IterableIterator<O> {
         if (inputIterRes.done) {
             return new IteratorResult<O>()
         } else {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             const output = this.mappingFn(inputIterRes.value as I)
             return new IteratorResult<O>(output)
         }

@@ -286,7 +286,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 1; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 this.buffer.set(i - 1, v as T)
             } else {
                 this.buffer.delete(i - 1)
@@ -360,7 +360,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 newBuffer.set(this.maxLength - 1 - i, v as T)
             }
         }
@@ -403,7 +403,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 values.push(v as T)
             }
         }
@@ -448,7 +448,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 newBuffer.set(i, v as T)
             }
         }
@@ -458,7 +458,7 @@ export final class SparseArray<T> implements Iterable<T> {
             for (let s: int = start; s < end; s++) {
                 if (this.buffer.has(s)) {
                     const v: T | undefined = this.buffer.get(s)
-                    // @SuppressWarnings("W369037")
+                    // @SuppressWarnings("unchecked-cast")
                     newBuffer.set(t++, v as T)
                 } else {
                     newBuffer.delete(t++)
@@ -472,7 +472,7 @@ export final class SparseArray<T> implements Iterable<T> {
             for (let i: int = 0; i < len; i++) {
                 if (this.buffer.has(start + len - 1 - i)) {
                     const v: T | undefined = this.buffer.get(start + len - 1 - i)
-                    // @SuppressWarnings("W369037")
+                    // @SuppressWarnings("unchecked-cast")
                     newBuffer.set(target + len - 1 - i, v as T)
                 } else {
                     newBuffer.delete(target + len - 1 - i)
@@ -515,7 +515,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 ret.buffer.set(i, v as T)
             }
         }
@@ -555,7 +555,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < count; i++) {
             if (this.buffer.has(relStart + i)) {
                 const v: T | undefined = this.buffer.get(relStart + i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 ret.buffer.set(i, v as T)
             }
         }
@@ -705,7 +705,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 callbackfn(v as T, i, this)
             }
         }
@@ -726,7 +726,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 ret.buffer.set(i, callbackfn(v as T, i, this))
             }
         }
@@ -748,9 +748,9 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 if (predicate(v as T, i, this)) {
-                    // @SuppressWarnings("W369037")
+                    // @SuppressWarnings("unchecked-cast")
                     ret.buffer.set(idx++, v as T)
                 }
             }
@@ -779,7 +779,7 @@ export final class SparseArray<T> implements Iterable<T> {
                     acc = v
                     first = false
                 } else {
-                    // @SuppressWarnings("W369037")
+                    // @SuppressWarnings("unchecked-cast")
                     acc = callbackfn(acc as T, v as T, i, this)
                 }
             }
@@ -789,7 +789,7 @@ export final class SparseArray<T> implements Iterable<T> {
             throw new TypeError("Reduce of empty array with no initial value")
         }
 
-        // @SuppressWarnings("W369037")
+        // @SuppressWarnings("unchecked-cast")
         return acc as T
     }
 
@@ -813,7 +813,7 @@ export final class SparseArray<T> implements Iterable<T> {
                     acc = v
                     first = false
                 } else {
-                    // @SuppressWarnings("W369037")
+                    // @SuppressWarnings("unchecked-cast")
                     acc = callbackfn(acc as T, v as T, i, this)
                 }
             }
@@ -823,7 +823,7 @@ export final class SparseArray<T> implements Iterable<T> {
             throw new TypeError("Reduce of empty array with no initial value")
         }
 
-        // @SuppressWarnings("W369037")
+        // @SuppressWarnings("unchecked-cast")
         return acc as T
     }
 
@@ -837,7 +837,7 @@ export final class SparseArray<T> implements Iterable<T> {
      */
     public some(predicate: (value: T, index: int, array: SparseArray<T>) => boolean): boolean {
         for (let i: int = 0; i < this.maxLength; i++) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             if (this.buffer.has(i) && predicate(this.buffer.get(i) as T, i, this)) {
                 return true
             }
@@ -863,12 +863,12 @@ export final class SparseArray<T> implements Iterable<T> {
                     for (let j: int = 0; j < subArray.maxLength; j++) {
                         if (subArray.buffer.has(j)) {
                             const v: U | undefined = subArray.buffer.get(j)
-                            // @SuppressWarnings("W369037")
+                            // @SuppressWarnings("unchecked-cast")
                             ret.buffer.set(idx++, v as U)
                         }
                     }
                 } else {
-                    // @SuppressWarnings("W369037")
+                    // @SuppressWarnings("unchecked-cast")
                     ret.buffer.set(idx++, element as U)
                 }
             }
@@ -901,7 +901,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; ++i) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 ret.buffer.set(idx++, fn(v as T, i, this))
             }
         }
@@ -974,7 +974,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 if (predicate(v as T, i, this)) {
                     return v
                 }
@@ -991,7 +991,7 @@ export final class SparseArray<T> implements Iterable<T> {
      */
     public findIndex(predicate: (value: T, index: int, array: SparseArray<T>) => boolean): int {
         for (let i: int = 0; i < this.maxLength; i++) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             if (this.buffer.has(i) && predicate(this.buffer.get(i) as T, i, this)) {
                 return i
             }
@@ -1010,7 +1010,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = this.maxLength - 1; i >= 0; i--) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 if (predicate(v as T, i, this)) {
                     return v
                 }
@@ -1028,7 +1028,7 @@ export final class SparseArray<T> implements Iterable<T> {
      */
     public findLastIndex(predicate: (element: T, index: int, array: SparseArray<T>) => boolean): int {
         for (let i: int = this.maxLength - 1; i >= 0; i--) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             if (this.buffer.has(i) && predicate(this.buffer.get(i) as T, i, this)) {
                 return i
             }
@@ -1213,7 +1213,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 newBuffer.set(i + length, v as T)
             }
         }
@@ -1233,7 +1233,7 @@ export final class SparseArray<T> implements Iterable<T> {
      */
     public every(predicate: (value: T, index: int, array: SparseArray<T>) => boolean): boolean {
         for (let i: int = 0; i < this.maxLength; i++) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             if (this.buffer.has(i) && !predicate(this.buffer.get(i) as T, i, this)) {
                 return false
             }
@@ -1262,7 +1262,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 ret.buffer.set(this.maxLength - 1 - i, v as T)
             }
         }
@@ -1283,7 +1283,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 values.push(v as T)
             }
         }
@@ -1314,7 +1314,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 values.push(v as T)
             }
         }
@@ -1358,7 +1358,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = 0; i < start; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 ret.buffer.set(i, v as T)
             }
         }
@@ -1370,7 +1370,7 @@ export final class SparseArray<T> implements Iterable<T> {
         for (let i: int = start + delete; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 ret.buffer.set(i - delete + items.length, v as T)
             }
         }

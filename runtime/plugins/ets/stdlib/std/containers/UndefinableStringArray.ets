@@ -109,7 +109,7 @@ export namespace containers {
                 newData[i] = this.data[i]!
             }
             // Every slot has passed the non-nullish check above.
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             return newData as FixedArray<String>
         }
 

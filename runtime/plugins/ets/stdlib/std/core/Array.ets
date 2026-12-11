@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-// @SuppressWarnings("W163154")
+// @SuppressWarnings("deprecated-package")
 package std.core;
 
 // Historically generated; maintained here. genlib.sh does not generate this file.
@@ -580,7 +580,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
         const compareTo: int = this.move_undefined_end()
         let cmp: (l: Any, r: Any) => int = (l: Any, r: Any): int => {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             return comparator(l as T, r as T)
         }
         sort_stable<Any>(this.buffer, 0, compareTo, cmp)
@@ -880,7 +880,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
                     to.push(subArray[j] as U)
                 }
             } else {
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 to.push(element as U)
             }
         }
@@ -908,7 +908,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             let value: U | ReadonlyArray<U> = fn(this.$_get_unsafe(i), i, this);
             if (value instanceof ReadonlyArray) {
                 // The runtime array test erases U; flatMap assumes the array branch contains U elements.
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
                 let vv = value as ReadonlyArray<U>;
                 for (let i = 0; i < vv.length; ++i) {
                     result.push(vv[i]);  // Workaround to not use 'push(value[i] as U)'

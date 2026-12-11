@@ -963,7 +963,7 @@ export class RegExp extends Object {
      * @param { RegExp | String } pattern Regular expression pattern or another RegExp instance.
      * @returns { RegExp } Newly created RegExp instance.
      */
-    // @SuppressWarnings("W2323")
+    // @SuppressWarnings("unreachable-overload")
     public static $_invoke(pattern: RegExp | String) : RegExp {
         return new RegExp(pattern)
     }

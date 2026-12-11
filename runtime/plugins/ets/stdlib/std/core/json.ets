@@ -1052,11 +1052,11 @@ export class JSON {
 
         let bigIntOpt: int = options ? options.bigIntMode : 0
         let jsonValue = UnifiedJsonParser.parseToJSONValue(json)
-        // @SuppressWarnings("W369037")
+        // @SuppressWarnings("unchecked-cast")
         const parsingResult = new JSONValueParser(reviver, bigIntOpt).parse(jsonValue, type) as T
 
         if (reviver !== undefined) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             return reviver('', parsingResult) as T
         } else {
             return parsingResult
@@ -1098,11 +1098,11 @@ export class JSON {
     ): T {
         let bigIntOpt: int = options ? options.bigIntMode : 0
         const jsonValue = UnifiedJsonParser.parseToJSONValue(json)
-        // @SuppressWarnings("W369037")
+        // @SuppressWarnings("unchecked-cast")
         const result = new JSONValueParser(reviver, bigIntOpt).parseInto(jsonValue, instance as object) as T
 
         if (reviver !== undefined) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             return reviver('', result) as T
         }
         return result
@@ -1252,7 +1252,7 @@ class JSONWriter {
         } else if (obj instanceof Tuple) {
             this.writeTupleValue(obj)
         } else if (obj instanceof Record) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             this.writeStdCoreRecord(obj as Record<Numeric | string | BaseEnum<Int> | BaseEnum<Long> |
                 BaseEnum<string> | BaseEnum<Float> | BaseEnum<Double> | BaseEnum<Byte> | BaseEnum<Short>, Any>)
         } else if (obj instanceof JsonReplacer) {
@@ -1444,7 +1444,7 @@ class JSONWriter {
         } else if(obj instanceof Tuple) {
             this.writeTupleValue(obj);
         } else if (obj instanceof Record) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             this.writeStdCoreRecord(obj as Record<Numeric | string | BaseEnum<Int> | BaseEnum<Long> |
                 BaseEnum<string> | BaseEnum<Float> | BaseEnum<Double> | BaseEnum<Byte> | BaseEnum<Short>, Any>)
         } else if (obj instanceof JsonReplacer) {

@@ -15,9 +15,10 @@
 
 #include "lexer.h"
 
-#include <charconv>
-
+#include "generated/diagnostic.h"
 #include "generated/keywords.h"
+
+#include <charconv>
 
 namespace ark::es2panda::lexer {
 constexpr int32_t QUOTE_PAIR_MODULO = 2;
@@ -231,6 +232,21 @@ static void TrimHorizontalWhitespace(std::string_view &text)
     text = text.substr(begin, end - begin + 1);
 }
 
+static std::optional<uint32_t> ParseWarningId(std::string_view name)
+{
+    if (name.empty() || name.front() != 'W') {
+        return diagnostic::FindWarningIdByName(name);
+    }
+
+    name.remove_prefix(1);
+    uint32_t id = 0;
+    auto const number = std::from_chars(name.data(), name.data() + name.size(), id);
+    if (number.ec != std::errc {} || number.ptr != name.data() + name.size()) {
+        return std::nullopt;
+    }
+    return id;
+}
+
 static ArenaVector<uint32_t> ParseWarningSuppressions(std::string_view comment)
 {
     TrimHorizontalWhitespace(comment);
@@ -242,20 +258,19 @@ static ArenaVector<uint32_t> ParseWarningSuppressions(std::string_view comment)
     ArenaVector<uint32_t> ids;
     while (true) {
         TrimHorizontalWhitespace(comment);
-        if (comment.size() < 4 || comment.substr(0, 2) != "\"W") {
+        if (comment.empty() || comment.front() != '"') {
             return {};
         }
-        comment.remove_prefix(2);
+        comment.remove_prefix(1);
         auto const quote = comment.find('"');
         if (quote == std::string_view::npos) {
             return {};
         }
-        uint32_t id = 0;
-        auto const number = std::from_chars(comment.data(), comment.data() + quote, id);
-        if (number.ec != std::errc {} || number.ptr != comment.data() + quote) {
+        auto const id = ParseWarningId(comment.substr(0, quote));
+        if (!id.has_value()) {
             return {};
         }
-        ids.push_back(id);
+        ids.push_back(*id);
         comment.remove_prefix(quote + 1);
         TrimHorizontalWhitespace(comment);
         if (comment == ")") {

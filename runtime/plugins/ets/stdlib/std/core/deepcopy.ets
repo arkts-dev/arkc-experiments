@@ -59,39 +59,39 @@ class DeepCloner {
 		if (src === null || src === undefined || src instanceof String || src instanceof BigInt) {
 			return src
 		} else if (src instanceof Boolean) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
 			return new Boolean(src) as T
 		} else if (src instanceof Byte) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
 			return new Byte(src) as T
 		} else if (src instanceof Char) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
 			return new Char(src) as T
 		} else if (src instanceof Short) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
 			return new Short(src) as T
 		} else if (src instanceof Int) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
 			return new Int(src) as T
 		} else if (src instanceof Long) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
 			return new Long(src) as T
 		} else if (src instanceof Float) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
 			return new Float(src) as T
 		} else if (src instanceof Double) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
 			return new Double(src) as T
 		} else if (src instanceof BaseEnum) {
 
 			return src
 		} else if (src instanceof Date) {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
 			return new Date(src) as T
 		} else {
 			const existingCopy = this.copies.get(src as Object)
 			if (existingCopy !== undefined) {
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
 				return existingCopy as T
 			}
 
@@ -100,13 +100,13 @@ class DeepCloner {
 			}
 
 			if (src instanceof Array) {
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
 				return this.cloneDynamicArray(src, depth - 1) as T
 			} else if (src instanceof Set) {
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
 				return this.cloneSet(src, depth - 1) as T
 			} else if (src instanceof Map) {
-                // @SuppressWarnings("W369037")
+                // @SuppressWarnings("unchecked-cast")
 				return this.cloneMap(src, depth - 1) as T
 			} else if (src instanceof Function) {
 
@@ -115,10 +115,10 @@ class DeepCloner {
 				const srcType = Type.of(src)
 				const component = srcType.getFixedArrayComponentType()
 				if (component !== undefined) {
-					// @SuppressWarnings("W369037")
+					// @SuppressWarnings("unchecked-cast")
 					return this.cloneFixedArray(src, component, depth - 1) as T
 				}
-				// @SuppressWarnings("W369037")
+				// @SuppressWarnings("unchecked-cast")
 				return this.cloneObject(src, srcType, depth - 1) as T
 			} else {
 				throw new Error("unsupported source object type: " + Type.ofAny(src)?.getName())

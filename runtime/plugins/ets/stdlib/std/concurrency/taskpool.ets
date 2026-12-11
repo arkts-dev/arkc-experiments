@@ -1754,7 +1754,7 @@ export namespace taskpool {
                 internalTask.onReceiveListener.store(undefined);
                 return;
             }
-            // @SuppressWarnings("W0026")
+            // @SuppressWarnings("unreachable-statement")
             if (!(callback instanceof Function)) {
                 throw new TypeError("the type of onReceiveData's parameter must be function.");
             }

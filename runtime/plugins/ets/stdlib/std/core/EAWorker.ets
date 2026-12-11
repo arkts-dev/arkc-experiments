@@ -116,13 +116,13 @@ export class EAWorker {
      */
     protected constructor(task: Object, name: string, isTaskpool: boolean = false) {
         this.isTaskpool = isTaskpool;
-        // @SuppressWarnings("W369037")
+        // @SuppressWarnings("unchecked-cast")
         this.initialTask = task as Task;
         this.worker = new StaticWorker(name);
     }
 
     protected setInitialTask(task: Object): void {
-        // @SuppressWarnings("W369037")
+        // @SuppressWarnings("unchecked-cast")
         this.initialTask = task as Task;
     }
 
@@ -218,7 +218,7 @@ export class EAWorker {
      */
     public quit(): void {
         let p = this.join();
-        // @SuppressWarnings("W0067")
+        // @SuppressWarnings("await-sync")
         p.awaitSync();
     }
 
@@ -286,7 +286,7 @@ export class EAWorker {
      */
     private static postTaskToMain<R>(coroFun: Function, args: FixedArray<Any>, abort: boolean) : Promise<R> {
         let wrappedTask = (): R => {
-            // @SuppressWarnings("W369037")
+            // @SuppressWarnings("unchecked-cast")
             return coroFun.unsafeCall(...args) as R;
         }
         let lParams: LaunchParams = {
@@ -375,7 +375,7 @@ abstract class InternalWorker {
     }
 
     run<R>(task: Function, ...args: FixedArray<Any>): Promise<R> {
-        // @SuppressWarnings("W369037")
+        // @SuppressWarnings("unchecked-cast")
         return this.runImpl<R>((): R => { return task.unsafeCall(...args) as R; });
     }
 

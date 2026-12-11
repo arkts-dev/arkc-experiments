@@ -3,6 +3,18 @@ The YAML files in this directory (and scattered in a few others) encode the vari
 
 Are you about to contribue a [new diagnostic](#adding-new-diagnostics), or [delete](#deleting-already-committed-diagnostics) or [modify](#modifying-an-existing-diagnostic) an existing one?  Jump to the ["Contributing" section](#contributing)!
 
+## Source warning suppressions
+
+`// @SuppressWarnings("unchecked-cast")` suppresses the warning on the next
+source line. A directive can list several names or numeric warning identifiers,
+such as `W369037`. Define stable names in `warning.yaml` using
+`suppression_name`.
+
+Run es2panda with `--ets-modernize` to report union method dispatch,
+potentially lossy numeric promotion in arithmetic or ordering, and implicit truthiness.
+The respective warning names are `union-call`, `numeric-precision`, and
+`implicit-truthiness`.
+
 ## Validation
 YAMLs are validated at build time in `ets_frontend/ets2panda/util/diagnostic/diagnostic.rb`. 
 

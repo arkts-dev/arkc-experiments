@@ -19,9 +19,11 @@
 #define ES2PANDA_UTIL_DIAGNOSTIC_KIND_H
 
 #include "util/diagnostic.h"
+
 #include <array>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <regex>
 #include <string_view>
 #include <tuple>
@@ -143,6 +145,16 @@ constexpr static DiagnosticKind <%= desc.name %> {util::DiagnosticType::<%= desc
     <% if !desc.hardlist.empty? %><%= desc.name %>_HARDLIST<% else %>EMPTY_HARD_LIST<% end %>,
     <% if !desc.softlist.empty? %><%= desc.name %>_SOFTLIST, true<% else %>EMPTY_SOFT_LIST, false<% end %>};
 % end
+
+inline std::optional<uint32_t> FindWarningIdByName(std::string_view name)
+{
+% Diagnostic::diagnostics.select(&:suppression_name).each do |desc|
+    if (name == "<%= desc.suppression_name %>") {
+        return <%= desc.name %>.Id();
+    }
+% end
+    return std::nullopt;
+}
 
 } // namespace ark::es2panda::diagnostic
 
