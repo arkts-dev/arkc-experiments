@@ -25,39 +25,18 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/unaryExpression.h"
+#include "ir/statements/blockStatement.h"
 #include "ir/statements/doWhileStatement.h"
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/ifStatement.h"
 #include "ir/statements/whileStatement.h"
+#include "ir/visitor/IterateAstVisitor.h"
 #include "lexer/token/token.h"
+#include "parser/program/program.h"
 
 #include <variant>
 
 namespace ark::es2panda::compiler {
-
-static const ir::Expression *TestOperand(const ir::AstNode *node)
-{
-    switch (node->Type()) {
-        case ir::AstNodeType::IF_STATEMENT:
-            return node->AsIfStatement()->Test();
-        case ir::AstNodeType::WHILE_STATEMENT:
-            return node->AsWhileStatement()->Test();
-        case ir::AstNodeType::DO_WHILE_STATEMENT:
-            return node->AsDoWhileStatement()->Test();
-        case ir::AstNodeType::FOR_UPDATE_STATEMENT:
-            return node->AsForUpdateStatement()->Test();
-        case ir::AstNodeType::CONDITIONAL_EXPRESSION:
-            return node->AsConditionalExpression()->Test();
-        case ir::AstNodeType::BINARY_EXPRESSION:
-            return node->AsBinaryExpression()->IsLogicalExtended() ? node->AsBinaryExpression()->Left() : nullptr;
-        case ir::AstNodeType::UNARY_EXPRESSION: {
-            auto *unary = node->AsUnaryExpression();
-            return unary->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK ? unary->Argument() : nullptr;
-        }
-        default:
-            return nullptr;
-    }
-}
 
 static void WarnAboutTruthiness(checker::Checker *checker, const ir::Expression *test)
 {
@@ -140,33 +119,106 @@ static void CheckBitwiseConversion(checker::Checker *checker, const ir::Expressi
     }
 }
 
+namespace {
+
+class SemanticLintVisitor final : public ir::visitor::IterateAstVisitor {
+public:
+    SemanticLintVisitor(checker::Checker *checker, const parser::Program *program) : checker_(checker), program_(program)
+    {
+    }
+
+    void VisitIfStatement(ir::IfStatement *node) override
+    {
+        VisitCondition(node, node->Test());
+    }
+
+    void VisitWhileStatement(ir::WhileStatement *node) override
+    {
+        VisitCondition(node, node->Test());
+    }
+
+    void VisitDoWhileStatement(ir::DoWhileStatement *node) override
+    {
+        VisitCondition(node, node->Test());
+    }
+
+    void VisitForUpdateStatement(ir::ForUpdateStatement *node) override
+    {
+        VisitCondition(node, node->Test());
+    }
+
+    void VisitConditionalExpression(ir::ConditionalExpression *node) override
+    {
+        VisitCondition(node, node->Test());
+    }
+
+    void VisitCallExpression(ir::CallExpression *node) override
+    {
+        if (IsSourceNode(node) && IsUnionMethodCall(node)) {
+            checker_->LogDiagnostic(diagnostic::LINT_UNION_CALL, node->Start());
+        }
+        Iterate(node);
+    }
+
+    void VisitBinaryExpression(ir::BinaryExpression *node) override
+    {
+        if (IsSourceNode(node)) {
+            if (node->IsLogicalExtended()) {
+                WarnAboutTruthiness(checker_, node->Left());
+            }
+            CheckBitwiseConversion(checker_, node, node->OperatorType(), node->Left(), node->Right());
+            CheckNumericOperation(checker_, node);
+        }
+        Iterate(node);
+    }
+
+    void VisitAssignmentExpression(ir::AssignmentExpression *node) override
+    {
+        if (IsSourceNode(node)) {
+            CheckBitwiseConversion(checker_, node, node->OperatorType(), node->Left(), node->Right());
+        }
+        Iterate(node);
+    }
+
+    void VisitUnaryExpression(ir::UnaryExpression *node) override
+    {
+        if (IsSourceNode(node)) {
+            if (node->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
+                WarnAboutTruthiness(checker_, node->Argument());
+            }
+            CheckBitwiseConversion(checker_, node, node->OperatorType(), node->Argument());
+        }
+        Iterate(node);
+    }
+
+private:
+    bool IsSourceNode(const ir::AstNode *node) const
+    {
+        return node->Start().Program() == program_ && node->Start().index != node->End().index;
+    }
+
+    void VisitCondition(ir::AstNode *node, const ir::Expression *test)
+    {
+        if (IsSourceNode(node)) {
+            WarnAboutTruthiness(checker_, test);
+        }
+        Iterate(node);
+    }
+
+    checker::Checker *const checker_;
+    const parser::Program *const program_;
+};
+
+}  // namespace
+
 bool SemanticLint::PerformForProgram(parser::Program *program)
 {
     if (!Options()->IsEtsSemanticLint() || Options()->IsParseOnly()) {
         return true;
     }
 
-    auto *checker = Context()->GetChecker();
-    program->Ast()->IterateRecursively([checker, program](const ir::AstNode *node) {
-        if (node->Start().Program() != program || node->Start().index == node->End().index) {
-            return;
-        }
-        WarnAboutTruthiness(checker, TestOperand(node));
-        if (node->IsCallExpression() && IsUnionMethodCall(node->AsCallExpression())) {
-            checker->LogDiagnostic(diagnostic::LINT_UNION_CALL, node->Start());
-        } else if (node->IsBinaryExpression()) {
-            auto const *binary = node->AsBinaryExpression();
-            CheckBitwiseConversion(checker, binary, binary->OperatorType(), binary->Left(), binary->Right());
-            CheckNumericOperation(checker, binary);
-        } else if (node->IsAssignmentExpression()) {
-            auto const *assignment = node->AsAssignmentExpression();
-            CheckBitwiseConversion(checker, assignment, assignment->OperatorType(), assignment->Left(),
-                                   assignment->Right());
-        } else if (node->IsUnaryExpression()) {
-            auto const *unary = node->AsUnaryExpression();
-            CheckBitwiseConversion(checker, unary, unary->OperatorType(), unary->Argument());
-        }
-    });
+    SemanticLintVisitor visitor(Context()->GetChecker(), program);
+    visitor.Iterate(program->Ast());
     return true;
 }
 
