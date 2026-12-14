@@ -26,10 +26,10 @@ function read(x: Wide | Narrow, key: string): string | int {
 class Generic {
     read<T extends Object>(key: T): T { return key; }
 }
-function generic(x: Generic | Narrow): "a" | int {
+function generic(x: Generic | Narrow): string | int {
     return x.read("a");
 }
-function reversed(x: Narrow | Generic): "a" | int {
+function reversed(x: Narrow | Generic): string | int {
     return x.read("a");
 }
 

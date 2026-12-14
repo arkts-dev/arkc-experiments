@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-function first(x: "a" | "b"): "a" | undefined {
+function first(x: string): string | undefined {
     switch (x) {
         case "a": return x;
         case (x = "b"): break;

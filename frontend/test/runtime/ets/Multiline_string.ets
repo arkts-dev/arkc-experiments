@@ -13,11 +13,9 @@
  * limitations under the License.
  */
 
-type UT = `This is an example of a multiline string,
-                    which should be enclosed in
-                    backticks` | "X";
-type UT2 = `This is an example of a multiline string` | "X";
-type UT3 = `The result of ${a} * ${b} is ${a * b}` | "X";
+type UT = string;
+type UT2 = string;
+type UT3 = string;
 
 function main(){
     let x  = `This is an example of a multiline string,

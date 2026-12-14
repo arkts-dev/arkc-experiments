@@ -35,6 +35,6 @@ function main() {
     });
 }
 
-/* @@? 18:26 Error Semantic error ESE0318: Type '"bad"' cannot be assigned to type 'Int' */
-/* @@? 25:30 Error Semantic error ESE0318: Type '"bad"' cannot be assigned to type 'Int' */
+/* @@? 18:26 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int' */
+/* @@? 25:30 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int' */
 /* @@? 34:33 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String' */

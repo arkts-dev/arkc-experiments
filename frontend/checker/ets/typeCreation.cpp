@@ -24,7 +24,6 @@
 #include "checker/types/ets/extensionFuncHelperType.h"
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/resizableArrayType.h"
-#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
@@ -393,21 +392,6 @@ Type *CreateDifferenceType(Checker *checker, Type *minuend, Type *subtrahend)
     return result;
 }
 
-StringType *Checker::CreateStringLiteralType(util::StringView value)
-{
-    auto valueString = std::string(value);
-    auto it = stringLiteralTypes_.find(valueString);
-    if (it != stringLiteralTypes_.end()) {
-        // Key found
-        return it->second;
-    }
-
-    // Key not found
-    StringType *newValue = Allocator()->New<StringType>(Types(), Allocator(), GlobalBuiltinStringType(), value);
-    stringLiteralTypes_.emplace(std::move(valueString), newValue);
-    return newValue;
-}
-
 ResizableArrayType *Checker::CreateMultiDimResizableArrayType(Type *element, size_t dimSize)
 {
     ObjectType *type = GlobalBuiltinResizableArrayType();
@@ -706,7 +690,7 @@ static ObjectType *InitializeObjectBuiltinType(Checker *checker, ir::AstNode *de
 
 static ObjectType *InitializeStringBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
-    auto stringFlags = ObjectFlags::BUILTIN_STRING | ObjectFlags::STRING;
+    auto stringFlags = ObjectFlags::BUILTIN_STRING;
     auto *stringType = CreateBuiltinObjectType(checker, declNode, flags, stringFlags);
     auto *stringObj =
         checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::STRING_BUILTIN, stringType)->AsObjectType();

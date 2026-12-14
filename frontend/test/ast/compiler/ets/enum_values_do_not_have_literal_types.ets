@@ -13,23 +13,25 @@
  * limitations under the License.
  */
 
-enum Multiple { A = 'a', B = 'b' }
-enum Single { A = 'a' }
+enum Choice { A = "a", B = "b" }
+enum Other { A = "a" }
 
-function enumValue(value: Multiple): 'a' {
-    return /* @@ value */value;
+function update(input: Choice): Choice {
+    if (input === Choice.A) {
+        let copy = input;
+        copy = Choice.B;
+        return copy;
+    }
+    return input;
 }
 
-function enumMember(): 'a' {
-    return /* @@ member */Multiple.A;
+function fromText(): Choice {
+    return /* @@ text */"a";
 }
 
-function singleMember(): 'a' {
-    return /* @@ single */Single.A;
+function fromOtherEnum(): Choice {
+    return /* @@ other */Other.A;
 }
 
-function main(): void {}
-
-/* @@@ value Error Semantic error ESE0091: Type 'Multiple' is not compatible with the enclosing method's return type '"a"' */
-/* @@@ member Error Semantic error ESE0091: Type 'Multiple' is not compatible with the enclosing method's return type '"a"' */
-/* @@@ single Error Semantic error ESE0091: Type 'Single' is not compatible with the enclosing method's return type '"a"' */
+/* @@@ text Error Semantic error ESE0091: Type 'String' is not compatible with the enclosing method's return type 'Choice' */
+/* @@@ other Error Semantic error ESE0091: Type 'Other' is not compatible with the enclosing method's return type 'Choice' */

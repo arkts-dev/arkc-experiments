@@ -250,15 +250,15 @@ namespace <%= namespaceName %> {
     /* <%= constructor['raw_decl'] %> */
     static <%= api_class_type %> Create<%= constructor['idl_overload'] %>(es2panda_Context context<%=
     constructor['args']&.map { |arg| if arg.lib_args_to_str.strip != ''
-     then ', ' + arg.lib_args_to_idl end}&.join('')
-%>);
+     then ', ' + arg.lib_args_to_idl end}&.join('') %><%=
+    ', string multilineString' if className + constructor['overload'] == 'TemplateLiteral' %>);
 % end # Create export
 %       if classData.updater_allowed && Es2pandaLibApi.abi_enabled?('Update' + className + constructor['overload'])
     static <%= api_class_type %> Update<%= constructor['idl_overload'] %>(es2panda_Context context, <%=
         api_class_type %> original<%=
     constructor['args']&.map { |arg| if arg.lib_args_to_str.strip != ''
-     then ', ' + arg.lib_args_to_idl end}&.join('')
-%>);
+     then ', ' + arg.lib_args_to_idl end}&.join('') %><%=
+    ', string multilineString' if className + constructor['overload'] == 'TemplateLiteral' %>);
 %       end   # Updater
 %     end    # Constructor
 % if namespaceName == 'ir' && className == 'ScriptFunction'

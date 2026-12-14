@@ -42,7 +42,6 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/ets/resizableArrayType.h"
-#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
@@ -83,7 +82,6 @@
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/resolvedImportDeclaration.h"
-#include "ir/ets/stringLiteralType.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
@@ -1065,7 +1063,7 @@ checker::Type *NodeChecker::Check(ir::SpreadElement *expr)
 checker::Type *NodeChecker::Check(ir::TemplateElement *expr)
 {
     Checker *checker = GetChecker();
-    expr->SetTsType(checker->CreateStringLiteralType(expr->Raw()));
+    expr->SetTsType(checker->GlobalBuiltinStringType());
     return expr->TsType();
 }
 
@@ -1423,13 +1421,6 @@ checker::Type *NodeChecker::Check([[maybe_unused]] ir::UndefinedType *node)
     return node->SetTsType(checker->GlobalUndefinedType());
 }
 
-checker::Type *NodeChecker::Check(ir::StringLiteralType *node)
-{
-    Checker *checker = GetChecker();
-    checker->CheckAnnotations(node);
-    return checker::TypeResolver(checker).Resolve(node);
-}
-
 // compile methods for EXPRESSIONS in alphabetical order
 
 static void AddSpreadElementTypes(Checker *checker, ir::SpreadElement *const element,
@@ -1551,7 +1542,7 @@ static Type *InferPreferredTypeFromElements(Checker *checker, ir::ArrayExpressio
     // NOTE (smartin): optimize element access on constant array expressions (note is here, because the constant value
     // will be present on the type)
     auto *un = checker::CreateUnionType(checker, std::move(arrayExpressionElementTypes));
-    return checker->CreateResizableArrayType(checker->WidenStringLiterals(checker->GetNormalizedType(un)));
+    return checker->CreateResizableArrayType(checker->GetNormalizedType(un));
 }
 
 static bool CheckArrayExpressionElements(Checker *checker, ir::ArrayExpression *arrayExpr)
@@ -4995,7 +4986,7 @@ checker::Type *NodeChecker::Check(ir::TemplateLiteral *expr)
         checker->Analyzer().CheckNode(it);
     }
 
-    return expr->SetTsType(checker->CreateStringLiteralType(expr->GetMultilineString()));
+    return expr->SetTsType(checker->GlobalBuiltinStringType());
 }
 
 checker::Type *NodeChecker::Check(ir::ThisExpression *expr)
@@ -5038,7 +5029,7 @@ checker::Type *NodeChecker::Check([[maybe_unused]] ir::TypeofExpression *expr)
         return expr->SetTsType(checker->GlobalTypeError());
     }
 
-    return expr->SetTsType(GetTypeofResult(checker, argType));
+    return expr->SetTsType(checker->GlobalBuiltinStringType());
 }
 
 checker::Type *NodeChecker::Check(ir::UnaryExpression *expr)
@@ -5238,7 +5229,7 @@ checker::Type *NodeChecker::Check(ir::StringLiteral *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() == nullptr) {
-        expr->SetTsType(checker->CreateStringLiteralType(expr->Str()));
+        expr->SetTsType(checker->GlobalBuiltinStringType());
     }
     return expr->TsType();
 }
@@ -6086,12 +6077,12 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     auto &analyzer = checker->Analyzer();
     auto &state = analyzer.State();
     auto input = state.Facts();
-    Type *domain = analyzer.CheckNode(st->Discriminant());
-    auto *remaining = domain;
-    bool const distinctStrings = HasDistinctStringCases(checker, st, domain);
-    auto *subject = SwitchSubject(checker, st->Discriminant());
+    auto *value = st->Discriminant();
+    Type *domain = analyzer.CheckNode(value);
+    auto *typeOf = value->IsTypeofExpression() ? value->AsTypeofExpression() : nullptr;
+    auto *remaining = typeOf == nullptr ? domain : typeOf->Argument()->TsType();
+    auto *subject = SwitchSubject(checker, value);
     bool hasDefault = false;
-    std::vector<Type *> labels;
     for (auto *clause : st->Cases()) {
         auto *test = clause->Test();
         if (test == nullptr) {
@@ -6106,14 +6097,14 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
         if (!state.HasNormalContinuation()) {
             continue;
         }
-        if (distinctStrings) {
-            labels.push_back(caseType);
-            continue;
-        }
         if (!ContainsTypeError(remaining) && !ContainsTypeError(caseType) && !caseType->IsMethodType() &&
             !remaining->IsMethodType() && !caseType->IsExtensionFuncHelperType() &&
             !remaining->IsExtensionFuncHelperType()) {
-            remaining = NarrowByInequality(checker, checker->MaybeBoxType(remaining), caseType, false);
+            if (typeOf == nullptr) {
+                remaining = NarrowByInequality(checker, checker->MaybeBoxType(remaining), caseType, false);
+            } else if (test->IsStringLiteral()) {
+                remaining = NarrowByTypeof(checker, remaining, test->AsStringLiteral()->Str(), false);
+            }
         }
         // A miss constrains the saved value. It constrains a later read of
         // the local only if the local still holds that value.
@@ -6121,17 +6112,15 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
             subject = nullptr;
         }
         if (subject != nullptr) {
-            ApplyCaseMiss(checker, st->Discriminant(), caseType);
+            ApplyCaseMiss(checker, st->Discriminant(), test);
         }
     }
 
     bool exhaustive = hasDefault;
-    if (distinctStrings) {
-        exhaustive |= checker->Relation()->IsSubtypeOf(domain, CreateUnionType(checker, std::move(labels)));
-    } else if (!exhaustive && !ContainsTypeError(remaining) && !remaining->IsMethodType() &&
+    if (!exhaustive && !ContainsTypeError(remaining) && !remaining->IsMethodType() &&
                !remaining->IsExtensionFuncHelperType()) {
         exhaustive = checker->Relation()->IsSubtypeOf(remaining, checker->GlobalNeverType());
-        if (!exhaustive && state.HasNormalContinuation() && HasFiniteSwitchDomain(checker, domain)) {
+        if (!exhaustive && typeOf == nullptr && state.HasNormalContinuation() && HasFiniteSwitchDomain(checker, domain)) {
             exhaustive = CasesCoverFiniteType(checker, st, remaining);
         }
     }

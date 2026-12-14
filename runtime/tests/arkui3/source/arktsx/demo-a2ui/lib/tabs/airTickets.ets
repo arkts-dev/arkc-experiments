@@ -39,42 +39,6 @@ import {
     Alignment,
 } from "arktsx.ui"
 
-interface Flight {
-    airline: string;
-    airlineIata: string;
-    flightNumber: string;
-    from: string;
-    fromCode: string;
-    fromCountry: string;
-    to: string;
-    toCode: string;
-    toCountry: string;
-    departureTime: string;
-    arrivalTime: string;
-    duration: number;
-    stops: number;
-    connection: boolean;
-    layover?: number;
-}
-
-interface FlightResult {
-    type: 'direct' | 'connecting';
-    flights: Flight[];
-    price: number;
-    // summary?: {
-    //     from: string;
-    //     fromCode: string;
-    //     fromCountry: string;
-    //     to: string;
-    //     toCode: string;
-    //     toCountry: string;
-    //     totalDuration: number;
-    //     totalStops: number;
-    //     connectionHub: string;
-    //     connectionHubCode: string;
-    // };
-}
-
 @memo
 export function Gap(): void {
     Container({

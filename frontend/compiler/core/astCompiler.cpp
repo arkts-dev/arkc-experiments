@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/typeNarrowing.h"
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
@@ -22,7 +23,6 @@
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/shortType.h"
-#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/unionType.h"
 #include "checker/types/signature.h"
@@ -1018,8 +1018,8 @@ void AstCompiler::Compile([[maybe_unused]] const ir::TypeofExpression *expr) con
     CodeGen *etsg = GetCodeGen();
     ir::Expression *arg = expr->Argument();
     etsg->Compile(arg);
-    if (expr->TsType()->IsStringType() && expr->TsType()->HasTypeFlag(checker::TypeFlag::STRING_LITERAL)) {
-        etsg->LoadAccumulatorString(expr, expr->TsType()->AsStringType()->GetValue());
+    if (arg->TsType()->IsPrimitiveType()) {
+        etsg->LoadAccumulatorString(expr, checker::PrimitiveTypeofTag(checker::Checker::TypeKind(arg->TsType())));
         return;
     }
     auto argReg = etsg->AllocReg();
@@ -1104,7 +1104,6 @@ void AstCompiler::Compile(const ir::StringLiteral *expr) const
 {
     CodeGen *etsg = GetCodeGen();
     etsg->LoadAccumulatorString(expr, expr->Str());
-    etsg->SetAccumulatorType(expr->TsType());
 }
 
 void AstCompiler::Compile(const ir::BlockStatement *st) const
@@ -1643,7 +1642,7 @@ void AstCompiler::Compile(const ir::AstNode *node) const
         if constexpr (std::is_same_v<ir::Node, ir::NonNullishTypeNode> ||                                          \
                       std::is_same_v<ir::Node, ir::NullType> || \
                       std::is_same_v<ir::Node, ir::UndefinedType> ||                                                \
-                      std::is_same_v<ir::Node, ir::StringLiteralType> || std::is_same_v<ir::Node, ir::UnionType>) { \
+                      std::is_same_v<ir::Node, ir::UnionType>) {                                                 \
             return;                                                                                                 \
         } else if constexpr (std::is_same_v<ir::Node, ir::ResolvedImportDeclaration>) {                             \
             return Compile(static_cast<const ir::ImportDeclaration *>(node));                                       \

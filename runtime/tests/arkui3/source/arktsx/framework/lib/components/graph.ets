@@ -108,6 +108,11 @@ export interface SeriesData {
     color: Color
 }
 
+export enum GraphMarkerPillPosition {
+    Above = "above",
+    Right = "right",
+}
+
 /** A point to emphasize on the chart: a bold dot with an optional label pill above it. */
 export interface GraphMarker {
     /** Index of the series the point belongs to. */
@@ -121,7 +126,7 @@ export interface GraphMarker {
     /** Draw the colored pill behind the label (default true). */
     showPill?: boolean
     /** Pill placement: "above" the point (default) or at the "right" edge of the plot. */
-    pillPosition?: "above" | "right"
+    pillPosition?: GraphMarkerPillPosition
 }
 
 /**
@@ -784,7 +789,7 @@ function drawMarkers(
             const padY = 3
             const pillW: float = (p.longestLine + padX * 2).toFloat()
             const pillH: float = (p.height + padY * 2).toFloat()
-            const atRight = m.pillPosition === "right"
+            const atRight = m.pillPosition === GraphMarkerPillPosition.Right
             const pillLeft: float = atRight ? (rect.right - pillW - 4).toFloat() : (px - pillW / 2f).toFloat()
             const pillTop: float = atRight ? (py - pillH - 6).toFloat() : (py - pillH - 12).toFloat()
             if (showPill) {

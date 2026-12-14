@@ -16,7 +16,7 @@
 enum Word { Hi = "hi" }
 class Entry {}
 
-function stringTag(x: "hi" | "bye" | Word | Entry): boolean {
+function stringTag(x: string | Word | Entry): boolean {
     if (typeof x === "string") { return x instanceof Word; }
     return false;
 }

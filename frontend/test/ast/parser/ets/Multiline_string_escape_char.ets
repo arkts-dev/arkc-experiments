@@ -13,12 +13,11 @@
  * limitations under the License.
  */
 
-function main(){
-    type UT = `Test escape characters \1 \6 \x
-              Test escape characters` | "X";
+function main(): void {
+    let value = `Test escape characters \1 \6 \x
+                 Test escape characters`;
 }
 
-
-/* @@? 17:5 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@? 17:15 Error Syntax error ESY0258: Invalid character escape sequence. */
-/* @@? 17:15 Error Syntax error ESY0091: Invalid Unicode escape. */
+/* @@? 17:18 Error Syntax error ESY0091: Invalid Unicode escape. */
+/* @@? 17:18 Error Syntax error ESY0258: Invalid character escape sequence. */
+/* @@? 17:18 Error Syntax error ESY0247: Octal escape sequences are not allowed in template strings. */

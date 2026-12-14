@@ -19,10 +19,10 @@ final class Callable extends Base implements Function {
     unsafeCall(...args: FixedArray<Any>): Any { return undefined; }
 }
 
-function tag(x: Base): "object" | "function" { return typeof x; }
-function direct(x: Callable): "function" { return typeof x; }
-function plain(x: Plain): "object" { return typeof x; }
-function throughInterface(x: Function): "function" { return typeof x; }
+function tag(x: Base): string { return typeof x; }
+function direct(x: Callable): string { return typeof x; }
+function plain(x: Plain): string { return typeof x; }
+function throughInterface(x: Function): string { return typeof x; }
 
 function main() {
     const value = new Callable();

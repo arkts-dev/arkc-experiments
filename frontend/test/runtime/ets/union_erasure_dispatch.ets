@@ -60,7 +60,7 @@ class Counted { get count(): int { return 7; } }
 function residual(value: Shared<string> | Shared<int> | Counted): int {
     return value.count;
 }
-function literals(value: "yes" | "no"): string { return value.toString(); }
+function literals(value: string): string { return value.toString(); }
 class SharedKey<K, V> {
     key: K;
     constructor(key: K) { this.key = key; }

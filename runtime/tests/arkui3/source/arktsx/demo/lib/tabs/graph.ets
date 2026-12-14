@@ -30,6 +30,7 @@ import {
     SeriesData,
     GraphStyle,
     GraphMarker,
+    GraphMarkerPillPosition,
     OnBoundsChange,
     ComponentBoundsChangedEvent,
     tr,
@@ -259,7 +260,7 @@ export function TabGraph(): void {
                     height: 200,
                     widthPolicy: SizePolicy.Stretched,
                     markers: [
-                        { seriesIndex: 0, pointIndex: 23, label: tr("graph-marker-last"), color: Color.Blue, pillPosition: "right" } as GraphMarker,
+                        { seriesIndex: 0, pointIndex: 23, label: tr("graph-marker-last"), color: Color.Blue, pillPosition: GraphMarkerPillPosition.Right } as GraphMarker,
                         { seriesIndex: 0, pointIndex: 12, label: tr("graph-marker-mid"), color: Color.Red } as GraphMarker
                     ]
                 } as GraphStyle

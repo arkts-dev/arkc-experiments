@@ -27,11 +27,11 @@ function replace(input: string | int): string {
     if (input === "one" || input === "two") { return ""; }
     let value = input;
     value = "one";
-    const written: "one" = value;
+    const written: string = value;
     return written;
 }
 
-function copy(input: "one" | "two", flag: boolean): string {
+function copy(input: string, flag: boolean): string {
     let value = flag ? input : input;
     value = value === "one" ? "two" : "one";
     return value;

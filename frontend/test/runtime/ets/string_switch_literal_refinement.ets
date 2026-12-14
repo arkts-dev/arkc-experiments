@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-function kept(tag: "keep"): int {
+function kept(tag: string): int {
     return 1;
 }
 

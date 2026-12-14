@@ -38,6 +38,7 @@ import { DirectBuffer, Dispatcher, ensureDirSync, existsSync, PipeWaiter, Proces
 import { Libc } from "arktsx.libc"
 import { HttpClient } from "arktsx.http-client"
 import {
+    ResponseMode,
     DynamicValue,
     LLMConfig,
     RequestOptions,
@@ -1127,7 +1128,7 @@ export function launchBillboardApp(): void {
                 key: storage.get("billboardApiKey", ""),
                 model: storage.get("billboardModel", ""),
             }
-            connectWithRetry(stream, llmConfig, { stream: true, respond: 'a2ui' })
+            connectWithRetry(stream, llmConfig, { stream: true, respond: ResponseMode.A2UI })
             // Grab keyboard focus on start so C/S/digit keys work without a
             // click. Deferred like the fullscreen request below: at init the
             // window is not registered yet and focusFrame would throw.

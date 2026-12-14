@@ -19,9 +19,9 @@ class A{
   method1(){};
 }
 
-type ActionName = "field1" | "field2" | "method1";
+type ActionName = string;
 
-function foo(c: "abcd" | A | ActionName): string {
+function foo(c: string | A | ActionName): string {
   if (c == "field1")  {
     arktest.assertEQ(c, "field1")
     return "Case 1";

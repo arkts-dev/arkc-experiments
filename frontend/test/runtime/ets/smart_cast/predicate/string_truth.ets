@@ -13,55 +13,55 @@
  * limitations under the License.
  */
 
-function select(x: "a"): int { return 1; }
+function select(x: string): int { return 1; }
 function select(x: Any): int { return 2; }
 
-function direct(x: "" | "a"): int {
+function direct(x: string): int {
     if (!!x) { return select(x); }
     return 0;
 }
 
-function earlyReturn(x: "" | "a"): int {
+function earlyReturn(x: string): int {
     if (!(!!x)) { return 0; }
     return select(x);
 }
 
-function saved(x: "" | "a"): int {
+function saved(x: string): int {
     const matched = !!x;
     if (matched) { return select(x); }
     return 0;
 }
 
-function comparedToTrue(x: "" | "a"): int {
+function comparedToTrue(x: string): int {
     if ((!!x) === true) { return select(x); }
     return 0;
 }
 
-function conditional(x: "" | "a", flag: boolean): int {
+function conditional(x: string, flag: boolean): int {
     if (flag ? (!!x) : (!!x)) { return select(x); }
     return 0;
 }
 
-function disjunction(x: "" | "a", flag: boolean): int {
+function disjunction(x: string, flag: boolean): int {
     if ((flag && (!!x)) || (!flag && (!!x))) { return select(x); }
     return 0;
 }
 
-function inLoop(x: "" | "a"): int {
+function inLoop(x: string): int {
     do {
         if (!!x) { return select(x); }
     } while (false);
     return 0;
 }
 
-function joined(x: "" | "a", flag: boolean): int {
+function joined(x: string, flag: boolean): int {
     let matched = false;
     if (flag) { matched = !!x; } else { matched = !!x; }
     if (matched) { return select(x); }
     return 0;
 }
 
-function caught(x: "" | "a"): int {
+function caught(x: string): int {
     const error = new Error();
     const matched = !!x;
     try {
@@ -72,8 +72,8 @@ function caught(x: "" | "a"): int {
     return 0;
 }
 
-function check(x: "" | "a", flag: boolean, expected: int) {
-    arktest.assertEQ(select(x), 2);
+function check(x: string, flag: boolean, expected: int) {
+    arktest.assertEQ(select(x), 1);
     arktest.assertEQ(direct(x), expected);
     arktest.assertEQ(earlyReturn(x), expected);
     arktest.assertEQ(saved(x), expected);

@@ -47,11 +47,10 @@ function suppressed(value: string): string {
 
 function upcast(value: Child): Base { return value as Base; }
 function downcast(value: Base): Child { return value as Child; }
-function widenLiteral(value: "yes"): string { return value as string; }
 function sameInt(value: int): int { return /* @@ sameInt */value as int; }
 
 function booleanLiteral(): boolean { return true as boolean; }
-function stringLiteral(): "yes" { return "yes" as "yes"; }
+function stringLiteral(): string { return "yes" as string; }
 function templateLiteral(): string { return `yes` as string; }
 function objectLiteral(value: int): Base { return {value: value} as Base; }
 function arrayLiteral(): FixedArray<int> { return [1, 2] as FixedArray<int>; }

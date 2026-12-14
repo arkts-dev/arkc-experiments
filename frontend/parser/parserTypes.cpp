@@ -34,6 +34,7 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/base/spreadElement.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/templateLiteral.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/dummyNode.h"
 #include "ir/module/importDeclaration.h"
@@ -47,7 +48,6 @@
 #include "ir/ets/tuple.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/module.h"
-#include "ir/ets/stringLiteralType.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/ets/nullishTypes.h"
@@ -354,12 +354,16 @@ std::pair<ir::TypeNode *, bool> Parser::GetTypeAnnotationFromToken(TypeAnnotatio
             typeAnnotation = AllocNode<ir::UndefinedType>(Allocator());
             break;
         }
-        case lexer::TokenType::LITERAL_STRING: {
-            typeAnnotation = AllocNode<ir::StringLiteralType>(Lexer()->GetToken().String(), Allocator());
-            break;
-        }
+        case lexer::TokenType::LITERAL_STRING:
         case lexer::TokenType::PUNCTUATOR_BACK_TICK: {
-            return std::make_pair(ParseMultilineString(), true);
+            auto range = Lexer()->GetToken().Loc();
+            LogError(diagnostic::INVALID_TYPE);
+            if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_BACK_TICK) {
+                range = ParseTemplateLiteral()->Range();
+            } else {
+                Lexer()->NextToken();
+            }
+            return {AllocBrokenType(range), false};
         }
         case lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS: {
             return GetTypeAnnotationFromParentheses(options);
@@ -577,11 +581,7 @@ ir::TypeNode *Parser::ParseTypeAnnotation(TypeAnnotationParsingOptions *options)
     bool hasReadonly = Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_READONLY);
 
     auto typeAnnotation = ParseTypeAnnotationNoPreferParam(options);
-    if (typeAnnotation->IsBrokenTypeNode()) {
-        return typeAnnotation;
-    }
-
-    if (hasReadonly) {
+    if (hasReadonly && !typeAnnotation->IsBrokenTypeNode()) {
         if (!IsReadonlyApplicableType(typeAnnotation)) {
             LogError(diagnostic::READONLY_ONLY_ON_ARRAY_OR_TUPLE);
         }
@@ -593,20 +593,6 @@ ir::TypeNode *Parser::ParseTypeAnnotation(TypeAnnotationParsingOptions *options)
         Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_BITWISE_OR) {
         return ParseUnionType(typeAnnotation);
     }
-
-    return typeAnnotation;
-}
-
-ir::TypeNode *Parser::ParseMultilineString()
-{
-    const auto startPos = Lexer()->GetToken().Start();
-    const auto multilineStr = Lexer()->ScanMultilineString();
-    Lexer()->ScanTemplateStringEnd();
-
-    auto typeAnnotation = AllocNode<ir::StringLiteralType>(multilineStr, Allocator());
-    ES2PANDA_ASSERT(typeAnnotation != nullptr);
-    typeAnnotation->SetRange({startPos, Lexer()->GetToken().End()});
-    Lexer()->NextToken();
 
     return typeAnnotation;
 }

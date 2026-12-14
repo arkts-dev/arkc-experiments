@@ -228,7 +228,7 @@ class SpecialTypes {
         return color
     }
 
-    public string_literal_method(a: "aaa"): int {
+    public string_literal_method(a: string): int {
         return a.length.toInt()
     }
 

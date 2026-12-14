@@ -18,9 +18,13 @@
  * Provides network, file, and shader-based video sources.
  */
 
-/** Discriminated source type identifier */
-export type VideoSourceType = "network" | "file" | "shader"
+export enum VideoSourceType {
+    Network = "network",
+    File = "file",
+    Shader = "shader",
+}
 
+/** Discriminated source type identifier */
 /** Base interface for all video sources */
 export interface VideoSource {
     readonly type: VideoSourceType
@@ -31,7 +35,7 @@ export interface VideoSource {
  * Uses HttpClient for network I/O and DirectBuffer for binary data.
  */
 export class NetworkVideoSource implements VideoSource {
-    readonly type: VideoSourceType = "network"
+    readonly type: VideoSourceType = VideoSourceType.Network
     url: string
     headers?: string[]
 
@@ -46,7 +50,7 @@ export class NetworkVideoSource implements VideoSource {
  * Uses Data.makeFromFileName() to load file contents.
  */
 export class FileVideoSource implements VideoSource {
-    readonly type: VideoSourceType = "file"
+    readonly type: VideoSourceType = VideoSourceType.File
     path: string
 
     constructor(path: string) {
@@ -68,7 +72,7 @@ export interface ShaderUniformEntry {
  * Uses RuntimeEffect for shader compilation and RuntimeShaderBuilder for uniforms.
  */
 export class ShaderVideoSource implements VideoSource {
-    readonly type: VideoSourceType = "shader"
+    readonly type: VideoSourceType = VideoSourceType.Shader
     sksl: string
     uniforms: ShaderUniformEntry[]
     /** Name of the time uniform (default: "iTime") */

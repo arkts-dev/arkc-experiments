@@ -112,7 +112,7 @@ function preservedPredicate(limit: int, input: Item | undefined) {
     return 1;
 }
 
-function literalBreakExit(input: string | undefined): "a" | undefined {
+function literalBreakExit(input: string | undefined): string | undefined {
     let value: string | undefined = undefined;
     for (let index = 0; index < 1; ++index) {
         value = input;

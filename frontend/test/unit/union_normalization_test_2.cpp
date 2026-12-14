@@ -19,7 +19,6 @@
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/resizableArrayType.h"
-#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
 #include "checker/types/globalTypesHolder.h"
@@ -206,126 +205,6 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionLinearization)
     ASSERT_EQ(ut3->ConstituentTypes().at(IDX0), baseType);
     ASSERT_EQ(ut3->ConstituentTypes().at(IDX1), checker->GlobalBuiltinStringType());
     ASSERT_EQ(ut3->ConstituentTypes().at(IDX2), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
-}
-
-TEST_F(UnionNormalizationTest, UnionStringLiterals1)
-{
-    InitializeChecker("_.ets", "");
-
-    auto checker = Checker();
-    ASSERT(checker);
-
-    // Test normalization: string | "abc" ==> string
-    std::vector<checker::Type *> unionConstituents1;
-    unionConstituents1.emplace_back(checker->GlobalBuiltinStringType());
-    unionConstituents1.emplace_back(checker->CreateStringLiteralType("abc"));
-
-    // Construct the immutable disjunction, then request its source normal form.
-    auto *const normalizedType1 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents1)));
-    ASSERT_NE(normalizedType1, nullptr);
-    ASSERT_TRUE(normalizedType1->IsObjectType());
-    ASSERT_EQ(normalizedType1, checker->GlobalBuiltinStringType());
-
-    // Test normalization: "abc" | string | string ==> string
-    std::vector<checker::Type *> unionConstituents2;
-    unionConstituents2.emplace_back(checker->CreateStringLiteralType("abc"));
-    unionConstituents2.emplace_back(checker->GlobalBuiltinStringType());
-    unionConstituents2.emplace_back(checker->GlobalBuiltinStringType());
-
-    // Construct the immutable disjunction, then request its source normal form.
-    auto *const normalizedType2 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents2)));
-    ASSERT_NE(normalizedType2, nullptr);
-    ASSERT_TRUE(normalizedType2->IsObjectType());
-    ASSERT_EQ(normalizedType2, checker->GlobalBuiltinStringType());
-
-    // Test normalization: number | "abc" | string | "xy" ==> number | string
-    std::vector<checker::Type *> unionConstituents3;
-    unionConstituents3.emplace_back(checker->GlobalDoubleBuiltinType());
-    unionConstituents3.emplace_back(checker->CreateStringLiteralType("abc"));
-    unionConstituents3.emplace_back(checker->GlobalBuiltinStringType());
-    unionConstituents3.emplace_back(checker->CreateStringLiteralType("xy"));
-
-    // Construct the immutable disjunction, then request its source normal form.
-    auto *const normalizedType3 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents3)));
-    ASSERT_NE(normalizedType3, nullptr);
-    ASSERT_TRUE(normalizedType3->IsUnionType());
-    auto *const unionType = normalizedType3->AsUnionType();
-    ASSERT_EQ(unionType->ConstituentTypes().size(), SIZE2);
-    ASSERT_EQ(unionType->ConstituentTypes().at(IDX0), checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
-    ASSERT_EQ(unionType->ConstituentTypes().at(IDX1), checker->GlobalBuiltinStringType());
-
-    // Test normalization: "abcd" | "abcd" | "abcd" ==> "abcd"
-    std::vector<checker::Type *> unionConstituents4;
-    unionConstituents4.emplace_back(checker->CreateStringLiteralType("abcd"));
-    unionConstituents4.emplace_back(checker->CreateStringLiteralType("abcd"));
-    unionConstituents4.emplace_back(checker->CreateStringLiteralType("abcd"));
-
-    // Construct the immutable disjunction, then request its source normal form.
-    auto *const normalizedType4 = checker::CreateUnionType(checker, std::move(unionConstituents4));
-    ASSERT_NE(normalizedType4, nullptr);
-    ASSERT_TRUE(normalizedType4->IsStringType());
-    ASSERT_EQ(normalizedType4->AsStringType()->GetValue(), "abcd");
-}
-
-TEST_F(UnionNormalizationTest, UnionStringLiterals2)
-{
-    InitializeChecker("_.ets", "");
-
-    auto checker = Checker();
-    ASSERT(checker);
-
-    // Test absence of normalization: "ab1" | "bc2" | "cd3" ==> "ab1" | "bc2" | "cd3"
-    std::vector<checker::Type *> unionConstituents1;
-    unionConstituents1.emplace_back(checker->CreateStringLiteralType("ab1"));
-    unionConstituents1.emplace_back(checker->CreateStringLiteralType("bc2"));
-    unionConstituents1.emplace_back(checker->CreateStringLiteralType("cd3"));
-
-    // Construct the immutable disjunction, then request its source normal form.
-    auto *const normalizedType1 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents1)));
-    ASSERT_NE(normalizedType1, nullptr);
-    ASSERT_TRUE(normalizedType1->IsUnionType());
-    auto *const unionType1 = normalizedType1->AsUnionType();
-    ASSERT_EQ(unionType1->ConstituentTypes().size(), SIZE3);
-    ASSERT_TRUE(unionType1->ConstituentTypes().at(IDX0)->IsStringType());
-    ASSERT_EQ(unionType1->ConstituentTypes().at(IDX0)->AsStringType()->GetValue(), "ab1");
-    ASSERT_TRUE(unionType1->ConstituentTypes().at(IDX1)->IsStringType());
-    ASSERT_EQ(unionType1->ConstituentTypes().at(IDX1)->AsStringType()->GetValue(), "bc2");
-    ASSERT_TRUE(unionType1->ConstituentTypes().at(IDX2)->IsStringType());
-    ASSERT_EQ(unionType1->ConstituentTypes().at(IDX2)->AsStringType()->GetValue(), "cd3");
-
-    // Test normalization: "ab1" | "bc2" | "ab1" ==> "ab1" | "bc2"
-    std::vector<checker::Type *> unionConstituents2;
-    unionConstituents2.emplace_back(checker->CreateStringLiteralType("ab1"));
-    unionConstituents2.emplace_back(checker->CreateStringLiteralType("bc2"));
-    unionConstituents2.emplace_back(checker->CreateStringLiteralType("ab1"));
-
-    // Construct the immutable disjunction, then request its source normal form.
-    auto *const normalizedType2 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents2)));
-    ASSERT_NE(normalizedType2, nullptr);
-    ASSERT_TRUE(normalizedType2->IsUnionType());
-    auto *const unionType2 = normalizedType2->AsUnionType();
-    ASSERT_EQ(unionType2->ConstituentTypes().size(), SIZE2);
-    ASSERT_TRUE(unionType2->ConstituentTypes().at(IDX0)->IsStringType());
-    ASSERT_EQ(unionType2->ConstituentTypes().at(IDX0)->AsStringType()->GetValue(), "ab1");
-    ASSERT_TRUE(unionType2->ConstituentTypes().at(IDX1)->IsStringType());
-    ASSERT_EQ(unionType2->ConstituentTypes().at(IDX1)->AsStringType()->GetValue(), "bc2");
-
-    // Test absence of normalization: "ab1" | "bc2" | "cd3" | string | int ==> string | int
-    std::vector<checker::Type *> unionConstituents3;
-    unionConstituents3.emplace_back(checker->CreateStringLiteralType("ab1"));
-    unionConstituents3.emplace_back(checker->CreateStringLiteralType("bc2"));
-    unionConstituents3.emplace_back(checker->CreateStringLiteralType("cd3"));
-    unionConstituents3.emplace_back(checker->GlobalBuiltinStringType());
-    unionConstituents3.emplace_back(checker->GlobalIntBuiltinType());
-
-    // Construct the immutable disjunction, then request its source normal form.
-    auto *const normalizedType3 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents3)));
-    ASSERT_NE(normalizedType3, nullptr);
-    ASSERT_TRUE(normalizedType3->IsUnionType());
-    auto *const unionType3 = normalizedType3->AsUnionType();
-    ASSERT_EQ(unionType3->ConstituentTypes().size(), SIZE2);
-    ASSERT_EQ(unionType3->ConstituentTypes().at(IDX0), checker->GlobalBuiltinStringType());
-    ASSERT_EQ(unionType3->ConstituentTypes().at(IDX1), checker->GetGlobalTypesHolder()->GlobalIntegerBuiltinType());
 }
 
 TEST_F(UnionNormalizationTest, DISABLED_UnionWithNever)

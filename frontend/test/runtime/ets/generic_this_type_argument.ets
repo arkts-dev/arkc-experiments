@@ -13,4 +13,12 @@
  * limitations under the License.
  */
 
-export let cond: boolean;
+function same<T>(first: T, second: T): boolean { return first === second; }
+
+class Receiver {
+    matches(): boolean { return same<this>(this, this); }
+}
+
+function main(): void {
+    arktest.assertTrue(new Receiver().matches());
+}

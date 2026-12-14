@@ -50,7 +50,7 @@ ignored_list:
 
     # Legacy copy adaptation is implemented at the plugin boundary.
     members:
-      Type: [Clone, IsStringLiteralType]
+      Type: [Clone]
       Options: [IsEtsSemanticLint, SetEtsSemanticLint, WasSetEtsSemanticLint,
                 IsWarningsAsErrors, SetWarningsAsErrors, WasSetWarningsAsErrors]
       ObjectType: [IsHeaderComplete, MarkHeaderResolved, GetFunctionalInterfaceInvokeSignature]

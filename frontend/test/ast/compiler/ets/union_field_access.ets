@@ -16,11 +16,11 @@
 type U = TypeA | TypeB;
 
 interface TypeA {
-    kind: 'A';
+    kind: string;
     a: number;
 }
 interface TypeB {
-    kind: 'B';
+    kind: string;
     b: string;
 }
 

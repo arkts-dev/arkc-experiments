@@ -15,21 +15,21 @@
 
 class NumberFormatOptionsBuilder {
     // Default decimal style with default precision
-    compactDisplay?: 'short' | 'long' = undefined;
+    compactDisplay?: string | string = undefined;
     currency?: string = undefined;
-    currencyDisplay?: 'code' | 'symbol' | 'narrowSymbol' | 'name' = undefined;
-    currencySign?: 'standard' | 'accounting' = undefined;
-    localeMatcher?: 'lookup' | 'best fit' = undefined;
+    currencyDisplay?: string | string | string | string = undefined;
+    currencySign?: string | string = undefined;
+    localeMatcher?: string | string = undefined;
     maximumFractionDigits?: int = 3;
     maximumSignificantDigits?: int = undefined;
     minimumFractionDigits?: int = 0;
     minimumIntegerDigits?: int = 1;
     minimumSignificantDigits?: int = undefined;
-    notation?: 'standard' | 'scientific' | 'engineering' | 'compact' = 'standard';
-    signDisplay?: 'auto' | 'never' | 'always' | 'exceptZero' = 'auto';
-    style?: 'decimal' | 'percent' | 'currency' | 'unit' = 'decimal';
+    notation?: string | string | string | string = 'standard';
+    signDisplay?: string | string | string | string = 'auto';
+    style?: string | string | string | string = 'decimal';
     unit?: string = undefined;
-    unitDisplay?: 'short' | 'long' | 'narrow' = undefined;
+    unitDisplay?: string | string | string = undefined;
     useGrouping?: boolean = true;
 
     static newDefault(): NumberFormatOptionsBuilder {
@@ -78,7 +78,7 @@ class NumberFormatOptionsBuilder {
         }
     }
 
-    public withCompactDisplay(compactDisplay: 'short' | 'long'): NumberFormatOptionsBuilder {
+    public withCompactDisplay(compactDisplay: string): NumberFormatOptionsBuilder {
         this.compactDisplay = compactDisplay;
         return this;
     }
@@ -88,17 +88,17 @@ class NumberFormatOptionsBuilder {
         return this;
     }
 
-    public withCurrencyDisplay(currencyDisplay: 'code' | 'symbol' | 'narrowSymbol' | 'name'): NumberFormatOptionsBuilder {
+    public withCurrencyDisplay(currencyDisplay: string): NumberFormatOptionsBuilder {
         this.currencyDisplay = currencyDisplay;
         return this;
     }
 
-    public withCurrencySign(currencySign: 'standard' | 'accounting'): NumberFormatOptionsBuilder {
+    public withCurrencySign(currencySign: string): NumberFormatOptionsBuilder {
         this.currencySign = currencySign;
         return this;
     }
 
-    public withLocaleMatcher(localeMatcher: 'lookup' | 'best fit'): NumberFormatOptionsBuilder {
+    public withLocaleMatcher(localeMatcher: string): NumberFormatOptionsBuilder {
         this.localeMatcher = localeMatcher;
         return this;
     }
@@ -128,17 +128,17 @@ class NumberFormatOptionsBuilder {
         return this;
     }
 
-    public withNotation(notation: 'standard' | 'scientific' | 'engineering' | 'compact'): NumberFormatOptionsBuilder {
+    public withNotation(notation: string): NumberFormatOptionsBuilder {
         this.notation = notation;
         return this;
     }
 
-    public withSignDisplay(signDisplay: 'auto' | 'never' | 'always' | 'exceptZero'): NumberFormatOptionsBuilder {
+    public withSignDisplay(signDisplay: string): NumberFormatOptionsBuilder {
         this.signDisplay = signDisplay;
         return this;
     }
 
-    public withStyle(style: 'decimal' | 'percent' | 'currency' | 'unit'): NumberFormatOptionsBuilder {
+    public withStyle(style: string): NumberFormatOptionsBuilder {
         this.style = style;
         if (this.style == 'percent') {
             this.maximumFractionDigits = 0
@@ -167,7 +167,7 @@ class NumberFormatOptionsBuilder {
         return this;
     }
 
-    public withUnitDisplay(unitDisplay: 'short' | 'long' | 'narrow'): NumberFormatOptionsBuilder {
+    public withUnitDisplay(unitDisplay: string): NumberFormatOptionsBuilder {
         this.unitDisplay = unitDisplay;
         return this;
     }

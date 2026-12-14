@@ -56,7 +56,7 @@ function savedLiteralReceiver(x: string | undefined): string {
     return different ? "other" : x;
 }
 
-function selectedLiteral(x: string | undefined, flag: boolean): "yes" | "other" {
+function selectedLiteral(x: string | undefined, flag: boolean): string {
     const matched = "yes" == (flag ? x : undefined);
     if (matched) { return x; }
     return "other";

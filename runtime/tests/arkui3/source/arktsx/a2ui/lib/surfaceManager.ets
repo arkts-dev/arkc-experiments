@@ -14,7 +14,7 @@
  */
 
 import { memo } from 'arkui.incremental.runtime.annotations'
-import { SurfaceState, Command, ServerActionCallback, CreateComponentCommand, AttachComponentCommand, UpdateDynamicStringValueCommand, UpdateDynamicNumberValueCommand, UpdateDynamicBooleanValueCommand, UpdateDynamicStringListValueCommand, DeleteDynamicValueCommand, resolveCatalogType } from "./state"
+import { CatalogType, ColorMode, SurfaceState, Command, ServerActionCallback, CreateComponentCommand, AttachComponentCommand, UpdateDynamicStringValueCommand, UpdateDynamicNumberValueCommand, UpdateDynamicBooleanValueCommand, UpdateDynamicStringListValueCommand, DeleteDynamicValueCommand, resolveCatalogType } from "./state"
 import { ServerAction, CustomComponentRegistry, Expression } from "./types"
 import { ThemeJSON } from "./a2uiThemeDescription"
 import { registerBuiltinComponents, registerExtendedComponents } from "./renderer"
@@ -38,7 +38,7 @@ export class SurfaceManagerState {
         return this.surfaceManager!._surfaceStatesMap
     }
 
-    createSurface(surfaceId: string, theme?: ThemeJSON, catalogType?: "standard" | "extended", sendDataModel?: boolean): void {
+    createSurface(surfaceId: string, theme?: ThemeJSON, catalogType?: CatalogType, sendDataModel?: boolean): void {
         const map = this.surfaceStates
         // If surface already exists, delete it first so new createSurface overwrites
         if (mapHasStringKey(this.surfaceStates, surfaceId)) {
@@ -57,8 +57,8 @@ export class SurfaceManagerState {
         }
         if (this.surfaceManager) {
             // Choose registry based on catalog type
-            const ct = catalogType ?? "standard"
-            surfaceState.customComponents = ct === "extended"
+            const ct = catalogType ?? CatalogType.Standard
+            surfaceState.customComponents = ct === CatalogType.Extended
                 ? this.surfaceManager!.extendedComponents
                 : this.surfaceManager!.customComponents
         }
@@ -322,7 +322,7 @@ export class SurfaceManager {
     }
 
     /** Update the color mode for all surfaces (light/dark theme) */
-    updateThemeMode(mode: "light" | "dark"): void {
+    updateThemeMode(mode: ColorMode): void {
         // forEach over pair-indexed entries: `entry[1]` triggers inserted casts.
         this._surfaceStatesMap.forEach((state: MutableState<SurfaceState>) => {
             const surfaceState = state.value

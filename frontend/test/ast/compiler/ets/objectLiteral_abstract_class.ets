@@ -41,6 +41,6 @@ function main(){
 
 /* @@@ label Error Semantic error ESE0065: type C has no property named field3 */
 /* @@@ label2 Error Semantic error ESE0293: Property field2 is not visible here. */
-/* @@@ label3 Error Semantic error ESE0319: Type '"some str"' is not compatible with type 'Double' at property 'field1' */
+/* @@@ label3 Error Semantic error ESE0319: Type 'String' is not compatible with type 'Double' at property 'field1' */
 /* @@@ label4 Error Semantic error ESE0291: Type C2 has no parameterless constructor. Initialization with literals is not supported if the type has no parameterless constructor. Declare the parameterless constructor explicitly or remove parametered constructors! */
 /* @@@ label5 Error Semantic error ESE0139: Signature constructor(): undefined is not visible here. */

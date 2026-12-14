@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-function foo<T extends "abc"| "ff">(a: T) {
+function foo<T extends string>(a: T) {
     a = /* @@ label */"abc"
     return a
 }
 
 
-/* @@@ label Error Semantic error ESE0318: Type '"abc"' cannot be assigned to type 'T' */
+/* @@@ label Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'T' */

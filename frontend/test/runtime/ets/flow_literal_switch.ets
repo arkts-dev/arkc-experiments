@@ -13,15 +13,15 @@
  * limitations under the License.
  */
 
-type Token = "a" | "b" | "c";
+type Token = string;
 function select(value: Token): Token {
     switch (value) {
-        case "a": { const result: "a" = value; return result; }
-        case "b": { const result: "b" = value; return result; }
-        default: { const result: "c" = value; return result; }
+        case "a": { const result: string = value; return result; }
+        case "b": { const result: string = value; return result; }
+        default: { const result: string = value; return result; }
     }
 }
-function fallthrough(value: Token): "a" | "b" {
+function fallthrough(value: Token): string {
     switch (value) {
         case "a":
         case "b": return value;
@@ -30,12 +30,12 @@ function fallthrough(value: Token): "a" | "b" {
 }
 function middleDefault(value: Token): Token {
     switch (value) {
-        case "a": { const result: "a" = value; return result; }
-        default: { const result: "b" = value; return result; }
-        case "c": { const result: "c" = value; return result; }
+        case "a": { const result: string = value; return result; }
+        default: { const result: string = value; return result; }
+        case "c": { const result: string = value; return result; }
     }
 }
-function afterMatch(value: Token): "c" {
+function afterMatch(value: Token): string {
     switch (value) {
         case "a": return "c";
         case "b": return "c";
@@ -43,7 +43,7 @@ function afterMatch(value: Token): "c" {
     }
     return value;
 }
-function afterDefault(value: Token): "c" {
+function afterDefault(value: Token): string {
     switch (value) {
         case "a": return "c";
         case "b": return "c";
@@ -51,14 +51,14 @@ function afterDefault(value: Token): "c" {
     }
     return value;
 }
-function changed(value: Token): "b" {
+function changed(value: Token): string {
     switch (value) {
         case (value = "b"): return value;
         default: return value;
     }
 }
-function onlyB(value: "b"): "b" { return value; }
-function ignoresDeadWrite(value: "a" | "b"): int {
+function onlyB(value: string): string { return value; }
+function ignoresDeadWrite(value: string): int {
     switch (value) {
         case (false ? (value = "b") : "a"): return 1;
         case onlyB(value): return 2;

@@ -16,18 +16,21 @@
 #ifndef ES2PANDA_CHECKER_TYPE_NARROWING_H
 #define ES2PANDA_CHECKER_TYPE_NARROWING_H
 
+#include "checker/types/typeFlag.h"
+#include "util/ustring.h"
+
 namespace ark::es2panda::checker {
 class Checker;
 class Type;
 
 bool HasOrdinaryClassInstances(Checker *checker, Type const *type);
 bool HasFiniteSwitchDomain(Checker *checker, Type *type);
-Type *GetTypeofResult(Checker *checker, Type *source);
 Type *NarrowToTypeBound(Checker *checker, Type *source, Type *bound);
 Type *NarrowByCast(Checker *checker, Type *source, Type *target, Type *checkedTarget = nullptr);
 Type *NarrowByInstanceof(Checker *checker, Type *source, Type *target, bool diagnostic);
 Type *ExcludeInstanceof(Checker *checker, Type *source, Type *target);
-Type *NarrowByTypeof(Checker *checker, Type *source, Type *tag, bool matched);
+util::StringView PrimitiveTypeofTag(TypeFlag flag);
+Type *NarrowByTypeof(Checker *checker, Type *source, util::StringView tag, bool matched);
 Type *NarrowByEquality(Checker *checker, Type *source, Type *tested, bool strict);
 Type *NarrowByInequality(Checker *checker, Type *source, Type *tested, bool strict);
 Type *NarrowBySelfInequality(Checker *checker, Type *source);

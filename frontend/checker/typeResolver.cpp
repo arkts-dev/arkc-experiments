@@ -26,7 +26,6 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
-#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/unionType.h"
 #include "checker/types/ets/wildcardType.h"
@@ -37,7 +36,6 @@
 #include "ir/ets/nonNullishTypeNode.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/primitiveType.h"
-#include "ir/ets/stringLiteralType.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
@@ -507,12 +505,6 @@ static Type *ResolveNode(Checker *checker, ir::NullType *node)
     return node->TsType();
 }
 
-static Type *ResolveNode(Checker *checker, ir::StringLiteralType *node)
-{
-    node->SetTsType(checker->CreateStringLiteralType(node->Value()));
-    return node->TsType();
-}
-
 static Type *ResolveNode(Checker *checker, ir::Tuple *node)
 {
     if (node->TsType() != nullptr) {
@@ -608,8 +600,6 @@ Type *TypeResolver::Resolve(ir::TypeNode *node)
             return ResolveNode(checker, node->AsUndefinedType());
         case ir::AstNodeType::NULL_TYPE:
             return ResolveNode(checker, node->AsNullType());
-        case ir::AstNodeType::STRING_LITERAL_TYPE:
-            return ResolveNode(checker, node->AsStringLiteralType());
         case ir::AstNodeType::TUPLE:
             return ResolveNode(checker, node->AsTuple());
         case ir::AstNodeType::TYPE_REFERENCE:

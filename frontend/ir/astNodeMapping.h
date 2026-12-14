@@ -90,7 +90,6 @@
     _(NULL_TYPE, NullType)                                                         \
     _(UNDEFINED_TYPE, UndefinedType)                                               \
     RETIRED(NEVER_TYPE, NeverType)                                                 \
-    _(STRING_LITERAL_TYPE, StringLiteralType)                                      \
     _(INTRINSIC_NODE_TYPE, IntrinsicNode)                                          \
     _(FUNCTION_TYPE, FunctionType)                                                 \
     _(GENERIC_INSTANTIATED_NODE, GenericInstantiatedNode)                          \

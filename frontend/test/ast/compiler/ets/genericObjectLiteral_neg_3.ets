@@ -23,4 +23,4 @@ function main(): void {
 }
 
 /* @@@ label Error Semantic error ESE0228: Type argument 'Double' should be a subtype of 'String' constraint */
-/* @@@ label1 Error Semantic error ESE0319: Type '"25"' is not compatible with type 'Double' at property 'age' */
+/* @@@ label1 Error Semantic error ESE0319: Type 'String' is not compatible with type 'Double' at property 'age' */

@@ -43,7 +43,7 @@ type MixedType<N extends number, S extends string, B extends boolean> = {
 
 // Test instantiation to trigger ValidateGenericTypeAliasForClonedNode
 let num: NumAlias<42>;
-let str: StrAlias<"test">;
+let str: StrAlias<string>;
 let bool: BoolAlias<true>;
 
 

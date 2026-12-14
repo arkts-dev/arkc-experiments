@@ -52,12 +52,17 @@ export interface HeadlessTestStep {
     skipFrameRequest?: boolean;
 }
 
+export enum HeadlessTestMode {
+    Validation = "validation",
+    Generation = "generation",
+}
+
 export interface HeadlessTestOptions {
     testName: string;
     frameWidth?: int;
     frameHeight?: int;
     goldenDir?: string;
-    mode?: 'validation' | 'generation';
+    mode?: HeadlessTestMode;
     maxIterations?: int;
     appTitle?: string;
     captureSemantics?: boolean;
@@ -76,7 +81,7 @@ class HeadlessTestRunner {
     private steps: HeadlessTestStep[]
     private options: HeadlessTestOptions
     private output: TestOutputWriter
-    private mode: string
+    private mode: HeadlessTestMode
     private control: ApplicationControl
     private dispatcher: Dispatcher
     private stepIndex: int = 0
@@ -86,7 +91,7 @@ class HeadlessTestRunner {
         steps: HeadlessTestStep[],
         options: HeadlessTestOptions,
         output: TestOutputWriter,
-        mode: string,
+        mode: HeadlessTestMode,
         control: ApplicationControl,
         dispatcher: Dispatcher
     ) {
@@ -187,7 +192,7 @@ class HeadlessTestRunner {
 
         if (pngBuffer) {
             try {
-                if (this.mode === 'generation') {
+                if (this.mode === HeadlessTestMode.Generation) {
                     console.log(`[HEADLESS TEST ${this.options.testName}] Saving golden image: ${step.name}.png`)
                     await this.output.saveGoldenImage(step.name, pngBuffer)
                 } else {
@@ -227,7 +232,7 @@ class HeadlessTestRunner {
         }
 
         if (semanticsJson !== undefined) {
-            if (this.mode === 'generation') {
+            if (this.mode === HeadlessTestMode.Generation) {
                 console.log(`[HEADLESS TEST ${this.options.testName}] Saving golden semantics: ${step.name}.json`)
                 this.output.saveGoldenSemantics(step.name, semanticsJson)
             } else {
@@ -275,16 +280,16 @@ export function runHeadlessTest(
     options: HeadlessTestOptions
 ): void {
     const generateGolden = Process.current().getEnv("GENERATE_GOLDEN")
-    const mode = options.mode ?? (generateGolden.length > 0 ? 'generation' : 'validation')
+    const mode = options.mode ?? (generateGolden.length > 0 ? HeadlessTestMode.Generation : HeadlessTestMode.Validation)
     const goldenDir = options.goldenDir ?? "golden"
 
-    const output = new TestOutputWriter(options.testName, goldenDir, mode)
+    const output = new TestOutputWriter(options.testName, goldenDir)
 
-    if (mode === 'generation') {
+    if (mode === HeadlessTestMode.Generation) {
         output.ensureGoldenDir()
     }
 
-    console.log(`[HEADLESS TEST ${options.testName}] Starting test in ${mode} mode`)
+    console.log(`[HEADLESS TEST ${options.testName}] Starting test in ${mode.valueOf()} mode`)
 
     // Machine-independent text rendering: register the test's font files
     // before any paragraph is built. The FontCollection consults its asset

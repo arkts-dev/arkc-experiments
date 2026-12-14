@@ -30,6 +30,6 @@ function ff1<T1, U1>() {
   let a: Awaited<T1|U1> = "1" as Awaited<U1> 
 }
 
-/* @@? 19:12 Warning Warning W369037: Unchecked cast from '"1"' to 'Awaited<U>'. */
-/* @@? 25:12 Warning Warning W369037: Unchecked cast from '"1"' to 'Awaited<E>'. */
-/* @@? 30:27 Warning Warning W369037: Unchecked cast from '"1"' to 'Awaited<U1>'. */
+/* @@? 19:12 Warning Warning W369037: Unchecked cast from 'String' to 'Awaited<U>'. */
+/* @@? 25:12 Warning Warning W369037: Unchecked cast from 'String' to 'Awaited<E>'. */
+/* @@? 30:27 Warning Warning W369037: Unchecked cast from 'String' to 'Awaited<U1>'. */

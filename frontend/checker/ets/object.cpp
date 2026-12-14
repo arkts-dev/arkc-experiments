@@ -2787,9 +2787,6 @@ Type *Checker::GetMemberLookupType(Type *receiver)
             QueryCacheScope::MarkIncomplete();
             return GlobalTypeError();
         }
-        if (type->IsStringLiteralType()) {
-            return GlobalBuiltinStringType();
-        }
         if (!type->IsTypeParameter() && !type->IsWildcardType() && !type->IsTypeAliasType() &&
             !type->IsUnionType() && !type->IsIntersectionType() &&
             !type->IsDifferenceType() && !type->IsAwaitedType()) {

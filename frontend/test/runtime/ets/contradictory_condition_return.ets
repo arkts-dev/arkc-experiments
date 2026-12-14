@@ -44,7 +44,7 @@ function redundant(value: Error): string {
     }
     return value!.toString();
 }
-function literal(value: "yes"): string {
+function literal(value: string): string {
     const yes = value == "yes";
     if (yes) { return value; }
     return value.toString();

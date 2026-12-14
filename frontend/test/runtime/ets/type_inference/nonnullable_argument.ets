@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-type Choice = "yes" | "no" | undefined;
+type Choice = string | undefined;
 type Present<T> = NonNullable<T>;
 
 function annotated<U extends Choice>(x: Present<U>): Present<U> { return x; }

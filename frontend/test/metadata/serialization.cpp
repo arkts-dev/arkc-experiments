@@ -102,7 +102,7 @@ TEST_F(MetadataTestSerialization, method_return_type_primitive)
     MetadataAssertions::AssertRefReturnTypeForMethod(program.get(), "MyClass", "lel", "std.core.Float");
 }
 
-TEST_F(MetadataTestSerialization, method_return_type_string_literal)
+TEST_F(MetadataTestSerialization, method_return_type_string)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
@@ -110,10 +110,10 @@ TEST_F(MetadataTestSerialization, method_return_type_string_literal)
 
     MetadataAssertions::AssertClassPresented(program.get(), "MyClass");
     MetadataAssertions::AssertMethodPresented(program.get(), "MyClass", "getString");
-    MetadataAssertions::AssertMethodReturnTypeStringLiteral(program.get(), "MyClass", "getString", "hello world");
+    MetadataAssertions::AssertRefReturnTypeForMethod(program.get(), "MyClass", "getString", "std.core.String");
 }
 
-TEST_F(MetadataTestSerialization, several_methods_return_type_string_literal)
+TEST_F(MetadataTestSerialization, several_methods_return_type_string)
 {
     const auto program =
         RunCheckerWithMetadata(std::string(TEST_DATA_PATH) + "serialization/" + test_info_->name() + ".ets");
@@ -124,9 +124,8 @@ TEST_F(MetadataTestSerialization, several_methods_return_type_string_literal)
     MetadataAssertions::AssertMethodPresented(program.get(), "MyClass", "getSecond");
     MetadataAssertions::AssertMethodPresented(program.get(), "MyClass", "getNumber");
 
-    // Verify string literal return types
-    MetadataAssertions::AssertMethodReturnTypeStringLiteral(program.get(), "MyClass", "getFirst", "first");
-    MetadataAssertions::AssertMethodReturnTypeStringLiteral(program.get(), "MyClass", "getSecond", "second");
+    MetadataAssertions::AssertRefReturnTypeForMethod(program.get(), "MyClass", "getFirst", "std.core.String");
+    MetadataAssertions::AssertRefReturnTypeForMethod(program.get(), "MyClass", "getSecond", "std.core.String");
 }
 
 TEST_F(MetadataTestSerialization, method_type_params)

@@ -29,7 +29,6 @@ enum class TypeFlag : uint64_t {
     AWAITED = 1ULL << 23ULL,                //  Awaited type
     ARROW = 1ULL << 26ULL,                  // x: (a) => b
     READONLY = 1ULL << 29ULL,               // type assigned to a readonly property
-    STRING_LITERAL = 1ULL << 30ULL,         // genuine string literal type
     BYTE = 1ULL << 31ULL,                   // x: byte
     SHORT = 1ULL << 32ULL,                  // x: short
     INT = 1ULL << 33ULL,                    // x: int

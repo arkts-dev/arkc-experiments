@@ -22,5 +22,5 @@ function sum(...numbers: [number, number, number]): number {
 
 
 
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for sum(Double, Double, "one") */
-/* @@@ label2 Error Semantic error ESE0323: Type '"one"' is not compatible with rest parameter type 'Double' at index 3 */
+/* @@@ label1 Error Semantic error ESE0127: No matching call signature for sum(Double, Double, String) */
+/* @@@ label2 Error Semantic error ESE0323: Type 'String' is not compatible with rest parameter type 'Double' at index 3 */

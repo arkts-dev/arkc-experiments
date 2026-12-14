@@ -15,7 +15,6 @@
 
 #include "checker/typePrinter.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
 #include "ir/astNodeHelpers.h"
@@ -193,12 +192,6 @@ Offset<Vector<Offset<Metadata::FunctionDecl>>> MetadataSerializationPhase::Build
     return builder.CreateVector<Offset<Metadata::FunctionDecl>>(methods);
 }
 
-Offset<> MetadataSerializationPhase::BuildStringLiteralType(FlatBufferBuilder &builder, const checker::StringType *type)
-{
-    const auto stringValue = builder.CreateString(type->GetValue().Bytes(), type->GetValue().Length());
-    return Metadata::CreateStringLiteralType(builder, stringValue).Union();
-}
-
 Offset<> MetadataSerializationPhase::BuildUnionType(FlatBufferBuilder &builder, const checker::UnionType *type)
 {
     std::vector<uint8_t> typeKinds;
@@ -237,14 +230,9 @@ Offset<> MetadataSerializationPhase::BuildTypeParameterType(FlatBufferBuilder &b
 
 std::pair<Metadata::Type, Offset<>> MetadataSerializationPhase::BuildType(FlatBufferBuilder &builder, const Type *type)
 {
-    if (type->IsObjectType() && type->AsObjectType()->IsStringLiteralType()) {
-        return {Metadata::Type::Type_StringLiteral, BuildStringLiteralType(builder, type->AsStringType())};
-    }
-
     if (type->IsUnionType()) {
         return {Metadata::Type::Type_Union, BuildUnionType(builder, type->AsUnionType())};
     }
-
     if (type->IsObjectType()) {
         return {Metadata::Type::Type_Ref, BuildRefType(builder, type->AsObjectType())};
     }

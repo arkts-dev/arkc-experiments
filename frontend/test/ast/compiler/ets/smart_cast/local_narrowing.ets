@@ -14,11 +14,11 @@
  */
 
 final class One {
-    readonly kind: "one" = "one";
+    readonly kind: string = "one";
     readonly text: string | undefined = undefined;
     value(): int { return 1; }
 }
-final class Two { readonly kind: "two" = "two"; }
+final class Two { readonly kind: string = "two"; }
 
 function field(x: One): string {
     if (x.text !== undefined) { return /* @@ field */x.text; }

@@ -17,6 +17,7 @@ import { Process } from 'arktsx.io'
 import { MutableState } from 'arkui.incremental.runtime'
 import { PaletteModel, PersistentStorage } from 'arktsx.ui'
 import type { RequestOptions } from 'arktsx.a2ui'
+import { ResponseMode } from "arktsx.a2ui"
 import { getLlmModelForProvider, getDefaultFastModel, getDefaultSmartModel, getDefaultVisionModel, getDefaultImageGenModel } from 'arktsx.llm'
 
 const DEFAULT_API_URL = "https://api.deepseek.com/v1/chat/completions"
@@ -511,6 +512,6 @@ function redactProxyKey(proxy: string): string {
 export function createRequestOptions(storage: PersistentStorage): RequestOptions {
     return {
         stream: true,
-        respond: isA2UIState(storage).value ? 'a2ui' : 'text'
+        respond: isA2UIState(storage).value ? ResponseMode.A2UI : ResponseMode.Text
     }
 }

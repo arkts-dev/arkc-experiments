@@ -13,18 +13,13 @@
  * limitations under the License.
  */
 
-function foo(p: "Object" | "String" | "Number" = "Object") { // should be ok
+function foo(p: string = "Object") { // should be ok
 }
 
-function bar(p: "Object") {
-    let s: "Object" = p != undefined ? p : "Object"// should be ok
+function bar(p: string | undefined) {
+    let s: string = p != undefined ? p : "Object"// should be ok
 }
 
-function baz(p: "Double") {
-    let s: "Object" = p != undefined ? p : "Double"// should be cte
+function baz(p: string | undefined) {
+    let s: string = p != undefined ? p : "Double";
 }
-
-
-
-
-/* @@? 24:23 Error Semantic error ESE0318: Type '"Double"' cannot be assigned to type '"Object"' */

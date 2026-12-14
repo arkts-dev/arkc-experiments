@@ -194,11 +194,6 @@ void CodeGen::CompileAndCheck(const ir::Expression *expr)
     }
 
     ES2PANDA_ASSERT(accType != nullptr);
-    if (accType->IsPrimitiveType() &&
-        ((accType->TypeFlags() ^ exprType->TypeFlags()) & ~checker::TypeFlag::STRING_LITERAL) == 0) {
-        return;
-    }
-
     ASSERT_PRINT(false, std::string("Type mismatch after Expression::Compile: ") +
                             checker::TypePrinter::ToString(accType) + " instead of " +
                             checker::TypePrinter::ToString(exprType));
@@ -1650,8 +1645,9 @@ void CodeGen::AssumeNonNullish(const ir::AstNode *node, checker::Type const *tar
 {
     auto const *nullishType = GetAccumulatorType();
     ES2PANDA_ASSERT(nullishType != nullptr);
-    if (!Checker()->Relation()->IsDisjointFromNull(nullishType)) {
-        // clear 'null' dataflow
+    checker::RuntimeTypeQuery runtimeTypes(Checker()->Types());
+    if (!Checker()->Relation()->IsDisjointFromNull(nullishType) ||
+        !(runtimeTypes.GetForEmission(nullishType) == runtimeTypes.GetForEmission(targetType))) {
         EmitCheckCast(node, ToAssemblerType(targetType), true);
     }
     SetAccumulatorType(targetType);
@@ -1848,8 +1844,7 @@ void CodeGen::HandleDefinitelyNullishEquality(const ir::AstNode *node, VReg lhs,
         LoadAccumulator(node, lhs);
         Ra().Emit<JneObj>(node, rhs, ifFalse);
     } else {
-        auto *checker = const_cast<checker::Checker *>(Checker());
-        auto ltype = checker->WidenStringLiterals(const_cast<checker::Type *>(GetVRegType(lhs)));
+        auto ltype = GetVRegType(lhs);
         ES2PANDA_ASSERT(ltype != nullptr);
         LoadAccumulator(node, Checker()->Relation()->IsNullishOnly(ltype) ? rhs : lhs);
         BranchIfNotNullish(node, ifFalse);
@@ -1885,16 +1880,14 @@ void CodeGen::HandlePossiblyNullishEquality(const ir::AstNode *node, VReg lhs, V
 // LEGACY equality representation views select value dispatch. These factories
 // are not source intersections or cast-admission proofs.
 static std::optional<std::tuple<checker::Type const *, util::StringView, bool>> SelectLooseObjComparator(
-    CodeGen *etsg, checker::Type *lhs, checker::Type *rhs)
+    CodeGen *etsg, checker::Type const *lhs, checker::Type const *rhs)
 {
     auto checker = const_cast<checker::Checker *>(etsg->Checker());
-    auto alhs = checker->Relation()->GetConversionBound(checker->GetNonNullishType(lhs));
-    auto arhs = checker->Relation()->GetConversionBound(checker->GetNonNullishType(rhs));
+    auto alhs = checker->Relation()->GetConversionBound(checker->GetNonNullishType(const_cast<checker::Type *>(lhs)));
+    auto arhs = checker->Relation()->GetConversionBound(checker->GetNonNullishType(const_cast<checker::Type *>(rhs)));
     if (alhs == nullptr || arhs == nullptr) {
         return std::nullopt;
     }
-    alhs = alhs->IsStringType() ? checker->GlobalBuiltinStringType() : alhs;
-    arhs = arhs->IsStringType() ? checker->GlobalBuiltinStringType() : arhs;
     ES2PANDA_ASSERT(alhs != nullptr && arhs != nullptr);
     if (!alhs->IsObjectType() || !arhs->IsObjectType()) {
         return std::nullopt;
@@ -1918,9 +1911,8 @@ static std::optional<std::tuple<checker::Type const *, util::StringView, bool>> 
 template <bool IS_STRICT>
 void CodeGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse)
 {
-    auto *checker = const_cast<checker::Checker *>(Checker());
-    auto ltype = checker->WidenStringLiterals(const_cast<checker::Type *>(GetVRegType(lhs)));
-    auto rtype = checker->WidenStringLiterals(const_cast<checker::Type *>(GetVRegType(rhs)));
+    auto ltype = GetVRegType(lhs);
+    auto rtype = GetVRegType(rhs);
     ES2PANDA_ASSERT(ltype != nullptr && rtype != nullptr);
     // LEGACY reference equality dispatch: the nullish shortcut can elide the comparison
     // based on source types, which do not account for undefined from reflection.
@@ -1938,6 +1930,7 @@ void CodeGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Labe
         StoreAccumulator(node, rhs);
         LoadAccumulator(node, lhs);
         AssumeNonNullish(node, assumeType);
+        StoreAccumulator(node, lhs);
         if (!isDevirtual) {
             CallExact(node, methodSig, lhs, rhs);
         } else {

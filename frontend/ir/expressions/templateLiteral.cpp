@@ -34,7 +34,6 @@ TemplateLiteral::TemplateLiteral([[maybe_unused]] Tag const tag, TemplateLiteral
         expressions_.emplace_back(expression->Clone(allocator, this)->AsExpression());
     }
 
-    multilineString_ = util::StringView(other.multilineString_);
 }
 
 TemplateLiteral *TemplateLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)
@@ -97,11 +96,6 @@ void TemplateLiteral::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add("`");
-}
-
-util::StringView TemplateLiteral::GetMultilineString() const
-{
-    return multilineString_;
 }
 
 void TemplateLiteral::CleanCheckInformation()

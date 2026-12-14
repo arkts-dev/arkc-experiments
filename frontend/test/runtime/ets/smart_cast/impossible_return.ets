@@ -16,7 +16,7 @@
 class A {}
 class B {}
 
-function fromLiteral(x: "a" | "b") {
+function fromLiteral(x: string) {
     if (x === "a" && x === "b") { return new Object(); }
     return "text";
 }
@@ -26,7 +26,7 @@ function fromClass(x: A | B) {
     return "text";
 }
 
-function fromLoop<T extends "a" | "b">(x: T) {
+function fromLoop<T extends string>(x: T) {
     while (x === "a") {
         if (x === "b") { return new Object(); }
         break;
@@ -34,14 +34,14 @@ function fromLoop<T extends "a" | "b">(x: T) {
     return "text";
 }
 
-function check(value: string) { arktest.assertEQ(value, "text"); }
+function check(value: Object) { arktest.assertEQ(value, "text"); }
 
 function format(error: Error): string {
     if (error == undefined || error instanceof Error) { return "valid"; }
     return error!.toString();
 }
 
-function quoted(x: "a"): int {
+function quoted(x: string): int {
     return x === "b" ? 1 : 2;
 }
 
@@ -67,10 +67,9 @@ function main() {
     check(fromLiteral("b"));
     check(fromClass(new A()));
     check(fromClass(new B()));
-    check(fromLoop<"a" | "b">("a"));
-    check(fromLoop<"a" | "b">("b"));
-    // @SuppressWarnings("W369037")
-    arktest.assertEQ(quoted("b" as "a"), 1);
+    check(fromLoop<string>("a"));
+    check(fromLoop<string>("b"));
+    arktest.assertEQ(quoted("b"), 1);
     arktest.assertEQ(format(new Error()), "valid");
     arktest.assertTrue(twoReads(new Labels()));
     arktest.assertTrue(bothInterfaces(new Both()));

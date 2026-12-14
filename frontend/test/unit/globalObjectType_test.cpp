@@ -31,7 +31,6 @@
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
 #include "checker/types/ets/resizableArrayType.h"
-#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
@@ -640,13 +639,15 @@ TEST_F(GlobalObjectTypeTest, ScalarLiteralsShareCanonicalSemanticTypes)
             let b = c'b';
             let bigFirst = 1n;
             let bigSecond = 2n;
+            let firstText = "first";
+            let secondText = "second";
         }
     )", [&](public_lib::Context *context) {
         auto *checker = context->GetChecker();
-        std::array<checker::Type *, 4U> canonical {
+        std::array<checker::Type *, 5U> canonical {
             checker->GlobalIntBuiltinType(), checker->GlobalBooleanBuiltinType(),
-            checker->GlobalCharBuiltinType(), checker->GlobalBigIntType()};
-        std::array<size_t, 4U> counts {};
+            checker->GlobalCharBuiltinType(), checker->GlobalBigIntType(), checker->GlobalBuiltinStringType()};
+        std::array<size_t, 5U> counts {};
         context->parserProgram->Ast()->IterateRecursivelyPreorder([&](ir::AstNode *node) {
             size_t index;
             switch (node->Type()) {
@@ -662,12 +663,14 @@ TEST_F(GlobalObjectTypeTest, ScalarLiteralsShareCanonicalSemanticTypes)
                 case ir::AstNodeType::BIGINT_LITERAL:
                     index = 3U;
                     break;
+                case ir::AstNodeType::STRING_LITERAL:
+                    index = 4U;
+                    break;
                 default: return;
             }
             auto *type = node->AsExpression()->TsType();
             ASSERT_NE(type, nullptr);
             EXPECT_EQ(type, canonical[index]);
-            EXPECT_FALSE(type->IsStringLiteralType());
             ++counts[index];
         });
         for (auto count : counts) {
@@ -965,12 +968,10 @@ TEST_F(GlobalObjectTypeTest, CastErasureIsIndependentOfPossibleSuccess)
     InitializeChecker("cast_erasure.ets", R"(
         class ErasedBox<T> {}
         type PlainString = string;
-        type LiteralString = "yes";
-        type LiteralAlternatives = "yes" | "ok";
         type ErasedArgument = ErasedBox<string>;
         type ErasedArrow = (value: int) => string;
         type CheckedArray = FixedArray<string | undefined>;
-        type ErasedArray = FixedArray<"yes">;
+        type ErasedArray = FixedArray<string>;
     )");
     auto *checker = Checker();
     auto *relation = checker->Relation();
@@ -981,7 +982,7 @@ TEST_F(GlobalObjectTypeTest, CastErasureIsIndependentOfPossibleSuccess)
         EXPECT_EQ(relation->GetCastResult(checker->GlobalObjectType(), target),
                   checker::TypeRelation::CastResult::ACCEPTED);
     }
-    for (auto name : {"LiteralString", "LiteralAlternatives", "ErasedArgument", "ErasedArrow", "ErasedArray"}) {
+    for (auto name : {"ErasedArgument", "ErasedArrow", "ErasedArray"}) {
         auto *target = FindTypeAlias(checker, name);
         auto *erased = checker::EffectiveTypeQuery(checker).GetInstanceofUpperBound(target);
         EXPECT_TRUE(relation->IsSubtypeOf(target, erased));
@@ -1019,8 +1020,8 @@ TEST_F(GlobalObjectTypeTest, EffectiveTypesBroadenAndAreIdempotent)
         type EmptyRestCase = (value?: string, ...values: []) => string;
         type LargeArrowCase = (p0: string, p1: string, p2: string, p3: string, p4: string, p5: string, p6: string, p7: string, p8: string, p9: string, p10: string, p11: string, p12: string, p13: string, p14: string, p15: string, p16: string) => string;
         type TupleCase = [string, int];
-        type ArrayCase = FixedArray<"yes">;
-        type NestedArrayCase = FixedArray<FixedArray<"yes">>;
+        type ArrayCase = FixedArray<string>;
+        type NestedArrayCase = FixedArray<FixedArray<string>>;
         type ReadonlyCase = readonly Array<string>;
         type RecursiveCase = FixedArray<RecursiveCase> | string;
         type RecursiveValueCase = FixedArray<RecursiveValueCase> | ValueArray<int>;
@@ -1979,11 +1980,11 @@ function probe(receiver: ConstRelationReceiver): void {
 TEST_F(GlobalObjectTypeTest, LineWarningSuppressionsPreserveErrorsAndSourceLifetime)
 {
     std::string const source =
-        "function first(x: Object): \"yes\" {\r\n"
+        "function first(x: Object): Array<int> {\r\n"
         "// @SuppressWarnings(\"W369037\")\r\n"
-        "return x as \"yes\";\r\n}\r\n"
-        "function second(x: Object): \"yes\" {\u2028"
-        "return x as \"yes\";\u2028}\n";
+        "return x as Array<int>;\r\n}\r\n"
+        "function second(x: Object): Array<int> {\u2028"
+        "return x as Array<int>;\u2028}\n";
     bool checked = false;
     InitializeChecker("_.ets", source, [&](public_lib::Context *context) {
         auto *program = context->parserProgram;
@@ -2058,7 +2059,7 @@ TEST_F(GlobalObjectTypeTest, RolledBackWarningDoesNotUseSuppression)
 
 TEST_F(GlobalObjectTypeTest, RecheckCastWarningsDoNotDependOnScheduler)
 {
-    InitializeChecker("_.ets", "function f(x: Object): \"yes\" { return x as \"yes\"; }\n",
+    InitializeChecker("_.ets", "function f(x: Object): \"yes\" { return x as Array<int>; }\n",
                       [](public_lib::Context *context) {
         auto *checker = context->GetChecker();
         auto *program = context->parserProgram;
@@ -2691,29 +2692,6 @@ TEST_F(GlobalObjectTypeTest, NestedIdentityReturnsItsJudgment)
     }
 }
 
-TEST_F(GlobalObjectTypeTest, DistinctStringSingletonsNormalizeIntersectionsAndDifferences)
-{
-    InitializeChecker("string_singleton_facts.ets", "");
-    auto *checker = Checker();
-    auto *relation = checker->Relation();
-    auto *first = checker->CreateStringLiteralType("a");
-    auto *second = checker->CreateStringLiteralType("b");
-    auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
-    parameter->SetConstraintType(first);
-    for (auto *source : {static_cast<checker::Type *>(first), static_cast<checker::Type *>(parameter)}) {
-        auto *excluded = checker::CreateDifferenceType(checker, source, second);
-        auto *intersection = checker::CreateIntersectionType(checker, {source, second});
-        auto *joined = checker::CreateUnionType(checker, {source, excluded});
-        EXPECT_TRUE(relation->IsIdenticalTo(excluded, source));
-        EXPECT_TRUE(relation->IsIdenticalTo(intersection, checker->GlobalNeverType()));
-        EXPECT_TRUE(relation->IsIdenticalTo(joined, source));
-        EXPECT_EQ(checker->GetNormalizedType(excluded), source);
-        EXPECT_EQ(checker->GetNormalizedType(joined), source);
-        EXPECT_EQ(checker->GetNormalizedType(intersection), checker->GlobalNeverType());
-        EXPECT_FALSE(relation->IsSubtypeOf(source, second));
-    }
-}
-
 TEST_F(GlobalObjectTypeTest, ParameterIdentityDoesNotDependOnArgumentInference)
 {
     InitializeChecker("parameter_identity.ets", "class Bound {} class Unrelated {}");
@@ -3143,7 +3121,7 @@ TEST_F(GlobalObjectTypeTest, RuntimeProjectionDoesNotReuseAnEarlierDeclarationHi
     EXPECT_EQ(published.nominal, before);
 }
 
-TEST_F(GlobalObjectTypeTest, BuiltinAndLiteralRuntimeViewsDoNotBecomeRecursionCuts)
+TEST_F(GlobalObjectTypeTest, BuiltinRuntimeViewsDoNotBecomeRecursionCuts)
 {
     InitializeChecker("_.ets", "function main() {}\n");
     auto *checker = Checker();
@@ -3153,7 +3131,6 @@ TEST_F(GlobalObjectTypeTest, BuiltinAndLiteralRuntimeViewsDoNotBecomeRecursionCu
     EXPECT_EQ(string.kind, checker::RuntimeType::Kind::NOMINAL);
     EXPECT_EQ(bigint.kind, checker::RuntimeType::Kind::NOMINAL);
     EXPECT_FALSE(string == bigint);
-    EXPECT_EQ(&query.Get(checker->CreateStringLiteralType("literal")), &string);
     EXPECT_EQ(&query.Get(checker->GlobalBigIntType()), &bigint);
 }
 
@@ -3238,7 +3215,7 @@ TEST_F(GlobalObjectTypeTest, RuntimeHierarchyQueriesTerminateOnUnpublishedInheri
     EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(first, other));
 }
 
-TEST_F(GlobalObjectTypeTest, TypePrinterDistinguishesLiteralRepresentationsFromNominalBuiltins)
+TEST_F(GlobalObjectTypeTest, TypePrinterUsesNominalBuiltinNames)
 {
     InitializeChecker("_.ets", "function main() {}\n");
     auto *checker = Checker();
@@ -3248,7 +3225,6 @@ TEST_F(GlobalObjectTypeTest, TypePrinterDistinguishesLiteralRepresentationsFromN
     EXPECT_EQ(checker::TypePrinter::ToString(bigint), bigint->Name().Utf8());
     EXPECT_EQ(checker::TypePrinter::ToString(checker->GetGlobalTypesHolder()->GlobalStringBuiltinType()), "String");
     EXPECT_EQ(checker::TypePrinter::ToString(checker->GetGlobalTypesHolder()->GlobalBigIntBuiltinType()), "BigInt");
-    EXPECT_EQ(checker::TypePrinter::ToString(checker->CreateStringLiteralType("literal")), "\"literal\"");
 }
 
 TEST_F(GlobalObjectTypeTest, HierarchyConstructionDoesNotSnapshotUnfinishedAncestors)

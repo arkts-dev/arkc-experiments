@@ -30,7 +30,7 @@ import { parseComponentJsonOptions, readComponentType } from "./jsonutils"
 import { Parser } from "./parser"
 import { ThemeJSONParser } from "./a2uiThemeMaker"
 import { ThemeJSON } from "./a2uiThemeDescription"
-import { resolveCatalogType } from "./state"
+import { CatalogType, resolveCatalogType } from "./state"
 
 const A2UI_PARSER_DEBUG = false
 
@@ -48,7 +48,7 @@ export class A2UIParser extends Parser {
      * parse-time option types consistent with the render-time registry selected in
      * SurfaceManager.createSurface.
      */
-    private surfaceCatalogTypes: Map<string, string> = new Map<string, string>()
+    private surfaceCatalogTypes: Map<string, CatalogType> = new Map<string, CatalogType>()
 
     constructor() {
         super("")
@@ -327,8 +327,8 @@ export class A2UIParser extends Parser {
             debugLog(`[A2UIParser] updateComponents: surface=${surfaceId}, ${components.length} components`)
             // Select the active registry based on this surface's catalog type (learned from
             // createSurface). Defaults to "standard" when unknown, preserving prior behavior.
-            const catalogType = this.surfaceCatalogTypes.get(surfaceId) ?? "standard"
-            const activeRegistry = catalogType === "extended" ? this.extendedComponents : this.customComponents
+            const catalogType = this.surfaceCatalogTypes.get(surfaceId) ?? CatalogType.Standard
+            const activeRegistry = catalogType === CatalogType.Extended ? this.extendedComponents : this.customComponents
             const commands = A2UIParser.parseComponentsToCommands(components, activeRegistry)
             if (!commands) {
                 debugLog(`[A2UIParser] updateComponents: parseComponentsToCommands returned undefined`)

@@ -29,6 +29,6 @@ class Container<T> {
 function main(): void {
     const cell = new Container<string>("ok");
     arktest.assertEQ(cell.second(cell), "ok");
-    const literal: "ok" = cell.echo<"ok">("ok");
+    const literal: string = cell.echo<string>("ok");
     arktest.assertEQ(literal, "ok");
 }

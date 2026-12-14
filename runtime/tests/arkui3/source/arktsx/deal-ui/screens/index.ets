@@ -27,6 +27,7 @@ import { memo } from 'arkui.incremental.runtime.annotations'
 import { MutableState, remember, rememberMutableState } from "arkui.incremental.runtime"
 import {
     ApplicationContext,
+    HeadlessTestMode,
     HeadlessTestOptions,
     HeadlessTestStep,
     PaletteModel,
@@ -134,7 +135,7 @@ function renderCase(sourcePath: string, dark: boolean, caseName: string, outDir:
         frameWidth: FRAME_WIDTH,
         frameHeight: FRAME_HEIGHT,
         goldenDir: outDir,
-        mode: 'generation',
+        mode: HeadlessTestMode.Generation,
         captureSemantics: true,
         fontFiles: [FONT_FILE],
     }

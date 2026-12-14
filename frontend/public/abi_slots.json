@@ -1627,7 +1627,7 @@
   ["TemplateLiteralSetQuasis","7c196188bed4b8764ad4bcbaa25c1c5c16a01780a17414666ba05c632275dda2","retired"],
   ["TemplateLiteralExpressionsConst","d37672292036559839bcfa698d225b8632ae895c8cd7402960151fef21ad5cde"],
   ["TemplateLiteralSetExpressions","d1d222858410af53c5456ae89cb33f9bffb98c9c2161b7da75b1b23107f2dd01","retired"],
-  ["TemplateLiteralGetMultilineStringConst","170540a36fed043c2491c67191703cce85d28609f77a5ea04c0f7f38b7c54d19"],
+  ["TemplateLiteralGetMultilineStringConst","170540a36fed043c2491c67191703cce85d28609f77a5ea04c0f7f38b7c54d19","retired"],
   ["CreateTSUnionType","9be0c8319f9fa6fe494db076cfd379d1f4353c2615381102ab3fcbb4e9d13d91","retired"],
   ["UpdateTSUnionType","5d6c614a7e8c7078aff6e0a7d7ffd14c65e86263477cfcc500e4aa6f2a0aaee8","retired"],
   ["TSUnionTypeTypesConst","f69f527d7213b8b014bda0a4b9b12428aabe7406c7095fac5778a0feb9042f44","retired"],

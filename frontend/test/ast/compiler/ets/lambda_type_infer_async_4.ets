@@ -19,7 +19,7 @@ p.then(obj => {
     const result = typeof obj.prop;
 });
 
-/* @@? 18:1 Error Semantic error ESE0127: No matching call signature for then(((p1: "hello") => undefined)) */
+/* @@? 18:1 Error Semantic error ESE0127: No matching call signature for then(((p1: String) => undefined)) */
 /* @@? 19:31 Error Semantic error ESE0087: Property 'prop' does not exist on type 'String' */
 
-/* @@? 18:8 Error Semantic error ESE0046: Type '((p1: "hello") => undefined)' is not compatible with type '((p1: "hello") => PromiseLike<"hello">|"hello")' at index 1 */
+/* @@? 18:8 Error Semantic error ESE0046: Type '((p1: String) => undefined)' is not compatible with type '((p1: String) => PromiseLike<String>|String)' at index 1 */

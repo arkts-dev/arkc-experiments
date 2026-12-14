@@ -382,6 +382,7 @@ ir::Expression *Parser::ParseDefaultPrimaryExpression(ExpressionParseFlags flags
 {
     auto startLoc = Lexer()->GetToken().Start();
     auto savedPos = Lexer()->Save();
+    const auto diagnostics = DiagnosticEngine().Save();
     TypeAnnotationParsingOptions options =
         TypeAnnotationParsingOptions::POTENTIAL_CLASS_LITERAL | TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE |
         TypeAnnotationParsingOptions::DISALLOW_UNION;
@@ -413,6 +414,7 @@ ir::Expression *Parser::ParseDefaultPrimaryExpression(ExpressionParseFlags flags
     }
 
     Lexer()->Rewind(savedPos);
+    DiagnosticEngine().Rollback(diagnostics);
 
     Lexer()->NextToken();
     bool pretendArrow = Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_ARROW;
@@ -658,7 +660,10 @@ bool Parser::EatArrowFunctionParams(lexer::Lexer *lexer)
 
 bool Parser::IsArrowFunctionExpressionStart()
 {
-    auto finalizer = [this, savedPos = Lexer()->Save()]([[maybe_unused]] void *ptr) { Lexer()->Rewind(savedPos); };
+    auto finalizer = [this, savedPos = Lexer()->Save(), diagnostics = DiagnosticEngine().Save()](void *) {
+        Lexer()->Rewind(savedPos);
+        DiagnosticEngine().Rollback(diagnostics);
+    };
     std::unique_ptr<void, decltype(finalizer)> defer(&finalizer, finalizer);
     if (!EatArrowFunctionParams(Lexer())) {
         return false;

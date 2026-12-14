@@ -16,6 +16,6 @@
 function unchanged<T extends string>(value: Awaited<T>): T { return value; }
 
 function main(): void {
-    const value: "kept" = unchanged<"kept">("kept");
+    const value: string = unchanged<string>("kept");
     arktest.assertEQ(value, "kept");
 }

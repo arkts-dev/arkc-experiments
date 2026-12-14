@@ -14,8 +14,8 @@
  */
 
 interface Entry<T> { read(value: T): T }
-class Reader implements Entry<"ok"> {
-    read(value: "ok"): "ok" { return value; }
+class Reader implements Entry<string> {
+    read(value: string): string { return value; }
 }
-function throughEntry(value: Entry<"ok">): "ok" { return value.read("ok"); }
+function throughEntry(value: Entry<string>): string { return value.read("ok"); }
 function main() { arktest.assertEQ(throughEntry(new Reader()), "ok"); }

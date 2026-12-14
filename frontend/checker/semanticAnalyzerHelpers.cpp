@@ -631,7 +631,7 @@ checker::Type *GetIteratorType(Checker *checker, checker::Type *elemType, ir::As
         checker->LogError(diagnostic::ITERATOR_TYPE_ABSENT, {}, left->Start());
         return checker->GlobalTypeError();
     }
-    return checker->WidenStringLiterals(iterType);
+    return iterType;
 }
 
 void CheckMainFunctionReturnType(Type *type, Checker *checker, ir::ScriptFunction *function,
@@ -724,29 +724,6 @@ bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::T
     return false;
 }
 
-// Only expressions producing a fresh string literal widen. A conditional
-// forwards the value of its selected arm, including any freshness.
-static bool HasFreshStringLiteral(Checker *checker, ir::Expression *value)
-{
-    if (value->IsConditionalExpression()) {
-        for (auto *arm : GetConditionalValueOperands(checker, value->AsConditionalExpression())) {
-            if (arm != nullptr && HasFreshStringLiteral(checker, arm)) {
-                return true;
-            }
-        }
-        return false;
-    }
-    return value->IsStringLiteral() || value->IsTemplateLiteral();
-}
-
-Type *WidenFreshStringLiterals(Checker *checker, ir::Expression *value, Type *type)
-{
-    if ((type->IsStringLiteralType() || type->IsUnionType()) && HasFreshStringLiteral(checker, value)) {
-        return checker->WidenStringLiterals(type);
-    }
-    return type;
-}
-
 Type *InferReturnTypeFromBody(Checker *checker, ir::ScriptFunction *func, FunctionExits const &exits)
 {
     ES2PANDA_ASSERT(func->ReturnTypeAnnotation() == nullptr && func->HasBody());
@@ -767,22 +744,18 @@ Type *InferReturnTypeFromBody(Checker *checker, ir::ScriptFunction *func, Functi
 
         auto *source = ret->Argument()->TsType();
         ES2PANDA_ASSERT(source != nullptr);
-        auto *widened = WidenFreshStringLiterals(checker, ret->Argument(), source);
         auto *target = ret->ReturnType();
         auto *relation = checker->Relation();
-        // A checked return conversion determines the produced value's type.
-        // Otherwise preserve a proven contextual refinement (for example a
-        // String literal result) instead of widening it away. An unresolved
-        // inference target supplies no such evidence about its own solution.
+        // An assignment conversion can determine the produced value's type.
+        // An unresolved inference target supplies no evidence about its solution.
         if (func->GetPreferredReturnType() != nullptr && target != nullptr &&
             !ContainsTypeError(source) && !ContainsTypeError(target) &&
             !checker->Analyzer().ContainsInferenceParameter(target) &&
             relation->GetAssignmentResult(source, target) == AssignmentResult::ACCEPTED &&
-            (!relation->IsSubtypeOf(source, target) || relation->IsSubtypeOf(target, widened))) {
+            (!relation->IsSubtypeOf(source, target) || relation->IsSubtypeOf(target, source))) {
             returnTypes.push_back(target);
         } else {
-            ES2PANDA_ASSERT(widened != nullptr);
-            returnTypes.push_back(widened);
+            returnTypes.push_back(source);
         }
     }
 

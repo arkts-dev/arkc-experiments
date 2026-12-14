@@ -42,8 +42,7 @@ union Type {
     Ref:TypeRef,
     Function:FunctionType,
     Tuple:TupleType,
-    Union:UnionType,
-    StringLiteral:StringLiteralType
+    Union:UnionType
 }
 
 // Class-like declarations
@@ -173,11 +172,6 @@ table TupleType {
 table UnionType {
     components:[Type] (required);
 }
-
-table StringLiteralType {
-    value:string (required);
-}
-
 
 root_type Root;
 file_identifier "ETSM";

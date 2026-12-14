@@ -20,7 +20,7 @@ let a = new A();
 class B {
     prop:string = "xxx"
     foo() {
-        a.on('B', () => {
+        a.on(["B"], () => {
             this.prop // test `this` exprssion could be recheck in the lowering
         })
     }

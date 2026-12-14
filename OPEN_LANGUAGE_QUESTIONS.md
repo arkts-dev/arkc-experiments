@@ -533,17 +533,16 @@ event. It casts the callback to the selected handler during registration.
 ## 28. What happens when no case of an exhaustive switch matches at runtime?
 
 ```ets
-type Choice = "a" | "b";
+enum Choice { A = "a", B = "b" }
 function choose(x: Choice): int {
-    switch (x) { case "a": return 1; case "b": return 2; }
+    switch (x) { case Choice.A: return 1; case Choice.B: return 2; }
 }
 ```
 
 **Decision.** The compiler checks the possible values of the discriminant
 at the switch.
-Both cases in `choose` return an integer. If an unchecked cast supplies
-`"other"`, the unmatched path throws `NeverError`. An explicit `default`
-handles an unmatched value. A missing case that leaves an integer-returning
+Both cases in `choose` return an integer. The unmatched path throws
+`NeverError` if reached. An explicit `default` handles an unmatched value. A missing case that leaves an integer-returning
 function without a return must be diagnosed at compile time. A partial
 switch over a finite set of values also warrants a warning when falling
 through is legal, including in a function returning `void`.
@@ -604,10 +603,9 @@ function f(s: string) {
 An explicit annotation determines which writes the local accepts. The policy
 for inferred return types is open (question 40).
 
-**Implementation.** When inferring a mutable declaration, the checker widens
-`string` with individual literal values excluded to `string`. Reads of `t`
-before its first replacement retain the exclusion. For `T extends string`,
-a copy of a value of type `T` still rejects an arbitrary string.
+**Implementation.** The inferred write type of `t` is `string`. A spelling
+comparison concerns the value read by the test. For `T extends string`, a
+copy of a value of type `T` still requires a write compatible with `T`.
 
 ## 31. Should ArkTS provide Partial, Required and Readonly utility types?
 
@@ -765,13 +763,10 @@ function present(x: string | undefined): string { x!; return x; }
 
 **Decision.** Accept both functions. On normal completion, a checked cast
 narrows the local operand to what the runtime check established. A successful
-`x!` excludes both `null` and `undefined` on later reads. A cast to an erased
-string literal establishes only `string`. Reassigning the local ends the
-narrowing.
+`x!` excludes both `null` and `undefined` on later reads. Reassigning the
+local ends the narrowing.
 
-**Implementation.** The checker accepts both functions. After an assertion
-from `Object` to `"yes"`, it allows a later read of the operand as `string`
-and keeps its spelling unknown.
+**Implementation.** The checker accepts both functions.
 
 ## 39. Does a required property keep an explicitly declared undefined value?
 
@@ -861,26 +856,24 @@ controls both branches, infers `int`, and accepts `use`. With the explicit
 `int` annotation it reports ESE0091 on `"unused"` itself. A write to the
 local between the tests invalidates the first observation.
 
-## 43. Which strings can be assigned to a mutable copy of a literal union?
+## 43. Which values can be assigned to a mutable copy of a closed choice?
 
 ```ets
-type Choice = "a" | "b";
+enum Choice { A = "a", B = "b" }
 function write(input: Choice): void {
     const saved: Choice = input;
     let first = input;
     let second = saved;
-    first = "c";
+    first = Choice.B;
     second = "c";
 }
 ```
 
-**Decision.** Reject both assignments. Copying the same `Choice` through a
-`const` local or selecting it in both branches of a conditional preserves
-the two alternatives allowed for later writes.
-Question 30 covers a string with a value excluded by a guard.
+**Decision.** Accept the write of `Choice.B` and reject the write of text.
+The inferred write type of each local is `Choice`.
 
-**Implementation.** The checker rejects both assignments with ESE0318.
-`let y = flag ? input : input` also preserves `Choice`.
+**Implementation.** Copying a value or selecting it in a conditional
+preserves the enum type.
 
 ## 44. What element type does iteration over a tuple promise?
 
@@ -908,23 +901,21 @@ return an integer for either position. Such an instance is accepted as
 ## 45. What can be written to a copy made inside a guard?
 
 ```ets
-type Choice = "a" | "b";
+enum Choice { A = "a", B = "b" }
 function write(p: Choice): void {
-    if (p === "a") {
+    if (p === Choice.A) {
         let y = p;
-        y = "b";
+        y = Choice.B;
     }
 }
 ```
 
-**Decision.** Reject the assignment. The read of `p` in the initializer
-has type `"a"`, so the inferred write type of `y` is `"a"`. An intervening
-`const saved = p` preserves that type. To allow either value, declare
-`let y: Choice = p`. Question 43 covers copying the whole union without
-a guard. Question 30 covers widening a string with a spelling excluded.
+**Decision.** Accept the assignment. An enum member has the type of its enum.
+A guard against a member can establish a value fact about `p`. The inferred
+write type of `y` is `Choice`.
 
-**Implementation.** The checker rejects `y = "b"` with ESE0318, including
-when `y` is initialized from an intermediate `const` local.
+**Implementation.** The checker uses the enum type for the initializer and
+accepts `y = Choice.B`.
 
 ## 46. Which overload applies to a copy of the value tested by a saved guard?
 
@@ -1302,11 +1293,10 @@ throws. The object literal in `write({})` provides writable storage.
 
 ## 64. Can a type enumerate the names of a class's members?
 
-**Decision.** Remove the `keyof` operator. Use an explicit union such as
-`"name" | "total"` when an API accepts a fixed set of strings.
+**Decision.** Remove the `keyof` operator. A named enum can describe a fixed
+set of keys when an API requires one.
 
-**Implementation.** `keyof` is an ordinary identifier. The compiler does
-not derive a string literal union from a class or interface.
+**Implementation.** `keyof` is an ordinary identifier.
 
 ## 65. How does a record literal spell a computed key?
 
@@ -1370,9 +1360,9 @@ function generic<T extends string>(value: Awaited<T>): T { return value; }
 ```
 
 **Decision.** Reduce `Awaited<T>` to `T` when the bound proves that awaiting
-leaves every permitted substitution unchanged. For `T extends string` the
-reduction preserves `T`, including any string literal subtype. Keep the
-operator when such a proof is unavailable. An `Object` bound admits promises.
+leaves every permitted substitution unchanged. A string bound is sufficient.
+Keep the operator when such a proof is unavailable. An `Object` bound admits
+promises.
 
 **Implementation.** The checker reduces `Awaited<T>` to `T` for a string
 bound, other scalar bounds that cannot contain promises, and unions of those
@@ -1393,3 +1383,70 @@ generic argument.
 **Implementation.** Overload-list syntax is rejected. Named constructors and
 ordinary overloading remain available. Method override checks still enforce
 unique implementation of each inherited contract.
+
+## 70. What does typeof contribute to inference and flow?
+
+```ets
+function inspect(x: string | int | undefined): string {
+    const tag = typeof x;
+    const isText = typeof x === "string";
+    if (isText) { return x; }
+    return tag;
+}
+```
+
+**Decision.** Every typeof expression has type string. A test against a written
+tag can refine the operand, including a saved Boolean test and a switch case.
+Exhaustiveness for switch on typeof depends on the operand types and the
+runtime tags they can produce. One case on an ordinary string is never enough.
+
+**Open.** Should the checker recover tags from local String values or from
+a comparison such as typeof x === typeof y? Require a written tag for now.
+Widening a tag to string must never make that tag applicable to every value.
+
+**Implementation.** The checker uses runtime tag spellings in flow tests.
+Only primitive representations let code generation supply the tag directly.
+Reference operands use the runtime operation.
+
+## 71. What can equality with a string establish?
+
+```ets
+function find(value: string | undefined): string {
+    const matched = value === "yes";
+    if (matched) { return value; }
+    return "absent";
+}
+```
+
+**Decision.** A match can prove this value is present. A miss cannot remove
+String from its type. String enums can compare equal to a string through
+their payload, so a match cannot prove that the value is a String object
+when other comparable types are admitted.
+
+**Open.** How much value reasoning should remain after type inference has
+forgotten a spelling? Preserve locally justified comparisons and
+conservatively type each string expression as string.
+
+**Implementation.** Equality facts keep the compared spelling separately
+from type information. A comparison can eliminate incompatible types without
+creating a singleton type or an exclusion of one spelling.
+
+## 72. How should APIs express a fixed set of string values?
+
+```ets
+enum ColorMode { Light = "light", Dark = "dark" }
+function setColorMode(mode: ColorMode): void {}
+```
+
+**Decision.** Use enums for the closed choices previously expressed as
+string literal types in ArkUI3. Encode their string payloads at text
+boundaries such as JSON and expression evaluation.
+
+**Provisional.** Intl option names and process event names use `string` at
+their existing text interfaces. The runtime validates these inputs where
+the consumer requires a closed set. Separate enum-typed stdlib contracts
+remain open, including the callback choice in Q27.
+
+**Implementation.** The parser rejects string literal type annotations.
+ArkUI3 callers pass enum members. Tests check the serialized catalog name
+and the color mode observed by expressions.

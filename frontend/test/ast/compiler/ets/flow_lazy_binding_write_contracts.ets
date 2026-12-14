@@ -39,3 +39,4 @@ function incompatibleGeneric<T extends Object>(count: int): T | undefined {
 
 /* @@@ scalar Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String|undefined' */
 /* @@@ generic Error Semantic error ESE0318: Type 'Item' cannot be assigned to type 'T|undefined' */
+/* @@? 23:18 Warning Warning W1068706: result of the nullish-coalescing expression is equal to its right-hand-side expression value. */

@@ -95,12 +95,6 @@ void TypePrinter::PrintImpl(Type const *type, std::stringstream &ss)
             PrintResizableArrayType(type->AsResizableArrayType(), ss);
             return;
         }
-        // The family predicates also match nominal builtins. Only literal
-        // representations carry literal payloads and use keyword spelling.
-        if (type->IsStringType() && type->AsObjectType()->IsStringLiteralType()) {
-            PrintStringType(type->AsStringType(), ss);
-            return;
-        }
         if (type->IsBigIntType() && type->AsObjectType()->SuperType() != nullptr &&
             type->AsObjectType()->SuperType()->IsBigIntType()) {
             ss << "bigint";
@@ -301,14 +295,6 @@ void TypePrinter::PrintReturnTypeUtilityType(ReturnTypeUtilityType const *type, 
     ss << "ReturnType<";
     PrintImpl(type->GetUnderlying(), ss);
     ss << ">";
-}
-void TypePrinter::PrintStringType(StringType const *type, std::stringstream &ss)
-{
-    if (type->IsStringLiteralType() && !type->GetValue().Is(ERROR_LITERAL)) {
-        ss << "\"" << type->GetValue() << "\"";
-    } else {
-        ss << lexer::TokenToString(lexer::TokenType::KEYW_STRING);
-    }
 }
 void TypePrinter::PrintTupleType(TupleType const *type, std::stringstream &ss)
 {

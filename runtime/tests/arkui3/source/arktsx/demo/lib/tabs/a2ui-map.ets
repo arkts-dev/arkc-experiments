@@ -18,6 +18,7 @@ import { rememberDisposable } from 'arkui.incremental.runtime'
 import { Column, Row, Text, Container, Color, SizePolicy, withTheme, Spacer, indents, roundedCorners, stroke, AmbientContext, tr } from "arktsx.ui"
 import { Title } from "../utils/headers"
 import {
+    ResponseMode,
     SurfacesFromReader,
     ServerAction,
     StreamedApp,
@@ -64,7 +65,7 @@ class RemoteMapStream extends StreamedApp {
         // Use convenience method: connect + send query in one call
         this.connectionPromise = this.stream.connectWithQuery(llmConfig, "Create an interactive map UI with markers", {
             stream: true,
-            respond: 'a2ui'
+            respond: ResponseMode.A2UI
         })
         this.connectionPromise.catch(err => console.error("[RemoteMapStream] Connection error:", err))
     }

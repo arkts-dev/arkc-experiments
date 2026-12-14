@@ -15,6 +15,11 @@
 
 import { HapticScene } from "./hapticScene"
 
+export enum HapticUsage {
+    Touch = "touch",
+    PhysicalFeedback = "physicalFeedback",
+}
+
 /**
  * Policy for one HapticScene — maps a semantic scene to concrete vibration
  * parameters, throttle interval, and mute/power-save behavior.
@@ -41,7 +46,7 @@ export interface HapticPolicy {
    *   'touch'            — short UI pulses (tap, scroll, slider)
    *   'physicalFeedback' — notification-class (success, warning, error, alarm)
    */
-  usage: 'touch' | 'physicalFeedback'
+  usage: HapticUsage
 
   /** Minimum interval between triggers for this scene (ms). Prevents "machine-gun" haptics. */
   minIntervalMs: int
@@ -98,7 +103,7 @@ const DEFAULT_POLICY_FALLBACK: HapticPolicy = {
   scene: HapticScene.TAP_PRIMARY,
   effectId: 'haptic.effect.soft',
   intensity: 50,
-  usage: 'touch',
+  usage: HapticUsage.Touch,
   minIntervalMs: 80,
   allowWhenMuted: true,
   allowInPowerSave: true,
@@ -112,63 +117,63 @@ const DEFAULT_POLICIES: [HapticScene, HapticPolicy][] = [
   [HapticScene.TAP_PRIMARY, {
     scene: HapticScene.TAP_PRIMARY,
     effectId: 'haptic.effect.soft',
-    intensity: 50, usage: 'touch',
+    intensity: 50, usage: HapticUsage.Touch,
     minIntervalMs: 80, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 30, intensityMedium: 50, intensityHeavy: 70,
   }],
   [HapticScene.TAP_SECONDARY, {
     scene: HapticScene.TAP_SECONDARY,
     effectId: 'haptic.effect.soft',
-    intensity: 30, usage: 'touch',
+    intensity: 30, usage: HapticUsage.Touch,
     minIntervalMs: 80, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 20, intensityMedium: 30, intensityHeavy: 50,
   }],
   [HapticScene.SELECTION_CHANGED, {
     scene: HapticScene.SELECTION_CHANGED,
     effectId: 'haptic.effect.clock_timer',
-    intensity: 35, usage: 'touch',
+    intensity: 35, usage: HapticUsage.Touch,
     minIntervalMs: 80, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 20, intensityMedium: 35, intensityHeavy: 55,
   }],
   [HapticScene.SLIDER_DETENT, {
     scene: HapticScene.SLIDER_DETENT,
     effectId: 'haptic.effect.clock_timer',
-    intensity: 40, usage: 'touch',
+    intensity: 40, usage: HapticUsage.Touch,
     minIntervalMs: 80, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 25, intensityMedium: 40, intensityHeavy: 60,
   }],
   [HapticScene.SCROLL_TICK, {
     scene: HapticScene.SCROLL_TICK,
     effectId: 'haptic.effect.clock_timer',
-    intensity: 25, usage: 'touch',
+    intensity: 25, usage: HapticUsage.Touch,
     minIntervalMs: 120, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 15, intensityMedium: 25, intensityHeavy: 40,
   }],
   [HapticScene.GESTURE_END, {
     scene: HapticScene.GESTURE_END,
     effectId: 'haptic.effect.soft',
-    intensity: 30, usage: 'touch',
+    intensity: 30, usage: HapticUsage.Touch,
     minIntervalMs: 200, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 20, intensityMedium: 30, intensityHeavy: 50,
   }],
   [HapticScene.TEXT_HANDLE_MOVE, {
     scene: HapticScene.TEXT_HANDLE_MOVE,
     effectId: 'haptic.effect.clock_timer',
-    intensity: 20, usage: 'touch',
+    intensity: 20, usage: HapticUsage.Touch,
     minIntervalMs: 80, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 12, intensityMedium: 20, intensityHeavy: 35,
   }],
   [HapticScene.VALUE_INCREASE, {
     scene: HapticScene.VALUE_INCREASE,
     effectId: 'haptic.effect.clock_timer',
-    intensity: 25, usage: 'touch',
+    intensity: 25, usage: HapticUsage.Touch,
     minIntervalMs: 80, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 15, intensityMedium: 25, intensityHeavy: 40,
   }],
   [HapticScene.VALUE_DECREASE, {
     scene: HapticScene.VALUE_DECREASE,
     effectId: 'haptic.effect.clock_timer',
-    intensity: 25, usage: 'touch',
+    intensity: 25, usage: HapticUsage.Touch,
     minIntervalMs: 80, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 15, intensityMedium: 25, intensityHeavy: 40,
   }],
@@ -177,35 +182,35 @@ const DEFAULT_POLICIES: [HapticScene, HapticPolicy][] = [
   [HapticScene.SUBMIT_SUCCESS, {
     scene: HapticScene.SUBMIT_SUCCESS,
     effectId: 'haptic.effect.notice_success',
-    intensity: 60, usage: 'physicalFeedback',
+    intensity: 60, usage: HapticUsage.PhysicalFeedback,
     minIntervalMs: 400, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 40, intensityMedium: 60, intensityHeavy: 80,
   }],
   [HapticScene.DRAG_REORDER, {
     scene: HapticScene.DRAG_REORDER,
     effectId: 'haptic.effect.clock_timer',
-    intensity: 40, usage: 'touch',
+    intensity: 40, usage: HapticUsage.Touch,
     minIntervalMs: 120, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 20, intensityMedium: 40, intensityHeavy: 60,
   }],
   [HapticScene.ENTER_EDIT_MODE, {
     scene: HapticScene.ENTER_EDIT_MODE,
     effectId: 'haptic.effect.soft',
-    intensity: 45, usage: 'touch',
+    intensity: 45, usage: HapticUsage.Touch,
     minIntervalMs: 200, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 30, intensityMedium: 45, intensityHeavy: 65,
   }],
   [HapticScene.PULL_TO_REFRESH, {
     scene: HapticScene.PULL_TO_REFRESH,
     effectId: 'haptic.effect.notice_success',
-    intensity: 55, usage: 'physicalFeedback',
+    intensity: 55, usage: HapticUsage.PhysicalFeedback,
     minIntervalMs: 500, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 35, intensityMedium: 55, intensityHeavy: 75,
   }],
   [HapticScene.CONTEXT_CLICK, {
     scene: HapticScene.CONTEXT_CLICK,
     effectId: 'haptic.effect.soft',
-    intensity: 45, usage: 'touch',
+    intensity: 45, usage: HapticUsage.Touch,
     minIntervalMs: 300, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 30, intensityMedium: 45, intensityHeavy: 65,
   }],
@@ -214,35 +219,35 @@ const DEFAULT_POLICIES: [HapticScene, HapticPolicy][] = [
   [HapticScene.DANGER_CONFIRM, {
     scene: HapticScene.DANGER_CONFIRM,
     effectId: 'haptic.effect.notice_warning',
-    intensity: 80, usage: 'physicalFeedback',
+    intensity: 80, usage: HapticUsage.PhysicalFeedback,
     minIntervalMs: 800, allowWhenMuted: false, allowInPowerSave: true,
     intensityLight: 60, intensityMedium: 80, intensityHeavy: 100,
   }],
   [HapticScene.SUBMIT_FAILED, {
     scene: HapticScene.SUBMIT_FAILED,
     effectId: 'haptic.effect.notice_failure',
-    intensity: 75, usage: 'physicalFeedback',
+    intensity: 75, usage: HapticUsage.PhysicalFeedback,
     minIntervalMs: 600, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 55, intensityMedium: 75, intensityHeavy: 95,
   }],
   [HapticScene.GESTURE_BOUNDARY, {
     scene: HapticScene.GESTURE_BOUNDARY,
     effectId: 'haptic.effect.hard',
-    intensity: 65, usage: 'touch',
+    intensity: 65, usage: HapticUsage.Touch,
     minIntervalMs: 300, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 40, intensityMedium: 65, intensityHeavy: 85,
   }],
   [HapticScene.LONG_PRESS_RECOGNIZED, {
     scene: HapticScene.LONG_PRESS_RECOGNIZED,
     effectId: 'haptic.effect.hard',
-    intensity: 70, usage: 'touch',
+    intensity: 70, usage: HapticUsage.Touch,
     minIntervalMs: 500, allowWhenMuted: true, allowInPowerSave: true,
     intensityLight: 50, intensityMedium: 70, intensityHeavy: 90,
   }],
   [HapticScene.ERROR_ALERT, {
     scene: HapticScene.ERROR_ALERT,
     effectId: 'haptic.effect.notice_failure',
-    intensity: 85, usage: 'physicalFeedback',
+    intensity: 85, usage: HapticUsage.PhysicalFeedback,
     minIntervalMs: 800, allowWhenMuted: false, allowInPowerSave: true,
     intensityLight: 65, intensityMedium: 85, intensityHeavy: 100,
   }],

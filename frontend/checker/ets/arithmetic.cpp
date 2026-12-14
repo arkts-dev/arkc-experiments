@@ -80,21 +80,21 @@ static void LogOperatorCannotBeApplied(Checker *checker, lexer::TokenType op, Ty
     checker->LogError(diagnostic::BINOP_INVALID_TYPE, {TokenToString(op), typeL, typeR}, pos);
 }
 
-static inline void RepairTypeErrorsInOperands(Checker *checker, Type **left, Type **right)
+static inline void RepairTypeErrorsInOperands(Type **left, Type **right)
 {
     if (IsTypeError(*left)) {
-        *left = checker->WidenStringLiterals(*right);
+        *left = *right;
     }
     if (IsTypeError(*right)) {
-        *right = checker->WidenStringLiterals(*left);
+        *right = *left;
     }
 }
 
-static inline BinaryArithmOperands RepairTypeErrorsInOperands(Checker *checker, BinaryArithmOperands const &ops)
+static inline BinaryArithmOperands RepairTypeErrorsInOperands(BinaryArithmOperands const &ops)
 {
     BinaryArithmOperands res = ops;
-    RepairTypeErrorsInOperands(checker, &res.typeL, &res.typeR);
-    RepairTypeErrorsInOperands(checker, &res.reducedL, &res.reducedR);
+    RepairTypeErrorsInOperands(&res.typeL, &res.typeR);
+    RepairTypeErrorsInOperands(&res.reducedL, &res.reducedR);
     return res;
 }
 
@@ -395,8 +395,8 @@ static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext op, Nu
         RepairTypeErrorWithDefault(&op.unboxedL, checker->GlobalIntType());
         RepairTypeErrorWithDefault(&op.unboxedR, checker->GlobalIntType());
     } else {
-        RepairTypeErrorsInOperands(checker, &op.leftType, &op.rightType);
-        RepairTypeErrorsInOperands(checker, &op.unboxedL, &op.unboxedR);
+        RepairTypeErrorsInOperands(&op.leftType, &op.rightType);
+        RepairTypeErrorsInOperands(&op.unboxedL, &op.unboxedR);
         ERROR_TYPE_CHECK(checker, op.leftType, return checker->GlobalTypeError());
     }
     if (kind == NumericOperatorKind::SHIFT || kind == NumericOperatorKind::BITWISE) {
@@ -409,7 +409,7 @@ static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext op, Nu
                 checker->LogError(diagnostic::OP_NONNUMERIC, {}, op.pos);
                 return checker->GlobalTypeError();
             }
-            return checker->HandleStringConcatenation(op.leftType, op.rightType);
+            return checker->GlobalBuiltinStringType();
         }
         if (!CheckBinaryPlusMultDivOperandsForUnionType(checker, op.leftType, op.rightType, op.left, op.right)) {
             return checker->GlobalTypeError();
@@ -464,10 +464,10 @@ static Type *GetLogicalResult(Checker *checker, Type *leftValue, Type *rightValu
 {
     auto *leftType = leftValue;
     auto *rightType = rightValue;
-    RepairTypeErrorsInOperands(checker, &leftType, &rightType);
+    RepairTypeErrorsInOperands(&leftType, &rightType);
     ERROR_TYPE_CHECK(checker, leftType, return checker->GlobalTypeError());
     if (takeRight == true) {
-        return rightType->IsUnionType() ? checker->WidenStringLiterals(rightType) : rightType;
+        return rightType;
     }
     // Logical selection preserves values. In particular a Double literal must
     // not acquire the other operand's Int/Long type (or change its truth value).
@@ -583,8 +583,8 @@ static bool CharRelationalOperandIsValid(Checker *checker, Type *leftType, Type 
 static bool CheckCharRelationalError(Checker *checker, Type *leftType, Type *rightType, const RelationalContext &ctx)
 {
     if (!CharRelationalOperandIsValid(checker, leftType, rightType)) {
-        LogOperatorCannotBeApplied(checker, ctx.op, checker->WidenStringLiterals(leftType),
-                                   checker->WidenStringLiterals(rightType), ctx.pos);
+        LogOperatorCannotBeApplied(checker, ctx.op, leftType,
+                                   rightType, ctx.pos);
         return true;
     }
     return false;
@@ -597,8 +597,8 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorLessGreater(Checker *checke
                                                                  checker::Type *leftType, checker::Type *rightType,
                                                                  Type *unboxedL, Type *unboxedR)
 {
-    RepairTypeErrorsInOperands(checker, &leftType, &rightType);
-    RepairTypeErrorsInOperands(checker, &unboxedL, &unboxedR);
+    RepairTypeErrorsInOperands(&leftType, &rightType);
+    RepairTypeErrorsInOperands(&unboxedL, &unboxedR);
     ERROR_TYPE_CHECK(checker, leftType,
                      return std::make_tuple(checker->GlobalBooleanBuiltinType(), checker->GlobalTypeError()));
 
@@ -650,7 +650,7 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorLessGreater(Checker *checke
 static std::tuple<Type *, Type *> CheckBinaryOperatorInstanceOf(Checker *checker, const ir::Expression *right,
                                                                 Type *leftType, Type *rightType, lexer::SourcePosition)
 {
-    RepairTypeErrorsInOperands(checker, &leftType, &rightType);
+    RepairTypeErrorsInOperands(&leftType, &rightType);
     ERROR_TYPE_CHECK(checker, leftType,
                      return std::make_tuple(checker->GlobalBooleanBuiltinType(), checker->GlobalTypeError()));
 
@@ -743,7 +743,7 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(Checker *checker,
     // completed types must not replay operand completion or flow transfers.
     BinaryArithmOperands ops {op.expr->AsBinaryExpression(), op.leftType, op.rightType,
                               checker->MaybeUnboxType(op.leftType), checker->MaybeUnboxType(op.rightType)};
-    BinaryArithmOperands opsRepaired = RepairTypeErrorsInOperands(checker, ops);
+    BinaryArithmOperands opsRepaired = RepairTypeErrorsInOperands(ops);
 
     switch (op.operationType) {
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
@@ -789,12 +789,6 @@ static std::tuple<Type *, Type *> CheckArithmeticOperations(Checker *checker, Bi
 {
     if (op.operationType == lexer::TokenType::KEYW_INSTANCEOF) {
         return CheckBinaryOperatorInstanceOf(checker, op.right, op.leftType, op.rightType, op.pos);
-    }
-    if (op.leftType->IsUnionType()) {
-        op.leftType = checker->WidenStringLiterals(op.leftType);
-    }
-    if (op.rightType->IsUnionType()) {
-        op.rightType = checker->WidenStringLiterals(op.rightType);
     }
     CheckEnumComparison(checker, op.expr, op.operationType, op.left->TsType(), op.right->TsType());
 

@@ -62,33 +62,33 @@ function testDisplayNamesCreation(): void {
 }
 
 class DisplayNamesOptionsBuilder {
-    public type?: 'language' | 'region' | 'script' | 'currency';
-    public style?: 'long' | 'short';
-    public languageDisplay?: 'standard' | 'dialect';
-    public fallback?: 'code' | 'none';
-    public localeMatcher?: 'lookup' | 'best fit';
+    public type?: string | string | string | string;
+    public style?: string | string;
+    public languageDisplay?: string | string;
+    public fallback?: string | string;
+    public localeMatcher?: string | string;
 
-    public with_type(type: 'language' | 'region' | 'script' | 'currency'): DisplayNamesOptionsBuilder {
+    public with_type(type: string): DisplayNamesOptionsBuilder {
         this.type = type;
         return this;
     }
 
-    public with_style(style: 'long' | 'short'): DisplayNamesOptionsBuilder {
+    public with_style(style: string): DisplayNamesOptionsBuilder {
         this.style = style;
         return this;
     }
 
-    public with_language_display(languageDisplay: 'standard' | 'dialect'): DisplayNamesOptionsBuilder {
+    public with_language_display(languageDisplay: string): DisplayNamesOptionsBuilder {
         this.languageDisplay = languageDisplay;
         return this;
     }
 
-    public with_fallback(fallback: 'code' | 'none'): DisplayNamesOptionsBuilder {
+    public with_fallback(fallback: string): DisplayNamesOptionsBuilder {
         this.fallback = fallback;
         return this;
     }
 
-    public with_locale_matcher(localeMatcher: 'lookup' | 'best fit'): DisplayNamesOptionsBuilder {
+    public with_locale_matcher(localeMatcher: string): DisplayNamesOptionsBuilder {
         this.localeMatcher = localeMatcher;
         return this;
     }

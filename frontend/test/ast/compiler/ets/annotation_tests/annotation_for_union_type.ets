@@ -17,7 +17,7 @@
 @interface Anno{}
 
 //  // @Message for 'Int' and @Anno2 for 'String'
-let unionType1: @Anno() @Anno() Int | @Anno() @Anno 'String'
+let unionType1: @Anno() @Anno() Int | @Anno() @Anno string
 
 // @Message for 'Int | String' and @Anno2 for 'String'
 let unionType2: @Anno() @Anno() (Int | @Anno @Anno String)

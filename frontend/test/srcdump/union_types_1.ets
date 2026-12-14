@@ -15,4 +15,4 @@
 
 let arr5: (string|boolean|int)[] = [1, 2, 3]
 new undefined(1, "123")
-new ("1" | Object)
+new (string | Object)

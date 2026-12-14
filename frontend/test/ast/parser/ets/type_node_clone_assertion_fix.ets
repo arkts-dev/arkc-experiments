@@ -19,12 +19,12 @@
 
 // This specific pattern triggered the assertion failure because TypeNode::Clone()
 // was returning 'this' instead of creating a proper clone when TsType() was nullptr
-type MyMap<K extends "n"> = {
+type MyMap<K extends string> = {
     kind: K
 };
 
 type RecordMap = { n: number };
 
 // Expected compilation errors for unsupported TypeScript features in ETS:
-/* @@? 22:29 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 22:32 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
 /* @@? 26:18 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */

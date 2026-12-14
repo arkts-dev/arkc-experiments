@@ -14,10 +14,10 @@
  */
 
 class Item { read(): int { return 7; } }
-function read(record: Record<"yes", Item>): int {
+function read(record: Record<string, Item>): int {
     return record["yes"].read();
 }
-function readMethod(record: Record<"yes", Item>): int {
+function readMethod(record: Record<string, Item>): int {
     const lookup = record.$_get;
     return lookup("yes").read();
 }

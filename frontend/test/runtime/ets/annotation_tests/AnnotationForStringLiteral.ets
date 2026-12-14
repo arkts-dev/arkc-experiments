@@ -28,6 +28,6 @@
 }
 
 // annotations for string literal
-let sl: @Message @Anno1() @Anno2() "123"
+let sl: @Message @Anno1() @Anno2() string
 
 function main(){}

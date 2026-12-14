@@ -128,7 +128,7 @@ function classAlias(value: Base | undefined): int {
     if (other instanceof Child) { return value.read(); }
     return 0;
 }
-function stringAlias(value: string | undefined): "yes" | undefined {
+function stringAlias(value: string | undefined): string | undefined {
     const other = value;
     if (other == "yes") { return value; }
     return undefined;

@@ -13,16 +13,16 @@
  * limitations under the License.
  */
 
-function match(left: "a" | "b", right: "b" | "c"): "b" | undefined {
+function match(left: string, right: string): string | undefined {
     if (left === right) {
-        const common: "b" = right;
+        const common: string = right;
         arktest.assertEQ(left, common);
         return left;
     }
     return undefined;
 }
 
-function byElimination<T extends "a" | "b">(value: T | null, marker: "a" | "b"): "b" | undefined {
+function byElimination<T extends string>(value: T | null, marker: string): string | undefined {
     if (value !== marker || marker === "a") { return undefined; }
     return value;
 }
@@ -30,6 +30,6 @@ function byElimination<T extends "a" | "b">(value: T | null, marker: "a" | "b"):
 function main() {
     arktest.assertEQ(match("b", "b"), "b");
     arktest.assertTrue(match("a", "c") === undefined);
-    arktest.assertEQ(byElimination<"a" | "b">("b", "b"), "b");
-    arktest.assertTrue(byElimination<"a" | "b">(null, "a") === undefined);
+    arktest.assertEQ(byElimination<string>("b", "b"), "b");
+    arktest.assertTrue(byElimination<string>(null, "a") === undefined);
 }

@@ -61,7 +61,7 @@ function unreachableCatchStillChecked() {
 /* @@@ overwritten Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ conversion Error Semantic error ESE0091: Type 'Object|undefined' is not compatible with the enclosing method's return type 'Object' */
 
-/* @@@ diagnostic Error Semantic error ESE0318: Type '"wrong"' cannot be assigned to type 'Int' */
+/* @@@ diagnostic Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int' */
 
 function capturedReplacement(value: Item | undefined, candidate: Item, error: Error): int {
     const replace = () => { value = undefined; };

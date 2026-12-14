@@ -198,7 +198,6 @@ all_types_supported = [
     "BigintType",
     "BooleanLiteralType",
     "NumberLiteralType",
-    "StringLiteralType",
     "EnumType",
     "EnumLiteralType",
     "TypeParameter",

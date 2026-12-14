@@ -692,16 +692,12 @@ ir::TemplateLiteral *Parser::ParseTemplateLiteral()
 {
     lexer::SourcePosition startLoc = lexer_->GetToken().Start();
 
-    auto startPos = lexer_->Save();
-    auto multilineStr = Lexer()->ScanMultilineString();
-    lexer_->Rewind(startPos);
-
     ArenaVector<ir::TemplateElement *> quasis(Allocator()->Adapter());
     ArenaVector<ir::Expression *> expressions(Allocator()->Adapter());
 
     while (true) {
         lexer_->ResetTokenEnd();
-        startPos = lexer_->Save();
+        auto startPos = lexer_->Save();
         lexer_->ScanString<lexer::LEX_CHAR_BACK_TICK>();
         const util::StringView cooked = lexer_->GetToken().String();
         lexer_->Rewind(startPos);
@@ -734,7 +730,7 @@ ir::TemplateLiteral *Parser::ParseTemplateLiteral()
         expressions.push_back(expression);
     }
 
-    auto *templateNode = AllocNode<ir::TemplateLiteral>(std::move(quasis), std::move(expressions), multilineStr);
+    auto *templateNode = AllocNode<ir::TemplateLiteral>(std::move(quasis), std::move(expressions));
     ES2PANDA_ASSERT(templateNode != nullptr);
     templateNode->SetRange({startLoc, lexer_->GetToken().End()});
 

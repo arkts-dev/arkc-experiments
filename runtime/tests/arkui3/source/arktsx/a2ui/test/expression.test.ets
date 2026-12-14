@@ -16,7 +16,10 @@
 import { Assert } from "@koalaui/harness"
 import { Lexer, TokenType } from "../lib/expression/lexer"
 import { Parser as ExprParser, ExprKind } from "../lib/expression/parser"
+import { Catalog } from "../lib/catalog/catalog"
 import { Evaluator, Value, EvalResult, VariableResolver } from "../lib/expression/evaluator"
+import { ColorMode, SurfaceState } from "../lib/state"
+import { Expression } from "../lib/types"
 
 // ───── Test Resolver ──────────────────────────────────────────────
 
@@ -459,6 +462,12 @@ export function testGenuiColorMode(): void {
     result = _eval("'Invalid = ' + $__colorMode.value")
     Assert.isFalse(result.success)
 
+    const state = new SurfaceState()
+    const mode = new Expression("{{ $__colorMode }}", "$__colorMode")
+    Assert.equal(state.resolveExpression(mode), "light")
+    state.setColorMode(ColorMode.Dark)
+    Assert.equal(state.resolveExpression(mode), "dark")
+
     console.log("[TEST] GenUI: $__colorMode passed")
 }
 
@@ -654,7 +663,15 @@ export function testGroupedExpressions(): void {
 
 // ───── Entry point ────────────────────────────────────────────────
 
+function testCatalogPayload(): void {
+    const standard = Catalog.basic()
+    const extended = Catalog.extended()
+    Assert.equal(standard.toJson().tryGetElement("type")!.asString(), "standard")
+    Assert.equal(extended.toJson().tryGetElement("type")!.asString(), "extended")
+}
+
 export function main(): void {
+    testCatalogPayload()
     testExpressionLexer()
     testExpressionParser()
     testExpressionEvaluator()

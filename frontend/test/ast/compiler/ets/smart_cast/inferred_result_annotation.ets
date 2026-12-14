@@ -13,11 +13,6 @@
  * limitations under the License.
  */
 
-function /* @@ reader */makeReader(s: string) {
-    if (s === "stop") { throw new Error(); }
-    return () => s;
-}
-
 interface A { a(): int }
 interface B { b(): int }
 class Evidence<T> {
@@ -33,5 +28,4 @@ function /* @@ intersection */wrapBoth(x: Object) {
     throw new Error();
 }
 
-/* @@@ reader Error Semantic error ESE547006: Add a return type annotation. The inferred type '(() => (String - "stop"))' cannot be written in source. */
 /* @@@ intersection Error Semantic error ESE547006: Add a return type annotation. The inferred type 'Evidence<(A & B)>' cannot be written in source. */

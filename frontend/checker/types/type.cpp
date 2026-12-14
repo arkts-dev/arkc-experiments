@@ -37,7 +37,7 @@ bool Type::IsReadonlyArrayType() const
 
 bool Type::IsStringType() const
 {
-    return IsObjectType() && AsObjectType()->HasObjectFlag(ObjectFlags::STRING);
+    return IsObjectType() && AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_STRING);
 }
 
 bool Type::IsBoxedCharType() const

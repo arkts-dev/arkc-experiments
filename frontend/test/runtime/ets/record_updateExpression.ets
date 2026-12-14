@@ -15,7 +15,7 @@
 
 function main() {
     let idx: number = 0
-    let r: Record<"1"|"2"|"3", number> = {
+    let r: Record<string, number> = {
         "1": (idx += 1),
         "2": idx++,
         "3": ++idx,

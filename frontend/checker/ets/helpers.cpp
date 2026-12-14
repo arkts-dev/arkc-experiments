@@ -31,7 +31,6 @@
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/resizableArrayType.h"
-#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
@@ -720,59 +719,6 @@ static void CheckEnumType(Checker *checker, ir::Expression *init, checker::Type 
     }
 }
 
-static bool IsOmitConstInit(ir::ModifierFlags const flags)
-{
-    return ((flags & ir::ModifierFlags::CONST) != 0) ||
-           (((flags & ir::ModifierFlags::READONLY) != 0) && ((flags & ir::ModifierFlags::STATIC) != 0));
-}
-
-static bool IsStringLiteral(Type const *type)
-{
-    bool const isLiteral = type->IsStringLiteralType();
-    ES2PANDA_ASSERT(!isLiteral || type->IsStringType());
-    return isLiteral;
-}
-
-template <typename Predicate>
-static Type *WidenStrings(Checker *checker, Type *type, Predicate const &widen)
-{
-    ES2PANDA_ASSERT(type != nullptr);
-    if (!type->IsUnionType()) {
-        return widen(type) ? checker->GlobalBuiltinStringType() : type;
-    }
-    auto const &parts = type->AsUnionType()->ConstituentTypes();
-    auto first = std::find_if(parts.begin(), parts.end(), widen);
-    if (first == parts.end()) {
-        return type;
-    }
-    std::vector<Type *> result(parts.begin(), first);
-    result.reserve(parts.size());
-    for (auto it = first; it != parts.end(); ++it) {
-        result.push_back(widen(*it) ? checker->GlobalBuiltinStringType() : *it);
-    }
-    return CreateUnionType(checker, std::move(result));
-}
-
-Type *Checker::WidenStringLiterals(Type *type)
-{
-    return WidenStrings(this, type, IsStringLiteral);
-}
-
-static Type *InferMutableVariableType(Checker *checker, ir::Expression *init, Type *type)
-{
-    return WidenStrings(checker, WidenFreshStringLiterals(checker, init, type), [checker](Type const *part) {
-        // Excluding literal spellings from String describes the value read here.
-        // Another string can be stored in this variable. Keep its initializer's
-        // exact type for flow checking until a subsequent assignment reaches it.
-        if (!part->IsDifferenceType() || part->AsDifferenceType()->Minuend() != checker->GlobalBuiltinStringType()) {
-            return false;
-        }
-        auto const *excluded = part->AsDifferenceType()->Subtrahend();
-        return IsStringLiteral(excluded) ||
-               (excluded->IsUnionType() && excluded->AsUnionType()->AllOfConstituentTypes(IsStringLiteral));
-    });
-}
-
 static void CheckRecordSpreadElement(ir::SpreadElement *spreadElement, ArenaVector<checker::Type *> &typeArguments,
                                      Checker *checker, const lexer::SourcePosition &start)
 {
@@ -919,7 +865,7 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
     } else {
         CheckEnumType(this, init, initType, ident->Name());
 
-        bindingVar->SetTsType(IsOmitConstInit(flags) ? initType : InferMutableVariableType(this, init, initType));
+        bindingVar->SetTsType(initType);
     }
 
     return FixOptionalVariableType(bindingVar, flags);
@@ -1292,10 +1238,10 @@ Type const *Checker::GetElementTypeOfArray(Type const *type) const
 Type *Checker::NormalizeSpreadType(Type *type)
 {
     while (type != nullptr && type->IsTypeAliasType()) {
-        type = WidenStringLiterals(type->AsTypeAliasType()->GetTargetType());
+        type = type->AsTypeAliasType()->GetTargetType();
     }
 
-    return type == nullptr ? GlobalTypeError() : WidenStringLiterals(type);
+    return type == nullptr ? GlobalTypeError() : type;
 }
 
 static PropertySearchFlags BuildIteratorMethodSearchFlags(ObjectType *sourceType)
@@ -1639,21 +1585,7 @@ Type *Checker::GetElementTypeOfSpreadType(Type *type, ir::Expression const *use)
     }
 
     auto *const unionType = checker::CreateUnionType(this, std::move(elementTypes));
-    return WidenStringLiterals(GetNormalizedType(unionType));
-}
-
-Type *Checker::HandleStringConcatenation(Type *leftType, Type *rightType)
-{
-    ES2PANDA_ASSERT(leftType->IsStringType() || rightType->IsStringType());
-
-    // Only genuine string literal types encode a value. A numeric or boolean
-    // expression's type cannot prove its value, even if its operands are literals.
-    if (!leftType->IsStringLiteralType() || !rightType->IsStringLiteralType()) {
-        return GlobalBuiltinStringType();
-    }
-    util::UString concatenated(leftType->AsStringType()->GetValue(), Allocator());
-    concatenated.Append(rightType->AsStringType()->GetValue());
-    return CreateStringLiteralType(concatenated.View());
+    return GetNormalizedType(unionType);
 }
 
 checker::MethodType *Checker::FindFunctionInVectorGivenByName(util::StringView name,

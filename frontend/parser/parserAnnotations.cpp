@@ -23,7 +23,6 @@
 #include "ir/ets/functionType.h"
 #include "ir/ets/module.h"
 #include "ir/ets/nullishTypes.h"
-#include "ir/ets/stringLiteralType.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
@@ -400,9 +399,6 @@ void Parser::ApplyAnnotationsToSpecificNodeType(ir::AstNode *node, ArenaVector<i
             break;
         case ir::AstNodeType::FUNCTION_TYPE:
             node->AsFunctionType()->SetAnnotations(std::move(annotations));
-            break;
-        case ir::AstNodeType::STRING_LITERAL_TYPE:
-            node->AsStringLiteralType()->SetAnnotations(std::move(annotations));
             break;
         case ir::AstNodeType::NULL_TYPE:
             node->AsNullType()->SetAnnotations(std::move(annotations));

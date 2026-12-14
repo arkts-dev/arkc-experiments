@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-type MyMap<K extends "n"> = {
+type MyMap<K extends string> = {
     kind: K
 };
 
 type RecordMap = { n: number };
 
-let myMap: MyMap<"n"> = { kind: "n" };
+let myMap: MyMap<string> = { kind: "n" };
 
 
-/* @@? 16:29 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 16:32 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
 /* @@? 20:18 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */

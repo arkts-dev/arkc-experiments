@@ -17,10 +17,10 @@ class InferenceHolder<out T> {
     readonly value: T;
     constructor(value: T) { this.value = value; }
 }
-type Choices = InferenceHolder<"value0"> | InferenceHolder<"value1"> | InferenceHolder<"value2"> | InferenceHolder<"value3"> | InferenceHolder<"value4"> | InferenceHolder<"value5"> | InferenceHolder<"value6"> | InferenceHolder<"value7"> | InferenceHolder<"value8"> | InferenceHolder<"value9"> | InferenceHolder<"value10"> | InferenceHolder<"value11"> | InferenceHolder<"value12"> | InferenceHolder<"value13"> | InferenceHolder<"value14"> | InferenceHolder<"value15">;
+type Choices = InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string> | InferenceHolder<string>;
 function inspect<T>(value: InferenceHolder<T> | T): T | undefined { return undefined; }
 function read(value: Choices): string | undefined { return inspect(value); }
 function main(): void {
-    arktest.assertEQ(read(new InferenceHolder<"value0">("value0")), undefined);
-    arktest.assertEQ(read(new InferenceHolder<"value15">("value15")), undefined);
+    arktest.assertEQ(read(new InferenceHolder<string>("value0")), undefined);
+    arktest.assertEQ(read(new InferenceHolder<string>("value15")), undefined);
 }

@@ -25,7 +25,6 @@
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
-#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
@@ -626,11 +625,6 @@ bool TypeRelation::CheckIdentity(Type const *first, Type const *second)
         return second->IsArrowType() &&
                CheckFunctionIdentity(first->AsArrowType()->ArrowSignature(), second->AsArrowType()->ArrowSignature());
     }
-    if (first->IsStringType()) {
-        return second->IsStringType() && first->IsStringLiteralType() == second->IsStringLiteralType() &&
-               (!first->IsStringLiteralType() ||
-                first->AsStringType()->GetValue() == second->AsStringType()->GetValue());
-    }
     if (first->IsBigIntType())
         return second->IsBigIntType();
     if (first->IsObjectType()) {
@@ -933,12 +927,6 @@ bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
             }
         }
         return true;
-    }
-    if (super->IsStringType() && !super->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_STRING)) {
-        return !super->IsStringLiteralType() && IsSubtypeOf(sub, checker_->GlobalBuiltinStringType());
-    }
-    if (sub->IsStringType() && !sub->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_STRING)) {
-        return !super->IsStringLiteralType() && IsSubtypeOf(checker_->GlobalBuiltinStringType(), super);
     }
     // Arrows describe one source call shape. Nominal FunctionN/FunctionRN
     // interfaces describe independent named invocation methods; an implementation

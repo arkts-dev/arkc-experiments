@@ -18,7 +18,7 @@ function choose(): boolean {
     effects++;
     return effects == 1;
 }
-function stringPart(): "a" {
+function stringPart(): string {
     effects++;
     return "a";
 }
@@ -33,7 +33,7 @@ function main(): void {
     arktest.assertEQ(effects, 2);
     arktest.assertEQ("prefix" + (choose() ? c'a' : c'b'), "prefixb");
     arktest.assertEQ(effects, 3);
-    let literal: "ab" = stringPart() + "b";
+    let literal: string = stringPart() + "b";
     arktest.assertEQ(literal, "ab");
     arktest.assertEQ(effects, 4);
     let big: bigint = 123456789012345678901234567890n;

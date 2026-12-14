@@ -35,9 +35,9 @@ function main(){
 }
 
 /* @@? 31:5 Error Semantic error ESE0127: No matching call signature for foo111(...) */
-/* @@? 31:15 Error Semantic error ESE0227: Array element at index 0 with type '"abc"' is not compatible with the target array element type 'Double' */
-/* @@? 31:21 Error Semantic error ESE0227: Array element at index 1 with type '"abc"' is not compatible with the target array element type 'Double' */
+/* @@? 31:15 Error Semantic error ESE0227: Array element at index 0 with type 'String' is not compatible with the target array element type 'Double' */
+/* @@? 31:21 Error Semantic error ESE0227: Array element at index 1 with type 'String' is not compatible with the target array element type 'Double' */
 /* @@? 32:5 Error Semantic error ESE0127: No matching call signature for foo111(...) */
-/* @@? 32:15 Error Semantic error ESE0227: Array element at index 0 with type '"abc"' is not compatible with the target array element type 'Double' */
-/* @@? 32:21 Error Semantic error ESE0227: Array element at index 1 with type '"abc"' is not compatible with the target array element type 'Double' */
+/* @@? 32:15 Error Semantic error ESE0227: Array element at index 0 with type 'String' is not compatible with the target array element type 'Double' */
+/* @@? 32:21 Error Semantic error ESE0227: Array element at index 1 with type 'String' is not compatible with the target array element type 'Double' */
 /* @@? 32:27 Error Semantic error ESE0227: Array element at index 2 with type 'Boolean' is not compatible with the target array element type 'Double' */

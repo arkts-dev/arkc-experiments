@@ -16,7 +16,7 @@
 final class First {}
 final class Second {}
 
-type Choice = "yes" | "no";
+type Choice = string;
 
 function text(x: string): Choice {
     const allowed = x === "yes" || x === "no";
@@ -62,9 +62,9 @@ function field(entry: Entry): Choice {
     throw new Error();
 }
 
-final class Yes { readonly key: "yes" = "yes"; }
-final class No { readonly key: "no" = "no"; }
-final class Other { readonly key: "other" = "other"; }
+final class Yes { readonly key: string = "yes"; }
+final class No { readonly key: string = "no"; }
+final class Other { readonly key: string = "other"; }
 
 function receiver(entry: Yes | No | Other): Yes | No {
     const allowed = entry instanceof Yes || entry instanceof No;
@@ -88,13 +88,13 @@ function main() {
     arktest.assertEQ(fromChoice("yes", "a"), "yes");
     arktest.assertEQ(field(new Entry("yes")), "yes");
     arktest.assertTrue(receiver(new No()) instanceof No);
-    arktest.assertEQ(replaced("yes", true), 2);
+    arktest.assertEQ(replaced("yes", true), 1);
     arktest.assertEQ(text("no"), "no");
     arktest.assertTrue(objects(new Second()) instanceof Second);
     arktest.assertEQ(mixed("value"), "value");
     arktest.assertEQ(mixed(undefined), undefined);
     arktest.assertEQ(mixed(3.0), undefined);
-    arktest.assertEQ(unknown("other", true), 2);
+    arktest.assertEQ(unknown("other", true), 1);
     arktest.assertEQ(split("yes", true), "yes");
     arktest.assertEQ(split("no", false), "no");
 }

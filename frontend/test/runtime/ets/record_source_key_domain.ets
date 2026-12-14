@@ -14,16 +14,16 @@
  */
 
 function main(): void {
-    let open: Record<string | "missing" | "kept", Int> = {
+    let open: Record<string, Int> = {
         "kept": 1,
         "arbitrary": 2,
     };
     arktest.assertEQ(open["kept"], 1);
     arktest.assertEQ(open["arbitrary"], 2);
     arktest.assertEQ(open["missing"], undefined);
-    let reversed: Record<"missing" | string, Int> = {};
+    let reversed: Record<string, Int> = {};
     arktest.assertEQ(reversed["missing"], undefined);
-    let finite: Record<"left" | "right", Int> = { "left": 3, "right": 4 };
+    let finite: Record<string, Int> = { "left": 3, "right": 4 };
     arktest.assertEQ(finite["left"], 3);
     arktest.assertEQ(finite["right"], 4);
 }

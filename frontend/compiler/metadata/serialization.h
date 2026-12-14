@@ -47,7 +47,6 @@ private:
     static Offset<> BuildTypeParameterType(FlatBufferBuilder &builder, const checker::TypeParameter *type);
     static Offset<> BuildRefType(FlatBufferBuilder &builder, const checker::ObjectType *type);
     static Offset<> BuildUnionType(FlatBufferBuilder &builder, const checker::UnionType *type);
-    static Offset<> BuildStringLiteralType(FlatBufferBuilder &builder, const checker::StringType *type);
     static std::pair<Metadata::Type, Offset<>> BuildType(FlatBufferBuilder &builder, const checker::Type *type);
     static Offset<Vector<Offset<Metadata::TypeParamDecl>>> BuildTypeParams(
         FlatBufferBuilder &builder, const ArenaVector<checker::Type *> &astTypeParams);

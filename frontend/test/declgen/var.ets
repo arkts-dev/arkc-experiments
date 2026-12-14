@@ -20,7 +20,7 @@ export let a: number[]
 export let t: [number, double]
 export let f: ()=>number
 export let u: number|string 
-export let l: "xyz"
+export let l: string
 export const b: float = 3.1
 export const c = 3.14
 export const d = "world"

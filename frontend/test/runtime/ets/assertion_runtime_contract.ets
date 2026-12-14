@@ -18,8 +18,6 @@ class AssertionRight {}
 function impossibleLiteral(): bigint { return "a" as bigint; }
 function impossibleClass(value: AssertionLeft): AssertionRight { return value as AssertionRight; }
 function impossibleUnion(value: Int | Boolean): Double | Float { return value as Double | Float; }
-function erasedLiteral(value: string): "yes" { return value as "yes"; }
-function erasedLiteralUnion(value: string): "yes" | "ok" { return value as "yes" | "ok"; }
 function sameString(value: string): string { return value as string; }
 function strictNullish(left: null, right: undefined): boolean { return left === right; }
 function unrelatedEquality(value: number | string, other: AssertionLeft): boolean { return value === other; }
@@ -27,9 +25,6 @@ function main(): void {
     arktest.expectThrow(() => { impossibleLiteral(); }, (error: Error) => error instanceof ClassCastError);
     arktest.expectThrow(() => { impossibleClass(new AssertionLeft()); }, (error: Error) => error instanceof ClassCastError);
     arktest.expectThrow(() => { impossibleUnion(1); }, (error: Error) => error instanceof ClassCastError);
-    // Literal restrictions are erased to String, not checked as string contents.
-    arktest.assertEQ(erasedLiteral("no"), "no");
-    arktest.assertEQ(erasedLiteralUnion("no"), "no");
     arktest.assertEQ(sameString("a"), "a");
     arktest.assertFalse("a" == "b");
     arktest.assertFalse(unrelatedEquality("5 px", new AssertionLeft()));

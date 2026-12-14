@@ -18,4 +18,4 @@ async function foo(): Promise<int> {
 }
 
 
-/* @@@ label Error Semantic error ESE0091: Type '"abc"' is not compatible with the enclosing method's return type 'Promise<Int>' */
+/* @@@ label Error Semantic error ESE0091: Type 'String' is not compatible with the enclosing method's return type 'Promise<Int>' */

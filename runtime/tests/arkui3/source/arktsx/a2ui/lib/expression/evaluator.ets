@@ -15,43 +15,51 @@
 
 import { Expr, ExprKind } from "./parser"
 
+export enum ValueKind {
+    NumberValue = "number",
+    StringValue = "string",
+    BooleanValue = "boolean",
+    StringList = "stringlist",
+    Null = "null",
+}
+
 /**
  * Tagged runtime value from expression evaluation.
  * Supports number, string, boolean, and null types.
  */
 export class Value {
     readonly value: number | string | boolean | string[]
-    readonly type: "number" | "string" | "boolean" | "stringlist" | "null"
+    readonly type: ValueKind
 
-    constructor(value: number | string | boolean | string[], type: "number" | "string" | "boolean" | "stringlist" | "null") {
+    constructor(value: number | string | boolean | string[], type: ValueKind) {
         this.value = value
         this.type = type
     }
 
-    static num(v: number): Value { return new Value(v, "number") }
-    static str(v: string): Value { return new Value(v, "string") }
-    static strList(v: string[]): Value { return new Value(v, "stringlist") }
-    static bool(v: boolean): Value { return new Value(v, "boolean") }
-    static nullVal(): Value { return new Value(true, "null") }
+    static num(v: number): Value { return new Value(v, ValueKind.NumberValue) }
+    static str(v: string): Value { return new Value(v, ValueKind.StringValue) }
+    static strList(v: string[]): Value { return new Value(v, ValueKind.StringList) }
+    static bool(v: boolean): Value { return new Value(v, ValueKind.BooleanValue) }
+    static nullVal(): Value { return new Value(true, ValueKind.Null) }
 
     isNull(): boolean {
-        return this.type === "null"
+        return this.type === ValueKind.Null
     }
 
     isString(): boolean {
-        return this.type === "string"
+        return this.type === ValueKind.StringValue
     }
 
     isStringList(): boolean {
-        return this.type === "stringlist"
+        return this.type === ValueKind.StringList
     }
 
     isNumber(): boolean {
-        return this.type === "number"
+        return this.type === ValueKind.NumberValue
     }
 
     isBool(): boolean {
-        return this.type === "boolean"
+        return this.type === ValueKind.BooleanValue
     }
 
     toString(): string {

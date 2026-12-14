@@ -18,6 +18,7 @@
 #include "ir/astNodeFlags.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
+#include "ir/brokenTypeNode.h"
 #include "ir/ets/module.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
@@ -357,11 +358,13 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const M
         case Metadata::Type_NONE:
         case Metadata::Type_Function:
         case Metadata::Type_Tuple:
-        case Metadata::Type_StringLiteral:
             ES2PANDA_ASSERT(false);  // Deserialization of types above is not supported yet
             break;
     }
-    return nullptr;
+    auto *program = ctx->parserProgram->Binder()->Program();
+    ctx->GetChecker()->LogError(diagnostic::INVALID_BINARY_METADATA, {program->SourceFilePath()},
+                                lexer::SourcePosition {program});
+    return ctx->AllocNode<ir::BrokenTypeNode>(allocator);
 }
 
 bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)

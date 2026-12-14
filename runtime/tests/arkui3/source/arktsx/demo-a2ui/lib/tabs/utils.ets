@@ -48,10 +48,14 @@ import {
     MutableState
 } from "arkui.incremental.runtime"
 
-type FormFactor = 'phone' | 'tablet' | 'foldable'
+enum FormFactor {
+    Phone = "phone",
+    Tablet = "tablet",
+    Foldable = "foldable",
+}
 
 @memo
-function FormFactorButton(formFactor: FormFactor, activeFormFactor: string, onSelect: () => void) {
+function FormFactorButton(formFactor: FormFactor, activeFormFactor: FormFactor, onSelect: () => void) {
     Container({
         color: activeFormFactor === formFactor
             ? AmbientTheme().colors.base.primary.withAlpha(60)
@@ -71,13 +75,13 @@ function FormFactorButton(formFactor: FormFactor, activeFormFactor: string, onSe
 
 @memo
 function FormFactorIcon(formFactor: FormFactor) {
-    if (formFactor === 'phone') {
+    if (formFactor === FormFactor.Phone) {
         ImageByPathSVG('M7 0C3.13 0 0 3.13 0 7V17C0 20.87 3.13 24 7 24C10.87 24 14 20.87 14 17V7C14 3.13 10.87 0 7 0ZM7 2C9.76 2 12 4.24 12 7V17C12 19.76 9.76 22 7 22C4.24 22 2 19.76 2 17V7C2 4.24 4.24 2 7 2ZM7 18C7.55 18 8 17.55 8 17C8 16.45 7.55 16 7 16C6.45 16 6 16.45 6 17C6 17.55 6.45 18 7 18Z', {
             foreground: AmbientTheme().colors.foreground.level2,
             width: 12,
             height: 20,
         })
-    } else if (formFactor === 'tablet') {
+    } else if (formFactor === FormFactor.Tablet) {
         ImageByPathSVG('M4 0C1.79 0 0 1.79 0 4V20C0 22.21 1.79 24 4 24H20C22.21 24 24 22.21 24 20V4C24 1.79 22.21 0 20 0H4ZM4 2H20C21.1 2 22 2.9 22 4V20C22 21.1 21.1 22 20 22H4C2.9 22 2 21.1 2 20V4C2 2.9 2.9 2 4 2ZM12 20C12.55 20 13 19.55 13 19C13 18.45 12.55 18 12 18C11.45 18 11 18.45 11 19C11 19.55 11.45 20 12 20Z', {
             foreground: AmbientTheme().colors.foreground.level2,
             width: 16,
@@ -95,23 +99,23 @@ function FormFactorIcon(formFactor: FormFactor) {
 
 @memo
 export function FormFactorSettings(frameSize: MutableState<Size>): void {
-    const activeFormFactor = rememberMutableState<FormFactor>('phone')
+    const activeFormFactor = rememberMutableState<FormFactor>(FormFactor.Phone)
     Row({
         contentGap: 4,
         contentAlignment: Alignment.Center,
         sizePolicy: SizePolicy.Wrapped,
         alignment: Alignment.EndTop
     }) {
-        FormFactorButton('phone', activeFormFactor.value, () => {
-            activeFormFactor.value = 'phone'
+        FormFactorButton(FormFactor.Phone, activeFormFactor.value, () => {
+            activeFormFactor.value = FormFactor.Phone
             frameSize.value = size(420, 906)
         })
-        FormFactorButton('foldable', activeFormFactor.value, () => {
-            activeFormFactor.value = 'foldable'
+        FormFactorButton(FormFactor.Foldable, activeFormFactor.value, () => {
+            activeFormFactor.value = FormFactor.Foldable
             frameSize.value = size(840, 906)
         })
-        FormFactorButton('tablet', activeFormFactor.value, () => {
-            activeFormFactor.value = 'tablet'
+        FormFactorButton(FormFactor.Tablet, activeFormFactor.value, () => {
+            activeFormFactor.value = FormFactor.Tablet
             frameSize.value = size(1100, 800) // actual: (1280, 800)
         })
     }

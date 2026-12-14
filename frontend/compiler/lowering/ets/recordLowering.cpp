@@ -17,7 +17,6 @@
 #include "checker/typePrinter.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
-#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
 #include "checker/types/globalTypesHolder.h"
@@ -197,28 +196,6 @@ static void CheckDuplicateKey(KeySetType &keySet, ir::ObjectExpression *expr, pu
     }
 }
 
-// LEGACY Record-literal initialization policy. This checks literal alternatives
-// in a materialized union, but does not supply a uniform total-key contract
-// (a singleton literal domain does not pass through this gate). Record.$_get
-// still returns V | undefined. No subtype, cast or lookup proof may rely on
-// this syntax-shaped diagnostic. Retire it with the wider Record initialization
-// policy; meanwhile its input must be the source key domain, not raw syntax.
-// In particular String | "required" is String: the redundant literal does not
-// introduce a required key. Normalization belongs to the relation query.
-static void CheckLegacyLiteralKeyCompleteness(KeySetType const &keySet, ir::ObjectExpression *expr,
-                                              public_lib::Context *ctx)
-{
-    auto const *keyType = ctx->GetChecker()->GetNormalizedType(expr->TsType()->AsObjectType()->TypeArguments().front());
-    if (!keyType->IsUnionType()) {
-        return;
-    }
-    for (auto &ct : keyType->AsUnionType()->ConstituentTypes()) {
-        if (ct->IsStringLiteralType() && !ContainsEquivalentKey(keySet, ct->AsStringType()->GetValue())) {
-            ctx->GetChecker()->LogError(diagnostic::OBJ_LIT_NOT_COVERING_UNION, {}, expr->Start());
-        }
-    }
-}
-
 static void CheckKeyType(checker::Checker *checker, checker::Type const *const keyType,
                          ir::ObjectExpression const *const expr, public_lib::Context *ctx)
 {
@@ -277,7 +254,6 @@ static ir::Expression *UpdateObjectExpression(ir::ObjectExpression *expr, public
 
     KeySetType keySet;
     CheckDuplicateKey(keySet, expr, ctx);
-    CheckLegacyLiteralKeyCompleteness(keySet, expr, ctx);
 
     auto *const scope = NearestScope(expr);
     checker::FlowScope flow(checker->Analyzer());

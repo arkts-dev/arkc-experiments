@@ -88,17 +88,13 @@ unsigned GetExplicitNullishMembers(GlobalTypeContext const &types, Type const *t
     return visit(visit, type);
 }
 
-// Distinct String singletons have no common value despite sharing one runtime
-// carrier. Two unrelated class declarations cannot have a common subclass. A final
+// Two unrelated class declarations cannot have a common subclass. A final
 // class can only satisfy interfaces already implemented by its declaration.
 // The VM links fixed and value arrays as final classes extending Object with
 // no interface table. Resizable Array uses its ordinary nominal hierarchy.
 // Generic arguments and access qualifiers cannot create new class ancestry.
 static bool HaveDisjointAtomicTypes(TypeRelation &relation, Type const *left, Type const *right)
 {
-    if (left != nullptr && right != nullptr && left->IsStringLiteralType() && right->IsStringLiteralType()) {
-        return left->AsStringType()->GetValue() != right->AsStringType()->GetValue();
-    }
     // A tuple is an instance of its TupleN class. Source tuple elements
     // constrain the fields, but cannot change that class's ancestry.
     if (left != nullptr && left->IsTupleType()) {

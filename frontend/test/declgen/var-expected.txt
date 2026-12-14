@@ -25,13 +25,13 @@ export let f: () => Double;
 
 export let u: Double|String;
 
-export let l: "xyz";
+export let l: String;
 
 export const b: float;
 
 export const c: double;
 
-export const d: "world";
+export const d: String;
 
 
 

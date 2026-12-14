@@ -22,5 +22,5 @@ enum InvalidInitTypeEnum {
 
 
 
-/* @@? 18:11 Error Semantic error ESE0127: No matching construct signature for enum15.InvalidInitTypeEnum(Int, a2b, "Green") */
+/* @@? 18:11 Error Semantic error ESE0127: No matching construct signature for enum15.InvalidInitTypeEnum(Int, a2b, String) */
 /* @@? 18:11 Error Semantic error ESE0143: Unresolved reference a2b */

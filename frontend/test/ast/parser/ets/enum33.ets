@@ -24,5 +24,5 @@ enum Enum: int {
 }
 
 /* @@? 17:9 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
-/* @@? 23:9 Error Semantic error ESE0127: No matching construct signature for enum33.Enum(Int, Long, "A") */
+/* @@? 23:9 Error Semantic error ESE0127: No matching construct signature for enum33.Enum(Int, Long, String) */
 /* @@? 23:9 Error Semantic error ESE0046: Type 'Long' is not compatible with type 'Int' at index 2 */

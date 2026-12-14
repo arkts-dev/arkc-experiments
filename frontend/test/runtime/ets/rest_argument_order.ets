@@ -38,7 +38,7 @@ function overwriteTuple(xs: [int]): int {
     return 3;
 }
 
-function append(xs: FixedArray<"yes">): FixedArray<"yes"> {
+function append(xs: FixedArray<string>): FixedArray<string> {
     return ["yes", ...xs];
 }
 

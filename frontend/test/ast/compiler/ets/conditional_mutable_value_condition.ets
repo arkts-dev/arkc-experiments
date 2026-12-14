@@ -28,5 +28,5 @@ baz()
 bar()
 
 
-/* @@? 20:12 Error Semantic error ESE0127: No matching indexing signature for $_get(Int|"") */
+/* @@? 20:12 Error Semantic error ESE0127: No matching indexing signature for $_get(Int|String) */
 /* @@? 20:16 Error Semantic error ESE0251: Cannot find index access method with the required signature. */

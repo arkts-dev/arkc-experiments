@@ -17,6 +17,7 @@ import { SurfaceManager, SurfaceServerActionCallback } from "./surfaceManager"
 import { SurfaceErrorCode } from "./errors"
 import { validateMessageEnvelope } from "./schema/schemaValidator"
 import { A2UIParser } from "./a2uiParser"
+import { ColorMode } from "./state"
 import { ServerAction } from "./types"
 
 export class SurfaceController {
@@ -45,7 +46,7 @@ export class SurfaceController {
     }
 
     /** Update the color mode for all surfaces. */
-    updateThemeMode(mode: "light" | "dark"): void {
+    updateThemeMode(mode: ColorMode): void {
         const mgr = this.manager
         if (mgr !== undefined) {
             mgr.updateThemeMode(mode)

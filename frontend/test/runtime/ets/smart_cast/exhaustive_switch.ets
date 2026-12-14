@@ -13,35 +13,35 @@
  * limitations under the License.
  */
 
-type Choice = "a" | "b";
+enum Choice { A = "a", B = "b" }
 
 function value(x: Choice): int {
     switch (x) {
-        case "a": return 1;
-        case "b": return 2;
+        case Choice.A: return 1;
+        case Choice.B: return 2;
     }
 }
 
 function identity<T extends Choice>(x: T): T {
     switch (x) {
-        case "a": return x;
-        case "b": return x;
+        case Choice.A: return x;
+        case Choice.B: return x;
     }
 }
 
 function initialized(x: Choice): Object {
     let result: Object;
     switch (x) {
-        case "a": result = new Object(); break;
-        case "b": result = new Object(); break;
+        case Choice.A: result = new Object(); break;
+        case Choice.B: result = new Object(); break;
     }
     return result;
 }
 
 function withDefault(x: Choice): int {
     switch (x) {
-        case "a": return 1;
-        case "b": return 2;
+        case Choice.A: return 1;
+        case Choice.B: return 2;
         default: return 3;
     }
 }
@@ -51,19 +51,11 @@ function open(x: string): int {
     return 3;
 }
 
-function extraCase(x: Choice): int {
-    switch (x) {
-        case "a": return 1;
-        case "b": return 2;
-        case "other": return 4;
-    }
-}
-
-function middleDefault(x: "a" | "b" | "c"): string {
+function middleDefault(x: string): string {
     switch (x) {
         case "b": return x;
         default:
-            const other: "c" = x;
+            const other: string = x;
             return other;
         case "a": return x;
     }
@@ -71,8 +63,8 @@ function middleDefault(x: "a" | "b" | "c"): string {
 
 function fallthrough(x: Choice): Choice {
     switch (x) {
-        case "a":
-        case "b": return x;
+        case Choice.A:
+        case Choice.B: return x;
     }
 }
 
@@ -88,23 +80,23 @@ function byBoolean(value: boolean): int {
 
 function visit(x: Choice): int {
     // @SuppressWarnings("W192773")
-    switch (x) { case "a": return 1; }
+    switch (x) { case Choice.A: return 1; }
     return 2;
 }
 
 function makeReader(): (x: Choice) => int {
     return (x: Choice): int => {
-        switch (x) { case "a": return 1; case "b": return 2; }
+        switch (x) { case Choice.A: return 1; case Choice.B: return 2; }
     };
 }
 
 function lastCaseFallsThrough(x: Choice): int {
-    switch (x) { case "a": return 1; case "b": break; }
+    switch (x) { case Choice.A: return 1; case Choice.B: break; }
     return 2;
 }
 
 function main() {
-    arktest.assertEQ(visit("b"), 2);
+    arktest.assertEQ(visit(Choice.B), 2);
     arktest.assertEQ(byBoolean(false), 0);
     arktest.assertEQ(byBoolean(true), 1);
     arktest.assertEQ(byMember(Side.LEFT), 1);
@@ -112,23 +104,15 @@ function main() {
     arktest.assertEQ(middleDefault("a"), "a");
     arktest.assertEQ(middleDefault("b"), "b");
     arktest.assertEQ(middleDefault("c"), "c");
-    arktest.assertEQ(fallthrough("a"), "a");
-    arktest.assertEQ(fallthrough("b"), "b");
-    arktest.assertEQ(value("a"), 1);
-    arktest.assertEQ(value("b"), 2);
-    arktest.assertEQ(identity<Choice>("a"), "a");
-    arktest.assertEQ(identity<Choice>("b"), "b");
-    const external: Any = "other";
-    // @SuppressWarnings("W369037")
-    const invalid = external as Choice;
-    let failures = 0;
-    try { identity<Choice>(invalid); } catch (e) { if (e instanceof NeverError) { failures++; } }
-    try { initialized(invalid); } catch (e) { if (e instanceof NeverError) { failures++; } }
-    try { makeReader()(invalid); } catch (e) { if (e instanceof NeverError) { failures++; } }
-    arktest.assertEQ(failures, 3);
-    arktest.assertEQ(lastCaseFallsThrough("b"), 2);
-    arktest.assertTrue(initialized("b") instanceof Object);
-    arktest.assertEQ(withDefault(invalid), 3);
-    arktest.assertEQ(extraCase(invalid), 4);
+    arktest.assertEQ(fallthrough(Choice.A), Choice.A);
+    arktest.assertEQ(fallthrough(Choice.B), Choice.B);
+    arktest.assertEQ(value(Choice.A), 1);
+    arktest.assertEQ(value(Choice.B), 2);
+    arktest.assertEQ(identity<Choice>(Choice.A), Choice.A);
+    arktest.assertEQ(identity<Choice>(Choice.B), Choice.B);
+    arktest.assertEQ(lastCaseFallsThrough(Choice.B), 2);
+    arktest.assertTrue(initialized(Choice.B) instanceof Object);
+    arktest.assertEQ(withDefault(Choice.A), 1);
+    arktest.assertEQ(makeReader()(Choice.B), 2);
     arktest.assertEQ(open("other"), 3);
 }

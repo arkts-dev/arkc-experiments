@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-type Maybe = "yes" | "no" | null | undefined;
+type Maybe = string | null | undefined;
 type Present<T> = NonNullable<T>;
 type Empty = NonNullable<null | undefined>;
 
@@ -24,7 +24,7 @@ function presentAfterCall(x: string | undefined): string {
     return x;
 }
 
-function withoutYes<T extends Maybe>(x: Present<T>): "no" {
+function withoutYes<T extends Maybe>(x: Present<T>): string {
     if (x === "yes") { return "no"; }
     return x;
 }

@@ -26,7 +26,6 @@
 #include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
@@ -69,8 +68,6 @@ TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
         type ReadDerived = readonly Derived[];
         type MaybeBase = Base | undefined;
         type MaybeDerived = Derived | undefined;
-        type Literal = "yes";
-        type Literals = "yes" | "no";
         type Text = string;
         type One = [Base];
         type Two = [Base, Base];
@@ -136,8 +133,6 @@ TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
                       "ReadDerived",
                       "MaybeBase",
                       "MaybeDerived",
-                      "Literal",
-                      "Literals",
                       "Text",
                       "One",
                       "Two",
@@ -1084,9 +1079,10 @@ TEST_F(GlobalObjectTypeTest, DifferenceSubstitutesBothOperandsAndPreservesErasur
     // An erased carrier cannot represent subtraction of arbitrary source sets.
     // It must cover the minuend; it must not discard another set's runtime class.
     checker::RuntimeTypeQuery runtime(checker->Types());
-    auto *textMinusLiteral = checker::CreateDifferenceType(checker, checker->GlobalBuiltinStringType(),
-                                                           checker->CreateStringLiteralType("excluded"));
-    EXPECT_EQ(&runtime.Get(textMinusLiteral), &runtime.Get(checker->GlobalBuiltinStringType()));
+    auto *excluded = Allocator()->New<checker::TypeParameter>(checker->Types());
+    excluded->SetConstraintType(checker->GlobalBuiltinStringType());
+    auto *differenceOfStrings = checker::CreateDifferenceType(checker, checker->GlobalBuiltinStringType(), excluded);
+    EXPECT_EQ(&runtime.Get(differenceOfStrings), &runtime.Get(checker->GlobalBuiltinStringType()));
 }
 
 TEST_F(GlobalObjectTypeTest, CyclicProjectedDifferenceRetainsPromisePayloadsInEitherQueryOrder)
@@ -1450,9 +1446,9 @@ TEST_F(GlobalObjectTypeTest, AppliedMethodsOwnDependentBoundsWithoutChangingThei
 TEST_F(GlobalObjectTypeTest, LargeSwitchPublishesNormalizedObservedRefinements)
 {
     std::ostringstream source;
-    source << "function first(value: \"key0\"): int { return 1; }\n"
-              "function last(value: \"key511\"): int { return 2; }\n"
-              "function lookup(key: string): int { switch (key) {\n";
+    source << "function first(value: string): int { return 1; }\n"
+              "function last(value: string): int { return 2; }\n"
+              "function lookup(key: string | int): int { switch (key) {\n";
     for (size_t index = 0; index < 512U; ++index) {
         source << "case \"key" << index << "\": return ";
         if (index == 0U) {

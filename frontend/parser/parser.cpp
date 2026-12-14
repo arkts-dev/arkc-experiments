@@ -1788,6 +1788,7 @@ bool Parser::ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, ir::
     }
 
     const auto savedPos = Lexer()->Save();
+    const auto diagnostics = DiagnosticEngine().Save();
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT) {
         Lexer()->BackwardToken(lexer::TokenType::PUNCTUATOR_LESS_THAN, 1);
@@ -1797,13 +1798,9 @@ bool Parser::ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, ir::
         TypeAnnotationParsingOptions::ALLOW_WILDCARD | TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE;
     ir::TSTypeParameterInstantiation *typeParams = ParseTypeParameterInstantiation(&options);
 
-    if (typeParams == nullptr) {
+    if (typeParams == nullptr || Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD) {
         Lexer()->Rewind(savedPos);
-        return true;
-    }
-
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD) {
-        Lexer()->Rewind(savedPos);
+        DiagnosticEngine().Rollback(diagnostics);
         return true;
     }
 
@@ -1822,6 +1819,7 @@ bool Parser::ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, ir::
     }
 
     Lexer()->Rewind(savedPos);
+    DiagnosticEngine().Rollback(diagnostics);
     return true;
 }
 

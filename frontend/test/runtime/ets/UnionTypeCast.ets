@@ -16,7 +16,7 @@
 interface itfc {
   prop: number;
 }
-type xx = 'xxx' | itfc
+type xx = string | itfc
 function getObject() : xx {
   return {prop: 666};
 }

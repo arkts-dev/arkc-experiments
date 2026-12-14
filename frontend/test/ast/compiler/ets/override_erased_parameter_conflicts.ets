@@ -28,7 +28,7 @@ class StringParent {
     read(value: string): int { return 11; }
 }
 class LiteralChild extends StringParent {
-    read/* @@ literal */(value: "some str"): int { return 22; }
+    read/* @@ literal */(value: string): int { return 22; }
 }
 
 // Both symbolic parameters erase to the same bound; satisfying their bounds
@@ -41,5 +41,4 @@ class GenericChild<T, U> extends GenericParent<T, U> {
 }
 
 /* @@@ tuple Error Semantic error ESE293850: Method 'read' in 'TupleChild' conflicts with an inherited method at runtime. */
-/* @@@ literal Error Semantic error ESE293850: Method 'read' in 'LiteralChild' conflicts with an inherited method at runtime. */
 /* @@@ generic Error Semantic error ESE293850: Method 'read' in 'GenericChild<T,U>' conflicts with an inherited method at runtime. */

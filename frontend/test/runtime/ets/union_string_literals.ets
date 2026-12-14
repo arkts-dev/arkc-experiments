@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
-type UT1 = "abc"|"bcd"|"cde"
+type UT1 = string
 let a: UT1 = "bcd"
 
-function foo<T extends "abc"|"ff">(a: T): string {
-    let b: "abc"|"ff" = a
+function foo<T extends string>(a: T): string {
+    let b: string = a
     arktest.assertEQ(b, "abc")
     b = "ff"
     return b
@@ -25,21 +25,21 @@ function foo<T extends "abc"|"ff">(a: T): string {
 
 class A{}
 
-function bar(x: "abc"|"bcd"|A|int) {
+function bar(x: string|A|int) {
     return x
 }
 
-function baz(x: "ab1"|"bcd"|A|int): "ab1"|string|A|int {
+function baz(x: string|A|int): string|A|int {
     return x
 }
 
-let map: Record<"aa" | "bb" | int, number> = {
+let map: Record<string | int, number> = {
     "aa": 1,
     "bb" : 3,
     42 : 33,
 }
 
-function f1(x: number|string, y: boolean|"abc"): boolean {
+function f1(x: number|string, y: boolean|string): boolean {
     return x == y
 }
 
@@ -51,19 +51,19 @@ function f2(x: number|string, y: string): boolean {
 //     return a;
 // }
 
-function f4(a: (p: string) => "aa"|"bb",
-              b: (p: "aa"|"bb") => string) {
+function f4(a: (p: string) => string,
+              b: (p: string) => string) {
     b = a
     b(a("aa"))
 }
 
-function f5(x: "aa"|"bbb") {
+function f5(x: string) {
     return x.length
 }
 
 function main(): void {
-    arktest.assertEQ(foo<"abc">("abc"), "ff")
-    arktest.assertEQ(foo<"ff"|"abc">("abc"), "ff")
+    arktest.assertEQ(foo<string>("abc"), "ff")
+    arktest.assertEQ(foo<string>("abc"), "ff")
 
     arktest.assertEQ(a, "bcd")
 

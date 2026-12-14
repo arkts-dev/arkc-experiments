@@ -52,7 +52,7 @@ interface DataValue {
 class OperationFactory {
   private currentType: string = 'add';
 
-  createOperation(type: 'add' | 'subtract' | 'multiply' | 'divide', a: number, b: number): number {
+  createOperation(type: string, a: number, b: number): number {
     this.currentType = type;
     switch (type) {
       case 'add':

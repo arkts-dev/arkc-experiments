@@ -299,7 +299,6 @@ public:
     [[nodiscard]] Type *GetMemberLookupType(Type *receiver);
 
     // Type creation
-    StringType *CreateStringLiteralType(util::StringView value);
     ResizableArrayType *CreateMultiDimResizableArrayType(Type *element, size_t dimSize);
     ResizableArrayType *CreateResizableArrayType(Type *element);
     ArrayType *CreateArrayType(Type *elementType, bool isValueArray = false, bool readonly = false);
@@ -409,7 +408,6 @@ public:
     Type const *GetNormalizedType(Type const *tsType);
     Type *HandleTypeAlias(ir::Expression *name, const ir::TSTypeParameterInstantiation *typeParams,
                           ir::TSTypeAliasDeclaration *const typeAliasNode);
-    Type *WidenStringLiterals(Type *type);
     checker::Type *GetElementTypeOfArray(checker::Type *type) const;
     const checker::Type *GetElementTypeOfArray(const checker::Type *type) const;
     Type *GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::Expression *expr, bool reportDiagnostics);
@@ -451,7 +449,6 @@ public:
     Type *RemoveNullType(Type *type);
     Type *RemoveUndefinedType(Type *type);
 
-    Type *HandleStringConcatenation(Type *leftType, Type *rightType);
     Type *ResolveIdentifier(ir::Identifier *ident, Type *extracted = nullptr);
     MethodType *FindFunctionInVectorGivenByName(util::StringView name, std::vector<MethodType *> &list);
     void MergeComputedAbstracts(std::vector<MethodType *> &merged, std::vector<MethodType *> &current);
@@ -565,7 +562,6 @@ private:
 
     void CheckProgram(parser::Program *program, bool runAnalysis = false);
 
-    std::unordered_map<std::string, checker::StringType *> stringLiteralTypes_;
 };
 
 class TypeStackElement final {

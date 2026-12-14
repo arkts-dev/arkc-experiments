@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-final class One { readonly tag: "one" = "one"; }
-final class Two { readonly tag: "two" = "two"; }
+final class One { readonly tag: string = "one"; }
+final class Two { readonly tag: string = "two"; }
 
-function tag(x: One | Two): "one" | "two" { return x.tag; }
+function tag(x: One | Two): string { return x.tag; }
 
 final class Count {
     count: int = 0;

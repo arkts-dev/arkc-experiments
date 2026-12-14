@@ -21,7 +21,7 @@ class C {
 let x: C = {/* @@ label1 */"v1": /* @@ label2 */"zzz", /* @@ label3 */"v2"/* @@ label4 */}
 
 /* @@@ label1 Warning Warning W98268: Key in class composite should be identifier, the use of strings as keys will be deprecated soon */
-/* @@@ label2 Error Semantic error ESE0319: Type '"zzz"' is not compatible with type 'Int' at property 'v1' */
+/* @@@ label2 Error Semantic error ESE0319: Type 'String' is not compatible with type 'Int' at property 'v1' */
 /* @@@ label3 Warning Warning W98268: Key in class composite should be identifier, the use of strings as keys will be deprecated soon */
 /* @@@ label4 Error Syntax error ESY0228: Unexpected token, expected ':'. */
 /* @@? 29:1 Error Syntax error ESY0227: Unexpected token 'end of stream'. */

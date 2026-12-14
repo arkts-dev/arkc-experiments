@@ -42,7 +42,6 @@ class EnumType;
 #define DECLARE_TYPENAMES(typeFlag, typeName) class typeName;  // CC-OFF(G.PRE.09) code gen
 TYPE_MAPPING(DECLARE_TYPENAMES)
 #undef DECLARE_TYPENAMES
-class StringType;
 class ResizableArrayType;
 
 using Substitution = std::map<TypeParameter *, Type *>;
@@ -109,18 +108,6 @@ public:
     bool IsReferenceType() const;
     bool IsUnboxableObject() const;
 
-    StringType *AsStringType()
-    {
-        ES2PANDA_ASSERT(IsStringType() && IsStringLiteralType());
-        return reinterpret_cast<StringType *>(this);
-    }
-
-    const StringType *AsStringType() const
-    {
-        ES2PANDA_ASSERT(IsStringType() && IsStringLiteralType());
-        return reinterpret_cast<const StringType *>(this);
-    }
-
     ResizableArrayType *AsResizableArrayType()
     {
         ES2PANDA_ASSERT(IsResizableArrayType());
@@ -134,11 +121,6 @@ public:
     }
 
     [[nodiscard]] bool IsBuiltinNumeric() const noexcept;
-
-    bool IsStringLiteralType() const
-    {
-        return HasTypeFlag(checker::TypeFlag::STRING_LITERAL);
-    }
 
     bool IsAnyArrayOrTupleType() const
     {

@@ -26,7 +26,7 @@
 }
 
 //  // @Message for 'Int' and @Anno2 for 'String'
-let unionType1: @Message() Int| @Anno2() 'String'
+let unionType1: @Message() Int| @Anno2() string
 
 // @Message for 'Int | String' and @Anno2 for 'String'
 let unionType2: @Message() (Int| @Anno2() String)

@@ -27,7 +27,7 @@ function fromLoop(x: string | undefined, next: () => (string | undefined)): stri
     return x;
 }
 
-function fromSwitch(x: "a" | "b" | "c"): "c" {
+function fromSwitch(x: string): string {
     switch (x) {
         case "a": return "c";
         case "b": return "c";

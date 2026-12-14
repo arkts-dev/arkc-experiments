@@ -17,21 +17,21 @@ function id<T>(v: Object): T {
     return v as T
 }
 
-function f1(a: "aa") {
-    return a as "bb"
+function f1(a: string) {
+    return a as string
 }
 
-function f2(a: "aa"): "bb" {
-    return a as "bb"
+function f2(a: string): string {
+    return a as string
 }
 
 function main() {
-    let s1 = id<"a" | "b" | "c">("d")
-    let s = id<"a" | "b" | "c">("a")
+    let s1 = id<string>("d")
+    let s = id<string>("a")
     arktest.assertEQ(s1 + s, "da")
 
-    s as "b"
-    arktest.assertEQ((s as "c") == "c", false)
+    s as string
+    arktest.assertEQ((s as string) == "c", false)
     f1("aa");
     f2("aa");
 }

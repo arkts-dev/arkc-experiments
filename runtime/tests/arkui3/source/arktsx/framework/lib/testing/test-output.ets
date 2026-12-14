@@ -40,12 +40,10 @@ async function savePNG(buffer: DirectBuffer, filePath: string): Promise<void> {
 export class TestOutputWriter {
     private testName: string
     private goldenBaseDir: string
-    private mode: string
 
-    constructor(testName: string, goldenBaseDir: string, mode: string) {
+    constructor(testName: string, goldenBaseDir: string) {
         this.testName = testName
         this.goldenBaseDir = goldenBaseDir
-        this.mode = mode
     }
 
     goldenImagePath(stepName: string): string {

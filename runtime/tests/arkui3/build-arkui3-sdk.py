@@ -26,7 +26,7 @@ def link(src,dest):
     dest.symlink_to(src)
 
 def adapt_static_frontend(sdk):
-    """Route the pinned SDK's old language overloads to language-free constructors."""
+    """Adapt the pinned SDK to the static frontend AST interfaces."""
     redirects = {
         'TSEnumDeclaration2': 'TSEnumDeclaration',
         'TSEnumDeclaration3': 'TSEnumDeclaration1',
@@ -48,6 +48,9 @@ def adapt_static_frontend(sdk):
                  'ClassDefinition', 'ETSModule', 'ETSImportDeclaration']:
         lines.append(f'    instance._{node}LanguageConst = () => 3;')
     adapter = '\n'.join(lines) + '\n'
+    # The SDK forwards this field when cloning a template. The constructor
+    # takes its text and substitutions from the parsed elements.
+    template_adapter = "    instance._TemplateLiteralGetMultilineStringConst = () => '';\n"
     patched = []
     for path in sorted(sdk.rglob('libarkts.js')):
         text = path.read_text()
@@ -56,12 +59,16 @@ def adapt_static_frontend(sdk):
             continue
         begin = text.index(marker)
         end = text.index('\n}', begin)
-        body = text[begin:end]
-        if '// arkc: static frontend SDK adapter' not in body:
+        original = text[begin:end]
+        body = original
+        if lines[0] not in body:
             anchor = "    interop.loadNativeModuleLibrary('NativeModule', instance);\n"
             if body.count(anchor) != 1:
                 raise RuntimeError('Unexpected pinned SDK binding initialization: ' + str(path))
             body = body.replace(anchor, anchor + adapter)
+        if template_adapter not in body:
+            body = body.replace(lines[0] + '\n', lines[0] + '\n' + template_adapter, 1)
+        if body != original:
             path.write_text(text[:begin] + body + text[end:])
         patched.append(str(path.relative_to(sdk)))
     if not patched:

@@ -24,5 +24,5 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for (Int, "foo") */
-/* @@@ label1 Error Semantic error ESE0046: Type '"foo"' is not compatible with type 'Int' at index 2 */
+/* @@@ label Error Semantic error ESE0127: No matching call signature for (Int, String) */
+/* @@@ label1 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Int' at index 2 */

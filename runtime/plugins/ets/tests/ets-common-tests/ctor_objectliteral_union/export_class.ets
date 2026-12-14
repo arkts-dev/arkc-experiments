@@ -31,7 +31,7 @@ export class Verify extends VerifyNegatable {
 
 export interface UserPreferences {
     readonly includeCompletionsForModuleExports?: boolean;
-    readonly importModuleSpecifierPreference?:'shortest' | 'project-relative' | 'relative' | 'non-relative';
+    readonly importModuleSpecifierPreference?:string;
     readonly autoImportFileExcludePatterns?: readonly string[];
 }
 

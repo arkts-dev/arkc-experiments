@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-function f(x: "a" | "b"): int {
+function f(x: string): int {
     switch (x) {
         case "a": return 1;
         case "b": return 2;
@@ -21,4 +21,4 @@ function f(x: "a" | "b"): int {
     }
 }
 
-/* @@@ value Error Semantic error ESE0091: Type '"other"' is not compatible with the enclosing method's return type 'Int' */
+/* @@@ value Error Semantic error ESE0091: Type 'String' is not compatible with the enclosing method's return type 'Int' */

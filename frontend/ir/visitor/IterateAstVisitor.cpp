@@ -41,7 +41,6 @@
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/reExportDeclaration.h"
-#include "ir/ets/stringLiteralType.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"

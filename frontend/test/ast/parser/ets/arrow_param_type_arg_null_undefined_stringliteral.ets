@@ -22,4 +22,4 @@ class C<T> {}
 /* Regression: comma in generic args must not break arrow-function paren probe (null is LITERAL_NULL). */
 let check_null = (v: A<int, null> | B<number, string> | C<string> | bigint, id: int) => {}
 let check_undefined = (v: A<int, undefined> | B<number, string> | C<string> | bigint, id: int) => {}
-let check_string_literal = (v: A<int, 'test_literal'> | B<number, string> | C<string> | bigint, id: int) => {}
+let check_string_literal = (v: A<int, string> | B<number, string> | C<string> | bigint, id: int) => {}

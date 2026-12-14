@@ -33,7 +33,7 @@ function conditional(flag: boolean): string {
 
 function main(): void {
     arktest.assertEQ(read({value: "ok", role: "implicit"}, "ok"), "ok");
-    arktest.assertEQ(read<"ok">({value: "ok", role: "explicit"}, "ok"), "ok");
+    arktest.assertEQ(read<string>({value: "ok", role: "explicit"}, "ok"), "ok");
     arktest.assertEQ(conditional(true), "first");
     arktest.assertEQ(conditional(false), "second");
 }

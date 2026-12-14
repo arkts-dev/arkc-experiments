@@ -36,7 +36,6 @@
 #include "nullishTypes.h"
 #include "objectType.h"
 #include "shortType.h"
-#include "stringType.h"
 #include "typeAliasType.h"
 #include "typeParameter.h"
 #include "unionType.h"

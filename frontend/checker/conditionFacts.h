@@ -37,11 +37,10 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBoun
     Checker *checker, ir::Expression const *expression, bool value);
 
 bool HasOnlyLiteralCases(ir::SwitchStatement const *statement);
-bool HasDistinctStringCases(Checker *checker, ir::SwitchStatement const *statement, Type const *type);
-Type *GetCaseTypeBound(Checker *checker, ir::Expression const *discriminant, Type *label, bool matched);
+Type *GetCaseTypeBound(Checker *checker, ir::Expression const *discriminant, ir::Expression const *label, bool matched);
 Type *GetLiteralSwitchMissBound(Checker *checker, ir::SwitchStatement const *statement);
 varbinder::Variable const *SwitchSubject(Checker *checker, ir::Expression const *value);
-void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested);
+void ApplyCaseMiss(Checker *checker, ir::Expression const *value, ir::Expression const *label);
 
 void RefineConditions(Checker *checker, ir::ScriptFunction const *function, FlowFacts &facts,
                       Span<ConditionObservation const> observations);

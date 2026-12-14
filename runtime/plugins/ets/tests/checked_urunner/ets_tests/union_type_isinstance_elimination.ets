@@ -75,7 +75,7 @@ enum Size { S = 'small', M = 'medium', L = 'large' }
 class A<T> {}
 
 function checkEliminationForEnumArrayTemplateTypes() {
-    let x: 'a' | 'b' | int | Error = 'a';
+    let x: string | int | Error = 'a';
     arktest.assertEQ(x instanceof string | int | Error, true);
     let y: int | Color | Size = 1;
     arktest.assertEQ(y instanceof Color | Size, false);
@@ -84,7 +84,7 @@ function checkEliminationForEnumArrayTemplateTypes() {
 }
 
 function checkEliminationForNonnullUnionType() {
-    let x: 'a' | 'b' | Error | int | undefined = 'a';
+    let x: string | Error | int | undefined = 'a';
     arktest.assertEQ(x instanceof string | Error, true);
 }
 

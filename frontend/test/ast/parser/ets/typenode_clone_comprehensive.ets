@@ -29,7 +29,7 @@ type BoolType = boolean;
 type VoidFunc = () => void;
 
 // Test 4: Type alias with a literal union constraint
-type Field = "n" | "s" | "b";
+type Field = string;
 
 // Test 5: TSIndexedAccessType Clone
 type IndexedType<K extends Field> = ObjectType[K];
@@ -44,7 +44,7 @@ type MappedType = { [K in Field]: string };
 type FuncType<K extends Field> = (v: ObjectType[K]) => void;
 
 // Test 9: TSLiteralType Clone (string literals)
-type LiteralType<K extends 'n' | 's' | 'b'> = K;
+type LiteralType<K extends string> = K;
 
 // Test 10: TSUnionType Clone
 /* @@ label3 */type UnionType = string | number | boolean;
@@ -63,9 +63,9 @@ type ComplexType<K extends Field = Field> = {
 };
 
 // Test instantiation to trigger ValidateGenericTypeAliasForClonedNode
-let test1: ComplexType<'n'>;
-let test2: ComplexType<'s'>;
-let test3: ComplexType<'b'>;
+let test1: ComplexType<string>;
+let test2: ComplexType<string>;
+let test3: ComplexType<string>;
 
 /* @@@ label1 Error Semantic error ESE0350: Variable 'ObjectType' is already defined with different type. */
 /* @@? 21:34 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */

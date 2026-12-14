@@ -202,7 +202,6 @@ public:
     std::tuple<bool, bool, LexerTemplateString> ScanTemplateStringCpHelper(char32_t cp,
                                                                            LexerTemplateString templateStr);
     LexerTemplateString ScanTemplateString();
-    util::StringView ScanMultilineString();
     void ScanTemplateStringEnd();
     void PushTemplateContext(TemplateLiteralParserContext *ctx);
     void LogUnexpectedStrictModeReservedKeyword() const

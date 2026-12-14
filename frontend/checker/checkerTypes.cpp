@@ -354,7 +354,7 @@ bool Checker::IsClassStaticMethod(checker::ObjectType *objType, checker::Signatu
 [[nodiscard]] TypeFlag Checker::TypeKind(const Type *const type) noexcept
 {
     // These types were not present in the _TYPE list. Some of them are omitted intentionally, other are just bugs
-    static constexpr auto TO_CLEAR = TypeFlag::STRING_LITERAL | TypeFlag::NUMERIC_ENUM | TypeFlag::STRING_ENUM |
+    static constexpr auto TO_CLEAR = TypeFlag::NUMERIC_ENUM | TypeFlag::STRING_ENUM |
                                      TypeFlag::READONLY | TypeFlag::TYPE_ALIAS | TypeFlag::TYPE_ERROR;
 
     CHECK_NOT_NULL(type);

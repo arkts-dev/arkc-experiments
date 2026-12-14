@@ -24,4 +24,4 @@ function read(): int {
     } catch (error) { return 1; }
     return 0;
 }
-/* @@@ dead_source Error Semantic error ESE0318: Type '"bad"' cannot be assigned to type 'Int' */
+/* @@@ dead_source Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int' */

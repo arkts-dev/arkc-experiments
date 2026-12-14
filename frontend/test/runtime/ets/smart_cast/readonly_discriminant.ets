@@ -14,11 +14,11 @@
  */
 
 final class One {
-    readonly kind: "one" = "one";
+    readonly kind: string = "one";
     value(): int { return 1; }
 }
 
-final class Two { readonly kind: "two" = "two"; }
+final class Two { readonly kind: string = "two"; }
 
 function read(x: One | Two): int {
     if (x instanceof One) { return x.value(); }

@@ -18,9 +18,9 @@ class B { f<U>(value: U): U { return value; } }
 function apply<T>(cb: (value: T) => T, value: T): T { return cb(value); }
 // The callback is checked provisionally before the second argument determines
 // T. Its union-call bindings must be recomputed with the completed parameter.
-function text(receiver: A | B): "a" { return apply(x => receiver.f(x), "a"); }
+function text(receiver: A | B): string { return apply(x => receiver.f(x), "a"); }
 function numeric(receiver: A | B): int { return apply(x => receiver.f(x), 7); }
-function nested(receiver: A | B): "b" { return apply(x => apply(y => receiver.f(y), x), "b"); }
+function nested(receiver: A | B): string { return apply(x => apply(y => receiver.f(y), x), "b"); }
 function main(): void {
     arktest.assertEQ(text(new A()), "a"); arktest.assertEQ(text(new B()), "a");
     arktest.assertEQ(numeric(new A()), 7); arktest.assertEQ(numeric(new B()), 7);

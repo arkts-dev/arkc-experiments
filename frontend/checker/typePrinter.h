@@ -29,7 +29,6 @@ class DifferenceType;
 class ObjectType;
 class ResizableArrayType;
 class ReturnTypeUtilityType;
-class StringType;
 class TupleType;
 class TypeAliasType;
 class TypeParameter;
@@ -54,7 +53,6 @@ private:
     void PrintObjectType(ObjectType const *type, std::stringstream &ss);
     void PrintResizableArrayType(ResizableArrayType const *type, std::stringstream &ss);
     void PrintReturnTypeUtilityType(ReturnTypeUtilityType const *type, std::stringstream &ss);
-    void PrintStringType(StringType const *type, std::stringstream &ss);
     void PrintTupleType(TupleType const *type, std::stringstream &ss);
     void PrintTypeAliasType(TypeAliasType const *type, std::stringstream &ss);
     void PrintTypeParameter(TypeParameter const *type, std::stringstream &ss);

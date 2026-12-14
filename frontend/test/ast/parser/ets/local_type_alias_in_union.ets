@@ -15,7 +15,7 @@
 
 class A {}
 
-function getProperty<K extends (("foo" | "field1")|number|A)>(key: K){}
+function getProperty<K extends ((string)|number|A)>(key: K){}
 
 function main():void{
 

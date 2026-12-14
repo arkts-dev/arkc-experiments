@@ -18,7 +18,7 @@ class C {
   
     public C;
     
-    public C: "+v)";
+    public C: string;
     
     public constructor() {}
     

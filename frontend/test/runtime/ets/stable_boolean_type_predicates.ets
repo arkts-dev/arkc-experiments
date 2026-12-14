@@ -28,7 +28,7 @@ function negative(value: Object): int {
 function literal(value: string): int {
     const selected = value === "yes";
     if (selected) {
-        const exact: "yes" = value;
+        const exact: string = value;
         return exact.length;
     }
     return 0;

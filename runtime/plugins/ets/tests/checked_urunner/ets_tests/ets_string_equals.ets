@@ -130,7 +130,7 @@ function genericEqualsStringCaller(str1: String, str2: String): boolean {
 }
 
 interface Container {
-    payload?: 'short' | 'long';
+    payload?: string;
     padding?: String;
 }
 

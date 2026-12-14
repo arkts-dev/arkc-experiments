@@ -17,5 +17,5 @@ function main(): void {
     /* @@ label1 */arktest.assertTrue(/* @@ label2 */"true")
 }
 
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for assertTrue("true") */
-/* @@@ label2 Error Semantic error ESE0046: Type '"true"' is not compatible with type 'Boolean' at index 1 */
+/* @@@ label1 Error Semantic error ESE0127: No matching call signature for assertTrue(String) */
+/* @@@ label2 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Boolean' at index 1 */

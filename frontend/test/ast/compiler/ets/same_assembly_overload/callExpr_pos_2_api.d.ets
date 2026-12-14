@@ -14,8 +14,8 @@
  */
 
 export class A {
-    on(type: 'A', cb: () => void): void
-    on(type: 'B', cb: () => void): void
+    on(type: Array<int>, cb: () => void): void
+    on(type: Array<string>, cb: () => void): void
 }
 
 /* @@? 18:5 Error Semantic error ESE0131: Function on with this assembly signature already declared. */

@@ -18,7 +18,7 @@ let str = 'abc';
 let longStr = 'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijkl';
 
 interface Container {
-    payload?: 'short' | 'long';
+    payload?: string;
     padding?: String;
 }
 

@@ -34,6 +34,11 @@ export interface LLMConfig {
     parameters?: LLMParameters
 }
 
+export enum ResponseMode {
+    A2UI = "a2ui",
+    Text = "text",
+}
+
 export interface RequestOptions {
     stream?: boolean
     tools?: string[]
@@ -41,7 +46,7 @@ export interface RequestOptions {
     cache_ttl?: number
     max_tokens?: number
     temperature?: number
-    respond?: 'a2ui' | 'text'
+    respond?: ResponseMode
 }
 
 /**
@@ -66,8 +71,15 @@ export interface InitMessageData {
     imageGenKey?: string
 }
 
+export enum ClientMessageType {
+    Init = "init",
+    Action = "action",
+    Continue = "continue",
+    Close = "close",
+}
+
 export interface ClientMessage {
-    type: 'init' | 'action' | 'continue' | 'close'
+    type: ClientMessageType
     sessionId?: string
     data: InitMessageData | object | undefined
 }
@@ -92,8 +104,18 @@ export interface DoneMessageData {
     smartySessionId: string
 }
 
+export enum ServerMessageType {
+    Status = "status",
+    UiUpdate = "ui_update",
+    Text = "text",
+    Error = "error",
+    Done = "done",
+    Raw = "raw",
+    RequestAesthetics = "request_aesthetics",
+}
+
 export interface ServerMessage {
-    type: 'status' | 'ui_update' | 'text' | 'error' | 'done' | 'raw' | 'request_aesthetics'
+    type: ServerMessageType
     sessionId?: string
     data: StatusMessageData | jsonx.JsonElement | TextMessageData | ErrorMessageData | DoneMessageData
 }
@@ -282,7 +304,7 @@ export class SmartyInteractiveStream implements InteractiveStream {
             }
             const dataObj = new jsonx.JsonElement()
             const llmJson: jsonx.JsonElement = this.llmConfigToJsonElement(llmConfig)
-            const opts: RequestOptions = options !== undefined ? options : { stream: true, respond: 'a2ui' }
+            const opts: RequestOptions = options !== undefined ? options : { stream: true, respond: ResponseMode.A2UI }
             const optionsJson: jsonx.JsonElement = this.requestOptionsToJsonElement(opts)
             dataObj.setElement('llm', llmJson)
             dataObj.setElement('options', optionsJson)
@@ -556,7 +578,7 @@ export class SmartyInteractiveStream implements InteractiveStream {
         }
         const respond = options.respond
         if (respond !== undefined) {
-            obj.setElement('respond', jsonx.JsonElement.createString(respond))
+            obj.setElement('respond', jsonx.JsonElement.createString(respond.valueOf()))
         }
         return obj
     }

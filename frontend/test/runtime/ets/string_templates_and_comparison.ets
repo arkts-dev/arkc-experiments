@@ -13,16 +13,25 @@
  * limitations under the License.
  */
 
-function id<T>(v: Object): T {
-    return v as T
+let reads = 0;
+
+function read(text: string): string {
+    reads++;
+    return text;
 }
 
-function main() {
-    let s = id<"a"|"b"|"c">("d")
-    if (/* @@ label */s == "d") {
-        console.log(s)
-    }
+function classify(text: string): int {
+    const value = `#${read(text)}`;
+    const ok = value === "#ok";
+    const other = value === "#other";
+    if (ok) { return 1; }
+    if (other) { return 2; }
+    return 3;
 }
 
-/* @@? 17:12 Warning Warning W369037: Unchecked cast from 'Object' to 'T'. */
-/* @@? 22:23 Warning Warning W378312: This test is always false. */
+function main(): void {
+    arktest.assertEQ(classify("ok"), 1);
+    arktest.assertEQ(classify("other"), 2);
+    arktest.assertEQ(classify("unknown"), 3);
+    arktest.assertEQ(reads, 3);
+}

@@ -17,27 +17,27 @@ package std.core;
 
 export namespace Intl {
     export type BCP47LanguageTag = string
-    export type DisplayNamesFallback = 'code' | 'none'
-    export type DisplayNamesLanguageDisplay = 'dialect' | 'standard'
-    export type DisplayNamesType = 'language' | 'region' | 'script' | 'calendar' | 'dateTimeField' | 'currency'
-    export type ES2018NumberFormatPartType = 'literal' | 'nan' | 'infinity' | 'percent' | 'integer' | 'group' | 'decimal' | 'fraction' | 'plusSign' | 'minusSign' | 'percentSign' | 'currency' | 'code' | 'symbol' | 'name'
-    export type ES2020NumberFormatPartType = 'compact' | 'exponentInteger' | 'exponentMinusSign' | 'exponentSeparator' | 'unit' | 'unknown'
-    export type LDMLPluralRule = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other'
-    export type ListFormatLocaleMatcher = 'lookup' | 'best fit'
-    export type ListFormatStyle = 'long' | 'short' | 'narrow'
-    export type ListFormatType = 'conjunction' | 'disjunction' | 'unit'
-    export type LocaleCollationCaseFirst = 'upper' | 'lower' | 'false'
-    export type LocaleHourCycleKey = 'h12' | 'h23' | 'h11' | 'h24'
+    export type DisplayNamesFallback = string
+    export type DisplayNamesLanguageDisplay = string
+    export type DisplayNamesType = string
+    export type ES2018NumberFormatPartType = string
+    export type ES2020NumberFormatPartType = string
+    export type LDMLPluralRule = string
+    export type ListFormatLocaleMatcher = string
+    export type ListFormatStyle = string
+    export type ListFormatType = string
+    export type LocaleCollationCaseFirst = string
+    export type LocaleHourCycleKey = string
     export type NumberFormatPartTypes = ES2018NumberFormatPartType | ES2020NumberFormatPartType;
-    export type PluralRuleType = 'cardinal' | 'ordinal'
-    export type RelativeTimeFormatLocaleMatcher = 'lookup' | 'best fit'
-    export type RelativeTimeFormatNumeric = 'always' | 'auto'
-    export type RelativeTimeFormatStyle = 'long' | 'short' | 'narrow';
-    export type RelativeTimeFormatUnit = 'year' | 'years' | 'quarter' | 'quarters' | 'month' | 'months' | 'week' | 'weeks' | 'day' | 'days' | 'hour' | 'hours' | 'minute' | 'minutes'| 'second' | 'seconds'
-    export type RelativeTimeFormatUnitSingular =  'year' | 'quarter' | 'month' | 'week' | 'day' | 'hour' | 'minute' | 'second'
+    export type PluralRuleType = string
+    export type RelativeTimeFormatLocaleMatcher = string
+    export type RelativeTimeFormatNumeric = string
+    export type RelativeTimeFormatStyle = string;
+    export type RelativeTimeFormatUnit = string
+    export type RelativeTimeFormatUnitSingular = string
     export type UnicodeBCP47LocaleIdentifier = string;
-    export type DateTimeFormatPartTypes = 'day' | 'dayPeriod' | 'era' | 'fractionalSecond' | 'hour' | 'literal' | 'minute' | 'month' | 'second' | 'timeZoneName' | 'unknown' | 'weekday' | 'year';
-    export type DateTimeRangeFormatPartSource = 'startRange' | 'endRange' | 'shared'
+    export type DateTimeFormatPartTypes = string;
+    export type DateTimeRangeFormatPartSource = string
     export type LocalesArgument = UnicodeBCP47LocaleIdentifier | Locale | readonly (UnicodeBCP47LocaleIdentifier | Locale)[]
 
     class LocaleMatch {
@@ -324,15 +324,15 @@ export namespace Intl {
     export interface ResolvedDateTimeFormatOptions {
         calendar: string;
         // @SuppressWarnings("optional-interface-property")
-        dateStyle?: 'full' | 'long' | 'medium' | 'short';
+        dateStyle?: string;
         // @SuppressWarnings("optional-interface-property")
         day?: string;
         // @SuppressWarnings("optional-interface-property")
-        dayPeriod?: 'narrow' | 'short' | 'long';
+        dayPeriod?: string;
         // @SuppressWarnings("optional-interface-property")
         era?: string;
         // @SuppressWarnings("optional-interface-property")
-        formatMatcher?: 'basic' | 'best fit' | 'best fit';
+        formatMatcher?: string;
         // @SuppressWarnings("optional-interface-property")
         fractionalSecondDigits?: int;
         // @SuppressWarnings("optional-interface-property")
@@ -340,7 +340,7 @@ export namespace Intl {
         // @SuppressWarnings("optional-interface-property")
         hour?: string;
         // @SuppressWarnings("optional-interface-property")
-        hourCycle?: 'h11' | 'h12' | 'h23' | 'h24';
+        hourCycle?: string;
         locale: string;
         // @SuppressWarnings("optional-interface-property")
         minute?: string;
@@ -350,7 +350,7 @@ export namespace Intl {
         // @SuppressWarnings("optional-interface-property")
         second?: string;
         // @SuppressWarnings("optional-interface-property")
-        timeStyle?: 'full' | 'long' | 'medium' | 'short';
+        timeStyle?: string;
         timeZone: string;
         // @SuppressWarnings("optional-interface-property")
         timeZoneName?: string;
@@ -369,28 +369,28 @@ export namespace Intl {
         source: DateTimeRangeFormatPartSource
     }
 
-    type HourCycle = 'h11' | 'h12' | 'h23' | 'h24'
-    type DateStyle = 'full' | 'long' | 'medium' | 'short'
-    type TimeStyle = 'full' | 'long' | 'medium' | 'short'
-    type TimeZoneName = 'short' | 'long' | 'shortOffset' | 'longOffset' | 'shortGeneric' | 'longGeneric'
-    type DayPeriod = 'narrow' | 'short' | 'long'
-    type FormatMatcher = 'basic' | 'best fit'
+    type HourCycle = string
+    type DateStyle = string
+    type TimeStyle = string
+    type TimeZoneName = string
+    type DayPeriod = string
+    type FormatMatcher = string
 
     export interface DateTimeFormatOptions {
         // @SuppressWarnings("optional-interface-property")
         calendar?: string
         // @SuppressWarnings("optional-interface-property")
-        localeMatcher?: 'lookup' | 'best fit'
+        localeMatcher?: string
         // @SuppressWarnings("optional-interface-property")
         dateStyle?: DateStyle
         // @SuppressWarnings("optional-interface-property")
-        day?: 'numeric' | '2-digit'
+        day?: string
         // @SuppressWarnings("optional-interface-property")
-        dayPeriod?: 'narrow' | 'short' | 'long'
+        dayPeriod?: string
         // @SuppressWarnings("optional-interface-property")
-        era?: 'long' | 'short' | 'narrow'
+        era?: string
         // @SuppressWarnings("optional-interface-property")
-        formatMatcher?: 'basic' | 'best fit'
+        formatMatcher?: string
         // NOTE(cheezzario) 'number' literal types are not supported #23963
         // fractionalSecondDigits?: 1 | 2 | 3
         // @SuppressWarnings("optional-interface-property")
@@ -398,17 +398,17 @@ export namespace Intl {
         // @SuppressWarnings("optional-interface-property")
         hour12?: boolean
         // @SuppressWarnings("optional-interface-property")
-        hour?: 'numeric' | '2-digit'
+        hour?: string
         // @SuppressWarnings("optional-interface-property")
-        hourCycle?: 'h11' | 'h12' | 'h23' | 'h24'
+        hourCycle?: string
         // @SuppressWarnings("optional-interface-property")
-        minute?: 'numeric' | '2-digit'
+        minute?: string
         // @SuppressWarnings("optional-interface-property")
-        month?: 'numeric' | '2-digit' | 'long' | 'short' | 'narrow'
+        month?: string
         // @SuppressWarnings("optional-interface-property")
         numberingSystem?: string
         // @SuppressWarnings("optional-interface-property")
-        second?: 'numeric' | '2-digit'
+        second?: string
         // @SuppressWarnings("optional-interface-property")
         timeStyle?: TimeStyle
         // @SuppressWarnings("optional-interface-property")
@@ -416,75 +416,75 @@ export namespace Intl {
         // @SuppressWarnings("optional-interface-property")
         timeZoneName?: TimeZoneName
         // @SuppressWarnings("optional-interface-property")
-        weekday?: 'long' | 'short' | 'narrow'
+        weekday?: string
         // @SuppressWarnings("optional-interface-property")
-        year?: 'numeric' | '2-digit'
+        year?: string
     }
 
     class DateTimeFormatOptionsImpl implements DateTimeFormatOptions {
         set calendar(val: string | undefined) {this.calendar_ = val}
         get calendar(): string | undefined { return this.calendar_ }
-        set localeMatcher(val: 'lookup' | 'best fit' | undefined) { this.localeMatcher_ = val}
-        get localeMatcher(): 'lookup' | 'best fit' | undefined { return this.localeMatcher_}
+        set localeMatcher(val: string | undefined) { this.localeMatcher_ = val}
+        get localeMatcher(): string | undefined { return this.localeMatcher_}
         set dateStyle(val: DateStyle | undefined) { this.dateStyle_ = val }
         get dateStyle(): DateStyle | undefined { return this.dateStyle_}
-        set day(val: 'numeric' | '2-digit' | undefined) { this.day_ = val }
-        get day(): 'numeric' | '2-digit' | undefined { return this.day_ }
-        set dayPeriod(val: 'narrow' | 'short' | 'long' | undefined) { this.dayPeriod_ = val}
-        get dayPeriod() : 'narrow' | 'short' | 'long' | undefined { return this.dayPeriod_}
-        set era(val: 'long' | 'short' | 'narrow' | undefined) { this.era_ = val}
-        get era(): 'long' | 'short' | 'narrow' | undefined { return this.era_}
-        set formatMatcher(val : 'basic' | 'best fit' | undefined) { this.formatMatcher_ = val}
-        get formatMatcher(): 'basic' | 'best fit' | undefined { return this.formatMatcher_}
+        set day(val: string | undefined) { this.day_ = val }
+        get day(): string | undefined { return this.day_ }
+        set dayPeriod(val: string | undefined) { this.dayPeriod_ = val}
+        get dayPeriod() : string | undefined { return this.dayPeriod_}
+        set era(val: string | undefined) { this.era_ = val}
+        get era(): string | undefined { return this.era_}
+        set formatMatcher(val : string | undefined) { this.formatMatcher_ = val}
+        get formatMatcher(): string | undefined { return this.formatMatcher_}
         // NOTE(cheezzario) 'number' literal types are not supported #23963
         // fractionalSecondDigits?: 1 | 2 | 3
         set fractionalSecondDigits(val: int | undefined) {this.fractionalSecondDigits_ = val}
         get fractionalSecondDigits(): int | undefined { return this.fractionalSecondDigits_}
         set hour12(val: boolean | undefined) {this.hour12_ = val}
         get hour12(): boolean | undefined { return this.hour12_}
-        set hour(val: 'numeric' | '2-digit' | undefined) { this.hour_ = val}
-        get hour(): 'numeric' | '2-digit' | undefined { return this.hour_}
-        set hourCycle(val: 'h11' | 'h12' | 'h23' | 'h24' | undefined) { this.hourCycle_ = val}
-        get hourCycle(): 'h11' | 'h12' | 'h23' | 'h24' | undefined { return this.hourCycle_}
-        set minute(val: 'numeric' | '2-digit' | undefined) { this.minute_ = val}
-        get minute(): 'numeric' | '2-digit' | undefined { return this.minute_}
-        set month(val: 'numeric' | '2-digit' | 'long' | 'short' | 'narrow' | undefined) { this.month_ = val}
-        get month(): 'numeric' | '2-digit' | 'long' | 'short' | 'narrow' | undefined { return this.month_}
+        set hour(val: string | undefined) { this.hour_ = val}
+        get hour(): string | undefined { return this.hour_}
+        set hourCycle(val: string | undefined) { this.hourCycle_ = val}
+        get hourCycle(): string | undefined { return this.hourCycle_}
+        set minute(val: string | undefined) { this.minute_ = val}
+        get minute(): string | undefined { return this.minute_}
+        set month(val: string | undefined) { this.month_ = val}
+        get month(): string | undefined { return this.month_}
         set numberingSystem(val: string | undefined) { this.numberingSystem_ = val}
         get numberingSystem(): string | undefined { return this.numberingSystem_}
-        set second(val: 'numeric' | '2-digit' | undefined) { this.second_ = val}
-        get second(): 'numeric' | '2-digit' | undefined { return this.second_}
+        set second(val: string | undefined) { this.second_ = val}
+        get second(): string | undefined { return this.second_}
         set timeStyle(val: TimeStyle | undefined) { this.timeStyle_ = val}
         get timeStyle(): TimeStyle | undefined {return this.timeStyle_}
         set timeZone(val: string | undefined) { this.timeZone_ = val}
         get timeZone(): string | undefined { return this.timeZone_}
         set timeZoneName(val: TimeZoneName | undefined) { this.timeZoneName_ = val}
         get timeZoneName(): TimeZoneName | undefined { return this.timeZoneName_}
-        set weekday(val: 'long' | 'short' | 'narrow' | undefined) { this.weekday_ = val}
-        get weekday(): 'long' | 'short' | 'narrow' | undefined { return this.weekday_}
-        set year(val: 'numeric' | '2-digit' | undefined) { this.year_ = val}
-        get year(): 'numeric' | '2-digit' | undefined { return this.year_}
+        set weekday(val: string | undefined) { this.weekday_ = val}
+        get weekday(): string | undefined { return this.weekday_}
+        set year(val: string | undefined) { this.year_ = val}
+        get year(): string | undefined { return this.year_}
 
         private calendar_?: string
-        private localeMatcher_?: 'lookup' | 'best fit'
+        private localeMatcher_?: string
         private dateStyle_?: DateStyle
-        private day_?: 'numeric' | '2-digit'
-        private dayPeriod_?: 'narrow' | 'short' | 'long'
-        private era_?: 'long' | 'short' | 'narrow'
-        private formatMatcher_?: 'basic' | 'best fit'
+        private day_?: string
+        private dayPeriod_?: string
+        private era_?: string
+        private formatMatcher_?: string
         private fractionalSecondDigits_?: int
         private hour12_?: boolean
-        private hour_?: 'numeric' | '2-digit'
-        private hourCycle_?: 'h11' | 'h12' | 'h23' | 'h24'
-        private minute_?: 'numeric' | '2-digit'
-        private month_?: 'numeric' | '2-digit' | 'long' | 'short' | 'narrow'
+        private hour_?: string
+        private hourCycle_?: string
+        private minute_?: string
+        private month_?: string
         private numberingSystem_?: string
-        private second_?: 'numeric' | '2-digit'
+        private second_?: string
         private timeStyle_?: TimeStyle
         private timeZone_?: string
         private timeZoneName_?: TimeZoneName
-        private weekday_?: 'long' | 'short' | 'narrow'
-        private year_?: 'numeric' | '2-digit'
+        private weekday_?: string
+        private year_?: string
 
         constructor() {}
 
@@ -1346,7 +1346,7 @@ export class DateTimeFormat {
     }
 
     export interface FormatToPartsResult {
-        type: 'element' | 'literal'
+        type: string
         value: string
     }
 
@@ -1378,8 +1378,7 @@ export class DateTimeFormat {
             }
             const result = new Array<FormatToPartsResult>(squashed.length / 2, (i) => {
                 return {
-                    // @SuppressWarnings("unchecked-cast")
-                    type: squashed[i * 2] as 'element' | 'literal',
+                    type: squashed[i * 2],
                     value: squashed[i * 2 + 1]
                 } as FormatToPartsResult
             })
@@ -1948,12 +1947,12 @@ export class DateTimeFormat {
     export class NumberRangeFormatPart {
         type: NumberFormatPartTypes;
         value: string;
-        source: 'startRange' | 'endRange' | 'shared'
+        source: string
 
         public constructor(
             type: NumberFormatPartTypes,
             value: string,
-            source: 'startRange' | 'endRange' | 'shared')
+            source: string)
         {
             this.type = type;
             this.value = value;
@@ -1978,15 +1977,15 @@ export class DateTimeFormat {
 
     export interface NumberFormatOptions {
         // @SuppressWarnings("optional-interface-property")
-        compactDisplay?: 'short' | 'long';
+        compactDisplay?: string;
         // @SuppressWarnings("optional-interface-property")
         currency?: string;
         // @SuppressWarnings("optional-interface-property")
-        currencyDisplay?: 'code' | 'symbol' | 'narrowSymbol' | 'name'
+        currencyDisplay?: string
         // @SuppressWarnings("optional-interface-property")
-        currencySign?: 'standard' | 'accounting'
+        currencySign?: string
         // @SuppressWarnings("optional-interface-property")
-        localeMatcher?: 'lookup' | 'best fit'
+        localeMatcher?: string
         // @SuppressWarnings("optional-interface-property")
         maximumFractionDigits?: int
         // @SuppressWarnings("optional-interface-property")
@@ -1998,28 +1997,28 @@ export class DateTimeFormat {
         // @SuppressWarnings("optional-interface-property")
         minimumSignificantDigits?: int
         // @SuppressWarnings("optional-interface-property")
-        notation?: 'standard' | 'scientific' | 'engineering' | 'compact'
+        notation?: string
         // @SuppressWarnings("optional-interface-property")
-        signDisplay?: 'auto' | 'never' | 'always' | 'exceptZero'
+        signDisplay?: string
         // @SuppressWarnings("optional-interface-property")
-        style?: 'decimal' | 'percent' | 'currency' | 'unit'
+        style?: string
         // @SuppressWarnings("optional-interface-property")
         unit?: string
         // @SuppressWarnings("optional-interface-property")
-        unitDisplay?: 'short' | 'long' | 'narrow'
+        unitDisplay?: string
         // @SuppressWarnings("optional-interface-property")
         useGrouping?: boolean;
     }
 
     export interface ResolvedNumberFormatOptions {
         // @SuppressWarnings("optional-interface-property")
-        compactDisplay?: 'short' | 'long'
+        compactDisplay?: string
         // @SuppressWarnings("optional-interface-property")
-        currencySign?: 'standard' | 'accounting'
+        currencySign?: string
         // @SuppressWarnings("optional-interface-property")
         currency?: string
         // @SuppressWarnings("optional-interface-property")
-        currencyDisplay?: 'code' | 'symbol' | 'narrowSymbol' | 'name'
+        currencyDisplay?: string
         locale: Intl.BCP47LanguageTag;
         maximumFractionDigits: int
         // @SuppressWarnings("optional-interface-property")
@@ -2029,15 +2028,15 @@ export class DateTimeFormat {
         // @SuppressWarnings("optional-interface-property")
         minimumSignificantDigits?: int
         // @SuppressWarnings("optional-interface-property")
-        notation?: 'standard' | 'scientific' | 'engineering' | 'compact'
+        notation?: string
         numberingSystem: string
         // @SuppressWarnings("optional-interface-property")
-        signDisplay?: 'auto' | 'never' | 'always' | 'exceptZero'
-        style: 'decimal' | 'percent' | 'currency' | 'unit'
+        signDisplay?: string
+        style: string
         // @SuppressWarnings("optional-interface-property")
         unit?: string
         // @SuppressWarnings("optional-interface-property")
-        unitDisplay?: 'short' | 'long' | 'narrow'
+        unitDisplay?: string
         useGrouping: boolean
     }
 
@@ -2050,37 +2049,37 @@ export class DateTimeFormat {
         public useGroupingStr: string;
         public isCompact: boolean;
 
-        public _compactDisplay?: 'short' | 'long';
-        public _currencySign?: 'standard' | 'accounting';
+        public _compactDisplay?: string;
+        public _currencySign?: string;
         public _currency?: string;
-        public _currencyDisplay?: 'code' | 'symbol' | 'narrowSymbol' | 'name';
+        public _currencyDisplay?: string;
         public _locale: Intl.BCP47LanguageTag;
         public _maximumFractionDigits: int;
         public _maximumSignificantDigits?: int;
         public _minimumFractionDigits: int;
         public _minimumIntegerDigits: int;
         public _minimumSignificantDigits?: int;
-        public _notation?: 'standard' | 'scientific' | 'engineering' | 'compact';
+        public _notation?: string;
         public _numberingSystem: string;
-        public _signDisplay?: 'auto' | 'never' | 'always' | 'exceptZero';
-        public _style: 'decimal' | 'percent' | 'currency' | 'unit';
+        public _signDisplay?: string;
+        public _style: string;
         public _unit?: string;
-        public _unitDisplay?: 'short' | 'long' | 'narrow';
+        public _unitDisplay?: string;
         public _useGrouping: boolean;
 
-        set compactDisplay(value: 'short' | 'long' | undefined) {
+        set compactDisplay(value: string | undefined) {
             this._compactDisplay = value;
         }
 
-        get compactDisplay(): 'short' | 'long' | undefined {
+        get compactDisplay(): string | undefined {
             return this._compactDisplay;
         }
 
-        set currencySign(value: 'standard' | 'accounting' | undefined) {
+        set currencySign(value: string | undefined) {
             this._currencySign = value;
         }
 
-        get currencySign(): 'standard' | 'accounting' | undefined {
+        get currencySign(): string | undefined {
             return this._currencySign;
         }
 
@@ -2092,11 +2091,11 @@ export class DateTimeFormat {
             return this._currency;
         }
 
-        set currencyDisplay(value: 'code' | 'symbol' | 'narrowSymbol' | 'name' | undefined) {
+        set currencyDisplay(value: string | undefined) {
             this._currencyDisplay = value;
         }
 
-        get currencyDisplay(): 'code' | 'symbol' | 'narrowSymbol' | 'name' | undefined {
+        get currencyDisplay(): string | undefined {
             return this._currencyDisplay;
         }
 
@@ -2148,11 +2147,11 @@ export class DateTimeFormat {
             return this._minimumSignificantDigits;
         }
 
-        set notation(value: 'standard' | 'scientific' | 'engineering' | 'compact' | undefined) {
+        set notation(value: string | undefined) {
             this._notation = value;
         }
 
-        get notation(): 'standard' | 'scientific' | 'engineering' | 'compact' | undefined {
+        get notation(): string | undefined {
             return this._notation;
         }
 
@@ -2164,19 +2163,19 @@ export class DateTimeFormat {
             return this._numberingSystem;
         }
 
-        set signDisplay(value: 'auto' | 'never' | 'always' | 'exceptZero' | undefined) {
+        set signDisplay(value: string | undefined) {
             this._signDisplay = value;
         }
 
-        get signDisplay(): 'auto' | 'never' | 'always' | 'exceptZero' | undefined {
+        get signDisplay(): string | undefined {
             return this._signDisplay;
         }
 
-        set style(value: 'decimal' | 'percent' | 'currency' | 'unit') {
+        set style(value: string) {
             this._style = value;
         }
 
-        get style(): 'decimal' | 'percent' | 'currency' | 'unit' {
+        get style(): string {
             return this._style;
         }
 
@@ -2188,11 +2187,11 @@ export class DateTimeFormat {
             return this._unit;
         }
 
-        set unitDisplay(value: 'short' | 'long' | 'narrow' | undefined) {
+        set unitDisplay(value: string | undefined) {
             this._unitDisplay = value;
         }
 
-        get unitDisplay(): 'short' | 'long' | 'narrow' | undefined {
+        get unitDisplay(): string | undefined {
             return this._unitDisplay;
         }
 
@@ -2673,7 +2672,7 @@ export class DateTimeFormat {
 
     export interface PluralRulesOptions {
         // @SuppressWarnings("optional-interface-property")
-        localeMatcher?: 'lookup' | 'best fit' | undefined
+        localeMatcher?: string | undefined
         // @SuppressWarnings("optional-interface-property")
         type?: PluralRuleType | undefined
         // @SuppressWarnings("optional-interface-property")
@@ -2690,7 +2689,7 @@ export class DateTimeFormat {
 
     export interface ResolvedPluralRulesOptions {
         locale: string
-        localeMatcher: 'lookup' | 'best fit'
+        localeMatcher: string
         type: PluralRuleType
         minimumIntegerDigits: int
         minimumFractionDigits: int
@@ -2704,7 +2703,7 @@ export class DateTimeFormat {
 
     export interface SupportedLocalesOfOptions {
         // @SuppressWarnings("optional-interface-property")
-        localeMatcher?: 'lookup' | 'best fit' | undefined
+        localeMatcher?: string | undefined
     }
 
     export interface PluralRulesSelectOptions {
@@ -2767,7 +2766,7 @@ export class DateTimeFormat {
             }
         }
 
-        private resolveLocale(localeMatcher: 'lookup' | 'best fit', locales?: string | FixedArray<string>): string {
+        private resolveLocale(localeMatcher: string, locales?: string | FixedArray<string>): string {
             if (locales === undefined) {
                 return Locale.defaultTag()
             }
@@ -2931,7 +2930,7 @@ export class DateTimeFormat {
 
     // Intl.Segmenter
 
-    type SegmenterGranularity = 'grapheme' | 'word' | 'sentence';
+    type SegmenterGranularity = string;
 
     // used in Intl native methods
     class Cluster {
@@ -3015,7 +3014,7 @@ export class DateTimeFormat {
     export interface SegmenterOptions {
         /** Locale matching strategy */
         // @SuppressWarnings("optional-interface-property")
-        localeMatcher?: 'best fit' | 'lookup';
+        localeMatcher?: string;
         /** Type of segmentation to perform */
         // @SuppressWarnings("optional-interface-property")
         granularity?: SegmenterGranularity;
@@ -3023,7 +3022,7 @@ export class DateTimeFormat {
 
     interface PickLocaleMatchSegmenterOptions {
         // @SuppressWarnings("optional-interface-property")
-        localeMatcher?: 'best fit' | 'lookup'
+        localeMatcher?: string
     }
 
     /**
@@ -3122,7 +3121,7 @@ export class DateTimeFormat {
         * @privateRemarks
         * Defaults to grapheme segmentation if an unknown granularity is provided
         */
-        private segmentWith(doc: string, granularity: 'grapheme' | 'word' | 'sentence'): Cluster[] {
+        private segmentWith(doc: string, granularity: string): Cluster[] {
             switch (granularity) {
             case 'word':
                 return Array.from<Cluster>(Segmenter.wordClusters(doc, this._locale))

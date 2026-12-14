@@ -18,7 +18,7 @@ class B {}
 class Sub extends A {}
 interface I { name(): string }
 enum Text { Empty = "" }
-type Choice = "yes" | "no";
+type Choice = string;
 
 function guarded(x: A | B): boolean {
     const isA = x instanceof A;
@@ -80,7 +80,7 @@ function cast(x: A | B): B {
 
 function widen(x: Sub): A { return x as A; }
 function narrow(x: A): Sub { return x as Sub; }
-function erased(x: string): "yes" { return /* @@ unchecked */x as "yes"; }
+function erased(x: Object): Array<int> { return /* @@ unchecked */x as Array<int>; }
 function suppressed(x: A): B {
     // @SuppressWarnings("constant-condition")
     const known = x instanceof A;
@@ -91,17 +91,13 @@ function suppressed(x: A): B {
 /* @@@ known Warning Warning W378312: This test is always true. */
 /* @@@ excluded Warning Warning W378312: This test is always false. */
 /* @@@ same Warning Warning W378312: This test is always true. */
-/* @@@ literal Warning Warning W378312: This test is always true. */
 /* @@@ tag Warning Warning W378312: This test is always true. */
 /* @@@ tag Warning Warning W1188180: Consider using 'instanceof' instead of comparing 'typeof' with a string. */
-/* @@@ impossible Warning Warning W378312: This test is always false. */
-/* @@@ left Warning Warning W378312: This test is always false. */
-/* @@@ right Warning Warning W378312: This test is always false. */
 /* @@@ disjoint Warning Warning W378312: This test is always false. */
 /* @@@ self Warning Warning W378312: This test is always true. */
 /* @@@ strict Warning Warning W378312: This test is always false. */
 /* @@@ loose Warning Warning W378312: This test is always true. */
 /* @@@ folded Warning Warning W378312: This test is always true. */
 /* @@@ failed Warning Warning W682544: Cast from 'A' to 'B' always fails. */
-/* @@@ unchecked Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */
+/* @@@ unchecked Warning Warning W369037: Unchecked cast from 'Object' to 'Array<Int>'. */
 /* @@? 78:12 Warning Warning W816719: This cast has no effect. */

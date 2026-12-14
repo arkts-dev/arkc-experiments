@@ -43,7 +43,7 @@ function test(v: Any) {
     testExc(() => v as null | undefined, vname, getName(null))
 
     testExc(() => v as string, vname, getName(new String()))
-    testExc(() => v as "aaa!", vname, getName(new String()))
+    testExc(() => v as string, vname, getName(new String()))
 
     testExc(() => v as Something, vname, getName(new Something()))
 

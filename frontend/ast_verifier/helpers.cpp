@@ -105,12 +105,7 @@ bool IsStringType(const ir::AstNode *ast)
     }
 
     auto type = typedAst->TsType();
-    if (type->HasTypeFlag(checker::TypeFlag::OBJECT)) {
-        return type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::STRING) ||
-               type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::BUILTIN_STRING);
-    }
-
-    return false;
+    return type->IsStringType();
 }
 
 }  // namespace ark::es2panda::compiler::ast_verifier

@@ -470,7 +470,7 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                     bool const literal = prior.size() == 1 &&
                                          nodes[prior.front()].operation == FlowOperation::SWITCH_DISPATCH;
                     if (literal) {
-                        auto *label = const_cast<Type *>(clause->Test()->TsType());
+                        auto *label = clause->Test();
                         RecordBound(point, binding, kind == FlowOperation::CASE_MATCH
                                                         ? GetCaseTypeBound(checker_, value, label, true)
                                                         : GetLiteralSwitchMissBound(checker_, statement));
@@ -490,7 +490,7 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                                 auto edgeKind = nodes[edge].operation;
                                 if (IsReachable(edge) &&
                                     (edgeKind == FlowOperation::CASE_MATCH || edgeKind == FlowOperation::CASE_MISS)) {
-                                    auto *label = const_cast<Type *>(test->Test()->TsType());
+                                    auto *label = test->Test();
                                     RecordBound(edge, binding, GetCaseTypeBound(checker_, value, label,
                                                                                edgeKind == FlowOperation::CASE_MATCH));
                                 }

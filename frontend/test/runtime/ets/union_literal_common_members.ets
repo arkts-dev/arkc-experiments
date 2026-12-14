@@ -19,8 +19,8 @@ class GeneralMember {
 }
 
 class LiteralMember {
-    field: "a" | string | number | undefined;
-    value(): "a" | string | number | undefined { return "a"; }
+    field: string | number | undefined;
+    value(): string | number | undefined { return "a"; }
 }
 
 function member(first: boolean): GeneralMember | LiteralMember {

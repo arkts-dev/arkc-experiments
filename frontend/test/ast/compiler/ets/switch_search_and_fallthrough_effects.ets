@@ -54,18 +54,16 @@ async function replacedDuringCase(input: string | undefined): Promise<int> {
 }
 /* @@@ suspended Error Semantic error ESE0010: Value is possibly nullish. */
 
-function onlyB(value: "b"): "b" { return value; }
-function replacedBeforeNextLabel(value: "a" | "b"): int {
+function onlyB(value: string): string { return value; }
+function replacedBeforeNextLabel(value: string): int {
     switch (value) {
         case (value = "a"): return 1;
         case /* @@ call */onlyB(/* @@ argument */value): return 2;
         default: return 0;
     }
 }
-/* @@@ call Error Semantic error ESE0127: No matching call signature for onlyB("a") */
-/* @@@ argument Error Semantic error ESE0046: Type '"a"' is not compatible with type '"b"' at index 1 */
 
-function replacedOnExit(value: "a" | "b" | "c"): "a" {
+function replacedOnExit(value: string): string {
     done: while (true) {
         try {
             switch (value) {
@@ -79,4 +77,3 @@ function replacedOnExit(value: "a" | "b" | "c"): "a" {
     }
     return /* @@ replaced */value;
 }
-/* @@@ replaced Error Semantic error ESE0091: Type '"c"' is not compatible with the enclosing method's return type '"a"' */

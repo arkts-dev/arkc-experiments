@@ -71,6 +71,8 @@ module Es2pandaLibApi
         data.class_constructors&.each do |constructor|
           arguments = abi_arguments(constructor['args'])
           suffix = name + constructor['overload']
+          # The published TemplateLiteral constructor still accepts the old pre-scanned text.
+          arguments += ', char *multilineString' if suffix == 'TemplateLiteral'
           return_type = data.constructor_type.lib_type_to_str
           add.call("Create#{suffix}", return_type, context + arguments)
           if data.updater_allowed

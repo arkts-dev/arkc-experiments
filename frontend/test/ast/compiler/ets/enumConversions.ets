@@ -67,4 +67,4 @@ function foo3(e: E, se: SE, i: int, s: string, n: number, b: boolean) {
 /* @@? 23:7 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'E' */
 /* @@? 26:7 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'E' */
 /* @@? 37:7 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'SE' */
-/* @@? 40:7 Error Semantic error ESE0318: Type '"c"' cannot be assigned to type 'SE' */
+/* @@? 40:7 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'SE' */

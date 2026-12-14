@@ -29,8 +29,8 @@ function bounded<T extends MaybeItem>(item: T): boolean {
     return !item;
 }
 
-function literal(name: "ok" | undefined): int {
-    return name ? 1 : 0;
+function literal(name: string | undefined): int {
+    return /* @@ name */name ? 1 : 0;
 }
 
 function narrowed(item: Item | null | undefined): int {
@@ -52,3 +52,4 @@ function alternatives(n: int | undefined, s: string | undefined, flag: boolean |
 /* @@@ flag Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
 /* @@@ nullable Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
 /* @@@ boxed Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@@ name Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */

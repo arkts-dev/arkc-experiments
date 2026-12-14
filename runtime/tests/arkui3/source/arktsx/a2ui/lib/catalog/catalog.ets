@@ -13,33 +13,35 @@
  * limitations under the License.
  */
 
-import { EXTENDED_CATALOG_ID, STANDARD_CATALOG_ID } from "../state"
+import { CatalogType, EXTENDED_CATALOG_ID, STANDARD_CATALOG_ID } from "../state"
 import { CustomComponentRegistry, CustomComponentDescriptor } from "../types"
 import { STANDARD_COMPONENT_NAMES, EXTENDED_COMPONENT_NAMES } from "./catalogs"
 
 /** Set of available components for a surface. */
 export class Catalog {
-    readonly type: "standard" | "extended"
+    readonly type: CatalogType
     readonly catalogId: string
     readonly componentNames: string[]
     readonly customRegistry: CustomComponentRegistry = new CustomComponentRegistry()
-    readonly isExtended: boolean
 
-    private constructor(type: "standard" | "extended", catalogId: string, componentNames: string[], isExtended: boolean) {
+    private constructor(type: CatalogType, catalogId: string, componentNames: string[]) {
         this.type = type
         this.catalogId = catalogId
         this.componentNames = componentNames
-        this.isExtended = isExtended
+    }
+
+    get isExtended(): boolean {
+        return this.type === CatalogType.Extended
     }
 
     /** Create a Standard A2UI catalog with 29 built-in components */
     static basic(): Catalog {
-        return new Catalog("standard", STANDARD_CATALOG_ID, STANDARD_COMPONENT_NAMES, false)
+        return new Catalog(CatalogType.Standard, STANDARD_CATALOG_ID, STANDARD_COMPONENT_NAMES)
     }
 
     /** Create an Extended (HarmonyOS Extension Protocol) catalog with 21 components */
     static extended(): Catalog {
-        return new Catalog("extended", EXTENDED_CATALOG_ID, EXTENDED_COMPONENT_NAMES, true)
+        return new Catalog(CatalogType.Extended, EXTENDED_CATALOG_ID, EXTENDED_COMPONENT_NAMES)
     }
 
     /** Check if a component type is available in this catalog */
@@ -58,7 +60,7 @@ export class Catalog {
     /** Convert to JSON element */
     toJson(): jsonx.JsonElement {
         const obj = new jsonx.JsonElement()
-        obj.setElement("type", jsonx.JsonElement.createString(this.type))
+        obj.setElement("type", jsonx.JsonElement.createString(this.type.valueOf()))
         obj.setElement("catalogId", jsonx.JsonElement.createString(this.catalogId))
         obj.setElement("isExtended", jsonx.JsonElement.createBoolean(this.isExtended))
         return obj

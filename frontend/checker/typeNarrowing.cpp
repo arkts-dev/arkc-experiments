@@ -22,7 +22,6 @@
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
@@ -131,7 +130,7 @@ static Type *MapValueType(Checker *checker, Type *source, Map map)
 bool HasFiniteSwitchDomain(Checker *checker, Type *type)
 {
     auto *open = MapValueType(checker, type, [&](Type *part) {
-        bool finite = part->IsStringLiteralType() || part->IsEnumType() || part->IsNullType() ||
+        bool finite = part->IsEnumType() || part->IsNullType() ||
                       part->IsUndefinedType() || checker->MaybeUnboxType(part)->IsBooleanType();
         return finite ? checker->GlobalNeverType() : checker->GlobalAnyType();
     });
@@ -290,89 +289,75 @@ Type *ExcludeInstanceof(Checker *checker, Type *source, Type *target)
                ? CreateDifferenceType(checker, source, target) : nullptr;
 }
 
-static checker::Type *TypeofPrimitive(TypeFlag unboxedFlag, Checker *checker)
+util::StringView PrimitiveTypeofTag(TypeFlag unboxedFlag)
 {
     switch (unboxedFlag) {
         case TypeFlag::BOOLEAN:
-            return checker->CreateStringLiteralType("boolean");
+            return "boolean";
         case TypeFlag::BYTE:
-            return checker->CreateStringLiteralType("byte");
+            return "byte";
         case TypeFlag::CHAR:
-            return checker->CreateStringLiteralType("char");
+            return "char";
         case TypeFlag::SHORT:
-            return checker->CreateStringLiteralType("short");
+            return "short";
         case TypeFlag::INT:
-            return checker->CreateStringLiteralType("int");
+            return "int";
         case TypeFlag::LONG:
-            return checker->CreateStringLiteralType("long");
+            return "long";
         case TypeFlag::FLOAT:
-            return checker->CreateStringLiteralType("float");
+            return "float";
         case TypeFlag::DOUBLE:
-            return checker->CreateStringLiteralType("number");
+            return "number";
         case TypeFlag::VOID:
-            return checker->CreateStringLiteralType("undefined");
+            return "undefined";
         default:
             ES2PANDA_UNREACHABLE();
     }
 }
 
-static checker::Type *TypeofAlternative(checker::Type *argType, Checker *checker)
+static std::optional<bool> HasTypeofTag(Checker *checker, Type *type, util::StringView tag)
 {
-    if (auto unboxed = checker->MaybeUnboxType(argType); unboxed->IsPrimitiveType()) {
-        return TypeofPrimitive(checker->TypeKind(unboxed), checker);
+    if (auto *primitive = checker->MaybeUnboxType(type); primitive->IsPrimitiveType()) {
+        return tag == PrimitiveTypeofTag(Checker::TypeKind(primitive));
     }
-    if (argType->IsUndefinedType()) {
-        return checker->CreateStringLiteralType("undefined");
+    if (type->IsUndefinedType()) {
+        return tag.Is("undefined");
     }
-    if (argType->IsArrayType() || argType->IsNullType()) {
-        return checker->CreateStringLiteralType("object");
+    if (type->IsArrayType() || type->IsNullType()) {
+        return tag.Is("object");
     }
-    if (argType->IsStringType()) {
-        return checker->CreateStringLiteralType("string");
+    if (type->IsStringType() || type->IsStringEnumType()) {
+        return tag.Is("string");
     }
-    if (argType->IsBigIntType()) {
-        return checker->CreateStringLiteralType("bigint");
+    if (type->IsBigIntType()) {
+        return tag.Is("bigint");
     }
-    if (argType->IsArrowType()) {
-        return checker->CreateStringLiteralType("function");
-    }
-    if (argType->IsNumericEnumType()) {
-        auto unboxedType = checker->MaybeUnboxType(argType->AsEnumType()->Underlying());
-        return TypeofPrimitive(checker->TypeKind(unboxedType), checker);
-    }
-    if (argType->IsStringEnumType()) {
-        return checker->CreateStringLiteralType("string");
+    if (type->IsNumericEnumType()) {
+        auto *primitive = checker->MaybeUnboxType(type->AsEnumType()->Underlying());
+        return tag == PrimitiveTypeofTag(Checker::TypeKind(primitive));
     }
     auto *function = checker->GlobalBuiltinFunctionType();
     auto *relation = checker->Relation();
-    if (argType->IsObjectType() && relation->IsSubtypeOf(argType, function)) {
-        return checker->CreateStringLiteralType("function");
+    if (type->IsArrowType() || (type->IsObjectType() && relation->IsSubtypeOf(type, function))) {
+        return tag.Is("function");
     }
-    if (argType->IsResizableArrayType() || argType->IsTupleType() || HasOrdinaryClassInstances(checker, argType)) {
-        auto *objectTag = checker->CreateStringLiteralType("object");
-        // The VM inherits the function flag through both the superclass and
-        // implemented interfaces. A subclass of an open class can add Function.
-        if (relation->IsIntersectionSubtypeOf(argType, function, checker->GlobalNeverType())) {
-            return objectTag;
+    if (type->IsResizableArrayType() || type->IsTupleType() || HasOrdinaryClassInstances(checker, type)) {
+        // An open class can have a subclass that also implements Function.
+        if (relation->IsIntersectionSubtypeOf(type, function, checker->GlobalNeverType())) {
+            return tag.Is("object");
         }
-        return CreateUnionType(checker, {objectTag, checker->CreateStringLiteralType("function")});
+        if (!tag.Is("object") && !tag.Is("function")) {
+            return false;
+        }
     }
-    return checker->GlobalBuiltinStringType();
+    return std::nullopt;
 }
 
-Type *GetTypeofResult(Checker *checker, Type *source)
+Type *NarrowByTypeof(Checker *checker, Type *source, util::StringView tag, bool matched)
 {
-    return MapValueType(checker, source, [&](Type *part) { return TypeofAlternative(part, checker); });
-}
-
-Type *NarrowByTypeof(Checker *checker, Type *source, Type *tag, bool matched)
-{
-    auto *relation = checker->Relation();
     return NarrowValues(checker, source, [&](Type *part) {
-        auto *result = TypeofAlternative(part, checker);
-        bool impossible = matched ? relation->IsIntersectionSubtypeOf(result, tag, checker->GlobalNeverType())
-                                  : tag->IsStringLiteralType() && relation->IsSubtypeOf(result, tag);
-        return impossible ? checker->GlobalNeverType() : part;
+        auto outcome = HasTypeofTag(checker, part, tag);
+        return outcome.has_value() && *outcome != matched ? checker->GlobalNeverType() : part;
     });
 }
 
@@ -421,9 +406,6 @@ static Type *EqualAlternative(Checker *checker, Type *value, Type *marker, Type 
     if (first != EqualityKind::UNKNOWN && second != EqualityKind::UNKNOWN && first != second) {
         return checker->GlobalNeverType();
     }
-    if (value->IsStringType() && marker->IsStringType()) {
-        return CreateIntersectionType(checker, {value, marker});
-    }
     // Numeric equality may compare different widths. Enums compare by
     // payload with other values of their family. Neither changes the type
     // of the operand read after the comparison.
@@ -449,9 +431,6 @@ Type *NarrowByEquality(Checker *checker, Type *source, Type *tested, bool strict
 Type *NarrowByInequality(Checker *checker, Type *source, Type *tested, bool strict)
 {
     tested = checker->GetNormalizedType(checker->MaybeBoxType(tested));
-    if (tested->IsStringLiteralType()) {
-        return CreateDifferenceType(checker, source, tested);
-    }
     auto *relation = checker->Relation();
     if (relation->IsNullishOnly(tested) && (!strict || relation->IsSubtypeOf(tested, checker->GlobalNullType()) ||
                                             relation->IsSubtypeOf(tested, checker->GlobalUndefinedType()))) {
@@ -482,12 +461,6 @@ Type *NarrowByTruthiness(Checker *checker, Type *source, bool truthy)
         source = checker->GetNonNullishType(source);
     }
     return NarrowValues(checker, source, [&](Type *part) -> Type * {
-        if (part->IsStringLiteralType()) {
-            return truthy == part->AsStringType()->GetValue().Empty() ? checker->GlobalNeverType() : part;
-        }
-        if (part->IsStringType() && !truthy) {
-            return checker->CreateStringLiteralType("");
-        }
         if (!truthy && (part->IsArrayType() || part->IsResizableArrayType() || part->IsTupleType() ||
                         part->IsArrowType() || HasOrdinaryClassInstances(checker, part))) {
             return checker->GlobalNeverType();

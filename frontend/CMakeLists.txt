@@ -454,7 +454,6 @@ set(ES2PANDA_LIB_SRC
   ir/ets/nonNullishTypeNode.cpp
   ir/ets/nullishTypes.cpp
   ir/ets/module.cpp
-  ir/ets/stringLiteralType.cpp
   ir/ets/tuple.cpp
   ir/ets/typeReference.cpp
   ir/ets/typeReferencePart.cpp

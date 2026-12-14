@@ -22,7 +22,7 @@ class Last {
 }
 
 function selectFromTuple(receiver: First | Last): string {
-    const values: ["first", "last"] = ["first", "last"];
+    const values: [string, string] = ["first", "last"];
     return receiver.select(...values);
 }
 

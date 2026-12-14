@@ -16,7 +16,7 @@
 import { HttpClient } from "arktsx.http-client"
 import { Codec, Bitmap, Image, ImageInfo, Canvas, Paint, Data, Rect, SamplingMode } from "arktsx.graphics"
 import { BinaryReader, DirectBuffer } from "arktsx.io"
-import { VideoSource, NetworkVideoSource, FileVideoSource } from "./source"
+import { VideoSource, VideoSourceType, NetworkVideoSource, FileVideoSource } from "./source"
 
 // Chunk size for streaming the network body into native DirectBuffer chunks.
 const CHUNK_SIZE: int = 65536
@@ -70,12 +70,12 @@ export class AnimatedImagePlayer {
         this.close()
         this.source = source
 
-        if (source.type === "network") {
+        if (source.type === VideoSourceType.Network) {
             return this.loadFromNetwork(source as NetworkVideoSource)
-        } else if (source.type === "file") {
+        } else if (source.type === VideoSourceType.File) {
             return this.loadFromFile(source as FileVideoSource)
         } else {
-            this._error = "Unsupported source type: " + source.type
+            this._error = "Unsupported source type: " + source.type.valueOf()
             return false
         }
     }

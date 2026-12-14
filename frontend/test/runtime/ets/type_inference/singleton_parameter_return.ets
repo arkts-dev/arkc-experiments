@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-function identity(value: "ok") { return value; }
+function identity(value: string) { return value; }
 
 function main(): void {
-    const result: "ok" = identity("ok");
+    const result: string = identity("ok");
     arktest.assertEQ(result, "ok");
 }

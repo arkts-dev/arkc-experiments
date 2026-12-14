@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-type BreakpointType = 'xs' | 'sm'
+type BreakpointType = string
 class BreakPointState<T extends Object> {
   public update(type: BreakpointType):void {
   }

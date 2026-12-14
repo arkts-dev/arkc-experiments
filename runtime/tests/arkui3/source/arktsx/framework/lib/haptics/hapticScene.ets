@@ -74,6 +74,12 @@ export enum HapticScene {
   ERROR_ALERT = 'error_alert',
 }
 
+export enum HapticStrength {
+    Light = "light",
+    Medium = "medium",
+    Heavy = "heavy",
+}
+
 /**
  * Describes a haptic intent emitted by a component.
  *
@@ -84,7 +90,7 @@ export enum HapticScene {
 export interface HapticIntent {
   scene: HapticScene
   /** Derived from the scene's policy; explicit overrides are rare. */
-  strength: 'light' | 'medium' | 'heavy'
+  strength: HapticStrength
   /** When true, bypass mute-mode suppression. Danger/error only. */
   important: boolean
 }
@@ -96,25 +102,25 @@ export interface HapticIntent {
 // Precomputed intent table — avoids allocating a new HapticIntent for
 // each call to intentFor(), which fires on every haptic trigger.
 const INTENT_MAP: Map<HapticScene, HapticIntent> = new Map<HapticScene, HapticIntent>([
-  [HapticScene.TAP_PRIMARY,        { scene: HapticScene.TAP_PRIMARY,        strength: 'light',  important: false }],
-  [HapticScene.TAP_SECONDARY,      { scene: HapticScene.TAP_SECONDARY,      strength: 'light',  important: false }],
-  [HapticScene.SELECTION_CHANGED,  { scene: HapticScene.SELECTION_CHANGED,  strength: 'light',  important: false }],
-  [HapticScene.SLIDER_DETENT,      { scene: HapticScene.SLIDER_DETENT,      strength: 'light',  important: false }],
-  [HapticScene.SCROLL_TICK,        { scene: HapticScene.SCROLL_TICK,        strength: 'light',  important: false }],
-  [HapticScene.GESTURE_END,        { scene: HapticScene.GESTURE_END,        strength: 'light',  important: false }],
-  [HapticScene.TEXT_HANDLE_MOVE,   { scene: HapticScene.TEXT_HANDLE_MOVE,   strength: 'light',  important: false }],
-  [HapticScene.VALUE_INCREASE,     { scene: HapticScene.VALUE_INCREASE,     strength: 'light',  important: false }],
-  [HapticScene.VALUE_DECREASE,     { scene: HapticScene.VALUE_DECREASE,     strength: 'light',  important: false }],
-  [HapticScene.SUBMIT_SUCCESS,     { scene: HapticScene.SUBMIT_SUCCESS,     strength: 'medium', important: false }],
-  [HapticScene.DRAG_REORDER,       { scene: HapticScene.DRAG_REORDER,       strength: 'medium', important: false }],
-  [HapticScene.ENTER_EDIT_MODE,    { scene: HapticScene.ENTER_EDIT_MODE,    strength: 'medium', important: false }],
-  [HapticScene.PULL_TO_REFRESH,    { scene: HapticScene.PULL_TO_REFRESH,    strength: 'medium', important: false }],
-  [HapticScene.CONTEXT_CLICK,      { scene: HapticScene.CONTEXT_CLICK,      strength: 'medium', important: false }],
-  [HapticScene.DANGER_CONFIRM,     { scene: HapticScene.DANGER_CONFIRM,     strength: 'heavy',  important: true  }],
-  [HapticScene.SUBMIT_FAILED,      { scene: HapticScene.SUBMIT_FAILED,      strength: 'heavy',  important: false }],
-  [HapticScene.GESTURE_BOUNDARY,   { scene: HapticScene.GESTURE_BOUNDARY,   strength: 'heavy',  important: false }],
-  [HapticScene.LONG_PRESS_RECOGNIZED, { scene: HapticScene.LONG_PRESS_RECOGNIZED, strength: 'heavy', important: false }],
-  [HapticScene.ERROR_ALERT,        { scene: HapticScene.ERROR_ALERT,        strength: 'heavy',  important: true  }],
+  [HapticScene.TAP_PRIMARY,        { scene: HapticScene.TAP_PRIMARY,        strength: HapticStrength.Light,  important: false }],
+  [HapticScene.TAP_SECONDARY,      { scene: HapticScene.TAP_SECONDARY,      strength: HapticStrength.Light,  important: false }],
+  [HapticScene.SELECTION_CHANGED,  { scene: HapticScene.SELECTION_CHANGED,  strength: HapticStrength.Light,  important: false }],
+  [HapticScene.SLIDER_DETENT,      { scene: HapticScene.SLIDER_DETENT,      strength: HapticStrength.Light,  important: false }],
+  [HapticScene.SCROLL_TICK,        { scene: HapticScene.SCROLL_TICK,        strength: HapticStrength.Light,  important: false }],
+  [HapticScene.GESTURE_END,        { scene: HapticScene.GESTURE_END,        strength: HapticStrength.Light,  important: false }],
+  [HapticScene.TEXT_HANDLE_MOVE,   { scene: HapticScene.TEXT_HANDLE_MOVE,   strength: HapticStrength.Light,  important: false }],
+  [HapticScene.VALUE_INCREASE,     { scene: HapticScene.VALUE_INCREASE,     strength: HapticStrength.Light,  important: false }],
+  [HapticScene.VALUE_DECREASE,     { scene: HapticScene.VALUE_DECREASE,     strength: HapticStrength.Light,  important: false }],
+  [HapticScene.SUBMIT_SUCCESS,     { scene: HapticScene.SUBMIT_SUCCESS,     strength: HapticStrength.Medium, important: false }],
+  [HapticScene.DRAG_REORDER,       { scene: HapticScene.DRAG_REORDER,       strength: HapticStrength.Medium, important: false }],
+  [HapticScene.ENTER_EDIT_MODE,    { scene: HapticScene.ENTER_EDIT_MODE,    strength: HapticStrength.Medium, important: false }],
+  [HapticScene.PULL_TO_REFRESH,    { scene: HapticScene.PULL_TO_REFRESH,    strength: HapticStrength.Medium, important: false }],
+  [HapticScene.CONTEXT_CLICK,      { scene: HapticScene.CONTEXT_CLICK,      strength: HapticStrength.Medium, important: false }],
+  [HapticScene.DANGER_CONFIRM,     { scene: HapticScene.DANGER_CONFIRM,     strength: HapticStrength.Heavy,  important: true  }],
+  [HapticScene.SUBMIT_FAILED,      { scene: HapticScene.SUBMIT_FAILED,      strength: HapticStrength.Heavy,  important: false }],
+  [HapticScene.GESTURE_BOUNDARY,   { scene: HapticScene.GESTURE_BOUNDARY,   strength: HapticStrength.Heavy,  important: false }],
+  [HapticScene.LONG_PRESS_RECOGNIZED, { scene: HapticScene.LONG_PRESS_RECOGNIZED, strength: HapticStrength.Heavy, important: false }],
+  [HapticScene.ERROR_ALERT,        { scene: HapticScene.ERROR_ALERT,        strength: HapticStrength.Heavy,  important: true  }],
 ])
 
 /**
@@ -123,5 +129,5 @@ const INTENT_MAP: Map<HapticScene, HapticIntent> = new Map<HapticScene, HapticIn
  * fall back to a light-tap default.
  */
 export function intentFor(scene: HapticScene): HapticIntent {
-  return INTENT_MAP.get(scene) ?? ({ scene, strength: 'light', important: false } as HapticIntent)
+  return INTENT_MAP.get(scene) ?? ({ scene, strength: HapticStrength.Light, important: false } as HapticIntent)
 }

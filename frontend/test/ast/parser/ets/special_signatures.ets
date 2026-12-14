@@ -14,10 +14,10 @@
  */
 
 interface Document {
-  createElement(tagName: "div"):  /* @@ label */HTMLDivElement;
-  createElement(tagName: "span"): HTMLSpanElement;
+  createElement(tagName: Array<int>):  /* @@ label */HTMLDivElement;
+  createElement(tagName: Array<string>): HTMLSpanElement;
 }
 
 /* @@@ label Error Semantic error ESE0371: Cannot find type 'HTMLDivElement'. */
 /* @@? 18:3 Error Semantic error ESE0131: Function createElement with this assembly signature already declared. */
-/* @@? 18:35 Error Semantic error ESE0371: Cannot find type 'HTMLSpanElement'. */
+/* @@? 18:42 Error Semantic error ESE0371: Cannot find type 'HTMLSpanElement'. */

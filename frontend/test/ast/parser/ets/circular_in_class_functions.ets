@@ -17,17 +17,17 @@ class Test {
     foo() {}
 
     bar() {
-        this.baz(this, "*1*");
+        this.baz(this, 1);
 
         const t = new Test()
-        this.baz(t, "*2*");
+        this.baz(t, 2);
     }
 
-    baz(a: Test, k: "foo" | "bar" | "baz") {}
+    baz(a: Test, k: string) {}
 }
 
 
-/* @@? 20:9 Error Semantic error ESE0127: No matching call signature for baz(Test, "*1*") */
-/* @@? 20:24 Error Semantic error ESE0046: Type '"*1*"' is not compatible with type '"foo"|"bar"|"baz"' at index 2 */
-/* @@? 23:9 Error Semantic error ESE0127: No matching call signature for baz(Test, "*2*") */
-/* @@? 23:21 Error Semantic error ESE0046: Type '"*2*"' is not compatible with type '"foo"|"bar"|"baz"' at index 2 */
+/* @@? 20:9 Error Semantic error ESE0127: No matching call signature for baz(Test, Int) */
+/* @@? 20:24 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 2 */
+/* @@? 23:9 Error Semantic error ESE0127: No matching call signature for baz(Test, Int) */
+/* @@? 23:21 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 2 */

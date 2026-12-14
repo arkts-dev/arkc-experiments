@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-type Alpha = "alpha";
+type Alpha = string;
 type Marker = Alpha;
-type Choice = Alpha | "beta" | null;
+type Choice = Alpha | string | null;
 
 function direct(value: Choice, marker: Marker): Alpha | undefined {
     if (marker === value) { return value; }

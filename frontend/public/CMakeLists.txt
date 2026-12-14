@@ -73,7 +73,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/ts/tsClassImplements.h
     ${ES2PANDA_ROOT}/checker/types/typeFlag.h
     ${ES2PANDA_ROOT}/ir/expressions/conditionalExpression.h
-    ${ES2PANDA_ROOT}/checker/types/ets/stringType.h
     ${ES2PANDA_ROOT}/ir/base/property.h
     ${ES2PANDA_ROOT}/ir/astDump.h
     ${ES2PANDA_ROOT}/ir/ets/reExportDeclaration.h
@@ -91,7 +90,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/typed.h
     ${ES2PANDA_ROOT}/ir/statements/ifStatement.h
     ${ES2PANDA_ROOT}/ir/ets/tuple.h
-    ${ES2PANDA_ROOT}/ir/ets/stringLiteralType.h
     ${ES2PANDA_ROOT}/ir/module/exportSpecifier.h
     ${ES2PANDA_ROOT}/ir/statements/returnStatement.h
     ${ES2PANDA_ROOT}/ir/statements/tryStatement.h
@@ -271,7 +269,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsTypeAssertion.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/signature.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/tuple.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/ets/stringLiteralType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/tryStatement.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/globalTypesHolder.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/longType.yaml

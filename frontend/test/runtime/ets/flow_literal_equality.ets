@@ -13,30 +13,30 @@
  * limitations under the License.
  */
 
-type Token = "a" | "b";
-function positive(value: Token): "a" {
+type Token = string;
+function positive(value: Token): string {
     if (value === "a") { return value; }
     if ("a" == value) { return value; }
     return "a";
 }
-function negative(value: Token): "b" {
+function negative(value: Token): string {
     if ("a" != value) { return value; }
     return "b";
 }
-function negated(value: Token): "b" {
+function negated(value: Token): string {
     if (!(value === "a")) { return value; }
     return "b";
 }
-function wide(value: string | undefined): "a" {
+function wide(value: string | undefined): string {
     if (value == "a") { return value; }
     return "a";
 }
-function conjunction(value: "a" | "b" | "c"): "b" {
+function conjunction(value: string): string {
     if (value != "a" && value !== "c") { return value; }
     return "b";
 }
-type Marker = "a";
-function aliasMarker(value: Token, marker: Marker): "a" {
+type Marker = string;
+function aliasMarker(value: Token, marker: Marker): string {
     if (value === marker) { return value; }
     return "a";
 }
@@ -46,7 +46,7 @@ function enumDomain(value: string | Word): boolean {
     if (value == "a") { return value instanceof Word; }
     return false;
 }
-function reverseAliasMarker(value: Token, marker: Marker): "a" {
+function reverseAliasMarker(value: Token, marker: Marker): string {
     if (marker === value) { return value; }
     return "a";
 }
@@ -59,7 +59,7 @@ function differentNil(value: string | null | undefined, marker: null | undefined
     return false;
 }
 function selected(value: Token, choose: boolean): Token { return choose ? value : "b"; }
-function narrowPastDeadWrite(value: "a" | "b"): "b" {
+function narrowPastDeadWrite(value: string): string {
     if (value === (false ? (value = "a") : "b")) {
         return value;
     }

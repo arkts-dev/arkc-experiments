@@ -39,7 +39,6 @@ varbinder::Variable const *ReadBinding(ir::AstNode const *use);
 void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensionFunc, ir::AstNode *node);
 Type *GetReturnOperandType(Checker *checker, ir::ScriptFunction const *function, Type *returnType);
 void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *type);
-Type *WidenFreshStringLiterals(Checker *checker, ir::Expression *value, Type *type);
 void DiscardExpressionTrial(Checker *checker, ir::Expression *expression);
 
 Type *InferReturnTypeFromBody(Checker *checker, ir::ScriptFunction *function, FunctionExits const &exits);

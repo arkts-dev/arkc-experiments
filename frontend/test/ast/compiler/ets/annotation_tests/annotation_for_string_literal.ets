@@ -17,6 +17,6 @@
 @interface Anno{}
 
 // annotations for string literal
-let sl: @Anno @Anno() "123"
+let sl: @Anno @Anno() string
 
 /* @@? 20:16 Error Semantic error ESE0041: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */

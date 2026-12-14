@@ -14,7 +14,7 @@
  */
 
 import { Haptics } from "arktsx.haptics"
-import { HapticScene, intentFor } from "./hapticScene"
+import { HapticStrength, HapticScene, intentFor } from "./hapticScene"
 import { HapticPolicyRegistry, HapticPolicy } from "./hapticPolicy"
 import { HapticThrottler } from "./hapticThrottler"
 
@@ -129,7 +129,7 @@ export class HapticCenter {
 
     // 4. Power-save: suppress non-allowInPowerSave, reduce medium→light
     if (this._powerSave) {
-      if (!policy.allowInPowerSave && intent.strength === 'heavy') return
+      if (!policy.allowInPowerSave && intent.strength === HapticStrength.Heavy) return
     }
 
     // 5. Mute: suppress non-important, non-allowWhenMuted
@@ -152,24 +152,24 @@ export class HapticCenter {
     this.haptics.setAmplitude((intensity / 100.0).toFloat())
 
     switch (intent.strength) {
-      case 'light':
+      case HapticStrength.Light:
         this.haptics.vibrate(30); break
-      case 'medium':
+      case HapticStrength.Medium:
         this.haptics.vibrate(35); break
-      case 'heavy':
+      case HapticStrength.Heavy:
         this.haptics.vibrate(50); break
     }
   }
 
   /** Resolve the numeric intensity (0–100) for a policy + strength tier. */
-  private resolveIntensity(policy: HapticPolicy, strength: 'light' | 'medium' | 'heavy'): int {
-    if (this._powerSave && strength === 'medium') {
+  private resolveIntensity(policy: HapticPolicy, strength: HapticStrength): int {
+    if (this._powerSave && strength === HapticStrength.Medium) {
       // Downgrade medium → light intensity in power-save
       return policy.intensityLight
     }
     switch (strength) {
-      case 'light':   return policy.intensityLight
-      case 'medium':  return policy.intensityMedium
+      case HapticStrength.Light:   return policy.intensityLight
+      case HapticStrength.Medium:  return policy.intensityMedium
       default:        return policy.intensityHeavy
     }
   }

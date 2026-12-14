@@ -23,4 +23,4 @@ let receiver = new AccessorCacheReceiver();
 receiver.value = 1;
 receiver.value = "wrong";
 
-/* @@? 24:18 Error Semantic error ESE0046: Type '"wrong"' is not compatible with type 'Int' at index 2 */
+/* @@? 24:18 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Int' at index 2 */

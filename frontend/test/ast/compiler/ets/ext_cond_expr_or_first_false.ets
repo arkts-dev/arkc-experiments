@@ -28,7 +28,7 @@ arr[0.0 || 1]
 
 /* @@? 20:1 Error Semantic error ESE0127: No matching indexing signature for $_get(Boolean) */
 /* @@? 20:5 Error Semantic error ESE0251: Cannot find index access method with the required signature. */
-/* @@? 21:1 Error Semantic error ESE0127: No matching indexing signature for $_get("") */
+/* @@? 21:1 Error Semantic error ESE0127: No matching indexing signature for $_get(String) */
 /* @@? 21:5 Error Semantic error ESE0251: Cannot find index access method with the required signature. */
 /* @@? 22:1 Error Semantic error ESE0127: No matching indexing signature for $_get(Double) */
 /* @@? 22:5 Error Semantic error ESE0251: Cannot find index access method with the required signature. */

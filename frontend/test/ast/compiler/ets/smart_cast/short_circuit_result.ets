@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-function stringResults(x: "" | "s", flag: boolean): void {
+function stringResults(x: string, flag: boolean): void {
     let both = x && flag;
     both = /* @@ truthy */"s";
     let either = x || flag;
@@ -27,7 +27,5 @@ function callables(fn: () => void, flag: boolean): void {
     either = /* @@ flag */flag;
 }
 
-/* @@@ truthy Error Semantic error ESE0318: Type '"s"' cannot be assigned to type '""|Boolean' */
-/* @@@ falsy Error Semantic error ESE0318: Type '""' cannot be assigned to type '"s"|Boolean' */
 /* @@@ fn Error Semantic error ESE0318: Type '(() => undefined)' cannot be assigned to type 'Boolean' */
 /* @@@ flag Error Semantic error ESE0318: Type 'Boolean' cannot be assigned to type '(() => undefined)' */

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-type Choice = "one" | "two";
+type Choice = string;
 
 function reads(s: string): void {
     if (s === "stop") { return; }
@@ -55,11 +55,5 @@ function copySingleton(input: Choice): void {
 
 function main() {}
 
-/* @@@ before Error Semantic error ESE0318: Type '(String - "stop")' cannot be assigned to type 'Int' */
-/* @@@ after Error Semantic error ESE0318: Type '"stop"' cannot be assigned to type 'Int' */
-/* @@@ explicit Error Semantic error ESE0318: Type 'String' cannot be assigned to type '"one"|"two"' */
-/* @@@ generic Error Semantic error ESE0318: Type '"another"' cannot be assigned to type '(T - "one")' */
-/* @@@ direct Error Semantic error ESE0318: Type '"other"' cannot be assigned to type '"one"|"two"' */
-/* @@@ through_const Error Semantic error ESE0318: Type '"other"' cannot be assigned to type '"one"|"two"' */
-/* @@@ through_conditional Error Semantic error ESE0318: Type '"other"' cannot be assigned to type '"one"|"two"' */
-/* @@@ singleton Error Semantic error ESE0318: Type '"two"' cannot be assigned to type '"one"' */
+/* @@@ before Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int' */
+/* @@@ after Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int' */

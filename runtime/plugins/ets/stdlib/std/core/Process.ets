@@ -377,7 +377,7 @@ export namespace StdProcess {
     * @param { string } type type of storage event
     * @param { EventListener } listener callback for event handling
     */
-    export function on(type: "unhandledPromiseRejection" | "uncaughtError", listener: EventListener): void {
+    export function on(type: string, listener: EventListener): void {
         if (type == "unhandledPromiseRejection") {
             listener = listener as RejectedObjectListener;
             setRejectedPromiseHandler(listener);
@@ -400,7 +400,7 @@ export namespace StdProcess {
     * @param { string } type type of storage event
     * @returns { boolean } indicating if the event has been removed successfully
     */
-    export function off(type: "unhandledPromiseRejection" | "uncaughtError", listener?: RejectedObjectListener): boolean {
+    export function off(type: string, listener?: RejectedObjectListener): boolean {
         if (type == "unhandledPromiseRejection") {
             if (listener) {
                 rejectedPromiseHandler.unregister(listener);

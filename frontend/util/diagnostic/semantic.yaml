@@ -1151,10 +1151,6 @@ semantic:
   id: 64
   message: "The object literal properties must be key-value pairs"
 
-- name: OBJ_LIT_NOT_COVERING_UNION
-  id: 265
-  message: "All variants of literals listed in the union type must be listed in the object literal"
-
 - name: OBJ_LIT_PROPERTY_REDECLARATION
   id: 100
   message: "An object literal cannot have multiple properties with the same name."
@@ -1663,6 +1659,7 @@ graveyard:
 - 243
 - 253
 - 254
+- 265
 - 268
 - 271
 - 276

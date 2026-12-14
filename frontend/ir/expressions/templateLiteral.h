@@ -31,12 +31,10 @@ public:
     NO_COPY_SEMANTIC(TemplateLiteral);
     NO_MOVE_SEMANTIC(TemplateLiteral);
 
-    explicit TemplateLiteral(ArenaVector<TemplateElement *> &&quasis, ArenaVector<Expression *> &&expressions,
-                             util::StringView multilineString)
+    explicit TemplateLiteral(ArenaVector<TemplateElement *> &&quasis, ArenaVector<Expression *> &&expressions)
         : Expression(AstNodeType::TEMPLATE_LITERAL),
           quasis_(std::move(quasis)),
-          expressions_(std::move(expressions)),
-          multilineString_(multilineString)
+          expressions_(std::move(expressions))
     {
     }
 
@@ -76,7 +74,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    util::StringView GetMultilineString() const;
 
     void Accept(ASTVisitorT *v) override
     {
@@ -88,7 +85,6 @@ public:
 private:
     ArenaVector<TemplateElement *> quasis_;
     ArenaVector<Expression *> expressions_;
-    util::StringView multilineString_;
 };
 }  // namespace ark::es2panda::ir
 

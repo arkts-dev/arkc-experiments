@@ -25,7 +25,7 @@ function sameUndefined(value: string | null | undefined, marker: null | undefine
 
 type Maybe = string | null | undefined;
 
-function chain(a: Maybe, b: Maybe, c: Maybe, d: Maybe): "yes" | undefined {
+function chain(a: Maybe, b: Maybe, c: Maybe, d: Maybe): string | undefined {
     if (a === b && c === d && b === c && d === "yes") { return a; }
     return undefined;
 }

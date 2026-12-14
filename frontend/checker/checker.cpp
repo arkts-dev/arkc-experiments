@@ -198,7 +198,6 @@ void Checker::ResetForRecheck()
     types_.ClearArrayInterning();
     RuntimeTypeQuery(types_).Invalidate();
     ObjectMemberQuery(this).Invalidate();
-    stringLiteralTypes_.clear();
     // Backend registrations still describe unchanged lowered declarations.
     // Semantic answers are recomputed against the edited bindings.
     Queries().objectInstantiationMap_.clear();

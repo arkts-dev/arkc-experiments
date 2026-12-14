@@ -26,10 +26,6 @@ function main() {
 /* @@? 17:24 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 17:26 Error Syntax error ESY0227: Unexpected token 'NonNullable'. */
 /* @@? 17:26 Error Semantic error ESE0143: Unresolved reference NonNullable */
-/* @@? 17:37 Error Syntax error ESY0230: Expected '>', got '<<'. */
-/* @@? 17:37 Error Syntax error ESY0230: Expected '<', got '<<'. */
-/* @@? 17:37 Error Syntax error ESY0230: Expected '>', got '<<'. */
-/* @@? 17:37 Error Syntax error ESY0230: Expected '<', got '<<'. */
 /* @@? 17:39 Error Syntax error ESY0227: Unexpected token '<<'. */
 /* @@? 17:43 Error Syntax error ESY0227: Unexpected token '<<'. */
 /* @@? 17:47 Error Syntax error ESY0227: Unexpected token '<<'. */

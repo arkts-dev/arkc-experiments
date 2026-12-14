@@ -36,6 +36,7 @@ import {
     GraphWidget,
     GraphStyle,
     GraphMarker,
+    GraphMarkerPillPosition,
     SeriesData
 } from "arktsx.ui"
 import {
@@ -333,7 +334,7 @@ function lastPointMarkers(seriesData: SeriesData[]): GraphMarker[] {
             label: "$" + formatPrice(s.yValues[n - 1]),
             color: s.color,
             showPill: true,
-            pillPosition: "right"
+            pillPosition: GraphMarkerPillPosition.Right
         } as GraphMarker)
     }
     return markers

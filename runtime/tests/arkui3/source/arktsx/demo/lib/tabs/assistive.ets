@@ -27,6 +27,7 @@ import {
     tr
 } from "arktsx.ui"
 import {
+    ResponseMode,
     SurfacesFromReader,
     ServerAction,
     DataBinding,
@@ -163,7 +164,7 @@ class RemoteCalculatorStream extends StreamedApp {
         // Calculator plugin sends UI on init - no query needed
         this.connectionPromise = this.stream.connect(llmConfig, {
             stream: true,
-            respond: 'a2ui'
+            respond: ResponseMode.A2UI
         })
         this.connectionPromise.catch(err => console.error("[RemoteCalculatorStream] Connection error:", err))
     }

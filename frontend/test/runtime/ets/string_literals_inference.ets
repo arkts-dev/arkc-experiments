@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-function foo(x: "a"|"b"|"c") {
+function foo(x: string) {
     x = "c"
     return x
 }
@@ -22,38 +22,38 @@ function id<T>(v: Object): T {
     return v as T
 }
 
-function getColor(colors: Array<"default"|"invisible"|number>, id: int) {
+function getColor(colors: Array<string|number>, id: int) {
     return colors[id]
 }
 
-function f1(a: "xyz"): "xyz" {
+function f1(a: string): string {
     return a
 }
 
-function f2(a: "aa"|"bb"): "aa"|"bb" {
+function f2(a: string): string {
     return a
 }
 
-function f3(a: "aa"|"bb") {
+function f3(a: string) {
     return a + "cc"
 }
 
-function f4(a: "b"): "b" {
+function f4(a: string): string {
     return a
 }
 
 class A {
-    p: "aa"|"bb" = "bb"
+    p: string = "bb"
 }
 
 function test_inference_from_return() {
-    let arr = Array.create<"default"|"invisible"|number>(3, 0);
+    let arr = Array.create<string|number>(3, 0);
     arr[0] = "default"
     arr[1] = 42
     arr[2] = "invisible"
     let s = getColor(arr, 0)
     arktest.assertEQ(s, "default")
-    const color: "default" | "invisible" | number = s
+    const color: string | number = s
     arktest.assertEQ(color, "default")
     let label: string | number = s
     label = "dd"
@@ -65,15 +65,15 @@ function test_inference_from_conditional(cond: boolean) {
     arktest.assertEQ(x1, "aa")
     x1 = "abc"
     arktest.assertEQ(x1, "abc")
-    let x2: "yes"|"no" = cond ? "yes" : "no"
+    let x2: string = cond ? "yes" : "no"
     arktest.assertEQ(x2, "yes")
     let x3 = cond ? "one" : new A  // type of x3 is string|A
     arktest.assertEQ(x3, "one")
     x3 = "bb"
     arktest.assertEQ(x3, "bb")
 
-    const x4 = cond ? "aa" : "bb"  // type of x4 is "aa"|"bb"
-    let y4 = f2(x4)  // type of y4 is "aa"|"bb"
+    const x4 = cond ? "aa" : "bb"
+    let y4 = f2(x4)
     let z4 = f2(y4)
     arktest.assertEQ(z4, "aa")
 
@@ -88,13 +88,13 @@ function main() {
     let y1 = f1(x1)
     arktest.assertEQ(y1, "xyz")
 
-    let s = id<"a"|"b"|"c">("b")  // type of s is "a"|"b"|"c"
+    let s = id<string>("b")
     arktest.assertEQ(s, "b")
     arktest.assertNE(s, "a")
     arktest.assertEQ(foo(s), "c")
-    let y = s as "b"
+    let y = s
     arktest.assertEQ(y, "b")
-    arktest.assertEQ(f4(s as "b"), "b")
+    arktest.assertEQ(f4(s), "b")
 
     test_inference_from_conditional(true)
     test_inference_from_return()
@@ -107,8 +107,8 @@ function main() {
     let z = x2
     arktest.assertEQ(f2(z), "bb")
 
-    let x3: ("aa"|"bb")[] = ["aa", "bb", "aa"]
-    let y3 = f2(x3[0])  // type of y3 is "aa"|"bb"
+    let x3: string[] = ["aa", "bb", "aa"]
+    let y3 = f2(x3[0])
     arktest.assertEQ(y3, "aa")
     arktest.assertEQ(x3[1], "bb")
 

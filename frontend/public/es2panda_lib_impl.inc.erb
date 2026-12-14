@@ -165,7 +165,8 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
 %><%= Es2pandaLibApi.abi_export_name("Create" + className + constructor["overload"])
 %>([[maybe_unused]] es2panda_Context *context
 <%= constructor["args"]&.map { |arg|  if arg.lib_args_to_str.strip() != "" then
-", " + "[[maybe_unused]] " + arg.lib_args_to_str end }&.join("") %>)
+", " + "[[maybe_unused]] " + arg.lib_args_to_str end }&.join("") %><%=
+", [[maybe_unused]] char *multilineString" if className + constructor["overload"] == "TemplateLiteral" %>)
 {
 % constructor["args"]&.each do |arg|
     <%= arg.lib_cast["expression"] %>

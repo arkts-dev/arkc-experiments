@@ -13,15 +13,15 @@
  * limitations under the License.
  */
 
-type Yes = "yes";
+type Yes = string;
 function take(xs: FixedArray<Array<int>>): void {}
 function literals(): FixedArray<Yes> { return ["yes"]; }
 function boxed(): void { /* @@ boxed */new FixedArray<boolean>(1); }
 function filled(): void { new FixedArray<string>(3, "a"); }
 function generic<T>(): void { /* @@ generic */new FixedArray<T>(1); }
 function argument(row: Array<int>): void { take([row]); }
-function same(x: Yes): boolean { return x instanceof /* @@ same */Yes; }
-function optional(x: Any): boolean { return x instanceof /* @@ optional */("yes" | undefined); }
+function same(x: Yes): boolean { return x instanceof Yes; }
+function optional(x: Any): boolean { return x instanceof (string | undefined); }
 
 const asserted = [1, 2, 3] as FixedArray<int>;
 const arrow = (): FixedArray<int> => [1, 2, 3];
@@ -31,8 +31,6 @@ function fromSlots(x: FixedArray<long | undefined>): FixedArray<long> { return /
 function preserved(x: Any): FixedArray<long | undefined> { return x as FixedArray<long | undefined>; }
 /* @@@ boxed Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Boolean|undefined', got 'Boolean'. */
 /* @@@ generic Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
-/* @@@ same Error Semantic error ESE18871: Cannot check for an instance of erased type '"yes"'. */
-/* @@@ optional Error Semantic error ESE18871: Cannot check for an instance of erased type '"yes"|undefined'. */
 /* @@@ anyCast Warning Warning W369037: Unchecked cast from 'Any' to 'FixedArray<Long>'. */
 /* @@@ slotCast Warning Warning W369037: Unchecked cast from 'FixedArray<(Long|undefined)>' to 'FixedArray<Long>'. */
 function testInts(x: Any): boolean { return x instanceof /* @@ testInts */FixedArray<Int>; }
@@ -40,20 +38,6 @@ function testSlots(x: Any): boolean { return x instanceof FixedArray<Int | undef
 function castInts(x: Any): FixedArray<Int> { return /* @@ castInts */x as FixedArray<Int>; }
 /* @@@ testInts Error Semantic error ESE18871: Cannot check for an instance of erased type 'FixedArray<Int>'. */
 /* @@@ castInts Warning Warning W369037: Unchecked cast from 'Any' to 'FixedArray<Int>'. */
-
-const yes = ["yes"] as FixedArray<"yes">;
-const rows = [["yes"]] as FixedArray<Array<"yes">>;
-function literalsFromAny(x: Any, nested: Any): void {
-    /* @@ castLiteral */x as FixedArray<"yes">;
-    /* @@ castNested */nested as FixedArray<Array<"yes">>;
-}
-/* @@@ castLiteral Warning Warning W369037: Unchecked cast from 'Any' to 'FixedArray<"yes">'. */
-/* @@@ castNested Warning Warning W369037: Unchecked cast from 'Any' to 'FixedArray<Array<"yes">>'. */
-
-const wrong = [/* @@ wrong */"no"] as FixedArray<"yes">;
-const wrongRow = [[/* @@ wrongRow */"no"]] as FixedArray<Array<"yes">>;
-/* @@@ wrong Error Semantic error ESE0227: Array element at index 0 with type '"no"' is not compatible with the target array element type '"yes"' */
-/* @@@ wrongRow Error Semantic error ESE0227: Array element at index 0 with type '"no"' is not compatible with the target array element type '"yes"' */
 
 type Alias<T> = T;
 type Row<T> = Array<T>;
@@ -78,9 +62,8 @@ function optionalCallback(xs: FixedArray<int | undefined>): void {
 /* @@@ input Error Semantic error ESE0046: Type 'FixedArray<(Int|undefined)>' is not compatible with type 'ValueArray<Char>' at index 1 */
 
 function invalidFill(): void {
-    new FixedArray<"yes">(0, /* @@ wrongFill */"no");
+    new FixedArray<string>(0, /* @@ wrongFill */"no");
 }
-/* @@@ wrongFill Error Semantic error ESE0318: Type '"no"' cannot be assigned to type '"yes"' */
 
 class Entry {}
 function consume(x: FixedArray<Entry>): void {}

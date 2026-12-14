@@ -14,10 +14,10 @@
  */
 
 enum Word { A = "a" }
-function literal(value: Any): "a" | undefined {
+function literal(value: Any): string | undefined {
     const same = value === "a";
     if (same) { return /* @@ value */value; }
     return undefined;
 }
 
-/* @@? 19:38 Error Semantic error ESE0091: Type 'Any' is not compatible with the enclosing method's return type '"a"|undefined' */
+/* @@? 19:38 Error Semantic error ESE0091: Type 'Any' is not compatible with the enclosing method's return type 'String|undefined' */

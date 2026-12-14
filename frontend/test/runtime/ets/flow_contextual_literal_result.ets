@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-function accept(action: () => "yes"): "yes" { return action(); }
+function accept(action: () => string): string { return action(); }
 function main() {
-    const value: "yes" = accept(() => "yes");
+    const value: string = accept(() => "yes");
     arktest.assertEQ(value, "yes");
 }

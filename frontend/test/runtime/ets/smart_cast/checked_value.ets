@@ -26,12 +26,11 @@ function childValue(x: Parent): int {
     return x.value();
 }
 
-function classify(x: "yes"): int { return 1; }
+function classify(x: string): int { return 1; }
 function classify(x: Any): int { return 2; }
 
-function afterUncheckedCast(x: Object): int {
-    // @SuppressWarnings("W369037")
-    const asserted = x as "yes";
+function afterStringCast(x: Object): int {
+    const asserted = x as string;
     const text: string = x;
     return classify(text);
 }
@@ -40,8 +39,7 @@ function afterFinalizerCast(x: Object): int {
     try {
         arktest.assertTrue(true);
     } finally {
-        // @SuppressWarnings("W369037")
-        x as "yes";
+        x as string;
     }
     const text: string = x;
     return classify(text);
@@ -58,8 +56,8 @@ function main() {
     let rejected = false;
     try { childValue(new Parent()); } catch (e) { rejected = e instanceof ClassCastError; }
     arktest.assertTrue(rejected);
-    arktest.assertEQ(afterUncheckedCast("no"), 2);
-    arktest.assertEQ(afterFinalizerCast("no"), 2);
+    arktest.assertEQ(afterStringCast("no"), 1);
+    arktest.assertEQ(afterFinalizerCast("no"), 1);
     const original = new Parent();
     arktest.assertTrue(afterFailure(original) === original);
     rejected = false;

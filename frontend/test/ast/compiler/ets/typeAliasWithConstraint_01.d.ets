@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-type ValueAlias<V extends string> = Record<"val", V>;
+type ValueAlias<V extends string> = Record<string, V>;
 
 function value<U>(): ValueAlias</* @@ label */U>;
 

@@ -60,7 +60,7 @@ function scopedFinalizer(): int {
     }
     return result.read();
 }
-function checkedCase(value: "a" | "b"): "a" {
+function checkedCase(value: string): string {
     try {
         arktest.assertTrue(true);
     } finally {
@@ -71,8 +71,8 @@ function checkedCase(value: "a" | "b"): "a" {
     }
     return value;
 }
-function firstLabel(): "a" { return "a"; }
-function checkedDefault(value: "a" | "b" | "c"): "c" {
+function firstLabel(): string { return "a"; }
+function checkedDefault(value: string): string {
     try {
         arktest.assertTrue(true);
     } finally {
@@ -84,7 +84,7 @@ function checkedDefault(value: "a" | "b" | "c"): "c" {
     }
     return value;
 }
-function changedDuringCase(value: "a" | "b"): "b" {
+function changedDuringCase(value: string): string {
     try {
         arktest.assertTrue(true);
     } finally {
@@ -95,8 +95,8 @@ function changedDuringCase(value: "a" | "b"): "b" {
     }
     return value;
 }
-type FinalizerChoice = "a" | "b" | "c";
-function retainsPendingValue(stop: boolean, value: FinalizerChoice): "a" {
+type FinalizerChoice = string;
+function retainsPendingValue(stop: boolean, value: FinalizerChoice): string {
     while (true) {
         try {
             if (stop) {
@@ -113,7 +113,7 @@ function retainsPendingValue(stop: boolean, value: FinalizerChoice): "a" {
     }
     return value;
 }
-function afterEitherGuard(value: FinalizerChoice, first: boolean): "a" | "b" {
+function afterEitherGuard(value: FinalizerChoice, first: boolean): string {
     try {
         arktest.assertTrue(true);
     } finally {
@@ -125,7 +125,7 @@ function afterEitherGuard(value: FinalizerChoice, first: boolean): "a" | "b" {
     }
     return value;
 }
-function afterStore(value: FinalizerChoice): "b" {
+function afterStore(value: FinalizerChoice): string {
     try {
         value = "a";
         arktest.assertTrue(true);
@@ -153,7 +153,7 @@ function cancelInnerReturn(early: boolean, cancel: boolean): int {
     }
     return 11;
 }
-function narrowedSwitchExit(value: "a" | "b" | "c"): "a" {
+function narrowedSwitchExit(value: string): string {
     done: while (true) {
         try {
             switch (value) {
@@ -167,9 +167,9 @@ function narrowedSwitchExit(value: "a" | "b" | "c"): "a" {
     }
     return value;
 }
-type Choice = "a" | "b";
+type Choice = string;
 
-function explicitDefault(value: Choice, a: "a", b: "b"): int {
+function explicitDefault(value: Choice, a: string, b: string): int {
     switch (value) {
         case a: return 1;
         case b: return 2;

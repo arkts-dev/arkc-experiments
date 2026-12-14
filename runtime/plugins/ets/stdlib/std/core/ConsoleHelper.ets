@@ -241,7 +241,7 @@ export class Formatter {
         return Formatter.objectToString(__narrowAny<Object>(item))
     }
 
-    private static formatAsNumeric(item: Any, policy: "nan-int" | "nan-num" | "zero-num"): string
+    private static formatAsNumeric(item: Any, policy: string): string
     {
         if (item === undefined || item === null) {
             return "NaN"
@@ -257,7 +257,7 @@ export class Formatter {
                 return "0"
             }
         }
-        if (item instanceof String && isNaN(new Number(item as String))) {
+        if (item instanceof String && isNaN(new Number(item))) {
             return "NaN"
         }
         if (item instanceof String) {

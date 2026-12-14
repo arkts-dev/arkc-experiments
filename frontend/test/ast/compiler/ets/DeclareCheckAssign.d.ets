@@ -31,7 +31,7 @@ const y2: double = -5.55
 const x3: int = 0x5
 const x4: int = 0b101
 const x5: string = "abc"
-const x6: "abc" = "abc"
+const x6: string = "abc"
 const x7 = null
 const x8 = undefined
 const x11 = 5
@@ -62,7 +62,7 @@ const notype
 /* @@? 31:17 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x3 */
 /* @@? 32:17 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x4 */
 /* @@? 33:20 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x5 */
-/* @@? 34:19 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x6 */
+/* @@? 34:20 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x6 */
 /* @@? 35:7 Error Semantic error ESE1111: Missing type annotation for the 'x7'. */
 /* @@? 35:12 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x7 */
 /* @@? 36:7 Error Semantic error ESE1111: Missing type annotation for the 'x8'. */

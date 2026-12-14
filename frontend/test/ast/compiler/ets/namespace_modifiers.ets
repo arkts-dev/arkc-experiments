@@ -47,4 +47,3 @@ namespace M {
 /* @@? 27:5 Error Semantic error ESE0143: Unresolved reference readonly */
 /* @@? 27:14 Error Syntax error ESY0227: Unexpected token 'R'. */
 /* @@? 27:14 Error Semantic error ESE0143: Unresolved reference R */
-/* @@? 27:16 Error Syntax error ESY0141: 'readonly' type modifier is only permitted on resizable array and tuple types. */

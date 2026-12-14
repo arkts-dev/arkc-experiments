@@ -40,4 +40,4 @@ function testExtraTrailing() {
 }
 
 /* @@? 32:5 Error Semantic error ESE0140: No matching call signature with trailing lambda */
-/* @@? 37:18 Error Semantic error ESE0046: Type '"ok"' is not compatible with type '((() => undefined))|undefined' at index 2 */
+/* @@? 37:18 Error Semantic error ESE0046: Type 'String' is not compatible with type '((() => undefined))|undefined' at index 2 */

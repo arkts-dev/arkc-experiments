@@ -14,8 +14,8 @@
  */
 
 //declare function has body
-function foo(a:"str1"):void
-function foo(a:"str2"):void
+function foo(a: Array<int>): void
+function foo(a: Array<string>): void
 
 
 /* @@? 18:1 Error Semantic error ESE0131: Function foo with this assembly signature already declared. */

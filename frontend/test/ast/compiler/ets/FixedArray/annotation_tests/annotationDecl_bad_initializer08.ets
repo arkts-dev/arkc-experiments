@@ -26,7 +26,7 @@ enum Size{S, M, L, XL, XXL}
 
 
 /* @@? 20:29 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String' */
-/* @@? 21:30 Error Semantic error ESE0318: Type '"false"' cannot be assigned to type 'Boolean' */
+/* @@? 21:30 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Boolean' */
 /* @@? 22:39 Error Semantic error ESE0227: Array element at index 0 with type 'Double' is not compatible with the target array element type 'Int' */
 /* @@? 22:44 Error Semantic error ESE0227: Array element at index 1 with type 'Double' is not compatible with the target array element type 'Int' */
 /* @@? 23:28 Error Semantic error ESE0318: Type 'Size' cannot be assigned to type 'Color' */

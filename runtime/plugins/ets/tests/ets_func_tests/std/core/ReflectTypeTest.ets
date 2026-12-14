@@ -110,13 +110,13 @@ class C<T> {
     fld3: int | long = 10 // union
     fld4: String | String = 'hello' // not union
     fld5: String | Number = 'world' // union
-    fld6: 'lit1' | 'lit2' | 'lit3' = 'lit2' // not union
+    fld6: string = 'lit2' // not union
     fld7: T | undefined // not union
     fld8: T | null = null // not union
     fld9: FixedArray<String> | FixedArray<Number> = [ 1.0, 2.0, 3.0 ] // union
     fld10: A | null = null // union
     fld11: T | A = new A() // not union
-    fld12: String | 'table' = 'desk' // not union
+    fld12: String | string = 'desk' // not union
     fld13: Array<String> | Array <Int> = [ 'a' , 'b' ] // not union
     fld14: null | undefined // not union
     fld15: A | B = new A() // not union

@@ -15,7 +15,7 @@
 
 import { Assert } from "@koalaui/harness"
 import { getCurrentStateManager } from "arkui.incremental.runtime"
-import { SurfaceState } from "../lib/state"
+import { CatalogType, SurfaceState } from "../lib/state"
 import { DynamicType, Expression } from "../lib/types"
 import { ExtendedTickerOptions } from "../lib/extended/ticker"
 import { EventHandlerChain } from "../lib/extended/common"
@@ -66,7 +66,7 @@ function evalNum(s: SurfaceState, src: string): number {
 function testTickerOnTickAdvancesState(): void {
     getCurrentStateManager(true)
     const s = new SurfaceState()
-    s.catalogType = "extended"
+    s.catalogType = CatalogType.Extended
 
     const kf: number[] = []
     for (let i = 0; i < 224; i++) kf.push(0)
@@ -201,7 +201,7 @@ function testSurfaceDisposeStopsTicker(): void {
 function testDinoAutoRunSurvives(): void {
     getCurrentStateManager(true)
     const s = new SurfaceState()
-    s.catalogType = "extended"
+    s.catalogType = CatalogType.Extended
     s.setDynamicNumberValue("/dy", 3)
     s.setDynamicNumberValue("/ox", 8)
     s.setDynamicNumberValue("/score", 0)

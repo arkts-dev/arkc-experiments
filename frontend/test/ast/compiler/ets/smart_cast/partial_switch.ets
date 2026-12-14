@@ -13,13 +13,12 @@
  * limitations under the License.
  */
 
-type Choice = "a" | "b";
 enum Side { LEFT, RIGHT }
 
-function visit(x: Choice): void {
+function visit(x: string): void {
     /* @@ partial */switch (x) { case "a": return; }
 }
-function incompleteReturn(x: Choice): int {
+function incompleteReturn(x: string): int {
     /* @@ missing */switch (x) { case "a": return 1; }
 }
 function partialEnum(x: Side) {
@@ -28,13 +27,13 @@ function partialEnum(x: Side) {
 function partialBool(value: boolean) {
     /* @@ bool */switch (value) { case true: return; }
 }
-function complete(x: Choice): int {
-    switch (x) { case "a": return 1; case "b": return 2; }
+function complete(x: string): int {
+    switch (x) { case "a": return 1; case "b": return 2; default: return 0; }
 }
 function open(x: string) {
     switch (x) { case "a": return; }
 }
-function fallback(x: Choice) {
+function fallback(x: string) {
     switch (x) { case "a": break; default: break; }
 }
 function namedCases(x: Side): int {
@@ -50,9 +49,7 @@ function partialWithEqualValues(x: Entry) {
     /* @@ equal */switch (x) { case Entry.A: return; }
 }
 
-/* @@@ partial Warning Warning W192773: Switch over '"a"|"b"' may finish without matching a case. */
-/* @@? 22:10 Error Semantic error ESE0104: Not all code paths return a value. */
-/* @@@ missing Warning Warning W192773: Switch over '"a"|"b"' may finish without matching a case. */
+/* @@? 21:10 Error Semantic error ESE0104: Not all code paths return a value. */
 /* @@@ enum Warning Warning W192773: Switch over 'Side' may finish without matching a case. */
 /* @@@ bool Warning Warning W192773: Switch over 'Boolean' may finish without matching a case. */
 /* @@@ variable Warning Warning W192773: Switch over 'Side' may finish without matching a case. */

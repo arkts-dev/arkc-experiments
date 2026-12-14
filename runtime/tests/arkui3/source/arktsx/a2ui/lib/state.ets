@@ -63,14 +63,24 @@ import { Parser as ExprParser, Expr } from "./expression/parser"
 
 export type ServerActionCallback = (event: ServerAction) => void
 
+export enum CatalogType {
+    Standard = "standard",
+    Extended = "extended",
+}
+
+export enum ColorMode {
+    Light = "light",
+    Dark = "dark",
+}
+
 /** Standard A2UI catalog URL */
 export const STANDARD_CATALOG_ID: string = "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
 /** HarmonyOS Extended Protocol catalog ID */
 export const EXTENDED_CATALOG_ID: string = "ohos.a2ui.extended.catalog"
 
 /** Determines catalog type from a catalogId string */
-export function resolveCatalogType(catalogId: string): "standard" | "extended" {
-    return catalogId === EXTENDED_CATALOG_ID ? "extended" : "standard"
+export function resolveCatalogType(catalogId: string): CatalogType {
+    return catalogId === EXTENDED_CATALOG_ID ? CatalogType.Extended : CatalogType.Standard
 }
 
 // TODO: This version prefix pattern is a workaround to trigger reactive updates.
@@ -158,9 +168,9 @@ export class SurfaceState implements DynamicValueResolver {
      * Catalog type for this surface — determines which component set to use.
      * Set during createSurface from the catalogId. Default is "standard".
      */
-    catalogType: "standard" | "extended" = "standard"
+    catalogType: CatalogType = CatalogType.Standard
     /** Current color mode for light/dark theme switching */
-    colorMode: "light" | "dark" = "light"
+    colorMode: ColorMode = ColorMode.Light
 
     /** Per-surface radio group selection state — keyed by group name, cleaned up on dispose(). */
     private radioGroupSelections: Map<string, MutableState<string>> = new Map<string, MutableState<string>>()
@@ -304,7 +314,7 @@ export class SurfaceState implements DynamicValueResolver {
     }
 
     /** Set the color mode and return new state for reactivity */
-    setColorMode(mode: "light" | "dark"): void {
+    setColorMode(mode: ColorMode): void {
         this.colorMode = mode
     }
 
@@ -402,8 +412,8 @@ export class SurfaceState implements DynamicValueResolver {
             return undefined
         }
         const v = result.value!
-        if (v.type === "number") return v.value as number
-        if (v.type === "boolean") return v.value as boolean
+        if (v.isNumber()) return v.value as number
+        if (v.isBool()) return v.value as boolean
         return v.value as string
     }
 
@@ -432,7 +442,7 @@ export class SurfaceState implements DynamicValueResolver {
     callLocalFunction(value: FunctionCall, expectedType: DynamicType | undefined): DynamicPrimitiveValue | undefined {
         if (value.returnType != expectedType && expectedType !== DynamicType.AnyType) return undefined
         let funcImpl = this.builtinFunctions.get(value.call)
-        if (funcImpl == undefined && this.catalogType === "extended") {
+        if (funcImpl == undefined && this.catalogType === CatalogType.Extended) {
             funcImpl = this.builtinFunctionsExtended.get(value.call)
         }
         if (funcImpl == undefined) return undefined
@@ -1112,7 +1122,7 @@ class SurfaceStateVariableResolver implements VariableResolver {
             return Value.str("md") // default stub
         }
         if (name === "$__colorMode") {
-            return Value.str(this.state.colorMode)
+            return Value.str(this.state.colorMode.valueOf())
         }
 
         // Handle $index, $item (Phase 3 — stubs for now)
@@ -1140,7 +1150,7 @@ class SurfaceStateVariableResolver implements VariableResolver {
             }
             // Try to resolve the arg as an array path
             const argValue = args[0]
-            if (argValue.type === "string") {
+            if (argValue.isString()) {
                 let str = argValue.value as string
                 // Convert dotted path ($__dataModel.user) to slash path (/user)
                 if (str.startsWith("$__dataModel")) {
@@ -1151,7 +1161,7 @@ class SurfaceStateVariableResolver implements VariableResolver {
                 str = str.split(".").join("/")
                 if (!str.startsWith("/")) str = "/" + str
                 return this.resolveArrayLength(str)
-            } else if (argValue.type === "stringlist") {
+            } else if (argValue.isStringList()) {
                 return EvalResult.ok(Value.num((argValue.value as string[]).length))
             }
             // If it's already a value, check if it's an array length

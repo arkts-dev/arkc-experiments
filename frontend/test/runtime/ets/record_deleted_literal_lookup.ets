@@ -14,9 +14,9 @@
  */
 
 class Item { read(): int { return 7; } }
-function lookup(record: Record<"yes", Item>): Item | undefined { return record["yes"]; }
+function lookup(record: Record<string, Item>): Item | undefined { return record["yes"]; }
 function main() {
-    const record: Record<"yes", Item> = { "yes": new Item() };
+    const record: Record<string, Item> = { "yes": new Item() };
     arktest.assertEQ(lookup(record)?.read(), 7);
     arktest.assertTrue(record.delete("yes"));
     arktest.assertEQ(lookup(record), undefined);

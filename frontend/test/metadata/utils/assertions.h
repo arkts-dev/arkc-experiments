@@ -208,32 +208,6 @@ public:
             << "Expected " << expectedCount << " annotations but found " << root->annotations()->size();
     }
 
-    static void AssertMethodReturnTypeStringLiteral(const pandasm::Program *program, const std::string &className,
-                                                    const std::string &methodName,
-                                                    const std::string &expectedStringValue)
-    {
-        const auto root = GetRoot(program->metadata.data());
-
-        ASSERT_NE(root, nullptr);
-        for (const auto classDecl : *root->classes()) {
-            if (classDecl->name()->str() != className) {
-                continue;
-            }
-            for (const auto method : *classDecl->methods()) {
-                if (method->name()->str() != methodName) {
-                    continue;
-                }
-                const auto stringLiteralType = method->return_type_as_StringLiteral();
-                ASSERT_NE(stringLiteralType, nullptr)
-                    << "Method " << methodName << " should have string literal return type";
-                ASSERT_EQ(stringLiteralType->value()->str(), expectedStringValue)
-                    << "Method " << methodName << " should return string literal with value " << expectedStringValue;
-                return;
-            }
-        }
-
-        FAIL() << "Method " << methodName << " not found in metadata of class " << className;
-    }
 };
 
 }  // namespace ark::es2panda::compiler::test::metadata_test

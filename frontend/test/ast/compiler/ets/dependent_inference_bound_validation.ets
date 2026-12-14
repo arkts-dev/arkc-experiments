@@ -21,7 +21,7 @@ function main(): void {
     /* @@ chained */chainedInference(7, "last", 9);
 }
 
-/* @@@ bounded Error Semantic error ESE0127: No matching call signature for boundedInference("text", Int) */
-/* @@@ bounded Error Semantic error ESE0228: Type argument '"text"|Int' should be a subtype of 'Double' constraint */
-/* @@@ chained Error Semantic error ESE0127: No matching call signature for chainedInference(Int, "last", Int) */
-/* @@@ chained Error Semantic error ESE0228: Type argument 'Int|"last"' should be a subtype of 'Double' constraint */
+/* @@@ bounded Error Semantic error ESE0127: No matching call signature for boundedInference(String, Int) */
+/* @@@ bounded Error Semantic error ESE0228: Type argument 'String|Int' should be a subtype of 'Double' constraint */
+/* @@@ chained Error Semantic error ESE0127: No matching call signature for chainedInference(Int, String, Int) */
+/* @@@ chained Error Semantic error ESE0228: Type argument 'Int|String' should be a subtype of 'Double' constraint */

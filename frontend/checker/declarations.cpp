@@ -574,8 +574,7 @@ static void ResolveDeclaredMembers(Checker *checker, const Type *type)
     auto *objectType = type->AsObjectType();
     auto *declNode = objectType->GetDeclNode();
 
-    // Note: the DeclNode of StringLiteralType is totally the same as its super type: `ObjectType-String`.
-    if (objectType->IsStringLiteralType() || declNode == nullptr ||
+    if (declNode == nullptr ||
         !(declNode->IsClassDefinition() || declNode->IsTSInterfaceDeclaration())) {
         return;
     }

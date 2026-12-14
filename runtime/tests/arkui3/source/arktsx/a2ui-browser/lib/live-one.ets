@@ -19,6 +19,7 @@ import { Process, ensureDirSync, writeFileSync, writeBufferToFile, Dispatcher, J
 import { ApplicationContext, ApplicationControl, RunApplication, SizePolicy, Column as ArkColumn, withTheme, Card as ArkCard, indents } from "arktsx.ui"
 import { HttpClient } from "arktsx.http-client"
 import {
+    ResponseMode,
     SmartyInteractiveStream,
     Surface,
     SurfaceReaderScope,
@@ -315,7 +316,7 @@ class LiveDriver {
             smartModel: env("LIVE_LLM_MODEL", "GLM-5.3"),
             parameters: { temperature: 0 },
         }
-        const options: RequestOptions = { stream: true, respond: "a2ui" }
+        const options: RequestOptions = { stream: true, respond: ResponseMode.A2UI }
         const httpClient = new HttpClient()
         const stream = new SmartyInteractiveStream(WS_URL, httpClient, true)
         this.stream = stream

@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-type Choice = "yes" | "no";
+type Choice = string;
 
 function identity(x: Choice) { return x; }
 function read(x: Choice): Choice { return identity(x); }
 function choose(x: Choice, y: Choice, first: boolean) { return first ? x : identity(y); }
 function branch(x: Choice, first: boolean) {
     if (first) { return x; }
-    return "no" as Choice;
+    return "no";
 }
 
 function fresh() { return "yes"; }
@@ -33,6 +33,6 @@ function main() {
     arktest.assertEQ(read("no"), "no");
     arktest.assertEQ(domain(choose("yes", "no", false)), 1);
     arktest.assertEQ(domain(branch("yes", true)), 1);
-    arktest.assertEQ(domain(fresh()), 2);
-    arktest.assertEQ(domain(mixed("yes", false)), 2);
+    arktest.assertEQ(domain(fresh()), 1);
+    arktest.assertEQ(domain(mixed("yes", false)), 1);
 }
