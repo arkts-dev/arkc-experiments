@@ -1115,6 +1115,7 @@ export final class BigInt {
             return new BigInt(value as Double)
         } else if (value instanceof String) {
             return new BigInt(value as String)
+        // @SuppressWarnings("constant-condition")
         } else if (value instanceof Boolean) {
             return new BigInt(value as Boolean)
         }

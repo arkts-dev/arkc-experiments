@@ -23,7 +23,7 @@ export class Formatter {
     }
 
     private static isNullObject(obj: Any): boolean {
-        return (obj == undefined) || (obj == null)
+        return obj == null
     }
 
     private static isFunction(obj: Object): boolean {

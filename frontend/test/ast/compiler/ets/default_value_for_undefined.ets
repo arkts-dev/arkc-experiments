@@ -38,3 +38,5 @@ function main() {
         arktest.assertEQ(s2, "");
     }
 }
+/* @@? 29:24 Warning Warning W378312: This test is always true. */
+/* @@? 35:24 Warning Warning W378312: This test is always true. */

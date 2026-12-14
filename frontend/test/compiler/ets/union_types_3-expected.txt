@@ -2526,3 +2526,4 @@
     }
   }
 }
+[union_types_3.ets:26:9] Warning W378312: This test is always true.

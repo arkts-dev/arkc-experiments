@@ -137,11 +137,20 @@ warning:
   id: 90187
   message: "Method '{}' is declared in {} and {} interfaces."
 
+- name: LINT_CONSTANT_CONDITION
+  id: 378312
+  message: "This test is always {}."
+  suppression_name: constant-condition
 
 - name: LINT_FLOATING_POINT_BITWISE
   id: 480355
   message: "Bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly."
   suppression_name: floating-point-bitwise
+
+- name: LINT_IMPOSSIBLE_CAST
+  id: 682544
+  message: "Cast from '{}' to '{}' always fails."
+  suppression_name: impossible-cast
 
 - name: LINT_NUMERIC_PRECISION
   id: 696598

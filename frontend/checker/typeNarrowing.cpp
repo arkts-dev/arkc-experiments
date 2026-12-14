@@ -252,8 +252,18 @@ Type *NarrowByCast(Checker *checker, Type *source, Type *target, Type *checkedTa
 {
     // Narrow the original value only when the cast tests that value's
     // reference type. A representation conversion supplies a different value.
-    if (!source->IsReferenceType() || !target->IsReferenceType() ||
-        checker->Relation()->IsSubtypeOf(source, checkedTarget)) {
+    if (!source->IsReferenceType() || !target->IsReferenceType()) {
+        return nullptr;
+    }
+    auto *relation = checker->Relation();
+    if (checkedTarget == nullptr) {
+        if (relation->IsSubtypeOf(source, target) ||
+            relation->GetCastResult(source, target) == TypeRelation::CastResult::REJECTED) {
+            return nullptr;
+        }
+        checkedTarget = EffectiveTypeQuery(checker).GetCastUpperBound(source, target);
+    }
+    if (ContainsTypeError(checkedTarget) || relation->IsSubtypeOf(source, checkedTarget)) {
         return nullptr;
     }
     return NarrowByRuntimeCheck(checker, source, checkedTarget);

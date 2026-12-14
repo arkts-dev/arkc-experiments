@@ -424,6 +424,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
 
         for (let i = 0; i < values.length; ++i) {
             let pair = values[i]
+            // @SuppressWarnings("constant-condition")
             if (pair == null) {
                 continue
             }
@@ -488,7 +489,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
 
             for (let i = 0; i < array.length; ++i) {
                 let pair = array[i]
-                if (pair == undefined || pair == null) {
+                if (pair == null) {
                     continue
                 }
                 // TODO #33602: replace with const enum

@@ -4106,3 +4106,4 @@
     }
   }
 }
+[union_types_5.ets:32:16] Warning W378312: This test is always true.

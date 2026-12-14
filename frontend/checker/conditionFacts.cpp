@@ -78,6 +78,62 @@ static varbinder::Variable const *GetRefinableVariable(Checker *checker, ir::Exp
     return value->TsType()->IsPrimitiveType() ? nullptr : variable;
 }
 
+static bool IsStrictEquality(lexer::TokenType op)
+{
+    return op == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
+}
+
+static bool IsNegatedEquality(lexer::TokenType op)
+{
+    return op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
+}
+
+std::optional<bool> GetKnownComparisonResult(Checker *checker, ir::BinaryExpression *binary)
+{
+    auto *left = binary->Left();
+    auto *right = binary->Right();
+    auto usable = [](Type *type) {
+        return type != nullptr && !ContainsTypeError(type) && !type->IsNeverType() && !type->IsMethodType() &&
+               !type->IsExtensionFuncHelperType();
+    };
+    if (!usable(left->TsType()) || !usable(right->TsType())) {
+        return std::nullopt;
+    }
+    if (auto known = TryResolveConditionalTestValue(checker, binary); known.has_value()) {
+        return known;
+    }
+    auto empty = [checker](Type *type) {
+        return type != nullptr && checker->Relation()->IsSubtypeOf(type, checker->GlobalNeverType());
+    };
+    if (binary->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF) {
+        // The runtime carrier of an intersection can lose a conjunct.
+        // For I & C, the negative edge of "instanceof I" is still empty.
+        if (empty(ExcludeInstanceof(checker, left->TsType(), right->TsType()))) {
+            return true;
+        }
+        return std::nullopt;
+    }
+
+    // Use the types at the two reads. Replaying a guard in the current flow
+    // would lose intervening writes. Equality can relate distinct types (for
+    // example Int and Double), so an empty type intersection is insufficient.
+    auto *lhs = checker->MaybeBoxType(left->TsType());
+    auto *rhs = checker->MaybeBoxType(right->TsType());
+    bool const strict = IsStrictEquality(binary->OperatorType());
+    bool const negate = IsNegatedEquality(binary->OperatorType());
+    if (left->IsIdentifier() && right->IsIdentifier() && left->Variable() == right->Variable() &&
+        GetRefinableVariable(checker, left) != nullptr && empty(NarrowBySelfInequality(checker, lhs))) {
+        return !negate;
+    }
+    if (empty(NarrowByEquality(checker, lhs, rhs, strict)) || empty(NarrowByEquality(checker, rhs, lhs, strict))) {
+        return negate;
+    }
+    if (empty(NarrowByInequality(checker, lhs, rhs, strict)) || empty(NarrowByInequality(checker, rhs, lhs, strict))) {
+        return !negate;
+    }
+    return std::nullopt;
+}
+
 static Type *NarrowComparedValue(Checker *checker, Type *source, Type *tested, bool typeOf, bool strict, bool matched)
 {
     if (!typeOf) {
@@ -186,10 +242,8 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBoun
             if (!binary->IsEquality()) {
                 return {};
             }
-            bool const strict =
-                op == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
-            bool const negate =
-                op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
+            bool const strict = IsStrictEquality(op);
+            bool const negate = IsNegatedEquality(op);
             auto *leftType = const_cast<Type *>(binary->Left()->TsType());
             auto *rightType = const_cast<Type *>(binary->Right()->TsType());
             auto left = GetComparedOperand(checker, binary->Left(), rightType);
@@ -1261,13 +1315,11 @@ private:
             }
             return step;
         }
-        bool strict = operation == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
-                      operation == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
-        bool negate = operation == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
-                      operation == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
         if (!binary->IsEquality()) {
             return step;
         }
+        bool const strict = IsStrictEquality(operation);
+        bool const negate = IsNegatedEquality(operation);
         auto *value = binary->Left();
         auto *marker = binary->Right();
         if (value->IsNullLiteral() || value->IsUndefinedLiteral()) {

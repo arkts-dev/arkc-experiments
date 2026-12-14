@@ -367,6 +367,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
             this.lengthInt = (this.byteLength / {{N}}Array.BYTES_PER_ELEMENT).toInt()
             this.buffer = buf as ArrayBuffer
             this.byteOffset = 0
+        // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
             // NOTE (ikorobkov): dealing with this overload is tricky
             // with banned `instanceof` generic, so it is delegated to array here. Initial idea from Set.ets

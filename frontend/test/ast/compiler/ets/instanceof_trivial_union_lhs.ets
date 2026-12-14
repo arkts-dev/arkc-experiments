@@ -29,3 +29,5 @@ function bar(x: C | string): boolean {
 function baz(x: B | D): boolean {
     return x instanceof A
 }
+/* @@? 22:12 Warning Warning W378312: This test is always true. */
+/* @@? 26:12 Warning Warning W378312: This test is always false. */

@@ -25,3 +25,4 @@ function main() {
 }
 
 /* @@? 17:12 Warning Warning W369037: Unchecked cast from 'Object' to 'T'. */
+/* @@? 22:23 Warning Warning W378312: This test is always false. */

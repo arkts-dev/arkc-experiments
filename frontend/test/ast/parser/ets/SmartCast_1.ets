@@ -35,3 +35,4 @@ function main() {
     foo(false);
     foo(undefined);
 }
+/* @@? 25:27 Warning Warning W378312: This test is always false. */

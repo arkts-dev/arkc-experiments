@@ -45,3 +45,7 @@ function quz(x: C): boolean {
     }
     return x instanceof D
 }
+/* @@? 30:12 Warning Warning W378312: This test is always true. */
+/* @@? 34:12 Warning Warning W378312: This test is always false. */
+/* @@? 43:21 Warning Warning W378312: This test is always true. */
+/* @@? 44:21 Warning Warning W378312: This test is always true. */

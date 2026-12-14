@@ -102,7 +102,7 @@ export final class Boolean extends Object implements Comparable<Boolean> {
      * Constructs a new Boolean with provided Object value
      */
     public constructor(value: Any = undefined) {
-        if (value == null || value == undefined) {
+        if (value == null) {
             this.value = false;
         } else if (value instanceof Boolean) {
             this.value = value;

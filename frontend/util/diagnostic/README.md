@@ -12,6 +12,12 @@ potentially lossy numeric promotion (`numeric-precision`), and floating-point
 operands implicitly converted for bitwise and shift operators
 (`floating-point-bitwise`).
 
+`constant-condition` reports equality and `instanceof` tests whose result follows
+from the operand types at that point in the program, or from constant folding.
+`impossible-cast` reports an `as` check that cannot succeed for the source type.
+A redundant cast is silent. An erased target can still produce `unchecked-cast`
+when the runtime check cannot establish the requested type.
+
 ## Validation
 YAMLs are validated at build time in `ets_frontend/ets2panda/util/diagnostic/diagnostic.rb`. 
 

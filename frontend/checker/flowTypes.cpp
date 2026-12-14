@@ -21,7 +21,6 @@
 #include "checker/flowTypes.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
-#include "checker/typeErasure.h"
 #include "checker/typeNarrowing.h"
 #include "checker/types/ets/unionType.h"
 #include "checker/types/typeError.h"
@@ -305,14 +304,8 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
         return {{variable, type}};
     }
     auto *target = const_cast<Type *>(cast->TsType());
-    auto *relation = checker->Relation();
-    if (target == nullptr || ContainsTypeError(target) || relation->IsSubtypeOf(source, target) ||
-        relation->GetCastResult(source, target) == TypeRelation::CastResult::REJECTED) {
-        return {};
-    }
-    auto *accepted = EffectiveTypeQuery(checker).GetCastUpperBound(source, target);
-    if (!ContainsTypeError(accepted)) {
-        if (auto *refined = NarrowByCast(checker, source, target, accepted); refined != nullptr) {
+    if (target != nullptr && !ContainsTypeError(target)) {
+        if (auto *refined = NarrowByCast(checker, source, target); refined != nullptr) {
             return {{variable, refined}};
         }
     }

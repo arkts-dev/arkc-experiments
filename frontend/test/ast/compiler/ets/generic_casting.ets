@@ -32,3 +32,4 @@ arktest.assertTrue(Foo.s_instance?.value == true);
 arktest.assertTrue((Foo.s_instance as Bar).value);
 
 /* @@? 21:26 Warning Warning W369037: Unchecked cast from 'Foo|undefined' to 'T'. */
+/* @@? 22:13 Warning Warning W378312: This test is always true. */

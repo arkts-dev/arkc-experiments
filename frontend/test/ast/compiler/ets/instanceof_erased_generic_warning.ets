@@ -23,3 +23,5 @@ function mixed(value: ErasedRuntimeBox<string> | string): boolean {
 function disjoint(value: string): boolean {
     return value instanceof ErasedRuntimeBox;
 }
+/* @@? 18:12 Warning Warning W378312: This test is always true. */
+/* @@? 24:12 Warning Warning W378312: This test is always false. */

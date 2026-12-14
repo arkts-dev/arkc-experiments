@@ -14,14 +14,19 @@
  */
 
 #include "checker/checker.h"
+#include "checker/conditionFacts.h"
+#include "checker/queryCacheScope.h"
+#include "checker/typeNarrowing.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/semanticLint.h"
+#include "compiler/lowering/util.h"
 #include "generated/diagnostic.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
+#include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/unaryExpression.h"
@@ -30,6 +35,7 @@
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/ifStatement.h"
 #include "ir/statements/whileStatement.h"
+#include "ir/ts/tsAsExpression.h"
 #include "ir/visitor/IterateAstVisitor.h"
 #include "lexer/token/token.h"
 #include "parser/program/program.h"
@@ -160,10 +166,44 @@ public:
         Iterate(node);
     }
 
+    void VisitBooleanLiteral(ir::BooleanLiteral *node) override
+    {
+        // Constant folding precedes checking. Use the actual folded value
+        // without evaluating the original operands a second time.
+        auto *source = node->OriginalNode();
+        if (source != nullptr && source->IsBinaryExpression() && source->AsBinaryExpression()->IsEquality() &&
+            IsSourceNode(source)) {
+            WarnConstantCondition(source, node->Value());
+        }
+    }
+
+    void VisitTSAsExpression(ir::TSAsExpression *node) override
+    {
+        auto *source = node->Expr()->TsType();
+        auto *target = node->TsType();
+        if (IsSourceNode(node) && node->OriginalNode() == nullptr && !IsSyntheticIdentifier(node->Expr()) &&
+            source != nullptr && target != nullptr && !source->IsNeverType() && !checker::ContainsTypeError(source) &&
+            !checker::ContainsTypeError(target)) {
+            checker::QueryCacheScope proof;
+            auto *accepted = checker::NarrowByCast(checker_, source, target);
+            if (accepted != nullptr && accepted->IsNeverType() && proof.IsComplete()) {
+                checker_->LogDiagnostic(diagnostic::LINT_IMPOSSIBLE_CAST, {source, target}, node->Start());
+            }
+        }
+        Iterate(node);
+    }
+
     void VisitBinaryExpression(ir::BinaryExpression *node) override
     {
         if (IsSourceNode(node)) {
-            if (node->IsLogicalExtended()) {
+            if ((node->IsEquality() || node->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF) &&
+                !IsSyntheticIdentifier(node->Left()) && !IsSyntheticIdentifier(node->Right())) {
+                checker::QueryCacheScope proof;
+                auto result = checker::GetKnownComparisonResult(checker_, node);
+                if (result.has_value() && proof.IsComplete()) {
+                    WarnConstantCondition(node, *result);
+                }
+            } else if (node->IsLogicalExtended()) {
                 WarnAboutTruthiness(checker_, node->Left());
             }
             CheckBitwiseConversion(checker_, node, node->OperatorType(), node->Left(), node->Right());
@@ -192,6 +232,11 @@ public:
     }
 
 private:
+    void WarnConstantCondition(const ir::AstNode *node, bool value)
+    {
+        checker_->LogDiagnostic(diagnostic::LINT_CONSTANT_CONDITION, {value ? "true" : "false"}, node->Start());
+    }
+
     bool IsSourceNode(const ir::AstNode *node) const
     {
         return node->Start().Program() == program_ && node->Start().index != node->End().index;

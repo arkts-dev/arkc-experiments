@@ -19,10 +19,12 @@
 #include "checker/flowState.h"
 #include "libarkbase/utils/span.h"
 
+#include <optional>
 #include <utility>
 #include <vector>
 
 namespace ark::es2panda::ir {
+class BinaryExpression;
 class SwitchStatement;
 }
 
@@ -42,6 +44,8 @@ varbinder::Variable const *SwitchSubject(Checker *checker, ir::Expression const 
 void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested);
 
 void RefineConditions(Checker *checker, FlowFacts &facts, Span<ConditionObservation const> observations);
+// A source-type prediction for diagnostics only. It never removes an executable edge.
+std::optional<bool> GetKnownComparisonResult(Checker *checker, ir::BinaryExpression *binary);
 // Complete a checked predicate once in its execution context. Later graph and
 // lowering consumers read the expression's evidence without consulting live flow.
 void RecordConditionValue(Checker *checker, ir::Expression *expression);

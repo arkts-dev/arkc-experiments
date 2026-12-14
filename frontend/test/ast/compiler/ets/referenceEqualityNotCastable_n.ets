@@ -21,3 +21,4 @@ function main(): void {
   let b : B = new B();
   let c = /* @@ label */a === b;
 }
+/* @@? 22:25 Warning Warning W378312: This test is always false. */

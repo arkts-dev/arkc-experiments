@@ -60,3 +60,8 @@ function quux(x: string | undefined): number {
     let t2 = x instanceof String
     return x.length + (t1 ? 1 : 0) + (t2 ? 1 : 0)
 }
+/* @@? 32:16 Warning Warning W378312: This test is always true. */
+/* @@? 39:16 Warning Warning W378312: This test is always true. */
+/* @@? 46:16 Warning Warning W378312: This test is always false. */
+/* @@? 59:14 Warning Warning W378312: This test is always true. */
+/* @@? 60:14 Warning Warning W378312: This test is always true. */

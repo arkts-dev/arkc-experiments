@@ -25,3 +25,6 @@ function qux(x: A): boolean {
     }
     return false
 }
+/* @@? 21:17 Warning Warning W378312: This test is always true. */
+/* @@? 22:17 Warning Warning W378312: This test is always true. */
+/* @@? 23:17 Warning Warning W378312: This test is always true. */

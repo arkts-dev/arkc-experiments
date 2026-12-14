@@ -2404,3 +2404,4 @@
 }
 [generics_instantiation_1.ets:28:35] Warning W369037: Unchecked cast from 'Object' to 'B<Object>'.
 [generics_instantiation_1.ets:31:30] Warning W369037: Unchecked cast from 'Object' to 'B<Object>'.
+[generics_instantiation_1.ets:32:13] Warning W378312: This test is always false.

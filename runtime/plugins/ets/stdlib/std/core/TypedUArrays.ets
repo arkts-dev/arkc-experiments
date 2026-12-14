@@ -309,6 +309,7 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
             this.lengthInt = this.byteLengthInt / Uint8ClampedArray.BYTES_PER_ELEMENT
             this.buffer = buf as ArrayBuffer
             this.byteOffsetInt = 0
+        // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
             // NOTE (ikorobkov): dealing with this overload is tricky
             // with banned `instanceof` generic, so it is delegated to array here. Initial idea from Set.ets
@@ -1702,6 +1703,7 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
             this.lengthInt = this.byteLengthInt / Uint8Array.BYTES_PER_ELEMENT
             this.buffer = buf as ArrayBuffer
             this.byteOffsetInt = 0
+        // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
             // NOTE (ikorobkov): dealing with this overload is tricky
             // with banned `instanceof` generic, so it is delegated to array here. Initial idea from Set.ets
@@ -3102,6 +3104,7 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
             this.lengthInt = this.byteLengthInt / Uint16Array.BYTES_PER_ELEMENT
             this.buffer = buf as ArrayBuffer
             this.byteOffsetInt = 0
+        // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
             // NOTE (ikorobkov): dealing with this overload is tricky
             // with banned `instanceof` generic, so it is delegated to array here. Initial idea from Set.ets
@@ -4500,6 +4503,7 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
             this.lengthInt = this.byteLengthInt / Uint32Array.BYTES_PER_ELEMENT
             this.buffer = buf as ArrayBuffer
             this.byteOffsetInt = 0
+        // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
             // NOTE (ikorobkov): dealing with this overload is tricky
             // with banned `instanceof` generic, so it is delegated to array here. Initial idea from Set.ets
@@ -5920,6 +5924,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
             this.lengthInt = this.byteLengthInt / BigUint64Array.BYTES_PER_ELEMENT
             this.buffer = buf as ArrayBuffer
             this.byteOffsetInt = 0
+        // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
             // NOTE (ikorobkov): dealing with this overload is tricky
             // with banned `instanceof` generic, so it is delegated to array here. Initial idea from Set.ets

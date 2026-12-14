@@ -111,6 +111,7 @@ class DeepCloner {
 			} else if (src instanceof Function) {
 
 				return src
+			// @SuppressWarnings("constant-condition")
 			} else if (src instanceof Object) {
 				const srcType = Type.of(src)
 				const component = srcType.getFixedArrayComponentType()

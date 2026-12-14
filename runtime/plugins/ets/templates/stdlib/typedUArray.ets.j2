@@ -385,6 +385,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
             this.lengthInt = this.byteLengthInt / {{element['name']}}Array.BYTES_PER_ELEMENT
             this.buffer = buf as ArrayBuffer
             this.byteOffsetInt = 0
+        // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
             // NOTE (ikorobkov): dealing with this overload is tricky
             // with banned `instanceof` generic, so it is delegated to array here. Initial idea from Set.ets

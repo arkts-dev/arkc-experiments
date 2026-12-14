@@ -29,3 +29,5 @@ function main(): int {
 }
 
 /* @@? 23:21 Warning Warning W369037: Unchecked cast from 'Array<B>' to 'Array<A>'. */
+/* @@? 20:21 Warning Warning W682544: Cast from 'Char' to 'Boolean' always fails. */
+/* @@? 26:21 Warning Warning W682544: Cast from 'null' to 'Object' always fails. */

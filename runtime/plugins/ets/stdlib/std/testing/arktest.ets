@@ -251,6 +251,7 @@ export namespace arktest {
         try {
             cb()
         } catch (e) {
+            // @SuppressWarnings("constant-condition")
             e = (e instanceof Error) ? e as Error
                 : failingAssertion("An arbitrary object instance was caught!")
             let res = test?.(e)
@@ -318,6 +319,7 @@ export namespace arktest {
         try {
             await cb()
         } catch (e) {
+            // @SuppressWarnings("constant-condition")
             e = (e instanceof Error) ? e as Error
                 : failingAssertion("An arbitrary object instance was caught!")
             let res = test?.(e)
@@ -437,6 +439,7 @@ export namespace arktest {
                 // so set message to empty to avoid double printing
                 e.message = "";
             }
+            // @SuppressWarnings("constant-condition")
             if (e instanceof Error) {
                 // @SuppressWarnings("implicit-truthiness")
                 if (e.stack) {
@@ -474,6 +477,7 @@ export namespace arktest {
             try {
                 this.callback();
             } catch (e) {
+                // @SuppressWarnings("constant-condition")
                 if (e instanceof Error) {
                     this.handleTestError(testcaseName, startMs, e as Error);
                 }
@@ -508,6 +512,7 @@ export namespace arktest {
                 let res = this.callback();
                 await res;
             } catch (e) {
+                // @SuppressWarnings("constant-condition")
                 if (e instanceof Error) {
                     this.handleTestError(testcaseName, startMs, e as Error);
                 }

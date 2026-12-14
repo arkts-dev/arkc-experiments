@@ -20,3 +20,4 @@ function narrowing_reference_test(): void {
   let A_ = new A();
   let B_ = /* @@ label */A_ as B;
 }
+/* @@? 21:26 Warning Warning W682544: Cast from 'A' to 'B' always fails. */

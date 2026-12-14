@@ -16,3 +16,4 @@
 function f1(x: number|string, y: boolean|null): boolean {
     return /* @@ label */x == y
 }
+/* @@? 17:26 Warning Warning W378312: This test is always false. */

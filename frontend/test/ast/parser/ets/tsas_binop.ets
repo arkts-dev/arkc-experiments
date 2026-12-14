@@ -20,3 +20,4 @@ enum test{
 function main():void{
     (1.0 as test) == test.a
 }
+/* @@? 21:5 Warning Warning W682544: Cast from 'Double' to 'test' always fails. */

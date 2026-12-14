@@ -28,3 +28,5 @@ function bar<T extends C>(x: T): boolean {
 function baz<T>(x: T): boolean {
     return x instanceof A
 }
+/* @@? 21:12 Warning Warning W378312: This test is always true. */
+/* @@? 25:12 Warning Warning W378312: This test is always false. */
