@@ -39,7 +39,7 @@ struct DiagnosticChecks::State final {
 
     struct Pending final {
         ir::AstNode *node;
-        FlowFacts facts;
+        std::shared_ptr<FlowFacts> facts;
         bool warnAtEntry;
     };
 
@@ -63,15 +63,18 @@ DiagnosticChecks::~DiagnosticChecks()
     analyzer_.diagnosticChecks_ = previous_;
 }
 
-void DiagnosticChecks::Schedule(ir::AstNode *node)
+void DiagnosticChecks::Schedule(Span<ir::AstNode *const> nodes)
 {
-    auto id = state_->firstTask + state_->pending.size();
-    state_->pending.emplace_back(State::Pending {node, analyzer_.State().Facts(), !analyzer_.IsCheckingUnreachable()});
-    // Cancellation follows actual syntax ownership, not a diagnostic range.
-    // Index ancestors once so a contextual retry does not scan unrelated dead
-    // statements from every previously checked function in the program.
-    for (auto *owner = node; owner != nullptr; owner = owner->Parent()) {
-        state_->owners[owner].push_back(id);
+    // A block suffix shares one entry. Scheduling never advances that entry.
+    auto facts = std::make_shared<FlowFacts>(analyzer_.State().Facts());
+    bool const warnAtEntry = !analyzer_.IsCheckingUnreachable();
+    for (auto *node : nodes) {
+        auto id = state_->firstTask + state_->pending.size();
+        state_->pending.emplace_back(State::Pending {node, facts, warnAtEntry});
+        // Index actual syntax owners so a trial discards only its own work.
+        for (auto *owner = node; owner != nullptr; owner = owner->Parent()) {
+            state_->owners[owner].push_back(id);
+        }
     }
 }
 
@@ -139,7 +142,8 @@ void DiagnosticChecks::Drain()
         auto scope = ScopeContext(checker, boundScope);
         binder->SetProgram(program);
         FlowScope flow(analyzer_);
-        analyzer_.State().RestoreFlowFacts(std::move(task->facts));
+        auto &facts = *task->facts;
+        analyzer_.State().RestoreFlowFacts(task->facts.use_count() == 1 ? std::move(facts) : facts);
         analyzer_.CheckDiagnosticNow(task->node, task->warnAtEntry);
         binder->SetProgram(savedProgram);
     }

@@ -83,11 +83,6 @@ public:
     DEFAULT_COPY_SEMANTIC(FlowState);
     DEFAULT_MOVE_SEMANTIC(FlowState);
 
-    void ClearFlowFacts() noexcept
-    {
-        facts_.types.clear();
-        facts_.conditions.clear();
-    }
 
     // Scope cleanup erases this binding's entry, never an outer alias origin.
     void RemoveSmartCast(varbinder::Variable const *const variable) noexcept

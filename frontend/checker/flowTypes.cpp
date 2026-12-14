@@ -772,8 +772,8 @@ bool FlowTypes::MayReplaceLocal(Checker *checker, ir::Expression const *expressi
     auto evaluation = graph != nullptr ? graph->EvaluationOf(expression) : std::nullopt;
     std::optional<ControlFlowGraph> detached;
     if (!evaluation.has_value()) {
-        // LEGACY some nested operands have no recorded evaluation range.
-        // The expression's own graph covers its normal completion.
+        // A generated expression can be checked before its placement in a body.
+        // Its own evaluation supplies the paths to normal completion.
         graph = &detached.emplace(expression);
         evaluation = ControlFlowGraph::Evaluation {graph->Entry(), graph->NormalExit(), std::nullopt};
     }

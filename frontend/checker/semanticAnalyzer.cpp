@@ -5549,31 +5549,34 @@ checker::Type *NodeChecker::Check(ir::ImportNamespaceSpecifier *st)
     return checker->GetImportSpecifierObjectType(importDecl, st->Local()->AsIdentifier());
 }
 
-// compile methods for STATEMENTS in alphabetical order
+static void CheckStatements(SemanticAnalyzer &analyzer, const ArenaVector<ir::Statement *> &statements)
+{
+    // Resolving Partial can append generated declarations to the module.
+    // Visit only the original statements and never retain an iterator across a check.
+    auto const count = statements.size();
+    size_t index = 0;
+    while (index < count && analyzer.State().HasNormalContinuation()) {
+        analyzer.CheckNode(statements[index++]);
+    }
+    if (index < count) {
+        std::vector<ir::AstNode *> unreachable(statements.begin() + index, statements.begin() + count);
+        analyzer.CheckUnreachable(Span<ir::AstNode *const>(unreachable));
+    }
+}
+
 checker::Type *NodeChecker::Check(ir::BlockStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
-    for (auto *stmt : st->Statements()) {
-        if (!checker->Analyzer().State().HasNormalContinuation()) {
-            checker->Analyzer().CheckUnreachable(stmt);
-        } else {
-            checker->Analyzer().CheckNode(stmt);
-        }
-    }
+    CheckStatements(checker->Analyzer(), st->Statements());
 
     auto const *const scope = st->Scope();
     if (scope == nullptr) {
         return nullptr;
     }
 
-    //  Remove possible smart casts for variables declared in inner scope:
-    if (scope->IsFunctionScope() && st->Parent()->Parent()->Parent()->IsMethodDefinition()) {
-        // When exiting method definition, just clear all smart casts
-        checker->Analyzer().State().ClearFlowFacts();
-    } else if (!scope->IsGlobalScope()) {
-        // otherwise only check inner declarations
+    if (!scope->IsGlobalScope()) {
         for (auto const *const decl : scope->Decls()) {
             if (decl->IsLetOrConstDecl() && decl->Node() != nullptr && decl->Node()->IsIdentifier()) {
                 checker->Analyzer().State().RemoveSmartCast(decl->Node()->AsIdentifier()->Variable());
@@ -6391,13 +6394,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
         } else if (!state.HasNormalContinuation()) {
             state.RestoreFlowFacts(FlowFacts::Unreachable());
         }
-        for (auto *statement : clause->Consequent()) {
-            if (state.HasNormalContinuation()) {
-                analyzer.CheckNode(statement);
-            } else {
-                analyzer.CheckUnreachable(statement);
-            }
-        }
+        CheckStatements(analyzer, clause->Consequent());
     }
     ContinueAfterStatement(checker, st, std::move(input));
     return nullptr;
@@ -7017,9 +7014,16 @@ bool SemanticAnalyzer::IsCheckingUnreachable() const
 
 void SemanticAnalyzer::CheckUnreachable(ir::AstNode *node)
 {
+    CheckUnreachable(Span<ir::AstNode *const>(&node, 1));
+}
+
+void SemanticAnalyzer::CheckUnreachable(Span<ir::AstNode *const> nodes)
+{
     if (diagnosticChecks_ != nullptr) {
-        diagnosticChecks_->Schedule(node);
-    } else {
+        diagnosticChecks_->Schedule(nodes);
+        return;
+    }
+    for (auto *node : nodes) {
         FlowScope flow(*this, State());
         CheckDiagnosticNow(node, !IsCheckingUnreachable());
     }

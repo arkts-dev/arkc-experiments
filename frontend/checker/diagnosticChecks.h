@@ -16,6 +16,8 @@
 #ifndef ES2PANDA_CHECKER_DIAGNOSTIC_CHECKS_H
 #define ES2PANDA_CHECKER_DIAGNOSTIC_CHECKS_H
 
+#include "libarkbase/utils/span.h"
+
 #include <memory>
 
 namespace ark::es2panda::ir {
@@ -40,7 +42,7 @@ public:
 private:
     friend class SemanticAnalyzer;
     struct State;
-    void Schedule(ir::AstNode *node);
+    void Schedule(Span<ir::AstNode *const> nodes);
     bool Discard(ir::AstNode const *owner);
 
     SemanticAnalyzer &analyzer_;

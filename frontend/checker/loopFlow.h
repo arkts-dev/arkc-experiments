@@ -39,6 +39,8 @@ private:
     Checker *const checker_;
     ir::LoopStatement const &loop_;
     CheckedOperations operations_;
+    ControlFlowGraph const *graph_ {nullptr};
+    FlowPoint header_ {};
     FlowFacts::Types headerTypes_;
 };
 

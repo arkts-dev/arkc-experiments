@@ -392,38 +392,6 @@ static bool CanObserve([[maybe_unused]] Checker *checker, ir::AstNode const *nod
     return expression->TsType() == nullptr || expression->ConditionValue().value_or(VALUE) == VALUE;
 }
 
-static bool IsShortCircuit(ir::AstNode const *node)
-{
-    if (!node->IsBinaryExpression()) {
-        return false;
-    }
-    auto op = node->AsBinaryExpression()->OperatorType();
-    return op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND || op == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
-           op == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
-}
-
-static bool HasAlternativeEntries(ir::AstNode const *source)
-{
-    if (source->IsConditionalExpression() || IsShortCircuit(source)) {
-        return true;
-    }
-    auto *parent = source->Parent();
-    if (parent == nullptr) {
-        return false;
-    }
-    return parent->IsConditionalExpression() || IsShortCircuit(parent);
-}
-
-// A declarator or statement expression owns its children, including
-// conversion and storage steps. Loop preparation checks them as a unit.
-static bool HasEvaluationRange(ir::AstNode const *source)
-{
-    auto *parent = source->Parent();
-    return source->IsVariableDeclarator() ||
-           (parent != nullptr && parent->IsStatement() &&
-            (!parent->IsVariableDeclarator() || parent->AsVariableDeclarator()->Init() != source));
-}
-
 class ControlFlowBuilder final {
 public:
     explicit ControlFlowBuilder(ControlFlowGraph *graph, bool bound) : graph_(graph), bound_(bound) {}
@@ -634,7 +602,7 @@ private:
     FlowPoint Evaluation(ir::AstNode const *source, FlowPoint entry, FlowPoint exit,
                          std::optional<FlowPoint> otherExit = std::nullopt)
     {
-        if (bound_ && (HasEvaluationRange(source) || HasAlternativeEntries(source))) {
+        if (bound_) {
             ControlFlowGraph::Evaluation range {entry, exit, otherExit};
             auto [record, inserted] = graph_->evaluations_.try_emplace(source, range);
             if (!inserted) {
@@ -695,7 +663,7 @@ private:
         auto nil = Add(FlowOperation::NULLISH, expression, {whenNullish});
         auto present = Add(FlowOperation::NON_NULLISH, expression, {whenPresent});
         auto decision = Branch(expression, nil, present, CheckedNullishness);
-        return Expression(expression, decision, context);
+        return Evaluation(expression, Expression(expression, decision, context), nil, present);
     }
 
     FlowPoint Lvalue(ir::Expression const *expression, FlowPoint next, Context const &context, bool read)

@@ -36,23 +36,26 @@ namespace ark::es2panda::checker {
 LoopFlow::LoopFlow(Checker *checker, ir::LoopStatement const &loop)
     : checker_(checker), loop_(loop), operations_(checker, loop)
 {
+    if (!operations_.entry_.reachable) {
+        return;
+    }
+    graph_ = CheckedOperations::BoundBody(checker, util::Helpers::GetContainingFunction(&loop));
+    auto header = graph_ != nullptr ? graph_->FindPoint(&loop, FlowOperation::LOOP_HEADER) : std::nullopt;
+    if (!header.has_value()) {
+        // A generated loop outside the bound body owns a standalone graph.
+        graph_ = &operations_.BoundGraph();
+        header = graph_->FindPoint(&loop, FlowOperation::LOOP_HEADER);
+    }
+    ES2PANDA_ASSERT(header.has_value());
+    header_ = *header;
     if (operations_.entry_.types.empty()) {
         return;
     }
-    auto *graph = CheckedOperations::BoundBody(checker, util::Helpers::GetContainingFunction(&loop));
-    auto header = graph != nullptr ? graph->FindPoint(&loop, FlowOperation::LOOP_HEADER) : std::nullopt;
-    if (!header.has_value()) {
-        // LEGACY a lowering can check a generated loop before the enclosing
-        // body's graph has been rebuilt.
-        graph = &operations_.BoundGraph();
-        header = graph->FindPoint(&loop, FlowOperation::LOOP_HEADER);
-    }
-    ES2PANDA_ASSERT(header.has_value());
     AssignedVariables variables;
     for (auto const &fact : operations_.entry_.types) {
         variables.insert(fact.first);
     }
-    headerTypes_ = operations_.Prepare(*graph, *header, variables);
+    headerTypes_ = operations_.Prepare(*graph_, header_, variables);
     auto &state = checker_->Analyzer().State();
     for (auto const &[variable, type] : headerTypes_) {
         if (checker_->Relation()->IsIdenticalTo(type, variable->TsType())) {
@@ -70,29 +73,20 @@ bool LoopFlow::Enter(FlowOperation operation) const
         state.RestoreFlowFacts(FlowFacts::Unreachable());
         return false;
     }
-    auto const *graph = CheckedOperations::BoundBody(checker_, util::Helpers::GetContainingFunction(&loop_));
-    auto header = graph != nullptr ? graph->FindPoint(&loop_, FlowOperation::LOOP_HEADER) : std::nullopt;
-    std::optional<ControlFlowGraph> region;
-    if (!header.has_value()) {
-        // A newly generated loop can be checked outside the body graph.
-        graph = &region.emplace(checker_, &loop_);
-        header = graph->FindPoint(&loop_, FlowOperation::LOOP_HEADER);
-    }
-    ES2PANDA_ASSERT(header.has_value());
     auto entry = operations_.entry_;
     if (operation != FlowOperation::LOOP_EXIT) {
         // Check the next source operation using header types that were
         // established independently of its overload choices.
         entry.types = headerTypes_;
     }
-    auto const &nodes = graph->Nodes();
+    auto const &nodes = graph_->Nodes();
     std::vector<FlowPoint> exits;
-    for (auto point : graph->PointsFor(&loop_)) {
+    for (auto point : graph_->PointsFor(&loop_)) {
         if (nodes[point].operation == operation) {
             exits.push_back(point);
         }
     }
-    auto transfer = FlowTypes::Transfer(checker_, *graph, *header, loop_, std::move(exits), std::move(entry));
+    auto transfer = FlowTypes::Transfer(checker_, *graph_, header_, loop_, std::move(exits), std::move(entry));
     if (operation == FlowOperation::LOOP_BODY && !transfer.reachable) {
         return false;
     }

@@ -49,6 +49,7 @@ public:
     // Check syntax without publishing execution facts or inferred return exits.
     // Nested function bodies still have their own executable entry.
     void CheckUnreachable(ir::AstNode *node);
+    void CheckUnreachable(Span<ir::AstNode *const> nodes);
     // A discarded contextual source attempt owns none of its pending checks.
     bool DiscardUnreachableChecks(ir::AstNode const *owner);
     bool IsCheckingUnreachable() const;
