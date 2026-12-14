@@ -425,7 +425,7 @@ export final class Console {
     * @param {Any} obj - The object to inspect
     */
     public dir(obj?: Any): void {
-        if (obj == null) {
+        if (obj === undefined || obj === null) {
             return
         }
 
@@ -508,7 +508,7 @@ export final class Console {
     * @param { Any } data Instance to check
     */
     private static isTabularData(data: Any): boolean {
-        if (data == undefined) {
+        if (data === undefined || data === null) {
             return false
         }
         if (data instanceof String) {
@@ -771,10 +771,7 @@ export final class Console {
             let innerKey = mapKeys[i];
             let valueArray:Array<string> = columnMap.columnValue.get(innerKey)!;
             for (let j = 0; j < length; j++) {
-                // @SuppressWarnings("constant-condition")
-                if (valueArray[j] != null && valueArray[j] != undefined) {
-                    outputValuesArray[valueIndex++] = valueArray[j] as string;
-                }
+                outputValuesArray[valueIndex++] = valueArray[j];
             }
         }
         return outputValuesArray;

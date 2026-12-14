@@ -261,13 +261,13 @@ export class RegExpMatchArray extends RegExpResultArray {
     protected override updateGroups(): void {
         const keys = this.groupKeysRaw_
         // @SuppressWarnings("constant-condition")
-        if (keys == null || keys.length == 0) {
+        if (keys === undefined || keys === null || keys.length == 0) {
             this.groups = undefined
             return
         }
         const vals = this.groupValsRaw_
         // @SuppressWarnings("constant-condition")
-        if (vals == null || vals.length != keys.length * 2) {
+        if (vals === undefined || vals === null || vals.length != keys.length * 2) {
             throw new Error("internal error: invalid group data")
         }
         let result = new RegExpGroupsContainer()
@@ -365,13 +365,13 @@ export class RegExpExecArray extends RegExpResultArray {
     protected override updateGroups(): void {
         const keys = this.groupKeysRaw_
         // @SuppressWarnings("constant-condition")
-        if (keys == null || keys.length == 0) {
+        if (keys === undefined || keys === null || keys.length == 0) {
             this.groups = undefined
             return
         }
         const vals = this.groupValsRaw_
         // @SuppressWarnings("constant-condition")
-        if (vals == null || vals.length != keys.length * 2) {
+        if (vals === undefined || vals === null || vals.length != keys.length * 2) {
             throw new Error("internal error: invalid group data")
         }
         let result = new RegExpGroupsContainer()

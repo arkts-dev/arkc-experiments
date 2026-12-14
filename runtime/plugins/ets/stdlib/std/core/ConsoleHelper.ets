@@ -23,7 +23,7 @@ export class Formatter {
     }
 
     private static isNullObject(obj: Any): boolean {
-        return obj == null
+        return obj === undefined || obj === null
     }
 
     private static isFunction(obj: Object): boolean {
@@ -84,7 +84,7 @@ export class Formatter {
     private objects = new Set<Object>
 
     private isCircular(obj: Any): boolean {
-        if (obj == null) {
+        if (Formatter.isNullObject(obj)) {
             return false
         }
 
@@ -241,7 +241,7 @@ export class Formatter {
 
     private static formatAsNumeric(item: Any, policy: "nan-int" | "nan-num" | "zero-num"): string
     {
-        if (item === null || item === undefined) {
+        if (item === undefined || item === null) {
             return "NaN"
         }
         if (item instanceof BigInt)
@@ -367,7 +367,8 @@ export class Formatter {
         for (let i = index; i < args.length; ++i) {
             sb.append(" ")
             // behavior for null and undefined expected to be the same as for empty string
-            sb.append(args[i] != undefined && args[i] != null ? (args[i] as object).toString() : "")
+            const arg = args[i]
+            sb.append(arg !== undefined && arg !== null ? (arg as object).toString() : "")
         }
         return sb.toString()
     }

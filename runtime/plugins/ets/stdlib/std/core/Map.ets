@@ -423,11 +423,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
         this.initialCapacity = capacity
 
         for (let i = 0; i < values.length; ++i) {
-            let pair = values[i]
-            // @SuppressWarnings("constant-condition")
-            if (pair == null) {
-                continue
-            }
+            const pair = values[i]
             // TODO #33602: replace with const enum
             this.set(pair[/*Map.ENTRY_KEY*/0] as K, pair[/*Map.ENTRY_VAL*/1] as V)
         }
@@ -473,7 +469,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
      * @param entries initial collection
      */
     constructor(entries?: Iterable<[K, V]> | readonly ((readonly [K, V]) | null | undefined)[] | null) {
-        if (entries == null) {
+        if (entries === undefined || entries === null) {
             const alloc = this.allocDataAndBuckets(Map.MIN_CAPACITY)
             this.data = alloc[0]
             this.buckets = alloc[1]
@@ -489,7 +485,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
 
             for (let i = 0; i < array.length; ++i) {
                 let pair = array[i]
-                if (pair == null) {
+                if (pair === undefined || pair === null) {
                     continue
                 }
                 // TODO #33602: replace with const enum
