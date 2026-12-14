@@ -29,7 +29,6 @@
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
@@ -148,7 +147,7 @@ Type *Checker::RemoveUndefinedType(Type *type)
     static constexpr TypeFlag SANE_REFERENCE_TYPE =
         TypeFlag::TYPE_ERROR | TypeFlag::NULL_TYPE | TypeFlag::UNDEFINED | TypeFlag::OBJECT | TypeFlag::TYPE_PARAMETER |
         TypeFlag::DIFFERENCE | TypeFlag::ANY | TypeFlag::NEVER | TypeFlag::UNION | TypeFlag::ARRAY | TypeFlag::ARROW |
-        TypeFlag::INTERSECTION | TypeFlag::TUPLE | TypeFlag::ENUM | TypeFlag::READONLY_TYPE | TypeFlag::AWAITED |
+        TypeFlag::INTERSECTION | TypeFlag::TUPLE | TypeFlag::ENUM | TypeFlag::AWAITED |
         TypeFlag::RETURN_TYPE_UTILITY | TypeFlag::WILDCARD;
 
     // Issues
@@ -670,11 +669,6 @@ Type const *Checker::GetNormalizedType(Type const *tsType)
             auto *left = const_cast<Type *>(self(self, difference->Minuend()));
             auto *right = const_cast<Type *>(self(self, difference->Subtrahend()));
             return Relation()->FindEquivalentType(CreateDifferenceType(this, left, right));
-        }
-        if (type->IsReadonlyType()) {
-            auto *underlying = type->AsReadonlyType()->GetUnderlying();
-            auto *normalized = self(self, underlying);
-            return normalized == underlying ? type : GetReadonlyType(const_cast<Type *>(normalized));
         }
         return type;
     };

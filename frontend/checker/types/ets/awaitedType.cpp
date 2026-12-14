@@ -36,7 +36,7 @@ LegacyAwaitedInput ClassifyLegacyAwaitedInput(GlobalTypeContext const &types, Ty
         return {LegacyAwaitedInput::Kind::UNKNOWN};
     }
     if (type->IsAnyType() || type->IsTypeParameter() || type->IsTypeAliasType() || type->IsWildcardType() ||
-        type->IsDifferenceType() || type->IsReadonlyType() || type->IsUnionType() || type->IsIntersectionType() ||
+        type->IsDifferenceType() || type->IsUnionType() || type->IsIntersectionType() ||
         type->IsAwaitedType() || type->IsReturnTypeUtilityType() || type->IsTypeError())
         return {LegacyAwaitedInput::Kind::UNKNOWN};
     // Promise<Any> is an Object. By covariance, Awaited<Object> contains

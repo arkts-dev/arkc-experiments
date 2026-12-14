@@ -47,10 +47,6 @@ function unrelated(known: Item | undefined, unknown: Item | undefined): int {
     if (present) { return /* @@ unrelated */unknown.read(); }
     return 0;
 }
-function readonlyCopy(value: Readonly<Item> | undefined): void {
-    const other = value;
-    if (other != undefined) { /* @@ readonly */value.field = 2; }
-}
 function localLoopValue(value: Item | undefined, again: boolean): int {
     const present = value != undefined;
     while (again) {
@@ -83,8 +79,6 @@ function replacedOnBreak(value: Item | undefined): int {
 // False payloads are not nullish values.
 /* @@@ false_payload Error Semantic error ESE0091: Type 'Boolean|undefined' is not compatible with the enclosing method's return type 'undefined' */
 /* @@@ unrelated Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ readonly Error Semantic error ESE4002: Cannot assign to a readonly field field */
-/* @@@ readonly Error Semantic error ESE0338: The 'Readonly' property cannot be reassigned. */
 
 function closureAfterArgumentWrite(): int {
     let value: Item | undefined = new Item();

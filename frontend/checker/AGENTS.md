@@ -67,7 +67,7 @@ checker/
 | `object.cpp` | Object type / literal checking |
 | `etsWarningAnalyzer.*` | ETS warning analysis |
 | `helpers.cpp`, `typeCheckingHelpers.cpp`, `validateHelpers.cpp` | General / type-check / validation helpers |
-| `utilityTypeHandlers.cpp` | Utility types (e.g. Partial, ReturnType) |
+| `utilityTypeHandlers.cpp` | Awaited and ReturnType |
 
 ## Check Flow and Entry Points
 

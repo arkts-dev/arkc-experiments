@@ -18,9 +18,9 @@ files:
 - ./selective_export.ets
 ---*/
 
-import { a, foo, bar, COPT} from './selective_export'
+import { a, foo, bar, COPT } from './selective_export'
 
-function fooWithOpt(i: Required<COPT>) {
+function fooWithOpt(i: COPT) {
     let v: int = 0;
     if (i.j != undefined) {
         v += 1

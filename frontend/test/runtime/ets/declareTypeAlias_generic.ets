@@ -62,8 +62,6 @@ interface Issue2<T> {
 	title?: T
 	description?: string
 }
-type type_utility_1 = Required<Issue2<string>>;
-type type_utility_2<T> = Readonly<Issue<T>>;
 type type_utility_3<T> = Record<number, T>;
 
 
@@ -75,8 +73,6 @@ function main() {
 	let type_tuple_var : type_tuple_1<string, boolean, number> = ["name", true, 2]
 	let type_tuple_union_var : type_tuple_union_2<undefined> = ["name", true, 2]
 	let type_tuple_alias__var : type_tuple_alias_1<string, string> = ["name", null, new Array<string>]
-	let type_utility_1_var : type_utility_1 = {title: "type alias", description: "test for type alias"}
-	let type_utility_2_var : type_utility_2<string> = {title: "type alias", description: "test for type alias"}
 	let type_utility_3_var : type_utility_3<Object> = {
 		1 : new Object()
 	}

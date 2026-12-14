@@ -29,7 +29,6 @@
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
 #include "checker/types/ets/tupleType.h"
@@ -1121,10 +1120,6 @@ private:
         if (argument->IsTypeParameter()) {
             auto *bound = argument->AsTypeParameter()->GetConstraintType();
             return bound == nullptr ? Candidates {} : Collect(parameter, bound, direction, input);
-        }
-        if (parameter->IsReadonlyType()) {
-            return Collect(parameter->AsReadonlyType()->GetUnderlying(), checker_->GetReadonlyType(argument), direction,
-                           input);
         }
         if (parameter->IsAwaitedType()) {
             // Preserve the declared Awaited contract. Its runtime resolution

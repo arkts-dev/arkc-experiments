@@ -837,56 +837,41 @@ ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *s
         return this;
     }
 
-    if (projection_ != nullptr) {
-        auto *checker = relation->GetChecker();
-        auto *source = projection_->source->Substitute(relation, substitution);
-        if (source == projection_->source) {
-            return this;
-        }
-        Type *result = source;
-        if (projection_->removeNullish) {
-            result = checker->HandleRequiredType(result);
-        }
-        if (IsPartial()) {
-            result = checker->CreatePartialType(result);
-            if (projection_->removeNullish && !projection_->optional) {
-                result = checker->HandleRequiredType(result);
-            }
-        }
-        if (HasTypeFlag(TypeFlag::READONLY)) {
-            result = checker->GetReadonlyType(result);
-        }
-        return result->AsObjectType();
-    }
-    auto *checker = relation->GetChecker();
-    auto *const base = GetOriginalBaseType();
     std::vector<Type *> newTypeArgs {};
     const bool anyChange = SubstituteTypeArgs(relation, newTypeArgs, substitution);
     if (!anyChange) {
         return this;
     }
 
-    auto hash = TypeArgumentKey(newTypeArgs);
+    return ApplyTypeArguments(relation, std::move(newTypeArgs), *substitution,
+                              IsResizableArrayType() && HasTypeFlag(TypeFlag::READONLY));
+}
+
+ObjectType *ObjectType::ApplyTypeArguments(TypeRelation *relation, std::vector<Type *> &&arguments,
+                                          Substitution const &substitution, bool readonlyArray)
+{
+    auto *checker = relation->GetChecker();
+    auto *base = GetOriginalBaseType();
+    auto hash = TypeArgumentKey(arguments);
+    if (readonlyArray) {
+        hash += ":readonly";
+    }
     if (auto *instance = checker->Types().FindObjectInstantiation(base, hash); instance != nullptr) {
         return instance;
     }
 
     auto flags = static_cast<ObjectFlags>(flags_ & ~ObjectFlags::RESOLVED_HEADER);
-    auto const copiedType = checker->CreateObjectType(declNode_, flags, nullptr, false, base);
-    InitializeApplication(relation, copiedType, std::move(newTypeArgs));
+    auto const copiedType = checker->CreateObjectType(declNode_, flags, base, readonlyArray);
+    InitializeApplication(relation, copiedType, std::move(arguments));
 
     checker->Types().CacheObjectInstantiation(base, hash, copiedType);
 
     auto *declaration = copiedType->GetBaseType();
-    if (declaration == this) {
-        ConstructObjectHeader(checker, declaration, copiedType, *substitution);
-    } else {
-        auto headerSubstitution = *substitution;
-        for (auto const &[parameter, argument] : BuildApplicationSubstitution(copiedType)) {
-            headerSubstitution.insert_or_assign(parameter, argument);
-        }
-        ConstructObjectHeader(checker, declaration, copiedType, headerSubstitution);
+    auto headerSubstitution = substitution;
+    for (auto const &[parameter, argument] : BuildApplicationSubstitution(copiedType)) {
+        headerSubstitution.insert_or_assign(parameter, argument);
     }
+    ConstructObjectHeader(checker, declaration, copiedType, headerSubstitution);
     return copiedType;
 }
 

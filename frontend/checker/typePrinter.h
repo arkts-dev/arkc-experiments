@@ -27,7 +27,6 @@ class AwaitedType;
 class ExtensionFuncHelperType;
 class DifferenceType;
 class ObjectType;
-class ReadonlyType;
 class ResizableArrayType;
 class ReturnTypeUtilityType;
 class StringType;
@@ -53,7 +52,6 @@ private:
     void PrintExtensionFuncHelperType(ExtensionFuncHelperType const *type, std::stringstream &ss);
     void PrintDifferenceType(DifferenceType const *type, std::stringstream &ss);
     void PrintObjectType(ObjectType const *type, std::stringstream &ss);
-    void PrintReadonlyType(ReadonlyType const *type, std::stringstream &ss);
     void PrintResizableArrayType(ResizableArrayType const *type, std::stringstream &ss);
     void PrintReturnTypeUtilityType(ReturnTypeUtilityType const *type, std::stringstream &ss);
     void PrintStringType(StringType const *type, std::stringstream &ss);

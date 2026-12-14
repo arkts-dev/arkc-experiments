@@ -18,7 +18,7 @@ interface Todo {
         description: string;
     }
 
-    function updateTodo(todo:Todo, fieldToUpdate: Partial<Todo>) {
+    function updateTodo(todo:Todo, fieldToUpdate: Todo) {
         return {...todo, ...fieldToUpdate };
     }
 

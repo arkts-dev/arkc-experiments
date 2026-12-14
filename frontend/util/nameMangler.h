@@ -29,7 +29,6 @@ public:
     enum LangFeatureType {
         ASYNC,
         GET,
-        PARTIAL,
         SET,
     };
 
@@ -38,8 +37,6 @@ public:
     static std::string CreateMangledNameForLambdaObject(const util::StringView &lambdaInvokeName);
     static std::string CreateMangledNameForAnnotation(const std::string &baseName, const std::string &annotationName);
     static std::string AppendToAnnotationName(const std::string &annotationName, const std::string &secondPart);
-
-    static std::string GetOriginalClassNameFromPartial(const std::string &partialName);
 
 private:
     NameMangler() = delete;

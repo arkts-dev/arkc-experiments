@@ -18,23 +18,8 @@ class A {
     b: string = 'a'
 }
 
-type MyPartial = Partial<A>
-type PartialCopy = MyPartial
-class C extends PartialCopy { }
-
-type MyReadonly = Readonly<A>
-type ReadonlyCopy = MyReadonly
-class D extends ReadonlyCopy { }
-
-type MyRequired = Required<A>
-type RequiredCopy = MyRequired
-class E extends RequiredCopy { }
-
 type MyReturnType = ReturnType<Function>
 type ReturnTypeCopy = MyReturnType
 class H extends ReturnTypeCopy { }
 
-/* @@? 23:17 Error Semantic error ESE0176: The super type of 'C' class is not extensible. */
-/* @@? 27:17 Error Semantic error ESE0176: The super type of 'D' class is not extensible. */
-/* @@? 31:17 Error Semantic error ESE0176: The super type of 'E' class is not extensible. */
-/* @@? 35:17 Error Semantic error ESE0176: The super type of 'H' class is not extensible. */
+/* @@? 23:17 Error Semantic error ESE0176: The super type of 'H' class is not extensible. */

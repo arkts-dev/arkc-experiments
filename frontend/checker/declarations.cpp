@@ -949,43 +949,6 @@ bool IsDerivedFromDeclaration(ObjectType const *type, ir::AstNode const *declara
                        [declaration](auto *super) { return super->GetDeclNode() == declaration; });
 }
 
-static varbinder::LocalVariable *ProjectUtilityMember(Checker *checker, ObjectType const *object,
-                                                      varbinder::LocalVariable *property)
-{
-    auto *projection = object->GetUtilityProjection();
-    if (projection == nullptr) {
-        return property;
-    }
-    auto transform = [&](Type *type) {
-        if (projection->removeNullish) {
-            type = checker->GetNonNullishType(type);
-        }
-        return projection->optional ? checker::CreateUnionType(checker, {type, checker->GlobalUndefinedType()}) : type;
-    };
-    auto *type = property->TsType();
-    if (type->IsMethodType()) {
-        auto *method = type->AsMethodType();
-        auto signatures = method->CallSignatures();
-        for (auto *&signature : signatures) {
-            if (signature->HasFunction() && signature->Function()->IsGetter()) {
-                signature = signature->WithReturnType(transform(signature->ReturnType()));
-            } else if (signature->HasFunction() && signature->Function()->IsSetter()) {
-                signature = signature->MapTypes([&](Type *parameter, size_t) { return transform(parameter); },
-                                                [](Type *result) { return result; });
-            }
-        }
-        type = method->WithSignatures(std::move(signatures));
-    } else {
-        type = transform(type);
-    }
-    auto *copy = property->Copy(checker->Allocator(), property->Declaration());
-    copy->SetTsType(type);
-    if (object->HasTypeFlag(TypeFlag::READONLY)) {
-        copy->AddFlag(varbinder::VariableFlags::READONLY);
-    }
-    return copy;
-}
-
 // Recursive queries may borrow the active builder. Only a successful outer
 // resolution publishes a completed immutable collection; failure discards all
 // staged specializations, including constructors.
@@ -1015,7 +978,7 @@ Substitution BuildApplicationSubstitution(ObjectType const *object)
 {
     Substitution substitution;
     auto *base = object->GetBaseType();
-    if (base == nullptr || base == object || object->GetUtilityProjection() != nullptr) {
+    if (base == nullptr || base == object) {
         return substitution;
     }
     auto const &parameters = base->TypeArguments();
@@ -1083,10 +1046,6 @@ void ResolveMembers(Checker *checker, ObjectType const *object)
                 auto *copied = prop->Copy(checker->Allocator(), prop->Declaration());
                 ES2PANDA_ASSERT(copied != nullptr);
                 copied->SetTsType(memberType->Substitute(relation, &subst));
-                if (type == PropertyType::INSTANCE_FIELD || type == PropertyType::STATIC_FIELD ||
-                    type == PropertyType::INSTANCE_METHOD || type == PropertyType::STATIC_METHOD) {
-                    copied = ProjectUtilityMember(checker, object, copied);
-                }
                 query.Insert(object, type, copied);
             }
         };

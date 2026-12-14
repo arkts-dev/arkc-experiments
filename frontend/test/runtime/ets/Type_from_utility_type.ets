@@ -13,39 +13,9 @@
   * limitations under the License.
   */
 
- import { Type } from "arkruntime";
+import { Type } from "arkruntime";
 
-class A{
- }
-
- class B{
- }
-
- function main(){
-   let partialA  = Type.from<Partial<A>>();
-   let partialB  = Type.from<Partial<B>>();
-   let partialC  = Type.from<Partial<A>>();
-   arktest.assertTrue(partialA != partialB);
-   arktest.assertTrue(partialA == partialC);
-
-   let requiredA  = Type.from<Required<A>>();
-   let requiredB  = Type.from<Required<B>>();
-   let requiredC  = Type.from<Required<A>>();
-   arktest.assertTrue(requiredA != requiredB);
-   arktest.assertTrue(requiredA == requiredC);
-
-  let readonlyA  = Type.from<Readonly<A>>();
-  let readonlyB  = Type.from<Readonly<B>>();
-  let readonlyC  = Type.from<Readonly<A>>();
-  arktest.assertTrue(readonlyA != readonlyB);
-  arktest.assertTrue(readonlyA == readonlyC);
-
-  let recordA  = Type.from<Record<string,string>>();
-  let recordB  = Type.from<Record<string,string>>();
-  arktest.assertTrue(recordA == recordB);
-
-  let partialarrayA  = Type.from<Partial<Array<string>>>();
-  let partialarrayB  = Type.from<Partial<Array<int>>>();
-  arktest.assertTrue(partialarrayA == partialarrayB);
-
- }
+function main(): void {
+    arktest.assertEQ(Type.from<Record<string, string>>(), Type.from<Record<string, int>>());
+    arktest.assertEQ(Type.from<readonly Array<string>>(), Type.from<Array<int>>());
+}

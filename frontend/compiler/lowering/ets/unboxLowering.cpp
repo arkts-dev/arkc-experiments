@@ -1244,7 +1244,6 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             }
             propType = GetHandledGetterSetterType(mexpr, propType);
         } else if (mexpr->Property()->Variable() != nullptr) {
-            /* Adjustment needed for Readonly<T> types and possibly some other cases */
             mexpr->Property()->Variable()->SetTsType(propType);
         }
         if (IsRecursivelyUnboxed(propType)) {

@@ -115,11 +115,6 @@ static void PopulateCtorArgumentsFromMap(public_lib::Context *ctx, ir::ObjectExp
 
     for (auto param : classType->ConstructSignatures(ctx->GetChecker()).front()->Params()) {
         auto ctorArgument = ctorArgumentsMap[param->Declaration()->Name()];
-        if (ctorArgument == nullptr && objExpr->PreferredType()->IsObjectType() &&
-            objExpr->PreferredType()->AsObjectType()->IsPartial()) {
-            ctorArguments.push_back(allocator->New<ir::UndefinedLiteral>());
-            continue;
-        }
         if (ctorArgument == nullptr &&
             ctx->GetChecker()->Relation()->IsSubtypeOf(ctx->GetChecker()->GlobalUndefinedType(), param->TsType())) {
             ctorArguments.push_back(allocator->New<ir::UndefinedLiteral>());

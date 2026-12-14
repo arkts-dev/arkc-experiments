@@ -168,19 +168,7 @@ public:
     void SetValueExtends(TSInterfaceHeritage *extends, size_t index);
     void SetExtends(ArenaVector<TSInterfaceHeritage *> &&extendsList);
 
-    AstNode *PartialSource() const
-    {
-        return partialSource_;
-    }
-
-    void SetPartialSource(AstNode *source)
-    {
-        ES2PANDA_ASSERT(partialSource_ == nullptr && source != nullptr);
-        partialSource_ = source;
-    }
-
 private:
-    EPtr<AstNode> partialSource_ {};
     bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
 
     varbinder::LocalScope *scope_ {nullptr};

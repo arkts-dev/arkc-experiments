@@ -74,7 +74,7 @@ function capturedSource(limit: int): int {
 }
 
 function readonlyStore(limit: int): void {
-    let values: Readonly<int[]> | undefined = [0];
+    let values: readonly Array<int> | undefined = [0];
     while (limit-- > 0) { values = [1]; }
     values[0] = 2;
 }

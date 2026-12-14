@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,20 +13,20 @@
  * limitations under the License.
  */
 
-interface inter <T>{
-	get value(): Double;
-	set value(value: Double);
+class Partial<T> {
+    value: T;
+    constructor(value: T) { this.value = value; }
 }
-
-class A <T>{}
-
-class B <T> extends A <T> implements inter <T> {
-	value: Double = 1.0;
+interface Required<T> {
+    readonly value: T;
 }
+type Readonly<T> = T[];
 
-function foo(i: Partial<inter<String>>, a: Partial<A<String>>): void {}
-
-
-function foa(b: Partial<B<String>>): void {
-	foo(b, b);
+function main(): void {
+    const partial = new Partial<string>("hello");
+    const required: Required<int> = {value: 42};
+    const values: Readonly<int> = [required.value];
+    values[0] += 1;
+    arktest.assertEQ(partial.value, "hello");
+    arktest.assertEQ(values[0], 43);
 }

@@ -25,7 +25,6 @@
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
-#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
 #include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
@@ -112,13 +111,8 @@ static checker::Type *CheckPredefinedBuiltinTypes(checker::Checker *const checke
         return checker->GlobalNeverType();
     }
 
-    if (ident->Name() == compiler::Signatures::READONLY_TYPE_NAME ||
-        ident->Name() == compiler::Signatures::REQUIRED_TYPE_NAME ||
-        ident->Name() == compiler::Signatures::AWAITED_TYPE_NAME ||
+    if (ident->Name() == compiler::Signatures::AWAITED_TYPE_NAME ||
         ident->Name() == compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
-        return checker->HandleUtilityTypeParameterNode(ref->TypeParams(), ident);
-    }
-    if (ident->Name() == compiler::Signatures::PARTIAL_TYPE_NAME) {
         return checker->HandleUtilityTypeParameterNode(ref->TypeParams(), ident);
     }
     if (ident->Name() == compiler::Signatures::FIXED_ARRAY_TYPE_NAME) {
@@ -253,9 +247,6 @@ static Type *ImportOpaqueType(Checker *checker, Type *input)
         return CreateDifferenceType(checker, ImportOpaqueType(checker, difference->Minuend()),
                                     ImportOpaqueType(checker, difference->Subtrahend()));
     }
-    if (input->IsReadonlyType()) {
-        return checker->GetReadonlyType(ImportOpaqueType(checker, input->AsReadonlyType()->GetUnderlying()));
-    }
     if (input->IsAwaitedType()) {
         auto *operand = ImportOpaqueType(checker, input->AsAwaitedType()->GetUnderlying());
         return checker->HandleAwaitedUtilityType(operand);
@@ -300,8 +291,7 @@ static Type *ImportOpaqueType(Checker *checker, Type *input)
         if (element == array->ElementType()) {
             return input;
         }
-        auto *result = checker->CreateArrayType(element, array->IsValueArray());
-        return input->HasTypeFlag(TypeFlag::READONLY) ? checker->GetReadonlyType(result) : result;
+        return checker->CreateArrayType(element, array->IsValueArray(), input->HasTypeFlag(TypeFlag::READONLY));
     }
     if (input->IsUnionType()) {
         std::vector<Type *> types;
@@ -326,20 +316,7 @@ static Type *ImportOpaqueType(Checker *checker, Type *input)
     }
 
     auto *object = input->AsObjectType();
-    if (auto *projection = object->GetUtilityProjection(); projection != nullptr) {
-        Type *result = ImportOpaqueType(checker, projection->source);
-        if (projection->removeNullish)
-            result = checker->HandleRequiredType(result);
-        if (projection->optional)
-            result = checker->CreatePartialType(result);
-        if (input->HasTypeFlag(TypeFlag::READONLY))
-            result = checker->GetReadonlyType(result);
-        return result;
-    }
-    // Recheck regenerates utility declarations. Import the source declaration
-    // and reconstruct its projection instead of retaining a detached symbol.
-    bool const isPartial = object->IsPartial();
-    auto *decl = isPartial ? object->PartialSourceDeclaration() : object->GetDeclNode();
+    auto *decl = object->GetDeclNode();
     varbinder::Variable *binding = nullptr;
     if (decl != nullptr && decl->IsClassDefinition()) {
         binding = decl->AsClassDefinition()->Ident()->Variable();
@@ -371,14 +348,8 @@ static Type *ImportOpaqueType(Checker *checker, Type *input)
     }
     auto *result =
         arguments.empty() ? current : current->AsObjectType()->SubstituteArguments(checker->Relation(), arguments);
-    if (isPartial) {
-        result = checker->CreatePartialType(result);
-    }
-    if (object->IsRequired()) {
-        result = checker->HandleRequiredType(result);
-    }
     if (input->HasTypeFlag(TypeFlag::READONLY)) {
-        result = checker->GetReadonlyType(result);
+        result = checker->GetReadonlyCollectionType(result);
     }
     return result;
 }
@@ -574,7 +545,7 @@ static Type *ResolveNode(Checker *checker, ir::TypeReference *node)
     }
     auto *type = TypeResolver(checker).Resolve(node->Part());
     if (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER)) {
-        type = checker->GetReadonlyType(type);
+        type = checker->GetReadonlyCollectionType(type);
     }
 
     type = ApplyTypeAnnotations(checker, node, type);
@@ -594,10 +565,8 @@ static Type *ResolveNode(Checker *checker, ir::TSArrayType *node)
             element = CreateUnionType(checker, {element, checker->GlobalUndefinedType()});
         }
     }
-    Type *type = checker->CreateArrayType(element, valueArray);
-    if (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER)) {
-        type = checker->GetReadonlyType(type);
-    }
+    auto *type = checker->CreateArrayType(element, valueArray,
+                                          node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER));
     node->SetTsType(type);
     return type;
 }

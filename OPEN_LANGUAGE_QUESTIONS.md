@@ -609,33 +609,16 @@ for inferred return types is open (question 40).
 before its first replacement retain the exclusion. For `T extends string`,
 a copy of a value of type `T` still rejects an arbitrary string.
 
-## 31. Should a required object pass a class test for its original class?
+## 31. Should ArkTS provide Partial, Required and Readonly utility types?
 
-```ets
-class Contact { name?: string; }
-function clearIfContact(value: Object) {
-    if (value instanceof Contact) { value.name = undefined; }
-}
-const entry: Required<Contact> = { name: "present" };
-clearIfContact(entry);
-```
+**Decision.** Remove the three built-in types. Express optional inputs,
+validated data and read-only object access with declared types. Preserve
+ordinary readonly members, readonly collections and `ReadonlyArray<T>`.
+Rebuild libraries with metadata from the previous format and bytecode that
+references generated partial classes.
 
-**Decision.** `Required<Contact>` has the same erased type as `Contact`.
-The object in this example passes `instanceof Contact`. The specification
-gives the two types distinct source contracts and no subtype relation.
-Passing the object through `Object` loses that distinction. The test checks
-its class and allows the write through `Contact`; it cannot guarantee that
-a later read through `Required<Contact>` still produces a string.
-Testing `instanceof Required<Contact>` is a compile-time error because
-erasure loses the required-property restriction.
-
-See [Required utility type](runtime/plugins/ets/doc/spec/3_types.rst#required-utility-type),
-[type erasure](runtime/plugins/ets/doc/spec/15_semantics.rst#type-erasure)
-and [instanceof](runtime/plugins/ets/doc/spec/7_expressions.rst#instanceof-expression).
-
-**Implementation.** The checker rejects passing `entry` directly to a parameter
-of type `Contact`. Passing it through `Object` as shown above succeeds. The VM
-then clears the field, and a subsequent string read throws `ClassCastError`.
+**Implementation.** The compiler resolves these names as ordinary identifiers.
+It no longer builds partial classes or projects the members of an object type.
 
 ## 32. What should an empty fulfilled result contain?
 
@@ -795,15 +778,15 @@ and keeps its spelling unknown.
 ```ets
 interface Choice { value: string | undefined; }
 const a: Choice = { value: undefined };
-const b: Required<Choice> = { value: undefined };
 ```
 
-**Decision.** Accept `a` and reject `b`. The declared property of `Choice`
-accepts `undefined`. Its projection in `Required<Choice>` requires a string
-as well as the presence of the key.
+**Decision.** Accept the explicit value. A declared property of type
+`string | undefined` requires the key and permits `undefined`. Use a separate
+type with a `string` property when the value must be present. Question 31
+removes the `Required<T>` projection.
 
-**Implementation.** The checker accepts `a` and rejects `b` because it
-expects a string at the supplied key.
+**Implementation.** Ordinary interface property checking enforces the declared
+contract.
 
 ## 40. Which types can an inferred return expose to its caller?
 

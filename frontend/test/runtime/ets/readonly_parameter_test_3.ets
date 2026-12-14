@@ -13,19 +13,19 @@
  * limitations under the License.
  */
 
-function foo1 (tuple: readonly [number, string, boolean], arr: Readonly<number[]>) {
+function foo1 (tuple: readonly [number, string, boolean], arr: readonly number[]) {
     let x: readonly [number, string] = [1, "a"]
     let x2: readonly [string, double]
-    let y: Readonly<int[]> = []
-    let y2: Readonly<string[]>
+    let y: readonly int[] = []
+    let y2: readonly string[]
 }
 
-function foo2 (px: Readonly<int[]>, py: readonly [string, float]) {
-    let x2 : Readonly<int[]> = px
+function foo2 (px: readonly int[], py: readonly [string, float]) {
+    let x2 : readonly int[] = px
     let y2 : readonly [string, float] = py
 }
 
-function foo3 (x: Readonly<int[]>, x2: int[]) {
+function foo3 (x: readonly int[], x2: int[]) {
     x = [1, 2]
     x = new int[10] (0)
     let y: int[] = []
@@ -43,11 +43,11 @@ function foo4 (x: readonly [int, string], x2: [int, string]) {
 function main() : void {
     foo1([1, "ab", true], [1, 2])
 
-    let x2: Readonly<int[]> = []
+    let x2: readonly int[] = []
     let y2: readonly [string, float] = ["a", Double.toFloat(0.1)]
     foo2(x2, y2)
 
-    let x : Readonly<int[]> = []
+    let x : readonly int[] = []
     x = [1, 2]
     let y : readonly [int, string] = [1, "abc"]
     y = [10, "cde"]

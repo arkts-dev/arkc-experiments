@@ -39,30 +39,14 @@ static bool TryFinishObjectHeader(Checker *checker, ObjectType *source, ObjectTy
     // Node<Array<Array<T>>> and continue indefinitely.
     TypeExpansionContext::Scope expansion(context, declaration);
     QueryCacheScope publication;
-    auto *projection = result->GetUtilityProjection();
-    auto project = [&](ObjectType *base) {
-        if (projection == nullptr) {
-            return base->Substitute(checker->Relation(), &substitution);
-        }
-        Type *view = base;
-        if (projection->removeNullish) {
-            view = checker->HandleRequiredType(view);
-        }
-        // A Partial carrier already has Partial bases. Its physical Object
-        // boundary must stay Object, rather than introducing a self-supertype.
-        if (projection->optional && base->IsPartial()) {
-            view = checker->CreatePartialType(view);
-        }
-        if (result->HasTypeFlag(TypeFlag::READONLY)) {
-            view = checker->GetReadonlyType(view);
-        }
-        return view->AsObjectType();
-    };
-    auto *super = source->SuperType() == nullptr ? nullptr : project(source->SuperType());
+    auto *super = source->SuperType();
+    if (super != nullptr) {
+        super = super->Substitute(checker->Relation(), &substitution);
+    }
     std::vector<ObjectType *> interfaces;
     interfaces.reserve(source->Interfaces().size());
     for (auto *base : source->Interfaces()) {
-        interfaces.push_back(project(base));
+        interfaces.push_back(base->Substitute(checker->Relation(), &substitution));
     }
     if (!publication.IsComplete()) {
         return false;

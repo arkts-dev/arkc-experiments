@@ -24,13 +24,13 @@ namespace ark::ets::ani::testing {
 
 class MangleSignatureTest : public AniTest {};
 
-// type F = (u: number | string | FixedArray<char>) => (E | B) | Partial<A>
+// type F = (u: number | string | FixedArray<char>) => (E | B) | AOptions
 static constexpr std::string_view FOO_UNION_SIGNATURE =
     "X{A{c}C{std.core.Double}C{std.core.String}}:"
-    "X{C{mangle_signature_test.B}E{mangle_signature_test.E}C{mangle_signature_test.%%partial-A}}";
+    "X{C{mangle_signature_test.B}E{mangle_signature_test.E}C{mangle_signature_test.AOptions}}";
 static constexpr std::string_view NAMESPACE_FOO_UNION_SIGNATURE =
     "X{A{c}C{std.core.Double}C{std.core.String}}:"
-    "X{C{mangle_signature_test.rls.B}E{mangle_signature_test.rls.E}C{mangle_signature_test.rls.%%partial-A}}";
+    "X{C{mangle_signature_test.rls.B}E{mangle_signature_test.rls.E}C{mangle_signature_test.rls.AOptions}}";
 // type F = <T extends A, V extends T | string>(u: T | V | A | number): FixedArray<T> | null | V
 static constexpr std::string_view FOO1_UNION_SIGNATURE =
     "X{C{mangle_signature_test.A}C{std.core.String}C{std.core.Double}}:"
@@ -462,11 +462,11 @@ TEST_F(MangleSignatureTest, FormatUnion_NewToRuntime)
     EXPECT_STREQ(desc.value().c_str(), "{U{ULe;Lstd/core/Double;}[{ULstd/core/FunctionR1;[Lstd/core/String;}}:V");
 
     // type F = (u: number | string | FixedArray<char>) => (mangle_signature_test.E | mangle_signature_test.B) |
-    // Partial<mangle_signature_test.A>
+    // mangle_signature_test.AOptions
     desc = Mangle::ConvertSignature(FOO_UNION_SIGNATURE);
     ASSERT_TRUE(desc.has_value());
     EXPECT_STREQ(desc.value().c_str(),
-                 "{ULstd/core/Double;Lstd/core/String;[C}:{ULmangle_signature_test/%%partial-A;Lmangle_signature_test/"
+                 "{ULstd/core/Double;Lstd/core/String;[C}:{ULmangle_signature_test/AOptions;Lmangle_signature_test/"
                  "B;Lmangle_signature_test/E;}");
 
     // type F = <T extends A, V extends T | string>(u: T | V | A | number): FixedArray<T> | null | V
@@ -546,7 +546,7 @@ TEST_F(MangleSignatureTest, Module_FindFunction)
     // Check references
     const char *signature = "dC{mangle_signature_test.A}C{mangle_signature_test.B}:E{mangle_signature_test.E}";
     EXPECT_EQ(env_->Module_FindFunction(m, "foo", signature, &fn), ANI_OK);
-    EXPECT_EQ(env_->Module_FindFunction(m, "foo", "C{mangle_signature_test.%%partial-A}C{std.core.Array}:", &fn),
+    EXPECT_EQ(env_->Module_FindFunction(m, "foo", "C{mangle_signature_test.AOptions}C{std.core.Array}:", &fn),
               ANI_OK);
     EXPECT_EQ(env_->Module_FindFunction(m, "foo", FOO_UNION_SIGNATURE.data(), &fn), ANI_OK);
     EXPECT_EQ(env_->Module_FindFunction(m, "foo1", FOO1_UNION_SIGNATURE.data(), &fn), ANI_OK);
@@ -586,7 +586,7 @@ TEST_F(MangleSignatureTest, Module_FindFunction_OldFormat)
     // Check references
     const char *signature = "DLmangle_signature_test/A;Lmangle_signature_test/B;:Lmangle_signature_test/E;";
     EXPECT_EQ(env_->Module_FindFunction(m, "foo", signature, &fn), ANI_INVALID_DESCRIPTOR);
-    EXPECT_EQ(env_->Module_FindFunction(m, "foo", "Lmangle_signature_test/%%partial-A;Lstd/core/Array;:V", &fn),
+    EXPECT_EQ(env_->Module_FindFunction(m, "foo", "Lmangle_signature_test/AOptions;Lstd/core/Array;:V", &fn),
               ANI_INVALID_DESCRIPTOR);
 }
 
@@ -628,7 +628,7 @@ TEST_F(MangleSignatureTest, Namespace_FindFunction)
     const char *signature =
         "dC{mangle_signature_test.rls.A}C{mangle_signature_test.rls.B}:E{mangle_signature_test.rls.E}";
     EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo", signature, &fn), ANI_OK);
-    EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo", "C{mangle_signature_test.rls.%%partial-A}C{std.core.Array}:", &fn),
+    EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo", "C{mangle_signature_test.rls.AOptions}C{std.core.Array}:", &fn),
               ANI_OK);
     EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo", NAMESPACE_FOO_UNION_SIGNATURE.data(), &fn), ANI_OK);
     EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo1", NAMESPACE_FOO1_UNION_SIGNATURE.data(), &fn), ANI_OK);
@@ -669,7 +669,7 @@ TEST_F(MangleSignatureTest, Namespace_FindFunction_OldFormat)
     // Check references
     const char *signature = "DLmangle_signature_test/rls/A;Lmangle_signature_test/rls/B;:Lmangle_signature_test/rls/E;";
     EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo", signature, &fn), ANI_INVALID_DESCRIPTOR);
-    EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo", "Lmangle_signature_test/%%partial-A;Lstd/core/Array;:V", &fn),
+    EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo", "Lmangle_signature_test/AOptions;Lstd/core/Array;:V", &fn),
               ANI_INVALID_DESCRIPTOR);
 }
 
@@ -710,7 +710,7 @@ TEST_F(MangleSignatureTest, Class_FindMethod)
     // Check references
     const char *signature = "dC{mangle_signature_test.A}C{mangle_signature_test.B}:E{mangle_signature_test.E}";
     EXPECT_EQ(env_->Class_FindMethod(cls, "foo", signature, &method), ANI_OK);
-    EXPECT_EQ(env_->Class_FindMethod(cls, "foo", "C{mangle_signature_test.%%partial-A}C{std.core.Array}:", &method),
+    EXPECT_EQ(env_->Class_FindMethod(cls, "foo", "C{mangle_signature_test.AOptions}C{std.core.Array}:", &method),
               ANI_OK);
     EXPECT_EQ(env_->Class_FindMethod(cls, "foo", FOO_UNION_SIGNATURE.data(), &method), ANI_OK);
     EXPECT_EQ(env_->Class_FindMethod(cls, "foo1", FOO1_UNION_SIGNATURE.data(), &method), ANI_OK);
@@ -750,7 +750,7 @@ TEST_F(MangleSignatureTest, Class_FindMethod_OldFormat)
     // Check references
     const char *signature = "DLmangle_signature_test/A;Lmangle_signature_test/B;:Lmangle_signature_test/E;";
     EXPECT_EQ(env_->Class_FindMethod(cls, "foo", signature, &method), ANI_INVALID_DESCRIPTOR);
-    EXPECT_EQ(env_->Class_FindMethod(cls, "foo", "Lmangle_signature_test/%%partial-A;Lstd/core/Array;:V", &method),
+    EXPECT_EQ(env_->Class_FindMethod(cls, "foo", "Lmangle_signature_test/AOptions;Lstd/core/Array;:V", &method),
               ANI_INVALID_DESCRIPTOR);
 }
 
@@ -792,7 +792,7 @@ TEST_F(MangleSignatureTest, Class_FindStaticMethod)
     const char *signature = "dC{mangle_signature_test.A}C{mangle_signature_test.B}:E{mangle_signature_test.E}";
     EXPECT_EQ(env_->Class_FindStaticMethod(cls, "foo", signature, &method), ANI_OK);
     EXPECT_EQ(
-        env_->Class_FindStaticMethod(cls, "foo", "C{mangle_signature_test.%%partial-A}C{std.core.Array}:", &method),
+        env_->Class_FindStaticMethod(cls, "foo", "C{mangle_signature_test.AOptions}C{std.core.Array}:", &method),
         ANI_OK);
     EXPECT_EQ(env_->Class_FindStaticMethod(cls, "foo", FOO_UNION_SIGNATURE.data(), &method), ANI_OK);
     EXPECT_EQ(env_->Class_FindStaticMethod(cls, "foo1", FOO1_UNION_SIGNATURE.data(), &method), ANI_OK);
@@ -833,7 +833,7 @@ TEST_F(MangleSignatureTest, Class_FindStaticMethod_OldFormat)
     const char *signature = "DLmangle_signature_test/A;Lmangle_signature_test/B;:Lmangle_signature_test/E;";
     EXPECT_EQ(env_->Class_FindStaticMethod(cls, "foo", signature, &method), ANI_INVALID_DESCRIPTOR);
     EXPECT_EQ(
-        env_->Class_FindStaticMethod(cls, "foo", "Lmangle_signature_test/%%partial-A;Lstd/core/Array;:V", &method),
+        env_->Class_FindStaticMethod(cls, "foo", "Lmangle_signature_test/AOptions;Lstd/core/Array;:V", &method),
         ANI_INVALID_DESCRIPTOR);
 }
 

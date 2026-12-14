@@ -41,7 +41,6 @@
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
-#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
@@ -399,16 +398,6 @@ static void LogNonExportedTypeError(Checker *checker, checker::Type const *type,
     }
 }
 
-static void CheckPartialTypeExport(Checker *checker, checker::ObjectType const *partialType)
-{
-    auto *sourceDecl = partialType->PartialSourceDeclaration();
-    auto *baseType = sourceDecl == nullptr ? nullptr : checker->Analyzer().CheckNode(sourceDecl)->AsObjectType();
-    if (baseType == nullptr || baseType->HasObjectFlag(ObjectFlags::BUILTIN_TYPE)) {
-        return;
-    }
-    LogNonExportedTypeError(checker, static_cast<Type const *>(baseType), baseType->GetDeclNode());
-}
-
 static void CheckExport(Checker *checker, checker::Type const *type)
 {
     if (type == nullptr || type->IsTypeError()) {
@@ -417,10 +406,6 @@ static void CheckExport(Checker *checker, checker::Type const *type)
 
     auto const checkExported = [checker](Type const *testType) {
         if (testType->IsObjectType()) {
-            if (testType->AsObjectType()->IsPartial()) {
-                CheckPartialTypeExport(checker, testType->AsObjectType());
-                return;
-            }
             if (testType->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_TYPE)) {
                 return;
             }
@@ -1376,11 +1361,6 @@ static checker::Type *CheckInstantiatedNewType(Checker *checker, ir::NewClassIns
         return checker->GlobalTypeError();
     }
 
-    if (calleeObj->IsRequired()) {
-        checker->LogError(diagnostic::NONLITERAL_INSTANTIATION, {}, expr->GetTypeRef()->Start());
-        return checker->GlobalTypeError();
-    }
-
     return calleeType;
 }
 
@@ -1778,7 +1758,7 @@ static Type *SelectPreferredTypeForLiteral(Checker *checker, ir::ArrayExpression
             if (match->HasTypeFlag(TypeFlag::READONLY) != candidate->HasTypeFlag(TypeFlag::READONLY)) {
                 auto *writable = match->HasTypeFlag(TypeFlag::READONLY) ? candidate : match;
                 auto *readonly = writable == candidate ? match : candidate;
-                if (checker->Relation()->IsIdenticalTo(checker->GetReadonlyType(writable), readonly)) {
+                if (checker->Relation()->IsIdenticalTo(checker->GetReadonlyCollectionType(writable), readonly)) {
                     match = writable;
                     continue;
                 }
@@ -2259,7 +2239,7 @@ static checker::Type *MaybeReadonlyType(Checker *checker, checker::Type *sourceT
     if (targetType->HasTypeFlag(TypeFlag::READONLY) && !sourceType->HasTypeFlag(TypeFlag::READONLY)) {
         // Array cloning may return its interned mutable type. Qualification
         // must construct a separate view instead of changing published facts.
-        sourceType = checker->GetReadonlyType(sourceType);
+        sourceType = checker->GetReadonlyCollectionType(sourceType);
     }
 
     if (targetType->IsReadonlyArrayType() && !sourceType->IsReadonlyArrayType()) {
@@ -2730,26 +2710,6 @@ static std::vector<MemberResolution> ValidateAccessor(Checker *checker, ir::Memb
     return resolveRes;
 }
 
-static varbinder::LocalVariable *PreferPartialInheritedField(Checker *checker, ObjectType *target,
-                                                             util::StringView searchName,
-                                                             PropertySearchFlags searchFlag)
-{
-    auto *prop = target->GetProperty(checker, searchName, searchFlag);
-    if (prop == nullptr || !target->IsPartial() || !target->GetDeclNode()->IsClassDefinition() ||
-        !checker->IsVariableGetterSetter(prop) || (searchFlag & PropertySearchFlags::SEARCH_FIELD) == 0) {
-        return prop;
-    }
-
-    constexpr auto PARTIAL_FIELD_FLAGS =
-        PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL | PropertySearchFlags::SEARCH_IN_BASE;
-    auto *fieldProp = target->GetProperty(checker, searchName, PARTIAL_FIELD_FLAGS);
-    if (fieldProp != nullptr && !checker->IsVariableGetterSetter(fieldProp)) {
-        return fieldProp;
-    }
-
-    return prop;
-}
-
 static void CheckAnnotationReference(Checker *checker, const ir::MemberExpression *memberExpr,
                                      const varbinder::LocalVariable *prop)
 {
@@ -2875,7 +2835,7 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
     const auto *const targetRef = GetTargetRef(memberExpr);
     auto searchFlag = GetSearchFlags(memberExpr, targetRef, target);
     auto searchName = target->GetReExportAliasValue(name);
-    auto *prop = PreferPartialInheritedField(checker, target, searchName, searchFlag);
+    auto *prop = target->GetProperty(checker, searchName, searchFlag);
 
     CheckAnnotationReference(checker, memberExpr, prop);
     CheckDerivedStaticMemberAccess(checker, targetRef, target, prop, memberExpr->Property()->AsIdentifier());
@@ -3926,34 +3886,10 @@ static void CheckAsyncCallInStaticInit(Checker *checker, ir::CallExpression *exp
 static void CheckCallee(Checker *checker, ir::CallExpression *expr)
 {
     checker->CheckNonNullish(expr->Callee());
-    Type *baseType = nullptr;
-    if (expr->Callee()->IsMemberExpression()) {
-        auto *memberExpr = expr->Callee()->AsMemberExpression();
-        if (memberExpr->Object() == nullptr) {
-            return;
-        }
-        baseType = memberExpr->ReceiverType();
-        if (baseType == nullptr) {
-            baseType = checker->GetMemberLookupType(memberExpr->Object()->TsType());
-        }
-    } else if (expr->Callee()->IsIntrinsicNode()) {
+    if (expr->Callee()->IsIntrinsicNode()) {
         auto *reference = expr->Callee()->AsIntrinsicNode();
         ES2PANDA_ASSERT(reference->Id() == "directmethod" || reference->Id() == "virtualmethod");
-        auto *receiver = reference->Arguments()[2];
-        checker->CheckNonNullish(receiver);
-        baseType = checker->GetMemberLookupType(receiver->TsType());
-    } else {
-        return;
-    }
-    auto *baseTypeObj = baseType->IsObjectType() ? baseType->AsObjectType() : nullptr;
-    if (baseTypeObj != nullptr && baseTypeObj->HasTypeFlag(TypeFlag::READONLY) && !baseType->IsAnyArrayOrTupleType()) {
-        checker->LogError(diagnostic::READONLY_CALL, {}, expr->Start());
-        expr->SetTsType(checker->GlobalTypeError());
-    }
-    // NOTE(fantianqi): #33001 Need remove method (even any getter or setter) of Required<T>
-    if (baseTypeObj != nullptr && (baseTypeObj->IsRequired())) {
-        checker->LogError(diagnostic::REQUIRED_CALL, {}, expr->Start());
-        expr->SetTsType(checker->GlobalTypeError());
+        checker->CheckNonNullish(reference->Arguments()[2]);
     }
 }
 
@@ -4311,21 +4247,6 @@ static checker::Type *GetTypeOfTupleElement(checker::Checker *checker, ir::Membe
     return idxIfAny.has_value() ? baseType->AsTupleType()->GetTypeAtIndex(*idxIfAny) : nullptr;
 }
 
-static bool CheckRequiredCallError(ir::MemberExpression const *expression)
-{
-    auto *accessors = expression->Accessors();
-    if (accessors == nullptr) {
-        return false;
-    }
-    for (auto *operation : {accessors->Getter(), accessors->Setter()}) {
-        auto *owner = operation == nullptr ? nullptr : operation->Owner();
-        if (owner != nullptr && owner->GetDeclNode() != nullptr && owner->GetDeclNode()->IsClassDefinition()) {
-            return true;
-        }
-    }
-    return false;
-}
-
 static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMember(Checker *checker,
                                                                                 ir::MemberExpression *expr,
                                                                                 Type *extracted)
@@ -4342,10 +4263,6 @@ static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMembe
         }
     }
     auto resolveRes = ResolveMemberReference(checker, expr, owner, name, extracted);
-    if (expr->ObjType() != nullptr && expr->ObjType()->IsRequired() && CheckRequiredCallError(expr)) {
-        checker->LogError(diagnostic::REQUIRED_CALL, {}, expr->Start());
-        return {checker->GlobalTypeError(), nullptr};
-    }
     switch (resolveRes.size()) {
         case 0U: {
             /* resolution failed, error already reported */
@@ -4845,7 +4762,7 @@ static bool HasMemberForLookup(Checker *checker, ir::MemberExpression const *exp
                   : receiver->IsArrayType() ? checker->GlobalObjectType()
                                             : nullptr;
     return object != nullptr &&
-           PreferPartialInheritedField(checker, object, object->GetReExportAliasValue(name),
+           object->GetProperty(checker, object->GetReExportAliasValue(name),
                                        GetSearchFlags(expr, GetTargetRef(expr), object)) != nullptr;
 }
 
@@ -4890,8 +4807,8 @@ static Type *SelectCommonMethodReceiver(Checker *checker, ir::MemberExpression *
             type = FindIndexMethod(checker, object, IsMemberAssignment(expression) ? compiler::Signatures::SET_INDEX_METHOD
                                                                                   : compiler::Signatures::GET_INDEX_METHOD);
         } else {
-            auto *property = PreferPartialInheritedField(
-                checker, object, object->GetReExportAliasValue(expression->Property()->AsIdentifier()->Name()),
+            auto *property = object->GetProperty(
+                checker, object->GetReExportAliasValue(expression->Property()->AsIdentifier()->Name()),
                 GetSearchFlags(expression, GetTargetRef(expression), object));
             type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
         }
@@ -4946,7 +4863,7 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
             continue;
         }
         auto *object = receiver->AsObjectType();
-        auto *property = PreferPartialInheritedField(checker, object, object->GetReExportAliasValue(name),
+        auto *property = object->GetProperty(checker, object->GetReExportAliasValue(name),
                                                      GetSearchFlags(expr, GetTargetRef(expr), object));
         auto *type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
         if (type == nullptr) {
@@ -5039,16 +4956,13 @@ static Type *FindMemberReceiver(Checker *checker, ir::MemberExpression *expr, Ty
                 active.pop_back();
             }
         } pop {active};
-        if (type->IsReadonlyType()) {
-            return self(self, type->AsReadonlyType()->GetUnderlying(), true);
-        }
         if (type->IsDifferenceType()) {
             return self(self, type->AsDifferenceType()->Minuend(), readonly);
         }
         if (type->IsIntersectionType()) {
             auto const &members = type->AsIntersectionType()->ConstituentTypes();
             readonly |= std::any_of(members.begin(), members.end(), [](auto *member) {
-                return member->IsReadonlyType() || member->HasTypeFlag(TypeFlag::READONLY);
+                return member->HasTypeFlag(TypeFlag::READONLY);
             });
             std::vector<Type *> receivers;
             for (auto *member : members) {
@@ -5074,7 +4988,7 @@ static Type *FindMemberReceiver(Checker *checker, ir::MemberExpression *expr, Ty
         if (lookupType != type) {
             return self(self, lookupType, readonly);
         }
-        auto *receiver = readonly ? checker->GetReadonlyType(type) : type;
+        auto *receiver = readonly ? checker->GetReadonlyCollectionType(type) : type;
         return HasMemberForLookup(checker, expr, receiver) ? receiver : nullptr;
     };
     return lookup(lookup, source, false);
@@ -5542,8 +5456,6 @@ checker::Type *NodeChecker::Check(ir::ImportNamespaceSpecifier *st)
 
 static void CheckStatements(SemanticAnalyzer &analyzer, const ArenaVector<ir::Statement *> &statements)
 {
-    // Resolving Partial can append generated declarations to the module.
-    // Visit only the original statements and never retain an iterator across a check.
     auto const count = statements.size();
     size_t index = 0;
     while (index < count && analyzer.State().HasNormalContinuation()) {

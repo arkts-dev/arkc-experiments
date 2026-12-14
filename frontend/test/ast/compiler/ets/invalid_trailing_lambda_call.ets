@@ -25,7 +25,7 @@ foo3(){}
 foo4(){}
 foo5(){}
 
-/* @@? 17:17 Error Syntax error ESY0242: 'Required' is reserved and cannot be used as a variable/type name */
-/* @@? 18:17 Error Syntax error ESY0242: 'Partial' is reserved and cannot be used as a variable/type name */
-/* @@? 19:17 Error Syntax error ESY0242: 'Readonly' is reserved and cannot be used as a variable/type name */
+/* @@? 17:17 Error Semantic error ESE0371: Cannot find type 'Required'. */
+/* @@? 18:17 Error Semantic error ESE0371: Cannot find type 'Partial'. */
+/* @@? 19:17 Error Semantic error ESE0371: Cannot find type 'Readonly'. */
 /* @@? 20:17 Error Semantic error ESE0277: FixedArray<T> must have only one type parameter. */

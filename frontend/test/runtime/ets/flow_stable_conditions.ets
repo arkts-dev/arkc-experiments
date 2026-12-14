@@ -133,14 +133,6 @@ function stringAlias(value: string | undefined): "yes" | undefined {
     if (other == "yes") { return value; }
     return undefined;
 }
-class WritableBase { field: int = 0; }
-class WritableChild extends WritableBase {}
-function readonlyView(value: WritableBase | undefined): int {
-    if (value == undefined) { return 0; }
-    const view: Readonly<WritableBase> = value;
-    if (view instanceof WritableChild) { value.field = 5; }
-    return value.field;
-}
 function arrowAlias(value: ((argument: int) => int) | undefined): int {
     const other = value;
     if (other != undefined) { return value(5); }
@@ -218,9 +210,6 @@ function main() {
     arktest.assertEQ(stringAlias("yes"), "yes");
     arktest.assertEQ(stringAlias("no"), undefined);
     arktest.assertEQ(stringAlias(undefined), undefined);
-    arktest.assertEQ(readonlyView(new WritableChild()), 5);
-    arktest.assertEQ(readonlyView(new WritableBase()), 0);
-    arktest.assertEQ(readonlyView(undefined), 0);
     arktest.assertEQ(arrowAlias((value: int): int => value + 1), 6);
     arktest.assertEQ(arrowAlias(undefined), 0);
     arktest.assertEQ(savedGuardAfterBreak(item), 9);

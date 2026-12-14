@@ -52,7 +52,7 @@ function main(): void {
     ])
     arktest.assertTrue(p instanceof Promise)
 
-    let r: FixedArray<Readonly<string>> = ["x"]
+    let r: FixedArray<string> = ["x"]
     arktest.assertEQ(r[0], "x")
 
     let a: FixedArray<Awaited<number>> = [1.0]

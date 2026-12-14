@@ -486,56 +486,6 @@ TEST_F(GlobalObjectTypeTest, RuntimeTupleErasureDoesNotChangeSourceVariance)
     EXPECT_FALSE(checker->IsAnyError());
 }
 
-TEST_F(GlobalObjectTypeTest, RuntimeUtilityTypeKeepsItsOwnDeclaration)
-{
-    InitializeChecker("utility_erasure.ets", R"(
-        interface Value<T> { value: T }
-        type Source = Value<int>;
-        type Projection = Partial<Value<int>>;
-    )");
-    auto *checker = Checker();
-    auto *source = FindTypeAlias(checker, "Source");
-    auto *partial = FindTypeAlias(checker, "Projection");
-    ASSERT_NE(source, nullptr);
-    ASSERT_NE(partial, nullptr);
-    EXPECT_NE(checker::RuntimeTypeQuery(source->Domain()).Get(source).name.Mutf8(),
-              checker::RuntimeTypeQuery(partial->Domain()).Get(partial).name.Mutf8());
-    EXPECT_FALSE(checker->Relation()->IsRuntimeIdenticalTo(source, partial));
-    EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(partial, source));
-    EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(source, partial));
-    EXPECT_FALSE(checker->IsAnyError());
-}
-
-TEST_F(GlobalObjectTypeTest, PartialInstantiationPreservesNominalInheritance)
-{
-    InitializeChecker("partial_inheritance.ets", R"(
-        interface Item<T> { value: T }
-        class Base<T> {}
-        class Derived<T> extends Base<T> implements Item<T> {
-            value: T;
-            constructor(value: T) { super(); this.value = value; }
-        }
-        type DerivedPartial = Partial<Derived<string>>;
-        type InterfacePartial = Partial<Item<string>>;
-        type BasePartial = Partial<Base<string>>;
-        type OtherPartial = Partial<Base<int>>;
-    )");
-    auto *checker = Checker();
-    auto *derived = FindTypeAlias(checker, "DerivedPartial")->AsObjectType();
-    auto *interface = FindTypeAlias(checker, "InterfacePartial");
-    auto *base = FindTypeAlias(checker, "BasePartial");
-    auto *other = FindTypeAlias(checker, "OtherPartial");
-    auto *origin = derived->GetBaseType();
-    for (int attempt = 0; attempt < 2; ++attempt) {
-        EXPECT_TRUE(checker->Relation()->IsSubtypeOf(derived, interface));
-        EXPECT_TRUE(checker->Relation()->IsSubtypeOf(derived, base));
-        EXPECT_FALSE(checker->Relation()->IsSubtypeOf(derived, other));
-        EXPECT_FALSE(checker->Relation()->IsIdenticalTo(base, other));
-        EXPECT_EQ(derived->GetBaseType(), origin);
-    }
-    EXPECT_FALSE(checker->IsAnyError());
-}
-
 TEST_F(GlobalObjectTypeTest, RuntimeCompatibilityUsesEmittedUnionAndArrayTypes)
 {
     InitializeChecker("runtime_shapes.ets", "");
@@ -588,13 +538,13 @@ TEST_F(GlobalObjectTypeTest, IdentitySubtypeAndAssignmentImplications)
     auto *checker = Checker();
     auto *relation = checker->Relation();
     auto *parameter = FindClassType(checker->Binder(), "Generic")->AsObjectType()->TypeArguments()[0];
-    auto *readonly = checker->GetReadonlyType(parameter);
+    auto *array = checker->CreateResizableArrayType(checker->GlobalBuiltinStringType());
+    auto *readonly = checker->GetReadonlyCollectionType(array);
     std::vector<checker::Type *> types {checker->GlobalBooleanType(), checker->GlobalIntType(),
         checker->GlobalLongType(), checker->GlobalBooleanBuiltinType(), checker->GlobalIntBuiltinType(),
         checker->GlobalLongBuiltinType(), checker->GlobalObjectType(), checker->GlobalBuiltinStringType(),
         checker->GlobalNeverType(), checker->GlobalNullType(), checker->GlobalUndefinedType(),
-        FindClassType(checker->Binder(), "Base"), FindClassType(checker->Binder(), "Derived"), parameter, readonly,
-        checker->GetReadonlyType(FindClassType(checker->Binder(), "Derived"))};
+        FindClassType(checker->Binder(), "Base"), FindClassType(checker->Binder(), "Derived"), parameter, array, readonly};
     for (auto *source : types) {
         for (auto *target : types) {
             SCOPED_TRACE(::testing::Message()
@@ -608,34 +558,25 @@ TEST_F(GlobalObjectTypeTest, IdentitySubtypeAndAssignmentImplications)
             }
         }
     }
-    EXPECT_FALSE(relation->IsIdenticalTo(types.back(), FindClassType(checker->Binder(), "Derived")));
-    EXPECT_FALSE(relation->IsAssignableTo(types.back(), FindClassType(checker->Binder(), "Base")));
-    EXPECT_TRUE(relation->IsRuntimeIdenticalTo(types.back(), FindClassType(checker->Binder(), "Derived")));
-    EXPECT_TRUE(relation->IsSubtypeOf(parameter, readonly));
-    EXPECT_FALSE(relation->IsSubtypeOf(readonly, parameter));
+    EXPECT_FALSE(relation->IsIdenticalTo(array, readonly));
+    EXPECT_TRUE(relation->IsRuntimeIdenticalTo(array, readonly));
+    EXPECT_TRUE(relation->IsSubtypeOf(array, readonly));
+    EXPECT_FALSE(relation->IsSubtypeOf(readonly, array));
     EXPECT_FALSE(relation->IsSubtypeOf(checker->GlobalIntType(), checker->GlobalLongType()));
     EXPECT_TRUE(relation->IsAssignableTo(checker->GlobalIntType(), checker->GlobalLongType()));
     EXPECT_FALSE(checker->IsAnyError());
 }
 
-TEST_F(GlobalObjectTypeTest, ReadonlyViewsKeepDeclaredInterfacesAndCovariance)
+TEST_F(GlobalObjectTypeTest, ReadonlyArraysKeepDeclaredInterfaces)
 {
     InitializeChecker("readonly_inheritance.ets", R"(
-        class Parent {} class Child extends Parent {}
-        interface Covariant<out T> { get(): T; }
-        type ReadChild = Readonly<Covariant<Child>>;
-        type ReadParent = Readonly<Covariant<Parent>>;
-        type WriteParent = Covariant<Parent>;
-        type ReadNestedArray = Readonly<Array<Array<string>>>;
+        type ReadNestedArray = readonly Array<Array<string>>;
         type NestedView = ReadonlyArray<ReadonlyArray<string>>;
         type WriteNestedArray = Array<Array<string>>;
     )");
     auto *checker = Checker();
     auto *relation = checker->Relation();
-    auto *child = FindTypeAlias(checker, "ReadChild");
     auto *array = FindTypeAlias(checker, "ReadNestedArray");
-    EXPECT_TRUE(relation->IsSubtypeOf(child, FindTypeAlias(checker, "ReadParent")));
-    EXPECT_FALSE(relation->IsAssignableTo(child, FindTypeAlias(checker, "WriteParent")));
     EXPECT_TRUE(relation->IsSubtypeOf(array, FindTypeAlias(checker, "NestedView")));
     EXPECT_FALSE(relation->IsAssignableTo(array, FindTypeAlias(checker, "WriteNestedArray")));
     EXPECT_FALSE(checker->IsAnyError());
@@ -1064,7 +1005,6 @@ TEST_F(GlobalObjectTypeTest, EffectiveTypesBroadenAndAreIdempotent)
         class EffectiveSelf<out T extends EffectiveSelf<T>> {}
         class EffectiveChild extends EffectiveSelf<EffectiveChild> {}
         class EffectiveDependent<A, B extends A> {}
-        class EffectiveReadonlyPayload { value: int = 0; }
         type InvariantCase = EffectiveInvariant<string>;
         type OutCase = EffectiveOut<string>;
         type InCase = EffectiveIn<string>;
@@ -1072,7 +1012,6 @@ TEST_F(GlobalObjectTypeTest, EffectiveTypesBroadenAndAreIdempotent)
         type SelfCase = EffectiveSelf<EffectiveChild>;
         type DependentCase = EffectiveDependent<string, string>;
         type ValueArrayCase = ValueArray<int>;
-        type PartialCase = Partial<EffectiveInvariant<string>>;
         type AwaitedCase = Awaited<Promise<string>>;
         type ArrowCase = (value: string) => string;
         type RestCase = (...values: FixedArray<string>) => string;
@@ -1082,18 +1021,17 @@ TEST_F(GlobalObjectTypeTest, EffectiveTypesBroadenAndAreIdempotent)
         type TupleCase = [string, int];
         type ArrayCase = FixedArray<"yes">;
         type NestedArrayCase = FixedArray<FixedArray<"yes">>;
-        type ReadonlyCase = Readonly<EffectiveInvariant<string>>;
-        type RequiredCase = Required<EffectiveInvariant<string>>;
+        type ReadonlyCase = readonly Array<string>;
         type RecursiveCase = FixedArray<RecursiveCase> | string;
         type RecursiveValueCase = FixedArray<RecursiveValueCase> | ValueArray<int>;
-        type RecursiveReadonlyCase = FixedArray<RecursiveReadonlyCase> | Readonly<EffectiveReadonlyPayload>;
+        type RecursiveReadonlyCase = FixedArray<RecursiveReadonlyCase> | readonly Array<string>;
     )");
     auto *checker = Checker();
     auto *relation = checker->Relation();
     checker::EffectiveTypeQuery query(checker);
     for (auto name : {"InvariantCase", "OutCase", "InCase", "BoundCase", "ArrowCase", "RestCase", "TupleCase",
-                      "ArrayCase", "NestedArrayCase", "ReadonlyCase", "RequiredCase", "RecursiveCase", "SelfCase",
-                      "DependentCase", "ValueArrayCase", "PartialCase", "AwaitedCase",
+                      "ArrayCase", "NestedArrayCase", "ReadonlyCase", "RecursiveCase", "SelfCase",
+                      "DependentCase", "ValueArrayCase", "AwaitedCase",
                       "RecursiveValueCase", "RecursiveReadonlyCase", "TupleRestCase", "EmptyRestCase", "LargeArrowCase"}) {
         auto *source = FindTypeAlias(checker, name);
         auto *erased = query.GetInstanceofUpperBound(source);
@@ -1229,16 +1167,15 @@ TEST_F(GlobalObjectTypeTest, AssignmentJudgmentHandlesUnionAndReadonlyInputs)
     auto *object = checker->GlobalObjectType();
     auto *integer = checker->GlobalIntBuiltinType();
     auto *mixed = checker::CreateUnionType(checker, {integer, checker->GlobalBooleanBuiltinType()});
-    auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
-    parameter->SetConstraintType(object);
-    auto *readonly = checker->GetReadonlyType(parameter);
+    auto *array = checker->CreateResizableArrayType(checker->GlobalBuiltinStringType());
+    auto *readonly = checker->GetReadonlyCollectionType(array);
     for (int attempt = 0; attempt < 2; ++attempt) {
         EXPECT_TRUE(relation->IsAssignableTo(mixed, object));
         EXPECT_FALSE(relation->IsAssignableTo(mixed, integer));
         EXPECT_FALSE(relation->IsAssignableTo(mixed, checker->GlobalIntType()));
-        EXPECT_TRUE(relation->IsAssignableTo(parameter, readonly));
+        EXPECT_TRUE(relation->IsAssignableTo(array, readonly));
         EXPECT_TRUE(relation->IsAssignableTo(readonly, object));
-        EXPECT_FALSE(relation->IsAssignableTo(readonly, parameter));
+        EXPECT_FALSE(relation->IsAssignableTo(readonly, array));
     }
     EXPECT_FALSE(checker->IsAnyError());
 }
@@ -1700,17 +1637,13 @@ TEST_F(GlobalObjectTypeTest, RecheckResolvesCompoundOpaqueInputs)
         "_.ets", R"(
         class OpaqueValue { value: int = 1; }
         class OpaqueBox<T> { value: T | undefined = undefined; }
-        interface OpaqueRecord { value: OpaqueValue }
         function opaqueInputArray(x: OpaqueValue[]): OpaqueValue[] { return x; }
         function opaqueInputUnion(x: OpaqueValue | undefined): OpaqueValue | undefined { return x; }
         function opaqueInputTuple(x: [OpaqueValue, OpaqueValue]): [OpaqueValue, OpaqueValue] { return x; }
         function opaqueInputBox(x: OpaqueBox<OpaqueValue>): OpaqueBox<OpaqueValue> { return x; }
         function opaqueInputGeneric<T>(x: T): T { return x; }
-        function opaqueInputReadonly(x: Readonly<OpaqueBox<OpaqueValue>>): Readonly<OpaqueBox<OpaqueValue>> { return x; }
-        function opaqueInputRequired(x: Required<OpaqueBox<OpaqueValue>>): Required<OpaqueBox<OpaqueValue>> { return x; }
+        function opaqueInputReadonly(x: readonly Array<OpaqueValue>): readonly Array<OpaqueValue> { return x; }
         function opaqueInputArrow(x: (p: OpaqueValue) => OpaqueValue): (p: OpaqueValue) => OpaqueValue { return x; }
-        function opaqueInputPartial(x: Partial<OpaqueRecord>): Partial<OpaqueRecord> { return x; }
-        function opaqueInputGenericPartial(x: Partial<OpaqueBox<OpaqueValue>>): Partial<OpaqueBox<OpaqueValue>> { return x; }
     )",
         [&](public_lib::Context *context) {
             auto *checker = context->GetChecker();
@@ -1722,7 +1655,7 @@ TEST_F(GlobalObjectTypeTest, RecheckResolvesCompoundOpaqueInputs)
                     functions.push_back(node->AsScriptFunction());
                 }
             });
-            ASSERT_EQ(functions.size(), 10U);
+            ASSERT_EQ(functions.size(), 7U);
             for (auto *function : functions) {
                 auto *input = function->Signature()->ReturnType();
                 auto *annotation = checker->Allocator()->New<ir::OpaqueTypeNode>(input, checker->Allocator());
@@ -1962,40 +1895,6 @@ TEST_F(GlobalObjectTypeTest, MemberSpecializationLeavesBodiesUnchecked)
             queried = true;
         });
     EXPECT_TRUE(queried);
-    EXPECT_TRUE(checked);
-}
-
-TEST_F(GlobalObjectTypeTest, ReadonlyKeepsSpecializedFieldTypes)
-{
-    bool checked = false;
-    InitializeChecker("_.ets", R"(
-        class ReadonlyMemberProbe<T> {
-            first: T;
-            second: T;
-            constructor(value: T) { this.first = value; this.second = value; }
-        }
-    )",
-                      [&](public_lib::Context *context) {
-                          auto *checker = context->GetChecker();
-                          auto *base = FindClassType(checker->Binder(), "ReadonlyMemberProbe")->AsObjectType();
-                          ArenaVector<checker::Type *> arguments {Allocator()->Adapter()};
-                          arguments.push_back(checker->GlobalBuiltinStringType());
-                          auto *specialized = base->SubstituteArguments(checker->Relation(), arguments);
-                          auto *readonly = checker->GetReadonlyType(specialized)->AsObjectType();
-                          for (auto name : {"first", "second"}) {
-                              varbinder::LocalVariable *original = base->InstanceFields(checker).at(name);
-                              varbinder::LocalVariable *field = specialized->InstanceFields(checker).at(name);
-                              varbinder::LocalVariable *readonlyField = readonly->InstanceFields(checker).at(name);
-                              EXPECT_NE(readonlyField, field);
-                              EXPECT_EQ(readonlyField->TsType(), checker->GlobalBuiltinStringType());
-                              EXPECT_EQ(field->TsType(), checker->GlobalBuiltinStringType());
-                              EXPECT_EQ(original->TsType(), base->TypeArguments()[0]);
-                              EXPECT_TRUE(readonlyField->HasFlag(varbinder::VariableFlags::READONLY));
-                              EXPECT_FALSE(field->HasFlag(varbinder::VariableFlags::READONLY));
-                              EXPECT_FALSE(original->HasFlag(varbinder::VariableFlags::READONLY));
-                          }
-                          checked = true;
-                      });
     EXPECT_TRUE(checked);
 }
 
@@ -2849,7 +2748,7 @@ TEST_F(GlobalObjectTypeTest, NominalIdentityIgnoresResolutionFlags)
     auto *copy = checker->CreateObjectType(
         declaration->GetDeclNode(),
         static_cast<checker::ObjectFlags>(declaration->GetObjectFlags() & ~checker::ObjectFlags::RESOLVED_HEADER),
-        nullptr, false, declaration);
+        declaration);
     copy->SetVariable(declaration->Variable());
     copy->SetTypeArguments(ArenaVector<checker::Type *>(declaration->TypeArguments()));
     auto *relation = checker->Relation();
@@ -2923,7 +2822,7 @@ TEST_F(GlobalObjectTypeTest, ReadonlySmartArrayDoesNotQualifyInternedMutableArra
         });
         ASSERT_NE(declaration, nullptr);
         auto *mutableArray = checker->CreateArrayType(checker->GlobalObjectType());
-        auto *readonlyArray = checker->GetReadonlyType(mutableArray);
+        auto *readonlyArray = checker->GetReadonlyCollectionType(mutableArray);
         auto *relation = checker->Relation();
         EXPECT_FALSE(relation->IsIdenticalTo(mutableArray, readonlyArray));
         auto *smart = declaration->AsVariableDeclarator()->TsType();
@@ -2970,36 +2869,6 @@ TEST_F(GlobalObjectTypeTest, EnumRelationQueriesDoNotChangeExpressionMetadata)
     EXPECT_FALSE(Checker()->IsAnyError());
 }
 
-TEST_F(GlobalObjectTypeTest, ReadonlyObjectDoesNotQualifyPublishedTypeAtExpansionLimit)
-{
-    InitializeChecker("readonly_expansion.ets",
-                      "class Cell<T> { value: T; constructor(value: T) { this.value = value; } }");
-    auto *checker = Checker();
-    auto *base = FindClassType(checker->Binder(), "Cell")->AsObjectType();
-    checker::Substitution substitution {
-        {base->TypeArguments()[0]->AsTypeParameter(), checker->GlobalBuiltinStringType()}};
-    auto *source = base->Substitute(checker->Relation(), &substitution);
-    varbinder::LocalVariable *originalField = source->InstanceFields(checker).at("value");
-    auto *plainCopy = base->Substitute(checker->Relation(), &substitution);
-    auto *relation = checker->Relation();
-    EXPECT_TRUE(relation->IsIdenticalTo(source, plainCopy));
-    checker::Type *readonly = nullptr;
-    {
-        checker::TypeExpansionContext::Scope outer {*checker->ExpansionContext(), base};
-        checker::TypeExpansionContext::Scope inner {*checker->ExpansionContext(), base};
-        readonly = checker->GetReadonlyType(source);
-        EXPECT_NE(readonly, source);
-        EXPECT_TRUE(readonly->HasTypeFlag(checker::TypeFlag::READONLY));
-        EXPECT_FALSE(source->HasTypeFlag(checker::TypeFlag::READONLY));
-    }
-    EXPECT_EQ(source->InstanceFields(checker).at("value"), originalField);
-    EXPECT_FALSE(originalField->HasFlag(varbinder::VariableFlags::READONLY));
-    EXPECT_TRUE(relation->IsIdenticalTo(source, plainCopy));
-    EXPECT_FALSE(relation->IsIdenticalTo(source, readonly));
-    EXPECT_TRUE(relation->IsSubtypeOf(source, readonly));
-    EXPECT_FALSE(relation->IsSubtypeOf(readonly, source));
-}
-
 TEST_F(GlobalObjectTypeTest, UnpublishedAliasDoesNotPoisonAssignmentCache)
 {
     InitializeChecker("unpublished_alias.ets", "");
@@ -3018,8 +2887,7 @@ TEST_F(GlobalObjectTypeTest, SyntheticNominalIdentityUsesDeclarationIdentity)
     auto *checker = Checker();
     auto create = [&](checker::ObjectType *base = nullptr) {
         return Allocator()->New<checker::ObjectType>(checker->Types(), Allocator(), "Synthetic", "Synthetic", nullptr,
-                                                     checker::ObjectFlags::CLASS, nullptr, false,
-                                                     checker::TypeFlag::NONE, base);
+                                                     checker::ObjectFlags::CLASS, checker::TypeFlag::NONE, base);
     };
     auto *first = create();
     auto *second = create();
@@ -3501,49 +3369,6 @@ TEST_F(GlobalObjectTypeTest, RecursiveUnionArrayProjectionDoesNotDependOnQueryRo
     EXPECT_FALSE(checker->IsAnyError());
 }
 
-TEST_F(GlobalObjectTypeTest, UtilityProjectionPreservesCompositionAndSubstitution)
-{
-    InitializeChecker(
-        "utility_views.ets", "class Cell<T> { value: T | null | undefined = undefined; }",
-        [&](public_lib::Context *context) {
-            auto *checker = context->GetChecker();
-            auto *declaration = FindClassType(checker->Binder(), "Cell")->AsObjectType();
-            auto *string = checker->GlobalBuiltinStringType();
-            checker::Substitution substitution {{declaration->TypeArguments()[0]->AsTypeParameter(), string}};
-            auto *applied = declaration->Substitute(checker->Relation(), &substitution);
-            auto *openRequired = checker->HandleRequiredType(declaration)->AsObjectType();
-            auto *specialized = openRequired->Substitute(checker->Relation(), &substitution);
-            auto *required = checker->HandleRequiredType(applied)->AsObjectType();
-            EXPECT_EQ(specialized, required);
-            EXPECT_TRUE(
-                checker->Relation()->IsIdenticalTo(required->InstanceFields(checker).at("value")->TsType(), string));
-
-            auto *partialRoot = checker->CreatePartialType(checker->GlobalObjectType())->AsObjectType();
-            EXPECT_NE(partialRoot->SuperType(), partialRoot);
-            EXPECT_EQ(partialRoot->SuperType(), checker->GlobalObjectType());
-            auto *partial = checker->CreatePartialType(applied);
-            EXPECT_EQ(checker->CreatePartialType(partial), partial);
-            ExpectValidParents(partial->AsObjectType()->GetDeclNode());
-            auto *readonlyPartial = checker->GetReadonlyType(partial)->AsObjectType();
-            auto *partialReadonly = checker->CreatePartialType(checker->GetReadonlyType(applied))->AsObjectType();
-            EXPECT_EQ(readonlyPartial, partialReadonly);
-            EXPECT_TRUE(
-                partialReadonly->InstanceFields(checker).at("value")->HasFlag(varbinder::VariableFlags::READONLY));
-            EXPECT_FALSE(applied->InstanceFields(checker).at("value")->HasFlag(varbinder::VariableFlags::READONLY));
-
-            auto *optionalRequired = checker->CreatePartialType(required)->AsObjectType();
-            auto *optionalField = optionalRequired->InstanceFields(checker).at("value")->TsType();
-            EXPECT_FALSE(!Checker()->Relation()->IsDisjointFromNull(optionalField));
-            EXPECT_TRUE(!Checker()->Relation()->IsDisjointFromUndefined(optionalField));
-            auto *requiredPartial = checker->HandleRequiredType(partial)->AsObjectType();
-            EXPECT_FALSE(!Checker()->Relation()->IsDisjointFromNullish(
-                requiredPartial->InstanceFields(checker).at("value")->TsType()));
-            EXPECT_FALSE(checker->Relation()->IsIdenticalTo(optionalRequired, partial));
-            EXPECT_FALSE(checker->Relation()->IsSubtypeOf(partial, optionalRequired));
-            EXPECT_FALSE(checker->IsAnyError());
-        });
-}
-
 TEST_F(GlobalObjectTypeTest, InsertingOneMemberDoesNotCompleteTheObject)
 {
     InitializeChecker("member_completion.ets", "class Pair { left: int = 1; right: int = 2; }");
@@ -3625,52 +3450,12 @@ TEST_F(GlobalObjectTypeTest, PublishedVarianceDoesNotReadMutableDeclarationSynta
     EXPECT_FALSE(checker->IsAnyError());
 }
 
-TEST_F(GlobalObjectTypeTest, UtilityQualificationPreservesLiteralPayloadAndEnumFamily)
-{
-    InitializeChecker("qualified_values.ets",
-                      "enum QualifiedNumber { A = 1, B = 2 } enum QualifiedText { A = 'a', B = 'b' }");
-    auto *checker = Checker();
-    auto *literal = checker->CreateStringLiteralType("literal");
-    EXPECT_EQ(checker->HandleRequiredType(literal), literal);
-    auto *readonlyLiteral = checker->GetReadonlyType(literal);
-    ASSERT_TRUE(readonlyLiteral->IsStringLiteralType());
-    EXPECT_EQ(readonlyLiteral->AsStringType()->GetValue(), literal->AsStringType()->GetValue());
-    EXPECT_TRUE(readonlyLiteral->HasTypeFlag(checker::TypeFlag::READONLY));
-    EXPECT_TRUE(checker->GetMemberLookupType(readonlyLiteral)->HasTypeFlag(checker::TypeFlag::READONLY));
-    for (auto name : {"QualifiedNumber", "QualifiedText"}) {
-        auto *source = FindClassType(checker->Binder(), name);
-        auto *view = checker->GetReadonlyType(source);
-        EXPECT_EQ(view->IsNumericEnumType(), source->IsNumericEnumType());
-        EXPECT_EQ(view->IsStringEnumType(), source->IsStringEnumType());
-        EXPECT_TRUE(checker->Relation()->IsRuntimeIdenticalTo(source, view));
-    }
-    EXPECT_FALSE(checker->IsAnyError());
-}
-
-TEST_F(GlobalObjectTypeTest, PendingReadonlyTargetDoesNotAcquireTheRootObjectRule)
-{
-    InitializeChecker("pending_readonly.ets", "class PendingOwner {}");
-    auto *checker = Checker();
-    auto *source = FindClassType(checker->Binder(), "PendingOwner")->AsObjectType();
-    auto *pending = checker->CreateObjectType(source->GetDeclNode(), checker::ObjectFlags::CLASS);
-    pending->SetVariable(source->Variable());
-    auto *view = checker->GetReadonlyType(pending);
-    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(view, pending));
-    pending->SetSuperType(checker->GlobalObjectType());
-    pending->MarkHeaderResolved(checker::ObjectFlags::RESOLVED_HEADER);
-    checker::CompleteObjectHeaderApplications(checker, pending);
-    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(view, pending));
-    checker::TypeRelation freshRelation(checker);
-    EXPECT_FALSE(freshRelation.IsSubtypeOf(view, pending));
-}
-
 TEST_F(GlobalObjectTypeTest, RecheckKeepsCompletedMemberRecordsForEarlierTypeIdentities)
 {
     bool checked = false;
     InitializeChecker(
         "member_recheck.ets", R"(
         class MutableShape { value: int = 1; }
-        type Projection = Partial<MutableShape>;
         function read(value: MutableShape): int { return value.value; }
     )",
         [&](public_lib::Context *context) {
@@ -3802,21 +3587,19 @@ abstract class AbstractQueryChild extends AbstractQueryParent { read(): int { re
     EXPECT_TRUE(checked);
 }
 
-class UtilityMetadataTest : public test::utils::MetadataTest {};
+class ReadonlyCollectionMetadataTest : public test::utils::MetadataTest {};
 
-TEST_F(UtilityMetadataTest, GenericUtilityProjectionSurvivesBinaryImport)
+TEST_F(ReadonlyCollectionMetadataTest, ReadonlyArraySurvivesBinaryImport)
 {
-    auto const library = workingDir + "utility_library.ets";
-    auto const binary = workingDir + "utility_library.abc";
-    auto const consumer = workingDir + "utility_consumer.ets";
+    auto const library = workingDir + "readonly_library.ets";
+    auto const binary = workingDir + "readonly_library.abc";
+    auto const consumer = workingDir + "readonly_consumer.ets";
     {
         std::ofstream source(library);
         ASSERT_TRUE(source.good());
         source << R"(
-export class MetadataCell<T extends Object = string> { value: T | undefined; }
 export class MetadataApi {
-    static echo(value: Required<MetadataCell<string>>): Required<MetadataCell<string>> { return value; }
-    static optional(value: Partial<MetadataCell<string>>): Partial<MetadataCell<string>> { return value; }
+    static echo(value: readonly Array<string>): readonly Array<string> { return value; }
 }
 )";
     }
@@ -3826,16 +3609,12 @@ export class MetadataApi {
         std::ofstream source(consumer);
         ASSERT_TRUE(source.good());
         source << R"(
-import { MetadataCell, MetadataApi } from 'lib';
-function read(value: Required<MetadataCell<string>>): string { return MetadataApi.echo(value).value; }
-function construct(): MetadataCell<string> { return new MetadataCell<string>(); }
-function optional(value: Partial<MetadataCell<string>>): string | undefined {
-    return MetadataApi.optional(value).value;
-}
+import { MetadataApi } from 'lib';
+function read(value: readonly Array<string>): string { return MetadataApi.echo(value)[0]; }
 function main(): void {}
 )";
     }
-    Compile<false, true>(consumer, workingDir + "utility_consumer.abc");
+    Compile<false, true>(consumer, workingDir + "readonly_consumer.abc");
 }
 
 }  // namespace ark::es2panda

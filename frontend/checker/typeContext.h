@@ -32,10 +32,6 @@ class Type;
 class ObjectType;
 class Checker;
 }  // namespace ark::es2panda::checker
-namespace ark::es2panda::compiler {
-checker::Type *BuildPartialTypeDeclaration(checker::Checker *, checker::ObjectType *, ir::AstNode *);
-}
-
 namespace ark::es2panda::checker {
 class Type;
 class ArrayType;
@@ -87,7 +83,6 @@ private:
     friend void ConstructObjectHeader(Checker *, ObjectType *, ObjectType *, Substitution const &);
     friend void CompleteObjectHeaderApplications(Checker *, ObjectType *);
     friend void ResolveApplicationHeader(Checker *, ObjectType const *);
-    friend Type *compiler::BuildPartialTypeDeclaration(Checker *, ObjectType *, ir::AstNode *);
     friend class RuntimeTypeStorage;
     class TypeInterners;
     ArenaAllocator *const allocator_;
@@ -95,10 +90,6 @@ private:
     std::unique_ptr<TypeInterners> interners_;
     QuerySystem queries_;
     std::vector<PendingObjectHeader> pendingObjectHeaders_;
-    // Generated declarations survive precisely when their source declarations
-    // survive recheck. Their construction lifetime differs from memoized type
-    // applications, which recheck discards even for unchanged dependencies.
-    std::unordered_map<ObjectType *, ObjectType *> partialDeclarations_;
     std::unique_ptr<RuntimeTypeStorage> runtimeTypes_;
     std::unique_ptr<ObjectMemberStorage> objectMembers_;
 };

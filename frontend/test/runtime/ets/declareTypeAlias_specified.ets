@@ -57,14 +57,11 @@ interface Issue {
 	title : string
 	description : string
 }
-type type_utility_1 = Partial<Issue>;
 
 interface Issue2 {
 	title?: string
 	description?: string
 }
-type type_utility_2 = Required<Issue2>;
-type type_utility_3 = Readonly<Issue>;
 type type_utility_4 = Record<number, Object>;
 
 
@@ -76,9 +73,6 @@ function main() {
 	let type_tuple_var : type_tuple_1 = ["name", true, 2]
 	let type_tuple_union_var : type_tuple_union_2 = ["name", new Array<boolean>, 2]
 	let type_tuple_alias__var : type_tuple_alias_1 = ["name", null, new Array<string>]
-	let type_utility_1_var : type_utility_1 = {}
-	let type_utility_2_var : type_utility_2 = {title: "type alias", description: "test for type alias"}
-	let type_utility_3_var : type_utility_3 = {title: "type alias", description: "test for type alias"}
 	let type_utility_4_var : type_utility_4 = {
 		1 : new Object()
 	}

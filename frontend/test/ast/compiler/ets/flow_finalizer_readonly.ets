@@ -13,9 +13,11 @@
  * limitations under the License.
  */
 
-class Item { value: int = 0; }
-function bad(first: boolean, readOnly: Readonly<Item>, other: Object): void {
-    let target: Object = other;
+class Other {}
+type Numbers = readonly Array<int>;
+
+function write(first: boolean, readOnly: Numbers, other: Other): void {
+    let target: Numbers | Other = other;
     while (true) {
         try {
             if (first) {
@@ -25,11 +27,12 @@ function bad(first: boolean, readOnly: Readonly<Item>, other: Object): void {
             target = other;
             return;
         } finally {
-            if (!(target instanceof Item)) { throw new Error("not an item"); }
+            if (!(target instanceof Array)) {
+                throw new Error("not an array");
+            }
         }
     }
-    /* @@ write */target.value = 1;
+    /* @@ write */target[0] = 1;
 }
 
-/* @@@ write Error Semantic error ESE4002: Cannot assign to a readonly field value */
-/* @@@ write Error Semantic error ESE0338: The 'Readonly' property cannot be reassigned. */
+/* @@@ write Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */

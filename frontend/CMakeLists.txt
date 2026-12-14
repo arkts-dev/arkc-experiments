@@ -342,8 +342,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/resizableArrayLowering.cpp
   compiler/lowering/ets/restArgsLowering.cpp
   compiler/lowering/ets/packageImplicitImport.cpp
-  compiler/lowering/ets/partialExportClassGen.cpp
-  compiler/lowering/ets/partialTypeConstruction.cpp
   compiler/lowering/ets/fieldAccessorConstruction.cpp
   compiler/lowering/ets/promiseVoid.cpp
   compiler/lowering/ets/objectLiteralLowering.cpp
@@ -552,7 +550,6 @@ set(ES2PANDA_LIB_SRC
   checker/types/ets/methodType.cpp
   checker/types/ets/intersectionType.cpp
   checker/types/ets/differenceType.cpp
-  checker/types/ets/readonlyType.cpp
   checker/types/ets/resizableArrayType.cpp
   checker/types/ets/objectType.cpp
   checker/types/ets/tupleType.cpp

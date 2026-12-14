@@ -58,7 +58,6 @@
 #include "compiler/lowering/ets/optionalLowering.h"
 #include "compiler/lowering/ets/overloadMappingLowering.h"
 #include "compiler/lowering/ets/packageImplicitImport.h"
-#include "compiler/lowering/ets/partialExportClassGen.h"
 #include "compiler/lowering/ets/primitiveConversionPhase.h"
 #include "compiler/lowering/ets/promiseVoid.h"
 #include "compiler/lowering/ets/recordLowering.h"
@@ -186,7 +185,6 @@ std::vector<Phase *> GetPhaseList()
         // Lambda bodies create checked tuple/array literals; materialize them here too.
         new ArrayLiteralLowering,
         new ExpandBracketsPhase,
-        new PartialExportClassGen,
         new StringConstructorLowering,
         new StringComparisonLowering,
         new InterfaceObjectLiteralLowering,

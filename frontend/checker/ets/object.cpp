@@ -31,7 +31,6 @@
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
@@ -548,8 +547,7 @@ static bool CheckObjectTypeAndSuperType(Checker *checker, ObjectType *type)
     ES2PANDA_ASSERT(type->Variable() && type->GetDeclNode()->IsClassDefinition());
     auto *classDef = type->GetDeclNode()->AsClassDefinition();
     auto cName = classDef->Ident()->Name();
-    if (cName == compiler::Signatures::PARTIAL_TYPE_NAME || cName == compiler::Signatures::READONLY_TYPE_NAME ||
-        cName == compiler::Signatures::REQUIRED_TYPE_NAME || cName == compiler::Signatures::FIXED_ARRAY_TYPE_NAME ||
+    if (cName == compiler::Signatures::FIXED_ARRAY_TYPE_NAME ||
         cName == compiler::Signatures::VALUE_ARRAY_TYPE_NAME || cName == compiler::Signatures::AWAITED_TYPE_NAME ||
         cName == compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
         checker->LogError(diagnostic::USING_RESERVED_NAME_AS_VARIABLE_OR_TYPE_NAME, {cName},
@@ -601,10 +599,7 @@ static bool CheckUtilityTypeInheritance(ir::ClassDefinition *classDef, Checker *
     auto typeAnnotation = ResolveBaseTypeReference(classDef->Super());
     if (typeAnnotation->IsTypeReference()) {
         const std::string_view &utilityType = typeAnnotation->AsTypeReference()->Part()->GetIdent()->Name().Utf8();
-        if (utilityType == compiler::Signatures::PARTIAL_TYPE_NAME ||
-            utilityType == compiler::Signatures::READONLY_TYPE_NAME ||
-            utilityType == compiler::Signatures::REQUIRED_TYPE_NAME ||
-            utilityType == compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
+        if (utilityType == compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
             checker->LogError(diagnostic::EXTENDING_UTILITY_TYPE, {classDef->Ident()->Name()},
                               classDef->Super()->Start());
             return false;
@@ -1369,7 +1364,7 @@ static void CallRedeclarationCheckForCorrectSignature(ir::MethodDefinition *meth
     ir::ScriptFunction *func = method->Function();
     ES2PANDA_ASSERT(func != nullptr);
     if ((func->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || func->IsSetter() || func->IsGetter()) &&
-        (classType->IsPartial() || !classType->IsInterface() || func->IsExternal())) {
+        (!classType->IsInterface() || func->IsExternal())) {
         return;
     }
     // Inspect every application of checker declaration in the inherited view. Its
@@ -2863,11 +2858,10 @@ Type *Checker::GetMemberLookupType(Type *receiver)
             return GlobalTypeError();
         }
         if (type->IsStringLiteralType()) {
-            auto *base = GlobalBuiltinStringType();
-            return type->HasTypeFlag(TypeFlag::READONLY) ? GetReadonlyType(base) : base;
+            return GlobalBuiltinStringType();
         }
         if (!type->IsTypeParameter() && !type->IsWildcardType() && !type->IsTypeAliasType() &&
-            !type->IsReadonlyType() && !type->IsUnionType() && !type->IsIntersectionType() &&
+            !type->IsUnionType() && !type->IsIntersectionType() &&
             !type->IsDifferenceType() && !type->IsAwaitedType()) {
             return type;
         }
@@ -2879,8 +2873,6 @@ Type *Checker::GetMemberLookupType(Type *receiver)
             result = self(self, type->AsWildcardType()->GetUnderlying());
         } else if (type->IsTypeAliasType()) {
             result = self(self, type->AsTypeAliasType()->GetTargetType());
-        } else if (type->IsReadonlyType()) {
-            result = GetReadonlyType(self(self, type->AsReadonlyType()->GetUnderlying()));
         } else if (type->IsDifferenceType()) {
             auto *difference = type->AsDifferenceType();
             result = GetNormalizedType(CreateDifferenceType(this, self(self, difference->Minuend()), difference->Subtrahend()));

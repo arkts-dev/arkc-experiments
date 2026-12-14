@@ -176,40 +176,48 @@ class Overload {
 
 }
 
-function CreatePartial(a: int): Partial<UnusualTypes> {
+function CreatePartial(a: int): OptionalProperties {
     if (a == 2) {
         return {}
     }
     return {property: a}
 }
 
-function CreateRequired(a: int): Required<UnusualTypes> {
+function CreateRequired(a: int): CompleteProperties {
     return {property: a, opt_property: a}
 }
 
-function CreateReadonly(a: int): Readonly<UnusualTypes> {
+function CreateReadonly(a: int): ReadonlyProperties {
     return {property: a}
 }
 
-interface UnusualTypes {
-    property: int
-    opt_property?: int
+interface OptionalProperties {
+    property?: int;
+}
+
+interface CompleteProperties {
+    property: int;
+    opt_property: int;
+}
+
+interface ReadonlyProperties {
+    readonly property: int;
 }
 
 class SpecialTypes {
-    public partial_method(i: Partial<UnusualTypes>) : int {
+    public partial_method(i: OptionalProperties) : int {
         if (i.property == undefined) {
             return 5
         }
         return i.property as int
     }
 
-    public required_method(i: Required<UnusualTypes>) : int {
-        return i.opt_property as int
+    public required_method(i: CompleteProperties) : int {
+        return i.opt_property
     }
 
-    public readonly_method(i: Readonly<UnusualTypes>) : int {
-        return i.property as int
+    public readonly_method(i: ReadonlyProperties) : int {
+        return i.property
     }
 
     public record_method(map: Record<string, int>) : int {

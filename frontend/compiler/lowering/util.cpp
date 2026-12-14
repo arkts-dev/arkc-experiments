@@ -231,27 +231,10 @@ static void ResetGlobalClass(parser::Program *prog)
     }
 }
 
-static bool IsGeneratedForUtilityType(ir::AstNode const *ast)
-{
-    if (ast->IsClassDeclaration()) {
-        return ast->AsClassDeclaration()->Definition()->PartialSource() != nullptr;
-    }
-    if (ast->IsTSInterfaceDeclaration()) {
-        return ast->AsTSInterfaceDeclaration()->PartialSource() != nullptr;
-    }
-    return false;
-}
-
 static void ClearHelper(parser::Program *prog)
 {
     prog->RemoveAstChecked();
     ResetGlobalClass(prog);
-    // Utility declarations belong to a checking run and have to be
-    // regenerated against the edited declarations. The module's other
-    // statements are the current inputs, including any plugin edits.
-    auto &stmts = prog->Ast()->StatementsForUpdates();
-    stmts.erase(std::remove_if(stmts.begin(), stmts.end(), IsGeneratedForUtilityType), stmts.end());
-
     prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
     prog->Ast()->ClearScope();
 }

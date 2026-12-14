@@ -53,10 +53,7 @@ ignored_list:
       Type: [Clone, IsStringLiteralType]
       Options: [IsEtsSemanticLint, SetEtsSemanticLint, WasSetEtsSemanticLint,
                 IsWarningsAsErrors, SetWarningsAsErrors, WasSetWarningsAsErrors]
-      ObjectType: [GetUtilityProjection, PartialSourceDeclaration, IsRequired, IsHeaderComplete, MarkHeaderResolved, GetFunctionalInterfaceInvokeSignature]
-      UtilityProjection: [source, removeNullish, optional]
-      ClassDefinition: [PartialSource, SetPartialSource]
-      TSInterfaceDeclaration: [PartialSource, SetPartialSource]
+      ObjectType: [IsHeaderComplete, MarkHeaderResolved, GetFunctionalInterfaceInvokeSignature]
       Identifier: [Accessors, SetAccessors, IsLabel]
       # Physical loop destinations are internal binding/lowering state.
       LabelledStatement: [ContinueTarget, SetContinueTarget]

@@ -13,17 +13,14 @@
  * limitations under the License.
  */
 
-export interface Foo {
-    set num(num:number)
-    get num() : number
+interface Foo {
+    num?: number;
 }
 
-type A = Partial<Foo>
+class CC implements Foo {}
 
-class CC implements A {}
-
-function main() {
-    let inter : CC = {}
+function main(): void {
+    let inter: CC = {};
     arktest.assertEQ(inter.num, undefined);
-    arktest.expectThrow(() => { inter.num = 10 }, (e) => e instanceof InvalidStoreAccessError)
+    arktest.expectThrow(() => { inter.num = 10; }, (e) => e instanceof InvalidStoreAccessError);
 }

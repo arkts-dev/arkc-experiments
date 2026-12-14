@@ -576,10 +576,7 @@ void Parser::SkipIndexSignature()
 
 static bool IsUtilityType(const lexer::Token &token)
 {
-    return token.Ident().Is(compiler::Signatures::PARTIAL_TYPE_NAME) ||
-           token.Ident().Is(compiler::Signatures::READONLY_TYPE_NAME) ||
-           token.Ident().Is(compiler::Signatures::REQUIRED_TYPE_NAME) ||
-           token.Ident().Is(compiler::Signatures::AWAITED_TYPE_NAME) ||
+    return token.Ident().Is(compiler::Signatures::AWAITED_TYPE_NAME) ||
            token.Ident().Is(compiler::Signatures::RETURN_TYPE_TYPE_NAME);
 }
 

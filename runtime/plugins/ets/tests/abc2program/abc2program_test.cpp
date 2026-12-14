@@ -355,13 +355,11 @@ TEST_F(Abc2ProgramLiteralArrayTest, LiteralArray)
 TEST_F(Abc2ProgramTypeTest, Type)
 {
     const std::set<std::string> expectedType = {
-        "Type.%%partial-Cls._ctor_ Type.%%partial-Cls void",
         "Type.Cls._ctor_ Type.Cls void",
         "Type.Cls.add_inner Type.Cls i32 i64 f32 f64 std.core.String",
         "Type.ETSGLOBAL._cctor_ void",
         "Type.ETSGLOBAL.addOuter i32 i64 f32 f64 std.core.String",
         "Type.ETSGLOBAL.main void",
-        "std.core.%%partial-Object._ctor_ std.core.%%partial-Object void",
         "std.core.Object._ctor_ std.core.Object void",
     };
     std::set<std::string> existingType {};

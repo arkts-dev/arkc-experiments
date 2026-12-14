@@ -80,7 +80,7 @@ public:
 protected:
     explicit EnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
                       util::StringView internalName, ir::AstNode *declNode, ObjectFlags flag,
-                      UtilityProjection const *projection, bool readonly, ObjectType *base, Type *annotatedType);
+                      ObjectType *base, Type *annotatedType);
 
     Type *const enumType_;  // NOLINT(misc-non-private-member-variables-in-classes)
 
@@ -90,11 +90,10 @@ class NumericEnumType final : public EnumType {
 public:
     explicit NumericEnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
                              util::StringView internalName, ir::AstNode *declNode,
-                             UtilityProjection const *projection = nullptr, bool readonly = false,
                              ObjectFlags flags = ObjectFlags::NO_OPTS, ObjectType *base = nullptr,
                              Type *annotatedType = nullptr)
         : EnumType(types, allocator, name, internalName, declNode,
-                   static_cast<ObjectFlags>(flags | ObjectFlags::NUMERIC_ENUM_OBJECT), projection, readonly, base,
+                   static_cast<ObjectFlags>(flags | ObjectFlags::NUMERIC_ENUM_OBJECT), base,
                    annotatedType)
     {
     }
@@ -114,11 +113,10 @@ class StringEnumType final : public EnumType {
 public:
     explicit StringEnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
                             util::StringView internalName, ir::AstNode *declNode,
-                            UtilityProjection const *projection = nullptr, bool readonly = false,
                             ObjectFlags flags = ObjectFlags::NO_OPTS, ObjectType *base = nullptr,
                             Type *annotatedType = nullptr)
         : EnumType(types, allocator, name, internalName, declNode,
-                   static_cast<ObjectFlags>(flags | ObjectFlags::STRING_ENUM_OBJECT), projection, readonly, base,
+                   static_cast<ObjectFlags>(flags | ObjectFlags::STRING_ENUM_OBJECT), base,
                    annotatedType)
     {
     }

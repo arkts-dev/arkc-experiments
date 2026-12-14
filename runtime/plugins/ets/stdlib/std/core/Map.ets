@@ -475,7 +475,10 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
             this.buckets = alloc[1]
             this.cap = Map.MIN_CAPACITY
         } else if (entries instanceof Array) {
-            const array = entries as Array<(readonly [K, V]) | null | undefined>
+            // The runtime test checks the array class. The constructor's input
+            // types supply the entry contract, and this view only reads them.
+            // @SuppressWarnings("unchecked-cast")
+            const array = entries as readonly Array<(readonly [K, V]) | null | undefined>
             const capacity = Map.computeCapacity(array.length.toInt())
             const alloc = this.allocDataAndBuckets(capacity)
             this.data = alloc[0]
@@ -491,6 +494,9 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
                 this.set(pair[/*Map.ENTRY_KEY*/0], pair[/*Map.ENTRY_VAL*/1])
             }
         } else {
+            // LEGACY: the non-Array path assumes an iterable. A custom
+            // ReadonlyArray implementation need not implement Iterable.
+            // @SuppressWarnings("unchecked-cast")
             const entriesIter = (entries as Iterable<[K, V]>).$_iterator()
             const entriesBuf = new Array<[K, V]>()
             for (let iterRes = entriesIter.next(); !iterRes.done; iterRes = entriesIter.next()) {

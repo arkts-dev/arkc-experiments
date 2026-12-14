@@ -16,7 +16,7 @@
 namespace Metadata;
 
 table Root {
-    classes:[ClassDecl];
+    classes:[ClassDecl] (required);
     interfaces:[InterfaceDecl];
     enums:[EnumDecl];
     annotations:[AnnotationDecl];
@@ -150,12 +150,10 @@ table BuiltinType {
     type_args:[Type];
 }
 
-enum UtilityKind : byte { Partial, Required, Readonly }
-
 table TypeRef {
     fqname:string (required);
     arguments:[Type];
-    utilities:[UtilityKind];
+    readonly_array:bool;
 }
 
 table FunctionTypeParam {
@@ -182,3 +180,4 @@ table StringLiteralType {
 
 
 root_type Root;
+file_identifier "ETSM";

@@ -18,7 +18,7 @@ interface inter <T>{
     set value(A = Int.MAX_VALUE + 1);
 }
 
-function foo(i: Partial<inter<String>>): void {}
+function foo(i: inter<String>): void {}
 
 
 /* @@? 18:17 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */

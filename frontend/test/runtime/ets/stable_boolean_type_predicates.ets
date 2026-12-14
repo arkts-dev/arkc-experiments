@@ -33,11 +33,6 @@ function literal(value: string): int {
     }
     return 0;
 }
-function readonly(value: Readonly<Object>): int {
-    const item = value instanceof Item;
-    if (item) { return value.value; }
-    return 0;
-}
 function main() {
     arktest.assertEQ(positive(new Item()), 7);
     arktest.assertEQ(positive(new Object()), 0);
@@ -45,6 +40,4 @@ function main() {
     arktest.assertEQ(negative(new Object()), 0);
     arktest.assertEQ(literal("yes"), 3);
     arktest.assertEQ(literal("no"), 0);
-    arktest.assertEQ(readonly(new Item()), 7);
-    arktest.assertEQ(readonly(new Object()), 0);
 }

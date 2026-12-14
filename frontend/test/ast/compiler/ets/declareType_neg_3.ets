@@ -14,16 +14,11 @@
  */
 
 interface Issue {
-	title?: string
-	description?: string
+	title: string
+	description: string
 }
-type type_utility = Required<Issue>;
+type type_utility = Issue;
 
 let a : type_utility = {title : "declare type alias test"}
 
-
-
-
-/* @@? 22:24 Error Semantic error ESE0226: Class property 'description' needs to be initialized for Required<Issue>. */
-/* @@? 17:2 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
-/* @@? 18:2 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
+/* @@? 22:24 Error Semantic error ESE0400: Non-optional property 'description' in type 'Issue' is missing in object literal. */

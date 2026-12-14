@@ -26,7 +26,6 @@
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
-#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
@@ -299,9 +298,6 @@ static bool AnyLayoutChild(GlobalTypeContext const &types, Type const *type, Vis
                                                   : type->AsIntersectionType()->ConstituentTypes();
         return std::any_of(members.begin(), members.end(), visit);
     }
-    if (type->IsReadonlyType()) {
-        return visit(type->AsReadonlyType()->GetUnderlying());
-    }
     if (type->IsDifferenceType()) {
         return visit(type->AsDifferenceType()->Minuend());
     }
@@ -438,8 +434,6 @@ RuntimeType const &RuntimeTypeQuery::ReferenceUpperBound(Type const *type)
         } else if (current->IsDifferenceType()) {
             self(self, current->AsDifferenceType()->Minuend(),
                  excluded | GetExplicitNullishMembers(types_, current->AsDifferenceType()->Subtrahend()));
-        } else if (current->IsReadonlyType()) {
-            self(self, current->AsReadonlyType()->GetUnderlying(), excluded);
         } else if (current->IsWildcardType()) {
             self(self, current->AsWildcardType()->GetUnderlying(), excluded);
         } else if (current->IsAwaitedType()) {
@@ -477,9 +471,6 @@ RuntimeType const &RuntimeTypeQuery::ReadArrayElement(Type const *type)
     }
     if ((type->IsUnionType() || type->IsIntersectionType()) && HasLayoutCycle(type, nullptr)) {
         return ReferenceUpperBound(type);
-    }
-    if (type->IsReadonlyType()) {
-        return ReadArrayElement(type->AsReadonlyType()->GetUnderlying());
     }
     if (type->IsDifferenceType()) {
         return ReadArrayElement(type->AsDifferenceType()->Minuend());
@@ -534,8 +525,6 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
             return Read(type->AsTypeParameter()->GetConstraintType());
         if (type->IsWildcardType())
             return Read(type->AsWildcardType()->GetUnderlying());
-        if (type->IsReadonlyType())
-            return Read(type->AsReadonlyType()->GetUnderlying());
         if (type->IsDifferenceType()) {
             // Runtime descriptors have no subtraction operator. The minuend is
             // a carrier cover; source exclusions remain relation obligations.
@@ -846,10 +835,6 @@ Type *EffectiveTypeQuery::ReadValue(RuntimeTypeQuery &runtime, Type const *sourc
         }
         return CreateUnionType(checker_, std::move(members));
     }
-    if (source->IsReadonlyType()) {
-        auto *value = ReadValue(runtime, source->AsReadonlyType()->GetUnderlying(), use);
-        return use == ValueUse::RUNTIME_CHECK ? checker_->GetReadonlyType(value) : value;
-    }
     if (source->IsArrayType()) {
         auto *array = source->AsArrayType();
         auto *element = const_cast<Type *>(array->ElementType());
@@ -864,15 +849,6 @@ Type *EffectiveTypeQuery::ReadValue(RuntimeTypeQuery &runtime, Type const *sourc
                                                 use == ValueUse::RUNTIME_CHECK && source->HasTypeFlag(TypeFlag::READONLY));
         return CreateUnionType(checker_, {value, checker_->GlobalUndefinedType()});
     }
-    if (use == ValueUse::RUNTIME_CHECK && source->IsObjectType()) {
-        auto *projection = source->AsObjectType()->GetUtilityProjection();
-        if (projection != nullptr && projection->removeNullish) {
-            // LEGACY: a Required<C> literal has C's VM class. A class test sees
-            // both ordinary and required instances and cannot establish either
-            // set of field write permissions. Object is a common source bound.
-            return CreateUnionType(checker_, {checker_->GlobalObjectType(), checker_->GlobalUndefinedType()});
-        }
-    }
     if (use == ValueUse::RUNTIME_CHECK && source->IsArrowType()) {
         // A FunctionN test checks a named invocation method. It cannot establish
         // the adapters required by structural arrow subtyping. Function is the
@@ -881,7 +857,7 @@ Type *EffectiveTypeQuery::ReadValue(RuntimeTypeQuery &runtime, Type const *sourc
     }
     auto *value = ReadSlot(slot, SlotUse::ERASED_VALUE);
     return use == ValueUse::RUNTIME_CHECK && source->HasTypeFlag(TypeFlag::READONLY)
-               ? checker_->GetReadonlyType(value)
+               ? checker_->GetReadonlyCollectionType(value)
                : value;
 }
 

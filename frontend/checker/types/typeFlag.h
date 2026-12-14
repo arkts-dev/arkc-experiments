@@ -52,7 +52,6 @@ enum class TypeFlag : uint64_t {
     NULL_TYPE = 1ULL << 54ULL,              //  null
     UNDEFINED = 1ULL << 55ULL,              //  undefined
     DIFFERENCE = 1ULL << 56ULL,             //  source subtraction A - B
-    READONLY_TYPE = 1ULL << 57ULL,          //  readonly type parameter
     TYPE_ERROR = 1ULL << 60ULL,             // type error
     TYPE_ALIAS = 1ULL << 61ULL,             //  Type alias
     ANY = 1ULL << 22ULL,                    //  any

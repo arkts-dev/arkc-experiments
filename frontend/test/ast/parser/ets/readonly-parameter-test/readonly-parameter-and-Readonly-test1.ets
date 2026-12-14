@@ -18,4 +18,4 @@ function foo (tuple: readonly [number, string, boolean], arr: ReadonlyArray<int>
 /* @@ label */function foo (tuple: readonly [number, string, boolean], arr: readonly int[]) {}
 
 /* @@@ label Error Semantic error ESE0130: Function foo is already declared. */
-/* @@? 18:24 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(tuple: readonly [Double, String, Boolean], arr: Readonly<ReadonlyArray<Int>>) => undefined' will never be selected for a call, as the preceding entity with the signature '(tuple: readonly [Double, String, Boolean], arr: Readonly<ReadonlyArray<Int>>) => undefined' prevails. */
+/* @@? 18:24 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(tuple: readonly [Double, String, Boolean], arr: ReadonlyArray<Int>) => undefined' will never be selected for a call, as the preceding entity with the signature '(tuple: readonly [Double, String, Boolean], arr: ReadonlyArray<Int>) => undefined' prevails. */

@@ -50,22 +50,28 @@ class Sphere extends Circle {}
 class Space {
     objects: [Circle, Sphere, Vector, ExtendedPoint, Point];
     private dimension: int;
-    constructor(objects: [Circle, Sphere, Vector, ExtendedPoint, Point]) {
-        this.objects = objects
+    name: string;
+    constructor(objects: [Circle, Sphere, Vector, ExtendedPoint, Point], name: string) {
+        this.objects = objects;
+        this.name = name;
     }
-    name?: string;
+}
+
+interface FigureOptions {
+    points?: ExtendedPoint[];
+    vectors?: Vector[];
 }
 
 class UniversalFigureHandler {
-    figure: Partial<IFigure>;
-    constructor(figure: Partial<IFigure>) {
+    figure: FigureOptions;
+    constructor(figure: FigureOptions) {
         this.figure = figure;
     }
 }
 
 class NamedSpaceHandler {
-    space: Required<Space>;
-    constructor(space: Required<Space>) {
+    space: Space;
+    constructor(space: Space) {
         this.space = space;
     }
 }

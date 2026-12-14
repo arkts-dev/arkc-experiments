@@ -23,7 +23,6 @@
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
 #include "checker/types/ets/intersectionType.h"
-#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
@@ -90,8 +89,6 @@ static bool CollectNominalApplications(Span<Type *const> sources, ObjectType *de
                 return false;
             }
             pending.push_back(bound);
-        } else if (type->IsReadonlyType()) {
-            pending.push_back(type->AsReadonlyType()->GetUnderlying());
         } else if (type->IsWildcardType()) {
             pending.push_back(type->AsWildcardType()->GetUnderlying());
         } else if (type->IsDifferenceType()) {
@@ -147,7 +144,7 @@ Type *CreateCommonNominalSupertype(Checker *checker, Span<Type *const> sources, 
                            [&](auto *source) { return checker->Relation()->IsSubtypeOf(source, candidate); });
     };
     if (!covers(result)) {
-        result = checker->GetReadonlyType(result);
+        result = checker->GetReadonlyCollectionType(result);
         if (!covers(result)) {
             return nullptr;
         }
@@ -446,6 +443,35 @@ ResizableArrayType *Checker::CreateResizableArrayType(Type *element)
 ArrayType *Checker::CreateArrayType(Type *elementType, bool isValueArray, bool readonly)
 {
     return types_.InternArray(elementType, isValueArray, readonly).first;
+}
+
+Type *Checker::GetReadonlyCollectionType(Type *type)
+{
+    if (type->HasTypeFlag(TypeFlag::READONLY)) {
+        return type;
+    }
+    if (type->IsArrayType()) {
+        auto *array = type->AsArrayType();
+        return CreateArrayType(array->ElementType(), array->IsValueArray(), true);
+    }
+    if (type->IsTupleType()) {
+        return CreateTupleType(Span<Type *const>(type->AsTupleType()->GetTupleTypesList()), true);
+    }
+    if (type->IsResizableArrayType()) {
+        auto *array = type->AsResizableArrayType();
+        auto const &arguments = array->TypeArguments();
+        return array->ApplyTypeArguments(Relation(), {arguments.begin(), arguments.end()}, {}, true);
+    }
+    if (type->IsUnionType()) {
+        auto const &members = type->AsUnionType()->ConstituentTypes();
+        std::vector<Type *> qualified;
+        qualified.reserve(members.size());
+        for (auto *member : members) {
+            qualified.push_back(GetReadonlyCollectionType(member));
+        }
+        return CreateUnionType(this, std::move(qualified));
+    }
+    return type;
 }
 
 static ObjectType *PrepareTupleWrapper(Checker *checker, ArenaVector<Type *> const &elements)
@@ -779,10 +805,7 @@ static ObjectType *InitializeGlobalBuiltinObjectType(Checker *checker, GlobalTyp
 // checking another class must not make that caller its enclosing class.
 static ObjectType *LexicalObjectOwner(Checker *checker, ir::AstNode *declaration)
 {
-    auto *source = declaration->IsClassDefinition() ? declaration->AsClassDefinition()->PartialSource()
-                                                    : declaration->AsTSInterfaceDeclaration()->PartialSource();
-    auto *origin = source == nullptr ? declaration : source;
-    for (auto *node = origin->Parent(); node != nullptr; node = node->Parent()) {
+    for (auto *node = declaration->Parent(); node != nullptr; node = node->Parent()) {
         if (node->IsClassDefinition() && node->AsClassDefinition()->IsGlobal()) {
             return nullptr;
         }
@@ -826,8 +849,8 @@ static ObjectType *CreateObjectTypeOrBuiltin(Checker *checker, ir::AstNode *decl
     return InitializeGlobalBuiltinObjectType(checker, globalId.value(), declNode, flags);
 }
 
-ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags, UtilityProjection const *projection,
-                                      bool readonly, ObjectType *base)
+ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags, ObjectType *base,
+                                      bool readonlyArray)
 {
     auto *allocator = Allocator();
     if (declNode->HasAnyModifier(ir::ModifierFlags::ABSTRACT))
@@ -854,12 +877,12 @@ ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags, 
         }
         EnumType *enumObject = nullptr;
         if (declNode->AsClassDefinition()->IsNumericEnumTransformed()) {
-            enumObject = allocator->New<NumericEnumType>(Types(), allocator, name, internalName, declNode, projection,
-                                                         readonly, flags, base, annotatedType);
+            enumObject = allocator->New<NumericEnumType>(Types(), allocator, name, internalName, declNode, flags, base,
+                                                         annotatedType);
         } else {
             ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
-            enumObject = allocator->New<StringEnumType>(Types(), allocator, name, internalName, declNode, projection,
-                                                        readonly, flags, base, annotatedType);
+            enumObject = allocator->New<StringEnumType>(Types(), allocator, name, internalName, declNode, flags, base,
+                                                         annotatedType);
         }
 
         return enumObject;
@@ -868,12 +891,11 @@ ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags, 
     ObjectType *objectType = nullptr;
     if ((flags & ObjectFlags::BUILTIN_ARRAY) != 0) {
         objectType =
-            allocator->New<ResizableArrayType>(Types(), allocator, name, declNode, flags, projection, readonly, base);
+            allocator->New<ResizableArrayType>(Types(), allocator, name, declNode, flags, base, readonlyArray);
         return objectType;
     }
 
-    objectType = allocator->New<ObjectType>(Types(), allocator, name, internalName, declNode, flags, projection,
-                                            readonly, TypeFlag::NONE, base);
+    objectType = allocator->New<ObjectType>(Types(), allocator, name, internalName, declNode, flags, TypeFlag::NONE, base);
 
     return objectType;
 }

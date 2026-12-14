@@ -22,8 +22,8 @@ namespace ark::es2panda::checker {
 
 EnumType::EnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
                    util::StringView internalName, ir::AstNode *declNode, ObjectFlags flag,
-                   UtilityProjection const *projection, bool readonly, ObjectType *base, Type *annotatedType)
-    : ObjectType(types, allocator, name, internalName, declNode, ObjectFlags::CLASS | flag, projection, readonly,
+                   ObjectType *base, Type *annotatedType)
+    : ObjectType(types, allocator, name, internalName, declNode, ObjectFlags::CLASS | flag,
                  (flag & ObjectFlags::NUMERIC_ENUM_OBJECT) != 0 ? TypeFlag::NUMERIC_ENUM : TypeFlag::STRING_ENUM, base),
       enumType_(annotatedType)
 {

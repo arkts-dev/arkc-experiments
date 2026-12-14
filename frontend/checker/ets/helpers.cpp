@@ -2091,7 +2091,7 @@ static void CheckVariance(Checker *checker, ObjectType const *owner, Type const 
         CheckVariance(checker, owner, difference->Subtrahend(), ComposeVariance(variance, Variance::IN), source,
                       active);
     } else if (type->IsArrayType() || type->IsTupleType() || type->IsUnionType() || type->IsIntersectionType() ||
-               type->IsReadonlyType() || type->IsAwaitedType() || type->IsReturnTypeUtilityType()) {
+               type->IsAwaitedType() || type->IsReturnTypeUtilityType()) {
         auto nested = type->IsArrayType() || type->IsTupleType() ? Variance::INVARIANT : variance;
         type->Iterate([&](const Type *child) { CheckVariance(checker, owner, child, nested, source, active); });
     }

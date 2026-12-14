@@ -444,7 +444,7 @@ TEST_F(UnionNormalizationTest, ArrayConstructionDoesNotQualifyInternedTypes)
         EXPECT_FALSE(canonical->HasTypeFlag(checker::TypeFlag::READONLY));
         EXPECT_NE(substituted, canonical);
 
-        auto *copy = checker->GetReadonlyType(canonical)->AsArrayType();
+        auto *copy = checker->GetReadonlyCollectionType(canonical)->AsArrayType();
         EXPECT_TRUE(copy->HasTypeFlag(checker::TypeFlag::READONLY));
         auto *canonicalCopy = checker->CreateArrayType(copy->ElementType(), value);
         EXPECT_FALSE(canonicalCopy->HasTypeFlag(checker::TypeFlag::READONLY));

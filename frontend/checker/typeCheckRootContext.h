@@ -64,7 +64,7 @@ private:
     friend class AliasTargetConstruction;
 
     void ResetExecution(Checker *checker);
-    enum UtilityType : std::uint_fast8_t { READONLY = 0U, REQUIRED, AWAITED, RETURN_TYPE, TOTAL };
+    enum UtilityType : std::uint_fast8_t { AWAITED, RETURN_TYPE, TOTAL };
 
     bool checkingSource_ {false};
     bool builtinsInitialized_ {false};

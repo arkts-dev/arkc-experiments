@@ -168,11 +168,7 @@ static std::optional<UnionDispatchArm> CommonOperation(checker::Checker *checker
     if (receiver == nullptr) {
         return std::nullopt;
     }
-    auto *application = receiver->AsObjectType();
-    if (auto *projection = application->GetUtilityProjection(); projection != nullptr) {
-        application = projection->source;  // The factory only adds readonly access qualification.
-    }
-    auto substitution = checker::BuildApplicationSubstitution(application);
+    auto substitution = checker::BuildApplicationSubstitution(receiver->AsObjectType());
     auto const &first = bindings[candidates.front()].second;
     auto *method = std::get_if<checker::SignatureMatch const *>(&first);
     UnionDispatchArm arm {candidates.front(), receiver, nullptr,
@@ -315,7 +311,6 @@ static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checke
             if (tests[i] == nullptr) {
                 // Dispatch tests the receiver's VM class. Its source type still
                 // determines which member can be read, written or called.
-                // In particular, Readonly<C> has the same class as C.
                 tests[i] = checker->RemoveUndefinedType(effective.GetErasedType(bindings[i].first));
             }
             auto *test = tests[i];

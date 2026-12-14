@@ -24,7 +24,6 @@
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/objectTypeConstants.h"
-#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
 #include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
@@ -46,21 +45,12 @@
 
 namespace ark::es2panda::checker {
 static bool IsUnresolvedRecursiveAlias(Type const *type);
-static bool RemovesNullishFields(ObjectType const *type)
-{
-    auto const *projection = type->GetUtilityProjection();
-    return projection != nullptr && projection->removeNullish;
-}
-
 static bool HasSameNominalConstructor(ObjectType const *first, ObjectType const *second)
 {
     // Recheck may reuse editable declaration syntax for a different completed
     // semantic header. Applications and qualifiers retain their immutable
     // declaration origin; an AST address alone is not a semantic identity.
-    // Required changes the domain of writable fields. Dropping that qualifier
-    // would let an ordinary reference store undefined into a required field.
-    return first->GetConstOriginalBaseType() == second->GetConstOriginalBaseType() &&
-           first->IsRequired() == second->IsRequired() && RemovesNullishFields(first) == RemovesNullishFields(second);
+    return first->GetConstOriginalBaseType() == second->GetConstOriginalBaseType();
 }
 
 // LEGACY recursive declaration coinduction. A recurrence can close only across
@@ -627,9 +617,6 @@ bool TypeRelation::CheckIdentity(Type const *first, Type const *second)
         }
         return true;
     }
-    if (first->IsReadonlyType())
-        return second->IsReadonlyType() &&
-               IsIdenticalTo(first->AsReadonlyType()->GetUnderlying(), second->AsReadonlyType()->GetUnderlying());
     if (first->IsReturnTypeUtilityType())
         return second->IsReturnTypeUtilityType() && IsIdenticalTo(first->AsReturnTypeUtilityType()->GetUnderlying(),
                                                                   second->AsReturnTypeUtilityType()->GetUnderlying());
@@ -844,7 +831,7 @@ bool TypeRelation::CheckObjectSubtype(ObjectType const *sub, Type const *super)
     }
     if (super->IsObjectType() && sub->HasObjectFlag(ObjectFlags::CLASS | ObjectFlags::INTERFACE) &&
         HasSameNominalConstructor(sub, super->AsObjectType()) &&
-        (!sub->HasTypeFlag(TypeFlag::READONLY) || PreservesReadonlyAccess(super)) &&
+        (!sub->HasTypeFlag(TypeFlag::READONLY) || super->HasTypeFlag(TypeFlag::READONLY)) &&
         MatchSubtypeArguments(this, sub, super->AsObjectType())) {
         return true;
     }
@@ -863,47 +850,6 @@ bool TypeRelation::CheckObjectSubtype(ObjectType const *sub, Type const *super)
         PreventCaching();
     }
     return result;
-}
-
-bool TypeRelation::PreservesReadonlyAccess(Type const *target)
-{
-    std::vector<Type const *> active;
-    auto stable = [&](auto &&self, Type const *type) -> bool {
-        if (type == nullptr) {
-            return false;
-        }
-        if (type->IsReadonlyType() || type->HasTypeFlag(TypeFlag::READONLY) || type->IsAnyType() ||
-            type->IsNeverType() || type->IsNullType() || type->IsUndefinedType() || type->IsVoidType() ||
-            type == checker_->GlobalObjectType()) {
-            return true;
-        }
-        if (type->IsObjectType() && type->AsObjectType()->IsGlobalObjectType()) {
-            // LEGACY: Object-origin utility views retain the existing root
-            // access policy. Both callers still require an ordinary underlying
-            // subtype proof; this does not make those qualified views top types.
-            return true;
-        }
-        if (!type->IsUnionType() && !type->IsTypeAliasType() && !type->IsDifferenceType()) {
-            return false;
-        }
-        if (std::find(active.begin(), active.end(), type) != active.end()) {
-            return false;
-        }
-        active.push_back(type);
-        bool result = [&]() {
-            if (type->IsTypeAliasType()) {
-                return self(self, type->AsTypeAliasType()->GetTargetType());
-            }
-            if (type->IsDifferenceType()) {
-                return self(self, type->AsDifferenceType()->Minuend());
-            }
-            auto const &members = type->AsUnionType()->ConstituentTypes();
-            return std::all_of(members.begin(), members.end(), [&](auto *member) { return self(self, member); });
-        }();
-        active.pop_back();
-        return result;
-    };
-    return stable(stable, target);
 }
 
 bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
@@ -931,14 +877,6 @@ bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
     }
     if (super->IsAnyType())
         return true;
-    if (sub->IsReadonlyType()) {
-        return PreservesReadonlyAccess(super) &&
-               IsSubtypeOf(sub->AsReadonlyType()->GetUnderlying(),
-                           super->IsReadonlyType() ? super->AsReadonlyType()->GetUnderlying() : super);
-    }
-    if (super->IsReadonlyType()) {
-        return IsSubtypeOf(sub, super->AsReadonlyType()->GetUnderlying());
-    }
     // Reading a binder may use its declared upper bound; writing to that
     // binder never gains the converse obligation.
     if (sub->IsTypeParameter()) {

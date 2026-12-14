@@ -24,10 +24,10 @@ namespace ark::es2panda::checker {
 class ResizableArrayType final : public ObjectType {
 public:
     explicit ResizableArrayType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
-                                ir::AstNode *declNode, ObjectFlags flags, UtilityProjection const *projection = nullptr,
-                                bool readonly = false, ObjectType *base = nullptr)
-        : ObjectType(types, allocator, name, declNode->AsClassDefinition()->InternalName(), declNode, flags, projection,
-                     readonly, TypeFlag::NONE, base)
+                                ir::AstNode *declNode, ObjectFlags flags, ObjectType *base = nullptr,
+                                bool readonly = false)
+        : ObjectType(types, allocator, name, declNode->AsClassDefinition()->InternalName(), declNode, flags,
+                     readonly ? TypeFlag::READONLY : TypeFlag::NONE, base)
     {
     }
 

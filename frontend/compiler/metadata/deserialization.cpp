@@ -325,29 +325,8 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const M
                 ctx->AllocNode<ir::TypeReferencePart>(ctx->AllocNode<ir::Identifier>(name, allocator), parameters,
                                                       nullptr, allocator),
                 allocator);
-            if (reference->utilities() != nullptr) {
-                for (auto utility : *reference->utilities()) {
-                    util::StringView utilityName;
-                    switch (utility) {
-                        case Metadata::UtilityKind_Partial:
-                            utilityName = Signatures::PARTIAL_TYPE_NAME;
-                            break;
-                        case Metadata::UtilityKind_Required:
-                            utilityName = Signatures::REQUIRED_TYPE_NAME;
-                            break;
-                        case Metadata::UtilityKind_Readonly:
-                            utilityName = Signatures::READONLY_TYPE_NAME;
-                            break;
-                        default:
-                            ES2PANDA_UNREACHABLE();
-                    }
-                    auto *argument = ctx->AllocNode<ir::TSTypeParameterInstantiation>(
-                        ArenaVector<ir::TypeNode *>({result}, allocator->Adapter()));
-                    result = ctx->AllocNode<ir::TypeReference>(
-                        ctx->AllocNode<ir::TypeReferencePart>(ctx->AllocNode<ir::Identifier>(utilityName, allocator),
-                                                              argument, nullptr, allocator),
-                        allocator);
-                }
+            if (reference->readonly_array()) {
+                result->AddModifiers(ir::ModifierFlags::READONLY_PARAMETER);
             }
             return result;
         }
@@ -378,6 +357,12 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const M
 bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)
 {
     const auto metadata = program->GetImportInfo().DataFor<parser::CacheType::METADATA>();
+    flatbuffers::Verifier verifier(metadata->data(), metadata->size());
+    if (!Metadata::VerifyRootBuffer(verifier)) {
+        Context()->GetChecker()->LogError(diagnostic::INVALID_BINARY_METADATA, {program->SourceFilePath()},
+                                          lexer::SourcePosition {});
+        return false;
+    }
     const auto root = Metadata::GetRoot(metadata->data());
 
     Context()->GetChecker()->Initialize(Context()->parserProgram->Binder());

@@ -159,7 +159,7 @@ static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringV
 
     // Remapping can instantiate inherited utility views of fresh parameters.
     // Validate those obligations only after normal header checking publishes
-    // their bounds, as in Partial declaration construction.
+    // their bounds.
     checker::ConstraintCheckScope construction(checker);
     if (classDef->TypeParams() != nullptr) {
         // The carrier has its own ordinary generic declaration. Remap only the

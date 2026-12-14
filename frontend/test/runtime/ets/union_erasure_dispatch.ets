@@ -56,9 +56,6 @@ function shared(value: Shared<string> | Shared<int>): int {
     value.code = 9;
     return value.code + value.count + value.forward<int>(17);
 }
-function readShared(value: Readonly<Shared<string>> | Readonly<Shared<int>>): int {
-    return value.code + value.count;
-}
 class Counted { get count(): int { return 7; } }
 function residual(value: Shared<string> | Shared<int> | Counted): int {
     return value.count;
@@ -78,19 +75,9 @@ function sharedKey(value: SharedKey<string, string> | SharedKey<string, int>): s
     arktest.assertEQ(value.selected, "accessor");
     return value.echo("method");
 }
-class PartialDispatch<T> { code: int = 5; key: T; }
-function partial(value: Partial<PartialDispatch<string>> | Partial<PartialDispatch<int>>): int | undefined {
-    return value.code;
-}
 function main() {
-    const partialString: Partial<PartialDispatch<string>> = { code: 7 };
-    const partialInt: Partial<PartialDispatch<int>> = { code: 9 };
-    arktest.assertEQ(partial(partialString), 7);
-    arktest.assertEQ(partial(partialInt), 9);
     arktest.assertEQ(sharedKey(new SharedKey<string, string>("initial")), "method");
     arktest.assertEQ(sharedKey(new SharedKey<string, int>("initial")), "method");
-    arktest.assertEQ(readShared(new Shared<string>()), 10);
-    arktest.assertEQ(readShared(new Shared<int>()), 10);
     arktest.assertEQ(residual(new Shared<string>()), 5);
     arktest.assertEQ(residual(new Counted()), 7);
     arktest.assertEQ(shared(new Shared<string>()), 35);

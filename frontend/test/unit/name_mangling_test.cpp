@@ -39,15 +39,6 @@ TEST_F(TestNameMangling, getterNameGen)
     EXPECT_EQ(mangledName, expectedResult);
 }
 
-TEST_F(TestNameMangling, partialNameGen)
-{
-    std::string mangledName =
-        NameMangler::CreateMangledNameByTypeAndName(NameMangler::LangFeatureType::PARTIAL, "MyPartialClass");
-    std::string expectedResult = "%%partial-MyPartialClass";
-
-    EXPECT_EQ(mangledName, expectedResult);
-}
-
 TEST_F(TestNameMangling, setterNameGen)
 {
     std::string mangledName = NameMangler::CreateMangledNameByTypeAndName(NameMangler::LangFeatureType::SET, "myProp");

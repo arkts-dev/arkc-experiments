@@ -129,7 +129,6 @@ public:
 
 private:
     static bool IsAtomicSubtypeOperand(Type const *type);
-    bool PreservesReadonlyAccess(Type const *target);
     NullishDomain GetNullishDomain(Type const *type);
     Type const *GetLegacyAwaitedOperand(Type const *operand);
     class CompoundTypeRelation;

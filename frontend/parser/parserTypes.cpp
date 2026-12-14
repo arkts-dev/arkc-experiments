@@ -557,20 +557,6 @@ ir::TypeNode *Parser::ParseTypeAnnotationNoPreferParam(TypeAnnotationParsingOpti
     return typeAnnotation;
 }
 
-bool Parser::ParseReadonlyInTypeAnnotation()
-{
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
-        Lexer()->NextToken();  // eat '<'
-        Lexer()->NextToken();  // eat 'identifier'
-        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_GREATER_THAN) {
-            Lexer()->NextToken();  // eat '>'
-            return true;
-        }
-    }
-
-    return false;
-}
-
 static bool IsReadonlyApplicableType(ir::TypeNode *typeNode)
 {
     return typeNode->IsTSArrayType() || typeNode->IsTuple() ||
@@ -597,11 +583,7 @@ ir::TypeNode *Parser::ParseTypeAnnotation(TypeAnnotationParsingOptions *options)
 
     if (hasReadonly) {
         if (!IsReadonlyApplicableType(typeAnnotation)) {
-            if (!ParseReadonlyInTypeAnnotation()) {
-                LogError(diagnostic::READONLY_ONLY_ON_ARRAY_OR_TUPLE);
-            } else {
-                LogError(diagnostic::READONLY_TYPE_EXPECTED);
-            }
+            LogError(diagnostic::READONLY_ONLY_ON_ARRAY_OR_TUPLE);
         }
         typeAnnotation->SetStart(startPos);
         typeAnnotation->AddModifiers(ir::ModifierFlags::READONLY_PARAMETER);

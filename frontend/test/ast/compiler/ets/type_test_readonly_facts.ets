@@ -13,27 +13,20 @@
  * limitations under the License.
  */
 
-class RefineReadonlyBase { field: int = 1; }
-class RefineReadonlyChild extends RefineReadonlyBase {}
-function write(value: Readonly<RefineReadonlyBase>): void {
-    if (value instanceof RefineReadonlyChild) { /* @@ readonly */value.field = 2; }
-}
-/* @@@ readonly Error Semantic error ESE4002: Cannot assign to a readonly field field */
-/* @@@ readonly Error Semantic error ESE0338: The 'Readonly' property cannot be reassigned. */
-function writeBound<T extends Readonly<RefineReadonlyBase>>(value: T): void {
-    if (value instanceof RefineReadonlyChild) { /* @@ bound */value.field = 2; }
-}
-/* @@@ bound Error Semantic error ESE4002: Cannot assign to a readonly field field */
-/* @@@ bound Error Semantic error ESE0338: The 'Readonly' property cannot be reassigned. */
+class Other {}
+type Numbers = readonly Array<int>;
 
-interface ReadonlyAlternative { field: int; }
-class MutableAlternative {
-    method(): int { return 1; }
+function write(value: Numbers | Other): void {
+    if (value instanceof Array) {
+        /* @@ readonly */value[0] = 2;
+    }
 }
-// A subclass may implement ReadonlyAlternative. The runtime can therefore
-// reach this branch using a value that was accessible only as readonly.
-function callThroughReadonlyAlternative(value: Readonly<ReadonlyAlternative> | MutableAlternative): int {
-    if (value instanceof MutableAlternative) { return /* @@ readonly_call */value.method(); }
-    return 0;
+
+function writeBound<T extends Numbers | Other>(value: T): void {
+    if (value instanceof Array) {
+        /* @@ bound */value[0] = 2;
+    }
 }
-/* @@@ readonly_call Error Semantic error ESE0027: Cannot call readonly type methods. */
+
+/* @@@ readonly Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
+/* @@@ bound Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */

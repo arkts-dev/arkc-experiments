@@ -26,7 +26,6 @@
 #include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
@@ -66,8 +65,8 @@ TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
         class Consumer<in T> {}
         type BaseAlias = Base;
         type DerivedAlias = Derived;
-        type ReadBase = Readonly<Base>;
-        type ReadDerived = Readonly<Derived>;
+        type ReadBase = readonly Base[];
+        type ReadDerived = readonly Derived[];
         type MaybeBase = Base | undefined;
         type MaybeDerived = Derived | undefined;
         type Literal = "yes";
@@ -115,8 +114,6 @@ TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
         type ErasedFunctionRestOne = FunctionR1<Any, Any, Any>;
         type NumericEnumAlias = NumericEnum;
         type StringEnumAlias = StringEnum;
-        type PartialBase = Partial<Base>;
-        type RequiredBase = Required<Base>;
         type GenericInvoke = FunctionN<Base>;
         type NumericChoices = Long | Double;
         type ConvertedUnion = Int | Boolean;
@@ -184,8 +181,6 @@ TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
                       "ErasedFunctionRestOne",
                       "NumericEnumAlias",
                       "StringEnumAlias",
-                      "PartialBase",
-                      "RequiredBase",
                       "GenericInvoke",
                       "Many",
                       "NumericChoices",
@@ -194,11 +189,10 @@ TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
         ASSERT_NE(type, nullptr) << name;
         types.push_back(type);
     }
-    types.push_back(checker->GetReadonlyType(FindTypeAlias(checker, "Fixed")));
+    types.push_back(checker->GetReadonlyCollectionType(FindTypeAlias(checker, "Fixed")));
     for (auto name : {"Invariant", "Bounded"}) {
         auto *parameter = FindClassType(checker->Binder(), name)->AsObjectType()->TypeArguments().front();
         types.push_back(parameter);
-        types.push_back(checker->GetReadonlyType(parameter));
         types.push_back(checker->GetNonNullishType(parameter));
     }
     auto *chained = FindClassType(checker->Binder(), "Chained")->AsObjectType()->TypeArguments().back();
@@ -546,32 +540,6 @@ TEST_F(GlobalObjectTypeTest, CallMatchRetainsSelectedGenericSource)
                           EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(match->applied->ReturnType(),
                                                                            Checker()->GlobalBuiltinStringType()));
                       });
-}
-
-TEST_F(GlobalObjectTypeTest, ReadonlyProjectionUsesCurrentBoundsAndPreservesAccess)
-{
-    InitializeChecker("readonly_bound_projection.ets",
-                      R"(class ProjectionBase { value: string = "value"; } class WritableAlternative {})");
-    auto *checker = Checker();
-    auto *base = FindClassType(checker->Binder(), "ProjectionBase");
-    auto *readonlyBase = checker->GetReadonlyType(base);
-    auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
-    auto *readonlyParameter = checker->GetReadonlyType(parameter);
-    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(readonlyParameter, readonlyBase));
-    parameter->SetConstraintType(base);
-    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(readonlyParameter, readonlyBase));
-    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(readonlyParameter, base));
-    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(
-        readonlyParameter, checker::CreateUnionType(checker, {base, checker->GlobalNullType()})));
-    auto *nullable = Allocator()->New<checker::TypeParameter>(checker->Types());
-    nullable->SetConstraintType(checker::CreateUnionType(checker, {base, checker->GlobalUndefinedType()}));
-    auto *readonlyNullable = checker->GetReadonlyType(nullable);
-    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(
-        readonlyNullable, checker::CreateUnionType(checker, {readonlyBase, checker->GlobalUndefinedType()})));
-    auto *safe = checker::CreateUnionType(checker, {readonlyBase, checker->GlobalUndefinedType()});
-    auto *mixed = checker::CreateUnionType(checker, {safe, FindClassType(checker->Binder(), "WritableAlternative")});
-    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(safe, mixed));
-    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(readonlyNullable, mixed));
 }
 
 TEST_F(GlobalObjectTypeTest, UnionCallsRetainEachCheckedGenericApplication)
@@ -1101,7 +1069,7 @@ TEST_F(GlobalObjectTypeTest, DifferenceDomainsSubtractGuaranteedMembershipOnly)
     EXPECT_FALSE(relation->IsDisjointFromUndefined(withoutNilOrParameter));
 }
 
-TEST_F(GlobalObjectTypeTest, DifferenceSubstitutesBothOperandsAndPreservesQualifiedInputs)
+TEST_F(GlobalObjectTypeTest, DifferenceSubstitutesBothOperandsAndPreservesErasure)
 {
     InitializeChecker("general_difference_substitution.ets", "");
     auto *checker = Checker();
@@ -1113,29 +1081,12 @@ TEST_F(GlobalObjectTypeTest, DifferenceSubstitutesBothOperandsAndPreservesQualif
     checker::Substitution substitution {{left, checker->GlobalAnyType()}, {right, checker->GlobalNullType()}};
     EXPECT_TRUE(checker->Relation()->IsIdenticalTo(difference->Substitute(checker->Relation(), &substitution),
                                                    checker->RemoveNullType(checker->GlobalAnyType())));
-    auto *readonly = checker->GetReadonlyType(difference);
-    ASSERT_TRUE(readonly->IsReadonlyType());
-    EXPECT_EQ(readonly->AsReadonlyType()->GetUnderlying(), difference);
     // An erased carrier cannot represent subtraction of arbitrary source sets.
     // It must cover the minuend; it must not discard another set's runtime class.
     checker::RuntimeTypeQuery runtime(checker->Types());
     auto *textMinusLiteral = checker::CreateDifferenceType(checker, checker->GlobalBuiltinStringType(),
                                                            checker->CreateStringLiteralType("excluded"));
     EXPECT_EQ(&runtime.Get(textMinusLiteral), &runtime.Get(checker->GlobalBuiltinStringType()));
-}
-
-TEST_F(GlobalObjectTypeTest, ReadonlyCompoundProjectionPreservesEmptyInputs)
-{
-    InitializeChecker("readonly_compound_empty.ets", "class ReadonlyDifferenceBase {}");
-    auto *checker = Checker();
-    auto *base = FindClassType(checker->Binder(), "ReadonlyDifferenceBase");
-    auto *difference = checker::CreateDifferenceType(checker, checker->GlobalAnyType(), base);
-    auto *empty = checker::CreateIntersectionType(checker, {difference, base});
-    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(empty, checker->GlobalNeverType()));
-    auto *qualified = checker->GetReadonlyType(empty);
-    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(qualified, checker->GlobalNeverType()));
-    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(qualified, checker->GetReadonlyType(checker->GlobalNeverType())));
-    EXPECT_TRUE(checker->Relation()->IsDisjointFromNullish(qualified));
 }
 
 TEST_F(GlobalObjectTypeTest, CyclicProjectedDifferenceRetainsPromisePayloadsInEitherQueryOrder)
@@ -1370,7 +1321,7 @@ TEST_F(GlobalObjectTypeTest, RuntimeTestCoverageIncludesNullishGuardsAndErasedAr
         type Matrix = Item[][];
         type FixedRow = FixedArray<Item>;
         type FixedMatrix = FixedArray<FixedArray<Item>>;
-        type ReadRow = Readonly<Item[]>;
+        type ReadRow = readonly Item[];
         type Maybe = Item | undefined | null;
         type Callback = () => Item;
     )");
@@ -1426,8 +1377,6 @@ TEST_F(GlobalObjectTypeTest, CommonNominalViewPreservesSharedArgumentsAndSourceM
         class First extends Keyed<string, Item> {}
         class Second extends Keyed<string, Other> {}
         class Bound<T extends Keyed<string, Item> | Keyed<string, Other>> {}
-        type ReadFirst = Readonly<First>;
-        type ReadSecond = Readonly<Second>;
         type NestedKey = Nested<Keyed<string, Item>>;
     )");
     auto *checker = Checker();
@@ -1441,13 +1390,6 @@ TEST_F(GlobalObjectTypeTest, CommonNominalViewPreservesSharedArgumentsAndSourceM
         relation->IsIdenticalTo(view->AsObjectType()->TypeArguments().front(), checker->GlobalBuiltinStringType()));
     for (auto *source : sources) {
         EXPECT_TRUE(relation->IsSubtypeOf(source, view));
-    }
-    sources = {FindTypeAlias(checker, "ReadFirst"), FindTypeAlias(checker, "ReadSecond")};
-    auto *readonly = checker::CreateCommonNominalSupertype(checker, Span<checker::Type *const>(sources), owner);
-    ASSERT_NE(readonly, nullptr);
-    EXPECT_TRUE(readonly->HasTypeFlag(checker::TypeFlag::READONLY));
-    for (auto *source : sources) {
-        EXPECT_TRUE(relation->IsSubtypeOf(source, readonly));
     }
     sources = {FindClassType(checker->Binder(), "Bound")->AsObjectType()->TypeArguments().front()};
     EXPECT_NE(checker::CreateCommonNominalSupertype(checker, Span<checker::Type *const>(sources), owner), nullptr);

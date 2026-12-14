@@ -212,13 +212,6 @@ void Checker::ResetForRecheck()
     pending.erase(std::remove_if(pending.begin(), pending.end(), [&](auto const &entry) {
         return invalidated(entry.source->GetDeclNode());
     }), pending.end());
-    for (auto it = types_.partialDeclarations_.begin(); it != types_.partialDeclarations_.end();) {
-        if (invalidated(it->first->GetDeclNode())) {
-            it = types_.partialDeclarations_.erase(it);
-        } else {
-            ++it;
-        }
-    }
     Queries().tupleInstantiationCacheMap_.clear();
     Queries().unionInstantiationCacheMap_.clear();
     Queries().intersectionInstantiationCacheMap_.clear();

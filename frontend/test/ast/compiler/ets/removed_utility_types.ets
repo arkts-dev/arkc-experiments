@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,13 +13,11 @@
  * limitations under the License.
  */
 
-function f<T>(x: Readonly<T>) {}
+class Item {}
+type Options = /* @@ partial */Partial<Item>;
+type Complete = /* @@ required */Required<Item>;
+type View = /* @@ readonly */Readonly<Item>;
 
-async function ff<T>(x:T) {
-    f(a(x))
-}
-
-function a<T>(x:T) : Readonly<T> { return x }
-
-/* @@? 16:26 Error Semantic error ESE124644: T in Readonly<T> must be a class or an interface type. */
-/* @@? 22:30 Error Semantic error ESE124644: T in Readonly<T> must be a class or an interface type. */
+/* @@@ partial Error Semantic error ESE0371: Cannot find type 'Partial'. */
+/* @@@ required Error Semantic error ESE0371: Cannot find type 'Required'. */
+/* @@@ readonly Error Semantic error ESE0371: Cannot find type 'Readonly'. */

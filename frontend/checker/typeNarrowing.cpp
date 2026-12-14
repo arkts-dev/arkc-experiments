@@ -151,15 +151,13 @@ static Type *NarrowValues(Checker *checker, Type *source, Filter filter)
     return checker->GetNormalizedType(CreateIntersectionType(checker, {source, cover}));
 }
 
-// LEGACY readonly qualification policy. Readonly access is encoded in source
-// types, so a runtime check on Readonly<Base> still needs to preserve readonly
-// access even when the tested class is Derived.
+// A runtime test can refine the array class but cannot grant write access.
 static bool HasReadonlyAccess(Type const *type, std::set<Type const *> &visited)
 {
     if (type == nullptr) {
         return true;
     }
-    if (type->HasTypeFlag(TypeFlag::READONLY) || type->IsReadonlyType()) {
+    if (type->HasTypeFlag(TypeFlag::READONLY)) {
         return true;
     }
     if (!visited.insert(type).second) {
@@ -213,7 +211,7 @@ Type *NarrowToTypeBound(Checker *checker, Type *source, Type *bound)
         }
         // A test constrains value membership. It cannot grant permissions
         // that this source value lost when it acquired its readonly view.
-        bound = checker->GetReadonlyType(bound);
+        bound = checker->GetReadonlyCollectionType(bound);
     }
     if (relation->IsSubtypeOf(bound, source)) {
         return bound;
@@ -241,7 +239,8 @@ static Type *NarrowByRuntimeCheck(Checker *checker, Type *source, Type *accepted
             matched.push_back(alternative);
         } else if (!relation->IsIntersectionSubtypeOf(alternative, accepted, never)) {
             visited.clear();
-            auto *tested = HasReadonlyAccess(alternative, visited) ? checker->GetReadonlyType(accepted) : accepted;
+            auto *tested =
+                HasReadonlyAccess(alternative, visited) ? checker->GetReadonlyCollectionType(accepted) : accepted;
             matched.push_back(checker->GetNormalizedType(CreateIntersectionType(checker, {alternative, tested})));
         }
     }
@@ -280,7 +279,7 @@ Type *NarrowByInstanceof(Checker *checker, Type *source, Type *target, bool diag
     // view. Executable flow retains the actual empty intersection instead.
     if (diagnostic && yes->IsNeverType()) {
         std::set<Type const *> visited;
-        yes = HasReadonlyAccess(source, visited) ? checker->GetReadonlyType(target) : target;
+        yes = HasReadonlyAccess(source, visited) ? checker->GetReadonlyCollectionType(target) : target;
     }
     return yes;
 }

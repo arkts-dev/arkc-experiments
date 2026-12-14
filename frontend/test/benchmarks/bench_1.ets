@@ -704,13 +704,14 @@ function test_basetype7() {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// partialTypeRuntime_2.ets
+// Optional fields
 // ---------------------------------------------------------------------------------------------------------------------
 
-class Class18 { fld: Number = 2; }
+class Class18Options { fld?: Number; }
+
 
 function test_18(): void {
-    let class1_partial: Partial<Class18> = {fld: 3};
+    let class1_partial: Class18Options = {fld: 3};
     arktest.assertEQ(class1_partial.fld, 3)
     class1_partial.fld = undefined;
     arktest.assertTrue(class1_partial.fld === undefined)
@@ -718,16 +719,18 @@ function test_18(): void {
 
 // -----------------------------------------------
 
+class Class28Options { fld?: Number; }
+
 class Class28 {
     fld: Number = 2;
-    foo(a0: Partial<Class28>) {
+    foo(a0: Class28Options) {
         a0.fld = undefined;
     }
 }
 
 function test_28(): void {
     let class2_original: Class28 = new Class28();
-    let class2_partial: Partial<Class28> = {fld: 3};
+    let class2_partial: Class28Options = {fld: 3};
     arktest.assertEQ(class2_partial.fld, 3)
     class2_original.foo(class2_partial);
     arktest.assertTrue(class2_partial.fld === undefined)
@@ -735,18 +738,22 @@ function test_28(): void {
 
 // -----------------------------------------------
 
+class Class38Options { mmeb?: Number; }
+
 class Class38 {
     mmeb: Number = 2;
-    foo(a0: Partial<Class58>){
+    foo(a0: Class58Options){
         a0.mmeb = undefined;
     }
 }
 
 class Class48 extends Class38 {}
 
+class Class58Options extends Class38Options {}
+
 class Class58 extends Class48 {
     mmeb: Number = 2;
-    foo(a0: Partial<Class38>){
+    foo(a0: Class38Options){
         a0.mmeb = undefined;
     }
 }
@@ -754,8 +761,8 @@ class Class58 extends Class48 {
 function test_38(): void {
     let class3_original: Class38 = new Class38();
     let class5_original: Class38 = new Class58();
-    let class3_partial: Partial<Class38> = {mmeb: 8};
-    let class5_partial: Partial<Class58> = {mmeb: 10};
+    let class3_partial: Class38Options = {mmeb: 8};
+    let class5_partial: Class58Options = {mmeb: 10};
     class3_original.foo(class5_partial);
     class5_original.foo(class3_partial);
     arktest.assertTrue(class3_partial.mmeb === undefined)
@@ -766,41 +773,47 @@ function test_38(): void {
 
 class Class68 {
     mmeb: Number = 2;
-    foo(a0: Partial<Class78>){
+    foo(a0: Class78Options){
         if(this.mmeb == 3){
             return;
         }
 
         this.bar(a0);
     }
-    bar(a0: Partial<Class78>){
+    bar(a0: Class78Options){
         this.mmeb = 3;
         this.foo(a0);
     }
 }
 
+class Class78Options { fld?: Number; }
+
 class Class78 { fld: Number = 6;}
 
 class Class88 {
-    baz(a0: Partial<Class78>){
+    baz(a0: Class78Options){
         a0.fld = undefined;
     }
 }
 
 function test_48(): void {
-    let class7_partial: Partial<Class78> = {fld: 8};
+    let class7_partial: Class78Options = {fld: 8};
     let class6_original: Class68 = new Class68();
     class6_original.foo(class7_partial);
 }
 
 // -----------------------------------------------
 
+class Class98Options { fld?: Number; }
+
 class Class98 { fld: Number = 8; }
+
+class Class108Options extends Class98Options { memb?: Number; }
 
 class Class108 extends Class98 { memb: Number = 9; }
 
 function test_58(): void {
-    let class10_partial: Partial<Class108> = {memb: 7, fld: 5};
+    let class10_partial: Class108Options = {memb: 7, fld: 5};
 
     arktest.assertEQ(class10_partial.memb, 7)
     arktest.assertEQ(class10_partial.fld, 5)
@@ -1334,7 +1347,7 @@ function main(): void {
     test_basetype7();
 
     // -----------------------------------------------------------------------------------------------------------------
-    // partialTypeRuntime_2.ets
+    // Optional fields
     // -----------------------------------------------------------------------------------------------------------------
 
     test_18();

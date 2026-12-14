@@ -72,8 +72,6 @@ unsigned GetExplicitNullishMembers(GlobalTypeContext const &types, Type const *t
         unsigned result = 0U;
         if (value->IsTypeAliasType())
             result = self(self, value->AsTypeAliasType()->GetTargetType());
-        else if (value->IsReadonlyType())
-            result = self(self, value->AsReadonlyType()->GetUnderlying());
         else if (value->IsUnionType() || value->IsIntersectionType()) {
             bool meet = value->IsIntersectionType();
             result = meet ? 3U : 0U;
@@ -337,7 +335,7 @@ private:
     // These are borrowed constructor terms, never allocated semantic Type nodes
     // or relation context flags. A projected binder must survive distribution of
     // Awaited over a union even when no materialized AwaitedType child exists.
-    enum class Projection { TYPE, LEGACY_AWAITED, READONLY_BOUND };
+    enum class Projection { TYPE, LEGACY_AWAITED };
     struct AtomTerm {
         Type const *type;
         Projection projection;
@@ -368,45 +366,6 @@ private:
             return InternAtom({operand, Projection::LEGACY_AWAITED});
         }();
         awaiting_.erase(operand);
-        return result;
-    }
-    // Borrowed qualified upper bounds keep readonly access attached to every
-    // alternative. Stripping the qualifier only for an entire safe target made
-    // subtype proofs nontransitive when a mutable union alternative was added.
-    // These terms are proof witnesses, never semantic Type allocations or new
-    // identity rules for materialized readonly nominal/utility views.
-    Formula BuildReadonly(Type const *type)
-    {
-        if (type == nullptr) {
-            relation_.PreventCaching();
-            return InternAtom({type, Projection::READONLY_BOUND});
-        }
-        if (!qualifying_.insert(type).second) {
-            relation_.PreventCaching();
-            return InternAtom({type, Projection::READONLY_BOUND});
-        }
-        auto result = [&]() -> Formula {
-            if (type->IsTypeAliasType())
-                return BuildReadonly(type->AsTypeAliasType()->GetTargetType());
-            if (type->IsDifferenceType()) {
-                auto *difference = type->AsDifferenceType();
-                // This supplies only a readonly upper-bound witness. Qualification
-                // is not injective, so do not subtract qualified RHS images.
-                return Filter(BuildReadonly(difference->Minuend()),
-                              GetExplicitNullishMembers(relation_.checker_->Types(), difference->Subtrahend()));
-            }
-            if (type->IsUnionType() || type->IsIntersectionType()) {
-                bool intersection = type->IsIntersectionType();
-                auto const &parts = intersection ? type->AsIntersectionType()->ConstituentTypes()
-                                                 : type->AsUnionType()->ConstituentTypes();
-                return BuildJunction(parts, intersection, [this](auto *part) { return BuildReadonly(part); });
-            }
-            if (type->HasTypeFlag(TypeFlag::READONLY) ||
-                (!type->IsTypeParameter() && !type->IsObjectType() && !type->IsArrayType() && !type->IsTupleType()))
-                return Build(type);
-            return InternAtom({type, Projection::READONLY_BOUND});
-        }();
-        qualifying_.erase(type);
         return result;
     }
     // An atomic constraint either implies membership in another atom or
@@ -680,14 +639,6 @@ private:
                 auto bound = Build(type->IsTypeParameter() ? type->AsTypeParameter()->GetConstraintType()
                                                            : type->AsWildcardType()->GetUnderlying());
                 theory = diagram_.And(theory, Implies(diagram_.Atom(i), bound));
-            } else if (term.projection == Projection::READONLY_BOUND) {
-                if (type != nullptr && type->IsTypeParameter()) {
-                    auto bound = BuildReadonly(type->AsTypeParameter()->GetConstraintType());
-                    theory = diagram_.And(theory, Implies(diagram_.Atom(i), bound));
-                }
-            } else if (type != nullptr && type->IsReadonlyType()) {
-                auto bound = BuildReadonly(type->AsReadonlyType()->GetUnderlying());
-                theory = diagram_.And(theory, Implies(diagram_.Atom(i), bound));
             } else if (type != nullptr && type->IsAwaitedType()) {
                 auto bound = BuildAwaitedUpperBound(type->AsAwaitedType()->GetUnderlying(), 0U);
                 theory = diagram_.And(theory, Implies(diagram_.Atom(i), bound));
@@ -743,16 +694,8 @@ private:
                                          super.type->AsReturnTypeUtilityType()->GetUnderlying());
         }
         if (judgment == Judgment::SUBTYPE && sub.projection != Projection::LEGACY_AWAITED &&
-            (sub.type->IsTypeParameter() || sub.type->IsReturnTypeUtilityType()) && !super.type->IsReadonlyType()) {
+            (sub.type->IsTypeParameter() || sub.type->IsReturnTypeUtilityType())) {
             return false;
-        }
-        if (sub.projection == Projection::READONLY_BOUND) {
-            if (super.projection == Projection::READONLY_BOUND)
-                return relation_.IsSubtypeOf(sub.type, super.type);
-            if (super.projection != Projection::TYPE || !relation_.PreservesReadonlyAccess(super.type))
-                return false;
-            return relation_.IsSubtypeOf(
-                sub.type, super.type->IsReadonlyType() ? super.type->AsReadonlyType()->GetUnderlying() : super.type);
         }
         // LEGACY declared Awaited covariance remains here. General PromiseLike
         // resolution needs a different contract, including Promise construction.
@@ -766,7 +709,6 @@ private:
     std::unordered_set<Type const *> active_;
     std::unordered_set<Type const *> projecting_;
     std::unordered_set<Type const *> awaiting_;
-    std::unordered_set<Type const *> qualifying_;
     std::optional<Constraints> constraints_;
 };
 
@@ -928,7 +870,7 @@ Type const *TypeRelation::FindEquivalentType(Type const *type)
 {
     checker_->Types().CheckType(type);
     if (!type->IsUnionType() && !type->IsIntersectionType() && !type->IsDifferenceType() && !type->IsAwaitedType() &&
-        !type->IsReadonlyType() && !type->IsTypeParameter() && !type->IsWildcardType() &&
+        !type->IsTypeParameter() && !type->IsWildcardType() &&
         !type->IsReturnTypeUtilityType())
         return type;
     if (auto it = reducedTypes_.find(type); it != reducedTypes_.end())
@@ -959,12 +901,6 @@ Type const *TypeRelation::FindEquivalentType(Type const *type)
             // rediscover that a published ordinary bound is not empty.
             return FindEquivalentType(bound)->IsNeverType() ? checker_->GlobalNeverType() : type;
         }
-        // Every projection preserves the empty input. Keep qualified compound
-        // operands symbolic; distributing readonly over meet/subtraction is not
-        // an identity law for a non-injective access projection.
-        if (type->IsReadonlyType() &&
-            CheckCompoundIdentity(type->AsReadonlyType()->GetUnderlying(), checker_->GlobalNeverType()))
-            return checker_->GlobalNeverType();
         if (type->IsUnionType()) {
             auto members = GetUnionMembers(type->AsUnionType());
             if (members.empty())

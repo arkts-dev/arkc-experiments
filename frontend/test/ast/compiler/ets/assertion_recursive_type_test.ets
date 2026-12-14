@@ -15,8 +15,8 @@
 
 class AssertionReadonlyElement { value: int = 1; }
 type RecursiveValueTest = FixedArray<RecursiveValueTest> | ValueArray<int>;
-type RecursiveReadonlyTest = FixedArray<RecursiveReadonlyTest> | Readonly<AssertionReadonlyElement>;
+type RecursiveReadonlyTest = FixedArray<RecursiveReadonlyTest> | AssertionReadonlyElement;
 function testValue(value: Object): boolean { return value instanceof /* @@ value */RecursiveValueTest; }
 function testReadonly(value: Object): boolean { return value instanceof /* @@ readonly */RecursiveReadonlyTest; }
 /* @@@ value Error Semantic error ESE18871: Cannot check for an instance of erased type 'FixedArray<RecursiveValueTest>|ValueArray<Int>'. */
-/* @@@ readonly Error Semantic error ESE18871: Cannot check for an instance of erased type 'FixedArray<RecursiveReadonlyTest>|Readonly<AssertionReadonlyElement>'. */
+/* @@@ readonly Error Semantic error ESE18871: Cannot check for an instance of erased type 'FixedArray<RecursiveReadonlyTest>|AssertionReadonlyElement'. */

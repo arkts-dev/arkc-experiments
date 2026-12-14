@@ -56,9 +56,9 @@ function nonNullBound<T extends RefineBoth | undefined>(value: T): int {
     if (value != undefined) { return value.second(); }
     return 0;
 }
-class ReadOnlyBranch { value: int = 1; }
+class ReadOnlyBranch { readonly value: int = 1; }
 class MutableBranch { value: int = 2; }
-function updateMatchingBranch(value: Readonly<ReadOnlyBranch> | MutableBranch): int {
+function updateMatchingBranch(value: ReadOnlyBranch | MutableBranch): int {
     if (value instanceof MutableBranch) {
         value.value = 3;
         return value.value;

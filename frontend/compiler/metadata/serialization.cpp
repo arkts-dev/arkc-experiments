@@ -213,37 +213,19 @@ Offset<> MetadataSerializationPhase::BuildUnionType(FlatBufferBuilder &builder, 
 
 Offset<> MetadataSerializationPhase::BuildRefType(FlatBufferBuilder &builder, const checker::ObjectType *type)
 {
-    auto *projection = type->GetUtilityProjection();
-    auto *origin = projection == nullptr ? type : projection->source;
-    auto *declaration = origin->GetDeclNode();
-    if (origin->IsPartial())
-        declaration = origin->PartialSourceDeclaration();
-    // Non-class type references remain outside this metadata format's supported
-    // declaration surface. Utilities are encoded as operations on a source
-    // declaration, never by interpreting the generated carrier's name.
+    auto *declaration = type->GetDeclNode();
     ES2PANDA_ASSERT(declaration->IsClassDefinition());
-    std::vector<int8_t> utilities;
-    bool partial = type->IsPartial();
-    bool required = projection != nullptr && projection->removeNullish;
-    bool optional = projection == nullptr ? partial : projection->optional;
-    if (required && (!partial || optional))
-        utilities.push_back(Metadata::UtilityKind_Required);
-    if (partial)
-        utilities.push_back(Metadata::UtilityKind_Partial);
-    if (required && partial && !optional)
-        utilities.push_back(Metadata::UtilityKind_Required);
-    if (type->HasTypeFlag(checker::TypeFlag::READONLY))
-        utilities.push_back(Metadata::UtilityKind_Readonly);
     std::vector<uint8_t> argumentKinds;
     std::vector<Offset<>> arguments;
-    for (auto *argument : origin->TypeArguments()) {
+    for (auto *argument : type->TypeArguments()) {
         auto [kind, value] = BuildType(builder, argument);
         argumentKinds.push_back(kind);
         arguments.push_back(value);
     }
     return Metadata::CreateTypeRef(
                builder, builder.CreateSharedString(std::string(declaration->AsClassDefinition()->InternalName())),
-               builder.CreateVector(argumentKinds), builder.CreateVector(arguments), builder.CreateVector(utilities))
+               builder.CreateVector(argumentKinds), builder.CreateVector(arguments),
+               type->IsResizableArrayType() && type->HasTypeFlag(checker::TypeFlag::READONLY))
         .Union();
 }
 
@@ -321,7 +303,7 @@ std::vector<uint8_t> MetadataSerializationPhase::GetMetadataBytes(
                                            0,  // properties
                                            0   // variables
     );
-    builder.Finish(root);
+    Metadata::FinishRootBuffer(builder, root);
     const auto buf = builder.GetBufferSpan();
     return {buf.begin(), buf.end()};
 }
@@ -331,12 +313,6 @@ void MetadataSerializationPhase::ProcessStatement(FlatBufferBuilder &builder, co
                                                   std::vector<Offset<Metadata::AnnotationDecl>> &annotations,
                                                   std::vector<Offset<Metadata::EnumDecl>> &enums)
 {
-    // Utility references retain their source and operation order. The consumer
-    // constructs the ordinary checked carrier from that source declaration;
-    // serializing its generated AST again would create a second declaration.
-    if (stmt.IsClassDeclaration() && stmt.AsClassDeclaration()->Definition()->PartialSource() != nullptr) {
-        return;
-    }
     if (stmt.IsClassDeclaration() && stmt.AsClassDeclaration()->Definition()->IsGlobal()) {
         classes.emplace_back(BuildClassDecl(builder, stmt.AsClassDeclaration()->Definition()));
         return;

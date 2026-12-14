@@ -18,28 +18,10 @@ class A {
     b: string = 'a'
 }
 
-type MyPartial = Partial<A>
-class C extends MyPartial { }
-
-type MyReadonly = Readonly<A>
-class D extends MyReadonly { }
-
-type MyRequired = Required<A>
-class E extends MyRequired { }
-
 type MyReturnType = ReturnType<Function>
 class H extends MyReturnType { }
 
-class B2 extends Partial<A> { }
-class C2 extends Readonly<A> { }
-class D2 extends Required<A> { }
 class G1 extends ReturnType<Function> { }
 
-/* @@? 22:17 Error Semantic error ESE0176: The super type of 'C' class is not extensible. */
-/* @@? 25:17 Error Semantic error ESE0176: The super type of 'D' class is not extensible. */
-/* @@? 28:17 Error Semantic error ESE0176: The super type of 'E' class is not extensible. */
-/* @@? 31:17 Error Semantic error ESE0176: The super type of 'H' class is not extensible. */
-/* @@? 33:18 Error Semantic error ESE0176: The super type of 'B2' class is not extensible. */
-/* @@? 34:18 Error Semantic error ESE0176: The super type of 'C2' class is not extensible. */
-/* @@? 35:18 Error Semantic error ESE0176: The super type of 'D2' class is not extensible. */
-/* @@? 36:18 Error Semantic error ESE0176: The super type of 'G1' class is not extensible. */
+/* @@? 22:17 Error Semantic error ESE0176: The super type of 'H' class is not extensible. */
+/* @@? 24:18 Error Semantic error ESE0176: The super type of 'G1' class is not extensible. */

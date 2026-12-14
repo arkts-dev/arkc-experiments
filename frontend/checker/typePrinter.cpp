@@ -91,10 +91,6 @@ void TypePrinter::PrintImpl(Type const *type, std::stringstream &ss)
             PrintDifferenceType(type->AsDifferenceType(), ss);
             return;
         }
-        if (type->IsObjectType() && type->AsObjectType()->GetUtilityProjection() != nullptr) {
-            PrintObjectType(type->AsObjectType(), ss);
-            return;
-        }
         if (type->IsResizableArrayType()) {
             PrintResizableArrayType(type->AsResizableArrayType(), ss);
             return;
@@ -112,10 +108,6 @@ void TypePrinter::PrintImpl(Type const *type, std::stringstream &ss)
         }
         if (type->IsObjectType()) {
             PrintObjectType(type->AsObjectType(), ss);
-            return;
-        }
-        if (type->IsReadonlyType()) {
-            PrintReadonlyType(type->AsReadonlyType(), ss);
             return;
         }
         if (type->IsReturnTypeUtilityType()) {
@@ -279,56 +271,20 @@ void TypePrinter::PrintDifferenceType(DifferenceType const *type, std::stringstr
 
 void TypePrinter::PrintObjectType(ObjectType const *type, std::stringstream &ss)
 {
-    bool readonly = type->HasTypeFlag(TypeFlag::READONLY);
-    if (readonly) {
-        ss << "Readonly<";
+    ss << type->Name();
+    if (type->TypeArguments().empty()) {
+        return;
     }
-    if (auto *projection = type->GetUtilityProjection(); projection != nullptr) {
-        if (type->IsPartial() && projection->optional && projection->removeNullish) {
-            ss << "Partial<Required<";
-            PrintImpl(projection->source, ss);
-            ss << ">>";
-        } else {
-            if (projection->removeNullish)
-                ss << "Required<";
-            if (type->IsPartial())
-                ss << "Partial<";
-            PrintImpl(projection->source, ss);
-            if (type->IsPartial())
-                ss << ">";
-            if (projection->removeNullish)
-                ss << ">";
+    ss << "<";
+    for (auto argument = type->TypeArguments().begin(); argument != type->TypeArguments().end(); ++argument) {
+        if (argument != type->TypeArguments().begin()) {
+            ss << ",";
         }
-    } else {
-        if (type->IsPartial()) {
-            ss << "Partial<";
-            auto *source = type->PartialSourceDeclaration();
-            ss << (source->IsClassDefinition() ? source->AsClassDefinition()->Ident()->Name()
-                                               : source->AsTSInterfaceDeclaration()->Id()->Name());
-        } else {
-            ss << type->Name();
-        }
-        if (!type->TypeArguments().empty()) {
-            ss << "<";
-            for (auto argument = type->TypeArguments().begin(); argument != type->TypeArguments().end(); ++argument) {
-                if (argument != type->TypeArguments().begin())
-                    ss << ",";
-                PrintImpl(*argument, ss);
-            }
-            ss << ">";
-        }
-        if (type->IsPartial())
-            ss << ">";
+        PrintImpl(*argument, ss);
     }
-    if (readonly)
-        ss << ">";
-}
-void TypePrinter::PrintReadonlyType(ReadonlyType const *type, std::stringstream &ss)
-{
-    ss << "Readonly<";
-    PrintImpl(type->GetUnderlying(), ss);
     ss << ">";
 }
+
 void TypePrinter::PrintResizableArrayType(ResizableArrayType const *type, std::stringstream &ss)
 {
     if (type->ElementType() != nullptr) {
@@ -348,15 +304,11 @@ void TypePrinter::PrintReturnTypeUtilityType(ReturnTypeUtilityType const *type, 
 }
 void TypePrinter::PrintStringType(StringType const *type, std::stringstream &ss)
 {
-    if (type->HasTypeFlag(TypeFlag::READONLY))
-        ss << "Readonly<";
     if (type->IsStringLiteralType() && !type->GetValue().Is(ERROR_LITERAL)) {
         ss << "\"" << type->GetValue() << "\"";
     } else {
         ss << lexer::TokenToString(lexer::TokenType::KEYW_STRING);
     }
-    if (type->HasTypeFlag(TypeFlag::READONLY))
-        ss << ">";
 }
 void TypePrinter::PrintTupleType(TupleType const *type, std::stringstream &ss)
 {

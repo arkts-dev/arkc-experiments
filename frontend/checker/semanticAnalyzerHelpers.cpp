@@ -276,13 +276,8 @@ static bool HasSourceSpelling(Checker *checker, Type const *result)
         }
         if (type->IsObjectType()) {
             auto *object = type->AsObjectType();
-            if (auto *projection = object->GetUtilityProjection(); projection != nullptr) {
-                visit(projection->source);
-            } else {
-                auto const &arguments = object->TypeArguments();
-                work.insert(work.end(), arguments.begin(), arguments.end());
-            }
-            continue;
+            auto const &arguments = object->TypeArguments();
+            work.insert(work.end(), arguments.begin(), arguments.end());
         }
         if (type->IsIntersectionType() || type->IsDifferenceType()) {
             auto *normalized = checker->GetNormalizedType(type);

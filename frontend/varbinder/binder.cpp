@@ -100,8 +100,7 @@ bool Binder::IsSpecialName(const util::StringView &name)
                                              compiler::Signatures::UNDEFINED, compiler::Signatures::NULL_LITERAL};
 
     constexpr std::array UTILITY_TYPES = {
-        compiler::Signatures::READONLY_TYPE_NAME,    compiler::Signatures::PARTIAL_TYPE_NAME,
-        compiler::Signatures::REQUIRED_TYPE_NAME,    compiler::Signatures::FIXED_ARRAY_TYPE_NAME,
+        compiler::Signatures::FIXED_ARRAY_TYPE_NAME,
         compiler::Signatures::VALUE_ARRAY_TYPE_NAME, compiler::Signatures::AWAITED_TYPE_NAME,
         compiler::Signatures::RETURN_TYPE_TYPE_NAME};
 

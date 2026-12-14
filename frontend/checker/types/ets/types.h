@@ -35,7 +35,6 @@
 #include "neverType.h"
 #include "nullishTypes.h"
 #include "objectType.h"
-#include "readonlyType.h"
 #include "shortType.h"
 #include "stringType.h"
 #include "typeAliasType.h"

@@ -27,15 +27,6 @@
 namespace ark::es2panda::checker {
 class Checker;
 
-// The source of a utility projection is semantic, while baseType_ always
-// stays within the runtime declaration. Effects are applied in this order:
-// remove nullish values, then add optionality. Readonly is the type qualifier.
-struct UtilityProjection final {
-    ObjectType *const source;
-    bool const removeNullish;
-    bool const optional;
-};
-
 class ObjectType : public Type {
 public:
     using PropertyMap = ArenaUnorderedMap<util::StringView, EPtr<varbinder::LocalVariable>>;
@@ -46,32 +37,11 @@ public:
         return (headerState_ & ObjectFlags::RESOLVED_HEADER) == static_cast<uint64_t>(ObjectFlags::RESOLVED_HEADER);
     }
 
-    bool IsRequired() const
-    {
-        return projection_ != nullptr && projection_->removeNullish && !projection_->optional;
-    }
-
-    UtilityProjection const *GetUtilityProjection() const
-    {
-        return projection_;
-    }
-
-    ir::AstNode *PartialSourceDeclaration() const
-    {
-        if (declNode_ == nullptr) {
-            return nullptr;
-        }
-        return declNode_->IsClassDefinition()          ? declNode_->AsClassDefinition()->PartialSource()
-               : declNode_->IsTSInterfaceDeclaration() ? declNode_->AsTSInterfaceDeclaration()->PartialSource()
-                                                       : nullptr;
-    }
-
     explicit ObjectType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
                         util::StringView internalName, ir::AstNode *declNode, ObjectFlags flags,
-                        UtilityProjection const *projection = nullptr, bool readonly = false,
                         TypeFlag variant = TypeFlag::NONE, ObjectType *base = nullptr)
         : Type(types, static_cast<TypeFlag>(TypeFlag::OBJECT | variant |
-                                            ((readonly || (flags & ObjectFlags::BUILTIN_READONLY_ARRAY) != 0)
+                                            ((flags & ObjectFlags::BUILTIN_READONLY_ARRAY) != 0
                                                  ? TypeFlag::READONLY
                                                  : TypeFlag::NONE))),
           allocator_(allocator),
@@ -83,7 +53,6 @@ public:
           reExportAlias_(nullptr),
           flags_(static_cast<ObjectFlags>(flags & ~ObjectFlags::RESOLVED_HEADER)),
           headerState_(static_cast<ObjectFlags>(flags & ObjectFlags::RESOLVED_HEADER)),
-          projection_(projection),
           typeArguments_(allocator->Adapter()),
           baseType_(base)
     {
@@ -291,13 +260,6 @@ public:
         return !typeArguments_.empty();
     }
 
-    [[nodiscard]] bool IsPartial() const noexcept
-    {
-        return declNode_ != nullptr &&
-               ((declNode_->IsClassDefinition() && declNode_->AsClassDefinition()->PartialSource() != nullptr) ||
-                (declNode_->IsTSInterfaceDeclaration() &&
-                 declNode_->AsTSInterfaceDeclaration()->PartialSource() != nullptr));
-    }
     std::vector<const varbinder::LocalVariable *> ForeignProperties(Checker *checker) const;
     varbinder::LocalVariable *GetProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
     std::vector<varbinder::LocalVariable *> GetAllProperties(Checker *checker) const;
@@ -383,6 +345,8 @@ private:
                                                    PropertySearchFlags methodFlags,
                                                    PropertySearchFlags declFlags) const;
 
+    ObjectType *ApplyTypeArguments(TypeRelation *relation, std::vector<Type *> &&arguments,
+                                   Substitution const &substitution, bool readonlyArray);
     void InitializeApplication(TypeRelation *const relation, ObjectType *const copiedType,
                                std::vector<Type *> &&newTypeArgs);
     bool SubstituteTypeArgs(TypeRelation *relation, std::vector<Type *> &newTypeArgs, const Substitution *substitution);
@@ -397,7 +361,6 @@ private:
     mutable EPtr<ArenaMap<util::StringView, util::StringView>> reExportAlias_;
     ObjectFlags const flags_;
     ObjectFlags headerState_;
-    UtilityProjection const *const projection_;
     ArenaVector<Type *> typeArguments_;
     EPtr<ObjectType> superType_ {};
     EPtr<ObjectType> enclosingType_ {};

@@ -677,10 +677,6 @@ static void CheckObjectExprProps(Checker *checker, const ir::ObjectExpression *e
                               {propName, ownerType, objType}, expr->Start());
         }
     }
-
-    if (objType->IsRequired()) {
-        checker->ValidateObjectLiteralForRequiredType(objType, expr);
-    }
 }
 
 }  // namespace ark::es2panda::checker

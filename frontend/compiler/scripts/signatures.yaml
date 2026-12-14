@@ -98,10 +98,6 @@ defines:
     ref: NOVALUE_ASSEMBLY_TYPE
   - name: 'std.core.Null'
     ref: NULL_ASSEMBLY_TYPE
-  - name: 'Readonly'
-    ref: READONLY_TYPE_NAME
-  - name: 'Partial'
-    ref: PARTIAL_TYPE_NAME
   - name: 'Awaited'
     ref: AWAITED_TYPE_NAME
   - name: 'ReturnType'
@@ -110,8 +106,6 @@ defines:
     ref: FIXED_ARRAY_TYPE_NAME
   - name: 'ValueArray'
     ref: VALUE_ARRAY_TYPE_NAME
-  - name: 'Required'
-    ref: REQUIRED_TYPE_NAME
   - name: 'Array'
     ref: ARRAY
   - name: 'Any'

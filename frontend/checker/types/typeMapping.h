@@ -43,7 +43,6 @@
     _(TypeFlag::TYPE_PARAMETER, TypeParameter)                  \
     _(TypeFlag::INTERSECTION, IntersectionType)                 \
     _(TypeFlag::DIFFERENCE, DifferenceType)                     \
-    _(TypeFlag::READONLY_TYPE, ReadonlyType)                    \
     _(TypeFlag::AWAITED, AwaitedType)                           \
     _(TypeFlag::RETURN_TYPE_UTILITY, ReturnTypeUtilityType)     \
     _(TypeFlag::NUMERIC_ENUM, NumericEnumType)                  \

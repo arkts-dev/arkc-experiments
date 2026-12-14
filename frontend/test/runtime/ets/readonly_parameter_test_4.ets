@@ -15,7 +15,7 @@
 
 function foo1 (tuple1: [number, string, boolean], arr1: number[]) {
     let arr2 = arr1 as readonly number[]
-    let arr3 = arr1 as Readonly<number[]>
+    let arr3 = arr1 as readonly number[]
     
     let tuple2 = tuple1 as readonly [number, string, boolean]
 }
@@ -23,7 +23,7 @@ function foo1 (tuple1: [number, string, boolean], arr1: number[]) {
 function main() : void {
     let arr1 : int[] = [1, 2]
     let arr2 = arr1 as readonly int[]
-    let arr3 = arr1 as Readonly<int[]>
+    let arr3 = arr1 as readonly int[]
     
     let tuple1 : [boolean, int] = [true, 2]
     let tuple2 = tuple1 as readonly [boolean, int]

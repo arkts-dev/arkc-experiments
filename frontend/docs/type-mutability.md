@@ -54,7 +54,7 @@ Sources: [ObjectType fields and guards](../checker/types/ets/objectType.h), [int
 
 Sources: [parameter representation](../checker/types/ets/typeParameter.h), [bound/default setup](../checker/ets/object.cpp), [call-local renaming](../checker/ets/function.cpp), [lambda binder construction](../compiler/lowering/ets/lambdaLowering.cpp).
 
-These fields cannot be made const by substituting placeholder bounds or copying a mutable parameter. That would change judgments. Moving their completion slots outside the type or introducing a separate construction representation requires a further ownership change. The current Partial and object-literal construction barriers postpone obligations until ordinary checking publishes these bounds; the relation does not assume that an unpublished bound satisfies a constraint.
+These fields cannot be made const by substituting placeholder bounds or copying a mutable parameter. That would change judgments. Moving their completion slots outside the type or introducing a separate construction representation requires a further ownership change. The object-literal construction barriers postpone obligations until ordinary checking publishes these bounds; the relation does not assume that an unpublished bound satisfies a constraint.
 
 ### TypeAliasType: four fields
 
@@ -93,7 +93,6 @@ The following table records **own writable fields only**. Every descendant also 
 | `NullType` | `Type` | None |
 | `NumericEnumType` | `EnumType` | None |
 | `ObjectType` | `Type` | `interfaces_`, `reExports_`, `reExportAlias_`, `headerState_`, `typeArguments_`, `superType_`, `enclosingType_` |
-| `ReadonlyType` | `Type` | None |
 | `ResizableArrayType` | `ObjectType` | None |
 | `ReturnTypeUtilityType` | `Type` | None |
 | `ShortType` | `Type` | None |

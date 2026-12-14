@@ -124,118 +124,6 @@ TEST_F(NameManglingAsmTest, classGetterNameGen)
     CheckUsingFunctionInstanceTable(input, expectedGeneratedName);
 }
 
-TEST_F(NameManglingAsmTest, partialClassNameGen)
-{
-    std::string_view input = R"(
-        class TestClass {
-            maybeNullMember: string | undefined = undefined;
-        }
-
-        function testFunc(a0: Partial<TestClass>) {
-            if (a0.maybeNullMember != undefined) {
-                console.log("the member is: " + a0.maybeNullMember)
-            } else {
-                console.log("all of the members on the argument are null")
-            }
-        }
-
-        let a: Partial<TestClass> = {}
-
-        testFunc(a)
-    )";
-
-    std::string_view expectedGeneratedName = "dummy.%%partial-TestClass";
-    CheckUsingRecordTable(input, expectedGeneratedName);
-}
-
-TEST_F(NameManglingAsmTest, partialClassFromNamespaceNameGen)
-{
-    std::string_view input = R"(
-        namespace TestNamespace {
-          export class ClassInNamespace {
-            className: String | undefined = undefined;
-          }
-        }
-
-        function exampleFunc(a0: Partial<TestNamespace.ClassInNamespace>) {
-          if (a0.className != undefined) {
-            console.log("className is: " + a0.className)
-          }
-        }
-
-        let testVar: Partial<TestNamespace.ClassInNamespace> = {
-            className: "ClassInNamespace"
-        }
-
-        exampleFunc(testVar);
-    )";
-
-    std::string_view expectedGeneratedName = "dummy.TestNamespace.%%partial-ClassInNamespace";
-    CheckUsingRecordTable(input, expectedGeneratedName);
-}
-
-TEST_F(NameManglingAsmTest, partialInterfaceNameGen)
-{
-    std::string_view input = R"(
-        interface Book {
-            title: String;
-            description: String;
-        }
-
-        function exampleFunc(a0: Partial<Book>) {
-            if (a0.title != undefined) {
-                console.log("The title is: " + a0.title);
-            }
-
-            if (a0.description != undefined) {
-                console.log("The description is: " + a0.description);
-            }
-        }
-
-        let myBook: Partial<Book> = {
-            title: "The title",
-            description: "Some kind of a description"
-        }
-
-        exampleFunc(myBook);
-    )";
-
-    std::string_view expectedGeneratedName = "dummy.%%partial-Book";
-    CheckUsingRecordTable(input, expectedGeneratedName);
-}
-
-TEST_F(NameManglingAsmTest, partialInterfaceFromNamespaceNameGen)
-{
-    std::string_view input = R"(
-        namespace TestNamespace {
-          export interface TestInterface {
-            title: String
-            description: String
-          }
-        }
-
-        function exampleFunc(a0: Partial<TestNamespace.TestInterface>) {
-          if (a0.title != undefined) {
-            console.log("title is: " + a0.title)
-          }
-
-          if (a0.description != undefined) {
-            console.log("description is: " + a0.description)
-          }
-        }
-
-        let testVar: Partial<TestNamespace.TestInterface> = {
-            title: "The title",
-            description: "Some kind of a description"
-        }
-
-        exampleFunc(testVar);
-    )";
-
-    std::string_view expectedGeneratedName = "dummy.TestNamespace.%%partial-TestInterface";
-    CheckUsingRecordTable(input, expectedGeneratedName);
-}
-
 TEST_F(NameManglingAsmTest, propertyNameGen)
 {
     std::string_view input = R"(
@@ -370,4 +258,18 @@ TEST_F(NameManglingAsmTest, unionPropertiesReferenceRealDeclarations)
     ASSERT_NE(caller, program_->functionStaticTable.end());
     EXPECT_TRUE(ReferencesMember(caller->second, "dummy.TestClassA.prop"));
     EXPECT_TRUE(ReferencesMember(caller->second, "dummy.TestClassB.prop"));
+}
+
+
+TEST_F(NameManglingAsmTest, ExportedDeclarationsEmitOrdinaryRecords)
+{
+    SetCurrentProgram(R"(
+        export class ExportedClass {}
+        export interface ExportedInterface { read(): int; }
+        export function make(): ExportedInterface { return {read: () => 1}; }
+    )");
+    ASSERT_NE(GetRecord("dummy.ExportedClass", program_), nullptr);
+    ASSERT_NE(GetRecord("dummy.ExportedInterface", program_), nullptr);
+    EXPECT_EQ(GetRecord("dummy.%%partial-ExportedClass", program_), nullptr);
+    EXPECT_EQ(GetRecord("dummy.%%partial-ExportedInterface", program_), nullptr);
 }

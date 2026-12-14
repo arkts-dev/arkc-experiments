@@ -804,6 +804,10 @@ semantic:
   id: 321
   message: "Type '{}' is not assignable to type '{}'."
 
+- name: INVALID_BINARY_METADATA
+  id: 702151
+  message: "Invalid binary metadata in '{}'. Recompile the library."
+
 - name: INVALID_CAPTURE
   id: 366
   message: "Cannot capture variable '{}'."
@@ -1013,10 +1017,6 @@ semantic:
   message: "The catch statement with type annotation is deprecated, use catch(e) instead."
   code_fix_ids: [RemoveCatchTypeAnnotation]
 
-- name: MUST_BE_CLASS_INTERFACE_TYPE
-  id: 124644
-  message: "T in {}<T> must be a class or an interface type."
-
 - name: NAMESPACE_AS_OBJ
   id: 43831
   message: "Namespace '{}' cannot be used as object"
@@ -1040,10 +1040,6 @@ semantic:
 - name: NONEXISTENT_TYPE
   id: 70
   message: "'{}' type does not exist."
-
-- name: NONLITERAL_INSTANTIATION
-  id: 53
-  message: "Required type can be instantiated only with object literal"
 
 - name: NONRETURNING_PATHS
   id: 104
@@ -1329,10 +1325,6 @@ semantic:
   id: 58
   message: "Cannot modify an array or tuple content that has the readonly parameter"
 
-- name: READONLY_CALL
-  id: 27
-  message: "Cannot call readonly type methods."
-
 - name: READONLY_FIELD_MULTIPLE_INIT
   id: 210
   message: "Readonly field already initialized at declaration."
@@ -1368,14 +1360,6 @@ semantic:
 - name: REF_INVALID
   id: 329
   message: "Invalid reference '{}'."
-
-- name: REQUIRED_CALL
-  id: 123454
-  message: "Cannot call methods of type 'Required'."
-
-- name: REQUIRED_PROP_MISSING_INIT
-  id: 226
-  message: "Class property '{}' needs to be initialized for Required<{}>."
 
 - name: REST_PARAM_INCOMPAT_AT
   id: 323
@@ -1677,9 +1661,11 @@ graveyard:
 - 21
 - 22
 - 23
+- 27
 - 29
 - 30
 - 35
+- 53
 - 54
 - 60
 - 75
@@ -1709,6 +1695,7 @@ graveyard:
 - 213
 - 214
 - 222
+- 226
 - 229
 - 232
 - 233
@@ -1740,6 +1727,8 @@ graveyard:
 - 383
 - 4101
 - 53205
+- 123454
+- 124644
 
 - 770590
 

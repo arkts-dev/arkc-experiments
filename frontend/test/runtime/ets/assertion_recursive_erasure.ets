@@ -16,7 +16,7 @@
 class AssertionBound<out T extends Comparable<T>> {}
 class AssertionReadonlyPayload { value: int = 7; }
 type AssertionRecursiveValue = FixedArray<AssertionRecursiveValue> | ValueArray<int>;
-type AssertionRecursiveReadonly = FixedArray<AssertionRecursiveReadonly> | Readonly<AssertionReadonlyPayload>;
+type AssertionRecursiveReadonly = FixedArray<AssertionRecursiveReadonly> | AssertionReadonlyPayload;
 function castBound(value: Object): AssertionBound<Int> { return value as AssertionBound<Int>; }
 function castRecursiveValue(value: Object): AssertionRecursiveValue { return value as AssertionRecursiveValue; }
 function castRecursiveReadonly(value: Object): AssertionRecursiveReadonly { return value as AssertionRecursiveReadonly; }

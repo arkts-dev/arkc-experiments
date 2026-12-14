@@ -1086,10 +1086,6 @@ syntax:
   id: 141
   message: "'readonly' type modifier is only permitted on resizable array and tuple types."
 
-- name: READONLY_TYPE_EXPECTED
-  id: 237
-  message: "Readonly<T> utility type expected but readonly<T> found."
-
 - name: REPEATED_TYPE_KEYWORD
   id: 135857
   message: "Type keyword set on both the specifier list and on the specifier itself."
@@ -1426,6 +1422,7 @@ graveyard:
 - 218
 - 235
 - 236
+- 237
 - 272
 - 274
 - 275

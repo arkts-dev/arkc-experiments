@@ -15,8 +15,8 @@
 
 function foo (p: int[]) {}
 
-let x: Readonly<int[]> = [1,2,3]
+let x: readonly Array<int> = [1,2,3]
 foo(x)
 
-/* @@? 19:1 Error Semantic error ESE0127: No matching call signature for foo(Readonly<Array<Int>>) */
-/* @@? 19:5 Error Semantic error ESE0046: Type 'Readonly<Array<Int>>' is not compatible with type 'Array<Int>' at index 1 */
+/* @@? 19:1 Error Semantic error ESE0127: No matching call signature for foo(readonly Array<Int>) */
+/* @@? 19:5 Error Semantic error ESE0046: Type 'readonly Array<Int>' is not compatible with type 'Array<Int>' at index 1 */

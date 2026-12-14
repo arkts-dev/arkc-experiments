@@ -16,9 +16,9 @@
 #include "checker/checker.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/type.h"
-#include "compiler/lowering/ets/partialTypeConstruction.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
+#include "generated/signatures.h"
 #include "interfacePropertyDeclarations.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -27,6 +27,7 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/typeReference.h"
@@ -35,8 +36,11 @@
 #include "ir/expression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/statements/returnStatement.h"
+#include "ir/statements/throwStatement.h"
 #include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
@@ -44,6 +48,25 @@
 #include "ir/typeNode.h"
 
 namespace ark::es2panda::compiler {
+
+static ir::BlockStatement *CreateInterfacePropertyBody(checker::Checker *checker, bool isSetter, bool isOptional)
+{
+    if (!isOptional) {
+        return nullptr;
+    }
+    auto *allocator = checker->Allocator();
+    ArenaVector<ir::Statement *> statements(allocator->Adapter());
+    if (isSetter) {
+        auto *name = checker->ProgramAllocNode<ir::Identifier>(Signatures::INVALID_STOREACCESS_ERROR, allocator);
+        ArenaVector<ir::Expression *> arguments(allocator->Adapter());
+        auto *error = checker->ProgramAllocNode<ir::NewClassInstanceExpression>(name, std::move(arguments));
+        statements.push_back(checker->ProgramAllocNode<ir::ThrowStatement>(error));
+    } else {
+        statements.push_back(checker->ProgramAllocNode<ir::ReturnStatement>(
+            checker->ProgramAllocNode<ir::UndefinedLiteral>()));
+    }
+    return checker->ProgramAllocNode<ir::BlockStatement>(allocator, std::move(statements));
+}
 
 static bool HasUndefinedAnnotation(const ir::TypeNode *annotation)
 {

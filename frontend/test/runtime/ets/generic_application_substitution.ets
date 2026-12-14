@@ -26,7 +26,7 @@ class SubstitutionChild<T> extends SubstitutionPair<string, T> {
 function constructPair<T>(value: T): SubstitutionPair<string, T> {
     return new SubstitutionChild<T>(value);
 }
-function readReadonly(value: Readonly<SubstitutionPair<string, int>>): int { return value.second; }
+function readSecond(value: SubstitutionPair<string, int>): int { return value.second; }
 function main(): void {
     let numeric = constructPair<int>(17);
     let textual = constructPair<string>("text");
@@ -34,8 +34,5 @@ function main(): void {
     arktest.assertEQ(numeric.readSecond(), 17);
     arktest.assertEQ(textual.readFirst(), "child");
     arktest.assertEQ(textual.second, "text");
-    arktest.assertEQ(readReadonly(numeric), 17);
-    let optional: Partial<SubstitutionPair<string, int>> = {second: 23};
-    arktest.assertEQ(optional.second, 23);
-    arktest.assertEQ(optional.first, undefined);
+    arktest.assertEQ(readSecond(numeric), 17);
 }

@@ -70,7 +70,6 @@ class Checker;
 class GlobalTypesHolder;
 class SemanticAnalyzer;
 class ScopeContext;
-struct UtilityProjection;
 enum class PropertySearchFlags : std::uint32_t;
 enum class ObjectFlags : std::uint64_t;
 enum class PropertyType;
@@ -182,8 +181,6 @@ public:
     [[nodiscard]] bool IsAnyError();
 
 private:
-    ObjectType *CreateObjectUtilityView(ObjectType *source, ObjectType *carrier, bool removeNullish, bool optional,
-                                        bool readonly);
     parser::Program *Program() const;
     void SetProgram(parser::Program *program);
 
@@ -319,8 +316,7 @@ public:
                                                            MethodType *extensionFunctionType);
 
     ObjectType *CreateObjectType(ir::AstNode *declNode, ObjectFlags flags,
-                                 UtilityProjection const *projection = nullptr, bool readonly = false,
-                                 ObjectType *base = nullptr);
+                                 ObjectType *base = nullptr, bool readonlyArray = false);
     Signature const *CreateBuiltinArraySignature(const ArrayType *arrayType, uint32_t allocatedDimensions);
     ObjectType *CreatePromiseOf(Type *type);
 
@@ -505,19 +501,13 @@ public:
     // Utility type handler functions
     Type *HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantiation *typeParams,
                                          const ir::Identifier *const ident);
-    // Partial
-    Type *CreatePartialType(Type *typeToBePartial);
     bool SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression *init, checker::Type *annotationType);
-    // Readonly
-    Type *GetReadonlyType(Type *type);
+    Type *GetReadonlyCollectionType(Type *type);
     // Awaited<T>
     Type *HandleAwaitedUtilityType(Type *typeToBeAwaited);
     Type *UnwrapPromiseType(checker::Type *type);
     bool IsPromiseType(Type *type);
     Type *PromiseTypeArg(checker::ObjectType *type);
-    // Required
-    Type *HandleRequiredType(Type *typeToBeRequired);
-    void ValidateObjectLiteralForRequiredType(const ObjectType *requiredType, const ir::ObjectExpression *initObjExpr);
     // ReturnType
     Type *HandleReturnTypeUtilityType(Type *baseType);
 

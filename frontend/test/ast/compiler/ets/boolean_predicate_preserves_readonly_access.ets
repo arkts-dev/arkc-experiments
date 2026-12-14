@@ -13,11 +13,13 @@
  * limitations under the License.
  */
 
-class Item { value: int = 7; }
-function write(value: Readonly<Object>): void {
-    const item = value instanceof Item;
-    if (item) { /* @@ write */value.value = 8; }
+class Other {}
+
+function write(value: readonly Array<int> | Other): void {
+    const isArray = value instanceof Array;
+    if (isArray) {
+        /* @@ write */value[0] = 8;
+    }
 }
 
-/* @@? 19:31 Error Semantic error ESE4002: Cannot assign to a readonly field value */
-/* @@? 19:31 Error Semantic error ESE0338: The 'Readonly' property cannot be reassigned. */
+/* @@@ write Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */

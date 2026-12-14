@@ -13,24 +13,24 @@
  * limitations under the License.
  */
 
-function foo1(x : readonly int[], y : readonly [int, string]) {
+function foo1(x : readonly Array<int>, y : readonly [int, string]) {
     /* @@ label */x[1] = 0
     /* @@ label1 */y[0] = 10
     /* @@ label2 */y[1] = 'a'
 }
 
-function foo2(x : Readonly<int[]>, y : readonly [int, string]) {
+function foo2(x : readonly Array<int>, y : readonly [int, string]) {
     /* @@ label3 */x[1] = 0
     /* @@ label4 */y[0] = 10
     /* @@ label5 */y[1] = 'a'
 }
 
-let x1 : readonly int[] = [1, 2]
+let x1 : readonly Array<int> = [1, 2]
 let y1 : readonly [int, string] = [1, "a"]
 /* @@ label6 */x1[0] = 2
 /* @@ label7 */y1[0] = 1
 
-let x2 : Readonly<int[]> = [0]
+let x2 : readonly Array<int> = [0]
 /* @@ label8 */x2[0] = 1
 let y2 : readonly [int, string]
 /* @@ label9 */y2[1] = "b"

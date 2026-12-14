@@ -17,7 +17,7 @@ interface A {
     a?: number
 }
 
-class B implements Partial<A> {
+class B implements A {
     a?: number = 1
 }
 

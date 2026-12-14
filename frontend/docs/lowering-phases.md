@@ -632,20 +632,5 @@ s.compareTo("test") > 0
   2. Process and validate annotation properties
   3. Ensure proper handling of annotation metadata in the generated code
 
-- `PartialExportClassGen` generates declarations for `Partial<C>` where `C` is exported
-```
-export class C {
-  n: int = 0
-  s: string = ""
-}
-```
-leads to generation of
-```
-class %%partial-C {
-  public n: int | undefined = undefined;
-  public s: string | undefined = undefined;
-}
-```
-
 - `plugins-after-lowering` call compiler plugins that work at the end of the lowering process, if any.
 
