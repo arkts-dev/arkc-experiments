@@ -33,6 +33,7 @@ namespace ark::es2panda::ir {
 class AstNode;
 class Expression;
 class Identifier;
+class ScriptFunction;
 }  // namespace ark::es2panda::ir
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -125,7 +126,8 @@ private:
     FlowFacts facts_;
     mutable std::shared_ptr<ConditionInputs> conditionInputs_;
     friend varbinder::Variable const *GetRefinementOrigin(Checker *checker, varbinder::Variable const *variable);
-    friend void RefineConditions(Checker *checker, FlowFacts &facts, Span<ConditionObservation const> observations);
+    friend void RefineConditions(Checker *checker, ir::ScriptFunction const *function, FlowFacts &facts,
+                                 Span<ConditionObservation const> observations);
     friend void RecordConditionValue(Checker *checker, ir::Expression *expression);
     friend void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
     bool diagnosticOnly_ {false};

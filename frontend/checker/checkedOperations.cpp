@@ -352,7 +352,7 @@ bool CheckedOperations::Preparation::Check(size_t index)
             observations.push_back({observation->expression, observation->value});
         }
     }
-    RefineConditions(checker_, state.facts_, Span<ConditionObservation const>(observations));
+    RefineConditions(checker_, graph_.Function(), state.facts_, Span<ConditionObservation const>(observations));
     ScopeContext scope(checker_, ir::EnclosingScope(operation.source));
     Type *type;
     auto *iteration = IterationFor(operation.source);

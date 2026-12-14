@@ -725,7 +725,7 @@ void FlowTypes::Project(Checker *checker, ControlFlowGraph const &graph, FlowPoi
         for (auto *guard : conditions.CommonAt(points)) {
             guards.push_back({guard->expression, guard->value});
         }
-        RefineConditions(checker, result, Span<ConditionObservation const>(guards));
+        RefineConditions(checker, graph.Function(), result, Span<ConditionObservation const>(guards));
     };
     if (separate) {
         for (size_t i = 0; i < indices.size(); ++i) {

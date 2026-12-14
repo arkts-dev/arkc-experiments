@@ -43,7 +43,8 @@ Type *GetLiteralSwitchMissBound(Checker *checker, ir::SwitchStatement const *sta
 varbinder::Variable const *SwitchSubject(Checker *checker, ir::Expression const *value);
 void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested);
 
-void RefineConditions(Checker *checker, FlowFacts &facts, Span<ConditionObservation const> observations);
+void RefineConditions(Checker *checker, ir::ScriptFunction const *function, FlowFacts &facts,
+                      Span<ConditionObservation const> observations);
 // A source-type prediction for diagnostics only. It never removes an executable edge.
 std::optional<bool> GetKnownComparisonResult(Checker *checker, ir::BinaryExpression *binary);
 // Complete a checked predicate once in its execution context. Later graph and

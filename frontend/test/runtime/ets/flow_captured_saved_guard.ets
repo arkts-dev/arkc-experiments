@@ -32,7 +32,42 @@ function deferWithReplacement(value: string | undefined): () => int {
     };
 }
 
+function savedBeforeCapture(value: string | undefined): () => int {
+    let saved = false;
+    saved = value !== undefined;
+    const present = saved;
+    return (): int => present ? value.length : 0;
+}
+
+function readers(value: string | undefined): Array<() => int> {
+    const result = new Array<() => int>();
+    for (let i = 0; i < 2; ++i) {
+        const copy = value;
+        const present = copy !== undefined;
+        result.push((): int => present ? copy.length : 0);
+        value = undefined;
+    }
+    return result;
+}
+
+function readCopy(value: string | undefined): int {
+    let count = 0;
+    for (let i = 0; i < 2; ++i) {
+        const copy = value;
+        const present = copy !== undefined;
+        const read = (): int => present ? tag(copy) : 0;
+        count += read();
+    }
+    return count;
+}
+
 function main(): void {
+    arktest.assertEQ(savedBeforeCapture("abc")(), 3);
+    const callbacks = readers("abc");
+    arktest.assertEQ(callbacks[0](), 3);
+    arktest.assertEQ(callbacks[1](), 0);
+    arktest.assertEQ(readCopy("abc"), 2);
+    arktest.assertEQ(readCopy(undefined), 0);
     arktest.assertEQ(defer("yes")(), 1);
     arktest.assertEQ(defer(undefined)(), 0);
     arktest.assertEQ(deferWithReplacement("yes")(), 2);

@@ -58,6 +58,20 @@ function replacementOfSameType(): () => int {
     };
 }
 
+function previousIteration(value: Item | undefined): int {
+    let saved = false;
+    for (let i = 0; i < 2; ++i) {
+        const copy = value;
+        if (i == 0) { saved = copy !== undefined; }
+        const present = saved;
+        const read = (): int => present ? /* @@ stale */copy.value : 0;
+        value = undefined;
+        if (i == 1) { return read(); }
+    }
+    return 0;
+}
+
+/* @@@ stale Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ own Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ sibling Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ saved Error Semantic error ESE0010: Value is possibly nullish. */

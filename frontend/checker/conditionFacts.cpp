@@ -403,7 +403,19 @@ static bool AssignsBinding(Checker *checker, ir::ScriptFunction const *function,
     return graph == nullptr || graph->Assigns(variable);
 }
 
-static bool IsStableBinding(Checker *checker, varbinder::Variable const *variable)
+static ir::AstNode const *EnclosingLoop(ir::AstNode const *node)
+{
+    for (; node != nullptr && !node->IsScriptFunction(); node = node->Parent()) {
+        if (node->IsWhileStatement() || node->IsDoWhileStatement() || node->IsForUpdateStatement() ||
+            node->IsForOfStatement()) {
+            return node;
+        }
+    }
+    return nullptr;
+}
+
+static bool IsStableBinding(Checker *checker, varbinder::Variable const *variable,
+                            ir::ScriptFunction const *observer = nullptr)
 {
     if (!CanRefineVariable(variable)) {
         return false;
@@ -418,28 +430,25 @@ static bool IsStableBinding(Checker *checker, varbinder::Variable const *variabl
                                                            : util::Helpers::GetContainingFunction(scopeOwner);
     // Cloned/generated declarations must be attached to their actual body.
     // An old declaration node is not evidence about a new binding's writes.
-    bool stable = function != nullptr && scopeFunction == function && variable->TsType() != nullptr &&
-                  !ContainsTypeError(variable->TsType()) && !variable->TsType()->IsMethodType() &&
-                  !variable->TsType()->IsExtensionFuncHelperType() &&
-                  (declaration->IsLetOrConstDecl() || declaration->IsParameterDecl()) &&
-                  (variable->HasFlag(varbinder::VariableFlags::LOCAL) || declaration->IsParameterDecl());
-    // LEGACY the initializer proof does not distinguish executions of a local
-    // declaration in a loop. A same-iteration copy needs a reaching-value proof.
-    for (auto *owner = node; stable && owner != nullptr && owner != function; owner = owner->Parent()) {
-        if (owner->IsWhileStatement() || owner->IsDoWhileStatement() || owner->IsForUpdateStatement() ||
-            owner->IsForOfStatement()) {
-            stable = false;
-        }
+    bool const stable = function != nullptr && scopeFunction == function && variable->TsType() != nullptr &&
+                        !ContainsTypeError(variable->TsType()) && !variable->TsType()->IsMethodType() &&
+                        !variable->TsType()->IsExtensionFuncHelperType() &&
+                        (declaration->IsLetOrConstDecl() || declaration->IsParameterDecl()) &&
+                        (variable->HasFlag(varbinder::VariableFlags::LOCAL) || declaration->IsParameterDecl());
+    if (!stable || AssignsBinding(checker, function, variable)) {
+        return false;
     }
-    if (stable) {
-        stable = !AssignsBinding(checker, function, variable);
-    }
-    return stable;
+    // Each iteration supplies a fresh binding. A closure created in that
+    // iteration always sees its own captured slot. In the loop body itself
+    // a saved predicate could come from a previous iteration, so only the
+    // graph's reaching stores can establish which value was tested.
+    auto *loop = EnclosingLoop(node);
+    return loop == nullptr || (observer != nullptr && ir::IsInSubtree(observer, loop));
 }
 
-ir::Expression const *StableInitializer(Checker *checker, varbinder::Variable const *variable)
+static ir::Expression const *ValuePreservingInitializer(Checker *checker, varbinder::Variable const *variable)
 {
-    if (!HasLocalStorage(variable) || !variable->Declaration()->IsLetOrConstDecl()) {
+    if (!variable->Declaration()->IsLetOrConstDecl()) {
         return nullptr;
     }
     auto *name = variable->Declaration()->Node();
@@ -450,11 +459,15 @@ ir::Expression const *StableInitializer(Checker *checker, varbinder::Variable co
     }
     auto *init = declarator->AsVariableDeclarator()->Init();
     return init != nullptr && init->TsType() != nullptr && !ContainsTypeError(init->TsType()) &&
-                   IsStableBinding(checker, variable) &&
                    checker->Relation()->IsSubtypeOf(checker->MaybeBoxType(init->TsType()),
                                                      checker->MaybeBoxType(variable->TsType()))
                ? init
                : nullptr;
+}
+
+ir::Expression const *StableInitializer(Checker *checker, varbinder::Variable const *variable)
+{
+    return IsStableBinding(checker, variable) ? ValuePreservingInitializer(checker, variable) : nullptr;
 }
 
 varbinder::Variable const *GetRefinementOrigin(Checker *checker, varbinder::Variable const *variable)
@@ -546,11 +559,13 @@ class StableConditions final {
 
 public:
     enum class Use { REFINEMENT, EVALUATION };
-    StableConditions(Checker *checker, ConditionInputs &inputs, Use use = Use::REFINEMENT,
+    StableConditions(Checker *checker, ConditionInputs &inputs, ir::ScriptFunction const *observer,
+                     Use use = Use::REFINEMENT,
                      ir::Expression const *read = nullptr, Span<CheckedOperations::StoredValue const> copiedFrom = {},
                      AssignedVariables const *diagnosticWrites = nullptr)
         : checker_(checker),
           inputs_(inputs),
+          observer_(observer),
           read_(read),
           copiedFrom_(copiedFrom),
           use_(use),
@@ -931,9 +946,9 @@ private:
                 storedFacts_.push_back(first.yes == 0 ? diagram_.Not(*step.atom) : *step.atom);
                 return {*step.atom, diagram_.Not(*step.atom)};
             }
-            if (step.atom && first.no != diagram_.Not(first.yes)) {
-                // A saved Boolean has the same value on subsequent reads,
-                // even if its initializer was only partly understood.
+            if (step.atom) {
+                // A guard establishes a fact about the binding as well as
+                // its initializer, even when the initializer is fully known.
                 return {diagram_.And(*step.atom, first.yes), diagram_.And(diagram_.Not(*step.atom), first.no)};
             }
             return first;
@@ -1043,7 +1058,7 @@ private:
     {
         auto [found, inserted] = stable_.try_emplace(variable, false);
         if (inserted) {
-            found->second = IsStableBinding(checker_, variable);
+            found->second = IsStableBinding(checker_, variable, observer_);
         }
         return found->second;
     }
@@ -1246,15 +1261,21 @@ private:
             }
             // A closure can observe a completed initialization in its enclosing
             // activation. Only immutable inputs can explain a later captured read.
-            auto *initializer = StableInitializer(checker_, Canonical(binding));
+            auto *origin = Canonical(binding);
+            auto *initializer = IsStable(origin) ? ValuePreservingInitializer(checker_, origin) : nullptr;
             auto *readBinding = read_ == nullptr ? nullptr : read_->Variable();
             if (variable != nullptr && initializer != nullptr) {
                 forward(initializer, query);
             } else if (diagnosticWrites_ == nullptr && binding != nullptr && binding != readBinding &&
                        (variable == nullptr || (variable == binding && binding->Declaration()->IsLetOrConstDecl()) ||
                         initializer != nullptr)) {
-                step.stores =
-                    CheckedOperations::ReachingValues(checker_, expression, binding, readBinding);
+                // Following a mutable store in the enclosing body could cross
+                // the backedge that created a different captured binding.
+                if (util::Helpers::GetContainingFunction(expression) != observer_ &&
+                    EnclosingLoop(expression) != nullptr) {
+                    return step;
+                }
+                step.stores = CheckedOperations::ReachingValues(checker_, expression, binding, readBinding);
                 if (step.stores.size() == 1) {
                     forward(step.stores.front().expression, query);
                 } else if (!step.stores.empty()) {
@@ -1395,6 +1416,7 @@ private:
 
     Checker *const checker_;
     ConditionInputs &inputs_;
+    ir::ScriptFunction const *const observer_;
     ir::Expression const *const read_;
     Span<CheckedOperations::StoredValue const> const copiedFrom_;
     Use const use_;
@@ -1427,7 +1449,8 @@ void RecordConditionValue(Checker *checker, ir::Expression *expression)
         if (state.conditionInputs_ == nullptr) {
             state.conditionInputs_ = std::make_shared<ConditionInputs>();
         }
-        StableConditions inference(checker, *state.conditionInputs_, StableConditions::Use::EVALUATION);
+        StableConditions inference(checker, *state.conditionInputs_, util::Helpers::GetContainingFunction(expression),
+                                   StableConditions::Use::EVALUATION);
         for (auto const &condition : state.facts_.conditions) {
             inference.Observe(condition.expression, condition.value);
         }
@@ -1450,8 +1473,8 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
-    StableConditions inference(checker, *state.conditionInputs_, StableConditions::Use::REFINEMENT, nullptr, {},
-                               &writes);
+    StableConditions inference(checker, *state.conditionInputs_, util::Helpers::GetContainingFunction(expression),
+                               StableConditions::Use::REFINEMENT, nullptr, {}, &writes);
     if (inference.Observe(expression, value)) {
         // Alias implications are valid in this counterfactual declared domain,
         // but prefix observations and prefix-specific type covers are not inputs.
@@ -1460,7 +1483,8 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     }
 }
 
-void RefineConditions(Checker *checker, FlowFacts &facts, Span<ConditionObservation const> observations)
+void RefineConditions(Checker *checker, ir::ScriptFunction const *function, FlowFacts &facts,
+                      Span<ConditionObservation const> observations)
 {
     if (observations.Empty()) {
         return;
@@ -1469,7 +1493,7 @@ void RefineConditions(Checker *checker, FlowFacts &facts, Span<ConditionObservat
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
-    StableConditions inference(checker, *state.conditionInputs_);
+    StableConditions inference(checker, *state.conditionInputs_, function);
     auto &conditions = facts.conditions;
     auto const previousCount = conditions.size();
     bool hasObservation = false;
@@ -1500,7 +1524,9 @@ Type *FlowState::GetSmartCast(ir::Expression const *read) const
         return type;
     }
     auto &inputs = *conditionInputs_;
-    type = StableConditions(parent_, inputs, StableConditions::Use::EVALUATION).StoredType(read, facts_.conditions, type);
+    auto *function = util::Helpers::GetContainingFunction(read);
+    type = StableConditions(parent_, inputs, function, StableConditions::Use::EVALUATION)
+               .StoredType(read, facts_.conditions, type);
     auto *origin = GetRefinementOrigin(parent_, variable);
     std::vector<CheckedOperations::StoredValue> copies;
     auto canBeSource = [&](auto *input) {
@@ -1518,7 +1544,7 @@ Type *FlowState::GetSmartCast(ir::Expression const *read) const
     if (copies.empty() && inputs.predicateInputs.count(variable) == 0) {
         return type;
     }
-    StableConditions inference(parent_, inputs, StableConditions::Use::REFINEMENT, read,
+    StableConditions inference(parent_, inputs, function, StableConditions::Use::REFINEMENT, read,
                                Span<CheckedOperations::StoredValue const>(copies));
     bool observed = false;
     for (auto const &condition : facts_.conditions) {
