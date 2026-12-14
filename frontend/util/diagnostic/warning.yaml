@@ -157,6 +157,11 @@ warning:
   message: "Implicit conversion to '{}' can lose precision. Use an explicit conversion if rounding is intended."
   suppression_name: numeric-precision
 
+- name: LINT_REDUNDANT_CAST
+  id: 816719
+  suppression_name: redundant-cast
+  message: "This cast has no effect."
+
 - name: LINT_TRUTHINESS
   id: 65467
   message: "This condition uses implicit truthiness. Write an explicit Boolean test."

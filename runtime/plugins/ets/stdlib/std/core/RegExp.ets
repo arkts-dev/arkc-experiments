@@ -592,9 +592,9 @@ export class RegExp extends Object {
      */
     public constructor(regexp: RegExp | String, flags?: String) {
         if (regexp instanceof String) {
-            RegExp.init(this, regexp as String, flags === undefined ? "" : flags)
+            RegExp.init(this, regexp, flags === undefined ? "" : flags)
         } else {
-            let re = regexp as RegExp
+            let re = regexp
             RegExp.init(this, re.pattern_, flags === undefined ? re.flags : flags)
         }
     }
@@ -723,7 +723,7 @@ export class RegExp extends Object {
                 for (let n = 1; n < nCaptures; n++) {
                     captures.pushBack(result.$_get(n))
                 }
-                return String.getSubstitution(matched, str, position as int, captures.toArray(), result.groups,
+                return String.getSubstitution(matched, str, position, captures.toArray(), result.groups,
                     replaceValue)
             })
         }

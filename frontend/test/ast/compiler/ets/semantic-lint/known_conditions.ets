@@ -103,3 +103,4 @@ function suppressed(x: A): B {
 /* @@@ folded Warning Warning W378312: This test is always true. */
 /* @@@ failed Warning Warning W682544: Cast from 'A' to 'B' always fails. */
 /* @@@ unchecked Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */
+/* @@? 78:12 Warning Warning W816719: This cast has no effect. */

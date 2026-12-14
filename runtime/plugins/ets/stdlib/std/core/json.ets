@@ -886,7 +886,7 @@ export class JSON {
         if (space instanceof String || space === undefined) {
             return new JSONWriter(replacerOpt, space).write(obj)
         } else {
-            return new JSONWriter(replacerOpt, JSON.spaceFromNumber(space as int)).write(obj)
+            return new JSONWriter(replacerOpt, JSON.spaceFromNumber(space)).write(obj)
         }
     }
 
@@ -912,7 +912,7 @@ export class JSON {
         if (space instanceof String || space === undefined) {
             return new JSONWriter(filter, space).write(obj)
         } else {
-            return new JSONWriter(filter, JSON.spaceFromNumber(space as int)).write(obj)
+            return new JSONWriter(filter, JSON.spaceFromNumber(space)).write(obj)
         }
     }
 
@@ -928,7 +928,7 @@ export class JSON {
         if (space instanceof String || space === undefined) {
             return new JSONWriter(filter, space).write(obj)
         } else {
-            return new JSONWriter(filter, JSON.spaceFromNumber(space as int)).write(obj)
+            return new JSONWriter(filter, JSON.spaceFromNumber(space)).write(obj)
         }
     }
 
@@ -3197,7 +3197,7 @@ class JSONValueParser {
         } else if (value instanceof JSONString && (type === Type.from<Char>() || type === Type.PRIMITIVE_CHAR)) {
             return value.value.charAt(0)
         } else if (value instanceof JSONString && (type === TypeColor.STRING_CLASS || type.isEnum())) {
-            const str = (value as JSONString).value
+            const str = value.value
             if (type.isEnum()) {
                 let strArray = type.getStaticMethod('values')!.invoke() as FixedArray<Any>
                 for (let idx = 0; idx < strArray.length; idx++) {

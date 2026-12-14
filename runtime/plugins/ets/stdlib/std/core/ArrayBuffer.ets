@@ -150,8 +150,8 @@ export class ArrayBuffer
         if (this.detached) {
             throw new TypeError("ArrayBuffer was detached")
         }
-        if (end == undefined) return this.sliceInternal(begin, this.getByteLength()) as ArrayBuffer
-        else return this.sliceInternal(begin, end) as ArrayBuffer
+        if (end == undefined) return this.sliceInternal(begin, this.getByteLength())
+        else return this.sliceInternal(begin, end)
     }
 
     /**
@@ -334,7 +334,7 @@ export class ArrayBuffer
      * @returns { ArrayBuffer } The new ArrayBuffer.
      */
     public static from(u8arr: Uint8Array): ArrayBuffer {
-        const arrBuff = u8arr.buffer as ArrayBuffer
+        const arrBuff = u8arr.buffer
         if (arrBuff.detached) {
             return new ArrayBuffer(0)
         }
@@ -403,9 +403,9 @@ export class ArrayBuffer
      */
     public static fromObject(obj: Object, byteOffsetOrEncoding: int | string, length: int): ArrayBuffer {
         if (obj instanceof string) {
-            const resolvedEncoding: string = byteOffsetOrEncoding instanceof string ? byteOffsetOrEncoding as string : "utf8";
-            const resolvedbyteOffset: int = byteOffsetOrEncoding instanceof int ? byteOffsetOrEncoding as int : 0;
-            return ArrayBuffer.from(ArrayBuffer.from(obj, resolvedEncoding), resolvedbyteOffset as int, length);
+            const resolvedEncoding: string = byteOffsetOrEncoding instanceof string ? byteOffsetOrEncoding : "utf8";
+            const resolvedbyteOffset: int = byteOffsetOrEncoding instanceof int ? byteOffsetOrEncoding : 0;
+            return ArrayBuffer.from(ArrayBuffer.from(obj, resolvedEncoding), resolvedbyteOffset, length);
         }
         if (!(obj instanceof ArrayBuffer)) {
             throw Error("Incorrect args");

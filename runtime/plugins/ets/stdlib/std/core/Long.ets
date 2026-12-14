@@ -217,7 +217,7 @@ export final class Long extends Integral implements Comparable<Long> {
             return false
         }
 
-        return this.value == (other as Long).value
+        return this.value == other.value
     }
 
     /**
@@ -258,7 +258,7 @@ export final class Long extends Integral implements Comparable<Long> {
      * @returns Result of the addition
      */
     public add(other: Long): Long {
-        return new Long((this.value + other.toLong()) as long)
+        return new Long(this.value + other.toLong())
     }
 
     /**
@@ -269,7 +269,7 @@ export final class Long extends Integral implements Comparable<Long> {
      * @returns Result of the subtraction
      */
     public sub(other: Long): Long {
-        return new Long((this.value - other.toLong()) as long)
+        return new Long(this.value - other.toLong())
     }
 
     /**
@@ -280,7 +280,7 @@ export final class Long extends Integral implements Comparable<Long> {
      * @returns Result of the multiplication
      */
     public mul(other: Long): Long {
-        return new Long((this.value * other.toLong()) as long)
+        return new Long(this.value * other.toLong())
     }
 
     /**
@@ -291,7 +291,7 @@ export final class Long extends Integral implements Comparable<Long> {
      * @returns Result of the division
      */
     public div(other: Long): Long {
-        return new Long((this.value / other.toLong()) as long)
+        return new Long(this.value / other.toLong())
     }
 
     /**

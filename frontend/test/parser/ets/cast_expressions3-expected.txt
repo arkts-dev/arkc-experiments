@@ -1932,3 +1932,5 @@
     }
   }
 }
+[cast_expressions3.ets:24:13] Warning W816719: This cast has no effect.
+[cast_expressions3.ets:29:13] Warning W816719: This cast has no effect.

@@ -252,11 +252,11 @@ export namespace arktest {
             cb()
         } catch (e) {
             // @SuppressWarnings("constant-condition")
-            e = (e instanceof Error) ? e as Error
+            e = (e instanceof Error) ? e
                 : failingAssertion("An arbitrary object instance was caught!")
             let res = test?.(e)
             if (res != undefined && res != true) {
-                failingAssertion((typeof res == "string") ? res as string : ("Unexpected value thrown: " + e))
+                failingAssertion((typeof res == "string") ? res : ("Unexpected value thrown: " + e))
             }
             return
         }
@@ -320,11 +320,11 @@ export namespace arktest {
             await cb()
         } catch (e) {
             // @SuppressWarnings("constant-condition")
-            e = (e instanceof Error) ? e as Error
+            e = (e instanceof Error) ? e
                 : failingAssertion("An arbitrary object instance was caught!")
             let res = test?.(e)
             if (res != undefined && res != true) {
-                failingAssertion((typeof res == "string") ? res as string : ("Unexpected value thrown: " + e))
+                failingAssertion((typeof res == "string") ? res : ("Unexpected value thrown: " + e))
             }
             return
         }
@@ -479,7 +479,7 @@ export namespace arktest {
             } catch (e) {
                 // @SuppressWarnings("constant-condition")
                 if (e instanceof Error) {
-                    this.handleTestError(testcaseName, startMs, e as Error);
+                    this.handleTestError(testcaseName, startMs, e);
                 }
                 return false;
             }
@@ -514,7 +514,7 @@ export namespace arktest {
             } catch (e) {
                 // @SuppressWarnings("constant-condition")
                 if (e instanceof Error) {
-                    this.handleTestError(testcaseName, startMs, e as Error);
+                    this.handleTestError(testcaseName, startMs, e);
                 }
                 return false;
             }
@@ -597,7 +597,7 @@ export namespace arktest {
             for (let test of this.tests) {
                 let runner: () => boolean;
                 if (test instanceof ArkTestAsync) {
-                    runner = () => waitForCompletion(() => (test as ArkTestAsync).runAsync());
+                    runner = () => waitForCompletion(() => test.runAsync());
                 } else {
                     runner = () => (test as ArkTestSync).run();
                 }
@@ -625,7 +625,7 @@ export namespace arktest {
             for (let test of this.tests) {
                 let runner: () => Promise<boolean>;
                 if (test instanceof ArkTestAsync) {
-                    runner = async () => { return await (test as ArkTestAsync).runAsync() };
+                    runner = async () => { return await test.runAsync() };
                 } else {
                     runner = async () => { return await (test as ArkTestSync).run(); };
                 }

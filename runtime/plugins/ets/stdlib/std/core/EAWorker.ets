@@ -274,11 +274,11 @@ export class EAWorker {
     }
 
     public static postToMain<R>(coroFun: Function, launchParams: LaunchParams, ...args: FixedArray<Any>) : Promise<R> {
-        return EAWorker.postTaskToMain<R>(coroFun, args as FixedArray<Any>, launchParams.abortFlag);
+        return EAWorker.postTaskToMain<R>(coroFun, args, launchParams.abortFlag);
     }
 
     public static postToMain<R>(coroFun: Function, ...args: FixedArray<Any>) : Promise<R> {
-        return EAWorker.postTaskToMain<R>(coroFun, args as FixedArray<Any>, false);
+        return EAWorker.postTaskToMain<R>(coroFun, args, false);
     }
     /**
      * Post task to main worker
@@ -421,8 +421,7 @@ abstract class InternalWorker {
                 return task();
             } catch (e) {
                 if (this.getErrorHandler() != undefined) {
-                    // NOTE(csaba.osztrogonac): remove as cast once e has Error type
-                    this.getErrorHandler()!(e as Error);
+                    this.getErrorHandler()!(e);
                 }
                 throw e;
             }

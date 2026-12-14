@@ -152,7 +152,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
      * @param { {{N}}Array } other - data initializer
      */
     public constructor(other: {{N}}Array) {
-        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength) as ArrayBuffer
+        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength)
         this.byteLength = other.byteLength
         this.lengthInt = other.length
         this.byteOffset = 0
@@ -360,12 +360,12 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLength = (buf as ArrayBuffer).getByteLength()
+            this.byteLength = buf.getByteLength()
             if (this.byteLength % {{N}}Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of {{S}} as {{N}}Array.BYTES_PER_ELEMENT")
             }
             this.lengthInt = (this.byteLength / {{N}}Array.BYTES_PER_ELEMENT).toInt()
-            this.buffer = buf as ArrayBuffer
+            this.buffer = buf
             this.byteOffset = 0
         // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
@@ -913,7 +913,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
         const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
-            const mapped = mapfn(x as T, idx[0])
+            const mapped = mapfn(x, idx[0])
             {%- if N == 'BigInt64' %}
             res.setUnsafe(idx[0], mapped.getLong())
             {%- elif N == 'Int32' or N == 'Int16' or N == 'Int8' %}

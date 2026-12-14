@@ -443,7 +443,7 @@ export class Date {
     /** Stored value of Date, milliseconds */
     private ms: long;
     private get TZOffset(): long {
-        return Date.getLocalTimezoneOffset(this.ms as long);
+        return Date.getLocalTimezoneOffset(this.ms);
     }
 
     /**
@@ -707,7 +707,7 @@ export class Date {
     public override toLocaleString(locales?: Intl.LocalesArgument, options?: object): String {
         let options_: Intl.DateTimeFormatOptions | undefined = undefined
         if (options instanceof Intl.DateTimeFormatOptions) {
-            options_ = options as Intl.DateTimeFormatOptions
+            options_ = options
         }
         
         // @SuppressWarnings("implicit-truthiness")

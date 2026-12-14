@@ -20,3 +20,4 @@ function main(): void {
 }
 
 /* @@? 19:41 Warning Warning W369037: Unchecked cast from 'Array<Array<Int>>' to 'Array<Array<Long>>'. */
+/* @@@ label1 Warning Warning W816719: This cast has no effect. */

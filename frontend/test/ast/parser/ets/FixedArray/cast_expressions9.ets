@@ -20,3 +20,4 @@ function main(): void {
 }
 
 /* @@? 19:60 Warning Warning W369037: Unchecked cast from 'FixedArray<FixedArray<Int>>' to 'FixedArray<FixedArray<Long>>'. */
+/* @@? 18:45 Warning Warning W816719: This cast has no effect. */

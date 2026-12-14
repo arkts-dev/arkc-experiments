@@ -180,7 +180,7 @@ export final class Int extends Integral implements Comparable<Int> {
             return false
         }
 
-        return this.value == (other as Int).value
+        return this.value == other.value
     }
 
     /**

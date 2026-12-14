@@ -185,7 +185,7 @@ export final class Short extends Integral implements Comparable<Short> {
             return false
         }
 
-        return this.value == (other as Short).value
+        return this.value == other.value
     }
 
     /**

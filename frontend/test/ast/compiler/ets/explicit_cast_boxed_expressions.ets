@@ -253,3 +253,4 @@ function main(): int {
     }
     return 1;
 }
+/* @@? 245:27 Warning Warning W816719: This cast has no effect. */

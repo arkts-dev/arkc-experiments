@@ -32,3 +32,4 @@ function literals(): boolean { return "a" == "b"; }
 /* @@@ arrow Warning Warning W369037: Unchecked cast from 'Object' to '((p1: Int) => String)'. */
 /* @@? 26:40 Warning Warning W682544: Cast from '"a"' to 'BigInt' always fails. */
 /* @@? 27:39 Warning Warning W378312: This test is always false. */
+/* @@? 25:53 Warning Warning W816719: This cast has no effect. */

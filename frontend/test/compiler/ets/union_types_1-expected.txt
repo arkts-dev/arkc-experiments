@@ -4529,5 +4529,7 @@
     }
   }
 }
+[union_types_1.ets:36:18] Warning W816719: This cast has no effect.
 [union_types_1.ets:54:9] Warning W378312: This test is always true.
+[union_types_1.ets:55:18] Warning W816719: This cast has no effect.
 [union_types_1.ets:58:9] Warning W378312: This test is always false.

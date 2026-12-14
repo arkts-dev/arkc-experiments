@@ -17,3 +17,4 @@ function main(): void {
   let int_a: int[] = [1,2,3];
   let Int_a: Int[] = int_a as Int[];
 }
+/* @@? 18:22 Warning Warning W816719: This cast has no effect. */

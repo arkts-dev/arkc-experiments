@@ -290,10 +290,10 @@ export final class Console {
         if (vals.length != 0) {
             sb.append(this.indent)
             const dFst = vals[0]
-            const hasFmt = (dFst instanceof String) && (dFst as String).indexOf(c'%') != -1
+            const hasFmt = (dFst instanceof String) && dFst.indexOf(c'%') != -1
             if (hasFmt) {
                 vals.shift()
-                sb.append((new Formatter).format(dFst as String, vals))
+                sb.append((new Formatter).format(dFst, vals))
             } else {
                 sb.append(Console.AnyToPrint(dFst))
                 for (let i = 1; i < vals.length; ++i) {
@@ -377,7 +377,7 @@ export final class Console {
                 let second = vals[1]
                 if (second instanceof String) {
                     vals.shift()
-                    vals[0] = "Assertion failed: " + (second as String)
+                    vals[0] = "Assertion failed: " + second
                     this.error(...vals)
                 } else {
                     vals[0] = "Assertion failed:"
@@ -536,7 +536,7 @@ export final class Console {
 
         // Note(ivan-tyulyandin): unwrap from Array, workaround for 25264
         // unwrap from Array
-        let dat = data[0]!
+        const dat = data[0]!
 
         if (!Console.isTabularData(dat)) {
             this.log(dat)
@@ -545,7 +545,6 @@ export final class Console {
 
         let df: DataFrame | undefined = undefined
         if (dat instanceof ArrayLike) {
-            dat = dat as ArrayLike<Any>
             let d = Array.create<Any>(dat.length, undefined)
             for (let i = 0; i < d.length; ++i) {
                 d[i] = dat[i]

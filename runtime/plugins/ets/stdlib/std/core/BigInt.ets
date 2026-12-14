@@ -260,7 +260,7 @@ export final class BigInt {
             return false
         }
 
-        return this.equals(other as BigInt)
+        return this.equals(other)
     }
 
     /**
@@ -1110,14 +1110,14 @@ export final class BigInt {
 
     static $_invoke(value: BigInt | Double | String | Boolean): BigInt {
         if (value instanceof BigInt) {
-            return new BigInt(value as BigInt)
+            return new BigInt(value)
         } else if (value instanceof Double) {
-            return new BigInt(value as Double)
+            return new BigInt(value)
         } else if (value instanceof String) {
-            return new BigInt(value as String)
+            return new BigInt(value)
         // @SuppressWarnings("constant-condition")
         } else if (value instanceof Boolean) {
-            return new BigInt(value as Boolean)
+            return new BigInt(value)
         }
         // @SuppressWarnings("unreachable-statement")
         return new BigInt(0)

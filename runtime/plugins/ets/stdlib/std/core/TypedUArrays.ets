@@ -188,7 +188,7 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
      * @param { Uint8ClampedArray } other - data initializer
      */
     public constructor(other: Uint8ClampedArray) {
-        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength) as ArrayBuffer
+        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength)
         this.byteLengthInt = other.byteLength
         this.lengthInt = other.length
         this.byteOffsetInt = 0
@@ -302,12 +302,12 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLengthInt = (buf as ArrayBuffer).getByteLength()
+            this.byteLengthInt = buf.getByteLength()
             if (this.byteLengthInt % Uint8ClampedArray.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of int as Uint8ClampedArray.BYTES_PER_ELEMENT")
             }
             this.lengthInt = this.byteLengthInt / Uint8ClampedArray.BYTES_PER_ELEMENT
-            this.buffer = buf as ArrayBuffer
+            this.buffer = buf
             this.byteOffsetInt = 0
         // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
@@ -709,7 +709,7 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
         const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
-            const mapped = mapfn(x as T, idx[0].toDouble())
+            const mapped = mapfn(x, idx[0].toDouble())
             res.setUnsafeClamp(idx[0], Uint8ClampedArray.toUint8Clamped(mapped))
             idx[0] += 1
         })
@@ -1002,7 +1002,7 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
             for (let i = 0; i < this.lengthInt; ++i) {
                 buffer[i] = this.getUnsafe(i)
             }
-            arr_sort_stable(buffer, 0, buffer.length as int, cmp)
+            arr_sort_stable(buffer, 0, buffer.length, cmp)
             for (let i = 0; i < buffer.length; ++i) {
                 this.setUnsafe(i, buffer[i])
             }
@@ -1581,7 +1581,7 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
      * @param { Uint8Array } other - data initializer
      */
     public constructor(other: Uint8Array) {
-        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength) as ArrayBuffer
+        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength)
         this.byteLengthInt = other.byteLength
         this.lengthInt = other.length
         this.byteOffsetInt = 0
@@ -1696,12 +1696,12 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLengthInt = (buf as ArrayBuffer).getByteLength()
+            this.byteLengthInt = buf.getByteLength()
             if (this.byteLengthInt % Uint8Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of int as Uint8Array.BYTES_PER_ELEMENT")
             }
             this.lengthInt = this.byteLengthInt / Uint8Array.BYTES_PER_ELEMENT
-            this.buffer = buf as ArrayBuffer
+            this.buffer = buf
             this.byteOffsetInt = 0
         // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
@@ -2112,7 +2112,7 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
         const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
-            const mapped = mapfn(x as T, idx[0].toDouble())
+            const mapped = mapfn(x, idx[0].toDouble())
             res.setUnsafe(idx[0], Uint8Array.doubleToInt(mapped))
             idx[0] += 1
         })
@@ -2405,7 +2405,7 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
             for (let i = 0; i < this.lengthInt; ++i) {
                 buffer[i] = this.getUnsafe(i)
             }
-            arr_sort_stable(buffer, 0, buffer.length as int, cmp)
+            arr_sort_stable(buffer, 0, buffer.length, cmp)
             for (let i = 0; i < buffer.length; ++i) {
                 this.setUnsafe(i, buffer[i])
             }
@@ -2978,7 +2978,7 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
      * @param { Uint16Array } other - data initializer
      */
     public constructor(other: Uint16Array) {
-        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength) as ArrayBuffer
+        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength)
         this.byteLengthInt = other.byteLength
         this.lengthInt = other.length
         this.byteOffsetInt = 0
@@ -3097,12 +3097,12 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLengthInt = (buf as ArrayBuffer).getByteLength()
+            this.byteLengthInt = buf.getByteLength()
             if (this.byteLengthInt % Uint16Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of int as Uint16Array.BYTES_PER_ELEMENT")
             }
             this.lengthInt = this.byteLengthInt / Uint16Array.BYTES_PER_ELEMENT
-            this.buffer = buf as ArrayBuffer
+            this.buffer = buf
             this.byteOffsetInt = 0
         // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
@@ -3500,7 +3500,7 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
         const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
-            const mapped = mapfn(x as T, idx[0].toDouble())
+            const mapped = mapfn(x, idx[0].toDouble())
             res.setUnsafe(idx[0], Uint16Array.doubleToInt(mapped))
             idx[0] += 1
         })
@@ -3793,7 +3793,7 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
             for (let i = 0; i < this.lengthInt; ++i) {
                 buffer[i] = this.getUnsafe(i)
             }
-            arr_sort_stable(buffer, 0, buffer.length as int, cmp)
+            arr_sort_stable(buffer, 0, buffer.length, cmp)
             for (let i = 0; i < buffer.length; ++i) {
                 this.setUnsafe(i, buffer[i])
             }
@@ -4377,7 +4377,7 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
      * @param { Uint32Array } other - data initializer
      */
     public constructor(other: Uint32Array) {
-        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength) as ArrayBuffer
+        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength)
         this.byteLengthInt = other.byteLength
         this.lengthInt = other.length
         this.byteOffsetInt = 0
@@ -4496,12 +4496,12 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLengthInt = (buf as ArrayBuffer).getByteLength()
+            this.byteLengthInt = buf.getByteLength()
             if (this.byteLengthInt % Uint32Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of long as Uint32Array.BYTES_PER_ELEMENT")
             }
             this.lengthInt = this.byteLengthInt / Uint32Array.BYTES_PER_ELEMENT
-            this.buffer = buf as ArrayBuffer
+            this.buffer = buf
             this.byteOffsetInt = 0
         // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
@@ -4920,7 +4920,7 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
         const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
-            const mapped = mapfn(x as T, idx[0].toDouble())
+            const mapped = mapfn(x, idx[0].toDouble())
             res.setUnsafe(idx[0], Uint32Array.doubleToInt(mapped))
             idx[0] += 1
         })
@@ -5213,7 +5213,7 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
             for (let i = 0; i < this.lengthInt; ++i) {
                 buffer[i] = this.getUnsafe(i)
             }
-            arr_sort_stable(buffer, 0, buffer.length as int, cmp)
+            arr_sort_stable(buffer, 0, buffer.length, cmp)
             for (let i = 0; i < buffer.length; ++i) {
                 this.setUnsafe(i, buffer[i])
             }
@@ -5799,7 +5799,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      * @param { BigUint64Array } other - data initializer
      */
     public constructor(other: BigUint64Array) {
-        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength) as ArrayBuffer
+        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength)
         this.byteLengthInt = other.byteLength
         this.lengthInt = other.length
         this.byteOffsetInt = 0
@@ -5917,12 +5917,12 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLengthInt = (buf as ArrayBuffer).getByteLength()
+            this.byteLengthInt = buf.getByteLength()
             if (this.byteLengthInt % BigUint64Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of long as BigUint64Array.BYTES_PER_ELEMENT")
             }
             this.lengthInt = this.byteLengthInt / BigUint64Array.BYTES_PER_ELEMENT
-            this.buffer = buf as ArrayBuffer
+            this.buffer = buf
             this.byteOffsetInt = 0
         // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
@@ -6344,7 +6344,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
         const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
-            const mapped = mapfn(x as T, idx[0].toDouble())
+            const mapped = mapfn(x, idx[0].toDouble())
             res.setUnsafe(idx[0], mapped.getULong())
             idx[0] += 1
         })
@@ -6633,7 +6633,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
         let cmp = (l: long, r: long): int => {
             const result = compareFn(BigInt.fromULong(l), BigInt.fromULong(r))
             if (result instanceof BigInt) {
-                const val = result as BigInt
+                const val = result
                 return val == 0n ? 0 : val > 0n ? 1 : -1
             } else {
                 return result.toInt()
@@ -6654,7 +6654,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
             for (let i = 0; i < this.lengthInt; ++i) {
                 buffer[i] = this.getUnsafe(i)
             }
-            arr_sort_stable(buffer, 0, buffer.length as int, cmp)
+            arr_sort_stable(buffer, 0, buffer.length, cmp)
             for (let i = 0; i < buffer.length; ++i) {
                 this.setUnsafe(i, buffer[i])
             }

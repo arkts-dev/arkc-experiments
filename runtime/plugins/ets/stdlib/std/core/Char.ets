@@ -59,7 +59,7 @@ export final class Char extends Object implements Comparable<Char> {
             return false
         }
 
-        return this.value == (other as Char).value
+        return this.value == other.value
     }
 
     /**

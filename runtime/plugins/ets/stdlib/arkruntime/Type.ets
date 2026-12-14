@@ -172,7 +172,7 @@ export final class Type {
      */
     public static ofAny(obj: Any): Type | undefined {
         if (obj instanceof Object) {
-            return Type.of(obj as Object)
+            return Type.of(obj)
         }
         if (obj === null) {
             return Type.from<null>()

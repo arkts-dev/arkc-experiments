@@ -15,8 +15,11 @@ operands implicitly converted for bitwise and shift operators
 `constant-condition` reports equality and `instanceof` tests whose result follows
 from the operand types at that point in the program, or from constant folding.
 `impossible-cast` reports an `as` check that cannot succeed for the source type.
-A redundant cast is silent. An erased target can still produce `unchecked-cast`
-when the runtime check cannot establish the requested type.
+`redundant-cast` reports an `as` cast when the independently typed operand and
+the target have identical types. Literal casts and casts that can supply typing
+context to their operand retain their existing diagnostics. An erased target can
+still produce `unchecked-cast` when the runtime check cannot establish the
+requested type.
 
 ## Validation
 YAMLs are validated at build time in `ets_frontend/ets2panda/util/diagnostic/diagnostic.rb`. 

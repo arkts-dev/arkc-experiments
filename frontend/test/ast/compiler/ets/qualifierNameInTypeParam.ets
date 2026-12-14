@@ -34,3 +34,4 @@ function main(){
     arktest.assertEQ(firstElement.b, true);
     arktest.assertEQ(firstElement.array.length, 3);
 }
+/* @@? 32:24 Warning Warning W816719: This cast has no effect. */

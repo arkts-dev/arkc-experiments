@@ -247,7 +247,7 @@ final class MapIteratorImpl<K, V, R> implements MapIterator<R> {
             if (this.curAt > getAtZero()) {
                 this.curAt -= pairs(buckets.getNumOfDeletedAt(this.curAt - pairs(1)))
             }
-            data = nestedData as DataArrType
+            data = nestedData
             buckets = data.getBucketsFromData()
         }
         this.data = data
@@ -425,7 +425,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
         for (let i = 0; i < values.length; ++i) {
             const pair = values[i]
             // TODO #33602: replace with const enum
-            this.set(pair[/*Map.ENTRY_KEY*/0] as K, pair[/*Map.ENTRY_VAL*/1] as V)
+            this.set(pair[/*Map.ENTRY_KEY*/0], pair[/*Map.ENTRY_VAL*/1])
         }
     }
 
@@ -443,7 +443,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
 
         entries.forEach((entry: [K, V]) => {
             // TODO #33602: replace with const enum
-            this.set(entry[/*Map.ENTRY_KEY*/0] as K, entry[/*Map.ENTRY_VAL*/1] as V)
+            this.set(entry[/*Map.ENTRY_KEY*/0], entry[/*Map.ENTRY_VAL*/1])
         })
     }
 
@@ -488,7 +488,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
                     continue
                 }
                 // TODO #33602: replace with const enum
-                this.set(pair[/*Map.ENTRY_KEY*/0] as K, pair[/*Map.ENTRY_VAL*/1] as V)
+                this.set(pair[/*Map.ENTRY_KEY*/0], pair[/*Map.ENTRY_VAL*/1])
             }
         } else {
             const entriesIter = (entries as Iterable<[K, V]>).$_iterator()
@@ -507,7 +507,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
 
             entriesBuf.forEach((e: [K, V]) => {
                 // TODO #33602: replace with const enum
-                this.set(e[/*Map.ENTRY_KEY*/0] as K, e[/*Map.ENTRY_VAL*/1] as V)
+                this.set(e[/*Map.ENTRY_KEY*/0], e[/*Map.ENTRY_VAL*/1])
             })
         }
         this.initialCapacity = this.cap

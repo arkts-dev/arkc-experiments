@@ -29,3 +29,4 @@ function main(): void {
 /* @@? 20:40 Warning Warning W369037: Unchecked cast from 'Array<Array<Object>>' to 'Array<Array<Int>>'. */
 /* @@? 23:40 Warning Warning W369037: Unchecked cast from 'Object' to 'Array<Array<Int>>'. */
 /* @@? 25:41 Warning Warning W369037: Unchecked cast from 'Array<Array<Int>>' to 'Array<Array<Long>>'. */
+/* @@@ label1 Warning Warning W816719: This cast has no effect. */

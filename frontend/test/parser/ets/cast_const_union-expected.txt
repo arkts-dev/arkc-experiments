@@ -647,3 +647,4 @@
     }
   }
 }
+[cast_const_union.ets:20:22] Warning W816719: This cast has no effect.

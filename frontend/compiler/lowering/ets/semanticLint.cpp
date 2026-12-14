@@ -25,6 +25,7 @@
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/chainExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
@@ -127,6 +128,23 @@ static void CheckBitwiseConversion(checker::Checker *checker, const ir::Expressi
 
 namespace {
 
+static bool IsRedundantCast(checker::Checker *checker, const ir::Expression *operand, const checker::Type *target)
+{
+    const auto *source = operand->TsType();
+    while (operand->IsChainExpression()) {
+        operand = operand->AsChainExpression()->GetExpression();
+    }
+    // Literal casts have their own typing rules. The cast target can also
+    // influence the type of a lambda or conditional expression.
+    if (operand->IsLiteral() || operand->IsTemplateLiteral() || operand->IsArrayExpression() ||
+        operand->IsObjectExpression() || operand->IsArrowFunctionExpression() || operand->IsConditionalExpression()) {
+        return false;
+    }
+
+    checker::QueryCacheScope proof;
+    return checker->Relation()->IsIdenticalTo(source, target) && proof.IsComplete();
+}
+
 class SemanticLintVisitor final : public ir::visitor::IterateAstVisitor {
 public:
     SemanticLintVisitor(checker::Checker *checker, const parser::Program *program) : checker_(checker), program_(program)
@@ -182,12 +200,16 @@ public:
         auto *source = node->Expr()->TsType();
         auto *target = node->TsType();
         if (IsSourceNode(node) && node->OriginalNode() == nullptr && !IsSyntheticIdentifier(node->Expr()) &&
-            source != nullptr && target != nullptr && !source->IsNeverType() && !checker::ContainsTypeError(source) &&
+            source != nullptr && target != nullptr && !checker::ContainsTypeError(source) &&
             !checker::ContainsTypeError(target)) {
-            checker::QueryCacheScope proof;
-            auto *accepted = checker::NarrowByCast(checker_, source, target);
-            if (accepted != nullptr && accepted->IsNeverType() && proof.IsComplete()) {
-                checker_->LogDiagnostic(diagnostic::LINT_IMPOSSIBLE_CAST, {source, target}, node->Start());
+            if (IsRedundantCast(checker_, node->Expr(), target)) {
+                checker_->LogDiagnostic(diagnostic::LINT_REDUNDANT_CAST, node->Start());
+            } else if (!source->IsNeverType()) {
+                checker::QueryCacheScope proof;
+                auto *accepted = checker::NarrowByCast(checker_, source, target);
+                if (accepted != nullptr && accepted->IsNeverType() && proof.IsComplete()) {
+                    checker_->LogDiagnostic(diagnostic::LINT_IMPOSSIBLE_CAST, {source, target}, node->Start());
+                }
             }
         }
         Iterate(node);

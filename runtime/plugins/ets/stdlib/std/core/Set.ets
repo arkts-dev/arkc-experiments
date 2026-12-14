@@ -191,11 +191,11 @@ export class Set<K> implements ReadonlySet<K> {
         if (elements == null) {
             this.elements = new FinalMap<K, K>();
         } else if (elements instanceof Iterable) {
-            const it = (elements as Iterable<K>).$_iterator()
+            const it = elements.$_iterator()
             const entriesIter = new MappingIterator<K, [K, K]>(it, (element: K): [K, K] => [element, element])
             this.elements = new FinalMap<K, K>(entriesIter)
         } else {
-            const entries = new ([K, K] | undefined)[(elements as FixedArray<K>).length](undefined)
+            const entries = new ([K, K] | undefined)[elements.length](undefined)
             for (let i = 0; i < elements.length; ++i) {
                 entries[i] = [elements[i], elements[i]] as [K, K]
             }

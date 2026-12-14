@@ -30,3 +30,4 @@ function main(): void {
 /* @@? 21:31 Warning Warning W369037: Unchecked cast from 'Array<B>' to 'Array<A>'. */
 /* @@? 22:32 Warning Warning W369037: Unchecked cast from 'Array<A>' to 'Array<B>'. */
 /* @@? 27:39 Warning Warning W369037: Unchecked cast from 'Array<Int>' to 'Array<Long>'. */
+/* @@@ label3 Warning Warning W816719: This cast has no effect. */

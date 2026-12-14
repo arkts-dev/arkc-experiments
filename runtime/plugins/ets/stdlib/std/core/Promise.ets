@@ -118,11 +118,10 @@ export final class Promise<out T> implements PromiseLike<T> {
             callback((value: PromiseLike<T>|T): void => {
                 this.doResolve<T>(value);
             }, (error: Error): void => {
-                this.rejectImpl(error as Error, false);
+                this.rejectImpl(error, false);
             });
         } catch (error) {
-            // NOTE(csaba.osztrogonac): remove as cast once e has Error type
-            this.rejectImpl(error as Error, false);
+            this.rejectImpl(error, false);
         }
     }
 
@@ -143,8 +142,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     promise.rejectImpl(this.value as Error, false);
                 }
             } catch (error) {
-                // NOTE(csaba.osztrogonac): remove as cast once e has Error type
-                promise.rejectImpl(error as Error, false);
+                promise.rejectImpl(error, false);
             }
         }
         this.submitCallback(fn as Object);
@@ -171,7 +169,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     promise.rejectImpl(this.value as Error, false);
                 }
             } catch (e) {
-                promise.rejectImpl(e as Error, false);
+                promise.rejectImpl(e, false);
             }
         }
         this.submitCallback(fn as Object);
@@ -203,8 +201,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     }
                 }
             } catch (e) {
-                // NOTE(csaba.osztrogonac): remove as cast once e has Error type
-                promise.rejectImpl(e as Error, false);
+                promise.rejectImpl(e, false);
             }
         }
         this.submitCallback(fn as Object);
@@ -231,8 +228,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     promise.doResolve<T>(this.value as T);
                 }
             } catch (e) {
-                // NOTE(csaba.osztrogonac): remove as cast once e has Error type
-                promise.rejectImpl(e as Error, false);
+                promise.rejectImpl(e, false);
             }
         }
         this.submitCallback(fn as Object);
@@ -263,8 +259,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     promise.doResolve<T>(this.value as T);
                 }
             } catch (e) {
-                // NOTE(csaba.osztrogonac): remove as cast once e has Error type
-                promise.rejectImpl(e as Error, false);
+                promise.rejectImpl(e, false);
             }
         }
         this.submitCallback(fn as Object);
@@ -299,8 +294,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     try {
                         onFinallyResult = onFinally();
                     } catch (error) {
-                        // Use cast method temporarily, wait issue#22428 resolve front bug
-                        onFinallyError = error as Error;
+                        onFinallyError = error;
                     }
                 }
 
@@ -313,14 +307,14 @@ export final class Promise<out T> implements PromiseLike<T> {
                             resolveOriginalPromise();
                         },
                         (error) => {
-                            promise.rejectImpl(error as Error, false);
+                            promise.rejectImpl(error, false);
                         }
                     );
                 } else {
                     resolveOriginalPromise();
                 }
             } catch (unexpectedError) {
-                promise.rejectImpl(unexpectedError as Error, false);
+                promise.rejectImpl(unexpectedError, false);
             }
         };
         this.submitCallback(fn as Object);
@@ -431,8 +425,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         try {
             return Promise.allArray<U>(Array.from(promises));
         } catch (e) {
-            // NOTE(csaba.osztrogonac): remove as cast once e has Error type
-            return Promise.reject<Array<Awaited<U>>>(e as Error);
+            return Promise.reject<Array<Awaited<U>>>(e);
         }
     }
 
@@ -493,7 +486,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                             }
                         );
                     } catch (e) {
-                        rejectOne(e as Error, idx);
+                        rejectOne(e, idx);
                     }
                 }
             }
@@ -510,8 +503,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         try {
             return Promise.allSettledArray<U>(Array.from(promises));
         } catch (e) {
-            // NOTE(csaba.osztrogonac): remove as cast once e has Error type
-            return Promise.reject<PromiseSettledResult<Awaited<U>>[]>(e as Error);
+            return Promise.reject<PromiseSettledResult<Awaited<U>>[]>(e);
         }
     }
 
@@ -561,7 +553,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                         }
                     );
                 } catch (e) {
-                    rejectImpl(e as Error, idx);
+                    rejectImpl(e, idx);
                 }
             }
         });
@@ -578,8 +570,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         try {
             return Promise.anyArray<U>(Array.from(promises));
         } catch (e) {
-            // NOTE(csaba.osztrogonac): remove as cast once e has Error type
-            return Promise.reject<U>(e as Error);
+            return Promise.reject<U>(e);
         }
     }
 
@@ -625,8 +616,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         try {
             return Promise.raceArray<U>(Array.from(promises));
         } catch (e) {
-            // NOTE(csaba.osztrogonac): remove as cast once e has Error type
-            return Promise.reject<U>(e as Error);
+            return Promise.reject<U>(e);
         }
     }
 
@@ -647,8 +637,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     thisPromise.rejectImpl(error, true);
                 });
             } catch(error) {
-                // NOTE(csaba.osztrogonac): remove as cast once e has Error type
-                thisPromise.rejectImpl(error as Error, true);
+                thisPromise.rejectImpl(error, true);
             }
         }
         if(internalPromise instanceof Promise) {

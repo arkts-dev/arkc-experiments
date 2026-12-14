@@ -15166,3 +15166,21 @@
     }
   }
 }
+[cast_expressions.ets:40:23] Warning W816719: This cast has no effect.
+[cast_expressions.ets:41:23] Warning W816719: This cast has no effect.
+[cast_expressions.ets:69:25] Warning W816719: This cast has no effect.
+[cast_expressions.ets:70:25] Warning W816719: This cast has no effect.
+[cast_expressions.ets:98:23] Warning W816719: This cast has no effect.
+[cast_expressions.ets:99:23] Warning W816719: This cast has no effect.
+[cast_expressions.ets:126:23] Warning W816719: This cast has no effect.
+[cast_expressions.ets:127:23] Warning W816719: This cast has no effect.
+[cast_expressions.ets:153:23] Warning W816719: This cast has no effect.
+[cast_expressions.ets:154:23] Warning W816719: This cast has no effect.
+[cast_expressions.ets:178:25] Warning W816719: This cast has no effect.
+[cast_expressions.ets:179:25] Warning W816719: This cast has no effect.
+[cast_expressions.ets:202:27] Warning W816719: This cast has no effect.
+[cast_expressions.ets:203:27] Warning W816719: This cast has no effect.
+[cast_expressions.ets:214:27] Warning W816719: This cast has no effect.
+[cast_expressions.ets:215:27] Warning W816719: This cast has no effect.
+[cast_expressions.ets:220:27] Warning W816719: This cast has no effect.
+[cast_expressions.ets:221:27] Warning W816719: This cast has no effect.

@@ -250,7 +250,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
      * @param { {{element['name']}}Array } other - data initializer
      */
     public constructor(other: {{element['name']}}Array) {
-        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength) as ArrayBuffer
+        this.buffer = other.buffer.slice(other.byteOffset, other.byteOffset + other.byteLength)
         this.byteLengthInt = other.byteLength
         this.lengthInt = other.length
         this.byteOffsetInt = 0
@@ -378,12 +378,12 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLengthInt = (buf as ArrayBuffer).getByteLength()
+            this.byteLengthInt = buf.getByteLength()
             if (this.byteLengthInt % {{element['name']}}Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of {{element['primitiveType']}} as {{element['name']}}Array.BYTES_PER_ELEMENT")
             }
             this.lengthInt = this.byteLengthInt / {{element['name']}}Array.BYTES_PER_ELEMENT
-            this.buffer = buf as ArrayBuffer
+            this.buffer = buf
             this.byteOffsetInt = 0
         // @SuppressWarnings("constant-condition")
         } else if (buf instanceof ArrayLike) {
@@ -884,7 +884,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
         const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
-            const mapped = mapfn(x as T, idx[0].toDouble())
+            const mapped = mapfn(x, idx[0].toDouble())
             {%- if element.get('name') == 'BigUint64' %}
             res.setUnsafe(idx[0], mapped.getULong())
             {%- elif element.get('name') == 'Uint16' or element.get('name') == 'Uint32' or element.get('name') == 'Uint8' %}
@@ -1231,7 +1231,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
             {%- if element['name'] == 'BigUint64' %}
             const result = compareFn(BigInt.fromULong(l), BigInt.fromULong(r))
             if (result instanceof BigInt) {
-                const val = result as BigInt
+                const val = result
                 return val == 0n ? 0 : val > 0n ? 1 : -1
             } else {
                 return result.toInt()
@@ -1255,7 +1255,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
             for (let i = 0; i < this.lengthInt; ++i) {
                 buffer[i] = this.getUnsafe(i)
             }
-            arr_sort_stable(buffer, 0, buffer.length as int, cmp)
+            arr_sort_stable(buffer, 0, buffer.length, cmp)
             for (let i = 0; i < buffer.length; ++i) {
                 this.setUnsafe(i, buffer[i])
             }

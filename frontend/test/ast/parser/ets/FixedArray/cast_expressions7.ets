@@ -29,3 +29,4 @@ function main(): void {
 
 /* @@? 22:27 Warning Warning W369037: Unchecked cast from 'FixedArray<A>' to 'FixedArray<B>'. */
 /* @@? 27:48 Warning Warning W369037: Unchecked cast from 'FixedArray<Int>' to 'FixedArray<Long>'. */
+/* @@? 25:16 Warning Warning W816719: This cast has no effect. */

@@ -148,7 +148,7 @@ export final class Byte extends Integral implements Comparable<Byte> {
             return false
         }
 
-        return this.value == (other as Byte).value
+        return this.value == other.value
     }
 
     /**

@@ -877,7 +877,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             if (depth > 0 && element instanceof Array) {
                 let subArray = element.flat<U>(depth - 1)
                 for (let j = 0; j < subArray.length; j++) {
-                    to.push(subArray[j] as U)
+                    to.push(subArray[j])
                 }
             } else {
                 // @SuppressWarnings("unchecked-cast")
