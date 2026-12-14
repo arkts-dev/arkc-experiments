@@ -425,10 +425,6 @@ semantic:
   id: 310
   message: "Cyclic inheritance involving {}."
 
-- name: CYCLIC_TYPE_OF
-  id: 379
-  message: "Circular type of reference"
-
 - name: CYCLIC_VAR_REF
   id: 314
   message: "'{}' is referenced directly or indirectly in its own initializer or type annotation."
@@ -899,10 +895,6 @@ semantic:
 - name: ITERATOR_TYPE_ABSENT
   id: 99
   message: "Cannot obtain iterator type in 'for-of' statement."
-
-- name: KEYOF_REFERENCE_TYPE
-  id: 276
-  message: "The `keyof` keyword can only be used for class or interface type."
 
 - name: LAMBDA_MISSING_RETURN_STMT
   id: 57199
@@ -1732,6 +1724,7 @@ graveyard:
 - 254
 - 268
 - 271
+- 276
 - 279
 - 298
 - 302
@@ -1743,6 +1736,7 @@ graveyard:
 - 348
 - 352
 - 354
+- 379
 - 383
 - 4101
 - 53205

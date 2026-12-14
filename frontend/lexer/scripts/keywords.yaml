@@ -331,10 +331,6 @@ keywords:
     token: KEYW_ISIZE
     keyword_like: []
 
-  - name: 'keyof'
-    token: KEYW_KEYOF
-    keyword_like: [ets]
-
   - name: 'let'
     token: KEYW_LET
     keyword: [ets]

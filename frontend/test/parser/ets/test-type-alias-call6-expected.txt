@@ -105,7 +105,7 @@
         },
         "end": {
           "line": 16,
-          "column": 29,
+          "column": 30,
           "program": "test-type-alias-call6.ets"
         }
       }
@@ -182,7 +182,7 @@
         },
         "end": {
           "line": 17,
-          "column": 20,
+          "column": 21,
           "program": "test-type-alias-call6.ets"
         }
       }
@@ -322,7 +322,7 @@
         },
         "end": {
           "line": 18,
-          "column": 28,
+          "column": 29,
           "program": "test-type-alias-call6.ets"
         }
       }
@@ -399,7 +399,7 @@
         },
         "end": {
           "line": 19,
-          "column": 22,
+          "column": 23,
           "program": "test-type-alias-call6.ets"
         }
       }

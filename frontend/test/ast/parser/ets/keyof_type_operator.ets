@@ -13,26 +13,9 @@
  * limitations under the License.
  */
 
-class A{
-  field1:number = 10;
-  foo(){}
-}
+type keyof = string;
+const item = "name";
 
-class B extends A{
-  bfield1:number = 10;
-  bfoo(){}
-}
+type Key = keyof /* @@ extra */item;
 
-type keyofB = keyof B;
-
-function main() : void {
-  let c1:keyof B = "field1"
-  let c2:keyof B = "foo"
-  let c3:keyof B = "bfield1"
-  let c4:keyof B = "bfoo"
-
-  let c5:keyofB = "field1"
-  let c6:keyofB = "foo"
-  let c7:keyofB = "bfield1"
-  let c8:keyofB = "bfoo"
-}
+/* @@@ extra Error Syntax error ESY0227: Unexpected token 'item'. */

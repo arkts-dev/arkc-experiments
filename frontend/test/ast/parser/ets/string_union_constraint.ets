@@ -13,15 +13,17 @@
  * limitations under the License.
  */
 
-class A{}
+type Key = "method1" | "field1" | "field2";
+class C<T extends Key>{}
+
+function getProperty<K extends Key>(key: K){}
 
 function main():void{
-    let a1:keyof A = /* @@ label1 */""
-    let a2:keyof A = /* @@ label2 */"field1"
-    let a3:keyof A = /* @@ label3 */"method1"
+    let d = new C/* @@ label1 */<"field12345">;
+
+    /* @@ label2 */getProperty<Key>(/* @@ label3 */"field12345");
 }
 
-
-/* @@@ label1 Error Semantic error ESE0318: Type '""' cannot be assigned to type 'never' */
-/* @@@ label2 Error Semantic error ESE0318: Type '"field1"' cannot be assigned to type 'never' */
-/* @@@ label3 Error Semantic error ESE0318: Type '"method1"' cannot be assigned to type 'never' */
+/* @@@ label1 Error Semantic error ESE0228: Type argument '"field12345"' should be a subtype of '"method1"|"field1"|"field2"' constraint */
+/* @@@ label2 Error Semantic error ESE0127: No matching call signature for getProperty("field12345") */
+/* @@@ label3 Error Semantic error ESE0046: Type '"field12345"' is not compatible with type '"method1"|"field1"|"field2"' at index 1 */

@@ -1317,23 +1317,13 @@ Question 39 covers `Required`, and question 19 covers inherited setters.
 `InvalidStoreAccessError` on the synthesized setter, while `write({})`
 can store the value.
 
-## 64. Does `keyof` depend on the use site's visibility?
+## 64. Can a type enumerate the names of a class's members?
 
-```ets
-class Ledger {
-    private total: int = 0;
-    key(): string {
-        const name: keyof Ledger = "total";
-        return name;
-    }
-}
-```
+**Decision.** Remove the `keyof` operator. Use an explicit union such as
+`"name" | "total"` when an API accepts a fixed set of strings.
 
-**Decision. Postponed.** Deprecate and remove `keyof`. Its current visibility
-rules are deferred pending removal.
-
-**Implementation.** The member `this.total` is accessible inside the class,
-but `"total"` is rejected as a `keyof Ledger` there.
+**Implementation.** `keyof` is an ordinary identifier. The compiler does
+not derive a string literal union from a class or interface.
 
 ## 65. How does a record literal spell a computed key?
 

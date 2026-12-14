@@ -16,7 +16,7 @@
 namespace NominalOriginScope {
     export class NominalOrigin {
         value(): string { return "root"; }
-        keys(key: keyof NominalOrigin): string { return key; }
+        keys(key: "value" | "keys"): string { return key; }
     }
 }
 

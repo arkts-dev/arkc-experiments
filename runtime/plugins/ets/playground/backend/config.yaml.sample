@@ -67,7 +67,6 @@ syntax:
     - internal
     - intrinsic
     - is
-    - keyof
     - let
     - namespace
     - native

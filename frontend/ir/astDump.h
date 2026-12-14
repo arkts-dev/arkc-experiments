@@ -196,7 +196,6 @@ public:
     void Add(const AstDumper::Property &prop);
 
     static const char *ModifierToString(ModifierFlags flags);
-    static const char *TypeOperatorToString(TSOperatorType operatorType);
 
     std::string Str() const
     {

@@ -423,9 +423,7 @@ soft keywords are valid identifiers elsewhere:
 +--------------------+--------------------+
 |      ``get``       |    ``set``         |
 +--------------------+--------------------+
-|      ``keyof``     |    ``type``        |
-+--------------------+--------------------+
-|      ``module``    |                    |
+|      ``module``    |    ``type``        |
 +--------------------+--------------------+
 
 4. The following identifiers are also considered *soft keywords* reserved for

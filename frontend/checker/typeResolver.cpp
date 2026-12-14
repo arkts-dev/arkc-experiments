@@ -15,7 +15,6 @@
 
 #include "checker/checker.h"
 #include "checker/declarations.h"
-#include "checker/ets/typeRelationContext.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typeResolver.h"
@@ -36,7 +35,6 @@
 #include "ir/base/classDefinition.h"
 #include "ir/brokenTypeNode.h"
 #include "ir/ets/functionType.h"
-#include "ir/ets/keyofType.h"
 #include "ir/ets/nonNullishTypeNode.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/primitiveType.h"
@@ -609,34 +607,6 @@ static Type *ResolveNode(Checker *checker, ir::NonNullishTypeNode *node)
     return node->TsType() != nullptr ? node->TsType() : checker->Analyzer().CheckNode(node);
 }
 
-static Type *ResolveNode(Checker *checker, ir::KeyofType *node)
-{
-    if (node->TsType() != nullptr) {
-        return node->TsType();
-    }
-
-    auto *typeReference = TypeResolver(checker).Resolve(node->GetTypeRef());
-    ES2PANDA_ASSERT(typeReference);
-
-    if (typeReference->IsPrimitiveType()) {
-        typeReference = checker->MaybeBoxType(typeReference);
-    }
-
-    if (!typeReference->IsObjectType()) {
-        checker->LogError(diagnostic::KEYOF_REFERENCE_TYPE, {}, node->Start());
-        node->SetTsType(checker->GlobalTypeError());
-        return checker->GlobalTypeError();
-    }
-
-    checker::TypeStackElement tse(checker, node, {{diagnostic::CYCLIC_TYPE_OF, {}}}, node->Start());
-    if (tse.HasTypeError()) {
-        return checker->GlobalTypeError();
-    }
-
-    node->SetTsType(checker->CreateUnionFromKeyofType(typeReference->AsObjectType()));
-    return node->TsType();
-}
-
 static Type *ResolveNode(Checker *checker, ir::TSThisType *node)
 {
     auto *containingClass = util::Helpers::GetContainingObjectType(node);
@@ -679,8 +649,6 @@ Type *TypeResolver::Resolve(ir::TypeNode *node)
             return ResolveNode(checker, node->AsTSArrayType());
         case ir::AstNodeType::NON_NULLISH_TYPE:
             return ResolveNode(checker, node->AsNonNullishTypeNode());
-        case ir::AstNodeType::KEYOF_TYPE:
-            return ResolveNode(checker, node->AsKeyofType());
         case ir::AstNodeType::TS_THIS_TYPE:
             return ResolveNode(checker, node->AsTSThisType());
         case ir::AstNodeType::BROKEN_TYPE_NODE:

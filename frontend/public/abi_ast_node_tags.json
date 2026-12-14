@@ -1,5 +1,6 @@
 {
   "basis":"Published production C API enum from the immutable approved coverage baseline; frontend e4d6b9aeb5561395c342cc1001fb6d97811f4739.",
+  "retired": ["ETS_KEYOF_TYPE"],
   "tags":[
     ["ARROW_FUNCTION_EXPRESSION",0],
     ["ANNOTATION_DECLARATION",1],

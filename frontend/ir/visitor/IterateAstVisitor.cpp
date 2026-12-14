@@ -32,7 +32,6 @@
 #include "ir/ets/genericInstantiatedNode.h"
 #include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/ets/intrinsicNode.h"
-#include "ir/ets/keyofType.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"

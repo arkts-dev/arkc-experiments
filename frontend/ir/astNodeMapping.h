@@ -18,7 +18,7 @@
 
 // CC-OFFNXT(G.PRE.06) solid logic
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
-// All published tags remain in ordinal order, including retired node classes.
+// Skip retired classes when generating operations on live nodes.
 #define AST_NODE_MAPPING(_) AST_NODE_MAPPING_IMPL(_, _)
 #define IGNORE_RETIRED_AST_NODE(nodeType, className)
 #define ACTIVE_AST_NODE_MAPPING(_) AST_NODE_MAPPING_IMPL(_, IGNORE_RETIRED_AST_NODE)
@@ -102,7 +102,6 @@
     _(TYPE_REFERENCE_PART, TypeReferencePart)                                      \
     _(DESTRUCTURING, Destructuring)                                                \
     _(UNION_TYPE, UnionType)                                                       \
-    _(KEYOF_TYPE, KeyofType)                                                       \
     _(NEW_ARRAY_INSTANCE_EXPRESSION, NewArrayInstanceExpression)                   \
     _(NEW_MULTI_DIM_ARRAY_INSTANCE_EXPRESSION, NewMultiDimArrayInstanceExpression) \
     _(NEW_CLASS_INSTANCE_EXPRESSION, NewClassInstanceExpression)                   \

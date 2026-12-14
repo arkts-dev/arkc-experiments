@@ -110,7 +110,6 @@ enum class ScriptFunctionFlags : uint32_t {
     INTERFACE_PROPERTY = 1U << 28U,
 };
 
-enum class TSOperatorType { READONLY, KEYOF, UNIQUE };
 enum class MappedOption { NO_OPTS, PLUS, MINUS };
 
 }  // namespace ark::es2panda::ir

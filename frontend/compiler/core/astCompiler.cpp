@@ -1643,8 +1643,7 @@ void AstCompiler::Compile(const ir::AstNode *node) const
         if constexpr (std::is_same_v<ir::Node, ir::OverloadDeclaration> ||                                          \
                       std::is_same_v<ir::Node, ir::NonNullishTypeNode> || std::is_same_v<ir::Node, ir::NullType> || \
                       std::is_same_v<ir::Node, ir::UndefinedType> ||                                                \
-                      std::is_same_v<ir::Node, ir::StringLiteralType> || std::is_same_v<ir::Node, ir::UnionType> || \
-                      std::is_same_v<ir::Node, ir::KeyofType>) {                                                    \
+                      std::is_same_v<ir::Node, ir::StringLiteralType> || std::is_same_v<ir::Node, ir::UnionType>) { \
             return;                                                                                                 \
         } else if constexpr (std::is_same_v<ir::Node, ir::ResolvedImportDeclaration>) {                             \
             return Compile(static_cast<const ir::ImportDeclaration *>(node));                                       \

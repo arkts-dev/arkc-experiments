@@ -19,7 +19,9 @@ class A{
   method1(){};
 }
 
-function foo(c: "abcd"|A|(keyof A)):string {
+type ActionName = "field1" | "field2" | "method1";
+
+function foo(c: "abcd" | A | ActionName): string {
   if (c == "field1")  {
     arktest.assertEQ(c, "field1")
     return "Case 1";
@@ -35,7 +37,7 @@ function foo(c: "abcd"|A|(keyof A)):string {
 }
 
 class Action{
-  type:keyof A = "field1"
+  type: ActionName = "field1";
 }
 
 function reducer(action:Action):string{
@@ -46,7 +48,7 @@ function reducer(action:Action):string{
       return "Case 2"
     case "method1":
       return "Case 3"
-    default: 
+    default:
       return "Case 4";
   }
 }
@@ -55,7 +57,7 @@ function main(): void {
   arktest.assertEQ(foo("field1"), "Case 1");
   arktest.assertEQ(foo("abcd"), "Case 2");
   arktest.assertEQ(foo(new A()), "Case 3");
-  
+
   arktest.assertEQ(reducer({type:"field1"}), "Case 1");
   arktest.assertEQ(reducer({type:"field2"}), "Case 2");
   arktest.assertEQ(reducer({type:"method1"}), "Case 3");

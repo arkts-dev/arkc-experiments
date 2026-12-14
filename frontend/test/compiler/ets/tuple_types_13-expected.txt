@@ -182,7 +182,7 @@
         },
         "end": {
           "line": 16,
-          "column": 44,
+          "column": 45,
           "program": "tuple_types_13.ets"
         }
       }

@@ -42,7 +42,7 @@
         },
         "end": {
           "line": 16,
-          "column": 13,
+          "column": 14,
           "program": "test_type_alias9.ets"
         }
       }
@@ -214,7 +214,7 @@
         },
         "end": {
           "line": 17,
-          "column": 25,
+          "column": 26,
           "program": "test_type_alias9.ets"
         }
       }

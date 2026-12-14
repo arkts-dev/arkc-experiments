@@ -23,7 +23,7 @@ class Test {
         this.baz(t, "*2*");
     }
 
-    baz(a: Test, k: keyof Test) {}
+    baz(a: Test, k: "foo" | "bar" | "baz") {}
 }
 
 

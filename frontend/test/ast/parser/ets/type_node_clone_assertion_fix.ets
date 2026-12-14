@@ -14,18 +14,17 @@
  */
 
 // Minimal test case for TypeNode::Clone() fix
-// Previously caused: ASSERTION FAILED: clonedNode != typeAliasNode->TypeAnnotation() 
+// Previously caused: ASSERTION FAILED: clonedNode != typeAliasNode->TypeAnnotation()
 // in ValidateGenericTypeAliasForClonedNode at validateHelpers.cpp:242
 
 // This specific pattern triggered the assertion failure because TypeNode::Clone()
 // was returning 'this' instead of creating a proper clone when TsType() was nullptr
-type MyMap<K extends keyof RecordMap> = {
+type MyMap<K extends "n"> = {
     kind: K
 };
 
 type RecordMap = { n: number };
 
 // Expected compilation errors for unsupported TypeScript features in ETS:
-/* @@? 22:37 Error Semantic error ESE0276: The `keyof` keyword can only be used for class or interface type. */
-/* @@? 22:41 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 22:29 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
 /* @@? 26:18 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */

@@ -25,7 +25,6 @@ Grammar Summary
         | functionType
         | functionTypeWithReceiver
         | unionType
-        | keyofType
         | StringLiteral
         )
         | '(' type ')'
@@ -66,10 +65,6 @@ Grammar Summary
 
     unionType:
         type ('|' type)*
-        ;
-
-    keyofType:
-        'keyof' typeReference
         ;
 
     qualifiedName:

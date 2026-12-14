@@ -13,29 +13,25 @@
  * limitations under the License.
  */
 
-class A{
-    field1:int;
-    field2:int;
-    method1(){};
-}
+class A {}
 
-function foo(){}
+function getProperty<K extends (("foo" | "field1")|number|A)>(key: K){}
 
 function main():void{
-    /* @@ label1 */type UnionA = A|string|undefined
-    /* @@ label2 */type keyofUnion = keyof unionA;
 
-    /* @@ label3 */type keyofNever = keyof never;
+  /* @@ label1 */type Key = "foo" | "field1";
+  /* @@ label2 */type Value = Key|number|A;
+  let x1:/* @@ label3 */Value = "foo2";
+  let x2:/* @@ label4 */Value = "other field";
 
-    /* @@ label4 */type keyofFunction = keyof foo;
-
-   /* @@ label5 */ type keyofVoid = keyof void;
+  getProperty</* @@ label5 */Key>("foo2")
+  getProperty</* @@ label6 */Key>("other field")
 }
-
 
 
 /* @@@ label1 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
 /* @@@ label2 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@@ label3 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@@ label4 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@? 32:20 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
+/* @@@ label3 Error Semantic error ESE0371: Cannot find type 'Value'. */
+/* @@@ label4 Error Semantic error ESE0371: Cannot find type 'Value'. */
+/* @@@ label5 Error Semantic error ESE0371: Cannot find type 'Key'. */
+/* @@@ label6 Error Semantic error ESE0371: Cannot find type 'Key'. */

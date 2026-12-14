@@ -226,7 +226,6 @@ Source code can refer to a type by using the following:
    + :ref:`Tuple Types`,
    + :ref:`Function Types`,
    + :ref:`Function Types with Receiver`,
-   + :ref:`Keyof Types`,
    + :ref:`Union Types`, or
    + Type in parentheses.
 
@@ -254,7 +253,6 @@ The syntax of *type* is presented below:
         | functionType
         | functionTypeWithReceiver
         | unionType
-        | keyofType
         | StringLiteral
         )
         | '(' type ')'
@@ -277,9 +275,6 @@ The usage of types is represented by the example below:
     let f: ()=>number      // Using function type
     let u: number|string    // Using union type
     let l: "xyz"            // Using string literal type
-
-    class C { n = 1; s = "aa"}
-    let k: keyof C  // Using keyof to build union type
 
 
 .. let f1: ()=>number      // Using function type
@@ -2549,74 +2544,6 @@ the name ``m`` is overloaded (see :ref:`Overloading`):
         x.foo() // Compile-time error, 'foo' in C is the explicit overload
         x.foo2("aa") // OK, 'foo2' in both C and D is a method
     }
-
-|
-
-.. _Keyof Types:
-
-``Keyof`` Types
-===============
-
-.. meta:
-   frontend_status: Done
-
-``Keyof`` type is a special form of a union type that is built by using the
-keyword ``keyof``. The keyword ``keyof`` is applied to a class or an interface
-type (see :ref:`Classes` and :ref:`Interfaces`). The resultant new type is a
-union of names (as string literal types) of all accessible members (see
-:ref:`Accessible`) of the class or the interface type.
-
-The syntax of ``keyof`` type is presented below:
-
-.. code-block:: abnf
-
-    keyofType:
-        'keyof' typeReference
-        ;
-
-.. index::
-   keyof type
-   union type
-   keyof keyword
-   interface type
-   semantics
-
-A :index:`compile-time error` occurs if ``typeReference`` is neither a class
-nor an interface type. The semantics of type ``keyof`` is represented by the
-example below:
-
-
-.. code-block-meta:
-   expect-cte:
-
-.. code-block:: typescript
-   :linenos:
-
-    class A {
-       field: number
-       method() {}
-    }
-    type KeysOfA = keyof A // "field" | "method"
-    let a_keys: KeysOfA = "field" // OK
-    a_keys = "any string different from field or method"
-      // Compile-time error, invalid value for the type KeysOfA
-
-If a class or an interface is empty, then its type ``keyof`` is equivalent
-to type ``never``:
-
-.. code-block-meta:
-
-.. code-block:: typescript
-   :linenos:
-
-    class A {} // Empty class
-    type KeysOfA = keyof A // never
-
-.. index::
-   class
-   interface type
-   never type
-   keyof type
 
 |
 

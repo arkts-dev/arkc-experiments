@@ -13,23 +13,12 @@
  * limitations under the License.
  */
 
-class A{
-    field1:int;
-    field2:int;
-    method1(){};
+class Item {
+    value: int = 0;
 }
 
-class C<T extends keyof A>{}
+type Key<T extends /* @@ op */keyof /* @@ arg */Item/* @@ end */> = T;
 
-function getProperty<K extends keyof A>(key: K){}
-
-function main():void{
-    let d = new C/* @@ label1 */<"field12345">;
-
-    let a:A = new A();
-    /* @@ label2 */getProperty<keyof A>(/* @@ label3 */"field12345");
-}
-
-/* @@@ label1 Error Semantic error ESE0228: Type argument '"field12345"' should be a subtype of '"method1"|"field1"|"field2"' constraint */
-/* @@@ label2 Error Semantic error ESE0127: No matching call signature for getProperty("field12345") */
-/* @@@ label3 Error Semantic error ESE0046: Type '"field12345"' is not compatible with type '"method1"|"field1"|"field2"' at index 1 */
+/* @@@ op Error Semantic error ESE0371: Cannot find type 'keyof'. */
+/* @@@ arg Error Syntax error ESY0228: Unexpected token, expected '>'. */
+/* @@@ end Error Syntax error ESY0230: Expected '=', got '>'. */

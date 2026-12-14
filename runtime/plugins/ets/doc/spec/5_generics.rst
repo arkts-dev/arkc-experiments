@@ -207,16 +207,6 @@ also non-nullish.
     let e1 = new Exotic<"aa">   // OK
     let e2 = new Exotic<"cc">  // Compile-time : "cc" is not compatible with "aa"| "bb"
 
-    class A {
-      f1: number = 0
-      f2: string = ""
-      f3: boolean = false
-    }
-    class B <T extends keyof A> {}
-    let b1 = new B<'f1'>    // OK
-    let b2 = new B<'f0'>    // Compile-time error, 'f0' does not fit the constraint
-    let b3 = new B<keyof A> // OK
-
 A type parameter of a generic can *depend* on an earlier type parameter
 of the same generic.
 

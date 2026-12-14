@@ -18,16 +18,16 @@
 // the "ASSERTION FAILED: clonedNode != typeAliasNode->TypeAnnotation()" crash
 
 // This creates BrokenTypeNode instances during parsing due to invalid TypeScript syntax
-type BrokenType<K extends keyof UndefinedMap> = {
+type BrokenType<K extends UndefinedMap> = {
     kind: K
 };
 
 // Multiple instances to test different patterns
-type AnotherBroken<T extends keyof NonExistent> = T;
+type AnotherBroken<T extends NonExistent> = T;
 type YetAnother<U extends InvalidInterface> = U;
 
 // Nested broken types
-type NestedBroken<K extends keyof UndefinedType> = {
+type NestedBroken<K extends UndefinedType> = {
     nested: K,
     value: UndefinedType[K]
 };
@@ -40,13 +40,11 @@ let broken1: BrokenType<xny>;
 let broken2: AnotherBroken<xny>;
 
 
-/* @@? 21:33 Error Semantic error ESE0371: Cannot find type 'UndefinedMap'. */
-/* @@? 21:45 Error Semantic error ESE0276: The `keyof` keyword can only be used for class or interface type. */
-/* @@? 21:49 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
-/* @@? 26:36 Error Semantic error ESE0371: Cannot find type 'NonExistent'. */
-/* @@? 26:47 Error Semantic error ESE0276: The `keyof` keyword can only be used for class or interface type. */
+/* @@? 21:27 Error Semantic error ESE0371: Cannot find type 'UndefinedMap'. */
+/* @@? 21:43 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 26:30 Error Semantic error ESE0371: Cannot find type 'NonExistent'. */
 /* @@? 27:27 Error Semantic error ESE0371: Cannot find type 'InvalidInterface'. */
-/* @@? 30:52 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 30:46 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
 /* @@? 31:14 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 32:26 Error Syntax error ESY0228: Unexpected token, expected ']'. */
 /* @@? 32:26 Error Syntax error ESY0227: Unexpected token ']'. */

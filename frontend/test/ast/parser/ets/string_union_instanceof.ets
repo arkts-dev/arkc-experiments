@@ -19,8 +19,8 @@ class A{
   foo(){}
 }
 
-function foo(c: (keyof A)|"abcd"|A|undefined): string {
-  if (c instanceof (keyof A))  {
+function foo(c: ("foo" | "field1")|"abcd"|A|undefined): string {
+  if (c instanceof ("foo" | "field1"))  {
     arktest.assertEQ(c, "field1")
     return "Case 1";
   } else if (c instanceof /* @@ label1 */"abcd") {
@@ -39,6 +39,7 @@ function main(): void {
   /* @@ label4 */foo(/* @@ label5 */"other field");
 }
 
+/* @@? 23:20 Error Semantic error ESE18871: Cannot check for an instance of erased type '"foo"|"field1"'. */
 /* @@? 26:42 Error Semantic error ESE18871: Cannot check for an instance of erased type '"abcd"'. */
 /* @@? 38:18 Error Semantic error ESE0127: No matching call signature for foo("field2") */
 /* @@? 38:37 Error Semantic error ESE0046: Type '"field2"' is not compatible with type '"foo"|"field1"|"abcd"|A|undefined' at index 1 */

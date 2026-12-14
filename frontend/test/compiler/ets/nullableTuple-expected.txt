@@ -136,7 +136,7 @@
         },
         "end": {
           "line": 16,
-          "column": 42,
+          "column": 43,
           "program": "nullableTuple.ets"
         }
       }
@@ -245,7 +245,7 @@
         },
         "end": {
           "line": 17,
-          "column": 47,
+          "column": 48,
           "program": "nullableTuple.ets"
         }
       }

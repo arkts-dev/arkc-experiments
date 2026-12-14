@@ -68,7 +68,8 @@ def main():
             assert f"typedef u64 Es2panda{public_name};" in idl
             continue
         code.append(enum_definition(generated, "enum Es2panda" + public_name))
-        prefix = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", public_name).upper()
+        prefix = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", public_name)
+        prefix = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", prefix).upper()
         for member, number in values.items():
             symbol = f"{prefix}_{public_flag(name, member)}"
             code.append(f'static_assert({symbol} == {number}U, "C API enum {symbol} changed");')

@@ -75,7 +75,6 @@
 #include "ir/ets/functionType.h"
 #include "ir/ets/genericInstantiatedNode.h"
 #include "ir/ets/intrinsicNode.h"
-#include "ir/ets/keyofType.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
@@ -1566,12 +1565,6 @@ checker::Type *NodeChecker::Check(ir::StringLiteralType *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
-    return checker::TypeResolver(checker).Resolve(node);
-}
-
-checker::Type *NodeChecker::Check(ir::KeyofType *node)
-{
-    Checker *checker = GetChecker();
     return checker::TypeResolver(checker).Resolve(node);
 }
 

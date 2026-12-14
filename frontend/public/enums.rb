@@ -82,6 +82,9 @@ module Enums
     [name, EnumData.new(OpenStruct.new(record))]
   end.freeze
 
+  AST_NODE_TAGS = EnumData.new(OpenStruct.new(name: 'AstNodeType', kind: 'simple', namespace: 'ir',
+                                              flags: SourceNames::ENUM_FLAGS.fetch('AstNodeType').keys))
+
   @enums = {}
   @change_namespace = {
     'ast_verifier' => 'compiler::ast_verifier', 'verifier_invariants' => 'util::gen::verifier_invariants'
@@ -89,7 +92,7 @@ module Enums
 
   attr_reader :change_namespace
   def enums
-    @enums.merge(PUBLISHED_ENUMS)
+    @enums.merge(PUBLISHED_ENUMS).merge('AstNodeType' => AST_NODE_TAGS)
   end
 
   # Wire flags belong to the published enum, independently of core enum size,

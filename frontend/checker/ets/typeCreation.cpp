@@ -38,7 +38,6 @@
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
@@ -914,64 +913,6 @@ ObjectType *Checker::CreatePromiseOf(Type *type)
     EmplaceSubstituted(&substitution, globalBuiltinPromiseTypeParam, typeArg);
 
     return promiseType->Substitute(Relation(), &substitution);
-}
-
-static bool IsInValidKeyofTypeNode(ir::AstNode *node)
-{
-    return (node->Modifiers() & ir::ModifierFlags::PRIVATE) != 0 ||
-           (node->Modifiers() & ir::ModifierFlags::PROTECTED) != 0;
-}
-
-static void ProcessTypeMembers(Checker *checker, ObjectType *type, std::vector<Type *> &literals)
-{
-    if (type == checker->GlobalObjectType()) {
-        return;
-    }
-
-    for (auto *method : type->Methods(checker)) {
-        auto *methodDef = method->Declaration()->Node()->AsMethodDefinition();
-        for (auto *overload : methodDef->Overloads()) {
-            if (IsInValidKeyofTypeNode(overload)) {
-                continue;
-            }
-            literals.push_back(checker->CreateStringLiteralType(overload->Key()->Variable()->Name()));
-        }
-        if (!IsInValidKeyofTypeNode(method->Declaration()->Node())) {
-            literals.push_back(checker->CreateStringLiteralType(method->Name()));
-        }
-    }
-
-    for (auto *field : type->Fields(checker)) {
-        if (IsInValidKeyofTypeNode(field->Declaration()->Node())) {
-            continue;
-        }
-        literals.push_back(checker->CreateStringLiteralType(field->Name()));
-    }
-}
-
-Type *Checker::CreateUnionFromKeyofType(ObjectType *const type)
-{
-    std::vector<Type *> stringLiterals;
-    std::deque<ObjectType *> superTypes;
-    superTypes.push_back(type);
-    auto enqueueSupers = [&](ObjectType *currentType) {
-        if (currentType->SuperType() != nullptr) {
-            superTypes.push_back(currentType->SuperType());
-        }
-        for (auto interface : currentType->Interfaces()) {
-            superTypes.push_back(interface);
-        }
-    };
-
-    while (!superTypes.empty()) {
-        auto *currentType = superTypes.front();
-        superTypes.pop_front();
-
-        ProcessTypeMembers(this, currentType, stringLiterals);
-        enqueueSupers(currentType);
-    }
-
-    return stringLiterals.empty() ? GlobalNeverType() : checker::CreateUnionType(this, std::move(stringLiterals));
 }
 
 }  // namespace ark::es2panda::checker

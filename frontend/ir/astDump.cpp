@@ -55,23 +55,6 @@ const char *AstDumper::ModifierToString(ModifierFlags flags)
     return nullptr;
 }
 
-const char *AstDumper::TypeOperatorToString(TSOperatorType operatorType)
-{
-    if (operatorType == TSOperatorType::KEYOF) {
-        return "keyof";
-    }
-
-    if (operatorType == TSOperatorType::READONLY) {
-        return "readonly";
-    }
-
-    if (operatorType == TSOperatorType::UNIQUE) {
-        return "unique";
-    }
-
-    return nullptr;
-}
-
 void AstDumper::Serialize(const AstDumper::Property &prop)
 {
     SerializePropKey(prop.Key());

@@ -42,7 +42,7 @@
         },
         "end": {
           "line": 16,
-          "column": 13,
+          "column": 14,
           "program": "test_type_alias7.ets"
         }
       }

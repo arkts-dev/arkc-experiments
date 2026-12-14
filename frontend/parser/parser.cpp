@@ -26,7 +26,6 @@
 #include "ir/base/spreadElement.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/genericInstantiatedNode.h"
-#include "ir/ets/keyofType.h"
 #include "ir/ets/module.h"
 #include "ir/ets/packageDeclaration.h"
 #include "ir/ets/parameterExpression.h"
@@ -661,6 +660,7 @@ ir::TSTypeAliasDeclaration *Parser::ParseTypeAliasDeclaration()
     }
     typeAnnotation->SetParent(typeAliasDecl);
     typeAliasDecl->SetRange({typeStart, typeAnnotation->End()});
+    ConsumeSemicolon(typeAliasDecl);
     return typeAliasDecl;
 }
 
@@ -781,16 +781,6 @@ ir::TypeNode *Parser::ParseLiteralIdent(TypeAnnotationParsingOptions *options)
 {
     if (Lexer()->GetToken().IsPredefinedType()) {
         return GetTypeAnnotationOfPrimitiveType(Lexer()->GetToken().KeywordType(), options);
-    }
-
-    if ((((*options) & TypeAnnotationParsingOptions::IGNORE_KEYW_KEYOF) == 0) &&
-        Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_KEYOF)) {
-        auto keyofOptions = *options | TypeAnnotationParsingOptions::REPORT_ERROR;
-        auto *typeAnnotation = ParseTypeAnnotationNoPreferParam(&keyofOptions);
-        ES2PANDA_ASSERT(typeAnnotation != nullptr);
-        typeAnnotation = AllocNode<ir::KeyofType>(typeAnnotation, Allocator());
-        typeAnnotation->SetRange(Lexer()->GetToken().Loc());
-        return typeAnnotation;
     }
 
     return ParseTypeReference(options);

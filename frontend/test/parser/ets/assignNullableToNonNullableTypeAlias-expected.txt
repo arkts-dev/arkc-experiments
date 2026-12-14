@@ -256,7 +256,7 @@
         },
         "end": {
           "line": 18,
-          "column": 19,
+          "column": 20,
           "program": "assignNullableToNonNullableTypeAlias.ets"
         }
       }

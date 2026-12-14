@@ -449,7 +449,6 @@ set(ES2PANDA_LIB_SRC
   ir/ets/functionType.cpp
   ir/ets/genericInstantiatedNode.cpp
   ir/ets/intrinsicNode.cpp
-  ir/ets/keyofType.cpp
   ir/ets/newArrayInstanceExpression.cpp
   ir/ets/newClassInstanceExpression.cpp
   ir/ets/newMultiDimArrayInstanceExpression.cpp

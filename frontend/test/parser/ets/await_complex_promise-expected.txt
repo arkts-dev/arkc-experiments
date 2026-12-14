@@ -199,7 +199,7 @@
         },
         "end": {
           "line": 32,
-          "column": 36,
+          "column": 37,
           "program": "await_complex_promise.ets"
         }
       }

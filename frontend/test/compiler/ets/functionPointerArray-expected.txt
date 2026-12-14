@@ -58,7 +58,7 @@
         },
         "end": {
           "line": 16,
-          "column": 28,
+          "column": 29,
           "program": "functionPointerArray.ets"
         }
       }

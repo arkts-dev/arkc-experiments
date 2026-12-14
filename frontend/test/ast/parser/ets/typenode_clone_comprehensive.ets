@@ -28,20 +28,20 @@ type BoolType = boolean;
 // Test 3: TSVoidKeyword Clone (in function types)
 type VoidFunc = () => void;
 
-// Test 4: TSTypeOperator Clone (keyof operations)
-type KeyofType<T extends keyof ObjectType> = T;
+// Test 4: Type alias with a literal union constraint
+type Field = "n" | "s" | "b";
 
 // Test 5: TSIndexedAccessType Clone
-type IndexedType<K extends keyof ObjectType> = ObjectType[K];
+type IndexedType<K extends Field> = ObjectType[K];
 
 // Test 6: TSTupleType Clone
 /* @@ label2 */type TupleType = [a: number, b: string];
 
 // Test 7: TSMappedType Clone
-type MappedType = { [K in keyof ObjectType]: string };
+type MappedType = { [K in Field]: string };
 
 // Test 8: TSFunctionType Clone
-type FuncType<K extends keyof ObjectType> = (v: ObjectType[K]) => void;
+type FuncType<K extends Field> = (v: ObjectType[K]) => void;
 
 // Test 9: TSLiteralType Clone (string literals)
 type LiteralType<K extends 'n' | 's' | 'b'> = K;
@@ -51,10 +51,10 @@ type LiteralType<K extends 'n' | 's' | 'b'> = K;
 
 // Test 11: BrokenTypeNode Clone (created for invalid syntax)
 // This will create BrokenTypeNode instances that need proper cloning
-type InvalidType<K extends keyof InvalidMap> = K;
+type InvalidType<K extends InvalidMap> = K;
 
 // Test 12: Complex nested type with multiple Clone implementations
-type ComplexType<K extends keyof ObjectType = keyof ObjectType> = {
+type ComplexType<K extends Field = Field> = {
     kind: K,
     value: ObjectType[K],
     handler: (v: ObjectType[K]) => void,
@@ -71,11 +71,9 @@ let test3: ComplexType<'b'>;
 /* @@? 21:34 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
 /* @@? 21:45 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 21:56 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 32:42 Error Semantic error ESE0276: The `keyof` keyword can only be used for class or interface type. */
-/* @@? 35:44 Error Semantic error ESE0276: The `keyof` keyword can only be used for class or interface type. */
-/* @@? 35:59 Error Syntax error ESY0228: Unexpected token, expected ']'. */
-/* @@? 35:59 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 35:60 Error Syntax error ESY0227: Unexpected token ']'. */
+/* @@? 35:48 Error Syntax error ESY0228: Unexpected token, expected ']'. */
+/* @@? 35:48 Error Syntax error ESY0227: Unexpected token ']'. */
+/* @@? 35:49 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@@ label2 Error Semantic error ESE0350: Class 'TupleType' is already defined with different type. */
 /* @@? 38:34 Error Semantic error ESE0371: Cannot find type 'a'. */
 /* @@? 38:35 Error Syntax error ESY0227: Unexpected token ':'. */
@@ -90,19 +88,15 @@ let test3: ComplexType<'b'>;
 /* @@? 41:19 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
 /* @@? 41:22 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
 /* @@? 41:24 Error Syntax error ESY0227: Unexpected token 'in'. */
+/* @@? 41:21 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 41:32 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 41:32 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 41:43 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 41:43 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 41:44 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 41:46 Error Syntax error ESY0295: string is a predefined type, cannot be used as an identifier */
-/* @@? 44:41 Error Semantic error ESE0276: The `keyof` keyword can only be used for class or interface type. */
-/* @@? 44:60 Error Syntax error ESY0228: Unexpected token, expected ']'. */
+/* @@? 41:33 Error Syntax error ESY0227: Unexpected token ':'. */
+/* @@? 41:35 Error Syntax error ESY0295: string is a predefined type, cannot be used as an identifier */
+/* @@? 44:49 Error Syntax error ESY0228: Unexpected token, expected ']'. */
 /* @@@ label3 Error Semantic error ESE0350: Class 'UnionType' is already defined with different type. */
-/* @@? 54:34 Error Semantic error ESE0371: Cannot find type 'InvalidMap'. */
-/* @@? 54:44 Error Semantic error ESE0276: The `keyof` keyword can only be used for class or interface type. */
-/* @@? 57:45 Error Semantic error ESE0276: The `keyof` keyword can only be used for class or interface type. */
-/* @@? 57:63 Error Semantic error ESE0276: The `keyof` keyword can only be used for class or interface type. */
-/* @@? 57:67 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 54:28 Error Semantic error ESE0371: Cannot find type 'InvalidMap'. */
+/* @@? 57:45 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
 /* @@? 58:12 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 59:23 Error Syntax error ESY0228: Unexpected token, expected ']'. */
 /* @@? 59:23 Error Syntax error ESY0227: Unexpected token ']'. */

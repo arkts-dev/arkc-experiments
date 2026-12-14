@@ -87,7 +87,6 @@ ast_nodes_supported = [
     "TypeReference",
     "TypeReferencePart",
     "UnionType",
-    "KeyofType",
     "NewArrayInstanceExpression",
     "NewMultiDimArrayInstanceExpression",
     "NewClassInstanceExpression",
@@ -180,7 +179,6 @@ all_types_supported = [
     # enums
     "ModifierFlags",
     "ScriptFunctionFlags",
-    "TSOperatorType",
     "MappedOption",
     "PrivateFieldKind",
     # astType

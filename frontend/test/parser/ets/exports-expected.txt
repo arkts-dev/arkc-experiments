@@ -241,7 +241,7 @@
         },
         "end": {
           "line": 24,
-          "column": 37,
+          "column": 38,
           "program": "exports.ets"
         }
       }

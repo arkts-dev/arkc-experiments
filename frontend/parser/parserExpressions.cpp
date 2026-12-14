@@ -384,7 +384,7 @@ ir::Expression *Parser::ParseDefaultPrimaryExpression(ExpressionParseFlags flags
     auto savedPos = Lexer()->Save();
     TypeAnnotationParsingOptions options =
         TypeAnnotationParsingOptions::POTENTIAL_CLASS_LITERAL | TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE |
-        TypeAnnotationParsingOptions::DISALLOW_UNION | TypeAnnotationParsingOptions::IGNORE_KEYW_KEYOF;
+        TypeAnnotationParsingOptions::DISALLOW_UNION;
     ir::TypeNode *potentialType = ParseTypeAnnotation(&options);
 
     if (potentialType != nullptr) {

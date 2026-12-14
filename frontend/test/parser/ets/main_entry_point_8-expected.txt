@@ -73,7 +73,7 @@
         },
         "end": {
           "line": 16,
-          "column": 18,
+          "column": 19,
           "program": "main_entry_point_8.ets"
         }
       }

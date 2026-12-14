@@ -312,7 +312,6 @@ public:
         return CreateTupleType(Span<Type *const>(elements), readonly);
     }
 
-    Type *CreateUnionFromKeyofType(ObjectType *const type);
     TupleType *CreateTupleType(const ArenaVector<Type *> &typeList);
     TypeAliasType *CreateTypeAliasType(util::StringView name, const ir::AstNode *declNode, bool isRecursive = false);
     ArrowType *CreateArrowType(Signature const *signature);

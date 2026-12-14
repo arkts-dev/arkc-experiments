@@ -601,7 +601,7 @@
         },
         "end": {
           "line": 18,
-          "column": 44,
+          "column": 45,
           "program": "generic_typealias_6.ets"
         }
       }
