@@ -146,6 +146,7 @@ export class Formatter {
     }
 
     private static arrayToStringImpl(delimiter: string, arr: ReadonlyArray<Any>, depth: int, full: boolean = false): string {
+        // @SuppressWarnings("implicit-truthiness")
         if (!arr.length) {
             return ''
         }
@@ -178,15 +179,18 @@ export class Formatter {
 
     private static getName(obj: Object): string {
         let subObj = Formatter.getValue("name", obj)
+        // @SuppressWarnings("implicit-truthiness")
         return subObj ? subObj as string : 'null'
     }
 
     private static getLength(obj: Object): int {
         let subObj = Formatter.getValue("length", obj)
+        // @SuppressWarnings("implicit-truthiness")
         return subObj ? subObj as int : 0
     }
 
     private static getValue(key: string, obj: Object): Any {
+        // @SuppressWarnings("implicit-truthiness")
         if (!obj) {
             return undefined
         }

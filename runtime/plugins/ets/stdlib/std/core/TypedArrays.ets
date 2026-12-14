@@ -733,6 +733,7 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
         //  We are trying to use "reflection" to find the "__Iterator_getLength" method and if it exists,
         //  we can make one pass through the iterator without the need for memory reallocation.
         const maybeLength = tryGetIteratorLength(arrayLike)
+        // @SuppressWarnings("implicit-truthiness")
         if (maybeLength) {
             const result = new Int8Array(maybeLength)
             for (let i = 0; i < maybeLength; ++i) {
@@ -2152,6 +2153,7 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
         //  We are trying to use "reflection" to find the "__Iterator_getLength" method and if it exists,
         //  we can make one pass through the iterator without the need for memory reallocation.
         const maybeLength = tryGetIteratorLength(arrayLike)
+        // @SuppressWarnings("implicit-truthiness")
         if (maybeLength) {
             const result = new Int16Array(maybeLength)
             for (let i = 0; i < maybeLength; ++i) {
@@ -3551,6 +3553,7 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
         //  We are trying to use "reflection" to find the "__Iterator_getLength" method and if it exists,
         //  we can make one pass through the iterator without the need for memory reallocation.
         const maybeLength = tryGetIteratorLength(arrayLike)
+        // @SuppressWarnings("implicit-truthiness")
         if (maybeLength) {
             const result = new Int32Array(maybeLength)
             for (let i = 0; i < maybeLength; ++i) {
@@ -4980,6 +4983,7 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
         //  We are trying to use "reflection" to find the "__Iterator_getLength" method and if it exists,
         //  we can make one pass through the iterator without the need for memory reallocation.
         const maybeLength = tryGetIteratorLength(arrayLike)
+        // @SuppressWarnings("implicit-truthiness")
         if (maybeLength) {
             const result = new BigInt64Array(maybeLength)
             for (let i = 0; i < maybeLength; ++i) {
@@ -6392,6 +6396,7 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
         //  We are trying to use "reflection" to find the "__Iterator_getLength" method and if it exists,
         //  we can make one pass through the iterator without the need for memory reallocation.
         const maybeLength = tryGetIteratorLength(arrayLike)
+        // @SuppressWarnings("implicit-truthiness")
         if (maybeLength) {
             const result = new Float32Array(maybeLength)
             for (let i = 0; i < maybeLength; ++i) {
@@ -7733,6 +7738,7 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
         //  We are trying to use "reflection" to find the "__Iterator_getLength" method and if it exists,
         //  we can make one pass through the iterator without the need for memory reallocation.
         const maybeLength = tryGetIteratorLength(arrayLike)
+        // @SuppressWarnings("implicit-truthiness")
         if (maybeLength) {
             const result = new Float64Array(maybeLength)
             for (let i = 0; i < maybeLength; ++i) {

@@ -945,6 +945,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
         //  We are trying to use "reflection" to find the "__Iterator_getLength" method and if it exists,
         //  we can make one pass through the iterator without the need for memory reallocation.
         const maybeLength = tryGetIteratorLength(arrayLike)
+        // @SuppressWarnings("implicit-truthiness")
         if (maybeLength) {
             const result = new {{N}}Array(maybeLength)
             for (let i = 0; i < maybeLength; ++i) {

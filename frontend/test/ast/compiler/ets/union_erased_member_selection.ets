@@ -32,3 +32,6 @@ function readReverse(value: J<Special> | I<Special>, argument: Special): int {
 
 /* @@@ dispatch Error Semantic error ESE1010340: Cannot resolve access to 'read' for receiver type 'I<Special>|J<Special>'. */
 /* @@@ reverse Error Semantic error ESE1010340: Cannot resolve access to 'read' for receiver type 'J<Special>|I<Special>'. */
+
+/* @@@ dispatch Warning Warning W6529: Narrow the union receiver before calling this method. */
+/* @@@ reverse Warning Warning W6529: Narrow the union receiver before calling this method. */

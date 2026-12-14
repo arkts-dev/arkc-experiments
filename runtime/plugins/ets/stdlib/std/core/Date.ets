@@ -650,10 +650,12 @@ export class Date {
      * @throws { TypeError } - Input parameter error.
      */
     public toLocaleTimeString(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions): string {
+        // @SuppressWarnings("implicit-truthiness")
         if (options && options.dateStyle) {
             throw new TypeError("Invalid option : dateStyle")
         }
 
+        // @SuppressWarnings("implicit-truthiness")
         const effectiveOptions = !options ? Date.TIME_FORMAT_OPTIONS : this.appendDefaultTimeOptions(options)
         return new Intl.DateTimeFormat(Intl.intlLocalesToLanguageTags(locales), effectiveOptions).format(this.getTime())
     }
@@ -708,6 +710,7 @@ export class Date {
             options_ = options as Intl.DateTimeFormatOptions
         }
         
+        // @SuppressWarnings("implicit-truthiness")
         const effectiveOptions = !options_ ? Date.DATE_TIME_FORMAT_OPTIONS : this.appendDefaultDateTimeOptions(options_)
         const formatter = new Intl.DateTimeFormat(Intl.intlLocalesToLanguageTags(locales), effectiveOptions)
         return formatter.format(this.getTime())
@@ -751,10 +754,12 @@ export class Date {
      * @throws { TypeError } - Input parameter error.
      */
     public toLocaleDateString(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions): string {
+        // @SuppressWarnings("implicit-truthiness")
         if (options && options.timeStyle) {
             throw new TypeError("Invalid option : timeStyle")
         }
 
+        // @SuppressWarnings("implicit-truthiness")
         const effectiveOptions = !options ? Date.DATE_FORMAT_OPTIONS : this.appendDefaultDateOptions(options)
         const formatter = new Intl.DateTimeFormat(Intl.intlLocalesToLanguageTags(locales), effectiveOptions)
         return formatter.format(this.getTime())
@@ -2744,6 +2749,7 @@ class LegacyDateParser {
         let timeValue = ecmaTimeClip(ecmaMakeDate(day, dateTime));
         let localMs: Double = 0;
         if (time.tz_ == Int.MAX_VALUE) {
+            // @SuppressWarnings("numeric-precision")
             localMs = this.getLocalOffsetFromOS(timeValue, true) * msPerMinute;
         } else {
             localMs = time.tz_ * msPerSecond;

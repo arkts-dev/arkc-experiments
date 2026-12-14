@@ -44,6 +44,7 @@ export namespace arktest {
     * @throws {AssertionError} Thrown when the condition is false.
     */
     function failingAssertion(message: string, description?: string): never {
+        // @SuppressWarnings("implicit-truthiness")
         throw new AssertionError((description ? description + "\n" : "") + message)
     }
 
@@ -411,6 +412,7 @@ export namespace arktest {
          */
         final getFullName(): string {
             let name: string = "";
+            // @SuppressWarnings("implicit-truthiness")
             if (this.suite) {
                 name += this.suite!.name + ".";
             }
@@ -436,6 +438,7 @@ export namespace arktest {
                 e.message = "";
             }
             if (e instanceof Error) {
+                // @SuppressWarnings("implicit-truthiness")
                 if (e.stack) {
                     console.error(e.stack);
                 }

@@ -46,3 +46,7 @@ function fromClassOrInterface(x: StringReader | OverloadedReader): int {
 }
 
 /* @@@ class_overlap Error Semantic error ESE1010340: Cannot resolve access to 'read' for receiver type 'StringReader|OverloadedReader'. */
+
+/* @@@ call Warning Warning W6529: Narrow the union receiver before calling this method. */
+/* @@@ name Warning Warning W6529: Narrow the union receiver before calling this method. */
+/* @@@ class_overlap Warning Warning W6529: Narrow the union receiver before calling this method. */

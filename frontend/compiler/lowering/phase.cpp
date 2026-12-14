@@ -49,7 +49,7 @@
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/lateInitialization.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
-#include "compiler/lowering/ets/modernizePhase.h"
+#include "compiler/lowering/ets/semanticLint.h"
 #include "compiler/lowering/ets/objectIndexAccess.h"
 #include "compiler/lowering/ets/objectIterator.h"
 #include "compiler/lowering/ets/objectLiteralLowering.h"
@@ -116,7 +116,7 @@ std::vector<Phase *> GetPhaseList()
         new SetJumpTargetPhase,
         new AnnotationCopyLowering,
         new CheckerPhase,
-        new ModernizePhase,
+        new SemanticLint,
         // Checked-tree consumers require bound selectors, including on optional chains.
         new LowerCheckedOptionalChains,
         new MetadataSerializationPhase,

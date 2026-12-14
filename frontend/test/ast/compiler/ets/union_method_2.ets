@@ -25,3 +25,5 @@ class B {
 function foo(x: A|B) {
     x.foo("123")
 }
+
+/* @@? 26:5 Warning Warning W6529: Narrow the union receiver before calling this method. */

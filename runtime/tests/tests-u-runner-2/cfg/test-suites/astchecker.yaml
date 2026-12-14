@@ -84,13 +84,6 @@ collections:
       es2panda-test-suite-args:
         - "--dump-ast"
         - "--thread=0"
-  ast/compiler/ets/modernize:
-    parameters:
-      extension: ets
-      es2panda-test-suite-args:
-        - "--dump-ast"
-        - "--thread=0"
-        - "--ets-modernize"
   ast/parser/ets:
     parameters:
       extension: ets

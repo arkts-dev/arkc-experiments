@@ -95,9 +95,9 @@ options:
   default: false
   description: Compile the input as ets-module
 
-- name: ets-modernize
+- name: ets-semantic-lint
   type: bool
-  default: false
+  default: true
   description: Report source constructs that can be expressed more explicitly in ArkTS
 
 - name: ets-warnings

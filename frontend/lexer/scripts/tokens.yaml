@@ -14,11 +14,11 @@
 punctuators:
 - name: PUNCTUATOR_BITWISE_AND
   string: "&"
-  flags: [binary]
+  flags: [binary, bitwise]
 
 - name: PUNCTUATOR_BITWISE_OR
   string: "|"
-  flags: [binary]
+  flags: [binary, bitwise]
 
 - name: PUNCTUATOR_MULTIPLY
   string: "*"
@@ -38,7 +38,7 @@ punctuators:
 
 - name: PUNCTUATOR_TILDE
   string: "~"
-  flags: [unary]
+  flags: [unary, bitwise]
 
 - name: PUNCTUATOR_MINUS_MINUS
   string: "--"
@@ -46,11 +46,11 @@ punctuators:
 
 - name: PUNCTUATOR_LEFT_SHIFT
   string: "<<"
-  flags: [binary]
+  flags: [binary, shift]
 
 - name: PUNCTUATOR_RIGHT_SHIFT
   string: ">>"
-  flags: [binary]
+  flags: [binary, shift]
 
 - name: PUNCTUATOR_LESS_THAN_EQUAL
   string: "<="
@@ -66,7 +66,7 @@ punctuators:
 
 - name: PUNCTUATOR_BITWISE_XOR
   string: "^"
-  flags: [binary]
+  flags: [binary, bitwise]
 
 - name: PUNCTUATOR_EXPONENTIATION
   string: "**"
@@ -103,27 +103,27 @@ punctuators:
 
 - name: PUNCTUATOR_LEFT_SHIFT_EQUAL
   string: "<<="
-  flags: [binary_lvalue]
+  flags: [binary_lvalue, shift]
 
 - name: PUNCTUATOR_RIGHT_SHIFT_EQUAL
   string: ">>="
-  flags: [binary_lvalue]
+  flags: [binary_lvalue, shift]
 
 - name: PUNCTUATOR_UNSIGNED_RIGHT_SHIFT
   string: ">>>"
-  flags: [binary]
+  flags: [binary, shift]
 
 - name: PUNCTUATOR_UNSIGNED_RIGHT_SHIFT_EQUAL
   string: ">>>="
-  flags: [binary_lvalue]
+  flags: [binary_lvalue, shift]
 
 - name: PUNCTUATOR_BITWISE_AND_EQUAL
   string: "&="
-  flags: [binary_lvalue]
+  flags: [binary_lvalue, bitwise]
 
 - name: PUNCTUATOR_BITWISE_OR_EQUAL
   string: "|="
-  flags: [binary_lvalue]
+  flags: [binary_lvalue, bitwise]
 
 - name: PUNCTUATOR_LOGICAL_AND_EQUAL
   string: "&&="
@@ -143,7 +143,7 @@ punctuators:
 
 - name: PUNCTUATOR_BITWISE_XOR_EQUAL
   string: "^="
-  flags: [binary_lvalue]
+  flags: [binary_lvalue, bitwise]
 
 - name: PUNCTUATOR_PLUS
   string: "+"
@@ -245,6 +245,8 @@ flags:
   binary: Binary operation which doesn't modify operands
   binary_lvalue: Binary operation which updates left hand side operand
   unary: Unary operation
+  bitwise: Bitwise Boolean or integer operation
+  shift: Shift operation
   reserved_type_name: TypeScript reserved type name
   definable_type_name: Words which cannot be used as user-defined type names but are not otherwise restricted
   predefined_type: Predefined types which are hard keywords, and cannot be used as identifiers

@@ -1265,7 +1265,8 @@ const high: long = 9007199254740993;
 1. Reject direct equality between statically known `Long` and `Double`
    operands. Audit numeric operators by operand pair, including equality,
    ordering, arithmetic, bitwise and shift operators, and compound assignments.
-   Reject equivalent operations that both Java and Kotlin reject. Compare
+   Keep the existing integer conversion for floating-point operands of bitwise
+   and shift operators, and warn when the conversion is implicit. Compare
    primitive promotion and boxed comparison separately where the rules differ.
 2. For comparisons admitted by the checker that use numeric value equality,
    compare the exact represented values at runtime, including operands passed
@@ -1276,12 +1277,12 @@ const high: long = 9007199254740993;
 **Open.** Specify the treatment of NaN and signed zero and whether `==` and
 `===` share the same numeric rule.
 
-**Implementation.** Direct `Long`/`Double` equality is rejected. Bitwise
-and shift operators reject floating-point operands. Other mixed numeric
-arithmetic and ordering retain their existing promotion. The runtime
-compares a boxed long with a floating-point operand by checking that the
-latter represents an in-range integer and comparing the resulting integer
-values.
+**Implementation.** Direct `Long`/`Double` equality is rejected. Semantic
+lint warns by default when a bitwise or shift operator converts a floating-point
+operand to an integer. Ordinary floating-point arithmetic retains its existing
+promotion. The runtime compares a boxed long with a floating-point operand by
+checking that the latter represents an in-range integer and comparing the
+resulting integer values.
 
 ## 62. How does ordering compare a character with a signed short?
 

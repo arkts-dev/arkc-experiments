@@ -295,6 +295,7 @@ export final class BigInt {
     }
 
     private static toNumberFormatOptions(options?: BigIntToLocaleStringOptions): Intl.NumberFormatOptions | undefined {
+        // @SuppressWarnings("implicit-truthiness")
         if (!options) {
             return undefined
         }
@@ -458,6 +459,7 @@ export final class BigInt {
      * @throws { RangeError } Throw RangeError when bits is less than 0 or greater than Double.MAX_SAFE_INTEGER
      */
     public static asIntN(bits: long, num: BigInt): BigInt {
+        // @SuppressWarnings("numeric-precision")
         if (bits < 0 || bits > Double.MAX_SAFE_INTEGER) {
             throw new RangeError('bits < 0 or bits > Double.MAX_SAFE_INTEGER')
         }
@@ -487,6 +489,7 @@ export final class BigInt {
      * @throws { RangeError } Throw RangeError when bits is less than 0 or greater than Double.MAX_SAFE_INTEGER
      */
     public static asUintN(bits: long, num: BigInt): BigInt {
+        // @SuppressWarnings("numeric-precision")
         if (bits < 0 || bits > Double.MAX_SAFE_INTEGER) {
             throw new RangeError('bits < 0 or bits > Double.MAX_SAFE_INTEGER')
         }

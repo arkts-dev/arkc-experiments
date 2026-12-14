@@ -3,17 +3,14 @@ The YAML files in this directory (and scattered in a few others) encode the vari
 
 Are you about to contribue a [new diagnostic](#adding-new-diagnostics), or [delete](#deleting-already-committed-diagnostics) or [modify](#modifying-an-existing-diagnostic) an existing one?  Jump to the ["Contributing" section](#contributing)!
 
-## Source warning suppressions
+## Semantic lint
 
-`// @SuppressWarnings("unchecked-cast")` suppresses the warning on the next
-source line. A directive can list several names or numeric warning identifiers,
-such as `W369037`. Define stable names in `warning.yaml` using
-`suppression_name`.
-
-Run es2panda with `--ets-modernize` to report union method dispatch,
-potentially lossy numeric promotion in arithmetic or ordering, and implicit truthiness.
-The respective warning names are `union-call`, `numeric-precision`, and
-`implicit-truthiness`.
+Semantic lints run by default, including when building the standard library.
+Use `--ets-semantic-lint=false` to disable these suggestions. They cover calls on
+union receivers (`union-call`), implicit truthiness (`implicit-truthiness`),
+potentially lossy numeric promotion (`numeric-precision`), and floating-point
+operands implicitly converted for bitwise and shift operators
+(`floating-point-bitwise`).
 
 ## Validation
 YAMLs are validated at build time in `ets_frontend/ets2panda/util/diagnostic/diagnostic.rb`. 
@@ -139,10 +136,17 @@ The deleted ids were also not tracked, so the graveyard was added.  It is also k
 Use a single-line comment immediately before the physical line containing the warning:
 
 ```ets
-// @SuppressWarnings("W369037")
+// @SuppressWarnings("unchecked-cast")
 return value as T;
 ```
 
-The directive suppresses only the listed warning IDs whose primary diagnostic position is on the next physical line. It has no declaration or function scope, does not skip blank lines, and does not suppress errors. Several quoted IDs can be separated by commas. Filtering precedes warning escalation (including warnings treated as errors). A trailing comment still applies to the next line, never its own line.
+The directive takes stable names from `suppression_name` in `warning.yaml` or
+numeric warning identifiers such as `W369037`. Separate multiple quoted values
+with commas. The directive filters those warnings whose primary position is on
+the next physical line, before warnings are treated as errors. A trailing
+comment also applies to the next line.
 
-Only a real single-line comment with the complete directive is recognized. Block comments, string/template text, malformed lists and unknown warning IDs do not disable other diagnostics. Source replacement clears the lexical metadata; formatted AST fragments do not contribute directives to their owning source. Generated stdlib sources must keep directives in their templates as well.
+The lexer recognizes the complete directive in single-line comments. Source
+replacement clears the lexical metadata. Formatted AST fragments do not
+contribute directives to their owning source. Keep directives for generated
+stdlib sources in their templates.

@@ -590,7 +590,7 @@ void SetTsTypeForUnaryExpression(Checker *checker, ir::UnaryExpression *expr, ch
                 break;
             }
             expr->SetTsType(expr->OperatorType() == lexer::TokenType::PUNCTUATOR_TILDE
-                                ? checker->SelectGlobalIntegerTypeForNumeric(operandType)
+                                ? checker->GetBitwiseOperandType(operandType)
                                 : operandType);
             break;
         }

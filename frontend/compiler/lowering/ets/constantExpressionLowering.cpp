@@ -52,6 +52,8 @@
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsEnumMember.h"
 #include "ir/typeNode.h"
+#include "lexer/token/token.h"
+#include "libarkbase/utils/bit_utils.h"
 #include "libarkbase/utils/small_vector.h"
 #include "util/helpers.h"
 
@@ -128,13 +130,6 @@ static TargetType GetVal(const ir::Literal *node)
     ES2PANDA_UNREACHABLE();
 }
 
-static bool IsBitwiseLogicalExpression(const ir::BinaryExpression *expr)
-{
-    auto opType = expr->OperatorType();
-    return opType == lexer::TokenType::PUNCTUATOR_BITWISE_XOR || opType == lexer::TokenType::PUNCTUATOR_BITWISE_AND ||
-           opType == lexer::TokenType::PUNCTUATOR_BITWISE_OR;
-}
-
 static bool IsAdditiveExpression(const ir::BinaryExpression *expr)
 {
     auto opType = expr->OperatorType();
@@ -165,13 +160,6 @@ static bool IsEqualityExpression(const ir::BinaryExpression *expr)
     return opType == lexer::TokenType::PUNCTUATOR_EQUAL || opType == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
            opType == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
            opType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
-}
-
-static bool IsShiftExpression(const ir::BinaryExpression *expr)
-{
-    auto opType = expr->OperatorType();
-    return opType == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT || opType == lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT ||
-           opType == lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT;
 }
 
 static bool IsLogicalExpression(const ir::BinaryExpression *expr)
@@ -444,23 +432,19 @@ private:
             return lit->Number().GetValue<To>();
         }
 
-        using Limits = std::numeric_limits<To>;
-        // Since bitwise operations are allowed on FP, handle truncation here:
-        if ((lit->Number().Is<double>() || lit->Number().Is<float>()) && std::is_integral_v<To>) {
-            auto fp = lit->Number().GetValue<double>();
-            if (((static_cast<double>(Limits::min()) <= fp)) && (fp <= static_cast<double>(Limits::max()))) {
-                return static_cast<To>(fp);
-            }
-        }
-
         return {};
+    }
+
+    template <typename Integer>
+    static Integer BitwiseOperand(const ir::NumberLiteral *literal)
+    {
+        const auto &number = literal->Number();
+        return number.IsReal() ? CastFloatToInt<double, Integer>(number.GetDouble())
+                               : number.GetValueAndCastTo<Integer>();
     }
 
     ir::NumberLiteral *FoldUnaryNumericConstant(const ir::UnaryExpression *unary, ir::NumberLiteral *literal)
     {
-        if (unary->OperatorType() == lexer::TokenType::PUNCTUATOR_TILDE && literal->Number().IsReal()) {
-            return nullptr;
-        }
         auto rank = literal->Number().GetTypeRank();
         switch (rank) {
             case TypeRank::DOUBLE: {
@@ -524,13 +508,13 @@ private:
         switch (rank) {
             case TypeRank::DOUBLE:
             case TypeRank::INT64: {
-                return lexer::Number(~static_cast<uint64_t>(ExtractFromLiteral<int64_t>(node)));
+                return lexer::Number(~static_cast<uint64_t>(BitwiseOperand<int64_t>(node)));
             }
             case TypeRank::FLOAT:
             case TypeRank::INT32:
             case TypeRank::INT16:
             case TypeRank::INT8: {
-                return lexer::Number(~static_cast<uint32_t>(ExtractFromLiteral<int32_t>(node)));
+                return lexer::Number(~static_cast<uint32_t>(BitwiseOperand<int32_t>(node)));
             }
             default: {
                 ES2PANDA_UNREACHABLE();
@@ -805,20 +789,18 @@ private:
     ir::Literal *HandleShiftExpression(const ir::BinaryExpression *expr, const ir::NumberLiteral *left,
                                        const ir::NumberLiteral *right)
     {
-        if (left->Number().IsReal() || right->Number().IsReal()) {
-            return nullptr;
-        }
         auto opType = expr->OperatorType();
-        switch (std::max(left->Number().GetTypeRank(), right->Number().GetTypeRank())) {
+        // The left operand determines the result width and shift mask.
+        switch (left->Number().GetTypeRank()) {
+            case TypeRank::DOUBLE:
             case TypeRank::INT64: {
-                return PerformShiftOperation(ExtractFromLiteral<int64_t>(left), ExtractFromLiteral<int64_t>(right),
-                                             opType);
+                return PerformShiftOperation(BitwiseOperand<int64_t>(left), BitwiseOperand<int64_t>(right), opType);
             }
+            case TypeRank::FLOAT:
             case TypeRank::INT32:
             case TypeRank::INT16:
             case TypeRank::INT8: {
-                return PerformShiftOperation(ExtractFromLiteral<int32_t>(left), ExtractFromLiteral<int32_t>(right),
-                                             opType);
+                return PerformShiftOperation(BitwiseOperand<int32_t>(left), BitwiseOperand<int32_t>(right), opType);
             }
             default:
                 ES2PANDA_UNREACHABLE();
@@ -1017,20 +999,19 @@ private:
     ir::Literal *HandleNumericBitwiseLogicalExpression(const ir::BinaryExpression *expr, const ir::NumberLiteral *left,
                                                        const ir::NumberLiteral *right)
     {
-        if (left->Number().IsReal() || right->Number().IsReal()) {
-            return nullptr;
-        }
         auto opType = expr->OperatorType();
         switch (std::max(left->Number().GetTypeRank(), right->Number().GetTypeRank())) {
+            case TypeRank::DOUBLE:
             case TypeRank::INT64: {
-                return PerformBitwiseLogicalOperation(ExtractFromLiteral<int64_t>(left),
-                                                      ExtractFromLiteral<int64_t>(right), opType);
+                return PerformBitwiseLogicalOperation(BitwiseOperand<int64_t>(left),
+                                                      BitwiseOperand<int64_t>(right), opType);
             }
+            case TypeRank::FLOAT:
             case TypeRank::INT32:
             case TypeRank::INT16:
             case TypeRank::INT8: {
-                return PerformBitwiseLogicalOperation(ExtractFromLiteral<int32_t>(left),
-                                                      ExtractFromLiteral<int32_t>(right), opType);
+                return PerformBitwiseLogicalOperation(BitwiseOperand<int32_t>(left),
+                                                      BitwiseOperand<int32_t>(right), opType);
             }
             default:
                 ES2PANDA_UNREACHABLE();
@@ -1074,7 +1055,7 @@ private:
         if (left->IsNumberLiteral() && right->IsNumberLiteral()) {
             auto leftN = left->AsNumberLiteral();
             auto rightN = right->AsNumberLiteral();
-            if (IsBitwiseLogicalExpression(expr)) {
+            if (lexer::Token::IsBitwiseOperator(expr->OperatorType())) {
                 return HandleNumericBitwiseLogicalExpression(expr, leftN, rightN);
             }
             if (IsMultiplicativeExpression(expr)) {
@@ -1083,7 +1064,7 @@ private:
             if (IsAdditiveExpression(expr)) {
                 return HandleNumericAdditiveExpression(expr, leftN, rightN);
             }
-            if (IsShiftExpression(expr)) {
+            if (lexer::Token::IsShiftOperator(expr->OperatorType())) {
                 return HandleShiftExpression(expr, leftN, rightN);
             }
             if (IsRelationalExpression(expr)) {
@@ -1093,7 +1074,7 @@ private:
             if (IsAdditiveExpression(expr)) {
                 return PerformStringAdditiveOperation(expr, left, right);
             }
-            if (IsBitwiseLogicalExpression(expr)) {
+            if (lexer::Token::IsBitwiseOperator(expr->OperatorType())) {
                 return HandleNonNumericBitwiseLogicalExpression(expr, left, right);
             }
             if (IsRelationalExpression(expr)) {
@@ -1164,10 +1145,6 @@ private:
             return nullptr;
         }
 
-        if (left->IsNumberLiteral() && right->IsNumberLiteral()) {
-            // The checker diagnoses numeric operands when folding declines the operation.
-            return HandleBinaryExpression(expr, left, right);
-        }
         auto *result = HandleBinaryExpression(expr, left, right);
         // The checker diagnoses numeric operands when folding declines the operation.
         if (result != nullptr || (left->IsNumberLiteral() && right->IsNumberLiteral())) {
@@ -1405,6 +1382,28 @@ bool ConstantExpressionLoweringImpl::CalculateAndCheck(DAGNode *user)
         (res == nullptr) || ((constr != nullptr) && !CheckCastLiteral(context_->diagnosticEngine, constr, res))) {
         user->UsersIds()->clear();
         return false;
+    }
+
+    // A folded operator disappears before the typed lint pass can inspect it.
+    auto *expression = user->Ir();
+    const auto &position = expression->Start();
+    auto const *options = context_->config->options;
+    const auto mode = options->GetCompilationMode();
+    auto const *program = position.Program();
+    if (options->IsEtsSemanticLint() && !options->IsParseOnly() && program != nullptr &&
+        (program == context_->parserProgram || mode == CompilationMode::GEN_STD_LIB ||
+         program->IsBuiltSimultaneously())) {
+        const auto token = expression->IsUnaryExpression()    ? expression->AsUnaryExpression()->OperatorType()
+                           : expression->IsBinaryExpression() ? expression->AsBinaryExpression()->OperatorType()
+                                                              : lexer::TokenType::EOS;
+        if ((lexer::Token::IsBitwiseOperator(token) || lexer::Token::IsShiftOperator(token)) &&
+            std::any_of(inputsIds->begin(), inputsIds->end(), [this](auto id) {
+                auto *input = DNode(id)->Ir();
+                return input->IsNumberLiteral() && input->AsNumberLiteral()->Number().IsReal();
+            })) {
+            context_->diagnosticEngine->LogDiagnostic(diagnostic::LINT_FLOATING_POINT_BITWISE,
+                                                      util::DiagnosticMessageParams {}, position);
+        }
     }
 
     RegisterReplacement(user, res);

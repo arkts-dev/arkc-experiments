@@ -43,3 +43,7 @@ test1(new A())
 test1(new C())
 test2(new B())
 test3(new D())
+
+/* @@? 31:5 Warning Warning W6529: Narrow the union receiver before calling this method. */
+/* @@? 35:5 Warning Warning W6529: Narrow the union receiver before calling this method. */
+/* @@? 39:5 Warning Warning W6529: Narrow the union receiver before calling this method. */

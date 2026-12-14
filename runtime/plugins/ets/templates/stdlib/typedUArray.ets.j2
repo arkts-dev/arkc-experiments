@@ -914,6 +914,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
         //  We are trying to use "reflection" to find the "__Iterator_getLength" method and if it exists,
         //  we can make one pass through the iterator without the need for memory reallocation.
         const maybeLength = tryGetIteratorLength(arrayLike)
+        // @SuppressWarnings("implicit-truthiness")
         if (maybeLength) {
             const result = new {{element['name']}}Array(maybeLength)
             for (let i = 0; i < maybeLength; ++i) {

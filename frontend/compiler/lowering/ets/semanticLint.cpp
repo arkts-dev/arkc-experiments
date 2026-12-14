@@ -14,9 +14,11 @@
  */
 
 #include "checker/checker.h"
+#include "checker/types/ets/enumType.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/lowering/ets/modernizePhase.h"
+#include "compiler/lowering/ets/semanticLint.h"
 #include "generated/diagnostic.h"
+#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
@@ -27,6 +29,7 @@
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/ifStatement.h"
 #include "ir/statements/whileStatement.h"
+#include "lexer/token/token.h"
 
 #include <variant>
 
@@ -62,7 +65,7 @@ static void WarnAboutTruthiness(checker::Checker *checker, const ir::Expression 
         checker->Relation()->IsSubtypeOf(test->TsType(), checker->GlobalBooleanBuiltinType())) {
         return;
     }
-    checker->LogDiagnostic(diagnostic::MODERNIZE_TRUTHINESS, test->Start());
+    checker->LogDiagnostic(diagnostic::LINT_TRUTHINESS, test->Start());
 }
 
 static bool IsUnionMethodCall(const ir::CallExpression *call)
@@ -91,7 +94,7 @@ static void WarnAboutNumericConversion(checker::Checker *checker, const ir::Expr
         }
     }
 
-    checker->LogDiagnostic(diagnostic::MODERNIZE_NUMERIC_PRECISION, {operation}, operand->Start());
+    checker->LogDiagnostic(diagnostic::LINT_NUMERIC_PRECISION, {operation}, operand->Start());
 }
 
 static void CheckNumericOperation(checker::Checker *checker, const ir::BinaryExpression *binary)
@@ -106,26 +109,65 @@ static void CheckNumericOperation(checker::Checker *checker, const ir::BinaryExp
     }
 }
 
-bool ModernizePhase::Perform()
+static bool IsFloatingOperand(checker::Checker *checker, const ir::Expression *operand)
 {
-    if (!Options()->IsEtsModernize() || Options()->IsParseOnly()) {
+    auto *type = operand->TsType();
+    if (type == nullptr) {
+        return false;
+    }
+    auto const *bound = checker->Relation()->GetConversionBound(type);
+    if (bound == nullptr) {
+        return false;
+    }
+    if (bound->IsNumericEnumType()) {
+        bound = bound->AsEnumType()->Underlying();
+    }
+    auto const *numeric = checker->MaybeUnboxType(bound);
+    return numeric->IsFloatType() || numeric->IsDoubleType();
+}
+
+static void CheckBitwiseConversion(checker::Checker *checker, const ir::Expression *operation,
+                                   lexer::TokenType token, const ir::Expression *left,
+                                   const ir::Expression *right = nullptr)
+{
+    auto *type = operation->TsType();
+    if (type == nullptr || type->IsTypeError() ||
+        !(lexer::Token::IsBitwiseOperator(token) || lexer::Token::IsShiftOperator(token))) {
+        return;
+    }
+    if (IsFloatingOperand(checker, left) || (right != nullptr && IsFloatingOperand(checker, right))) {
+        checker->LogDiagnostic(diagnostic::LINT_FLOATING_POINT_BITWISE, operation->Start());
+    }
+}
+
+bool SemanticLint::PerformForProgram(parser::Program *program)
+{
+    if (!Options()->IsEtsSemanticLint() || Options()->IsParseOnly()) {
         return true;
     }
 
     auto *checker = Context()->GetChecker();
-    return ProgramsToBeEmittedSelector::Apply(Context(), [checker](parser::Program *program) {
-        program->Ast()->IterateRecursively([checker, program](const ir::AstNode *node) {
-            if (node->Start().Program() != program || node->Start().index == node->End().index) {
-                return;
-            }
-            WarnAboutTruthiness(checker, TestOperand(node));
-            if (node->IsCallExpression() && IsUnionMethodCall(node->AsCallExpression())) {
-                checker->LogDiagnostic(diagnostic::MODERNIZE_UNION_CALL, node->Start());
-            } else if (node->IsBinaryExpression()) {
-                CheckNumericOperation(checker, node->AsBinaryExpression());
-            }
-        });
+    program->Ast()->IterateRecursively([checker, program](const ir::AstNode *node) {
+        if (node->Start().Program() != program || node->Start().index == node->End().index) {
+            return;
+        }
+        WarnAboutTruthiness(checker, TestOperand(node));
+        if (node->IsCallExpression() && IsUnionMethodCall(node->AsCallExpression())) {
+            checker->LogDiagnostic(diagnostic::LINT_UNION_CALL, node->Start());
+        } else if (node->IsBinaryExpression()) {
+            auto const *binary = node->AsBinaryExpression();
+            CheckBitwiseConversion(checker, binary, binary->OperatorType(), binary->Left(), binary->Right());
+            CheckNumericOperation(checker, binary);
+        } else if (node->IsAssignmentExpression()) {
+            auto const *assignment = node->AsAssignmentExpression();
+            CheckBitwiseConversion(checker, assignment, assignment->OperatorType(), assignment->Left(),
+                                   assignment->Right());
+        } else if (node->IsUnaryExpression()) {
+            auto const *unary = node->AsUnaryExpression();
+            CheckBitwiseConversion(checker, unary, unary->OperatorType(), unary->Argument());
+        }
     });
+    return true;
 }
 
 }  // namespace ark::es2panda::compiler

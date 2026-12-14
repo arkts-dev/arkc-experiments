@@ -75,6 +75,16 @@ bool Token::IsBinaryLvalueToken(TokenType type)
 %    genSwitch['type', Tokens::tokens, 'binary_lvalue']
 }
 
+bool Token::IsBitwiseOperator(TokenType type)
+{
+%    genSwitch['type', Tokens::tokens, 'bitwise']
+}
+
+bool Token::IsShiftOperator(TokenType type)
+{
+%    genSwitch['type', Tokens::tokens, 'shift']
+}
+
 bool Token::IsPredefinedType() const
 {
 %    genSwitch['keywordType_', Keywords::keywords, 'predefined_type']

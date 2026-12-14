@@ -499,7 +499,7 @@ public:
     void SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpression *expr, Type *annotationType);
     bool IsArrayExprSizeValidForTuple(const ir::ArrayExpression *arrayExpr, const TupleType *tuple);
     void ModifyPreferredType(ir::ArrayExpression *arrayExpr, Type *newPreferredType);
-    Type *SelectGlobalIntegerTypeForNumeric(Type *type) const;
+    Type *GetBitwiseOperandType(Type *type) const;
 
     Type *GetImportSpecifierObjectType(ir::ResolvedImportDeclaration *importDecl, ir::Identifier *ident,
                                        std::unordered_set<parser::Program *> *moduleStackCache = nullptr);

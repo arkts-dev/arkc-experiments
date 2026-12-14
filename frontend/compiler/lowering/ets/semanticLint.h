@@ -13,20 +13,20 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_ETS_MODERNIZE_PHASE_H
-#define ES2PANDA_COMPILER_LOWERING_ETS_MODERNIZE_PHASE_H
+#ifndef ES2PANDA_COMPILER_LOWERING_ETS_SEMANTIC_LINT_H
+#define ES2PANDA_COMPILER_LOWERING_ETS_SEMANTIC_LINT_H
 
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
-class ModernizePhase final : public Phase {
+class SemanticLint final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {
-        return "Modernize";
+        return "SemanticLint";
     }
 
-    bool Perform() override;
+    bool PerformForProgram(parser::Program *program) override;
 };
 }  // namespace ark::es2panda::compiler
 

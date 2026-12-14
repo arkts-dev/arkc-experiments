@@ -356,23 +356,6 @@ static checker::Type *CheckBinaryOperatorPlusForEnums(Checker *checker, checker:
     return nullptr;
 }
 
-// Shift and bitwise operators share the result conversion, but not their promotion/recovery rules.
-static Type *IntegralOperatorResult(Checker *checker, Type *promotedType)
-{
-    auto const isPrimitive = promotedType->IsPrimitiveType();
-    auto *unboxed = checker->MaybeUnboxType(promotedType);
-    if (unboxed->IsIntType()) {
-        return isPrimitive ? checker->GlobalIntType() : checker->GlobalIntBuiltinType();
-    }
-    if (unboxed->IsLongType()) {
-        return isPrimitive ? checker->GlobalLongType() : checker->GlobalLongBuiltinType();
-    }
-    if (unboxed->IsByteType() || unboxed->IsShortType()) {
-        return promotedType;
-    }
-    return nullptr;
-}
-
 static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext &op, NumericOperatorKind kind)
 {
     if (op.leftType->IsUnionType() || op.rightType->IsUnionType()) {
@@ -385,12 +368,6 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
     }
     auto *left = op.leftType->IsNumericEnumType() ? op.leftType->AsEnumType()->Underlying() : op.leftType;
     auto *right = op.rightType->IsNumericEnumType() ? op.rightType->AsEnumType()->Underlying() : op.rightType;
-    if ((checker->CheckIfFloatingPoint(left) && checker->CheckIfNumeric(right)) ||
-        (checker->CheckIfFloatingPoint(right) && checker->CheckIfNumeric(left))) {
-        LogOperatorCannotBeApplied(checker, op.operationType, op.leftType, op.rightType, op.pos);
-        return checker->GlobalTypeError();
-    }
-
     Type *promotedType;
     bool numeric;
     if (kind == NumericOperatorKind::SHIFT) {
@@ -407,11 +384,7 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
         checker->LogError(diagnostic::OP_NONNUMERIC, {}, op.pos);
         return checker->GlobalTypeError();
     }
-    auto *result = IntegralOperatorResult(checker, promotedType);
-    if (kind == NumericOperatorKind::SHIFT && result == nullptr) {
-        ES2PANDA_UNREACHABLE();
-    }
-    return result;
+    return checker->GetBitwiseOperandType(promotedType);
 }
 
 static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext op, NumericOperatorKind kind)
@@ -729,6 +702,12 @@ static Type *CheckBinaryOperatorNullishCoalescing(Checker *checker, Type *leftTy
 static std::optional<NumericOperatorKind> NumericOperatorKindForToken(lexer::TokenType token)
 {
     using Token = lexer::TokenType;
+    if (lexer::Token::IsShiftOperator(token)) {
+        return NumericOperatorKind::SHIFT;
+    }
+    if (lexer::Token::IsBitwiseOperator(token)) {
+        return NumericOperatorKind::BITWISE;
+    }
     switch (token) {
         case Token::PUNCTUATOR_MULTIPLY:
         case Token::PUNCTUATOR_MULTIPLY_EQUAL:
@@ -745,20 +724,6 @@ static std::optional<NumericOperatorKind> NumericOperatorKindForToken(lexer::Tok
         case Token::PUNCTUATOR_PLUS:
         case Token::PUNCTUATOR_PLUS_EQUAL:
             return NumericOperatorKind::ADDITIVE;
-        case Token::PUNCTUATOR_LEFT_SHIFT:
-        case Token::PUNCTUATOR_LEFT_SHIFT_EQUAL:
-        case Token::PUNCTUATOR_RIGHT_SHIFT:
-        case Token::PUNCTUATOR_RIGHT_SHIFT_EQUAL:
-        case Token::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT:
-        case Token::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT_EQUAL:
-            return NumericOperatorKind::SHIFT;
-        case Token::PUNCTUATOR_BITWISE_OR:
-        case Token::PUNCTUATOR_BITWISE_OR_EQUAL:
-        case Token::PUNCTUATOR_BITWISE_AND:
-        case Token::PUNCTUATOR_BITWISE_AND_EQUAL:
-        case Token::PUNCTUATOR_BITWISE_XOR:
-        case Token::PUNCTUATOR_BITWISE_XOR_EQUAL:
-            return NumericOperatorKind::BITWISE;
         default:
             return std::nullopt;  // Logical, comparison, instanceof and nullish use their existing paths.
     }

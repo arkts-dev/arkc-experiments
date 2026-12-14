@@ -36,3 +36,7 @@ function ordinary(x: A|B) {
 function range(x: A|B) {
     x.range(1, 2, 3, 4, 5, 6)
 }
+
+/* @@? 29:5 Warning Warning W6529: Narrow the union receiver before calling this method. */
+/* @@? 33:5 Warning Warning W6529: Narrow the union receiver before calling this method. */
+/* @@? 37:5 Warning Warning W6529: Narrow the union receiver before calling this method. */

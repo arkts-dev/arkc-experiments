@@ -195,6 +195,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     // @SuppressWarnings("unchecked-cast")
                     promise.doResolve<U>(onFulfilled(this.value as T));
                 } else {
+                    // @SuppressWarnings("implicit-truthiness")
                     if (onRejected) {
                         promise.doResolve<E>(onRejected(this.value as Error));
                     } else {
@@ -250,6 +251,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         let fn: () => void = (): void => {
             try {
                 if (this.state == Promise.STATE_REJECTED) {
+                    // @SuppressWarnings("implicit-truthiness")
                     if (onRejected) {
                         let res: PromiseLike<U>|U = onRejected(this.value as Error);
                         promise.doResolve<U>(res);
@@ -292,6 +294,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     }
                 };
 
+                // @SuppressWarnings("implicit-truthiness")
                 if (onFinally) {
                     try {
                         onFinallyResult = onFinally();
@@ -301,6 +304,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     }
                 }
 
+                // @SuppressWarnings("implicit-truthiness")
                 if (onFinallyError) {
                     promise.rejectImpl(onFinallyError, false);
                 } else if (onFinallyResult instanceof Promise) {

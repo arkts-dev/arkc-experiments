@@ -766,10 +766,6 @@ semantic:
   id: 296
   message: "Using the 'instance of' operator with non-object type '{}'"
 
-- name: INTEGRAL_BITWISE_OPERAND
-  id: 770590
-  message: "Operator '~' requires an integer operand."
-
 - name: INTERFACE_AS_OBJ
   id: 165326
   message: "Interface '{}' cannot be used as object"
@@ -1750,5 +1746,7 @@ graveyard:
 - 383
 - 4101
 - 53205
+
+- 770590
 
 # See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

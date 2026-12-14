@@ -69,3 +69,47 @@ const z4 = z && b;
 const z6 = z && u;
 const z7 = z && n;
 const z8 = z && z;
+
+/* @@? 22:11 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 23:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 24:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 25:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 26:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 27:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 28:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 29:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 30:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 31:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 32:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 33:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 34:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 35:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 36:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 37:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 38:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 39:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 40:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 41:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 42:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 43:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 51:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 52:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 53:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 54:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 55:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 56:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 57:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 58:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 59:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 60:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 61:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 62:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 63:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 64:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 65:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 66:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 67:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 68:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 69:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 70:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
+/* @@? 71:12 Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */

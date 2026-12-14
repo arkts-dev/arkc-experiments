@@ -1050,6 +1050,7 @@ export class JSON {
 
         JSON.checkType(type, new Map<Type, TypeColor>())
 
+        // @SuppressWarnings("implicit-truthiness")
         let bigIntOpt: int = options ? options.bigIntMode : 0
         let jsonValue = UnifiedJsonParser.parseToJSONValue(json)
         // @SuppressWarnings("unchecked-cast")
@@ -1096,6 +1097,7 @@ export class JSON {
         instance: T,
         options?: jsonx.ParseOptions
     ): T {
+        // @SuppressWarnings("implicit-truthiness")
         let bigIntOpt: int = options ? options.bigIntMode : 0
         const jsonValue = UnifiedJsonParser.parseToJSONValue(json)
         // @SuppressWarnings("unchecked-cast")
@@ -1482,6 +1484,7 @@ class JSONWriter {
             }
         } else {
             const objClass = Type.ofAny(obj)
+            // @SuppressWarnings("implicit-truthiness")
             const message = objClass ? objClass.getName() : 'value has no class metadata'
             throw new TypeError('Unsupported object type: ' + message)
         }
@@ -1592,6 +1595,7 @@ class JSONWriter {
         const matchedEntries = new FixedArray<[K, V] | undefined>(this.fieldsFilter.length, undefined)
 
         record.forEach((entryVal: V, entryKey: K) => {
+            // @SuppressWarnings("union-call")
             const entryName = entryKey.toString()
             const entryPos = this.filterNamePos!.get(entryName)
             if (entryPos !== undefined) {
@@ -1612,6 +1616,7 @@ class JSONWriter {
     }
 
     private writeRecordEntry<K extends Numeric | string | BaseEnum<Int> | BaseEnum<Long> | BaseEnum<string> | BaseEnum<Float> | BaseEnum<Double> | BaseEnum<Byte> | BaseEnum<Short>, V>(entryKey: K, entryVal: V, entryDumped: boolean): boolean {
+        // @SuppressWarnings("union-call")
         const entryName = entryKey.toString()
         const replacedVal = this.useReplacer ? this.replacer!(entryName, entryVal) : entryVal
         return this.writeField(entryName, replacedVal, entryDumped)

@@ -145,6 +145,8 @@ public:
 
     static bool IsBinaryToken(TokenType type);
     static bool IsBinaryLvalueToken(TokenType type);
+    static bool IsBitwiseOperator(TokenType type);
+    static bool IsShiftOperator(TokenType type);
     static bool IsUpdateToken(TokenType type);
     static bool IsPunctuatorToken(TokenType type);
     static bool IsTsParamToken(TokenType type);

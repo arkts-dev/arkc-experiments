@@ -243,6 +243,7 @@ export final class FinalizationRegistry<T> {
                     finReg.callback(arg);
                 } catch (e) {
                     console.error(e);
+                    // @SuppressWarnings("implicit-truthiness")
                     if (e.stack) {
                         console.error(e.stack);
                     }

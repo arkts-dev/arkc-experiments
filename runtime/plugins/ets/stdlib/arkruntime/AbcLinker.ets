@@ -59,6 +59,7 @@ export class AbcLinker extends Linker {
         let count = 0
         for (let i = 0; i < paths.length; i++) {
             const file = AbcFile.loadAbcFile(this, paths[i])
+            // @SuppressWarnings("implicit-truthiness")
             if (file) {
                 loadedFiles[count] = file
                 count++

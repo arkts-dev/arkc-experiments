@@ -137,6 +137,27 @@ warning:
   id: 90187
   message: "Method '{}' is declared in {} and {} interfaces."
 
+
+- name: LINT_FLOATING_POINT_BITWISE
+  id: 480355
+  message: "Bitwise operation converts a floating-point operand to an integer. Convert the operand explicitly."
+  suppression_name: floating-point-bitwise
+
+- name: LINT_NUMERIC_PRECISION
+  id: 696598
+  message: "Implicit conversion to '{}' can lose precision. Use an explicit conversion if rounding is intended."
+  suppression_name: numeric-precision
+
+- name: LINT_TRUTHINESS
+  id: 65467
+  message: "This condition uses implicit truthiness. Write an explicit Boolean test."
+  suppression_name: implicit-truthiness
+
+- name: LINT_UNION_CALL
+  id: 6529
+  message: "Narrow the union receiver before calling this method."
+  suppression_name: union-call
+
 - name: MAYBE_FALLTHROUGH
   id: 20
   message: "Possible fall-through into case"
@@ -150,21 +171,6 @@ warning:
   message: "Missing type annotation for the '{}'."
   strict: true
   softlist: ["ambient_context_and_missing_type_annotation"]
-
-- name: MODERNIZE_NUMERIC_PRECISION
-  id: 696598
-  message: "Implicit conversion to '{}' can lose precision. Use an explicit conversion if rounding is intended."
-  suppression_name: numeric-precision
-
-- name: MODERNIZE_TRUTHINESS
-  id: 65467
-  message: "This condition uses implicit truthiness. Write an explicit Boolean test."
-  suppression_name: implicit-truthiness
-
-- name: MODERNIZE_UNION_CALL
-  id: 6529
-  message: "This method call dispatches across a union. Narrow the receiver before calling the method."
-  suppression_name: union-call
 
 - name: NON_EXHAUSTIVE_SWITCH
   id: 192773

@@ -165,6 +165,7 @@ export class Error {
      * @returns { String } - String representation of the Error
      */
     override toString(): String {
+        // @SuppressWarnings("implicit-truthiness")
         return this.name + ((this.name !== "" && this.message) ? ": " + this.message : this.message);
     }
 

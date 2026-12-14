@@ -632,18 +632,15 @@ Type *Checker::TypeError(ir::Typed<ir::AstNode> *node, const diagnostic::Diagnos
     return InvalidateType(node);
 }
 
-Type *Checker::SelectGlobalIntegerTypeForNumeric(Type *type) const
+Type *Checker::GetBitwiseOperandType(Type *type) const
 {
-    if (type->IsObjectType()) {
-        auto const *objectType = type->AsObjectType();
-
-        if (objectType->HasObjectFlag(ObjectFlags::BUILTIN_FLOAT)) {
-            return GlobalIntBuiltinType();
-        }
-
-        if (objectType->HasObjectFlag(ObjectFlags::BUILTIN_DOUBLE)) {
-            return GlobalLongBuiltinType();
-        }
+    // Floating-point bitwise operands retain their legacy conversion width.
+    const auto *unboxed = MaybeUnboxType(type);
+    if (unboxed->IsFloatType()) {
+        return type->IsPrimitiveType() ? GlobalIntType() : GlobalIntBuiltinType();
+    }
+    if (unboxed->IsDoubleType()) {
+        return type->IsPrimitiveType() ? GlobalLongType() : GlobalLongBuiltinType();
     }
     return type;
 }

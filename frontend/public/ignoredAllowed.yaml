@@ -51,7 +51,7 @@ ignored_list:
     # Legacy copy adaptation is implemented at the plugin boundary.
     members:
       Type: [Clone, IsStringLiteralType]
-      Options: [IsEtsModernize, SetEtsModernize, WasSetEtsModernize]
+      Options: [IsEtsSemanticLint, SetEtsSemanticLint, WasSetEtsSemanticLint]
       ObjectType: [GetUtilityProjection, PartialSourceDeclaration, IsRequired, IsHeaderComplete, MarkHeaderResolved, GetFunctionalInterfaceInvokeSignature]
       UtilityProjection: [source, removeNullish, optional]
       ClassDefinition: [PartialSource, SetPartialSource]
