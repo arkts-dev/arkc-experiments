@@ -2727,7 +2727,7 @@ export namespace taskpool {
             let err = new Error(TASKPOOL_ERROR_TASK_NOT_EXECUTED_TASK, "taskpool:: task is not executed or has been executed");
             throw err;
         }
-        cancel(task!);
+        cancel(task);
     }
 
     /**

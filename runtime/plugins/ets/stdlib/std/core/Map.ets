@@ -475,7 +475,6 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
             this.buckets = alloc[1]
             this.cap = Map.MIN_CAPACITY
         } else if (entries instanceof Array) {
-            // @SuppressWarnings("unchecked-cast")
             const array = entries as Array<(readonly [K, V]) | null | undefined>
             const capacity = Map.computeCapacity(array.length.toInt())
             const alloc = this.allocDataAndBuckets(capacity)
@@ -492,7 +491,6 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
                 this.set(pair[/*Map.ENTRY_KEY*/0] as K, pair[/*Map.ENTRY_VAL*/1] as V)
             }
         } else {
-            // @SuppressWarnings("unchecked-cast")
             const entriesIter = (entries as Iterable<[K, V]>).$_iterator()
             const entriesBuf = new Array<[K, V]>()
             for (let iterRes = entriesIter.next(); !iterRes.done; iterRes = entriesIter.next()) {
@@ -526,7 +524,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
         while (!entriesIterRes.done) {
             const entry = entriesIterRes.value
             if (entry != null) {
-                strBuf.append(entry!)
+                strBuf.append(entry)
             }
 
             entriesIterRes = entriesIter.next()

@@ -191,6 +191,11 @@ options:
   default: ""
   description: Path to standard library
 
+- name: warnings-as-errors
+  type: bool
+  default: false
+  description: Fail compilation if any warning remains after source suppressions
+
 - name: gen-stdlib
   type: bool
   default: false

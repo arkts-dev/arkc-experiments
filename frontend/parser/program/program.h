@@ -475,10 +475,18 @@ private:
     std::string_view sourceCode_ {};
     mutable std::unique_ptr<lexer::LineIndex> lineIndex_ {};
     friend class lexer::Lexer;
+    friend class util::DiagnosticEngine;
+    struct WarningSuppression {
+        std::string_view name;
+        std::optional<uint32_t> id;
+    };
     struct LineWarningSuppression {
         size_t end;
-        ArenaVector<uint32_t> ids;
+        ArenaVector<WarningSuppression> warnings;
     };
+
+    const WarningSuppression *FindWarningSuppression(size_t sourceIndex, uint32_t warningId) const;
+
     // Lexically derived source metadata, populated through the const parser
     // context. SetSource invalidates it; formatted AST fragments never publish it.
     mutable ArenaMap<size_t, LineWarningSuppression> warningSuppressions_ {};

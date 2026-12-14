@@ -168,7 +168,6 @@ static int Run(Span<const char *const> args)
         diagnosticEngine.FlushDiagnostic();
         return 1;
     }
-    diagnosticEngine.SetWError(options->IsEtsWarningsWerror());
     ark::Logger::ComponentMask mask {};
     mask.set(ark::Logger::Component::ES2PANDA);
     ark::Logger::InitializeStdLogging(options->LogLevel(), mask);
@@ -204,6 +203,9 @@ static int Run(Span<const char *const> args)
     }
     if (options->IsDumpPerfMetrics()) {
         util::DumpPerfMetrics();
+    }
+    if (res == 0 && diagnosticEngine.IsAnyError()) {
+        res = 1;
     }
     diagnosticEngine.FlushDiagnostic();
     return res;

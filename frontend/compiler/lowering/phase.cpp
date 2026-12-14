@@ -81,11 +81,39 @@
 #include "compiler/metadata/serialization.h"
 #include "generated/diagnostic.h"
 #include "lexer/token/sourceLocation.h"
+#include "parser/parser.h"
 #include "phase.h"
 #include "public/es2panda_lib.h"
 #include "util/plugin.h"
 
 namespace ark::es2panda::compiler {
+
+namespace {
+
+class FinalizeDiagnostics final : public PhaseForProgramsToBeEmitted {
+    std::string_view Name() const override
+    {
+        return "FinalizeDiagnostics";
+    }
+
+    bool PerformForProgram(parser::Program *program) override
+    {
+        DE()->FinalizeProgramDiagnostics(*program);
+        if (program->Is<util::ModuleKind::PACKAGE>()) {
+            // A merged package retains each source file's diagnostic positions.
+            const auto *imports = Context()->parser->GetImportPathManager();
+            for (const auto &entry : imports->GetParseQueue()) {
+                if (entry.isParsed && entry.program != program &&
+                    imports->SearchResolved(entry.program->GetImportInfo()) == program) {
+                    DE()->FinalizeProgramDiagnostics(*entry.program);
+                }
+            }
+        }
+        return true;
+    }
+};
+
+}  // namespace
 
 // CC-OFFNXT(huge_method, G.FUN.01-CPP) long initialization list
 std::vector<Phase *> GetPhaseList()
@@ -170,9 +198,10 @@ std::vector<Phase *> GetPhaseList()
         new PrimitiveConversionPhase,
         new InstantiateMethodsPhase,
         new UnboxPhase,
-        // pluginsAfterLowerings has to come at the very end, nothing should go after it
+        // The last AST hook must run before diagnostics are finalized.
         new PluginPhase{"plugins-after-lowering", ES2PANDA_STATE_LOWERED,
                         &util::Plugin::AfterLowerings},
+        new FinalizeDiagnostics,
     };
     // NOLINTEND
     // clang-format on

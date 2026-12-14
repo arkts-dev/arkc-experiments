@@ -342,7 +342,7 @@ export namespace containers {
             while (!entriesIterRes.done) {
                 const entry = entriesIterRes.value;
                 if (entry !== undefined) {
-                    strBuf.append(entry!);
+                    strBuf.append(entry);
                 }
 
                 entriesIterRes = entriesIter.next();

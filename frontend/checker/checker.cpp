@@ -127,7 +127,7 @@ void InferMatchContext::Discard(util::DiagnosticStorage *errors)
 
     util::DiagnosticStorage retained;
     for (size_t kind = 0; kind < current.size(); ++kind) {
-        auto const &log = diagnosticEngine_.GetDiagnosticStorage(static_cast<util::DiagnosticType>(kind));
+        auto const &log = diagnosticEngine_.GetDiagnosticStorage(kind);
         for (size_t index = diagnosticCheckpoint_[kind]; index < current[kind]; ++index) {
             if (!IsInRange(*log[index])) {
                 retained.push_back(log[index]);
@@ -145,7 +145,7 @@ void InferMatchContext::Discard(util::DiagnosticStorage *errors)
 
 bool InferMatchContext::ValidMatchStatus() noexcept
 {
-    std::array<size_t, util::DiagnosticType::COUNT> diagnosticCheckpoint = diagnosticEngine_.Save();
+    const auto diagnosticCheckpoint = diagnosticEngine_.Save();
     const size_t currentErrorCnt = diagnosticCheckpoint[diagnosticKind_];
     const size_t savedErrorCnt = diagnosticCheckpoint_[diagnosticKind_];
 

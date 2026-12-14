@@ -60,17 +60,22 @@ function trailingComment(value: string): "yes" {
 }
 function overflowingId(value: string): "yes" {
     // @SuppressWarnings("W369037", "W4294967296")
-    return /* @@ overflow */value as "yes";
-}
-function errorsRemain(value: string): int {
-    // @SuppressWarnings("W369037", "W0318")
-    let invalid: int = /* @@ error */value;
-    return invalid;
+    return value as "yes";
 }
 function wrongName(value: string): "yes" {
     // @SuppressWarnings("unreachable-statement")
     return /* @@ wrongName */value as "yes";
 }
+function partlyUsed(value: string): "yes" {
+    // @SuppressWarnings("unchecked-cast", "constant-condition")
+    return value as "yes";
+}
+function unknownName(value: int): int {
+    // @SuppressWarnings("no-such-warning")
+    return value;
+}
+
+// @SuppressWarnings("W369037")
 /* @@@ wrongName Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */
 /* @@@ next Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */
 /* @@@ blank Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */
@@ -80,5 +85,11 @@ function wrongName(value: string): "yes" {
 /* @@@ block Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */
 /* @@@ template Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */
 /* @@@ trailing Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */
-/* @@@ overflow Warning Warning W369037: Unchecked cast from 'String' to '"yes"'. */
-/* @@@ error Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Int' */
+/* @@? 31:27 Warning Warning W326047: No warning 'W369037' to suppress on the next line. */
+/* @@? 35:23 Warning Warning W326047: No warning 'W369037' to suppress on the next line. */
+/* @@? 40:27 Warning Warning W326047: No warning 'W0015' to suppress on the next line. */
+/* @@? 62:38 Warning Warning W326047: No warning 'W4294967296' to suppress on the next line. */
+/* @@? 66:27 Warning Warning W326047: No warning 'unreachable-statement' to suppress on the next line. */
+/* @@? 70:45 Warning Warning W326047: No warning 'constant-condition' to suppress on the next line. */
+/* @@? 74:27 Warning Warning W326047: No warning 'no-such-warning' to suppress on the next line. */
+/* @@? 78:23 Warning Warning W326047: No warning 'W369037' to suppress on the next line. */

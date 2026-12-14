@@ -26,6 +26,10 @@
 #include <type_traits>
 #include <utility>
 
+namespace ark::es2panda::public_lib {
+struct Context;
+}  // namespace ark::es2panda::public_lib
+
 namespace ark::es2panda::util {
 class DiagnosticEngine;
 }
@@ -39,7 +43,8 @@ namespace ark::es2panda::util {
 
 using DiagnosticStorage = std::vector<std::shared_ptr<DiagnosticBase>>;
 
-using DiagnosticCheckpoint = std::array<size_t, DiagnosticType::COUNT>;
+// The final slot tracks suppressed diagnostics through the same checkpoints as visible diagnostics.
+using DiagnosticCheckpoint = std::array<size_t, DiagnosticType::COUNT + 1U>;
 
 class DiagnosticPrinter {
 public:
@@ -103,9 +108,8 @@ public:
 
     void InsertLog(std::shared_ptr<DiagnosticBase> &&logInfo)
     {
-        if (!IsSuppressedWarning(*logInfo)) {
-            diagnostics_[logInfo->Type()].emplace_back(std::move(logInfo));
-        }
+        const size_t slot = IsSuppressedWarning(*logInfo) ? SUPPRESSED_WARNINGS : static_cast<size_t>(logInfo->Type());
+        diagnostics_[slot].emplace_back(std::move(logInfo));
     }
 
     template <typename... T>
@@ -191,7 +195,11 @@ public:
 
     void CleanDuplicateLog(DiagnosticType type);
 
-    const DiagnosticStorage &GetDiagnosticStorage(DiagnosticType type);
+    const DiagnosticStorage &GetDiagnosticStorage(size_t slot);
+
+    void FinalizeProgramDiagnostics(const parser::Program &program);
+
+    void FinishCompilation(const public_lib::Context &context);
 
     static void InitializeSignalHandlers();
 
@@ -201,6 +209,7 @@ private:
     {
         auto diag = std::make_unique<DIAGNOSTIC>(std::forward<T>(args)...);
         if (IsSuppressedWarning(*diag)) {
+            diagnostics_[SUPPRESSED_WARNINGS].push_back(std::move(diag));
             return nullptr;
         }
         auto type = diag->Type();
@@ -243,7 +252,8 @@ private:
     void WriteLog(const DiagnosticBase &error);
 
 private:
-    std::array<DiagnosticStorage, static_cast<size_t>(DiagnosticType::COUNT)> diagnostics_;
+    static constexpr size_t SUPPRESSED_WARNINGS = DiagnosticType::COUNT;
+    std::array<DiagnosticStorage, std::tuple_size_v<DiagnosticCheckpoint>> diagnostics_;
     std::unique_ptr<DiagnosticPrinter> printer_;
     bool wError_ {false};
     // NOLINTNEXTLINE(readability-redundant-string-init)

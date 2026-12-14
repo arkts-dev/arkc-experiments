@@ -444,6 +444,9 @@ extern __attribute__((unused)) es2panda_Context *CreateContextGenerateAbcForExte
 extern "C" void FreeCompilerPartMemory(es2panda_Context *context)
 {
     auto *ctx = reinterpret_cast<Context *>(context);
+    if (ctx->diagnosticEngine != nullptr) {
+        ctx->diagnosticEngine->FinishCompilation(*ctx);
+    }
     delete ctx->emitter;
     ctx->emitter = nullptr;
     delete ctx->parser;
@@ -592,9 +595,6 @@ extern "C" __attribute__((unused)) es2panda_Context *ProceedToState(es2panda_Con
 extern "C" __attribute__((unused)) void DestroyContext(es2panda_Context *context)
 {
     auto *ctx = reinterpret_cast<Context *>(context);
-    if (ctx->config != nullptr) {
-        ctx->config->diagnosticEngine->EnsureLocations();
-    }
     if (ctx->emitter != nullptr) {
         FreeCompilerPartMemory(context);
     }

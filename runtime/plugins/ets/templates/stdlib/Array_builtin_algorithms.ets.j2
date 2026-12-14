@@ -140,6 +140,7 @@ export function copyOf(src: FixedArray<{{T}}>): FixedArray<{{T}}> {
     {% if T == "Any" -%}
     const r = new FixedArray<Any>(src.length);
     {% else -%}
+    // @SuppressWarnings("unchecked-cast")
     const r = stub.allocateFixedArray(Type.of(src), src.length) as FixedArray<{{T}}>;
     {% endif -%}
     copyTo(src, r, 0, 0, src.length);

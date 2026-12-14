@@ -49,7 +49,9 @@ function insertion_sort(arr: FixedArray<{{TT}}>, startIndex: int, endIndex: int,
 function arr_perform_merge(arr: FixedArray<{{TT}}>, startIndex: int, midIndex: int, endIndex: int, comp: (lhs: {{T}}, rhs: {{T}}) => int): void {
     const len1 = midIndex - startIndex + 1;
     const len2 = endIndex - midIndex;
+    // @SuppressWarnings("unchecked-cast")
     let left : FixedArray<{{TT}}> = stub.allocateFixedArray(Type.of(arr), len1) as FixedArray<{{TT}}>;
+    // @SuppressWarnings("unchecked-cast")
     let right : FixedArray<{{TT}}> = stub.allocateFixedArray(Type.of(arr), len2) as FixedArray<{{TT}}>;
     for (let i = 0; i < len1; i++) {
         left[i] = arr[startIndex + i];
@@ -157,6 +159,7 @@ function copyPart(dst: FixedArray<{{T}}>, counter: int, src: FixedArray<{{T}}>, 
 }
 
 function merge(left: FixedArray<{{T}}>, right: FixedArray<{{T}}>, cmp: (lhs: {{T}}, rhs: {{T}}) => int): FixedArray<{{T}}> {
+    // @SuppressWarnings("unchecked-cast")
     const result:FixedArray<{{T}}> = stub.allocateFixedArray(Type.of(left), right.length + left.length) as FixedArray<{{T}}>
     let leftIndex = 0;
     let rightIndex = 0;
@@ -196,11 +199,13 @@ export function mergeSort(array: FixedArray<{{T}}>, cmp: (lhs: {{T}}, rhs: {{T}}
         return array;
     }
     const middle = Math.floor(begin + arrLength / 2).toInt()
+    // @SuppressWarnings("unchecked-cast")
     const leftHalf:FixedArray<{{T}}> = stub.allocateFixedArray(Type.of(array), middle) as FixedArray<{{T}}>
     let counter: int = 0
     copyPart(leftHalf, counter, array, 0, middle)
 
     counter = 0
+    // @SuppressWarnings("unchecked-cast")
     const rightHalf:FixedArray<{{T}}> = stub.allocateFixedArray(Type.of(array), arrLength - middle) as FixedArray<{{T}}>
     copyPart(rightHalf, counter, array, middle)
 

@@ -21,6 +21,7 @@
 #include "util/options.h"
 
 #include <csignal>
+#include <unordered_set>
 
 namespace ark::es2panda::util {
 
@@ -74,12 +75,39 @@ void CustomDiagnosticPrinter::Print(const DiagnosticBase &diagnostic, std::ostre
 
 bool DiagnosticEngine::IsSuppressedWarning(DiagnosticBase const &diagnostic)
 {
-    if (diagnostic.Type() != DiagnosticType::WARNING || !diagnostic.HasPosition()) {
+    if (diagnostic.Type() != DiagnosticType::WARNING || !diagnostic.HasPosition() ||
+        diagnostic.GetId() == diagnostic::UNUSED_WARNING_SUPPRESSION.Id()) {
         return false;
     }
     auto const *position = diagnostic.Position();
     return position->Program() != nullptr &&
            position->Program()->IsWarningSuppressed(position->index, diagnostic.GetId());
+}
+
+void DiagnosticEngine::FinalizeProgramDiagnostics(const parser::Program &program)
+{
+    if (program.warningSuppressions_.empty()) {
+        return;
+    }
+
+    std::unordered_set<const parser::Program::WarningSuppression *> used;
+    for (const auto &warning : diagnostics_[SUPPRESSED_WARNINGS]) {
+        const auto *pos = warning->Position();
+        if (pos->Program() == &program) {
+            used.insert(program.FindWarningSuppression(pos->index, warning->GetId()));
+        }
+    }
+
+    for (const auto &[_, line] : program.warningSuppressions_) {
+        for (const auto &entry : line.warnings) {
+            if (used.count(&entry) == 0) {
+                const auto index = static_cast<size_t>(entry.name.data() - program.SourceCode().data());
+                const auto lineNumber = program.GetLineIndex().GetLocation(index).first;
+                LogDiagnostic(diagnostic::UNUSED_WARNING_SUPPRESSION, DiagnosticMessageParams {entry.name},
+                              lexer::SourcePosition {index, lineNumber - 1, &program});
+            }
+        }
+    }
 }
 
 void DiagnosticEngine::CleanDuplicateLog(DiagnosticType type)
@@ -91,9 +119,9 @@ void DiagnosticEngine::CleanDuplicateLog(DiagnosticType type)
     log.resize(std::distance(log.begin(), last));
 }
 
-const DiagnosticStorage &DiagnosticEngine::GetDiagnosticStorage(DiagnosticType type)
+const DiagnosticStorage &DiagnosticEngine::GetDiagnosticStorage(size_t slot)
 {
-    return diagnostics_[type];
+    return diagnostics_[slot];
 }
 
 [[nodiscard]] DiagnosticCheckpoint DiagnosticEngine::Save() const
@@ -126,26 +154,35 @@ void DiagnosticEngine::UndoRange(const DiagnosticCheckpoint &from, const Diagnos
 
 void DiagnosticEngine::EnsureLocations()
 {
-    for (auto &kindVec : diagnostics_) {
-        for (auto &diag : kindVec) {
+    for (size_t type = 0; type < DiagnosticType::COUNT; ++type) {
+        for (auto &diag : diagnostics_[type]) {
             diag->EnsureLocation();
         }
     }
 }
 
+void DiagnosticEngine::FinishCompilation(const public_lib::Context &context)
+{
+    EnsureLocations();
+    auto &suppressed = diagnostics_[SUPPRESSED_WARNINGS];
+    const auto first = std::remove_if(suppressed.begin(), suppressed.end(), [&context](const auto &warning) {
+        return warning->Position()->Program()->compilation_ == &context;
+    });
+    suppressed.erase(first, suppressed.end());
+}
+
 DiagnosticStorage DiagnosticEngine::GetAllDiagnostic()
 {
     size_t totalSize = 0;
-    for (const auto &vec : diagnostics_) {
-        totalSize += vec.size();
+    for (size_t type = 0; type < DiagnosticType::COUNT; ++type) {
+        totalSize += diagnostics_[type].size();
     }
 
     DiagnosticStorage merged;
     merged.reserve(totalSize);
-    for (auto &vec : diagnostics_) {
-        for (auto &diag : vec) {
-            merged.emplace_back(diag);
-        }
+    for (size_t type = 0; type < DiagnosticType::COUNT; ++type) {
+        const auto &log = diagnostics_[type];
+        merged.insert(merged.end(), log.begin(), log.end());
     }
     return merged;
 }
@@ -153,7 +190,8 @@ DiagnosticStorage DiagnosticEngine::GetAllDiagnostic()
 DiagnosticStorage DiagnosticEngine::GetErrorDiagnostic()
 {
     size_t errorCount = 0;
-    for (const auto &vec : diagnostics_) {
+    for (size_t type = 0; type < DiagnosticType::COUNT; ++type) {
+        const auto &vec = diagnostics_[type];
         if (!vec.empty() && IsError(vec.front()->Type())) {
             errorCount += vec.size();
         }
@@ -161,7 +199,8 @@ DiagnosticStorage DiagnosticEngine::GetErrorDiagnostic()
 
     DiagnosticStorage merged;
     merged.reserve(errorCount);
-    for (const auto &vec : diagnostics_) {
+    for (size_t type = 0; type < DiagnosticType::COUNT; ++type) {
+        const auto &vec = diagnostics_[type];
         if (!vec.empty() && IsError(vec.front()->Type())) {
             merged.insert(merged.end(), vec.begin(), vec.end());
         }

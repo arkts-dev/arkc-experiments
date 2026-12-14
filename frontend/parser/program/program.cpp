@@ -232,13 +232,22 @@ void Program::VerifyDeclarationModule()
 
 bool Program::IsWarningSuppressed(size_t sourceIndex, uint32_t warningId) const
 {
+    return FindWarningSuppression(sourceIndex, warningId) != nullptr;
+}
+
+const Program::WarningSuppression *Program::FindWarningSuppression(size_t sourceIndex, uint32_t warningId) const
+{
     auto it = warningSuppressions_.upper_bound(sourceIndex);
     if (it == warningSuppressions_.begin()) {
-        return false;
+        return nullptr;
     }
-    auto const &suppression = std::prev(it)->second;
-    return sourceIndex <= suppression.end &&
-           std::find(suppression.ids.begin(), suppression.ids.end(), warningId) != suppression.ids.end();
+    const auto &[lineStart, line] = *std::prev(it);
+    if (lineStart == sourceCode_.size() || sourceIndex > line.end) {
+        return nullptr;
+    }
+    const auto warning = std::find_if(line.warnings.begin(), line.warnings.end(),
+                                      [warningId](const auto &entry) { return entry.id == warningId; });
+    return warning != line.warnings.end() ? &*warning : nullptr;
 }
 
 void Program::AddNodeToNolintCollection(const ir::AstNode *node, const std::set<Warnings> &warningsCollection)

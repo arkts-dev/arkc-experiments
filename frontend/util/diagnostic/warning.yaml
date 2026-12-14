@@ -276,6 +276,10 @@ warning:
   strict: true
   softlist: ["allow_const_enum"]
 
+- name: UNUSED_WARNING_SUPPRESSION
+  id: 326047
+  message: "No warning '{}' to suppress on the next line."
+
 - name: USED_TYPE_IS_NOT_EXPORTED
   id: 1236581
   message: "Type '{}' used in export declaration(s) is not exported."

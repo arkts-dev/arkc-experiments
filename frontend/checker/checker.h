@@ -699,7 +699,7 @@ private:
     bool IsInRange(const util::DiagnosticBase &diagnostic) const noexcept;
 
     util::DiagnosticEngine &diagnosticEngine_;
-    std::array<size_t, util::DiagnosticType::COUNT> diagnosticCheckpoint_;
+    util::DiagnosticCheckpoint diagnosticCheckpoint_;
     util::DiagnosticType diagnosticKind_;
     const lexer::SourceRange range_;
     bool isLogError_;

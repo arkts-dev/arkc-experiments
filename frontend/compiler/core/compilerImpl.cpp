@@ -373,13 +373,13 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
             res = EmitProgram(compilerImpl, context);
         }
     } catch (util::ThrowableDiagnostic &e) {
-        context->diagnosticEngine->EnsureLocations();
+        context->diagnosticEngine->FinishCompilation(*context);
         e.EnsureLocation();
         ClearContext(context);
         throw e;
     }
 
-    context->diagnosticEngine->EnsureLocations();
+    context->diagnosticEngine->FinishCompilation(*context);
     ClearContext(context);
     return res;
 }

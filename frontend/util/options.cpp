@@ -165,6 +165,7 @@ bool Options::Parse(Span<const char *const> args)
     }
 #endif
 
+    diagnosticEngine_.SetWError(IsWarningsAsErrors() || IsEtsWarningsWerror());
     DetermineCompilationMode();
     if (!DetermineExtension()) {
         return false;

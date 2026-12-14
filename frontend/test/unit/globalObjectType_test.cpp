@@ -2116,6 +2116,34 @@ TEST_F(GlobalObjectTypeTest, LineWarningSuppressionsPreserveErrorsAndSourceLifet
     EXPECT_TRUE(checked);
 }
 
+TEST_F(GlobalObjectTypeTest, RolledBackWarningDoesNotUseSuppression)
+{
+    const std::string source =
+        "function copy(value: string): string {\n"
+        "// @SuppressWarnings(\"unchecked-cast\")\n"
+        "return value;\n}\n";
+    InitializeChecker("_.ets", source, [&](public_lib::Context *context) {
+        auto *program = context->parserProgram;
+        auto *engine = context->diagnosticEngine;
+        const auto checkpoint = engine->Save();
+        const lexer::SourcePosition pos(source.rfind("value"), 2, program);
+        const util::DiagnosticMessageParams params {"Object", "yes"};
+        EXPECT_EQ(engine->LogDiagnostic(diagnostic::UNCHECKED_CAST, params, pos), nullptr);
+        {
+            public_lib::Context unrelated;
+            engine->FinishCompilation(unrelated);
+        }
+        engine->FinalizeProgramDiagnostics(*program);
+        EXPECT_TRUE(engine->GetDiagnosticStorage(util::DiagnosticType::WARNING).empty());
+        engine->Rollback(checkpoint);
+        engine->FinalizeProgramDiagnostics(*program);
+        const auto &warnings = engine->GetDiagnosticStorage(util::DiagnosticType::WARNING);
+        ASSERT_EQ(warnings.size(), 1U);
+        EXPECT_EQ(warnings.front()->GetId(), diagnostic::UNUSED_WARNING_SUPPRESSION.Id());
+        EXPECT_FALSE(engine->IsAnyError());
+    });
+}
+
 TEST_F(GlobalObjectTypeTest, RecheckCastWarningsDoNotDependOnScheduler)
 {
     InitializeChecker("_.ets", "function f(x: Object): \"yes\" { return x as \"yes\"; }\n",

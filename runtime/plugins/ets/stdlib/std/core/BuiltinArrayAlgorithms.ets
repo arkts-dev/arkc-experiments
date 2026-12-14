@@ -132,6 +132,7 @@ export function upperBoundSearch(arr: FixedArray<boolean>, key: boolean): int {
  * @returns { FixedArray<boolean> } The copy of `src`
  */
 export function copyOf(src: FixedArray<boolean>): FixedArray<boolean> {
+    // @SuppressWarnings("unchecked-cast")
     const r = stub.allocateFixedArray(Type.of(src), src.length) as FixedArray<boolean>;
     copyTo(src, r, 0, 0, src.length);
     return r;
@@ -283,6 +284,7 @@ export function upperBoundSearch(arr: FixedArray<byte>, key: byte): int {
  * @returns { FixedArray<byte> } The copy of `src`
  */
 export function copyOf(src: FixedArray<byte>): FixedArray<byte> {
+    // @SuppressWarnings("unchecked-cast")
     const r = stub.allocateFixedArray(Type.of(src), src.length) as FixedArray<byte>;
     copyTo(src, r, 0, 0, src.length);
     return r;
@@ -434,6 +436,7 @@ export function upperBoundSearch(arr: FixedArray<short>, key: short): int {
  * @returns { FixedArray<short> } The copy of `src`
  */
 export function copyOf(src: FixedArray<short>): FixedArray<short> {
+    // @SuppressWarnings("unchecked-cast")
     const r = stub.allocateFixedArray(Type.of(src), src.length) as FixedArray<short>;
     copyTo(src, r, 0, 0, src.length);
     return r;
@@ -585,6 +588,7 @@ export function upperBoundSearch(arr: FixedArray<int>, key: int): int {
  * @returns { FixedArray<int> } The copy of `src`
  */
 export function copyOf(src: FixedArray<int>): FixedArray<int> {
+    // @SuppressWarnings("unchecked-cast")
     const r = stub.allocateFixedArray(Type.of(src), src.length) as FixedArray<int>;
     copyTo(src, r, 0, 0, src.length);
     return r;
@@ -736,6 +740,7 @@ export function upperBoundSearch(arr: FixedArray<long>, key: long): int {
  * @returns { FixedArray<long> } The copy of `src`
  */
 export function copyOf(src: FixedArray<long>): FixedArray<long> {
+    // @SuppressWarnings("unchecked-cast")
     const r = stub.allocateFixedArray(Type.of(src), src.length) as FixedArray<long>;
     copyTo(src, r, 0, 0, src.length);
     return r;
@@ -887,6 +892,7 @@ export function upperBoundSearch(arr: FixedArray<float>, key: float): int {
  * @returns { FixedArray<float> } The copy of `src`
  */
 export function copyOf(src: FixedArray<float>): FixedArray<float> {
+    // @SuppressWarnings("unchecked-cast")
     const r = stub.allocateFixedArray(Type.of(src), src.length) as FixedArray<float>;
     copyTo(src, r, 0, 0, src.length);
     return r;
@@ -1038,6 +1044,7 @@ export function upperBoundSearch(arr: FixedArray<double>, key: double): int {
  * @returns { FixedArray<double> } The copy of `src`
  */
 export function copyOf(src: FixedArray<double>): FixedArray<double> {
+    // @SuppressWarnings("unchecked-cast")
     const r = stub.allocateFixedArray(Type.of(src), src.length) as FixedArray<double>;
     copyTo(src, r, 0, 0, src.length);
     return r;
@@ -1189,6 +1196,7 @@ export function upperBoundSearch(arr: FixedArray<char>, key: char): int {
  * @returns { FixedArray<char> } The copy of `src`
  */
 export function copyOf(src: FixedArray<char>): FixedArray<char> {
+    // @SuppressWarnings("unchecked-cast")
     const r = stub.allocateFixedArray(Type.of(src), src.length) as FixedArray<char>;
     copyTo(src, r, 0, 0, src.length);
     return r;

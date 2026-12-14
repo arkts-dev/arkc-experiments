@@ -148,9 +148,14 @@ return value as T;
 
 The directive takes stable names from `suppression_name` in `warning.yaml` or
 numeric warning identifiers such as `W369037`. Separate multiple quoted values
-with commas. The directive filters those warnings whose primary position is on
-the next physical line, before warnings are treated as errors. A trailing
-comment also applies to the next line.
+with commas. The directive filters warnings whose primary position is on the
+next physical line. A trailing comment also applies to the next line. Each
+unused name or ID produces a warning at the directive, including unknown names
+and IDs. The compiler checks for unused directives after successful checking
+and lowering.
+
+Use `--warnings-as-errors=true` to fail compilation if any warning remains
+after source suppressions. Both standard library build targets use this flag.
 
 The lexer recognizes the complete directive in single-line comments. Source
 replacement clears the lexical metadata. Formatted AST fragments do not

@@ -249,7 +249,8 @@ static std::optional<uint32_t> ParseWarningId(std::string_view name)
     return id;
 }
 
-static ArenaVector<uint32_t> ParseWarningSuppressions(std::string_view comment)
+template <typename Entry>
+static ArenaVector<Entry> ParseWarningSuppressions(std::string_view comment)
 {
     TrimHorizontalWhitespace(comment);
     constexpr std::string_view PREFIX = "@SuppressWarnings(";
@@ -257,7 +258,7 @@ static ArenaVector<uint32_t> ParseWarningSuppressions(std::string_view comment)
         return {};
     }
     comment.remove_prefix(PREFIX.size());
-    ArenaVector<uint32_t> ids;
+    ArenaVector<Entry> warnings;
     while (true) {
         TrimHorizontalWhitespace(comment);
         if (comment.empty() || comment.front() != '"') {
@@ -268,15 +269,12 @@ static ArenaVector<uint32_t> ParseWarningSuppressions(std::string_view comment)
         if (quote == std::string_view::npos) {
             return {};
         }
-        auto const id = ParseWarningId(comment.substr(0, quote));
-        if (!id.has_value()) {
-            return {};
-        }
-        ids.push_back(*id);
+        const auto name = comment.substr(0, quote);
+        warnings.push_back({name, ParseWarningId(name)});
         comment.remove_prefix(quote + 1);
         TrimHorizontalWhitespace(comment);
         if (comment == ")") {
-            return ids;
+            return warnings;
         }
         if (comment.empty() || comment.front() != ',') {
             return {};
@@ -295,8 +293,8 @@ void Lexer::RecordWarningSuppressions(size_t begin, size_t end)
     if (source.data() != original.data() || source.size() != original.size()) {
         return;
     }
-    auto ids = ParseWarningSuppressions(source.substr(begin, end - begin));
-    if (ids.empty() || Iterator().Index() >= source.size()) {
+    auto warnings = ParseWarningSuppressions<parser::Program::WarningSuppression>(source.substr(begin, end - begin));
+    if (warnings.empty()) {
         return;
     }
     auto const lineBegin = Iterator().Index();
@@ -313,7 +311,7 @@ void Lexer::RecordWarningSuppressions(size_t begin, size_t end)
     // Byte ranges preserve physical-line scope even when AST source-line fields
     // are compressed. Repeated lexical lookahead publishes the same source fact.
     program->warningSuppressions_.insert_or_assign(
-        lineBegin, parser::Program::LineWarningSuppression {lineEnd, std::move(ids)});
+        lineBegin, parser::Program::LineWarningSuppression {lineEnd, std::move(warnings)});
 }
 
 void Lexer::LogUnexpectedToken(lexer::TokenType const tokenType) const
