@@ -16,7 +16,7 @@
 import { memo } from 'arkui.incremental.runtime.annotations'
 import {
     AnimatedState,
-    AnimationSpec,
+    AnimationOptions,
     Easing,
     EasingCurve,
     MutableState,
@@ -658,7 +658,7 @@ export class ScrollAdapterBase implements ScrollAdapter {
      * @param animation - animation params
      * @param scrollFrom - offset to animate scroll from
      */
-    animateScrollTo(offset: float, animation?: Partial<AnimationSpec>, scrollFrom?: float): void {
+    animateScrollTo(offset: float, animation?: AnimationOptions, scrollFrom?: float): void {
         this.animateScrollLocal(offset, animation, scrollFrom)
     }
 
@@ -668,7 +668,7 @@ export class ScrollAdapterBase implements ScrollAdapter {
      * offsets before coming here; internal callers that operate on window
      * coordinates (overdrag elimination) use this entry point directly.
      */
-    protected animateScrollLocal(offset: float, animation?: Partial<AnimationSpec>, scrollFrom?: float): void {
+    protected animateScrollLocal(offset: float, animation?: AnimationOptions, scrollFrom?: float): void {
         this._offsetToScroll = offset
         scrollFrom = scrollFrom != undefined ? scrollFrom
             : this._animationState.running ? this.offsetAnimated

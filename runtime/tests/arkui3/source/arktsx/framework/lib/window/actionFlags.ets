@@ -97,32 +97,35 @@ export interface KeyboardShortcut extends KeyboardShortcutOptions {
 }
 
 /**
- * {@link ActionFlag} fields and initial options.
+ * Initial options for an {@link ActionFlag}.
  */
 export interface ActionFlagOptions {
     /**
      * The flag state.
      */
-    on: boolean
+    on?: boolean
 
     /**
      * The flag id.
      *
      * When not specified, defaults to a system flag id (see {@link ApplicationOptions.enableDebug}).
      */
-    readonly id: string
+    readonly id?: string
 
     /**
      * Whether the flag is used internally and should not be visible to a user.
      */
-    readonly internal: boolean
+    readonly internal?: boolean
 }
 
 
 /**
  * A flag with a boolean {@link on} state, optional {@link data} and {@link shortcuts}.
  */
-export interface ActionFlag extends ActionFlagOptions {
+export interface ActionFlag {
+    readonly id: string
+    readonly internal: boolean
+
     /**
      * The flag mnemonic name.
      */
@@ -190,7 +193,7 @@ export class ActionFlagImpl implements ActionFlag {
     constructor(
         name: string,
         data: FlagData,
-        options?: Partial<ActionFlagOptions>,
+        options?: ActionFlagOptions,
         persistent: boolean = false,
         onSwitch?: (flag: ActionFlag) => void
     ) {
@@ -330,7 +333,7 @@ export class ActionFlags {
      */
     public static add(
         name: string,
-        options?: Partial<ActionFlagOptions>,
+        options?: ActionFlagOptions,
         onSwitch?: (flag: ActionFlag) => void
     ): ActionFlag {
         return ActionFlags.addImpl(name, undefined, options, false, onSwitch)
@@ -342,7 +345,7 @@ export class ActionFlags {
     public static addWithData(
         name: string,
         data: FlagData,
-        options?: Partial<ActionFlagOptions>,
+        options?: ActionFlagOptions,
         onSwitch?: (flag: ActionFlag) => void
     ): ActionFlag {
         return ActionFlags.addImpl(name, data, options, false, onSwitch)
@@ -396,7 +399,7 @@ export class ActionFlags {
     private static addImpl(
         name: string,
         data?: FlagData,
-        options?: Partial<ActionFlagOptions>,
+        options?: ActionFlagOptions,
         persistent: boolean = false,
         onSwitch?: (flag: ActionFlag) => void
     ): ActionFlag {

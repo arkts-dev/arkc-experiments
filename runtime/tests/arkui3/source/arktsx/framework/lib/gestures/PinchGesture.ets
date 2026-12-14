@@ -37,15 +37,15 @@ export class PinchGesture implements Gesture {
  *  of maximum and minimum zoom levels
  */
 export interface PinchInfo {
-    minZoomValue: number
-    maxZoomValue: number
+    minZoomValue?: number
+    maxZoomValue?: number
 }
 
 /** @internal */
 export class PinchGestureFilter implements GestureFilter<PinchGesture> {
-    pinchInfo: Partial<PinchInfo>
+    pinchInfo: PinchInfo
 
-    constructor(pinchInfo: Partial<PinchInfo>) {
+    constructor(pinchInfo: PinchInfo) {
         this.pinchInfo = pinchInfo
     }
 

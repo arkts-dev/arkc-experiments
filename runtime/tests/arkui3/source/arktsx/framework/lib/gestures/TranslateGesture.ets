@@ -36,15 +36,15 @@ export class TranslateGesture implements Gesture {
  *  not suitable gestures by settings boundries
  *  of maximum and minimum angles in degrees */
 export interface ShiftInfo {
-    stepLength: number
+    stepLength?: number
 }
 
 /** @internal */
 export class TranslateGestureFilter implements GestureFilter<TranslateGesture> {
-    translateInfo: Partial<ShiftInfo>
+    translateInfo: ShiftInfo
     private previousAcceptedGesture?: TranslateGesture
 
-    constructor(translateInfo: Partial<ShiftInfo>) {
+    constructor(translateInfo: ShiftInfo) {
         this.translateInfo = translateInfo
     }
 

@@ -258,7 +258,7 @@ export class QrCode {
         this.isFunction[y][x] = true;
     }
 
-    private addEccAndInterleave(data: Readonly<Array<byte>>): Array<byte> {
+    private addEccAndInterleave(data: readonly Array<byte>): Array<byte> {
         const ver: int = this.version;
         const ecl: Ecc = this.errorCorrectionLevel;
         if (data.length != getNumDataCodewords(ver, ecl))
@@ -292,7 +292,7 @@ export class QrCode {
         return result;
     }
 
-    private drawCodewords(data: Readonly<Array<byte>>): void {
+    private drawCodewords(data: readonly Array<byte>): void {
         if (data.length != Math.floor(getNumRawDataModules(this.version) / 8))
             throw new RangeError("Invalid argument");
         let i: int = 0;
@@ -405,7 +405,7 @@ export class QrCode {
         return result;
     }
 
-    private finderPenaltyCountPatterns(runHistory: Readonly<Array<int>>): int {
+    private finderPenaltyCountPatterns(runHistory: readonly Array<int>): int {
         const n: int = runHistory[1];
         assert(n <= this.size * 3);
         const core: boolean = n > 0 && runHistory[2] == n && runHistory[3] == n * 3 && runHistory[4] == n && runHistory[5] == n;

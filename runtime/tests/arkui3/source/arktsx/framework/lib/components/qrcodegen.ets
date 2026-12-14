@@ -55,7 +55,7 @@ export class QrCode {
     // This function always encodes using the binary segment mode, not any text mode. The maximum number of
     // bytes allowed is 2953. The smallest possible QR Code version is automatically chosen for the output.
     // The ECC level of the result may be higher than the ecl argument if it can be done without increasing the version.
-    public static encodeBinary(data: Readonly<Array<byte>>, ecl: Ecc): QrCode {
+    public static encodeBinary(data: readonly Array<byte>, ecl: Ecc): QrCode {
         const seg: QrSegment = QrSegment.makeBytes(data);
         return QrCode.encodeSegments([seg], ecl);
     }
@@ -353,7 +353,7 @@ export class QrCode {
 
     // Returns a new byte string representing the given data with the appropriate error correction
     // codewords appended to it, based on this object's version and error correction level.
-    private addEccAndInterleave(data: Readonly<Array<byte>>): Array<byte> {
+    private addEccAndInterleave(data: readonly Array<byte>): Array<byte> {
         const ver: int = this.version;
         const ecl: Ecc = this.errorCorrectionLevel;
         if (data.length != QrCode.getNumDataCodewords(ver, ecl))
@@ -394,7 +394,7 @@ export class QrCode {
 
     // Draws the given sequence of 8-bit codewords (data and error correction) onto the entire
     // data area of this QR Code. Function modules need to be marked off before this is called.
-    private drawCodewords(data: Readonly<Array<byte>>): void {
+    private drawCodewords(data: readonly Array<byte>): void {
         if (data.length != Math.floor(QrCode.getNumRawDataModules(this.version) / 8))
             throw new RangeError("Invalid argument");
         let i: int = 0;  // Bit index into the data
@@ -603,7 +603,7 @@ export class QrCode {
 
 
     // Returns the Reed-Solomon error correction codeword for the given data and divisor polynomials.
-    private static reedSolomonComputeRemainder(data: Readonly<Array<byte>>, divisor: Readonly<Array<byte>>): Array<byte> {
+    private static reedSolomonComputeRemainder(data: readonly Array<byte>, divisor: readonly Array<byte>): Array<byte> {
         let result: Array<byte> = divisor.map(_ => (0).toByte());
         for (const b of data) {  // Polynomial division
             const factor: byte = (b ^ (result.shift() ?? 0)).toByte();
@@ -635,7 +635,7 @@ export class QrCode {
 
     // Can only be called immediately after a light run is added, and
     // returns either 0, 1, or 2. A helper function for getPenaltyScore().
-    private finderPenaltyCountPatterns(runHistory: Readonly<Array<int>>): int {
+    private finderPenaltyCountPatterns(runHistory: readonly Array<int>): int {
         const n: int = runHistory[1];
         assert(n <= this.size * 3);
         const core: boolean = n > 0 && runHistory[2] == n && runHistory[3] == n * 3 && runHistory[4] == n && runHistory[5] == n;
@@ -736,7 +736,7 @@ export class QrSegment {
     // Returns a segment representing the given binary data encoded in
     // byte mode. All input byte arrays are acceptable. Any text string
     // can be converted to UTF-8 bytes and encoded as a byte mode segment.
-    public static makeBytes(data: Readonly<Array<byte>>): QrSegment {
+    public static makeBytes(data: readonly Array<byte>): QrSegment {
         let bb: Array<bit> = []
         for (const b of data)
             appendBits(b, 8, bb);

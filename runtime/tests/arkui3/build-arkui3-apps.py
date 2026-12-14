@@ -127,6 +127,17 @@ def prepare_sdk_source_compatibility(env,out):
     # The pinned SDK predates explicit runtime imports. Keep these edits confined
     # to its cached sources and check every file before applying a package patch.
     runtime_patches = [
+        ('runtime', 'koalaui-runtime-animation-options.patch', [
+            ('src/animation/TimeAnimation.ets',
+             'c3b999772d2fe92be90e62620ffe1415df7d3c2670ad3f9aaaf9966e0a92ec8a',
+             '6ef4d6bf9d761cb69d7409c235638969f2a071d666d87cd657334e97b0916f74'),
+            ('src/memo/animation.ets',
+             'd34426d318c64cd179d0cc136f86789de237709ed15d979a26ddd411b6e0127a',
+             '8bee354380cef89d822e929368c4a1dc40581a747071e01e17b8992733bd6099'),
+            ('src/index.ets',
+             'f429334ee72a541ba77a7d9e664551df9c30f8f0081ffe39e651dbf734a22d85',
+             'd9728bf67253bea2c0cc7de17d7776af0f17f16cd593710ba65bc98057adb537'),
+        ]),
         ('compat', 'koalaui-compat-arkruntime.patch', [
             ('src/arkts/observable.ts',
              '54fb8f2cb899f2316212337ee593b9b63c17a3e4743c1dc9d0f636b2b6bc0545',

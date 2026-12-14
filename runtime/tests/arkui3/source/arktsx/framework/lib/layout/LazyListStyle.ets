@@ -13,11 +13,8 @@
  * limitations under the License.
  */
 
-import { memo } from 'arkui.incremental.runtime.annotations'
 import { LazyOrientedFlowStyle, LazyScrollableOptions } from "./LazyOptions"
 import { Orientation } from "./policy"
-import { SizePolicy } from "./policy"
-import { Color } from "../graphics/color"
 
 /**
  * A {@link LazyScrollableList} style.
@@ -33,23 +30,4 @@ export interface LazyFlowListStyle extends LazyOrientedFlowStyle {
 export interface LazyFlowListOptions extends LazyScrollableOptions {
     orientation: Orientation
     contentGap: number
-}
-
-/**
- * @internal
- */
-@memo()
-export function lazyFlowListStyle(style: Partial<LazyScrollableListStyle>): Partial<LazyFlowListStyle> {
-    const newStyle: Partial<LazyFlowListStyle> = {
-        lazy: style.lazy,
-        contentGap: style.contentGap,
-        orientation: style.orientation,
-        color: Color.Transparent,
-    }
-    if (style.orientation == Orientation.Vertical) {
-        newStyle.heightPolicy = SizePolicy.Wrapped
-    } else {
-        newStyle.widthPolicy = SizePolicy.Wrapped
-    }
-    return newStyle
 }

@@ -35,15 +35,15 @@ export class RotateGesture implements Gesture {
  *  not suitable gestures by settings boundries
  *  of maximum and minimum angles in degrees */
 export interface RotateInfo {
-    minAngle: number
-    maxAngle: number
+    minAngle?: number
+    maxAngle?: number
 }
 
 /** @internal */
 export class RotateGestureFilter implements GestureFilter<RotateGesture> {
-    rotateInfo: Partial<RotateInfo>
+    rotateInfo: RotateInfo
 
-    constructor(rotateInfo: Partial<RotateInfo>) {
+    constructor(rotateInfo: RotateInfo) {
         this.rotateInfo = rotateInfo
     }
 

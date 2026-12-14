@@ -14,7 +14,7 @@
  */
 
 import { memo } from 'arkui.incremental.runtime.annotations'
-import { AnimationSpec, EasingCurve, MutableState, mutableState, remember, scheduleCallback } from "arkui.incremental.runtime"
+import { AnimationOptions, EasingCurve, MutableState, mutableState, remember, scheduleCallback } from "arkui.incremental.runtime"
 import { clamp } from '../utils'
 import { ScrollAdapterBase, ScrollState, createScrollState } from "./scrollAdapter"
 import { NavigationRequest, NavigationResult, NavigationPosition } from "./lazyNavigation"
@@ -192,7 +192,7 @@ export class LazyScrollAdapter extends ScrollAdapterBase {
      * away the target is. The tail is kept short enough to cross at most one
      * range boundary, which the regular shift machinery absorbs.
      */
-    override animateScrollTo(offset: float, animation?: Partial<AnimationSpec>, scrollFrom?: float): void {
+    override animateScrollTo(offset: float, animation?: AnimationOptions, scrollFrom?: float): void {
         this.invalidateLongScroll()
         const entireEnd = Math.max(0, this._entireContentSize.value - this.viewSize)
         offset = clamp(offset, 0, entireEnd).toFloat()
@@ -233,13 +233,13 @@ export class LazyScrollAdapter extends ScrollAdapterBase {
             scrollFrom != undefined ? (scrollFrom - this._shiftOffset.value).toFloat() : undefined)
     }
 
-    private pollLongScroll(token: number, target: float, tail: float, animation: Partial<AnimationSpec> | undefined, n: number): void {
+    private pollLongScroll(token: number, target: float, tail: float, animation: AnimationOptions | undefined, n: number): void {
         if (token != this.longScrollToken) return // superseded or cancelled
         const entire = this._shiftOffset.value + this.contentOffset
         const remaining = Math.abs(target - entire)
         if (n > 12 || remaining <= Math.max(1.5 * tail, this.viewSize)) {
             // the teleport landed (or waited long enough): animate the tail
-            let spec: Partial<AnimationSpec> = animation ?? {}
+            let spec: AnimationOptions = animation ?? {}
             if (animation?.duration == undefined) {
                 spec = {
                     duration: clamp(remaining * 0.45 + 150, 250, 700).toInt(),
@@ -254,7 +254,7 @@ export class LazyScrollAdapter extends ScrollAdapterBase {
         scheduleCallback(() => this.pollLongScroll(token, target, tail, animation, n + 1))
     }
 
-    private animateLocalWithTranslate(offset: float, animation?: Partial<AnimationSpec>, scrollFrom?: float): void {
+    private animateLocalWithTranslate(offset: float, animation?: AnimationOptions, scrollFrom?: float): void {
         this.animateScrollLocal(offset, animation, scrollFrom)
         if (this.typedAnimationState.runningWithTranslate) {
             this.typedAnimationState.translate(- this.typedAnimationState.translateValue)

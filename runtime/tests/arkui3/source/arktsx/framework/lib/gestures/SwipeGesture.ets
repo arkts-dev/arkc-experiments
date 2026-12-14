@@ -47,14 +47,14 @@ export class SwipeGesture implements Gesture {
  *  not suitable gestures by settings direction
  *  of swipe */
 export interface SwipeInfo {
-    direction: SwipeDirection
+    direction?: SwipeDirection
 }
 
 /** @internal */
 export class SwipeGestureFilter implements GestureFilter<SwipeGesture> {
-    swipeInfo: Partial<SwipeInfo>
+    swipeInfo: SwipeInfo
 
-    constructor(swipeInfo: Partial<SwipeInfo>) {
+    constructor(swipeInfo: SwipeInfo) {
         this.swipeInfo = swipeInfo
     }
 

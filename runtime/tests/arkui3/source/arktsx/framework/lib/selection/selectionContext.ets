@@ -39,10 +39,10 @@ export enum SelectionPosition {
  * onSelectionFinished - selection finished at point defined in event argument.
  */
 export interface SelectionOptions {
-    selectionBackground: Color
-    scrollAreaSize: number
-    onSelectionChanged: (value: string) => void
-    onSelectionFinished: (event: PointerEvent) => void
+    selectionBackground?: Color
+    scrollAreaSize?: number
+    onSelectionChanged?: (value: string) => void
+    onSelectionFinished?: (event: PointerEvent) => void
 }
 
 /**
@@ -55,7 +55,7 @@ export interface SelectionOptions {
  */
 export interface SelectionContext {
     get selectable(): boolean
-    get style(): Partial<SelectionOptions>
+    get style(): SelectionOptions
     get scrollClaimed(): boolean
     claimScroll(): void
     resetClaim(): void
@@ -66,7 +66,7 @@ export interface SelectionContext {
 
 export class EmptySelection implements SelectionContext {
     get selectable(): boolean { return false }
-    get style(): Partial<SelectionOptions> { return {} }
+    get style(): SelectionOptions { return {} }
     get scrollClaimed(): boolean { return false }
     claimScroll(): void {}
     resetClaim(): void {}

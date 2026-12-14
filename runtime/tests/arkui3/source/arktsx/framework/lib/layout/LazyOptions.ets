@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
-import { memo } from 'arkui.incremental.runtime.annotations'
 import { Size } from "./size"
 import { ItemsRangesEvent } from "./ItemsRanges"
-import { LazyScrollAdapter, rememberLazyScrollAdapter } from "./LazyScrollAdapter"
+import { LazyScrollAdapter } from "./LazyScrollAdapter"
 import { OrientedFlowStyle } from "./flow"
 
 /**
@@ -77,23 +76,4 @@ export interface LazyScrollableOptions {
 export interface LazyOrientedFlowStyle extends OrientedFlowStyle {
     /** A lazy style options. */
     lazy: LazyScrollableOptions
-}
-
-/**
- * @internal
- */
-@memo()
-export function ensureLazyAndAdapter(style: Partial<LazyOrientedFlowStyle>): Partial<LazyOrientedFlowStyle> {
-    let lazy = style.lazy
-    if (lazy && lazy.adapter) {
-        return style
-    }
-    if (!lazy) {
-        lazy = {}
-        style.lazy = lazy
-    }
-    if (!lazy.adapter) {
-        lazy.adapter = rememberLazyScrollAdapter()
-    }
-    return style
 }

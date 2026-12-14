@@ -1211,7 +1211,7 @@ export function OnMultiPointerMove(listener: (multiEvent: MultiPointerEvent) => 
  * @param listener - event handler that will be called when it occurs
  */
 @memo
-export function OnPinch(pinchInfo: Partial<PinchInfo>, listener: (gesture: PointerEventWithGesture<PinchGesture>) => void): void {
+export function OnPinch(pinchInfo: PinchInfo, listener: (gesture: PointerEventWithGesture<PinchGesture>) => void): void {
     const filter = new PinchGestureFilter(pinchInfo)
     const parent = ComponentNode.byContext('OnPinch')
     DataNode.attach<Style>(ComponentType.PartialStyleNode, {
@@ -1228,7 +1228,7 @@ export function OnPinch(pinchInfo: Partial<PinchInfo>, listener: (gesture: Point
  * @param listener - event handler that will be called when it occurs
  */
 @memo
-export function OnRotate(rotateInfo: Partial<RotateInfo>, listener: (gesture: PointerEventWithGesture<RotateGesture>) => void): void {
+export function OnRotate(rotateInfo: RotateInfo, listener: (gesture: PointerEventWithGesture<RotateGesture>) => void): void {
     const filter = new RotateGestureFilter(rotateInfo)
     const parent = ComponentNode.byContext('OnRotate')
     DataNode.attach<Style>(ComponentType.PartialStyleNode, {
@@ -1245,7 +1245,7 @@ export function OnRotate(rotateInfo: Partial<RotateInfo>, listener: (gesture: Po
  * @param listener - event handler that will be called when it occurs
  */
 @memo
-export function OnTranslate(shiftInfo: Partial<ShiftInfo>, listener: (gesture: PointerEventWithGesture<TranslateGesture>) => void): void {
+export function OnTranslate(shiftInfo: ShiftInfo, listener: (gesture: PointerEventWithGesture<TranslateGesture>) => void): void {
     const filter = new TranslateGestureFilter(shiftInfo)
     const parent = ComponentNode.byContext('OnTranslate')
     DataNode.attach<Style>(ComponentType.PartialStyleNode, {
@@ -1262,7 +1262,7 @@ export function OnTranslate(shiftInfo: Partial<ShiftInfo>, listener: (gesture: P
  * @param listener - event handler that will be called when it occurs
  */
 @memo
-export function OnSwipe(swipeInfo: Partial<SwipeInfo>, listener: (gesture: PointerEventWithGesture<SwipeGesture>) => void): void {
+export function OnSwipe(swipeInfo: SwipeInfo, listener: (gesture: PointerEventWithGesture<SwipeGesture>) => void): void {
     const filter = new SwipeGestureFilter(swipeInfo)
     const parent = ComponentNode.byContext('OnSwipe')
     DataNode.attach<Style>(ComponentType.PartialStyleNode, {

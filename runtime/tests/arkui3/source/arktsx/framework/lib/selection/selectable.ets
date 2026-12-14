@@ -69,11 +69,11 @@ class SelectionCandidate {
 }
 
 class SelectionContextImpl implements SelectionContext {
-    public readonly style: Partial<SelectionOptions>
+    public readonly style: SelectionOptions
     private selectionManager: SelectionManager
     private _scrollClaimed: boolean = false
 
-    constructor(style: Partial<SelectionOptions>,
+    constructor(style: SelectionOptions,
                 selectionManager: SelectionManager) {
         this.selectionManager = selectionManager
         this.style = style
@@ -116,7 +116,7 @@ export function Selectable(
  */
 @memo
 export function SelectableWithStyle(
-    style: Partial<SelectionOptions>,
+    style: SelectionOptions,
     @memo
     content?: () => void
 ): void {
@@ -185,7 +185,7 @@ export function DisableSelection(
  */
 @memo
 export function SelectableArea(
-    style: Partial<SelectionOptions>,
+    style: SelectionOptions,
     @memo
     content?: () => void
 ): void {
