@@ -1217,3 +1217,4 @@
     }
   }
 }
+[union_lowering_common_property.ets:28:16] Warning W73227: Narrow the union receiver before accessing this property.

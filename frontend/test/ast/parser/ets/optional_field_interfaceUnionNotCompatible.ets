@@ -34,3 +34,4 @@ abstract class C implements I
 
 /* @@? 25:13 Error Semantic error ESE985118: Class member field with type Object|String|undefined in C cannot implement field with type String|Double|undefined property from interface I because the implementing return type is not compatible with the interface return type. */
 /* @@? 25:13 Error Semantic error ESE0136: Method field(): Object|String|undefined in C not overriding any method */
+/* @@? 18:4 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

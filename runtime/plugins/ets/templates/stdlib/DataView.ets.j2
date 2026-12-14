@@ -211,6 +211,8 @@ export final class DataView implements ArrayBufferView {
         {%- elif mode == 'Int' %}
         {% set helpTypeForNumber = "Double" if (type2nameBits[bit]|capitalize == "Number") else type2nameBits[bit]|capitalize %}
         return res.to{{helpTypeForNumber}}()
+        {%- elif bit == 32 %}
+        return res.toDouble()
         {%- else %}
         return res
         {%- endif %}

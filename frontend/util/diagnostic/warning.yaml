@@ -51,6 +51,7 @@ warning:
 
 - name: DUPLICATE_ALIAS
   id: 32596
+  suppression_name: multiple-aliases
   message: "'{}' is explicitly used with alias several times"
 
 - name: DUPLICATE_EXPORT_ALIASES
@@ -60,6 +61,7 @@ warning:
 
 - name: DUPLICATE_IMPORT
   id: 125428
+  suppression_name: duplicate-import
   message: "'{}' has already imported"
   code_fix_ids: [FixRemoveDuplicateExportImport]
 
@@ -99,6 +101,7 @@ warning:
 
 - name: FINALLY_CANT_COMPLETE
   id: 21
+  suppression_name: non-completing-finally
   message: "Finally clause cannot complete normally"
 
 - name: FUNCTION_ASM_SIG_COLLISION
@@ -152,10 +155,30 @@ warning:
   message: "Cast from '{}' to '{}' always fails."
   suppression_name: impossible-cast
 
+- name: LINT_LATE_INITIALIZATION
+  id: 651699
+  message: "Initialize this property explicitly instead of using '!'."
+  suppression_name: late-initialization
+
+- name: LINT_MIXED_NUMERIC_COMPARISON
+  id: 1009975
+  message: "The floating-point type in this comparison cannot represent every value of the integer type."
+  suppression_name: mixed-numeric-comparison
+
+- name: LINT_NARROWING_ASSIGNMENT
+  id: 502243
+  message: "This compound assignment narrows the result from '{}' to '{}'."
+  suppression_name: narrowing-assignment
+
 - name: LINT_NUMERIC_PRECISION
   id: 696598
   message: "Implicit conversion to '{}' can lose precision. Use an explicit conversion if rounding is intended."
   suppression_name: numeric-precision
+
+- name: LINT_OPTIONAL_INTERFACE_PROPERTY
+  id: 1030304
+  message: "Optional properties can hide missing implementations. Declare accessors explicitly."
+  suppression_name: optional-interface-property
 
 - name: LINT_REDUNDANT_CAST
   id: 816719
@@ -167,10 +190,20 @@ warning:
   message: "This condition uses implicit truthiness. Write an explicit Boolean test."
   suppression_name: implicit-truthiness
 
+- name: LINT_TYPEOF_COMPARISON
+  id: 1188180
+  message: "Consider using 'instanceof' instead of comparing 'typeof' with a string."
+  suppression_name: typeof-comparison
+
 - name: LINT_UNION_CALL
   id: 6529
   message: "Narrow the union receiver before calling this method."
   suppression_name: union-call
+
+- name: LINT_UNION_PROPERTY
+  id: 73227
+  message: "Narrow the union receiver before accessing this property."
+  suppression_name: union-property
 
 - name: MAYBE_FALLTHROUGH
   id: 20
@@ -188,10 +221,12 @@ warning:
 
 - name: NON_EXHAUSTIVE_SWITCH
   id: 192773
+  suppression_name: non-exhaustive-switch
   message: "Switch over '{}' may finish without matching a case."
 
 - name: NON_NULLISH_OPERAND
   id: 15
+  suppression_name: redundant-non-null-assertion
   message: "Operand of the {} expression is always non-nullish."
 
 - name: NO_OHMURL
@@ -200,6 +235,7 @@ warning:
 
 - name: NULLISH_COALESCING_ALWAYS_LEFT
   id: 971874
+  suppression_name: nullish-coalescing-always-left
   message: "result of the nullish-coalescing expression is equal to its left-hand-side expression value."
 
 - name: NULLISH_COALESCING_ALWAYS_RIGHT
@@ -262,6 +298,7 @@ warning:
 
 - name: THIS_OR_SUPER_IN_FIELD_INITIALIZER
   id: 10
+  suppression_name: receiver-in-field-initializer
   message: "The instance field initializer expression cannot use the {}."
 
 - name: UNCHECKED_CAST

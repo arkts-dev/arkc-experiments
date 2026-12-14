@@ -896,11 +896,13 @@ export namespace taskpool {
         /**
          * The priority of the task. The default value is taskpool.Priority.MEDIUM.
          */
+        // @SuppressWarnings("optional-interface-property")
         priority?: Priority;
 
         /**
          * The timeout for the task in ms. The default value is Infinity.
          */
+        // @SuppressWarnings("optional-interface-property")
         timeout?: number;
     }
 

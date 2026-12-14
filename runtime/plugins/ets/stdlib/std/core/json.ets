@@ -851,6 +851,7 @@ export class JSON {
         if (obj === undefined) {
             return ''
         }
+        // @SuppressWarnings("union-property")
         const filter: FixedArray<string | undefined> = new FixedArray<string | undefined>(replacer.length)
         let index: int = 0
         for (let element of replacer) {
@@ -919,6 +920,7 @@ export class JSON {
     public static stringify(obj: Any, replacer: Array<double | string> | Array<string> | Array<double>,
         space?: int | string): string {
 
+        // @SuppressWarnings("union-property")
         const filter : FixedArray<string | undefined> = new FixedArray<string | undefined>(replacer.length)
         let index: int = 0
         for (let element of replacer) {
@@ -1484,7 +1486,6 @@ class JSONWriter {
             }
         } else {
             const objClass = Type.ofAny(obj)
-            // @SuppressWarnings("implicit-truthiness")
             const message = objClass ? objClass.getName() : 'value has no class metadata'
             throw new TypeError('Unsupported object type: ' + message)
         }

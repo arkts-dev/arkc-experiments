@@ -39,5 +39,4 @@ function main() {
 
 /* @@@ label1 Error Semantic error ESE0256: Interface has methods */
 /* @@@ label2 Error Semantic error ESE0256: Interface has methods */
-
-
+/* @@? 17:3 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

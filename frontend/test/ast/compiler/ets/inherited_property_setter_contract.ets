@@ -27,3 +27,7 @@ interface ButtonStyle extends Style { /* @@ handler */onClick?: () => void; }
 /* @@@ item Error Semantic error ESE0319: Type 'Item|undefined' is not compatible with type 'Item' at property 'item' */
 /* @@@ generic Error Semantic error ESE0319: Type 'Item|undefined' is not compatible with type 'Item' at property 'entry' */
 /* @@@ handler Error Semantic error ESE0319: Type '(((p1: Item) => undefined))|undefined' is not compatible with type '((() => undefined))|undefined' at property 'onClick' */
+/* @@? 17:18 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
+/* @@? 22:31 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
+/* @@? 24:19 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
+/* @@? 25:55 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

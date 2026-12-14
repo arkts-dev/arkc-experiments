@@ -4107,3 +4107,5 @@
   }
 }
 [union_types_5.ets:32:16] Warning W378312: This test is always true.
+[union_types_5.ets:41:26] Warning W73227: Narrow the union receiver before accessing this property.
+[union_types_5.ets:43:26] Warning W73227: Narrow the union receiver before accessing this property.

@@ -54,3 +54,5 @@ Promise.allSettled(thenable).then<void, void>((values: PromiseSettledResult<stri
 }).catch((e: Error): void => {
     console.log('Test failed: ' + e);
 });
+/* @@? 37:9 Warning Warning W73227: Narrow the union receiver before accessing this property. */
+/* @@? 37:56 Warning Warning W73227: Narrow the union receiver before accessing this property. */

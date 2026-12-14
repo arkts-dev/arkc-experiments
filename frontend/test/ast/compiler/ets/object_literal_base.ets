@@ -24,3 +24,4 @@ class B extends A {
 let a : B = {}
 
 /* @@? 24:13 Error Semantic error ESE0401: Non-optional property 'a' in super type 'A' of type 'B' is missing in object literal. */
+/* @@? 18:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */

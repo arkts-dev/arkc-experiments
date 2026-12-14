@@ -71,7 +71,7 @@ class EventLoop {
     private updateTimers() {
         this.timerQueue = EventLoop.timerTable.removeClearedTimers(this.timerQueue);
         let currentTime = Date.now();
-        this.timerQueue.forEach((timer: Timer) => { timer.updateDelay(currentTime); });
+        this.timerQueue.forEach((timer: Timer) => { timer.updateDelay(currentTime.toDouble()); });
     }
 
     private invokeTimers() {
@@ -135,7 +135,7 @@ class Timer {
         this.delay = delay;
         this.repeat = repeat;
         this.id = id;
-        this.startTime = Date.now();
+        this.startTime = Date.now().toDouble();
         this.elapsedTime = 0;
     }
 
@@ -161,7 +161,7 @@ class Timer {
     }
 
     public reset() {
-        this.startTime = Date.now();
+        this.startTime = Date.now().toDouble();
         this.elapsedTime = 0;
     }
 

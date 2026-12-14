@@ -1,0 +1,2 @@
+[prohibit_top_level_statements_2.ets:24:16] Warning W1009975: The floating-point type in this comparison cannot represent every value of the integer type.
+[prohibit_top_level_statements_2.ets:28:5] Warning W1009975: The floating-point type in this comparison cannot represent every value of the integer type.

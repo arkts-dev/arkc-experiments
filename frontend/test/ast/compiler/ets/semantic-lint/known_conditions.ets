@@ -93,6 +93,7 @@ function suppressed(x: A): B {
 /* @@@ same Warning Warning W378312: This test is always true. */
 /* @@@ literal Warning Warning W378312: This test is always true. */
 /* @@@ tag Warning Warning W378312: This test is always true. */
+/* @@@ tag Warning Warning W1188180: Consider using 'instanceof' instead of comparing 'typeof' with a string. */
 /* @@@ impossible Warning Warning W378312: This test is always false. */
 /* @@@ left Warning Warning W378312: This test is always false. */
 /* @@@ right Warning Warning W378312: This test is always false. */

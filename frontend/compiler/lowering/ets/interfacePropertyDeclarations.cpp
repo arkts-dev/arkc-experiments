@@ -45,41 +45,35 @@
 
 namespace ark::es2panda::compiler {
 
-void InterfacePropertyDeclarationsPhase::TransformOptionalFieldTypeAnnotation(ir::ClassProperty *const field,
-                                                                              bool isInterface)
+static bool HasUndefinedAnnotation(const ir::TypeNode *annotation)
+{
+    if (annotation == nullptr || !annotation->IsUnionType()) {
+        return false;
+    }
+    for (auto *type : annotation->AsUnionType()->Types()) {
+        if (type->IsUndefinedType()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void ExpandOptionalField(public_lib::Context *ctx, ir::ClassProperty *field)
 {
     if (!field->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
         return;
     }
-
-    if (field->IsUnionType()) {
-        bool alreadyHasUndefined = false;
-        auto unionTypes = field->AsUnionType()->Types();
-        for (const auto &type : unionTypes) {
-            if (type->IsUndefinedType()) {
-                alreadyHasUndefined = true;
-                break;
-            }
-        }
-        if (!alreadyHasUndefined) {
-            ArenaVector<ir::TypeNode *> types(field->AsUnionType()->Types(), Context()->Allocator()->Adapter());
-            types.push_back(Context()->AllocNode<ir::UndefinedType>(Context()->Allocator()));
-            auto *const unionType = Context()->AllocNode<ir::UnionType>(std::move(types), Context()->Allocator());
-            field->SetTypeAnnotation(unionType);
-        }
-    } else {
-        ArenaVector<ir::TypeNode *> types(Context()->Allocator()->Adapter());
-        types.push_back(field->TypeAnnotation());
-        types.push_back(Context()->AllocNode<ir::UndefinedType>(Context()->Allocator()));
-        auto *const unionType = Context()->AllocNode<ir::UnionType>(std::move(types), Context()->Allocator());
-        field->SetTypeAnnotation(unionType);
-        unionType->SetParent(field);
-    }
     field->ClearModifiers(ir::ModifierFlags::OPTIONAL);
-
-    if (isInterface) {
-        GetPropCollector().InsertInterfaceProperty(field->Key()->ToString());
+    auto *annotation = field->TypeAnnotation();
+    if (HasUndefinedAnnotation(annotation)) {
+        return;
     }
+    ArenaVector<ir::TypeNode *> types(ctx->Allocator()->Adapter());
+    types.push_back(annotation);
+    types.push_back(ctx->AllocNode<ir::UndefinedType>(ctx->Allocator()));
+    auto *result = ctx->AllocNode<ir::UnionType>(std::move(types), ctx->Allocator());
+    field->SetTypeAnnotation(result);
+    result->SetParent(field);
 }
 
 static ir::ModifierFlags GetFlags(bool isOptional, bool isDeclare)
@@ -206,9 +200,12 @@ ir::Expression *InterfacePropertyDeclarationsPhase::UpdateInterfaceProperties(ir
         }
         auto *field = prop->AsClassProperty();
         auto *origin = field->Clone(Context()->Allocator(), nullptr);
-        bool optional = field->HasAnyModifier(ir::ModifierFlags::OPTIONAL);
+        const bool optional = field->HasAnyModifier(ir::ModifierFlags::OPTIONAL);
+        if (optional) {
+            ExpandOptionalField(Context(), field);
+            GetPropCollector().InsertInterfaceProperty(field->Key()->ToString());
+        }
         bool ambient = interface->Parent()->HasAnyModifier(ir::ModifierFlags::DECLARE);
-        TransformOptionalFieldTypeAnnotation(field, true);
         auto *binder = Context()->parserProgram->Binder();
         auto lexical = varbinder::LexicalScope<varbinder::ClassScope>::Enter(binder, scope->AsClassScope());
         // The property syntax is replaced by ordinary methods. Let the normal
@@ -269,7 +266,7 @@ void InterfacePropertyDeclarationsPhase::UpdateClassProperties(ir::ClassDefiniti
     for (auto *elem : klass->Body()) {
         if (elem->IsClassProperty() &&
             (implInterfaceProperties.count(elem->AsClassProperty()->Key()->ToString()) != 0U)) {
-            TransformOptionalFieldTypeAnnotation(elem->AsClassProperty());
+            ExpandOptionalField(Context(), elem->AsClassProperty());
         }
     }
 }

@@ -718,7 +718,7 @@ export final class DataView implements ArrayBufferView {
             byteVal &= 0xff
             res = (res | byteVal << (8 * i)).toLong();
         }
-        return res
+        return res.toDouble()
     }
 
     private setUint32Little(byteOffset: int, value: long): void {
@@ -754,7 +754,7 @@ export final class DataView implements ArrayBufferView {
             byteVal &= 0xff
             res = (res | byteVal << (8 * i)).toLong();
         }
-        return res
+        return res.toDouble()
     }
 
     private setUint32Big(byteOffset: int, value: long): void {

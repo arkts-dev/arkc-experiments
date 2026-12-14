@@ -256,7 +256,7 @@ export namespace arktest {
                 : failingAssertion("An arbitrary object instance was caught!")
             let res = test?.(e)
             if (res != undefined && res != true) {
-                failingAssertion((typeof res == "string") ? res : ("Unexpected value thrown: " + e))
+                failingAssertion((res instanceof string) ? res : ("Unexpected value thrown: " + e))
             }
             return
         }
@@ -267,7 +267,7 @@ export namespace arktest {
         if (expected === undefined) {
             return true
         }
-        if (typeof expected == "string") {
+        if (expected instanceof string) {
             return actual.message == expected
         }
         const actualType = Type.of(actual)
@@ -324,7 +324,7 @@ export namespace arktest {
                 : failingAssertion("An arbitrary object instance was caught!")
             let res = test?.(e)
             if (res != undefined && res != true) {
-                failingAssertion((typeof res == "string") ? res : ("Unexpected value thrown: " + e))
+                failingAssertion((res instanceof string) ? res : ("Unexpected value thrown: " + e))
             }
             return
         }
@@ -414,7 +414,6 @@ export namespace arktest {
          */
         final getFullName(): string {
             let name: string = "";
-            // @SuppressWarnings("implicit-truthiness")
             if (this.suite) {
                 name += this.suite!.name + ".";
             }

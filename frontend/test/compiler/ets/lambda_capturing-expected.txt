@@ -681,3 +681,4 @@
     }
   }
 }
+[lambda_capturing.ets:20:18] Warning W696598: Implicit conversion to 'float' can lose precision. Use an explicit conversion if rounding is intended.

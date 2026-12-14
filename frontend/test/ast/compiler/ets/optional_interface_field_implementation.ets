@@ -22,3 +22,4 @@ class RequiredFieldImplementation implements OptionalFieldContract {
 }
 
 /* @@@ required Error Semantic error ESE79074: Property 'enabled' must be optional in 'RequiredFieldImplementation', which is originally declared in 'OptionalFieldContract'. */
+/* @@? 17:5 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

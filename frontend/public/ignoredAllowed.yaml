@@ -64,6 +64,8 @@ ignored_list:
       CallExpression: [ArrowView, SetArrowView, TrailingLambda, SetTrailingLambda]
       # Checked predicate evidence and type mutation are internal semantic state.
       Expression: [SetTsType, ConditionValue, SetConditionValue]
+      AssignmentExpression: [OperationType]
+      BinaryExpression: [IsOrderedComparison]
       SwitchStatement: [IsExhaustive, SetExhaustive]
       MethodDefinition: [BridgeDeclaration, Bridge, SetBridge]
       ScriptFunction: [BridgeDeclaration]

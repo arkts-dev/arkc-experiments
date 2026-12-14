@@ -143,31 +143,6 @@ static bool IsMultiplicativeExpression(const ir::BinaryExpression *expr)
            opType == lexer::TokenType::PUNCTUATOR_MOD || opType == lexer::TokenType::PUNCTUATOR_EXPONENTIATION;
 }
 
-static bool IsRelationalExpression(const ir::BinaryExpression *expr)
-{
-    auto opType = expr->OperatorType();
-    return opType == lexer::TokenType::PUNCTUATOR_GREATER_THAN ||
-           opType == lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL ||
-           opType == lexer::TokenType::PUNCTUATOR_LESS_THAN || opType == lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL ||
-           opType == lexer::TokenType::PUNCTUATOR_EQUAL || opType == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
-           opType == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
-           opType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
-}
-
-static bool IsEqualityExpression(const ir::BinaryExpression *expr)
-{
-    auto opType = expr->OperatorType();
-    return opType == lexer::TokenType::PUNCTUATOR_EQUAL || opType == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
-           opType == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
-           opType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
-}
-
-static bool IsLogicalExpression(const ir::BinaryExpression *expr)
-{
-    auto opType = expr->OperatorType();
-    return opType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND || opType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR;
-}
-
 using ParsedBigInt = std::pair<bool, std::string>;  // {negative, normalized_digits}
 static std::optional<ParsedBigInt> ParseBigIntLiteral(util::StringView token);
 
@@ -301,7 +276,7 @@ static void HandleUndefinedInLogicalExpression(public_lib::Context *context, ir:
 
     auto *bexpr = parent->AsBinaryExpression();
 
-    if (!IsLogicalExpression(bexpr)) {
+    if (!bexpr->IsLogicalExtended()) {
         return;
     }
 
@@ -1067,7 +1042,7 @@ private:
             if (lexer::Token::IsShiftOperator(expr->OperatorType())) {
                 return HandleShiftExpression(expr, leftN, rightN);
             }
-            if (IsRelationalExpression(expr)) {
+            if (expr->IsOrderedComparison() || expr->IsEquality()) {
                 return HandleNumericalRelationalExpression(expr, leftN, rightN);
             }
         } else {
@@ -1077,7 +1052,7 @@ private:
             if (lexer::Token::IsBitwiseOperator(expr->OperatorType())) {
                 return HandleNonNumericBitwiseLogicalExpression(expr, left, right);
             }
-            if (IsRelationalExpression(expr)) {
+            if (expr->IsOrderedComparison() || expr->IsEquality()) {
                 return HandleNonNumericRelationalExpression(expr, left, right);
             }
         }
@@ -1119,11 +1094,11 @@ private:
         ES2PANDA_ASSERT(inputs_.size() == 2U);
         auto left = inputs_[0];
         auto right = inputs_[1];
-        if (IsLogicalExpression(expr)) {
+        if (expr->IsLogicalExtended()) {
             return HandleLogicalExpression(expr, left, right);
         }
 
-        if (left->IsBigIntLiteral() && right->IsBigIntLiteral() && IsEqualityExpression(expr)) {
+        if (left->IsBigIntLiteral() && right->IsBigIntLiteral() && expr->IsEquality()) {
             auto *leftNum = TryNumberLiteralFromBigIntToken(context_->allocator, left->AsBigIntLiteral()->Str());
             auto *rightNum = TryNumberLiteralFromBigIntToken(context_->allocator, right->AsBigIntLiteral()->Str());
             if ((leftNum != nullptr) && (rightNum != nullptr)) {

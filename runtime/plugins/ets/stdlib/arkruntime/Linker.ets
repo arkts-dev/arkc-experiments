@@ -53,7 +53,6 @@ export abstract class Linker {
      */
     public final loadClass(clsName: string, init: boolean = false): Type {
         const optClass = this.loadClassSafe(clsName, init)
-        // @SuppressWarnings("implicit-truthiness")
         if (optClass) {
             return optClass
         }
@@ -79,7 +78,6 @@ export abstract class Linker {
      */
     protected final loadClassSafe(clsName: string, init: boolean): Type | undefined {
         let optClass = this.findLoadedClass(clsName)
-        // @SuppressWarnings("implicit-truthiness")
         if (optClass) {
             if (init) {
                 // No-op if class is already initialized

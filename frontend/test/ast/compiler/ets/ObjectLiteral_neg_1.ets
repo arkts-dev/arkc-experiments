@@ -34,4 +34,4 @@ const router:RouterT = {
         throw new Error(`Test`)
     }
 }
-
+/* @@? 19:5 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

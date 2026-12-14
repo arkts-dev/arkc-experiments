@@ -24,6 +24,7 @@ export interface ErrorOptions {
      *
      * @default undefined
      */
+    // @SuppressWarnings("optional-interface-property")
     cause?: Object
 }
 

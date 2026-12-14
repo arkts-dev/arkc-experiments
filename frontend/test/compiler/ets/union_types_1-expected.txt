@@ -4530,6 +4530,10 @@
   }
 }
 [union_types_1.ets:36:18] Warning W816719: This cast has no effect.
+[union_types_1.ets:42:22] Warning W73227: Narrow the union receiver before accessing this property.
+[union_types_1.ets:43:18] Warning W73227: Narrow the union receiver before accessing this property.
+[union_types_1.ets:45:5] Warning W73227: Narrow the union receiver before accessing this property.
+[union_types_1.ets:46:22] Warning W73227: Narrow the union receiver before accessing this property.
 [union_types_1.ets:54:9] Warning W378312: This test is always true.
 [union_types_1.ets:55:18] Warning W816719: This cast has no effect.
 [union_types_1.ets:58:9] Warning W378312: This test is always false.

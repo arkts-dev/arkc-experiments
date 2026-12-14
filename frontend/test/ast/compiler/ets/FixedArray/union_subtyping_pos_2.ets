@@ -37,3 +37,5 @@ function main() {
     f([1, 2])
     f(["33", "44"])
 }
+
+/* @@? 22:13 Warning Warning W502243: This compound assignment narrows the result from 'double' to 'int'. */

@@ -26,3 +26,5 @@ function main() {
     console.log(u1.fld)
     console.log(u2.fld)
 }
+/* @@? 26:17 Warning Warning W73227: Narrow the union receiver before accessing this property. */
+/* @@? 27:17 Warning Warning W73227: Narrow the union receiver before accessing this property. */

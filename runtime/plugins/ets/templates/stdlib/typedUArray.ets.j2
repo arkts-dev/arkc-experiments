@@ -436,7 +436,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
         {%- if element['subsetType'] == 'BigInt'%}
         return BigInt.fromULong(this.getUnsafe(k))
         {%- else %}
-        return new Number(this.getUnsafe(k))
+        return new Number(this.getUnsafe(k).toDouble())
         {%- endif %}
     }
 
@@ -1237,7 +1237,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
                 return result.toInt()
             }
             {%- else %}
-            return compareFn(l, r)
+            return compareFn(l.toDouble(), r.toDouble())
             {%- endif %}
         }
         const MAX_SHORT_LENGTH = 24

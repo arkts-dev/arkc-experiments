@@ -6,11 +6,28 @@ Are you about to contribue a [new diagnostic](#adding-new-diagnostics), or [dele
 ## Semantic lint
 
 Semantic lints run by default, including when building the standard library.
-Use `--ets-semantic-lint=false` to disable these suggestions. They cover calls on
-union receivers (`union-call`), implicit truthiness (`implicit-truthiness`),
-potentially lossy numeric promotion (`numeric-precision`), and floating-point
-operands implicitly converted for bitwise and shift operators
-(`floating-point-bitwise`).
+Use `--ets-semantic-lint=false` to disable these suggestions. Every lint has a
+stable name for `@SuppressWarnings` in addition to its numeric diagnostic ID.
+
+- `late-initialization` flags a property declared with `!`.
+- `optional-interface-property` flags a written `?` on an interface property.
+  Its default getter returns `undefined`. Its default setter, when present,
+  throws `InvalidStoreAccessError`.
+- `union-call` and `union-property` flag method calls and property accesses
+  that dispatch over a union receiver. Narrowing to one receiver avoids both.
+- `typeof-comparison` suggests `instanceof` for `==` or `===` between `typeof`
+  and a string literal, in either order. The tests can differ in meaning.
+- `mixed-numeric-comparison` flags comparisons of `int` with `float`, or
+  `long` with `float` or `double`, where the floating-point type cannot
+  represent every integer of the other type. Existing errors still apply.
+- `numeric-precision` flags implicit conversions with the same risk in
+  arithmetic, arguments, initializers, assignments and returns.
+- `narrowing-assignment` flags a compound assignment that converts its
+  result back to a narrower numeric type.
+- `floating-point-bitwise` flags conversion of floating-point operands for
+  bitwise and shift operators.
+- `implicit-truthiness` flags non-Boolean conditions unless the checker can
+  prove that the only falsy value is `undefined`.
 
 `constant-condition` reports equality and `instanceof` tests whose result follows
 from the operand types at that point in the program, or from constant folding.

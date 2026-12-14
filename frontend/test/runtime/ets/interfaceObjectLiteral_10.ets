@@ -18,6 +18,8 @@ interface I {
 }
 
 function main(): void {
-  let a: I = {field:undefined}
-  let b: I = {}
+  const a: I = { field: undefined }
+  const b: I = { field: null }
+  arktest.assertEQ(a.field, undefined)
+  arktest.assertEQ(b.field, null)
 }

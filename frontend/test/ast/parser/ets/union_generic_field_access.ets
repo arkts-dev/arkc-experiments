@@ -25,3 +25,4 @@ function withArray<C extends TypedArray>(data: C | undefined): boolean {
     let len = data?.length ?? 0;
     return true;
 }
+/* @@? 25:15 Warning Warning W73227: Narrow the union receiver before accessing this property. */

@@ -111,12 +111,19 @@ export namespace Intl {
     }
 
     export interface CollatorOptions {
+        // @SuppressWarnings("optional-interface-property")
         caseFirst?: string | undefined
+        // @SuppressWarnings("optional-interface-property")
         collation?: string | undefined
+        // @SuppressWarnings("optional-interface-property")
         ignorePunctuation?: boolean | undefined
+        // @SuppressWarnings("optional-interface-property")
         localeMatcher?: string | undefined
+        // @SuppressWarnings("optional-interface-property")
         numeric?: boolean | undefined
+        // @SuppressWarnings("optional-interface-property")
         sensitivity?: string | undefined
+        // @SuppressWarnings("optional-interface-property")
         usage?: string | undefined
     }
 
@@ -316,24 +323,40 @@ export namespace Intl {
 
     export interface ResolvedDateTimeFormatOptions {
         calendar: string;
+        // @SuppressWarnings("optional-interface-property")
         dateStyle?: 'full' | 'long' | 'medium' | 'short';
+        // @SuppressWarnings("optional-interface-property")
         day?: string;
+        // @SuppressWarnings("optional-interface-property")
         dayPeriod?: 'narrow' | 'short' | 'long';
+        // @SuppressWarnings("optional-interface-property")
         era?: string;
+        // @SuppressWarnings("optional-interface-property")
         formatMatcher?: 'basic' | 'best fit' | 'best fit';
+        // @SuppressWarnings("optional-interface-property")
         fractionalSecondDigits?: int;
+        // @SuppressWarnings("optional-interface-property")
         hour12?: boolean;
+        // @SuppressWarnings("optional-interface-property")
         hour?: string;
+        // @SuppressWarnings("optional-interface-property")
         hourCycle?: 'h11' | 'h12' | 'h23' | 'h24';
         locale: string;
+        // @SuppressWarnings("optional-interface-property")
         minute?: string;
+        // @SuppressWarnings("optional-interface-property")
         month?: string;
         numberingSystem: string;
+        // @SuppressWarnings("optional-interface-property")
         second?: string;
+        // @SuppressWarnings("optional-interface-property")
         timeStyle?: 'full' | 'long' | 'medium' | 'short';
         timeZone: string;
+        // @SuppressWarnings("optional-interface-property")
         timeZoneName?: string;
+        // @SuppressWarnings("optional-interface-property")
         weekday?: string;
+        // @SuppressWarnings("optional-interface-property")
         year?: string;
     }
 
@@ -354,27 +377,47 @@ export namespace Intl {
     type FormatMatcher = 'basic' | 'best fit'
 
     export interface DateTimeFormatOptions {
+        // @SuppressWarnings("optional-interface-property")
         calendar?: string
+        // @SuppressWarnings("optional-interface-property")
         localeMatcher?: 'lookup' | 'best fit'
+        // @SuppressWarnings("optional-interface-property")
         dateStyle?: DateStyle
+        // @SuppressWarnings("optional-interface-property")
         day?: 'numeric' | '2-digit'
+        // @SuppressWarnings("optional-interface-property")
         dayPeriod?: 'narrow' | 'short' | 'long'
+        // @SuppressWarnings("optional-interface-property")
         era?: 'long' | 'short' | 'narrow'
+        // @SuppressWarnings("optional-interface-property")
         formatMatcher?: 'basic' | 'best fit'
         // NOTE(cheezzario) 'number' literal types are not supported #23963
         // fractionalSecondDigits?: 1 | 2 | 3
+        // @SuppressWarnings("optional-interface-property")
         fractionalSecondDigits?: int
+        // @SuppressWarnings("optional-interface-property")
         hour12?: boolean
+        // @SuppressWarnings("optional-interface-property")
         hour?: 'numeric' | '2-digit'
+        // @SuppressWarnings("optional-interface-property")
         hourCycle?: 'h11' | 'h12' | 'h23' | 'h24'
+        // @SuppressWarnings("optional-interface-property")
         minute?: 'numeric' | '2-digit'
+        // @SuppressWarnings("optional-interface-property")
         month?: 'numeric' | '2-digit' | 'long' | 'short' | 'narrow'
+        // @SuppressWarnings("optional-interface-property")
         numberingSystem?: string
+        // @SuppressWarnings("optional-interface-property")
         second?: 'numeric' | '2-digit'
+        // @SuppressWarnings("optional-interface-property")
         timeStyle?: TimeStyle
+        // @SuppressWarnings("optional-interface-property")
         timeZone?: string
+        // @SuppressWarnings("optional-interface-property")
         timeZoneName?: TimeZoneName
+        // @SuppressWarnings("optional-interface-property")
         weekday?: 'long' | 'short' | 'narrow'
+        // @SuppressWarnings("optional-interface-property")
         year?: 'numeric' | '2-digit'
     }
 
@@ -1122,12 +1165,16 @@ export class DateTimeFormat {
      */
     export interface DisplayNamesOptions {
         /** How to handle code fallbacks when no display name is available */
+        // @SuppressWarnings("optional-interface-property")
         fallback?: DisplayNamesFallback;
         /** How to display language names (only applies when type is 'language') */
+        // @SuppressWarnings("optional-interface-property")
         languageDisplay?: DisplayNamesLanguageDisplay;
         /** Strategy for locale matching */
+        // @SuppressWarnings("optional-interface-property")
         localeMatcher?: RelativeTimeFormatLocaleMatcher;
         /** Display style for names (narrow, short, or long) */
+        // @SuppressWarnings("optional-interface-property")
         style?: RelativeTimeFormatStyle;
         /** Type of code to be displayed (required) */
         type: DisplayNamesType;
@@ -1138,6 +1185,7 @@ export class DateTimeFormat {
      */
     export interface DisplayNamesLocaleMatcherOptions {
         /** Strategy for locale matching */
+        // @SuppressWarnings("optional-interface-property")
         localeMatcher?: RelativeTimeFormatLocaleMatcher;
     }
 
@@ -1148,6 +1196,7 @@ export class DateTimeFormat {
         /** Current fallback setting */
         fallback: DisplayNamesFallback;
         /** Current language display setting (only present when type is 'language') */
+        // @SuppressWarnings("optional-interface-property")
         languageDisplay?: DisplayNamesLanguageDisplay;
         /** Resolved locale identifier */
         locale: UnicodeBCP47LocaleIdentifier;
@@ -1288,8 +1337,11 @@ export class DateTimeFormat {
     // Intl.ListFormat
 
     export interface ListFormatOptions {
+        // @SuppressWarnings("optional-interface-property")
         localeMatcher?: ListFormatLocaleMatcher | undefined
+        // @SuppressWarnings("optional-interface-property")
         style?: ListFormatStyle | undefined
+        // @SuppressWarnings("optional-interface-property")
         type?: ListFormatType | undefined
     }
 
@@ -1369,15 +1421,25 @@ export class DateTimeFormat {
     // Intl.Locale
 
     export interface LocaleOptions {
+        // @SuppressWarnings("optional-interface-property")
         baseName?: string
+        // @SuppressWarnings("optional-interface-property")
         language?: string
+        // @SuppressWarnings("optional-interface-property")
         calendar?: string
+        // @SuppressWarnings("optional-interface-property")
         caseFirst?: string // LocaleCollationCaseFirst
+        // @SuppressWarnings("optional-interface-property")
         numeric?: boolean
+        // @SuppressWarnings("optional-interface-property")
         collation?: string
+        // @SuppressWarnings("optional-interface-property")
         hourCycle?: string  // LocaleHourCycleKey
+        // @SuppressWarnings("optional-interface-property")
         numberingSystem?: string
+        // @SuppressWarnings("optional-interface-property")
         region?: string
+        // @SuppressWarnings("optional-interface-property")
         script?: string
     }
 
@@ -1915,40 +1977,66 @@ export class DateTimeFormat {
     }
 
     export interface NumberFormatOptions {
+        // @SuppressWarnings("optional-interface-property")
         compactDisplay?: 'short' | 'long';
+        // @SuppressWarnings("optional-interface-property")
         currency?: string;
+        // @SuppressWarnings("optional-interface-property")
         currencyDisplay?: 'code' | 'symbol' | 'narrowSymbol' | 'name'
+        // @SuppressWarnings("optional-interface-property")
         currencySign?: 'standard' | 'accounting'
+        // @SuppressWarnings("optional-interface-property")
         localeMatcher?: 'lookup' | 'best fit'
+        // @SuppressWarnings("optional-interface-property")
         maximumFractionDigits?: int
+        // @SuppressWarnings("optional-interface-property")
         maximumSignificantDigits?: int
+        // @SuppressWarnings("optional-interface-property")
         minimumFractionDigits?: int
+        // @SuppressWarnings("optional-interface-property")
         minimumIntegerDigits?: int
+        // @SuppressWarnings("optional-interface-property")
         minimumSignificantDigits?: int
+        // @SuppressWarnings("optional-interface-property")
         notation?: 'standard' | 'scientific' | 'engineering' | 'compact'
+        // @SuppressWarnings("optional-interface-property")
         signDisplay?: 'auto' | 'never' | 'always' | 'exceptZero'
+        // @SuppressWarnings("optional-interface-property")
         style?: 'decimal' | 'percent' | 'currency' | 'unit'
+        // @SuppressWarnings("optional-interface-property")
         unit?: string
+        // @SuppressWarnings("optional-interface-property")
         unitDisplay?: 'short' | 'long' | 'narrow'
+        // @SuppressWarnings("optional-interface-property")
         useGrouping?: boolean;
     }
 
     export interface ResolvedNumberFormatOptions {
+        // @SuppressWarnings("optional-interface-property")
         compactDisplay?: 'short' | 'long'
+        // @SuppressWarnings("optional-interface-property")
         currencySign?: 'standard' | 'accounting'
+        // @SuppressWarnings("optional-interface-property")
         currency?: string
+        // @SuppressWarnings("optional-interface-property")
         currencyDisplay?: 'code' | 'symbol' | 'narrowSymbol' | 'name'
         locale: Intl.BCP47LanguageTag;
         maximumFractionDigits: int
+        // @SuppressWarnings("optional-interface-property")
         maximumSignificantDigits?: int
         minimumFractionDigits: int
         minimumIntegerDigits: int
+        // @SuppressWarnings("optional-interface-property")
         minimumSignificantDigits?: int
+        // @SuppressWarnings("optional-interface-property")
         notation?: 'standard' | 'scientific' | 'engineering' | 'compact'
         numberingSystem: string
+        // @SuppressWarnings("optional-interface-property")
         signDisplay?: 'auto' | 'never' | 'always' | 'exceptZero'
         style: 'decimal' | 'percent' | 'currency' | 'unit'
+        // @SuppressWarnings("optional-interface-property")
         unit?: string
+        // @SuppressWarnings("optional-interface-property")
         unitDisplay?: 'short' | 'long' | 'narrow'
         useGrouping: boolean
     }
@@ -2584,12 +2672,19 @@ export class DateTimeFormat {
     // Intl.PluralRules
 
     export interface PluralRulesOptions {
+        // @SuppressWarnings("optional-interface-property")
         localeMatcher?: 'lookup' | 'best fit' | undefined
+        // @SuppressWarnings("optional-interface-property")
         type?: PluralRuleType | undefined
+        // @SuppressWarnings("optional-interface-property")
         minimumIntegerDigits?: int | undefined
+        // @SuppressWarnings("optional-interface-property")
         minimumFractionDigits?: int | undefined
+        // @SuppressWarnings("optional-interface-property")
         maximumFractionDigits?: int | undefined
+        // @SuppressWarnings("optional-interface-property")
         minimumSignificantDigits?: int | undefined
+        // @SuppressWarnings("optional-interface-property")
         maximumSignificantDigits?: int | undefined
     }
 
@@ -2600,12 +2695,15 @@ export class DateTimeFormat {
         minimumIntegerDigits: int
         minimumFractionDigits: int
         maximumFractionDigits: int
+        // @SuppressWarnings("optional-interface-property")
         minimumSignificantDigits?: int
+        // @SuppressWarnings("optional-interface-property")
         maximumSignificantDigits?: int
         pluralCategories: FixedArray<LDMLPluralRule>
     }
 
     export interface SupportedLocalesOfOptions {
+        // @SuppressWarnings("optional-interface-property")
         localeMatcher?: 'lookup' | 'best fit' | undefined
     }
 
@@ -2721,8 +2819,11 @@ export class DateTimeFormat {
     }
 
     export interface RelativeTimeFormatOptions {
+        // @SuppressWarnings("optional-interface-property")
         numeric?: RelativeTimeFormatNumeric
+        // @SuppressWarnings("optional-interface-property")
         style?: RelativeTimeFormatStyle
+        // @SuppressWarnings("optional-interface-property")
         localeMatcher?: RelativeTimeFormatLocaleMatcher;
     }
 
@@ -2774,6 +2875,7 @@ export class DateTimeFormat {
 
     export interface RelativeTimeFormatPart {
         type: string;
+        // @SuppressWarnings("optional-interface-property")
         unit?: RelativeTimeFormatUnit;
         value: string;
     }
@@ -2912,12 +3014,15 @@ export class DateTimeFormat {
     */
     export interface SegmenterOptions {
         /** Locale matching strategy */
+        // @SuppressWarnings("optional-interface-property")
         localeMatcher?: 'best fit' | 'lookup';
         /** Type of segmentation to perform */
+        // @SuppressWarnings("optional-interface-property")
         granularity?: SegmenterGranularity;
     }
 
     interface PickLocaleMatchSegmenterOptions {
+        // @SuppressWarnings("optional-interface-property")
         localeMatcher?: 'best fit' | 'lookup'
     }
 

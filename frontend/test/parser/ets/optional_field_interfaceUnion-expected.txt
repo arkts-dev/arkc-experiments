@@ -1931,3 +1931,4 @@
     }
   }
 }
+[optional_field_interfaceUnion.ets:18:4] Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly.

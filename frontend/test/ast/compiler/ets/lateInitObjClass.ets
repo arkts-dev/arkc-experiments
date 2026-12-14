@@ -21,3 +21,4 @@ class CC  {
 let a : CC = {}
 
 /* @@? 21:14 Error Semantic error ESE0400: Non-optional property 'calendar' in type 'CC' is missing in object literal. */
+/* @@? 18:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */

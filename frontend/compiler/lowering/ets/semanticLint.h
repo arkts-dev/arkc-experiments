@@ -19,6 +19,16 @@
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
+class DeclarationLint final : public PhaseForProgramsToBeEmitted {
+public:
+    std::string_view Name() const override
+    {
+        return "DeclarationLint";
+    }
+
+    bool PerformForProgram(parser::Program *program) override;
+};
+
 class SemanticLint final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override

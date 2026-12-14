@@ -168,13 +168,6 @@ static void AdjustArrayElements(public_lib::Context *ctx, ir::ArrayExpression *a
     }
 }
 
-static bool IsOrderedComparison(lexer::TokenType operation)
-{
-    using lexer::TokenType;
-    return operation == TokenType::PUNCTUATOR_LESS_THAN || operation == TokenType::PUNCTUATOR_LESS_THAN_EQUAL ||
-           operation == TokenType::PUNCTUATOR_GREATER_THAN || operation == TokenType::PUNCTUATOR_GREATER_THAN_EQUAL;
-}
-
 static bool IsShift(lexer::TokenType operation)
 {
     using lexer::TokenType;
@@ -195,13 +188,13 @@ static bool UsesEnumValue(ir::BinaryExpression const *expression, checker::Type 
     }
     auto op = expression->OperatorType();
     if (source->IsStringEnumType()) {
-        return (op == lexer::TokenType::PUNCTUATOR_PLUS || IsOrderedComparison(op)) &&
+        return (op == lexer::TokenType::PUNCTUATOR_PLUS || expression->IsOrderedComparison()) &&
                (other->IsStringType() || other->IsStringEnumType());
     }
     if (expression->IsBitwise()) {
         return true;
     }
-    return (expression->IsArithmetic() || expression->IsEquality() || IsOrderedComparison(op) ||
+    return (expression->IsArithmetic() || expression->IsEquality() || expression->IsOrderedComparison() ||
             IsShift(op)) &&
            (other->IsNumericEnumType() || (other->IsObjectType() && other->AsObjectType()->IsBoxedPrimitive()));
 }

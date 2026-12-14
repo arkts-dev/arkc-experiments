@@ -14,5 +14,6 @@
  */
 
 export interface Color {
+    // @SuppressWarnings("optional-interface-property")
     a ?: number
 }

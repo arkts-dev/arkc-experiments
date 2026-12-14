@@ -47,3 +47,4 @@ type T15 = Required<int>
 /* @@? 34:20 Error Semantic error ESE0223: Invalid number of type parameters for Required type, should be 1. */
 /* @@? 36:20 Error Semantic error ESE0223: Invalid number of type parameters for Required type, should be 1. */
 /* @@? 37:20 Error Semantic error ESE0223: Invalid number of type parameters for Required type, should be 1. */
+/* @@? 18:5 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

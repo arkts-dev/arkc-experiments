@@ -24,3 +24,4 @@ function hee(opt: Options): [string, number, boolean] {
 
 
 /* @@? 21:63 Error Semantic error ESE0231: Initializer has 0 elements, but tuple requires 3 */
+/* @@? 17:5 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

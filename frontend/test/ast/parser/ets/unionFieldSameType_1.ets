@@ -26,3 +26,5 @@ function main() {
     arktest.assertEQ(u1.fld[0], 42.0)
     arktest.assertEQ(u2.fld[1], 'b')
 }
+/* @@? 26:22 Warning Warning W73227: Narrow the union receiver before accessing this property. */
+/* @@? 27:22 Warning Warning W73227: Narrow the union receiver before accessing this property. */

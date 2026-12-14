@@ -25,3 +25,5 @@ function main() {
 }
 
 /* @@@ label Error Semantic error ESE0338: The 'Readonly' property cannot be reassigned. */
+/* @@? 18:5 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
+/* @@? 19:5 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

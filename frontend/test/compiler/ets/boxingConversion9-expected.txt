@@ -388,3 +388,5 @@
     }
   }
 }
+[boxingConversion9.ets:17:16] Warning W696598: Implicit conversion to 'float' can lose precision. Use an explicit conversion if rounding is intended.
+[boxingConversion9.ets:18:17] Warning W696598: Implicit conversion to 'double' can lose precision. Use an explicit conversion if rounding is intended.

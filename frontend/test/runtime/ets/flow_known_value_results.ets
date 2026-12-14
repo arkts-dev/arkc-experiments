@@ -23,7 +23,16 @@ function select(value: Parent): int { return 2; }
 function select(value: Object): int { return 1; }
 function source(): Leaf { return new Leaf(); }
 function objectSource(): Ordinary { return new Ordinary(); }
+function checkArray(values: int[]): void {
+    const conjunction: boolean = values && true;
+    const disjunction: int[] = values || false;
+    arktest.assertTrue(conjunction);
+    arktest.assertTrue(disjunction === values);
+}
+
 function main() {
+    checkArray([]);
+    checkArray([0]);
     arktest.assertEQ(select(source() ?? new Other()), 3);
     arktest.assertEQ(select(source() ?? new Parent()), 3);
     arktest.assertEQ(select(source() ?? new Child()), 3);

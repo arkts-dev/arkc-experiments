@@ -35,7 +35,7 @@ export final class Chrono {
      * @returns {number} Returns the number of milliseconds elapsed since system start.
      */
     public static milliNow(): number {
-        return Chrono.nanoNow() / 1000000;
+        return (Chrono.nanoNow() / 1000000).toDouble();
     }
 
     /**

@@ -16,12 +16,21 @@
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
 #include "checker/queryCacheScope.h"
+#include "checker/semanticAnalyzerHelpers.h"
+#include "checker/signatureMatch.h"
 #include "checker/typeNarrowing.h"
 #include "checker/types/ets/enumType.h"
+#include "checker/types/ets/tupleType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/semanticLint.h"
 #include "compiler/lowering/util.h"
 #include "generated/diagnostic.h"
+#include "ir/astNodeHelpers.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/property.h"
+#include "ir/base/spreadElement.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -35,42 +44,66 @@
 #include "ir/statements/doWhileStatement.h"
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/ifStatement.h"
+#include "ir/statements/returnStatement.h"
+#include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/visitor/IterateAstVisitor.h"
 #include "lexer/token/token.h"
 #include "parser/program/program.h"
-
-#include <variant>
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler {
 
-static void WarnAboutTruthiness(checker::Checker *checker, const ir::Expression *test)
+static void WarnAboutTruthiness(checker::Checker *checker, ir::Expression *test)
 {
     if (test == nullptr || test->TsType() == nullptr || test->TsType()->IsTypeError() ||
         checker->Relation()->IsSubtypeOf(test->TsType(), checker->GlobalBooleanBuiltinType())) {
         return;
     }
+    // A presence test is unambiguous when only undefined can take the false branch.
+    checker::QueryCacheScope proof;
+    auto *falsy = checker::NarrowByTruthiness(checker, test->TsType(), false);
+    if (!falsy->IsNeverType() && checker->Relation()->IsSubtypeOf(falsy, checker->GlobalUndefinedType()) &&
+        proof.IsComplete()) {
+        return;
+    }
     checker->LogDiagnostic(diagnostic::LINT_TRUTHINESS, test->Start());
 }
 
-static bool IsUnionMethodCall(const ir::CallExpression *call)
+static checker::Type const *NumericType(checker::Checker *checker, checker::Type const *type)
 {
-    if (!call->Callee()->IsMemberExpression() || call->Callee()->AsMemberExpression()->IsComputed()) {
-        return false;
+    if (type == nullptr || type->IsTypeError()) {
+        return nullptr;
     }
-    auto bindings = call->Callee()->AsMemberExpression()->GetComponentTypeMemberAccessors();
-    return !bindings.empty() && std::holds_alternative<checker::SignatureMatch const *>(bindings[0].second);
+    auto const *bound = checker->Relation()->GetConversionBound(type);
+    if (bound == nullptr) {
+        return nullptr;
+    }
+    if (bound->IsNumericEnumType()) {
+        bound = bound->AsEnumType()->Underlying();
+    }
+    auto *primitive = checker->MaybeUnboxType(bound);
+    return primitive->HasTypeFlag(checker::TypeFlag::NUMERIC) ? primitive : nullptr;
+}
+
+static bool IsFloatingOperand(checker::Checker *checker, const ir::Expression *operand)
+{
+    auto *type = NumericType(checker, operand->TsType());
+    return type != nullptr && type->HasTypeFlag(checker::TypeFlag::FLOATING_POINT);
+}
+
+static bool MayLosePrecision(const checker::Type *source, const checker::Type *target)
+{
+    return source != nullptr && target != nullptr &&
+           ((source->IsLongType() && target->HasTypeFlag(checker::TypeFlag::FLOATING_POINT)) ||
+            (source->IsIntType() && target->IsFloatType()));
 }
 
 static void WarnAboutNumericConversion(checker::Checker *checker, const ir::Expression *operand,
-                                       const checker::Type *operation)
+                                       const checker::Type *source, const checker::Type *operation)
 {
-    if (operand->TsType() == nullptr) {
-        return;
-    }
-    auto *type = checker->MaybeUnboxType(operand->TsType());
-    if (!type->IsLongType() && !(type->IsIntType() && operation->IsFloatType())) {
+    if (!MayLosePrecision(source, operation)) {
         return;
     }
     if (operand->IsNumberLiteral() && operand->AsNumberLiteral()->Number().IsInteger()) {
@@ -83,38 +116,19 @@ static void WarnAboutNumericConversion(checker::Checker *checker, const ir::Expr
     checker->LogDiagnostic(diagnostic::LINT_NUMERIC_PRECISION, {operation}, operand->Start());
 }
 
-static void CheckNumericOperation(checker::Checker *checker, const ir::BinaryExpression *binary)
+template <class Expression>
+static void CheckNumericOperation(checker::Checker *checker, Expression const *expr)
 {
-    if (binary->IsLogical() || binary->IsEquality() || binary->OperationType() == nullptr) {
-        return;
-    }
-    auto *operation = checker->MaybeUnboxType(binary->OperationType());
-    if (operation->IsFloatType() || operation->IsDoubleType()) {
-        WarnAboutNumericConversion(checker, binary->Left(), operation);
-        WarnAboutNumericConversion(checker, binary->Right(), operation);
+    auto *operation = NumericType(checker, expr->OperationType());
+    if (operation != nullptr && operation->HasTypeFlag(checker::TypeFlag::FLOATING_POINT)) {
+        for (auto *operand : {expr->Left(), expr->Right()}) {
+            WarnAboutNumericConversion(checker, operand, NumericType(checker, operand->TsType()), operation);
+        }
     }
 }
 
-static bool IsFloatingOperand(checker::Checker *checker, const ir::Expression *operand)
-{
-    auto *type = operand->TsType();
-    if (type == nullptr) {
-        return false;
-    }
-    auto const *bound = checker->Relation()->GetConversionBound(type);
-    if (bound == nullptr) {
-        return false;
-    }
-    if (bound->IsNumericEnumType()) {
-        bound = bound->AsEnumType()->Underlying();
-    }
-    auto const *numeric = checker->MaybeUnboxType(bound);
-    return numeric->IsFloatType() || numeric->IsDoubleType();
-}
-
-static void CheckBitwiseConversion(checker::Checker *checker, const ir::Expression *operation,
-                                   lexer::TokenType token, const ir::Expression *left,
-                                   const ir::Expression *right = nullptr)
+static void CheckBitwiseConversion(checker::Checker *checker, const ir::Expression *operation, lexer::TokenType token,
+                                   const ir::Expression *left, const ir::Expression *right = nullptr)
 {
     auto *type = operation->TsType();
     if (type == nullptr || type->IsTypeError() ||
@@ -145,9 +159,31 @@ static bool IsRedundantCast(checker::Checker *checker, const ir::Expression *ope
     return checker->Relation()->IsIdenticalTo(source, target) && proof.IsComplete();
 }
 
+// Check written modifiers before interface properties become accessors and
+// the checker propagates the base field's initialization policy to overrides.
+class DeclarationLintVisitor final : public ir::visitor::IterateAstVisitor {
+public:
+    explicit DeclarationLintVisitor(checker::Checker *checker) : checker_(checker) {}
+
+    void VisitClassProperty(ir::ClassProperty *node) override
+    {
+        if (node->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+            checker_->LogDiagnostic(diagnostic::LINT_LATE_INITIALIZATION, node->Key()->Start());
+        }
+        if (node->HasAnyModifier(ir::ModifierFlags::OPTIONAL) && node->Parent()->IsTSInterfaceBody()) {
+            checker_->LogDiagnostic(diagnostic::LINT_OPTIONAL_INTERFACE_PROPERTY, node->Key()->Start());
+        }
+        Iterate(node);
+    }
+
+private:
+    checker::Checker *const checker_;
+};
+
 class SemanticLintVisitor final : public ir::visitor::IterateAstVisitor {
 public:
-    SemanticLintVisitor(checker::Checker *checker, const parser::Program *program) : checker_(checker), program_(program)
+    SemanticLintVisitor(checker::Checker *checker, const parser::Program *program)
+        : checker_(checker), program_(program)
     {
     }
 
@@ -176,22 +212,100 @@ public:
         VisitCondition(node, node->Test());
     }
 
+    void VisitClassProperty(ir::ClassProperty *node) override
+    {
+        CheckConversion(node->Value(), node->TsType());
+        Iterate(node);
+    }
+
+    void VisitMemberExpression(ir::MemberExpression *node) override
+    {
+        auto *receiver = node->ReceiverType();
+        if (IsSourceNode(node) && receiver != nullptr && receiver->IsUnionType() &&
+            !node->GetComponentTypeMemberAccessors().empty()) {
+            auto *type = node->TsType();
+            if (!node->IsComputed() && type != nullptr && type->IsMethodType()) {
+                checker_->LogDiagnostic(diagnostic::LINT_UNION_CALL, node->Start());
+            } else {
+                checker_->LogDiagnostic(diagnostic::LINT_UNION_PROPERTY, node->Start());
+            }
+        }
+        Iterate(node);
+    }
+
     void VisitCallExpression(ir::CallExpression *node) override
     {
-        if (IsSourceNode(node) && IsUnionMethodCall(node)) {
-            checker_->LogDiagnostic(diagnostic::LINT_UNION_CALL, node->Start());
+        auto *receiver = ir::GetExtensionReceiver(node);
+        auto *signature = node->Signature();
+        if (receiver != nullptr) {
+            CheckConversion(receiver, checker::GetCallParameterType(checker_, signature, 0, false));
+        }
+        CheckArguments(signature, node->Arguments(), receiver != nullptr || ir::GetFactoryClass(node) != nullptr);
+        Iterate(node);
+    }
+
+    void VisitNewClassInstanceExpression(ir::NewClassInstanceExpression *node) override
+    {
+        auto const &args = node->GetArguments();
+        auto *type = node->TsType();
+        if (type != nullptr && type->IsArrayType() && args.size() == 2U) {
+            CheckConversion(args[1], checker_->GetElementTypeOfArray(type));
+        } else {
+            CheckArguments(node->Signature(), args);
+        }
+        Iterate(node);
+    }
+
+    void VisitVariableDeclarator(ir::VariableDeclarator *node) override
+    {
+        auto *binding = node->Id()->Variable();
+        if (binding != nullptr) {
+            CheckConversion(node->Init(), binding->TsType());
+        }
+        Iterate(node);
+    }
+
+    void VisitReturnStatement(ir::ReturnStatement *node) override
+    {
+        CheckConversion(node->Argument(), node->ReturnType());
+        Iterate(node);
+    }
+
+    void VisitProperty(ir::Property *node) override
+    {
+        CheckConversion(node->Value(), node->TsType());
+        Iterate(node);
+    }
+
+    void VisitArrayExpression(ir::ArrayExpression *node) override
+    {
+        auto *type = node->TsType();
+        if (type != nullptr && type->IsAnyArrayOrTupleType()) {
+            auto *tuple = type->IsTupleType() ? type->AsTupleType() : nullptr;
+            auto *element = tuple == nullptr ? checker_->GetElementTypeOfArray(type) : nullptr;
+            size_t i = 0;
+            for (auto *value : node->Elements()) {
+                if (tuple != nullptr && (i >= tuple->GetTupleSize() || value->IsSpreadElement())) {
+                    break;
+                }
+                CheckConversion(value, tuple == nullptr ? element : tuple->GetTypeAtIndex(i));
+                ++i;
+            }
         }
         Iterate(node);
     }
 
     void VisitBooleanLiteral(ir::BooleanLiteral *node) override
     {
-        // Constant folding precedes checking. Use the actual folded value
-        // without evaluating the original operands a second time.
         auto *source = node->OriginalNode();
-        if (source != nullptr && source->IsBinaryExpression() && source->AsBinaryExpression()->IsEquality() &&
-            IsSourceNode(source)) {
-            WarnConstantCondition(source, node->Value());
+        if (source != nullptr && source->IsBinaryExpression() && IsSourceNode(source)) {
+            auto *binary = source->AsBinaryExpression();
+            if (binary->IsEquality()) {
+                WarnConstantCondition(binary, node->Value());
+            }
+            if (binary->IsEquality() || binary->IsOrderedComparison()) {
+                CheckComparison(binary);
+            }
         }
     }
 
@@ -229,15 +343,27 @@ public:
                 WarnAboutTruthiness(checker_, node->Left());
             }
             CheckBitwiseConversion(checker_, node, node->OperatorType(), node->Left(), node->Right());
-            CheckNumericOperation(checker_, node);
+            if (node->IsEquality() || node->IsOrderedComparison()) {
+                CheckComparison(node);
+            } else if (!node->IsLogical()) {
+                CheckNumericOperation(checker_, node);
+            }
         }
         Iterate(node);
     }
 
     void VisitAssignmentExpression(ir::AssignmentExpression *node) override
     {
-        if (IsSourceNode(node)) {
+        if (node->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+            CheckConversion(node->Right(), node->TsType());
+        } else if (IsSourceNode(node)) {
+            CheckNumericOperation(checker_, node);
             CheckBitwiseConversion(checker_, node, node->OperatorType(), node->Left(), node->Right());
+            auto *result = NumericType(checker_, node->OperationType());
+            auto *storage = NumericType(checker_, node->Left()->TsType());
+            if (result != nullptr && storage != nullptr && !checker_->Relation()->IsAssignableTo(result, storage)) {
+                checker_->LogDiagnostic(diagnostic::LINT_NARROWING_ASSIGNMENT, {result, storage}, node->Start());
+            }
         }
         Iterate(node);
     }
@@ -254,6 +380,66 @@ public:
     }
 
 private:
+    void CheckArguments(checker::Signature const *signature, ArenaVector<ir::Expression *> const &arguments,
+                        size_t index = 0)
+    {
+        if (signature == nullptr) {
+            return;
+        }
+        for (auto *argument : arguments) {
+            auto *parameter = checker::GetCallParameterType(checker_, signature, index++, argument->IsSpreadElement());
+            CheckConversion(argument, parameter);
+        }
+    }
+
+    void CheckConversion(ir::Expression *value, checker::Type const *target)
+    {
+        if (value == nullptr || target == nullptr || value->TsType() == nullptr || !IsSourceNode(value) ||
+            value->IsLiteral() || target->IsTypeError()) {
+            return;
+        }
+        if (value->IsConditionalExpression()) {
+            for (auto *branch : checker::GetConditionalValueOperands(checker_, value->AsConditionalExpression())) {
+                CheckConversion(branch, target);
+            }
+            return;
+        }
+        auto *input =
+            value->IsSpreadElement() ? value->AsSpreadElement()->GetResolvedSpreadElementType() : value->TsType();
+        auto *source = NumericType(checker_, input);
+        if (source == nullptr || (!source->IsLongType() && !source->IsIntType())) {
+            return;
+        }
+        auto *destination = checker_->Relation()->CheckAssignment(input, target).destination;
+        WarnAboutNumericConversion(checker_, value, source, NumericType(checker_, destination));
+    }
+
+    void CheckComparison(ir::BinaryExpression const *node)
+    {
+        auto numeric = [this](ir::Expression const *operand) {
+            // Folding can replace a comparison before its literals are typed.
+            auto *type = operand->TsType();
+            if (type == nullptr && operand->IsNumberLiteral()) {
+                type = checker::NumberLiteralType(checker_, operand->AsNumberLiteral(), nullptr);
+            }
+            return NumericType(checker_, type);
+        };
+        auto *lhs = numeric(node->Left());
+        auto *rhs = numeric(node->Right());
+        if (MayLosePrecision(lhs, rhs) || MayLosePrecision(rhs, lhs)) {
+            checker_->LogDiagnostic(diagnostic::LINT_MIXED_NUMERIC_COMPARISON, node->Start());
+        }
+        auto op = node->OperatorType();
+        if (op == lexer::TokenType::PUNCTUATOR_EQUAL || op == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL) {
+            auto *left = node->Left();
+            auto *right = node->Right();
+            if ((left->IsTypeofExpression() && right->IsStringLiteral()) ||
+                (right->IsTypeofExpression() && left->IsStringLiteral())) {
+                checker_->LogDiagnostic(diagnostic::LINT_TYPEOF_COMPARISON, node->Start());
+            }
+        }
+    }
+
     void WarnConstantCondition(const ir::AstNode *node, bool value)
     {
         checker_->LogDiagnostic(diagnostic::LINT_CONSTANT_CONDITION, {value ? "true" : "false"}, node->Start());
@@ -264,7 +450,7 @@ private:
         return node->Start().Program() == program_ && node->Start().index != node->End().index;
     }
 
-    void VisitCondition(ir::AstNode *node, const ir::Expression *test)
+    void VisitCondition(ir::AstNode *node, ir::Expression *test)
     {
         if (IsSourceNode(node)) {
             WarnAboutTruthiness(checker_, test);
@@ -277,6 +463,16 @@ private:
 };
 
 }  // namespace
+
+bool DeclarationLint::PerformForProgram(parser::Program *program)
+{
+    // Recovery can turn malformed expressions into apparent field declarations.
+    if (Options()->IsEtsSemanticLint() && !Options()->IsParseOnly() && !DE()->IsAnyError()) {
+        DeclarationLintVisitor visitor(Context()->GetChecker());
+        visitor.Iterate(program->Ast());
+    }
+    return true;
+}
 
 bool SemanticLint::PerformForProgram(parser::Program *program)
 {

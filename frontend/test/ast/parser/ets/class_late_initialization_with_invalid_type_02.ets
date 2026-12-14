@@ -30,3 +30,9 @@ class B<T extends string | number> {
 /* @@? 19:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
 /* @@? 24:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
 /* @@? 25:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */
+/* @@? 17:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */
+/* @@? 18:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */
+/* @@? 19:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */
+/* @@? 23:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */
+/* @@? 24:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */
+/* @@? 25:5 Warning Warning W651699: Initialize this property explicitly instead of using '!'. */

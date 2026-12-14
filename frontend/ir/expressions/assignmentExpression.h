@@ -98,6 +98,11 @@ public:
         return result_;
     }
 
+    [[nodiscard]] checker::Type const *OperationType() const noexcept
+    {
+        return operationType_;
+    }
+
     [[nodiscard]] lexer::TokenType OperatorType() const noexcept
     {
         return operator_;

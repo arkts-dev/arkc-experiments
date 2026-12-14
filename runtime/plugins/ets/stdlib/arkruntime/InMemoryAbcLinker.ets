@@ -20,6 +20,7 @@ package arkruntime;
 export class InMemoryAbcLinker extends AbcLinker {
     public constructor(parentLinker: Linker | undefined, rawAbcFiles: Array<FixedArray<byte>> | Array<ValueArray<byte>>) {
         super(parentLinker, [])
+        // @SuppressWarnings("union-property")
         const abcFiles : FixedArray<AbcFile | undefined> =  new FixedArray<AbcFile | undefined>(rawAbcFiles.length)
         let i = 0
         for (const rawFile of rawAbcFiles) {

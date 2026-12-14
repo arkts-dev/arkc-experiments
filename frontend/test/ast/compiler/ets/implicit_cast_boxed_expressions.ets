@@ -314,3 +314,6 @@ function main(): int {
     }
     return 1;
 }
+/* @@? 166:18 Warning Warning W696598: Implicit conversion to 'float' can lose precision. Use an explicit conversion if rounding is intended. */
+/* @@? 205:19 Warning Warning W696598: Implicit conversion to 'float' can lose precision. Use an explicit conversion if rounding is intended. */
+/* @@? 206:19 Warning Warning W696598: Implicit conversion to 'double' can lose precision. Use an explicit conversion if rounding is intended. */

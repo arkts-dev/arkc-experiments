@@ -133,6 +133,7 @@ std::vector<Phase *> GetPhaseList()
         new ScopesInitPhase,
         new OptionalLowering,
         new PromiseVoidInferencePhase,
+        new DeclarationLint,
         new InterfacePropertyDeclarationsPhase,  // NOTE(dkofanov): #32419 should be a PhaseForSourcePrograms.
         new ConstantExpressionLowering,
         new ArrayConversionLowering,

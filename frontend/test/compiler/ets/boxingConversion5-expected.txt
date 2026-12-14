@@ -472,3 +472,4 @@
     }
   }
 }
+[boxingConversion5.ets:18:16] Warning W696598: Implicit conversion to 'float' can lose precision. Use an explicit conversion if rounding is intended.

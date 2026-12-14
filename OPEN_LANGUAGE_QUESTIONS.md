@@ -1307,15 +1307,15 @@ class Empty implements Optional {}
 function write(x: Optional): void { x.value = "set"; }
 ```
 
-**Decision.** Under the current interface model, both declarations describe an
-optional property of type `string | undefined` with default accessors.
-The default getter returns `undefined`. The default setter of a writable
-property throws unless an implementation supplies a writable property or setter.
-Question 39 covers `Required`, and question 19 covers inherited setters.
+**Decision.** Only `?` supplies default accessors. The type `string | undefined`
+allows an implementation to return `undefined`, but still requires it to
+provide the property. The default getter of an optional property returns
+`undefined`. Its default setter, when present, throws `InvalidStoreAccessError`.
 
-**Implementation.** `omitted` compiles. `write(new Empty())` throws
-`InvalidStoreAccessError` on the synthesized setter, while `write({})`
-can store the value.
+**Implementation.** The checker rejects `omitted` and an empty class implementing
+`Explicit`. It accepts `{ value: undefined }` for `Explicit`. An empty class
+implementing `Optional` inherits the default accessors, so `write(new Empty())`
+throws. The object literal in `write({})` provides writable storage.
 
 ## 64. Can a type enumerate the names of a class's members?
 

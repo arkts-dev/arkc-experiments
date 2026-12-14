@@ -489,8 +489,8 @@ Type *NarrowByTruthiness(Checker *checker, Type *source, bool truthy)
         if (part->IsStringType() && !truthy) {
             return checker->CreateStringLiteralType("");
         }
-        if (!truthy && (part->IsArrayType() || part->IsTupleType() || part->IsArrowType() ||
-                        HasOrdinaryClassInstances(checker, part))) {
+        if (!truthy && (part->IsArrayType() || part->IsResizableArrayType() || part->IsTupleType() ||
+                        part->IsArrowType() || HasOrdinaryClassInstances(checker, part))) {
             return checker->GlobalNeverType();
         }
         return part;

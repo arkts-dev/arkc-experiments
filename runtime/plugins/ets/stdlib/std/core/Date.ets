@@ -657,7 +657,7 @@ export class Date {
 
         // @SuppressWarnings("implicit-truthiness")
         const effectiveOptions = !options ? Date.TIME_FORMAT_OPTIONS : this.appendDefaultTimeOptions(options)
-        return new Intl.DateTimeFormat(Intl.intlLocalesToLanguageTags(locales), effectiveOptions).format(this.getTime())
+        return new Intl.DateTimeFormat(Intl.intlLocalesToLanguageTags(locales), effectiveOptions).format(this.getTime().toDouble())
     }
 
     //NOTE (ikorobkov): uncomment when #33175 will be fixed
@@ -713,7 +713,7 @@ export class Date {
         // @SuppressWarnings("implicit-truthiness")
         const effectiveOptions = !options_ ? Date.DATE_TIME_FORMAT_OPTIONS : this.appendDefaultDateTimeOptions(options_)
         const formatter = new Intl.DateTimeFormat(Intl.intlLocalesToLanguageTags(locales), effectiveOptions)
-        return formatter.format(this.getTime())
+        return formatter.format(this.getTime().toDouble())
     }
 
     /**
@@ -762,7 +762,7 @@ export class Date {
         // @SuppressWarnings("implicit-truthiness")
         const effectiveOptions = !options ? Date.DATE_FORMAT_OPTIONS : this.appendDefaultDateOptions(options)
         const formatter = new Intl.DateTimeFormat(Intl.intlLocalesToLanguageTags(locales), effectiveOptions)
-        return formatter.format(this.getTime())
+        return formatter.format(this.getTime().toDouble())
     }
 
     /**
@@ -1115,7 +1115,7 @@ export class Date {
      * @returns { long } get new date value
      */
     public static UTC(year: int): long {
-        return ecmaMakeDate(ecmaMakeDay(ecmaMakeFullYear(year), 0.0, 1.0), ecmaMakeTime(0.0, 0.0, 0.0, 0.0));
+        return ecmaMakeDate(ecmaMakeDay(ecmaMakeFullYear(year).toDouble(), 0.0, 1.0), ecmaMakeTime(0.0, 0.0, 0.0, 0.0));
     }
 
     /**
@@ -1134,7 +1134,7 @@ export class Date {
     public static UTC(year: int, month: int, day?: int, hours?: int, minutes?: int, seconds?: int, ms?: int): long {
         return ecmaMakeDate(
             ecmaMakeDay(
-                ecmaMakeFullYear(year),
+                ecmaMakeFullYear(year).toDouble(),
                 month,
                 day != undefined ? day : 1.0
             ),
@@ -2727,15 +2727,6 @@ class LegacyDateParser {
         return true;
     }
 
-    private getLocalOffsetFromOS(timeMs: long, isLocal: boolean): double {
-        if (!isLocal) {
-            return 0;
-        }
-        const date = new Date(timeMs);
-        const localOffsetMinutes = date.getTimezoneOffset();
-        return -localOffsetMinutes;
-    }
-
     public parseDate(): long {
         const time = this.parseLegacyDateString(this.dateStr);
         if (time === undefined) {
@@ -2746,15 +2737,10 @@ class LegacyDateParser {
         }
         let day = ecmaMakeDay(time.year_, time.month_, time.day_)
         let dateTime = ecmaMakeTime(time.hour_, time.minute_, time.second_, time.ms_)
-        let timeValue = ecmaTimeClip(ecmaMakeDate(day, dateTime));
-        let localMs: Double = 0;
-        if (time.tz_ == Int.MAX_VALUE) {
-            // @SuppressWarnings("numeric-precision")
-            localMs = this.getLocalOffsetFromOS(timeValue, true) * msPerMinute;
-        } else {
-            localMs = time.tz_ * msPerSecond;
-        }
-        timeValue -= localMs;
-        return timeValue;
+        const timeValue = ecmaTimeClip(ecmaMakeDate(day, dateTime));
+        const offsetMs = time.tz_ == Int.MAX_VALUE
+            ? -new Date(timeValue).getTimezoneOffset() * msPerMinute
+            : time.tz_ * msPerSecond;
+        return timeValue - offsetMs;
     }
 }

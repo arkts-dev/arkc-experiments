@@ -121,8 +121,6 @@ private:
         return propCollector_;
     }
 
-    void TransformOptionalFieldTypeAnnotation(ir::ClassProperty *const field, bool isInterface = false);
-
     ir::MethodDefinition *GenerateGetterOrSetter(ir::ClassProperty *const field, bool isSetter, bool isOptional,
                                                  bool isDeclare);
 

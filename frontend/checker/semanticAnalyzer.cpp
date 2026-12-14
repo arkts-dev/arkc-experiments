@@ -176,8 +176,6 @@
 
 namespace ark::es2panda::checker {
 
-static Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *literal, Type *expected);
-
 bool SemanticAnalyzer::DeferArgumentCheck(Type *source, Type *target, ir::Expression *value,
                                           std::function<bool(Type *, Type *, ir::Expression *)> check)
 {
@@ -5422,7 +5420,7 @@ static bool CheckIfLiteralValueIsAppropriate(Checker *checker, Type *type, ir::N
     return true;
 }
 
-static Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *expr, Type *expected)
+Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *expr, Type *expected)
 {
     Type *type;
 

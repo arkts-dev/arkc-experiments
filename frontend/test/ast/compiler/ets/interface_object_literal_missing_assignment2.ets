@@ -35,3 +35,6 @@ foo(/* @@ label */{})
 
 /* @@@ label Error Semantic error ESE0401: Non-optional property 'c' in super type 'Z' of type 'X' is missing in object literal. */
 /* @@@ label Error Semantic error ESE0401: Non-optional property 'b' in super type 'Y' of type 'X' is missing in object literal. */
+/* @@? 27:3 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
+/* @@? 28:3 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */
+/* @@? 29:3 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

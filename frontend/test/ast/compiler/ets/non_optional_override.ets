@@ -23,3 +23,4 @@ class A implements Inter {
 }
 
 /* @@@ label Error Semantic error ESE79074: Property 'n' must be optional in 'A', which is originally declared in 'Inter'. */
+/* @@? 18:5 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

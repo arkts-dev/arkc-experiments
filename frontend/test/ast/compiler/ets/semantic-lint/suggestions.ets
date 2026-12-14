@@ -43,4 +43,4 @@ function compareWithPromotion(value: int, other: float): boolean {
 /* @@@ union Warning Warning W6529: Narrow the union receiver before calling this method. */
 /* @@@ truthiness Warning Warning W65467: This condition uses implicit truthiness. Write an explicit Boolean test. */
 /* @@@ precision Warning Warning W696598: Implicit conversion to 'double' can lose precision. Use an explicit conversion if rounding is intended. */
-/* @@@ order Warning Warning W696598: Implicit conversion to 'float' can lose precision. Use an explicit conversion if rounding is intended. */
+/* @@@ order Warning Warning W1009975: The floating-point type in this comparison cannot represent every value of the integer type. */

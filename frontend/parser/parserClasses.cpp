@@ -1010,21 +1010,6 @@ void Parser::ParseInterfaceModifiers(ir::ModifierFlags &fieldModifiers, bool &op
     }
 }
 
-static bool HasUndefinedAnnotation(ir::TypeNode const *const typeAnnotation) noexcept
-{
-    if (typeAnnotation == nullptr || !typeAnnotation->IsUnionType()) {
-        return false;
-    }
-
-    for (auto const *const type : typeAnnotation->AsUnionType()->Types()) {
-        if (type->IsUndefinedType()) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
 ir::AstNode *Parser::ParseInterfaceField()
 {
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT ||
@@ -1071,7 +1056,7 @@ ir::AstNode *Parser::ParseInterfaceField()
     auto *field = AllocNode<ir::ClassProperty>(name, nullptr, typeAnnotation, fieldModifiers, Allocator(), false);
     field->SetEnd(typeAnnotation->End());
 
-    if (optionalField || HasUndefinedAnnotation(typeAnnotation)) {
+    if (optionalField) {
         field->AddModifiers(ir::ModifierFlags::OPTIONAL);
     }
 

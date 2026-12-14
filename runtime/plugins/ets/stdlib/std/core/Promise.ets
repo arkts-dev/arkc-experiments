@@ -193,7 +193,6 @@ export final class Promise<out T> implements PromiseLike<T> {
                     // @SuppressWarnings("unchecked-cast")
                     promise.doResolve<U>(onFulfilled(this.value as T));
                 } else {
-                    // @SuppressWarnings("implicit-truthiness")
                     if (onRejected) {
                         promise.doResolve<E>(onRejected(this.value as Error));
                     } else {
@@ -247,7 +246,6 @@ export final class Promise<out T> implements PromiseLike<T> {
         let fn: () => void = (): void => {
             try {
                 if (this.state == Promise.STATE_REJECTED) {
-                    // @SuppressWarnings("implicit-truthiness")
                     if (onRejected) {
                         let res: PromiseLike<U>|U = onRejected(this.value as Error);
                         promise.doResolve<U>(res);
@@ -289,7 +287,6 @@ export final class Promise<out T> implements PromiseLike<T> {
                     }
                 };
 
-                // @SuppressWarnings("implicit-truthiness")
                 if (onFinally) {
                     try {
                         onFinallyResult = onFinally();
@@ -298,7 +295,6 @@ export final class Promise<out T> implements PromiseLike<T> {
                     }
                 }
 
-                // @SuppressWarnings("implicit-truthiness")
                 if (onFinallyError) {
                     promise.rejectImpl(onFinallyError, false);
                 } else if (onFinallyResult instanceof Promise) {
@@ -388,11 +384,12 @@ export final class Promise<out T> implements PromiseLike<T> {
             let resolvedCnt = new Int32Array(new ArrayBuffer(4));
             Atomics.store(resolvedCnt, 0, 0);
 
+            // @SuppressWarnings("union-property")
             if (promises.length === 0) {
                 resolve(new Array<Awaited<U>>());
                 return;
             }
-            // @SuppressWarnings("unchecked-cast")
+            // @SuppressWarnings("unchecked-cast", "union-property")
             const values: Array<Awaited<U>> = Array.create<Awaited<U>>(promises.length, new Object() as Awaited<U>);
 
             let index = 0;
@@ -402,6 +399,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     (value: Awaited<U>): void => {
                         values[idx] = value;
                         const oldValue = Atomics.add(resolvedCnt, 0, 1);
+                        // @SuppressWarnings("union-property")
                         if (oldValue + 1 === promises.length) {
                             resolve(values);
                         }
@@ -443,6 +441,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         return new Promise<PromiseSettledResult<Awaited<U>>[]>(
             (resolve: (value: PromiseSettledResult<Awaited<U>>[]) => void, _reject: (error: Error) => void): void => {
                 let settledCnt = 0;
+                // @SuppressWarnings("union-property")
                 const results = new Array<MaybePromiseSettledResult<Awaited<U>>>(promises.length, () => undefined);
 
                 const getResults = (): PromiseSettledResult<Awaited<U>>[] => {
@@ -451,6 +450,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     return results as Object as PromiseSettledResult<Awaited<U>>[];
                 };
 
+                // @SuppressWarnings("union-property")
                 if (promises.length === 0) {
                     resolve(getResults());
                     return;
@@ -458,6 +458,7 @@ export final class Promise<out T> implements PromiseLike<T> {
 
                 const settle = (): void => {
                     ++settledCnt;
+                    // @SuppressWarnings("union-property")
                     if (settledCnt === promises.length) {
                         resolve(getResults());
                     }
@@ -522,8 +523,10 @@ export final class Promise<out T> implements PromiseLike<T> {
         return new Promise<Awaited<U>>((resolve: (value: Awaited<U>) => void, reject: (error: Error) => void): void => {
             let resolvedCnt = 0;
             let rejectedCnt = 0;
+            // @SuppressWarnings("union-property")
             const errors: Error[] = new Error[promises.length](new Error());
 
+            // @SuppressWarnings("union-property")
             if (promises.length === 0) {
                 reject(new AggregateError(errors, "All promises are rejected"));
                 return;

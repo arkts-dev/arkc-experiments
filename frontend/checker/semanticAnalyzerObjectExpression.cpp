@@ -45,7 +45,6 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
-#include <unordered_set>
 #include <vector>
 
 namespace ark::es2panda::checker {
@@ -161,60 +160,6 @@ static bool CheckObjectLiteralCompatibility(Checker *checker, ir::ObjectExpressi
     return true;  // All properties found
 }
 
-// Helper to check if a property type indicates optionality (union with undefined)
-static bool IsPropertyTypeOptional(checker::Type *propertyType)
-{
-    if (!propertyType->IsUnionType()) {
-        return false;
-    }
-
-    auto *unionType = propertyType->AsUnionType();
-    for (auto *constituentType : unionType->ConstituentTypes()) {
-        if (constituentType->IsUndefinedType()) {
-            return true;
-        }
-    }
-    return false;
-}
-
-// Helper to check if a property has a default value in its declaration
-static bool HasPropertyDefaultValue(varbinder::LocalVariable *property)
-{
-    auto *decl = property->Declaration();
-    if (decl == nullptr || decl->Node() == nullptr || !decl->Node()->IsClassProperty()) {
-        return false;
-    }
-
-    auto *classProp = decl->Node()->AsClassProperty();
-    return classProp->Value() != nullptr;
-}
-
-// Helper to check if a property is optional (flag or declaration)
-static bool IsPropertyOptional(varbinder::LocalVariable *property, checker::Type *propertyType)
-{
-    // Check if property is marked as optional
-    if (property->HasFlag(varbinder::VariableFlags::OPTIONAL)) {
-        return true;
-    }
-
-    // Check if property type includes undefined (indicating optional)
-    if (IsPropertyTypeOptional(propertyType)) {
-        return true;
-    }
-
-    // Check if declaration has optional modifier
-    auto *decl = property->Declaration();
-    if (decl != nullptr && decl->Node() != nullptr && decl->Node()->IsClassProperty()) {
-        auto *classProp = decl->Node()->AsClassProperty();
-        if (classProp->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-// Helper to check if a method property is only getters/setters
 static bool IsMethodOnlyAccessors(checker::Type *propertyType)
 {
     if (!propertyType->IsMethodType()) {
@@ -232,105 +177,9 @@ static bool IsMethodOnlyAccessors(checker::Type *propertyType)
     return true;
 }
 
-// Helper to check if an interface property is compatible with object literal property
-static bool IsInterfacePropertyCompatible(ir::Expression *propExpr, checker::ObjectType *interfaceType,
-                                          Checker *checker)
-{
-    if (!propExpr->IsProperty()) {
-        return false;
-    }
-
-    ir::Expression *key = propExpr->AsProperty()->Key();
-    std::optional<util::StringView> optPname = GetPropertyNameFromKey(key);
-    if (!optPname.has_value()) {
-        return false;
-    }
-    util::StringView pname = optPname.value();
-
-    // Check if property exists in interface
-    varbinder::LocalVariable *property =
-        interfaceType->GetProperty(checker, pname, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
-                                              checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
-                                              checker::PropertySearchFlags::SEARCH_INSTANCE_DECL |
-                                              checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
-
-    if (property == nullptr) {
-        return false;
-    }
-
-    auto *propertyType = checker->GetTypeOfVariable(property);
-
-    // If it's a method type, it should only be getter/setter, not regular methods
-    if (propertyType->IsMethodType()) {
-        return IsMethodOnlyAccessors(propertyType);
-    }
-
-    return true;
-}
-
-// Helper to check if all required interface properties are satisfied
-static bool AreAllRequiredInterfacePropertiesSatisfied(ir::ObjectExpression *expr,
-                                                       checker::ObjectType *interfaceType, Checker *checker)
-{
-    // Get all properties of the interface using GetAllProperties
-    auto allProperties = interfaceType->GetAllProperties(checker);
-
-    // Create a set of property names provided in the object literal
-    std::unordered_set<std::string_view> literalProperties;
-    for (ir::Expression *propExpr : expr->Properties()) {
-        if (propExpr->IsProperty()) {
-            ir::Expression *key = propExpr->AsProperty()->Key();
-            if (auto optPname = GetPropertyNameFromKey(key); optPname.has_value()) {
-                literalProperties.insert(optPname.value().Utf8());
-            }
-        }
-    }
-
-    // Check if all literal properties exist in this interface
-    for (const auto &litPropName : literalProperties) {
-        bool found = false;
-        for (auto *property : allProperties) {
-            if (property->Name().Utf8() == litPropName) {
-                found = true;
-                break;
-            }
-        }
-        if (!found) {
-            return false;
-        }
-    }
-
-    // Check that all required interface properties are satisfied
-    for (auto *property : allProperties) {
-        auto *propertyType = checker->GetTypeOfVariable(property);
-
-        // Skip method types that aren't getters/setters (they make interface incompatible anyway)
-        if (propertyType->IsMethodType()) {
-            if (!IsMethodOnlyAccessors(propertyType)) {
-                // Regular methods not allowed
-                return false;
-            }
-        }
-        // Check if this property is provided in the literal
-        bool isInLiteral = literalProperties.find(property->Name().Utf8()) != literalProperties.end();
-        if (!isInLiteral) {
-            // Property not in literal - check if it's optional or has default value
-            bool isOptional = IsPropertyOptional(property, propertyType);
-            bool hasDefaultValue = HasPropertyDefaultValue(property);
-            if (!isOptional && !hasDefaultValue) {
-                return false;
-            }
-        }
-    }
-
-    return true;  // All required properties are satisfied
-}
-
 static bool IsObjectTypeCompatibleWithLiteral(Checker *checker, ir::ObjectExpression *expr,
                                               checker::ObjectType *potentialObjType)
 {
-    // Split record/map types, class types and interfaces as requested by reviewer
-
     checker::ObjectType *originalBaseType = potentialObjType->GetOriginalBaseType();
     checker::GlobalTypesHolder *globalTypes = checker->GetGlobalTypesHolder();
 
@@ -341,33 +190,18 @@ static bool IsObjectTypeCompatibleWithLiteral(Checker *checker, ir::ObjectExpres
         return true;
     }
 
-    // Handle interface types
     if (potentialObjType->HasObjectFlag(checker::ObjectFlags::INTERFACE)) {
-        // For interface types, check that all literal properties exist in the interface
-        // and that interface has no regular methods (only getters/setters allowed)
-
-        // For non-empty literals, check that all literal properties exist in interface
-        // and all required interface properties are satisfied
-        for (ir::Expression *propExpr : expr->Properties()) {
-            if (!IsInterfacePropertyCompatible(propExpr, potentialObjType, checker)) {
+        // The candidate trial checks required properties, including inherited
+        // accessors. Do not infer optionality here from the property value type.
+        for (auto *property : potentialObjType->GetAllProperties(checker)) {
+            auto *type = checker->GetTypeOfVariable(property);
+            if (type->IsMethodType() && !IsMethodOnlyAccessors(type)) {
                 return false;
             }
         }
-
-        // Check all required interface properties are satisfied
-        return AreAllRequiredInterfacePropertiesSatisfied(expr, potentialObjType, checker);
-    }
-
-    // Handle class types
-    // For class types, you need to check:
-    // - that there is a parameterless constructor, and
-    // - that all fields/properties set in the object literal are present in the class
-
-    if (!HasParameterlessConstructor(potentialObjType, checker, expr)) {
+    } else if (!HasParameterlessConstructor(potentialObjType, checker, expr)) {
         return false;
     }
-
-    // Check that all properties in literal exist in class
     return CheckObjectLiteralCompatibility(checker, expr, potentialObjType);
 }
 
@@ -573,7 +407,6 @@ static void CollectNonOptionalPropertyInterface(checker::Checker *checker, const
         }
 
         if (var->Declaration()->Node()->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
-            // optional properties
             continue;
         }
         props.insert({propName, const_cast<ObjectType *>(objType)});

@@ -351,7 +351,7 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
         if (k < 0 || k >= this.lengthInt) {
             return undefined
         }
-        return new Number(this.getUnsafe(k))
+        return new Number(this.getUnsafe(k).toDouble())
     }
 
     /**
@@ -985,7 +985,7 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
         }
 
         let cmp = (l: int, r: int): int => {
-            return compareFn(l, r)
+            return compareFn(l.toDouble(), r.toDouble())
         }
         const MAX_SHORT_LENGTH = 24
         if (this.lengthInt > MAX_SHORT_LENGTH) {
@@ -1745,7 +1745,7 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
         if (k < 0 || k >= this.lengthInt) {
             return undefined
         }
-        return new Number(this.getUnsafe(k))
+        return new Number(this.getUnsafe(k).toDouble())
     }
 
     /**
@@ -2388,7 +2388,7 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
         }
 
         let cmp = (l: int, r: int): int => {
-            return compareFn(l, r)
+            return compareFn(l.toDouble(), r.toDouble())
         }
         const MAX_SHORT_LENGTH = 24
         if (this.lengthInt > MAX_SHORT_LENGTH) {
@@ -3146,7 +3146,7 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
         if (k < 0 || k >= this.lengthInt) {
             return undefined
         }
-        return new Number(this.getUnsafe(k))
+        return new Number(this.getUnsafe(k).toDouble())
     }
 
     /**
@@ -3776,7 +3776,7 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
         }
 
         let cmp = (l: int, r: int): int => {
-            return compareFn(l, r)
+            return compareFn(l.toDouble(), r.toDouble())
         }
         const MAX_SHORT_LENGTH = 24
         if (this.lengthInt > MAX_SHORT_LENGTH) {
@@ -4545,7 +4545,7 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
         if (k < 0 || k >= this.lengthInt) {
             return undefined
         }
-        return new Number(this.getUnsafe(k))
+        return new Number(this.getUnsafe(k).toDouble())
     }
 
     /**
@@ -5196,7 +5196,7 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
         }
 
         let cmp = (l: long, r: long): int => {
-            return compareFn(l, r)
+            return compareFn(l.toDouble(), r.toDouble())
         }
         const MAX_SHORT_LENGTH = 24
         if (this.lengthInt > MAX_SHORT_LENGTH) {

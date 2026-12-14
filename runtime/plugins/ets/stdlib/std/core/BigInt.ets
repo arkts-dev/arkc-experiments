@@ -30,76 +30,91 @@ export interface BigIntToLocaleStringOptions {
     /**
      * Decide whether to use compact display.
      */
+    // @SuppressWarnings("optional-interface-property")
     compactDisplay?: string;
 
     /**
      * The currency to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     currency?: string;
 
     /**
      * The currency display to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     currencyDisplay?: string;
 
     /**
      * The locale matcher to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     localeMatcher?: string;
 
     /**
      * The maximum number of fraction digits to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     maximumFractionDigits?: int;
 
     /**
      * The maximum number of significant digits to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     maximumSignificantDigits?: int;
 
     /**
      * The minimum number of fraction digits to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     minimumFractionDigits?: int;
 
     /**
      * The minimum number of integer digits to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     minimumIntegerDigits?: int;
 
     /**
      * The minimum number of significant digits to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     minimumSignificantDigits?: int;
 
     /**
      * The notation to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     notation?: string;
 
     /**
      * The numbering system to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     numberingSystem?: string;
 
     /**
      * The style to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     style?: string;
 
     /**
      * The unit to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     unit?: string;
 
     /**
      * The unit display to use.
      */
+    // @SuppressWarnings("optional-interface-property")
     unitDisplay?: string;
 
     /**
      * Whether to use grouping.
      */
+    // @SuppressWarnings("optional-interface-property")
     useGrouping?: boolean;
 }
 
@@ -459,8 +474,7 @@ export final class BigInt {
      * @throws { RangeError } Throw RangeError when bits is less than 0 or greater than Double.MAX_SAFE_INTEGER
      */
     public static asIntN(bits: long, num: BigInt): BigInt {
-        // @SuppressWarnings("numeric-precision")
-        if (bits < 0 || bits > Double.MAX_SAFE_INTEGER) {
+        if (bits < 0 || bits > Double.MAX_SAFE_INTEGER.toLong()) {
             throw new RangeError('bits < 0 or bits > Double.MAX_SAFE_INTEGER')
         }
         if (bits == 0 || num.isZero()) {
@@ -489,8 +503,7 @@ export final class BigInt {
      * @throws { RangeError } Throw RangeError when bits is less than 0 or greater than Double.MAX_SAFE_INTEGER
      */
     public static asUintN(bits: long, num: BigInt): BigInt {
-        // @SuppressWarnings("numeric-precision")
-        if (bits < 0 || bits > Double.MAX_SAFE_INTEGER) {
+        if (bits < 0 || bits > Double.MAX_SAFE_INTEGER.toLong()) {
             throw new RangeError('bits < 0 or bits > Double.MAX_SAFE_INTEGER')
         }
         if (bits == 0 || num.isZero()) {

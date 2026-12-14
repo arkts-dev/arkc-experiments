@@ -60,11 +60,11 @@ export interface AppWindowState {
     /**
      * Current hardware accelerated context of the window.
      */
-    directContext: DirectContext | undefined
+    readonly directContext: DirectContext | undefined
     /**
      * Current native window pointer.
      */
-    nativeWindow: pointer | undefined
+    readonly nativeWindow: pointer | undefined
     /**
      * Native redrawer peer pointer (RedrawerPeerBase*).
      */

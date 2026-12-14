@@ -219,6 +219,9 @@ module Diagnostic
         normalization_error
       end
       diagnostics.each do |diagnostic|
+        if diagnostic.name.start_with?('LINT_') && !diagnostic.respond_to?(:suppression_name)
+          configuration_error("Missing suppression name for '#{diagnostic.name}'")
+        end
         if diagnostic.respond_to?(:suppression_name)
           name = diagnostic.suppression_name
           unless diagnostic_type.to_s == 'warning' && name.is_a?(String) && name.match?(/\A[a-z]+(?:-[a-z]+)*\z/)

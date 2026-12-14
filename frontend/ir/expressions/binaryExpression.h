@@ -110,6 +110,13 @@ public:
                operator_ == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
     }
 
+    [[nodiscard]] bool IsOrderedComparison() const noexcept
+    {
+        using lexer::TokenType;
+        return operator_ == TokenType::PUNCTUATOR_LESS_THAN || operator_ == TokenType::PUNCTUATOR_LESS_THAN_EQUAL ||
+               operator_ == TokenType::PUNCTUATOR_GREATER_THAN || operator_ == TokenType::PUNCTUATOR_GREATER_THAN_EQUAL;
+    }
+
     [[nodiscard]] bool IsArithmetic() const noexcept
     {
         return operator_ == lexer::TokenType::PUNCTUATOR_PLUS || operator_ == lexer::TokenType::PUNCTUATOR_MINUS ||

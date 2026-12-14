@@ -5606,7 +5606,12 @@
     }
   }
 }
+[MathPartialSums.ets:42:12] Warning W696598: Implicit conversion to 'double' can lose precision. Use an explicit conversion if rounding is intended.
 [MathPartialSums.ets:43:17] Warning W696598: Implicit conversion to 'double' can lose precision. Use an explicit conversion if rounding is intended.
+[MathPartialSums.ets:44:16] Warning W696598: Implicit conversion to 'double' can lose precision. Use an explicit conversion if rounding is intended.
+[MathPartialSums.ets:45:16] Warning W696598: Implicit conversion to 'double' can lose precision. Use an explicit conversion if rounding is intended.
+[MathPartialSums.ets:48:30] Warning W696598: Implicit conversion to 'double' can lose precision. Use an explicit conversion if rounding is intended.
+[MathPartialSums.ets:49:19] Warning W696598: Implicit conversion to 'double' can lose precision. Use an explicit conversion if rounding is intended.
 [MathPartialSums.ets:50:20] Warning W696598: Implicit conversion to 'double' can lose precision. Use an explicit conversion if rounding is intended.
 [MathPartialSums.ets:53:19] Warning W696598: Implicit conversion to 'double' can lose precision. Use an explicit conversion if rounding is intended.
 [MathPartialSums.ets:55:19] Warning W696598: Implicit conversion to 'double' can lose precision. Use an explicit conversion if rounding is intended.
