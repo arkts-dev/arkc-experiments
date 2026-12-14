@@ -20,18 +20,16 @@ interface I {
 }
 
 interface J extends I {
-    fooString(a: string): string
-    overload foo{ foo, fooString }
+    foo(a: string): string
 }
 
 class C implements I {
     foo(a: number) {
         return "invoke2"
     }
-    fooString(a: string) {
+    foo(a: string) {
         return "invoke3"
     }
-    overload foo{ foo, fooString }
 }
 
 function foo(param: J) {

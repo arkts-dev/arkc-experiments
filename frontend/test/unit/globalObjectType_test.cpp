@@ -3272,26 +3272,24 @@ TEST_F(GlobalObjectTypeTest, HierarchyConstructionDoesNotSnapshotUnfinishedAnces
     EXPECT_FALSE(checker->Relation()->IsSubtypeOf(root, leaf));
 }
 
-TEST_F(GlobalObjectTypeTest, SyntheticOverloadGroupRetainsItsExplicitDeclaration)
+TEST_F(GlobalObjectTypeTest, SyntheticMethodGroupRetainsDeclaredSignatureOrder)
 {
     InitializeChecker("_.ets", R"(
-        class OwnOverload {
-            readInt(value: int): int { return value; }
-            readString(value: string): string { return value; }
-            overload read { readInt, readString }
+        class Reader {
+            read(value: int): int { return value; }
+            read(value: string): string { return value; }
         }
     )");
     auto *checker = Checker();
-    auto *owner = FindClassType(checker->Binder(), "OwnOverload")->AsObjectType();
-    auto *declaration = owner->GetOwnProperty<checker::PropertyType::INSTANCE_DECL>(checker, "read");
-    ASSERT_NE(declaration, nullptr);
-    auto *group = owner->CreateSyntheticVarFromEverySignature(checker, "read",
-                                                              checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD);
+    auto *owner = FindClassType(checker->Binder(), "Reader")->AsObjectType();
+    auto *declared = owner->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(checker, "read");
+    ASSERT_NE(declared, nullptr);
+    auto *group = owner->GetProperty(checker, "read", checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD);
     ASSERT_NE(group, nullptr);
-    EXPECT_EQ(group->Declaration(), declaration->Declaration());
-    EXPECT_TRUE(group->HasFlag(varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::OVERLOAD));
-    ASSERT_TRUE(group->TsType()->IsMethodType());
-    EXPECT_EQ(group->TsType()->AsMethodType()->CallSignatures().size(), 2U);
+    EXPECT_TRUE(group->HasFlag(varbinder::VariableFlags::SYNTHETIC));
+    const auto &signatures = group->TsType()->AsMethodType()->CallSignatures();
+    ASSERT_EQ(signatures.size(), 2U);
+    EXPECT_EQ(signatures, declared->TsType()->AsMethodType()->CallSignatures());
 }
 
 // These adapter symbols retain the SDK wire encoding, not core enum bits.

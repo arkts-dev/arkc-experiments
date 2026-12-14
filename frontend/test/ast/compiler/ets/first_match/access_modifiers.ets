@@ -14,11 +14,11 @@
  */
 
 class Base {
-    private fooPrivate(x: string) {}
-    protected fooProtected(x: number) {}
-    public fooPublic(x: boolean) {}
+    private foo(x: string) {}
+    protected foo(x: number) {}
+    public foo(x: boolean) {}
 
-    overload foo{ fooPrivate, fooProtected, fooPublic }
+
 
     bar(){
         this.foo("abc");
@@ -42,10 +42,12 @@ function main() {
     a.foo(true);
 }
 
-
-/* @@@ label Error Semantic error ESE0139: Signature fooPrivate(x: String): undefined is not visible here. */
 /* @@@ label Error Semantic error ESE0127: No matching call signature for foo("abc") */
-/* @@@ label2 Error Semantic error ESE0139: Signature fooPrivate(x: String): undefined is not visible here. */
+/* @@@ label Error Semantic error ESE0139: Signature foo(x: String): undefined is not visible here. */
+/* @@@ label1 Error Semantic error ESE0046: Type '"abc"' is not compatible with type 'Boolean' at index 1 */
 /* @@@ label2 Error Semantic error ESE0127: No matching call signature for foo("abc") */
-/* @@@ label3 Error Semantic error ESE0139: Signature fooProtected(x: Double): undefined is not visible here. */
+/* @@@ label2 Error Semantic error ESE0139: Signature foo(x: String): undefined is not visible here. */
+/* @@? 40:26 Error Semantic error ESE0046: Type '"abc"' is not compatible with type 'Boolean' at index 1 */
 /* @@@ label3 Error Semantic error ESE0127: No matching call signature for foo(Int) */
+/* @@@ label3 Error Semantic error ESE0139: Signature foo(x: Double): undefined is not visible here. */
+/* @@? 41:26 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'Boolean' at index 1 */

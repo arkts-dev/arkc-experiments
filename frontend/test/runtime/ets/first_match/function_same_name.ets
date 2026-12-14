@@ -15,13 +15,11 @@
 
 namespace NS {
     export function foo(a: number): string { return "namespace.invoke1" }
-    export function foo2(a: string): string { return "namespace.invoke2" }
-    export overload foo{ foo, foo2 }
+    export function foo(a: string): string { return "namespace.invoke2" }
 }
 
 function foo(a: number) { return "invoke1" }
-function foo2(a: string) { return "invoke2" }
-overload foo{ foo, foo2 }
+function foo(a: string) { return "invoke2" }
 
 function main() {
     arktest.assertEQ(foo(123), "invoke1")

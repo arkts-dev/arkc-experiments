@@ -16,19 +16,16 @@
 class Test1{
     constructor(a?:number,b?:number){}
     constructor con1(){}
-    overload constructor{con1}
 }
 
 class Test2{
     constructor(a:number,b:number){}
     constructor con1(){}
-    overload constructor{con1}
 }
 
 class Test3{
     constructor(a:number,...args:[string,number]){}
     constructor con1(){}
-    overload constructor{con1}
 }
 
 class Test4{
@@ -36,16 +33,13 @@ class Test4{
     constructor(a:string){}
     constructor con1(){}
     /* @@ label */constructor con1(){}
-    overload constructor{con1}
 }
 
 class Test5{
     constructor(a:number,...args:[string,number]){}
     constructor(a:string){}
     constructor con1(){}
-    overload constructor{con1}
 }
 
-
 /* @@@ label Error Semantic error ESE0130: Function con1 is already declared. */
-/* @@? 38:31 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => undefined' will never be selected for a call, as the preceding entity with the signature '() => undefined' prevails. */
+/* @@? 35:31 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => undefined' will never be selected for a call, as the preceding entity with the signature '() => undefined' prevails. */

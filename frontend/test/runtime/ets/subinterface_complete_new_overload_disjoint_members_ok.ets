@@ -22,35 +22,32 @@ desc: >-
 ---*/
 
 interface I1 {
-    f1(x: int): string
-    f2(x: boolean): string
-    overload foo { f1, f2 }
+    foo(x: int): string
+    foo(x: boolean): string
 }
 
 interface I2 {
-    f3(x: number): string
-    f4(x: string): string
-    overload foo { f3, f4 }
+    foo(x: number): string
+    foo(x: string): string
 }
 
 interface I3 extends I1, I2 {
-    overload foo { f4, f1, f3, f2 }
 }
 
 class A implements I3 {
-    f1(x: int): string {
+    foo(x: int): string {
         return "f1"
     }
 
-    f2(x: boolean): string {
+    foo(x: boolean): string {
         return "f2"
     }
 
-    f3(x: number): string {
+    foo(x: number): string {
         return "f3"
     }
 
-    f4(x: string): string {
+    foo(x: string): string {
         return "f4"
     }
 }

@@ -16,7 +16,6 @@
 interface PartialBase {
     m1(p: short): string;
     m2<T>(p: T): string;
-    overload foo { m1, m2 }
 }
 
 interface PartialDerived extends PartialBase {
@@ -29,6 +28,5 @@ function main(): void {
     }
 
     arktest.assertEQ(obj.m1(1 as short), "custom")
-    arktest.assertEQ(obj.foo(1 as short), "custom")
-    arktest.assertEQ(obj.foo(1 as int), "GEN")
+    arktest.assertEQ(obj.m2(1 as int), "GEN")
 }

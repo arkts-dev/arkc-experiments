@@ -13,22 +13,19 @@
  * limitations under the License.
  */
 
-function f1(a: string) {
+function foo1(a: string) {
     return 1;
 }
-function f2<T extends string>(a: T) {
+function foo1<T>(a: T) {
     return 2;
 }
 
-function f3(a: number) {
+function foo2(a: number) {
     return 3;
 }
-function f4<T extends number>(a: T) {
+function foo2<T>(a: T) {
     return 4;
 }
-
-overload foo1{ f1, f2 }
-overload foo2{ f3, f4 }
 
 function main(): void {
     arktest.assertEQ(foo1("aa"), 1)

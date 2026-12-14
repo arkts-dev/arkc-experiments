@@ -266,8 +266,6 @@ private:
     void DeclareClassMethod(ir::MethodDefinition *method);
     void MaybeAddOverload(ir::MethodDefinition *method, ir::Identifier *methodName, varbinder::Variable *found,
                           varbinder::ClassScope *clsScope, varbinder::LocalScope *targetScope);
-    void DeclareClassOverload(ir::OverloadDeclaration *overloaddecl);
-    varbinder::LocalScope *OverloadTargetScope(ir::OverloadDeclaration *overloaddecl, varbinder::ClassScope *clsScope);
 
     void VisitClassStaticBlock(ir::ClassStaticBlock *staticBlock) override;
     void VisitBlockExpression(ir::BlockExpression *blockExpr) override;
@@ -278,7 +276,6 @@ private:
     void VisitParameterExpression(ir::ParameterExpression *paramExpr) override;
     void VisitResolvedImportDeclaration(ir::ResolvedImportDeclaration *importDecl) override;
     void VisitTSEnumMember(ir::TSEnumMember *enumMember) override;
-    void VisitOverloadDeclaration(ir::OverloadDeclaration *overload) override;
     void VisitMethodDefinition(ir::MethodDefinition *method) override;
     void VisitFunctionType(ir::FunctionType *funcType) override;
     void VisitNewClassInstanceExpression(ir::NewClassInstanceExpression *newClassExpr) override;

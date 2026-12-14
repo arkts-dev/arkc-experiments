@@ -14,15 +14,14 @@
  */
 
 namespace NS {
-    export function foo1(a: number): string {
+    export function overloadfoo(a: number): string {
         return "invoke1";
     }
 
-    export function foo2(a: string): string {
+    export function overloadfoo(a: string): string {
         return "invoke2";
     }
 
-    export overload overloadfoo{ foo1, foo2 }
 }
 
 function main() {

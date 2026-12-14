@@ -14,13 +14,15 @@
  */
 
 class A{
-    overload constructor {foo, bar};
     constructor foo(a:string, b?:string){}
     constructor bar(a:number, b?:number){}
 }
 
 function main(){
+    new A("text");
+    new A(1);
     new A()
 }
 
-/* @@? 23:5 Error Semantic error ESE0127: No matching construct signature for overload_for_named_constructor.A() */
+/* @@? 24:5 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
+/* @@? 24:5 Error Semantic error ESE0127: No matching construct signature for overload_for_named_constructor.A() */

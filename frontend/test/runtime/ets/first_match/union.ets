@@ -21,17 +21,17 @@ class B {
 }
 
 class Test {
-    foo1(a: string): string {
+    foo(a: string): string {
         return "invoke1";
     }
-    foo2(a: A | number): string {
+    foo(a: A | number): string {
         return "invoke2";
     }
-    foo3(a: A | B | string | number): string {
+    foo(a: A | B | string | number): string {
         return "invoke3";
     }
 
-    overload foo{ foo1, foo2, foo3 }
+
 }
 
 function main() {

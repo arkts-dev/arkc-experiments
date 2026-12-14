@@ -267,23 +267,6 @@ public:
     void ForEachAllNonOwnProperties(Checker *checker, const PropertyTraverser &cb) const;
     std::vector<varbinder::LocalVariable *> Methods(Checker *checker) const;
     std::vector<varbinder::LocalVariable *> Fields(Checker *checker) const;
-    std::vector<varbinder::LocalVariable *> Overloads(Checker *checker) const;
-    varbinder::LocalVariable *CreateSyntheticVarFromEverySignature(Checker *checker, const util::StringView &name,
-                                                                   PropertySearchFlags flags) const;
-    varbinder::LocalVariable *CollectSignaturesForSyntheticType(Checker *checker, std::vector<Signature const *> &signatures,
-                                                                const util::StringView &name,
-                                                                PropertySearchFlags flags) const;
-    void AddSignatureFromFunction(std::vector<Signature const *> &signatures, PropertySearchFlags flags, Checker *checker,
-                                  varbinder::LocalVariable *found) const;
-    void AddSignatureFromOverload(Checker *checker, std::vector<Signature const *> &signatures, PropertySearchFlags flags,
-                                  varbinder::LocalVariable *found) const;
-    void CollectSignaturesFromOverloadDeclaration(Checker *checker, std::vector<Signature const *> &signatures, PropertySearchFlags flags,
-                                                  varbinder::LocalVariable *overloadVar, bool skipSameNameItem) const;
-    void CollectInheritedOverloadSignatures(Checker *checker, std::vector<Signature const *> &signatures, const util::StringView &name,
-                                            PropertySearchFlags flags,
-                                            const std::vector<varbinder::LocalVariable *> &overloadVars) const;
-    void AddSignatureFromConstructor(Checker *checker, std::vector<Signature const *> &signatures,
-                                     varbinder::LocalVariable *found) const;
     void IterateProperties(Checker *checker, const PropertyTraverser &cb) const;
     bool IsBoxedPrimitive() const;
     ObjectType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
@@ -312,6 +295,14 @@ private:
     friend class TypeRelation;
     friend void ResolveMembers(Checker *checker, ObjectType const *object);
 
+    varbinder::LocalVariable *CreateSyntheticVarFromEverySignature(Checker *checker, const util::StringView &name,
+                                                                   PropertySearchFlags flags) const;
+    void CollectSignaturesForSyntheticType(Checker *checker, std::vector<Signature const *> &signatures,
+                                                                const util::StringView &name,
+                                                                PropertySearchFlags flags) const;
+    void AddSignatureFromFunction(std::vector<Signature const *> &signatures, PropertySearchFlags flags, Checker *checker,
+                                  varbinder::LocalVariable *found) const;
+
     const PropertyMap &Properties(Checker *checker, PropertyType kind) const;
 
     void EnsureInterfacesInitialized() const
@@ -336,15 +327,9 @@ private:
     }
 
     varbinder::LocalVariable *SearchFieldsDecls(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
-    void CollectInheritedOverloadDecls(Checker *checker, std::vector<varbinder::LocalVariable *> &overloadVars, util::StringView name,
-                                       PropertySearchFlags flags) const;
     varbinder::LocalVariable *SearchInterfacesProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
     varbinder::LocalVariable *SearchMethods(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
     varbinder::LocalVariable *SearchOwnMethod(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
-    void CollectPrecedingMethodsBeforeOverloadDecl(Checker *checker, std::vector<Signature const *> &signatures, util::StringView name,
-                                                   PropertySearchFlags methodFlags,
-                                                   PropertySearchFlags declFlags) const;
-
     ObjectType *ApplyTypeArguments(TypeRelation *relation, std::vector<Type *> &&arguments,
                                    Substitution const &substitution, bool readonlyArray);
     void InitializeApplication(TypeRelation *const relation, ObjectType *const copiedType,

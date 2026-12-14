@@ -21,31 +21,29 @@ final class C extends A implements I { }
 final class D extends A { }
 final class F extends B { }
 
-function foo6(p: Object): int {
-    return 1;
-}
-
-function foo5(p: A): int {
-    return 2;
-}
-
-function foo4(p: B): int {
-    return 3;
-}
-
-function foo3(p: C): int {
-    return 4;
-}
-
-function foo2(p: D): int {
-    return 5;
-}
-
-function foo1(p: F): int {
+function foo(p: F): int {
     return 6;
 }
 
-overload foo{ foo1, foo2, foo3, foo4, foo5, foo6 }
+function foo(p: D): int {
+    return 5;
+}
+
+function foo(p: C): int {
+    return 4;
+}
+
+function foo(p: B): int {
+    return 3;
+}
+
+function foo(p: A): int {
+    return 2;
+}
+
+function foo(p: Object): int {
+    return 1;
+}
 
 function getTrue(): boolean {
     return true

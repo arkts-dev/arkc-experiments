@@ -14,13 +14,12 @@
  */
 
 class A {
-    static async getData1() {
+    static async getData() {
         return "I'm a static method1 with name 'getData'";
     }
-    static async getData2(s: string) {
+    static async getData(s: string) {
         return s;
     }
-    static async overload getData{ getData1, getData2 }
 }
 
 async function main(): Promise<void> {

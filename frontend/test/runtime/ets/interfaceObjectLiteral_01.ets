@@ -20,23 +20,22 @@ interface I {
     return "Hey, ";
   };
 
-  print_name1 (name: int): string { return "test"; };
+  print_name (name: int): string { return "test"; };
 
-  print_name2(name: string): string
+  print_name(name: string): string
   {
     return (name + ", I'm 'I'.");
   }
 
-  print_name (name: string): int { return 0;} ;
+  print_number (name: string): int { return 0;} ;
 
-  overload print_name { print_name2, print_name1, print_name }
 }
 
 let s = " Do you know me?";
 
 let p: I = {
   q: s,
-  print_name2 (name: string): string {
+  print_name (name: string): string {
     return (this.bar() + name + c'!' + this.q);
   }
 };
@@ -57,7 +56,7 @@ function main() {
   let c = new C();
 
   let p: I = {
-    print_name2 (name: string): string {
+    print_name (name: string): string {
       return (x + name + this.q);
     },
     q: "..."
@@ -69,7 +68,7 @@ function main() {
   arktest.assertEQ(p.print_name("Bob"), "Good bye, Bob...");
 
   p = {
-    print_name2 (name: string): string {
+    print_name (name: string): string {
       return (c.a + name + c'!');
     }
   };

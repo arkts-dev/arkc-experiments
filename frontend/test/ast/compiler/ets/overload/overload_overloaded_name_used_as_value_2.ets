@@ -13,11 +13,9 @@
  * limitations under the License.
  */
 
-function foo1() {}
-function foo2() {}
-overload foo{foo1, foo2}
+function foo(value: int) {}
+function foo(value: string) {}
+
 let OL = /* @@ label */foo;
 
-
 /* @@@ label Error Semantic error ESE0307: Overloaded method is used as value */
-/* @@? 18:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => undefined' will never be selected for a call, as the preceding entity with the signature '() => undefined' prevails. */

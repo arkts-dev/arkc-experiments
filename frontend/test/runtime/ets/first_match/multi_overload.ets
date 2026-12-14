@@ -23,20 +23,16 @@ class D extends C {
     fooNumber(a: number): string {
         return "invoke2";
     }
-    fooString(a: string): string {
+    foo(a: string): string {
         return "invoke3"
     }
-    overload foo1{ foo, fooString };
-    overload foo2{ fooNumber, fooString };
-    overload foo3{ foo, fooString };
 }
 
 function main() {
     let test = new D();
-    arktest.assertEQ(test.foo1(123), "invoke1")
-    arktest.assertEQ(test.foo1("abc"), "invoke3")
-    arktest.assertEQ(test.foo2(123), "invoke2")
-    arktest.assertEQ(test.foo2("abc"), "invoke3")
-    arktest.assertEQ(test.foo3(123), "invoke1")
-    arktest.assertEQ(test.foo3("123"), "invoke3")
+    arktest.assertEQ(test.foo(123), "invoke1")
+    arktest.assertEQ(test.foo("abc"), "invoke3")
+    arktest.assertEQ(test.fooNumber(123), "invoke2")
+    arktest.assertEQ(test.foo(123), "invoke1")
+    arktest.assertEQ(test.foo("123"), "invoke3")
 }

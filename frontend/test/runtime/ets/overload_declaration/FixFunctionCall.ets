@@ -15,11 +15,11 @@
 
 export type AsyncCallback<T> = (err: T, data: T) => void;
 
-function getBundleInfo1(userId?: number): void { }
-function getBundleInfo2(callback: AsyncCallback<number>): void {
+function getBundleInfo(userId?: number): void { }
+function getBundleInfo(callback: AsyncCallback<number>): void {
     callback(666, 66);
 }
-overload getBundleInfo{ getBundleInfo1, getBundleInfo2 }
+
 
 getBundleInfo((err, data) => {
     arktest.assertEQ(err, 666);

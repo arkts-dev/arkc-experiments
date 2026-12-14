@@ -13,15 +13,12 @@
  * limitations under the License.
  */
 
-
 class B extends A {
-    fooB() {
+    foo() {
     }
-    overload foo{fooB, fooA}
+
 }
 
 class A{
-    fooA() {}
+    foo() {}
 }
-
-/* @@? 20:14 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => undefined' will never be selected for a call, as the preceding entity with the signature '() => undefined' prevails. */

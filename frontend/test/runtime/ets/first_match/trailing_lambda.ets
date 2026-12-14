@@ -17,24 +17,24 @@ class A { }
 class B { }
 
 class Test {
-    foo1(a: A, lambda1: () => void): string {
+    foo(a: A, lambda1: () => void): string {
         lambda1()
         return "invoke1";
     }
-    foo2(a: A, b: B, lambda1: (a: number) => void): string {
+    foo(a: A, b: B, lambda1: (a: number) => void): string {
         lambda1(1)
         return "invoke2";
     }
-    foo3(a: A, b: B, lambda1: () => void): string {
+    foo(a: A, b: B, lambda1: () => void): string {
         lambda1()
         return "invoke3";
     }
-    foo4(a: B, b: A, lambda1: () => void): string {
+    foo(a: B, b: A, lambda1: () => void): string {
         lambda1()
         return "invoke4";
     }
-    
-    overload foo{ foo1, foo2, foo3, foo4 }
+
+
 }
 
 function main() {

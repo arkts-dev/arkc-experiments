@@ -13,21 +13,19 @@
  * limitations under the License.
  */
 
-function f1(a: number, ...args: number[]) {}
-function f2(a: number, b: number) {}
-function f3(a: number, b: number, c: number) {}
-function f4(a: number, b: number, c: number, d: number) {}
+function choose1(a: number, ...args: number[]) {}
+function choose1(a: number, b: number) {}
 
-function g1(a: number, ...args: string[]) {}
-function g2(a: number, b: string) {}
+function choose2(a: number, ...args: number[]) {}
+function choose2(a: number, b: number, c: number) {}
 
-overload foo1{ f1, f2 }
-overload foo2{ f1, f3 }
-overload foo3{ f1, f4 }
-overload foo4{ g1, g2 }
+function choose3(a: number, ...args: number[]) {}
+function choose3(a: number, b: number, c: number, d: number) {}
 
+function choose4(a: number, ...args: string[]) {}
+function choose4(a: number, b: string) {}
 
-/* @@? 24:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: Double) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double, ...args: Array<Double>) => undefined' prevails. */
-/* @@? 25:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: Double, c: Double) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double, ...args: Array<Double>) => undefined' prevails. */
-/* @@? 26:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: Double, c: Double, d: Double) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double, ...args: Array<Double>) => undefined' prevails. */
-/* @@? 27:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: String) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double, ...args: Array<String>) => undefined' prevails. */
+/* @@? 17:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: Double) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double, ...args: Array<Double>) => undefined' prevails. */
+/* @@? 20:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: Double, c: Double) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double, ...args: Array<Double>) => undefined' prevails. */
+/* @@? 23:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: Double, c: Double, d: Double) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double, ...args: Array<Double>) => undefined' prevails. */
+/* @@? 26:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: String) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double, ...args: Array<String>) => undefined' prevails. */

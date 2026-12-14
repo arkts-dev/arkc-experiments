@@ -20,20 +20,19 @@ desc: >-
 ---*/
 
 interface I1 {
-    fooInt(x: int): string
-    fooString(x: string): string
-    overload foo { fooInt, fooString }
+    foo(x: int): string
+    foo(x: string): string
 }
 
 interface I2 extends I1 {
 }
 
 class A implements I2 {
-    fooInt(x: int): string {
+    foo(x: int): string {
         return "int"
     }
 
-    fooString(x: string): string {
+    foo(x: string): string {
         return "string"
     }
 }

@@ -14,23 +14,23 @@
  */
 
 class A {
-    catch1<U = never>(onRejected: () => U | PromiseLike<U>): string {
+    catch<U = never>(onRejected: () => U | PromiseLike<U>): string {
         onRejected()
         return "first catch is matched"
     }
-    catch2<U = never>(onRejected: (error: Error) => U | PromiseLike<U>): string {
+    catch<U = never>(onRejected: (error: Error) => U | PromiseLike<U>): string {
         onRejected(new Error())
         return "second catch is matched"
     }
-    catch3<U = never>(onRejected: (a: Error, b: Error) => U | PromiseLike<U>): string {
+    catch<U = never>(onRejected: (a: Error, b: Error) => U | PromiseLike<U>): string {
         onRejected(new Error(), new Error())
         return "third catch is matched"
     }
-    catch4<U = never>(onRejected: (a: Error, b: Error, c: Error) => U | PromiseLike<U>): string {
+    catch<U = never>(onRejected: (a: Error, b: Error, c: Error) => U | PromiseLike<U>): string {
         onRejected(new Error(), new Error(), new Error())
         return "fourth catch is matched"
     }
-    overload catch{ catch1, catch2, catch3, catch4 }
+
 }
 
 function main() {

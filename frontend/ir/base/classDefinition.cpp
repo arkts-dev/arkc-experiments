@@ -347,7 +347,7 @@ void ClassDefinition::DumpGlobalClass(ir::SrcDumper *dumper) const
         }
     }
     for (auto elem : Body()) {
-        if (elem->IsMethodDefinition() || elem->IsOverloadDeclaration()) {
+        if (elem->IsMethodDefinition()) {
             elem->Dump(dumper);
             dumper->Endl();
         }

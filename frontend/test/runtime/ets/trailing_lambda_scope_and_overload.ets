@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-function integer(callback: () => int): int { return callback(); }
-function text(callback: () => string): int { return callback().length; }
-overload choose { integer, text }
+function choose(callback: (ignored: int) => int): int { return callback(0); }
+function choose(callback: () => string): int { return callback().length; }
 
 function ping(): void {}
 function read(): int {

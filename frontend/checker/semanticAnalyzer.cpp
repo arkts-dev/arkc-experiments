@@ -63,7 +63,6 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/base/overloadDeclaration.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
@@ -882,8 +881,7 @@ static bool EarlierOverloadCovers(Checker *checker, Signature const *earlier, Si
     return true;
 }
 
-static void CheckOverloadOrder(Checker *checker, Type const *type,
-                               std::optional<lexer::SourcePosition> position = std::nullopt)
+static void CheckOverloadOrder(Checker *checker, Type const *type)
 {
     if (type == nullptr || !type->IsMethodType()) {
         return;
@@ -896,7 +894,7 @@ static void CheckOverloadOrder(Checker *checker, Type const *type,
         if (earlier != later) {
             checker->LogError(diagnostic::OVERLOAD_UNREACHABLE_WARNING,
                               {TypePrinter::ToString(*later), TypePrinter::ToString(*earlier)},
-                              position.has_value() ? *position : (*later)->Function()->Id()->Start());
+                              (*later)->Function()->Id()->Start());
         }
     }
 }
@@ -995,120 +993,6 @@ static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node)
         checker->LogError(diagnostic::STATIC_METHOD_INVALID_MODIFIER, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
     }
-}
-
-static void CheckDuplicationInOverloadDeclaration(Checker *const checker, ir::OverloadDeclaration *const node)
-{
-    auto overloadedNameSet = ArenaSet<std::string>(checker->Allocator()->Adapter());
-    for (ir::Expression *const overloadedName : node->OverloadedList()) {
-        bool isQualifiedName = true;
-        std::function<std::string(ir::Expression *const)> getFullOverloadedName =
-            [&isQualifiedName, &getFullOverloadedName](ir::Expression *const expr) -> std::string {
-            if (!isQualifiedName) {
-                return "";
-            }
-            if (expr->IsIdentifier()) {
-                return expr->AsIdentifier()->Name().Mutf8();
-            }
-            if (expr->IsMemberExpression()) {
-                return getFullOverloadedName(expr->AsMemberExpression()->Object()) + "." +
-                       getFullOverloadedName(expr->AsMemberExpression()->Property());
-            }
-            isQualifiedName = false;
-            return "";
-        };
-        std::string fullOverloadedName = getFullOverloadedName(overloadedName);
-        if (!isQualifiedName) {
-            continue;
-        }
-        if (overloadedNameSet.find(fullOverloadedName) != overloadedNameSet.end()) {
-            checker->LogError(diagnostic::DUPLICATE_OVERLOADED_NAME, overloadedName->Start());
-            continue;
-        }
-        overloadedNameSet.insert(fullOverloadedName);
-    }
-}
-
-static void CheckOverloadSameNameMethod(Checker *const checker, ir::OverloadDeclaration *const overloadDecl)
-{
-    Type *objectType;
-    if (overloadDecl->Parent()->IsClassDefinition()) {
-        auto *declaration = overloadDecl->Parent()->AsClassDefinition();
-        objectType = declaration->TsType() != nullptr ? declaration->TsType()
-                                                     : checker->BuildBasicClassProperties(declaration);
-    } else {
-        auto *declaration = overloadDecl->Parent()->Parent()->AsTSInterfaceDeclaration();
-        objectType = checker->GetTypeOfVariable(declaration->Id()->Variable());
-    }
-    if (!objectType->IsObjectType()) {
-        return;
-    }
-
-    if (!overloadDecl->IsClassMethodOverloadDeclaration() && !overloadDecl->IsFunctionOverloadDeclaration() &&
-        !overloadDecl->IsInterfaceMethodOverloadDeclaration()) {
-        return;
-    }
-
-    PropertySearchFlags searchFlags = PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION |
-                                      (overloadDecl->HasAnyModifier(ir::ModifierFlags::STATIC) || overloadDecl->IsFunctionOverloadDeclaration()
-                                           ? PropertySearchFlags::SEARCH_STATIC_METHOD
-                                           : PropertySearchFlags::SEARCH_INSTANCE_METHOD);
-    if (!overloadDecl->HasAnyModifier(ir::ModifierFlags::STATIC) && overloadDecl->IsClassMethodOverloadDeclaration()) {
-        searchFlags |= PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::SEARCH_IN_BASE;
-    }
-    auto *sameNameMethod = objectType->AsObjectType()->GetProperty(checker, overloadDecl->Id()->Name(), searchFlags);
-    if (sameNameMethod == nullptr) {
-        return;
-    }
-
-    auto *methodOwner = static_cast<checker::ObjectType *>(nullptr);
-    if (sameNameMethod->TsType() != nullptr && sameNameMethod->TsType()->IsMethodType() &&
-        !sameNameMethod->TsType()->AsMethodType()->CallSignatures().empty()) {
-        methodOwner = sameNameMethod->TsType()->AsMethodType()->CallSignatures().front()->Owner();
-        if (sameNameMethod->HasFlag(varbinder::VariableFlags::PRIVATE) && methodOwner != objectType->AsObjectType()) {
-            return;
-        }
-    }
-
-    auto serachName = overloadDecl->Id()->Name().Mutf8();
-    auto hasSameNameMethod =
-        std::find_if(overloadDecl->OverloadedList().begin(), overloadDecl->OverloadedList().end(),
-                     [serachName](ir::Expression *overloadId) {
-                         return overloadId->IsIdentifier() && overloadId->AsIdentifier()->Name().Is(serachName);
-                     });
-    if (hasSameNameMethod == overloadDecl->OverloadedList().end()) {
-        checker->LogError(diagnostic::OVERLOAD_SAME_NAME_METHOD, {serachName}, overloadDecl->Start());
-    }
-}
-
-checker::Type *NodeChecker::Check(ir::OverloadDeclaration *node)
-{
-    Checker *checker = GetChecker();
-    ES2PANDA_ASSERT(node != nullptr);
-    ES2PANDA_ASSERT(node->Key());
-
-    CheckDuplicationInOverloadDeclaration(checker, node);
-    CheckOverloadSameNameMethod(checker, node);
-
-    if (node->IsConstructorOverloadDeclaration()) {
-        ES2PANDA_ASSERT(node->Parent()->IsClassDefinition());
-        checker->CheckConstructorOverloadDeclaration(checker, node);
-    } else if (node->IsFunctionOverloadDeclaration()) {
-        ES2PANDA_ASSERT(
-            node->Parent()->IsClassDefinition() &&
-            (compiler::HasGlobalClassParent(node) || node->Parent()->AsClassDefinition()->IsNamespaceTransformed()));
-        checker->CheckFunctionOverloadDeclaration(checker, node);
-    } else if (node->IsClassMethodOverloadDeclaration()) {
-        ES2PANDA_ASSERT(node->Parent()->IsClassDefinition());
-        checker->CheckClassMethodOverloadDeclaration(checker, node);
-    } else if (node->IsInterfaceMethodOverloadDeclaration()) {
-        ES2PANDA_ASSERT(node->Parent()->Parent()->IsTSInterfaceDeclaration());
-        checker->CheckInterfaceMethodOverloadDeclaration(checker, node);
-    }
-
-    auto *type = checker->CreateSyntheticTypeFromOverload(node->Id()->Variable());
-    CheckOverloadOrder(checker, type, node->Id()->Start());
-    return type;
 }
 
 checker::Type *NodeChecker::Check([[maybe_unused]] ir::Property *expr)
@@ -2332,9 +2216,7 @@ static void ValidateNamespaceProperty(Checker *checker, varbinder::Variable *pro
     if (property->TsType() != nullptr && !property->TsType()->IsTypeError()) {
         if (property->TsType()->IsMethodType()) {
             auto funcType = property->TsType()->AsMethodType();
-            property = !property->HasFlag(varbinder::VariableFlags::OVERLOAD)
-                           ? funcType->CallSignatures()[0]->OwnerVar()
-                           : property;
+            property = funcType->CallSignatures().front()->OwnerVar();
             ES2PANDA_ASSERT(property != nullptr);
         } else if (auto *parent = ident->Parent();
                    parent->IsMemberExpression() && parent->AsMemberExpression()->Object()->IsSuperExpression()) {
@@ -2581,7 +2463,7 @@ static Signature const *ResolveExtensionAccessor(Checker *checker, ir::MemberExp
     // range excludes the RHS and would retain errors from rejected candidates.
     InferMatchContext context {checker, util::DiagnosticType::SEMANTIC, use->Range(), reportErrors};
     auto match =
-        checker->MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use, CallMode::NORMAL);
+        checker->MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use);
     return match && context.ValidMatchStatus() ? match->applied : nullptr;
 }
 
@@ -3893,26 +3775,6 @@ static void CheckCallee(Checker *checker, ir::CallExpression *expr)
     }
 }
 
-static void CheckOverloadCall(Checker *checker, ir::CallExpression *expr)
-{
-    if (!expr->Callee()->IsMemberExpression() || ir::GetExtensionReceiver(expr) != nullptr ||
-        !checker->IsOverloadDeclaration(expr->Callee())) {
-        return;
-    }
-
-    auto *sig = expr->Signature();
-    auto *functionNode = sig->OwnerVar()->Declaration()->Node();
-    ir::AstNode *parent = functionNode->Parent();
-
-    bool isExported = util::Helpers::IsExported(functionNode);
-    if (parent != nullptr && parent->IsClassDefinition() && parent->AsClassDefinition()->IsNamespaceTransformed() &&
-        !parent->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::DECLARE) && !isExported) {
-        checker->LogError(diagnostic::NOT_EXPORTED,
-                          {sig->OwnerVar()->Declaration()->Name(), parent->AsClassDefinition()->Ident()->Name()},
-                          expr->Start());
-    }
-}
-
 checker::Type *NodeChecker::Check(ir::CallExpression *expr)
 {
     Checker *checker = GetChecker();
@@ -3948,7 +3810,6 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     }
 
 
-    CheckOverloadCall(checker, expr);
     if (expr->Callee()->IsMemberExpression() && ir::GetExtensionReceiver(expr) == nullptr &&
         !CheckSuperCall(checker, expr->Callee()->AsMemberExpression()->Object(), expr->Signature(), expr->Start())) {
         expr->SetTsType(checker->GlobalTypeError());
@@ -4124,9 +3985,6 @@ static Type *HandleNonMethodAndCallSite(Checker *checker, ir::Expression *use, T
     parent = expr->Parent();
     if (parent != nullptr) {
         if (parent->IsCallExpression() && parent->AsCallExpression()->Callee() == expr) {
-            return type;
-        }
-        if (parent->IsOverloadDeclaration()) {
             return type;
         }
         if (parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == expr) {
@@ -4366,10 +4224,6 @@ static Type *CheckUnionMember(Checker *checker, ir::MemberExpression *expr, Unio
         }
         if (member->IsMethodType()) {
             auto *method = member->AsMethodType();
-            if (method->Variable()->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
-                checker->LogError(diagnostic::OVERLOADED_UNION_CALL, {}, expr->Start());
-                return checker->GlobalTypeError();
-            }
             if (call == nullptr) {
                 checker->LogError(method->CallSignatures().size() > 1U ? diagnostic::OVERLOADED_METHOD_AS_VALUE
                                                                        : diagnostic::UNION_MEMBER_METHOD_REFERENCE,
@@ -4591,8 +4445,7 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
             arguments.emplace_back(assignment->Right());
         }
         auto *source = assignment != nullptr ? static_cast<ir::Expression *>(assignment) : expr;
-        return checker->MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, source,
-                                             CallMode::NORMAL, "indexing");
+        return checker->MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, source, "indexing");
     }();
     if (!match.has_value()) {
         checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, expr->Property()->Start());

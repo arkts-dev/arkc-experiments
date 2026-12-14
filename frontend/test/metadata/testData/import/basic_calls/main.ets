@@ -21,4 +21,5 @@ export class MyClass2 {
 }
 
 let a = new MyClass2()
-let b = (new MyClass()).foo()
+let b: int = (new MyClass()).foo()
+let c: string = (new MyClass()).foo("value")

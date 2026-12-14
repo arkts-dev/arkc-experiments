@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-function integer(f: (n: int) => int): int { return f(0); }
-function text(f: (s: string) => string): string { return f(""); }
-overload choose { integer, text }
+function choose(f: (n: int) => int): int { return f(0); }
+function choose(f: (s: string, n: int) => string): string { return f("", 0); }
 
 function demonstrate(flag: boolean): void {
     /* @@ call */choose(flag ? (x) => x : (x) => x, true);
@@ -38,6 +37,7 @@ function extensionArity(flag: boolean): void {
     /* @@ extension */new Receiver().visit(flag ? (x) => x : (x) => x, true);
 }
 
+/* @@@ call Error Semantic error ESE0124: Expected 1 arguments, got 2. */
 /* @@@ call Error Semantic error ESE0127: No matching call signature for choose(..., true) */
 /* @@@ construct Error Semantic error ESE0124: Expected 2 arguments, got 1. */
 /* @@@ construct Error Semantic error ESE0127: No matching construct signature for call_arity_diagnostics.Item(10) */

@@ -14,18 +14,16 @@
  */
 
 class A {
-    static overload $_invoke{ $_invoke1, $_invoke2 }
-    static $_invoke1(a: number) {
+    static $_invoke(a: number) {
         return "invoke1"
     }
-    static $_invoke2(a: string) {
+    static $_invoke(a: string) {
         return "invoke2"
     }
 }
 
 class B extends A {
-    static overload $_invoke { $_invoke1, $_invoke2, $_invoke3 }
-    static $_invoke3(a: boolean): string { return "invoke3"; }
+    static $_invoke(a: boolean): string { return "invoke3"; }
 }
 
 function main(): void {

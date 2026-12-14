@@ -16,14 +16,12 @@
 class Indexed<T> {
     calls: int = 0;
 
-    readSpecific(key: T): int { return 1; }
-    readGeneral(key: Object): int { return 2; }
-    overload $_get { readSpecific, readGeneral }
+    $_get(key: T): int { return 1; }
+    $_get(key: Object): int { return 2; }
 
-    writeSpecific(key: T, value: int): void { this.calls = value; }
-    writeGeneral(key: Object, value: int): void { this.calls = value + 10; }
+    $_set(key: T, value: int): void { this.calls = value; }
+    $_set(key: Object, value: int): void { this.calls = value + 10; }
     writeRest(...values: FixedArray<int>): void { this.calls = values.length; }
-    overload $_set { writeRest, writeSpecific, writeGeneral }
 }
 
 function main(): void {

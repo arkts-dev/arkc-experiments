@@ -18,15 +18,13 @@ interface I {
 }
 
 let res = 0;
-function foo2(f1: number, ...args: (Object | null | undefined)[]) {
-    res = 1;
-}
-
-function foo1(f1: number, i: I, ...args: (Object | null | undefined)[]) {
+function foo(f1: number, i: I, ...args: (Object | null | undefined)[]) {
     res = 2;
 }
 
-overload foo{ foo1, foo2 }
+function foo(f1: number, ...args: (Object | null | undefined)[]) {
+    res = 1;
+}
 
 function main(): void {
     const i: I = { s: "sss" };

@@ -14,38 +14,36 @@
  */
 
 interface Base {
-    overload foo { fooNumber, fooString }
 
-    fooNumber(a: number):string
-    fooString(a: string):string
+    foo(a: number):string
+    foo(a: string):string
 }
 
 class Sub1 implements Base {
-    fooNumber(a: number): string {
+    foo(a: number): string {
         return "invoke1"
     }
-    fooString(a: string): string {
+    foo(a: string): string {
         return "invoke2"
     }
 }
 
 class Sub2 implements Base {
-    fooInt(a: int): string {
+    foo(a: int): string {
         return "invoke1"
     }
-    fooNumber(a: number): string {
+    foo(a: number): string {
         return "invoke2"
     }
-    fooString(a: string): string {
+    foo(a: string): string {
         return "invoke3"
     }
 
-    overload foo{ fooInt, fooNumber, fooString }
 }
 
 function main() {
     let a = new Sub1();
-    arktest.assertEQ(a.fooNumber(1), "invoke1");
+    arktest.assertEQ(a.foo(1), "invoke1");
     arktest.assertEQ(a.foo(1), "invoke1");
     arktest.assertEQ(a.foo("abc"), "invoke2");
 

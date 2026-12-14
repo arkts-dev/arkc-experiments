@@ -14,23 +14,21 @@
  */
 
 class A {
-    static foo1(a: number): string {
+    static foo(a: number): string {
         return "invoke1"
     };
-    static foo2(a: string): string {
+    static foo(a: string): string {
         return "invoke2"
     };
 
-    static overload foo{ foo1, foo2 }
-
-    foo3(a: number): string {
+    foo(a: number): string {
         return "invoke3"
     };
-    foo4(a: string): string {
+    foo(a: string): string {
         return "invoke4"
     };
 
-    overload foo{ foo3, foo4 } 
+
 }
 
 function main() {

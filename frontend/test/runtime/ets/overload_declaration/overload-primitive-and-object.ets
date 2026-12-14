@@ -14,23 +14,19 @@
  */
 
 let res: number = 0;
-function foo1(i: int, j: int): void {
+function foo(i: int, j: int): void {
     res = 19;
 }
-function foo2(i: number, j: Number): void {
+function foo(i: number, j: Number): void {
     res = 21;
 }
 
-overload foo{ foo1, foo2 }
-
-function boo1(x: Number, y: number) {
+function boo(x: Number, y: number) {
     res = 34;
 }
-function boo2(x: number, y: Number) {
+function compareBoxedSecond(x: number, y: Number) {
     res = 47;
 }
-
-overload boo{ boo1, boo2 }
 
 function main(): void {
     let n: Number = new Number();
@@ -38,4 +34,6 @@ function main(): void {
     arktest.assertEQ(res, 21);
     boo(6 as Number, 8);
     arktest.assertEQ(res, 34);
+    compareBoxedSecond(6, 8);
+    arktest.assertEQ(res, 47);
 }

@@ -22,15 +22,15 @@ function main() {
     testFieldAccess2()
 }
 
-function typeOf1(i: Int): int {
+function typeOf(i: Int): int {
     return 1;
 }
 
-function typeOf2(o: Object): int {
+function typeOf(o: Object): int {
     return -1;
 }
 
-overload typeOf{ typeOf1, typeOf2 }
+
 
 function dummy(): Int | null {
     return 5;

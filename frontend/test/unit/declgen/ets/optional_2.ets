@@ -21,8 +21,6 @@ export class C {
     constructor c2(s: string = "7") {
     }
 
-    overload constructor { c1, c2 }
-
     foo1(s: string = "7"): void {
     }
 

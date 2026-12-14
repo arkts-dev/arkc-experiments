@@ -14,27 +14,26 @@
  */
 
 interface I {
-    foo1(lambda: () => void): string 
-    foo2(lambda: (p1: string, p2: number) => void): string 
-    foo3(lambda: (p1: number, p2: string) => void): string 
-    foo4(lambda: (p1: number, p2: string, p3: boolean) => void) :string
+    fooNoArguments(lambda: () => void): string
+    foo(lambda: (p1: string, p2: number) => void): string
+    fooNumberFirst(lambda: (p1: number, p2: string) => void): string
+    fooThree(lambda: (p1: number, p2: string, p3: boolean) => void) :string
 
-    overload foo{ foo1, foo2, foo3, foo4 }
 }
 
 class Test implements I{
-    foo1(lambda: () => void): string {
+    fooNoArguments(lambda: () => void): string {
         return "invoke1";
     }
-    foo2(lambda: (p1: string, p2: number) => void): string {
+    foo(lambda: (p1: string, p2: number) => void): string {
         lambda("invoke2", 123456);
         return "invoke2";
     }
-    foo3(lambda: (p1: number, p2: string) => void): string {
+    fooNumberFirst(lambda: (p1: number, p2: string) => void): string {
         lambda(123456, "invoke3");
         return "invoke3";
     }
-    foo4(lambda: (p1: number, p2: string, p3: boolean) => void):string {
+    fooThree(lambda: (p1: number, p2: string, p3: boolean) => void):string {
         lambda(123, "123", true);
         return "invoke4";
     }
@@ -42,10 +41,10 @@ class Test implements I{
 
 function main() {
     let a: Test = new Test();
-    arktest.assertEQ(a.foo(() => { }), "invoke1");
+    arktest.assertEQ(a.fooNoArguments(() => { }), "invoke1");
     arktest.assertEQ(a.foo((p1: string, p2) => { }), "invoke2");
-    arktest.assertEQ(a.foo((p1: number, p2) => { }), "invoke3");
+    arktest.assertEQ(a.fooNumberFirst((p1: number, p2) => { }), "invoke3");
     arktest.assertEQ(a.foo((p1, p2) => { }), "invoke2");
-    arktest.assertEQ(a.foo((p1: number, p2, p3) => { }), "invoke4");
-    arktest.assertEQ(a.foo((p1, p2, p3) => { }), "invoke4");
+    arktest.assertEQ(a.fooThree((p1: number, p2, p3) => { }), "invoke4");
+    arktest.assertEQ(a.fooThree((p1, p2, p3) => { }), "invoke4");
 }

@@ -14,15 +14,14 @@
  */
 
 class MyArray<T> {
-    public pushArray(...val: T[]): string {
+    public push(val: T): string {
+        return "invoke2";
+    }
+
+    public push(...val: T[]): string {
         return "invoke1";
     }
 
-    public pushOne(val: T): string {
-        return "invoke2";
-    }
-    overload push{ pushOne, pushArray }
-    
     public testThisCall1(val: T){
         return this.push(val);
     }

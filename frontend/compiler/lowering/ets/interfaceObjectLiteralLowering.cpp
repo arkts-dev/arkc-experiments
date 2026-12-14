@@ -349,9 +349,6 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &
                           checker::ObjectType *currentType = nullptr)
 {
     for (auto *it : ifaceBody) {
-        if (it->IsOverloadDeclaration()) {
-            continue;
-        }
 
         ES2PANDA_ASSERT(it->IsMethodDefinition());
         auto *ifaceMethod = it->AsMethodDefinition();

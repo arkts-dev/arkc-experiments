@@ -16,8 +16,8 @@
 
 class A {
     data: string[] = ['a', 'b', 'c'];
-    overload $_iterator{$_iterator1}
-    $_iterator1() {
+
+    $_iterator() {
       return new CIterator(this);
     }
 }

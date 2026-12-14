@@ -89,12 +89,12 @@ TEST_F(ClassBindStaticNativeMethodsTest, method_not_found)
     ASSERT_EQ(env_->c_api->Class_BindStaticNativeMethods(env_, smallBoxCls_, m.data(), m.size()), ANI_NOT_FOUND);
 }
 
-TEST_F(ClassBindStaticNativeMethodsTest, wrong_bind_to_overload)
+TEST_F(ClassBindStaticNativeMethodsTest, overloaded_method_requires_descriptor)
 {
     std::array m = {
         ani_native_function {"overload_fn", nullptr, reinterpret_cast<void *>(NativeMethod)},
     };
-    ASSERT_EQ(env_->c_api->Class_BindStaticNativeMethods(env_, smallBoxCls_, m.data(), m.size()), ANI_NOT_FOUND);
+    ASSERT_EQ(env_->c_api->Class_BindStaticNativeMethods(env_, smallBoxCls_, m.data(), m.size()), ANI_AMBIGUOUS);
 }
 
 TEST_F(ClassBindStaticNativeMethodsTest, wrong_bind_to_not_native_method)
@@ -118,8 +118,8 @@ TEST_F(ClassBindStaticNativeMethodsTest, success)
 TEST_F(ClassBindStaticNativeMethodsTest, success_with_overload_methods)
 {
     std::array m = {
-        ani_native_function {"overload_fn_int", "i:", reinterpret_cast<void *>(NativeMethod)},
-        ani_native_function {"overload_fn_long", "l:", reinterpret_cast<void *>(NativeMethod)},
+        ani_native_function {"overload_fn", "i:", reinterpret_cast<void *>(NativeMethod)},
+        ani_native_function {"overload_fn", "l:", reinterpret_cast<void *>(NativeMethod)},
     };
     ASSERT_EQ(env_->c_api->Class_BindNativeMethods(env_, smallBoxCls_, m.data(), m.size()), ANI_NOT_FOUND);
     ASSERT_EQ(env_->c_api->Class_BindStaticNativeMethods(env_, smallBoxCls_, m.data(), m.size()), ANI_OK);

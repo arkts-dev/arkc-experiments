@@ -4,18 +4,12 @@
 // arkts method bridge owner: 6f7665726c6f61645f312e455453474c4f42414c
 
 
-export function fun1(x: int): string;
-
-export function fun2(x: string): string;
-
-export overload fun{ fun1, fun2 };
+export function fun(x: int): string;
+export function fun(x: string): string;
 
 export class C {
-  foo1(x: int): string;
-
-  foo2(x: string): string;
-
-  public overload foo{ foo1, foo2 };
+  foo(x: int): string;
+  foo(x: string): string;
 
 }
 

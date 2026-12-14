@@ -23,10 +23,9 @@ class D extends C {
     foo(a: number) {
         return "invoke2"
     }
-    fooString(a: string) {
+    foo(a: string) {
         return "invoke3"
     }
-    overload foo{ foo, fooString };
 }
 
 function main() {

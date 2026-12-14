@@ -14,8 +14,8 @@
  */
 
 type B = Object | null;
-function foo2(...b : B[]) { return 1; }
-function foo1(str: String) { return 2; }
-overload foo{ foo1, foo2 }
+function foo(str: String) { return 2; }
+
+function foo(...b : B[]) { return 1; }
 
 arktest.assertEQ(foo(new String()), 2)

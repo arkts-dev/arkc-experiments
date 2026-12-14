@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,13 +13,10 @@
  * limitations under the License.
  */
 
-class B {
-    constructor foo1() {}
-}
+function readNumber(x: int): int { return x; }
+overload read { readNumber }
 
-class C {
-    overload constructor { /* @@label1 */B.foo1 }
-}
-
-
-/* @@@ label1 Error Syntax error ESY0324: The overloaded method name in class/interface method overload declaration must be identifier. */
+/* @@? 17:1 Error Semantic error ESE0143: Unresolved reference overload */
+/* @@? 17:10 Error Syntax error ESY0227: Unexpected token 'read'. */
+/* @@? 17:10 Error Semantic error ESE0143: Unresolved reference read */
+/* @@? 17:15 Error Syntax error ESY0227: Unexpected token '{'. */

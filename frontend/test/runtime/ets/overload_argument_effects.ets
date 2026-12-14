@@ -15,9 +15,9 @@
 
 class Cell { value: int = 4; }
 function done(ignored: Cell | undefined): int { return 1; }
-function fromText(value: string, next: int): int { return 0; }
-function fromInt(value: int, next: int): int { return value + next; }
-overload take { fromText, fromInt }
+function take(value: string, next: int): int { return 0; }
+function take(value: int, next: int): int { return value + next; }
+
 function apply(): int {
     let saved: Cell | undefined = undefined;
     return take(done(saved = new Cell()), saved.value);

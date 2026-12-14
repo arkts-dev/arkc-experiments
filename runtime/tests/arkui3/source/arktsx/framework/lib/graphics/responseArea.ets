@@ -253,7 +253,13 @@ export class RegionBuilder {
      * @returns this
      */
 
-    overload translate { translateNumber, translateString }
+    translate(xOffset?: float, yOffset?: float): RegionBuilder {
+        return this.translateNumber(xOffset, yOffset)
+    }
+
+    translate(xOffset?: string, yOffset?: string): RegionBuilder {
+        return this.translateString(xOffset, yOffset)
+    }
     translateNumber(xOffset?: float, yOffset?: float): RegionBuilder {
         if (xOffset !== undefined) {
             this.options.xOffset = (this.options.xOffset ?? 0) + xOffset

@@ -14,19 +14,19 @@
  */
 
 class Test {
-    foo1(lambda: () => void): string {
+    foo(lambda: () => void): string {
         return "invoke1";
     }
-    foo2(lambda: (p1: string, p2: number) => void): string {
+    foo(lambda: (p1: string, p2: number) => void): string {
         lambda("invoke2", 123456);
         return "invoke2";
     }
-    foo3(lambda: (p1: number, p2: string, p3: boolean) => void): string {
+    foo(lambda: (p1: number, p2: string, p3: boolean) => void): string {
         lambda(123, "123", true);
         return "invoke3"
     }
 
-    overload foo{ foo1, foo2, foo3 }
+
 }
 
 function main() {

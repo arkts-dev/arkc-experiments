@@ -13,23 +13,20 @@
  * limitations under the License.
  */
 
-function on1(type: "click", callback: () => void): string {
+function on(type: "click", callback: () => void): string {
     return "invoke1"
 }
 
-function on2(type: "gestrue", callback: () => void): string {
+function onGesture(type: "gestrue", callback: () => void): string {
     return "invoke2"
 }
 
-function on3(type: "Roll", callback: (param1: number) => void): string {
+function on(type: "Roll", callback: (param1: number) => void): string {
     return "invoke3"
 }
 
-overload on{ on1, on2, on3 }
-
 function main() {
     arktest.assertEQ(on("click", () => { }), "invoke1")
-    arktest.assertEQ(on("gestrue", () => { }), "invoke2")
+    arktest.assertEQ(onGesture("gestrue", () => { }), "invoke2")
     arktest.assertEQ(on("Roll", (a: number) => { }), "invoke3")
 }
-

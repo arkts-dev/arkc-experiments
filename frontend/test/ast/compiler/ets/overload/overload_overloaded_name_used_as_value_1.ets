@@ -13,17 +13,13 @@
  * limitations under the License.
  */
 
-
 class E {
-    foo1() {}
-    foo2() {}
-    overload foo{foo1, foo2}
+    foo(value: int) {}
+    foo(value: string) {}
+
     foo3() {
         let f = this.foo;
     }
 }
 
-
-
-/* @@? 22:22 Error Semantic error ESE0307: Overloaded method is used as value */
-/* @@? 20:14 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => undefined' will never be selected for a call, as the preceding entity with the signature '() => undefined' prevails. */
+/* @@? 21:22 Error Semantic error ESE0307: Overloaded method is used as value */

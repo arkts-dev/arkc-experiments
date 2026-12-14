@@ -667,7 +667,6 @@ private:
     void SkipIndexSignature();
     ir::TypeNode *ParseInterfaceTypeAnnotation(ir::Identifier *name);
     void ParseInterfaceModifiers(ir::ModifierFlags &fieldModifiers, bool &optionalField);
-    ir::OverloadDeclaration *ParseInterfaceOverload(ir::ModifierFlags modifiers);
     void ThrowOptionalMethodErrorIfNeeded();
     ir::MethodDefinition *ParseInterfaceMethod(ir::ModifierFlags flags, ir::MethodDefinitionKind methodKind);
     void ReportAccessModifierError(const lexer::Token &token);
@@ -675,10 +674,6 @@ private:
     void ParseClassFieldModifiers(ir::ModifierFlags &memberModifiers);
     ir::ModifierFlags ParseClassMethodModifierFlag();
     void ParseClassMethodModifiers(ir::ModifierFlags &memberModifiers);
-    void ValidateOverloadDeclarationModifiers(ir::ModifierFlags modifiers);
-    bool ParseOverloadListElement(ArenaVector<ir::Expression *> &overloads, ir::OverloadDeclaration *overloadDecl);
-    void ValidateOverloadList(ArenaVector<ir::Expression *> const &overloadList);
-    ir::OverloadDeclaration *ParseClassOverloadDeclaration(ir::ModifierFlags modifiers);
     ir::MethodDefinition *ParseClassMethodDefinition(ir::Identifier *methodName, ir::ModifierFlags modifiers,
                                                      bool isDefault);
     ir::ScriptFunction *ParseFunction(ParserStatus newStatus);
@@ -841,7 +836,6 @@ private:
     ir::Statement *ParseInterfaceDeclaration(bool isStatic);
     ir::TypeNode *ParseThisType(TypeAnnotationParsingOptions *options);
     ir::Statement *ParseFunctionStatement(StatementParsingFlags flags);
-    ir::OverloadDeclaration *ParseOverloadDeclaration(ir::ModifierFlags modifiers);
     ir::FunctionDeclaration *ParseFunctionDeclaration(bool canBeAnonymous, ir::ModifierFlags modifiers);
     ir::FunctionDeclaration *ParseTopLevelAccessor(ir::ModifierFlags modifiers);
     ir::TypeNode *ParseExtensionFunctionsTypeAnnotation();

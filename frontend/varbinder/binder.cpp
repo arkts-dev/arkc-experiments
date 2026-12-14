@@ -24,7 +24,6 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/base/overloadDeclaration.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
@@ -568,11 +567,6 @@ void Binder::ResolveMethodDefinition(ir::MethodDefinition *methodDef)
     auto *thisParam = AddMandatoryParam(MANDATORY_PARAM_THIS);
     ES2PANDA_ASSERT(thisParam != nullptr);
     thisParam->Declaration()->BindNode(thisParam_);
-}
-
-void Binder::BuildOverloadDeclaration(ir::OverloadDeclaration *overloadDef)
-{
-    overloadDef->ResolveReferences([this](auto *childNode) { ResolveReference(childNode); });
 }
 
 void Binder::BuildMemberExpression(ir::MemberExpression *memberExpr)
@@ -1311,9 +1305,6 @@ void Binder::HandleCustomNodes(ir::AstNode *childNode)
         }
         case ir::AstNodeType::METHOD_DEFINITION: {
             return BuildMethodDefinition(childNode->AsMethodDefinition());
-        }
-        case ir::AstNodeType::OVERLOAD_DECLARATION: {
-            return BuildOverloadDeclaration(childNode->AsOverloadDeclaration());
         }
         case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION: {
             return BuildNewClassInstanceExpression(childNode->AsNewClassInstanceExpression());

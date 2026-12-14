@@ -14,17 +14,17 @@
  */
 
 class Base {
-    fooPrivate(x: string): string {
+    foo(x: string): string {
         return "invoke1"
     }
-    fooProtected(x: number): string {
+    foo(x: number): string {
         return "invoke2"
     }
-    fooPublic(x: boolean): string {
+    foo(x: boolean): string {
         return "invoke3"
     }
 
-    overload foo{ fooPrivate, fooProtected, fooPublic }
+
 
     test(){
         arktest.assertEQ(this.foo("abc"), "invoke1");

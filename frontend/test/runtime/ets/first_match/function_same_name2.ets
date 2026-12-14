@@ -18,7 +18,6 @@ type Callback<T, V = void> = (data: T) => V;
 export class KeyEvent { }
 
 namespace NS {
-    export overload onKeyEvent{ onKeyEvent1, onKeyEvent0 };
     export function onKeyEvent0(event: (((event: KeyEvent) => void) | undefined)): string {
         return "namespace.invoke1";
     }
@@ -28,7 +27,6 @@ namespace NS {
     }
 }
 
-overload onKeyEvent{ onKeyEvent1, onKeyEvent0 };
 function onKeyEvent0(event: (((event: KeyEvent) => void) | undefined)): string {
     return "invoke1";
 }
@@ -38,21 +36,21 @@ function onKeyEvent1(event: (Callback<KeyEvent, boolean> | undefined)): string {
 }
 
 function main() {
-    let test1 = onKeyEvent(((event: KeyEvent): boolean => {
+    let test1 = onKeyEvent1(((event: KeyEvent): boolean => {
         return false;
     }))
     arktest.assertEQ(test1, "invoke2")
 
-    let test2 = onKeyEvent(((event: KeyEvent): void => {
+    let test2 = onKeyEvent0(((event: KeyEvent): void => {
     }))
     arktest.assertEQ(test2, "invoke1")
 
-    let test3 = NS.onKeyEvent(((event: KeyEvent): boolean => {
+    let test3 = NS.onKeyEvent1(((event: KeyEvent): boolean => {
         return false;
     }))
     arktest.assertEQ(test3, "namespace.invoke2")
 
-    let test4 = NS.onKeyEvent(((event: KeyEvent): void => {
+    let test4 = NS.onKeyEvent0(((event: KeyEvent): void => {
     }))
     arktest.assertEQ(test4, "namespace.invoke1")
 }

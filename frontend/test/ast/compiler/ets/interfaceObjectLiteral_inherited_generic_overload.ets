@@ -17,7 +17,6 @@ interface GoodBase {
     m1(p: short): string;
     m2<T>(p: T): string;
     m3(p: byte): string { return "byte"; }
-    overload foo1 { m2, m3, m1 }
 }
 
 interface GoodDerived extends GoodBase {
@@ -27,16 +26,15 @@ interface GoodDerived extends GoodBase {
 
 let ok: GoodDerived = {};
 
-ok.foo1(1 as int);
-ok.foo1<string>("ok");
+ok.m2(1 as int);
+ok.m2<string>("ok");
 
-/* @@? 34:1 Error Semantic error ESE0256: Interface has methods */
 interface Bad {
     m1<T>(p: T): string;
     m2(p: int): string { return "int"; }
-    overload foo { m2 }
 }
 
 let bad: Bad = {};
 
-bad.foo(1 as int);
+bad.m2(1 as int);
+/* @@? 32:1 Error Semantic error ESE0256: Interface has methods */

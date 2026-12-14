@@ -14,25 +14,25 @@
  */
 
 interface Vehicle {
-    getHorsePower31(rpm: int, trq: int): int{
+    getHorsePower3(rpm: int, trq: int): int{
         return (rpm * trq) / 5252;
     }
 
-    getPwrIndex1(trq: int): int{
+    getPwrIndex(trq: int): int{
         return this.getHorsePower3(5252, trq);
     }
 
-    getHorsePower32(rpm: int): int{
+    getHorsePower3(rpm: int): int{
         return rpm;
     }
 
-    getPwrIndex2(trq: int, second: int): int{
+    getPwrIndex(trq: int, second: int): int{
         return this.getHorsePower3(trq + second);
     }
 
-    overload getHorsePower3{ getHorsePower31, getHorsePower32 }
 
-    overload getPwrIndex{ getPwrIndex1, getPwrIndex2 }
+
+
 }
 
 class Car implements Vehicle { }

@@ -20,7 +20,6 @@
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/astNodeHelpers.h"
-#include "ir/base/overloadDeclaration.h"
 #include "ir/ets/destructuring.h"
 #include "ir/ets/module.h"
 #include "ir/ets/resolvedImportDeclaration.h"
@@ -262,11 +261,6 @@ void ImportExportDecls::ProcessDestructuringElements(ir::Destructuring *destruct
         ES2PANDA_ASSERT(elem->IsIdentifier());
         fieldMap_.emplace(elem->AsIdentifier()->Name(), varDecl);
     }
-}
-
-void ImportExportDecls::VisitOverloadDeclaration(ir::OverloadDeclaration *overloadDeclaration)
-{
-    fieldMap_.emplace(overloadDeclaration->Id()->Name(), overloadDeclaration);
 }
 
 void ImportExportDecls::VisitVariableDeclaration(ir::VariableDeclaration *varDecl)

@@ -14,12 +14,13 @@
  */
 
 class Indexed {
-    write(...values: FixedArray<int>): void {}
-    overload $_set { write }
+    $_set(...values: FixedArray<int>): void {}
+
 }
 
 function assign(indexed: Indexed): void {
     /* @@ setter */indexed[0] = 1;
 }
 
+/* @@? 17:5 Error Syntax error ESY0222: The special predefined method '$_set' should have exactly two required parameter. */
 /* @@@ setter Error Semantic error ESE0250: Object type doesn't have proper index access method. */

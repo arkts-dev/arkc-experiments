@@ -14,11 +14,10 @@
  */
 
 class A {
-    foo2(a: int) { }
-    foo1() {
+    foo(a: int) { }
+    foo() {
         return 1
     }
-    overload foo{ foo1, foo2 }
 }
 
 class B {
@@ -31,4 +30,4 @@ function foo<T extends AAA>(a: T) {
     return /* @@ label1 */a.foo()
 }
 
-/* @@? 31:27 Error Semantic error ESE0391: Overload declaration cannot be called by union. */
+/* @@@ label1 Warning Warning W6529: Narrow the union receiver before calling this method. */

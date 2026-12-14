@@ -18,18 +18,18 @@ class B{}
 class C{}
 
 class Test1 {
-    foo110(a: A): A {
+    foo111(a: A): A {
         return a;
     }
-    foo112(a: B): B {
+    foo111(a: B): B {
         return a;
     }
 
-    foo113(a: C): C {
+    foo111(a: C): C {
         console.log(a)
         return a;
     }
-    overload foo111{foo110,foo112,foo113}
+
 }
 
 function main() {

@@ -21,19 +21,18 @@ namespace NS {
 
 class A { }
 
-function foo1(a: A): string {
+function foo(a: A): string {
     return "invoke1"
 }
 
-function foo2(a: number): string {
+function foo(a: number): string {
     return "invoke2"
 }
 
-overload foo{ foo1, foo2 }
+
 
 function main() {
     arktest.assertEQ(foo(new A()), "invoke1")
     arktest.assertEQ(foo(123), "invoke2")
     arktest.assertEQ(NS.foo3("123"), "invoke3")
 }
-

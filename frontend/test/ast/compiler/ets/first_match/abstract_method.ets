@@ -14,7 +14,7 @@
  */
 
 abstract class Base {
-    abstract fooNumber(a: number): string;
-    abstract fooString(a: string): string;
-    overload foo {fooNumber,fooString }
+    abstract foo(a: number): string;
+    abstract foo(a: string): string;
+
 }

@@ -16,10 +16,10 @@
 class A {
     field: int = 5
 
-    constructor constructor1(arg: boolean) {
+    constructor(arg: boolean) {
     }
 
-    constructor constructor2(arg?: int) {
+    constructor(arg?: int) {
         if (arg == undefined) {
             this.field += 20
         } else {
@@ -28,26 +28,24 @@ class A {
         }
     }
 
-    overload constructor{ constructor1, constructor2 }
 }
 
 class B {
     field: int = 5;
 
-    constructor constructor2(arg: boolean) {
+    constructor(arg: boolean) {
     }
 
-    constructor constructor3(arg: int) {
+    constructor(arg: int) {
         this.field += arg;
         return; // Return statement is necessary to reproduce stack overflow issue.
     }
 
-    constructor constructor1() {
+    constructor() {
         this(15);
         this.field += 30;
     }
 
-    overload constructor{ constructor1, constructor2, constructor3 }
 }
 
 function main(): void {

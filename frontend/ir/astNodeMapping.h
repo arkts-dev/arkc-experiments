@@ -78,7 +78,6 @@
     _(UNDEFINED_LITERAL, UndefinedLiteral)                                         \
     _(NUMBER_LITERAL, NumberLiteral)                                               \
     _(OMITTED_EXPRESSION, OmittedExpression)                                       \
-    _(OVERLOAD_DECLARATION, OverloadDeclaration)                                   \
     RETIRED(PREFIX_ASSERTION_EXPRESSION, PrefixAssertionExpression)                \
     _(PROPERTY, Property)                                                          \
     RETIRED(REGEXP_LITERAL, RegExpLiteral)                                         \

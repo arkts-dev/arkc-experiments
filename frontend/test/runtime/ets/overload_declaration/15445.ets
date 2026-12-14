@@ -14,13 +14,12 @@
  */
 
 class A {
-    public static foo1<A1>(fn: (a1: A1) => void, arg: A1): void {
+    public static foo<A1>(fn: (a1: A1) => void, arg: A1): void {
         fn(arg)
     }
-    public static foo2<A1, A2>(fn: (a1: A1, a2: A2) => void, arg1: A1, arg2: A2): void {
+    public static foo<A1, A2>(fn: (a1: A1, a2: A2) => void, arg1: A1, arg2: A2): void {
         fn(arg1, arg2)
     }
-    static overload foo{ foo1, foo2 }
 }
 
 function t1(s: String): void {

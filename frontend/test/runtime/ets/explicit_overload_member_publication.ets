@@ -13,11 +13,9 @@
  * limitations under the License.
  */
 
-
 class Recorder<T> {
-    one(value: T): int { return 1; }
-    many(values: FixedArray<T>): int { return values.length; }
-    overload push { one, many }
+    push(value: T): int { return 1; }
+    push(values: FixedArray<T>): int { return values.length; }
 }
 function main(): void {
     let recorder = new Recorder<string>();

@@ -561,7 +561,6 @@ class FindNativeMethods {
 class FindOverloadedConstructor {
     public constructor empty() {}
     public constructor withArg (a: int) {}
-    public overload constructor { empty, withArg }
 }
 
 class FindConstructorWithDefaultParams {

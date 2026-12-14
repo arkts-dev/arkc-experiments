@@ -14,32 +14,23 @@
  */
 
 class Base {
-    overload process { processNumber, processString }
 
-    processNumber(n: number) { return 1 }
-    processString(s: string) { return 2 }
+    process(n: number) { return 1 }
+    process(s: string) { return 2 }
 }
 
 class D1 extends Base {
-    // method is overridden
-    override processNumber(n: number) { return 3 }
-    // overload declaration is inherited
+    override process(n: number) { return 3 }
 }
 
-class D2 extends D1 {
-    overload process { processNumber, processString }
-}
+class D2 extends D1 {}
 
 class D3 extends Base {
-    // method is added:
-    processInt(n: int) { return 4 }
-    // new order for overloaded methods is specified:
-    overload process { processInt, processNumber, processString }
+    process(n: int) { return 4 }
 }
 
 class D4 extends Base {
-    processNumber(n: float) {return 5}
-    overload process { processNumber, processString } 
+    process(n: float) {return 5}
 }
 
 arktest.assertEQ(new D2().process(1), 3)

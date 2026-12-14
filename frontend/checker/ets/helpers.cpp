@@ -201,12 +201,6 @@ bool Checker::IsVariableGetterSetterClassProperty(const varbinder::Variable *var
     });
 }
 
-bool Checker::IsVariableOverloadDeclaration(const varbinder::Variable *var)
-{
-    return var != nullptr && var->Declaration() != nullptr && var->Declaration()->Node() != nullptr &&
-           var->Declaration()->Node()->IsOverloadDeclaration();
-}
-
 bool Checker::IsVariableExtensionAccessor(const varbinder::Variable *var)
 {
     return var != nullptr && var->TsType() != nullptr && var->TsType()->IsMethodType() &&
@@ -332,10 +326,6 @@ PropertySearchFlags GetInitialSearchFlags(const ir::Expression *const expr)
             if (expr->Parent()->AsCallExpression()->Callee() == expr) {
                 return PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::IS_GETTER;
             }
-            break;
-        }
-        case ir::AstNodeType::OVERLOAD_DECLARATION: {
-            return FUNCTIONAL_FLAGS | GETTER_FLAGS;
             break;
         }
         case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION: {
@@ -2137,8 +2127,7 @@ void Checker::CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl)
     auto *owner = ifaceDecl->TsType()->AsObjectType();
     std::vector<std::pair<Type const *, Variance>> active;
     for (auto *member : ifaceDecl->Body()->Body()) {
-        if ((member->IsIdentifier() && member->AsIdentifier()->IsErrorPlaceHolder()) ||
-            member->IsOverloadDeclaration()) {
+        if (member->IsIdentifier() && member->AsIdentifier()->IsErrorPlaceHolder()) {
             continue;
         }
         ES2PANDA_ASSERT(member->IsMethodDefinition());

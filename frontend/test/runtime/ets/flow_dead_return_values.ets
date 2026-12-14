@@ -19,9 +19,9 @@ function empty() { if (0) { return true; } }
 function bare(): string { if (false) { return; } return "ok"; }
 function nested(): string { if (false) { return (): number => 9; } return "ok"; }
 function tail(): number { return 2.5; return new Object(); }
-function integer(value: int): int { return value; }
-function stringValue(value: string): string { return value; }
-overload choose { integer, stringValue }
+function choose(value: int): int { return value; }
+function choose(value: string): string { return value; }
+
 function definite() { if (1) { return true; } }
 function main() {
     arktest.assertEQ(text(), "ok");

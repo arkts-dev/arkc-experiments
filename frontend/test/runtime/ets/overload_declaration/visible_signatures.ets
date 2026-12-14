@@ -14,41 +14,41 @@
  */
 
 class A {
-    foo11(a: Long): Int {
+    foo(a: Long): Int {
         return 1;
     }
-    foo12(a: Int): Int {
+    foo(a: Int): Int {
         return 0;
     }
 
-    overload foo{ foo11, foo12 }
 
-    foo21(a: Int): Int {
+
+    foo2(a: Int): Int {
         return 1;
     }
-    foo22(a: Long): Int {
+    foo2(a: Long): Int {
         return 0;
     }
 
-    overload foo2{ foo21, foo22 }
 
-    foo31(a: Long): Int {
+
+    foo3(a: Long): Int {
         return 1;
     }
-    foo32(a: Int): Int {
+    foo3(a: Int): Int {
         return 0;
     }
 
-    overload foo3{ foo31, foo32 }
 
-    foo41(a: Int): Int {
+
+    foo4(a: Int): Int {
         return 1;
     }
-    foo42(a: Long): Int {
+    foo4(a: Long): Int {
         return 0;
     }
 
-    overload foo4{ foo41, foo42 }
+
 }
 
 function main(): void {

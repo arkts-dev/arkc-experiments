@@ -12,25 +12,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
+
 class Overload {
-    public static func1(): string {
+    public static func(): string {
         return "zero";
     }
 
-    public static func2(a: number): string {
+    public static func(a: number): string {
         return "one";
     }
 
-    public static func3(a: number, b: number): string {
+    public static func(a: number, b: number): string {
         return "two";
     }
 
-    public static func4(...args: number[]): string {
+    public static func(...args: number[]): string {
         return "variadic";
     }
 
-    static overload func{ func1, func2, func3, func4 }
 }
 
 function main(): void {

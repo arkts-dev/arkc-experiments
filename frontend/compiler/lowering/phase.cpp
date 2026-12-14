@@ -56,7 +56,6 @@
 #include "compiler/lowering/ets/opAssignment.h"
 #include "compiler/lowering/ets/optionalArgumentsLowering.h"
 #include "compiler/lowering/ets/optionalLowering.h"
-#include "compiler/lowering/ets/overloadMappingLowering.h"
 #include "compiler/lowering/ets/packageImplicitImport.h"
 #include "compiler/lowering/ets/primitiveConversionPhase.h"
 #include "compiler/lowering/ets/promiseVoid.h"
@@ -174,7 +173,6 @@ std::vector<Phase *> GetPhaseList()
         // Iteration and destructuring must expose their stores before capture boxing.
         new BoxingForLocals,
         new ConditionalSimplifyLowering,
-        new OverloadMappingLowering,
         new InterfaceObjectLiteralLowering(true),
         // Iterator lowering creates union operations. Dispatch them before
         // accessor, arrow and primitive representation lowerings.

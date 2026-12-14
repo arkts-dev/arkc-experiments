@@ -337,7 +337,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/unionLowering.cpp
   compiler/lowering/ets/optionalArgumentsLowering.cpp
   compiler/lowering/ets/optionalLowering.cpp
-  compiler/lowering/ets/overloadMappingLowering.cpp
   compiler/lowering/ets/recordLowering.cpp
   compiler/lowering/ets/resizableArrayLowering.cpp
   compiler/lowering/ets/restArgsLowering.cpp
@@ -373,7 +372,6 @@ set(ES2PANDA_LIB_SRC
   ir/base/classProperty.cpp
   ir/base/classStaticBlock.cpp
   ir/base/methodDefinition.cpp
-  ir/base/overloadDeclaration.cpp
   ir/base/property.cpp
   ir/base/scriptFunction.cpp
   ir/base/scriptFunctionSignature.cpp

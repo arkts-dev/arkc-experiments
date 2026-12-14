@@ -14,9 +14,8 @@
  */
 
 class C {
-    static $_invoke1() { return C('abc') }
-    static $_invoke2(p: string) { return p }
-    static overload $_invoke{ $_invoke1, $_invoke2 }
+    static $_invoke() { return C('abc') }
+    static $_invoke(p: string) { return p }
 }
 
 function main(): int {

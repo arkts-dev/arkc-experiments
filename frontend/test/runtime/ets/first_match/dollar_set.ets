@@ -15,20 +15,18 @@
 
 let s = "abc"
 class A {
-    $_set1(idx: int, val: number) {
+    $_set(idx: int, val: number) {
         s = "$_set1 " + idx.toString() + " " + val.toString();
     }
 
-    $_set2(idx: int, val: string) {
+    $_set(idx: int, val: string) {
         s = "$_set2 " + idx.toString() + " " + val;
     }
 
-    overload $_set { $_set1, $_set2 }
 }
 
 function main() {
     let a = new A();
-
 
     a[1] = 1234
     const result1 = "$_set1 1 1234"

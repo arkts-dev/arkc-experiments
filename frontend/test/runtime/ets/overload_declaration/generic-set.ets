@@ -25,17 +25,16 @@ class MyArrayStack<Item> implements MyStack<Item> {
     private container: (Item | undefined)[];
     private top: int = -1;
     private readonly DEFAULT_SIZE: int = 100;
-    constructor constructor1() {
+    constructor() {
         let x = new Object();
         this.container = new (Item | undefined)[this.DEFAULT_SIZE] (undefined);
         this.top = -1;
     }
 
-    constructor constructor2(size: int) {
+    constructor(size: int) {
         this.container = new (Item | undefined)[size] (undefined);
     }
 
-    overload constructor{ constructor1, constructor2 }
     override getTop(): Item | null {
         if (this.top == -1) {
             return null;

@@ -14,27 +14,30 @@
  */
 
 class Test{
-    foo1(a:[string,string,string]){
+    foo111(a:[string,string,string]){
         console.log("invoke1")
     }
-    foo2(a:[number,string,boolean]){
+    foo111(a:[number,string,boolean,int]){
         console.log("invoke2")
     }
-    foo3(a:number[]){
+    foo111(a:number[]){
         console.log("invoke3")
     }
 
-    overload foo111{foo1,foo2,foo3}
 }
 
 function main(){
     let a:Test = new Test();
     a.foo111(["abc","abc",1]);
     a.foo111(["abc","abc",true]);
-    a.foo111([123,"abc",true]);
+    a.foo111([123,"abc",true,0]);
     a.foo111([123,123,123]);
 }
 
-
-/* @@? 32:5 Error Semantic error ESE0127: No matching call signature for foo111(Array<String|Int>) */
-/* @@? 33:5 Error Semantic error ESE0127: No matching call signature for foo111(Array<String|Boolean>) */
+/* @@? 31:5 Error Semantic error ESE0127: No matching call signature for foo111(...) */
+/* @@? 31:15 Error Semantic error ESE0227: Array element at index 0 with type '"abc"' is not compatible with the target array element type 'Double' */
+/* @@? 31:21 Error Semantic error ESE0227: Array element at index 1 with type '"abc"' is not compatible with the target array element type 'Double' */
+/* @@? 32:5 Error Semantic error ESE0127: No matching call signature for foo111(...) */
+/* @@? 32:15 Error Semantic error ESE0227: Array element at index 0 with type '"abc"' is not compatible with the target array element type 'Double' */
+/* @@? 32:21 Error Semantic error ESE0227: Array element at index 1 with type '"abc"' is not compatible with the target array element type 'Double' */
+/* @@? 32:27 Error Semantic error ESE0227: Array element at index 2 with type 'Boolean' is not compatible with the target array element type 'Double' */

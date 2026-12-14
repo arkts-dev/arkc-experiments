@@ -25,7 +25,6 @@ interface CommonMethod {
 }
 
 class CommonMethodImpl implements CommonMethod {
-    overload onKeyEvent{ onKeyEvent, onKeyEvent1 }
     onKeyEvent(event: (((event: KeyEvent) => void) | undefined)): this {
         testString = "invoke1";
         return this;
@@ -40,7 +39,7 @@ class CommonMethodImpl implements CommonMethod {
 
 function test1(a: CommonMethodImpl) {
     a.background().onKeyEvent(((event: KeyEvent): void => {
-    })).onKeyEvent(((event: KeyEvent): boolean => {
+    })).onKeyEvent1(((event: KeyEvent): boolean => {
         return false;
     }))
 }

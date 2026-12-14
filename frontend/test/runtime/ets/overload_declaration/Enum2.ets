@@ -25,7 +25,7 @@ class ColorEnumDelegate {
 
     public static toString(x: Color): String { return ColorEnumDelegate.names_[x.valueOf()]; }
 
-    public static valueOf1(name: String): Color {
+    public static valueOf(name: String): Color {
         for (let i = 0; i < ColorEnumDelegate.values_.length; i++) {
             if (ColorEnumDelegate.names_[i] == name) { return ColorEnumDelegate.values_[i]; }
         }
@@ -34,7 +34,7 @@ class ColorEnumDelegate {
         return Color.Red;
     }
 
-    public static valueOf2(ordinal: int): Color {
+    public static valueOf(ordinal: int): Color {
         if (0 <= ordinal && ordinal < ColorEnumDelegate.values_.length) {
             return ColorEnumDelegate.values_[ordinal];
         }
@@ -43,7 +43,6 @@ class ColorEnumDelegate {
         return Color.Red;
     }
 
-    static overload valueOf{ valueOf1, valueOf2 }
 }
 
 function main(): void {

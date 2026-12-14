@@ -13,16 +13,9 @@
  * limitations under the License.
  */
 
-/*---
-desc: >-
-    A same-name method declared on an intermediate interface is collected before
-    an inherited explicit overload from a more distant superinterface.
----*/
-
 interface Root {
-    f1(p: int): string { return "int" }
-    f2(p: string): string { return "string" }
-    overload foo { f1, f2 }
+    foo(p: int): string { return "int" }
+    foo(p: string): string { return "string" }
 }
 
 interface Mid extends Root {
@@ -30,9 +23,9 @@ interface Mid extends Root {
 }
 
 class Impl implements Mid {
-    f1(p: int): string { return "int" }
-    f2(p: string): string { return "string" }
     override foo(p: byte): string { return "byte" }
+    foo(p: int): string { return "int" }
+    foo(p: string): string { return "string" }
 }
 
 function main(): void {

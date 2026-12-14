@@ -14,7 +14,6 @@
  */
 
 #include "ir/astNodeFlags.h"
-#include "ir/base/overloadDeclaration.h"
 #include "ir/expression.h"
 #include "ir/statement.h"
 #include "ir/statements/annotationUsage.h"
@@ -508,49 +507,6 @@ void Parser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::ModifierFl
     declarations->push_back(field);
 }
 
-void Parser::ValidateOverloadList(ArenaVector<ir::Expression *> const &overloadList)
-{
-    for (ir::Expression *overloadedName : overloadList) {
-        if (!overloadedName->IsIdentifier()) {
-            LogError(diagnostic::CLASS_INTERFACE_METHOD_OVERLOADED_NAME_MUST_IDENT, {}, overloadedName->Start());
-        }
-    }
-}
-
-ir::OverloadDeclaration *Parser::ParseClassOverloadDeclaration(ir::ModifierFlags modifiers)
-{
-    ValidateOverloadDeclarationModifiers(modifiers);
-    ir::Identifier *overloadName = nullptr;
-    // To avoid duplicate names with anonymous constructors, overload constructor name is
-    // "constructorOverloadDeclaration", instead of "constructor"
-    if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CONSTRUCTOR) {
-        overloadName = AllocNode<ir::Identifier>(compiler::Signatures::CONSTRUCTOR_NAME, Allocator());
-        modifiers |= ir::ModifierFlags::CONSTRUCTOR;
-        Lexer()->NextToken();
-    } else {
-        overloadName = ExpectIdentifier(false, false, TypeAnnotationParsingOptions::REPORT_ERROR);
-    }
-
-    auto *overloadDef = AllocNode<ir::OverloadDeclaration>(overloadName, modifiers, Allocator());
-    overloadDef->AddOverloadDeclFlag(ir::OverloadDeclFlags::CLASS_METHOD);
-
-    auto startLoc = Lexer()->GetToken().Start();
-    if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_BRACE)) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
-    }
-    ArenaVector<ir::Expression *> overloads(Allocator()->Adapter());
-    lexer::SourcePosition endLoc;
-
-    ParseList(
-        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::NONE,
-        [this, &overloads, overloadDef](bool &) { return ParseOverloadListElement(overloads, overloadDef); }, &endLoc,
-        ParseListOptions::ALLOW_TRAILING_SEP);
-    overloadDef->SetOverloadedList(std::move(overloads));
-    overloadDef->SetRange({startLoc, endLoc});
-    ValidateOverloadList(overloadDef->OverloadedList());
-    return overloadDef;
-}
-
 ir::MethodDefinition *Parser::ParseClassMethodDefinition(ir::Identifier *methodName, ir::ModifierFlags modifiers,
                                                          bool isDefault)
 {
@@ -937,8 +893,7 @@ ir::ModifierFlags Parser::ParseInterfaceMethodModifiers()
 {
     if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT ||
         Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET ||
-        Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS ||
-        Lexer()->GetToken().Type() == lexer::TokenType::KEYW_OVERLOAD) {
+        Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
         return ir::ModifierFlags::PUBLIC;
     }
 
@@ -1080,30 +1035,6 @@ static lexer::SourcePosition GetEndLoc(ir::BlockStatement *body, ir::ScriptFunct
     return lexer->GetToken().End();
 }
 
-ir::OverloadDeclaration *Parser::ParseInterfaceOverload(ir::ModifierFlags modifiers)
-{
-    ValidateOverloadDeclarationModifiers(modifiers);
-    auto *overloadName = ExpectIdentifier(false, false, TypeAnnotationParsingOptions::REPORT_ERROR);
-    auto *overloadDef = AllocNode<ir::OverloadDeclaration>(overloadName, modifiers, Allocator());
-    overloadDef->AddOverloadDeclFlag(ir::OverloadDeclFlags::INTERFACE_METHOD);
-
-    auto startLoc = Lexer()->GetToken().Start();
-    if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_BRACE)) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
-    }
-    ArenaVector<ir::Expression *> overloads(Allocator()->Adapter());
-    lexer::SourcePosition endLoc;
-
-    ParseList(
-        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::NONE,
-        [this, &overloads, overloadDef](bool &) { return ParseOverloadListElement(overloads, overloadDef); }, &endLoc,
-        ParseListOptions::ALLOW_TRAILING_SEP);
-
-    overloadDef->SetOverloadedList(std::move(overloads));
-    overloadDef->SetRange({startLoc, endLoc});
-    ValidateOverloadList(overloadDef->OverloadedList());
-    return overloadDef;
-}
 void Parser::ThrowOptionalMethodErrorIfNeeded()
 {
     if ((Lexer()->Lookahead() == lexer::LEX_CHAR_LEFT_PAREN || Lexer()->Lookahead() == lexer::LEX_CHAR_LESS_THAN) &&
@@ -1235,11 +1166,6 @@ ir::AstNode *Parser::ParseTypeLiteralOrInterfaceMember()
     auto readonlyTok = Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_READONLY);
     bool isReadonly = readonlyTok.has_value();
 
-    if (Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_OVERLOAD)) {
-        auto *overloadDeclaration = ParseInterfaceOverload(modifiers);
-        overloadDeclaration->SetStart(startLoc);
-        return overloadDeclaration;
-    }
     LookForOptionalMethod(nextCp);
 
     if (nextCp == lexer::LEX_CHAR_LEFT_PAREN || nextCp == lexer::LEX_CHAR_LESS_THAN) {
@@ -1446,7 +1372,6 @@ std::pair<ir::ModifierFlags, lexer::SourcePosition> Parser::ParseMemberModifiers
         RejectDeclareModifier();
 
         if (Lexer()->GetToken().Type() != lexer::TokenType::KEYW_FUNCTION &&
-            Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_OVERLOAD &&
             Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_GET &&
             Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_SET) {
             // async_function_bas.ets

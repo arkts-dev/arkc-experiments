@@ -14,29 +14,28 @@
  */
 
 class Test {
-    foo1(a: [string, string, string]): string {
+    foo(a: [string, string, string]): string {
         return "invoke1";
     }
-    foo2(a: [number, string, boolean]): string {
+    fooMixed(a: [number, string, boolean]): string {
         return "invoke2";
     }
-    foo3(a: number[]): string {
+    foo(a: number[]): string {
         return "invoke3";
     }
 
-    overload foo{ foo1, foo2, foo3 }
 }
 
 function main() {
     let a: Test = new Test();
     arktest.assertEQ(a.foo(["abc", "abc", "abc"]), "invoke1");
-    arktest.assertEQ(a.foo([123, "abc", true]), "invoke2");
+    arktest.assertEQ(a.fooMixed([123, "abc", true]), "invoke2");
     arktest.assertEQ(a.foo([123, 123, 123]), "invoke3");
 
     let param1: [string, string, string] = ["abc", "abc", "abc"];
     let param2: [number, string, boolean] = [123, "abc", true];
     let param3: number[] = [123, 123, 123]
     arktest.assertEQ(a.foo(param1), "invoke1");
-    arktest.assertEQ(a.foo(param2), "invoke2");
+    arktest.assertEQ(a.fooMixed(param2), "invoke2");
     arktest.assertEQ(a.foo(param3), "invoke3");
 }

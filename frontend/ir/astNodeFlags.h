@@ -74,9 +74,7 @@ enum class PrivateFieldKind {
     STATIC_FIELD,
     STATIC_METHOD,
     STATIC_GET,
-    STATIC_SET,
-    OVERLOAD,
-    STATIC_OVERLOAD
+    STATIC_SET
 };
 
 enum class ScriptFunctionFlags : uint32_t {

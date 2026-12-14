@@ -16,21 +16,21 @@
 type AsyncCallback<T> = (err: T, data: T) => void;
 type AsyncCallback2 = (err: string, data: number, data2: number) => void;
 
-function getBundleInfo1(userId?: number): string {
+function getBundleInfo(userId?: number): string {
     return "invoke1"
 }
 
-function getBundleInfo2(callback: AsyncCallback<number>): string {
+function getBundleInfo(callback: AsyncCallback<number>): string {
     callback(666, 66);
     return "invoke2"
 }
 
-function getBundleInfo3(callback: AsyncCallback2): string {
+function getBundleInfo(callback: AsyncCallback2): string {
     callback("invoke3", 66, 66);
     return "invoke3"
 }
 
-overload getBundleInfo{ getBundleInfo1, getBundleInfo2, getBundleInfo3 }
+
 
 function main() {
     arktest.assertEQ(getBundleInfo((err, data) => {

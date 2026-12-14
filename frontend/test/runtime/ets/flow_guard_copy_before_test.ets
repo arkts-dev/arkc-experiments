@@ -14,9 +14,9 @@
  */
 
 
-function tagString(x: string): int { return 1; }
-function tagAny(x: Any): int { return 2; }
-overload tag { tagString, tagAny }
+function tag(x: string): int { return 1; }
+function tag(x: Any): int { return 2; }
+
 function examine(flag: boolean, value: string | undefined): int {
     const copy: string | undefined = flag ? value : value;
     const present = value !== undefined;

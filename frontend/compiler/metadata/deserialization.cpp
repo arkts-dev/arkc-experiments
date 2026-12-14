@@ -156,7 +156,7 @@ ValueParamsInfo MetadataDeserializationPhase::CreateValueParams(
     const auto allocator = ctx->Allocator();
     const auto paramScope = allocator->New<varbinder::FunctionParamScope>(ctx->Allocator(), parentScope);
 
-    if (fbValueParams->size() == 0) {
+    if (fbValueParams == nullptr || fbValueParams->size() == 0) {
         return {{}, paramScope};
     }
 
@@ -167,8 +167,8 @@ ValueParamsInfo MetadataDeserializationPhase::CreateValueParams(
         auto id = checker->AllocNode<ir::Identifier>(fbValueParam->name()->string_view(), allocator);
         auto valueParam = checker->AllocNode<ir::ParameterExpression>(id, false, allocator);
         valueParam->SetTypeAnnotation(CreateType(fbValueParam->type(), fbValueParam->type_type()));
-        id->SetVariable(paramScope->CreateVar<varbinder::ParameterDecl, varbinder::LocalVariable>(
-            allocator, id->Name(), varbinder::VariableFlags::NONE, valueParam));
+        auto [variable, unused] = paramScope->AddParamDecl(allocator, checker->Binder(), valueParam);
+        valueParam->SetVariable(variable);
         valueParams.emplace_back(valueParam);
     }
 
@@ -210,10 +210,9 @@ TypeParamsInfo MetadataDeserializationPhase::CreateTypeParams(
     return {typeParamsDecl, typeParamScope};
 }
 
-ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(const ir::ClassDefinition *classDef,
-                                                                 const util::StringView methodName,
-                                                                 ir::TypeNode &returnType, FbMethodParams fbParams,
-                                                                 MethodOptions options) const
+ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefinition *classDef,
+                                                                 const Metadata::FunctionDecl &method,
+                                                                 ir::MethodDefinition *primary) const
 {
     const auto ctx = Context();
     const auto allocator = ctx->Allocator();
@@ -221,11 +220,14 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(const ir::Class
     const auto varBinder = ctx->GetChecker()->Binder();
     const auto currentScope = varBinder->GetScope();
     const auto classScope = classDef->Scope()->AsClassScope();
-    const auto &[fbValueParams, fbTypeParams] = fbParams;
-    const auto [flags, modifiers] = options;
-    const auto isConstructor = (flags & ir::ScriptFunctionFlags::CONSTRUCTOR) != 0;
-    const auto isStatic = (modifiers & ir::ModifierFlags::STATIC) != 0;
-    const auto hasTypeParams = fbTypeParams->size() != 0;
+    const auto methodName = method.name()->string_view();
+    const auto isStatic = method.is_static();
+    const auto modifiers = ir::ModifierFlags::PUBLIC | ir::ModifierFlags::DECLARE |
+                           (isStatic ? ir::ModifierFlags::STATIC : ir::ModifierFlags::NONE);
+    const auto isConstructor = methodName == "constructor";
+    const auto flags = isConstructor ? ir::ScriptFunctionFlags::CONSTRUCTOR : ir::ScriptFunctionFlags::NONE;
+    const auto fbTypeParams = method.type_params();
+    const auto hasTypeParams = fbTypeParams != nullptr && fbTypeParams->size() != 0;
 
     varBinder->ResetAllScopes(varBinder->TopScope(), varBinder->VarScope(), classScope);
 
@@ -238,13 +240,23 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(const ir::Class
         typeParams = typeParams_;
     }
 
-    auto [valueParams, paramsScope] = CreateValueParams(fbValueParams, parentScope);
+    auto [valueParams, paramsScope] = CreateValueParams(method.value_params(), parentScope);
+    auto *returnType = CreateType(method.return_type(), method.return_type_type());
 
     const auto methodDef = checker->CreateMethod(methodName, modifiers | ir::ModifierFlags::EXPORT, flags,
-                                                 std::move(valueParams), paramsScope, &returnType, nullptr);
+                                                 std::move(valueParams), paramsScope, returnType, nullptr);
 
     if (hasTypeParams) {
         methodDef->Function()->SetTypeParams(std::move(typeParams));
+    }
+
+    varBinder->ResetAllScopes(varBinder->TopScope(), varBinder->VarScope(), currentScope);
+
+    if (primary != nullptr) {
+        primary->AddOverload(methodDef);
+        methodDef->SetParent(primary);
+        methodDef->Id()->SetVariable(primary->Id()->Variable());
+        return methodDef;
     }
 
     const auto binderDecl = allocator->New<varbinder::MethodDecl>(methodDef->Id()->Name());
@@ -252,12 +264,10 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(const ir::Class
     const auto scopeToAdd =
         isConstructor || isStatic ? classScope->StaticMethodScope() : classScope->InstanceMethodScope();
     const auto var = scopeToAdd->AddDecl(allocator, binderDecl);
-
     var->AddFlag(varbinder::VariableFlags::METHOD);
     methodDef->Id()->SetVariable(var);
-
-    varBinder->ResetAllScopes(varBinder->TopScope(), varBinder->VarScope(), currentScope);
-
+    classDef->EmplaceBody(methodDef);
+    methodDef->SetParent(classDef);
     return methodDef;
 }
 
@@ -387,19 +397,12 @@ bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)
         }
 
         for (const auto methodDecl : *classDecl->methods()) {
-            const auto methodName = methodDecl->name()->string_view();
-            const auto returnType = CreateType(methodDecl->return_type(), methodDecl->return_type_type());
-            const auto modifiers = ir::ModifierFlags::PUBLIC | ir::ModifierFlags::DECLARE |
-                                   (methodDecl->is_static() ? ir::ModifierFlags::STATIC : ir::ModifierFlags::NONE);
-            const auto isConstructor = methodName == "constructor";
-            const auto flags = isConstructor ? ir::ScriptFunctionFlags::CONSTRUCTOR : ir::ScriptFunctionFlags::NONE;
-
-            const auto methodDef =
-                CreateMethod(classDef, methodName, *returnType, {methodDecl->value_params(), methodDecl->type_params()},
-                             {flags, modifiers});
-
-            classDef->EmplaceBody(methodDef);
-            methodDef->SetParent(classDef);
+            auto *primary = CreateMethod(classDef, *methodDecl);
+            if (const auto *overloads = methodDecl->overloads(); overloads != nullptr) {
+                for (const auto *overload : *overloads) {
+                    CreateMethod(classDef, *overload, primary);
+                }
+            }
         }
 
         for (const auto fieldDecl : *classDecl->fields()) {

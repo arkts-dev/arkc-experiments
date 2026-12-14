@@ -14,26 +14,26 @@
  */
 
 class Test {
-    foo1(a: string[]): string {
+    foo(a: string[]): string {
         return "invoke1"
     }
-    foo2(a: number[]): string {
+    foo(a: number[]): string {
         return "invoke2"
     }
-    foo3(a: Array<string>): string {
+    foo(a: Array<string>): string {
         return "invoke3"
     }
-    foo4(a: Array<number>): string {
+    foo(a: Array<number>): string {
         return "invoke4"
     }
-    foo5(a: string[][]): string {
+    foo(a: string[][]): string {
         return "invoke5"
     }
-    foo6(a: number[][]): string {
+    foo(a: number[][]): string {
         return "invoke6"
     }
 
-    overload foo{ foo1, foo2, foo3, foo4, foo5, foo6 }
+
 }
 
 function main() {

@@ -13,21 +13,13 @@
  * limitations under the License.
  */
 
-/*---
-desc: >-
-    When a child adds a same-name method that does not match the current call,
-    the inherited same-name method from a farther parent must remain available
-    through the inherited overload alias.
----*/
-
 interface I1 {
-    foo1(a: long): string { return "long" }
-    foo2(b: int): string { return "int" }
-    overload foo { foo1, foo2 }
+    foo(a: long): string { return "long" }
+    foo(b: int): string { return "int" }
 }
 
 interface I2 extends I1 {
-    foo1(a: string): string { return "string" }
+    foo(a: string): string { return "string" }
 }
 
 let i = {} as I2

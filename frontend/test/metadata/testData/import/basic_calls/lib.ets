@@ -21,4 +21,5 @@ export class MyClass {
     constructor(p1: number, p2: string, p3: string) {}
 
     foo(): int { return 3 }
+    foo(x: string): string { return x }
 }

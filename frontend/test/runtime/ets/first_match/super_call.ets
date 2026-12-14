@@ -21,21 +21,20 @@ class MyArray<T> {
     public pushOne(val: T): string {
         return "invoke2";
     }
-    overload push{ pushOne, pushArray }
 }
 
 class MySubArray<T> extends MyArray<T> {
     override pushArray(...val: T[]): string {
-        return super.push(...val);
+        return super.pushArray(...val);
     }
 
     override pushOne(val: T): string {
-        return super.push(val);
+        return super.pushOne(val);
     }
 }
 
 function main() {
-    let test = new MySubArray<number>();
-    arktest.assertEQ(test.push(1), "invoke2")
-    arktest.assertEQ(test.push(1, 2, 3), "invoke1")
+    let test: MyArray<number> = new MySubArray<number>();
+    arktest.assertEQ(test.pushOne(1), "invoke2")
+    arktest.assertEQ(test.pushArray(1, 2, 3), "invoke1")
 }

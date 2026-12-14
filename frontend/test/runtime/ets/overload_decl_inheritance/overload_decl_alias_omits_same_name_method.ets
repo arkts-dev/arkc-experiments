@@ -13,16 +13,8 @@
  * limitations under the License.
  */
 
-/*---
-desc: >-
-    A same-name method introduced below the explicit overload declaration is
-    prepended even when the inherited overload list itself does not mention that
-    method name.
----*/
-
 interface Base {
-    fooInt(p: int): string { return "int" }
-    overload foo { fooInt }
+    foo(p: int): string { return "int" }
 }
 
 interface Derived extends Base {
@@ -31,7 +23,7 @@ interface Derived extends Base {
 
 class Impl implements Derived {
     override foo(p: byte): string { return "byte" }
-    override fooInt(p: int): string { return "int" }
+    override foo(p: int): string { return "int" }
 }
 
 function main(): void {

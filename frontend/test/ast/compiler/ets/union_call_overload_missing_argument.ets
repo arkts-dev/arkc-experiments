@@ -14,9 +14,9 @@
  */
 
 class Overloaded {
-    overload read { readNumber, readObject }
-    readNumber(key: number): int { return 1; }
-    readObject(key: Object): int { return 2; }
+
+    read(key: number): int { return 1; }
+    read(key: Object): int { return 2; }
 }
 class Plain {
     read(key: Object): int { return 3; }
@@ -25,4 +25,5 @@ function wrong(x: Overloaded | Plain): int {
     return x.read();
 }
 
-/* @@? 25:12 Error Semantic error ESE0391: Overload declaration cannot be called by union. */
+/* @@? 25:12 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
+/* @@? 25:12 Error Semantic error ESE0244: Member type must be the same for all union objects. */

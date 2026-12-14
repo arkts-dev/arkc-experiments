@@ -34,11 +34,9 @@ function foo4(a: A): string {
     return "invoke4"
 };
 
-overload foo{ foo4, NS.foo1, NS.foo2, NS2.foo3 };
-
 function main() {
-    arktest.assertEQ(foo("123"), "invoke1")
-    arktest.assertEQ(foo(true), "invoke2")
-    arktest.assertEQ(foo(1), "invoke3")
-    arktest.assertEQ(foo(new A()), "invoke4")
+    arktest.assertEQ(NS.foo1("123"), "invoke1")
+    arktest.assertEQ(NS.foo2(true), "invoke2")
+    arktest.assertEQ(NS2.foo3(1), "invoke3")
+    arktest.assertEQ(foo4(new A()), "invoke4")
 }

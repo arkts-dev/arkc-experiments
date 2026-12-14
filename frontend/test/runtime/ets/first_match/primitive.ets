@@ -14,18 +14,13 @@
  */
 
 class Test {
-    foo1(a: byte): string { return "invoke1" }
-    foo2(a: int): string { return "invoke2" }
-    foo3(a: float): string { return "invoke3" }
-    foo4(a: number): string { return "invoke4" }
-    foo5(a: char): string { return "invoke5" }
-    foo6(a: string): string { return "invoke6" }
-    foo7(a: Byte): string { return "invoke7" }
-    foo8(a: Int): string { return "invoke8" }
-    foo9(a: Number): string { return "invoke9" }
-    foo10(a: Float): string { return "invoke10" }
+    foo(a: byte): string { return "invoke1" }
+    foo(a: int): string { return "invoke2" }
+    foo(a: float): string { return "invoke3" }
+    foo(a: number): string { return "invoke4" }
+    foo(a: char): string { return "invoke5" }
+    foo(a: string): string { return "invoke6" }
 
-    overload foo{ foo1, foo2, foo3, foo4, foo5, foo6, foo7, foo8, foo9, foo10 }
 }
 
 function main() {

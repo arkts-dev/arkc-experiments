@@ -14,13 +14,11 @@
  */
 
 class C {
-    constructor constructor1() { }
+    constructor() { }
 
-    constructor constructor2(a: int) {
+    constructor(a: int) {
         this.x = a;
     }
-
-    overload constructor{ constructor1, constructor2 }
 
     bar(): string {
         return "Class C";

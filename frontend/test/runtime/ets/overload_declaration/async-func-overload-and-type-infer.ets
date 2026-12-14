@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-async function multipleReturns2(flag: boolean, foo: int) {
+async function multipleReturns(flag: boolean, foo: int) {
     if (flag) {
         return foo;
     }
@@ -21,16 +21,13 @@ async function multipleReturns2(flag: boolean, foo: int) {
     return "string1"
 }
 
-
-async function multipleReturns1(flag: boolean): Promise<string | int> {
+async function multipleReturns(flag: boolean): Promise<string | int> {
     if (flag) {
         return 2;
     }
 
     return "string2"
 }
-
-async overload multipleReturns{ multipleReturns1, multipleReturns2 }
 
 async function main(): Promise<void> {
     let a: int | string = await multipleReturns(true, 42);

@@ -14,9 +14,8 @@
  */
 
 export class set {
-    constructor constructor1() { }
-    constructor constructor2(a: int) { };
-    overload constructor{ constructor1, constructor2 }
+    constructor() { }
+    constructor(a: int) { };
     get set(): int { return 1; }
     $_get(index: number): set { return new set }
     $_set(index: number, value: set): void { }

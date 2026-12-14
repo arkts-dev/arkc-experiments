@@ -21,7 +21,6 @@
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/base/overloadDeclaration.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/functionType.h"
@@ -503,12 +502,6 @@ ir::AstNode *Parser::ParseInnerRest(const ArenaVector<ir::AstNode *> &properties
         if (auto *property = HandleAmbientDeclaration(memberModifiers, parseClassMethod); property != nullptr) {
             return property;
         }
-    }
-
-    if (Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_OVERLOAD)) {
-        auto *classOverload = ParseClassOverloadDeclaration(memberModifiers);
-        classOverload->SetStart(startLoc);
-        return classOverload;
     }
 
     auto *memberName = ExpectIdentifier(false, false, TypeAnnotationParsingOptions::NO_OPTS);  // don't report error
@@ -2015,83 +2008,6 @@ void Parser::RaisePackageDeprecatedMessage()
     } else {
         LogError(diagnostic::PACKAGE_DEPRECATED);
     }
-}
-
-void Parser::ValidateOverloadDeclarationModifiers(ir::ModifierFlags modifiers)
-{
-    ir::ModifierFlags allowModifiers = ir::ModifierFlags::STATIC | ir::ModifierFlags::ASYNC |
-                                       ir::ModifierFlags::ACCESS | ir::ModifierFlags::EXPORTED |
-                                       ir::ModifierFlags::DECLARE;
-    if ((modifiers & ~allowModifiers) != 0) {
-        LogError(diagnostic::OVERLOAD_MODIFIERS);
-    }
-}
-
-bool Parser::ParseOverloadListElement(ArenaVector<ir::Expression *> &overloads, ir::OverloadDeclaration *overloadDecl)
-{
-    if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
-    }
-    ir::Expression *qualifiedName = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
-    qualifiedName->SetRange(Lexer()->GetToken().Loc());
-    Lexer()->NextToken();
-    while (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_PERIOD)) {
-        if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-            LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
-            return false;
-        }
-        auto *identNode = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
-        identNode->SetRange(Lexer()->GetToken().Loc());
-        auto start = qualifiedName->Start();
-        qualifiedName = AllocNode<ir::MemberExpression>(qualifiedName, identNode,
-                                                        ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-        qualifiedName->SetRange({start, identNode->End()});
-        Lexer()->NextToken();
-    }
-
-    qualifiedName->SetParent(overloadDecl);
-    overloads.push_back(qualifiedName);
-    return true;
-}
-
-ir::OverloadDeclaration *Parser::ParseOverloadDeclaration(ir::ModifierFlags modifiers)
-{
-    ValidateOverloadDeclarationModifiers(modifiers);
-    Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_OVERLOAD);
-    auto *overloadName = ExpectIdentifier(false, false, TypeAnnotationParsingOptions::REPORT_ERROR);
-    auto *overloadDef = AllocNode<ir::OverloadDeclaration>(overloadName->Clone(Allocator(), nullptr)->AsExpression(),
-                                                           modifiers, Allocator());
-    overloadDef->AddOverloadDeclFlag(ir::OverloadDeclFlags::FUNCTION);
-
-    auto startLoc = overloadName->Start();
-    if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_BRACE)) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
-    }
-    ArenaVector<ir::Expression *> overloads(Allocator()->Adapter());
-    lexer::SourcePosition endLoc;
-
-    ParseList(
-        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::NONE,
-        [this, &overloads, overloadDef](bool &) { return ParseOverloadListElement(overloads, overloadDef); }, &endLoc,
-        ParseListOptions::ALLOW_TRAILING_SEP);
-    overloadDef->SetOverloadedList(std::move(overloads));
-    overloadDef->SetRange({startLoc, endLoc});
-    for (ir::Expression *overloadedName : overloadDef->OverloadedList()) {
-        std::function<bool(ir::Expression *)> checkQualifiedName = [&checkQualifiedName](ir::Expression *expr) -> bool {
-            if (expr->IsIdentifier()) {
-                return true;
-            }
-            if (expr->IsMemberExpression()) {
-                return expr->AsMemberExpression()->Property()->IsIdentifier() &&
-                       checkQualifiedName(expr->AsMemberExpression()->Object());
-            }
-            return false;
-        };
-        if (!checkQualifiedName(overloadedName)) {
-            LogError(diagnostic::FUNCTION_OVERLOADED_NAME_MUST_QUALIFIED_NAME, {}, overloadedName->Start());
-        }
-    }
-    return overloadDef;
 }
 
 ir::FunctionDeclaration *Parser::ParseFunctionDeclaration(bool canBeAnonymous, ir::ModifierFlags modifiers)

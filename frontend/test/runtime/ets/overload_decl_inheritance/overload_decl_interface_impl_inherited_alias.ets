@@ -14,14 +14,13 @@
  */
 
 interface Base {
+    foo(p: int): string
     foo(p: short): string { return "base-short" }
-    fooInt(p: int): string
-    overload foo { fooInt, foo }
 }
 
 class Derived implements Base {
     override foo(p: short): string { return "derived-short" }
-    fooInt(p: int): string { return "derived-int" }
+    foo(p: int): string { return "derived-int" }
 }
 
 let base: Base = new Derived()

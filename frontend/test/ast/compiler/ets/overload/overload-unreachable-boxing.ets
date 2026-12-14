@@ -13,18 +13,16 @@
  * limitations under the License.
  */
 
-function f1(a: Double) {}
-function f2(a: double) {}
-function f3(a: Int) {}
-function f4(a: int) {}
-function f5(a: Boolean) {}
-function f6(a: boolean) {}
+function foo1(a: Double) {}
+function foo1(a: double) {}
+function foo2(a: Int) {}
+function foo2(a: int) {}
+function foo3(a: Boolean) {}
+function foo3(a: boolean) {}
 
-overload foo1{ f1, f2 }
-overload foo2{ f3, f4 }
-overload foo3{ f5, f6 }
-
-
-/* @@? 23:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double) => undefined' prevails. */
-/* @@? 24:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Int) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Int) => undefined' prevails. */
-/* @@? 25:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Boolean) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Boolean) => undefined' prevails. */
+/* @@? 17:1 Error Semantic error ESE0130: Function foo1 is already declared. */
+/* @@? 17:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double) => undefined' prevails. */
+/* @@? 19:1 Error Semantic error ESE0130: Function foo2 is already declared. */
+/* @@? 19:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Int) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Int) => undefined' prevails. */
+/* @@? 21:1 Error Semantic error ESE0130: Function foo3 is already declared. */
+/* @@? 21:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Boolean) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Boolean) => undefined' prevails. */

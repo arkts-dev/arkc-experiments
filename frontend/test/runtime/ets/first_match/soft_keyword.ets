@@ -13,24 +13,23 @@
  * limitations under the License.
  */
 
-
-function type1(a: number) { return "invoke1" }
-function type2(a: string) { return "invoke2" }
-overload type{ type1, type2 }
+function type(a: number) { return "invoke1" }
+function type(a: string) { return "invoke2" }
 
 class A {
-    type1(a: number) { return "invoke1" }
-    type2(a: string) { return "invoke2" }
-    overload type{ type1, type2 }
+    type(a: number) { return "invoke1" }
+    type(a: string) { return "invoke2" }
 }
 
 interface I {
-    type1(a: number): string
-    type2(a: string): string
-    overload type{ type1, type2 }
+    type(a: number): string
+    type(a: string): string
 }
 
+function overload(value: int): int { return value; }
+
 function main(): void {
+    arktest.assertEQ(overload(7), 7);
     arktest.assertEQ(type(123), "invoke1")
     arktest.assertEQ(type("abc"), "invoke2")
 

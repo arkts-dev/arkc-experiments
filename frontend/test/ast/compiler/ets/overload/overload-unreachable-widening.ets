@@ -13,24 +13,28 @@
  * limitations under the License.
  */
 
-function f1(a: int) {}
-function f2(a: long) {}
-function f3(a: double) {}
-function f4(a: float) {}
-
-overload foo1{ f2, f1 }
-overload foo2{ f3, f2 }
-overload foo3{ f3, f1 }
-overload foo4{ f3, f4 }
-
 enum Color { Red, Green }
-function color(value: Color): void {}
-function integer(value: int): void {}
-overload /* @@ shadowed */integerFirst { integer, color }
-overload colorFirst { color, integer }
 
-/* @@? 21:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Int) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Long) => undefined' prevails. */
+function choose1(a: long) {}
+function choose1(a: int) {}
+
+function choose2(a: double) {}
+function choose2(a: long) {}
+
+function choose3(a: double) {}
+function choose3(a: int) {}
+
+function choose4(a: double) {}
+function choose4(a: float) {}
+
+function choose5(value: int): void {}
+function choose5(value: Color): void {}
+
+function choose6(value: Color): void {}
+function choose6(value: int): void {}
+
+/* @@? 19:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Int) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Long) => undefined' prevails. */
 /* @@? 22:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Long) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double) => undefined' prevails. */
-/* @@? 23:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Int) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double) => undefined' prevails. */
-/* @@? 24:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Float) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double) => undefined' prevails. */
-/* @@@ shadowed Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(value: Color) => undefined' will never be selected for a call, as the preceding entity with the signature '(value: Int) => undefined' prevails. */
+/* @@? 25:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Int) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double) => undefined' prevails. */
+/* @@? 28:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Float) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double) => undefined' prevails. */
+/* @@? 31:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(value: Color) => undefined' will never be selected for a call, as the preceding entity with the signature '(value: Int) => undefined' prevails. */

@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_CHECKER_CHECKER_H
 #define ES2PANDA_CHECKER_CHECKER_H
 
-#include "checker/callMode.h"
 #include "checker/signatureMatch.h"
 #include "checker/typeCheckRootContext.h"
 #include "checker/typeContext.h"
@@ -66,6 +65,10 @@ struct Context;
 }  // namespace ark::es2panda::public_lib
 
 namespace ark::es2panda::checker {
+
+// A probe selects a signature without committing its trailing lambda.
+enum class CallCheck { SELECT, PROBE };
+
 class Checker;
 class GlobalTypesHolder;
 class SemanticAnalyzer;
@@ -287,8 +290,6 @@ public:
     void CheckClassElement(ir::ClassDefinition *classDef);
     void CheckClassAnnotations(ir::ClassDefinition *classDef);
     void CheckInterfaceAnnotations(ir::TSInterfaceDeclaration *interfaceDecl);
-    varbinder::LocalVariable *ResolveOverloadReference(const ir::Identifier *ident, ObjectType *objType,
-                                                       PropertySearchFlags searchFlags);
     void WarnForEndlessLoopInGetterSetter(const ir::MemberExpression *const memberExpr);
 
     bool CheckSuperMemberBeforeCtorCall(const ir::MemberExpression *expr);
@@ -377,7 +378,7 @@ public:
                                                        ir::CallExpression *expr, CallCheck check = CallCheck::SELECT);
     std::optional<SignatureMatch> MatchOrderSignatures(Span<Signature const *const> signatures,
                                                        const ArenaVector<ir::Expression *> &arguments,
-                                                       const ir::Expression *expr, CallMode validateFlags,
+                                                       const ir::Expression *expr,
                                                        std::string_view signatureKind = "call");
 
     Signature const *ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr);
@@ -475,20 +476,12 @@ public:
     static bool IsVariableGetterSetter(const varbinder::Variable *var);
     static bool IsVariableGetterSetterClassProperty(const varbinder::Variable *var);
     static bool IsVariableExtensionAccessor(const varbinder::Variable *var);
-    static bool IsVariableOverloadDeclaration(const varbinder::Variable *var);
-    bool IsOverloadDeclaration(ir::Expression *expr);
     bool IsSameDeclarationType(varbinder::LocalVariable *target, varbinder::LocalVariable *compare);
 
     bool CheckNumberOfTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                     const lexer::SourcePosition &pos);
     void CheckExceptionClauseType(const std::vector<checker::ObjectType *> &exceptions, ir::CatchClause *catchClause,
                                   checker::Type *clauseType);
-
-    void CheckConstructorOverloadDeclaration(Checker *checker, ir::OverloadDeclaration *node) const;
-    void CheckFunctionOverloadDeclaration(Checker *checker, ir::OverloadDeclaration *node) const;
-    void CheckClassMethodOverloadDeclaration(Checker *checker, ir::OverloadDeclaration *node) const;
-    void CheckInterfaceMethodOverloadDeclaration(Checker *checker, ir::OverloadDeclaration *node) const;
-    void CheckInheritedExplicitOverloadRedeclarationRequirement(ObjectType *objectType);
 
     static ObjectType *GetOriginalBaseType(Type *object);
     void SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpression *expr, Type *annotationType);
@@ -554,7 +547,6 @@ public:
         std::function<void(ArenaVector<ir::Statement *> *, ArenaVector<ir::Expression *> *)>;
 
     void WrongContextErrorClassifyByType(ir::Identifier *ident);
-    Type *CreateSyntheticTypeFromOverload(varbinder::Variable *const var);
 
     void ResetForRecheck();
     bool BuiltinsInitialized() const noexcept

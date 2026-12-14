@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "ir/base/overloadDeclaration.h"
 #include "ir/astNodeFlags.h"
 #include "ir/statement.h"
 #include "parser.h"
@@ -201,9 +200,6 @@ ir::Statement *Parser::ParseTopLevelDeclStatement(StatementParsingFlags flags)
         case lexer::TokenType::KEYW_INTERFACE:
         case lexer::TokenType::KEYW_CLASS:
             result = ParseTypeDeclaration(IsInitializerBlockStart());
-            break;
-        case lexer::TokenType::KEYW_OVERLOAD:
-            result = ParseOverloadDeclaration(memberModifiers);
             break;
         case lexer::TokenType::PUNCTUATOR_AT:
             result = ParseTopLevelAnnotation(memberModifiers);

@@ -13,18 +13,15 @@
  * limitations under the License.
  */
 
-function f1(a: number): string { return "a"; }
-function f2(a: number): number { return 1; }
-function f3(a: string|number): boolean { return true; }
-function f4(a: string): object { return {}; }
+function choose1(a: string|number): boolean { return true; }
+function choose1(a: number): string { return "a"; }
 
+function choose2(a: string|number): boolean { return true; }
+function choose2(a: number): number { return 1; }
 
-// Check that return type do not participate in check
-overload foo1{ f3, f1 }
-overload foo2{ f3, f2 }
-overload foo3{ f3, f4 }
+function choose3(a: string|number): boolean { return true; }
+function choose3(a: string): object { return {}; }
 
-
-/* @@? 23:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double) => String' will never be selected for a call, as the preceding entity with the signature '(a: String|Double) => Boolean' prevails. */
-/* @@? 24:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double) => Double' will never be selected for a call, as the preceding entity with the signature '(a: String|Double) => Boolean' prevails. */
-/* @@? 25:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: String) => Object' will never be selected for a call, as the preceding entity with the signature '(a: String|Double) => Boolean' prevails. */
+/* @@? 17:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double) => String' will never be selected for a call, as the preceding entity with the signature '(a: String|Double) => Boolean' prevails. */
+/* @@? 20:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double) => Double' will never be selected for a call, as the preceding entity with the signature '(a: String|Double) => Boolean' prevails. */
+/* @@? 23:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: String) => Object' will never be selected for a call, as the preceding entity with the signature '(a: String|Double) => Boolean' prevails. */

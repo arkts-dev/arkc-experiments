@@ -21,7 +21,6 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/base/overloadDeclaration.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/functionExpression.h"
@@ -71,11 +70,6 @@ GlobalDeclTransformer::ResultT GlobalDeclTransformer::TransformStatements(const 
         stmt->Accept(this);
     }
     return std::move(result_);
-}
-
-void GlobalDeclTransformer::VisitOverloadDeclaration(ir::OverloadDeclaration *overloadDeclaration)
-{
-    result_.classProperties.emplace_back(overloadDeclaration);
 }
 
 void GlobalDeclTransformer::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl)

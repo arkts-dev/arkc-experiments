@@ -19,15 +19,14 @@ class B<T> { }
 class C<T, U> {
     public field: boolean
 
-    constructor constructor2(...p: [A<T>, B<U>]) {
+    constructor(...p: [A<T>, B<U>]) {
         this.field = p[0] == p[1]
     }
 
-    constructor constructor1(a: int, ...p: [A<T>, B<U>]) {
+    constructor(a: int, ...p: [A<T>, B<U>]) {
         this.field = p[0] == p[1]
     }
 
-  overload constructor{ constructor1, constructor2 }
 }
 
 function main() {

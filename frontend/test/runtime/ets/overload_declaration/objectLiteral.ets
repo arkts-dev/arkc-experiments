@@ -31,15 +31,15 @@ function returnC(): C {
     return { x: 99, f: 44, s: "qq", iv: { v: 77 } } // return statement
 }
 
-function test1(c: int, f: int, x: int, s: String, ivv: int) { } // should not prevent calling the next fun
-function test2(c: C, f: int, x: int, s: String, ivv: int) {
+function test(c: int, f: int, x: int, s: String, ivv: int) { } // should not prevent calling the next fun
+function test(c: C, f: int, x: int, s: String, ivv: int) {
     arktest.assertEQ(c.f, f)
     arktest.assertEQ(c.x, x)
     arktest.assertEQ(c.s, s)
     arktest.assertEQ(c.iv.v, ivv)
 }
 
-overload test{ test1, test2 }
+
 
 function main(): int {
     let c: C = { // variable definition

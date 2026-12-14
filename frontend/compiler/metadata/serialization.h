@@ -43,7 +43,7 @@ private:
                                                                             const ir::ClassDefinition *astDecl);
     static Offset<Vector<Offset<Metadata::VarDecl>>> BuildClassProperties(FlatBufferBuilder &builder,
                                                                           const ir::ClassDefinition *astDecl);
-    static Offset<Metadata::FunctionDecl> BuildFunctionDecl(FlatBufferBuilder &builder, const ir::ScriptFunction *func);
+    static Offset<Metadata::FunctionDecl> BuildFunctionDecl(FlatBufferBuilder &builder, const ir::MethodDefinition *method);
     static Offset<> BuildTypeParameterType(FlatBufferBuilder &builder, const checker::TypeParameter *type);
     static Offset<> BuildRefType(FlatBufferBuilder &builder, const checker::ObjectType *type);
     static Offset<> BuildUnionType(FlatBufferBuilder &builder, const checker::UnionType *type);

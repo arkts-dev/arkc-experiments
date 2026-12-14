@@ -40,17 +40,17 @@ class C{
 
 
 class Test{
-    foo1(a:A):string{
+    foo(a:A):string{
         return "invoke1";
     }
-    foo2(a:B):string{
+    foo(a:B):string{
         return "invoke2";
     }
-    foo3(a:C):string{
+    foo(a:C):string{
         return "invoke3";
     }
 
-    overload foo{foo1,foo2,foo3}
+
 }
 
 function main(){

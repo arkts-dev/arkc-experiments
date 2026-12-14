@@ -19,29 +19,27 @@ class Test {
     constructor(a: number) {
         this.testString = "invoke1"
     }
-    constructor con1(a: string){
+    constructor(a: string){
         this.testString = "invoke2"
     }
-    constructor con2(a: A){
+    constructor(a: A){
         this.testString = "invoke3"
     }
 
     testString = ""
 
-    overload constructor{ con1, con2 }
 }
 
 class Test2 {
-    constructor con1(a: string){
+    constructor(a: string){
         this.testString = "invoke4"
     }
-    constructor con2(a: A){
+    constructor(a: A){
         this.testString = "invoke5"
     }
 
     testString = ""
-    
-    overload constructor{ con1, con2 }
+
 }
 
 function main() {

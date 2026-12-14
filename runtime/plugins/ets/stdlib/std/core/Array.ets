@@ -653,7 +653,13 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
         return this.actualLength
     }
 
-    overload push{ pushOne, pushArray }
+    public push(val: T): int {
+        return this.pushOne(val)
+    }
+
+    public push(...val: T[]): int {
+        return this.pushArray(...val)
+    }
 
     private ensureUnusedCapacity(cap: int): void {
         const length: int = this.buffer.length

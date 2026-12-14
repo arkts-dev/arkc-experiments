@@ -159,10 +159,6 @@ syntax:
   id: 144
   message: "Classes may not have a field named 'constructor'."
 
-- name: CLASS_INTERFACE_METHOD_OVERLOADED_NAME_MUST_IDENT
-  id: 324
-  message: "The overloaded method name in class/interface method overload declaration must be identifier."
-
 - name: CLASS_OUT_OF_ORDER
   id: 80
   message: "Class range out of order."
@@ -400,10 +396,6 @@ syntax:
 - name: FOR_OF_LOOP_HAS_INIT
   id: 168
   message: "for-of loop variable declaration may not have an initializer."
-
-- name: FUNCTION_OVERLOADED_NAME_MUST_QUALIFIED_NAME
-  id: 325
-  message: "The overloaded method name in function overload declaration must be qualified name."
 
 - name: FUNC_EXPR
   id: 320
@@ -998,10 +990,6 @@ syntax:
   id: 96
   message: "Optional variable is not allowed in for of statements."
 
-- name: OVERLOAD_MODIFIERS
-  id: 323
-  message: "Overload Declaration only allow use modifier 'static' | 'async'."
-
 - name: OVERRIDE_IN_INTERFACE
   id: 189
   message: "'override' modifier cannot appear in interfaces."
@@ -1437,5 +1425,8 @@ graveyard:
 - 296
 - 317
 - 322
+- 323
+- 324
+- 325
 - 18871
 # See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

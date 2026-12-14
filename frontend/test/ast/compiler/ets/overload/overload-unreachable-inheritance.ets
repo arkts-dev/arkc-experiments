@@ -17,16 +17,15 @@ class A {}
 class B extends A {}
 class C extends B {}
 
-function f1(a: A) {}
-function f2(a: B) {}
-function f3(a: C) {}
-function f4(a: A, b?: B) {}
-function f5(a: C, b: C)  {}
+function choose1(a: A) {}
+function choose1(a: B) {}
 
-overload foo1{ f1, f2 }
-overload foo3{ f1, f3 }
-overload foo4{ f4, f5 }
+function choose2(a: A) {}
+function choose2(a: C) {}
 
-/* @@? 26:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: B) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: A) => undefined' prevails. */
-/* @@? 27:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: C) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: A) => undefined' prevails. */
-/* @@? 28:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: C, b: C) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: A, b: B|undefined) => undefined' prevails. */
+function choose3(a: A, b?: B) {}
+function choose3(a: C, b: C)  {}
+
+/* @@? 21:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: B) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: A) => undefined' prevails. */
+/* @@? 24:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: C) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: A) => undefined' prevails. */
+/* @@? 27:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: C, b: C) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: A, b: B|undefined) => undefined' prevails. */

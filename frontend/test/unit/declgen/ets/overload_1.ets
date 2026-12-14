@@ -13,31 +13,26 @@
  * limitations under the License.
  */
 
-export function fun1(x: int): string {
+export function fun(x: int): string {
   console.println("fun1 = " + x);
   return x.toString();
 }
 
-export function fun2(x: string): string {
+export function fun(x: string): string {
   console.println("fun2 = " + x);
   return x;
 }
 
-export overload fun { fun1, fun2 }
-
-
 export class C {
 
-  foo1(x: int): string {
+  foo(x: int): string {
     console.println("foo1 = " + x);
     return x.toString();
   }
 
-  foo2(x: string): string {
+  foo(x: string): string {
     console.println("foo2 = " + x);
     return x;
   }
-
-  overload foo { foo1, foo2 }
 
 }

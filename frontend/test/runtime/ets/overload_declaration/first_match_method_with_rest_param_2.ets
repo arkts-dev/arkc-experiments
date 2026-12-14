@@ -13,15 +13,15 @@
  * limitations under the License.
  */
 
-function foo1(...x: FixedArray<string>) {
+function foo(...x: FixedArray<string>) {
     return 1;
 }
 
-function foo2(...x: FixedArray<int>) {
+function foo(...x: FixedArray<int>) {
     return 2;
 }
 
-overload foo{ foo1, foo2 }
+
 
 arktest.assertEQ(foo("bar"), 1)
 arktest.assertEQ(foo(1), 2)

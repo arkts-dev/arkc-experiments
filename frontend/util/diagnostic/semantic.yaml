@@ -456,10 +456,6 @@ semantic:
   id: 219
   message: "Duplicate accessor definition"
 
-- name: DUPLICATE_OVERLOADED_NAME
-  id: 385
-  message: "Duplicate overloaded method."
-
 - name: DUPLICATE_SUPER_OR_THIS_CALL
   id: 611
   message: "Duplicate super()/this() call in constructor"
@@ -1098,11 +1094,6 @@ semantic:
   message: "Type '{}' has no call signatures."
   code_fix_ids: [FixAddMissingNewOperator, RemoveAccidentalCallParentheses]
 
-- name: NO_EXPLICIT_OVERLOAD_OVERRIDING
-  id: 464
-  message: "When multiple explicit overloads with the same name '{}' are inherited, the new explicit overload must be declared
-    instead in '{}'."
-
 - name: NO_INDEX_ACCESS_METHOD
   id: 250
   message: "Object type doesn't have proper index access method."
@@ -1195,43 +1186,6 @@ semantic:
 - name: OVERLOADED_METHOD_AS_VALUE
   id: 307
   message: "Overloaded method is used as value"
-
-- name: OVERLOADED_NAME_MUST_FUNCTION
-  id: 384
-  message: "overloaded name must refer to an accessible method."
-
-- name: OVERLOADED_NAME_REFER_TO_OVERLOAD_FUNCTION
-  id: 389
-  message: "The overloaded name '{}' can't refer to a function with overload signatures."
-
-- name: OVERLOADED_UNION_CALL
-  id: 391
-  message: "Overload declaration cannot be called by union."
-
-- name: OVERLOAD_MUST_ALSO_BE_EXPORTED
-  id: 456
-  message: "The overload function must be exported along because the overload alias is exported."
-
-- name: OVERLOAD_MUST_BOTH_CONSTRUCT
-  id: 388
-  message: "The overload alias and the overloaded method must either both be constructors or both be non-constructors."
-
-- name: OVERLOAD_NAME_NOT_LISTED
-  id: 390
-  message: "Method '{}' is missed in the overridden explicit overload '{}', but listed in the parent explicit overload."
-
-- name: OVERLOAD_SAME_ACCESS_MODIFIERS
-  id: 386
-  message: "Access modifier mismatch: a 'public' overload requires all methods to be 'public'; a 'protected' overload cannot
-    have 'private' methods."
-
-- name: OVERLOAD_SAME_ACCESS_MODIFIERS_STATIC_ASYNC
-  id: 387
-  message: "Overload alias and overloaded method name must have exactly the same modifiers (static, async)."
-
-- name: OVERLOAD_SAME_NAME_METHOD
-  id: 397
-  message: "Method with the same name as overload declaration '{}', overloadlist must list this method."
 
 - name: OVERRIDE_DOESNT_OVERRIDE
   id: 136
@@ -1725,6 +1679,17 @@ graveyard:
 - 354
 - 379
 - 383
+- 384
+- 385
+- 386
+- 387
+- 388
+- 389
+- 390
+- 391
+- 397
+- 456
+- 464
 - 4101
 - 53205
 - 123454

@@ -1377,3 +1377,19 @@ operator when such a proof is unavailable. An `Object` bound admits promises.
 **Implementation.** The checker reduces `Awaited<T>` to `T` for a string
 bound, other scalar bounds that cannot contain promises, and unions of those
 bounds. A bound that admits promises keeps the operator symbolic.
+
+## 69. Can an overload combine methods with the same assembly signature?
+
+```ets
+function read(values: Array<int>): int { return values[0]; }
+function read(values: Array<string>): int { return values[0].length; }
+```
+
+**Decision.** Remove explicit overload lists. Ordinary overloads use the
+language's first-match rules. Declarations with the same assembly signature
+require distinct names, including when their parameter types differ only by a
+generic argument.
+
+**Implementation.** Overload-list syntax is rejected. Named constructors and
+ordinary overloading remain available. Method override checks still enforce
+unique implementation of each inherited contract.

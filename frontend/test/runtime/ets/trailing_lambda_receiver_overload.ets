@@ -16,10 +16,9 @@
 class First { a: int = 1; }
 class Second { b: int = 2; }
 
-function fromFirst(callback: (this: First) => int): int { return callback(new First()); }
-function fromSecond(callback: (this: Second) => int): int { return callback(new Second()); }
-overload choose { fromFirst, fromSecond }
+function choose(key: Object, callback: (this: First) => int): int { return callback(new First()); }
+function choose(key: string, callback: (this: Second) => int): int { return callback(new Second()); }
 
 function main(): void {
-    arktest.assertEQ(choose() { return this.b; }, 2);
+    arktest.assertEQ(choose("key") { return this.b; }, 2);
 }

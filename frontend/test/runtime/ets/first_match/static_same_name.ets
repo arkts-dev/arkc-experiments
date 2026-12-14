@@ -20,13 +20,12 @@ class C {
 }
 
 class D extends C {
-    static fooString(a: string): string {
+    static foo111(a: string): string {
         return "static invoke2"
     }
-    static foo111FromC(a: number): string {
+    static foo111(a: number): string {
         return C.foo111(a)
     }
-    static overload foo111 { foo111FromC, fooString };
 }
 
 function main() {

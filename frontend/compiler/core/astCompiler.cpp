@@ -1640,8 +1640,8 @@ void AstCompiler::Compile(const ir::AstNode *node) const
     switch (node->Type()) {
 #define DISPATCH_NODE(Tag, Node)                                                                                    \
     case ir::AstNodeType::Tag:                                                                                      \
-        if constexpr (std::is_same_v<ir::Node, ir::OverloadDeclaration> ||                                          \
-                      std::is_same_v<ir::Node, ir::NonNullishTypeNode> || std::is_same_v<ir::Node, ir::NullType> || \
+        if constexpr (std::is_same_v<ir::Node, ir::NonNullishTypeNode> ||                                          \
+                      std::is_same_v<ir::Node, ir::NullType> || \
                       std::is_same_v<ir::Node, ir::UndefinedType> ||                                                \
                       std::is_same_v<ir::Node, ir::StringLiteralType> || std::is_same_v<ir::Node, ir::UnionType>) { \
             return;                                                                                                 \

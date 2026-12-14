@@ -20,14 +20,14 @@ function main(): void {
 class A { }
 class B { }
 
-function foo2(x: string, y?: A) {
-    return 1
-}
-function foo3(x: string, y?: B) {
-    return 2
-}
-function foo1(x: string) {
+function foo(x: string) {
     return 3
 }
 
-overload foo{ foo1, foo2, foo3 }
+function foo(x: string, y?: A) {
+    return 1
+}
+
+function foo(x: string, y?: B) {
+    return 2
+}

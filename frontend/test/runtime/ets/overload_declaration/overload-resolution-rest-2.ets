@@ -18,11 +18,9 @@ class Derived extends Base { }
 type BaseOrDerived = Base | Derived;
 let res = 0;
 
-function bar2(p1: Base, p2: Derived, p3: BaseOrDerived) { res = 1; }
-function bar1(p1: Derived, p2: Base, p3: BaseOrDerived) { res = 2; }
-function bar3(p1: Base, p2: Base, ...p3: BaseOrDerived[]) { res = 3; }
-
-overload bar{ bar1, bar2, bar3 }
+function bar(p1: Base, p2: Derived, p3: BaseOrDerived) { res = 1; }
+function bar(p1: Derived, p2: Base, p3: BaseOrDerived) { res = 2; }
+function bar(p1: Base, p2: Base, ...p3: BaseOrDerived[]) { res = 3; }
 
 bar(new Derived, new Base, new Derived);
 arktest.assertEQ(res, 2);

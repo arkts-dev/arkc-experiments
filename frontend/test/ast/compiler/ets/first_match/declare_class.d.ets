@@ -14,7 +14,7 @@
  */
 
 export class A {
-    overload on{ on1, on2 }
-    on1(a: string): void
-    on2(a: number): void
+
+    on(a: string): void
+    on(a: number): void
 }

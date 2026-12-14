@@ -13,22 +13,20 @@
  * limitations under the License.
  */
 
-function f1(...args: string[]): int {
+function choose(...args: FixedArray<string>): int {
     return 1;
 }
-function f2(...args: int[]): int {
+function choose(...args: int[]): int {
     return 2;
 }
 
-function word(...args: [string]): int {
+function pick(...args: int[]): int { return 2; }
+function pick(...args: [string]): int {
     return 3;
 }
 
-overload foo {f1, f2}
-overload pick {f2, word}
-
 function main(): void {
-    arktest.assertEQ(foo("aa"), 1)
-    arktest.assertEQ(foo(1), 2)
+    arktest.assertEQ(choose("aa"), 1)
+    arktest.assertEQ(choose(1), 2)
     arktest.assertEQ(pick("x"), 3);
 }

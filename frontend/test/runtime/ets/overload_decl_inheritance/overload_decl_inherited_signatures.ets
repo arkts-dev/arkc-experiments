@@ -20,11 +20,10 @@ class Base {
 }
 
 class Derived extends Base {
-    fooString(s: string): string {
+    foo(s: string): string {
         return s;
     }
 
-    overload foo { foo, fooString }
 }
 
 let derived = new Derived();

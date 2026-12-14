@@ -48,7 +48,6 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/base/overloadDeclaration.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
@@ -452,40 +451,8 @@ bool Checker::ReportInterfaceAccessorTypeMismatchIfNeeded(MethodType *propType, 
     return false;
 }
 
-static bool CheckOverloadDecl(varbinder::LocalVariable *child, varbinder::LocalVariable *parent)
-{
-    if (!child->Declaration()->Node()->IsOverloadDeclaration() &&
-        !parent->Declaration()->Node()->IsOverloadDeclaration()) {
-        return false;
-    }
-
-    if (!child->Declaration()->Node()->IsOverloadDeclaration() ||
-        !parent->Declaration()->Node()->IsOverloadDeclaration()) {
-        return true;
-    }
-
-    auto *childOverload = child->Declaration()->Node()->AsOverloadDeclaration();
-    auto *parentOverload = parent->Declaration()->Node()->AsOverloadDeclaration();
-    for (auto *baseMethodName : parentOverload->OverloadedList()) {
-        ES2PANDA_ASSERT(baseMethodName->IsIdentifier());
-        auto res = std::find_if(childOverload->OverloadedList().begin(), childOverload->OverloadedList().end(),
-                                [baseMethodName](ir::Expression *subMethodName) {
-                                    return subMethodName->IsIdentifier() && subMethodName->AsIdentifier()->Name() ==
-                                                                                baseMethodName->AsIdentifier()->Name();
-                                });
-        if (res == childOverload->OverloadedList().end()) {
-            return false;
-        }
-    }
-    return true;
-}
-
 static bool CheckFunctionDecl(varbinder::LocalVariable *child, varbinder::LocalVariable *parent)
 {
-    if (child->Declaration()->Node()->IsOverloadDeclaration() ||
-        parent->Declaration()->Node()->IsOverloadDeclaration()) {
-        return false;
-    }
     ES2PANDA_ASSERT(child->Declaration()->Type() == parent->Declaration()->Type());
     if (!child->TsType()->IsMethodType() || !parent->TsType()->IsMethodType()) {
         return true;
@@ -530,9 +497,6 @@ static const char *ResolveInheritedMemberTargetType(varbinder::LocalVariable *it
     }
     if (it->HasFlag(varbinder::VariableFlags::ENUM_LITERAL)) {
         return "enum";
-    }
-    if (it->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
-        return "overload";
     }
 
     ES2PANDA_UNREACHABLE();
@@ -1086,7 +1050,6 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
     if (BuiltinsInitialized()) {  // NOTE(vpukhov): #31391
         CheckInheritedInterfaceApplications(this, interfaceType, interfaceDecl->Id()->Start());
         CheckInterfaceFunctions(this, interfaceType);
-        CheckInheritedExplicitOverloadRedeclarationRequirement(interfaceType);
     }
     CheckInterfaceAnnotations(interfaceDecl);
 
@@ -1130,10 +1093,6 @@ static std::vector<Signature const *> CollectAbstractSignaturesFromObject(Checke
 {
     std::vector<Signature const *> abstracts;
     for (const auto &prop : objType->Methods(checker)) {
-        if (prop->Declaration()->Node()->IsOverloadDeclaration()) {
-            continue;
-        }
-
         checker->GetTypeOfVariable(prop);
 
         if (!prop->TsType()->IsMethodType()) {
@@ -1385,10 +1344,6 @@ static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType)
 
     for (auto *const &interface : interfaces) {
         for (auto *const &prop : interface->Methods(checker)) {
-            if (prop->Declaration()->Node()->IsOverloadDeclaration()) {
-                continue;
-            }
-
             ir::MethodDefinition *node = prop->Declaration()->Node()->AsMethodDefinition();
             AddAccessorFlagsForOptionalPropInterface(checker, classType, interface, node);
             if (prop->TsType()->IsTypeError()) {
@@ -2564,30 +2519,6 @@ ObjectType *Checker::CheckExceptionOrErrorType(checker::Type *type, const lexer:
     return type->IsObjectType() ? type->AsObjectType() : GlobalBuiltinErrorType();
 }
 
-varbinder::LocalVariable *Checker::ResolveOverloadReference(const ir::Identifier *ident, ObjectType *objType,
-                                                            PropertySearchFlags searchFlags)
-{
-    // An explicit overload list names declarations, not a synthetic collection
-    // of same-named signatures. Keep the actual binding for provenance and
-    // accessibility; no first signature can stand in for its declaration.
-    searchFlags |= PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
-    auto *var = objType->GetProperty(this, ident->Name(), searchFlags);
-    if (var == nullptr) {
-        return nullptr;
-    }
-    if (var->HasFlag(varbinder::VariableFlags::PRIVATE)) {
-        ES2PANDA_ASSERT(var->Declaration() != nullptr);
-        ES2PANDA_ASSERT(var->Declaration()->Node()->Parent()->IsClassDefinition());
-
-        auto *declaringType = var->Declaration()->Node()->Parent()->AsClassDefinition()->TsType()->AsObjectType();
-        if (declaringType != objType) {
-            return nullptr;
-        }
-    }
-    ValidatePropertyAccess(var, objType, ident);
-    return var;
-}
-
 namespace {
 
 static const ir::AstNode *FindEnclosingGetterOrSetterMethod(const ir::AstNode *node)
@@ -2700,7 +2631,6 @@ static void CheckValidInheritance(Checker *checker, ObjectType *classType, ir::C
 
     const auto &allProps = classType->GetAllProperties(checker);
     auto const interfaceList = checker->GetInterfaces(classType);
-    checker->CheckInheritedExplicitOverloadRedeclarationRequirement(classType);
     auto const instancePropNamesTransitive = CollectInstancePropsTransitive(checker, classType);
 
     for (auto *it : allProps) {
@@ -2759,7 +2689,7 @@ static void CheckProperties(Checker *checker, ObjectType *classType, ir::ClassDe
         if (CheckCompatibleDifferentDeclaration(checker, it, found)) {
             return;
         }
-    } else if (CheckOverloadDecl(it, found) || CheckFunctionDecl(it, found)) {
+    } else if (CheckFunctionDecl(it, found)) {
         return;
     }
 

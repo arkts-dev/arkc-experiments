@@ -510,8 +510,6 @@ static void ResolveDeclaredMethodsOfObject(Checker *checker, const ObjectType *t
             it->SetTsType(funcType);
             method->SetTsType(funcType);
             ObjectMemberQuery(checker).Insert(type, PropertyType::INSTANCE_METHOD, it->AsLocalVariable());
-        } else if (it->Declaration()->Node()->IsOverloadDeclaration()) {
-            ObjectMemberQuery(checker).Insert(type, PropertyType::INSTANCE_METHOD, it->AsLocalVariable());
         } else {
             ES2PANDA_UNREACHABLE();
         }
@@ -540,8 +538,6 @@ static void ResolveDeclaredMethodsOfObject(Checker *checker, const ObjectType *t
                 continue;
             }
 
-            ObjectMemberQuery(checker).Insert(type, PropertyType::STATIC_METHOD, it->AsLocalVariable());
-        } else if (it->Declaration()->Node()->IsOverloadDeclaration()) {
             ObjectMemberQuery(checker).Insert(type, PropertyType::STATIC_METHOD, it->AsLocalVariable());
         } else {
             continue;
@@ -605,8 +601,7 @@ static void ResolveDeclaredMembers(Checker *checker, const Type *type)
     for (auto const &[name, variable] : classScopeForNames->InstanceMethodScope()->Bindings()) {
         (void)name;
         auto *node = variable->Declaration()->Node();
-        if (node->IsOverloadDeclaration() ||
-            (node->IsMethodDefinition() && !node->AsMethodDefinition()->Function()->IsProxy())) {
+        if (node->IsMethodDefinition() && !node->AsMethodDefinition()->Function()->IsProxy()) {
             variable->AddFlag(checker->GetAccessFlagFromNode(node));
             ObjectMemberQuery(checker).Insert(objectType, PropertyType::INSTANCE_METHOD, variable->AsLocalVariable());
         }
@@ -614,9 +609,8 @@ static void ResolveDeclaredMembers(Checker *checker, const Type *type)
     for (auto const &[name, variable] : classScopeForNames->StaticMethodScope()->Bindings()) {
         (void)name;
         auto *node = variable->Declaration()->Node();
-        if (node->IsOverloadDeclaration() ||
-            (node->IsMethodDefinition() && !node->AsMethodDefinition()->Function()->IsProxy() &&
-             !node->AsMethodDefinition()->IsConstructor())) {
+        if (node->IsMethodDefinition() && !node->AsMethodDefinition()->Function()->IsProxy() &&
+            !node->AsMethodDefinition()->IsConstructor()) {
             variable->AddFlag(checker->GetAccessFlagFromNode(node));
             ObjectMemberQuery(checker).Insert(objectType, PropertyType::STATIC_METHOD, variable->AsLocalVariable());
         }

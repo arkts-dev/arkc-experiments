@@ -41,7 +41,7 @@ public:
     {
         return nulltypeNode_->IsIdentifier() || MatchFunctionExpression() || nulltypeNode_->IsTSClassImplements() ||
                nulltypeNode_->IsSpreadElement() || nulltypeNode_->IsTSThisType() || nulltypeNode_->IsNullType() ||
-               nulltypeNode_->IsStringLiteral() || AnyChildStringLiteral() || nulltypeNode_->IsOverloadDeclaration() ||
+               nulltypeNode_->IsStringLiteral() || AnyChildStringLiteral() ||
                nulltypeNode_->IsProperty();
     }
 

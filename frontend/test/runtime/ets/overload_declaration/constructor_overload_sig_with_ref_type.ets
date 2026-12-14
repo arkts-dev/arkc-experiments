@@ -15,23 +15,20 @@
 
 class A{
     a:Int = 1
-    constructor constructor1(){}
-    constructor constructor2(a:Int){}
-    overload constructor{ constructor1, constructor2 }
+    constructor(){}
+    constructor(a:Int){}
 }
 
 class B{
     a:Number = 1
     constructor(){}
-    constructor constructor1(a:Number){}
-    overload constructor{ constructor1 }
+    constructor(a:Number){}
 }
 
 class C{
     a:String = "1"
-    constructor constructor1(){}
-    constructor constructor2(a:String){}
-    overload constructor{ constructor1, constructor2 }
+    constructor(){}
+    constructor(a:String){}
 }
 
 function main() : void {

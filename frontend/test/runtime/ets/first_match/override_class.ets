@@ -14,31 +14,29 @@
  */
 
 class Base {
-    overload foo { fooNumber, fooString }
-    fooNumber(a: number):string{
+    foo(a: number):string{
         return "invoke1";
     }
-    fooString(a: string):string{
+    foo(a: string):string{
         return "invoke2";
     }
 }
 
 class Sub1 extends Base {
-    override fooNumber(a: number): string {
+    override foo(a: number): string {
         return "invoke3";
     }
 }
 
 class Sub2 extends Base {
-    fooInt(a: int): string {
+    foo(a: int): string {
         return "invoke4";
     }
-    overload foo{ fooInt, fooNumber, fooString }
 }
 
 function main() {
     let a = new Sub1();
-    arktest.assertEQ(a.fooNumber(1), "invoke3")
+    arktest.assertEQ(a.foo(1), "invoke3")
     arktest.assertEQ(a.foo(1), "invoke3")
     arktest.assertEQ(a.foo("abc"), "invoke2")
 

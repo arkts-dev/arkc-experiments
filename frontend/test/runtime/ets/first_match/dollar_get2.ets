@@ -18,15 +18,14 @@ class A {
         return x.toInt();
     }
 
-    $_get2(x: string): string {
+    $_get(x: string): string {
         return x;
     }
 
-    overload $_get { $_get, $_get2 }
 }
 
 class B {
-    $_get1(x: number): int {
+    $_get(x: number): int {
         return x.toInt();
     }
 
@@ -34,7 +33,6 @@ class B {
         return x;
     }
 
-    overload $_get { $_get1, $_get }
 }
 
 function main() {

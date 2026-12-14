@@ -20,7 +20,6 @@ type Callback<T, V = void> = (data: T) => V;
 export class KeyEvent { }
 
 export class CommonMethod {
-    overload onKeyEvent{ onKeyEvent1, onKeyEvent0 };
     onKeyEvent0(event: (((event: KeyEvent) => void) | undefined)): this{
         testString = "invoke1";
         return this;
@@ -48,26 +47,26 @@ export class CommonMethodImpl extends CommonMethod {
 }
 
 function test1(a: CommonMethodImpl) {
-    a.background().onKeyEvent(((event: KeyEvent): void => {
-    })).onKeyEvent(((event: KeyEvent): boolean => {
+    a.background().onKeyEvent0(((event: KeyEvent): void => {
+    })).onKeyEvent1(((event: KeyEvent): boolean => {
         return false;
     }))
 }
 
 function test2(a: CommonMethodImpl) {
-    a.background().onKeyEvent(((event: KeyEvent): void => {
+    a.background().onKeyEvent0(((event: KeyEvent): void => {
     }))
 }
 
 function test3(a: CommonMethod) {
-    a.background().onKeyEvent(((event: KeyEvent): void => {
-    })).onKeyEvent(((event: KeyEvent): boolean => {
+    a.background().onKeyEvent0(((event: KeyEvent): void => {
+    })).onKeyEvent1(((event: KeyEvent): boolean => {
         return false;
     }))
 }
 
 function test4(a: CommonMethod) {
-    a.background().onKeyEvent(((event: KeyEvent): void => {
+    a.background().onKeyEvent0(((event: KeyEvent): void => {
     }))
 }
 

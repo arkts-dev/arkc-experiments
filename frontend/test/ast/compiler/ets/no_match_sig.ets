@@ -17,18 +17,17 @@ function main() {
     foo()
 }
 
-function foo1(a: number, b: number) {
+function foo(a: number, b: number) {
     return "aaaa"
 }
 
-function foo2(a: number, ...args: number[]) {
+function foo(a: number, ...args: number[]) {
     return "bbbb"
 }
 
-function foo3(a: number, b: number, c?: number) {
+function foo(a: number, b: number, c?: number) {
     return "cccc"
 }
 
-overload foo{ foo1, foo2, foo3 }
-
+/* @@? 17:5 Error Semantic error ESE0124: Expected 2 arguments, got 0. */
 /* @@? 17:5 Error Semantic error ESE0127: No matching call signature for foo() */

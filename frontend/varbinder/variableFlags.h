@@ -165,7 +165,6 @@ enum class VariableFlags : uint64_t {
     NAMESPACE = 1ULL << 35ULL,
     INIT_IN_STATIC_BLOCK = 1ULL << 36ULL,
     // Bit 37 is retired.
-    OVERLOAD = 1ULL << 38ULL,
 
     HOIST_VAR = HOIST | VAR,
     CLASS_OR_INTERFACE = CLASS | INTERFACE,

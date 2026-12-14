@@ -95,18 +95,6 @@
 
 namespace ark::es2panda::checker {
 
-bool Checker::IsOverloadDeclaration(ir::Expression *expr)
-{
-    while (expr->IsMemberExpression()) {
-        expr = expr->AsMemberExpression()->Property();
-    }
-
-    if (expr->IsIdentifier() && expr->AsIdentifier()->Variable() != nullptr) {
-        return expr->AsIdentifier()->Variable()->HasFlag(varbinder::VariableFlags::OVERLOAD);
-    }
-    return false;
-}
-
 Type *GetCallParameterType(Checker const *checker, Signature const *signature, size_t index, bool spread)
 {
     if (index < signature->ArgCount()) {
@@ -1588,7 +1576,7 @@ Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewCl
                                  ? var->TsType()->AsMethodType()->CallSignatures()
                                  : type->ConstructSignatures(this);
     auto match =
-        MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, expr, CallMode::NORMAL, "construct");
+        MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, expr, "construct");
     return match ? match->applied : nullptr;
 }
 
@@ -2244,7 +2232,7 @@ static util::StringView GetInvocationTargetName(const ir::Expression *expr)
 
 static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Signature const *const> signatures,
                                                      CallOperands source, ir::Expression const *expr,
-                                                     CallMode validateFlags, std::string_view signatureKind,
+                                                     std::string_view signatureKind,
                                                      ir::CallExpression *trailingCall = nullptr,
                                                      CallCheck check = CallCheck::SELECT,
                                                      util::StringView name = util::StringView())
@@ -2271,12 +2259,9 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
 
     for (size_t i = 0; i < signaturesNumber; ++i) {
         auto *sig = signatures[i];
-        // An explicit overload group names independent declarations. The last
-        // declaration's parameter types do not describe the failed group call.
         // LEGACY: ordinary overloaded methods report the final candidate's
         // detailed argument errors, including errors within contextual lambdas.
-        bool const reportErrorsWhileChecking = check == CallCheck::SELECT &&
-            (signaturesNumber == 1 || (validateFlags != CallMode::OVERLOAD && i + 1 == signaturesNumber));
+        bool const reportErrorsWhileChecking = check == CallCheck::SELECT && i + 1 == signaturesNumber;
 
         if (notVisibleSignature != nullptr && !IsSignatureAccessible(sig, owner, checker->Relation())) {
             continue;
@@ -2369,39 +2354,35 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
 
 std::optional<SignatureMatch> Checker::MatchOrderSignatures(Span<Signature const *const> signatures,
                                                             const ArenaVector<ir::Expression *> &arguments,
-                                                            const ir::Expression *expr, CallMode mode,
+                                                            const ir::Expression *expr,
                                                             std::string_view signatureKind)
 {
-    return MatchSignatures(this, signatures, {arguments}, expr, mode, signatureKind);
+    return MatchSignatures(this, signatures, {arguments}, expr, signatureKind);
 }
 
 std::optional<SignatureMatch> MatchArgumentsWithValues(Checker *checker, Span<Signature const *const> signatures,
                                                        const ArenaVector<ir::Expression *> &syntax,
                                                        Span<Type *const> values, ir::Expression *use)
 {
-    return MatchSignatures(checker, signatures, {syntax, values}, use, CallMode::NORMAL, {});
+    return MatchSignatures(checker, signatures, {syntax, values}, use, {});
 }
 
 std::optional<SignatureMatch> Checker::FirstMatchSignatures(Span<Signature const *const> signatures,
                                                             const ArenaVector<ir::Expression *> &arguments,
                                                             ir::CallExpression *expr, CallCheck check)
 {
-    auto mode = IsOverloadDeclaration(expr->Callee()) ? CallMode::OVERLOAD : CallMode::NORMAL;
     if (expr->TrailingLambda() == nullptr) {
-        return MatchSignatures(this, signatures, {arguments}, expr, mode, "call", nullptr, check);
+        return MatchSignatures(this, signatures, {arguments}, expr, "call", nullptr, check);
     }
-    return MatchSignatures(this, signatures, {arguments}, expr, mode, {}, expr, check);
+    return MatchSignatures(this, signatures, {arguments}, expr, {}, expr, check);
 }
 
 std::optional<SignatureMatch> MatchClassCall(Checker *checker, MethodType *method, ir::CallExpression *call,
                                              Type *factory)
 {
     auto signatures = Span<Signature const *const>(method->CallSignatures());
-    auto *binding = method->Variable();
-    auto mode = binding != nullptr && binding->HasFlag(varbinder::VariableFlags::OVERLOAD) ? CallMode::OVERLOAD
-                                                                                          : CallMode::NORMAL;
     auto *trailing = call->TrailingLambda() != nullptr ? call : nullptr;
-    return MatchSignatures(checker, signatures, {call->Arguments(), {}, factory}, call, mode,
+    return MatchSignatures(checker, signatures, {call->Arguments(), {}, factory}, call,
                            trailing == nullptr ? "call" : "", trailing, CallCheck::SELECT, method->Name());
 }
 
@@ -2441,7 +2422,7 @@ struct CallSite final {
         if (source->IsCallExpression()) {
             return checker->FirstMatchSignatures(signatures, operands.syntax, source->AsCallExpression());
         }
-        return checker->MatchOrderSignatures(signatures, operands.syntax, source, CallMode::NORMAL, "indexing");
+        return checker->MatchOrderSignatures(signatures, operands.syntax, source, "indexing");
     }
 };
 }  // namespace

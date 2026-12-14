@@ -14,18 +14,16 @@
  */
 
 class A {
-    native foo1(x: number): void;
-    foo2(x: string) {
+    native foo(x: number): void;
+    foo(x: string) {
         return "invoke1"
     }
-    overload foo{ foo1, foo2 }
 }
 
-native function foo1(x: number): void;
-function foo2(x: string) {
+native function foo(x: number): void;
+function foo(x: string) {
     return "invoke3"
 }
-overload foo{ foo1, foo2 }
 
 function main() {
     let a = new A();

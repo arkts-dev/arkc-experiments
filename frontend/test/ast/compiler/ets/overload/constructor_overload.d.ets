@@ -16,6 +16,4 @@
 class Readable {
     constructor();
     constructor fromOptions();
-    overload constructor {fromOptions};
 }
-

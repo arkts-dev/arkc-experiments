@@ -67,15 +67,13 @@ inline bool HasExportAlias(const AstNode *node) noexcept
 
 inline ClassElement *AsClassElement(AstNode *node)
 {
-    ES2PANDA_ASSERT(node->IsMethodDefinition() || node->IsClassProperty() || node->IsClassStaticBlock() ||
-                     node->IsOverloadDeclaration());
+    ES2PANDA_ASSERT(node->IsMethodDefinition() || node->IsClassProperty() || node->IsClassStaticBlock());
     return reinterpret_cast<ClassElement *>(node);
 }
 
 inline const ClassElement *AsClassElement(const AstNode *node)
 {
-    ES2PANDA_ASSERT(node->IsMethodDefinition() || node->IsClassProperty() || node->IsClassStaticBlock() ||
-                     node->IsOverloadDeclaration());
+    ES2PANDA_ASSERT(node->IsMethodDefinition() || node->IsClassProperty() || node->IsClassStaticBlock());
     return reinterpret_cast<const ClassElement *>(node);
 }
 

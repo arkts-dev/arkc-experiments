@@ -33,7 +33,6 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/base/overloadDeclaration.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
@@ -2049,17 +2048,6 @@ static bool IsEnumFunctionCall(const ir::Identifier *const id)
            !var->TsType()->AsMethodType()->IsAccessor();
 }
 
-static bool IsOverloadedName(const ir::Expression *const expr)
-{
-    if ((!expr->IsIdentifier() && !expr->IsMemberExpression()) || !expr->Parent()->IsOverloadDeclaration()) {
-        return false;
-    }
-
-    auto overloadedList = expr->Parent()->AsOverloadDeclaration()->OverloadedList();
-    return std::any_of(overloadedList.begin(), overloadedList.end(),
-                       [&expr](const ir::Expression *overloadedName) { return overloadedName == expr; });
-}
-
 [[nodiscard]] static bool IsMethodInLiteral(ir::ArrowFunctionExpression const *const expr) noexcept
 {
     return expr->Parent()->IsProperty() && expr->Parent()->AsProperty()->TsType()->IsMethodType();
@@ -2073,8 +2061,7 @@ static bool IsConvertibleFunctionReference(const ir::AstNode *node)
         // We are running this lowering only for  files
         // so it is correct to pass  extension here to isReference()
         return (id->IsReference() && id->TsType() != nullptr && id->TsType()->IsArrowType() &&
-                !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && IsMethodReferenceBinding(var) &&
-                !IsOverloadedName(id));
+                !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && IsMethodReferenceBinding(var));
     }
 
     if (node->IsMemberExpression()) {
@@ -2082,7 +2069,7 @@ static bool IsConvertibleFunctionReference(const ir::AstNode *node)
         if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS && mexpr->TsType() != nullptr &&
             mexpr->TsType()->IsArrowType() && mexpr->ObjType() != nullptr && mexpr->PropVar() != nullptr) {
             ES2PANDA_ASSERT(mexpr->Property()->IsIdentifier());
-            return IsMethodReferenceBinding(mexpr->PropVar()) && !IsInCalleePosition(mexpr) && !IsOverloadedName(mexpr);
+            return IsMethodReferenceBinding(mexpr->PropVar()) && !IsInCalleePosition(mexpr);
         }
     }
 

@@ -46,9 +46,9 @@ function invoke(receiver: Receiver, callback: (this: Receiver) => int): int {
     return callback(receiver);
 }
 
-function withReceiver(callback: (this: Receiver) => int): int { return callback(new Receiver()); }
-function withoutReceiver(callback: () => int): int { return callback(); }
-overload choose { withReceiver, withoutReceiver }
+function choose(callback: (this: Receiver) => int): int { return callback(new Receiver()); }
+function choose(callback: () => int): int { return callback(); }
+
 
 function readWithFallback(this: Item): int {
     return choose() { return this.read(); };

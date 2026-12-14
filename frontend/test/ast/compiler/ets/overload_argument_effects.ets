@@ -15,9 +15,9 @@
 
 class Cell { value: int = 4; }
 function done(ignored: Cell | undefined): int { return 1; }
-function fromText(width: byte, value: string): int { return value.length + width; }
-function fromInt(width: int, value: int): int { return width + value; }
-overload take { fromText, fromInt }
+function take(width: byte, value: string): int { return value.length + width; }
+function take(width: int, value: int): int { return width + value; }
+
 function apply(): int {
     let saved: Cell | undefined = new Cell();
     const value = take(1, done(saved = undefined));
@@ -25,11 +25,10 @@ function apply(): int {
 }
 function main(): void { apply(); }
 
-/* @@@ replaced Error Semantic error ESE0010: Value is possibly nullish. */
 
-function fromTextArray(values: Array<string>): int { return values.length; }
-function fromIntArray(values: Array<int>): int { return values[0]; }
-overload takeArray { fromTextArray, fromIntArray }
+function takeArray(values: Array<string>): int { return values.length; }
+function takeArray(values: ValueArray<int>): int { return values[0]; }
+
 
 function applyArray(): int {
     let saved: Cell | undefined = new Cell();
@@ -37,4 +36,5 @@ function applyArray(): int {
     return value + /* @@ replaced_in_array */saved.value;
 }
 
+/* @@@ replaced Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ replaced_in_array Error Semantic error ESE0010: Value is possibly nullish. */

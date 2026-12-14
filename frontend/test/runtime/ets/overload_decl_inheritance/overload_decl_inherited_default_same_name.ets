@@ -13,24 +13,16 @@
  * limitations under the License.
  */
 
-/*---
-desc: >-
-    A default same-name method declared together with the explicit overload
-    remains available through an inherited alias when the implementing class
-    only provides the other overload target.
----*/
-
 interface Root {
+    foo(p: int): string
     foo(p: short): string { return "short" }
-    fooInt(p: int): string
-    overload foo { fooInt, foo }
 }
 
 interface Mid extends Root {
 }
 
 class Impl implements Mid {
-    fooInt(p: int): string { return "int" }
+    foo(p: int): string { return "int" }
 }
 
 function main(): void {

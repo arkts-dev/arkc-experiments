@@ -13,17 +13,14 @@
  * limitations under the License.
  */
 
-interface I1 {
-    f1(p: int): string { return "int" }
-    overload foo { f1 }
+class Reader {
+    readNumber(x: int): int { return x; }
+    overload read { readNumber }
 }
 
-interface I2 {
-    f2(p: string): string { return "string" }
-    overload foo { f2 }
-}
-
-interface Diamond extends I1, I2 {
-}
-
-/* @@? 26:1 Error Semantic error ESE0464: When multiple explicit overloads with the same name 'foo' are inherited, the new explicit overload must be declared instead in 'Diamond'. */
+/* @@? 18:13 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 18:18 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 18:19 Error Syntax error ESY0227: Unexpected token '{'. */
+/* @@? 18:21 Error Semantic error ESE0351: Variable 'readNumber' has already been declared. */
+/* @@? 18:31 Error Syntax error ESY0121: Field type annotation expected. */
+/* @@? 19:1 Error Syntax error ESY0227: Unexpected token '}'. */

@@ -20,10 +20,9 @@ class C {
 }
 
 class D extends C {
-    fooString(a: string): string {
+    foo(a: string): string {
         return "invoke2"
     }
-    overload foo{ foo, fooString };
 }
 
 function main() {

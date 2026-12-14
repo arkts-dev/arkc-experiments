@@ -14,19 +14,18 @@
  */
 
 interface I1 {
-    overload foo {f1, f2}
-    f1 (a: int) { return 1 }
-    f2 (s: string) { return 2 }
+    foo (a: int) { return 1 }
+    foo (s: string) { return 2 }
 }
 
 interface I2 {
-    overload foo {f3, f4}
-    f3 (a: byte) { return 3 }
-    f4 (u: string|int) { return 4 }
+    foo (a: byte) { return 3 }
+    foo (u: string|int) { return 4 }
 }
 
-class C implements I1, I2 {
-    overload foo { f2, f3, f1, f4 }
-}
+class C implements I1, I2 {}
 
-arktest.assertEQ(new C().foo(1), 3)
+const value = new C()
+arktest.assertEQ(value.foo(1 as byte), 1)
+const second: I2 = value
+arktest.assertEQ(second.foo(1 as byte), 3)

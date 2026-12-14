@@ -25,9 +25,8 @@ class SmallBox {
     public native bar(): int
     public native bar2(): int
 
-    public static native overload_fn_int(v: int): void
-    public static native overload_fn_long(v: long): void
-    static overload overload_fn{overload_fn_int, overload_fn_long}
+    public static native overload_fn(v: int): void
+    public static native overload_fn(v: long): void
 
     public static not_native(v: int): int {
         return v

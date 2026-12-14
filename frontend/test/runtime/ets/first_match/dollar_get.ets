@@ -14,15 +14,15 @@
  */
 
 class A {
-    $_get1(x: number): int {
+    $_get(x: number): int {
         return x.toInt();
     }
 
-    $_get2(x: string): string {
+    $_get(x: string): string {
         return x;
     }
 
-    overload $_get { $_get1, $_get2 }
+
 }
 
 function main() {

@@ -23,10 +23,9 @@ class D extends C {
     static foo(a: number) {
         return "static invoke2"
     }
-    static fooString(a: string) {
+    static foo(a: string) {
         return "static invoke3"
     }
-    static overload foo{ foo, fooString };
 }
 
 function main() {

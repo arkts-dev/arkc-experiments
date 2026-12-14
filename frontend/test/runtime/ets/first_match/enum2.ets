@@ -17,19 +17,18 @@ enum MyEnum {
     a = 1,
 }
 
-function foo1(a: int): string {
+function foo(a: int): string {
     return "invoke1"
 }
 
-function foo2(a: MyEnum): string {
+function foo(a: MyEnum): string {
     return "invoke2"
 }
 
-overload foo{ foo1, foo2 }
-
-overload fooo{ foo2, foo1 }
+function enumFirst(a: MyEnum): string { return "invoke2"; }
+function enumFirst(a: int): string { return "invoke1"; }
 
 function main() {
     arktest.assertEQ(foo(MyEnum.a), "invoke1")
-    arktest.assertEQ(fooo(MyEnum.a), "invoke2")
+    arktest.assertEQ(enumFirst(MyEnum.a), "invoke2")
 }

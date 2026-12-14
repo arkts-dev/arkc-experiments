@@ -178,8 +178,7 @@ Signature const *ResolveOrdinarySetter(Checker *checker, MethodType const *metho
         return match ? match->applied : nullptr;
     }
     arguments.push_back(std::get<ir::Expression *>(value));
-    auto match = checker->MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use,
-                                               CallMode::NORMAL, method->Name().Utf8());
+    auto match = checker->MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use, method->Name().Utf8());
     return match ? match->applied : nullptr;
 }
 

@@ -186,7 +186,7 @@ Offset<Vector<Offset<Metadata::FunctionDecl>>> MetadataSerializationPhase::Build
 
     for (const auto elem : astDecl->Body()) {
         if (elem->IsMethodDefinition()) {
-            methods.emplace_back(BuildFunctionDecl(builder, elem->AsMethodDefinition()->Function()));
+            methods.emplace_back(BuildFunctionDecl(builder, elem->AsMethodDefinition()));
         }
     }
 
@@ -259,8 +259,9 @@ std::pair<Metadata::Type, Offset<>> MetadataSerializationPhase::BuildType(FlatBu
 }
 
 Offset<Metadata::FunctionDecl> MetadataSerializationPhase::BuildFunctionDecl(FlatBufferBuilder &builder,
-                                                                             const ir::ScriptFunction *func)
+                                                                             const ir::MethodDefinition *method)
 {
+    auto const *func = method->Function();
     ES2PANDA_ASSERT(func->Signature() && func->Signature()->ReturnType());
     const auto methodName = builder.CreateSharedString(func->Id()->ToString());
     const auto valueParams = BuildValueParams(builder, func->Signature()->Params());
@@ -276,8 +277,14 @@ Offset<Metadata::FunctionDecl> MetadataSerializationPhase::BuildFunctionDecl(Fla
                                           Metadata::CreateBuiltinType(builder, Metadata::BuiltinTypeKind_void_).Union())
                          : BuildType(builder, func->Signature()->ReturnType());
 
-    return Metadata::CreateFunctionDecl(builder, methodName, returnTypeKind, returnTypeOff, func->HasAnyModifier(ir::ModifierFlags::STATIC),
-                                        valueParams, typeParams);
+    std::vector<Offset<Metadata::FunctionDecl>> overloads;
+    for (auto *overload : method->Overloads()) {
+        overloads.emplace_back(BuildFunctionDecl(builder, overload));
+    }
+    const auto overloadList = overloads.empty() ? 0 : builder.CreateVector(overloads);
+    return Metadata::CreateFunctionDecl(builder, methodName, returnTypeKind, returnTypeOff,
+                                        func->HasAnyModifier(ir::ModifierFlags::STATIC), valueParams, typeParams,
+                                        overloadList);
 }
 
 Offset<Metadata::VarDecl> MetadataSerializationPhase::BuildVarDecl(FlatBufferBuilder &builder,

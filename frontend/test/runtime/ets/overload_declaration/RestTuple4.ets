@@ -15,15 +15,14 @@
 
 class A {
     public field: number
-    constructor constructor2(...numbers: [number, number, number]) {
+    constructor(...numbers: [number, number, number]) {
         this.field = numbers[0] + numbers[1] + numbers[2]
     }
 
-    constructor constructor1(a: int, ...numbers: [number, number, number]) {
+    constructor(a: int, ...numbers: [number, number, number]) {
         this.field = a + numbers[0] + numbers[1] + numbers[2]
     }
 
-    overload constructor{ constructor1, constructor2 }
 }
 
 function main() {

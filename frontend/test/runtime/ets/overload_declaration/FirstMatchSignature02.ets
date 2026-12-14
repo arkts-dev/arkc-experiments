@@ -17,12 +17,10 @@ function main(): void {
     arktest.assertEQ(foo(5), 5);
 }
 
-function foo2(a: int, b?: int): int {
-    return a + 2;
-}
-
-function foo1(a: int): int {
+function foo(a: int): int {
     return a;
 }
 
-overload foo{ foo1, foo2 }
+function foo(a: int, b?: int): int {
+    return a + 2;
+}

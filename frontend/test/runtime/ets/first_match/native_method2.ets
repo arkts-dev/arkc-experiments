@@ -14,15 +14,15 @@
  */
 
 class A {
-    native foo1(x: number): void;
-    foo2(x: string) {
+    native foo(x: number): void;
+    foo(x: string) {
         return "invoke1"
     }
-    native foo3(): void;
-    foo4(x: boolean) {
+    native foo(): void;
+    foo(x: boolean) {
         return "invoke2"
     }
-    overload foo{ foo1, foo2, foo3, foo4 }
+
 }
 
 

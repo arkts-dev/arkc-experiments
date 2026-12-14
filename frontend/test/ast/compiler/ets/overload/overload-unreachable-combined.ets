@@ -13,27 +13,22 @@
  * limitations under the License.
  */
 
-function f1(a: number, b: string, c?: boolean): string { return "a"; }
-function f2(a: number, b: string): number { return 1; }
-function f3(a: number, b: string, c: boolean): object { return {}; }
+function choose1(a: number, b: string, c?: boolean): string { return "a"; }
+function choose1(a: number, b: string): number { return 1; }
 
-function g1(a: number, b: string, ...args: boolean[]): string { return "a"; }
-function g2(a: number, b: string, c: boolean): number { return 1; }
-function g3(a: number, b: string, c: boolean, d: boolean): object { return {}; }
+function choose2(a: number, b: string, c?: boolean): string { return "a"; }
+function choose2(a: number, b: string, c: boolean): object { return {}; }
 
+function choose3(a: number, b: string, ...args: boolean[]): string { return "a"; }
+function choose3(a: number, b: string, c: boolean): number { return 1; }
 
-function e1(a: number, b: string, ...args: boolean[]): number { return 1; }
-function e2<T extends number>(a: T, b: string, ...args: boolean[]): string { return "a"; }
+function choose4(a: number, b: string, ...args: boolean[]): string { return "a"; }
+function choose4(a: number, b: string, c: boolean, d: boolean): object { return {}; }
 
+function choose5(a: number, b: string, ...args: boolean[]): number { return 1; }
+function choose5<T extends number>(a: T, b: string, ...args: boolean[]): string { return "a"; }
 
-overload foo1{ f1, f2 }
-overload foo2{ f1, f3 }
-overload foo3{ g1, g2 }
-overload foo4{ g1, g3 }
-overload foo5{ e1, e2 }
-
-
-/* @@? 29:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: String) => Double' will never be selected for a call, as the preceding entity with the signature '(a: Double, b: String, c: Boolean|undefined) => String' prevails. */
-/* @@? 30:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: String, c: Boolean) => Object' will never be selected for a call, as the preceding entity with the signature '(a: Double, b: String, c: Boolean|undefined) => String' prevails. */
-/* @@? 31:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: String, c: Boolean) => Double' will never be selected for a call, as the preceding entity with the signature '(a: Double, b: String, ...args: Array<Boolean>) => String' prevails. */
-/* @@? 32:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: String, c: Boolean, d: Boolean) => Object' will never be selected for a call, as the preceding entity with the signature '(a: Double, b: String, ...args: Array<Boolean>) => String' prevails. */
+/* @@? 17:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: String) => Double' will never be selected for a call, as the preceding entity with the signature '(a: Double, b: String, c: Boolean|undefined) => String' prevails. */
+/* @@? 20:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: String, c: Boolean) => Object' will never be selected for a call, as the preceding entity with the signature '(a: Double, b: String, c: Boolean|undefined) => String' prevails. */
+/* @@? 23:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: String, c: Boolean) => Double' will never be selected for a call, as the preceding entity with the signature '(a: Double, b: String, ...args: Array<Boolean>) => String' prevails. */
+/* @@? 26:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double, b: String, c: Boolean, d: Boolean) => Object' will never be selected for a call, as the preceding entity with the signature '(a: Double, b: String, ...args: Array<Boolean>) => String' prevails. */
