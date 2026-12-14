@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-type ValueAlias<V> = Record<"val", V>;
-
-declare function value<V>(): ValueAlias<V>;
+import { value } from "./typeAlias_1_api";
 
 function main() {}

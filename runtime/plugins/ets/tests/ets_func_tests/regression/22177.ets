@@ -18,7 +18,7 @@ desc: Issue 22177 Arrow function type in namespace causes crash
 tags: []
 ---*/
 
-export declare namespace boo {
+export namespace boo {
     export type Callback = (arg: String) => void
     export namespace foo {
         export type OC = boo.Callback

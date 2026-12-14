@@ -21,13 +21,13 @@ tags: [negative]
 negative_steps: [compile.verifier, verifier]
 expected_error:
     verifier: 'E/verifier: Verifier error 2010: Cannot resolve method return type'
-    verifier: 'E/verifier: Error: method {Ustd.core.Int,union_return_unresolved.NoImpl}
+    verifier: 'E/verifier: Error: method {Ustd.core.Int,unresolved.NoImpl}
 union_return_unresolved.classWithNoImplField::bar() failed to verify'
-    compile.verifier: 'E/verifier: Error: method {Ustd.core.Int,union_return_unresolved.NoImpl}
+    compile.verifier: 'E/verifier: Error: method {Ustd.core.Int,unresolved.NoImpl}
 union_return_unresolved.classWithNoImplField::bar() failed to verify'
 ---*/
 
-declare class NoImpl {}
+import { NoImpl } from "./unresolved";
 
 class classWithNoImplField {
   public static bar(): NoImpl | int {

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { NS } from "./declare_namespace.ets"
+import { NS } from "./declare_namespace"
 
 NS.foo()
 new NS.A()

@@ -123,7 +123,6 @@ ArenaVector<ir::Statement *> Parser::ParseTopLevelStatements()
             continue;
         }
         auto stmt = ParseTopLevelStatement();
-        GetContext().Status() &= ~ParserStatus::IN_AMBIENT_CONTEXT;
         if (stmt != nullptr) {
             statements.emplace_back(stmt);
         }
@@ -240,6 +239,9 @@ ir::Statement *Parser::ParseTopLevelStatement()
 
     auto result = ParseTopLevelDeclStatement(flags);
     if (result == nullptr) {
+        if (InAmbientContext()) {
+            LogError(diagnostic::IMPLEMENTATION_IN_AMBIENT_CONTEXT);
+        }
         result = ParseStatement(flags);
     }
     return result;

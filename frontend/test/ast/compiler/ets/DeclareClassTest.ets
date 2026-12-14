@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 
-declare class my_class {
-    public final  foo(arg?: int): string
-}
+import { my_class } from "./DeclareClassTest_api";
 
 function main () {
     let t:my_class = new my_class()

@@ -97,7 +97,6 @@ bool TSEnumDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) cons
 
 void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
 {
-    auto guard = dumper->BuildAmbientContextGuard();
     ES2PANDA_ASSERT(isConst_ == false);
     ES2PANDA_ASSERT(key_ != nullptr);
     if (dumper->IsDeclgen() && RegisterUnexportedForDeclGen(dumper)) {
@@ -108,9 +107,6 @@ void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
     } else if (ir::IsDefaultExported(key_->Parent()) && dumper->IsDeclgen()) {
         dumper->Add("export default ");
         dumper->SetDefaultExport();
-    }
-    if (dumper->IsDeclgen() || HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        dumper->TryDeclareAmbientContext();
     }
     dumper->Add("enum ");
     Key()->Dump(dumper);

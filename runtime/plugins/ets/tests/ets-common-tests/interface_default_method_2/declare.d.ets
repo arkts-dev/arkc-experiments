@@ -17,14 +17,14 @@
   tags: [not-a-test]
 ---*/
 
-export declare interface I {
+export interface I {
     default foo(s: string): string;
 }
 
-export declare interface I2 extends I {
+export interface I2 extends I {
 
 }
 
-export declare class C implements I {
+export class C implements I {
 
 }

@@ -13,13 +13,28 @@
  * limitations under the License.
  */
 
-declare class A {
-  declare/* @@ label */ constructor()
-}
-class B {
-  declare/* @@ label1 */ constructor()
+class C {
+    /* @@ ctor */declare constructor() {}
+    /* @@ field */declare value: int = 0;
 }
 
-/* @@? 17:10 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 20:10 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 20:37 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@@ ctor Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+/* @@@ field Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+
+native /* @@ native_func */declare function f(): void;
+
+/* @@@ native_func Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+
+class WithIndex {
+    /* @@ index */declare [key: string]: int;
+}
+
+@interface WithProperty {
+    /* @@ property */declare name: string;
+}
+
+function parameter(/* @@ param */declare x: int): void {}
+
+/* @@@ index Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+/* @@@ property Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+/* @@@ param Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */

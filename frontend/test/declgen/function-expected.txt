@@ -13,16 +13,16 @@
  * limitations under the License.
  */
  'use static'
-export declare function add(x: number, y: number): double;
+export function add(x: number, y: number): double;
 
-export declare function greet(name: string, age?: number): String;
+export function greet(name: string, age?: number): String;
 
-export declare function multiply(x: number, gensym%%_1?: number): double;
+export function multiply(x: number, gensym%%_1?: number): double;
 
-export declare function formatInput(input: number): double;
+export function formatInput(input: number): double;
 
-export declare function formatInput(input: string): String;
+export function formatInput(input: string): String;
 
-export declare function identity<T>(arg: T): T;
+export function identity<T>(arg: T): T;
 
-export declare function hello(): String;
+export function hello(): String;

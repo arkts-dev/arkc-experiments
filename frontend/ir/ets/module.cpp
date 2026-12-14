@@ -21,7 +21,6 @@ namespace ark::es2panda::ir {
 
 void Module::Dump(ir::SrcDumper *dumper) const
 {
-    auto g = dumper->BuildAmbientContextGuard();
     if (IsNamespace()) {
         if (ir::IsExported(this)) {
             dumper->Add("export ");
@@ -30,10 +29,6 @@ void Module::Dump(ir::SrcDumper *dumper) const
         if (ir::IsDefaultExported(this)) {
             dumper->Add("export default ");
             dumper->SetDefaultExport();
-        }
-
-        if (dumper->IsDeclgen() || HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-            dumper->TryDeclareAmbientContext();
         }
 
         dumper->Add("namespace ");

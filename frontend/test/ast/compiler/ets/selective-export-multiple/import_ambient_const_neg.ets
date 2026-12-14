@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
-import { double_1 } from "./ambient_const_vars.ets"
-import { double_2 } from "./ambient_const_vars.ets"
-import { double_3 } from "./ambient_const_vars.ets"
-import { double_4 } from "./ambient_const_vars.ets"
-import { double_5 } from "./ambient_const_vars.ets"
+import { double_1 } from "./ambient_const_vars"
+import { double_2 } from "./ambient_const_vars"
+import { double_3 } from "./ambient_const_vars"
+import { double_4 } from "./ambient_const_vars"
+import { double_5 } from "./ambient_const_vars"
 
 /* @@? 17:1 Error Semantic error ESE0355: Imported element not exported 'double_2' */
 /* @@? 19:1 Error Semantic error ESE0355: Imported element not exported 'double_4' */

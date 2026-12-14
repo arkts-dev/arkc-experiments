@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-declare function baz(x? : int, y?: number) : void
+import { baz } from "./ambient_declaration_api";
 
 function main() {
 }

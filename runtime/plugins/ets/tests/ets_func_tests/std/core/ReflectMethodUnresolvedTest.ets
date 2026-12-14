@@ -19,8 +19,8 @@ expected_error:
 ---*/
 
 import { LinkerClassNotFoundError, Type } from "arkruntime";
+import { NoImpClass } from "./unresolved";
 
-declare class NoImpClass {}
 
 interface classWithNoImplField {
     bar(tmp: NoImpClass): NoImpClass

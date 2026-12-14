@@ -191,8 +191,7 @@ struct PostDumper final {
 
     void operator()(const ir::AstNode *node)
     {
-        auto g1 = dumper_->BuildAmbientContextGuard();
-        auto g2 = dumper_->GetDeclgen()->BuildPostDumpIndirectDepsPhaseLockGuard();
+        auto guard = dumper_->GetDeclgen()->BuildPostDumpIndirectDepsPhaseLockGuard();
         dumper_->GetDeclgen()->SetPostDumpIndirectDepsPhase();
         auto namespacesCount = ReconstructNamespaces(node);
         node->Dump(dumper_);
@@ -221,7 +220,6 @@ struct PostDumper final {
             if (ir::IsExported(ns)) {
                 dumper_->Add("export ");
             }
-            dumper_->TryDeclareAmbientContext();
             dumper_->Add("namespace " + ns->Ident()->Name().Mutf8() + " {");
         }
         dumper_->Add('\n');
@@ -334,14 +332,6 @@ void Declgen::DumpNode(SrcDumper *dumper, const std::string &key)
 void Declgen::Dump(ir::SrcDumper *dumper, const checker::Type *type)
 {
     AstFromType(this, type)->Dump(dumper);
-}
-
-void SrcDumper::TryDeclareAmbientContext()
-{
-    if (!ambientDeclarationLock_.IsAcquired()) {
-        ambientDeclarationLock_.Acquire();
-        Add("declare ");
-    }
 }
 
 void Declgen::Run()

@@ -17,7 +17,7 @@
 // I3 still extends I1, but has not introduced its own m declaration yet.
 // This file contributes no runtime classes. The loaded new-contracts module
 // retains I3.m and the test's original conflicting hierarchy.
-export declare namespace test3 {
+export namespace test3 {
     export interface I1 { default m(): string; }
     export interface I2 extends I1 { default m(): string; }
     export interface I3 extends I1 {}

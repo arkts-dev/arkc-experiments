@@ -189,7 +189,6 @@ bool TSInterfaceDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper)
 
 void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
 {
-    auto guard = dumper->BuildAmbientContextGuard();
     ES2PANDA_ASSERT(id_);
 
     if (!ir::IsDefaultExported(id_->Parent()) && !ir::IsExported(id_->Parent()) && dumper->IsDeclgen() &&
@@ -205,10 +204,6 @@ void TSInterfaceDeclaration::Dump(ir::SrcDumper *dumper) const
     } else if (ir::IsDefaultExported(id_->Parent())) {
         dumper->Add("export default ");
         dumper->SetDefaultExport();
-    }
-
-    if (dumper->IsDeclgen() || HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        dumper->TryDeclareAmbientContext();
     }
 
     dumper->Add("interface ");

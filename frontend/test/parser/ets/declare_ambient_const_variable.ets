@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-declare const o : Object;
+import { o } from "./declare_ambient_const_variable_api";
 
 function main() : int {
     return 0;

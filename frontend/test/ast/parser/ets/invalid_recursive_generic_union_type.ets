@@ -13,19 +13,10 @@
  * limitations under the License.
  */
 
-// Recursive generic union type test case migrated for ArkTS 1.2
+// Recover through the complete result type, including its type arguments.
+type Container<T> = T | /* @@ literal */{ [/* @@ key */i: string]: Container<T> };
 
-// ArkTS does not support recursive type aliases or type declarations inside namespaces.
-// We flatten the structure and define types globally to avoid unsupported features.
+namespace Test1 {}
 
-type Container<T> = T | { [i: string]: Container<T> };
-
-declare namespace Test1 {
-}
-
-
-/* @@? 21:25 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
-/* @@? 21:28 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
-/* @@? 21:49 Error Syntax error ESY0227: Unexpected token '<'. */
-/* @@? 21:51 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 21:51 Error Syntax error ESY0227: Unexpected token '>'. */
+/* @@@ literal Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@@ key Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */

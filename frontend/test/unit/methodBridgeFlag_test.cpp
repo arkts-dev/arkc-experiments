@@ -108,38 +108,6 @@ TEST_F(MethodBridgeFlagTest, InterfaceGetterEntriesRetainBothReturnConventions)
     EXPECT_EQ(program_->functionInstanceTable.count("dummy.Reader.%%get-item:Y;"), 0U);
 }
 
-TEST_F(MethodBridgeFlagTest, EmbeddedDeclarationsPublishTheForwardingConvention)
-{
-    std::array args {ES2PANDA_BIN_PATH, "--emit-declaration=true"};
-    auto program = GetCurrentProgramWithArgs({args.data(), args.size()}, R"(
-        export interface Input<T> { read(value: T): int; }
-        export interface Specialized extends Input<int> { read(value: int): int { return 1; } }
-        export declare interface External extends Input<int> { read(value: int): int; }
-        export class Reader implements Specialized { read(value: int): int { return 2; } }
-        export declare class ExternalReader implements Specialized {}
-    )");
-    ASSERT_NE(program, nullptr);
-    auto record = program->recordTable.find("dummy.ETSGLOBAL");
-    ASSERT_NE(record, program->recordTable.end());
-    bool found = false;
-    for (auto const &annotation : record->second.metadata->GetAnnotations()) {
-        if (annotation.GetName() != "arkruntime.annotation.ModuleDeclaration") {
-            continue;
-        }
-        ASSERT_EQ(annotation.GetElements().size(), 1U);
-        auto text = annotation.GetElements().front().GetValue()->GetAsScalar()->GetValue<std::string>();
-        EXPECT_EQ(text.find(METHOD_BRIDGE_LAYOUT), 0U);
-        EXPECT_NE(text.find("// arkts method bridge owner: 64756d6d792e5370656369616c697a6564\n"), std::string::npos);
-        EXPECT_EQ(text.find("// arkts method bridge owner: 64756d6d792e45787465726e616c\n"), std::string::npos);
-        EXPECT_NE(text.find("// arkts method bridge owner: 64756d6d792e526561646572\n"), std::string::npos);
-        EXPECT_EQ(text.find("// arkts method bridge owner: 64756d6d792e45787465726e616c526561646572\n"),
-                  std::string::npos);
-        EXPECT_EQ(text.find("bridge%%"), std::string::npos);
-        found = true;
-    }
-    EXPECT_TRUE(found);
-}
-
 class MethodBridgeImportTest : public ::test::utils::AsmTest {
 protected:
     void SetUp() override
@@ -157,6 +125,46 @@ protected:
 
     std::filesystem::path directory_;
 };
+
+TEST_F(MethodBridgeImportTest, EmbeddedDeclarationsPublishTheForwardingConvention)
+{
+    const auto sourcePath = (directory_ / "dummy.ets").string();
+    std::array args {ES2PANDA_BIN_PATH, "--emit-declaration=true", "--gen-stdlib=false"};
+    std::ofstream(directory_ / "api.d.ets") << R"(
+        export interface External<T> { read(value: T): int; }
+        export class ExternalReader implements External<int> { read(value: int): int; }
+    )";
+    constexpr std::string_view source = R"(
+        import { External, ExternalReader } from "./api";
+        export function external(reader: ExternalReader): External<int> { return reader; }
+        export interface Input<T> { read(value: T): int; }
+        export interface Specialized extends Input<int> { read(value: int): int { return 1; } }
+        export class Reader implements Specialized { read(value: int): int { return 2; } }
+    )";
+    std::ofstream(sourcePath) << source;
+    auto program = GetProgram({args.data(), args.size()}, sourcePath, source);
+    ASSERT_NE(program, nullptr);
+    auto record = program->recordTable.find("dummy.ETSGLOBAL");
+    ASSERT_NE(record, program->recordTable.end());
+    bool found = false;
+    for (auto const &annotation : record->second.metadata->GetAnnotations()) {
+        if (annotation.GetName() != "arkruntime.annotation.ModuleDeclaration") {
+            continue;
+        }
+        ASSERT_EQ(annotation.GetElements().size(), 1U);
+        auto text = annotation.GetElements().front().GetValue()->GetAsScalar()->GetValue<std::string>();
+        EXPECT_EQ(text.find(METHOD_BRIDGE_LAYOUT), 0U);
+        EXPECT_NE(text.find("// arkts method bridge owner: 64756d6d792e5370656369616c697a6564\n"), std::string::npos);
+        EXPECT_EQ(text.find("declare "), std::string::npos);
+        EXPECT_NE(text.find("// arkts method bridge owner: 64756d6d792e526561646572\n"), std::string::npos);
+        EXPECT_EQ(text.find("// arkts method bridge owner: 6170692e45787465726e616c\n"), std::string::npos);
+        EXPECT_EQ(text.find("// arkts method bridge owner: 6170692e45787465726e616c526561646572\n"),
+                  std::string::npos);
+        EXPECT_EQ(text.find("bridge%%"), std::string::npos);
+        found = true;
+    }
+    EXPECT_TRUE(found);
+}
 
 TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
 {

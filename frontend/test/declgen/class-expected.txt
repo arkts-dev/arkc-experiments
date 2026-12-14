@@ -13,24 +13,24 @@
  * limitations under the License.
  */
 'use static'
-export declare interface I0 {
+export interface I0 {
   I0Method(a: string): String;
   
 }
 
-export declare interface I1 {
+export interface I1 {
   I1Method(a: double): double;
   
 }
 
-export declare class Base {
+export class Base {
   public a: double;
   
   public constructor(a: double);
   
 }
 
-export declare class Derived extends Base implements I0, I1 {
+export class Derived extends Base implements I0, I1 {
   public I0Method(a: string): String;
   
   public I1Method(a: double): double;
@@ -41,7 +41,7 @@ export declare class Derived extends Base implements I0, I1 {
   
 }
 
-export declare class Core {
+export class Core {
   public beforeItSpecified: (itDescs: String|Array<String>, func: (done: () => void) => void|(done: () => void) => Promise<void>) => void;
   
   public Event(): Promise<void>;

@@ -110,10 +110,6 @@ void VariableDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
 
-    if (HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        dumper->Add("declare ");
-    }
-
     switch (Kind()) {
         case VariableDeclarationKind::CONST:
             dumper->Add("const ");

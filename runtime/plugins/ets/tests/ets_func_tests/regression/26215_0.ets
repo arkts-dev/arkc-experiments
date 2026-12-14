@@ -14,10 +14,10 @@
  */
 
  /*---
- desc: Issue 26215. Abort on declare namespace with name this
+ desc: Issue 26215. Abort on namespace with name this
  tags: [compile-only, negative]
 
  ---*/
 
-declare namespace this {
+namespace this {
 }

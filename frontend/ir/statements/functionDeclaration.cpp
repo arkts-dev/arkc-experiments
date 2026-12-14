@@ -69,9 +69,6 @@ void FunctionDeclaration::Dump(ir::SrcDumper *dumper) const
         dumper->Add("export default ");
         dumper->SetDefaultExport();
     }
-    if (func->HasAnyModifier(ir::ModifierFlags::DECLARE) && !(parent_ != nullptr && parent_->HasAnyModifier(ir::ModifierFlags::DECLARE))) {
-        dumper->Add("declare ");
-    }
     if (func->IsAsyncFunc()) {
         dumper->Add("async ");
     }

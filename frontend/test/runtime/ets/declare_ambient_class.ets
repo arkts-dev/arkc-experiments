@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-declare class A{}
+import { A } from "./declare_ambient_class_api";
+
 function main(): int{
     return 0
 }

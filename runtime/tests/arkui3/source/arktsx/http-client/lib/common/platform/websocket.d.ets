@@ -17,7 +17,7 @@ import { DataBuffer } from "arktsx.io"
 import { WebSocketStreamInterface } from "../"
 import { HttpClient } from "./client"
 
-export declare class WebSocketStream implements WebSocketStreamInterface {
+export class WebSocketStream implements WebSocketStreamInterface {
     constructor(client: HttpClient)
     connect(url: string, protocols?: string[], headers?: string[]): Promise<void>
     read(buffer: DataBuffer, offset: int): Promise<int>

@@ -17,7 +17,7 @@ interface Issue {
 	title : string
 	description : string
 }
-declare type type_utility = Partial<Issue>;
+type type_utility = Partial<Issue>;
 
 let a : type_utility = {description : 1234}
 

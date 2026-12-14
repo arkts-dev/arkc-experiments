@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
- 
-declare function foo(tmp: double): string 
-function main () {
+import { foo } from "./DeclareFuncTest_api";
+
+function main() {
     foo(19)
 }

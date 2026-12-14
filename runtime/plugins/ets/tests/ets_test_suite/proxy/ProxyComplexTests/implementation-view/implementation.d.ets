@@ -17,16 +17,16 @@
 // Their bodies were compiled using contract-view, not the current contracts.
 import { Base, A, E4, E6, K4 } from "@proxy/interfaces";
 
-export declare class AImpl implements A {
+export class AImpl implements A {
     foo(x: Base): double;
     foo(x: number): double;
 }
-export declare class AImplChild extends AImpl { foo(x: Object): double; }
-export declare class EImpl implements E4, E6 {
+export class AImplChild extends AImpl { foo(x: Object): double; }
+export class EImpl implements E4, E6 {
     foo(x: Object): double;
     foo(x: char): double;
 }
-export declare class KImpl implements K4 {
+export class KImpl implements K4 {
     a: Int;
     c: Int;
     foo(a: Int): Int;

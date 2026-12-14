@@ -2,666 +2,72 @@
   "type": "Program",
   "statements": [
     {
-      "type": "ClassDeclaration",
-      "definition": {
-        "id": {
-          "type": "Identifier",
-          "name": "CIterator",
-          "loc": {
-            "start": {
-              "line": 16,
-              "column": 15,
-              "program": "ambient_object_iterable.ets"
-            },
-            "end": {
-              "line": 16,
-              "column": 24,
-              "program": "ambient_object_iterable.ets"
-            }
-          }
-        },
-        "superClass": null,
-        "implements": [
-          {
-            "type": "TSClassImplements",
-            "expression": {
-              "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Iterator",
-                  "loc": {
-                    "start": {
-                      "line": 16,
-                      "column": 36,
-                      "program": "ambient_object_iterable.ets"
-                    },
-                    "end": {
-                      "line": 16,
-                      "column": 44,
-                      "program": "ambient_object_iterable.ets"
-                    }
-                  }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "string",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 45,
-                              "program": "ambient_object_iterable.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 51,
-                              "program": "ambient_object_iterable.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 45,
-                            "program": "ambient_object_iterable.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 51,
-                            "program": "ambient_object_iterable.ets"
-                          }
-                        }
-                      },
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 45,
-                          "program": "ambient_object_iterable.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 51,
-                          "program": "ambient_object_iterable.ets"
-                        }
-                      }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 16,
-                      "column": 44,
-                      "program": "ambient_object_iterable.ets"
-                    },
-                    "end": {
-                      "line": 16,
-                      "column": 52,
-                      "program": "ambient_object_iterable.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 36,
-                    "program": "ambient_object_iterable.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 52,
-                    "program": "ambient_object_iterable.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 36,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 52,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "loc": {
-              "start": {
-                "line": 16,
-                "column": 36,
-                "program": "ambient_object_iterable.ets"
-              },
-              "end": {
-                "line": 16,
-                "column": 54,
-                "program": "ambient_object_iterable.ets"
-              }
-            }
-          }
-        ],
-        "body": [
-          {
-            "type": "ClassProperty",
-            "key": {
-              "type": "Identifier",
-              "name": "ind_",
-              "loc": {
-                "start": {
-                  "line": 18,
-                  "column": 10,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 18,
-                  "column": 14,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "accessibility": "public",
-            "static": false,
-            "readonly": false,
-            "declare": true,
-            "optional": false,
-            "computed": false,
-            "typeAnnotation": {
-              "type": "PrimitiveType",
-              "loc": {
-                "start": {
-                  "line": 18,
-                  "column": 16,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 18,
-                  "column": 19,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "definite": false,
-            "loc": {
-              "start": {
-                "line": 18,
-                "column": 10,
-                "program": "ambient_object_iterable.ets"
-              },
-              "end": {
-                "line": 18,
-                "column": 19,
-                "program": "ambient_object_iterable.ets"
-              }
-            }
-          },
-          {
-            "type": "ClassProperty",
-            "key": {
-              "type": "Identifier",
-              "name": "base_",
-              "loc": {
-                "start": {
-                  "line": 19,
-                  "column": 10,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 19,
-                  "column": 15,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "accessibility": "public",
-            "static": false,
-            "readonly": false,
-            "declare": true,
-            "optional": false,
-            "computed": false,
-            "typeAnnotation": {
-              "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "C",
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 17,
-                      "program": "ambient_object_iterable.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 18,
-                      "program": "ambient_object_iterable.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 19,
-                    "column": 17,
-                    "program": "ambient_object_iterable.ets"
-                  },
-                  "end": {
-                    "line": 19,
-                    "column": 18,
-                    "program": "ambient_object_iterable.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 19,
-                  "column": 17,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 19,
-                  "column": 18,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "definite": false,
-            "loc": {
-              "start": {
-                "line": 19,
-                "column": 10,
-                "program": "ambient_object_iterable.ets"
-              },
-              "end": {
-                "line": 19,
-                "column": 18,
-                "program": "ambient_object_iterable.ets"
-              }
-            }
-          },
-          {
-            "type": "MethodDefinition",
-            "key": {
-              "type": "Identifier",
-              "name": "constructor",
-              "loc": {
-                "start": {
-                  "line": 21,
-                  "column": 3,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 21,
-                  "column": 14,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "kind": "constructor",
-            "accessibility": "public",
-            "static": false,
-            "optional": false,
-            "computed": false,
-            "value": {
-              "type": "FunctionExpression",
-              "function": {
-                "type": "ScriptFunction",
-                "id": {
-                  "type": "Identifier",
-                  "name": "constructor",
-                  "loc": {
-                    "start": {
-                      "line": 21,
-                      "column": 3,
-                      "program": "ambient_object_iterable.ets"
-                    },
-                    "end": {
-                      "line": 21,
-                      "column": 14,
-                      "program": "ambient_object_iterable.ets"
-                    }
-                  }
-                },
-                "generator": false,
-                "async": false,
-                "expression": false,
-                "params": [
-                  {
-                    "type": "ParameterExpression",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "base",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "C",
-                            "loc": {
-                              "start": {
-                                "line": 21,
-                                "column": 22,
-                                "program": "ambient_object_iterable.ets"
-                              },
-                              "end": {
-                                "line": 21,
-                                "column": 23,
-                                "program": "ambient_object_iterable.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 21,
-                              "column": 22,
-                              "program": "ambient_object_iterable.ets"
-                            },
-                            "end": {
-                              "line": 21,
-                              "column": 23,
-                              "program": "ambient_object_iterable.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 21,
-                            "column": 22,
-                            "program": "ambient_object_iterable.ets"
-                          },
-                          "end": {
-                            "line": 21,
-                            "column": 23,
-                            "program": "ambient_object_iterable.ets"
-                          }
-                        }
-                      },
-                      "loc": {
-                        "start": {
-                          "line": 21,
-                          "column": 16,
-                          "program": "ambient_object_iterable.ets"
-                        },
-                        "end": {
-                          "line": 21,
-                          "column": 23,
-                          "program": "ambient_object_iterable.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 21,
-                        "column": 16,
-                        "program": "ambient_object_iterable.ets"
-                      },
-                      "end": {
-                        "line": 21,
-                        "column": 23,
-                        "program": "ambient_object_iterable.ets"
-                      }
-                    }
-                  }
-                ],
-                "declare": true,
-                "loc": {
-                  "start": {
-                    "line": 21,
-                    "column": 15,
-                    "program": "ambient_object_iterable.ets"
-                  },
-                  "end": {
-                    "line": 23,
-                    "column": 3,
-                    "program": "ambient_object_iterable.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 21,
-                  "column": 15,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 23,
-                  "column": 3,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "overloads": [],
-            "loc": {
-              "start": {
-                "line": 21,
-                "column": 3,
-                "program": "ambient_object_iterable.ets"
-              },
-              "end": {
-                "line": 23,
-                "column": 3,
-                "program": "ambient_object_iterable.ets"
-              }
-            }
-          },
-          {
-            "type": "MethodDefinition",
-            "key": {
-              "type": "Identifier",
-              "name": "next",
-              "loc": {
-                "start": {
-                  "line": 23,
-                  "column": 12,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 23,
-                  "column": 16,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "kind": "method",
-            "accessibility": "public",
-            "static": false,
-            "optional": false,
-            "computed": false,
-            "value": {
-              "type": "FunctionExpression",
-              "function": {
-                "type": "ScriptFunction",
-                "id": {
-                  "type": "Identifier",
-                  "name": "next",
-                  "loc": {
-                    "start": {
-                      "line": 23,
-                      "column": 12,
-                      "program": "ambient_object_iterable.ets"
-                    },
-                    "end": {
-                      "line": 23,
-                      "column": 16,
-                      "program": "ambient_object_iterable.ets"
-                    }
-                  }
-                },
-                "generator": false,
-                "async": false,
-                "expression": false,
-                "params": [],
-                "returnType": {
-                  "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "IteratorResult",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 20,
-                          "program": "ambient_object_iterable.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 34,
-                          "program": "ambient_object_iterable.ets"
-                        }
-                      }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "string",
-                              "loc": {
-                                "start": {
-                                  "line": 23,
-                                  "column": 35,
-                                  "program": "ambient_object_iterable.ets"
-                                },
-                                "end": {
-                                  "line": 23,
-                                  "column": 41,
-                                  "program": "ambient_object_iterable.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 35,
-                                "program": "ambient_object_iterable.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 41,
-                                "program": "ambient_object_iterable.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 23,
-                              "column": 35,
-                              "program": "ambient_object_iterable.ets"
-                            },
-                            "end": {
-                              "line": 23,
-                              "column": 41,
-                              "program": "ambient_object_iterable.ets"
-                            }
-                          }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 34,
-                          "program": "ambient_object_iterable.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 42,
-                          "program": "ambient_object_iterable.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 23,
-                        "column": 20,
-                        "program": "ambient_object_iterable.ets"
-                      },
-                      "end": {
-                        "line": 23,
-                        "column": 42,
-                        "program": "ambient_object_iterable.ets"
-                      }
-                    }
-                  },
-                  "loc": {
-                    "start": {
-                      "line": 23,
-                      "column": 20,
-                      "program": "ambient_object_iterable.ets"
-                    },
-                    "end": {
-                      "line": 23,
-                      "column": 42,
-                      "program": "ambient_object_iterable.ets"
-                    }
-                  }
-                },
-                "declare": true,
-                "loc": {
-                  "start": {
-                    "line": 23,
-                    "column": 16,
-                    "program": "ambient_object_iterable.ets"
-                  },
-                  "end": {
-                    "line": 23,
-                    "column": 42,
-                    "program": "ambient_object_iterable.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 23,
-                  "column": 16,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 23,
-                  "column": 42,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "overloads": [],
-            "loc": {
-              "start": {
-                "line": 23,
-                "column": 12,
-                "program": "ambient_object_iterable.ets"
-              },
-              "end": {
-                "line": 23,
-                "column": 42,
-                "program": "ambient_object_iterable.ets"
-              }
-            }
-          }
-        ],
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./ambient_object_iterable_api",
         "loc": {
           "start": {
             "line": 16,
-            "column": 53,
+            "column": 19,
             "program": "ambient_object_iterable.ets"
           },
           "end": {
-            "line": 24,
-            "column": 2,
+            "line": 16,
+            "column": 50,
             "program": "ambient_object_iterable.ets"
           }
         }
       },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "C",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 10,
+                "program": "ambient_object_iterable.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 11,
+                "program": "ambient_object_iterable.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "C",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 10,
+                "program": "ambient_object_iterable.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 11,
+                "program": "ambient_object_iterable.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 10,
+              "program": "ambient_object_iterable.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 11,
+              "program": "ambient_object_iterable.ets"
+            }
+          }
+        }
+      ],
       "loc": {
         "start": {
           "line": 16,
@@ -669,425 +75,8 @@
           "program": "ambient_object_iterable.ets"
         },
         "end": {
-          "line": 24,
-          "column": 2,
-          "program": "ambient_object_iterable.ets"
-        }
-      }
-    },
-    {
-      "type": "ClassDeclaration",
-      "definition": {
-        "id": {
-          "type": "Identifier",
-          "name": "C",
-          "loc": {
-            "start": {
-              "line": 26,
-              "column": 15,
-              "program": "ambient_object_iterable.ets"
-            },
-            "end": {
-              "line": 26,
-              "column": 16,
-              "program": "ambient_object_iterable.ets"
-            }
-          }
-        },
-        "superClass": null,
-        "implements": [],
-        "body": [
-          {
-            "type": "ClassProperty",
-            "key": {
-              "type": "Identifier",
-              "name": "y",
-              "loc": {
-                "start": {
-                  "line": 27,
-                  "column": 13,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 27,
-                  "column": 14,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "accessibility": "protected",
-            "static": false,
-            "readonly": false,
-            "declare": true,
-            "optional": false,
-            "computed": false,
-            "typeAnnotation": {
-              "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Array",
-                  "loc": {
-                    "start": {
-                      "line": 1,
-                      "column": 1,
-                      "program": "ambient_object_iterable.ets"
-                    },
-                    "end": {
-                      "line": 1,
-                      "column": 3,
-                      "program": "ambient_object_iterable.ets"
-                    }
-                  }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "string",
-                          "loc": {
-                            "start": {
-                              "line": 1,
-                              "column": 3,
-                              "program": "ambient_object_iterable.ets"
-                            },
-                            "end": {
-                              "line": 1,
-                              "column": 3,
-                              "program": "ambient_object_iterable.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 1,
-                            "column": 3,
-                            "program": "ambient_object_iterable.ets"
-                          },
-                          "end": {
-                            "line": 1,
-                            "column": 3,
-                            "program": "ambient_object_iterable.ets"
-                          }
-                        }
-                      },
-                      "loc": {
-                        "start": {
-                          "line": 1,
-                          "column": 3,
-                          "program": "ambient_object_iterable.ets"
-                        },
-                        "end": {
-                          "line": 1,
-                          "column": 3,
-                          "program": "ambient_object_iterable.ets"
-                        }
-                      }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 1,
-                      "column": 3,
-                      "program": "ambient_object_iterable.ets"
-                    },
-                    "end": {
-                      "line": 1,
-                      "column": 3,
-                      "program": "ambient_object_iterable.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 1,
-                    "column": 1,
-                    "program": "ambient_object_iterable.ets"
-                  },
-                  "end": {
-                    "line": 1,
-                    "column": 3,
-                    "program": "ambient_object_iterable.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 27,
-                  "column": 22,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 27,
-                  "column": 24,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "definite": false,
-            "loc": {
-              "start": {
-                "line": 27,
-                "column": 13,
-                "program": "ambient_object_iterable.ets"
-              },
-              "end": {
-                "line": 27,
-                "column": 24,
-                "program": "ambient_object_iterable.ets"
-              }
-            }
-          },
-          {
-            "type": "MethodDefinition",
-            "key": {
-              "type": "Identifier",
-              "name": "$_iterator",
-              "loc": {
-                "start": {
-                  "line": 29,
-                  "column": 19,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 29,
-                  "column": 20,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "kind": "method",
-            "accessibility": "public",
-            "static": false,
-            "optional": false,
-            "computed": false,
-            "value": {
-              "type": "FunctionExpression",
-              "function": {
-                "type": "ScriptFunction",
-                "id": {
-                  "type": "Identifier",
-                  "name": "$_iterator",
-                  "loc": {
-                    "start": {
-                      "line": 29,
-                      "column": 19,
-                      "program": "ambient_object_iterable.ets"
-                    },
-                    "end": {
-                      "line": 29,
-                      "column": 20,
-                      "program": "ambient_object_iterable.ets"
-                    }
-                  }
-                },
-                "generator": false,
-                "async": false,
-                "expression": false,
-                "params": [],
-                "returnType": {
-                  "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "CIterator",
-                      "loc": {
-                        "start": {
-                          "line": 29,
-                          "column": 24,
-                          "program": "ambient_object_iterable.ets"
-                        },
-                        "end": {
-                          "line": 29,
-                          "column": 33,
-                          "program": "ambient_object_iterable.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 29,
-                        "column": 24,
-                        "program": "ambient_object_iterable.ets"
-                      },
-                      "end": {
-                        "line": 29,
-                        "column": 33,
-                        "program": "ambient_object_iterable.ets"
-                      }
-                    }
-                  },
-                  "loc": {
-                    "start": {
-                      "line": 29,
-                      "column": 24,
-                      "program": "ambient_object_iterable.ets"
-                    },
-                    "end": {
-                      "line": 29,
-                      "column": 33,
-                      "program": "ambient_object_iterable.ets"
-                    }
-                  }
-                },
-                "declare": true,
-                "loc": {
-                  "start": {
-                    "line": 29,
-                    "column": 20,
-                    "program": "ambient_object_iterable.ets"
-                  },
-                  "end": {
-                    "line": 29,
-                    "column": 33,
-                    "program": "ambient_object_iterable.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 29,
-                  "column": 20,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 29,
-                  "column": 33,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "overloads": [],
-            "loc": {
-              "start": {
-                "line": 29,
-                "column": 19,
-                "program": "ambient_object_iterable.ets"
-              },
-              "end": {
-                "line": 29,
-                "column": 33,
-                "program": "ambient_object_iterable.ets"
-              }
-            }
-          },
-          {
-            "type": "MethodDefinition",
-            "key": {
-              "type": "Identifier",
-              "name": "constructor",
-              "loc": {
-                "start": {
-                  "line": 26,
-                  "column": 18,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 26,
-                  "column": 18,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "kind": "constructor",
-            "static": false,
-            "optional": false,
-            "computed": false,
-            "value": {
-              "type": "FunctionExpression",
-              "function": {
-                "type": "ScriptFunction",
-                "id": {
-                  "type": "Identifier",
-                  "name": "constructor",
-                  "loc": {
-                    "start": {
-                      "line": 26,
-                      "column": 18,
-                      "program": "ambient_object_iterable.ets"
-                    },
-                    "end": {
-                      "line": 26,
-                      "column": 18,
-                      "program": "ambient_object_iterable.ets"
-                    }
-                  }
-                },
-                "generator": false,
-                "async": false,
-                "expression": false,
-                "params": [],
-                "declare": true,
-                "loc": {
-                  "start": {
-                    "line": 26,
-                    "column": 18,
-                    "program": "ambient_object_iterable.ets"
-                  },
-                  "end": {
-                    "line": 26,
-                    "column": 18,
-                    "program": "ambient_object_iterable.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 26,
-                  "column": 18,
-                  "program": "ambient_object_iterable.ets"
-                },
-                "end": {
-                  "line": 26,
-                  "column": 18,
-                  "program": "ambient_object_iterable.ets"
-                }
-              }
-            },
-            "overloads": [],
-            "loc": {
-              "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
-              },
-              "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
-              }
-            }
-          }
-        ],
-        "loc": {
-          "start": {
-            "line": 26,
-            "column": 17,
-            "program": "ambient_object_iterable.ets"
-          },
-          "end": {
-            "line": 30,
-            "column": 2,
-            "program": "ambient_object_iterable.ets"
-          }
-        }
-      },
-      "loc": {
-        "start": {
-          "line": 26,
-          "column": 1,
-          "program": "ambient_object_iterable.ets"
-        },
-        "end": {
-          "line": 30,
-          "column": 2,
+          "line": 16,
+          "column": 51,
           "program": "ambient_object_iterable.ets"
         }
       }
@@ -1121,12 +110,12 @@
               "name": "main",
               "loc": {
                 "start": {
-                  "line": 32,
+                  "line": 18,
                   "column": 10,
                   "program": "ambient_object_iterable.ets"
                 },
                 "end": {
-                  "line": 32,
+                  "line": 18,
                   "column": 14,
                   "program": "ambient_object_iterable.ets"
                 }
@@ -1146,12 +135,12 @@
                   "name": "main",
                   "loc": {
                     "start": {
-                      "line": 32,
+                      "line": 18,
                       "column": 10,
                       "program": "ambient_object_iterable.ets"
                     },
                     "end": {
-                      "line": 32,
+                      "line": 18,
                       "column": 14,
                       "program": "ambient_object_iterable.ets"
                     }
@@ -1165,12 +154,12 @@
                   "type": "PrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 32,
+                      "line": 18,
                       "column": 18,
                       "program": "ambient_object_iterable.ets"
                     },
                     "end": {
-                      "line": 32,
+                      "line": 18,
                       "column": 22,
                       "program": "ambient_object_iterable.ets"
                     }
@@ -1189,12 +178,12 @@
                             "name": "c",
                             "loc": {
                               "start": {
-                                "line": 34,
+                                "line": 20,
                                 "column": 7,
                                 "program": "ambient_object_iterable.ets"
                               },
                               "end": {
-                                "line": 34,
+                                "line": 20,
                                 "column": 8,
                                 "program": "ambient_object_iterable.ets"
                               }
@@ -1211,12 +200,12 @@
                                   "name": "C",
                                   "loc": {
                                     "start": {
-                                      "line": 34,
+                                      "line": 20,
                                       "column": 15,
                                       "program": "ambient_object_iterable.ets"
                                     },
                                     "end": {
-                                      "line": 34,
+                                      "line": 20,
                                       "column": 16,
                                       "program": "ambient_object_iterable.ets"
                                     }
@@ -1224,12 +213,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 34,
+                                    "line": 20,
                                     "column": 15,
                                     "program": "ambient_object_iterable.ets"
                                   },
                                   "end": {
-                                    "line": 34,
+                                    "line": 20,
                                     "column": 16,
                                     "program": "ambient_object_iterable.ets"
                                   }
@@ -1237,12 +226,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 34,
+                                  "line": 20,
                                   "column": 15,
                                   "program": "ambient_object_iterable.ets"
                                 },
                                 "end": {
-                                  "line": 34,
+                                  "line": 20,
                                   "column": 16,
                                   "program": "ambient_object_iterable.ets"
                                 }
@@ -1251,12 +240,12 @@
                             "arguments": [],
                             "loc": {
                               "start": {
-                                "line": 34,
+                                "line": 20,
                                 "column": 11,
                                 "program": "ambient_object_iterable.ets"
                               },
                               "end": {
-                                "line": 34,
+                                "line": 20,
                                 "column": 19,
                                 "program": "ambient_object_iterable.ets"
                               }
@@ -1264,12 +253,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 34,
+                              "line": 20,
                               "column": 7,
                               "program": "ambient_object_iterable.ets"
                             },
                             "end": {
-                              "line": 34,
+                              "line": 20,
                               "column": 19,
                               "program": "ambient_object_iterable.ets"
                             }
@@ -1279,12 +268,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 34,
+                          "line": 20,
                           "column": 3,
                           "program": "ambient_object_iterable.ets"
                         },
                         "end": {
-                          "line": 34,
+                          "line": 20,
                           "column": 19,
                           "program": "ambient_object_iterable.ets"
                         }
@@ -1302,12 +291,12 @@
                               "type": "PrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 35,
+                                  "line": 21,
                                   "column": 10,
                                   "program": "ambient_object_iterable.ets"
                                 },
                                 "end": {
-                                  "line": 35,
+                                  "line": 21,
                                   "column": 13,
                                   "program": "ambient_object_iterable.ets"
                                 }
@@ -1315,12 +304,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 35,
+                                "line": 21,
                                 "column": 7,
                                 "program": "ambient_object_iterable.ets"
                               },
                               "end": {
-                                "line": 35,
+                                "line": 21,
                                 "column": 8,
                                 "program": "ambient_object_iterable.ets"
                               }
@@ -1331,12 +320,12 @@
                             "value": 0,
                             "loc": {
                               "start": {
-                                "line": 35,
+                                "line": 21,
                                 "column": 16,
                                 "program": "ambient_object_iterable.ets"
                               },
                               "end": {
-                                "line": 35,
+                                "line": 21,
                                 "column": 17,
                                 "program": "ambient_object_iterable.ets"
                               }
@@ -1344,12 +333,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 35,
+                              "line": 21,
                               "column": 7,
                               "program": "ambient_object_iterable.ets"
                             },
                             "end": {
-                              "line": 35,
+                              "line": 21,
                               "column": 17,
                               "program": "ambient_object_iterable.ets"
                             }
@@ -1359,12 +348,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 35,
+                          "line": 21,
                           "column": 3,
                           "program": "ambient_object_iterable.ets"
                         },
                         "end": {
-                          "line": 35,
+                          "line": 21,
                           "column": 18,
                           "program": "ambient_object_iterable.ets"
                         }
@@ -1383,12 +372,12 @@
                               "name": "it",
                               "loc": {
                                 "start": {
-                                  "line": 37,
+                                  "line": 23,
                                   "column": 12,
                                   "program": "ambient_object_iterable.ets"
                                 },
                                 "end": {
-                                  "line": 37,
+                                  "line": 23,
                                   "column": 14,
                                   "program": "ambient_object_iterable.ets"
                                 }
@@ -1397,12 +386,12 @@
                             "init": null,
                             "loc": {
                               "start": {
-                                "line": 37,
+                                "line": 23,
                                 "column": 12,
                                 "program": "ambient_object_iterable.ets"
                               },
                               "end": {
-                                "line": 37,
+                                "line": 23,
                                 "column": 14,
                                 "program": "ambient_object_iterable.ets"
                               }
@@ -1412,12 +401,12 @@
                         "kind": "let",
                         "loc": {
                           "start": {
-                            "line": 37,
+                            "line": 23,
                             "column": 8,
                             "program": "ambient_object_iterable.ets"
                           },
                           "end": {
-                            "line": 37,
+                            "line": 23,
                             "column": 14,
                             "program": "ambient_object_iterable.ets"
                           }
@@ -1428,12 +417,12 @@
                         "name": "c",
                         "loc": {
                           "start": {
-                            "line": 37,
+                            "line": 23,
                             "column": 18,
                             "program": "ambient_object_iterable.ets"
                           },
                           "end": {
-                            "line": 37,
+                            "line": 23,
                             "column": 19,
                             "program": "ambient_object_iterable.ets"
                           }
@@ -1452,12 +441,12 @@
                                 "name": "it",
                                 "loc": {
                                   "start": {
-                                    "line": 38,
+                                    "line": 24,
                                     "column": 5,
                                     "program": "ambient_object_iterable.ets"
                                   },
                                   "end": {
-                                    "line": 38,
+                                    "line": 24,
                                     "column": 7,
                                     "program": "ambient_object_iterable.ets"
                                   }
@@ -1468,12 +457,12 @@
                                 "value": ": in for",
                                 "loc": {
                                   "start": {
-                                    "line": 38,
+                                    "line": 24,
                                     "column": 11,
                                     "program": "ambient_object_iterable.ets"
                                   },
                                   "end": {
-                                    "line": 38,
+                                    "line": 24,
                                     "column": 21,
                                     "program": "ambient_object_iterable.ets"
                                   }
@@ -1481,12 +470,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 38,
+                                  "line": 24,
                                   "column": 5,
                                   "program": "ambient_object_iterable.ets"
                                 },
                                 "end": {
-                                  "line": 38,
+                                  "line": 24,
                                   "column": 21,
                                   "program": "ambient_object_iterable.ets"
                                 }
@@ -1494,12 +483,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 38,
+                                "line": 24,
                                 "column": 5,
                                 "program": "ambient_object_iterable.ets"
                               },
                               "end": {
-                                "line": 38,
+                                "line": 24,
                                 "column": 22,
                                 "program": "ambient_object_iterable.ets"
                               }
@@ -1515,12 +504,12 @@
                                 "name": "i",
                                 "loc": {
                                   "start": {
-                                    "line": 40,
+                                    "line": 26,
                                     "column": 9,
                                     "program": "ambient_object_iterable.ets"
                                   },
                                   "end": {
-                                    "line": 40,
+                                    "line": 26,
                                     "column": 10,
                                     "program": "ambient_object_iterable.ets"
                                   }
@@ -1531,12 +520,12 @@
                                 "value": 0,
                                 "loc": {
                                   "start": {
-                                    "line": 40,
+                                    "line": 26,
                                     "column": 14,
                                     "program": "ambient_object_iterable.ets"
                                   },
                                   "end": {
-                                    "line": 40,
+                                    "line": 26,
                                     "column": 15,
                                     "program": "ambient_object_iterable.ets"
                                   }
@@ -1544,12 +533,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 40,
+                                  "line": 26,
                                   "column": 9,
                                   "program": "ambient_object_iterable.ets"
                                 },
                                 "end": {
-                                  "line": 40,
+                                  "line": 26,
                                   "column": 15,
                                   "program": "ambient_object_iterable.ets"
                                 }
@@ -1569,12 +558,12 @@
                                         "name": "arktest",
                                         "loc": {
                                           "start": {
-                                            "line": 41,
+                                            "line": 27,
                                             "column": 7,
                                             "program": "ambient_object_iterable.ets"
                                           },
                                           "end": {
-                                            "line": 41,
+                                            "line": 27,
                                             "column": 14,
                                             "program": "ambient_object_iterable.ets"
                                           }
@@ -1585,12 +574,12 @@
                                         "name": "assertEQ",
                                         "loc": {
                                           "start": {
-                                            "line": 41,
+                                            "line": 27,
                                             "column": 15,
                                             "program": "ambient_object_iterable.ets"
                                           },
                                           "end": {
-                                            "line": 41,
+                                            "line": 27,
                                             "column": 23,
                                             "program": "ambient_object_iterable.ets"
                                           }
@@ -1600,12 +589,12 @@
                                       "optional": false,
                                       "loc": {
                                         "start": {
-                                          "line": 41,
+                                          "line": 27,
                                           "column": 7,
                                           "program": "ambient_object_iterable.ets"
                                         },
                                         "end": {
-                                          "line": 41,
+                                          "line": 27,
                                           "column": 23,
                                           "program": "ambient_object_iterable.ets"
                                         }
@@ -1617,12 +606,12 @@
                                         "name": "it",
                                         "loc": {
                                           "start": {
-                                            "line": 41,
+                                            "line": 27,
                                             "column": 24,
                                             "program": "ambient_object_iterable.ets"
                                           },
                                           "end": {
-                                            "line": 41,
+                                            "line": 27,
                                             "column": 26,
                                             "program": "ambient_object_iterable.ets"
                                           }
@@ -1633,12 +622,12 @@
                                         "value": "one,  in for",
                                         "loc": {
                                           "start": {
-                                            "line": 41,
+                                            "line": 27,
                                             "column": 28,
                                             "program": "ambient_object_iterable.ets"
                                           },
                                           "end": {
-                                            "line": 41,
+                                            "line": 27,
                                             "column": 42,
                                             "program": "ambient_object_iterable.ets"
                                           }
@@ -1648,12 +637,12 @@
                                     "optional": false,
                                     "loc": {
                                       "start": {
-                                        "line": 41,
+                                        "line": 27,
                                         "column": 7,
                                         "program": "ambient_object_iterable.ets"
                                       },
                                       "end": {
-                                        "line": 41,
+                                        "line": 27,
                                         "column": 43,
                                         "program": "ambient_object_iterable.ets"
                                       }
@@ -1661,12 +650,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 41,
+                                      "line": 27,
                                       "column": 7,
                                       "program": "ambient_object_iterable.ets"
                                     },
                                     "end": {
-                                      "line": 41,
+                                      "line": 27,
                                       "column": 44,
                                       "program": "ambient_object_iterable.ets"
                                     }
@@ -1675,12 +664,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 40,
+                                  "line": 26,
                                   "column": 17,
                                   "program": "ambient_object_iterable.ets"
                                 },
                                 "end": {
-                                  "line": 42,
+                                  "line": 28,
                                   "column": 6,
                                   "program": "ambient_object_iterable.ets"
                                 }
@@ -1696,12 +685,12 @@
                                   "name": "i",
                                   "loc": {
                                     "start": {
-                                      "line": 42,
+                                      "line": 28,
                                       "column": 16,
                                       "program": "ambient_object_iterable.ets"
                                     },
                                     "end": {
-                                      "line": 42,
+                                      "line": 28,
                                       "column": 17,
                                       "program": "ambient_object_iterable.ets"
                                     }
@@ -1712,12 +701,12 @@
                                   "value": 1,
                                   "loc": {
                                     "start": {
-                                      "line": 42,
+                                      "line": 28,
                                       "column": 21,
                                       "program": "ambient_object_iterable.ets"
                                     },
                                     "end": {
-                                      "line": 42,
+                                      "line": 28,
                                       "column": 22,
                                       "program": "ambient_object_iterable.ets"
                                     }
@@ -1725,12 +714,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 42,
+                                    "line": 28,
                                     "column": 16,
                                     "program": "ambient_object_iterable.ets"
                                   },
                                   "end": {
-                                    "line": 42,
+                                    "line": 28,
                                     "column": 22,
                                     "program": "ambient_object_iterable.ets"
                                   }
@@ -1750,12 +739,12 @@
                                           "name": "arktest",
                                           "loc": {
                                             "start": {
-                                              "line": 43,
+                                              "line": 29,
                                               "column": 7,
                                               "program": "ambient_object_iterable.ets"
                                             },
                                             "end": {
-                                              "line": 43,
+                                              "line": 29,
                                               "column": 14,
                                               "program": "ambient_object_iterable.ets"
                                             }
@@ -1766,12 +755,12 @@
                                           "name": "assertEQ",
                                           "loc": {
                                             "start": {
-                                              "line": 43,
+                                              "line": 29,
                                               "column": 15,
                                               "program": "ambient_object_iterable.ets"
                                             },
                                             "end": {
-                                              "line": 43,
+                                              "line": 29,
                                               "column": 23,
                                               "program": "ambient_object_iterable.ets"
                                             }
@@ -1781,12 +770,12 @@
                                         "optional": false,
                                         "loc": {
                                           "start": {
-                                            "line": 43,
+                                            "line": 29,
                                             "column": 7,
                                             "program": "ambient_object_iterable.ets"
                                           },
                                           "end": {
-                                            "line": 43,
+                                            "line": 29,
                                             "column": 23,
                                             "program": "ambient_object_iterable.ets"
                                           }
@@ -1798,12 +787,12 @@
                                           "name": "it",
                                           "loc": {
                                             "start": {
-                                              "line": 43,
+                                              "line": 29,
                                               "column": 24,
                                               "program": "ambient_object_iterable.ets"
                                             },
                                             "end": {
-                                              "line": 43,
+                                              "line": 29,
                                               "column": 26,
                                               "program": "ambient_object_iterable.ets"
                                             }
@@ -1814,12 +803,12 @@
                                           "value": "two,  in for",
                                           "loc": {
                                             "start": {
-                                              "line": 43,
+                                              "line": 29,
                                               "column": 28,
                                               "program": "ambient_object_iterable.ets"
                                             },
                                             "end": {
-                                              "line": 43,
+                                              "line": 29,
                                               "column": 42,
                                               "program": "ambient_object_iterable.ets"
                                             }
@@ -1829,12 +818,12 @@
                                       "optional": false,
                                       "loc": {
                                         "start": {
-                                          "line": 43,
+                                          "line": 29,
                                           "column": 7,
                                           "program": "ambient_object_iterable.ets"
                                         },
                                         "end": {
-                                          "line": 43,
+                                          "line": 29,
                                           "column": 43,
                                           "program": "ambient_object_iterable.ets"
                                         }
@@ -1842,12 +831,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 43,
+                                        "line": 29,
                                         "column": 7,
                                         "program": "ambient_object_iterable.ets"
                                       },
                                       "end": {
-                                        "line": 43,
+                                        "line": 29,
                                         "column": 44,
                                         "program": "ambient_object_iterable.ets"
                                       }
@@ -1856,12 +845,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 42,
+                                    "line": 28,
                                     "column": 24,
                                     "program": "ambient_object_iterable.ets"
                                   },
                                   "end": {
-                                    "line": 44,
+                                    "line": 30,
                                     "column": 6,
                                     "program": "ambient_object_iterable.ets"
                                   }
@@ -1877,12 +866,12 @@
                                     "name": "i",
                                     "loc": {
                                       "start": {
-                                        "line": 44,
+                                        "line": 30,
                                         "column": 16,
                                         "program": "ambient_object_iterable.ets"
                                       },
                                       "end": {
-                                        "line": 44,
+                                        "line": 30,
                                         "column": 17,
                                         "program": "ambient_object_iterable.ets"
                                       }
@@ -1893,12 +882,12 @@
                                     "value": 2,
                                     "loc": {
                                       "start": {
-                                        "line": 44,
+                                        "line": 30,
                                         "column": 21,
                                         "program": "ambient_object_iterable.ets"
                                       },
                                       "end": {
-                                        "line": 44,
+                                        "line": 30,
                                         "column": 22,
                                         "program": "ambient_object_iterable.ets"
                                       }
@@ -1906,12 +895,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 44,
+                                      "line": 30,
                                       "column": 16,
                                       "program": "ambient_object_iterable.ets"
                                     },
                                     "end": {
-                                      "line": 44,
+                                      "line": 30,
                                       "column": 22,
                                       "program": "ambient_object_iterable.ets"
                                     }
@@ -1931,12 +920,12 @@
                                             "name": "arktest",
                                             "loc": {
                                               "start": {
-                                                "line": 45,
+                                                "line": 31,
                                                 "column": 7,
                                                 "program": "ambient_object_iterable.ets"
                                               },
                                               "end": {
-                                                "line": 45,
+                                                "line": 31,
                                                 "column": 14,
                                                 "program": "ambient_object_iterable.ets"
                                               }
@@ -1947,12 +936,12 @@
                                             "name": "assertEQ",
                                             "loc": {
                                               "start": {
-                                                "line": 45,
+                                                "line": 31,
                                                 "column": 15,
                                                 "program": "ambient_object_iterable.ets"
                                               },
                                               "end": {
-                                                "line": 45,
+                                                "line": 31,
                                                 "column": 23,
                                                 "program": "ambient_object_iterable.ets"
                                               }
@@ -1962,12 +951,12 @@
                                           "optional": false,
                                           "loc": {
                                             "start": {
-                                              "line": 45,
+                                              "line": 31,
                                               "column": 7,
                                               "program": "ambient_object_iterable.ets"
                                             },
                                             "end": {
-                                              "line": 45,
+                                              "line": 31,
                                               "column": 23,
                                               "program": "ambient_object_iterable.ets"
                                             }
@@ -1979,12 +968,12 @@
                                             "name": "it",
                                             "loc": {
                                               "start": {
-                                                "line": 45,
+                                                "line": 31,
                                                 "column": 24,
                                                 "program": "ambient_object_iterable.ets"
                                               },
                                               "end": {
-                                                "line": 45,
+                                                "line": 31,
                                                 "column": 26,
                                                 "program": "ambient_object_iterable.ets"
                                               }
@@ -1995,12 +984,12 @@
                                             "value": "three,  in for",
                                             "loc": {
                                               "start": {
-                                                "line": 45,
+                                                "line": 31,
                                                 "column": 28,
                                                 "program": "ambient_object_iterable.ets"
                                               },
                                               "end": {
-                                                "line": 45,
+                                                "line": 31,
                                                 "column": 44,
                                                 "program": "ambient_object_iterable.ets"
                                               }
@@ -2010,12 +999,12 @@
                                         "optional": false,
                                         "loc": {
                                           "start": {
-                                            "line": 45,
+                                            "line": 31,
                                             "column": 7,
                                             "program": "ambient_object_iterable.ets"
                                           },
                                           "end": {
-                                            "line": 45,
+                                            "line": 31,
                                             "column": 45,
                                             "program": "ambient_object_iterable.ets"
                                           }
@@ -2023,12 +1012,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 45,
+                                          "line": 31,
                                           "column": 7,
                                           "program": "ambient_object_iterable.ets"
                                         },
                                         "end": {
-                                          "line": 45,
+                                          "line": 31,
                                           "column": 46,
                                           "program": "ambient_object_iterable.ets"
                                         }
@@ -2037,12 +1026,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 44,
+                                      "line": 30,
                                       "column": 24,
                                       "program": "ambient_object_iterable.ets"
                                     },
                                     "end": {
-                                      "line": 46,
+                                      "line": 32,
                                       "column": 6,
                                       "program": "ambient_object_iterable.ets"
                                     }
@@ -2062,12 +1051,12 @@
                                             "name": "arktest",
                                             "loc": {
                                               "start": {
-                                                "line": 47,
+                                                "line": 33,
                                                 "column": 7,
                                                 "program": "ambient_object_iterable.ets"
                                               },
                                               "end": {
-                                                "line": 47,
+                                                "line": 33,
                                                 "column": 14,
                                                 "program": "ambient_object_iterable.ets"
                                               }
@@ -2078,12 +1067,12 @@
                                             "name": "assertTrue",
                                             "loc": {
                                               "start": {
-                                                "line": 47,
+                                                "line": 33,
                                                 "column": 15,
                                                 "program": "ambient_object_iterable.ets"
                                               },
                                               "end": {
-                                                "line": 47,
+                                                "line": 33,
                                                 "column": 25,
                                                 "program": "ambient_object_iterable.ets"
                                               }
@@ -2093,12 +1082,12 @@
                                           "optional": false,
                                           "loc": {
                                             "start": {
-                                              "line": 47,
+                                              "line": 33,
                                               "column": 7,
                                               "program": "ambient_object_iterable.ets"
                                             },
                                             "end": {
-                                              "line": 47,
+                                              "line": 33,
                                               "column": 25,
                                               "program": "ambient_object_iterable.ets"
                                             }
@@ -2110,12 +1099,12 @@
                                             "value": false,
                                             "loc": {
                                               "start": {
-                                                "line": 47,
+                                                "line": 33,
                                                 "column": 26,
                                                 "program": "ambient_object_iterable.ets"
                                               },
                                               "end": {
-                                                "line": 47,
+                                                "line": 33,
                                                 "column": 31,
                                                 "program": "ambient_object_iterable.ets"
                                               }
@@ -2125,12 +1114,12 @@
                                         "optional": false,
                                         "loc": {
                                           "start": {
-                                            "line": 47,
+                                            "line": 33,
                                             "column": 7,
                                             "program": "ambient_object_iterable.ets"
                                           },
                                           "end": {
-                                            "line": 47,
+                                            "line": 33,
                                             "column": 32,
                                             "program": "ambient_object_iterable.ets"
                                           }
@@ -2138,12 +1127,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 47,
+                                          "line": 33,
                                           "column": 7,
                                           "program": "ambient_object_iterable.ets"
                                         },
                                         "end": {
-                                          "line": 47,
+                                          "line": 33,
                                           "column": 33,
                                           "program": "ambient_object_iterable.ets"
                                         }
@@ -2152,12 +1141,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 46,
+                                      "line": 32,
                                       "column": 12,
                                       "program": "ambient_object_iterable.ets"
                                     },
                                     "end": {
-                                      "line": 48,
+                                      "line": 34,
                                       "column": 6,
                                       "program": "ambient_object_iterable.ets"
                                     }
@@ -2165,12 +1154,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 44,
+                                    "line": 30,
                                     "column": 12,
                                     "program": "ambient_object_iterable.ets"
                                   },
                                   "end": {
-                                    "line": 48,
+                                    "line": 34,
                                     "column": 6,
                                     "program": "ambient_object_iterable.ets"
                                   }
@@ -2178,12 +1167,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 42,
+                                  "line": 28,
                                   "column": 12,
                                   "program": "ambient_object_iterable.ets"
                                 },
                                 "end": {
-                                  "line": 48,
+                                  "line": 34,
                                   "column": 6,
                                   "program": "ambient_object_iterable.ets"
                                 }
@@ -2191,12 +1180,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 40,
+                                "line": 26,
                                 "column": 5,
                                 "program": "ambient_object_iterable.ets"
                               },
                               "end": {
-                                "line": 48,
+                                "line": 34,
                                 "column": 6,
                                 "program": "ambient_object_iterable.ets"
                               }
@@ -2213,12 +1202,12 @@
                                 "name": "i",
                                 "loc": {
                                   "start": {
-                                    "line": 50,
+                                    "line": 36,
                                     "column": 7,
                                     "program": "ambient_object_iterable.ets"
                                   },
                                   "end": {
-                                    "line": 50,
+                                    "line": 36,
                                     "column": 8,
                                     "program": "ambient_object_iterable.ets"
                                   }
@@ -2226,12 +1215,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 50,
+                                  "line": 36,
                                   "column": 5,
                                   "program": "ambient_object_iterable.ets"
                                 },
                                 "end": {
-                                  "line": 50,
+                                  "line": 36,
                                   "column": 8,
                                   "program": "ambient_object_iterable.ets"
                                 }
@@ -2239,12 +1228,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 50,
+                                "line": 36,
                                 "column": 5,
                                 "program": "ambient_object_iterable.ets"
                               },
                               "end": {
-                                "line": 50,
+                                "line": 36,
                                 "column": 9,
                                 "program": "ambient_object_iterable.ets"
                               }
@@ -2253,12 +1242,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 37,
+                            "line": 23,
                             "column": 21,
                             "program": "ambient_object_iterable.ets"
                           },
                           "end": {
-                            "line": 51,
+                            "line": 37,
                             "column": 4,
                             "program": "ambient_object_iterable.ets"
                           }
@@ -2266,12 +1255,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 37,
+                          "line": 23,
                           "column": 3,
                           "program": "ambient_object_iterable.ets"
                         },
                         "end": {
-                          "line": 51,
+                          "line": 37,
                           "column": 4,
                           "program": "ambient_object_iterable.ets"
                         }
@@ -2280,12 +1269,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 32,
+                      "line": 18,
                       "column": 23,
                       "program": "ambient_object_iterable.ets"
                     },
                     "end": {
-                      "line": 52,
+                      "line": 38,
                       "column": 2,
                       "program": "ambient_object_iterable.ets"
                     }
@@ -2293,12 +1282,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 32,
+                    "line": 18,
                     "column": 10,
                     "program": "ambient_object_iterable.ets"
                   },
                   "end": {
-                    "line": 52,
+                    "line": 38,
                     "column": 2,
                     "program": "ambient_object_iterable.ets"
                   }
@@ -2306,12 +1295,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 32,
+                  "line": 18,
                   "column": 10,
                   "program": "ambient_object_iterable.ets"
                 },
                 "end": {
-                  "line": 52,
+                  "line": 38,
                   "column": 2,
                   "program": "ambient_object_iterable.ets"
                 }
@@ -2320,12 +1309,12 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 32,
+                "line": 18,
                 "column": 1,
                 "program": "ambient_object_iterable.ets"
               },
               "end": {
-                "line": 52,
+                "line": 38,
                 "column": 2,
                 "program": "ambient_object_iterable.ets"
               }
@@ -2366,7 +1355,7 @@
       "program": "ambient_object_iterable.ets"
     },
     "end": {
-      "line": 52,
+      "line": 38,
       "column": 2,
       "program": "ambient_object_iterable.ets"
     }

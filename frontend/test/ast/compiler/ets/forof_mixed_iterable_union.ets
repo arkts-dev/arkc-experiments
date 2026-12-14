@@ -13,11 +13,7 @@
  * limitations under the License.
  */
 
-declare class IterBox implements Iterable<int> {
-    $_iterator(): Iterator<int>
-}
-
-declare let box: IterBox
+import { IterBox, box } from "./forof_mixed_iterable_union_api";
 
 function test(flag: boolean, fixed: FixedArray<int>) {
     let src: FixedArray<int> | IterBox = flag ? fixed : box

@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-declare type type_array_1<T> = Array<T>;
-declare type type_array_2<T> = T[];
-declare type type_array_alias<T> = Array<type_array_1<T>> | type_array_2<T>
+type type_array_1<T> = Array<T>;
+type type_array_2<T> = T[];
+type type_array_alias<T> = Array<type_array_1<T>> | type_array_2<T>
 
 let a : int[] = [1,2,3]
 let b : type_array_alias<string>  = a;

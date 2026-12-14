@@ -17,7 +17,7 @@
   tags: [not-a-test]
 ---*/
 
-declare namespace Foo {
+namespace Foo {
     export function foo(): int;
 }
 

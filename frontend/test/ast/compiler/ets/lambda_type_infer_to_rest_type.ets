@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-declare function testRest<T>(a: (t: T, t1: T, ...ts: T[]) => void): T
+function testRest<T>(a: (t: T, t1: T, ...ts: T[]) => void): T { throw new Error(); }
 
 testRest((t1:number, t2:boolean, t3) => {})
 

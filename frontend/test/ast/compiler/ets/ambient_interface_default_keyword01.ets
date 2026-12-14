@@ -13,11 +13,7 @@
  * limitations under the License.
  */
 
-declare interface XXX {
-    default goo(): void
-    default goo(a: number): void
-    default goo(a: number, b: string): void
-}
+import { XXX } from "./ambient_interface_default_keyword01_api";
 
 interface YYY {
       goo(): void

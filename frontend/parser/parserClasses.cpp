@@ -351,10 +351,6 @@ ir::ModifierFlags Parser::ParseClassMethodModifierFlag()
             currentFlag = ir::ModifierFlags::ABSTRACT;
             break;
         }
-        case lexer::TokenType::KEYW_DECLARE: {
-            currentFlag = ir::ModifierFlags::DECLARE;
-            break;
-        }
         default: {
             ES2PANDA_UNREACHABLE();
         }
@@ -648,6 +644,7 @@ void Parser::UpdateMemberModifiers(ir::ModifierFlags &memberModifiers, bool &see
     ir::ModifierFlags previousMemberModifiers;
     do {
         previousMemberModifiers = memberModifiers;
+        RejectDeclareModifier(/* member */ true);
         if (IsClassFieldModifier(Lexer()->GetToken().KeywordType())) {
             ParseClassFieldModifiers(memberModifiers);
         } else if (IsClassMethodModifier(Lexer()->GetToken().Type())) {
@@ -660,6 +657,7 @@ void Parser::UpdateMemberModifiers(ir::ModifierFlags &memberModifiers, bool &see
 
 std::tuple<bool, bool, bool> Parser::HandleClassElementModifiers(ir::ModifierFlags &memberModifiers)
 {
+    RejectDeclareModifier(/* member */ true);
     auto [modifierFlags, isStepToken, isDefault] = ParseClassMemberAccessModifiers();
     memberModifiers |= modifierFlags;
 
@@ -1012,24 +1010,6 @@ void Parser::ParseInterfaceModifiers(ir::ModifierFlags &fieldModifiers, bool &op
     }
 }
 
-void Parser::ParseIndexedSignature()
-{
-    ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET);
-    Lexer()->NextToken();
-    if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        return;
-    }
-    auto *name = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
-    Lexer()->NextToken();
-    ParseInterfaceTypeAnnotation(name);
-
-    if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET)) {
-        return;
-    }
-    Lexer()->NextToken();
-    ParseInterfaceTypeAnnotation(name);
-}
-
 static bool HasUndefinedAnnotation(ir::TypeNode const *const typeAnnotation) noexcept
 {
     if (typeAnnotation == nullptr || !typeAnnotation->IsUnionType()) {
@@ -1074,8 +1054,8 @@ ir::AstNode *Parser::ParseInterfaceField()
             return property;
         }
     }
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
-        ParseIndexedSignature();
+    if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET)) {
+        SkipIndexSignature();
         LogError(diagnostic::ERROR_ARKTS_NO_PROPERTIES_BY_INDEX, {}, startLoc);
         return AllocBrokenExpression(Lexer()->GetToken().Start());
     }
@@ -1252,6 +1232,7 @@ void Parser::LookForOptionalMethod(char32_t &nextCp)
 
 ir::AstNode *Parser::ParseTypeLiteralOrInterfaceMember()
 {
+    RejectDeclareModifier(/* member */ true);
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_AT) {
         return ParseAnnotationsInInterfaceBody();
     }
@@ -1418,46 +1399,27 @@ void Parser::CreateImplicitConstructor([[maybe_unused]] ir::MethodDefinition *&c
     properties.push_back(methodDef);
 }
 
-static bool DeclareIsModifier(lexer::Lexer *lexer)
+void Parser::RejectDeclareModifier(bool member)
 {
-    bool result = false;
-    auto currentPos = lexer->Save();
-    if (lexer->GetToken().KeywordType() == lexer::TokenType::KEYW_DECLARE) {
-        lexer->NextToken();  // eat 'declare'
-        switch (lexer->GetToken().KeywordType()) {
-            case lexer::TokenType::KEYW_LET:
-            case lexer::TokenType::KEYW_CONST:
-            case lexer::TokenType::KEYW_FUNCTION:
-            case lexer::TokenType::KEYW_CLASS:
-            case lexer::TokenType::KEYW_NAMESPACE:
-            case lexer::TokenType::KEYW_ENUM:
-            case lexer::TokenType::KEYW_ABSTRACT:
-            case lexer::TokenType::KEYW_FINAL:
-            case lexer::TokenType::KEYW_INTERFACE:
-            case lexer::TokenType::KEYW_OVERLOAD:
-            case lexer::TokenType::KEYW_TYPE:
-            case lexer::TokenType::KEYW_ASYNC:
-            case lexer::TokenType::KEYW_STRUCT:
-            case lexer::TokenType::KEYW_GET:
-            case lexer::TokenType::KEYW_SET: {
-                result = true;
-                break;
-            }
-            default: {
-                if (lexer->GetToken().Type() == lexer::TokenType::PUNCTUATOR_AT) {
-                    result = true;
-                    break;
-                }
-                if (lexer->GetToken().Type() == lexer::TokenType::LITERAL_IDENT &&
-                    lexer->GetToken().Ident().Is("module")) {
-                    result = true;
-                    break;
-                }
-            }
+    while (Lexer()->GetToken().IsDeclareModifier()) {
+        auto saved = Lexer()->Save();
+        Lexer()->NextToken();
+        const auto &next = Lexer()->GetToken();
+        // The contextual keyword is still a valid name, as in declare() or declare as T.
+        const bool startsMember = next.IsKeyword() || next.Type() == lexer::TokenType::LITERAL_IDENT ||
+                                  next.Type() == lexer::TokenType::PUNCTUATOR_AT ||
+                                  (member && next.Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET);
+        if (!startsMember || next.NewLine() || next.KeywordType() == lexer::TokenType::KEYW_AS ||
+            lexer::Token::IsBinaryToken(next.Type())) {
+            Lexer()->Rewind(saved);
+            return;
+        }
+
+        // Older bytecode embeds declarations written with the explicit modifier.
+        if (!GetProgram()->Is<util::ModuleKind::CACHE_DECL>()) {
+            LogError(diagnostic::DECLARE_MODIFIER, {}, saved.GetToken().Start());
         }
     }
-    lexer->Rewind(currentPos);
-    return result;
 }
 
 std::pair<ir::ModifierFlags, lexer::SourcePosition> Parser::ParseMemberModifiers()
@@ -1485,10 +1447,7 @@ std::pair<ir::ModifierFlags, lexer::SourcePosition> Parser::ParseMemberModifiers
     if (InAmbientContext()) {
         memberModifiers |= ir::ModifierFlags::DECLARE;
     }
-    if (DeclareIsModifier(Lexer())) {
-        CheckDeclare();
-        memberModifiers |= ir::ModifierFlags::DECLARE;
-    }
+    RejectDeclareModifier();
     const auto tokenType = Lexer()->GetToken().KeywordType();
     if (tokenType == lexer::TokenType::KEYW_ASYNC || tokenType == lexer::TokenType::KEYW_NATIVE) {
         bool isAsync = tokenType == lexer::TokenType::KEYW_ASYNC;
@@ -1499,6 +1458,7 @@ std::pair<ir::ModifierFlags, lexer::SourcePosition> Parser::ParseMemberModifiers
             memberModifiers |= ir::ModifierFlags::NATIVE;
         }
         Lexer()->NextToken();
+        RejectDeclareModifier();
 
         if (Lexer()->GetToken().Type() != lexer::TokenType::KEYW_FUNCTION &&
             Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_OVERLOAD &&

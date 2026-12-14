@@ -1,0 +1,744 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "TSInterfaceDeclaration",
+      "body": {
+        "type": "TSInterfaceBody",
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "f1",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "declare_iface.d.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 7,
+                  "program": "declare_iface.d.ets"
+                }
+              }
+            },
+            "kind": "get",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "f1",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 5,
+                      "program": "declare_iface.d.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 7,
+                      "program": "declare_iface.d.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "TypeReference",
+                  "part": {
+                    "type": "TypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "string",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 9,
+                          "program": "declare_iface.d.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 15,
+                          "program": "declare_iface.d.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 9,
+                        "program": "declare_iface.d.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 15,
+                        "program": "declare_iface.d.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 9,
+                      "program": "declare_iface.d.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 15,
+                      "program": "declare_iface.d.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 5,
+                    "program": "declare_iface.d.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 15,
+                    "program": "declare_iface.d.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 5,
+                  "program": "declare_iface.d.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 15,
+                  "program": "declare_iface.d.ets"
+                }
+              }
+            },
+            "overloads": [
+              {
+                "type": "MethodDefinition",
+                "key": {
+                  "type": "Identifier",
+                  "name": "f1",
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 5,
+                      "program": "declare_iface.d.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 7,
+                      "program": "declare_iface.d.ets"
+                    }
+                  }
+                },
+                "kind": "set",
+                "accessibility": "public",
+                "static": false,
+                "optional": false,
+                "computed": false,
+                "value": {
+                  "type": "FunctionExpression",
+                  "function": {
+                    "type": "ScriptFunction",
+                    "id": {
+                      "type": "Identifier",
+                      "name": "f1",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 5,
+                          "program": "declare_iface.d.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 7,
+                          "program": "declare_iface.d.ets"
+                        }
+                      }
+                    },
+                    "generator": false,
+                    "async": false,
+                    "expression": false,
+                    "params": [
+                      {
+                        "type": "ParameterExpression",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "f1",
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "part": {
+                              "type": "TypeReferencePart",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "string",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 9,
+                                    "program": "declare_iface.d.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 15,
+                                    "program": "declare_iface.d.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 9,
+                                  "program": "declare_iface.d.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 15,
+                                  "program": "declare_iface.d.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 9,
+                                "program": "declare_iface.d.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 15,
+                                "program": "declare_iface.d.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 5,
+                              "program": "declare_iface.d.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 15,
+                              "program": "declare_iface.d.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 5,
+                            "program": "declare_iface.d.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 15,
+                            "program": "declare_iface.d.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 5,
+                        "program": "declare_iface.d.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 15,
+                        "program": "declare_iface.d.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 17,
+                      "column": 5,
+                      "program": "declare_iface.d.ets"
+                    },
+                    "end": {
+                      "line": 17,
+                      "column": 15,
+                      "program": "declare_iface.d.ets"
+                    }
+                  }
+                },
+                "overloads": [],
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 5,
+                    "program": "declare_iface.d.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 15,
+                    "program": "declare_iface.d.ets"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 5,
+                "program": "declare_iface.d.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 15,
+                "program": "declare_iface.d.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 5,
+                  "program": "declare_iface.d.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 8,
+                  "program": "declare_iface.d.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 5,
+                      "program": "declare_iface.d.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 8,
+                      "program": "declare_iface.d.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "p",
+                      "typeAnnotation": {
+                        "type": "TypeReference",
+                        "part": {
+                          "type": "TypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "string",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 12,
+                                "program": "declare_iface.d.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 18,
+                                "program": "declare_iface.d.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 12,
+                              "program": "declare_iface.d.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 18,
+                              "program": "declare_iface.d.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 12,
+                            "program": "declare_iface.d.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 18,
+                            "program": "declare_iface.d.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 9,
+                          "program": "declare_iface.d.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 18,
+                          "program": "declare_iface.d.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 9,
+                        "program": "declare_iface.d.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 18,
+                        "program": "declare_iface.d.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "PrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 21,
+                      "program": "declare_iface.d.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 27,
+                      "program": "declare_iface.d.ets"
+                    }
+                  }
+                },
+                "declare": true,
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 5,
+                    "program": "declare_iface.d.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 27,
+                    "program": "declare_iface.d.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 5,
+                  "program": "declare_iface.d.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 27,
+                  "program": "declare_iface.d.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 5,
+                "program": "declare_iface.d.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 28,
+                "program": "declare_iface.d.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "bar",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "declare_iface.d.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 8,
+                  "program": "declare_iface.d.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "bar",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 5,
+                      "program": "declare_iface.d.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 8,
+                      "program": "declare_iface.d.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "p",
+                      "typeAnnotation": {
+                        "type": "PrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 12,
+                            "program": "declare_iface.d.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 18,
+                            "program": "declare_iface.d.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 9,
+                          "program": "declare_iface.d.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 18,
+                          "program": "declare_iface.d.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 9,
+                        "program": "declare_iface.d.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 18,
+                        "program": "declare_iface.d.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "PrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 21,
+                      "program": "declare_iface.d.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 25,
+                      "program": "declare_iface.d.ets"
+                    }
+                  }
+                },
+                "declare": true,
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 5,
+                    "program": "declare_iface.d.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 25,
+                    "program": "declare_iface.d.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "declare_iface.d.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 25,
+                  "program": "declare_iface.d.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "declare_iface.d.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 26,
+                "program": "declare_iface.d.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 13,
+            "program": "declare_iface.d.ets"
+          },
+          "end": {
+            "line": 20,
+            "column": 2,
+            "program": "declare_iface.d.ets"
+          }
+        }
+      },
+      "id": {
+        "type": "Identifier",
+        "name": "I",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 11,
+            "program": "declare_iface.d.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 12,
+            "program": "declare_iface.d.ets"
+          }
+        }
+      },
+      "extends": [],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "declare_iface.d.ets"
+        },
+        "end": {
+          "line": 20,
+          "column": 2,
+          "program": "declare_iface.d.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "declare_iface.d.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "declare_iface.d.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "declare_iface.d.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "declare_iface.d.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "declare_iface.d.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "declare_iface.d.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "declare_iface.d.ets"
+    },
+    "end": {
+      "line": 21,
+      "column": 1,
+      "program": "declare_iface.d.ets"
+    }
+  }
+}

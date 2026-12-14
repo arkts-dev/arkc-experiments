@@ -34,7 +34,7 @@ expected_error:
 
 import { LinkerVerificationError } from "arkruntime";
 
-declare class NoImpl {}
+import { NoImpl } from "./unresolved";
 
 class classWithNoImplField {
     public static bar(a: NoImpl | int) {

@@ -13,25 +13,25 @@
  * limitations under the License.
  */
 'use static'
-export declare let n: double;
+export let n: double;
 
-export declare let o: Object;
+export let o: Object;
 
-export declare let a: Array<Double>;
+export let a: Array<Double>;
 
-export declare let t: [double, double];
+export let t: [double, double];
 
-export declare let f: () => Double;
+export let f: () => Double;
 
-export declare let u: Double|String;
+export let u: Double|String;
 
-export declare let l: "xyz";
+export let l: "xyz";
 
-export declare const b: float;
+export const b: float;
 
-export declare const c: double;
+export const c: double;
 
-export declare const d: "world";
+export const d: "world";
 
 
 

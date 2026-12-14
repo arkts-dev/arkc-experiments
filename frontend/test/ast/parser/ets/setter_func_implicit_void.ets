@@ -13,10 +13,6 @@
  * limitations under the License.
  */
 
-export declare class Class1 {
-    set setX(x: string)
-}
-
 class Class2 {
     set setX(x: string) {
         this.x = x

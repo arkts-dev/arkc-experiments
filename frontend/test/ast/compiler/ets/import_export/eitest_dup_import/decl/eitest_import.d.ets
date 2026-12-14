@@ -13,4 +13,4 @@
  * limitations under the License.
  */
 
-export declare namespace ns{}
+export namespace ns{}

@@ -1,5 +1,5 @@
 {
     "returncode": 1,
-    "stdout": "SyntaxError: Export keyword without declare shouldn't be used in declaration module. [index.ets:16:8]\n",
+    "stdout": "[index.d.ets:16:8] Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files.\n",
     "stderr": ""
 }

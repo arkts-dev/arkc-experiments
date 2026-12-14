@@ -293,7 +293,6 @@ public:
     void SetAst(ir::BlockStatement *ast)
     {
         ast_ = ast;
-        VerifyDeclarationModule();
     }
 
     ir::ClassDefinition *GlobalClass();
@@ -449,8 +448,6 @@ public:
     void Clear();
 
 private:
-    void VerifyDeclarationModule();
-
     void ResetAst()
     {
         ast_ = nullptr;

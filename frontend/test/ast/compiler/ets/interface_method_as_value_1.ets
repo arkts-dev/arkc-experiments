@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-declare function g(a: string): void;
+function g(a: string): void {}
 let gg: (a: string)=>void = g;
 
 interface Obj<T> {
     method(value: T): void;
 }
 
-declare const o1: Obj<string>;
-
-gg = o1.method;
+function test(o1: Obj<string>): void {
+    gg = o1.method;
+}
 

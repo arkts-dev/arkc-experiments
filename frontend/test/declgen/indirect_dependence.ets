@@ -32,11 +32,11 @@ export type Point3 = Point2;
 
 type Point2 = Point1;
 type Point1 = Point;
-declare class Point {
+class Point {
   public x: double;
   
   public y: double;
   
-  public constructor();
+  public constructor() { this.x = 0; this.y = 0; }
   
 }

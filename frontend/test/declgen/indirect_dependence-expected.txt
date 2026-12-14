@@ -13,15 +13,15 @@
  * limitations under the License.
  */
 'use static'
-export declare function foo(c: C): int;
+export function foo(c: C): int;
 
-export declare function foo1(): D;
-
-
+export function foo1(): D;
 
 
 
-export declare class B {
+
+
+export class B {
   public a: A;
   
   public constructor();
@@ -33,21 +33,21 @@ export type Point3 = Point2;
 
 
 
-declare class C {
+class C {
   public constructor();
   
 }
-declare class D {
+class D {
   public constructor();
   
 }
-declare class A {
+class A {
   public constructor();
   
 }
 type Point2 = Point1;
 type Point1 = Point;
-declare class Point {
+class Point {
   public x: double;
   
   public y: double;

@@ -17,10 +17,10 @@
   tags: [not-a-test]
 ---*/
 
-export declare interface I<T> {
+export interface I<T> {
     default foo(num: T): T;
     default foo(num: T, a: T): T;
 }
 
-export declare class A<T> implements I<T>{
+export class A<T> implements I<T>{
 }

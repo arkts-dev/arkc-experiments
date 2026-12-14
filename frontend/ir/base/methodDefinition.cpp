@@ -264,10 +264,6 @@ static void DumpPrefix(const ir::MethodDefinition *m, ir::SrcDumper *dumper)
             dumper->Add("export default ");
             dumper->SetDefaultExport();
         }
-        if (dumper->IsDeclgen() || m->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-            auto g = dumper->BuildAmbientContextGuard();
-            dumper->TryDeclareAmbientContext();
-        }
         if (m->IsGetter()) {
             dumper->Add("get ");
         } else if (m->IsSetter()) {

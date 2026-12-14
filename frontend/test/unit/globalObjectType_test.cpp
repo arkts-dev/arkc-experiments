@@ -100,9 +100,6 @@ TEST_F(GlobalObjectTypeTest, BridgeDeclarationsDoNotEnterSourceOverloadGroups)
         class Reader implements Entry<int> {
             read(value: int): int { return value; }
         }
-        declare class AmbientReader implements Entry<int> {
-            read(value: int): int;
-        }
     )", [&](public_lib::Context *context) {
         auto *checker = context->GetChecker();
         auto *type = FindClassType(checker->Binder(), "Reader")->AsObjectType();
@@ -116,10 +113,6 @@ TEST_F(GlobalObjectTypeTest, BridgeDeclarationsDoNotEnterSourceOverloadGroups)
         compiler::MethodBridgesPhase phase;
         ASSERT_TRUE(phase.Apply(context));
         ExpectValidParents(definition);
-        auto *ambient = FindClassType(checker->Binder(), "AmbientReader")->AsObjectType()->GetDeclNode();
-        EXPECT_FALSE(ambient->IsAnyChild([](ir::AstNode const *node) {
-            return node->IsMethodDefinition() && node->AsMethodDefinition()->BridgeDeclaration() != nullptr;
-        }));
         EXPECT_EQ(type->InstanceMethods(checker).at("read"), source);
         EXPECT_EQ(source->TsType(), group);
         EXPECT_EQ(method->Function()->Signature(), signature);
@@ -143,6 +136,26 @@ TEST_F(GlobalObjectTypeTest, BridgeDeclarationsDoNotEnterSourceOverloadGroups)
             ++adapters;
         }
         EXPECT_EQ(adapters, 1);
+        checked = true;
+    });
+    EXPECT_TRUE(checked);
+}
+
+TEST_F(GlobalObjectTypeTest, DeclarationModulesDoNotGenerateBridges)
+{
+    bool checked = false;
+    InitializeChecker("reader.d.ets", R"(
+        interface Entry<T> { read(value: T): T }
+        class AmbientReader implements Entry<int> { read(value: int): int; }
+    )", [&](public_lib::Context *context) {
+        ASSERT_TRUE(context->parserProgram->IsDeclarationModule());
+        EXPECT_TRUE(context->parserProgram->Ast()->HasAnyModifier(ir::ModifierFlags::DECLARE));
+        compiler::MethodBridgesPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        auto *ambient = FindClassType(context->GetChecker()->Binder(), "AmbientReader")->AsObjectType()->GetDeclNode();
+        EXPECT_FALSE(ambient->IsAnyChild([](ir::AstNode const *node) {
+            return node->IsMethodDefinition() && node->AsMethodDefinition()->BridgeDeclaration() != nullptr;
+        }));
         checked = true;
     });
     EXPECT_TRUE(checked);
@@ -1859,7 +1872,7 @@ TEST_F(GlobalObjectTypeTest, OrdinaryPreludeClassesDoNotOccupyGlobalSlots)
 TEST_F(GlobalObjectTypeTest, DeclarationQueryRejectsAmbientInitializerWithoutCheckingIt)
 {
     bool queried = false;
-    InitializeChecker("_.ets", "declare class AmbientQuery { field: int = 1; }", {}, [&](public_lib::Context *context) {
+    InitializeChecker("_.d.ets", "class AmbientQuery { field: int = 1; }", {}, [&](public_lib::Context *context) {
         auto *checker = context->GetChecker();
         checker->Initialize(context->parserProgram->Binder());
         checker->InitializeBuiltins(checker->Binder());

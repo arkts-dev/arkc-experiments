@@ -1,0 +1,150 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "declare_ambient_const_variable_api.d.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "declare_ambient_const_variable_api.d.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "o",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 14,
+                  "program": "declare_ambient_const_variable_api.d.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 15,
+                  "program": "declare_ambient_const_variable_api.d.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": true,
+            "readonly": false,
+            "declare": true,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "TypeReference",
+              "part": {
+                "type": "TypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Object",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 18,
+                      "program": "declare_ambient_const_variable_api.d.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 24,
+                      "program": "declare_ambient_const_variable_api.d.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 18,
+                    "program": "declare_ambient_const_variable_api.d.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 24,
+                    "program": "declare_ambient_const_variable_api.d.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 18,
+                  "program": "declare_ambient_const_variable_api.d.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 24,
+                  "program": "declare_ambient_const_variable_api.d.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 14,
+                "program": "declare_ambient_const_variable_api.d.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 15,
+                "program": "declare_ambient_const_variable_api.d.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "declare_ambient_const_variable_api.d.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "declare_ambient_const_variable_api.d.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "declare_ambient_const_variable_api.d.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "declare_ambient_const_variable_api.d.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "declare_ambient_const_variable_api.d.ets"
+    },
+    "end": {
+      "line": 17,
+      "column": 1,
+      "program": "declare_ambient_const_variable_api.d.ets"
+    }
+  }
+}

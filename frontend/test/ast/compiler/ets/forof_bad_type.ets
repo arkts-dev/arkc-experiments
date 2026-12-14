@@ -13,11 +13,7 @@
  * limitations under the License.
  */
 
-declare class A<T> {
-    a: A<T>
-    foo(f: (a: FixedArray<Tadad> | A<T>[]) => void):void
-    bar():A<T>
-}
+import { A } from "./forof_bad_type_api";
 
 new A<number>().bar().a.foo((x) => {
     for (let e of x) {
@@ -25,4 +21,4 @@ new A<number>().bar().a.foo((x) => {
     }
 })
 
-/* @@? 18:27 Error Semantic error ESE0371: Cannot find type 'Tadad'. */
+/* @@? forof_bad_type_api.d.ets:18:27 Error Semantic error ESE0371: Cannot find type 'Tadad'. */

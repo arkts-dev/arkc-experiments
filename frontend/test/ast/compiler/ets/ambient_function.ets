@@ -13,16 +13,15 @@
  * limitations under the License.
  */
 
-let a1: [number] | null = null;
-let a2: [number] = [0x00000001];
-
-declare function capset(...p: [number]): void;
-
-function capset(...p: [number]) {}
-
-function main() {
-  capset(...(a1 ?? a2));
+/* @@ func */declare function capset(...p: [number]): void;
+namespace N {
+    export /* @@ class */declare class A {}
 }
 
+function local(): void {
+    /* @@ local_decl */declare const n: int;
+}
 
-/* @@? 21:1 Error Semantic error ESE0131: Function capset with this assembly signature already declared. */
+/* @@@ local_decl Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+/* @@@ func Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+/* @@@ class Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */

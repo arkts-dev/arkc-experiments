@@ -13,17 +13,11 @@
  * limitations under the License.
  */
 
-class A<T> {}
-declare function foo(a:A<number>):void
-declare function foo(a:A<string>):number
-declare function foo(a:int, b:int):void
-declare function foo(a:double):void
-declare function foo(...args:FixedArray<string>):void
+import { A, foo } from "./callExpr_pos_api";
+
 let b :A<number>
 foo(b)
 foo(1,2)
 foo(1.1)
 
-
-
-/* @@? 18:1 Error Semantic error ESE0131: Function foo with this assembly signature already declared. */
+/* @@? callExpr_pos_api.d.ets:18:1 Error Semantic error ESE0131: Function foo with this assembly signature already declared. */

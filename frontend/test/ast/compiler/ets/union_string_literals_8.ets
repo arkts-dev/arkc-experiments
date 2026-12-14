@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
+import { cond } from "./union_string_literals_8_api";
+
 function foo(a: "aa"|"bb") {
     return a
 }
-
-declare let cond: boolean;
 
 let x = cond ? "aa" : "bb"  // type of x is string
 let y = foo(x)

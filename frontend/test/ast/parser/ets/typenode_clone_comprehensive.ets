@@ -63,9 +63,9 @@ type ComplexType<K extends keyof ObjectType = keyof ObjectType> = {
 };
 
 // Test instantiation to trigger ValidateGenericTypeAliasForClonedNode
-declare const test1: ComplexType<'n'>;
-declare const test2: ComplexType<'s'>;
-declare const test3: ComplexType<'b'>;
+let test1: ComplexType<'n'>;
+let test2: ComplexType<'s'>;
+let test3: ComplexType<'b'>;
 
 /* @@@ label1 Error Semantic error ESE0350: Variable 'ObjectType' is already defined with different type. */
 /* @@? 21:34 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */

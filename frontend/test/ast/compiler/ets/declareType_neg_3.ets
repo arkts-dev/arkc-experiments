@@ -17,7 +17,7 @@ interface Issue {
 	title?: string
 	description?: string
 }
-declare type type_utility = Required<Issue>;
+type type_utility = Required<Issue>;
 
 let a : type_utility = {title : "declare type alias test"}
 

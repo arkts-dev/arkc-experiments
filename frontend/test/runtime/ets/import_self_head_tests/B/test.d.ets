@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-declare namespace NS {
+namespace NS {
     export enum Color {
         RED
     }

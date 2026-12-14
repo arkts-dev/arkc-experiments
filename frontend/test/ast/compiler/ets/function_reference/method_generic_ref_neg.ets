@@ -20,15 +20,14 @@ class C {
 interface I {
   gen<T>(x: T): T;
 }
-declare const i: I;
 
-function main() {
+function test(i: I) {
   let c = new C();
 
   let a = c.gen;
   let b = C.sgen;
   let d = i.gen;
 }
-/* @@? 28:11 Error Semantic error ESE655063: Generic function gen requires explicit type arguments when used as a value. */
-/* @@? 29:11 Error Semantic error ESE655063: Generic function sgen requires explicit type arguments when used as a value. */
-/* @@? 30:11 Error Semantic error ESE655063: Generic function gen requires explicit type arguments when used as a value. */
+/* @@? 27:11 Error Semantic error ESE655063: Generic function gen requires explicit type arguments when used as a value. */
+/* @@? 28:11 Error Semantic error ESE655063: Generic function sgen requires explicit type arguments when used as a value. */
+/* @@? 29:11 Error Semantic error ESE655063: Generic function gen requires explicit type arguments when used as a value. */

@@ -1,0 +1,293 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "ambient_declaration_api.d.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "ambient_declaration_api.d.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "baz",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 17,
+                  "program": "ambient_declaration_api.d.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 20,
+                  "program": "ambient_declaration_api.d.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "baz",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 17,
+                      "program": "ambient_declaration_api.d.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 20,
+                      "program": "ambient_declaration_api.d.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "x",
+                      "typeAnnotation": {
+                        "type": "PrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 26,
+                            "program": "ambient_declaration_api.d.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 29,
+                            "program": "ambient_declaration_api.d.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 21,
+                          "program": "ambient_declaration_api.d.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 29,
+                          "program": "ambient_declaration_api.d.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 21,
+                        "program": "ambient_declaration_api.d.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 29,
+                        "program": "ambient_declaration_api.d.ets"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "y",
+                      "typeAnnotation": {
+                        "type": "TypeReference",
+                        "part": {
+                          "type": "TypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "number",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 35,
+                                "program": "ambient_declaration_api.d.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 41,
+                                "program": "ambient_declaration_api.d.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 35,
+                              "program": "ambient_declaration_api.d.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 41,
+                              "program": "ambient_declaration_api.d.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 35,
+                            "program": "ambient_declaration_api.d.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 41,
+                            "program": "ambient_declaration_api.d.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 31,
+                          "program": "ambient_declaration_api.d.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 41,
+                          "program": "ambient_declaration_api.d.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 31,
+                        "program": "ambient_declaration_api.d.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 41,
+                        "program": "ambient_declaration_api.d.ets"
+                      }
+                    }
+                  }
+                ],
+                "returnType": {
+                  "type": "PrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 45,
+                      "program": "ambient_declaration_api.d.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 49,
+                      "program": "ambient_declaration_api.d.ets"
+                    }
+                  }
+                },
+                "declare": true,
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 17,
+                    "program": "ambient_declaration_api.d.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 49,
+                    "program": "ambient_declaration_api.d.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 17,
+                  "program": "ambient_declaration_api.d.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 49,
+                  "program": "ambient_declaration_api.d.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 1,
+                "program": "ambient_declaration_api.d.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 49,
+                "program": "ambient_declaration_api.d.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "ambient_declaration_api.d.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "ambient_declaration_api.d.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "ambient_declaration_api.d.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "ambient_declaration_api.d.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "ambient_declaration_api.d.ets"
+    },
+    "end": {
+      "line": 17,
+      "column": 1,
+      "program": "ambient_declaration_api.d.ets"
+    }
+  }
+}

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-export declare struct Point2D {
+export struct Point2D {
   x: number;
   y: number;
 }

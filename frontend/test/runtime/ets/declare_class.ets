@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 
-declare class A{
-   constructor()
-}
+import { A } from "./declare_class_api";
 
 function main(): void {
 }

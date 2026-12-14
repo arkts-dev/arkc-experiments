@@ -105,9 +105,6 @@ void ClassProperty::DumpModifiers(ir::SrcDumper *dumper) const
             if (ir::IsExported(this)) {
                 dumper->Add("export ");
             }
-            if (dumper->IsDeclgen()) {
-                dumper->Add("declare ");
-            }
             if (HasAnyModifier(ir::ModifierFlags::CONST)) {
                 dumper->Add("const ");
             } else {

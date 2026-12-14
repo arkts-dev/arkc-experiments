@@ -225,7 +225,6 @@ public:
     void LogSyntaxError(const util::DiagnosticMessageParams &list, const lexer::SourcePosition &pos);
 
 private:
-    void LogParameterModifierError(ir::ModifierFlags status);
     // Error handling
     ir::Statement *AllocBrokenStatement(const lexer::SourcePosition &pos);
     ir::Statement *AllocBrokenStatement(const lexer::SourceRange &range);
@@ -247,8 +246,6 @@ private:
 
     ArenaAllocator *Allocator() const;
 
-    void ParseIndexSignature();
-    void EatTypeAnnotation();
     bool ParsePunctuatorGreaterThan(bool throwError = true);
     util::StringView ParseSymbolIteratorIdentifier() const noexcept;
     ir::Identifier *ValidateIdentifierAndReportErrors(const lexer::Token &token, bool isUserDefinedType,
@@ -319,7 +316,7 @@ private:
     ir::Statement *ParseReturnStatement();
     ir::Statement *ParseExpressionStatement(StatementParsingFlags flags = StatementParsingFlags::NONE);
     ir::Statement *ParseLabelledStatement(const lexer::LexerPosition &pos);
-    bool InAmbientContext();
+    bool InAmbientContext() const;
 
     ir::MethodDefinition *BuildImplicitConstructor(ir::ClassDefinitionModifiers modifiers,
                                                    const lexer::SourcePosition &startLoc, ir::ModifierFlags flags);
@@ -371,7 +368,6 @@ private:
     void ValidateClassGetter(ClassElementDescriptor *desc, const ArenaVector<ir::AstNode *> &properties,
                              ir::Expression *propName, ir::ScriptFunction *func);
     ir::Statement *ParseConstStatement(StatementParsingFlags flags);
-    bool IsModifierKind(const lexer::Token &token);
     void ReportPossibleOutOfBoundaryJumpError(bool allowBreak);
     void ReportIllegalBreakError(const lexer::SourcePosition &startLoc);
     void ReportIllegalContinueError();
@@ -476,7 +472,6 @@ private:
     static bool CheckClassElementInterfaceBody(ir::AstNode *property, ArenaVector<ir::AstNode *> &properties);
     bool IsNamespaceDecl();
 
-    ir::ModifierFlags ParseModifiers();
     ParserStatus ValidateArrowParameter(ir::Expression *expr, bool *seenOptional);
 
     std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseSuperClass();
@@ -489,12 +484,6 @@ private:
     bool CurrentIsBasicType()
     {
         return false;
-    }
-    // NOLINTNEXTLINE(google-default-arguments)
-    ir::TSIndexSignature *ParseIndexSignature([[maybe_unused]] const lexer::SourcePosition &startLoc,
-                                              [[maybe_unused]] bool isReadonly = false)
-    {
-        return nullptr;
     }
     ir::AstNode *ParsePropertyOrMethodSignature([[maybe_unused]] const lexer::SourcePosition &startLoc,
                                                 [[maybe_unused]] bool isReadonly)
@@ -676,7 +665,7 @@ private:
     ir::ModifierFlags ParseClassModifiers();
     ir::ModifierFlags ParseInterfaceMethodModifiers();
     ir::AstNode *ParseInterfaceField();
-    void ParseIndexedSignature();
+    void SkipIndexSignature();
     ir::TypeNode *ParseInterfaceTypeAnnotation(ir::Identifier *name);
     void ParseInterfaceModifiers(ir::ModifierFlags &fieldModifiers, bool &optionalField);
     ir::OverloadDeclaration *ParseInterfaceOverload(ir::ModifierFlags modifiers);
@@ -884,6 +873,7 @@ private:
     bool ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, ir::Expression **returnExpression,
                                            const lexer::SourcePosition &startLoc, bool ignoreCallExpression);
     bool ParsePotentialNonNullExpression(ir::Expression **expression, lexer::SourcePosition startLoc);
+    void RejectDeclareModifier(bool member = false);
     std::pair<ir::ModifierFlags, lexer::SourcePosition> ParseMemberModifiers();
     void SkipInvalidType() const;
     bool IsStructKeyword() const;
@@ -909,7 +899,6 @@ private:
     {
         return false;
     }
-    void CheckDeclare();
 
     void WarnPackageDeprecated();
     void RaisePackageDeprecatedMessage();
@@ -923,18 +912,11 @@ private:
                                                              [[maybe_unused]] bool *isChainExpression);
     std::optional<ir::Expression *> ParsePunctuatorLessThan(ir::Expression *returnExpression,
                                                             lexer::SourcePosition startLoc, bool ignoreCallExpression);
-    std::vector<ir::AstNode *> insertingNodes_ {};
-
-    bool packageDeprecationWarned_;
-
-private:
     ir::ScriptFunction *ParseFunctionCommon(ParserStatus newStatus = ParserStatus::NO_OPTS);
-
-private:
     void ValidateArrowParameterAssignmentCommon(ir::AssignmentExpression *expr);
 
-private:
-    void CheckDeclareCommon();
+    std::vector<ir::AstNode *> insertingNodes_ {};
+    bool packageDeprecationWarned_;
 };
 
 class ExternalSourceParser final {

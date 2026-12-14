@@ -182,13 +182,6 @@ public:
     bool IsDeclgen() const;
     Declgen *GetDeclgen() const;
 
-    auto BuildAmbientContextGuard()
-    {
-        return ambientDeclarationLock_.BuildReleaser();
-    }
-
-    void TryDeclareAmbientContext();
-
     void DumpExports();
 
     void SetDefaultExport() noexcept;
@@ -200,8 +193,6 @@ private:
 
     /* declgen-specific: */
     Declgen *dg_;
-    // track 'declare' keyword:
-    Declgen::Lock ambientDeclarationLock_;
 
     // Flag to avoid duplicate default export declarations
     bool hasDefaultExport_ = false;

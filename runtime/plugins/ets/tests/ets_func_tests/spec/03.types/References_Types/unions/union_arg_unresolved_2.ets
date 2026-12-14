@@ -18,16 +18,16 @@ desc: >-
     03.08.11 Union types
 name: 03.types/08.reference_types/03.08.11.union_types/union_arg_unresolved_2
 expected_error:
-    verifier: 'E/verifier: Cannot link class: Cannot find class Lunion_arg_unresolved_2/NoImpl;'
-    compile.verifier: 'E/verifier: Cannot link class: Cannot find class Lunion_arg_unresolved_2/NoImpl;'
-    runtime.ark: 'E/verifier: Cannot link class: Cannot find class Lunion_arg_unresolved_2/NoImpl;'
-    ark-with-jit.ark: 'E/verifier: Cannot link class: Cannot find class Lunion_arg_unresolved_2/NoImpl;'
-    ark-after-aot.ark: 'E/verifier: Cannot link class: Cannot find class Lunion_arg_unresolved_2/NoImpl;'
-    ark-with-jit-repeats.ark: 'E/verifier: Cannot link class: Cannot find class Lunion_arg_unresolved_2/NoImpl;'
-    hybrid-ark.ark: 'E/verifier: Cannot link class: Cannot find class Lunion_arg_unresolved_2/NoImpl;'
+    verifier: 'E/verifier: Cannot link class: Cannot find class Lunresolved/NoImpl;'
+    compile.verifier: 'E/verifier: Cannot link class: Cannot find class Lunresolved/NoImpl;'
+    runtime.ark: 'E/verifier: Cannot link class: Cannot find class Lunresolved/NoImpl;'
+    ark-with-jit.ark: 'E/verifier: Cannot link class: Cannot find class Lunresolved/NoImpl;'
+    ark-after-aot.ark: 'E/verifier: Cannot link class: Cannot find class Lunresolved/NoImpl;'
+    ark-with-jit-repeats.ark: 'E/verifier: Cannot link class: Cannot find class Lunresolved/NoImpl;'
+    hybrid-ark.ark: 'E/verifier: Cannot link class: Cannot find class Lunresolved/NoImpl;'
 ---*/
 
-declare class NoImpl {}
+import { NoImpl } from "./unresolved";
 
 class classWithNoImplField {
   public static bar(a: NoImpl | int) {

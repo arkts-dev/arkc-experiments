@@ -105,7 +105,7 @@ ir::Statement *Parser::ParsePotentialExpressionStatement(StatementParsingFlags f
             return ParseModuleDeclaration();
         }
         case lexer::TokenType::KEYW_NAMESPACE: {
-            if (((GetContext().Status() & ParserStatus::IN_AMBIENT_CONTEXT) != 0U) || IsNamespaceDecl()) {
+            if (InAmbientContext() || IsNamespaceDecl()) {
                 return ParseNamespace(ir::ModifierFlags::NONE);
             }
             [[fallthrough]];
@@ -541,89 +541,6 @@ bool Parser::CheckClassElementInterfaceBody(ir::AstNode *property, ArenaVector<i
     return true;
 }
 
-// NOLINTNEXTLINE(google-default-arguments)
-
-static std::pair<ir::ModifierFlags, ir::ModifierFlags> ParseActualNextStatus(lexer::TokenType keywordType)
-{
-    constexpr auto ASYNC_STATIC_READONLY =
-        ir::ModifierFlags::ASYNC | ir::ModifierFlags::STATIC | ir::ModifierFlags::READONLY;
-    constexpr auto ASYNC_STATIC_READONLY_AMBIENT_ABSTRACT =
-        ASYNC_STATIC_READONLY | ir::ModifierFlags::DECLARE | ir::ModifierFlags::ABSTRACT;
-
-    switch (keywordType) {
-        case lexer::TokenType::KEYW_PUBLIC:
-            return {ir::ModifierFlags::PUBLIC, ASYNC_STATIC_READONLY_AMBIENT_ABSTRACT};
-        case lexer::TokenType::KEYW_PRIVATE:
-            return {ir::ModifierFlags::PRIVATE, ASYNC_STATIC_READONLY_AMBIENT_ABSTRACT};
-        case lexer::TokenType::KEYW_PROTECTED:
-            return {ir::ModifierFlags::PROTECTED, ASYNC_STATIC_READONLY_AMBIENT_ABSTRACT};
-        case lexer::TokenType::KEYW_STATIC:
-            return {ir::ModifierFlags::STATIC, ir::ModifierFlags::ASYNC | ir::ModifierFlags::READONLY |
-                                                   ir::ModifierFlags::DECLARE | ir::ModifierFlags::ABSTRACT};
-        case lexer::TokenType::KEYW_ASYNC:
-            return {ir::ModifierFlags::ASYNC,
-                    ir::ModifierFlags::READONLY | ir::ModifierFlags::DECLARE | ir::ModifierFlags::ABSTRACT};
-        case lexer::TokenType::KEYW_ABSTRACT:
-            return {ir::ModifierFlags::ABSTRACT,
-                    ASYNC_STATIC_READONLY | ir::ModifierFlags::ACCESS | ir::ModifierFlags::DECLARE};
-        case lexer::TokenType::KEYW_DECLARE:
-            return {ir::ModifierFlags::DECLARE, ASYNC_STATIC_READONLY | ir::ModifierFlags::ACCESS};
-        case lexer::TokenType::KEYW_READONLY:
-            return {ir::ModifierFlags::READONLY,
-                    ir::ModifierFlags::ASYNC | ir::ModifierFlags::DECLARE | ir::ModifierFlags::ABSTRACT};
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
-}
-
-ir::ModifierFlags Parser::ParseModifiers()
-{
-    ir::ModifierFlags resultStatus = ir::ModifierFlags::NONE;
-    ir::ModifierFlags prevStatus = ir::ModifierFlags::ALL;
-
-    while (IsModifierKind(Lexer()->GetToken())) {
-        char32_t nextCp = Lexer()->Lookahead();
-        if (!(nextCp != lexer::LEX_CHAR_EQUALS && nextCp != lexer::LEX_CHAR_SEMICOLON &&
-              nextCp != lexer::LEX_CHAR_COMMA && nextCp != lexer::LEX_CHAR_LEFT_PAREN)) {
-            break;
-        }
-
-        lexer::TokenFlags tokenFlags = Lexer()->GetToken().Flags();
-        if ((tokenFlags & lexer::TokenFlags::HAS_ESCAPE) != 0) {
-            LogError(diagnostic::KEYWORD_CONTAINS_ESCAPED_CHARS);
-        }
-
-        auto [actualStatus, nextStatus] = ParseActualNextStatus(Lexer()->GetToken().KeywordType());
-
-        nextCp = Lexer()->Lookahead();
-        if (nextCp == lexer::LEX_CHAR_COLON || nextCp == lexer::LEX_CHAR_COMMA ||
-            nextCp == lexer::LEX_CHAR_RIGHT_PAREN || nextCp == lexer::LEX_CHAR_QUESTION ||
-            nextCp == lexer::LEX_CHAR_RIGHT_BRACE || nextCp == lexer::LEX_CHAR_LESS_THAN) {
-            break;
-        }
-
-        if ((prevStatus & actualStatus) == 0) {
-            LogError(diagnostic::UNEXPECTED_MODIFIER);
-        }
-
-        if ((resultStatus & actualStatus) != 0) {
-            LogError(diagnostic::DUPLICATED_MODIFIER);
-        }
-
-        if ((GetContext().Status() & ParserStatus::CONSTRUCTOR_FUNCTION) != 0 &&
-            (actualStatus & ~ir::ModifierFlags::ALLOWED_IN_CTOR_PARAMETER) != 0) {
-            LogParameterModifierError(actualStatus);
-        }
-
-        Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
-
-        resultStatus |= actualStatus;
-        prevStatus = nextStatus;
-    }
-
-    return resultStatus;
-}
-
 ir::Expression *Parser::ParseQualifiedName(ExpressionParseFlags flags)
 {
     ir::Expression *expr = nullptr;
@@ -894,39 +811,4 @@ ParserStatus Parser::ValidateArrowParameter(ir::Expression *expr, bool *seenOpti
     return ParserStatus::NO_OPTS;
 }
 
-}  // namespace ark::es2panda::parser
-
-namespace ark::es2panda::parser {
-void Parser::CheckDeclareCommon()
-{
-    ES2PANDA_ASSERT(Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_DECLARE);
-
-    if (InAmbientContext()) {
-        LogError(diagnostic::DECALRE_IN_AMBIENT_CONTEXT);
-    }
-
-    GetContext().Status() |= ParserStatus::IN_AMBIENT_CONTEXT;
-
-    Lexer()->NextToken();  // eat 'declare'
-
-    switch (Lexer()->GetToken().KeywordType()) {
-        case lexer::TokenType::KEYW_VAR:
-        case lexer::TokenType::KEYW_LET:
-        case lexer::TokenType::KEYW_CONST:
-        case lexer::TokenType::KEYW_FUNCTION:
-        case lexer::TokenType::KEYW_CLASS:
-        case lexer::TokenType::KEYW_TYPE:
-        case lexer::TokenType::KEYW_MODULE:
-        case lexer::TokenType::KEYW_GLOBAL:
-        case lexer::TokenType::KEYW_NAMESPACE:
-        case lexer::TokenType::KEYW_ENUM:
-        case lexer::TokenType::KEYW_ABSTRACT:
-        case lexer::TokenType::KEYW_INTERFACE: {
-            return;
-        }
-        default: {
-            LogUnexpectedToken(Lexer()->GetToken());
-        }
-    }
-}
 }  // namespace ark::es2panda::parser

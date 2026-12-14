@@ -14,7 +14,6 @@
  */
 
 #include "ir/ets/module.h"
-#include "ir/statements/expressionStatement.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "program.h"
@@ -202,32 +201,6 @@ void Program::SetPackageInfo(std::string_view mname, util::ModuleKind kind)
     moduleInfo_.moduleName = std::string(mname);
     moduleInfo_.modulePrefix = mname.empty() ? "" : std::string(mname).append(compiler::Signatures::METHOD_SEPARATOR);
     moduleInfo_.kind = kind;
-}
-
-// NOTE(vpukhov): #31581: the flags should be set by the build system
-// NOTE(dkofanov): Ensures declaration module contain only declarations.
-// However, this condition may be broken by '->Ast()->AddStatement' for example.
-void Program::VerifyDeclarationModule()
-{
-    ES2PANDA_ASSERT(ast_ != nullptr);
-    if (!IsDeclarationModule()) {
-        return;
-    }
-    ES2PANDA_ASSERT(!Is<util::ModuleKind::PACKAGE>());
-    for (auto stmt : Ast()->Statements()) {
-        // NOTE(dkofanov): asserts should be replaced with diagnostics.
-        if (stmt->IsExpressionStatement()) {
-            ES2PANDA_ASSERT(stmt->AsExpressionStatement()->GetExpression()->AsStringLiteral()->Str() ==
-                            compiler::Signatures::STATIC_PROGRAM_FLAG);
-            continue;
-        }
-
-        if (stmt->HasAnyModifier(ir::ModifierFlags::DECLARE) || stmt->IsTSTypeAliasDeclaration() || stmt->IsResolvedImportDeclaration() ||
-            stmt->IsExportNamedDeclaration() || stmt->IsReExportDeclaration() || stmt->IsTSInterfaceDeclaration()) {
-            continue;
-        }
-        stmt->AddModifiers(ir::ModifierFlags::DECLARE);
-    }
 }
 
 bool Program::IsWarningSuppressed(size_t sourceIndex, uint32_t warningId) const

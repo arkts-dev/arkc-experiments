@@ -317,20 +317,19 @@ emitted slot. Return types do not distinguish overloads. Covariant return overri
 governed by the overriding rules.
 
 
-## 21. Ambient declarations in concrete scopes
+## 21. Ambient declarations
 
-**Decision.** Decided.
+**Decision.** A `.d.ets` file declares the API of a module. Its declarations, including
+members of classes and namespaces, are implicitly ambient. The explicit `declare`
+modifier is invalid in every source file.
 
-**Implementation.** Pending.
-
-A non-ambient module or namespace cannot contain an ambient declaration. The following
-declaration must produce a compilation error in either concrete scope.
+**Implementation.** The source loader classifies declaration files before parsing.
+Declaration generation omits the modifier.
 
 ```ets
-declare function capset(...p: [number]): void;
+// api.d.ets
+export function capset(...p: [number]): void;
 ```
-
-The same rule applies to ambient classes and other ambient declaration kinds.
 
 ## 22. When can a program create or test a fixed array?
 

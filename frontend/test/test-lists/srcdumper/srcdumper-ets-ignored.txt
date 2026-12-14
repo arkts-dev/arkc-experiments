@@ -36,9 +36,6 @@ runtime/ets/dynmicImportUnimplemented.ets
 runtime/ets/funcRefWithRestArguments.ets
 runtime/ets/generics_1.ets
 runtime/ets/type_param_in_union.ets
-parser/ets/ambient_indexer_1.ets
-parser/ets/ambient_indexer_6.ets
-ast/parser/ets/ambient_indexer_11.ets
 runtime/ets/ClassNewInstance.ets
 runtime/ets/Multiline_string.ets
 runtime/ets/Multiline_string_escape_char.ets
@@ -75,7 +72,6 @@ runtime/ets/fuzz/repeated_del.ets
 runtime/ets/fuzz/too_many_expression.ets
 runtime/ets/fuzz/class_body_interface.ets
 runtime/ets/fuzz/create_partial.ets
-ast/compiler/ets/DeclareIndexerTest.ets
 
 #New failures at #FailKind.SRC_DUMPER_FAI
 runtime/ets/implicit_stringliteral_init.ets
@@ -105,7 +101,6 @@ ast/compiler/ets/interfaceObjectLiteral_02.ets
 ast/compiler/ets/interfaceObjectLiteral_04.ets
 ast/compiler/ets/interfaceObjectLiteral_05.ets
 
-runtime/ets/declareExport.ets
 parser/ets/import_tests/enum/import.ets
 parser/ets/import_tests/enum/xml/export.ets
 

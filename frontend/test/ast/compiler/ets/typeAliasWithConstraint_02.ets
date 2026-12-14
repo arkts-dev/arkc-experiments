@@ -15,7 +15,7 @@
 
 type ValueAlias<V extends Numeric> = Record<"val", V>;
 
-declare function value<U extends Integral>(): ValueAlias<U>;
+function value<U extends Integral>(): ValueAlias<U> { throw new Error(); }
 
 /* @@ label */value<number>();
 

@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 
-declare class A{
-    (a:number):number
-}
+import { A } from "./ambient_call_signature_api";
 
 function main() {
     A(2)

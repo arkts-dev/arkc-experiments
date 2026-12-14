@@ -13,9 +13,7 @@
  * limitations under the License.
 */
 
-export declare @interface ClassAuthor {
-   authorName: string = ""
-}
+import { ClassAuthor } from "./AnnotationDeclare01_api";
 
 function main(): void {
    

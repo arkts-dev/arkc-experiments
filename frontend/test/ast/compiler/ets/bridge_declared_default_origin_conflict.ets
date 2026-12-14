@@ -13,11 +13,9 @@
  * limitations under the License.
  */
 
-class A {}
+import { A, Plain } from "./bridge_declared_default_origin_conflict_api";
+
 class OtherInput extends A {}
-interface Input<T> { read(value: T): int; }
-interface HasDefault extends Input<A> { read(value: A): int { return 11; } }
-declare class Plain implements HasDefault {}
 interface Other<T> { read(value: T): int { return 22; } }
 // A class-owned forwarder retains the default method's declaring interface.
 class /* @@ conflict */Combined extends Plain implements Other<OtherInput> {}

@@ -183,6 +183,9 @@ ir::Module *Parser::ParseGlobalScript(lexer::SourcePosition startLoc, ArenaVecto
                                             ir::ModuleFlag::SCRIPT_CLASS_NAME, GetProgram());
     ES2PANDA_ASSERT(etsModule != nullptr);
     etsModule->SetRange({startLoc, Lexer()->GetToken().End()});
+    if (InAmbientContext()) {
+        etsModule->AddModifiers(ir::ModifierFlags::DECLARE);
+    }
     for (auto topLevelStatement : topLevelStatements) {
         if (topLevelStatement->IsReExportDeclaration()) {
             topLevelStatement->AsReExportDeclaration()->GetResolvedImportDeclarations()->SetParent(etsModule);
@@ -933,6 +936,10 @@ ir::PackageDeclaration *Parser::ParsePackageDeclaration()
         packageDeclaration->SetRange({startLoc, Lexer()->GetToken().End()});
         ConsumeSemicolon(packageDeclaration);
 
+        if (InAmbientContext()) {
+            LogError(diagnostic::IMPLEMENTATION_IN_AMBIENT_CONTEXT, {}, startLoc);
+            return packageDeclaration;
+        }
         // If we found a package declaration, then add all files with the same package to the package parse list
         EnsureContainingPackageIsRegistered(packageDeclaration);
         GetContext().Status() |= ParserStatus::IN_PACKAGE;
@@ -1542,6 +1549,7 @@ ir::ThisExpression *Parser::ParseThisExpression()
 
 ir::Expression *Parser::ParseFunctionParameter()
 {
+    RejectDeclareModifier();
     switch (Lexer()->GetToken().Type()) {
         case lexer::TokenType::KEYW_PRIVATE:
         case lexer::TokenType::KEYW_PUBLIC:
@@ -1861,7 +1869,7 @@ ir::AstNode *Parser::ParseAmbientSignature(const lexer::SourcePosition &startPos
     auto const indexName = ParseIndexName();
     auto [typeAnno, returnType] = ParseIndexTypeAndReturnType();
 
-    if (returnType->IsBrokenTypeNode()) {
+    if (typeAnno == nullptr || returnType == nullptr || returnType->IsBrokenTypeNode()) {
         LogError(diagnostic::INDEX_MISSING_IDENTIFIER);
         return AllocBrokenStatement({startPos, Lexer()->GetToken().End()});
     }
@@ -1876,21 +1884,17 @@ ir::AstNode *Parser::ParseAmbientSignature(const lexer::SourcePosition &startPos
 util::StringView Parser::ParseIndexName()
 {
     if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        // ambient_indexer_9.ets
         LogUnexpectedToken(Lexer()->GetToken());
-        auto pos = Lexer()->Save();
-        Lexer()->NextToken();
         while (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-            // just skip usls tokens, we have an identifier after
-            Lexer()->Rewind(pos);
-            Lexer()->NextToken();
-            pos = Lexer()->Save();
-        }
-        if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-            // if next token is not an ident, so current token should be an identifier
-            // and we set it as literal ident
-            Lexer()->GetToken().SetTokenType(lexer::TokenType::LITERAL_IDENT);
-            Lexer()->GetToken().SetTokenStr(ERROR_LITERAL);
+            switch (Lexer()->GetToken().Type()) {
+                case lexer::TokenType::PUNCTUATOR_COLON:
+                case lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET:
+                case lexer::TokenType::PUNCTUATOR_RIGHT_BRACE:
+                case lexer::TokenType::EOS:
+                    return ERROR_LITERAL;
+                default:
+                    Lexer()->NextToken();
+            }
         }
     }
     auto const indexName = Lexer()->GetToken().Ident();
@@ -2004,52 +2008,6 @@ bool Parser::IsStructKeyword() const
 {
     return (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT &&
             Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_STRUCT);
-}
-
-// LEGACY ambient admission: this parses a declaration in ambient mode without
-// rejecting an explicit declare in a concrete enclosing module or namespace.
-void Parser::CheckDeclare()
-{
-    ES2PANDA_ASSERT(Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_DECLARE);
-
-    if (InAmbientContext()) {
-        LogError(diagnostic::DECALRE_IN_AMBIENT_CONTEXT);
-    }
-
-    GetContext().Status() |= ParserStatus::IN_AMBIENT_CONTEXT;
-
-    Lexer()->NextToken();  // eat 'declare'
-
-    if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT && Lexer()->GetToken().Ident().Is("module")) {
-        LogError(diagnostic::IMPLEMENTATION_IN_AMBIENT_CONTEXT);
-        return;
-    }
-
-    switch (Lexer()->GetToken().KeywordType()) {
-        case lexer::TokenType::KEYW_LET:
-        case lexer::TokenType::KEYW_CONST:
-        case lexer::TokenType::KEYW_FUNCTION:
-        case lexer::TokenType::KEYW_CLASS:
-        case lexer::TokenType::KEYW_NAMESPACE:
-        case lexer::TokenType::KEYW_ENUM:
-        case lexer::TokenType::KEYW_ABSTRACT:
-        case lexer::TokenType::KEYW_FINAL:
-        case lexer::TokenType::KEYW_INTERFACE:
-        case lexer::TokenType::KEYW_OVERLOAD:
-        case lexer::TokenType::KEYW_TYPE:
-        case lexer::TokenType::KEYW_ASYNC:
-        case lexer::TokenType::KEYW_STRUCT:
-        case lexer::TokenType::KEYW_GET:
-        case lexer::TokenType::KEYW_SET: {
-            return;
-        }
-        default: {
-            if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_AT) {
-                return;
-            }
-            LogUnexpectedToken(Lexer()->GetToken());
-        }
-    }
 }
 
 void Parser::WarnPackageDeprecated()

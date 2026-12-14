@@ -13,6 +13,6 @@
  * limitations under the License.
  */
 
-import api from './file1.ets'
+import api from './file1'
 
 export class C extends api.A {}

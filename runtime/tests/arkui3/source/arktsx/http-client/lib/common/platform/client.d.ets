@@ -23,7 +23,7 @@ import {
 } from "../"
 import { WebSocketStream } from "./websocket"
 
-export declare class HttpClient implements HttpClientInterface {
+export class HttpClient implements HttpClientInterface {
     constructor(hub?: WakeupHub)
     shutdown(): void
     Get(url: string, options?: RequestOptions): Promise<HttpResponse>

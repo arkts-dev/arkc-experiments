@@ -2,340 +2,72 @@
   "type": "Program",
   "statements": [
     {
-      "type": "ClassDeclaration",
-      "definition": {
-        "id": {
-          "type": "Identifier",
-          "name": "A",
-          "loc": {
-            "start": {
-              "line": 16,
-              "column": 15,
-              "program": "ambient_call_signature.ets"
-            },
-            "end": {
-              "line": 16,
-              "column": 16,
-              "program": "ambient_call_signature.ets"
-            }
-          }
-        },
-        "superClass": null,
-        "implements": [],
-        "body": [
-          {
-            "type": "MethodDefinition",
-            "key": {
-              "type": "Identifier",
-              "name": "$_invoke",
-              "loc": {
-                "start": {
-                  "line": 17,
-                  "column": 5,
-                  "program": "ambient_call_signature.ets"
-                },
-                "end": {
-                  "line": 17,
-                  "column": 6,
-                  "program": "ambient_call_signature.ets"
-                }
-              }
-            },
-            "kind": "method",
-            "accessibility": "public",
-            "static": true,
-            "optional": false,
-            "computed": false,
-            "value": {
-              "type": "FunctionExpression",
-              "function": {
-                "type": "ScriptFunction",
-                "id": {
-                  "type": "Identifier",
-                  "name": "$_invoke",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 5,
-                      "program": "ambient_call_signature.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 6,
-                      "program": "ambient_call_signature.ets"
-                    }
-                  }
-                },
-                "generator": false,
-                "async": false,
-                "expression": false,
-                "params": [
-                  {
-                    "type": "ParameterExpression",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "a",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 8,
-                                "program": "ambient_call_signature.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 14,
-                                "program": "ambient_call_signature.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 8,
-                              "program": "ambient_call_signature.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 14,
-                              "program": "ambient_call_signature.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 8,
-                            "program": "ambient_call_signature.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 14,
-                            "program": "ambient_call_signature.ets"
-                          }
-                        }
-                      },
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 6,
-                          "program": "ambient_call_signature.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 14,
-                          "program": "ambient_call_signature.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 17,
-                        "column": 6,
-                        "program": "ambient_call_signature.ets"
-                      },
-                      "end": {
-                        "line": 17,
-                        "column": 14,
-                        "program": "ambient_call_signature.ets"
-                      }
-                    }
-                  }
-                ],
-                "returnType": {
-                  "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "number",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 16,
-                          "program": "ambient_call_signature.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 22,
-                          "program": "ambient_call_signature.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 17,
-                        "column": 16,
-                        "program": "ambient_call_signature.ets"
-                      },
-                      "end": {
-                        "line": 17,
-                        "column": 22,
-                        "program": "ambient_call_signature.ets"
-                      }
-                    }
-                  },
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 16,
-                      "program": "ambient_call_signature.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 22,
-                      "program": "ambient_call_signature.ets"
-                    }
-                  }
-                },
-                "declare": true,
-                "loc": {
-                  "start": {
-                    "line": 17,
-                    "column": 5,
-                    "program": "ambient_call_signature.ets"
-                  },
-                  "end": {
-                    "line": 17,
-                    "column": 22,
-                    "program": "ambient_call_signature.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 17,
-                  "column": 5,
-                  "program": "ambient_call_signature.ets"
-                },
-                "end": {
-                  "line": 17,
-                  "column": 22,
-                  "program": "ambient_call_signature.ets"
-                }
-              }
-            },
-            "overloads": [],
-            "loc": {
-              "start": {
-                "line": 17,
-                "column": 5,
-                "program": "ambient_call_signature.ets"
-              },
-              "end": {
-                "line": 17,
-                "column": 22,
-                "program": "ambient_call_signature.ets"
-              }
-            }
-          },
-          {
-            "type": "MethodDefinition",
-            "key": {
-              "type": "Identifier",
-              "name": "constructor",
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 17,
-                  "program": "ambient_call_signature.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 17,
-                  "program": "ambient_call_signature.ets"
-                }
-              }
-            },
-            "kind": "constructor",
-            "static": false,
-            "optional": false,
-            "computed": false,
-            "value": {
-              "type": "FunctionExpression",
-              "function": {
-                "type": "ScriptFunction",
-                "id": {
-                  "type": "Identifier",
-                  "name": "constructor",
-                  "loc": {
-                    "start": {
-                      "line": 16,
-                      "column": 17,
-                      "program": "ambient_call_signature.ets"
-                    },
-                    "end": {
-                      "line": 16,
-                      "column": 17,
-                      "program": "ambient_call_signature.ets"
-                    }
-                  }
-                },
-                "generator": false,
-                "async": false,
-                "expression": false,
-                "params": [],
-                "declare": true,
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 17,
-                    "program": "ambient_call_signature.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 17,
-                    "program": "ambient_call_signature.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 17,
-                  "program": "ambient_call_signature.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 17,
-                  "program": "ambient_call_signature.ets"
-                }
-              }
-            },
-            "overloads": [],
-            "loc": {
-              "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
-              },
-              "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
-              }
-            }
-          }
-        ],
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./ambient_call_signature_api",
         "loc": {
           "start": {
             "line": 16,
-            "column": 16,
+            "column": 19,
             "program": "ambient_call_signature.ets"
           },
           "end": {
-            "line": 18,
-            "column": 2,
+            "line": 16,
+            "column": 49,
             "program": "ambient_call_signature.ets"
           }
         }
       },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 10,
+                "program": "ambient_call_signature.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 11,
+                "program": "ambient_call_signature.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 10,
+                "program": "ambient_call_signature.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 11,
+                "program": "ambient_call_signature.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 10,
+              "program": "ambient_call_signature.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 11,
+              "program": "ambient_call_signature.ets"
+            }
+          }
+        }
+      ],
       "loc": {
         "start": {
           "line": 16,
@@ -343,8 +75,8 @@
           "program": "ambient_call_signature.ets"
         },
         "end": {
-          "line": 18,
-          "column": 2,
+          "line": 16,
+          "column": 50,
           "program": "ambient_call_signature.ets"
         }
       }
@@ -378,12 +110,12 @@
               "name": "main",
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 18,
                   "column": 10,
                   "program": "ambient_call_signature.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 18,
                   "column": 14,
                   "program": "ambient_call_signature.ets"
                 }
@@ -403,12 +135,12 @@
                   "name": "main",
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 18,
                       "column": 10,
                       "program": "ambient_call_signature.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 18,
                       "column": 14,
                       "program": "ambient_call_signature.ets"
                     }
@@ -430,12 +162,12 @@
                           "name": "A",
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 19,
                               "column": 5,
                               "program": "ambient_call_signature.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 19,
                               "column": 6,
                               "program": "ambient_call_signature.ets"
                             }
@@ -447,12 +179,12 @@
                             "value": 2,
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 19,
                                 "column": 7,
                                 "program": "ambient_call_signature.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 19,
                                 "column": 8,
                                 "program": "ambient_call_signature.ets"
                               }
@@ -462,12 +194,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 19,
                             "column": 5,
                             "program": "ambient_call_signature.ets"
                           },
                           "end": {
-                            "line": 21,
+                            "line": 19,
                             "column": 9,
                             "program": "ambient_call_signature.ets"
                           }
@@ -475,12 +207,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 19,
                           "column": 5,
                           "program": "ambient_call_signature.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 19,
                           "column": 9,
                           "program": "ambient_call_signature.ets"
                         }
@@ -489,12 +221,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 18,
                       "column": 17,
                       "program": "ambient_call_signature.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 20,
                       "column": 2,
                       "program": "ambient_call_signature.ets"
                     }
@@ -502,12 +234,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 18,
                     "column": 10,
                     "program": "ambient_call_signature.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 20,
                     "column": 2,
                     "program": "ambient_call_signature.ets"
                   }
@@ -515,12 +247,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 18,
                   "column": 10,
                   "program": "ambient_call_signature.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 20,
                   "column": 2,
                   "program": "ambient_call_signature.ets"
                 }
@@ -529,12 +261,12 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 18,
                 "column": 1,
                 "program": "ambient_call_signature.ets"
               },
               "end": {
-                "line": 22,
+                "line": 20,
                 "column": 2,
                 "program": "ambient_call_signature.ets"
               }
@@ -575,7 +307,7 @@
       "program": "ambient_call_signature.ets"
     },
     "end": {
-      "line": 23,
+      "line": 21,
       "column": 1,
       "program": "ambient_call_signature.ets"
     }

@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 
-declare class C {
-    foo(): void
-}
+import { C } from "./DeclareClassWithMethod_api";
 
 function main(): void {
 

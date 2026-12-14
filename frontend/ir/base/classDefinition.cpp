@@ -401,10 +401,6 @@ void ClassDefinition::DumpPrefix(ir::SrcDumper *dumper) const
         dumper->SetDefaultExport();
     }
 
-    if (dumper->IsDeclgen() || HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        dumper->TryDeclareAmbientContext();
-    }
-
     if (HasAnyModifier(ir::ModifierFlags::FINAL)) {
         dumper->Add("final ");
     }
@@ -441,7 +437,6 @@ bool ClassDefinition::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
 
 void ClassDefinition::Dump(ir::SrcDumper *dumper) const
 {
-    auto guard = dumper->BuildAmbientContextGuard();
     if (IsGlobal()) {
         DumpGlobalClass(dumper);
         return;

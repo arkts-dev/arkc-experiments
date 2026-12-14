@@ -22,6 +22,6 @@
 
 type AsyncCallback<T> = (data: T) => void
 
-declare function write(callback: AsyncCallback<void>): void;
+native function write(callback: AsyncCallback<void>): void;
 
 write((val) => {})

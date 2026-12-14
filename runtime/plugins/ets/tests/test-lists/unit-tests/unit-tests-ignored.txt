@@ -6,10 +6,6 @@ ets-common-tests/imported_modules_TL_exec_1/a.ets
 # TypeError: Cannot use type 'void' as value.  [cast_type_lambda.ets:41:16]
 ets-common-tests/lambda/cast_type_lambda.ets
 
-# 249333
-# E/verifier: Cannot link class: Cannot find field 'int_1' in class 'ambient_const_vars.ETSGLOBAL'
-ets-common-tests/exporting-ambient-decl/main.ets
-
 # 25057
 ets-common-tests/annotation_import_export_test/AmbientImportAl.ets
 

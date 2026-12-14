@@ -31,19 +31,8 @@ ir::Module *Parser::ParseNamespaceStatement(ir::ModifierFlags memberModifiers)
 {
     auto savedCtx = SavedStatusContext<ParserStatus::IN_NAMESPACE>(&GetContext());
 
-    auto modifiers = ir::ModifierFlags::NONE;
-    if (((memberModifiers & ir::ModifierFlags::EXPORT) != 0)) {
-        modifiers |= ir::ModifierFlags::EXPORT;
-    }
-    if (((memberModifiers & ir::ModifierFlags::DEFAULT_EXPORT) != 0)) {
-        modifiers |= ir::ModifierFlags::DEFAULT_EXPORT;
-    }
-    if ((memberModifiers & ir::ModifierFlags::DECLARE) != 0 || InAmbientContext()) {
-        modifiers |= ir::ModifierFlags::DECLARE;
-        GetContext().Status() |= ParserStatus::IN_AMBIENT_CONTEXT;
-    }
-
-    return ParseNamespace(modifiers)->AsModule();
+    constexpr auto modifiers = ir::ModifierFlags::EXPORT | ir::ModifierFlags::DEFAULT_EXPORT | ir::ModifierFlags::DECLARE;
+    return ParseNamespace(ir::ModifierFlags {memberModifiers & modifiers})->AsModule();
 }
 
 ir::Statement *Parser::ParseNamespace(ir::ModifierFlags flags)

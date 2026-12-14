@@ -13,21 +13,7 @@
  * limitations under the License.
  */
 
-declare class CIterator implements Iterator<string> {
-
-  public ind_: int;
-  public base_: C;
-
-  constructor (base: C)
-
-  override next(): IteratorResult<string>
-}
-
-declare class C {
-  protected y: string[];
-
-  [Symbol.iterator](): CIterator
-}
+import { C } from "./ambient_object_iterable_api";
 
 function main(): void {
 

@@ -1,0 +1,1156 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "CIterator",
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 14,
+              "program": "ambient_object_iterable_api.d.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 23,
+              "program": "ambient_object_iterable_api.d.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [
+          {
+            "type": "TSClassImplements",
+            "expression": {
+              "type": "TypeReference",
+              "part": {
+                "type": "TypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Iterator",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 35,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 43,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    }
+                  }
+                },
+                "typeParams": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "TypeReference",
+                      "part": {
+                        "type": "TypeReferencePart",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 44,
+                              "program": "ambient_object_iterable_api.d.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 50,
+                              "program": "ambient_object_iterable_api.d.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 44,
+                            "program": "ambient_object_iterable_api.d.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 50,
+                            "program": "ambient_object_iterable_api.d.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 44,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 50,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 43,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 51,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 16,
+                    "column": 35,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  },
+                  "end": {
+                    "line": 16,
+                    "column": 51,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 35,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 51,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 35,
+                "program": "ambient_object_iterable_api.d.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 53,
+                "program": "ambient_object_iterable_api.d.ets"
+              }
+            }
+          }
+        ],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "ind_",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 10,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 14,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": true,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "PrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 16,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 19,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 10,
+                "program": "ambient_object_iterable_api.d.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 19,
+                "program": "ambient_object_iterable_api.d.ets"
+              }
+            }
+          },
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "base_",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 10,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 15,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": true,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "TypeReference",
+              "part": {
+                "type": "TypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "C",
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 17,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 18,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 17,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 18,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 17,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 18,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 10,
+                "program": "ambient_object_iterable_api.d.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 18,
+                "program": "ambient_object_iterable_api.d.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 3,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 21,
+                  "column": 14,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 3,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    },
+                    "end": {
+                      "line": 21,
+                      "column": 14,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [
+                  {
+                    "type": "ParameterExpression",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "base",
+                      "typeAnnotation": {
+                        "type": "TypeReference",
+                        "part": {
+                          "type": "TypeReferencePart",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "C",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 22,
+                                "program": "ambient_object_iterable_api.d.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 23,
+                                "program": "ambient_object_iterable_api.d.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 22,
+                              "program": "ambient_object_iterable_api.d.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 23,
+                              "program": "ambient_object_iterable_api.d.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 22,
+                            "program": "ambient_object_iterable_api.d.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 23,
+                            "program": "ambient_object_iterable_api.d.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 16,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 23,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 16,
+                        "program": "ambient_object_iterable_api.d.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 23,
+                        "program": "ambient_object_iterable_api.d.ets"
+                      }
+                    }
+                  }
+                ],
+                "declare": true,
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 15,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 3,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 21,
+                  "column": 15,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 3,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 3,
+                "program": "ambient_object_iterable_api.d.ets"
+              },
+              "end": {
+                "line": 23,
+                "column": 3,
+                "program": "ambient_object_iterable_api.d.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "next",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 12,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 16,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "next",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 12,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 16,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "TypeReference",
+                  "part": {
+                    "type": "TypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "IteratorResult",
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 20,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 34,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        }
+                      }
+                    },
+                    "typeParams": {
+                      "type": "TSTypeParameterInstantiation",
+                      "params": [
+                        {
+                          "type": "TypeReference",
+                          "part": {
+                            "type": "TypeReferencePart",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "string",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 35,
+                                  "program": "ambient_object_iterable_api.d.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 41,
+                                  "program": "ambient_object_iterable_api.d.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 35,
+                                "program": "ambient_object_iterable_api.d.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 41,
+                                "program": "ambient_object_iterable_api.d.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 35,
+                              "program": "ambient_object_iterable_api.d.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 41,
+                              "program": "ambient_object_iterable_api.d.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 34,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 42,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 20,
+                        "program": "ambient_object_iterable_api.d.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 42,
+                        "program": "ambient_object_iterable_api.d.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 20,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 42,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    }
+                  }
+                },
+                "declare": true,
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 16,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 42,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 16,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 42,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 12,
+                "program": "ambient_object_iterable_api.d.ets"
+              },
+              "end": {
+                "line": 23,
+                "column": 42,
+                "program": "ambient_object_iterable_api.d.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 52,
+            "program": "ambient_object_iterable_api.d.ets"
+          },
+          "end": {
+            "line": 24,
+            "column": 2,
+            "program": "ambient_object_iterable_api.d.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "ambient_object_iterable_api.d.ets"
+        },
+        "end": {
+          "line": 24,
+          "column": 2,
+          "program": "ambient_object_iterable_api.d.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "C",
+          "loc": {
+            "start": {
+              "line": 26,
+              "column": 14,
+              "program": "ambient_object_iterable_api.d.ets"
+            },
+            "end": {
+              "line": 26,
+              "column": 15,
+              "program": "ambient_object_iterable_api.d.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "y",
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 13,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 14,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "accessibility": "protected",
+            "static": false,
+            "readonly": false,
+            "declare": true,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "TypeReference",
+              "part": {
+                "type": "TypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Array",
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    }
+                  }
+                },
+                "typeParams": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "TypeReference",
+                      "part": {
+                        "type": "TypeReferencePart",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
+                          "loc": {
+                            "start": {
+                              "line": 1,
+                              "column": 3,
+                              "program": "ambient_object_iterable_api.d.ets"
+                            },
+                            "end": {
+                              "line": 1,
+                              "column": 3,
+                              "program": "ambient_object_iterable_api.d.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "ambient_object_iterable_api.d.ets"
+                          },
+                          "end": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "ambient_object_iterable_api.d.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 1,
+                          "column": 3,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        },
+                        "end": {
+                          "line": 1,
+                          "column": 3,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 3,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 3,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 22,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 24,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 27,
+                "column": 13,
+                "program": "ambient_object_iterable_api.d.ets"
+              },
+              "end": {
+                "line": 27,
+                "column": 24,
+                "program": "ambient_object_iterable_api.d.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "$_iterator",
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 19,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 20,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "$_iterator",
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 19,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 20,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "TypeReference",
+                  "part": {
+                    "type": "TypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "CIterator",
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 24,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 33,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 29,
+                        "column": 24,
+                        "program": "ambient_object_iterable_api.d.ets"
+                      },
+                      "end": {
+                        "line": 29,
+                        "column": 33,
+                        "program": "ambient_object_iterable_api.d.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 29,
+                      "column": 24,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    },
+                    "end": {
+                      "line": 29,
+                      "column": 33,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    }
+                  }
+                },
+                "declare": true,
+                "loc": {
+                  "start": {
+                    "line": 29,
+                    "column": 20,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  },
+                  "end": {
+                    "line": 29,
+                    "column": 33,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 29,
+                  "column": 20,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 29,
+                  "column": 33,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 29,
+                "column": 19,
+                "program": "ambient_object_iterable_api.d.ets"
+              },
+              "end": {
+                "line": 29,
+                "column": 33,
+                "program": "ambient_object_iterable_api.d.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 17,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 17,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "loc": {
+                    "start": {
+                      "line": 26,
+                      "column": 17,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    },
+                    "end": {
+                      "line": 26,
+                      "column": 17,
+                      "program": "ambient_object_iterable_api.d.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "declare": true,
+                "loc": {
+                  "start": {
+                    "line": 26,
+                    "column": 17,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  },
+                  "end": {
+                    "line": 26,
+                    "column": 17,
+                    "program": "ambient_object_iterable_api.d.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 26,
+                  "column": 17,
+                  "program": "ambient_object_iterable_api.d.ets"
+                },
+                "end": {
+                  "line": 26,
+                  "column": 17,
+                  "program": "ambient_object_iterable_api.d.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 26,
+            "column": 16,
+            "program": "ambient_object_iterable_api.d.ets"
+          },
+          "end": {
+            "line": 30,
+            "column": 2,
+            "program": "ambient_object_iterable_api.d.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 26,
+          "column": 1,
+          "program": "ambient_object_iterable_api.d.ets"
+        },
+        "end": {
+          "line": 30,
+          "column": 2,
+          "program": "ambient_object_iterable_api.d.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "ETSGLOBAL",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "ambient_object_iterable_api.d.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "ambient_object_iterable_api.d.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "ambient_object_iterable_api.d.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "ambient_object_iterable_api.d.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "ambient_object_iterable_api.d.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "ambient_object_iterable_api.d.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "ambient_object_iterable_api.d.ets"
+    },
+    "end": {
+      "line": 31,
+      "column": 1,
+      "program": "ambient_object_iterable_api.d.ets"
+    }
+  }
+}

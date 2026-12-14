@@ -21,8 +21,9 @@ interface BType {
     f(): void;
 }
 
-declare const x: AType | BType;
+function test(x: AType | BType) {
 
-(x as AType | BType).f;
+    (x as AType | BType).f;
+}
 
-/* @@? 26:1 Error Semantic error ESE186623: Union member method reference is not supported now */
+/* @@? 26:5 Error Semantic error ESE186623: Union member method reference is not supported now */

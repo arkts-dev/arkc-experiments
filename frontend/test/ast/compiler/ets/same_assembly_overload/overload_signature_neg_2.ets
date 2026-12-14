@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-//Not support non-declare function has same assembly code
+// Both concrete overloads have the same erased parameter type.
 export class A<T> {}
-export declare function foo(a:A<number>):void
+export function foo(a:A<number>):void {}
 export function foo(a:A<string>):number {}
 
 

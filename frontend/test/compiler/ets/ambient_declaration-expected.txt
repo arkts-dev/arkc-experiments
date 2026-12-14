@@ -2,6 +2,86 @@
   "type": "Program",
   "statements": [
     {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./ambient_declaration_api",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 21,
+            "program": "ambient_declaration.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 48,
+            "program": "ambient_declaration.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "baz",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 10,
+                "program": "ambient_declaration.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 13,
+                "program": "ambient_declaration.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "baz",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 10,
+                "program": "ambient_declaration.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 13,
+                "program": "ambient_declaration.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 10,
+              "program": "ambient_declaration.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 13,
+              "program": "ambient_declaration.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "ambient_declaration.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 49,
+          "program": "ambient_declaration.ets"
+        }
+      }
+    },
+    {
       "type": "ClassDeclaration",
       "definition": {
         "id": {
@@ -23,233 +103,6 @@
         "superClass": null,
         "implements": [],
         "body": [
-          {
-            "type": "MethodDefinition",
-            "key": {
-              "type": "Identifier",
-              "name": "baz",
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 18,
-                  "program": "ambient_declaration.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 21,
-                  "program": "ambient_declaration.ets"
-                }
-              }
-            },
-            "kind": "method",
-            "accessibility": "public",
-            "static": true,
-            "optional": false,
-            "computed": false,
-            "value": {
-              "type": "FunctionExpression",
-              "function": {
-                "type": "ScriptFunction",
-                "id": {
-                  "type": "Identifier",
-                  "name": "baz",
-                  "loc": {
-                    "start": {
-                      "line": 16,
-                      "column": 18,
-                      "program": "ambient_declaration.ets"
-                    },
-                    "end": {
-                      "line": 16,
-                      "column": 21,
-                      "program": "ambient_declaration.ets"
-                    }
-                  }
-                },
-                "generator": false,
-                "async": false,
-                "expression": false,
-                "params": [
-                  {
-                    "type": "ParameterExpression",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "x",
-                      "typeAnnotation": {
-                        "type": "PrimitiveType",
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 27,
-                            "program": "ambient_declaration.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 30,
-                            "program": "ambient_declaration.ets"
-                          }
-                        }
-                      },
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 22,
-                          "program": "ambient_declaration.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 30,
-                          "program": "ambient_declaration.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 16,
-                        "column": 22,
-                        "program": "ambient_declaration.ets"
-                      },
-                      "end": {
-                        "line": 16,
-                        "column": 30,
-                        "program": "ambient_declaration.ets"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ParameterExpression",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "y",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 36,
-                                "program": "ambient_declaration.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 42,
-                                "program": "ambient_declaration.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 36,
-                              "program": "ambient_declaration.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 42,
-                              "program": "ambient_declaration.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 36,
-                            "program": "ambient_declaration.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 42,
-                            "program": "ambient_declaration.ets"
-                          }
-                        }
-                      },
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 32,
-                          "program": "ambient_declaration.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 42,
-                          "program": "ambient_declaration.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 16,
-                        "column": 32,
-                        "program": "ambient_declaration.ets"
-                      },
-                      "end": {
-                        "line": 16,
-                        "column": 42,
-                        "program": "ambient_declaration.ets"
-                      }
-                    }
-                  }
-                ],
-                "returnType": {
-                  "type": "PrimitiveType",
-                  "loc": {
-                    "start": {
-                      "line": 16,
-                      "column": 46,
-                      "program": "ambient_declaration.ets"
-                    },
-                    "end": {
-                      "line": 16,
-                      "column": 50,
-                      "program": "ambient_declaration.ets"
-                    }
-                  }
-                },
-                "declare": true,
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 18,
-                    "program": "ambient_declaration.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 50,
-                    "program": "ambient_declaration.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 18,
-                  "program": "ambient_declaration.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 50,
-                  "program": "ambient_declaration.ets"
-                }
-              }
-            },
-            "overloads": [],
-            "loc": {
-              "start": {
-                "line": 16,
-                "column": 1,
-                "program": "ambient_declaration.ets"
-              },
-              "end": {
-                "line": 16,
-                "column": 50,
-                "program": "ambient_declaration.ets"
-              }
-            }
-          },
           {
             "type": "MethodDefinition",
             "key": {

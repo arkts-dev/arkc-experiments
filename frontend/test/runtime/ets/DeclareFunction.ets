@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-declare function foo(): void
+import { foo } from "./DeclareFunction_api";
 
 function main(): void {
 

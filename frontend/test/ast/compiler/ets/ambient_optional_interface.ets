@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 
-declare interface Color {
-    a ?: number
-}
+import { Color } from "./ambient_optional_interface_api";
 
 class A implements Color {
 }

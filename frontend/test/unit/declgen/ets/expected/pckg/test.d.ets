@@ -15,7 +15,7 @@
 
 'use static'
 
-export declare class Cl {
+export class Cl {
 
   public constructor();
 

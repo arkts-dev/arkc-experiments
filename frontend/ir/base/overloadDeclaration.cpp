@@ -74,10 +74,6 @@ void OverloadDeclaration::DumpModifier(ir::SrcDumper *dumper) const
         }
     }
 
-    if (dumper->IsDeclgen() || HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        dumper->TryDeclareAmbientContext();
-    }
-
     if (Parent() != nullptr && Parent()->IsClassDefinition() && !Parent()->AsClassDefinition()->IsLocal() &&
         !compiler::HasGlobalClassParent(this)) {
         if (HasAnyModifier(ir::ModifierFlags::PRIVATE)) {

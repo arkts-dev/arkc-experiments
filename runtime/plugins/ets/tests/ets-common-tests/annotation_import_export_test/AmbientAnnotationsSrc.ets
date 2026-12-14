@@ -18,17 +18,4 @@
 ---*/
 
 export enum Color{RED = "1", BLUE = "2", GREEN = "3"}
-
-export declare @interface ClassAuthor {
-    authorName: string = "Jim"
-    authorAge: number = -35
-    testBool: boolean = false
-    favorColor: Color = Color.BLUE
-    color: Color[] = [Color.RED, Color.BLUE]
-    reviewers: string[] = ["Bob", "Jim", "Tom"]
-    reviewersAge: number[] = [18, 21, 32]
-    testBools: boolean[] = [false, true, false]
-    numbers: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
-}
-
-
+export { ClassAuthor } from "./ClassAuthor";

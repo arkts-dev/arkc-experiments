@@ -87,9 +87,9 @@ void Parser::ParseGlobal()
     ParseGlobalImpl();
 }
 
-bool Parser::InAmbientContext()
+bool Parser::InAmbientContext() const
 {
-    return (context_.Status() & ParserStatus::IN_AMBIENT_CONTEXT) != 0;
+    return GetProgram()->IsDeclarationModule() && Lexer()->IsProgramSource();
 }
 
 ExpressionParseFlags Parser::CarryExpressionParserFlag(ExpressionParseFlags origin, ExpressionParseFlags carry)
@@ -101,19 +101,6 @@ ExpressionParseFlags Parser::CarryPatternFlags(ExpressionParseFlags flags)
 {
     return CarryExpressionParserFlag(flags, ExpressionParseFlags::POTENTIALLY_IN_PATTERN |
                                                 ExpressionParseFlags::OBJECT_PATTERN);
-}
-
-bool Parser::IsModifierKind(const lexer::Token &token)
-{
-    switch (token.KeywordType()) {
-        case lexer::TokenType::KEYW_STATIC:
-        case lexer::TokenType::KEYW_ASYNC:
-            return true;
-        default:
-            break;
-    }
-
-    return false;
 }
 
 void Parser::LogIfPrivateIdent(ClassElementDescriptor *desc, const diagnostic::DiagnosticKind &diagnostic,
@@ -144,6 +131,9 @@ void Parser::ValidateClassGetter([[maybe_unused]] ClassElementDescriptor *desc,
 
 ir::ClassElement *Parser::ParseClassStaticBlock()
 {
+    if (InAmbientContext()) {
+        LogError(diagnostic::IMPLEMENTATION_IN_AMBIENT_CONTEXT);
+    }
     const lexer::SourcePosition &startPos = lexer_->GetToken().Start();
 
     lexer_->NextToken();  // eat 'static'
@@ -504,15 +494,6 @@ void Parser::ValidateArrowParameterBindings(const ir::Expression *node)
     }
 }
 
-void Parser::LogParameterModifierError(ir::ModifierFlags status)
-{
-    LogError(diagnostic::PARAM_MODIFIER_CANNOT_APPEAR_ON_PARAMETER,
-             {(status & ir::ModifierFlags::STATIC) != 0  ? "static"
-              : (status & ir::ModifierFlags::ASYNC) != 0 ? "async"
-                                                         : "declare"},
-             lexer_->GetToken().Start());
-}
-
 bool Parser::ParsePunctuatorGreaterThan(bool throwError)
 {
     switch (Lexer()->GetToken().Type()) {
@@ -577,49 +558,20 @@ util::StringView Parser::ParseSymbolIteratorIdentifier() const noexcept
     return util::StringView {compiler::Signatures::ITERATOR_METHOD};
 }
 
-void Parser::EatTypeAnnotation()
+// The opening bracket has already been consumed. Use the type parser for
+// recovery so a primitive type or a missing delimiter cannot stall the lexer.
+void Parser::SkipIndexSignature()
 {
-    lexer_->NextToken();  // eat ':' or '|'
-    if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        LogUnexpectedToken(lexer_->GetToken());
-        auto pos = lexer_->Save();
-        lexer_->NextToken();
-        while (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-            // just skip usls tokens, we have an identifier after
-            lexer_->Rewind(pos);
-            lexer_->NextToken();
-            pos = lexer_->Save();
-        }
-        if (lexer_->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-            // if next token is not an ident, so current token should be an identifier
-            // and we set it as literal ident
-            lexer_->GetToken().SetTokenType(lexer::TokenType::LITERAL_IDENT);
-            lexer_->GetToken().SetTokenStr(ERROR_LITERAL);
-        }
-    }
-    lexer_->NextToken();  // eat type
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_BITWISE_OR) {
-        EatTypeAnnotation();
-    }
-}
-
-void Parser::ParseIndexSignature()
-{
-    if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
+    if (!lexer_->TryEatTokenType(lexer::TokenType::LITERAL_IDENT) ||
+        !lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
         return;
     }
-    lexer_->NextToken();  // eat param
-
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COLON) {
-        return;
+    TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
+    ParseTypeAnnotation(&options);
+    if (lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET) &&
+        lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
+        ParseTypeAnnotation(&options);
     }
-
-    EatTypeAnnotation();
-
-    if (!lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET)) {
-        return;
-    }
-    EatTypeAnnotation();
 }
 
 static bool IsUtilityType(const lexer::Token &token)
@@ -695,7 +647,7 @@ ir::Identifier *Parser::ExpectIdentifier([[maybe_unused]] bool isReference, bool
         tokenName = ParseSymbolIteratorIdentifier();
         if (tokenName.Empty()) {
             LogError(diagnostic::ERROR_ARKTS_NO_PROPERTIES_BY_INDEX, {});
-            ParseIndexSignature();
+            SkipIndexSignature();
             return AllocBrokenExpression(Lexer()->GetToken().Start());
         }
     }

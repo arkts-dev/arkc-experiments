@@ -109,14 +109,10 @@ void AnnotationDeclaration::Dump(ir::AstDumper *dumper) const
 
 void AnnotationDeclaration::Dump(ir::SrcDumper *dumper) const
 {
-    auto guard = dumper->BuildAmbientContextGuard();
     DumpAnnotations(dumper);
     ES2PANDA_ASSERT(Expr() != nullptr);
     if (ir::IsExported(this)) {
         dumper->Add("export ");
-    }
-    if (dumper->IsDeclgen()) {
-        dumper->TryDeclareAmbientContext();
     }
     dumper->Add("@interface ");
     Expr()->Dump(dumper);

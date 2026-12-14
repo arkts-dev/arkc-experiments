@@ -54,7 +54,6 @@ enum class ParserStatus : uint64_t {
     IN_EXTENDS = 1U << 21U,
     ALLOW_THIS_TYPE = 1U << 22U,
     IN_METHOD_DEFINITION = 1U << 23U,
-    IN_AMBIENT_CONTEXT = 1U << 24U,
     IN_CLASS_BODY = 1U << 25U,
     NEED_RETURN_TYPE = 1U << 26U,
 
@@ -93,8 +92,7 @@ public:
     {
         ParserStatus currentStatus = current->status_;
         currentStatus &= (ParserStatus::MODULE | ParserStatus::ALLOW_NEW_TARGET | ParserStatus::IN_EXTENDS |
-                          ParserStatus::ALLOW_THIS_TYPE | ParserStatus::IN_CLASS_BODY | ParserStatus::FUNCTION |
-                          ParserStatus::IN_AMBIENT_CONTEXT);
+                          ParserStatus::ALLOW_THIS_TYPE | ParserStatus::IN_CLASS_BODY | ParserStatus::FUNCTION);
         status_ = currentStatus | newStatus;
     }
 

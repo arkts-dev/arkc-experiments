@@ -101,9 +101,8 @@ interface I1 {
 /* @@? 47:11 Error Syntax error ESY0223: The special predefined method '$_iterator' should not have parameters. */
 /* @@? 47:21 Error Semantic error ESE0096: The return type of '$_iterator' must be a type that implements Iterator interface. */
 /* @@? 47:31 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */
-/* @@? 54:21 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x */
-/* @@? 58:1 Error Semantic error ESE0143: Unresolved reference declare */
-/* @@? 58:9 Error Syntax error ESY0227: Unexpected token 'native'. */
+/* @@? 52:1 Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
+/* @@? 58:1 Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
 /* @@? 58:16 Error Syntax error ESY0203: 'native' flags must be used for functions only at top-level. */
 /* @@? 58:22 Error Semantic error ESE0018: Native and Declare methods should have explicit return type. */
 /* @@? 58:24 Error Syntax error ESY0228: Unexpected token, expected '('. */

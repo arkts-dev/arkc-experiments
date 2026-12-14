@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 'use static'
-export declare interface User {
+export interface User {
   set id(id: number);
   
   get id(): double;
@@ -27,7 +27,7 @@ export declare interface User {
   
 }
 
-export declare interface Animal {
+export interface Animal {
   set name(name: string);
   
   get name(): String;

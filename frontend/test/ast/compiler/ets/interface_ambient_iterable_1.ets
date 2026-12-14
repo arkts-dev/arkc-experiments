@@ -13,15 +13,7 @@
  * limitations under the License.
  */
 
-class MyIterable implements Iterator<String> {
-  next(): IteratorResult<String> {
-    return new IteratorResult<String>(true, "Hello World");
-  }
-}
-
-declare interface IterableInterface  {
-  [Symbol.iterator](): MyIterable
-}
+import { IterableInterface } from "./interface_ambient_iterable_1_api";
 
  function main(){
    let map = new Map<string,IterableInterface>();

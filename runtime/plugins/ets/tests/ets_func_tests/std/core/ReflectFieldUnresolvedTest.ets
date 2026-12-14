@@ -20,13 +20,13 @@ expected_error:
 
 
 import { LinkerUnresolvedClassError, Type } from "arkruntime";
+import { NoImpClass } from "./unresolved";
 
 class ThrowOnInit {
     public static thrower: int = ((): int => {throw new Error('Class initialization;'); return 1 })()
     public static staticFld: Number = 42
 }
 
-declare class NoImpClass {}
 
 class classWithNoImplField {
     public fld: NoImpClass | undefined = undefined

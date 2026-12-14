@@ -716,7 +716,7 @@ chapters:
     - parser/ets/function.ets
     - parser/ets/constructor_super_call3.ets
     - parser/ets/proxyVoidGeneration.ets
-    - parser/ets/declare_iface.ets
+    - parser/ets/declare_iface.d.ets
     - parser/ets/declare_namespace_3.ets
     - parser/ets/declare_namespace_4.ets
     - parser/ets/predefined_types.ets
@@ -751,7 +751,7 @@ chapters:
     - parser/ets/FunctionalTypeAsTypeArgument.ets
     - parser/ets/switch_char_compare_num.ets
     - parser/ets/launch_function_returning_void.ets
-    - parser/ets/ambient_declaration_final_class.ets
+    - parser/ets/ambient_declaration_final_class.d.ets
     - parser/ets/optional_field_variable_2.ets
     - parser/ets/conditionalExpressionType.ets
     - parser/ets/Bitops3BitBitsInByte.ets
@@ -790,7 +790,7 @@ chapters:
     - parser/ets/if.ets
     - parser/ets/float_separator_1.ets
     - parser/ets/user_defined_22.ets
-    - parser/ets/declare_func.ets
+    - parser/ets/declare_func.d.ets
     - parser/ets/promiseCasting.ets
     - parser/ets/binary_operations.ets
     - parser/ets/generics_3.ets
@@ -1018,7 +1018,7 @@ chapters:
     - parser/ets/class_init.ets
     - parser/ets/nullable_union_array.ets
     - parser/ets/Morph3d.ets
-    - parser/ets/declare_class.ets
+    - parser/ets/declare_class.d.ets
     - parser/ets/test-type-alias-call1.ets
     - parser/ets/functionThrowsRethrows.ets
     - parser/ets/external_cyclic_constructor_check.ets
@@ -1044,7 +1044,7 @@ chapters:
     - parser/ets/user_defined_6.ets
     - parser/ets/inferingEntryPointReturn.ets
     - parser/ets/assignNullableFromMethodToNullableParam.ets
-    - parser/ets/declare_enum.ets
+    - parser/ets/declare_enum.d.ets
     - parser/ets/default_parameter7.ets
     - parser/ets/tupleAsTypeParam2.ets
     - parser/ets/generics_type_param_constraint_1.ets

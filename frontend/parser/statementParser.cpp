@@ -145,6 +145,7 @@ ir::Statement *Parser::ParseStatementControlFlowTokenHelper(StatementParsingFlag
 // NOLINTNEXTLINE(google-default-arguments)
 ir::Statement *Parser::ParseStatement(StatementParsingFlags flags)
 {
+    RejectDeclareModifier();
     const auto tokenType = lexer_->GetToken().Type();
     bool isPunctuatorToken = tokenType == lexer::TokenType::PUNCTUATOR_LEFT_BRACE ||
                              tokenType == lexer::TokenType::PUNCTUATOR_SEMI_COLON ||

@@ -14,42 +14,42 @@
  */
 
 // Union
-export declare type type_union<T> = T | boolean;
+export type type_union<T> = T | boolean;
 
 
 // Array
-export declare type type_array_1<T> = Array<T>;
-declare type type_array_2<T> = T[];
+export type type_array_1<T> = Array<T>;
+type type_array_2<T> = T[];
 
 
 // Array + Union
-export declare type type_union_array_1<T, U> = Array<T> | Array<U>
-declare type type_union_array_2<T, U> = Array<T | U>
+export type type_union_array_1<T, U> = Array<T> | Array<U>
+type type_union_array_2<T, U> = Array<T | U>
 
 
 // Array + Type Alias
-export declare type type_array_alias_1<T> = Array<type_union<T>>
-declare type type_array_alias_2<T> = Array<type_union<T>> | type_union<T>
-declare type type_array_alias_3<T> = Array<type_array_1<T>> | type_array_2<T>
+export type type_array_alias_1<T> = Array<type_union<T>>
+type type_array_alias_2<T> = Array<type_union<T>> | type_union<T>
+type type_array_alias_3<T> = Array<type_array_1<T>> | type_array_2<T>
 
 
 // Tuple
-declare type type_tuple_1<T, U, R> = [T, U, R]
-declare type type_tuple_2<T, U, R> = [T, Array<U>, R]
-declare type type_tuple_3<T, U, R, P> = [T, [U, R], P]
-declare type type_tuple_4<T, U, R> = [T, U[], R]
+type type_tuple_1<T, U, R> = [T, U, R]
+type type_tuple_2<T, U, R> = [T, Array<U>, R]
+type type_tuple_3<T, U, R, P> = [T, [U, R], P]
+type type_tuple_4<T, U, R> = [T, U[], R]
 
 // Tuple + Union
-declare type type_tuple_union_1<T> = [string, T | null, number]
-declare type type_tuple_union_2<T> = [string, Array<T> | boolean, number]
-declare type type_tuple_union_3<T> = [string, T, number] | Array<T> | [string, T, number]
-declare type type_tuple_union_4<T> = [string, T, number] | (T | undefined)[]
+type type_tuple_union_1<T> = [string, T | null, number]
+type type_tuple_union_2<T> = [string, Array<T> | boolean, number]
+type type_tuple_union_3<T> = [string, T, number] | Array<T> | [string, T, number]
+type type_tuple_union_4<T> = [string, T, number] | (T | undefined)[]
 
 // Tuple + Type Alias
-declare type type_tuple_alias_1<T, U> = [T, U | null, type_union_array_1<T, U>]
-declare type type_tuple_alias_2 = [string, Array<boolean> | boolean, type_union_array_1<string, boolean>]
-declare type type_tuple_alias_3<T, U, R> = [string, U, R] | Array<boolean> | [string, boolean, number] | type_tuple_union_4<T>
-declare type type_tuple_alias_4 = [string, boolean, number] | (boolean | undefined)[] | type_tuple_union_3<string>
+type type_tuple_alias_1<T, U> = [T, U | null, type_union_array_1<T, U>]
+type type_tuple_alias_2 = [string, Array<boolean> | boolean, type_union_array_1<string, boolean>]
+type type_tuple_alias_3<T, U, R> = [string, U, R] | Array<boolean> | [string, boolean, number] | type_tuple_union_4<T>
+type type_tuple_alias_4 = [string, boolean, number] | (boolean | undefined)[] | type_tuple_union_3<string>
 
 
 // Utility
@@ -62,9 +62,9 @@ interface Issue2<T> {
 	title?: T
 	description?: string
 }
-declare type type_utility_1 = Required<Issue2<string>>;
-declare type type_utility_2<T> = Readonly<Issue<T>>;
-declare type type_utility_3<T> = Record<number, T>;
+type type_utility_1 = Required<Issue2<string>>;
+type type_utility_2<T> = Readonly<Issue<T>>;
+type type_utility_3<T> = Record<number, T>;
 
 
 function main() {

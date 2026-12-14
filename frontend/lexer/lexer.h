@@ -142,6 +142,7 @@ public:
     const Token &GetToken() const;
     size_t Line() const;
     const parser::Program *GetProgram() const;
+    bool IsProgramSource() const;
 
     bool TryEatTokenType(lexer::TokenType type)
     {

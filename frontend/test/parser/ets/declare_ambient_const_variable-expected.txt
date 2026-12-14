@@ -2,6 +2,86 @@
   "type": "Program",
   "statements": [
     {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "./declare_ambient_const_variable_api",
+        "loc": {
+          "start": {
+            "line": 16,
+            "column": 19,
+            "program": "declare_ambient_const_variable.ets"
+          },
+          "end": {
+            "line": 16,
+            "column": 57,
+            "program": "declare_ambient_const_variable.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "o",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 10,
+                "program": "declare_ambient_const_variable.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 11,
+                "program": "declare_ambient_const_variable.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "o",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 10,
+                "program": "declare_ambient_const_variable.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 11,
+                "program": "declare_ambient_const_variable.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 10,
+              "program": "declare_ambient_const_variable.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 11,
+              "program": "declare_ambient_const_variable.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "declare_ambient_const_variable.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 58,
+          "program": "declare_ambient_const_variable.ets"
+        }
+      }
+    },
+    {
       "type": "ClassDeclaration",
       "definition": {
         "id": {
@@ -23,90 +103,6 @@
         "superClass": null,
         "implements": [],
         "body": [
-          {
-            "type": "ClassProperty",
-            "key": {
-              "type": "Identifier",
-              "name": "o",
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 15,
-                  "program": "declare_ambient_const_variable.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 16,
-                  "program": "declare_ambient_const_variable.ets"
-                }
-              }
-            },
-            "accessibility": "public",
-            "static": true,
-            "readonly": false,
-            "declare": true,
-            "optional": false,
-            "computed": false,
-            "typeAnnotation": {
-              "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Object",
-                  "loc": {
-                    "start": {
-                      "line": 16,
-                      "column": 19,
-                      "program": "declare_ambient_const_variable.ets"
-                    },
-                    "end": {
-                      "line": 16,
-                      "column": 25,
-                      "program": "declare_ambient_const_variable.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 19,
-                    "program": "declare_ambient_const_variable.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 25,
-                    "program": "declare_ambient_const_variable.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 19,
-                  "program": "declare_ambient_const_variable.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 25,
-                  "program": "declare_ambient_const_variable.ets"
-                }
-              }
-            },
-            "definite": false,
-            "loc": {
-              "start": {
-                "line": 16,
-                "column": 15,
-                "program": "declare_ambient_const_variable.ets"
-              },
-              "end": {
-                "line": 16,
-                "column": 16,
-                "program": "declare_ambient_const_variable.ets"
-              }
-            }
-          },
           {
             "type": "MethodDefinition",
             "key": {

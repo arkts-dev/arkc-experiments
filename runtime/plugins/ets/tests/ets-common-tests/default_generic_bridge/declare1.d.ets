@@ -17,10 +17,10 @@
   tags: [not-a-test]
 ---*/
 
-export declare interface AttributeModifier<T> {
+export interface AttributeModifier<T> {
     default applyNormalAttribute(instance: T): void
 }
 
-export declare class AttributeUpdater<T> implements AttributeModifier<T> {
+export class AttributeUpdater<T> implements AttributeModifier<T> {
     prop: string;
 }

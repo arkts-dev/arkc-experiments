@@ -36,8 +36,8 @@ type NestedBroken<K extends keyof UndefinedType> = {
 type BrokenFunc<T extends UndefinedInterface> = (param: T) => void;
 
 // Test instantiation to trigger ValidateGenericTypeAliasForClonedNode
-declare const broken1: BrokenType<xny>;
-declare const broken2: AnotherBroken<xny>;
+let broken1: BrokenType<xny>;
+let broken2: AnotherBroken<xny>;
 
 
 /* @@? 21:33 Error Semantic error ESE0371: Cannot find type 'UndefinedMap'. */
@@ -52,5 +52,5 @@ declare const broken2: AnotherBroken<xny>;
 /* @@? 32:26 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 32:27 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 36:27 Error Semantic error ESE0371: Cannot find type 'UndefinedInterface'. */
-/* @@? 39:35 Error Semantic error ESE0371: Cannot find type 'xny'. */
-/* @@? 40:38 Error Semantic error ESE0371: Cannot find type 'xny'. */
+/* @@? 39:25 Error Semantic error ESE0371: Cannot find type 'xny'. */
+/* @@? 40:28 Error Semantic error ESE0371: Cannot find type 'xny'. */

@@ -283,16 +283,22 @@ static ArenaVector<Entry> ParseWarningSuppressions(std::string_view comment)
     }
 }
 
+// Formatted fragments share the program for binding and diagnostics, but have
+// their own grammar context and byte offsets.
+bool Lexer::IsProgramSource() const
+{
+    const auto source = source_.Utf8();
+    const auto original = GetProgram()->SourceCode();
+    return source.data() == original.data() && source.size() == original.size();
+}
+
 void Lexer::RecordWarningSuppressions(size_t begin, size_t end)
 {
-    auto *program = GetProgram();
-    auto const source = source_.Utf8();
-    auto const original = program->SourceCode();
-    // Formatted-source parsing shares a Program but uses unrelated byte offsets.
-    // Only the lexer over that Program's actual source may publish directives.
-    if (source.data() != original.data() || source.size() != original.size()) {
+    if (!IsProgramSource()) {
         return;
     }
+    auto *program = GetProgram();
+    const auto source = source_.Utf8();
     auto warnings = ParseWarningSuppressions<parser::Program::WarningSuppression>(source.substr(begin, end - begin));
     if (warnings.empty()) {
         return;

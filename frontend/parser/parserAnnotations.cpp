@@ -159,10 +159,9 @@ static bool IsMemberAccessModifiers(lexer::TokenType type)
 {
     return type == lexer::TokenType::KEYW_STATIC || type == lexer::TokenType::KEYW_ASYNC ||
            type == lexer::TokenType::KEYW_PUBLIC || type == lexer::TokenType::KEYW_PROTECTED ||
-           type == lexer::TokenType::KEYW_PRIVATE || type == lexer::TokenType::KEYW_DECLARE ||
-           type == lexer::TokenType::KEYW_READONLY || type == lexer::TokenType::KEYW_ABSTRACT ||
-           type == lexer::TokenType::KEYW_CONST || type == lexer::TokenType::KEYW_FINAL ||
-           type == lexer::TokenType::KEYW_NATIVE;
+           type == lexer::TokenType::KEYW_PRIVATE || type == lexer::TokenType::KEYW_READONLY ||
+           type == lexer::TokenType::KEYW_ABSTRACT || type == lexer::TokenType::KEYW_CONST ||
+           type == lexer::TokenType::KEYW_FINAL || type == lexer::TokenType::KEYW_NATIVE;
 }
 
 ArenaVector<ir::AstNode *> Parser::ParseAnnotationProperties(ir::ModifierFlags memberModifiers)
@@ -177,7 +176,7 @@ ArenaVector<ir::AstNode *> Parser::ParseAnnotationProperties(ir::ModifierFlags m
             Lexer()->NextToken();  // eat ';'
             continue;
         }
-        // check no modifiers
+        RejectDeclareModifier();
         while (IsMemberAccessModifiers(Lexer()->GetToken().Type())) {
             LogError(diagnostic::ANNOTATION_PROPERTY_ACCESS_MODIFIERS, {}, Lexer()->GetToken().Start());
             Lexer()->NextToken();

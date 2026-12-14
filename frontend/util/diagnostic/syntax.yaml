@@ -179,9 +179,9 @@ syntax:
   id: 330
   message: "Constructor should not have type parameters."
 
-- name: DECALRE_IN_AMBIENT_CONTEXT
+- name: DECLARE_MODIFIER
   id: 104
-  message: "A 'declare' modifier cannot be used in an already ambient context."
+  message: "The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files."
 
 - name: DECORATORS_INVALID
   id: 183
@@ -368,10 +368,6 @@ syntax:
 - name: EXPORT_NON_DECLARATION
   id: 43
   message: "Export is allowed only for declarations."
-
-- name: EXPORT_WITHOUT_DECLARE_IN_DECL_MODULE
-  id: 296
-  message: "Export keyword without declare shouldn't be used in declaration module."
 
 - name: EXTENSION_ACCESSOR_RECEIVER
   id: 146
@@ -1441,6 +1437,7 @@ graveyard:
 - 290
 - 292
 - 293
+- 296
 - 317
 - 322
 - 18871

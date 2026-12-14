@@ -17,7 +17,8 @@
  * Can not moved into ast/compiler while #19557 isn't resolved
  */
 
-export declare enum AmbientColor  { Yellow }
+import { AmbientColor } from "./enum_export_api";
+export { AmbientColor };
 
 export enum Color {
     Red, Blue = 42, Green

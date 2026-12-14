@@ -13,12 +13,10 @@
  * limitations under the License.
  */
 
-class A {}
-class B extends A {}
+import { A, Plain } from "./bridge_declared_parent_conflict_api";
+
 class OtherInput extends A {}
-interface Input<T extends A> { read(value: T): int; }
 interface Other<T extends A> { read(value: T): int { return 22; } }
-declare class Plain implements Input<B> { read(value: B): int; }
 class /* @@ conflict */Combined extends Plain implements Other<OtherInput> {}
 
 /* @@@ conflict Error Semantic error ESE293851: Bridge for member 'read' conflicts with a member of 'Plain'. */

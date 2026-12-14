@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 'use static'
-export declare namespace MathOperations {
+export namespace MathOperations {
   
   let PI: double;
   

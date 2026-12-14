@@ -13,6 +13,6 @@
  * limitations under the License.
  */
 
-export declare interface A<T> {
+export interface A<T> {
   field: T;
 }

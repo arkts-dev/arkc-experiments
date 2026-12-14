@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 
-declare class A {
-    [index : number] : string
-}
+import { A } from "./ambient_indexer_1_api";
 
 function main() {
     let a : A = new A();

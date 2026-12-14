@@ -17,8 +17,8 @@
   files: [ambient_const_vars.ets]
 ---*/
 
-import { INT_1, INT_2, INT_3, INT_4, INT_5, INT_6 } from './ambient_const_vars.ets';
-import { DOUBLE_1, DOUBLE_2, DOUBLE_3, DOUBLE_4, DOUBLE_5, DOUBLE_6 } from './ambient_const_vars.ets';
+import { INT_1, INT_2, INT_3, INT_4, INT_5, INT_6 } from './ambient_const_vars.d.ets';
+import { DOUBLE_1, DOUBLE_2, DOUBLE_3, DOUBLE_4, DOUBLE_5, DOUBLE_6 } from './ambient_const_vars.d.ets';
 
 function main(): void {
     let a1 = INT_1;

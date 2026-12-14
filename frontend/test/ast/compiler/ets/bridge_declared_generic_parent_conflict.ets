@@ -13,12 +13,10 @@
  * limitations under the License.
  */
 
-class A {}
-class B extends A {}
+import { A, B, Parent } from "./bridge_declared_generic_parent_conflict_api";
+
 class OtherInput extends A {}
-interface Input<T> { read(value: T): int; }
 interface Other<T> { read(value: T): int { return 22; } }
-declare class Parent<U extends A> implements Input<U> { read(value: U): int; }
 // The inherited implementation accepts B, not every value of its bound A.
 class /* @@ conflict */Combined extends Parent<B> implements Other<OtherInput> {}
 

@@ -13,16 +13,7 @@
  * limitations under the License.
  */
 
-/**
- * This test simulates a real SDK usage scenario.
- * It verifies that during the recheck phase of `declareOverloadLowering`,
- * the `this` keyword is able to resolve the correct ContainingClass.
- */
-
-declare class A {
-    on(type: 'A', cb: () => void): void
-    on(type: 'B', cb: () => void): void
-}
+import { A } from "./callExpr_pos_2_api";
 
 let a = new A();
 
@@ -34,4 +25,5 @@ class B {
         })
     }
 }
-/* @@? 24:5 Error Semantic error ESE0131: Function on with this assembly signature already declared. */
+
+/* @@? callExpr_pos_2_api.d.ets:18:5 Error Semantic error ESE0131: Function on with this assembly signature already declared. */

@@ -17,6 +17,7 @@
 
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
+#include "ir/typeNode.h"
 
 namespace ark::es2panda::ir {
 void DummyNode::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
@@ -35,7 +36,17 @@ void DummyNode::Dump(ir::AstDumper *dumper) const
 
 void DummyNode::Dump(ir::SrcDumper *dumper) const
 {
-    dumper->Add(std::string(name_));
+    if (!IsDeclareIndexer()) {
+        dumper->Add(name_.Utf8());
+        return;
+    }
+    dumper->Add('[');
+    dumper->Add(indexName_.Utf8());
+    dumper->Add(": ");
+    indexTypeAnno_->Dump(dumper);
+    dumper->Add("]: ");
+    returnType_->Dump(dumper);
+    dumper->Add(';');
 }
 
 }  // namespace ark::es2panda::ir

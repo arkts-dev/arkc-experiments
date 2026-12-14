@@ -298,13 +298,17 @@ void ImportPathManager::SetupGlobalProgram(public_lib::Context *ctx)
     }
 
     util::ImportInfo importInfo {*this, normalizedPathForGlobalProg};
-    importInfo.SetData<ModuleKind::MODULE>(normalizedPathForGlobalProg, std::string(ctx->input));
-    ctx->parserProgram = IntroduceProgram<ModuleKind::MODULE>(importInfo);
+    if (Helpers::EndsWith(normalizedPathForGlobalProg, D_SUFFIX)) {
+        importInfo.SetData<ModuleKind::SOURCE_DECL>(normalizedPathForGlobalProg, std::string(ctx->input));
+    } else {
+        importInfo.SetData<ModuleKind::MODULE>(normalizedPathForGlobalProg, std::string(ctx->input));
+    }
+    ctx->parserProgram = IntroduceProgram(importInfo);
     AddOutputMatching(normalizedPathForGlobalProg, FormAbcFilePath(ctx->parserProgram->GetImportInfo()));
 
     // NOTE(vpukhov): the *unnamed* modules are to be removed entirely
     if (Context()->config->options->IsEtsUnnamed()) {
-        ctx->parserProgram->SetPackageInfo("", util::ModuleKind::MODULE);
+        ctx->parserProgram->SetPackageInfo("", importInfo.Data().Kind());
     }
 }
 
@@ -376,9 +380,10 @@ void ImportPathManager::IntroduceMainProgramForSimult()
     Context()->parserProgram = program;
 }
 
-static bool IsExtensionForPackageFraction(const std::string &extension)
+static bool IsPackageFraction(std::string_view fileName)
 {
-    return extension == ImportPathManager::SUFFIX;
+    return Helpers::EndsWith(fileName, ImportPathManager::SUFFIX) &&
+           !Helpers::EndsWith(fileName, ImportPathManager::D_SUFFIX);
 }
 
 parser::PackageProgram *ImportPathManager::RegisterSourcesForPackageFromGlobbedDirectory(const ImportInfo &importInfo)
@@ -391,7 +396,7 @@ parser::PackageProgram *ImportPathManager::RegisterSourcesForPackageFromGlobbedD
     UnixRegisterSourcesForPackageFromGlobbedDirectory(package, importInfo);
 #else
     for (auto const &entry : fs::directory_iterator(std::string(importInfo.ResolvedSource()))) {
-        if (!fs::is_regular_file(entry) || !IsExtensionForPackageFraction(entry.path().extension().string())) {
+        if (!fs::is_regular_file(entry) || !IsPackageFraction(entry.path().filename().string())) {
             continue;
         }
 
@@ -421,8 +426,7 @@ void ImportPathManager::UnixRegisterSourcesForPackageFromGlobbedDirectory(parser
         }
 
         std::string fileName = entry->d_name;
-        std::string::size_type pos = fileName.find_last_of('.');
-        if (pos == std::string::npos || !IsExtensionForPackageFraction(fileName.substr(pos))) {
+        if (!IsPackageFraction(fileName)) {
             continue;
         }
 
@@ -1012,7 +1016,7 @@ void ImportPathManager::InitParseQueueForSimult()
     for (auto &sourceName : Context()->sourceFileNames) {
         // Build of `importInfo` should be refined.
         util::ImportInfo importInfo {*this, sourceName};
-        importInfo.SetTextFile<ModuleKind::MODULE>(std::string(sourceName), DE());
+        LookupSourceFile(&importInfo);
         auto *program = IntroduceProgram(importInfo);
         resolvedSources_.MaybeAddToExternalSources(program, GetGlobalProgram()->GetExternalDecls());
         program->SetIsBuiltSimultaneously();
@@ -1171,12 +1175,12 @@ void ImportPathManager::LookupEtscacheFile(ImportInfo *importInfo)
 
 void ImportPathManager::LookupSourceFile(ImportInfo *importInfo)
 {
-    if (importInfo->HasSpecifiedDeclPath() && !importInfo->ReferencesABC()) {
-        importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(importInfo->DeclPath()), DE());
-    } else if (Helpers::EndsWith(importInfo->ResolvedSource(), D_SUFFIX)) {
-        importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(importInfo->ResolvedSource()), DE());
+    auto path = importInfo->HasSpecifiedDeclPath() && !importInfo->ReferencesABC() ? importInfo->DeclPath()
+                                                                                  : importInfo->ResolvedSource();
+    if (Helpers::EndsWith(path, D_SUFFIX)) {
+        importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(path), DE());
     } else {
-        importInfo->SetTextFile<ModuleKind::MODULE>(std::string(importInfo->ResolvedSource()), DE());
+        importInfo->SetTextFile<ModuleKind::MODULE>(std::string(path), DE());
     }
 }
 

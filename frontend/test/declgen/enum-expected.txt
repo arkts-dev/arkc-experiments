@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 'use static'
-export declare final class Direction extends BaseEnum<int> {
+export final class Direction extends BaseEnum<int> {
   
   
   public constructor(ordinal: int, value: int, name: String);
@@ -42,7 +42,7 @@ export declare final class Direction extends BaseEnum<int> {
   
 }
 
-export declare final class Message extends BaseEnum<String> {
+export final class Message extends BaseEnum<String> {
   
   
   public constructor(ordinal: int, value: String, name: String);  

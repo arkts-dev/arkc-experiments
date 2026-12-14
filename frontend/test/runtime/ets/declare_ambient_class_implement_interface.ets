@@ -13,8 +13,7 @@
  * limitations under the License.
  */
 
-interface A {}
-declare class B implements A{}
+import { B } from "./declare_ambient_class_implement_interface_api";
 
 function main(): int {
       return 0

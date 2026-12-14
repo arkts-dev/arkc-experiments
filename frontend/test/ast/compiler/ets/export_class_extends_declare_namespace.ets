@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 
-declare namespace api {
-    class A{}
-}
+import { api } from "./export_class_extends_declare_namespace_api";
 
 export default api
 

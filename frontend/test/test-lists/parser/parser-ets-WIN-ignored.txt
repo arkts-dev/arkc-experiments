@@ -241,7 +241,7 @@ parser\ets\StringBase64.ets
 parser\ets\access_modifier_2.ets
 parser\ets\access_modifier_3.ets
 parser\ets\ambient_call_signature.ets
-parser\ets\ambient_declaration_final_class.ets
+parser\ets\ambient_declaration_final_class.d.ets
 parser\ets\ambient_indexer_1.ets
 parser\ets\ambient_indexer_6.ets
 parser\ets\ambient_object_iterable.ets
@@ -307,10 +307,10 @@ parser\ets\continue.ets
 parser\ets\conversions.ets
 parser\ets\decl_infer.ets
 parser\ets\declare_ambient_const_variable.ets
-parser\ets\declare_class.ets
-parser\ets\declare_enum.ets
-parser\ets\declare_func.ets
-parser\ets\declare_iface.ets
+parser\ets\declare_class.d.ets
+parser\ets\declare_enum.d.ets
+parser\ets\declare_func.d.ets
+parser\ets\declare_iface.d.ets
 parser\ets\declare_namespace.ets
 parser\ets\declare_namespace_2.ets
 parser\ets\declare_namespace_3.ets

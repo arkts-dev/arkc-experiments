@@ -17,6 +17,6 @@
   tags: [not-a-test]
 ---*/
 
-export declare interface I {
+export interface I {
     default foo(value: string): string;
 }

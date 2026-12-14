@@ -13,11 +13,6 @@
  * limitations under the License.
  */
 
-declare namespace ns {
-    function bar(): void
-    export { bar }
-}
-
-export {ns}
+import { ns } from "./namespace_ambient_export01_api";
 ns.bar();
 

@@ -13,24 +13,24 @@
  * limitations under the License.
  */
 
-export declare class ReceiverTest {
+export class ReceiverTest {
     value: int
     constructor(value: int)
 }
 
-export declare get valuePlusOne(this: ReceiverTest): int
-export declare set valueNew(this: ReceiverTest, newValue: int)
+export get valuePlusOne(this: ReceiverTest): int
+export set valueNew(this: ReceiverTest, newValue: int)
 
-export declare class ReceiverTest1 {
+export class ReceiverTest1 {
     value: int
     constructor(value: int)
 }
 
-export declare get valuePlusOneGetter(this: ReceiverTest1): int
+export get valuePlusOneGetter(this: ReceiverTest1): int
 
-export declare class ReceiverTest2 {
+export class ReceiverTest2 {
     value: int
     constructor(value: int)
 }
 
-export declare set valueNewSetter(this: ReceiverTest2, newValue: int)
+export set valueNewSetter(this: ReceiverTest2, newValue: int)

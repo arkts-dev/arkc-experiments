@@ -14,7 +14,7 @@
  */
 
 'use static'
-declare namespace MyNamespace {
+namespace MyNamespace {
     enum DecodingDynamicRange {
         SDR = 0,
         HDR = 1,
