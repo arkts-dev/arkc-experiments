@@ -15,5 +15,5 @@
 
 export class C {
     constructor(b?: boolean) {}
-    foo(b?: boolean){}
+    foo(b?: boolean): void {}
 }

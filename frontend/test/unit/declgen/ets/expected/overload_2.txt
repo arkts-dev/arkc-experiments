@@ -1,4 +1,7 @@
 'use static'
+// arkts method bridge layout: 2
+// arkts method bridge owner: 6f7665726c6f61645f322e455453474c4f42414c
 
-import { C as C, fun as fun } from "./expected/overload_1.txt";
+
+import { C as C, fun as fun } from "./overload_1.d.ets";
 

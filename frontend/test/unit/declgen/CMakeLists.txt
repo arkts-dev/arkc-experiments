@@ -15,34 +15,21 @@ if (PANDA_ENABLE_ADDRESS_SANITIZER OR PANDA_ENABLE_THREAD_SANITIZER)
     return()
 endif()
 
-# Some fixtures use deprecated package syntax or omit exported return types.
 add_custom_target(declgen-ets-test)
 
-set(ETS_TESTS
-    pckg/test
-    annotation
-    enum1
-    enum2
-    export_directives_1
-    export_directives_2
-    func_union
-    global
-    namespace_ret
-    nested
-    optional
-    optional_2
-    overload_1
-    overload_2
-    overload
-    protected_field
-    test
-)
-
 set(WORKING_DIR ${CMAKE_CURRENT_BINARY_DIR}/ets)
-file(MAKE_DIRECTORY ${WORKING_DIR})
+file(MAKE_DIRECTORY ${WORKING_DIR}/pckg)
+configure_file(ets/export.ets "${WORKING_DIR}/export.ets" COPYONLY)
 
-foreach(test_file IN LISTS ETS_TESTS)
+function(add_declgen_test test_file)
     set(INPUT_FILE ${CMAKE_CURRENT_SOURCE_DIR}/ets/${test_file}.ets)
+    # A consumer imports the declaration emitted by its producer.
+    set(inputs ${INPUT_FILE})
+    if(ARGC GREATER 1)
+        configure_file("${INPUT_FILE}" "${WORKING_DIR}/${test_file}.ets" COPYONLY)
+        set(INPUT_FILE ${WORKING_DIR}/${test_file}.ets)
+        set(inputs ${INPUT_FILE} ${WORKING_DIR}/${ARGV1}.d.ets)
+    endif()
     set(EXPECTED_FILE ${CMAKE_CURRENT_SOURCE_DIR}/ets/expected/${test_file}.txt)
     set(OUTPUT_FILE ${WORKING_DIR}/${test_file}.d.ets)
     set(STAMP_FILE ${WORKING_DIR}/${test_file}.stamp)
@@ -53,15 +40,18 @@ foreach(test_file IN LISTS ETS_TESTS)
         COMMAND ${CMAKE_COMMAND} -E env
             LD_LIBRARY_PATH=${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${PANDA_RUN_PREFIX}
             $<TARGET_FILE:es2panda> --generate-decl:enabled --generate-decl:path=${OUTPUT_FILE}
-            --opt-level=0 ${INPUT_FILE}
+            --opt-level=0 --output=${OUTPUT_FILE}.abc ${INPUT_FILE}
         WORKING_DIRECTORY ${WORKING_DIR}
-        DEPENDS ${INPUT_FILE} es2panda
+        DEPENDS ${inputs} es2panda
         VERBATIM
     )
 
     add_custom_command(
         OUTPUT ${STAMP_FILE}
         COMMAND ${CMAKE_COMMAND} -E compare_files ${OUTPUT_FILE} ${EXPECTED_FILE}
+        COMMAND ${CMAKE_COMMAND} -E env
+            LD_LIBRARY_PATH=${CMAKE_LIBRARY_OUTPUT_DIRECTORY} ${PANDA_RUN_PREFIX}
+            $<TARGET_FILE:es2panda> --opt-level=0 --output=${OUTPUT_FILE}.checked.abc ${OUTPUT_FILE}
         COMMAND ${CMAKE_COMMAND} -E touch ${STAMP_FILE}
         WORKING_DIRECTORY ${WORKING_DIR}
         DEPENDS ${OUTPUT_FILE} ${EXPECTED_FILE}
@@ -73,4 +63,22 @@ foreach(test_file IN LISTS ETS_TESTS)
     )
     add_dependencies(declgen-ets-test_${TARGET_NAME} es2panda)
     add_dependencies(declgen-ets-test declgen-ets-test_${TARGET_NAME})
-endforeach()
+endfunction()
+
+add_declgen_test(pckg/test)
+add_declgen_test(annotation)
+add_declgen_test(enum1)
+add_declgen_test(enum2 enum1)
+add_declgen_test(export_directives_1)
+add_declgen_test(export_directives_2 export_directives_1)
+add_declgen_test(func_union)
+add_declgen_test(global)
+add_declgen_test(namespace_ret)
+add_declgen_test(nested)
+add_declgen_test(optional)
+add_declgen_test(optional_2)
+add_declgen_test(overload_1)
+add_declgen_test(overload_2 overload_1)
+add_declgen_test(overload)
+add_declgen_test(protected_field)
+add_declgen_test(test)

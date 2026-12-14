@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-#include "checker/types/type.h"
-#include "ir/base/methodDefinition.h"
 #include "ir/annotationAllowed.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
@@ -215,17 +213,9 @@ void ParameterExpression::Dump(ir::SrcDumper *const dumper) const
         ES2PANDA_ASSERT(ident != nullptr);
 
         auto const initializer = node->Initializer();
-        bool dumpDefault = initializer != nullptr;
-        //  Note (DZ, #30515): temporary solution until we fix the default parameter processing in constructors properly
-        //  For parameters of primitive type in constructors we leave default value in declaration instead of `?: type`.
-        if (dumpDefault) {
-            auto const *const method = Parent()->Parent()->Parent();
-            if (dumper->IsDeclgen() &&
-                (method == nullptr || !method->IsMethodDefinition() || !method->AsMethodDefinition()->IsConstructor() ||
-                 (ident->TsType() != nullptr && !ident->TsType()->IsUnboxableObject()))) {
-                dumpDefault = false;
-            }
-        }
+        // The implementation supplies the default. Callers only need to know that
+        // the argument may be omitted, including for named constructors.
+        const bool dumpDefault = initializer != nullptr && !dumper->IsDeclgen();
 
         ident->Dump(dumper);
 

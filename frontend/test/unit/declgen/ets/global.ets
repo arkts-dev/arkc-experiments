@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-export function foo() {}
-export default function baz() {}
-function bar() {}
+export function foo(): void {}
+export default function baz(): void {}
+function bar(): void {}
 export const P: number = 3.1

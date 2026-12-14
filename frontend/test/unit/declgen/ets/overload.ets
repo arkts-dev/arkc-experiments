@@ -14,7 +14,7 @@
  */
 
 export namespace T {
-  export function foo(a: int) {}
-  export function foo(a: double) {}
-  function foo(a: float) {}
+  export function foo(a: int): void {}
+  export function foo(a: double): void {}
+  function foo(a: float): void {}
 }

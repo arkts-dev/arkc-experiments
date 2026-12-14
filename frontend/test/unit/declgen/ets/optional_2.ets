@@ -23,9 +23,9 @@ export class C {
 
     overload constructor { c1, c2 }
 
-    foo1(s: string = "7") {
+    foo1(s: string = "7"): void {
     }
 
-    foo2(b: Boolean = false) {
+    foo2(b: Boolean = false): void {
     }
 }

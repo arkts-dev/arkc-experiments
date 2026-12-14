@@ -1,8 +1,11 @@
 'use static'
+// arkts method bridge layout: 2
+// arkts method bridge owner: 676c6f62616c2e455453474c4f42414c
 
-export declare const P: number;
 
-export declare function foo(): void;
+export const P: number;
 
-export default declare function baz(): void;
+export function foo(): void;
+
+export default function baz(): void;
 

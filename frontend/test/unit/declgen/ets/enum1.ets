@@ -18,6 +18,6 @@ export enum SomeEnum {
   SOME_VALUE = 7,
 }
 
-export function foo(x: number) {
+export function foo(x: number): void {
   console.println("SOME VALUE = " + x);
 }

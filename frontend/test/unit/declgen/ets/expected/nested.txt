@@ -1,13 +1,18 @@
 'use static'
+// arkts method bridge layout: 2
+// arkts method bridge owner: 6e65737465642e455453474c4f42414c
+// arkts method bridge owner: 6e65737465642e6e73
+// arkts method bridge owner: 6e65737465642e6e732e436c
+// arkts method bridge owner: 6e65737465642e6e732e6e7331
 
-export declare namespace ns {
+
+export namespace ns {
 
   export namespace ns1 {
 
   }
 
   export class Cl {
-    constructor();
 
   }
 

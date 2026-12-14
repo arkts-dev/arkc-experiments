@@ -24,7 +24,7 @@ export default A2;
 type A3 = A1
 
 class A2 {
-   foo77() {
+   foo77(): A1 {
       console.println("foo77");
       return new A1();
    }

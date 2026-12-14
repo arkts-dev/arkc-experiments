@@ -1,8 +1,11 @@
 'use static'
+// arkts method bridge layout: 2
+// arkts method bridge owner: 616e6e6f746174696f6e2e41
+// arkts method bridge owner: 616e6e6f746174696f6e2e455453474c4f42414c
 
-export declare @interface Anno {}
-export declare class A {
-  constructor();
+
+export @interface Anno {}
+export class A {
 
 }
 

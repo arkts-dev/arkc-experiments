@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import {C, fun} from "./expected/overload_1.txt"
+import {C, fun} from "./overload_1.d.ets"
 
 
 function main() {

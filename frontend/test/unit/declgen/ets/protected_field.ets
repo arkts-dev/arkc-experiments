@@ -19,6 +19,6 @@ export class C {
   private p?: Object;
 
   public foo(): void {};
-  protected bar(x?: int) { return x!.toString(); };
+  protected bar(x?: int): string { return x!.toString(); };
   private baz(s: string) { console.println(s); };
 }

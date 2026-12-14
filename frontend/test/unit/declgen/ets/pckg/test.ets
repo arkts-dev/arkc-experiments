@@ -13,12 +13,10 @@
  * limitations under the License.
  */
 
-package pckg;
-
 export class Cl {
   static {
     console.log("hello")
   }
-  internal prop: number
-  internal foo() {}
+  prop: number
+  foo(): void {}
 }

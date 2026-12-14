@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-import {A1, foo78} from './expected/export_directives_1.txt'
-import A2 from './expected/export_directives_1.txt'
+import {A1, foo78} from './export_directives_1.d.ets'
+import A2 from './export_directives_1.d.ets'
 
-export {A1} from './expected/export_directives_1.txt';
+export {A1} from './export_directives_1.d.ets';
 
 export {A2 as default};
 
-export function foo(x: A2) { return x.foo77(); }
+export function foo(x: A2): A1 { return x.foo77(); }
 
 let x = new A2().foo77();
 

@@ -13,6 +13,6 @@
  * limitations under the License.
  */
 
-import {foo, SomeEnum} from "./expected/enum1.txt"
+import {foo, SomeEnum} from "./enum1.d.ets"
 
 foo(SomeEnum.SOME_VALUE);

@@ -13,4 +13,4 @@
  * limitations under the License.
  */
 
-export function f() {}
+export function f(): void {}
