@@ -566,16 +566,18 @@ bool TypeRelation::CanExpandAlias(TypeAliasType const *alias) const
     return true;
 }
 
+static bool SameTypeArguments(TypeRelation *relation, const ArenaVector<Type *> &left, const ArenaVector<Type *> &right)
+{
+    return left.size() == right.size() &&
+           std::equal(left.begin(), left.end(), right.begin(),
+                      [relation](auto *a, auto *b) { return relation->IsIdenticalTo(a, b); });
+}
+
 bool TypeRelation::CheckIdentity(Type const *first, Type const *second)
 {
     if (first->IsUnionType() || second->IsUnionType() || first->IsIntersectionType() || second->IsIntersectionType() ||
         first->IsDifferenceType() || second->IsDifferenceType() || first->IsAwaitedType() || second->IsAwaitedType())
         return CheckCompoundIdentity(first, second);
-    auto equalArguments = [this](auto const &left, auto const &right) {
-        return left.size() == right.size() &&
-               std::equal(left.begin(), left.end(), right.begin(),
-                          [this](auto const *a, auto const *b) { return this->IsIdenticalTo(a, b); });
-    };
     // A declaration AST can survive a public edit while its semantic target
     // changes. Only a shared immutable alias origin permits the argument-only
     // shortcut; distinct origins must compare their actual recursive graphs.
@@ -584,7 +586,7 @@ bool TypeRelation::CheckIdentity(Type const *first, Type const *second)
         auto const *other = first->IsTypeAliasType() ? second : first;
         if (other->IsTypeAliasType() && alias->IsRecursive() && other->AsTypeAliasType()->IsRecursive() &&
             alias->GetBaseType() == other->AsTypeAliasType()->GetBaseType()) {
-            return equalArguments(alias->typeArguments_, other->AsTypeAliasType()->typeArguments_);
+            return SameTypeArguments(this, alias->typeArguments_, other->AsTypeAliasType()->typeArguments_);
         }
         auto const *target = alias->GetTargetType();
         if (target == nullptr)
@@ -608,13 +610,8 @@ bool TypeRelation::CheckIdentity(Type const *first, Type const *second)
                IsIdenticalTo(first->AsArrayType()->ElementType(), second->AsArrayType()->ElementType());
     }
     if (first->IsTupleType()) {
-        if (!second->IsTupleType() || first->AsTupleType()->GetTupleSize() != second->AsTupleType()->GetTupleSize())
-            return false;
-        for (size_t i = 0; i < first->AsTupleType()->GetTupleSize(); ++i) {
-            if (!IsIdenticalTo(first->AsTupleType()->GetTypeAtIndex(i), second->AsTupleType()->GetTypeAtIndex(i)))
-                return false;
-        }
-        return true;
+        return second->IsTupleType() && SameTypeArguments(this, first->AsTupleType()->GetTupleTypesList(),
+                                                          second->AsTupleType()->GetTupleTypesList());
     }
     if (first->IsReturnTypeUtilityType())
         return second->IsReturnTypeUtilityType() && IsIdenticalTo(first->AsReturnTypeUtilityType()->GetUnderlying(),
@@ -633,7 +630,7 @@ bool TypeRelation::CheckIdentity(Type const *first, Type const *second)
             PreventCaching();
         return second->IsObjectType() &&
                HasSameNominalConstructor(first->AsObjectType(), second->AsObjectType()) &&
-               equalArguments(first->AsObjectType()->TypeArguments(), second->AsObjectType()->TypeArguments());
+               SameTypeArguments(this, first->AsObjectType()->TypeArguments(), second->AsObjectType()->TypeArguments());
     }
     // Primitive constants have the same source type as their nonconstant form.
     constexpr auto ATOMIC =
@@ -910,21 +907,8 @@ bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
         if (sub->IsObjectType()) {
             return IsSubtypeOf(sub, super->AsTupleType()->GetWrapperType());
         }
-        if (!super->IsTupleType() || !sub->IsTupleType()) {
-            return false;
-        }
-        auto const *target = super->AsTupleType();
-        auto const *source = sub->AsTupleType();
-        if (target->GetTupleSize() > source->GetTupleSize()) {
-            return false;
-        }
-        for (size_t index = 0; index < target->GetTupleSize(); ++index) {
-            bool matches = IsIdenticalTo(target->GetTypeAtIndex(index), source->GetTypeAtIndex(index));
-            if (!matches) {
-                return false;
-            }
-        }
-        return true;
+        return super->IsTupleType() && sub->IsTupleType() &&
+               SameTypeArguments(this, super->AsTupleType()->GetTupleTypesList(), sub->AsTupleType()->GetTupleTypesList());
     }
     // Arrows describe one source call shape. Nominal FunctionN/FunctionRN
     // interfaces describe independent named invocation methods; an implementation

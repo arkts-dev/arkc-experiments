@@ -161,8 +161,6 @@ enum class GlobalTypeId : std::size_t {
     TUPLE13_CLASS,
     TUPLE14_CLASS,
     TUPLE15_CLASS,
-    TUPLE16_CLASS,
-    TUPLEN_CLASS,
 
     TYPE_ERROR,
 
@@ -229,7 +227,8 @@ public:
 
     // Tuple types
     [[nodiscard]] Type *GlobalTupleBuiltinType(size_t nargs) const noexcept;
-    [[nodiscard]] size_t VariadicTupleTypeThreshold() const noexcept;
+    static constexpr size_t MAX_TUPLE_SIZE =
+        static_cast<size_t>(GlobalTypeId::TUPLE15_CLASS) - static_cast<size_t>(GlobalTypeId::TUPLE0_CLASS);
 
     Type *GlobalArrayBuiltinType();
     Type *GlobalMapBuiltinType();
@@ -237,7 +236,6 @@ public:
 
     Type *GlobalTypeError();
 
-    void InitializeBuiltin(util::StringView name, Type *type);
 
     using Holder = std::array<Type *, static_cast<size_t>(GlobalTypeId::COUNT)>;
 
@@ -259,8 +257,7 @@ public:
 private:
     void AddEtsSpecificTypes(const GlobalTypeContext &types, ArenaAllocator *allocator);
     void AddEtsSpecificBuiltinTypes();
-    void AddFunctionTypes(ArenaAllocator *allocator);
-    void AddTupleTypes(ArenaAllocator *allocator);
+    void AddNumberedTypes(ArenaAllocator *allocator);
 
     Holder globalTypes_ {};
     const GlobalTypeContext &types_;

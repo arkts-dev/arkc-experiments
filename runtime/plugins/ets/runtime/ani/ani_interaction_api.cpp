@@ -4953,23 +4953,6 @@ NO_UB_SANITIZE static ani_status Object_CallMethodByName_Void(ani_env *env, ani_
     return status;
 }
 
-static ani_size DoGetTupleLength(EtsExecutionContext *executionCtx, EtsHandle<EtsObject> internalTuple)
-{
-    if (UNLIKELY(PlatformTypes(executionCtx)->coreTupleN->IsAssignableFrom(internalTuple->GetClass()))) {
-        EtsClass *klass = internalTuple->GetClass();
-        EtsField *field = klass->GetFieldIDByName("$tupleValues", nullptr);
-        ASSERT(field != nullptr);
-
-        auto *valuesArray = internalTuple->GetFieldObject(field);
-        ASSERT(valuesArray->GetClass()->GetRuntimeClass()->IsObjectArrayClass());
-
-        auto *objectArray = EtsObjectArray::FromCoreType(valuesArray->GetCoreType());
-        return objectArray->GetLength();
-    }
-
-    return internalTuple->GetClass()->GetFieldsNumber();
-}
-
 // NOLINTNEXTLINE(readability-identifier-naming)
 NO_UB_SANITIZE static ani_status TupleValue_GetNumberOfItems(ani_env *env, ani_tuple_value tupleValue, ani_size *result)
 {
@@ -4983,16 +4966,29 @@ NO_UB_SANITIZE static ani_status TupleValue_GetNumberOfItems(ani_env *env, ani_t
     EtsHandleScope scope(executionCtx);
     EtsHandle<EtsObject> internalTuple(executionCtx, s.ToInternalType(tupleValue));
 
-    *result = DoGetTupleLength(executionCtx, internalTuple);
+    auto *klass = internalTuple->GetClass();
+    ANI_CHECK_RETURN_IF_EQ(PlatformTypes(executionCtx)->IsTupleClass(klass), false, ANI_INVALID_TYPE);
+    *result = klass->GetInstanceFieldsNumber();
 
+    return ANI_OK;
+}
+
+static ani_status GetTupleField(EtsExecutionContext *ctx, EtsClass *klass, ani_size index, EtsField **field)
+{
+    ANI_CHECK_RETURN_IF_EQ(PlatformTypes(ctx)->IsTupleClass(klass), false, ANI_INVALID_TYPE);
+    ANI_CHECK_RETURN_IF_GE(index, klass->GetInstanceFieldsNumber(), ANI_OUT_OF_RANGE);
+    // Field order in the file is lexicographic ($10 precedes $2).
+    *field = klass->GetFieldIDByName(("$" + std::to_string(index)).c_str(), nullptr);
+    ASSERT(*field != nullptr);
     return ANI_OK;
 }
 
 template <typename ValueType>
 static bool IsCorrectBoxType(EtsExecutionContext *executionCtx, EtsObject *element)
 {
-    ASSERT(element != nullptr);
-    ASSERT(element->GetClass() != nullptr);
+    if (element == nullptr) {
+        return false;
+    }
     auto *boxPrimitiveClass = EtsBoxPrimitive<ValueType>::GetBoxClass(executionCtx);
     return element->GetClass()->GetRuntimeClass() == boxPrimitiveClass;
 }
@@ -5008,12 +5004,9 @@ static ani_status TupleValueGetItem(ani_env *env, ani_object tupleValue, ani_siz
     auto executionCtx = s.GetExecutionContext();
     EtsHandleScope scope(executionCtx);
     EtsHandle<EtsObject> internalTuple(executionCtx, s.ToInternalType(tupleValue));
-    ANI_CHECK_RETURN_IF_GE(index, DoGetTupleLength(executionCtx, internalTuple), ANI_OUT_OF_RANGE);
-
-    EtsClass *klass = internalTuple->GetClass();
-    // NOTE (#24962): Extend implementation to TupleN, when FE supports it
-    EtsField *field = klass->GetFieldIDByName(("$" + std::to_string(index)).c_str(), nullptr);
-    ASSERT(field != nullptr);
+    EtsField *field = nullptr;
+    auto status = GetTupleField(executionCtx, internalTuple->GetClass(), index, &field);
+    ANI_CHECK_RETURN_IF_NE(status, ANI_OK, status);
 
     auto *resultField = internalTuple->GetFieldObject(field);
     ANI_CHECK_RETURN_IF_EQ(IsCorrectBoxType<ValueType>(executionCtx, resultField), false, ANI_INVALID_TYPE);
@@ -5103,12 +5096,9 @@ NO_UB_SANITIZE static ani_status TupleValue_GetItem_Ref(ani_env *env, ani_tuple_
     EtsHandleScope scope(executionCtx);
 
     EtsHandle<EtsObject> internalTuple(executionCtx, s.ToInternalType(tupleValue));
-    ANI_CHECK_RETURN_IF_GE(index, DoGetTupleLength(executionCtx, internalTuple), ANI_OUT_OF_RANGE);
-
-    EtsClass *klass = internalTuple->GetClass();
-    // NOTE (#24962): Extend implementation to TupleN, when FE supports it
-    EtsField *field = klass->GetFieldIDByName(("$" + std::to_string(index)).c_str(), nullptr);
-    ASSERT(field != nullptr);
+    EtsField *field = nullptr;
+    auto status = GetTupleField(executionCtx, internalTuple->GetClass(), index, &field);
+    ANI_CHECK_RETURN_IF_NE(status, ANI_OK, status);
 
     auto element = internalTuple->GetFieldObject(field);
     return s.AddLocalRef(element, result);
@@ -5125,15 +5115,12 @@ static ani_status TupleValueSetItem(ani_env *env, ani_tuple_value tupleValue, an
     EtsHandleScope scope(executionCtx);
 
     EtsHandle<EtsObject> internalTuple(executionCtx, s.ToInternalType(tupleValue));
-    ANI_CHECK_RETURN_IF_GE(index, DoGetTupleLength(executionCtx, internalTuple), ANI_OUT_OF_RANGE);
+    EtsField *field = nullptr;
+    auto status = GetTupleField(executionCtx, internalTuple->GetClass(), index, &field);
+    ANI_CHECK_RETURN_IF_NE(status, ANI_OK, status);
 
     EtsHandle<EtsObject> boxed(executionCtx, EtsBoxPrimitive<ValueType>::Create(executionCtx, value));
     ANI_CHECK_RETURN_IF_EQ(boxed.GetPtr(), nullptr, ANI_OUT_OF_MEMORY);
-
-    EtsHandle<EtsClass> klass(executionCtx, internalTuple->GetClass());
-    // NOTE (#24962): Extend implementation to TupleN, when FE supports it
-    EtsField *field = klass->GetFieldIDByName(("$" + std::to_string(index)).c_str(), nullptr);
-    ASSERT(field != nullptr);
     internalTuple->SetFieldObject(field, boxed.GetPtr());
 
     return ANI_OK;
@@ -5217,12 +5204,9 @@ NO_UB_SANITIZE static ani_status TupleValue_SetItem_Ref(ani_env *env, ani_tuple_
     EtsHandleScope scope(executionCtx);
 
     EtsHandle<EtsObject> internalTuple(executionCtx, s.ToInternalType(tupleValue));
-    ANI_CHECK_RETURN_IF_GE(index, DoGetTupleLength(executionCtx, internalTuple), ANI_OUT_OF_RANGE);
-
-    EtsHandle<EtsClass> klass(executionCtx, internalTuple->GetClass());
-    // NOTE (#24962): Extend implementation to TupleN, when FE supports it
-    EtsField *field = klass->GetFieldIDByName(("$" + std::to_string(index)).c_str(), nullptr);
-    ASSERT(field != nullptr);
+    EtsField *field = nullptr;
+    auto status = GetTupleField(executionCtx, internalTuple->GetClass(), index, &field);
+    ANI_CHECK_RETURN_IF_NE(status, ANI_OK, status);
 
     EtsObject *etsValue = s.ToInternalType(value);
     internalTuple->SetFieldObject(field, etsValue);

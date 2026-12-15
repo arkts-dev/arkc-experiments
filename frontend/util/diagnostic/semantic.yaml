@@ -1444,6 +1444,10 @@ semantic:
   id: 56
   message: "Too many elements in array initializer for tuple with size of {}"
 
+- name: TUPLE_TOO_LARGE
+  id: 1261423
+  message: "A tuple can have at most {} elements."
+
 - name: TUPLE_UNASSIGNABLE_ARRAY
   id: 57
   message: "Array initializer's type is not assignable to tuple type at index: {}"

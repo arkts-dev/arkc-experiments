@@ -1915,55 +1915,6 @@ static ir::AstNode *TransformTupleSpread(public_lib::Context *ctx, ir::CallExpre
     return call;
 }
 
-static ir::Expression *InsertTupleRestInvokeCall(public_lib::Context *ctx, ir::CallExpression *call,
-                                                 checker::ObjectType *interfaceType)
-{
-    auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker();
-    ArenaVector<ir::Statement *> statements(allocator->Adapter());
-    CheckedInitializers initializers;
-    // Preserve callee/argument evaluation order and evaluate a spread operand
-    // once. A finite tuple rest invokes the same fixed protocol as positional
-    // syntax; packing it as an array-rest call would require a different method
-    // that a structurally compatible positional arrow need not implement.
-    auto *callee = CaptureLoweredInput(ctx, call->Callee(), statements, initializers);
-    auto *invoke = interfaceType->GetFunctionalInterfaceInvokeSignature(checker);
-    std::vector<ir::AstNode *> nodes {callee->CloneReference(allocator, nullptr),
-                                      ctx->AllocNode<ir::OpaqueTypeNode>(interfaceType, allocator),
-                                      ctx->AllocNode<ir::Identifier>(invoke->Function()->Id()->Name(), allocator)};
-    std::string source = "(@@I1 as @@T2).@@I3(";
-    bool first = true;
-    auto remaining = call->Signature()->FixedParameterCount();
-    for (auto *argument : call->Arguments()) {
-        auto *input = argument->IsSpreadElement() ? argument->AsSpreadElement()->Argument() : argument;
-        auto *captured = CaptureLoweredInput(ctx, input, statements, initializers);
-        auto count = argument->IsSpreadElement()
-                         ? checker->NormalizeSpreadType(input->TsType())->AsTupleType()->GetTupleSize()
-                         : 1U;
-        // Capture the entire operand even when only its prefix is consumed.
-        for (size_t index = 0; index < count && remaining != 0U; ++index, --remaining) {
-            source += first ? "" : ", ";
-            first = false;
-            nodes.push_back(captured->CloneReference(allocator, nullptr));
-            source += "@@I" + std::to_string(nodes.size());
-            if (argument->IsSpreadElement()) {
-                source += "[" + std::to_string(index) + "]";
-            }
-        }
-    }
-    source += ")";
-    if (!checker->Relation()->IsIdenticalTo(invoke->ReturnType(), call->TsType())) {
-        nodes.push_back(ctx->AllocNode<ir::OpaqueTypeNode>(call->TsType(), allocator));
-        source = "(" + source + ") as @@T" + std::to_string(nodes.size());
-    }
-    statements.push_back(ctx->parser->CreateFormattedStatement(source + ";", nodes));
-    auto *result = ctx->AllocNode<ir::BlockExpression>(std::move(statements));
-    result->SetParent(call->Parent());
-    result->SetRange(call->Range());
-    CheckLoweredNode(checker->Binder(), checker, result, initializers);
-    return result;
-}
-
 static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpression *call,
                                      checker::ArrowType const *arrow)
 {
@@ -1973,33 +1924,37 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
     // store). Their generated block must inherit the source call's lexical scope
     // so class/method type parameters remain resolvable on every ordinary bind.
     auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), NearestScope(call->Parent()));
-    auto *interfaceType = checker::ArrowToFunctionalInterface(checker, arrow, call->Arguments().size());
-    ES2PANDA_ASSERT(interfaceType != nullptr);
-    if (HasTupleRest(arrow->ArrowSignature())) {
-        return InsertTupleRestInvokeCall(ctx, call, interfaceType);
-    }
-
     ArenaVector<ir::Statement *> statements(allocator->Adapter());
     CheckedInitializers initializers;
     auto *callee = CaptureLoweredInput(ctx, call->Callee(), statements, initializers);
-    auto *invoke = interfaceType->GetFunctionalInterfaceInvokeSignature(checker);
-    std::vector<ir::AstNode *> nodes {callee->CloneReference(allocator, nullptr),
-                                      ctx->AllocNode<ir::OpaqueTypeNode>(interfaceType, allocator),
-                                      ctx->AllocNode<ir::Identifier>(invoke->Function()->Id()->Name(), allocator)};
-    std::string source = "(@@I1 as @@T2).@@I3(";
-    bool first = true;
+    ArenaVector<ir::Expression *> arguments(allocator->Adapter());
     for (auto *argument : call->Arguments()) {
         bool spread = argument->IsSpreadElement();
         auto *input = spread ? argument->AsSpreadElement()->Argument() : argument;
         auto *captured = CaptureLoweredInput(ctx, input, statements, initializers);
-        source += first ? "" : ", ";
-        first = false;
-        source += spread ? "..." : "";
-        nodes.push_back(captured->CloneReference(allocator, nullptr));
-        source += "@@I" + std::to_string(nodes.size());
+        if (!spread) {
+            arguments.push_back(captured->CloneReference(allocator, nullptr));
+        } else if (HasTupleRest(arrow->ArrowSignature())) {
+            // An empty spread still evaluates its operand but supplies no arguments.
+            auto *tuple = checker->NormalizeSpreadType(input->TsType())->AsTupleType();
+            for (size_t i = 0; i < tuple->GetTupleSize(); ++i) {
+                auto *index = ctx->AllocNode<ir::NumberLiteral>(lexer::Number(static_cast<uint64_t>(i)));
+                arguments.push_back(ctx->AllocNode<ir::MemberExpression>(
+                    captured->CloneReference(allocator, nullptr), index, ir::MemberExpressionKind::ELEMENT_ACCESS,
+                    true, false));
+            }
+        } else {
+            arguments.push_back(ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, allocator,
+                                                                   captured->CloneReference(allocator, nullptr)));
+        }
     }
-    source += ")";
-    auto *invocation = ctx->parser->CreateFormattedExpression(source, nodes)->AsCallExpression();
+    auto *interfaceType = checker::ArrowToFunctionalInterface(checker, arrow, arguments.size());
+    auto *invoke = interfaceType->GetFunctionalInterfaceInvokeSignature(checker);
+    auto *member = ctx->parser->CreateFormattedExpression(
+        "(@@I1 as @@T2).@@I3", callee->CloneReference(allocator, nullptr),
+        ctx->AllocNode<ir::OpaqueTypeNode>(interfaceType, allocator),
+        ctx->AllocNode<ir::Identifier>(invoke->Function()->Id()->Name(), allocator));
+    auto *invocation = ctx->AllocNode<ir::CallExpression>(member, std::move(arguments), nullptr, false);
     ir::Expression *resultExpression = invocation;
     if (!checker->Relation()->IsIdenticalTo(invoke->ReturnType(), call->TsType())) {
         resultExpression = ctx->parser->CreateFormattedExpression(

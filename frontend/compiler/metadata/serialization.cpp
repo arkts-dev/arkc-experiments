@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
-#include "checker/typePrinter.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
+#include "checker/types/signature.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -86,13 +87,19 @@ Metadata::BuiltinTypeKind MetadataSerializationPhase::GetBuiltinTypeKind(const T
 }
 
 Offset<Vector<Offset<Metadata::ValueParamDecl>>> MetadataSerializationPhase::BuildValueParams(
-    FlatBufferBuilder &builder, const ArenaVector<checker::SignatureParameter const *> &parameters)
+    FlatBufferBuilder &builder, const checker::Signature *signature)
 {
     std::vector<Offset<Metadata::ValueParamDecl>> valueParams;
-    for (auto const *param : parameters) {
-        const auto paramName = builder.CreateSharedString(std::string(param->Name()));
-        const auto [preturnTypeKind, preturnTypeOff] = BuildType(builder, param->TsType());
-        valueParams.emplace_back(Metadata::CreateValueParamDecl(builder, paramName, preturnTypeKind, preturnTypeOff));
+    auto append = [&](const checker::SignatureParameter *param, bool optional, bool rest) {
+        auto name = builder.CreateSharedString(std::string(param->Name()));
+        auto [kind, type] = BuildType(builder, param->TsType());
+        valueParams.push_back(Metadata::CreateValueParamDecl(builder, name, kind, type, false, optional, rest));
+    };
+    for (auto *param : signature->Params()) {
+        append(param, valueParams.size() >= signature->MinArgCount(), false);
+    }
+    if (signature->RestVar() != nullptr) {
+        append(signature->RestVar(), false, true);
     }
     return builder.CreateVector<Offset<Metadata::ValueParamDecl>>(valueParams);
 }
@@ -135,7 +142,9 @@ Offset<Metadata::ClassDecl> MetadataSerializationPhase::BuildClassDecl(FlatBuffe
     auto [baseKind, base] = astDecl->Super() == nullptr || type->SuperType() == nullptr
                                 ? std::make_pair(Metadata::Type_NONE, Offset<> {})
                                 : BuildType(builder, type->SuperType());
-    return Metadata::CreateClassDecl(builder, className, methods, fields, 0, parameters, baseKind, base);
+    auto internalName = builder.CreateSharedString(std::string(astDecl->InternalName()));
+    return Metadata::CreateClassDecl(builder, className, methods, fields, 0, parameters, baseKind, base, 0, 0,
+                                     internalName);
 }
 
 Offset<Metadata::AnnotationDecl> MetadataSerializationPhase::BuildAnnotationDecl(
@@ -192,16 +201,23 @@ Offset<Vector<Offset<Metadata::FunctionDecl>>> MetadataSerializationPhase::Build
     return builder.CreateVector<Offset<Metadata::FunctionDecl>>(methods);
 }
 
-Offset<> MetadataSerializationPhase::BuildUnionType(FlatBufferBuilder &builder, const checker::UnionType *type)
+Offset<> MetadataSerializationPhase::BuildCompoundType(FlatBufferBuilder &builder, const Type *type)
 {
     std::vector<uint8_t> typeKinds;
     std::vector<Offset<>> types;
-    for (auto const &componentType : type->ConstituentTypes()) {
+    auto const &components = type->IsTupleType() ? type->AsTupleType()->GetTupleTypesList()
+                                                  : type->AsUnionType()->ConstituentTypes();
+    for (auto *componentType : components) {
         const auto [componentTypeKind, componentTypeOff] = BuildType(builder, componentType);
         types.emplace_back(componentTypeOff);
         typeKinds.emplace_back(componentTypeKind);
     }
-    return Metadata::CreateUnionType(builder, builder.CreateVector(typeKinds), builder.CreateVector(types)).Union();
+    auto kinds = builder.CreateVector(typeKinds);
+    auto values = builder.CreateVector(types);
+    if (type->IsTupleType()) {
+        return Metadata::CreateTupleType(builder, kinds, values, type->HasTypeFlag(checker::TypeFlag::READONLY)).Union();
+    }
+    return Metadata::CreateUnionType(builder, kinds, values).Union();
 }
 
 Offset<> MetadataSerializationPhase::BuildRefType(FlatBufferBuilder &builder, const checker::ObjectType *type)
@@ -231,7 +247,10 @@ Offset<> MetadataSerializationPhase::BuildTypeParameterType(FlatBufferBuilder &b
 std::pair<Metadata::Type, Offset<>> MetadataSerializationPhase::BuildType(FlatBufferBuilder &builder, const Type *type)
 {
     if (type->IsUnionType()) {
-        return {Metadata::Type::Type_Union, BuildUnionType(builder, type->AsUnionType())};
+        return {Metadata::Type::Type_Union, BuildCompoundType(builder, type)};
+    }
+    if (type->IsTupleType()) {
+        return {Metadata::Type::Type_Tuple, BuildCompoundType(builder, type)};
     }
     if (type->IsObjectType()) {
         return {Metadata::Type::Type_Ref, BuildRefType(builder, type->AsObjectType())};
@@ -252,7 +271,7 @@ Offset<Metadata::FunctionDecl> MetadataSerializationPhase::BuildFunctionDecl(Fla
     auto const *func = method->Function();
     ES2PANDA_ASSERT(func->Signature() && func->Signature()->ReturnType());
     const auto methodName = builder.CreateSharedString(func->Id()->ToString());
-    const auto valueParams = BuildValueParams(builder, func->Signature()->Params());
+    const auto valueParams = BuildValueParams(builder, func->Signature());
     const auto typeParams = BuildTypeParams(builder, func->Signature()->TypeParams());
     const auto isVoidReturnType =
         func->ReturnTypeAnnotation() && func->ReturnTypeAnnotation()->IsPrimitiveType() &&

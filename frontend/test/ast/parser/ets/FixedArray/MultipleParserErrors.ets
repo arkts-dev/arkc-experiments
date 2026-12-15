@@ -211,7 +211,6 @@ function main(): void {
 /* @@? 52:23 Error Semantic error ESE0143: Unresolved reference p */
 /* @@? 55:14 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
 /* @@? 59:14 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
-/* @@? 63:22 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
 /* @@? 63:26 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
 /* @@? 67:7 Error Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
 /* @@? 67:7 Error Semantic error ESE0351: Variable 'A' has already been declared. */
@@ -291,4 +290,4 @@ function main(): void {
 /* @@? 163:9 Error Syntax error ESY0224: Identifier expected, got 'new'. */
 /* @@? 166:5 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
 /* @@? 166:5 Error Semantic error ESE0127: No matching call signature for f() */
-/* @@? 295:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 294:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

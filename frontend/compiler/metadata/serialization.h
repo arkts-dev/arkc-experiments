@@ -17,11 +17,11 @@
 #define ES2PANDA_COMPILER_METADATA_EMITTER_H
 
 #include "compiler/lowering/phase.h"
-#include "schemaMetadataGenerated.h"
 #include "ir/statements/annotationDeclaration.h"
+#include "schemaMetadataGenerated.h"
 
 namespace ark::es2panda::checker {
-class SignatureParameter;
+class Signature;
 }
 
 namespace ark::es2panda::compiler {
@@ -46,7 +46,7 @@ private:
     static Offset<Metadata::FunctionDecl> BuildFunctionDecl(FlatBufferBuilder &builder, const ir::MethodDefinition *method);
     static Offset<> BuildTypeParameterType(FlatBufferBuilder &builder, const checker::TypeParameter *type);
     static Offset<> BuildRefType(FlatBufferBuilder &builder, const checker::ObjectType *type);
-    static Offset<> BuildUnionType(FlatBufferBuilder &builder, const checker::UnionType *type);
+    static Offset<> BuildCompoundType(FlatBufferBuilder &builder, const checker::Type *type);
     static std::pair<Metadata::Type, Offset<>> BuildType(FlatBufferBuilder &builder, const checker::Type *type);
     static Offset<Vector<Offset<Metadata::TypeParamDecl>>> BuildTypeParams(
         FlatBufferBuilder &builder, const ArenaVector<checker::Type *> &astTypeParams);
@@ -54,7 +54,7 @@ private:
     static Offset<Metadata::TypeParamDecl> BuildTypeParamDecl(FlatBufferBuilder &builder,
                                                               const checker::Type *typeParam);
     static Offset<Vector<Offset<Metadata::ValueParamDecl>>> BuildValueParams(
-        FlatBufferBuilder &builder, const ArenaVector<checker::SignatureParameter const *> &parameters);
+        FlatBufferBuilder &builder, const checker::Signature *signature);
     static Metadata::BuiltinTypeKind GetBuiltinTypeKind(const checker::Type *etsType);
     static Offset<Metadata::AnnotationDecl> BuildAnnotationDecl(FlatBufferBuilder &builder,
                                                                 const ir::AnnotationDeclaration *astDecl);

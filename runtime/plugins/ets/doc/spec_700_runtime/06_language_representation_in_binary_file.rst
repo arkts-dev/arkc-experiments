@@ -244,14 +244,12 @@ The :ref:`Type Descriptor <RT Type Descriptor>` of this :ref:`Class <RT Class>` 
 Tuple Types
 ===========
 
-The |LANG| *tuple types* are represented in a binary file by a
-predefined :ref:`Class <RT Class>`. :ref:`Type Descriptor <RT Type Descriptor>` of this :ref:`Class <RT Class>` matches
-``RefType`` with :ref:`Fully Qualified Name <RT Fully Qualified Name>` ``std.core.Tuple1``,
-``std.core.Tuple2``, ..., ``std.core.Tuple16``, or ``std.core.TupleN``
-that depends on the number of constituent types of a *tuple type*.
-
-**Constraint**: As shown above, the |LANG| runtime does not distinguish between tuple
-types with a number of constituent types greater than ``16``.
+The runtime represents tuples of length 0 through 15 with the final classes
+``arkruntime.Tuple0`` through ``arkruntime.Tuple15``, respectively. For example, the
+:ref:`Fully Qualified Name <RT Fully Qualified Name>` for a pair is
+``arkruntime.Tuple2``. Each class implements ``std.core.Tuple`` directly
+and declares one field per element. The runtime distinguishes lengths
+and erases element types.
 
 |
 

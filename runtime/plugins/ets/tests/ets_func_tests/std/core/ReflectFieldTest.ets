@@ -501,7 +501,7 @@ function testStaticGetSetUnion(): void {
 function testStaticGetSetTuple(): void {
     const parentCls = Type.from<Parent>()
     const parentTpleFld = parentCls.getStaticField('TPLE')!
-    const localTuple: [int, string, Point, number] = [0, "local", new Point3D(), 3.14]
+    const localTuple: [int, string, Point] = [0, "local", new Point3D()]
     const originalTuple = Parent.TPLE
 
     arktest.assertNE(localTuple, Parent.TPLE)
@@ -586,6 +586,10 @@ function testStaticGetSetTupleNegative(): void {
 
     arktest.expectError(() => {
         parentTpleFld.setValue(localTuple)
+    }, new TypeError("Value is not assignable to the provided field"))
+    const longer: [int, string, Point, number] = [0, "local", new Point3D(), 3.14]
+    arktest.expectError(() => {
+        parentTpleFld.setValue(longer)
     }, new TypeError("Value is not assignable to the provided field"))
     arktest.assertEQ(originalTuple, Parent.TPLE)
     arktest.assertEQ(originalTuple, parentTpleFld.getValue())

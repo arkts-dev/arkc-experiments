@@ -4631,3 +4631,14 @@
 # A comparison reads its operands and requires definite assignment.
 07.expressions/28.equality_expressions/03.equality_with_null_or_undefined/null_and_undefined_equality_43.ets
 07.expressions/28.equality_expressions/03.equality_with_null_or_undefined/null_and_undefined_equality_44.ets
+
+# A tuple of a different length fails both subtyping and runtime casts.
+03.types/17.tuple_types/tuple_types_21.ets
+15.semantic_rules/02.subtyping/04.subtyping_for_tuple_types/tuple_subtyping.ets
+15.semantic_rules/02.subtyping/04.subtyping_for_tuple_types/tuple_subtyping_with_readonly.ets
+
+# Numbered tuple classes belong to arkruntime and need an import.
+07.expressions/16.instanceof_expression/instanceof_151.ets
+
+# A missing rest annotation has no type to check for array or tuple membership.
+04.names_declarations_and_scopes/07.function_declarations/05.rest_parameter/rest_parameter_n_8.ets

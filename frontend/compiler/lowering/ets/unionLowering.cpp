@@ -136,21 +136,18 @@ static std::optional<UnionDispatchArm> CommonOperation(checker::Checker *checker
         return UnionDispatchArm {candidates.front(), checker->CreateArrayType(checker->GlobalAnyType(), false, true),
                                  nullptr};
     }
-    if (!store &&
-        std::all_of(candidates.begin(), candidates.end(), [&](size_t i) { return bindings[i].first->IsTupleType(); })) {
-        // TupleN inherits the fields of every shorter tuple. Reading a common
-        // slot only needs a read of that declaration on the common wrapper.
+    if (std::all_of(candidates.begin(), candidates.end(), [&](size_t i) { return bindings[i].first->IsTupleType(); })) {
         std::vector<checker::Type *> wrappers;
-        auto *shortest = bindings[candidates.front()].first->AsTupleType();
+        auto *first = bindings[candidates.front()].first->AsTupleType();
         for (auto index : candidates) {
             auto *tuple = bindings[index].first->AsTupleType();
             wrappers.push_back(tuple->GetWrapperType());
-            if (tuple->GetTupleSize() < shortest->GetTupleSize()) {
-                shortest = tuple;
+            if (tuple->GetTupleSize() != first->GetTupleSize()) {
+                return std::nullopt;
             }
         }
         auto *view = checker::CreateCommonNominalSupertype(checker, Span<checker::Type *const>(wrappers),
-                                                           shortest->GetWrapperType());
+                                                           first->GetWrapperType());
         if (view != nullptr) {
             return UnionDispatchArm {candidates.front(), view, nullptr};
         }
@@ -347,8 +344,12 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
         auto *object = ctx->parser->CreateFormattedExpression("(@@I1 as @@T2)", ref, branch.receiver);
         auto bindings = member->GetComponentTypeMemberAccessors();
         if (bindings[branch.binding].first->IsTupleType()) {
-            return CreateTupleRead(ctx, object, member->Property()->AsNumberLiteral()->Number().GetInt(),
-                                   member->TsType());
+            auto *slot = CreateTupleAccess(ctx, object, member->Property()->AsNumberLiteral()->Number().GetInt());
+            if (storedValue != nullptr) {
+                return ctx->parser->CreateFormattedExpression("@@E1 = @@I2", slot,
+                                                              storedValue->CloneReference(allocator, nullptr));
+            }
+            return slot;
         }
         return ctx->parser->CreateFormattedExpression("@@E1[@@I2]", object,
                                                       arguments.front()->CloneReference(allocator, nullptr));

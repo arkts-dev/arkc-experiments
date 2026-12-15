@@ -17,6 +17,21 @@ function getEmptyTuple(): [] {
     return [];
 }
 
+class CustomTuple implements Tuple {
+    readonly length: int = 1;
+    unsafeGet(index: int): Any { return 42; }
+}
+
+function customTuple(): Tuple { return new CustomTuple(); }
+function single(): [int] { return [1]; }
+function ten(): [int, int, int, int, int, int, int, int, int, int] {
+    return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+}
+
+function getMaximumTuple(): [int, int, int, int, int, int, int, int, int, int, int, int, int, int, int] {
+    return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+}
+
 function getTestPrimitiveTuple(): [boolean, char, byte, short, int, long, float, double] {
     return [true, c'x', 127, 300, 500, 600, 100.0f, 400.0];
 }

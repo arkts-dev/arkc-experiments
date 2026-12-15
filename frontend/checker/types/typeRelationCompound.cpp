@@ -102,7 +102,7 @@ static bool IsFinalClass(ObjectType const *type)
 // Imported declarations can acquire supertypes independently of the
 // client. Use the compilation root, since the checker visits dependencies
 // while resolving declarations. Built-in class layouts are part of the
-// compiler contract (in particular Array and TupleN stay distinct).
+// compiler contract (in particular Array and tuple classes stay distinct).
 static bool CanChangeBases(TypeRelation &relation, ObjectType const *type)
 {
     auto *base = type->GetConstOriginalBaseType();

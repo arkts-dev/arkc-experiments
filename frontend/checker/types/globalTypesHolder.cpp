@@ -13,28 +13,27 @@
  * limitations under the License.
  */
 
-#include "globalTypesHolder.h"
 #include "checker/typeContext.h"
-#include "generated/signatures.h"
-
-#include "checker/types/typeError.h"
+#include "checker/types/ets/anyType.h"
+#include "checker/types/ets/booleanType.h"
 #include "checker/types/ets/byteType.h"
 #include "checker/types/ets/charType.h"
 #include "checker/types/ets/doubleType.h"
 #include "checker/types/ets/floatType.h"
 #include "checker/types/ets/intType.h"
 #include "checker/types/ets/longType.h"
-#include "checker/types/ets/shortType.h"
-#include "checker/types/ets/booleanType.h"
-#include "checker/types/ets/voidType.h"
-#include "checker/types/ets/nullishTypes.h"
-#include "checker/types/ets/anyType.h"
 #include "checker/types/ets/neverType.h"
+#include "checker/types/ets/nullishTypes.h"
+#include "checker/types/ets/shortType.h"
+#include "checker/types/ets/voidType.h"
+#include "checker/types/typeError.h"
+#include "generated/signatures.h"
+#include "globalTypesHolder.h"
 #include "util/helpers.h"
 
 namespace ark::es2panda::checker {
 
-void GlobalTypesHolder::AddFunctionTypes(ArenaAllocator *allocator)
+void GlobalTypesHolder::AddNumberedTypes(ArenaAllocator *allocator)
 {
     auto addTypes = [this, allocator](const std::string &name, GlobalTypeId from, GlobalTypeId to) {
         for (size_t id = static_cast<size_t>(from), nargs = 0; id <= static_cast<size_t>(to); id++, nargs++) {
@@ -51,19 +50,8 @@ void GlobalTypesHolder::AddFunctionTypes(ArenaAllocator *allocator)
 
     builtinNameMappings_.emplace("std.core.FunctionN", GlobalTypeId::FUNCTIONN_CLASS);
     builtinNameMappings_.emplace("std.core.LambdaN", GlobalTypeId::LAMBDAN_CLASS);
-}
 
-void GlobalTypesHolder::AddTupleTypes(ArenaAllocator *allocator)
-{
-    auto addTypes = [this, allocator](const std::string &name, GlobalTypeId from, GlobalTypeId to) {
-        for (size_t id = static_cast<size_t>(from), nargs = 0; id <= static_cast<size_t>(to); id++, nargs++) {
-            builtinNameMappings_.emplace(util::UString(name + std::to_string(nargs), allocator).View(),
-                                         static_cast<GlobalTypeId>(id));
-        }
-    };
-
-    addTypes("std.core.Tuple", GlobalTypeId::TUPLE0_CLASS, GlobalTypeId::TUPLE16_CLASS);
-    builtinNameMappings_.emplace("std.core.TupleN", GlobalTypeId::TUPLEN_CLASS);
+    addTypes("arkruntime.Tuple", GlobalTypeId::TUPLE0_CLASS, GlobalTypeId::TUPLE15_CLASS);
 }
 
 void GlobalTypesHolder::AddEtsSpecificTypes(const GlobalTypeContext &types, ArenaAllocator *allocator)
@@ -135,11 +123,7 @@ GlobalTypesHolder::GlobalTypesHolder(const GlobalTypeContext &types)
 
     AddEtsSpecificBuiltinTypes();
 
-    // Function types
-    AddFunctionTypes(allocator);
-
-    // Tuple types
-    AddTupleTypes(allocator);
+    AddNumberedTypes(allocator);
 }
 
 Type *GlobalTypesHolder::GlobalByteType()
@@ -400,17 +384,10 @@ Type *GlobalTypesHolder::GlobalLambdaBuiltinType(size_t nargs, bool hasRest)
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::LAMBDAN_CLASS));
 }
 
-size_t GlobalTypesHolder::VariadicTupleTypeThreshold() const noexcept
+Type *GlobalTypesHolder::GlobalTupleBuiltinType(size_t nargs) const noexcept
 {
-    return static_cast<size_t>(GlobalTypeId::TUPLEN_CLASS) - static_cast<size_t>(GlobalTypeId::TUPLE0_CLASS) - 1U;
-}
-
-Type *GlobalTypesHolder::GlobalTupleBuiltinType(size_t const nargs) const noexcept
-{
-    const auto tupleClassIdPos = nargs <= VariadicTupleTypeThreshold()
-                                     ? static_cast<size_t>(GlobalTypeId::TUPLE0_CLASS) + nargs
-                                     : static_cast<size_t>(GlobalTypeId::TUPLEN_CLASS);
-    return globalTypes_.at(tupleClassIdPos);
+    ES2PANDA_ASSERT(nargs <= MAX_TUPLE_SIZE);
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::TUPLE0_CLASS) + nargs);
 }
 
 Type *GlobalTypesHolder::GlobalTypeError()
@@ -426,17 +403,6 @@ Type *GlobalTypesHolder::SetIfAbsent(GlobalTypeId id, Type *type)
         slot = type;
     }
     return slot;
-}
-
-void GlobalTypesHolder::InitializeBuiltin(const util::StringView name, Type *type)
-{
-    types_.CheckType(type);
-    const auto typeId = builtinNameMappings_.find(name);
-    if (typeId == builtinNameMappings_.end()) {
-        LOG(DEBUG, ES2PANDA) << "Did not find '" << name << "' builtin in GlobalTypesHolder, it should be added.";
-        return;
-    }
-    globalTypes_.at(static_cast<size_t>(typeId->second)) = type;
 }
 
 }  // namespace ark::es2panda::checker

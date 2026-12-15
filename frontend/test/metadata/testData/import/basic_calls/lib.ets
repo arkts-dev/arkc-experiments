@@ -22,4 +22,10 @@ export class MyClass {
 
     foo(): int { return 3 }
     foo(x: string): string { return x }
+
+    read(xs: [int]): int { return xs[0]; }
+    read(xs: [int, string]): string { return xs[1]; }
+    collect(...xs: [int, int]): [int, int] { return xs; }
+    empty(...xs: []): int { return xs.length; }
+    optional(value?: int): int { return value ?? 42; }
 }

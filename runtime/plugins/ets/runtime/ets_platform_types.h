@@ -62,6 +62,10 @@ public:
 
     std::array<EtsClass *, CORE_FUNCTION_ARITY_THRESHOLD> coreFunctions {};
     std::array<EtsClass *, CORE_FUNCTION_ARITY_THRESHOLD> coreFunctionRs {};
+    static constexpr size_t MAX_TUPLE_SIZE = 15;
+    std::array<EtsClass *, MAX_TUPLE_SIZE + 1> tuples {};
+
+    bool IsTupleClass(EtsClass *klass) const;
 
     struct Entry {
         size_t slotIndex {};

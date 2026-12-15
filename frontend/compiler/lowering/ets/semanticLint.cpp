@@ -277,7 +277,21 @@ public:
             auto *element = tuple == nullptr ? checker_->GetElementTypeOfArray(type) : nullptr;
             size_t i = 0;
             for (auto *value : node->Elements()) {
-                if (tuple != nullptr && (i >= tuple->GetTupleSize() || value->IsSpreadElement())) {
+                if (tuple != nullptr && value->IsSpreadElement()) {
+                    auto *input = value->AsSpreadElement()->Argument();
+                    auto *spread = checker_->NormalizeSpreadType(input->TsType());
+                    if (!spread->IsTupleType()) {
+                        break;
+                    }
+                    for (auto *slot : spread->AsTupleType()->GetTupleTypesList()) {
+                        if (i >= tuple->GetTupleSize()) {
+                            break;
+                        }
+                        CheckNumericConversion(value, slot, tuple->GetTypeAtIndex(i++));
+                    }
+                    continue;
+                }
+                if (tuple != nullptr && i >= tuple->GetTupleSize()) {
                     break;
                 }
                 CheckConversion(value, tuple == nullptr ? element : tuple->GetTypeAtIndex(i));
@@ -415,6 +429,11 @@ private:
         }
         auto *input =
             value->IsSpreadElement() ? value->AsSpreadElement()->GetResolvedSpreadElementType() : value->TsType();
+        CheckNumericConversion(value, input, target);
+    }
+
+    void CheckNumericConversion(ir::Expression *value, checker::Type const *input, checker::Type const *target)
+    {
         auto *source = NumericType(checker_, input);
         if (source == nullptr || (!source->IsLongType() && !source->IsIntType())) {
             return;

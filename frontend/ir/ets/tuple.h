@@ -22,25 +22,14 @@ namespace ark::es2panda::ir {
 
 class Tuple final : public TypeNode {
 public:
-    using TupleSizeType = std::size_t;
-
     explicit Tuple(ArenaAllocator *const allocator)
         : TypeNode(AstNodeType::TUPLE, allocator), typeAnnotationList_(allocator->Adapter())
     {
     }
 
-    explicit Tuple(ArenaAllocator *const allocator, const TupleSizeType size)
-        : TypeNode(AstNodeType::TUPLE, allocator), typeAnnotationList_(allocator->Adapter()), size_(size)
-    {
-    }
     explicit Tuple(const ArenaVector<ir::TypeNode *> &typeList, ArenaAllocator *const allocator)
-        : TypeNode(AstNodeType::TUPLE, allocator), typeAnnotationList_(typeList), size_(typeList.size())
+        : TypeNode(AstNodeType::TUPLE, allocator), typeAnnotationList_(typeList)
     {
-    }
-
-    [[nodiscard]] TupleSizeType GetTupleSize() const
-    {
-        return size_;
     }
 
     [[nodiscard]] ArenaVector<ir::TypeNode *> &GetTupleTypeAnnotationsList()
@@ -72,7 +61,6 @@ public:
 
 private:
     ArenaVector<TypeNode *> typeAnnotationList_;
-    TupleSizeType size_ {0};
 };
 
 }  // namespace ark::es2panda::ir

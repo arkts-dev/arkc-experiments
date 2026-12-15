@@ -1330,9 +1330,10 @@ TEST_F(GlobalObjectTypeTest, PreparedTypesNeedOnlySemanticValues)
     checker::ObjectType wrapper(types, allocator, util::StringView("Tuple"), util::StringView("prepared.Tuple"),
                                 nullptr, checker::ObjectFlags::NO_OPTS);
     ArenaVector<checker::Type *> elements(allocator->Adapter());
-    elements.push_back(element);
-    checker::TupleType tuple(types, std::move(elements), &wrapper);
-    EXPECT_EQ(tuple.GetTypeAtIndex(0), element);
+    elements.push_back(&functionClass);
+    wrapper.SetTypeArguments(std::move(elements));
+    checker::TupleType tuple(types, &wrapper, false);
+    EXPECT_EQ(tuple.GetTypeAtIndex(0), &functionClass);
     EXPECT_EQ(tuple.GetWrapperType(), &wrapper);
     std::stringstream tupleAssembly;
     tupleAssembly << checker::RuntimeTypeQuery(types).Get(&tuple).name;

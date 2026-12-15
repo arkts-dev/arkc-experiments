@@ -19,7 +19,6 @@ function foo(...^number: FixedArray<int>): int {
 
 
 /* @@? 16:10 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
-/* @@? 16:14 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
 /* @@? 16:17 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 16:18 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
 /* @@? 16:18 Error Syntax error ESY0067: Rest parameter must be the last formal parameter. */

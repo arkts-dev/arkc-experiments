@@ -20,6 +20,7 @@
 #include "libarkbase/utils/hash.h"
 #include "util/ustring.h"
 
+#include <array>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -44,8 +45,6 @@ struct RuntimeArrayConstructor;
 using ComputedAbstracts =
     std::unordered_map<ObjectType *, std::pair<std::vector<MethodType *>, std::unordered_set<ObjectType *>>>;
 using ObjectInstantiationMap = std::unordered_map<ObjectType *, std::unordered_map<std::string, ObjectType *>>;
-template <typename T>
-using TypeInstantiationCacheMap = std::unordered_map<std::string, T *>;
 using GlobalArraySignatureMap = std::unordered_map<RuntimeArrayConstructor const *, Signature const *>;
 using ArrowInterfaceMap = std::unordered_map<ArrowType const *, ObjectType *>;
 
@@ -68,8 +67,7 @@ private:
     friend Type *CreateDifferenceType(Checker *, Type *, Type *);
     friend Type *CreateUnionType(Checker *, Span<Type *const>);
     ObjectInstantiationMap objectInstantiationMap_;
-    TypeInstantiationCacheMap<TupleType> tupleInstantiationCacheMap_;
-    struct UnionKeyHash {
+    struct TypeListHash {
         size_t operator()(std::vector<Type *> const &members) const
         {
             size_t hash = 0;
@@ -79,8 +77,9 @@ private:
             return hash;
         }
     };
-    std::unordered_map<std::vector<Type *>, Type *, UnionKeyHash> unionInstantiationCacheMap_;
-    std::unordered_map<std::vector<Type *>, Type *, UnionKeyHash> intersectionInstantiationCacheMap_;
+    std::unordered_map<std::vector<Type *>, std::array<TupleType *, 2>, TypeListHash> tupleInstantiationCacheMap_;
+    std::unordered_map<std::vector<Type *>, Type *, TypeListHash> unionInstantiationCacheMap_;
+    std::unordered_map<std::vector<Type *>, Type *, TypeListHash> intersectionInstantiationCacheMap_;
     struct DifferenceKeyHash {
         size_t operator()(std::pair<Type *, Type *> const &key) const
         {

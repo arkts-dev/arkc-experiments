@@ -20,18 +20,18 @@
 
 namespace ark::es2panda::checker {
 
-TupleType::TupleType(const GlobalTypeContext &types, ArenaVector<Type *> &&typeList, ObjectType *wrapper, bool readonly)
-    : Type(types, static_cast<TypeFlag>(TypeFlag::TUPLE | (readonly ? TypeFlag::READONLY : TypeFlag::NONE))),
-      typeList_(std::move(typeList)),
-      wrapperType_(wrapper)
+TupleType::TupleType(const GlobalTypeContext &types, ObjectType *wrapper, bool readonly)
+    : Type(types, TypeFlag::TUPLE | (readonly ? TypeFlag::READONLY : TypeFlag::NONE)), wrapperType_(wrapper)
 {
     CheckDomain(wrapper);
-    for (auto *type : typeList_) {
-        CheckDomain(type);
-    }
 }
 
-Type *TupleType::GetTypeAtIndex(const TupleSizeType index) const
+ArenaVector<Type *> const &TupleType::GetTupleTypesList() const noexcept
+{
+    return wrapperType_->TypeArguments();
+}
+
+Type *TupleType::GetTypeAtIndex(size_t index) const
 {
     if (index >= GetTupleSize()) {  // happens when dealing with type errors
         return nullptr;
@@ -39,22 +39,21 @@ Type *TupleType::GetTypeAtIndex(const TupleSizeType index) const
     return GetTupleTypesList().at(index);
 }
 
-// CC-OFFNXT(G.FMT.14-CPP) project code style
 Type *TupleType::Substitute(TypeRelation *relation, const Substitution *substitution)
 {
-    auto *const checker = relation->GetChecker();
-    std::vector<Type *> newTypeList;
-
-    for (auto *const tupleTypeListElement : GetTupleTypesList()) {
-        newTypeList.emplace_back(tupleTypeListElement->Substitute(relation, substitution));
+    std::vector<Type *> elements;
+    elements.reserve(GetTupleSize());
+    bool changed = false;
+    for (auto *element : GetTupleTypesList()) {
+        elements.push_back(element->Substitute(relation, substitution));
+        changed |= elements.back() != element;
     }
-
-    return checker->CreateTupleType(std::move(newTypeList), HasTypeFlag(TypeFlag::READONLY));
+    return changed ? relation->GetChecker()->CreateTupleType(std::move(elements), HasTypeFlag(TypeFlag::READONLY)) : this;
 }
 
 void TupleType::Iterate(const TypeTraverser &func) const
 {
-    for (auto const *const type : typeList_) {
+    for (auto *type : GetTupleTypesList()) {
         func(type);
     }
 }

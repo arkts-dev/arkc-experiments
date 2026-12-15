@@ -306,7 +306,6 @@
   "plugins/ets/runtime/types/ets_string_builder.h": "*",
   "plugins/ets/runtime/types/ets_sync_primitives.h": "*",
   "plugins/ets/runtime/types/ets_taskpool.h": "*",
-  "plugins/ets/runtime/types/ets_tuple.h": "*",
   "plugins/ets/runtime/types/ets_type.h": "*",
   "plugins/ets/runtime/types/ets_type_comptime_traits.h": "*",
   "plugins/ets/runtime/types/ets_typed_arrays.h": "*",

@@ -21,8 +21,6 @@
 namespace ark::es2panda::checker {
 
 class TupleType final : public Type {
-    using TupleSizeType = std::size_t;
-
 public:
     TupleType() = delete;
     ~TupleType() override = default;
@@ -30,34 +28,27 @@ public:
     NO_COPY_SEMANTIC(TupleType);
     NO_MOVE_SEMANTIC(TupleType);
 
-    // Generic wrapper substitution is performed before structural construction.
-    explicit TupleType(const GlobalTypeContext &types, ArenaVector<Type *> &&typeList, ObjectType *wrapper,
-                       bool readonly = false);
+    TupleType(const GlobalTypeContext &types, ObjectType *wrapper, bool readonly);
 
-    [[nodiscard]] TupleSizeType GetTupleSize() const noexcept
+    [[nodiscard]] size_t GetTupleSize() const noexcept
     {
-        return typeList_.size();
+        return GetTupleTypesList().size();
     }
 
-    [[nodiscard]] ArenaVector<Type *> const &GetTupleTypesList() const noexcept
-    {
-        return typeList_;
-    }
+    [[nodiscard]] ArenaVector<Type *> const &GetTupleTypesList() const noexcept;
 
     [[nodiscard]] ObjectType *GetWrapperType() const noexcept
     {
         return wrapperType_;
     }
 
-    [[nodiscard]] Type *GetTypeAtIndex(TupleSizeType index) const;
+    [[nodiscard]] Type *GetTypeAtIndex(size_t index) const;
 
     void Iterate(const TypeTraverser &func) const override;
 
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
-
 private:
-    const ArenaVector<Type *> typeList_;
     ObjectType *const wrapperType_;
 };
 

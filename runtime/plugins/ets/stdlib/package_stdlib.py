@@ -142,7 +142,7 @@ def validate_templates(template_dir: Path, stdlib_dir: Path):
         "Function.ets.j2": stdlib_dir / "std" / "core" / "Function.ets",
         "LambdaCall.ets.j2": stdlib_dir / "arkruntime" / "LambdaCall.ets",
         "DataView.ets.j2": stdlib_dir / "std" / "core" / "DataView.ets",
-        "Tuple.ets.j2": stdlib_dir / "std" / "core" / "Tuple.ets",
+        "Tuple.ets.j2": stdlib_dir / "arkruntime" / "Tuple.ets",
         "typedArray.ets.j2": stdlib_dir / "std" / "core" / "TypedArrays.ets",
         "typedUArray.ets.j2": stdlib_dir / "std" / "core" / "TypedUArrays.ets"
     }

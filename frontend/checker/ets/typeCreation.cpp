@@ -151,16 +151,6 @@ Type *CreateCommonNominalSupertype(Checker *checker, Span<Type *const> sources, 
     return publication.IsComplete() ? result : nullptr;
 }
 
-static size_t FunctionalInterfaceArity(Signature const *signature, size_t arity)
-{
-    auto *rest = signature->RestVar();
-    // A wider spread tuple may be viewed through its accepted prefix. An empty
-    // tuple rest contributes no positions; optional prefix parameters stay optional.
-    return rest != nullptr && rest->TsType()->IsTupleType()
-               ? std::clamp(arity, signature->MinimumParameterCount(), signature->FixedParameterCount())
-               : arity;
-}
-
 static ObjectType *ArrowSignatureToFunctionalInterface(Checker *checker, Signature const *signature, size_t arity)
 {
     auto *rest = signature->RestVar();
@@ -186,14 +176,7 @@ static ObjectType *ArrowSignatureToFunctionalInterface(Checker *checker, Signatu
         return result;
     }
 
-    // A tuple rest is a finite positional shape, independent of how many
-    // syntactic arguments (including spreads) appeared at the source call.
-    if (tupleRest) {
-        arity = FunctionalInterfaceArity(signature, arity);
-    } else {
-        ES2PANDA_ASSERT(arity >= signature->MinArgCount() && arity <= signature->ArgCount());
-    }
-
+    ES2PANDA_ASSERT(arity >= signature->MinimumParameterCount() && arity <= signature->FixedParameterCount());
     auto *funcIface = checker->GlobalBuiltinFunctionType(arity, false);
     if (arity >= checker->GetGlobalTypesHolder()->VariadicFunctionTypeThreshold()) {
         return funcIface;
@@ -223,14 +206,13 @@ ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type)
     }
     return cached
         .emplace(type, ArrowSignatureToFunctionalInterface(checker, type->ArrowSignature(),
-                                                             type->ArrowSignature()->MinArgCount()))
+                                                             type->ArrowSignature()->MinimumParameterCount()))
         .first->second;
 }
 
 ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type, size_t arity)
 {
     checker->Types().CheckType(type);
-    arity = FunctionalInterfaceArity(type->ArrowSignature(), arity);
     if (LIKELY(arity == type->ArrowSignature()->MinimumParameterCount())) {
         return ArrowToFunctionalInterface(checker, type);
     }
@@ -439,7 +421,8 @@ Type *Checker::GetReadonlyCollectionType(Type *type)
         return CreateArrayType(array->ElementType(), array->IsValueArray(), true);
     }
     if (type->IsTupleType()) {
-        return CreateTupleType(Span<Type *const>(type->AsTupleType()->GetTupleTypesList()), true);
+        auto const &elements = type->AsTupleType()->GetTupleTypesList();
+        return CreateTupleType({elements.begin(), elements.end()}, true);
     }
     if (type->IsResizableArrayType()) {
         auto *array = type->AsResizableArrayType();
@@ -458,16 +441,14 @@ Type *Checker::GetReadonlyCollectionType(Type *type)
     return type;
 }
 
-static ObjectType *PrepareTupleWrapper(Checker *checker, ArenaVector<Type *> const &elements)
+static ObjectType *PrepareTupleWrapper(Checker *checker, const std::vector<Type *> &elements)
 {
-    auto typeSize = elements.size();
-    auto *type = checker->GlobalBuiltinTupleType(typeSize);
-
+    auto *type = checker->GetGlobalTypesHolder()->GlobalTupleBuiltinType(elements.size())->AsObjectType();
     auto const &typeArguments = type->TypeArguments();
-    typeSize = typeArguments.size();  // We can have more actual parameters than type arguments!
+    ES2PANDA_ASSERT(typeArguments.size() == elements.size());
 
     Substitution substitution {};
-    for (std::size_t i = 0U; i < typeSize; ++i) {
+    for (std::size_t i = 0U; i < elements.size(); ++i) {
         ES2PANDA_ASSERT(typeArguments[i]->IsTypeParameter());
         substitution.emplace(typeArguments[i]->AsTypeParameter(), elements[i]);
     }
@@ -475,26 +456,25 @@ static ObjectType *PrepareTupleWrapper(Checker *checker, ArenaVector<Type *> con
     return type->Substitute(checker->Relation(), &substitution);
 }
 
-TupleType *Checker::CreateTupleType(Span<Type *const> elements, bool readonly)
+Type *Checker::CreateTupleType(std::vector<Type *> elements, bool readonly, const lexer::SourcePosition &pos)
 {
-    std::stringstream ss;
-    ss << "tup" << (readonly ? "-ro" : "");
-    for (auto t : elements) {
-        ss << ":" << t;
+    if (elements.size() > GlobalTypesHolder::MAX_TUPLE_SIZE) {
+        LogError(diagnostic::TUPLE_TOO_LARGE, {GlobalTypesHolder::MAX_TUPLE_SIZE}, pos);
+        return GlobalTypeError();
     }
-    auto hash = ss.str();
+    return CreateTupleType(std::move(elements), readonly);
+}
 
+TupleType *Checker::CreateTupleType(std::vector<Type *> elements, bool readonly)
+{
     auto &cache = Queries().tupleInstantiationCacheMap_;
-    if (auto it = cache.find(hash); it != cache.end()) {
-        return it->second->AsTupleType();
+    if (auto it = cache.find(elements); it != cache.end() && it->second[readonly] != nullptr) {
+        return it->second[readonly];
     }
 
-    ArenaVector<Type *> copiedTypes(Allocator()->Adapter());
-    copiedTypes.assign(elements.begin(), elements.end());
-
-    auto *wrapper = PrepareTupleWrapper(this, copiedTypes);
-    auto type = Allocator()->New<TupleType>(Types(), std::move(copiedTypes), wrapper, readonly);
-    cache.insert({hash, type});
+    auto *wrapper = PrepareTupleWrapper(this, elements);
+    auto *type = Allocator()->New<TupleType>(Types(), wrapper, readonly);
+    cache[std::move(elements)][readonly] = type;
     return type;
 }
 

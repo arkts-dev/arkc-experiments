@@ -17,8 +17,9 @@ class Labels extends Array<string> implements Function {
     unsafeCall(...args: FixedArray<Any>): Any { return args.length; }
 }
 
-class Pair extends Tuple2<string, string> implements Function {
-    constructor() { super("a", "b"); }
+class Pair implements Tuple, Function {
+    readonly length: int = 2;
+    unsafeGet(index: int): Any { return index === 0 ? "a" : "b"; }
     unsafeCall(...args: FixedArray<Any>): Any { return args.length; }
 }
 
@@ -27,7 +28,7 @@ function fromArray(xs: Array<string>): Function | undefined {
     return undefined;
 }
 
-function fromPair(xs: [string, string]): Function | undefined {
+function fromPair(xs: Tuple): Function | undefined {
     const callable = "function" === typeof xs;
     if (callable) { return xs; }
     return undefined;
@@ -39,5 +40,5 @@ function main() {
     arktest.assertTrue(fromArray(labels) === labels);
     arktest.assertTrue(fromPair(pair) === pair);
     arktest.assertTrue(fromArray(["a"]) === undefined);
-    arktest.assertTrue(fromPair(["a", "b"]) === undefined);
+    arktest.assertTrue(fromPair(["a", "b"] as [string, string]) === undefined);
 }

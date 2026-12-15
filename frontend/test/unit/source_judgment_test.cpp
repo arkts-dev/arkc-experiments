@@ -52,6 +52,7 @@ namespace ark::es2panda {
 TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
 {
     InitializeChecker("source_judgment_laws.ets", R"(
+        import { Tuple1, Tuple2 } from "arkruntime";
         class Base {}
         class Derived extends Base {}
         class Invariant<T> {}
@@ -202,6 +203,14 @@ TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
     auto *relation = checker->Relation();
     EXPECT_TRUE(
         relation->IsIdenticalTo(FindTypeAlias(checker, "UnionArgument"), FindTypeAlias(checker, "InvariantBase")));
+    for (auto *one : {FindTypeAlias(checker, "One"), FindTypeAlias(checker, "OneCarrier")}) {
+        for (auto *two : {FindTypeAlias(checker, "Two"), FindTypeAlias(checker, "TwoCarrier")}) {
+            EXPECT_FALSE(relation->IsSubtypeOf(two, one));
+            EXPECT_FALSE(relation->IsSubtypeOf(one, two));
+            EXPECT_FALSE(relation->IsAssignableTo(two, one));
+            EXPECT_FALSE(relation->IsSubtypeOf(two, checker->GetReadonlyCollectionType(FindTypeAlias(checker, "One"))));
+        }
+    }
     EXPECT_TRUE(relation->IsSubtypeOf(FindTypeAlias(checker, "RestPair"), FindTypeAlias(checker, "SplitPair")));
     EXPECT_TRUE(relation->IsSubtypeOf(FindTypeAlias(checker, "RestCallback"), FindTypeAlias(checker, "RestDerived")));
     EXPECT_FALSE(relation->IsSubtypeOf(FindTypeAlias(checker, "RestPair"), FindTypeAlias(checker, "FixedPair")));

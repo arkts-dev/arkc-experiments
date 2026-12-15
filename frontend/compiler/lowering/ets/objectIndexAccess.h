@@ -24,8 +24,7 @@ class Parser;
 
 namespace ark::es2panda::compiler {
 
-ir::Expression *CreateTupleRead(public_lib::Context *ctx, ir::Expression *receiver, size_t index,
-                                checker::Type *element);
+ir::Expression *CreateTupleAccess(public_lib::Context *ctx, ir::Expression *receiver, size_t index);
 
 class ObjectIndexLowering final : public PhaseForProgramsToBeEmitted {
 public:

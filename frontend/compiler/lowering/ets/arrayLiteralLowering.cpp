@@ -15,11 +15,8 @@
 
 #include "arrayLiteralLowering.h"
 #include "checker/checker.h"
-#include "checker/typePrinter.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/resizableArrayType.h"
-#include "checker/types/ets/tupleType.h"
-#include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNodeHelpers.h"
@@ -85,71 +82,6 @@ ArenaVector<ir::Statement *> ArrayLiteralLowering::GenerateDefaultCallToConstruc
     return parser_->CreateFormattedStatements(ss.str(), newStmts);
 }
 
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
-ir::AstNode *ArrayLiteralLowering::TryTransformTupleConstructor(ir::ArrayExpression *literalArray,
-                                                                checker::TupleType *tupleType)
-{
-    std::size_t maxTupleTypes = checker_->GetGlobalTypesHolder()->VariadicTupleTypeThreshold();
-    if (tupleType->GetTupleSize() <= maxTupleTypes) {
-        tupleType->GetWrapperType()->ConstructSignatures(checker_);  // Required to instantiate properties of underlying type
-        return literalArray;
-    }
-
-    // We need to generate special object creation for 'TupleN<...>' class.
-    ES2PANDA_ASSERT_POS(literalArray->Elements().size() > maxTupleTypes, literalArray->Start());
-    auto const &typeList = tupleType->GetTupleTypesList();
-    std::size_t extraParamsNumber = literalArray->Elements().size() - maxTupleTypes;
-
-    std::vector<ir::AstNode *> nodes {};
-    auto *extraParams = Gensym(Context());
-    auto *helperArray = Gensym(Context());
-    auto *parent = literalArray->Parent();
-    auto const range = literalArray->Range();
-
-    std::string code = "let @@I1 : FixedArray<Any> = @@E2; ";
-    nodes.emplace_back(helperArray);
-    nodes.emplace_back(literalArray);
-    literalArray->SetTsType(nullptr);
-
-    code += "let @@I3 : Array<Any> = @@E4;";
-    nodes.emplace_back(extraParams);
-    nodes.emplace_back(CreateUninitializedResizableArray(
-        Context(), parser_->CreateFormattedExpression(std::to_string(extraParamsNumber)),
-        checker_->CreateResizableArrayType(checker_->GlobalAnyType())));
-
-    code += "for (let i = 0; i < " + std::to_string(extraParamsNumber) + "; i = i + 1) { @@I5[i] = @@I6[i+" +
-            std::to_string(maxTupleTypes) + "]} ";
-    nodes.emplace_back(extraParams->Clone(Allocator(), nullptr));
-    nodes.emplace_back(helperArray->Clone(Allocator(), nullptr));
-
-    --maxTupleTypes;
-    code += "new TupleN<";
-    for (std::size_t i = 0U; i < maxTupleTypes; ++i) {
-        code += checker::TypePrinter::ToString(typeList[i]) + ", ";
-    }
-    code += checker::TypePrinter::ToString(typeList[maxTupleTypes]) + ">(";
-    std::size_t j = 7U;
-    for (std::size_t i = 0U; i < maxTupleTypes; ++i, j += 2U) {
-        code += "@@I" + std::to_string(j) + '[' + std::to_string(i) + "] as @@T" + std::to_string(j + 1U) + ", ";
-        nodes.emplace_back(helperArray->Clone(Allocator(), nullptr));
-        nodes.emplace_back(checker_->AllocNode<ir::OpaqueTypeNode>(typeList[i], Allocator()));
-    }
-    code += "@@I" + std::to_string(j) + '[' + std::to_string(maxTupleTypes) + "] as @@T" + std::to_string(j + 1U) +
-            ", @@I" + std::to_string(j + 2U) + ");";
-    nodes.emplace_back(helperArray->Clone(Allocator(), nullptr));
-    nodes.emplace_back(checker_->AllocNode<ir::OpaqueTypeNode>(typeList[maxTupleTypes], Allocator()));
-    nodes.emplace_back(extraParams->Clone(Allocator(), nullptr));
-
-    auto *loweringResult = parser_->CreateFormattedExpression(code, nodes);
-    loweringResult->SetParent(parent);
-    SetSourceRangesRecursively(loweringResult, range);
-
-    auto *scope = NearestScope(parent);
-    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, scope);
-    CheckLoweredNode(varbinder_, checker_, loweringResult);
-    return loweringResult;
-}
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayExpression *literalArray)
 {
     if (ir::IsInAnnotation(literalArray)) {
@@ -157,10 +89,6 @@ ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayE
     }
 
     auto literalArrayType = literalArray->TsType() != nullptr ? literalArray->TsType() : literalArray->PreferredType();
-    if (literalArrayType->IsTupleType()) {
-        return TryTransformTupleConstructor(literalArray, literalArrayType->AsTupleType());
-    }
-
     if (!literalArrayType->IsResizableArrayType()) {
         return literalArray;
     }

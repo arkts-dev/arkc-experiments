@@ -256,8 +256,6 @@ public:
     ObjectType *GlobalBuiltinLambdaType(size_t nargs, bool hasRest) const;
     size_t GlobalBuiltinFunctionTypeVariadicThreshold() const;
 
-    [[nodiscard]] ObjectType *GlobalBuiltinTupleType(size_t nargs) const;
-
     Type *GlobalTypeError() const;
     [[nodiscard]] Type *InvalidateType(ir::Typed<ir::AstNode> *node);
     [[nodiscard]] Type *TypeError(ir::Typed<ir::AstNode> *node, const diagnostic::DiagnosticKind &diagKind,
@@ -266,7 +264,6 @@ public:
                                   const util::DiagnosticMessageParams &list, const lexer::SourcePosition &at);
 
     void InitializeBuiltins(varbinder::Binder *varbinder);
-    void InitializeBuiltin(varbinder::Variable *var, const util::StringView &name);
     bool StartChecker([[maybe_unused]] varbinder::Binder *varbinder, const util::Options &options);
     Type *GetTypeOfVariable([[maybe_unused]] varbinder::Variable *var);
     Type *GuaranteedTypeForUncheckedCast(Type *base, Type *substituted);
@@ -303,13 +300,8 @@ public:
     ResizableArrayType *CreateResizableArrayType(Type *element);
     ArrayType *CreateArrayType(Type *elementType, bool isValueArray = false, bool readonly = false);
 
-    TupleType *CreateTupleType(Span<Type *const> elements, bool readonly);
-    TupleType *CreateTupleType(std::vector<Type *> &&elements, bool readonly)
-    {
-        return CreateTupleType(Span<Type *const>(elements), readonly);
-    }
-
-    TupleType *CreateTupleType(const ArenaVector<Type *> &typeList);
+    TupleType *CreateTupleType(std::vector<Type *> elements, bool readonly);
+    Type *CreateTupleType(std::vector<Type *> elements, bool readonly, const lexer::SourcePosition &pos);
     TypeAliasType *CreateTypeAliasType(util::StringView name, const ir::AstNode *declNode, bool isRecursive = false);
     ArrowType *CreateArrowType(Signature const *signature);
     ExtensionFuncHelperType *CreateExtensionFuncHelperType(MethodType *classMethodType,

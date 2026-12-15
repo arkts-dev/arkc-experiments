@@ -182,4 +182,4 @@ const char *T3 = "X{A{X{C{app.I1}C{app.I2}}}C{std.core.Array}C{app.I1}C{app.I2}}
 * Some types are erased according to `15.11 Type Erasure` language specification chapter
 * In runtime `null` is represented as the single instance of `std.core.Null` class, hence `null` type in signatures is represented as `C{std.core.Null}`
 * When being used as standalone type annotation, `undefined` is represented as root of type system (_Any_ type)
-* Tuples are represented as generic classes depending on number of their corresponding types, see [Tuple.ets](../../../stdlib/std/core/Tuple.ets)
+* Tuples are represented as generic classes depending on number of their corresponding types, see [Tuple.ets](../../../stdlib/arkruntime/Tuple.ets)

@@ -153,7 +153,8 @@ static void AdjustArrayElements(public_lib::Context *ctx, ir::ArrayExpression *a
     auto &elements = array->Elements();
     if (type->IsTupleType()) {
         auto const *tuple = type->AsTupleType();
-        for (size_t i = 0; i < std::min(elements.size(), tuple->GetTupleSize()); ++i) {
+        ES2PANDA_ASSERT(elements.size() == tuple->GetTupleSize());
+        for (size_t i = 0; i < elements.size(); ++i) {
             elements[i] = AdjustAssignedValue(ctx, elements[i], tuple->GetTypeAtIndex(i));
         }
     } else if (util::Helpers::IsArrayType(type)) {

@@ -38,6 +38,43 @@ TEST_F(TupleValueGetNumberOfItemTest, getLengthOfValidTuple)
     ASSERT_EQ(length, 8U);
 }
 
+TEST_F(TupleValueGetNumberOfItemTest, numberedClasses)
+{
+    ani_size length;
+    auto one = GetTupleWithCheck("tuplevalue_getnumberofitem_test", "single");
+    ASSERT_EQ(env_->TupleValue_GetNumberOfItems(one, &length), ANI_OK);
+    ASSERT_EQ(length, 1U);
+    auto ten = GetTupleWithCheck("tuplevalue_getnumberofitem_test", "ten");
+    ASSERT_EQ(env_->TupleValue_GetNumberOfItems(ten, &length), ANI_OK);
+    ASSERT_EQ(length, 10U);
+
+    auto custom = GetTupleWithCheck("tuplevalue_getnumberofitem_test", "customTuple");
+    ASSERT_EQ(env_->TupleValue_GetNumberOfItems(custom, &length), ANI_INVALID_TYPE);
+    ani_int value;
+    ASSERT_EQ(env_->TupleValue_GetItem_Int(custom, 0, &value), ANI_INVALID_TYPE);
+    ASSERT_EQ(env_->TupleValue_SetItem_Int(custom, 0, 1), ANI_INVALID_TYPE);
+}
+
+TEST_F(TupleValueGetNumberOfItemTest, maximumTuple)
+{
+    auto tuple = GetTupleWithCheck("tuplevalue_getnumberofitem_test", "getMaximumTuple");
+    ani_size length;
+    ASSERT_EQ(env_->TupleValue_GetNumberOfItems(tuple, &length), ANI_OK);
+    ASSERT_EQ(length, 15U);
+    ani_int value;
+    for (ani_size i = 0; i < length; ++i) {
+        ASSERT_EQ(env_->TupleValue_GetItem_Int(tuple, i, &value), ANI_OK);
+        ASSERT_EQ(value, static_cast<ani_int>(i));
+        ASSERT_EQ(env_->TupleValue_SetItem_Int(tuple, i, -value), ANI_OK);
+    }
+    for (ani_size i = 0; i < length; ++i) {
+        ASSERT_EQ(env_->TupleValue_GetItem_Int(tuple, i, &value), ANI_OK);
+        ASSERT_EQ(value, -static_cast<ani_int>(i));
+    }
+    ASSERT_EQ(env_->TupleValue_GetItem_Int(tuple, length, &value), ANI_OUT_OF_RANGE);
+    ASSERT_EQ(env_->TupleValue_SetItem_Int(tuple, length, 0), ANI_OUT_OF_RANGE);
+}
+
 TEST_F(TupleValueGetNumberOfItemTest, identicalTuple)
 {
     auto tuple = GetTupleWithCheck("tuplevalue_getnumberofitem_test", "getCharTuple");

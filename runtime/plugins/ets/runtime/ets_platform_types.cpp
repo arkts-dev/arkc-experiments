@@ -186,9 +186,22 @@ EtsPlatformTypes::EtsPlatformTypes([[maybe_unused]] EtsExecutionContext *executi
         updateOffset(&coreFunctionRs[i]);
     }
 
+    for (size_t i = 0; i < tuples.size(); ++i) {
+        PandaString descr = "Larkruntime/Tuple" + PandaString(std::to_string(i)) + ";";
+        PreloadType(classLinker, &tuples[i], descr);
+        updateOffset(&tuples[i]);
+    }
+
     if (LIKELY(Runtime::GetOptions().IsUseStringCaches())) {
         CreateAndInitializeCaches();
     }
+}
+
+bool EtsPlatformTypes::IsTupleClass(EtsClass *klass) const
+{
+    // A user implementation of Tuple need not have the numbered fields used by ANI.
+    auto size = klass->GetInstanceFieldsNumber();
+    return size < tuples.size() && tuples[size] == klass;
 }
 
 void EtsPlatformTypes::InitializeClasses(EtsExecutionContext *executionCtx)

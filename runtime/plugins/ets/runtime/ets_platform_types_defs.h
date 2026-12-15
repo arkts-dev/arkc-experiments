@@ -45,7 +45,6 @@
     TP("Lstd/core/Function;", coreFunction)                                                                           \
     IM("Lstd/core/Function;", "unsafeCall", "[LY;:LY;", coreFunctionUnsafeCall)                                       \
     TP("Lstd/core/Tuple;", coreTuple)                                                                                 \
-    TP("Lstd/core/TupleN;", coreTupleN)                                                                               \
     TP("Lstd/core/BaseEnum;", coreBaseEnum)                                                                           \
     /* Builtin language annotations */                                                                                \
     AN("Larkruntime/annotation/InternalAPI;", arkruntimeAnnotationInternalAPI)                                       \

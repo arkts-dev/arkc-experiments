@@ -23,3 +23,10 @@ export class MyClass2 {
 let a = new MyClass2()
 let b: int = (new MyClass()).foo()
 let c: string = (new MyClass()).foo("value")
+
+let service = new MyClass();
+let first: int = service.read([1]);
+let second: string = service.read([2, "text"]);
+let pair: [int, int] = service.collect(3, 4);
+let length: int = service.empty();
+let defaultValue: int = service.optional();

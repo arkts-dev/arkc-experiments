@@ -24,7 +24,6 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
 #include "es2panda.h"
-#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/property.h"
@@ -39,33 +38,12 @@
 #include "util/helpers.h"
 #include "varbinder/binder.h"
 
+#include <array>
 #include <utility>
 
 namespace ark::es2panda::checker {
 
 static void CheckWarnings(Checker *checker, parser::Program *program, const util::Options &options);
-
-static util::StringView InitBuiltin(Checker *checker, std::string_view signature)
-{
-    const auto &varMap = checker->Binder()->TopScope()->Bindings();
-    const auto iterator = varMap.find(signature);
-    ES2PANDA_ASSERT(iterator != varMap.end());
-    auto *var = iterator->second;
-    Type *type {nullptr};
-    if (var->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE)) {
-        if (var->Declaration()->Node()->IsClassDefinition()) {
-            type = checker->BuildBasicClassProperties(var->Declaration()->Node()->AsClassDefinition());
-        } else {
-            ES2PANDA_ASSERT(var->Declaration()->Node()->IsTSInterfaceDeclaration());
-            type = checker->BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
-        }
-        auto *decl = var->Declaration()->Node();
-        auto builtinName = decl->IsClassDefinition() ? decl->AsClassDefinition()->InternalName()
-                                                     : decl->AsTSInterfaceDeclaration()->InternalName();
-        checker->GetGlobalTypesHolder()->InitializeBuiltin(builtinName, type);
-    }
-    return iterator->first;
-}
 
 void Checker::CheckObjectLiteralKeys(const ArenaVector<ir::Expression *> &properties)
 {
@@ -100,165 +78,56 @@ void Checker::CheckObjectLiteralKeys(const ArenaVector<ir::Expression *> &proper
     }
 }
 
-// clang-format off
-// NOLINTNEXTLINE(modernize-avoid-c-arrays)
-static constexpr std::string_view BUILTINS_TO_INIT[] = {
-    // Object is initialized separately before this sequence.
-    compiler::Signatures::BUILTIN_STRING_CLASS,
-    compiler::Signatures::BUILTIN_BIGINT_CLASS,
-    compiler::Signatures::BUILTIN_ERROR_CLASS,
-    compiler::Signatures::BUILTIN_PROMISE_CLASS,
-    compiler::Signatures::BUILTIN_BOOLEAN_CLASS,
-    compiler::Signatures::BUILTIN_BYTE_CLASS,
-    compiler::Signatures::BUILTIN_CHAR_CLASS,
-    compiler::Signatures::BUILTIN_SHORT_CLASS,
-    compiler::Signatures::BUILTIN_INT_CLASS,
-    compiler::Signatures::BUILTIN_LONG_CLASS,
-    compiler::Signatures::BUILTIN_FLOAT_CLASS,
-    compiler::Signatures::BUILTIN_DOUBLE_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION0_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION1_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION2_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION3_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION4_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION5_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION6_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION7_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION8_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION9_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION10_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION11_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION12_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION13_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION14_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION15_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTION16_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA0_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA1_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA2_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA3_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA4_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA5_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA6_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA7_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA8_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA9_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA10_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA11_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA12_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA13_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA14_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA15_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDA16_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR0_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR1_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR2_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR3_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR4_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR5_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR6_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR7_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR8_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR9_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR10_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR11_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR12_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR13_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR14_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR15_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONR16_CLASS,
-    compiler::Signatures::BUILTIN_FUNCTIONN_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR0_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR1_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR2_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR3_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR4_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR5_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR6_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR7_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR8_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR9_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR10_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR11_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR12_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR13_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR14_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR15_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAR16_CLASS,
-    compiler::Signatures::BUILTIN_LAMBDAN_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE0_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE1_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE2_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE3_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE4_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE5_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE6_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE7_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE8_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE9_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE10_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE11_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE12_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE13_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE14_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE15_CLASS,
-    compiler::Signatures::BUILTIN_TUPLE16_CLASS,
-    compiler::Signatures::BUILTIN_TUPLEN_CLASS,
-};
-// clang-format on
-
 void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
 {
     if (BuiltinsInitialized()) {
         return;
     }
 
-    const auto varMap = varbinder->TopScope()->Bindings();
-    if (varMap.find(compiler::Signatures::BUILTIN_OBJECT_CLASS) == varMap.end()) {
+    // Imported names are local aliases. Collect the declarations by their
+    // qualified identities before resolving any supertypes.
+    auto *globals = GetGlobalTypesHolder();
+    std::array<ir::AstNode *, static_cast<size_t>(GlobalTypeId::COUNT)> declarations {};
+    for (const auto &[name, var] : varbinder->TopScope()->Bindings()) {
+        if (!var->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE)) {
+            continue;
+        }
+        auto *decl = var->Declaration()->Node();
+        auto internalName = decl->IsClassDefinition() ? decl->AsClassDefinition()->InternalName()
+                                                      : decl->AsTSInterfaceDeclaration()->InternalName();
+        if (auto id = globals->NameToId(internalName)) {
+            declarations[static_cast<size_t>(*id)] = decl;
+        }
+    }
+    if (declarations[static_cast<size_t>(GlobalTypeId::OBJECT_BUILTIN)] == nullptr) {
         return;
     }
 
-    auto const objectName = InitBuiltin(this, compiler::Signatures::BUILTIN_OBJECT_CLASS);
-
-    for (auto sig : BUILTINS_TO_INIT) {
-        InitBuiltin(this, sig);
-    }
-
-    for (const auto &[name, var] : varMap) {
-        if (name == objectName) {
-            continue;
+    auto initialize = [&](GlobalTypeId id) {
+        auto *decl = std::exchange(declarations[static_cast<size_t>(id)], nullptr);
+        if (decl == nullptr) {
+            return;
         }
-
-        if (var->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE)) {
-            auto *decl = var->Declaration()->Node();
-            // The holder is keyed by declared identity, not the local import alias.
-            auto builtinName = decl->IsClassDefinition() ? decl->AsClassDefinition()->InternalName()
-                                                         : decl->AsTSInterfaceDeclaration()->InternalName();
-            auto *globals = GetGlobalTypesHolder();
-            if (!globals->NameToId(builtinName).has_value()) {
-                continue;
-            }
-            if (var->TsType() == nullptr) {
-                InitializeBuiltin(var, builtinName);
-            } else {
-                globals->InitializeBuiltin(builtinName, var->TsType());
-            }
-        }
+        auto *type = decl->IsClassDefinition() ? BuildBasicClassProperties(decl->AsClassDefinition())
+                                               : BuildBasicInterfaceProperties(decl->AsTSInterfaceDeclaration());
+        globals->SetIfAbsent(id, type);
+    };
+    // Generic constraints (including Record keys) can reference any boxed primitive.
+    for (auto id : {GlobalTypeId::OBJECT_BUILTIN, GlobalTypeId::STRING_BUILTIN, GlobalTypeId::BIG_INT_BUILTIN,
+                    GlobalTypeId::BOOLEAN_BUILTIN, GlobalTypeId::BYTE_BUILTIN, GlobalTypeId::CHAR_BUILTIN,
+                    GlobalTypeId::SHORT_BUILTIN, GlobalTypeId::INT_BUILTIN, GlobalTypeId::LONG_BUILTIN,
+                    GlobalTypeId::FLOAT_BUILTIN, GlobalTypeId::DOUBLE_BUILTIN}) {
+        initialize(id);
     }
-
+    // Resolving ReadonlyMap<K, V> already constructs [K, V] for its Iterable
+    // supertype. Tuple parameters must be bound before collection headers.
+    for (size_t i = 0; i <= GlobalTypesHolder::MAX_TUPLE_SIZE; ++i) {
+        initialize(static_cast<GlobalTypeId>(static_cast<size_t>(GlobalTypeId::TUPLE0_CLASS) + i));
+    }
+    for (size_t i = 0; i < declarations.size(); ++i) {
+        initialize(static_cast<GlobalTypeId>(i));
+    }
     root_.builtinsInitialized_ = true;
-}
-
-void Checker::InitializeBuiltin(varbinder::Variable *var, const util::StringView &name)
-{
-    Type *type {nullptr};
-    if (var->Declaration()->Node()->IsClassDefinition()) {
-        type = BuildBasicClassProperties(var->Declaration()->Node()->AsClassDefinition());
-    } else {
-        ES2PANDA_ASSERT(var->Declaration()->Node()->IsTSInterfaceDeclaration());
-        type = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
-    }
-    GetGlobalTypesHolder()->InitializeBuiltin(name, type);
 }
 
 bool Checker::StartChecker(varbinder::Binder *varbinder, const util::Options &options)
@@ -563,11 +432,6 @@ ObjectType *Checker::GlobalBuiltinFunctionType(size_t nargs, bool hasRest) const
 ObjectType *Checker::GlobalBuiltinLambdaType(size_t nargs, bool hasRest) const
 {
     return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalLambdaBuiltinType, nargs, hasRest);
-}
-
-ObjectType *Checker::GlobalBuiltinTupleType(size_t const nargs) const
-{
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalTupleBuiltinType, nargs);
 }
 
 size_t Checker::GlobalBuiltinFunctionTypeVariadicThreshold() const

@@ -25,6 +25,5 @@ export class AbstractDaoSession{
 
 /* @@? 1:4 Error Semantic error ESE0070: 'ValueType' type does not exist. */
 /* @@? 1:4 Error Semantic error ESE0371: Cannot find type 'dataRdb'. */
-/* @@? 19:62 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
 /* @@? 21:17 Error Semantic error ESE0371: Cannot find type 'AbstractDao'. */
 /* @@? 21:17 Error Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic. */

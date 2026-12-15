@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Tuple1, Tuple2, Tuple3, Tuple15 } from "arkruntime";
+
 function main() {
 
   let t0: []  = [];
@@ -26,15 +28,10 @@ function main() {
   let t31: Tuple3<String, Int, Double> = new Tuple3<String, Int, Double>("3", 2, 1.1);
   let t32: [String, Int, Double] = ["3-2", 32, 3.2] as [String, Int, Double];
 
-  let t16: [String, Int, number, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double] =
-    ['one', 2, 3.3, 4.0, 'five', 6, "7", 8.0, 'nine', 10, "11", 12.0, 'thirteen', 14, "15", 16.0];
-
-  let tn20 = new TupleN<String, Int, number, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double>(
-    'one', 2, 3.3, 4.0, 'five', 6, "7", 8.0, 'nine', 10, "11", 12.0, 'thirteen', 14, "15", 16.0,
-    ['seventeen', 18, "19", 20.0]);
-
-  let tn21 = ['one-2', 22, 3.2, 4.2, 'five-2', 62, "72", 8.2, 'nine-2', 102, "112", 12.2, 'thirteen-2', 142, "152", 16.2, 'seventeen-2', 182, "192", 20.2, " + 2!"] as
-             [String, Int, number, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String];
+  let literal: [String, Int, number, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String] =
+    ["one", 2, 3.3, 4.0, "five", 6, "7", 8.0, "nine", 10, "11", 12.0, "thirteen", 14, "15"];
+  let instance = new Tuple15<String, Int, number, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String>(
+    "one", 2, 3.3, 4.0, "five", 6, "7", 8.0, "nine", 10, "11", 12.0, "thirteen", 14, "15");
 
   arktest.assertEQ(" : length = 0", t0 + " : length = " + t0.length);
   arktest.assertEQ("test-1 : length = 1", t11 + " : length = " + t11.length);
@@ -43,7 +40,7 @@ function main() {
   arktest.assertEQ("new test-2,777 : length = 2", t22 + " : length = " + t22.length);
   arktest.assertEQ("3,2,1.1 : length = 3", t31 + " : length = " + t31.length);
   arktest.assertEQ("3-2,32,3.2 : length = 3", t32 + " : length = " + t32.length);
-  arktest.assertEQ("one,2,3.3,4,five,6,7,8,nine,10,11,12,thirteen,14,15,16 : length = 16", t16 + " : length = " + t16.length);
-  arktest.assertEQ("one,2,3.3,4,five,6,7,8,nine,10,11,12,thirteen,14,15,16,seventeen,18,19,20 : length = 20", tn20 + " : length = " + tn20.length);
-  arktest.assertEQ("one-2,22,3.2,4.2,five-2,62,72,8.2,nine-2,102,112,12.2,thirteen-2,142,152,16.2,seventeen-2,182,192,20.2, + 2! : length = 21", tn21 + " : length = " + tn21.length);
+  const expected = "one,2,3.3,4,five,6,7,8,nine,10,11,12,thirteen,14,15 : length = 15";
+  arktest.assertEQ(expected, literal + " : length = " + literal.length);
+  arktest.assertEQ(expected, instance + " : length = " + instance.length);
 }

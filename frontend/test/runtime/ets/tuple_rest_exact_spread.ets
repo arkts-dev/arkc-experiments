@@ -14,35 +14,43 @@
  */
 
 type Pair = [int, int];
-type Triple = [int, int, int];
 let order: int = 0;
 function pair(...values: Pair): int {
     let result = values[1];
     values[0] = 99;
     return result;
 }
-function applyPair(value: (...values: Pair) => int, values: Triple): int { return value(...values); }
+class Holder {
+    readonly pair: Pair;
+    constructor(...values: Pair) { this.pair = values; }
+}
+function applyPair(value: (...values: Pair) => int, values: Pair): int { return value(...values); }
 function empty(...values: []): int { return 42; }
-function applyEmpty(value: (...values: []) => int, values: Triple): int { return value(...values); }
+function applyEmpty(value: (...values: []) => int, values: []): int { return value(...values); }
 function optional(head?: int, ...values: []): int { return head === undefined ? 42 : head; }
-function applyOptional(value: (head?: int, ...values: []) => int, values: Triple): int {
+function applyOptional(value: (head?: int, ...values: []) => int, values: []): int {
     return value(undefined, ...values);
 }
 function select(value: (...values: Pair) => int): (...values: Pair) => int {
     order = order * 10 + 1;
     return value;
 }
-function argumentsTuple(): Triple {
+function argumentsTuple(): Pair {
     order = order * 10 + 2;
-    return [1, 2, 3];
+    return [1, 2];
 }
 function applyWithEffects(value: (...values: Pair) => int): int { return select(value)(...argumentsTuple()); }
 function main(): void {
-    let values: Triple = [1, 2, 3];
+    let values: Pair = [1, 2];
+    arktest.assertEQ(pair(...values), 2);
+    arktest.assertEQ(values[0], 1);
+    const holder = new Holder(...values);
+    holder.pair[0] = 77;
+    arktest.assertEQ(values[0], 1);
     arktest.assertEQ(applyPair(pair, values), 2);
     arktest.assertEQ(values[0], 1);
-    arktest.assertEQ(applyEmpty(empty, values), 42);
-    arktest.assertEQ(applyOptional(optional, values), 42);
+    arktest.assertEQ(applyEmpty(empty, []), 42);
+    arktest.assertEQ(applyOptional(optional, []), 42);
     arktest.assertEQ(applyWithEffects(pair), 2);
     arktest.assertEQ(order, 12);
 }

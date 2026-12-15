@@ -17,8 +17,12 @@
 #define ES2PANDA_COMPILER_LOWERING_SPREAD_LOWERING_H
 
 #include "compiler/lowering/phase.h"
+#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
+
+ir::BlockExpression *CreateSpreadLiteral(public_lib::Context *ctx, const ArenaVector<ir::Expression *> &elements,
+                                          checker::Type *type, CheckedInitializers &initializers);
 
 class SpreadConstructionPhase final : public PhaseForProgramsToBeEmitted {
 public:

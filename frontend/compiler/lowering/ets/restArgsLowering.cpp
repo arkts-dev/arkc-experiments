@@ -16,10 +16,9 @@
 #include "checker/checker.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/tupleType.h"
-#include "compiler/lowering/ets/iterableSpreadLowering.h"
+#include "compiler/lowering/ets/spreadLowering.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expression.h"
@@ -32,7 +31,6 @@
 #include "ir/statement.h"
 #include "ir/ts/tsAsExpression.h"
 #include "restArgsLowering.h"
-#include "util/helpers.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -104,7 +102,7 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
         // when the arrow body declares a primitive rest array.
         auto *arrayType = isArrowType ? checker->CreateArrayType(checker->GetElementTypeOfArray(restParamType))
                                       : restParamType;
-        auto *blockExpression = CreateSpreadArray(context, copiedArguments, arrayType, initializers);
+        auto *blockExpression = CreateSpreadLiteral(context, copiedArguments, arrayType, initializers);
         const lexer::SourceRange range = {copiedArguments.front()->Start(), copiedArguments.back()->End()};
         blockExpression->SetParent(arguments.back()->Parent());
         blockExpression->SetRange(range);
@@ -165,7 +163,7 @@ static ir::NewClassInstanceExpression *RebuildNewClassInstanceExpression(public_
                                                                          ir::NewClassInstanceExpression *originalCall,
                                                                          checker::Signature const *signature,
                                                                          ir::Expression *restArgsArray,
-                                                                         const CheckedInitializers &initializers = {})
+                                                                         const CheckedInitializers &initializers)
 {
     auto *allocator = context->allocator;
     auto newArgs = BuildRestCallArguments(context, signature, originalCall->GetArguments(), restArgsArray);
@@ -183,49 +181,45 @@ static ir::NewClassInstanceExpression *RebuildNewClassInstanceExpression(public_
     return newCall;
 }
 
-static bool IsDelegatingConstructorCall(ir::NewClassInstanceExpression *expr)
-{
-    return expr->GetTypeRef()->IsThisExpression() || expr->GetTypeRef()->IsSuperExpression();
-}
-
-// Direct tuple-rest calls must pass a tuple object to the declaration. Arrow
-// calls use the separate FunctionR invocation ABI and are handled by lambda
-// lowering. Pack source arguments through a normal checked tuple expression;
-// merely selecting a tuple-rest signature leaves scalar arguments in tuple slots.
+// A declaration receives a fresh tuple. Calls through arrows pass the elements positionally.
 static ir::SpreadElement *PackTupleRestArguments(public_lib::Context *context,
                                                checker::Signature const *signature,
-                                               const ArenaVector<ir::Expression *> &arguments)
+                                               const ArenaVector<ir::Expression *> &arguments,
+                                               CheckedInitializers &initializers)
 {
-    if (signature == nullptr || !signature->HasRestParameter() ||
-        !signature->RestVar()->TsType()->IsTupleType() ||
-        std::any_of(arguments.begin(), arguments.end(), [](auto *arg) { return arg->IsSpreadElement(); })) {
+    if (signature == nullptr || !signature->HasRestParameter() || !signature->RestVar()->TsType()->IsTupleType()) {
         return nullptr;
     }
-    ES2PANDA_ASSERT(arguments.size() >= signature->MinimumParameterCount());
     auto *allocator = context->allocator;
-    auto const prefixCount = std::min(signature->ArgCount(), arguments.size());
-    ArenaVector<ir::Expression *> elements(arguments.begin() + prefixCount, arguments.end(),
-                                           allocator->Adapter());
-    PreserveRestArgSmartTypes(context, elements);
-    auto *tuple = context->AllocNode<ir::ArrayExpression>(std::move(elements), allocator);
-    auto *type = context->AllocNode<ir::OpaqueTypeNode>(signature->RestVar()->TsType(), allocator);
-    auto *assertion = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(allocator, tuple, type, false);
+    auto *tupleType = signature->RestVar()->TsType();
+    auto prefix = std::min(signature->ArgCount(), arguments.size());
+    ArenaVector<ir::Expression *> elements(arguments.begin() + prefix, arguments.end(), allocator->Adapter());
+    ir::Expression *value;
+    if (elements.size() == 1 && elements.front()->IsSpreadElement()) {
+        value = CreateSpreadLiteral(context, elements, tupleType, initializers);
+    } else {
+        ES2PANDA_ASSERT(elements.size() == tupleType->AsTupleType()->GetTupleSize());
+        PreserveRestArgSmartTypes(context, elements);
+        auto *tuple = context->AllocNode<ir::ArrayExpression>(std::move(elements), allocator);
+        auto *type = context->AllocNode<ir::OpaqueTypeNode>(tupleType, allocator);
+        value = context->AllocNode<ir::TSAsExpression>(tuple, type, false);
+    }
     return util::NodeAllocator::ForceSetParent<ir::SpreadElement>(allocator, ir::AstNodeType::SPREAD_ELEMENT, allocator,
-                                                                assertion);
+                                                                value);
 }
 
 static ir::NewClassInstanceExpression *TransformCallConstructWithRestArgs(ir::NewClassInstanceExpression *expr,
                                                                           public_lib::Context *context)
 {
     checker::Signature const *signature = expr->Signature();
-    if (auto *tuple = PackTupleRestArguments(context, signature, expr->GetArguments()); tuple != nullptr) {
-        return RebuildNewClassInstanceExpression(context, expr, signature, tuple);
+    CheckedInitializers initializers;
+    if (auto *tuple = PackTupleRestArguments(context, signature, expr->GetArguments(), initializers); tuple != nullptr) {
+        return RebuildNewClassInstanceExpression(context, expr, signature, tuple, initializers);
     }
     if (!ShouldProcessRestParameters(signature, expr->GetArguments())) {
         return expr;
     }
 
-    CheckedInitializers initializers;
     auto *restArgsArray = CreateRestArgsArray(context, expr, initializers);
     if (restArgsArray == nullptr) {
         return expr;
@@ -252,9 +246,11 @@ static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpressio
         return callExpr;
     }
 
+    CheckedInitializers initializers;
     if (!isArrowType) {
-        if (auto *tuple = PackTupleRestArguments(context, signature, callExpr->Arguments()); tuple != nullptr) {
-            return RebuildCallExpression(context, callExpr, signature, tuple, {});
+        if (auto *tuple = PackTupleRestArguments(context, signature, callExpr->Arguments(), initializers);
+            tuple != nullptr) {
+            return RebuildCallExpression(context, callExpr, signature, tuple, initializers);
         }
     }
     bool hasSpreadArg = std::any_of(callExpr->Arguments().begin(), callExpr->Arguments().end(),
@@ -267,7 +263,6 @@ static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpressio
         return callExpr;
     }
 
-    CheckedInitializers initializers;
     auto *restArgsArray = CreateRestArgsArray(context, callExpr, initializers, isArrowType);
     if (restArgsArray == nullptr) {
         return callExpr;
@@ -278,174 +273,15 @@ static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpressio
     return RebuildCallExpression(context, callExpr, signature, arg, initializers);
 }
 
-static bool IsInsideSyntheticFunction(ir::AstNode *node)
-{
-    for (ir::AstNode *curr = node->Parent(); curr != nullptr; curr = curr->Parent()) {
-        if (curr->IsScriptFunction()) {
-            auto *scriptFunc = curr->AsScriptFunction();
-            if ((scriptFunc->Flags() & ir::ScriptFunctionFlags::SYNTHETIC) != 0) {
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-static bool ShouldTransformCallWithSpreadTuple(ir::CallExpression *callExpr)
-{
-    if (IsInsideSyntheticFunction(callExpr)) {
-        return false;
-    }
-
-    auto calleeType = callExpr->Callee()->TsType();
-    if (calleeType->IsArrowType()) {
-        return false;
-    }
-
-    if (callExpr->Signature() == nullptr || !callExpr->Signature()->HasRestParameter()) {
-        return false;
-    }
-
-    auto *restVar = callExpr->Signature()->RestVar();
-    if (restVar == nullptr || !restVar->TsType()->IsTupleType()) {
-        return false;
-    }
-
-    const auto &args = callExpr->Arguments();
-    if (args.empty() || !args.back()->IsSpreadElement()) {
-        return false;
-    }
-    return args.size() == callExpr->Signature()->Params().size() + 1;
-}
-
-static ir::BlockExpression *CreateTupleRestArgsBlockExpression(public_lib::Context *context,
-                                                               ir::SpreadElement *spreadElement,
-                                                               checker::Signature const *signature)
-{
-    auto *allocator = context->allocator;
-    auto *parser = context->parser;
-    auto *checker = context->GetChecker();
-
-    auto *restVar = signature->RestVar();
-    auto *tupleType = restVar->TsType()->AsTupleType();
-    auto *spreadArg = spreadElement->Argument();
-
-    // Save original tuple to variable to avoid repeated evaluation
-    auto *tupleVar = Gensym(context);
-    auto *tupleTypeNode = checker->AllocNode<ir::OpaqueTypeNode>(tupleType, allocator);
-
-    ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
-    blockStatements.push_back(
-        parser->CreateFormattedStatement("let @@I1 = @@E2 as @@T3", tupleVar, spreadArg, tupleTypeNode));
-
-    // Create new tuple with elements referencing original tuple
-    ArenaVector<ir::Expression *> tupleElements(allocator->Adapter());
-    for (size_t i = 0; i < tupleType->GetTupleSize(); ++i) {
-        auto *elemAccess = parser->CreateFormattedExpression("@@I1[" + std::to_string(i) + "]",
-                                                             tupleVar->CloneReference(allocator, nullptr));
-        tupleElements.push_back(elemAccess);
-    }
-    auto *newTupleExpr = checker->AllocNode<ir::ArrayExpression>(std::move(tupleElements), allocator);
-
-    // Create type annotation for the new tuple from the type
-    auto *asExpression =
-        context->AllocNode<ir::TSAsExpression>(newTupleExpr, tupleTypeNode->Clone(allocator, nullptr), false);
-    blockStatements.push_back(parser->CreateFormattedStatement("@@E1", asExpression));
-
-    auto *blockExpr = util::NodeAllocator::ForceSetParent<ir::BlockExpression>(allocator, std::move(blockStatements));
-    return blockExpr;
-}
-
-static bool ShouldTransformNewClassWithSpreadTuple(ir::NewClassInstanceExpression *expr)
-{
-    if (IsDelegatingConstructorCall(expr)) {
-        return false;
-    }
-
-    if (IsInsideSyntheticFunction(expr)) {
-        return false;
-    }
-
-    if (expr->Signature() == nullptr || !expr->Signature()->HasRestParameter()) {
-        return false;
-    }
-
-    auto *restVar = expr->Signature()->RestVar();
-    if (restVar == nullptr || !restVar->TsType()->IsTupleType()) {
-        return false;
-    }
-
-    const auto &args = expr->GetArguments();
-    if (args.empty() || !args.back()->IsSpreadElement()) {
-        return false;
-    }
-    return args.size() == expr->Signature()->Params().size() + 1;
-}
-
-static ir::NewClassInstanceExpression *TransformNewClassWithSpreadTuple(public_lib::Context *ctx,
-                                                                        ir::NewClassInstanceExpression *expr)
-{
-    auto *allocator = ctx->allocator;
-    auto *signature = expr->Signature();
-    auto *spreadElement = expr->GetArguments().back()->AsSpreadElement();
-
-    auto *restArgsBlock = CreateTupleRestArgsBlockExpression(ctx, spreadElement, signature);
-
-    auto *spreadArg = ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, allocator, restArgsBlock);
-    spreadArg->SetRange(restArgsBlock->Range());
-    return RebuildNewClassInstanceExpression(ctx, expr, signature, spreadArg);
-}
-
-static ir::CallExpression *TransformCallWithSpreadTuple(public_lib::Context *ctx, ir::CallExpression *callExpr)
-{
-    auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker();
-    auto *signature = callExpr->Signature();
-    auto *spreadElement = callExpr->Arguments().back()->AsSpreadElement();
-
-    auto *restArgsBlock = CreateTupleRestArgsBlockExpression(ctx, spreadElement, signature);
-
-    ArenaVector<ir::Expression *> newCallArgs(allocator->Adapter());
-    for (size_t i = 0; i < signature->Params().size(); ++i) {
-        newCallArgs.push_back(callExpr->Arguments()[i]);
-    }
-
-    auto *spreadArg = ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, allocator, restArgsBlock);
-    newCallArgs.push_back(spreadArg);
-
-    auto *newCall =
-        ctx->AllocNode<ir::CallExpression>(callExpr->Callee(), std::move(newCallArgs), callExpr->TypeParams(), false);
-    newCall->SetParent(callExpr->Parent());
-    newCall->SetRange(callExpr->Range());
-
-    for (auto *arg : newCall->Arguments()) {
-        arg->SetParent(newCall);
-    }
-
-    auto *scope = NearestScope(newCall->Parent());
-    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(ctx->GetChecker()->Binder(), scope);
-    CheckLoweredNode(ctx->GetChecker()->Binder(), checker, newCall);
-
-    return newCall;
-}
-
 bool RestArgsLowering::PerformForProgram(parser::Program *program)
 {
     program->Ast()->TransformChildrenRecursively(
         [ctx = Context()](ir::AstNode *node) -> AstNodePtr {
             if (node->IsCallExpression()) {
-                auto *callExpr = node->AsCallExpression();
-                if (ShouldTransformCallWithSpreadTuple(callExpr)) {
-                    return TransformCallWithSpreadTuple(ctx, callExpr);
-                }
-                return TransformCallExpressionWithRestArgs(callExpr, ctx);
+                return TransformCallExpressionWithRestArgs(node->AsCallExpression(), ctx);
             }
             if (node->IsNewClassInstanceExpression()) {
-                auto *newClassExpr = node->AsNewClassInstanceExpression();
-                if (ShouldTransformNewClassWithSpreadTuple(newClassExpr)) {
-                    return TransformNewClassWithSpreadTuple(ctx, newClassExpr);
-                }
-                return TransformCallConstructWithRestArgs(newClassExpr, ctx);
+                return TransformCallConstructWithRestArgs(node->AsNewClassInstanceExpression(), ctx);
             }
             return node;
         });

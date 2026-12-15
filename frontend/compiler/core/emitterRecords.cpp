@@ -663,19 +663,6 @@ void Emitter::EmitDefaultFieldValue(pandasm::Field &classField, const ir::Expres
     classField.metadata->SetValue(CreateScalarValue(init->AsLiteral(), typeKind));
 }
 
-// NOTE(vpukhov): #31392
-static checker::Type const *GetPropTypeWorkaround(public_lib::Context const *ctx, const ir::ClassProperty *prop,
-                                                  pandasm::Record &classRecord)
-{
-    auto type = prop->TsType();
-    if (type != nullptr) {
-        return type;
-    }
-    (void)classRecord;
-    ES2PANDA_ASSERT(classRecord.name.find("std.core.Tuple") != std::string::npos);
-    return ctx->GetChecker()->GetGlobalTypesHolder()->GlobalAnyType();
-}
-
 void Emitter::GenClassField(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external)
 {
     if (dependencies->IsNotRequired(classRecord.name + '.' + prop->Id()->Name().Mutf8(), external) ||
@@ -685,7 +672,8 @@ void Emitter::GenClassField(detail::EmitterDependencies *dependencies, const ir:
 
     auto field = pandasm::Field(Program()->lang);
     ES2PANDA_ASSERT(prop->Id() != nullptr);
-    auto type = GetPropTypeWorkaround(Context(), prop, classRecord);
+    auto *type = prop->TsType();
+    ES2PANDA_ASSERT(type != nullptr);
     field.name = prop->Id()->Name().Mutf8();
     field.type = PandasmType(dependencies, this, type);
     field.metadata->SetAccessFlags(TranslateModifierFlags(prop->Modifiers()));

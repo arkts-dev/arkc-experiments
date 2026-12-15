@@ -64,7 +64,7 @@ void Tuple::Dump(ir::SrcDumper *const dumper) const
 
 Tuple *Tuple::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<Tuple>(allocator, size_);
+    auto *const clone = allocator->New<Tuple>(allocator);
     ES2PANDA_ASSERT(clone != nullptr);
 
     clone->AddModifiers(Modifiers());

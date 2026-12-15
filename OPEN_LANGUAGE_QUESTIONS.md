@@ -897,12 +897,11 @@ by subtyping in both the frontend and the runtime. In particular, a
 three-element tuple must fail an `instanceof Tuple2` test through `Object`.
 The common `Tuple` interface still declares iteration over `Any`.
 
-**Implementation.** Pending. The checker accepts the argument by comparing
-only the first two positions. At runtime `Tuple3` extends `Tuple2`,
-`pairLength(triple)` returns 3 and iteration visits all three elements.
-A subclass of `Tuple2` can also override `unsafeGet` and change what
-iteration yields. Above 16 elements, all lengths share `TupleN`. A class
-test alone cannot distinguish a 17-element tuple from an 18-element tuple.
+**Implementation.** The checker requires equal lengths and identical
+element types. A mutable tuple can be read through a readonly tuple type.
+The runtime classes `arkruntime.Tuple0` through `arkruntime.Tuple15` are final
+and implement `std.core.Tuple` directly. Longer tuple types are rejected.
+Element types are erased, so a class test establishes only the length.
 
 ## 45. What can be written to a copy made inside a guard?
 

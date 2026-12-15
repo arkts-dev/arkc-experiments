@@ -220,7 +220,7 @@ static bool FinalizeRestParameter(Checker *checker, SignatureInfo *signatureInfo
     }
 
     ES2PANDA_ASSERT(restParamType != nullptr);
-    if (!restParamType->IsAnyArrayOrTupleType()) {
+    if (!restParamType->IsTypeError() && !restParamType->IsAnyArrayOrTupleType()) {
         checker->LogError(diagnostic::ONLY_ARRAY_OR_TUPLE_FOR_REST, {}, lastParam->Start());
         restParamType = checker->GlobalTypeError();
     }

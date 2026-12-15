@@ -111,7 +111,7 @@ public:
         ani_class tupleCls {};
         ani_method tupleCtorMethod {};
         ani_object tupleObj {};
-        env_->FindClass("std.core.Tuple3", &tupleCls);
+        env_->FindClass("arkruntime.Tuple3", &tupleCls);
         env_->Class_FindMethod(tupleCls, "<ctor>", nullptr, &tupleCtorMethod);
         env_->Object_New(tupleCls, tupleCtorMethod, &tupleObj, intObj, intObj, intObj);
         *tuple = static_cast<ani_tuple_value>(tupleObj);

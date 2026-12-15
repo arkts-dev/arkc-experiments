@@ -121,9 +121,7 @@ public:
             return false;
         }
         EtsClass *klass = s.ToInternalType(ref)->GetClass();
-        EtsClass *tupleKlass = PlatformTypes()->coreTuple;
-
-        return tupleKlass->IsAssignableFrom(klass);
+        return PlatformTypes()->IsTupleClass(klass);
     }
 
     static bool IsArrayBuffer(ScopedManagedCodeFix &s, ani_ref ref)
@@ -169,23 +167,6 @@ static ClassLinkerContext *GetClassLinkerContext(EtsExecutionContext *executionC
         return method->GetClass()->GetLoadContext();
     }
     return nullptr;
-}
-
-static ani_size DoGetTupleLength(EtsExecutionContext *executionCtx, EtsHandle<EtsObject> internalTuple)
-{
-    if (UNLIKELY(PlatformTypes(executionCtx)->coreTupleN->IsAssignableFrom(internalTuple->GetClass()))) {
-        EtsClass *klass = internalTuple->GetClass();
-        EtsField *field = klass->GetFieldIDByName("$tupleValues", nullptr);
-        ASSERT(field != nullptr);
-
-        auto *valuesArray = internalTuple->GetFieldObject(field);
-        ASSERT(valuesArray->GetClass()->GetRuntimeClass()->IsObjectArrayClass());
-
-        auto *objectArray = EtsObjectArray::FromCoreType(valuesArray->GetCoreType());
-        return objectArray->GetLength();
-    }
-
-    return internalTuple->GetClass()->GetFieldsNumber();
 }
 
 static Class *GetPrimitiveBoxClass(EtsExecutionContext *executionCtx, EtsType expectedType)
@@ -1485,7 +1466,7 @@ public:
         auto *executionCtx = s.GetExecutionContext();
         EtsHandleScope scope(executionCtx);
         EtsHandle<EtsObject> internalTuple(executionCtx, s.ToInternalType(currentTupleValue_->GetRef()));
-        auto tupleLength = DoGetTupleLength(executionCtx, internalTuple);
+        auto tupleLength = internalTuple->GetClass()->GetInstanceFieldsNumber();
         if (index >= tupleLength) {
             PandaStringStream ss;
             ss << "tuple index out of range: index " << index << ", length " << tupleLength;

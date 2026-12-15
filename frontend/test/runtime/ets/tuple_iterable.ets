@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Tuple3, Tuple15 } from "arkruntime";
+
 function main() {
 
   let t0: [] = [];
@@ -26,9 +28,9 @@ function main() {
      x += val;
   }
   arktest.assertEQ("321.1", x);
- 
+
   t31 = "TEST1";
-  x = ""; 
+  x = "";
   for (let val of t31) {
      x += val;
   }
@@ -47,19 +49,11 @@ function main() {
     x += val;
   }
   arktest.assertEQ("TEST2", x);
- 
-  let a = Array.create<Any>(5, undefined);
-  a[0] = 'seventeen';
-  a[1] = 18;
-  a[2] = "19";
-  a[3] = 20.0;
-  a[4] = " + 1!";
 
-  let tn1 = new TupleN<String, Int, number, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double>(
-    'one', 2, 3.3, 4.0, 'five', 6, "7", 8.0, 'nine', 10, "11", 12.0, 'thirteen', 14, "15", 16.0, a);
-
-  let tn2: [String, Int, number, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String] = 
-    ['one', 2, 3.3, 4.0, 'five', 6, "7", 8.0, 'nine', 10, "11", 12.0, 'thirteen', 14, "15", 16.0, 'seventeen', 18, "19", 20., " + 1!"];
+  let tn1 = new Tuple15<String, Int, number, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String>(
+    "one", 2, 3.3, 4.0, "five", 6, "7", 8.0, "nine", 10, "11", 12.0, "thirteen", 14, "15");
+  let tn2: [String, Int, number, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String] =
+    ["one", 2, 3.3, 4.0, "five", 6, "7", 8.0, "nine", 10, "11", 12.0, "thirteen", 14, "15"];
 
   let t: Tuple = tn1;
   let x1 = "";
@@ -72,5 +66,6 @@ function main() {
   for (let val: Any of t) {
     x2 += val;
   }
-  arktest.assertEQ(x1, x2);                                                    
+  arktest.assertEQ(x1, "one23.34five678nine101112thirteen1415");
+  arktest.assertEQ(x1, x2);
 }

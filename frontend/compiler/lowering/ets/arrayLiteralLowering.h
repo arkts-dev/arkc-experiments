@@ -37,7 +37,6 @@ private:
     ArenaVector<ir::Identifier *> TransformDimVectorToIdentVector(ArenaVector<ir::Expression *> &dimVector,
                                                                   ArenaVector<ir::Statement *> &stmts);
     ir::AstNode *TryTransformNewMultiDimArrayToRefArray(ir::NewMultiDimArrayInstanceExpression *newExpr);
-    ir::AstNode *TryTransformTupleConstructor(ir::ArrayExpression *literalArray, checker::TupleType *tupleType);
 
     ArenaAllocator *Allocator();
 

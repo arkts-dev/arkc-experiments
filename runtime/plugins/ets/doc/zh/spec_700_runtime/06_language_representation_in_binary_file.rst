@@ -218,12 +218,9 @@
 元组类型
 ================================================================================
 
-|LANG| 的 *元组类型* 在二进制文件中由预定义 :ref:`Class <RT Class>` 表示。该 :ref:`Class <RT Class>` 的 :ref:`Type Descriptor <RT Type Descriptor>`
-匹配 ``RefType``，其 :ref:`全限定名 <RT Fully Qualified Name>` 为 ``std.core.Tuple1``、
-``std.core.Tuple2``、...、``std.core.Tuple16`` 或 ``std.core.TupleN``，具体取决于该
-*元组类型* 的组成类型数量。
-
-**约束**：如上所示，|LANG| 运行时不会区分组成类型数量大于 ``16`` 的元组类型。
+元组的元素数量决定其运行时类型，分别为 ``arkruntime.Tuple0`` 到 ``arkruntime.Tuple15``。
+这些类均为最终类，直接实现 ``std.core.Tuple`` 接口，每个元素对应一个字段。
+运行时区分元组长度，但元素类型被擦除。
 
 |
 

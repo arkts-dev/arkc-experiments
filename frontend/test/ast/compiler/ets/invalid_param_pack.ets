@@ -38,8 +38,6 @@ class Derived2 extends Base2{
 }
 
 
-/* @@? 17:17 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
 /* @@? 17:24 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
-/* @@? 29:13 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
 /* @@? 29:20 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
 /* @@? 36:3 Error Semantic error ESE0145: Property 'my_func' must be accessed through 'this' */

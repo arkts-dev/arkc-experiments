@@ -13,15 +13,14 @@
  * limitations under the License.
  */
 
+import { Tuple1, Tuple2, Tuple3 } from "arkruntime";
+
 function main() {
 
   let t1: [string] = ["test-2"];
   let t2: [string, int] = ["new test-2", 777];
   let t3: [String, Double, Int] = ["3-2", 3.2, 32];
-  let t16: [String, Int, number, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double] =
-    ['one', 2, 3.3, 4.0, 'five', 6, "7", 8.0, 'nine', 10, "11", 12.0, 'thirteen', 14, "15", 16.0];
-  let t21 = ['one-2', 22, 3.2, 4.2, 'five-2', 62, "72", 8.2, 'nine-2', 102, "112", 12.2, 'thirteen-2', 142, "152", 16.2, 'seventeen-2', 182, "192", 20.2, " + 2!"] as
-             [String, Int, number, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String];
+  let t4: [string, int, number, double] = ["a", 1, 2.0, 3.0];
 
   t1 = t2 as /* @@ label1 */Tuple1;
 
@@ -31,14 +30,11 @@ function main() {
 
   t2 = /* @@ label4 */t3 as Tuple2<string, Int>;
 
-  let t = /* @@ label5 */t16 as Tuple;
-  t21 = /* @@ label6 */t as Tuple3<String, Int, number>;
+  let t = /* @@ label5 */t3 as Tuple;
+  t4 = /* @@ label6 */t as Tuple3<String, Int, number>;
 }
 
-/* @@? 26:29 Error Semantic error ESE0170: Type 'Tuple1<T0>' is generic but type argument were not provided. */
-/* @@? 28:23 Error Semantic error ESE0318: Type 'Tuple1<Int>' cannot be assigned to type '[String]' */
-/* @@? 28:23 Warning Warning W369037: Unchecked cast from '[String, Int]' to 'Tuple1<Int>'. */
-/* @@? 30:23 Warning Warning W369037: Unchecked cast from '[String]' to 'Tuple2<String,Int>'. */
-/* @@? 32:23 Warning Warning W369037: Unchecked cast from '[String, Double, Int]' to 'Tuple2<String,Int>'. */
-/* @@? 35:24 Error Semantic error ESE0318: Type 'Tuple3<String,Int,Double>' cannot be assigned to type '[String, Int, Double, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String]' */
-/* @@? 35:24 Warning Warning W369037: Unchecked cast from 'Tuple' to 'Tuple3<String,Int,Double>'. */
+/* @@? 25:29 Error Semantic error ESE0170: Type 'Tuple1<T0>' is generic but type argument were not provided. */
+/* @@? 27:23 Error Semantic error ESE0318: Type 'Tuple1<Int>' cannot be assigned to type '[String]' */
+/* @@? 34:23 Error Semantic error ESE0318: Type 'Tuple3<String,Int,Double>' cannot be assigned to type '[String, Int, Double, Double]' */
+/* @@? 34:23 Warning Warning W369037: Unchecked cast from 'Tuple' to 'Tuple3<String,Int,Double>'. */

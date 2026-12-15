@@ -160,8 +160,9 @@ std::vector<Phase *> GetPhaseList()
         new AnnotationCopyPostLowering,
         new AsyncMethodLowering,
         new AsyncMethodLoweringStackless,
-        new EnumPostCheckLoweringPhase,
+        // Expand tuple positions before applying conversions to their destination slots.
         new SpreadConstructionPhase,
+        new EnumPostCheckLoweringPhase,
         new RestArgsLowering,
         new DestructuringPhase,
         new BigIntLowering,

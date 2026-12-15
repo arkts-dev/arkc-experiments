@@ -2105,8 +2105,9 @@ static bool IsInvalidArrayMemberAssignment(ir::AssignmentExpression *expr, Check
 
 static checker::Type *MaybeReadonlyType(Checker *checker, checker::Type *sourceType, checker::Type *targetType)
 {
-    //  For left-hand variable of builtin type leave it as is.
-    if (targetType->IsBuiltinNumeric()) {
+    // A numbered tuple class is already the exact representation of its
+    // tuple type. Switching to the class here would lose indexed access.
+    if (targetType->IsBuiltinNumeric() || targetType->IsTupleType()) {
         return targetType;
     }
 
@@ -3053,7 +3054,7 @@ checker::Type *NodeChecker::Check(ir::Destructuring *const expr)
             targets.push_back(type);
         }
     }
-    return expr->SetTsType(checker->CreateTupleType(std::move(targets), false));
+    return expr->SetTsType(checker->CreateTupleType(std::move(targets), false, expr->Start()));
 }
 
 static Type *CheckDestructuringInitializer(Checker *checker, ir::Destructuring *pattern,
@@ -3078,7 +3079,7 @@ static Type *CheckDestructuringInitializer(Checker *checker, ir::Destructuring *
         }
         types.push_back(analyzer.CheckNode(element));
     }
-    return initializer->SetTsType(checker->CreateTupleType(std::move(types), false));
+    return initializer->SetTsType(checker->CreateTupleType(std::move(types), false, initializer->Start()));
 }
 
 static Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring *pattern,
@@ -3092,8 +3093,15 @@ static Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring *p
     auto *initializerType = CheckDestructuringInitializer(checker, pattern, initializer, declaration);
     auto *tuple = initializerType->IsTupleType() ? initializerType->AsTupleType() : nullptr;
     if (!initializerType->IsAnyArrayOrTupleType() || (tuple != nullptr && tuple->GetTupleSize() < pattern->Size())) {
-        if (!declaration) {
+        if (declaration) {
+            for (auto *target : pattern->Elements()) {
+                CheckDestructuringTarget(checker, target, checker->GlobalTypeError(), true);
+            }
+        } else {
             analyzer.CheckNode(pattern);
+        }
+        if (initializerType->IsTypeError()) {
+            return initializerType;
         }
         if (tuple == nullptr) {
             checker->LogError(diagnostic::INVALID_DESTRUCTURING_TARGET, {}, initializer->Start());
@@ -3128,7 +3136,7 @@ static Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring *p
         }
     }
     if (!declaration) {
-        pattern->SetTsType(checker->CreateTupleType(std::move(targets), false));
+        pattern->SetTsType(checker->CreateTupleType(std::move(targets), false, pattern->Start()));
     }
     return initializerType;
 }
@@ -4463,9 +4471,10 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
                   : MethodResultType(MethodReceiverType(expr), signature);
 }
 
-static Type *CheckUnionIndexRead(Checker *checker, ir::MemberExpression *expr, UnionType *receivers)
+static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, UnionType *receivers)
 {
     auto *index = expr->Property();
+    bool const writes = (GetInitialSearchFlags(expr) & PropertySearchFlags::IS_SETTER) != 0;
     bool arrayIndex = false;
     std::vector<Type *> elements;
     std::vector<std::pair<Type *, MethodType *>> methods;
@@ -4475,7 +4484,20 @@ static Type *CheckUnionIndexRead(Checker *checker, ir::MemberExpression *expr, U
             if (!checker->ValidateTupleIndex(receiver->AsTupleType(), expr)) {
                 return checker->GlobalTypeError();
             }
-            elements.push_back(GetTypeOfTupleElement(checker, expr, receiver));
+            auto *slot = GetTypeOfTupleElement(checker, expr, receiver);
+            if (writes) {
+                if (receiver->HasTypeFlag(TypeFlag::READONLY)) {
+                    return checker->TypeError(expr, diagnostic::READONLY_ARRAYLIKE_MODIFICATION, {}, expr->Start());
+                }
+                // As for named union properties, the store must use the same conversion on every receiver.
+                slot = checker->MaybeBoxType(slot);
+                if (!elements.empty() && !checker->IsTypeIdenticalTo(elements.front(), slot)) {
+                    return checker->TypeError(expr, diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+                }
+            }
+            elements.push_back(slot);
+        } else if (writes) {
+            return checker->TypeError(expr, diagnostic::INDEX_ON_INVALID_TYPE, {}, expr->Object()->Start());
         } else if (receiver->IsArrayType()) {
             elements.push_back(WildcardReadType(receiver->AsArrayType()->ElementType()));
             arrayIndex = true;
@@ -4882,8 +4904,8 @@ checker::Type *NodeChecker::CheckMember(ir::MemberExpression *expr, Type *extrac
         return checker->InvalidateType(expr);
     }
     if (expr->IsComputed()) {
-        if (baseType->IsUnionType() && (GetInitialSearchFlags(expr) & PropertySearchFlags::IS_SETTER) == 0) {
-            return AdjustMemberType(checker, expr, CheckUnionIndexRead(checker, expr, baseType->AsUnionType()),
+        if (baseType->IsUnionType()) {
+            return AdjustMemberType(checker, expr, CheckUnionIndex(checker, expr, baseType->AsUnionType()),
                                     expr->uncheckedType_);
         }
         return AdjustMemberType(checker, expr, CheckComputedMember(checker, expr, baseType, extracted),

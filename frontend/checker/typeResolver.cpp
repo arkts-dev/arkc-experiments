@@ -527,7 +527,8 @@ static Type *ResolveNode(Checker *checker, ir::Tuple *node)
         return node->SetTsType(checker->GlobalTypeError());
     }
 
-    return node->SetTsType(checker->CreateTupleType(std::move(typeList), node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER)));
+    bool readonly = node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER);
+    return node->SetTsType(checker->CreateTupleType(std::move(typeList), readonly, node->Start()));
 }
 
 static Type *ResolveNode(Checker *checker, ir::TypeReference *node)

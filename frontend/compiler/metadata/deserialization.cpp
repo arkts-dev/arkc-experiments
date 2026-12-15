@@ -15,34 +15,35 @@
 
 // This phase reconstructs declarations imported from binary module metadata.
 
+#include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "deserialization.h"
+#include "flatbuffers/flatbuffers.h"
+#include "generated/signatures.h"
 #include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/base/spreadElement.h"
 #include "ir/brokenTypeNode.h"
 #include "ir/ets/module.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
+#include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statement.h"
+#include "ir/statements/classDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
-#include "ir/typeNode.h"
-#include "deserialization.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "ir/statements/classDeclaration.h"
-#include "ir/base/classDefinition.h"
-#include "ir/base/methodDefinition.h"
-#include "schemaMetadataGenerated.h"
-#include "generated/signatures.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
-#include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
-#include "flatbuffers/flatbuffers.h"
-
+#include "ir/typeNode.h"
+#include "schemaMetadataGenerated.h"
 
 namespace ark::es2panda::compiler {
 
@@ -114,7 +115,6 @@ ir::ClassDefinition *MetadataDeserializationPhase::CreateClass(parser::Program *
         static_cast<ir::ClassDefinitionModifiers>(ir::ClassDefinitionModifiers::DECLARATION |
                                                   ir::ClassDefinitionModifiers::CLASS_DECL),
         ir::ModifierFlags::DECLARE);
-    definition->SetInternalName(className);
     auto *declaration = context->AllocNode<ir::ClassDeclaration>(definition, allocator);
     declaration->AddModifiers(ir::ModifierFlags::EXPORT | ir::ModifierFlags::DECLARE);
     declaration->SetParent(program->Ast());
@@ -166,7 +166,11 @@ ValueParamsInfo MetadataDeserializationPhase::CreateValueParams(
 
     for (const auto &fbValueParam : *fbValueParams) {
         auto id = checker->AllocNode<ir::Identifier>(fbValueParam->name()->string_view(), allocator);
-        auto valueParam = checker->AllocNode<ir::ParameterExpression>(id, false, allocator);
+        ir::AnnotatedExpression *parameter = id;
+        if (fbValueParam->rest()) {
+            parameter = checker->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, id);
+        }
+        auto *valueParam = checker->AllocNode<ir::ParameterExpression>(parameter, fbValueParam->optional(), allocator);
         valueParam->SetTypeAnnotation(CreateType(fbValueParam->type(), fbValueParam->type_type()));
         auto [variable, unused] = paramScope->AddParamDecl(allocator, checker->Binder(), valueParam);
         valueParam->SetVariable(variable);
@@ -341,23 +345,37 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const M
             }
             return result;
         }
+        case Metadata::Type_Tuple:
         case Metadata::Type_Union: {
-            const auto unionType = static_cast<const Metadata::UnionType *>(type);
-            ES2PANDA_ASSERT(unionType->components()->size() == unionType->components_type()->size());
-
-            ArenaVector<ir::TypeNode *> constituentTypes;
-            auto fbConstituentTypes = unionType->components();
-            auto fbConstituentTypeKinds = unionType->components_type();
+            auto *tuple = kind == Metadata::Type_Tuple ? static_cast<const Metadata::TupleType *>(type) : nullptr;
+            auto *sum = static_cast<const Metadata::UnionType *>(type);
+            auto *fbConstituentTypes = tuple != nullptr ? tuple->elements() : sum->components();
+            auto *fbConstituentTypeKinds = tuple != nullptr ? tuple->elements_type() : sum->components_type();
+            if (fbConstituentTypes == nullptr || fbConstituentTypeKinds == nullptr ||
+                fbConstituentTypes->size() != fbConstituentTypeKinds->size()) {
+                break;
+            }
+            ArenaVector<ir::TypeNode *> constituentTypes(allocator->Adapter());
             for (size_t i = 0; i < fbConstituentTypes->size(); i++) {
                 constituentTypes.emplace_back(CreateType(fbConstituentTypes->Get(i),
                                                          static_cast<Metadata::Type>(fbConstituentTypeKinds->Get(i))));
             }
 
+            if (tuple != nullptr) {
+                auto *result = ctx->AllocNode<ir::Tuple>(allocator);
+                for (auto *element : constituentTypes) {
+                    element->SetParent(result);
+                }
+                result->SetTypeAnnotationsList(std::move(constituentTypes));
+                if (tuple->readonly_tuple()) {
+                    result->AddModifiers(ir::ModifierFlags::READONLY_PARAMETER);
+                }
+                return result;
+            }
             return ctx->AllocNode<ir::UnionType>(std::move(constituentTypes), allocator);
         }
         case Metadata::Type_NONE:
         case Metadata::Type_Function:
-        case Metadata::Type_Tuple:
             ES2PANDA_ASSERT(false);  // Deserialization of types above is not supported yet
             break;
     }
@@ -387,6 +405,7 @@ bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)
         const auto classDef =
             isGlobalClass ? program->GlobalClass() : CreateClass(program, classDecl->name()->string_view());
 
+        classDef->SetInternalName(classDecl->internal_name()->string_view());
         if (classDecl->type_params() != nullptr && classDecl->type_params()->size() != 0U) {
             auto [parameters, scope] = CreateTypeParams(classDecl->type_params(), classDef->Scope()->Parent());
             classDef->SetTypeParams(parameters);

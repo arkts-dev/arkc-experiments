@@ -55,6 +55,7 @@ table ClassDecl {
     type_params:[TypeParamDecl];
     extended_class:Type;
     implemented_interfaces:[Type];
+    internal_name:string (required);
 }
 
 table InterfaceDecl {
@@ -106,6 +107,8 @@ table ValueParamDecl {
     name:string (required);
     type:Type (required);
     is_readonly:bool;
+    optional:bool;
+    rest:bool;
 }
 
 enum TypeParamVariance : byte {
@@ -167,6 +170,7 @@ table FunctionType {
 
 table TupleType {
     elements:[Type];
+    readonly_tuple:bool;
 }
 
 table UnionType {

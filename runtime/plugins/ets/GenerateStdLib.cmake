@@ -14,13 +14,13 @@
 function(regenerate_and_check_stdlib)
     # Preparations to check generated against used code equality
     set(STD_CORE "stdlib/std/core")
-    set(STD_CORE_GEN_FILES "DataView.ets" "Function.ets" "Tuple.ets" "BuiltinArraySort.ets" "BuiltinArrayAlgorithms.ets" )
+    set(STD_CORE_GEN_FILES "DataView.ets" "Function.ets" "BuiltinArraySort.ets" "BuiltinArrayAlgorithms.ets" )
     set(GEN_FILES )
     foreach(file ${STD_CORE_GEN_FILES})
         list(APPEND GEN_FILES "${STD_CORE}/${file}")
     endforeach()
 
-    list(APPEND GEN_FILES "stdlib/arkruntime/LambdaCall.ets")
+    list(APPEND GEN_FILES "stdlib/arkruntime/LambdaCall.ets" "stdlib/arkruntime/Tuple.ets")
 
     set(GEN_SCRIPTS "genlib.sh" )
 
