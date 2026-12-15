@@ -864,45 +864,21 @@ private:
                                                      const ir::NumberLiteral *right)
     {
         auto opType = expr->OperatorType();
-        if (expr->IsEquality() && (left->Number().IsReal() || right->Number().IsReal())) {
-            // Mixed long comparisons need the checked runtime path. In particular,
-            // a direct long/double comparison must still reach the checker.
-            if (left->Number().GetTypeRank() == TypeRank::INT64 ||
-                right->Number().GetTypeRank() == TypeRank::INT64) {
-                return nullptr;
+        auto const &lhs = left->Number();
+        auto const &rhs = right->Number();
+        if (lhs.IsReal() || rhs.IsReal()) {
+            auto a = lhs.GetValueAndCastTo<double>();
+            auto b = rhs.GetValueAndCastTo<double>();
+            if (a != b || (lhs.IsReal() && rhs.IsReal())) {
+                return PerformRelationOperation(a, b, opType);
             }
-            return PerformRelationOperation(ExtractFromLiteral<double>(left), ExtractFromLiteral<double>(right),
-                                            opType);
-        }
-        switch (std::max(left->Number().GetTypeRank(), right->Number().GetTypeRank())) {
-            case TypeRank::DOUBLE: {
-                return PerformRelationOperation(ExtractFromLiteral<double>(left), ExtractFromLiteral<double>(right),
-                                                opType);
-            }
-            case TypeRank::FLOAT: {
-                return PerformRelationOperation(ExtractFromLiteral<float>(left), ExtractFromLiteral<float>(right),
-                                                opType);
-            }
-            case TypeRank::INT64: {
-                return PerformRelationOperation(ExtractFromLiteral<int64_t>(left), ExtractFromLiteral<int64_t>(right),
-                                                opType);
-            }
-            case TypeRank::INT32: {
-                return PerformRelationOperation(ExtractFromLiteral<int32_t>(left), ExtractFromLiteral<int32_t>(right),
-                                                opType);
-            }
-            case TypeRank::INT16: {
-                return PerformRelationOperation(ExtractFromLiteral<int16_t>(left), ExtractFromLiteral<int16_t>(right),
-                                                opType);
-            }
-            case TypeRank::INT8: {
-                return PerformRelationOperation(ExtractFromLiteral<int8_t>(left), ExtractFromLiteral<int8_t>(right),
-                                                opType);
-            }
-            default: {
-                ES2PANDA_UNREACHABLE();
+            // As in CompareLongAndDouble, a mixed tie is integral. At 2^63
+            // the floating operand is strictly greater than any signed long.
+            if (a == 0x1p63) {
+                return PerformRelationOperation(lhs.IsReal(), rhs.IsReal(), opType);
             }
         }
+        return PerformRelationOperation(lhs.GetValueAndCastTo<int64_t>(), rhs.GetValueAndCastTo<int64_t>(), opType);
     }
 
     ir::Literal *HandleNonNumericRelationalExpression(const ir::BinaryExpression *expr, const ir::Literal *left,

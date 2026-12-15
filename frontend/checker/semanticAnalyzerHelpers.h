@@ -29,6 +29,7 @@
 
 namespace ark::es2panda::checker {
 struct FunctionExits;
+bool MayLosePrecision(const Type *source, const Type *target);
 Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *literal, Type *expected);
 Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr);
 Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpression *expr, ObjectType *calleeObj);

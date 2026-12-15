@@ -13,7 +13,14 @@
  * limitations under the License.
  */
 
+@interface Boundary {
+    larger: boolean = 9007199254740993 > 9007199254740992.0
+}
+
 function main() {
+    arktest.assertTrue(9223372036854775807 < 9223372036854775808.0);
+    arktest.assertFalse(9223372036854775808.0 == 9223372036854775807);
+    arktest.assertTrue(-9223372036854775808.0 == -9223372036854775808);
     arktest.assertTrue(16777217 > 16777216.0f);
     arktest.assertFalse(16777216.0f >= 16777217);
     arktest.assertFalse(16777217 == 16777216.0f);

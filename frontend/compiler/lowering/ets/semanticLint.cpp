@@ -95,17 +95,10 @@ static bool IsFloatingOperand(checker::Checker *checker, const ir::Expression *o
     return type != nullptr && type->HasTypeFlag(checker::TypeFlag::FLOATING_POINT);
 }
 
-static bool MayLosePrecision(const checker::Type *source, const checker::Type *target)
-{
-    return source != nullptr && target != nullptr &&
-           ((source->IsLongType() && target->HasTypeFlag(checker::TypeFlag::FLOATING_POINT)) ||
-            (source->IsIntType() && target->IsFloatType()));
-}
-
 static void WarnAboutNumericConversion(checker::Checker *checker, const ir::Expression *operand,
                                        const checker::Type *source, const checker::Type *operation)
 {
-    if (!MayLosePrecision(source, operation)) {
+    if (!checker::MayLosePrecision(source, operation)) {
         return;
     }
     if (operand->IsNumberLiteral() && operand->AsNumberLiteral()->Number().IsInteger()) {
@@ -446,7 +439,7 @@ private:
         };
         auto *lhs = numeric(node->Left());
         auto *rhs = numeric(node->Right());
-        if (MayLosePrecision(lhs, rhs) || MayLosePrecision(rhs, lhs)) {
+        if (checker::MayLosePrecision(lhs, rhs) || checker::MayLosePrecision(rhs, lhs)) {
             checker_->LogDiagnostic(diagnostic::LINT_MIXED_NUMERIC_COMPARISON, node->Start());
         }
         if (checker::GetTypeofComparison(node)) {

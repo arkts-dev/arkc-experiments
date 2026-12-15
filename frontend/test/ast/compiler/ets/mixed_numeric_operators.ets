@@ -13,14 +13,10 @@
  * limitations under the License.
  */
 
-function equal(x: long, y: double): boolean { return /* @@ eq */x == y; }
-function different(x: Double, y: Long): boolean { return /* @@ strict */x !== y; }
+function equal(x: long, y: double): boolean { return x == y; }
+function different(x: Double, y: Long): boolean { return x !== y; }
 function order(c: char, x: short): boolean { return /* @@ order */c > x; }
 
-function literal(): boolean { return /* @@ literal */9007199254740993 == 9007199254740992.0; }
+function literal(): boolean { return 9007199254740993 == 9007199254740992.0; }
 
-
-/* @@@ eq Error Semantic error ESE0105: Operator '==' cannot be applied to types 'Long' and 'Double'. */
-/* @@@ strict Error Semantic error ESE0105: Operator '!==' cannot be applied to types 'Double' and 'Long'. */
 /* @@@ order Error Semantic error ESE0105: Operator '>' cannot be applied to types 'Char' and 'Short'. */
-/* @@@ literal Error Semantic error ESE0105: Operator '==' cannot be applied to types 'Long' and 'Double'. */

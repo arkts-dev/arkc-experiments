@@ -299,7 +299,7 @@ public:
 
     void BinaryLogic(const ir::AstNode *node, lexer::TokenType op, VReg lhs);
     void BinaryArithmLogic(const ir::AstNode *node, lexer::TokenType op, VReg lhs);
-    void Binary(const ir::AstNode *node, lexer::TokenType op, VReg lhs);
+    void Binary(const ir::BinaryExpression *node, VReg lhs);
     void Unary(const ir::AstNode *node, lexer::TokenType op);
 
     void Condition(const ir::AstNode *node, lexer::TokenType op, VReg lhs, Label *ifFalse);
@@ -664,14 +664,10 @@ private:
         Sa().Emit<Cond>(node, ifFalse);
     }
 
-    template <typename IntCompare, typename CondCompare, typename DynCompare, bool IS_STRICT = false>
-    void BinaryEquality(const ir::AstNode *node, VReg lhs, Label *ifFalse);
-
     template <typename IntCompare, typename CondCompare, bool IS_STRICT = false>
     void BinaryEqualityCondition(const ir::AstNode *node, VReg lhs, Label *ifFalse);
 
-    template <typename IntCompare, typename CondCompare>
-    void BinaryRelation(const ir::AstNode *node, VReg lhs, Label *ifFalse);
+    void CompareLongAndDouble(const ir::AstNode *node, VReg lhs, bool nanGreater);
 
     template <typename IntCompare, typename CondCompare>
     void BinaryRelationCondition(const ir::AstNode *node, VReg lhs, Label *ifFalse);

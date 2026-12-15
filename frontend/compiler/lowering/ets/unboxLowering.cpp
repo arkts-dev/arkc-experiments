@@ -871,28 +871,6 @@ static void HandleForOfStatement([[maybe_unused]] UnboxContext *uctx, [[maybe_un
     ES2PANDA_UNREACHABLE();
 }
 
-// Borrowed from arithmetic.cpp, didn't want to make it public -- gogabr
-static checker::Type *EffectiveTypeOfNumericOrEqualsOp(checker::Checker *checker, checker::Type *left,
-                                                       checker::Type *right)
-{
-    if (left->IsDoubleType() || right->IsDoubleType()) {
-        return checker->GlobalDoubleType();
-    }
-    if (left->IsFloatType() || right->IsFloatType()) {
-        return checker->GlobalFloatType();
-    }
-    if (left->IsLongType() || right->IsLongType()) {
-        return checker->GlobalLongType();
-    }
-    if (left->IsCharType() && right->IsCharType()) {
-        return checker->GlobalCharType();
-    }
-    if (left->IsBooleanType() && right->IsBooleanType()) {
-        return checker->GlobalBooleanType();
-    }
-    return checker->GlobalIntType();
-}
-
 static void ReplaceInParent(ir::AstNode *from, ir::AstNode *to)
 {
     // clang-format off
@@ -1058,37 +1036,23 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         }
     }
 
-    void HandleEqualityOrInequality(ir::BinaryExpression *bexpr)
+    void HandleComparison(ir::BinaryExpression *binary)
     {
-        auto *leftTp = bexpr->Left()->TsType();
-        auto *rightTp = bexpr->Right()->TsType();
-
-        auto *newLeftTp = uctx_->checker->MaybeUnboxType(leftTp);
-        auto *newRightTp = uctx_->checker->MaybeUnboxType(rightTp);
-        constexpr auto NUMERIC = checker::TypeFlag::NUMERIC;
-        auto const numericPair = newLeftTp->HasTypeFlag(NUMERIC) && newRightTp->HasTypeFlag(NUMERIC);
-        auto const charPair = newLeftTp->IsCharType() && newRightTp->IsCharType();
-        auto const booleanPair = newLeftTp->IsBooleanType() && newRightTp->IsBooleanType();
-
-        checker::Type *opType = nullptr;
-        // Primitive representation alone does not imply a numeric conversion.
-        // In particular Boolean/number and void/value equality must not look up
-        // nonexistent Boolean.toInt or void.toInt conversion intrinsics.
-        if (numericPair || booleanPair || charPair) {
-            bexpr->SetLeft(AdjustType(uctx_, bexpr->Left(), newLeftTp));
-            bexpr->SetRight(AdjustType(uctx_, bexpr->Right(), newRightTp));
-
-            opType = EffectiveTypeOfNumericOrEqualsOp(uctx_->checker, newLeftTp, newRightTp);
-            bexpr->SetLeft(InsertConversionBetweenPrimitivesIfNeeded(uctx_, bexpr->Left(), opType));
-            bexpr->SetRight(InsertConversionBetweenPrimitivesIfNeeded(uctx_, bexpr->Right(), opType));
-        } else {
-            bexpr->SetLeft(AdjustType(uctx_, bexpr->Left(), uctx_->checker->MaybeBoxType(leftTp)));
-            bexpr->SetRight(AdjustType(uctx_, bexpr->Right(), uctx_->checker->MaybeBoxType(rightTp)));
-            opType = bexpr->OperationType();
-        }
-
-        bexpr->SetOperationType(opType);
-        bexpr->SetTsType(uctx_->checker->GlobalBooleanType());
+        auto *operation = binary->OperationType();
+        auto convert = [this, operation](ir::Expression *operand) {
+            auto *type = operand->TsType();
+            if (operation->IsReferenceType()) {
+                return AdjustType(uctx_, operand, uctx_->checker->MaybeBoxType(type));
+            }
+            if (operation->IsDoubleType() &&
+                uctx_->checker->MaybeUnboxInRelation(type) == uctx_->checker->GlobalLongType()) {
+                return AdjustType(uctx_, operand, uctx_->checker->GlobalLongType());
+            }
+            return AdjustType(uctx_, operand, operation);
+        };
+        binary->SetLeft(convert(binary->Left()));
+        binary->SetRight(convert(binary->Right()));
+        binary->SetTsType(uctx_->checker->GlobalBooleanType());
     }
 
     void HandleLogical(ir::BinaryExpression *bexpr)
@@ -1121,22 +1085,15 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
     void VisitBinaryExpression(ir::BinaryExpression *bexpr) override
     {
-        if (bexpr->IsArithmetic() || bexpr->IsBitwise() ||
-            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LESS_THAN ||
-            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL ||
-            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_GREATER_THAN ||
-            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL ||
+        if (bexpr->IsEquality() || bexpr->IsOrderedComparison()) {
+            HandleComparison(bexpr);
+            return;
+        }
+        if (bexpr->IsArithmetic() ||
             bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT ||
             bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT ||
             bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT) {
             HandleArithmeticLike(bexpr);
-            return;
-        }
-        if (bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
-            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL ||
-            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_EQUAL ||
-            bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NOT_EQUAL) {
-            HandleEqualityOrInequality(bexpr);
             return;
         }
         if (bexpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {

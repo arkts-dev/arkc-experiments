@@ -1338,50 +1338,15 @@ void CodeGen::BinaryArithmLogic(const ir::AstNode *node, lexer::TokenType op, VR
     ES2PANDA_ASSERT(Checker()->Relation()->IsIdenticalTo(GetAccumulatorType(), node->AsExpression()->TsType()));
 }
 
-void CodeGen::Binary(const ir::AstNode *node, lexer::TokenType op, VReg lhs)
+void CodeGen::Binary(const ir::BinaryExpression *node, VReg lhs)
 {
-    Label *ifFalse = AllocLabel();
-    switch (op) {
-        case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL: {
-            BinaryEquality<Jne, Jnez, Jeqz, true>(node, lhs, ifFalse);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_EQUAL: {
-            BinaryEquality<Jne, Jnez, Jeqz>(node, lhs, ifFalse);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL: {
-            BinaryEquality<Jeq, Jeqz, Jnez, true>(node, lhs, ifFalse);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
-            BinaryEquality<Jeq, Jeqz, Jnez>(node, lhs, ifFalse);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN: {
-            BinaryRelation<Jle, Jlez>(node, lhs, ifFalse);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL: {
-            BinaryRelation<Jlt, Jltz>(node, lhs, ifFalse);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_GREATER_THAN: {
-            BinaryRelation<Jge, Jgez>(node, lhs, ifFalse);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL: {
-            BinaryRelation<Jgt, Jgtz>(node, lhs, ifFalse);
-            break;
-        }
-        default: {
-            BinaryArithmLogic(node, op, lhs);
-            break;
-        }
+    if (node->IsEquality() || node->IsOrderedComparison()) {
+        auto *ifFalse = AllocLabel();
+        Condition(node, node->OperatorType(), lhs, ifFalse);
+        ToBinaryResult(node, ifFalse);
+    } else {
+        BinaryArithmLogic(node, node->OperatorType(), lhs);
     }
-
-    ES2PANDA_ASSERT(node->IsAssignmentExpression() || node->IsBinaryExpression());
-    ES2PANDA_ASSERT(Checker()->Relation()->IsIdenticalTo(GetAccumulatorType(), node->AsExpression()->TsType()));
 }
 
 void CodeGen::Condition(const ir::AstNode *node, lexer::TokenType op, VReg lhs, Label *ifFalse)
@@ -1686,14 +1651,6 @@ void CodeGen::EmitNeverError(const ir::AstNode *node)
     SetAccumulatorType(savedAccType);
 }
 
-template <typename IntCompare, typename CondCompare, typename DynCompare, bool IS_STRICT>
-void CodeGen::BinaryEquality(const ir::AstNode *node, VReg lhs, Label *ifFalse)
-{
-    BinaryEqualityCondition<IntCompare, CondCompare, IS_STRICT>(node, lhs, ifFalse);
-    ToBinaryResult(node, ifFalse);
-    SetAccumulatorType(Checker()->GlobalBooleanType());
-}
-
 template <typename IntCompare, typename CondCompare, bool IS_STRICT>
 void CodeGen::BinaryEqualityCondition(const ir::AstNode *node, VReg lhs, Label *ifFalse)
 {
@@ -1708,42 +1665,52 @@ void CodeGen::BinaryEqualityCondition(const ir::AstNode *node, VReg lhs, Label *
         return;
     }
 
-    auto typeKind = checker::Checker::TypeKind(targetType_);
-
-    switch (typeKind) {
-        case checker::TypeFlag::DOUBLE: {
-            BinaryFloatingPointComparison<FcmpgWide, FcmplWide, CondCompare>(node, lhs, ifFalse);
-            break;
-        }
-        case checker::TypeFlag::FLOAT: {
-            BinaryFloatingPointComparison<Fcmpg, Fcmpl, CondCompare>(node, lhs, ifFalse);
-            break;
-        }
-        case checker::TypeFlag::LONG: {
-            BinaryNumberComparison<CmpWide, CondCompare>(node, lhs, ifFalse);
-            break;
-        }
-        case checker::TypeFlag::BOOLEAN:
-        case checker::TypeFlag::BYTE:
-        case checker::TypeFlag::CHAR:
-        case checker::TypeFlag::SHORT:
-        case checker::TypeFlag::INT: {
-            Ra().Emit<IntCompare>(node, lhs, ifFalse);
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-
-    SetAccumulatorType(Checker()->GlobalBooleanType());
+    BinaryRelationCondition<IntCompare, CondCompare>(node, lhs, ifFalse);
 }
 
-template <typename IntCompare, typename CondCompare>
-void CodeGen::BinaryRelation(const ir::AstNode *node, VReg lhs, Label *ifFalse)
+// Produce the sign of rhs - lhs, as cmp.64 does. Rounding the integer
+// to double preserves every strict ordering. Only a tie can hide the
+// difference between the integer and the represented floating-point value.
+void CodeGen::CompareLongAndDouble(const ir::AstNode *node, VReg lhs, bool nanGreater)
 {
-    BinaryRelationCondition<IntCompare, CondCompare>(node, lhs, ifFalse);
-    ToBinaryResult(node, ifFalse);
+    RegScope scope(this);
+    auto rhs = AllocReg();
+    StoreAccumulator(node, rhs);
+    bool integerOnLeft = GetVRegType(lhs)->IsLongType();
+    auto integer = integerOnLeft ? lhs : rhs;
+    auto real = integerOnLeft ? rhs : lhs;
+    auto *done = AllocLabel();
+
+    // Compare integer against real, then reverse once if it was on the left.
+    LoadAccumulator(node, integer);
+    Sa().Emit<I64tof64>(node);
+    if (nanGreater != integerOnLeft) {
+        Ra().Emit<FcmpgWide>(node, real);
+    } else {
+        Ra().Emit<FcmplWide>(node, real);
+    }
+    Sa().Emit<Jnez>(node, done);
+
+    // A tie is integral. The only possible tie outside the signed range
+    // is +2^63, which exceeds every long, including Long.MAX_VALUE.
+    auto *inRange = AllocLabel();
+    LoadAccumulatorDouble(node, 0x1p63);
+    Ra().Emit<FcmplWide>(node, real);
+    Sa().Emit<Jnez>(node, inRange);
+    Sa().Emit<Ldai>(node, -1);
+    JumpTo(node, done);
+
+    SetLabel(node, inRange);
+    LoadAccumulator(node, real);
+    Sa().Emit<F64toi64>(node);
+    Ra().Emit<CmpWide>(node, integer);
+    Sa().Emit<Neg>(node);
+
+    SetLabel(node, done);
+    if (integerOnLeft) {
+        Sa().Emit<Neg>(node);
+    }
+    SetAccumulatorType(Checker()->GlobalIntType());
 }
 
 template <typename IntCompare, typename CondCompare>
@@ -1753,7 +1720,12 @@ void CodeGen::BinaryRelationCondition(const ir::AstNode *node, VReg lhs, Label *
 
     switch (typeKind) {
         case checker::TypeFlag::DOUBLE: {
-            BinaryFloatingPointComparison<FcmpgWide, FcmplWide, CondCompare>(node, lhs, ifFalse);
+            if (GetVRegType(lhs)->IsLongType() || GetAccumulatorType()->IsLongType()) {
+                CompareLongAndDouble(node, lhs, std::is_same_v<CondCompare, Jgez> || std::is_same_v<CondCompare, Jgtz>);
+                Sa().Emit<CondCompare>(node, ifFalse);
+            } else {
+                BinaryFloatingPointComparison<FcmpgWide, FcmplWide, CondCompare>(node, lhs, ifFalse);
+            }
             break;
         }
         case checker::TypeFlag::FLOAT: {

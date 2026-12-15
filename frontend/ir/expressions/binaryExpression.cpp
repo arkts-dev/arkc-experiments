@@ -63,17 +63,18 @@ void BinaryExpression::Dump(ir::SrcDumper *dumper) const
 
 void BinaryExpression::CompileOperands(compiler::CodeGen *etsg, compiler::VReg lhs) const
 {
+    // Comparison lowering has already selected each primitive operand's
+    // representation. Converting both to the operation type would round long.
+    bool converted = (IsEquality() || IsOrderedComparison()) && operationType_->IsPrimitiveType();
     etsg->Compile(left_);
-
-    if (operator_ == lexer::TokenType::KEYW_INSTANCEOF) {
-        etsg->StoreAccumulator(left_, lhs);
-    } else {
+    if (!converted && operator_ != lexer::TokenType::KEYW_INSTANCEOF) {
         etsg->ApplyConversionCast(left_, operationType_);
-        etsg->StoreAccumulator(left_, lhs);
     }
-
+    etsg->StoreAccumulator(left_, lhs);
     etsg->Compile(right_);
-    etsg->ApplyConversionCast(right_, operationType_);
+    if (!converted) {
+        etsg->ApplyConversionCast(right_, operationType_);
+    }
 }
 
 BinaryExpression *BinaryExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)

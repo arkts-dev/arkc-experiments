@@ -37,7 +37,19 @@ function check(x: long, y: double, order: int) {
     arktest.assertEQ(y >= x, order <= 0);
 }
 
+function bounded<T extends long, U extends double>(n: T, d: U): boolean {
+    return n > d && n !== d && d < n && !(d == n);
+}
+
+let trace = 0;
+function integer(): long { trace = trace * 10 + 1; return 9007199254740993; }
+function real(): double { trace = trace * 10 + 2; return 9007199254740992.0; }
+
 function main() {
+    arktest.assertTrue(bounded<long, double>(9007199254740993, 9007199254740992.0));
+    arktest.assertTrue(integer() > real());
+    arktest.assertFalse(real() === integer());
+    arktest.assertEQ(trace, 1221);
     check(9007199254740993, 9007199254740992.0, 1);
     check(-9007199254740993, -9007199254740992.0, -1);
     check(9007199254740992, 9007199254740992.0, 0);

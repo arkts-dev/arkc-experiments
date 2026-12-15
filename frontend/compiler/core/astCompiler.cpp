@@ -608,7 +608,7 @@ void AstCompiler::Compile(const ir::BinaryExpression *expr) const
         etsg->ApplyCast(expr->Right(), expr->OperationType());
     }
 
-    etsg->Binary(expr, expr->OperatorType(), lhs);
+    etsg->Binary(expr, lhs);
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
 }
 

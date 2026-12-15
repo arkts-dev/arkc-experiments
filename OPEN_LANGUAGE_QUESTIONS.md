@@ -1268,12 +1268,12 @@ after narrowing. Cover fractions on both sides of zero, the signed
 64-bit limits, adjacent floating-point values, infinities, NaN and signed
 zeros. Verify warning and suppression behavior independently of results.
 
-**Implementation.** Partial. The checker still rejects direct `long` and
-`double` equality. Primitive comparisons can round an integer before
-comparing, while boxed equality already checks the represented values.
-An exact comparison can use existing primitive instructions. Widen
-`int` and `float` to `double` exactly. For `long`, a single unboxed
-comparison with `double` also handles a widened `float`.
+**Implementation.** Unboxed comparisons widen an integer of up to 32 bits
+and a float to double exactly. When a long and a floating operand tie after
+widening, compare the original integer with the integral floating value.
+A tie at 2^63 always orders the floating operand above the long. Folding
+uses the same rule. Boxed equality checks the range and integrality of a
+floating operand before converting it to long.
 
 ## 62. How does ordering compare a character with a signed short?
 

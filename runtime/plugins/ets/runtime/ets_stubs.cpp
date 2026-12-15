@@ -22,37 +22,28 @@
 #include "plugins/ets/runtime/types/ets_string.h"
 
 #include <cmath>
+#include <optional>
 
 namespace ark::ets {
 
-template <typename T>
-static std::optional<T> GetBoxedNumericValue(EtsPlatformTypes const *ptypes, EtsObject *obj)
+// Long is compared separately. All other numeric values widen exactly.
+static std::optional<EtsDouble> WidenNumber(EtsPlatformTypes const *types, EtsObject *obj)
 {
     auto *cls = obj->GetClass();
-
-    auto const getValue = [obj](auto typeId) {
-        using Type = typename decltype(typeId)::type;
-        return static_cast<T>(EtsBoxPrimitive<Type>::FromCoreType(obj)->GetValue());
-    };
-
-    if (cls == ptypes->coreDouble) {
-        return getValue(helpers::TypeIdentity<EtsDouble>());
+    if (cls == types->coreDouble) {
+        return EtsBoxPrimitive<EtsDouble>::Unbox(obj);
     }
-    if (cls == ptypes->coreInt) {
-        return getValue(helpers::TypeIdentity<EtsInt>());
+    if (cls == types->coreInt) {
+        return EtsBoxPrimitive<EtsInt>::Unbox(obj);
     }
-
-    if (cls == ptypes->coreByte) {
-        return getValue(helpers::TypeIdentity<EtsByte>());
+    if (cls == types->coreFloat) {
+        return EtsBoxPrimitive<EtsFloat>::Unbox(obj);
     }
-    if (cls == ptypes->coreShort) {
-        return getValue(helpers::TypeIdentity<EtsShort>());
+    if (cls == types->coreShort) {
+        return EtsBoxPrimitive<EtsShort>::Unbox(obj);
     }
-    if (cls == ptypes->coreLong) {
-        return getValue(helpers::TypeIdentity<EtsLong>());
-    }
-    if (cls == ptypes->coreFloat) {
-        return getValue(helpers::TypeIdentity<EtsFloat>());
+    if (cls == types->coreByte) {
+        return EtsBoxPrimitive<EtsByte>::Unbox(obj);
     }
     return std::nullopt;
 }
@@ -176,21 +167,15 @@ bool EtsValueTypedEquals(EtsExecutionContext *executionCtx, EtsObject *obj1, Ets
     if (UNLIKELY(cls1->IsBigInt())) {
         return cls2->IsBigInt() && EtsBigIntEquality(EtsBigInt::FromEtsObject(obj1), EtsBigInt::FromEtsObject(obj2));
     }
-    if (cls1 == ptypes->coreLong && cls2 == ptypes->coreLong) {
-        return CompareBoxedPrimitive<EtsLong>(obj1, obj2);
-    }
-    if (auto num1 = GetBoxedNumericValue<EtsDouble>(ptypes, obj1); num1.has_value()) {
-        auto num2 = GetBoxedNumericValue<EtsDouble>(ptypes, obj2);
-        if (!num2.has_value()) {
-            return false;
-        }
-        if (cls1 == ptypes->coreLong) {
-            return LongEqualsDouble(obj1, *num2);
-        }
+    if (cls1 == ptypes->coreLong) {
         if (cls2 == ptypes->coreLong) {
-            return LongEqualsDouble(obj2, *num1);
+            return CompareBoxedPrimitive<EtsLong>(obj1, obj2);
         }
-        return *num1 == *num2;
+        auto number = WidenNumber(ptypes, obj2);
+        return number.has_value() && LongEqualsDouble(obj1, *number);
+    }
+    if (auto number = WidenNumber(ptypes, obj1); number.has_value()) {
+        return cls2 == ptypes->coreLong ? LongEqualsDouble(obj2, *number) : number == WidenNumber(ptypes, obj2);
     }
     if (cls1->IsFunctionReference()) {
         // Both sides must be FunctionReference, otherwise not equal
@@ -371,7 +356,10 @@ bool EtsGetIstrue(EtsExecutionContext *executionCtx, EtsObject *obj)
     if (cls == ptypes->coreChar) {
         return EtsBoxPrimitive<EtsChar>::Unbox(obj) != 0;
     }
-    if (auto num = GetBoxedNumericValue<EtsDouble>(ptypes, obj); num.has_value()) {
+    if (cls == ptypes->coreLong) {
+        return EtsBoxPrimitive<EtsLong>::Unbox(obj) != 0;
+    }
+    if (auto num = WidenNumber(ptypes, obj); num.has_value()) {
         return num.value() != 0 && !std::isnan(num.value());
     }
 

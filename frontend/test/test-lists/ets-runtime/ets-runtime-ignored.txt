@@ -126,8 +126,7 @@ smart_cast/enum_string_guard.ets
 smart_cast/enum_string_tag.ets
 smart_cast/enum_intersection.ets
 
-# Narrowing can change numeric comparison results or discard the null singleton.
-smart_cast/equality_after_numeric_narrowing.ets
+# Narrowing can discard the null singleton.
 smart_cast/null_singleton.ets
 
 # Array search and key lookup disagree with numeric equality across widths.
@@ -136,15 +135,6 @@ numeric_collection_keys.ets
 
 # Character equality through saved guards.
 smart_cast/char_equality_guard.ets
-
-# Mixed comparisons can round integers or reject long and double equality.
-exact_int_float_comparison.ets
-exact_long_double_comparison.ets
-exact_long_float_comparison.ets
-long_double_ordering.ets
-mixed_constant_comparison.ets
-mixed_numeric_nan.ets
-smart_cast/long_double_after_guard.ets
 
 # Library updates can change membership tests in compiled clients.
 smart_cast/library_update/added_base.ets
