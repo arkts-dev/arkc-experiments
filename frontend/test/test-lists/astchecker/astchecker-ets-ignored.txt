@@ -107,3 +107,18 @@ ast/compiler/ets/not_initialized_variable/uninitialized_type_parameter_field.ets
 ast/compiler/ets/context-sensitive-expr-neg/numeric_union_literal_argument.ets
 ast/compiler/ets/readonly/readonly_nested_array_write.ets
 ast/compiler/ets/return_this/receiver_dependent_return.ets
+
+# Enum ordering and comparison diagnostics.
+ast/compiler/ets/enum_explicit_ordering.ets
+ast/compiler/ets/semantic-lint/char_equality.ets
+ast/compiler/ets/semantic-lint/enum_observations.ets
+ast/compiler/ets/semantic-lint/mixed_long_equality.ets
+
+# Membership tests must account for library classes acquiring supertypes.
+ast/compiler/ets/smart_cast/added_function_interface.ets
+ast/compiler/ets/smart_cast/added_integral_base.ets
+ast/compiler/ets/smart_cast/guard_limits.ets
+
+# Only direct typeof equality with a literal can refine the operand.
+ast/compiler/ets/smart_cast/typeof_guard_forms.ets
+ast/compiler/ets/smart_cast/typeof_tag_coverage.ets

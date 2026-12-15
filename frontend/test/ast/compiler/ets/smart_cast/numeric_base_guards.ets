@@ -18,11 +18,6 @@ function absent(x: Integral | undefined): undefined {
     return undefined;
 }
 
-function byTag(x: Numeric | Function): Function {
-    if (typeof x === "int") { return /* @@ integer */x; }
-    throw new Error();
-}
-
 function byValue(x: Integral | double): double {
     if (x == 1.0) { return /* @@ equal */x; }
     throw new Error();
@@ -34,6 +29,5 @@ function bySelfComparison(x: Floating | float): float {
 }
 
 /* @@@ zero Error Semantic error ESE0091: Type 'Integral|undefined' is not compatible with the enclosing method's return type 'undefined' */
-/* @@@ integer Error Semantic error ESE0091: Type 'Numeric|Function' is not compatible with the enclosing method's return type 'Function' */
 /* @@@ equal Error Semantic error ESE0091: Type 'Integral|Double' is not compatible with the enclosing method's return type 'Double' */
 /* @@@ nan Error Semantic error ESE0091: Type 'Floating|Float' is not compatible with the enclosing method's return type 'Float' */

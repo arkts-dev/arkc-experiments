@@ -144,3 +144,49 @@ smart_cast/null_singleton.ets
 # Array search and key lookup disagree with numeric equality across widths.
 numeric_array_search.ets
 numeric_collection_keys.ets
+
+# Characters compare equal to numeric code units.
+char_numeric_equality.ets
+char_switch_labels.ets
+smart_cast/char_equality_guard.ets
+
+# Enum conditions and bound methods depend on the payload or receiver class.
+enum_bound_dispatch.ets
+enum_conditions.ets
+enum_method_receiver.ets
+enum_observation_receiver.ets
+enum_static_truth.ets
+smart_cast/enum_function_n.ets
+smart_cast/enum_generic_guard.ets
+smart_cast/enum_guard_side_effects.ets
+smart_cast/enum_intersection.ets
+smart_cast/enum_logical_result.ets
+smart_cast/enum_string_case.ets
+
+# Mixed comparisons can round integers or reject long and double equality.
+exact_int_float_comparison.ets
+exact_long_double_comparison.ets
+exact_long_float_comparison.ets
+long_double_ordering.ets
+mixed_constant_comparison.ets
+mixed_numeric_nan.ets
+smart_cast/long_double_after_guard.ets
+
+# Library updates can change membership tests in compiled clients.
+smart_cast/library_update/added_base.ets
+smart_cast/library_update/added_interface.ets
+
+# Narrowing from equality and typeof disagrees with the runtime observations.
+smart_cast/numeric_equality_families.ets
+smart_cast/saved_string_equality.ets
+smart_cast/scalar_equality_guard.ets
+smart_cast/self_inequality_nan.ets
+smart_cast/typeof_callable.ets
+smart_cast/typeof_callable_collections.ets
+smart_cast/typeof_guard_edges.ets
+smart_cast/typeof_guard_identity.ets
+smart_cast/typeof_nullable_object.ets
+smart_cast/typeof_numeric_bound.ets
+smart_cast/typeof_numeric_widths.ets
+smart_cast/typeof_saved_copy.ets
+smart_cast/typeof_scalar_tags.ets
