@@ -90,7 +90,7 @@ export namespace containers.stackless {
          */
         public constructor(capacity: int, iterable: Iterable<T>) {
             this(capacity);
-            this.appendIterable(iterable as Iterable<T>);
+            this.appendIterable(iterable);
         }
 
         /**
@@ -181,7 +181,7 @@ export namespace containers.stackless {
                 if (this.atomicsGetSize() > 0) {
                     const first = this.dequeueElementLocked();
                     previousSize = this.completeDequeueLocked();
-                    return first as T;
+                    return first;
                 } else {
                     return undefined;
                 }

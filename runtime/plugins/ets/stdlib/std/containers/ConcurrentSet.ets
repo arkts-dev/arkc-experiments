@@ -45,7 +45,7 @@ export namespace containers {
         * @param { Iterable<T> } iterable initial iterable
         */
         constructor(iterable: Iterable<T>) {
-            const it = (iterable as Iterable<T>).$_iterator();
+            const it = iterable.$_iterator();
             const entriesIter = new MappingIterator<T, [T, T]>(it, (element: T): [T, T] => [element, element]);
             this.elements = new ConcurrentHashMap<T, T>(entriesIter);
         }

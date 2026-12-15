@@ -292,11 +292,7 @@ export function setTimeout(func: Function): int {
  * @returns { int } - timer id
  */
 export function setTimeout(func: Function, delayMs: int | null | undefined, ...args: FixedArray<Any>): int {
-    if (delayMs) {
-        return startTimer((): void => { func.unsafeCall(...args) }, delayMs, false);
-    } else {
-        return startTimer((): void => { func.unsafeCall(...args) }, 0, false);
-    }
+    return startTimer((): void => { func.unsafeCall(...args) }, delayMs ?? 0, false);
 }
 
 /**
@@ -308,15 +304,7 @@ export function setTimeout(func: Function, delayMs: int | null | undefined, ...a
  * @returns { int } - timer id
  */
 export function setTimeout(msg: string, delayMs?: int | null): int {
-    if (delayMs) {
-        return setTimeout(():void => {
-            console.error(msg)
-        }, delayMs);
-    } else {
-        return setTimeout(():void => {
-            console.error(msg)
-        }, 0);
-    }
+    return setTimeout((): void => { console.error(msg) }, delayMs ?? 0);
 }
 
 /**
@@ -326,7 +314,7 @@ export function setTimeout(msg: string, delayMs?: int | null): int {
  *     if pass empty or null or undefined will do nothing.
  */
 export function clearTimeout(timerId?: int | null): void {
-    if (timerId) {
+    if (timerId !== undefined && timerId !== null && timerId !== 0) {
         stopTimer(timerId);
     }
 }
@@ -341,11 +329,7 @@ export function clearTimeout(timerId?: int | null): void {
  * @returns { int } - timer id
  */
 export function setInterval(func: Function, delayMs: int | null | undefined, ...args: FixedArray<Any>): int {
-    if (delayMs) {
-        return startTimer((): void => { func.unsafeCall(...args) }, delayMs, true);
-    } else {
-        return startTimer((): void => { func.unsafeCall(...args) }, 0, true);
-    }
+    return startTimer((): void => { func.unsafeCall(...args) }, delayMs ?? 0, true);
 }
 
 /**
@@ -357,15 +341,7 @@ export function setInterval(func: Function, delayMs: int | null | undefined, ...
  * @returns { int } - timer id
  */
 export function setInterval(msg: string, delayMs?: int | null): int {
-    if (delayMs) {
-        return setInterval(():void => {
-            console.error(msg)
-        }, delayMs);
-    } else {
-        return setInterval(():void => {
-            console.error(msg)
-        }, 0);
-    }
+    return setInterval((): void => { console.error(msg) }, delayMs ?? 0);
 }
 
 /**
@@ -375,7 +351,7 @@ export function setInterval(msg: string, delayMs?: int | null): int {
  *     if pass empty or null or undefined will do nothing.
  */
 export function clearInterval(timerId?: int | null): void {
-    if (timerId) {
+    if (timerId !== undefined && timerId !== null && timerId !== 0) {
         stopTimer(timerId);
     }
 }

@@ -70,6 +70,7 @@ export namespace containers {
             this.actualCapacity = Int.MAX_VALUE;
             this.head = new ListNode<T>();
             this.tail = this.head;
+            // @SuppressWarnings("implicit-truthiness")
             if (iterable) {
                 const entriesIter = iterable.$_iterator();
                 for (let iterRes = entriesIter.next(); !iterRes.done; iterRes = entriesIter.next()) {
@@ -94,7 +95,7 @@ export namespace containers {
             this.actualCapacity = capacity;
             this.head = new ListNode<T>();
             this.tail = this.head;
-            const entriesIter = (iterable as Iterable<T>).$_iterator();
+            const entriesIter = iterable.$_iterator();
             for (let iterRes = entriesIter.next(); !iterRes.done; iterRes = entriesIter.next()) {
                 const val = iterRes.value;
                 if (val !== undefined) {

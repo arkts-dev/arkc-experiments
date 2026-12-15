@@ -44,7 +44,9 @@ export namespace Atomics {
      */
     export function add(typedArray: Int8Array | Int16Array | Int32Array | Uint8Array | Uint16Array | Uint32Array, index: int, value: long): long {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt();
         if (typedArray instanceof Int8Array) {
             return buffer.atomicAddI8(index, byteOffset, value.toByte())
@@ -56,6 +58,7 @@ export namespace Atomics {
             return buffer.atomicAddU8(index, byteOffset, value.toByte())
         } else if (typedArray instanceof Uint16Array) {
             return buffer.atomicAddU16(index, byteOffset, value.toShort())
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof Uint32Array) {
             return buffer.atomicAddU32(index, byteOffset, value.toInt())
         } else {
@@ -73,10 +76,13 @@ export namespace Atomics {
      */
     export function add(typedArray: BigInt64Array | BigUint64Array, index: int, value: bigint): bigint {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof BigUint64Array) {
             return BigInt.fromULong(buffer.atomicAddU64(index, byteOffset, value.getULong()))
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof BigInt64Array) {
             return new BigInt(buffer.atomicAddI64(index, byteOffset, value.getLong()))
         } else {
@@ -94,7 +100,9 @@ export namespace Atomics {
      */
     export function and(typedArray: Int8Array | Int16Array | Int32Array| Uint8Array | Uint16Array | Uint32Array, index: int, value: long): long {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof Int8Array) {
             return buffer.atomicAndI8(index, byteOffset, value.toByte())
@@ -106,6 +114,7 @@ export namespace Atomics {
             return buffer.atomicAndU8(index, byteOffset, value.toByte())
         } else if (typedArray instanceof Uint16Array) {
             return buffer.atomicAndU16(index, byteOffset, value.toShort())
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof Uint32Array) {
             return buffer.atomicAndU32(index, byteOffset, value.toInt())
         } else {
@@ -123,10 +132,13 @@ export namespace Atomics {
      */
     export function and(typedArray: BigInt64Array | BigUint64Array, index: int, value: bigint): bigint {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof BigUint64Array) {
             return BigInt.fromULong(buffer.atomicAndU64(index, byteOffset, value.getULong()))
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof BigInt64Array) {
             return new BigInt(buffer.atomicAndI64(index, byteOffset, value.getLong()))
         } else {
@@ -147,7 +159,9 @@ export namespace Atomics {
      */
     export function compareExchange(typedArray: Int8Array | Int16Array | Int32Array | Uint8Array | Uint16Array | Uint32Array, index: int, expectedValue: long, replacementValue: long): long {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof Int8Array) {
             return buffer.atomicCompareExchangeI8(index, byteOffset, expectedValue.toByte(), replacementValue.toByte())
@@ -159,6 +173,7 @@ export namespace Atomics {
             return buffer.atomicCompareExchangeU8(index, byteOffset, expectedValue.toByte(), replacementValue.toByte())
         } else if (typedArray instanceof Uint16Array) {
             return buffer.atomicCompareExchangeU16(index, byteOffset, expectedValue.toShort(), replacementValue.toShort())
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof Uint32Array) {
             return buffer.atomicCompareExchangeU32(index, byteOffset, expectedValue.toInt(), replacementValue.toInt())
         } else {
@@ -179,10 +194,13 @@ export namespace Atomics {
      */
     export function compareExchange(typedArray: BigInt64Array | BigUint64Array, index: int, expectedValue: bigint, replacementValue: bigint): bigint {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof BigUint64Array) {
             return BigInt.fromULong(buffer.atomicCompareExchangeU64(index, byteOffset, expectedValue.getULong(), replacementValue.getULong()))
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof BigInt64Array) {
             return new BigInt(buffer.atomicCompareExchangeI64(index, byteOffset, expectedValue.getLong(), replacementValue.getLong()))
         } else {
@@ -202,7 +220,9 @@ export namespace Atomics {
      */
     export function exchange(typedArray: Int8Array | Int16Array | Int32Array | Uint8Array | Uint16Array | Uint32Array, index: int, value: long): long {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof Int8Array) {
             return buffer.atomicExchangeI8(index, byteOffset, value.toByte())
@@ -214,6 +234,7 @@ export namespace Atomics {
             return buffer.atomicExchangeU8(index, byteOffset, value.toByte())
         } else if (typedArray instanceof Uint16Array) {
             return buffer.atomicExchangeU16(index, byteOffset, value.toShort())
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof Uint32Array) {
             return buffer.atomicExchangeU32(index, byteOffset, value.toInt())
         } else {
@@ -232,10 +253,13 @@ export namespace Atomics {
      */
     export function exchange(typedArray: BigInt64Array | BigUint64Array, index: int, value: bigint): bigint {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof BigInt64Array) {
             return new BigInt(buffer.atomicExchangeI64(index, byteOffset, value.getLong()))
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof BigUint64Array) {
             return BigInt.fromULong(buffer.atomicExchangeU64(index, byteOffset, value.getULong()))
         } else {
@@ -252,7 +276,9 @@ export namespace Atomics {
      */
     export function load(typedArray: Int8Array | Int16Array | Int32Array | Uint8Array | Uint16Array | Uint32Array, index: int): long {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof Int8Array) {
             return buffer.atomicLoadI8(index, byteOffset)
@@ -264,6 +290,7 @@ export namespace Atomics {
             return buffer.atomicLoadU8(index, byteOffset)
         } else if (typedArray instanceof Uint16Array) {
             return buffer.atomicLoadU16(index, byteOffset)
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof Uint32Array) {
             return buffer.atomicLoadU32(index, byteOffset)
         } else {
@@ -309,7 +336,9 @@ export namespace Atomics {
      */
     export function or(typedArray: Int8Array | Int16Array | Int32Array | Uint8Array | Uint16Array | Uint32Array, index: int, value: long): long {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof Int8Array) {
             return buffer.atomicOrI8(index, byteOffset, value.toByte())
@@ -321,6 +350,7 @@ export namespace Atomics {
             return buffer.atomicOrU8(index, byteOffset, value.toByte())
         } else if (typedArray instanceof Uint16Array) {
             return buffer.atomicOrU16(index, byteOffset, value.toShort())
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof Uint32Array) {
             return buffer.atomicOrU32(index, byteOffset, value.toInt())
         } else {
@@ -338,10 +368,13 @@ export namespace Atomics {
      */
     export function or(typedArray: BigInt64Array | BigUint64Array, index: int, value: bigint): bigint {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof BigInt64Array) {
             return new BigInt(buffer.atomicOrI64(index, byteOffset, value.getLong()))
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof BigUint64Array) {
             return BigInt.fromULong(buffer.atomicOrU64(index, byteOffset, value.getULong()))
         } else {
@@ -359,7 +392,9 @@ export namespace Atomics {
      */
     export function store(typedArray: Int8Array | Int16Array | Int32Array | Uint8Array | Uint16Array | Uint32Array, index: int, value: long): long {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof Int8Array) {
             return buffer.atomicStoreI8(index, byteOffset, value.toByte())
@@ -371,6 +406,7 @@ export namespace Atomics {
             return buffer.atomicStoreU8(index, byteOffset, value.toByte())
         } else if (typedArray instanceof Uint16Array) {
             return buffer.atomicStoreU16(index, byteOffset, value.toShort())
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof Uint32Array) {
             return buffer.atomicStoreU32(index, byteOffset, value.toInt())
         } else {
@@ -388,10 +424,13 @@ export namespace Atomics {
      */
     export function store(typedArray: BigInt64Array | BigUint64Array, index: int, value: bigint): bigint {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof BigInt64Array) {
             return new BigInt(buffer.atomicStoreI64(index, byteOffset, value.getLong()))
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof BigUint64Array) {
             return BigInt.fromULong(buffer.atomicStoreU64(index, byteOffset, value.getULong()))
         } else {
@@ -409,7 +448,9 @@ export namespace Atomics {
      */
     export function sub(typedArray: Int8Array | Int16Array | Int32Array | Uint8Array | Uint16Array | Uint32Array, index: int, value: long): long {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof Int8Array) {
             return buffer.atomicSubI8(index, byteOffset, value.toByte())
@@ -421,6 +462,7 @@ export namespace Atomics {
             return buffer.atomicSubU8(index, byteOffset, value.toByte())
         } else if (typedArray instanceof Uint16Array) {
             return buffer.atomicSubU16(index, byteOffset, value.toShort())
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof Uint32Array) {
             return buffer.atomicSubU32(index, byteOffset, value.toInt())
         } else {
@@ -438,10 +480,13 @@ export namespace Atomics {
      */
     export function sub(typedArray: BigInt64Array | BigUint64Array, index: int, value: bigint): bigint {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof BigInt64Array) {
             return new BigInt(buffer.atomicSubI64(index, byteOffset, value.getLong()))
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof BigUint64Array) {
             return BigInt.fromULong(buffer.atomicSubU64(index, byteOffset, value.getULong()))
         } else {
@@ -459,7 +504,9 @@ export namespace Atomics {
      */
     export function xor(typedArray: Int8Array | Int16Array | Int32Array | Uint8Array | Uint16Array | Uint32Array, index: int, value: long): long {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof Int8Array) {
             return buffer.atomicXorI8(index, byteOffset, value.toByte())
@@ -471,6 +518,7 @@ export namespace Atomics {
             return buffer.atomicXorU8(index, byteOffset, value.toByte())
         } else if (typedArray instanceof Uint16Array) {
             return buffer.atomicXorU16(index, byteOffset, value.toShort())
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof Uint32Array) {
             return buffer.atomicXorU32(index, byteOffset, value.toInt())
         } else {
@@ -488,10 +536,13 @@ export namespace Atomics {
      */
     export function xor(typedArray: BigInt64Array | BigUint64Array, index: int, value: bigint): bigint {
         validateIndex(typedArray, index);
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (typedArray instanceof BigInt64Array) {
             return new BigInt(buffer.atomicXorI64(index, byteOffset, value.getLong()))
+        // @SuppressWarnings("constant-condition")
         } else if (typedArray instanceof BigUint64Array) {
             return BigInt.fromULong(buffer.atomicXorU64(index, byteOffset, value.getULong()))
         } else {
@@ -591,7 +642,7 @@ export namespace Atomics {
         if (Atomics.load(typedArray, index) != value) {
             return Promise.resolve('not-equal');
         }
-        return asyncWaitImpl(typedArray, index, value.toLong()) as Promise<string>;
+        return asyncWaitImpl(typedArray, index, value.toLong());
     }
 
     /**
@@ -610,7 +661,7 @@ export namespace Atomics {
         if (Atomics.load(typedArray, index) != value) {
             return Promise.resolve('not-equal');
         }
-        return asyncWaitImpl(typedArray, index, value.getLong()) as Promise<string>;
+        return asyncWaitImpl(typedArray, index, value.getLong());
     }
 
     /**
@@ -631,7 +682,7 @@ export namespace Atomics {
         if (Atomics.load(typedArray, index) != value) {
             return Promise.resolve('not-equal');
         }
-        return asyncWaitImpl(typedArray, index, value.toLong(), timeout) as Promise<string>;
+        return asyncWaitImpl(typedArray, index, value.toLong(), timeout);
     }
 
     /**
@@ -652,7 +703,7 @@ export namespace Atomics {
         if (Atomics.load(typedArray, index) != value) {
             return Promise.resolve('not-equal');
         }
-        return asyncWaitImpl(typedArray, index, value.getLong(), timeout) as Promise<string>;
+        return asyncWaitImpl(typedArray, index, value.getLong(), timeout);
     }
 
     /**
@@ -682,7 +733,9 @@ export namespace Atomics {
     }
 
     function waitImpl(typedArray: Int32Array | BigInt64Array, index: int, value: long, timeout?: int): string {
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         if (timeout === undefined) {
             timeout = INFINITY;
@@ -702,7 +755,9 @@ export namespace Atomics {
     native function waitImplInt64(buffer: ArrayBuffer, index: int, value: long, timeout: int): string;
 
     function asyncWaitImpl(typedArray: Int32Array | BigInt64Array, index: int, value: long, timeout?: int): Promise<string> {
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer;
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt();
         if (timeout === undefined) {
             timeout = INFINITY;
@@ -722,8 +777,10 @@ export namespace Atomics {
     native function asyncWaitImplInt64(buffer: ArrayBuffer, index: int, value: long, timeout: int): Promise<string>;
 
     function notifyImpl(typedArray: Int32Array | BigInt64Array, index: int, count?: int): int {
+        // @SuppressWarnings("union-property")
         let buffer = typedArray.buffer
         let offset = 0;
+        // @SuppressWarnings("union-property")
         let byteOffset = typedArray.byteOffset.toInt()
         let icount: int = 0;
         if (count === undefined) {
@@ -752,48 +809,9 @@ export namespace Atomics {
     }
 
     function validateIndex(typedArray: Int8Array | Int16Array | Int32Array | BigInt64Array | Uint8Array | Uint16Array | Uint32Array | BigUint64Array, index: int): void {
-        if (typedArray instanceof Int8Array) {
-            let notUnionTypedArray = typedArray as Int8Array;
-            if (index < 0 || index >= notUnionTypedArray.length) {
-                throw new RangeError("Index out of bounds")
-            }
-        } else if (typedArray instanceof Int16Array) {
-            let notUnionTypedArray = typedArray as Int16Array;
-            if (index < 0 || index >= notUnionTypedArray.length) {
-                throw new RangeError("Index out of bounds")
-            }
-        } else if (typedArray instanceof Int32Array) {
-            let notUnionTypedArray = typedArray as Int32Array;
-            if (index < 0 || index >= notUnionTypedArray.length) {
-                throw new RangeError("Index out of bounds")
-            }
-        } else if (typedArray instanceof BigInt64Array) {
-            let notUnionTypedArray = typedArray as BigInt64Array;
-            if (index < 0 || index >= notUnionTypedArray.length) {
-                throw new RangeError("Index out of bounds")
-            }
-        } else if (typedArray instanceof Uint8Array) {
-            let notUnionTypedArray = typedArray as Uint8Array;
-            if (index < 0 || index >= notUnionTypedArray.length) {
-                throw new RangeError("Index out of bounds")
-            }
-        } else if (typedArray instanceof Uint16Array) {
-            let notUnionTypedArray = typedArray as Uint16Array;
-            if (index < 0 || index >= notUnionTypedArray.length) {
-                throw new RangeError("Index out of bounds")
-            }
-        } else if (typedArray instanceof Uint32Array) {
-            let notUnionTypedArray = typedArray as Uint32Array;
-            if (index < 0 || index >= notUnionTypedArray.length) {
-                throw new RangeError("Index out of bounds")
-            }
-        } else if (typedArray instanceof BigUint64Array) {
-            let notUnionTypedArray = typedArray as BigUint64Array;
-            if (index < 0 || index >= notUnionTypedArray.length) {
-                throw new RangeError("Index out of bounds")
-            }
-        } else {
-            throw new Error("Unhandled array type");
+        // @SuppressWarnings("union-property")
+        if (index < 0 || index >= typedArray.length) {
+            throw new RangeError("Index out of bounds")
         }
     }
 }

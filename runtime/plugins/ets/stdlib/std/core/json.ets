@@ -2297,7 +2297,7 @@ function getIndentation(space?: int | string, depth: int = 0): string {
     if (space instanceof string) {
         unit = space.substring(0, 10)
     } else {
-        let n = (space as int) > 0 ? (space as int) : 0
+        let n = space > 0 ? space : 0
         unit = ' '.repeat(n > 10 ? 10 : n)
     }
     if (unit.length == 0) {
@@ -3626,7 +3626,7 @@ function createBooleanFromJSONValue(json: JSONValue): Boolean {
  */
 function createByteFromJSONValue(json: JSONValue): Byte {
     if (json instanceof JSONNumber) {
-        let num = (json as JSONNumber).value
+        let num = json.value
         if (Double.isInteger(num) && Byte.MIN_VALUE <= num && num <= Byte.MAX_VALUE) {
             return num.toByte()
         }
@@ -3643,7 +3643,7 @@ function createByteFromJSONValue(json: JSONValue): Byte {
  */
 function createCharFromJSONValue(json: JSONValue): Char {
     if (json instanceof JSONString) {
-        let str = (json as JSONString).value
+        let str = json.value
         if (str.getLength() == 1) {
             return new Char(str.charAt(0))
         }
@@ -3660,7 +3660,7 @@ function createCharFromJSONValue(json: JSONValue): Char {
  */
 function createShortFromJSONValue(json: JSONValue): Short {
     if (json instanceof JSONNumber) {
-        let num = (json as JSONNumber).value
+        let num = json.value
         if (Double.isInteger(num) && Short.MIN_VALUE <= num && num <= Short.MAX_VALUE) {
             return num.toShort()
         }
@@ -3677,7 +3677,7 @@ function createShortFromJSONValue(json: JSONValue): Short {
  */
 function createIntFromJSONValue(json: JSONValue): Int {
     if (json instanceof JSONNumber) {
-        let num = (json as JSONNumber).value
+        let num = json.value
         if (Double.isInteger(num) && Int.MIN_VALUE <= num && num <= Int.MAX_VALUE) {
             return new Int(Double.toInt(num))
         }
@@ -3694,8 +3694,8 @@ function createIntFromJSONValue(json: JSONValue): Int {
  */
 function createLongFromJSONValue(json: JSONValue): Long {
     if (json instanceof JSONNumber) {
-        let num = (json as JSONNumber).value
-        let value = (json as JSONNumber).bigintValue
+        let num = json.value
+        let value = json.bigintValue
         if (Double.isInteger(num) && Long.MIN_VALUE <= value && value <= Long.MAX_VALUE) {
             return value.getLong()
         }
@@ -3712,7 +3712,7 @@ function createLongFromJSONValue(json: JSONValue): Long {
  */
 function createFloatFromJSONValue(json: JSONValue): Float {
     if (json instanceof JSONNumber) {
-        let val = (json as JSONNumber).value
+        let val = json.value
         if (-Float.MAX_VALUE <= val && val <= Float.MAX_VALUE) {
             return val.toFloat()
         }
@@ -3731,7 +3731,7 @@ function createFloatFromJSONValue(json: JSONValue): Float {
  */
 function createDoubleFromJSONValue(json: JSONValue): Double {
     if (json instanceof JSONNumber) {
-        return new Double((json as JSONNumber).value)
+        return new Double(json.value)
     }
     throw new JSONTypeError('Cannot create Double from JSON', {cause: json as Object} as ErrorOptions)
 }
@@ -3745,7 +3745,7 @@ function createDoubleFromJSONValue(json: JSONValue): Double {
  */
 function createStringFromJSONValue(json: JSONValue): String {
     if (json instanceof JSONString) {
-        return (json as JSONString).value
+        return json.value
     }
     throw new JSONTypeError('Cannot create String from JSON', {cause: json as Object} as ErrorOptions)
 }

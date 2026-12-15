@@ -54,7 +54,7 @@ export namespace concurrency {
                 }
             }
             this.handler = handler;
-            this.worker = worker as EAWorker;
+            this.worker = worker;
             this.messageMutex = new Mutex();
             this.messages = new Map<Message, MessageStatus>();
         }

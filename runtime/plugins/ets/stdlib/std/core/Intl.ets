@@ -77,11 +77,11 @@ export namespace Intl {
         }
 
         if (locales instanceof string) {
-            const locale = locales as string
-            LocaleHelper.verifyBCP47LanguageTag(locale)
+            LocaleHelper.verifyBCP47LanguageTag(locales)
             return [locales]
         } else if (locales instanceof Intl.Locale) {
             return [locales.toString()]
+        // @SuppressWarnings("constant-condition")
         } else if (locales instanceof ReadonlyArray) {
             if (locales.length == 0) {
                 return []
@@ -89,7 +89,7 @@ export namespace Intl {
 
             const langTags = new string[locales.length]('')
             for (let i = 0; i < locales.length; i++) {
-                const locale = locales[i] as string | Intl.Locale
+                const locale = locales[i]
                 langTags[i] = locale instanceof string ? locale : locale.toString()
             }
             return langTags
@@ -269,6 +269,7 @@ export namespace Intl {
                 return lookup ? intlLookUpLocales(locales) : intlBestFitLocales(locales)
             }
             catch(e) {
+                // @SuppressWarnings("constant-condition")
                 if (e instanceof Error) {
                     throw e
                 }
@@ -773,7 +774,7 @@ export class DateTimeFormat {
             if (options === undefined || DateTimeFormat.isEmpty(options)) {
                 this.options = { year: 'numeric', month: 'numeric', day: 'numeric' } as DateTimeFormatOptionsImpl
             } else {
-                this.options = this.getResolvedOptions(options) as DateTimeFormatOptionsImpl
+                this.options = this.getResolvedOptions(options)
             }
 
             this.pattern = this.getPattern()
@@ -786,20 +787,20 @@ export class DateTimeFormat {
 
         public format(date?: Date | number): string {
             if (date === undefined) {
-                return this.formatImpl(Date.now(), this.cacheKey)
+                return this.formatImpl(Date.now().toDouble(), this.cacheKey)
             }
             if (date instanceof Date) {
-                return this.formatImpl(date.getTime(), this.cacheKey)
+                return this.formatImpl(date.getTime().toDouble(), this.cacheKey)
             }
             return this.formatImpl(date, this.cacheKey)
         }
 
         public formatToParts(date?: Date | number): DateTimeFormatPart[] {
             if (date === undefined) {
-                return this.formatToPartsImpl(Date.now(), this.cacheKey)
+                return this.formatToPartsImpl(Date.now().toDouble(), this.cacheKey)
             }
             if (date instanceof Date) {
-                return this.formatToPartsImpl(date.getTime(), this.cacheKey)
+                return this.formatToPartsImpl(date.getTime().toDouble(), this.cacheKey)
             }
             return this.formatToPartsImpl(date, this.cacheKey)
         }
@@ -821,6 +822,7 @@ export class DateTimeFormat {
 
             if (resolvedOptions.hourCycle === undefined) {
                 const hourCycleOpt = this.options.hourCycle
+                // @SuppressWarnings("implicit-truthiness")
                 resolvedOptions.hourCycle = hourCycleOpt ? hourCycleOpt : this.getLocaleHourCycle()
             }
 
@@ -848,6 +850,7 @@ export class DateTimeFormat {
         public static supportedLocalesOf(locales: string | Locale | ReadonlyArray<string | Locale>, options?: DateTimeFormatOptions): string[] {
             const langTags = intlLocalesToLanguageTags(locales)
 
+            // @SuppressWarnings("implicit-truthiness")
             if (options) {
                 return (options.localeMatcher == 'best fit')
                         ? intlBestFitLocales(langTags)
@@ -871,7 +874,7 @@ export class DateTimeFormat {
         private native resolvedOptionsImpl(cacheKey: string): ResolvedDateTimeFormatOptions
 
         private getDateTime(date: Date | number): number {
-            return date instanceof Date ? date.getTime() : date
+            return date instanceof Date ? date.getTime().toDouble() : date
         }
 
         private getResolvedOptions(options: DateTimeFormatOptions): DateTimeFormatOptionsImpl {
@@ -916,6 +919,7 @@ export class DateTimeFormat {
 
         private getHourSymbol(): string {
             const hourCycle = this.options.hourCycle
+            // @SuppressWarnings("implicit-truthiness")
             if (hourCycle) {
                 switch (hourCycle) {
                     case 'h11':
@@ -955,6 +959,7 @@ export class DateTimeFormat {
 
         private appendYearPattern(pattern: StringBuilder): void {
             const year = this.options.year
+            // @SuppressWarnings("implicit-truthiness")
             if (year) {
                 switch (year) {
                     case 'numeric':
@@ -969,6 +974,7 @@ export class DateTimeFormat {
 
         private appendMonthPattern(pattern: StringBuilder): void {
             const month = this.options.month
+            // @SuppressWarnings("implicit-truthiness")
             if (month) {
                 switch (month) {
                     case 'numeric':
@@ -992,6 +998,7 @@ export class DateTimeFormat {
 
         private appendWeekdayPattern(pattern: StringBuilder): void {
             const weekday = this.options.weekday
+            // @SuppressWarnings("implicit-truthiness")
             if (weekday) {
                 switch (weekday) {
                     case 'long':
@@ -1009,6 +1016,7 @@ export class DateTimeFormat {
 
         private appendDayPattern(pattern: StringBuilder): void {
             const day = this.options.day
+            // @SuppressWarnings("implicit-truthiness")
             if (day) {
                 switch (day) {
                     case 'numeric':
@@ -1023,6 +1031,7 @@ export class DateTimeFormat {
 
         private appendDayPeriodPattern(pattern: StringBuilder): void {
             const dayPeriod = this.options.dayPeriod
+            // @SuppressWarnings("implicit-truthiness")
             if (dayPeriod) {
                 pattern.append('B')
             }
@@ -1030,6 +1039,7 @@ export class DateTimeFormat {
 
         private appendEraPattern(pattern: StringBuilder): void {
             const optEra = this.options.era
+            // @SuppressWarnings("implicit-truthiness")
             if (optEra) {
                 switch (optEra) {
                     case 'long':
@@ -1059,6 +1069,7 @@ export class DateTimeFormat {
 
         private appendHourPattern(pattern: StringBuilder): void {
             const optHour = this.options.hour
+            // @SuppressWarnings("implicit-truthiness")
             if (optHour) {
                 const hourSymbol = this.getHourSymbol()
                 switch (optHour) {
@@ -1074,6 +1085,7 @@ export class DateTimeFormat {
 
         private appendMinutePattern(pattern: StringBuilder): void {
             const optMinute = this.options.minute
+            // @SuppressWarnings("implicit-truthiness")
             if (optMinute) {
                 switch (optMinute) {
                     case '2-digit':
@@ -1088,6 +1100,7 @@ export class DateTimeFormat {
 
         private appendSecondPattern(pattern: StringBuilder): void {
             const optSecond = this.options.second
+            // @SuppressWarnings("implicit-truthiness")
             if (optSecond) {
                 switch (optSecond) {
                     case '2-digit':
@@ -1102,6 +1115,7 @@ export class DateTimeFormat {
 
         private appendFractionalSecondPattern(pattern: StringBuilder): void {
             const optFractionalSecond = this.options.fractionalSecondDigits
+            // @SuppressWarnings("implicit-truthiness")
             if (optFractionalSecond) {
                 if (optFractionalSecond < 1 || optFractionalSecond > 3) {
                     throw new RangeError('invalid digits value: ' + optFractionalSecond)
@@ -1112,6 +1126,7 @@ export class DateTimeFormat {
 
         private appendTimeZoneNamePattern(pattern: StringBuilder): void {
             const optTimeZoneName = this.options.timeZoneName
+            // @SuppressWarnings("implicit-truthiness")
             if (optTimeZoneName) {
                 switch (optTimeZoneName) {
                     case 'short':
@@ -1139,6 +1154,7 @@ export class DateTimeFormat {
         private generateCacheKey(): string {
             const sb = new StringBuilder();
             sb.append(this.locale).append(';');
+            // @SuppressWarnings("constant-condition")
             if (this.pattern !== undefined && this.pattern.length > 0) {
                 sb.append(this.pattern).append(';');
             } else {
@@ -1242,6 +1258,7 @@ export class DateTimeFormat {
                 throw new TypeError('Options parameter is required');
             }
 
+            // @SuppressWarnings("constant-condition")
             if (options.type === undefined) {
                 throw new TypeError('Option \'type\' is required');
             }
@@ -1258,6 +1275,7 @@ export class DateTimeFormat {
             }
 
             if (locales !== undefined) {
+                // @SuppressWarnings("constant-condition")
                 const lookupLocale = options != null && options.localeMatcher == 'lookup'
                 this.locale = lookupLocale ? intlLookUpLocale(locales) : intlBestFitLocale(locales)
             } else {
@@ -1324,8 +1342,10 @@ export class DateTimeFormat {
         */
         public static supportedLocalesOf(locales: string | Locale | FixedArray<string | Locale>): string[] {
             if (locales instanceof string || locales instanceof Locale) {
+                // @SuppressWarnings("union-call")
                 return DisplayNames.bestFitLocales([locales.toString()])
             }
+            // @SuppressWarnings("union-call")
             return DisplayNames.bestFitLocales(Array.from(locales, (loc: string | Locale) => loc.toString()))
         }
 
@@ -1776,20 +1796,20 @@ export class DateTimeFormat {
                 sb.append('-u-kn')
             }
             if (this.caseFirst != undefined && this.caseFirst != '') {
-                sb.append('-u-kf-' + this.caseFirst as string)
+                sb.append('-u-kf-' + this.caseFirst)
             }
             if (this.calendar != undefined && this.calendar != '') {
-                sb.append('-u-ca-' + this.calendar as string)
+                sb.append('-u-ca-' + this.calendar)
             }
             if (this.collation != undefined && this.collation != '') {
-                sb.append('-u-co-' + this.collation as string)
+                sb.append('-u-co-' + this.collation)
             }
             const hourCycle = this.hourCycle
             if (hourCycle == 'h11' || hourCycle == 'h12' || hourCycle == 'h23' || hourCycle == 'h24') {
                 sb.append('-u-hc-' + hourCycle)
             }
             if (this.numberingSystem != undefined && this.numberingSystem != '') {
-                sb.append('-u-nu-' + this.numberingSystem as string)
+                sb.append('-u-nu-' + this.numberingSystem)
             }
             return sb.toString()
         }
@@ -1814,7 +1834,7 @@ export class DateTimeFormat {
                 (options.hourCycle != undefined && !Locale.hourCycleValues.includes(options.hourCycle!)) ||
                 (options.numberingSystem != undefined && (options.numberingSystem! == '' ||
                                 !this.numberingSystemList().includes(options.numberingSystem!))) ||
-                (options.region != undefined && (options.region! == '' || !this.regionList().includes((options.region! as String).toUpperCase()))) ||
+                (options.region != undefined && (options.region! == '' || !this.regionList().includes(options.region!.toUpperCase()))) ||
                 (options.script != undefined && (options.script! == '' || !this.scriptList().includes(options.script!)))
             ) {
                 throw new RangeError(this.errMsg)
@@ -1843,7 +1863,7 @@ export class DateTimeFormat {
                 return true  // Cache hit
             }
 
-            if (this.isTagValid(this.tag as string) == 1) {
+            if (this.isTagValid(this.tag) == 1) {
                 throw new RangeError(this.errMsg)
             }
 
@@ -2542,27 +2562,20 @@ export class DateTimeFormat {
         * @returns A string representing the given range of numbers formatted according to the locale and formatting options of this Intl.NumberFormat object.
         */
         public formatRange(start: number | bigint, end: number | bigint): string {
-            let isStartBigInt: boolean = false;
-            if (start instanceof BigInt) {
-                isStartBigInt = true;
-            } else if (isNaN(start as number)) {
+            if (start instanceof double && isNaN(start)) {
                 throw new TypeError('Invalid start: NaN');
             }
-            let isEndBigInt: boolean = false;
-            if (end instanceof BigInt) {
-                isEndBigInt = true;
-            } else if (isNaN(end as number)) {
+            if (end instanceof double && isNaN(end)) {
                 throw new TypeError('Invalid end: NaN');
             }
-
-            if (!isStartBigInt && !isEndBigInt) {
-                return this.formatRangeDoubleDouble(start as double, end as double);
-            } else if (!isStartBigInt && isEndBigInt) {
-                return this.formatRangeDoubleDecStr(start as double, (end as BigInt).toString());
-            } else if (isStartBigInt && !isEndBigInt) {
-                return this.formatRangeDecStrDouble((start as BigInt).toString(), end as double);
+            if (start instanceof BigInt) {
+                return end instanceof BigInt
+                    ? this.formatRangeDecStrDecStr(start.toString(), end.toString())
+                    : this.formatRangeDecStrDouble(start.toString(), end);
             }
-            return this.formatRangeDecStrDecStr((start as BigInt).toString(), (end as BigInt).toString());
+            return end instanceof BigInt
+                ? this.formatRangeDoubleDecStr(start, end.toString())
+                : this.formatRangeDoubleDouble(start, end);
         }
 
         /**
@@ -2576,27 +2589,20 @@ export class DateTimeFormat {
         * @returns An Array of objects containing the formatted range in parts
         */
         public formatRangeToParts(start: number | bigint, end: number | bigint): NumberRangeFormatPart[] {
-            let isStartBigInt: boolean = false;
-            if (start instanceof BigInt) {
-                isStartBigInt = true;
-            } else if (isNaN(start as number)) {
+            if (start instanceof double && isNaN(start)) {
                 throw new TypeError('Invalid start: NaN');
             }
-            let isEndBigInt: boolean = false;
-            if (end instanceof BigInt) {
-                isEndBigInt = true;
-            } else if (isNaN(end as number)) {
+            if (end instanceof double && isNaN(end)) {
                 throw new TypeError('Invalid end: NaN');
             }
-
-            if (!isStartBigInt && !isEndBigInt) {
-                return this.formatToRangePartsDoubleDouble(start as double, end as double);
-            } else if (!isStartBigInt && isEndBigInt) {
-                return this.formatToRangePartsDoubleDecStr(start as double, (end as BigInt).toString());
-            } else if (isStartBigInt && !isEndBigInt) {
-                return this.formatToRangePartsDecStrDouble((start as BigInt).toString(), end as double);
+            if (start instanceof BigInt) {
+                return end instanceof BigInt
+                    ? this.formatToRangePartsDecStrDecStr(start.toString(), end.toString())
+                    : this.formatToRangePartsDecStrDouble(start.toString(), end);
             }
-            return this.formatToRangePartsDecStrDecStr((start as BigInt).toString(), (end as BigInt).toString());
+            return end instanceof BigInt
+                ? this.formatToRangePartsDoubleDecStr(start, end.toString())
+                : this.formatToRangePartsDoubleDouble(start, end);
         }
 
         /**
@@ -2793,6 +2799,7 @@ export class DateTimeFormat {
 
         public static supportedLocalesOf(locales: string | FixedArray<string> | Array<string>, options?: SupportedLocalesOfOptions | PluralRulesOptions): string[] {
             const arr = PluralRules.toArray(locales)
+            // @SuppressWarnings("union-property")
             return options?.localeMatcher === 'lookup' ? intlLookUpLocales(arr) : intlBestFitLocales(arr)
         }
 

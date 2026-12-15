@@ -338,6 +338,7 @@ export namespace taskpool {
 
                 const internalTask = InternalTask.of(task);
                 const taskPriority = internalTask?.priority;
+                // @SuppressWarnings("constant-condition")
                 if (taskPriority != undefined && this.currentPriority !== taskPriority) {
                     this.updateCurrentWorkerPriority(taskPriority);
                     this.currentPriority = taskPriority;
@@ -357,7 +358,7 @@ export namespace taskpool {
                 try {
                     internalTask?.execute(this, queuedExecution.executionRecord);
                 } catch (e) {
-                    queuedExecution.executionRecord.markTaskError(e as Error);
+                    queuedExecution.executionRecord.markTaskError(e);
                     internalTask.finishExecutionRecord(queuedExecution.executionRecord);
                 } finally {
                     // Clear synchronous task body execution mark.
@@ -1134,7 +1135,7 @@ export namespace taskpool {
                         executionSucceeded = true;
                         return value;
                     }).catch((e) => {
-                        this.handleTaskFailure(e as Error);
+                        this.handleTaskFailure(e);
                         throw e;
                     });
                 } else {
@@ -1142,8 +1143,8 @@ export namespace taskpool {
                     taskResultPromise = Promise.resolve(result);
                 }
             } catch (e) {
-                this.handleTaskFailure(e as Error);
-                taskResultPromise = Promise.reject(e as Error);
+                this.handleTaskFailure(e);
+                taskResultPromise = Promise.reject(e);
             }
 
             // We cannot reliably calculate ioDuration in 1.2 due to possible coroutine switches.
@@ -1197,7 +1198,7 @@ export namespace taskpool {
                     }
                 } catch (e) {
                     try {
-                        this.onFailCallback?.(e as Error);
+                        this.onFailCallback?.(e);
                     } catch (callbackError) {}
                     throw e;
                 } finally {
@@ -1221,7 +1222,7 @@ export namespace taskpool {
                 executionRecord.markTaskResult(value);
                 return executionRecord.promise;
             }).catch((e) => {
-                executionRecord.markTaskError(e as Error);
+                executionRecord.markTaskError(e);
                 return executionRecord.promise;
             });
         }
@@ -1284,9 +1285,9 @@ export namespace taskpool {
                     throw new Error("taskpool:: missing execution record");
                 }
                 initGlobalTaskQueues();
-                while (!globalTaskQueue?.get(normalizeTaskQueuePriority(priority))?.add(
+                while (globalTaskQueue?.get(normalizeTaskQueuePriority(priority))?.add(
                     new QueuedExecution(this.task, executionRecord, priority)
-                )) {
+                ) !== true) {
                     Coroutine.Schedule();
                 }
                 let count = allTasks.get(this.task) ?? 0;
@@ -1756,7 +1757,7 @@ export namespace taskpool {
                 internalTask.onReceiveListener.store(undefined);
                 return;
             }
-            // @SuppressWarnings("unreachable-statement")
+            // @SuppressWarnings("unreachable-statement", "constant-condition")
             if (!(callback instanceof Function)) {
                 throw new TypeError("the type of onReceiveData's parameter must be function.");
             }
@@ -2000,6 +2001,7 @@ export namespace taskpool {
         constructor(name: string, priority?: Priority) {
             this.impl = SequenceRunner.getOrCreateSeqRunnerImpl(name);
             let newPriority = priority === undefined ? Priority.MEDIUM : priority;
+            // @SuppressWarnings("constant-condition")
             if (name.isEmpty() || this.impl.priority === undefined) {
                 this.impl.priority = newPriority;
             } else if (this.impl.priority !== newPriority) {
@@ -2186,6 +2188,7 @@ export namespace taskpool {
          */
         constructor(name: string | undefined, runningCapacity: int, waitingCapacity?: int) {
             const rcap: int = runningCapacity;
+            // @SuppressWarnings("constant-condition")
             if (runningCapacity == undefined || runningCapacity <= 0) {
                 throw new Error(TASKPOOL_ERROR_ASYNC_RUNNER_PARAM, "taskpool:: runningCapacity must be a positive number");
             }
@@ -3471,7 +3474,7 @@ export namespace taskpool {
             return false;
         }
 
-        while (!globalTaskQueue.get(normalizeTaskQueuePriority(queuedExecution.priority))?.add(queuedExecution)) {
+        while (globalTaskQueue.get(normalizeTaskQueuePriority(queuedExecution.priority))?.add(queuedExecution) !== true) {
             Coroutine.Schedule();
         }
         globalTaskQueuesMutex.lockGuard(() => {
@@ -3567,7 +3570,7 @@ export namespace taskpool {
             try {
                 internalTask.execute(undefined, executionRecord);
             } catch (e) {
-                executionRecord.markTaskError(e as Error);
+                executionRecord.markTaskError(e);
                 internalTask.finishExecutionRecord(executionRecord);
             }
         });

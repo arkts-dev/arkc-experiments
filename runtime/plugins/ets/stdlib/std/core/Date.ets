@@ -123,7 +123,7 @@ function ecmaDaysInYear(year: int): int {
  * @returns Year, corresponding to the given time.
  */
 function ecmaYearFromTime(time: long): int {
-    let approx: int = (floor(time / msPerDay / 365.2425)).toInt() + 1970 as int;
+    let approx: int = (floor((time / msPerDay).toDouble() / 365.2425)).toInt() + 1970;
     let yearMs: long = ecmaDayFromYear(approx) * msPerDay;
 
     if (yearMs > time) {
@@ -307,14 +307,14 @@ function ecmaMakeFullYear(year: double): long {
  * @returns Elapsed number of days since Unix Epoch.
  */
 function ecmaMakeDay(year: long, month: long, date: long): long {
-    let ym = (year + floor(month.toDouble() / 12.0 as double)).toInt();
+    let ym = (year.toDouble() + floor(month.toDouble() / 12.0)).toInt();
     let mn = (month % 12).toByte();
 
     if (mn < 0) {
-        mn += 12;
+        mn = (mn + 12).toByte();
     }
 
-    let days: long = ecmaDayFromYear(ym).toLong() + (getFirstDayInMonth(ecmaInLeapYear(ym), mn)).toLong() + (date as long) - 1;
+    let days: long = ecmaDayFromYear(ym).toLong() + (getFirstDayInMonth(ecmaInLeapYear(ym), mn)).toLong() + date - 1;
 
     return days;
 }
@@ -380,7 +380,7 @@ function ecmaDayFromYear(year: int): int {
  * @see ECMA-262, 21.4.1.3, DayFromYear
  */
 function ecmaTimeFromYear(year: int): long {
-    return msPerDay as long * ecmaDayFromYear(year) as long;
+    return msPerDay * ecmaDayFromYear(year);
 }
 
 /**

@@ -177,10 +177,7 @@ private:
 
 class SemanticLintVisitor final : public ir::visitor::IterateAstVisitor {
 public:
-    SemanticLintVisitor(checker::Checker *checker, const parser::Program *program)
-        : checker_(checker), program_(program)
-    {
-    }
+    explicit SemanticLintVisitor(checker::Checker *checker) : checker_(checker) {}
 
     void VisitIfStatement(ir::IfStatement *node) override
     {
@@ -452,9 +449,11 @@ private:
         checker_->LogDiagnostic(diagnostic::LINT_CONSTANT_CONDITION, {value ? "true" : "false"}, node->Start());
     }
 
-    bool IsSourceNode(const ir::AstNode *node) const
+    static bool IsSourceNode(const ir::AstNode *node)
     {
-        return node->Start().Program() == program_ && node->Start().index != node->End().index;
+        // The phase already selects emitted programs. A merged package retains
+        // source positions from its individual files, including namespace bodies.
+        return node->Start().Program() != nullptr && node->Start().index != node->End().index;
     }
 
     void VisitCondition(ir::AstNode *node, ir::Expression *test)
@@ -466,7 +465,6 @@ private:
     }
 
     checker::Checker *const checker_;
-    const parser::Program *const program_;
 };
 
 }  // namespace
@@ -487,7 +485,7 @@ bool SemanticLint::PerformForProgram(parser::Program *program)
         return true;
     }
 
-    SemanticLintVisitor visitor(Context()->GetChecker(), program);
+    SemanticLintVisitor visitor(Context()->GetChecker());
     visitor.Iterate(program->Ast());
     return true;
 }

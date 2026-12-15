@@ -191,7 +191,7 @@ export namespace jsonx {
                 return JsonType.JsonNumber
             }
             if (this.maybeBoolValue != undefined) {
-                return this.maybeBoolValue ? JsonType.JsonTrue : JsonType.JsonFalse
+                return this.maybeBoolValue === true ? JsonType.JsonTrue : JsonType.JsonFalse
             }
             return JsonType.JsonUndefined
         }
@@ -618,7 +618,7 @@ export namespace jsonx {
             if (longValue == undefined) {
                 throw new JsonTypeError("This value's ValueKind is not Number.")
             }
-            if (longValue > Double.MAX_SAFE_INTEGER || longValue < Double.MIN_SAFE_INTEGER) {
+            if (longValue > Double.MAX_SAFE_INTEGER.toLong() || longValue < Double.MIN_SAFE_INTEGER.toLong()) {
                 throw new RangeError(`'${longValue}' is not a double`)
             }
             return longValue.toDouble()
@@ -642,7 +642,7 @@ export namespace jsonx {
             if (longValue == undefined) {
                 return undefined
             }
-            if (longValue > Double.MAX_SAFE_INTEGER || longValue < Double.MIN_SAFE_INTEGER) {
+            if (longValue > Double.MAX_SAFE_INTEGER.toLong() || longValue < Double.MIN_SAFE_INTEGER.toLong()) {
                 return undefined
             }
             return longValue.toDouble()

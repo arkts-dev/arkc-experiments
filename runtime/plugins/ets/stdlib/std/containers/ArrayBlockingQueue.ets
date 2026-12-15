@@ -52,6 +52,7 @@ export namespace containers {
             this.array = Array.create<T | undefined>(this.capacitySize, undefined);
             this.mutex = new Mutex();
             this.condVar = new SyncCondVar();
+            // @SuppressWarnings("implicit-truthiness")
             if (iterable) {
                 const entriesIter = iterable.$_iterator();
                 for (let iterRes = entriesIter.next(); !iterRes.done; iterRes = entriesIter.next()) {
