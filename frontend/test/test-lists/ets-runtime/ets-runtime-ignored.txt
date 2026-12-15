@@ -115,3 +115,32 @@ super_method_reference_equality.ets
 # Array.map publishes unfilled slots and Promise.finally skips custom thenables.
 finally_awaits_promise_like.ets
 map_shortened_source.ets
+
+# Enum instances should behave as ordinary objects.
+enum_array_search.ets
+enum_bound_method.ets
+enum_callable_object.ets
+enum_collection_keys.ets
+enum_distinct_types.ets
+enum_duplicate_switch.ets
+enum_member_identity.ets
+enum_nan_identity.ets
+enum_nan_switch.ets
+enum_numeric_identity.ets
+enum_object_tag.ets
+enum_payload_comparison.ets
+enum_short_circuit.ets
+enum_switch_mixed_labels.ets
+enum_truthiness.ets
+smart_cast/enum_member_guard.ets
+smart_cast/enum_optional_condition.ets
+smart_cast/enum_string_guard.ets
+smart_cast/enum_string_tag.ets
+
+# Narrowing can change numeric comparison results or discard the null singleton.
+smart_cast/equality_after_numeric_narrowing.ets
+smart_cast/null_singleton.ets
+
+# Array search and key lookup disagree with numeric equality across widths.
+numeric_array_search.ets
+numeric_collection_keys.ets
