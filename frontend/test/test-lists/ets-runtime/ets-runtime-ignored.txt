@@ -116,26 +116,15 @@ super_method_reference_equality.ets
 finally_awaits_promise_like.ets
 map_shortened_source.ets
 
-# Enum instances should behave as ordinary objects.
-enum_array_search.ets
+# Bound method equality on enum receivers.
+enum_bound_dispatch.ets
 enum_bound_method.ets
-enum_callable_object.ets
-enum_collection_keys.ets
-enum_distinct_types.ets
-enum_duplicate_switch.ets
-enum_member_identity.ets
-enum_nan_identity.ets
-enum_nan_switch.ets
-enum_numeric_identity.ets
-enum_object_tag.ets
-enum_payload_comparison.ets
-enum_short_circuit.ets
-enum_switch_mixed_labels.ets
-enum_truthiness.ets
-smart_cast/enum_member_guard.ets
-smart_cast/enum_optional_condition.ets
+enum_method_receiver.ets
+
+# Equality and typeof guards on widened enum values.
 smart_cast/enum_string_guard.ets
 smart_cast/enum_string_tag.ets
+smart_cast/enum_intersection.ets
 
 # Narrowing can change numeric comparison results or discard the null singleton.
 smart_cast/equality_after_numeric_narrowing.ets
@@ -149,19 +138,6 @@ numeric_collection_keys.ets
 char_numeric_equality.ets
 char_switch_labels.ets
 smart_cast/char_equality_guard.ets
-
-# Enum conditions and bound methods depend on the payload or receiver class.
-enum_bound_dispatch.ets
-enum_conditions.ets
-enum_method_receiver.ets
-enum_observation_receiver.ets
-enum_static_truth.ets
-smart_cast/enum_function_n.ets
-smart_cast/enum_generic_guard.ets
-smart_cast/enum_guard_side_effects.ets
-smart_cast/enum_intersection.ets
-smart_cast/enum_logical_result.ets
-smart_cast/enum_string_case.ets
 
 # Mixed comparisons can round integers or reject long and double equality.
 exact_int_float_comparison.ets

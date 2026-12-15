@@ -100,7 +100,7 @@ function main() {
     arktest.assertEQ(byBoolean(false), 0);
     arktest.assertEQ(byBoolean(true), 1);
     arktest.assertEQ(byMember(Side.LEFT), 1);
-    arktest.assertEQ(byMember(Side.RIGHT), 1);
+    arktest.assertEQ(byMember(Side.RIGHT), 2);
     arktest.assertEQ(middleDefault("a"), "a");
     arktest.assertEQ(middleDefault("b"), "b");
     arktest.assertEQ(middleDefault("c"), "c");

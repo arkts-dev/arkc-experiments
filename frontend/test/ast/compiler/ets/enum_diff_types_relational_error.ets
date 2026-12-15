@@ -21,6 +21,6 @@ function main() {
     let y = E1.A < E2.C;
 }
 
-/* @@? 20:13 Error Semantic error ESE0114: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 21:13 Error Semantic error ESE0114: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 20:13 Error Semantic error ESE0105: Operator '>' cannot be applied to types 'E1' and 'E2'. */
+/* @@? 21:13 Error Semantic error ESE0105: Operator '<' cannot be applied to types 'E1' and 'E2'. */
 

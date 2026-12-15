@@ -438,12 +438,12 @@ function reviverRemoveEmptyArr(): void {
     }
     const jsonStr: string = JSON.stringify(originalObj)
     const parsedObj: jsonx.JsonElement = JSON.parseJsonElement(jsonStr,
-        (key: string, value: jsonx.JsonElement) => value.jsonType === 2 && value.asArray().length === 0 ?
+        (key: string, value: jsonx.JsonElement) => value.jsonType === jsonx.JsonType.JsonArray && value.asArray().length === 0 ?
             jsonx.JsonElement.createUndefined() : value
     )
 
     arktest.assertEQ(parsedObj['valid'].asArray().length, 2)
-    arktest.assertEQ(parsedObj['empty'].jsonType, 0)
+    arktest.assertEQ(parsedObj['empty'].jsonType, jsonx.JsonType.JsonUndefined)
 }
 
 function multiPunctRoundtrip(): void {

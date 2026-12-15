@@ -185,30 +185,34 @@ enum Status {
 function testGetHashEnum01() {
   const set: Set<Status | number> = new Set<Status | number>([
       Status.PENDING,
-      0, // Numeric equivalent of PENDING
+      0,
       Status.PROCESSING,
-      1, // Numeric equivalent of PROCESSING
+      1,
       Status.COMPLETED
   ]);
 
-  const values: (Status | number)[] = Array.from(set.values());
-  const arr = new Array<int>(0, 1, 2)
-  arktest.assertEQ(values.length, 3)
-  arktest.assertEQ(values.toString(), arr.toString())
+  arktest.assertEQ(set.size, 5)
+  arktest.assertTrue(set.has(Status.PENDING))
+  arktest.assertTrue(set.has(Status.PENDING.valueOf()))
+  arktest.assertTrue(set.has(Status.PROCESSING))
+  arktest.assertTrue(set.has(Status.PROCESSING.valueOf()))
+  arktest.assertTrue(set.has(Status.COMPLETED))
 }
 
 function testGetHashEnum02() {
   const map: Map<Status | number, string> = new Map<Status | number, string>([
       [Status.PENDING, "1"],
-      [0, "1"],// Numeric equivalent of PENDING
+      [0, "1"],
       [Status.PROCESSING, "1"],
-      [1, "1"],// Numeric equivalent of PROCESSING
+      [1, "1"],
       [Status.COMPLETED, "1"]
   ]);
-  const values = Array.from(map.keys());
-  const arr = new Array<int>(0, 1, 2)
-  arktest.assertEQ(values.length, 3)
-  arktest.assertEQ(values.toString(), arr.toString())
+  arktest.assertEQ(map.size, 5)
+  arktest.assertTrue(map.has(Status.PENDING))
+  arktest.assertTrue(map.has(Status.PENDING.valueOf()))
+  arktest.assertTrue(map.has(Status.PROCESSING))
+  arktest.assertTrue(map.has(Status.PROCESSING.valueOf()))
+  arktest.assertTrue(map.has(Status.COMPLETED))
 }
 
 enum StatusString {
@@ -220,30 +224,34 @@ enum StatusString {
 function testGetHashEnumString01() {
   const set: Set<StatusString | string> = new Set<StatusString | string>([
     StatusString.PENDING,
-    "pending", // String equivalent of PENDING
+    "pending",
     StatusString.PROCESSING,
-    "processing", // String equivalent of PROCESSING
+    "processing",
     StatusString.COMPLETED
   ]);
 
-  const values: (StatusString | string)[] = Array.from(set.values());
-  const arr = new Array<string>("pending", "processing", "completed")
-  arktest.assertEQ(values.length, 3)
-  arktest.assertEQ(values.toString(), arr.toString())
+  arktest.assertEQ(set.size, 5)
+  arktest.assertTrue(set.has(StatusString.PENDING))
+  arktest.assertTrue(set.has(StatusString.PENDING.valueOf()))
+  arktest.assertTrue(set.has(StatusString.PROCESSING))
+  arktest.assertTrue(set.has(StatusString.PROCESSING.valueOf()))
+  arktest.assertTrue(set.has(StatusString.COMPLETED))
 }
 
 function testGetHashEnumString02() {
   const map: Map<StatusString | string, string> = new Map<StatusString | string, string>([
     [StatusString.PENDING, "1"],
-    ["pending", "1"], // String equivalent of PENDING
+    ["pending", "1"],
     [StatusString.PROCESSING, "1"],
-    ["processing", "1"], // String equivalent of PROCESSING
+    ["processing", "1"],
     [StatusString.COMPLETED, "1"]
   ]);
-  const values = Array.from(map.keys());
-  const arr = new Array<string>("pending", "processing", "completed")
-  arktest.assertEQ(values.length, 3)
-  arktest.assertEQ(values.toString(), arr.toString())
+  arktest.assertEQ(map.size, 5)
+  arktest.assertTrue(map.has(StatusString.PENDING))
+  arktest.assertTrue(map.has(StatusString.PENDING.valueOf()))
+  arktest.assertTrue(map.has(StatusString.PROCESSING))
+  arktest.assertTrue(map.has(StatusString.PROCESSING.valueOf()))
+  arktest.assertTrue(map.has(StatusString.COMPLETED))
 }
 
 ////////////////////////////////////////////////////////////////

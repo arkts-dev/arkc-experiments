@@ -29,3 +29,9 @@ function order(a: Code, b: Code, s: Label, t: Label) {
 /* @@@ greater Error Semantic error ESE0105: Operator '>' cannot be applied to types 'Label' and 'Label'. */
 /* @@@ left Error Semantic error ESE0105: Operator '<=' cannot be applied to types 'Code' and 'Int'. */
 /* @@@ right Error Semantic error ESE0105: Operator '>=' cannot be applied to types 'String' and 'Label'. */
+
+function generic<T extends Code>(left: T, right: T): boolean {
+    return /* @@ bounded */left < right;
+}
+
+/* @@@ bounded Error Semantic error ESE0105: Operator '<' cannot be applied to types 'T' and 'T'. */

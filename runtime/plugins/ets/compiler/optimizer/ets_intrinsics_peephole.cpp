@@ -363,33 +363,6 @@ static Inst *CreateLoadFieldInst(RuntimeInterface::ClassPtr klass, Inst *input, 
     return loadObjectInst;
 }
 
-static bool HandleIstrueBoxedClass(RuntimeInterface::ClassPtr klass, Inst *input, IntrinsicInst *intrinsic,
-                                   Graph *graph, RuntimeInterface *runtime);
-
-static bool HandleIstrueEnumClass(RuntimeInterface::ClassPtr klass, Inst *input, IntrinsicInst *intrinsic, Graph *graph,
-                                  RuntimeInterface *runtime)
-{
-    if (!runtime->IsEnumClass(klass) || input->GetOpcode() != Opcode::LoadStatic) {
-        return false;
-    }
-    if (input->GetBasicBlock() != intrinsic->GetBasicBlock()) {
-        return false;
-    }
-
-    RuntimeInterface::ClassPtr boxedKlass = runtime->GetEnumBoxedClass(klass);
-    if (boxedKlass == nullptr || !runtime->IsBoxedClass(boxedKlass)) {
-        return false;
-    }
-
-    auto loadValueInst = CreateLoadFieldInst(klass, input, graph, runtime, DataType::REFERENCE);
-    if (loadValueInst == nullptr) {
-        return false;
-    }
-    intrinsic->InsertBefore(loadValueInst);
-
-    return HandleIstrueBoxedClass(boxedKlass, loadValueInst, intrinsic, graph, runtime);
-}
-
 static bool HandleIstrueStringClass(RuntimeInterface::ClassPtr klass, Inst *input, IntrinsicInst *intrinsic,
                                     Graph *graph, RuntimeInterface *runtime)
 {
@@ -565,7 +538,6 @@ bool Peepholes::PeepholeIstrue([[maybe_unused]] GraphVisitor *v, [[maybe_unused]
     return (HandleIstrueFunctionReference(klass, intrinsic, graph, runtime) ||
             HandleIstrueNonValueTypedClass(klass, input, intrinsic, graph, runtime) ||
             HandleIstrueBigInt(klass, input, intrinsic, graph, runtime) ||
-            HandleIstrueEnumClass(klass, input, intrinsic, graph, runtime) ||
             HandleIstrueStringClass(klass, input, intrinsic, graph, runtime) ||
             HandleIstrueBoxedClass(klass, input, intrinsic, graph, runtime));
 }

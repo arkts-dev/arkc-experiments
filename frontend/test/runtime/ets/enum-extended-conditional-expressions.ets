@@ -14,30 +14,30 @@
  */
 
 enum Color { Red, Green, Blue = 0}
-arktest.assertTrue(Color.Red ? false : true)
+arktest.assertTrue(Color.Red ? true : false)
 arktest.assertTrue(Color.Green ? true : false)
-arktest.assertTrue(!Color.Green ? false : true)
-arktest.assertTrue(Color.Blue ? false : true)
-
-while (Color.Red) { arktest.assertTrue(false)}
-while (Color.Green) { break; }
-while (Color.Blue) { arktest.assertTrue(false)}
-
-let i = 0;
-do {i++; if (i==2) break; } while (Color.Red); arktest.assertEQ(i, 1)
-i = 0;
-do {i++; if (i==2) break; } while (Color.Green); arktest.assertEQ(i, 2)
-i = 0;
-do {i++; if (i==2) break; } while (Color.Blue); arktest.assertEQ(i, 1)
-
-let stop = false;
-for (let i = 0; Color.Red; ++i) { stop = true; break; } arktest.assertEQ(stop, false)
-stop = false;
-for (let i = 0; Color.Green; ++i) { stop = true; break; } arktest.assertEQ(stop, true)
-stop = false;
-for (let i = 0; Color.Blue; ++i) { stop = true; break; } arktest.assertEQ(stop, false)
-
-if (Color.Red) arktest.assertTrue(false)
-if (Color.Green) arktest.assertTrue(true)
-if (Color.Blue) arktest.assertTrue(false)
-
+arktest.assertFalse(!Color.Green)
+arktest.assertTrue(Color.Blue ? true : false)
+let visits = 0
+while (Color.Red) { visits++; break }
+while (Color.Green) { visits++; break }
+while (Color.Blue) { visits++; break }
+arktest.assertEQ(visits, 3)
+let i = 0
+do { i++; if (i == 2) break } while (Color.Red)
+arktest.assertEQ(i, 2)
+i = 0
+do { i++; if (i == 2) break } while (Color.Green)
+arktest.assertEQ(i, 2)
+i = 0
+do { i++; if (i == 2) break } while (Color.Blue)
+arktest.assertEQ(i, 2)
+visits = 0
+for (; Color.Red;) { visits++; break }
+for (; Color.Green;) { visits++; break }
+for (; Color.Blue;) { visits++; break }
+arktest.assertEQ(visits, 3)
+if (Color.Red) { visits++ }
+if (Color.Green) { visits++ }
+if (Color.Blue) { visits++ }
+arktest.assertEQ(visits, 6)

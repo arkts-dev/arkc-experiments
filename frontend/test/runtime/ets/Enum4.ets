@@ -43,7 +43,7 @@ function main(): void {
 
   let red1: Color = Color.Red;
   let red2: Color = Color.Green;
-  arktest.assertEQ(red2, 0)
+  arktest.assertEQ(red2, Color.Green)
   arktest.assertEQ(red2.valueOf(), 0)
   arktest.assertEQ(red2.getName(), "Green")
   arktest.assertEQ(red2.toString(), "0")
@@ -61,12 +61,12 @@ function main(): void {
   //cons.print( "Ordinal (as int): Color.Red = " + Color.Red as int + ", = Red = " + red1 as int + ", ValueOf(Red) = " + red2 as int + "\n")
   //cons.print( "ToString: Color.Red = '" + Color.Red.toString() + "', = Red = '" + red1.toString() + "', ValueOf(Red) = '" + red2.toString() + "'\n")
 
-  arktest.assertEQ(red1, 2)
+  arktest.assertEQ(red1, Color.Red)
   arktest.assertEQ(red1.valueOf(), 2)
   arktest.assertEQ(red1.getName(), "Red")
   arktest.assertEQ(red1.toString(), "2")
 
-  arktest.assertEQ(red2, 2)
+  arktest.assertEQ(red2, Color.Red)
   arktest.assertEQ(red2.valueOf(), 2)
   arktest.assertEQ(red2.getName(), "Red")
   arktest.assertEQ(red2.toString(), "2")
@@ -77,7 +77,7 @@ function main(): void {
 
   let ord: int = 3;
   blue = Color.fromValue(ord);
-  arktest.assertEQ(blue, 3)
+  arktest.assertEQ(blue, Color.Blue)
   arktest.assertEQ(blue.valueOf(), 3)
   arktest.assertEQ(blue.getName(), "Blue")
   arktest.assertEQ(blue.toString(), "3")
@@ -103,7 +103,7 @@ function main(): void {
     arktest.assertTrue( (e as Object).toString().startsWith("Error: No enum Color with value 5"))
   }
 
-  arktest.assertEQ(Color.fromValue(2), 2)
+  arktest.assertEQ(Color.fromValue(2).valueOf(), 2)
   arktest.assertEQ(Color.fromValue(Color.Green + 2), Color.fromValue(Color.Blue - 1))
   try {
     arktest.assertEQ(Color.fromValue(Color.Green + 1), Color.getValueOf("Red"))

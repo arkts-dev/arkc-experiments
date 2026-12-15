@@ -119,7 +119,7 @@ public:
 
         ObjectHeader *obj = this->GetFrame()->GetVReg(v1).GetReference();
 
-        EtsString *res = EtsReferenceTypeof(GetExecutionContext(), EtsObject::FromCoreType(obj));
+        EtsString *res = EtsGetTypeof(EtsObject::FromCoreType(obj));
         this->GetAccAsVReg().SetReference(res->AsObjectHeader());
         this->template MoveToNextInst<FORMAT, true>();
     }

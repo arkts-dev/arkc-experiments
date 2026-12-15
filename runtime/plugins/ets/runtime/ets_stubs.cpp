@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
+#include "plugins/ets/runtime/ets_execution_context.h"
 #include "plugins/ets/runtime/ets_platform_types.h"
 #include "plugins/ets/runtime/ets_stubs-inl.h"
-#include "plugins/ets/runtime/ets_execution_context.h"
-#include "plugins/ets/runtime/types/ets_base_enum.h"
 #include "plugins/ets/runtime/types/ets_box_primitive.h"
 #include "plugins/ets/runtime/types/ets_method.h"
 #include "plugins/ets/runtime/types/ets_object.h"
@@ -167,10 +166,6 @@ bool EtsValueTypedEquals(EtsExecutionContext *executionCtx, EtsObject *obj1, Ets
     auto ptypes = PlatformTypes(executionCtx);
     ASSERT(ptypes != nullptr);
     if (cls1->IsStringClass()) {
-        if (UNLIKELY(cls2->IsEtsEnum())) {
-            obj2 = EtsBaseEnum::FromEtsObject(obj2)->GetValue();
-            cls2 = obj2->GetClass();
-        }
         LanguageContext ctx = Runtime::GetCurrent()->GetLanguageContext(panda_file::SourceLang::ETS);
         return cls2->IsStringClass() && coretypes::String::Cast(obj1->GetCoreType())
                                                 ->Compare(coretypes::String::Cast(obj2->GetCoreType()), ctx) == 0;
@@ -185,33 +180,17 @@ bool EtsValueTypedEquals(EtsExecutionContext *executionCtx, EtsObject *obj1, Ets
         return CompareBoxedPrimitive<EtsLong>(obj1, obj2);
     }
     if (auto num1 = GetBoxedNumericValue<EtsDouble>(ptypes, obj1); num1.has_value()) {
-        if (UNLIKELY(cls2->IsEtsEnum())) {
-            obj2 = EtsBaseEnum::FromEtsObject(obj2)->GetValue();
-            cls2 = obj2->GetClass();
-        }
         auto num2 = GetBoxedNumericValue<EtsDouble>(ptypes, obj2);
         if (!num2.has_value()) {
             return false;
         }
         if (cls1 == ptypes->coreLong) {
-            return cls2 == ptypes->coreLong ? CompareBoxedPrimitive<EtsLong>(obj1, obj2)
-                                            : LongEqualsDouble(obj1, *num2);
+            return LongEqualsDouble(obj1, *num2);
         }
         if (cls2 == ptypes->coreLong) {
             return LongEqualsDouble(obj2, *num1);
         }
         return *num1 == *num2;
-    }
-    if (cls1->IsEtsEnum()) {
-        auto *value1 = EtsBaseEnum::FromEtsObject(obj1)->GetValue();
-        auto *value2 = obj2;
-        if (LIKELY(cls2->IsEtsEnum())) {
-            value2 = EtsBaseEnum::FromEtsObject(obj2)->GetValue();
-        }
-        if (!EqualityResursionAllowed(value1) || !EqualityResursionAllowed(value2)) {
-            return false;
-        }
-        return EtsReferenceEquals(executionCtx, value1, value2);
     }
     if (cls1->IsFunctionReference()) {
         // Both sides must be FunctionReference, otherwise not equal
@@ -329,7 +308,7 @@ static EtsString *CreateStringFromBoxedClass(EtsClass *cls)
     }
 }
 
-EtsString *EtsGetTypeof(EtsExecutionContext *executionCtx, EtsObject *obj)
+EtsString *EtsGetTypeof(EtsObject *obj)
 {
     // NOTE(vpukhov): #19799 use string constants
     if (obj == nullptr) {
@@ -352,15 +331,6 @@ EtsString *EtsGetTypeof(EtsExecutionContext *executionCtx, EtsObject *obj)
     }
     if (cls->IsBigInt()) {
         return EtsString::CreateFromMUtf8("bigint");
-    }
-    if (cls->IsEtsEnum()) {
-        auto *value = EtsBaseEnum::FromEtsObject(obj)->GetValue();
-        if (UNLIKELY(value->GetClass()->IsEtsEnum())) {
-            // This situation is unexpected from language point of view. If BaseEnum object is contained
-            // as value of enum, then it's treated as object
-            return EtsString::CreateFromMUtf8("object");
-        }
-        return EtsGetTypeof(executionCtx, EtsBaseEnum::FromEtsObject(obj)->GetValue());
     }
     if (cls->IsFunctionReference()) {
         return EtsString::CreateFromMUtf8("function");
@@ -390,16 +360,6 @@ bool EtsGetIstrue(EtsExecutionContext *executionCtx, EtsObject *obj)
     if (cls->IsBigInt()) {
         return EtsBigInt::FromEtsObject(obj)->GetSign() != 0;
     }
-    if (cls->IsEtsEnum()) {
-        auto *value = EtsBaseEnum::FromEtsObject(obj)->GetValue();
-        if (UNLIKELY(value->GetClass()->IsEtsEnum())) {
-            // This situation is unexpected from language point of view. If BaseEnum object is contained
-            // as value of enum, then it's treated as object
-            return true;
-        }
-        return EtsGetIstrue(executionCtx, value);
-    }
-
     ASSERT(cls->IsBoxed());
 
     auto ptypes = PlatformTypes(executionCtx);

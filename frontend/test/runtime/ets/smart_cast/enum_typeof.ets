@@ -23,6 +23,6 @@ function stringTag(x: string | Word | Entry): boolean {
 
 function main() {
     arktest.assertFalse(stringTag("hi"));
-    arktest.assertTrue(stringTag(Word.Hi));
+    arktest.assertFalse(stringTag(Word.Hi));
     arktest.assertFalse(stringTag(new Entry()));
 }

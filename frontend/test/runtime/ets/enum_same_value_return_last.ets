@@ -16,4 +16,4 @@
 enum E {One = 1, one = 1, oNe = 1}
 
 arktest.assertEQ(E[E.fromValue(1)], "oNe")
-arktest.assertEQ(E.getValueOf("oNe"), 1)
+arktest.assertEQ(E.getValueOf("oNe"), E.oNe)

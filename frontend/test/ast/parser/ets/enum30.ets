@@ -41,5 +41,5 @@ enum ColorG {
 }
 enum Colorj {
     B = "abc",
-    M = ColorF.I == 4 ? ColorG.Red + ColorG.Green : "ac"
+    M = ColorF.I.valueOf() == 4 ? ColorG.Red + ColorG.Green : "ac"
 }

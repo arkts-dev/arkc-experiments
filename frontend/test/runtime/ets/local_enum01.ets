@@ -16,6 +16,6 @@
 enum Foo {Bar, Baz}
 
 function main() {
-    arktest.assertEQ(Foo.Bar, 0)
-    arktest.assertEQ(Foo.Baz, 1)
+    arktest.assertEQ(Foo.Bar.valueOf(), 0)
+    arktest.assertEQ(Foo.Baz.valueOf(), 1)
 }

@@ -15,14 +15,14 @@
 
 enum Mode { Ready = 1 }
 
-function match(value: Mode | int | string): Mode | int | undefined {
+function match(value: Mode | int | string): Mode | undefined {
     if (value === Mode.Ready) { return value; }
     return undefined;
 }
 
 function main(): void {
     arktest.assertTrue(match(Mode.Ready) instanceof Mode);
-    arktest.assertTrue(match(1) instanceof int);
+    arktest.assertTrue(match(1) === undefined);
     arktest.assertTrue(match(2) === undefined);
     arktest.assertTrue(match("1") === undefined);
 }

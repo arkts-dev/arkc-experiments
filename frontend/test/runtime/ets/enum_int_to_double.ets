@@ -15,4 +15,4 @@
 
 enum Enum: double { A = 0.0, B = 1, C = 3.14159 }
 
-arktest.assertEQ(Enum.B, 1)
+arktest.assertEQ(Enum.B.valueOf(), 1)

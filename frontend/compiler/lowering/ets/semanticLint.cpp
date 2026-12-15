@@ -45,6 +45,8 @@
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/ifStatement.h"
 #include "ir/statements/returnStatement.h"
+#include "ir/statements/switchCaseStatement.h"
+#include "ir/statements/switchStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
 #include "ir/ts/tsAsExpression.h"
@@ -329,6 +331,23 @@ public:
         Iterate(node);
     }
 
+    void VisitSwitchStatement(ir::SwitchStatement *node) override
+    {
+        auto *source = node->Discriminant()->TsType();
+        for (auto *clause : node->Cases()) {
+            auto *test = clause->Test();
+            if (test == nullptr || !IsSourceNode(test) || source == nullptr || test->TsType() == nullptr) {
+                continue;
+            }
+            checker::QueryCacheScope proof;
+            auto *match = checker::NarrowByEquality(checker_, source, test->TsType(), false);
+            if (match->IsNeverType() && proof.IsComplete()) {
+                WarnConstantCondition(test, false);
+            }
+        }
+        Iterate(node);
+    }
+
     void VisitBinaryExpression(ir::BinaryExpression *node) override
     {
         if (IsSourceNode(node)) {
@@ -422,7 +441,8 @@ private:
             if (type == nullptr && operand->IsNumberLiteral()) {
                 type = checker::NumberLiteralType(checker_, operand->AsNumberLiteral(), nullptr);
             }
-            return NumericType(checker_, type);
+            auto *bound = type == nullptr ? nullptr : checker_->Relation()->GetConversionBound(type);
+            return bound != nullptr && bound->IsEnumType() ? nullptr : NumericType(checker_, type);
         };
         auto *lhs = numeric(node->Left());
         auto *rhs = numeric(node->Right());

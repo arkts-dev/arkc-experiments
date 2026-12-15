@@ -542,10 +542,10 @@ export namespace StdProcess {
 
     function getDefaultPromiseHandler(defaultHandlerMode: int): (reason: Error, promise: Object) => void
     {
-        if (defaultHandlerMode == DefaultHandlerMode.Throw) {
+        if (defaultHandlerMode == DefaultHandlerMode.Throw.valueOf()) {
             return THROW_PROMISE_HANDLER_CALLBACK;
         }
-        if (defaultHandlerMode == DefaultHandlerMode.Warn) {
+        if (defaultHandlerMode == DefaultHandlerMode.Warn.valueOf()) {
             return WARN_PROMISE_HANDLER_CALLBACK;
         }
         return NONE_PROMISE_HANDLER_CALLBACK;

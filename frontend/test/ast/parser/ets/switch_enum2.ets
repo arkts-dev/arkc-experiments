@@ -22,3 +22,5 @@ function main(): void {
 			break;
 	}
 }
+
+/* @@@ label Warning Warning W378312: This test is always false. */

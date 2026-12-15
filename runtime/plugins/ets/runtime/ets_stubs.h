@@ -42,7 +42,7 @@ bool EtsBigIntEquality(EtsBigInt *obj1, EtsBigInt *obj2);
 inline EtsClass *GetMethodOwnerClassInFrames(EtsExecutionContext *executionCtx, uint32_t depth);
 
 // Compute typeof
-EtsString *EtsGetTypeof(EtsExecutionContext *executionCtx, EtsObject *obj);
+EtsString *EtsGetTypeof(EtsObject *obj);
 
 bool EtsGetIstrue(EtsExecutionContext *executionCtx, EtsObject *obj);
 

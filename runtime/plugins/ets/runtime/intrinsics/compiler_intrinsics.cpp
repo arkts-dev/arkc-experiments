@@ -42,8 +42,7 @@ extern "C" uint8_t CompilerEtsStrictEquals(ObjectHeader *obj1, ObjectHeader *obj
 
 extern "C" EtsString *CompilerEtsTypeof(ObjectHeader *obj)
 {
-    auto *executionCtx = EtsExecutionContext::GetCurrent();
-    return EtsReferenceTypeof(executionCtx, EtsObject::FromCoreType(obj));
+    return EtsGetTypeof(EtsObject::FromCoreType(obj));
 }
 
 extern "C" uint8_t CompilerEtsIstrue(ObjectHeader *obj)

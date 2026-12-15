@@ -25,27 +25,8 @@ namespace ark::es2panda::compiler {
 
 static bool IsStringOrdering(ir::BinaryExpression const *expr)
 {
-    switch (expr->OperatorType()) {
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN:
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
-        case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
-            break;
-        default:
-            return false;
-    }
-
-    auto const *left = expr->Left()->TsType();
-    auto const *right = expr->Right()->TsType();
-    if (left == nullptr || right == nullptr) {
-        return false;
-    }
-
     auto const *operation = expr->OperationType();
-    // Enum lowering also replaces string-valued enum operands with their
-    // payloads. Its existing comparison metadata predates those replacements.
-    return (operation != nullptr && operation->IsStringType()) ||
-           (left->IsStringType() && right->IsStringType());
+    return expr->IsOrderedComparison() && operation != nullptr && operation->IsStringType();
 }
 
 static void LowerStringOrdering(public_lib::Context *ctx, ir::BinaryExpression *expr)

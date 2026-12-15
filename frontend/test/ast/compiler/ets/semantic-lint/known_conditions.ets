@@ -63,7 +63,7 @@ function values(i: int, n: double, x: Text, a: A): void {
     const same = /* @@ self */i == i;
     const maybeNaN = n != n;
     const mixed = n == i;
-    const payload = x == "";
+    const payload = /* @@ payload */x == "";
     const possible = a instanceof I;
     const possibleSubtype = a instanceof Sub;
     const absent = /* @@ strict */null === undefined;
@@ -94,6 +94,7 @@ function suppressed(x: A): B {
 /* @@@ tag Warning Warning W378312: This test is always true. */
 /* @@@ tag Warning Warning W1188180: Use 'instanceof' for type tests. 'typeof' returns a string tag. */
 /* @@@ disjoint Warning Warning W378312: This test is always false. */
+/* @@@ payload Warning Warning W378312: This test is always false. */
 /* @@@ self Warning Warning W378312: This test is always true. */
 /* @@@ strict Warning Warning W378312: This test is always false. */
 /* @@@ loose Warning Warning W378312: This test is always true. */

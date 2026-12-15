@@ -40,11 +40,11 @@ enum DoubleEnum:double{
 }
 
 function main() : void {
-     arktest.assertEQ(typeof(ByteEnum.a),"byte")
-     arktest.assertEQ(typeof(ShortEnum.a),"short")
-     arktest.assertEQ(typeof(LongEnum.a),"long")
-     arktest.assertEQ(typeof(C.R),"int")
-     arktest.assertEQ(typeof(IntEnum.a),"int")
-     arktest.assertEQ(typeof(FloatEnum.a),"float")
-     arktest.assertEQ(typeof(DoubleEnum.a),"number")
+     arktest.assertEQ(typeof(ByteEnum.a),"object")
+     arktest.assertEQ(typeof(ShortEnum.a),"object")
+     arktest.assertEQ(typeof(LongEnum.a),"object")
+     arktest.assertEQ(typeof(C.R),"object")
+     arktest.assertEQ(typeof(IntEnum.a),"object")
+     arktest.assertEQ(typeof(FloatEnum.a),"object")
+     arktest.assertEQ(typeof(DoubleEnum.a),"object")
 }

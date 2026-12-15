@@ -278,7 +278,6 @@
   "plugins/ets/runtime/types/ets_async_context.h": "*",
   "plugins/ets/runtime/types/ets_atomic_flag.h": "*",
   "plugins/ets/runtime/types/ets_atomic_int.h": "*",
-  "plugins/ets/runtime/types/ets_base_enum.h": "*",
   "plugins/ets/runtime/types/ets_bigint.h": "*",
   "plugins/ets/runtime/types/ets_box_primitive-inl.h": "*",
   "plugins/ets/runtime/types/ets_box_primitive.h": "*",

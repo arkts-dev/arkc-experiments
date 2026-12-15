@@ -206,10 +206,10 @@ extern "C" bool CompareETSValueTypedEntrypoint(ManagedThread *thread, ObjectHead
     return EtsValueTypedEquals(EtsExecutionContext::FromMT(thread), eobj1, eobj2);
 }
 
-extern "C" EtsString *EtsGetTypeofEntrypoint(ManagedThread *thread, ObjectHeader *obj)
+extern "C" EtsString *EtsGetTypeofEntrypoint([[maybe_unused]] ManagedThread *thread, ObjectHeader *obj)
 {
     EtsObject *eobj = EtsObject::FromCoreType(obj);
-    return EtsGetTypeof(EtsExecutionContext::FromMT(thread), eobj);
+    return EtsGetTypeof(eobj);
 }
 
 extern "C" bool EtsIstrueEntrypoint(ManagedThread *thread, ObjectHeader *obj)

@@ -23,5 +23,5 @@ function main(){
     const isPauseReq:boolean = true;
     const onPausePolicy: OnPause = OnPause.Reset
     const onPause: OnPause = isPauseReq ? onPausePolicy : OnPause.Nothing;
-    arktest.assertEQ(onPause, 1)
+    arktest.assertEQ(onPause, OnPause.Reset)
 }

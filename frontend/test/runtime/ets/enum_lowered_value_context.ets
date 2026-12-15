@@ -18,7 +18,7 @@ let reads = 0;
 function readValue(): Value { reads++; return Value.SECOND; }
 function choose(flag: boolean): number { return flag ? readValue() : 0.5; }
 function consume(value: number, callback: () => number): number { return value + callback(); }
-function greater(left: Value, right: Value): boolean { return left > right; }
+function greater(left: Value, right: Value): boolean { return left.valueOf() > right.valueOf(); }
 function ordinal(value: Value): int {
     switch (value) {
         case Value.FIRST: return 1;

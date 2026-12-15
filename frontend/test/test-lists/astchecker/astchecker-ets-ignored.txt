@@ -108,10 +108,8 @@ ast/compiler/ets/context-sensitive-expr-neg/numeric_union_literal_argument.ets
 ast/compiler/ets/readonly/readonly_nested_array_write.ets
 ast/compiler/ets/return_this/receiver_dependent_return.ets
 
-# Enum ordering and comparison diagnostics.
-ast/compiler/ets/enum_explicit_ordering.ets
+# Character and numeric comparison diagnostics.
 ast/compiler/ets/semantic-lint/char_equality.ets
-ast/compiler/ets/semantic-lint/enum_observations.ets
 ast/compiler/ets/semantic-lint/mixed_long_equality.ets
 
 # Membership tests must account for library classes acquiring supertypes.

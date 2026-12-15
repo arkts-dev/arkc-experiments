@@ -199,12 +199,14 @@ export function keywordKind(word: string): DealTokenKind | undefined {
  * are usually built for.
  */
 export function isKeywordKind(kind: DealTokenKind): boolean {
-    return kind >= DealTokenKind.Let && kind <= DealTokenKind.Of
+    const code = kind.valueOf()
+    return code >= DealTokenKind.Let.valueOf() && code <= DealTokenKind.Of.valueOf()
 }
 
 /** Whether a kind is an operator or a punctuator. */
 export function isSymbolKind(kind: DealTokenKind): boolean {
-    return kind >= DealTokenKind.Plus && kind <= DealTokenKind.Question
+    const code = kind.valueOf()
+    return code >= DealTokenKind.Plus.valueOf() && code <= DealTokenKind.Question.valueOf()
 }
 
 const CHAR_TAB = 9

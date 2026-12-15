@@ -45,10 +45,6 @@ warning:
   id: 32597
   message: "Call to public API '{}' is deprecated."
 
-- name: DIFFERENT_ENUM_EQUALITY
-  id: 65002
-  message: "Comparison of different enumeration types appears to be unintentional."
-
 - name: DUPLICATE_ALIAS
   id: 32596
   suppression_name: multiple-aliases
@@ -341,6 +337,7 @@ graveyard:
 - 59220
 - 65000
 - 65001
+- 65002
 - 122948
 - 670214
 - 696291

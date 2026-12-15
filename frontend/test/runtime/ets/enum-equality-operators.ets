@@ -15,13 +15,7 @@
 
 enum Color {Red = 0, Green = 1, Blue = 0}
 enum Commands { Open = "fopen", Close = "fclose", Open2 = "fopen" }
-
-if (Color.Red != Color.Blue)
-    arktest.assertTrue(false)
-if (Color.Red == Color.Blue)
-    arktest.assertTrue(true)
-
-if (Commands.Open != Commands.Open2)
-    arktest.assertTrue(false)
-if (Commands.Open == Commands.Open2)
-    arktest.assertTrue(true)
+arktest.assertTrue(Color.Red != Color.Blue)
+arktest.assertFalse(Color.Red == Color.Blue)
+arktest.assertTrue(Commands.Open != Commands.Open2)
+arktest.assertFalse(Commands.Open == Commands.Open2)

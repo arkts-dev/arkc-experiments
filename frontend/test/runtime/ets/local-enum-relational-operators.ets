@@ -17,17 +17,10 @@ enum Color1 {Red = 0, Green = 1, Blue = 0}
 enum Color2 {First = "red", Second = "green", Third = "red"}
 
 function main():void {
-    if (Color1.Red < Color1.Blue)
-        arktest.assertTrue(false)
-    if (Color1.Red > Color1.Blue)
-        arktest.assertTrue(false)
-    if (Color1.Red == Color1.Blue)
-        arktest.assertTrue(true)
-
-    if (Color2.First < Color2.Third)
-        arktest.assertTrue(false)
-    if (Color2.First > Color2.Third)
-        arktest.assertTrue(false)
-    if (Color2.First == Color2.Third)
-        arktest.assertTrue(true)
+    arktest.assertFalse(Color1.Red.valueOf() < Color1.Blue.valueOf())
+    arktest.assertFalse(Color1.Red.valueOf() > Color1.Blue.valueOf())
+    arktest.assertTrue(Color1.Red.valueOf() == Color1.Blue.valueOf())
+    arktest.assertFalse(Color2.First.valueOf() < Color2.Third.valueOf())
+    arktest.assertFalse(Color2.First.valueOf() > Color2.Third.valueOf())
+    arktest.assertTrue(Color2.First.valueOf() == Color2.Third.valueOf())
 }

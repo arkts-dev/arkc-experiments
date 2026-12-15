@@ -26,8 +26,8 @@ function main() {
     const item = new Item();
     const groups: Any[][] = [
         [null, undefined], [false], [true],
-        [7 as long, 7.0f, 7.0, NumberValue.Seven, c'\u0007'],
-        ["7", Word.Seven], [8.0], [7n], [item, item], [new Item()]
+        [7 as long, 7.0f, 7.0, c'\u0007'],
+        ["7"], [Word.Seven], [NumberValue.Seven], [8.0], [7n], [item, item], [new Item()]
     ];
     const nan: double = 0.0 / 0.0;
     for (let i = 0; i < groups.length; i++) {

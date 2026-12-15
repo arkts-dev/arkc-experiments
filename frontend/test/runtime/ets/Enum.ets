@@ -37,7 +37,7 @@ function main(): void {
 
   let red_int: int = red;
   arktest.assertEQ(red_int, 0)
-  arktest.assertEQ(red_int, Color.Red)
+  arktest.assertEQ(red_int, Color.Red.valueOf())
 
   let a: A = new A(red);
   arktest.assertEQ(a.c, Color.Red)

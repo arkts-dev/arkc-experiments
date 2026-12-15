@@ -232,10 +232,6 @@ semantic:
   message: "Await in a non-async function is deprecated; please move it to an async function."
   code_fix_ids: [FixRemoveIllegalAwait]
 
-- name: BINOP_INCOMPARABLE
-  id: 114
-  message: "Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type."
-
 - name: BINOP_INVALID_TYPE
   id: 105
   message: "Operator '{}' cannot be applied to types '{}' and '{}'."
@@ -1630,6 +1626,7 @@ graveyard:
 - 110
 - 112
 - 113
+- 114
 - 116
 - 119
 - 138

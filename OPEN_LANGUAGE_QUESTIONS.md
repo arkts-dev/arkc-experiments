@@ -568,8 +568,8 @@ the values assigned to its members. For `enum E { A = 1, B = 1 }`, a switch
 with only `case E.A` warns that a case is missing. Listing both names covers
 the enum. Each member must match its own label by identity (Q73).
 
-**Implementation.** The current comparison can send `E.B` to the first
-label when the payloads are equal.
+**Implementation.** Switch dispatch compares the member objects, so `E.B`
+skips the label for `E.A` even if both have the same payload.
 
 **Deferred enum fixes**
 
@@ -1443,9 +1443,9 @@ evaluation and preservation of the inferred branch types. The tag
 `"object"` includes `null` and excludes functions. Both differ from
 `instanceof Object`. A function tag gives no particular call signature.
 
-**Implementation gap.** The VM still reports the payload tag of an enum
-(Q73). A `BaseEnum<string>` subclass implementing `Function` can currently
-have tag `"string"` and be falsy. The checker rejects both examples.
+**Implementation.** The VM observes the enum instance (Q73).
+A `BaseEnum<string>` subclass implementing `Function` has tag `"function"`
+even if its payload is an empty string.
 SemanticLint reports `typeof-comparison` as a warning. A future lowering
 that rewrites a comparison must report a lint error at the source comparison.
 
@@ -1467,8 +1467,8 @@ A match also establishes `string` for an input of type `Any`. An enum
 member cannot match its string payload (Q73).
 
 **Implementation.** The checker distinguishes saved comparisons with
-different strings without creating literal types. The VM still compares
-string enum members by payload. The checker retains `Any` on a match.
+different strings without creating literal types. An enum member is distinct
+from its payload.
 
 ## 72. How should an API represent a fixed set of strings?
 
@@ -1510,8 +1510,10 @@ the payload remains a separate operation.
 including `E.A < E.B`. To compare the numbers, write
 `E.A.valueOf() < E.B.valueOf()`.
 
-**Implementation.** The frontend extracts payloads in some typed operations.
-The VM also observes payloads through references. Ordering uses payloads.
+**Implementation.** Conditions, equality and `typeof` use the instance
+through both the declared enum type and a wider reference. Direct ordering
+reports ESE0105. Arithmetic and assignment conversions can still use the
+payload.
 
 ## 74. What does a successful guard prove about a local?
 

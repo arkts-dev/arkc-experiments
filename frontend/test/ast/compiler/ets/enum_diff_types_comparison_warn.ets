@@ -23,8 +23,8 @@ function main() {
     let x4 = E1.A !== E2.C;
 }
 
-/* @@? 20:14 Warning Warning W65002: Comparison of different enumeration types appears to be unintentional. */
-/* @@? 21:14 Warning Warning W65002: Comparison of different enumeration types appears to be unintentional. */
-/* @@? 22:14 Warning Warning W65002: Comparison of different enumeration types appears to be unintentional. */
-/* @@? 23:14 Warning Warning W65002: Comparison of different enumeration types appears to be unintentional. */
+/* @@? 20:14 Warning Warning W378312: This test is always false. */
+/* @@? 21:14 Warning Warning W378312: This test is always true. */
+/* @@? 22:14 Warning Warning W378312: This test is always false. */
+/* @@? 23:14 Warning Warning W378312: This test is always true. */
 

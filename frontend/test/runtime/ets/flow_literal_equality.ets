@@ -88,7 +88,7 @@ function main() {
     arktest.assertTrue(differentNil(null, undefined));
     arktest.assertTrue(differentNil(undefined, null));
     arktest.assertFalse(differentNil(null, null));
-    arktest.assertTrue(compareAny(Word.A));
-    arktest.assertTrue(enumDomain(Word.A));
+    arktest.assertFalse(compareAny(Word.A));
+    arktest.assertFalse(enumDomain(Word.A));
     arktest.assertFalse(enumDomain("a"));
 }

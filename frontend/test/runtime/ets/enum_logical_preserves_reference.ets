@@ -25,5 +25,6 @@ function takeNext(value: Strength): Strength | int {
 
 function main() {
     arktest.assertTrue(fallback(Strength.Strong) instanceof Strength);
-    arktest.assertTrue(takeNext(Strength.Zero) instanceof Strength);
+    arktest.assertTrue(fallback(Strength.Zero) === Strength.Zero);
+    arktest.assertEQ(takeNext(Strength.Zero), 7);
 }

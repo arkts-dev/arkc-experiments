@@ -35,7 +35,7 @@ function fallthrough(value: string): string {
 }
 function main() {}
 
-/* @@? 18:33 Error Semantic error ESE0091: Type 'String|Word' is not compatible with the enclosing method's return type 'String' */
+
 /* @@? 22:32 Error Semantic error ESE0091: Type 'Any' is not compatible with the enclosing method's return type 'String' */
 
 class Item { read(): int { return 1; } }

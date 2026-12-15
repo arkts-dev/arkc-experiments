@@ -42,13 +42,20 @@ function compareWithStringStrict(a: string | AlphaBeta, b: string) {
 }
 
 function main() {
-    arktest.assertTrue(compareWithColor(Color.red, 0))
-    arktest.assertTrue(compareWithColor(Color.green, 1))
-    arktest.assertTrue(compareWithColor(Color.blue, 2))
-    arktest.assertTrue(compareWithColor(Color.gray, 5))
-    arktest.assertTrue(compareWithString(AlphaBeta.a, 'a'))
-    arktest.assertTrue(compareWithString(AlphaBeta.b, 'b'))
+    arktest.assertTrue(compareWithColor(0, 0))
+    arktest.assertTrue(compareWithColorStrict(0, 0))
+    arktest.assertFalse(compareWithColorStrict(Color.red, 0))
+    arktest.assertTrue(compareWithString('a', 'a'))
+    arktest.assertTrue(compareWithStringStrict('a', 'a'))
+    arktest.assertFalse(compareWithStringStrict(AlphaBeta.a, 'a'))
 
-    arktest.assertTrue(!compareWithColor(Color.red, 1))
-    arktest.assertTrue(!compareWithString(AlphaBeta.a, 'b'))
+    arktest.assertFalse(compareWithColor(Color.red, 0))
+    arktest.assertFalse(compareWithColor(Color.green, 1))
+    arktest.assertFalse(compareWithColor(Color.blue, 2))
+    arktest.assertFalse(compareWithColor(Color.gray, 5))
+    arktest.assertFalse(compareWithString(AlphaBeta.a, 'a'))
+    arktest.assertFalse(compareWithString(AlphaBeta.b, 'b'))
+
+    arktest.assertFalse(compareWithColor(Color.red, 1))
+    arktest.assertFalse(compareWithString(AlphaBeta.a, 'b'))
 }

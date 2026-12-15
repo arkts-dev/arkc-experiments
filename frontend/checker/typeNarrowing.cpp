@@ -19,7 +19,6 @@
 #include "checker/typeErasure.h"
 #include "checker/typeNarrowing.h"
 #include "checker/types/ets/differenceType.h"
-#include "checker/types/ets/enumType.h"
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/typeAliasType.h"
@@ -27,45 +26,36 @@
 #include "checker/types/ets/unionType.h"
 #include "checker/types/ets/wildcardType.h"
 #include "checker/types/typeRelation.h"
-#include "ir/astNode.h"
 
 #include <algorithm>
 #include <set>
-#include <unordered_set>
 #include <vector>
 
 namespace ark::es2panda::checker {
 
 bool HasOrdinaryClassInstances(Checker *checker, Type const *type)
 {
-    auto const *root = checker->GlobalObjectType();
     if (!type->IsObjectType()) {
         return false;
     }
-    // ets.istrue reads a payload for value classes. A completed chain of
-    // ordinary source classes instead guarantees reference truthiness.
-    std::unordered_set<ObjectType const *> visited;
     auto const *object = type->AsObjectType()->GetConstOriginalBaseType();
-    if (object == root) {
+    if (!object->IsHeaderComplete()) {
+        QueryCacheScope::MarkIncomplete();
         return false;
     }
-    while (object != nullptr && object != root) {
-        if (!object->IsHeaderComplete() || !visited.insert(object).second) {
-            QueryCacheScope::MarkIncomplete();
-            return false;
-        }
-        auto const *declaration = object->GetDeclNode();
-        if (!object->HasObjectFlag(ObjectFlags::CLASS) ||
-            object->HasObjectFlag(ObjectFlags::VALUE_TYPED | ObjectFlags::ENUM_OBJECT | ObjectFlags::INTERFACE |
-                                  ObjectFlags::FUNCTIONAL | ObjectFlags::FUNCTIONAL_REFERENCE) ||
-            declaration == nullptr || !declaration->IsClassDefinition() ||
-            declaration->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-            return false;
-        }
-        auto const *super = object->SuperType();
-        object = super == nullptr ? nullptr : super->GetConstOriginalBaseType();
+    if (!object->HasObjectFlag(ObjectFlags::CLASS) ||
+        object->HasObjectFlag(ObjectFlags::VALUE_TYPED | ObjectFlags::INTERFACE | ObjectFlags::FUNCTIONAL_REFERENCE)) {
+        return false;
     }
-    return object == root;
+
+    // Only the boxed numbers have intermediate base classes between a
+    // value class and Object. Int and Double cover the two superclass
+    // chains (Integral and Floating). A user subclass of either base is
+    // still an ordinary object. The source of a declaration is immaterial.
+    auto *relation = checker->Relation();
+    return !relation->IsRuntimeSubtypeOf(checker->GlobalIntBuiltinType(), object) &&
+           !relation->IsRuntimeSubtypeOf(checker->GlobalDoubleBuiltinType(), object) &&
+           !relation->IsRuntimeSubtypeOf(checker->GlobalNullType(), object);
 }
 
 // A value drawn from a union can come from any constituent. A value in an
@@ -323,18 +313,14 @@ static std::optional<bool> HasTypeofTag(Checker *checker, Type *type, util::Stri
     if (type->IsUndefinedType()) {
         return tag.Is("undefined");
     }
-    if (type->IsArrayType() || type->IsNullType()) {
+    if (type->IsArrayType() || type->IsNullType() || type->IsEnumType()) {
         return tag.Is("object");
     }
-    if (type->IsStringType() || type->IsStringEnumType()) {
+    if (type->IsStringType()) {
         return tag.Is("string");
     }
     if (type->IsBigIntType()) {
         return tag.Is("bigint");
-    }
-    if (type->IsNumericEnumType()) {
-        auto *primitive = checker->MaybeUnboxType(type->AsEnumType()->Underlying());
-        return tag == PrimitiveTypeofTag(Checker::TypeKind(primitive));
     }
     auto *function = checker->GlobalBuiltinFunctionType();
     auto *relation = checker->Relation();
@@ -365,7 +351,7 @@ enum class EqualityKind { UNKNOWN, IDENTITY, STRING, NUMBER, BOOLEAN, BIGINT };
 
 static EqualityKind GetEqualityKind(Checker *checker, Type *type)
 {
-    if (type->IsStringType() || type->IsStringEnumType()) {
+    if (type->IsStringType()) {
         return EqualityKind::STRING;
     }
     if (type->IsBigIntType()) {
@@ -375,7 +361,7 @@ static EqualityKind GetEqualityKind(Checker *checker, Type *type)
     if (unboxed->IsBooleanType()) {
         return EqualityKind::BOOLEAN;
     }
-    if (unboxed->HasTypeFlag(TypeFlag::NUMERIC | TypeFlag::CHAR) || type->IsNumericEnumType()) {
+    if (unboxed->HasTypeFlag(TypeFlag::NUMERIC | TypeFlag::CHAR)) {
         return EqualityKind::NUMBER;
     }
     if (type->IsArrayType() || type->IsTupleType() || HasOrdinaryClassInstances(checker, type)) {
@@ -398,17 +384,13 @@ static Type *EqualAlternative(Checker *checker, Type *value, Type *marker, Type 
     auto first = GetEqualityKind(checker, value);
     auto second = GetEqualityKind(checker, marker);
     if (first == EqualityKind::IDENTITY || second == EqualityKind::IDENTITY) {
-        // Equality with an ordinary instance requires the same reference.
-        // Its counterpart retains all its source memberships, including a
-        // parameter or interface conjunct from which this alternative came.
+        // Ordinary objects match by identity.
         return CreateIntersectionType(checker, {value, tested});
     }
     if (first != EqualityKind::UNKNOWN && second != EqualityKind::UNKNOWN && first != second) {
         return checker->GlobalNeverType();
     }
-    // Numeric equality may compare different widths. Enums compare by
-    // payload with other values of their family. Neither changes the type
-    // of the operand read after the comparison.
+    // Equal numbers can have different widths.
     return value;
 }
 
@@ -448,7 +430,7 @@ Type *NarrowBySelfInequality(Checker *checker, Type *source)
             return checker->GlobalNeverType();
         }
         auto kind = GetEqualityKind(checker, part);
-        if (kind == EqualityKind::UNKNOWN || part->IsNumericEnumType() || checker->CheckIfFloatingPoint(part)) {
+        if (kind == EqualityKind::UNKNOWN || checker->CheckIfFloatingPoint(part)) {
             return part;
         }
         return checker->GlobalNeverType();

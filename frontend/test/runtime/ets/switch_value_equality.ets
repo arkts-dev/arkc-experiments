@@ -125,12 +125,12 @@ function main(): void {
     arktest.assertTrue(voidCase(undefined));
     arktest.assertEQ(completed, 1);
     arktest.assertEQ(numeric(1), 2);
-    arktest.assertEQ(numeric(2), 3);
+    arktest.assertEQ(numeric(2), 4);
     arktest.assertEQ(numeric(3), 4);
-    arktest.assertEQ(enumNumber(NumberValue.AlsoOne), 1);
-    arktest.assertEQ(enumNumber(NumberValue.Two), 3);
+    arktest.assertEQ(enumNumber(NumberValue.AlsoOne), 2);
+    arktest.assertEQ(enumNumber(NumberValue.Two), 4);
     arktest.assertTrue(generic("yes"));
-    arktest.assertTrue(generic(Word.Yes));
+    arktest.assertFalse(generic(Word.Yes));
     arktest.assertFalse(generic(1));
     arktest.assertEQ(mixed(null, undefined), null == undefined);
     arktest.assertEQ(mixed(Word.AlsoYes, "yes"), Word.AlsoYes == "yes");

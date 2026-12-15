@@ -210,9 +210,7 @@ static bool BinaryLeftConversionCanThrow(Checker *checker, ir::AstNode const *no
         return left->IsPrimitiveType() && !left->IsVoidType();
     }
     if (binary->IsEquality()) {
-        auto *right = binary->Right()->TsType();
-        return right == nullptr || !HasNonthrowingStore(checker, left, operation) ||
-               (left->IsNumericEnumType() && !checker->Relation()->IsNullishOnly(right));
+        return !HasNonthrowingStore(checker, left, operation);
     }
     if (left->IsEnumType()) {
         return true;  // The operation can extract the enum value before evaluating the right operand.

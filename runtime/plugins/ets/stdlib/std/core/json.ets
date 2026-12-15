@@ -3157,24 +3157,44 @@ class JSONValueParser {
         if (type === BigIntType
             && (this.bigIntMode === 2 || (!Double.isSafeInteger(value.value) && this.bigIntMode === 1))) {
             return value.bigintValue
-        } else if (((type === Type.from<Double>() || type === Type.PRIMITIVE_DOUBLE) || type.isEnum())
+        } else if ((type === Type.from<Double>() || type === Type.PRIMITIVE_DOUBLE)
             && (this.bigIntMode === 0 || (Double.isSafeInteger(value.value) && this.bigIntMode === 1))) {
             return value.value
-        } else if (((type === Type.from<Int>() || type === Type.PRIMITIVE_INT) || type.isEnum())
+        } else if ((type === Type.from<Int>() || type === Type.PRIMITIVE_INT)
             && (this.bigIntMode === 0 || (Double.isSafeInteger(value.value) && this.bigIntMode === 1))) {
             return value.value.toInt()
-        } else if (((type === Type.from<Long>() || type === Type.PRIMITIVE_LONG) || type.isEnum()) && this.bigIntMode < 2) {
+        } else if ((type === Type.from<Long>() || type === Type.PRIMITIVE_LONG) && this.bigIntMode < 2) {
             return createLongFromJSONValue(value)
-        } else if (((type === Type.from<Short>() || type === Type.PRIMITIVE_SHORT) || type.isEnum()) && this.bigIntMode < 2) {
+        } else if ((type === Type.from<Short>() || type === Type.PRIMITIVE_SHORT) && this.bigIntMode < 2) {
             return createShortFromJSONValue(value)
-        } else if (((type === Type.from<Float>() || type === Type.PRIMITIVE_FLOAT) || type.isEnum()) && this.bigIntMode < 2) {
+        } else if ((type === Type.from<Float>() || type === Type.PRIMITIVE_FLOAT) && this.bigIntMode < 2) {
             return createFloatFromJSONValue(value)
-        } else if (((type === Type.from<Byte>() || type === Type.PRIMITIVE_BYTE) || type.isEnum()) && this.bigIntMode < 2) {
+        } else if ((type === Type.from<Byte>() || type === Type.PRIMITIVE_BYTE) && this.bigIntMode < 2) {
             return createByteFromJSONValue(value)
         } else {
             throw new Error(`${type.getName()} is expected, but get ${Type.of(value.value).getName()}
                  with bigIntMode=${this.bigIntMode}`)
         }
+    }
+
+    private parseEnum(value: JSONNumber | JSONString, type: Type): Any {
+        const entries = type.getStaticMethod('values')!.invoke() as FixedArray<Any>
+        for (let i = 0; i < entries.length; i++) {
+            const entry = entries[i]
+            if (entry instanceof BaseEnum) {
+                const payload = entry.valueOf()
+                if (value instanceof JSONString) {
+                    if (payload === value.value) return entry
+                } else if (payload instanceof Long && !Double.isSafeInteger(value.value)) {
+                    if (payload === createLongFromJSONValue(value)) return entry
+                } else if (payload instanceof Float) {
+                    if (payload === createFloatFromJSONValue(value)) return entry
+                } else if (payload === value.value) {
+                    return entry
+                }
+            }
+        }
+        throw new JSONTypeError(`Invalid value for enum ${type.getName()}`)
     }
 
     public parse(value: JSONValue, type: Type): Any {
@@ -3184,30 +3204,11 @@ class JSONValueParser {
         } else if (value instanceof JSONArray && type.isFixedArray()) {
             return this.parseArray(value, type)
         } else if (value instanceof JSONNumber) {
-            const num = this.createNumber(value, type)
-            if (type.isEnum()) {
-                let valArray = type.getStaticMethod('values')!.invoke() as FixedArray<Any>
-                for (let idx = 0; idx < valArray.length; idx++) {
-                    if (valArray[idx] == num) {
-                        return valArray[idx]
-                    }
-                }
-            }
-            return num
-
+            return type.isEnum() ? this.parseEnum(value, type) : this.createNumber(value, type)
         } else if (value instanceof JSONString && (type === Type.from<Char>() || type === Type.PRIMITIVE_CHAR)) {
             return value.value.charAt(0)
         } else if (value instanceof JSONString && (type === TypeColor.STRING_CLASS || type.isEnum())) {
-            const str = value.value
-            if (type.isEnum()) {
-                let strArray = type.getStaticMethod('values')!.invoke() as FixedArray<Any>
-                for (let idx = 0; idx < strArray.length; idx++) {
-                    if (strArray[idx] == str) {
-                        return strArray[idx]
-                    }
-                }
-            }
-            return str
+            return type.isEnum() ? this.parseEnum(value, type) : value.value
         } else if (value instanceof JSONTrue && (type === Type.from<Boolean>() || type === Type.PRIMITIVE_BOOLEAN)) {
             return true
         } else if (value instanceof JSONFalse && (type === Type.from<Boolean>() || type === Type.PRIMITIVE_BOOLEAN)) {

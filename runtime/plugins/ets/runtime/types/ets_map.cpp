@@ -16,7 +16,6 @@
 #include "plugins/ets/runtime/types/ets_map.h"
 #include "intrinsics/helpers/ets_intrinsics_helpers.h"
 #include "plugins/ets/runtime/types/ets_bigint.h"
-#include "plugins/ets/runtime/types/ets_base_enum.h"
 
 namespace ark::ets {
 
@@ -78,10 +77,6 @@ static uint32_t GetBoxedHash(EtsObject *key, EtsClass::BoxedType type)
 uint32_t EtsStdCoreMap::GetHashCode(EtsObject *key)
 {
     auto *klass = key->GetClass();
-    if (klass->IsEtsEnum()) {
-        key = EtsBaseEnum::FromEtsObject(key)->GetValue();
-        klass = key->GetClass();
-    }
     if (klass->IsNullValue()) {
         return 0;
     }

@@ -79,7 +79,7 @@ function testSendEmptyMessage() {
     let messageReceived = false;
     
     let handler = new concurrency.MessageHandler((msg: concurrency.Message) => {
-        arktest.assertEQ(msg.getWhat(), MessageType.EMPTY);
+        arktest.assertEQ(msg.getWhat(), MessageType.EMPTY.valueOf());
         messageReceived = true;
         event.fire();
     }, eaw);
@@ -97,7 +97,7 @@ function testSendStringMessage() {
     let messageReceived = false;
     
     let handler = new concurrency.MessageHandler((msg: concurrency.Message) => {
-        arktest.assertEQ(msg.getWhat(), MessageType.STRING);
+        arktest.assertEQ(msg.getWhat(), MessageType.STRING.valueOf());
         arktest.assertEQ(msg.getObject(), 'test');
         messageReceived = true;
         event.fire();
@@ -116,7 +116,7 @@ function testSendNumberMessage() {
     let messageReceived = false;
     
     let handler = new concurrency.MessageHandler((msg: concurrency.Message) => {
-        arktest.assertEQ(msg.getWhat(), MessageType.NUMBER);
+        arktest.assertEQ(msg.getWhat(), MessageType.NUMBER.valueOf());
         arktest.assertEQ(msg.getObject(), 100);
         messageReceived = true;
         event.fire();
@@ -135,7 +135,7 @@ function testSendBooleanMessage() {
     let messageReceived = false;
     
     let handler = new concurrency.MessageHandler((msg: concurrency.Message) => {
-        arktest.assertEQ(msg.getWhat(), MessageType.BOOLEAN);
+        arktest.assertEQ(msg.getWhat(), MessageType.BOOLEAN.valueOf());
         arktest.assertEQ(msg.getObject(), true);
         messageReceived = true;
         event.fire();
@@ -411,7 +411,7 @@ function testRemoveMessagesZeroNotAffectDefaultWhatMessage() {
             return;
         }
 
-        if (msg.getWhat() == MessageType.EMPTY) {
+        if (msg.getWhat() == MessageType.EMPTY.valueOf()) {
             whatZeroExecuted++;
         } else {
             defaultWhatExecuted++;

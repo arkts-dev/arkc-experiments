@@ -125,7 +125,7 @@ export class MemoryPressure {
             level = MemoryLevel.Low
         }
         if (level == MemoryPressure.lastObservedLevel && level == MemoryLevel.Moderate) return
-        if (level < MemoryPressure.lastObservedLevel) {
+        if (level.valueOf() < MemoryPressure.lastObservedLevel.valueOf()) {
             // Pressure eased: forget it, so the next climb notifies again.
             MemoryPressure.lastObservedLevel = level
             return

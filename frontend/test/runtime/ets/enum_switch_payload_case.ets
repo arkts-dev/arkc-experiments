@@ -36,7 +36,7 @@ function match(value: Word, payload: string): string {
 function fallthrough(value: Word): string {
     let result = "";
     switch (tag(value)) {
-        case "a": result += "first";
+        case Word.A: result += "first";
         case test("b"): result += " second"; break;
         default: result += "unexpected";
     }
@@ -44,16 +44,16 @@ function fallthrough(value: Word): string {
 }
 
 function main() {
-    arktest.assertEQ(match(Word.A, "a"), "member");
-    arktest.assertEQ(trace, 1);
+    arktest.assertEQ(match(Word.A, "a"), "default");
+    arktest.assertEQ(trace, 12);
     trace = 0;
     arktest.assertEQ(match(Word.B, "a"), "member");
     arktest.assertEQ(trace, 1);
     trace = 0;
-    arktest.assertEQ(match(Word.A, "b"), "member");
-    arktest.assertEQ(trace, 1);
+    arktest.assertEQ(match(Word.A, "b"), "default");
+    arktest.assertEQ(trace, 12);
     trace = 0;
-    arktest.assertEQ(match(Word.C, "c"), "payload");
+    arktest.assertEQ(match(Word.C, "c"), "default");
     arktest.assertEQ(trace, 12);
     trace = 0;
     arktest.assertEQ(match(Word.C, "b"), "default");

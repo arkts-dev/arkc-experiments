@@ -19,5 +19,5 @@ function compare(value: OrderedValue, flag: boolean): void {
     let b = flag < value;
 }
 
-/* @@? 18:13 Error Semantic error ESE0105: Operator '>=' cannot be applied to types 'Int' and 'Boolean'. */
-/* @@? 19:13 Error Semantic error ESE0105: Operator '<' cannot be applied to types 'Boolean' and 'Int'. */
+/* @@? 18:13 Error Semantic error ESE0105: Operator '>=' cannot be applied to types 'OrderedValue' and 'Boolean'. */
+/* @@? 19:13 Error Semantic error ESE0105: Operator '<' cannot be applied to types 'Boolean' and 'OrderedValue'. */

@@ -69,11 +69,6 @@ ALWAYS_INLINE inline bool EtsReferenceEquals(EtsExecutionContext *executionCtx, 
     return EtsValueTypedEquals(executionCtx, ref1, ref2);
 }
 
-ALWAYS_INLINE inline EtsString *EtsReferenceTypeof(EtsExecutionContext *executionCtx, EtsObject *ref)
-{
-    return EtsGetTypeof(executionCtx, ref);
-}
-
 ALWAYS_INLINE inline bool EtsIstrue(EtsExecutionContext *executionCtx, EtsObject *obj)
 {
     return EtsGetIstrue(executionCtx, obj);

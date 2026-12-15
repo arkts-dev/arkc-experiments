@@ -19,4 +19,4 @@ function main(): void {
     /* @@ label */x >= y;
 }
 
-/* @@@ label Error Semantic error ESE0114: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@@ label Error Semantic error ESE0105: Operator '>=' cannot be applied to types 'undefined' and 'Double'. */

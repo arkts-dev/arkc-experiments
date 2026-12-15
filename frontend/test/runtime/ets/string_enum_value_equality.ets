@@ -62,40 +62,40 @@ function alias(value: Alias): int {
     }
 }
 function equality(left: Word, right: string): void {
-    arktest.assertTrue(left == right);
-    arktest.assertTrue(right == left);
-    arktest.assertTrue(left === right);
-    arktest.assertTrue(right === left);
-    arktest.assertFalse(left != right);
-    arktest.assertFalse(right !== left);
+    arktest.assertFalse(left == right);
+    arktest.assertFalse(right == left);
+    arktest.assertFalse(left === right);
+    arktest.assertFalse(right === left);
+    arktest.assertTrue(left != right);
+    arktest.assertTrue(right !== left);
 }
 function main() {
-    arktest.assertTrue(equal(Word.A, Word.B));
+    arktest.assertFalse(equal(Word.A, Word.B));
     arktest.assertEQ(trace, 11);
     trace = 0;
     arktest.assertFalse(equal(Word.A, Word.C));
     arktest.assertEQ(trace, 11);
     trace = 0;
-    arktest.assertEQ(enumCase("a"), 1);
-    arktest.assertEQ(trace, 21);
-    trace = 0;
-    arktest.assertEQ(stringCase(Word.B), 1);
-    arktest.assertEQ(trace, 12);
-    trace = 0;
-    arktest.assertEQ(enumCase("c"), 2);
+    arktest.assertEQ(enumCase("a"), 0);
     arktest.assertEQ(trace, 211);
     trace = 0;
-    arktest.assertEQ(stringCase(Word.C), 2);
+    arktest.assertEQ(stringCase(Word.B), 0);
+    arktest.assertEQ(trace, 122);
+    trace = 0;
+    arktest.assertEQ(enumCase("c"), 0);
+    arktest.assertEQ(trace, 211);
+    trace = 0;
+    arktest.assertEQ(stringCase(Word.C), 0);
     arktest.assertEQ(trace, 122);
     trace = 0;
     arktest.assertEQ(enumCase("z"), 0);
     arktest.assertEQ(trace, 211);
-    arktest.assertEQ(duplicateCase(Word.A), 1);
-    arktest.assertEQ(otherCase(Word.B), 1);
-    arktest.assertEQ(bounded(Word.A), 1);
-    arktest.assertEQ(alias(Word.B), 1);
+    arktest.assertEQ(duplicateCase(Word.A), 2);
+    arktest.assertEQ(otherCase(Word.B), 0);
+    arktest.assertEQ(bounded(Word.A), 0);
+    arktest.assertEQ(alias(Word.B), 0);
     equality(Word.A, "a");
     equality(Word.B, "a");
-    arktest.assertTrue(Word.A === Other.A);
+    arktest.assertFalse(Word.A === Other.A);
     arktest.assertFalse(Word.A === Other.C);
 }

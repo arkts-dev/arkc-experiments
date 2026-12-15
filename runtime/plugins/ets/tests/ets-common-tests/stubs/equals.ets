@@ -77,10 +77,10 @@ function testErase() {
     arktest.assertTrue(isEqual(erase(Color64.PURPLE), erase(Color64.PURPLE)));
     arktest.assertTrue(isEqual(erase(Color64.PINK), erase(Color64.PINK)));
 
-    arktest.assertTrue(isEqual(erase(Color64.RED), erase(Color.RED)));
-    arktest.assertTrue(isEqual(erase(Color64.GREEN), erase(Color.GREEN)));
-    arktest.assertTrue(isEqual(erase(Color64.BLUE), erase(Color.BLUE)));
-    arktest.assertTrue(isEqual(erase(Color64.YELLOW), erase(Color.YELLOW)));
+    arktest.assertFalse(isEqual(erase(Color64.RED), erase(Color.RED)));
+    arktest.assertFalse(isEqual(erase(Color64.GREEN), erase(Color.GREEN)));
+    arktest.assertFalse(isEqual(erase(Color64.BLUE), erase(Color.BLUE)));
+    arktest.assertFalse(isEqual(erase(Color64.YELLOW), erase(Color.YELLOW)));
 
     arktest.assertTrue(isEqual(erase(ColorString.RED), erase(ColorString.RED)));
     arktest.assertTrue(isEqual(erase(ColorString.GREEN), erase(ColorString.GREEN)));

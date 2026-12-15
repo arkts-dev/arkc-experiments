@@ -2149,7 +2149,7 @@ class DateUnit {
     }
 
     isWord(): boolean {
-        return this.type >= DateValueType.DATE_TIME_ZONE;
+        return this.type.valueOf() >= DateValueType.DATE_TIME_ZONE.valueOf();
     }
 
     isSign(): boolean {

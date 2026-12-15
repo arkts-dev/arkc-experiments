@@ -20,7 +20,8 @@ enum E {
 
 function main() {
     arktest.assertEQ(E.A.toString(), "100")             // E.A.toString()                      
-    arktest.assertEQ(E.A, 100)                          // cast(E.A) to int, E.A is a index    
+    const value: int = E.A
+    arktest.assertEQ(value, 100)
     arktest.assertEQ(E.B.toString(), "200")             // E.B.toString()                      
     arktest.assertEQ(Int.toDouble(E.B), 200)            // cast(E.B) to number, E.B is a index 
     arktest.assertEQ(E.A.valueOf(), 100)                // get value of E.A                    

@@ -22,9 +22,9 @@ enum Color {
 }
 
 function main() : void{
-    arktest.assertEQ(Color.Red, 0)
-    arktest.assertEQ(Color.Blue, 1)
-    arktest.assertEQ(Color.Purple, 13)
-    arktest.assertEQ(Color.Green, 14)
-    arktest.assertEQ(Color.Yellow, 15)
+    arktest.assertEQ(Color.Red.valueOf(), 0)
+    arktest.assertEQ(Color.Blue.valueOf(), 1)
+    arktest.assertEQ(Color.Purple.valueOf(), 13)
+    arktest.assertEQ(Color.Green.valueOf(), 14)
+    arktest.assertEQ(Color.Yellow.valueOf(), 15)
 }

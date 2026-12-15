@@ -17,19 +17,19 @@ enum Color {Red = 0, Green = 1, Blue = 0}
 enum Commands { Open = "fopen", Close = "fclose", Open2 = "fopen" }
 
 function main():void {
-    // Equal enum payloads match the first case, as with ordinary ==.
-    arktest.assertTrue(Color.Blue == Color.Red);
+    // Equal payloads do not make two members identical.
+    arktest.assertFalse(Color.Blue == Color.Red);
     let matched = false;
     let ie : Color = Color.Blue;
     switch (ie) {
         case Color.Red:
-            matched = true
+            arktest.assertTrue(false)
             break;
         case Color.Green:
             arktest.assertTrue(false)
             break;
         case Color.Blue:
-            arktest.assertTrue(false)
+            matched = true
             break;
     }
 

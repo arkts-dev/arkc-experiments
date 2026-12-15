@@ -138,14 +138,13 @@ enum Status {
 function testEnum() {
     let dir: Direction = Direction.Up;
     let status: Status = Status.Active;
-    arktest.assertEQ(typeof dir, "int");
-    arktest.assertEQ(typeof status, "string");
-    // The enum is wrapped as an object type when calling erase
-    arktest.assertEQ(typeof erase(dir), "int");
-    arktest.assertEQ(typeof erase(status), "string");
+    arktest.assertEQ(typeof dir, "object");
+    arktest.assertEQ(typeof status, "object");
+    arktest.assertEQ(typeof erase(dir), "object");
+    arktest.assertEQ(typeof erase(status), "object");
+    // The int parameter requires a conversion, whereas the union admits the instance.
     arktest.assertEQ(typeof foo(dir), "int");
-    // The union type will convert all its members into object
-    arktest.assertEQ(typeof foo2(dir), "int");
+    arktest.assertEQ(typeof foo2(dir), "object");
 }
 
 let v1: string | number | boolean = "abc";

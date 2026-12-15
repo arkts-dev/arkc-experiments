@@ -25,7 +25,7 @@ export function main(): void {
 
         test("ColorType_GetN32 returns valid type") {
             const n32 = Extension.ColorType_GetN32()
-            Assert.isTrue(n32 > 0)
+            Assert.isTrue(n32 !== ColorType.UNKNOWN)
         }
     }
 }

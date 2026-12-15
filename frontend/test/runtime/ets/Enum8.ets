@@ -63,9 +63,9 @@ enum VolumeEnum {
 
 function main() {
     arktest.assertEQ(StringEnum.A + StringEnum.B, "AppleBanana");
-    arktest.assertTrue(StringEnum.A < StringEnum.B);
+    arktest.assertTrue(StringEnum.A.valueOf() < StringEnum.B.valueOf());
     arktest.assertTrue(StringEnum.A !== StringEnum.B);
-    arktest.assertTrue(StringEnum.C > StringEnum.A);
+    arktest.assertTrue(StringEnum.C.valueOf() > StringEnum.A.valueOf());
 
     arktest.assertEQ(NumericEnum.One + NumericEnum.Two, 3);
     arktest.assertEQ(NumericEnum.Three - NumericEnum.One, 2);

@@ -21,7 +21,6 @@ module EtsConstants
     STD_CORE_ARRAY_DATA_OFFSET = "cross_values::GetStdCoreArrayBufferOffset(graph->GetArch())"
     STD_CORE_ARRAY_ACTUAL_LENGTH_OFFSET = "cross_values::GetStdCoreArrayActualLengthOffset(graph->GetArch())"
     BOX_PRIMITIVE_VALUE_OFFSET = "cross_values::GetEtsBoxPrimitiveValueOffset(graph->GetArch())"
-    ENUM_VALUE_OFFSET = "cross_values::GetEtsBaseEnumValueOffset(graph->GetArch())"
 
     TYPED_UNSIGNED_ARRAY_BUFFER_OFFSET = "cross_values::GetTypedUnsignedArrayBufferOffset(graph->GetArch())"
     TYPED_UNSIGNED_ARRAY_BYTES_PER_ELEMENT_OFFSET = "cross_values::GetTypedUnsignedArrayBytesPerElementOffset(GetArch())"

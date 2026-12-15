@@ -1088,7 +1088,7 @@ export namespace taskpool {
             initWorkerPoolSync();
             removePendingDependencyTask(this.task);
             this.waitForDependencies();
-            if (this.state.compareAndSwap(State.WAITING, State.RUNNING) == State.CANCELED) {
+            if (this.state.compareAndSwap(State.WAITING, State.RUNNING) == State.CANCELED.valueOf()) {
                 this.notifyDependencies();
                 const count = allTasks.get(this.task) ?? 0;
                 if (count <= 1) {
@@ -1271,7 +1271,7 @@ export namespace taskpool {
             this.priority = priority;
             while(true) {
                 let curState = this.state.load();
-                if (curState == State.CANCELED) {
+                if (curState == State.CANCELED.valueOf()) {
                     break;
                 }
                 if (this.state.compareAndSwap(curState, InternalState.WAITING) == curState) {
@@ -1448,9 +1448,9 @@ export namespace taskpool {
          * @returns true if state transition succeeded, false otherwise
          */
         tryTransitionToTimeout(): boolean {
-            return this.state.compareAndSwap(InternalState.NOT_FOUND, InternalState.TIMEOUT) == InternalState.NOT_FOUND ||
-                   this.state.compareAndSwap(InternalState.WAITING, InternalState.TIMEOUT) == InternalState.WAITING ||
-                   this.state.compareAndSwap(InternalState.RUNNING, InternalState.TIMEOUT) == InternalState.RUNNING;
+            return this.state.compareAndSwap(InternalState.NOT_FOUND, InternalState.TIMEOUT) == InternalState.NOT_FOUND.valueOf() ||
+                   this.state.compareAndSwap(InternalState.WAITING, InternalState.TIMEOUT) == InternalState.WAITING.valueOf() ||
+                   this.state.compareAndSwap(InternalState.RUNNING, InternalState.TIMEOUT) == InternalState.RUNNING.valueOf();
         }
 
         /// id of group which contains the task, 0 means the task is not part of any group
@@ -2035,7 +2035,7 @@ export namespace taskpool {
                 if (this.impl.isRunning) {
                     while(true) {
                         let curState = InternalTask.of(task).state.load();
-                        if (curState == State.CANCELED) {
+                        if (curState == State.CANCELED.valueOf()) {
                             break;
                         }
                         if (InternalTask.of(task).state.compareAndSwap(curState, InternalState.WAITING) == curState) {
@@ -2233,7 +2233,7 @@ export namespace taskpool {
                     // If waitingCapacity == 0, treat it's waitingQueue's length as unlimited. Task is added to tail.
                     while(true) {
                         let curState = InternalTask.of(task).state.load();
-                        if (curState == State.CANCELED) {
+                        if (curState == State.CANCELED.valueOf()) {
                             break;
                         }
                         if (InternalTask.of(task).state.compareAndSwap(curState, InternalState.WAITING) == curState) {
@@ -2549,7 +2549,7 @@ export namespace taskpool {
             return Promise.resolve<Array<Any>>(new Array<Any>());
         }
         // Check if taskGroup has already been executed
-        if (GroupState.of(group).state_.compareAndSwap(InternalState.NOT_FOUND, InternalState.WAITING) != InternalState.NOT_FOUND) {
+        if (GroupState.of(group).state_.compareAndSwap(InternalState.NOT_FOUND, InternalState.WAITING) != InternalState.NOT_FOUND.valueOf()) {
             throw new Error(TASKPOOL_ERROR_TASK_NOT_EXECUTED_GROUP, "taskpool:: the taskGroup cannot be executed again, taskGroup cannot be set timeout");
         }
         GroupState.of(group).isTaskAlreadySubmitted = true;
@@ -2630,7 +2630,7 @@ export namespace taskpool {
         });
         while(true) {
             let curState = InternalTask.of(task).state.load();
-            if (curState == State.CANCELED) {
+            if (curState == State.CANCELED.valueOf()) {
                 break;
             }
             if (InternalTask.of(task).state.compareAndSwap(curState, InternalState.DELAYED) == curState) {
@@ -2758,13 +2758,13 @@ export namespace taskpool {
         }
         while(true) {
             let curState = InternalTask.of(task).state.load();
-            if (curState == InternalState.CANCELED) {
+            if (curState == InternalState.CANCELED.valueOf()) {
                 return;
             }
-            if (curState == InternalState.NOT_FOUND) {
+            if (curState == InternalState.NOT_FOUND.valueOf()) {
                 throw new Error(TASKPOOL_ERROR_TASK_NOT_EXECUTED_TASK, "taskpool:: task is not executed or has been executed");
             }
-            if (curState == InternalState.FINISHED) {
+            if (curState == InternalState.FINISHED.valueOf()) {
                 if (InternalTask.of(task).seqId.load() != 0) {
                     throw new Error(TASKPOOL_ERROR_SEQ_RUNNER_TASK_EXECUTED, "taskpool:: sequenceRunner task has been executed");
                 }

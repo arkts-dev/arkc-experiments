@@ -15,13 +15,14 @@
 
 enum Tone { Low = "low", High = "high" }
 
-function match(x: Tone | boolean, name: string): Tone | undefined {
+function match(x: Tone | boolean | string, name: string): string | undefined {
     if (x == name) { return x; }
     return undefined;
 }
 
 function main() {
-    arktest.assertTrue(match(Tone.High, "high") instanceof Tone);
+    arktest.assertEQ(match("high", "high"), "high");
+    arktest.assertTrue(match(Tone.High, "high") === undefined);
     arktest.assertTrue(match(Tone.High, "low") === undefined);
     arktest.assertTrue(match(true, "true") === undefined);
 }

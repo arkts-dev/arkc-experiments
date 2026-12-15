@@ -43,5 +43,4 @@ function main() {
 /* @@@ label Node {"type":"MemberExpression"} */
 /* @@? 36:14 Node {"type":"MemberExpression"} */
 
-// Ordinary equality retains this legacy optional warning for distinct numeric enums.
-/* @@@ label Warning Warning W65002: Comparison of different enumeration types appears to be unintentional. */
+/* @@@ label Warning Warning W378312: This test is always false. */

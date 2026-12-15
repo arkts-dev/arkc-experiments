@@ -224,7 +224,7 @@ function violationsBySeverity(report: JudgementReport): AestheticViolation[] {
     const sorted = report.violations.slice()
     for (let i = 0; i < sorted.length; i++) {
         for (let j = i + 1; j < sorted.length; j++) {
-            if (sorted[j].severity > sorted[i].severity) {
+            if (sorted[j].severity.valueOf() > sorted[i].severity.valueOf()) {
                 const swapped = sorted[i]
                 sorted[i] = sorted[j]
                 sorted[j] = swapped

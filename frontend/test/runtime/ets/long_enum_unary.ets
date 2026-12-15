@@ -29,13 +29,13 @@ enum DoubleEnum:double{
 
 function main() : void {
      let l = +LongEnum.Neg
-     arktest.assertEQ(+LongEnum.Min,LongEnum.Min)
-     arktest.assertEQ(+LongEnum.Max,LongEnum.Max)
-     arktest.assertEQ(+LongEnum.Neg,LongEnum.Neg)
-     arktest.assertEQ(+LongEnum.Pos,LongEnum.Pos)
+     arktest.assertEQ(+LongEnum.Min,LongEnum.Min.valueOf())
+     arktest.assertEQ(+LongEnum.Max,LongEnum.Max.valueOf())
+     arktest.assertEQ(+LongEnum.Neg,LongEnum.Neg.valueOf())
+     arktest.assertEQ(+LongEnum.Pos,LongEnum.Pos.valueOf())
      let x = +DoubleEnum.Neg
-     arktest.assertEQ(+DoubleEnum.Min,DoubleEnum.Min)
-     arktest.assertEQ(+DoubleEnum.Max,DoubleEnum.Max)
-     arktest.assertEQ(+DoubleEnum.Neg,DoubleEnum.Neg)
-     arktest.assertEQ(+DoubleEnum.Pos,DoubleEnum.Pos)
+     arktest.assertEQ(+DoubleEnum.Min,DoubleEnum.Min.valueOf())
+     arktest.assertEQ(+DoubleEnum.Max,DoubleEnum.Max.valueOf())
+     arktest.assertEQ(+DoubleEnum.Neg,DoubleEnum.Neg.valueOf())
+     arktest.assertEQ(+DoubleEnum.Pos,DoubleEnum.Pos.valueOf())
 }

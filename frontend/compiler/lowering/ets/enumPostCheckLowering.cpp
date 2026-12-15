@@ -38,12 +38,8 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/unaryExpression.h"
-#include "ir/statements/doWhileStatement.h"
-#include "ir/statements/forUpdateStatement.h"
-#include "ir/statements/ifStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclarator.h"
-#include "ir/statements/whileStatement.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 #include "varbinder/variable.h"
@@ -175,56 +171,25 @@ static bool IsShift(lexer::TokenType operation)
            operation == TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT;
 }
 
-static bool UsesEnumValue(ir::BinaryExpression const *expression, checker::Type const *source,
-                          checker::Type const *other)
-{
-    if (!source->IsEnumType()) {
-        return false;
-    }
-    if (expression->IsEquality() && (source->IsStringEnumType() || other->IsStringEnumType())) {
-        // String enums use the shared equality operation, which has an
-        // identity fast path and compares payloads for distinct objects.
-        return false;
-    }
-    auto op = expression->OperatorType();
-    if (source->IsStringEnumType()) {
-        return (op == lexer::TokenType::PUNCTUATOR_PLUS || expression->IsOrderedComparison()) &&
-               (other->IsStringType() || other->IsStringEnumType());
-    }
-    if (expression->IsBitwise()) {
-        return true;
-    }
-    return (expression->IsArithmetic() || expression->IsEquality() || expression->IsOrderedComparison() ||
-            IsShift(op)) &&
-           (other->IsNumericEnumType() || (other->IsObjectType() && other->AsObjectType()->IsBoxedPrimitive()));
-}
-
 static void AdjustBinaryOperands(public_lib::Context *ctx, ir::BinaryExpression *expression)
 {
-    auto *left = expression->Left();
-    auto *right = expression->Right();
-    if (left->TsType() == nullptr || right->TsType() == nullptr) {
+    if (!expression->IsArithmetic() && !IsShift(expression->OperatorType())) {
         return;
     }
-    bool convertLeft = UsesEnumValue(expression, left->TsType(), right->TsType());
-    bool convertRight = UsesEnumValue(expression, right->TsType(), left->TsType());
-    if (convertLeft) {
+    auto *left = expression->Left();
+    auto *right = expression->Right();
+    // String concatenation accepts arbitrary objects. Only string enums
+    // use their payload in that operation.
+    bool concatenate = expression->OperationType()->IsStringType();
+    auto usesPayload = [concatenate](checker::Type const *type) {
+        return concatenate ? type->IsStringEnumType() : type->IsNumericEnumType();
+    };
+    if (usesPayload(left->TsType())) {
         expression->SetLeft(ExtractValue(ctx, left));
     }
-    if (convertRight) {
+    if (usesPayload(right->TsType())) {
         expression->SetRight(ExtractValue(ctx, right));
     }
-}
-
-static ir::Expression *AdjustCondition(public_lib::Context *ctx, ir::Expression *test)
-{
-    return test != nullptr && test->TsType() != nullptr && test->TsType()->IsEnumType() ? ExtractValue(ctx, test) : test;
-}
-
-static void AdjustConditional(public_lib::Context *ctx, ir::ConditionalExpression *expression)
-{
-    AdjustConditionalBranches(ctx, expression, expression->TsType());
-    expression->SetTest(AdjustCondition(ctx, expression->Test()));
 }
 
 static void AdjustConstructArguments(public_lib::Context *ctx, ir::NewClassInstanceExpression *construction)
@@ -267,23 +232,8 @@ static void AdjustEnumUses(public_lib::Context *ctx, ir::AstNode *node)
             break;
         }
         case ir::AstNodeType::CONDITIONAL_EXPRESSION:
-            AdjustConditional(ctx, node->AsConditionalExpression());
+            AdjustConditionalBranches(ctx, node->AsConditionalExpression(), node->AsConditionalExpression()->TsType());
             break;
-        case ir::AstNodeType::DO_WHILE_STATEMENT: {
-            auto *loop = node->AsDoWhileStatement();
-            loop->SetTest(AdjustCondition(ctx, loop->Test()));
-            break;
-        }
-        case ir::AstNodeType::FOR_UPDATE_STATEMENT: {
-            auto *loop = node->AsForUpdateStatement();
-            loop->SetTest(AdjustCondition(ctx, loop->Test()));
-            break;
-        }
-        case ir::AstNodeType::IF_STATEMENT: {
-            auto *statement = node->AsIfStatement();
-            statement->SetTest(AdjustCondition(ctx, statement->Test()));
-            break;
-        }
         case ir::AstNodeType::MEMBER_EXPRESSION: {
             auto *member = node->AsMemberExpression();
             if (!member->IsComputed() || member->ReceiverType() == nullptr) {
@@ -341,7 +291,9 @@ static void AdjustEnumUses(public_lib::Context *ctx, ir::AstNode *node)
         }
         case ir::AstNodeType::UNARY_EXPRESSION: {
             auto *unary = node->AsUnaryExpression();
-            if (auto *type = unary->Argument()->TsType(); type != nullptr && type->IsNumericEnumType()) {
+            auto *type = unary->Argument()->TsType();
+            if (unary->OperatorType() != lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK && type != nullptr &&
+                type->IsNumericEnumType()) {
                 unary->SetArgument(ExtractValue(ctx, unary->Argument()));
             }
             break;
@@ -352,11 +304,6 @@ static void AdjustEnumUses(public_lib::Context *ctx, ir::AstNode *node)
             if (variable != nullptr && declarator->Init() != nullptr) {
                 declarator->SetInit(AdjustAssignedValue(ctx, declarator->Init(), variable->TsType()));
             }
-            break;
-        }
-        case ir::AstNodeType::WHILE_STATEMENT: {
-            auto *loop = node->AsWhileStatement();
-            loop->SetTest(AdjustCondition(ctx, loop->Test()));
             break;
         }
         default:

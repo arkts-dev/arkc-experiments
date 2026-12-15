@@ -471,13 +471,13 @@ void EtsClass::Initialize(EtsClass *superClass, uint16_t accessFlags, bool isPri
     if (superClass != nullptr) {
         static constexpr uint32_t COPIED_MASK = IS_WEAK_REFERENCE | IS_FINALIZE_REFERENCE;
         flags |= superClass->GetFlags() & COPIED_MASK;
-        ASSERT(!superClass->IsValueTyped() || superClass->IsEtsEnum());
+        ASSERT(!superClass->IsValueTyped());
     }
     if (UNLIKELY(HasFunctionTypeInSuperClasses(this))) {
         flags |= IS_FUNCTION;
     }
     if (UNLIKELY(GetBase() != nullptr && GetBase()->IsEtsEnum())) {
-        flags |= (IS_ETS_ENUM | IS_VALUE_TYPED);
+        flags |= IS_ETS_ENUM;
     }
 
     auto *runtimeClass = GetRuntimeClass();

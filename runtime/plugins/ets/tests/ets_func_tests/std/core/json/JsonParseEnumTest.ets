@@ -62,10 +62,24 @@ function jsonParseForPureEnum(): void {
     arktest.assertEQ(parsedEnumStr, EnumTestStr.s1)
 }
 
+enum Wide: long { Low = 9007199254740992, High = 9007199254740993 }
+enum Rounded: float { Value = 1.23f }
+
+function jsonParseNumericPayload(): void {
+    for (const entry of Wide.values()) {
+        arktest.assertEQ(JSON.parse<Wide>(JSON.stringify(entry), Type.from<Wide>()), entry)
+    }
+    const text = JSON.stringify(Rounded.Value)
+    arktest.assertEQ(JSON.parse<Rounded>(text, Type.from<Rounded>()), Rounded.Value)
+    arktest.expectError(() => { JSON.parse<Wide>('1', Type.from<Wide>()) })
+    arktest.expectError(() => { JSON.parse<EnumTestStr>('"missing"', Type.from<EnumTestStr>()) })
+}
+
 function main(): int {
-    const suite = new arktest.ArkTestsuite('Json stringify for ArrayLike tests ')
+    const suite = new arktest.ArkTestsuite('JSON.parse enum values')
     suite.addTest('JSON.parse for Class with Enum', jsonParseEnumForClass);
     suite.addTest('JSON.parse for pure Enum', jsonParseForPureEnum);
 
+    suite.addTest('Numeric payload precision', jsonParseNumericPayload);
     return suite.run()
 }

@@ -58,6 +58,6 @@ function main(): void {
     arktest.assertTrue( (e as Object).toString().startsWith("Error: No enum Color with value 5"))
   }
 
-  arktest.assertEQ(Color.fromValue(2), 2)
+  arktest.assertEQ(Color.fromValue(2).valueOf(), 2)
   arktest.assertEQ(Color.fromValue(Color.Red + 1), Color.fromValue(Color.Blue - 1))
 }

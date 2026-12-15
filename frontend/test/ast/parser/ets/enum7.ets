@@ -17,8 +17,8 @@ enum Color { Red }
 enum Color2 { Red }
 
 function main(): void {
-  arktest.assertTrue(/* @@ label */Color.Red == Color2.Red);
+  arktest.assertFalse(/* @@ label */Color.Red == Color2.Red);
 }
 
 
-/* @@@ label Warning  Warning W65002: Comparison of different enumeration types appears to be unintentional. */
+/* @@@ label Warning  Warning W378312: This test is always false. */

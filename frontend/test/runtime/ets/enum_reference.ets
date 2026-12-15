@@ -17,5 +17,6 @@ enum Color { Red }
 enum Color2 { Red }
 
 function main(): void {
-    arktest.assertEQ(Color.Red, Color2.Red)
+    arktest.assertFalse(Color.Red == Color2.Red)
+    arktest.assertEQ(Color.Red.valueOf(), Color2.Red.valueOf())
 }

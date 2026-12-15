@@ -48,8 +48,8 @@ function compileTimeTrueConditionalPreservesSideEffect(): number {
 }
 
 function enumConditionalInRelationalExpression(): void {
-    arktest.assertTrue(Color.Red < (true ? Color.Green : Color.Red));
-    arktest.assertTrue(!((true ? Color.Green : Color.Red) > Color.Blue));
+    arktest.assertTrue(Color.Red.valueOf() < (true ? Color.Green : Color.Red).valueOf());
+    arktest.assertTrue(!((true ? Color.Green : Color.Red).valueOf() > Color.Blue.valueOf()));
 }
 
 function main(): void {

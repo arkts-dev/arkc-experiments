@@ -15,6 +15,8 @@ operations:
   - "&&"
   - "||"
 expression_list:
+  - 'string:"Hello World":Colors:Colors.Red'
+  - 'Colors:Colors.Red:string:"Hello World"'
   - 'string:"Hello World":string:"Hello World"'
   - 'string:"Hello World":boolean:true'
   - 'string:"Hello World":byte:16'
