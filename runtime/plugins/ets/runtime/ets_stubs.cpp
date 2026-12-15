@@ -54,9 +54,6 @@ static std::optional<T> GetBoxedNumericValue(EtsPlatformTypes const *ptypes, Ets
     if (cls == ptypes->coreFloat) {
         return getValue(helpers::TypeIdentity<EtsFloat>());
     }
-    if (cls == ptypes->coreChar) {
-        return getValue(helpers::TypeIdentity<EtsChar>());
-    }
     return std::nullopt;
 }
 
@@ -169,6 +166,9 @@ bool EtsValueTypedEquals(EtsExecutionContext *executionCtx, EtsObject *obj1, Ets
         LanguageContext ctx = Runtime::GetCurrent()->GetLanguageContext(panda_file::SourceLang::ETS);
         return cls2->IsStringClass() && coretypes::String::Cast(obj1->GetCoreType())
                                                 ->Compare(coretypes::String::Cast(obj2->GetCoreType()), ctx) == 0;
+    }
+    if (cls1 == ptypes->coreChar) {
+        return cls2 == ptypes->coreChar && CompareBoxedPrimitive<EtsChar>(obj1, obj2);
     }
     if (cls1 == ptypes->coreBoolean) {
         return cls2 == ptypes->coreBoolean && CompareBoxedPrimitive<EtsBoolean>(obj1, obj2);
@@ -368,6 +368,9 @@ bool EtsGetIstrue(EtsExecutionContext *executionCtx, EtsObject *obj)
     }
 
     ASSERT(DbgIsBoxedClass(cls));
+    if (cls == ptypes->coreChar) {
+        return EtsBoxPrimitive<EtsChar>::Unbox(obj) != 0;
+    }
     if (auto num = GetBoxedNumericValue<EtsDouble>(ptypes, obj); num.has_value()) {
         return num.value() != 0 && !std::isnan(num.value());
     }

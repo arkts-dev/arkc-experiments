@@ -742,3 +742,4 @@
     }
   }
 }
+[switchStatementBoxing.ets:23:18] Warning W378312: This test is always false.

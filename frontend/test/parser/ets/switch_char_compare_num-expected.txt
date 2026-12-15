@@ -364,3 +364,4 @@
     }
   }
 }
+[switch_char_compare_num.ets:21:14] Warning W378312: This test is always false.

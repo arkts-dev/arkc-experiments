@@ -17,7 +17,7 @@ function main() {
     let a = 97
     let b = c'a'
     switch (a) {
-        /* @@ label */case b:
+        /* @@ label */case /* @@ different */b:
             break;
         case 98:
             break;
@@ -26,3 +26,5 @@ function main() {
 
 
 /* @@@ label Node {"type":"SwitchCase"} */
+
+/* @@@ different Warning Warning W378312: This test is always false. */

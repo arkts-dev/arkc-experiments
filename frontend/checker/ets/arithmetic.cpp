@@ -118,17 +118,8 @@ static bool CheckOpArgsTypeEq(Checker *checker, Type *left, Type *right, Type *t
 
 bool Checker::CheckIfNumeric(Type *type)
 {
-    if (type == nullptr) {
-        return false;
-    }
-    if (type->IsPrimitiveType()) {
-        // NOTE(rsipka): Deprecated operations #28006, char should be removed from CONVERTIBLE_TO_NUMERIC flags
-        return type->HasTypeFlag(TypeFlag::CONVERTIBLE_TO_NUMERIC) && !type->HasTypeFlag(TypeFlag::CHAR);
-    }
     auto *unboxed = MaybeUnboxInRelation(type);
-    // NOTE(rsipka): Deprecated operations #28006, char should be removed from CONVERTIBLE_TO_NUMERIC flags
-    return (unboxed != nullptr) && unboxed->HasTypeFlag(TypeFlag::CONVERTIBLE_TO_NUMERIC) &&
-           !unboxed->HasTypeFlag(TypeFlag::CHAR);
+    return unboxed != nullptr && unboxed->HasTypeFlag(TypeFlag::NUMERIC);
 }
 
 bool Checker::CheckIfFloatingPoint(Type *type)

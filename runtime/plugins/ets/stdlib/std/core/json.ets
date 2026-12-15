@@ -371,8 +371,9 @@ export class JSON {
         for (let i = 0; i < len; i++) {
             const code = d.charCodeAt(i)
             if (code < 128) {
-                if (code == c'"' || code == c'\\' || code == c'\b' || code == c'\f' ||
-                    code == c'\n' || code == c'\r' || code == c'\t') {
+                const ch = code.toChar()
+                if (ch == c'"' || ch == c'\\' || ch == c'\b' || ch == c'\f' ||
+                    ch == c'\n' || ch == c'\r' || ch == c'\t') {
                     needsEscaping = true
                     finalSize += 1
                 } else if (code < 0x20 || code == 0x7F) {

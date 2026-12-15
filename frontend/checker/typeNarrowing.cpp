@@ -347,7 +347,7 @@ Type *NarrowByTypeof(Checker *checker, Type *source, util::StringView tag, bool 
     });
 }
 
-enum class EqualityKind { UNKNOWN, IDENTITY, STRING, NUMBER, BOOLEAN, BIGINT };
+enum class EqualityKind { UNKNOWN, IDENTITY, CHAR, STRING, NUMBER, BOOLEAN, BIGINT };
 
 static EqualityKind GetEqualityKind(Checker *checker, Type *type)
 {
@@ -361,8 +361,11 @@ static EqualityKind GetEqualityKind(Checker *checker, Type *type)
     if (unboxed->IsBooleanType()) {
         return EqualityKind::BOOLEAN;
     }
-    if (unboxed->HasTypeFlag(TypeFlag::NUMERIC | TypeFlag::CHAR)) {
+    if (unboxed->HasTypeFlag(TypeFlag::NUMERIC)) {
         return EqualityKind::NUMBER;
+    }
+    if (unboxed->IsCharType()) {
+        return EqualityKind::CHAR;
     }
     if (type->IsArrayType() || type->IsTupleType() || HasOrdinaryClassInstances(checker, type)) {
         return EqualityKind::IDENTITY;
@@ -383,8 +386,9 @@ static Type *EqualAlternative(Checker *checker, Type *value, Type *marker, Type 
     }
     auto first = GetEqualityKind(checker, value);
     auto second = GetEqualityKind(checker, marker);
-    if (first == EqualityKind::IDENTITY || second == EqualityKind::IDENTITY) {
-        // Ordinary objects match by identity.
+    if (first == EqualityKind::IDENTITY || second == EqualityKind::IDENTITY || second == EqualityKind::CHAR) {
+        // Ordinary objects match by identity. A character can only match
+        // another character, even when its code unit equals a number.
         return CreateIntersectionType(checker, {value, tested});
     }
     if (first != EqualityKind::UNKNOWN && second != EqualityKind::UNKNOWN && first != second) {

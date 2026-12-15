@@ -17,7 +17,7 @@ function main() {
     let a = c'a';
     const b : int = 97;
     switch (a) {
-        /* @@ label */case b:
+        /* @@ label */case /* @@ different */b:
             break;
         case c'a':
             break;
@@ -25,3 +25,5 @@ function main() {
             break;
     }
 }
+
+/* @@@ different Warning Warning W378312: This test is always false. */

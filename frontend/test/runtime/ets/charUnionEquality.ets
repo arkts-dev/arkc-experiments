@@ -13,21 +13,21 @@
  * limitations under the License.
  */
 
-function compareCharUnion(val: int, expected: boolean) {
+function compareCharUnion(value: char | int, expected: boolean) {
     const c: char = c'\uFFFF'
-    const u: char | int = val
-    arktest.assertEQ((c == u), expected)
-    arktest.assertEQ((u == c), expected)
+    arktest.assertEQ(c == value, expected)
+    arktest.assertEQ(value == c, expected)
 }
 
 function main() {
-    compareCharUnion(65535, true)
+    compareCharUnion(c'\uFFFF', true)
+    compareCharUnion(65535, false)
     compareCharUnion(-1, false)
     compareCharUnion(0, false)
-    compareCharUnion(0xFFFF, true)
+    compareCharUnion(0xFFFF, false)
 
     const c: char = c'\uFFFF'
     const i: int = 65535
-    arktest.assertEQ((c == i), true)
-    arktest.assertEQ((i == c), true)
+    arktest.assertFalse(c == i)
+    arktest.assertFalse(i == c)
 }

@@ -1065,15 +1065,16 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
         auto *newLeftTp = uctx_->checker->MaybeUnboxType(leftTp);
         auto *newRightTp = uctx_->checker->MaybeUnboxType(rightTp);
-        constexpr auto NUMERIC = checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR;
+        constexpr auto NUMERIC = checker::TypeFlag::NUMERIC;
         auto const numericPair = newLeftTp->HasTypeFlag(NUMERIC) && newRightTp->HasTypeFlag(NUMERIC);
+        auto const charPair = newLeftTp->IsCharType() && newRightTp->IsCharType();
         auto const booleanPair = newLeftTp->IsBooleanType() && newRightTp->IsBooleanType();
 
         checker::Type *opType = nullptr;
         // Primitive representation alone does not imply a numeric conversion.
         // In particular Boolean/number and void/value equality must not look up
         // nonexistent Boolean.toInt or void.toInt conversion intrinsics.
-        if (numericPair || booleanPair) {
+        if (numericPair || booleanPair || charPair) {
             bexpr->SetLeft(AdjustType(uctx_, bexpr->Left(), newLeftTp));
             bexpr->SetRight(AdjustType(uctx_, bexpr->Right(), newRightTp));
 

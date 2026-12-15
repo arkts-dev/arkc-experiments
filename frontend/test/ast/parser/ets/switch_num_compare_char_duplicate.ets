@@ -16,11 +16,11 @@
 function main() {
     let a = 97
     switch (a) {
-        case c'a':
+        case /* @@ different */c'a':
             break;
         /* @@ label */case 97:
             break;
     }
 }
 
-
+/* @@@ different Warning Warning W378312: This test is always false. */

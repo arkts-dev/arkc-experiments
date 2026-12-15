@@ -134,9 +134,7 @@ smart_cast/null_singleton.ets
 numeric_array_search.ets
 numeric_collection_keys.ets
 
-# Characters compare equal to numeric code units.
-char_numeric_equality.ets
-char_switch_labels.ets
+# Character equality through saved guards.
 smart_cast/char_equality_guard.ets
 
 # Mixed comparisons can round integers or reject long and double equality.

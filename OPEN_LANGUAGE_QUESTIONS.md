@@ -1291,8 +1291,8 @@ is governed separately by question 13.
 Both comparisons remain false through `Any`. A successful comparison
 with a character literal therefore establishes `char`.
 
-**Implementation.** Both ordering examples are rejected. Equality still
-compares characters with numeric code units.
+**Implementation.** Both ordering examples are rejected. Primitive, boxed and
+constant comparisons distinguish characters from numeric code units.
 
 ## 63. Does admitting `undefined` make an interface property optional?
 

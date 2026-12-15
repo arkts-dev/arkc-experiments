@@ -24,10 +24,12 @@ class Sqr {
 function main() {
     let a = c'a'
     switch (a) {
-        /* @@ label */case Fgr.BR:
+        /* @@ label */case /* @@ different */Fgr.BR:
          break;
         case Sqr.BR:
         break;
         default: break;
     }
 }
+
+/* @@@ different Warning Warning W378312: This test is always false. */

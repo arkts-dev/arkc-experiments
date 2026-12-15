@@ -925,18 +925,13 @@ private:
             }
         }
 
-        if (left->IsCharLiteral() && right->IsNumberLiteral()) {
-            return expr->IsEquality() ? PerformRelationOperation(static_cast<double>(left->AsCharLiteral()->Char()),
-                                                                 ExtractFromLiteral<double>(right->AsNumberLiteral()),
-                                                                 opType)
-                                      : nullptr;
-        }
-
-        if (left->IsNumberLiteral() && right->IsCharLiteral()) {
-            return expr->IsEquality() ? PerformRelationOperation(ExtractFromLiteral<double>(left->AsNumberLiteral()),
-                                                                 static_cast<double>(right->AsCharLiteral()->Char()),
-                                                                 opType)
-                                      : nullptr;
+        if ((left->IsCharLiteral() && right->IsNumberLiteral()) ||
+            (left->IsNumberLiteral() && right->IsCharLiteral())) {
+            if (!expr->IsEquality()) {
+                return nullptr;
+            }
+            return CreateBooleanLiteral(opType == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
+                                        opType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL);
         }
 
         LogError(diagnostic::WRONG_OPERAND_TYPE_FOR_BINARY_EXPRESSION, {}, expr->Start());

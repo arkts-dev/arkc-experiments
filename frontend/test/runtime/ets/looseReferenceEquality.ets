@@ -30,7 +30,7 @@ function test_numerics() {
 
     for (const e1 of arr1) {
         for (const e2 of arr2) {
-            arktest.assertTrue(eq(e1, e2))
+            arktest.assertEQ(eq(e1, e2), (e1 instanceof char) == (e2 instanceof char))
         }
     }
 }

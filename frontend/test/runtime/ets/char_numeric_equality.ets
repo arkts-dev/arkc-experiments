@@ -25,7 +25,13 @@ function erased<T>(c: T, n: Any) {
     arktest.assertFalse(n === c);
 }
 
+function truth(value: Any): boolean { return !!value; }
+
 function main() {
+    arktest.assertFalse(truth(c'\u0000'));
+    arktest.assertTrue(truth(c'a'));
+    const strings: Any[] = ["a"];
+    arktest.assertFalse(strings.includes(c'a'));
     direct(c'a', 97);
     direct(c'\u0000', 0);
     erased<Any>(c'a', 97);
