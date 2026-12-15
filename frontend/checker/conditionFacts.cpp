@@ -64,7 +64,7 @@ static bool IsBindingRead(ir::Expression const *expression)
     return expression->IsIdentifier() || (expression->IsThisExpression() && expression->Variable() != nullptr);
 }
 
-static varbinder::Variable const *GetRefinableVariable(Checker *checker, ir::Expression const *value)
+varbinder::Variable const *GetRefinableVariable(Checker *checker, ir::Expression const *value)
 {
     if (!IsBindingRead(value) || value->TsType() == nullptr || ContainsTypeError(value->TsType())) {
         return nullptr;
@@ -87,14 +87,35 @@ static bool IsNegatedEquality(lexer::TokenType op)
     return op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
 }
 
+std::optional<TypeofComparison> GetTypeofComparison(ir::BinaryExpression const *binary)
+{
+    auto op = binary->OperatorType();
+    if (op != lexer::TokenType::PUNCTUATOR_EQUAL && op != lexer::TokenType::PUNCTUATOR_STRICT_EQUAL) {
+        return std::nullopt;
+    }
+    auto *value = binary->Left();
+    auto *tag = binary->Right();
+    if (tag->IsTypeofExpression()) {
+        std::swap(value, tag);
+    }
+    // Constant folding precedes checking. A named constant or a folded
+    // concatenation must not turn an ordinary string comparison into a guard.
+    if (!value->IsTypeofExpression() || !tag->IsStringLiteral() || tag->OriginalNode() != nullptr) {
+        return std::nullopt;
+    }
+    return TypeofComparison {value->AsTypeofExpression()->Argument(), tag->AsStringLiteral()->Str()};
+}
+
+static bool IsComparisonType(Type const *type)
+{
+    return type != nullptr && !ContainsTypeError(type) && !type->IsMethodType() && !type->IsExtensionFuncHelperType();
+}
+
 std::optional<bool> GetKnownComparisonResult(Checker *checker, ir::BinaryExpression *binary)
 {
     auto *left = binary->Left();
     auto *right = binary->Right();
-    auto usable = [](Type *type) {
-        return type != nullptr && !ContainsTypeError(type) && !type->IsNeverType() && !type->IsMethodType() &&
-               !type->IsExtensionFuncHelperType();
-    };
+    auto usable = [](Type const *type) { return IsComparisonType(type) && !type->IsNeverType(); };
     if (!usable(left->TsType()) || !usable(right->TsType())) {
         return std::nullopt;
     }
@@ -116,19 +137,14 @@ std::optional<bool> GetKnownComparisonResult(Checker *checker, ir::BinaryExpress
     // Use the types at the two reads. Replaying a guard in the current flow
     // would lose intervening writes. Equality can relate distinct types (for
     // example Int and Double), so an empty type intersection is insufficient.
-    bool const negate = IsNegatedEquality(binary->OperatorType());
-    if (right->IsTypeofExpression()) {
-        std::swap(left, right);
-    }
-    if (left->IsTypeofExpression() && right->IsStringLiteral()) {
-        auto *source = left->AsTypeofExpression()->Argument()->TsType();
+    if (auto comparison = GetTypeofComparison(binary)) {
+        auto *source = const_cast<Type *>(comparison->operand->TsType());
         if (usable(source)) {
-            auto tag = right->AsStringLiteral()->Str();
-            if (empty(NarrowByTypeof(checker, source, tag, true))) {
-                return negate;
+            if (empty(NarrowByTypeof(checker, source, comparison->tag, true))) {
+                return false;
             }
-            if (empty(NarrowByTypeof(checker, source, tag, false))) {
-                return !negate;
+            if (empty(NarrowByTypeof(checker, source, comparison->tag, false))) {
+                return true;
             }
         }
         return std::nullopt;
@@ -136,6 +152,7 @@ std::optional<bool> GetKnownComparisonResult(Checker *checker, ir::BinaryExpress
     auto *lhs = checker->MaybeBoxType(left->TsType());
     auto *rhs = checker->MaybeBoxType(right->TsType());
     bool const strict = IsStrictEquality(binary->OperatorType());
+    bool const negate = IsNegatedEquality(binary->OperatorType());
     if (left->IsIdentifier() && right->IsIdentifier() && left->Variable() == right->Variable() &&
         GetRefinableVariable(checker, left) != nullptr && empty(NarrowBySelfInequality(checker, lhs))) {
         return !negate;
@@ -149,61 +166,6 @@ std::optional<bool> GetKnownComparisonResult(Checker *checker, ir::BinaryExpress
     return std::nullopt;
 }
 
-struct ComparedOperand {
-    varbinder::Variable const *variable;
-    Type *source;
-    std::optional<util::StringView> tag;
-
-    Type *Narrow(Checker *checker, Type *tested, bool strict, bool matched, Type *prior = nullptr) const
-    {
-        auto *result = tag.has_value() ? NarrowByTypeof(checker, source, *tag, matched)
-                                       : (matched ? NarrowByEquality : NarrowByInequality)(checker, source, tested, strict);
-        // A switch keeps its original discriminant. Earlier case misses also
-        // hold for the binding when no intervening case test has replaced it.
-        return prior == nullptr ? result : CreateIntersectionType(checker, {result, prior});
-    }
-};
-
-static std::optional<ComparedOperand> GetComparedOperand(Checker *checker, ir::Expression const *value,
-                                                         ir::Expression const *label)
-{
-    auto *tested = label->TsType();
-    if (tested == nullptr || ContainsTypeError(tested) || tested->IsMethodType() || tested->IsExtensionFuncHelperType()) {
-        return std::nullopt;
-    }
-    bool typeOf = value->IsTypeofExpression();
-    auto *operand = typeOf ? value->AsTypeofExpression()->Argument() : value;
-    auto *variable = GetRefinableVariable(checker, operand);
-    if (variable == nullptr || (typeOf && !label->IsStringLiteral())) {
-        return std::nullopt;
-    }
-    return ComparedOperand {variable, const_cast<Type *>(operand->TsType()),
-                            typeOf ? std::optional {label->AsStringLiteral()->Str()} : std::nullopt};
-}
-
-varbinder::Variable const *SwitchSubject(Checker *checker, ir::Expression const *value)
-{
-    auto *operand = value->IsTypeofExpression() ? value->AsTypeofExpression()->Argument() : value;
-    return GetRefinableVariable(checker, operand);
-}
-
-void ApplyCaseMiss(Checker *checker, ir::Expression const *value, ir::Expression const *label)
-{
-    auto operand = GetComparedOperand(checker, value, label);
-    if (!operand) {
-        return;
-    }
-    auto &state = checker->Analyzer().State();
-    auto *current = state.GetSmartCast(operand->variable);
-    if (current != nullptr && current->IsPrimitiveType()) {
-        return;
-    }
-    auto *missed = operand->Narrow(checker, const_cast<Type *>(label->TsType()), false, false, current);
-    state.RefineByPredicate(
-        operand->variable, value,
-        checker->Relation()->IsSubtypeOf(missed, checker->GlobalNeverType()) ? operand->variable->TsType() : missed);
-}
-
 // A written arm with no value in the declared input domain still receives
 // ordinary name and member checking. Never cannot supply a receiver for it.
 static Type *DiagnosticBindingType(Checker *checker, varbinder::Variable const *variable, Type *selected)
@@ -211,6 +173,22 @@ static Type *DiagnosticBindingType(Checker *checker, varbinder::Variable const *
     return selected != nullptr && checker->Relation()->IsSubtypeOf(selected, checker->GlobalNeverType())
                ? variable->TsType()
                : selected;
+}
+
+void ApplyCaseMiss(Checker *checker, ir::Expression const *value, ir::Expression const *label)
+{
+    auto *variable = GetRefinableVariable(checker, value);
+    if (variable == nullptr || !IsComparisonType(label->TsType())) {
+        return;
+    }
+    auto &state = checker->Analyzer().State();
+    auto *current = state.GetSmartCast(variable);
+    if (current != nullptr && current->IsPrimitiveType()) {
+        return;
+    }
+    auto *source = current != nullptr ? current : const_cast<Type *>(value->TsType());
+    auto *missed = NarrowByInequality(checker, source, const_cast<Type *>(label->TsType()), false);
+    state.RefineByPredicate(variable, value, DiagnosticBindingType(checker, variable, missed));
 }
 
 static Type *LocalTypeBound(Checker *checker, varbinder::Variable const *variable, Type *type)
@@ -233,44 +211,50 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBoun
             bounds.emplace_back(variable, bound);
         }
     };
-    auto *operand = expression;
-    Type *target = nullptr;
-    if (expression->IsBinaryExpression()) {
-        auto *binary = expression->AsBinaryExpression();
-        auto op = binary->OperatorType();
-        if (op == lexer::TokenType::KEYW_INSTANCEOF) {
-            operand = binary->Left();
-            target = const_cast<Type *>(binary->Right()->TsType());
-            if (target == nullptr || target->IsTypeError()) {
-                return {};
-            }
-        } else {
-            if (!binary->IsEquality()) {
-                return {};
-            }
-            bool const strict = IsStrictEquality(op);
-            bool const negate = IsNegatedEquality(op);
-            auto *leftType = const_cast<Type *>(binary->Left()->TsType());
-            auto *rightType = const_cast<Type *>(binary->Right()->TsType());
-            auto left = GetComparedOperand(checker, binary->Left(), binary->Right());
-            auto right = GetComparedOperand(checker, binary->Right(), binary->Left());
-            if (left.has_value()) {
-                add(left->variable, left->Narrow(checker, rightType, strict, value != negate));
-            }
-            if (right.has_value() && (!left.has_value() || right->variable != left->variable)) {
-                add(right->variable, right->Narrow(checker, leftType, strict, value != negate));
+    auto *binary = expression->IsBinaryExpression() ? expression->AsBinaryExpression() : nullptr;
+    if (binary != nullptr && binary->IsEquality()) {
+        if (auto comparison = GetTypeofComparison(binary)) {
+            if (auto *variable = GetRefinableVariable(checker, comparison->operand)) {
+                auto *source = const_cast<Type *>(comparison->operand->TsType());
+                add(variable, NarrowByTypeof(checker, source, comparison->tag, value));
             }
             return bounds;
         }
+        auto op = binary->OperatorType();
+        auto compare = value != IsNegatedEquality(op) ? NarrowByEquality : NarrowByInequality;
+        auto narrow = [&](ir::Expression const *read, ir::Expression const *other) {
+            auto *variable = GetRefinableVariable(checker, read);
+            if (variable != nullptr && IsComparisonType(other->TsType())) {
+                auto *source = const_cast<Type *>(read->TsType());
+                auto *tested = const_cast<Type *>(other->TsType());
+                add(variable, compare(checker, source, tested, IsStrictEquality(op)));
+            }
+        };
+        narrow(binary->Left(), binary->Right());
+        if (!IsBindingRead(binary->Left()) || binary->Left()->Variable() != binary->Right()->Variable()) {
+            narrow(binary->Right(), binary->Left());
+        }
+        return bounds;
     }
+    if (binary != nullptr && binary->OperatorType() != lexer::TokenType::KEYW_INSTANCEOF) {
+        return {};
+    }
+    auto *operand = binary == nullptr ? expression : binary->Left();
     auto *variable = GetRefinableVariable(checker, operand);
     if (variable == nullptr) {
         return {};
     }
     auto *source = const_cast<Type *>(operand->TsType());
-    auto *selected = target == nullptr ? NarrowByTruthiness(checker, source, value)
-                     : value ? NarrowByInstanceof(checker, source, target, false)
-                             : ExcludeInstanceof(checker, source, target);
+    if (binary == nullptr) {
+        add(variable, NarrowByTruthiness(checker, source, value));
+        return bounds;
+    }
+    auto *target = const_cast<Type *>(binary->Right()->TsType());
+    if (target == nullptr || target->IsTypeError()) {
+        return {};
+    }
+    auto *selected = value ? NarrowByInstanceof(checker, source, target, false)
+                           : ExcludeInstanceof(checker, source, target);
     add(variable, selected);
     return bounds;
 }
@@ -285,29 +269,28 @@ bool HasOnlyLiteralCases(ir::SwitchStatement const *statement)
 
 Type *GetCaseTypeBound(Checker *checker, ir::Expression const *discriminant, ir::Expression const *label, bool matched)
 {
-    auto operand = GetComparedOperand(checker, discriminant, label);
-    if (!operand.has_value()) {
+    auto *variable = GetRefinableVariable(checker, discriminant);
+    if (variable == nullptr || !IsComparisonType(label->TsType())) {
         return nullptr;
     }
-    return LocalTypeBound(checker, operand->variable, operand->Narrow(checker, const_cast<Type *>(label->TsType()), false, matched));
+    auto compare = matched ? NarrowByEquality : NarrowByInequality;
+    auto *source = const_cast<Type *>(discriminant->TsType());
+    auto *tested = const_cast<Type *>(label->TsType());
+    return LocalTypeBound(checker, variable, compare(checker, source, tested, false));
 }
 
 Type *GetLiteralSwitchMissBound(Checker *checker, ir::SwitchStatement const *statement)
 {
     auto *value = statement->Discriminant();
-    auto *source = const_cast<Type *>(value->TsType());
-    if (source == nullptr) {
+    auto *binding = GetRefinableVariable(checker, value);
+    if (binding == nullptr) {
         return nullptr;
     }
-    auto *binding = SwitchSubject(checker, value);
-    Type *remaining = nullptr;
+    auto *remaining = const_cast<Type *>(value->TsType());
     for (auto *clause : statement->Cases()) {
         auto *test = clause->Test();
-        if (test == nullptr) {
-            continue;
-        }
-        if (auto operand = GetComparedOperand(checker, value, test)) {
-            remaining = operand->Narrow(checker, const_cast<Type *>(test->TsType()), false, false, remaining);
+        if (test != nullptr && IsComparisonType(test->TsType())) {
+            remaining = NarrowByInequality(checker, remaining, const_cast<Type *>(test->TsType()), false);
         }
     }
     return LocalTypeBound(checker, binding, remaining);
@@ -514,18 +497,9 @@ class StableConditions final {
         TestKind kind;
         Formula atom;
     };
-    struct ComparedValue {
-        varbinder::Variable const *variable;
-        bool typeOf;
-
-        bool operator==(ComparedValue const &other) const
-        {
-            return variable == other.variable && typeOf == other.typeOf;
-        }
-    };
     struct ComparedValues {
-        ComparedValue left;
-        ComparedValue right;
+        varbinder::Variable const *left;
+        varbinder::Variable const *right;
         bool strict;
         Formula atom;
         Type *marker {nullptr};
@@ -767,9 +741,9 @@ private:
             if (values[diagram_.Nodes()[pair.atom].variable] != 0) {
                 work.push_back(i);
                 queued[i] = true;
-                uses[pair.left.variable].push_back(i);
-                if (pair.right.variable != nullptr && pair.left.variable != pair.right.variable) {
-                    uses[pair.right.variable].push_back(i);
+                uses[pair.left].push_back(i);
+                if (pair.right != nullptr && pair.left != pair.right) {
+                    uses[pair.right].push_back(i);
                 }
             }
         }
@@ -799,28 +773,18 @@ private:
                 }
             };
             if (pair.left == pair.right) {
-                if (outcome < 0 && !pair.left.typeOf) {
-                    auto *source = typeOf(pair.left.variable);
-                    refine(pair.left.variable, source, NarrowBySelfInequality(checker_, source));
+                if (outcome < 0) {
+                    auto *source = typeOf(pair.left);
+                    refine(pair.left, source, NarrowBySelfInequality(checker_, source));
                 }
                 continue;
             }
-            auto comparedType = [&](ComparedValue input) {
-                auto *source = typeOf(input.variable);
-                return input.typeOf ? checker_->GlobalBuiltinStringType() : source;
-            };
-            auto apply = [&](ComparedValue input, Type *tested) {
-                auto *source = typeOf(input.variable);
-                if (!input.typeOf) {
-                    auto compare = outcome > 0 ? NarrowByEquality : NarrowByInequality;
-                    refine(input.variable, source, compare(checker_, source, tested, pair.strict));
-                }
-            };
-            if (pair.marker != nullptr) {
-                apply(pair.left, pair.marker);
-            } else {
-                apply(pair.left, comparedType(pair.right));
-                apply(pair.right, comparedType(pair.left));
+            auto compare = outcome > 0 ? NarrowByEquality : NarrowByInequality;
+            auto *left = typeOf(pair.left);
+            auto *right = pair.marker != nullptr ? pair.marker : typeOf(pair.right);
+            refine(pair.left, left, compare(checker_, left, right, pair.strict));
+            if (pair.right != nullptr) {
+                refine(pair.right, right, compare(checker_, right, left, pair.strict));
             }
         }
     }
@@ -1042,7 +1006,8 @@ private:
             if (tests.size() < 2) {
                 return;
             }
-            // A value has one typeof tag and cannot be both null and undefined.
+            // A stable value can match at most one tag, one string spelling
+            // and one of null or undefined. An enum can match both a tag and a spelling.
             for (auto kind : {TestKind::TYPEOF, TestKind::STRING_EQUAL, TestKind::EQUAL}) {
                 std::vector<Formula> atoms;
                 for (auto const &test : tests) {
@@ -1258,10 +1223,6 @@ private:
                              Operand {conditional->Alternate(), query}};
             return step;
         }
-        if (literal != nullptr && expression->IsTypeofExpression()) {
-            step.atom = PredicateForTest(expression->AsTypeofExpression()->Argument(), *literal, TestKind::TYPEOF);
-            return step;
-        }
         if (expression->IsUnaryExpression() &&
             expression->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
             if (testsTruth) {
@@ -1301,6 +1262,10 @@ private:
         if (!binary->IsEquality()) {
             return step;
         }
+        if (auto comparison = GetTypeofComparison(binary)) {
+            step.atom = PredicateForTest(comparison->operand, comparison->tag, TestKind::TYPEOF);
+            return step;
+        }
         bool const strict = IsStrictEquality(operation);
         bool const negate = IsNegatedEquality(operation);
         auto *value = binary->Left();
@@ -1315,7 +1280,7 @@ private:
             forward(value, test, negate);
             return step;
         }
-        if (value->IsBooleanLiteral() || marker->IsTypeofExpression()) {
+        if (value->IsBooleanLiteral()) {
             std::swap(value, marker);
         }
         if (marker->IsBooleanLiteral() && value->TsType() != nullptr &&
@@ -1330,10 +1295,7 @@ private:
             forward(value, marker->AsStringLiteral()->Str(), negate);
             return step;
         }
-        bool const typeOf = value->IsTypeofExpression();
-        if (typeOf) {
-            value = value->AsTypeofExpression()->Argument();
-        } else if (!IsBindingRead(value)) {
+        if (!IsBindingRead(value)) {
             std::swap(value, marker);
         }
         if (!IsBindingRead(value) || marker->TsType() == nullptr || ContainsTypeError(marker->TsType())) {
@@ -1343,18 +1305,13 @@ private:
         if (variable == nullptr) {
             return step;
         }
-        bool const markerTypeOf = marker->IsTypeofExpression();
-        auto *other = markerTypeOf ? marker->AsTypeofExpression()->Argument() : marker;
-        auto *otherVariable = IsBindingRead(other) ? ObservedBinding(other) : nullptr;
-        if (otherVariable != nullptr && !variable->TsType()->IsPrimitiveType() && other->TsType() != nullptr &&
-            !other->TsType()->IsPrimitiveType()) {
-            ComparedValue left {variable, typeOf};
-            ComparedValue right {otherVariable, markerTypeOf};
+        auto *other = IsBindingRead(marker) ? ObservedBinding(marker) : nullptr;
+        if (other != nullptr && !variable->TsType()->IsPrimitiveType() && !marker->TsType()->IsPrimitiveType()) {
             auto found = std::find_if(compared_.begin(), compared_.end(), [&](auto const &pair) {
-                return pair.marker == nullptr && pair.left == left && pair.right == right && pair.strict == strict;
+                return pair.left == variable && pair.right == other && pair.strict == strict;
             });
             if (found == compared_.end()) {
-                compared_.push_back({left, right, strict, NewAtom()});
+                compared_.push_back({variable, other, strict, NewAtom()});
                 step.atom = compared_.back().atom;
             } else {
                 step.atom = found->atom;
@@ -1362,12 +1319,12 @@ private:
         }
         if (!step.atom && use_ == Use::REFINEMENT) {
             auto *tested = const_cast<Type *>(marker->TsType());
-            if (!typeOf && (tested->IsNullType() || tested->IsUndefinedType() || tested->IsStringType())) {
+            if (tested->IsNullType() || tested->IsUndefinedType() || tested->IsStringType()) {
                 // A checked operand type can restrict a local after an actual
                 // comparison. It cannot certify the outcome of that comparison
                 // for reachability or lowering.
                 step.atom = NewAtom();
-                compared_.push_back({{variable, typeOf}, {}, strict, *step.atom, tested});
+                compared_.push_back({variable, nullptr, strict, *step.atom, tested});
             }
         }
         if (negate && step.atom.has_value()) {

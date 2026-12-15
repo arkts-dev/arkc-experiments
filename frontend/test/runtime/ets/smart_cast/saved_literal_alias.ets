@@ -15,7 +15,7 @@
 
 type Alpha = string;
 type Marker = Alpha;
-type Choice = Alpha | string | null;
+type Choice = Alpha | int | null;
 
 function direct(value: Choice, marker: Marker): Alpha | undefined {
     if (marker === value) { return value; }
@@ -50,4 +50,5 @@ function main() {
     arktest.assertEQ(saved("alpha", "alpha"), "alpha");
     arktest.assertTrue(saved("beta", "alpha") === undefined);
     arktest.assertTrue(saved(null, "alpha") === undefined);
+    arktest.assertTrue(saved(1, "alpha") === undefined);
 }

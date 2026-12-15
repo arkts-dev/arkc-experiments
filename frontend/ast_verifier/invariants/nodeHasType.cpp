@@ -14,21 +14,22 @@
  */
 
 #include "ast_verifier/helpers.h"
-#include "nodeHasType.h"
 #include "ast_verifier/invariantBase.h"
-#include "checker/types/ets/objectTypeConstants.h"
+#include "checker/types/ets/enumType.h"
+#include "checker/types/type.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/ets/parameterExpression.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
+#include "nodeHasType.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 
@@ -115,24 +116,8 @@ CheckResult EnumHasCorrectType::operator()(const ir::AstNode *ast)
 
     const checker::Type *enumType =
         (enumObject->EnumAnnotedType() != nullptr) ? enumObject->EnumAnnotedType() : enumObject->Underlying();
-    if (enumType == nullptr) {
-        return {CheckDecision::CORRECT, CheckAction::CONTINUE};
-    }
-
-    if (enumType->IsStringType()) {
-        return {CheckDecision::CORRECT, CheckAction::CONTINUE};
-    }
-
-    if (enumType->IsObjectType()) {
-        const auto &asObject = enumType->AsObjectType();
-        if (asObject->HasObjectFlag(checker::ObjectFlags::BUILTIN_NUMERIC) ||
-            asObject->HasObjectFlag(checker::ObjectFlags::BUILTIN_STRING)) {
-            return {CheckDecision::CORRECT, CheckAction::CONTINUE};
-        }
-    }
-
-    if (enumType->IsIntType() || enumType->IsLongType() || enumType->IsDoubleType() || enumType->IsFloatType() ||
-        enumType->IsShortType() || enumType->IsByteType()) {
+    if (enumType == nullptr || enumType->IsStringType() || enumType->IsBuiltinNumeric() ||
+        enumType->HasTypeFlag(checker::TypeFlag::NUMERIC)) {
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 

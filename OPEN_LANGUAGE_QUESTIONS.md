@@ -1,14 +1,22 @@
 # Language questions
 
-## 1. Finite tuple rests in arrow subtyping
+## 1. Can arrow subtyping change the parameter count or rest form?
 
-**Decision.** Decided.
+```ets
+const f: (x: int) => int = () => 1;
+const g: (...xs: [int]) => int = (x: int) => x;
+```
 
-**Implementation.** Implemented.
+**Decision.** Reject both assignments. Arrow subtyping requires matching
+arity and rest form in both directions. A tuple rest retains its length,
+even when empty. An optional parameter still counts as a parameter.
+Parameter types remain contravariant and results covariant. Method
+overriding has separate rules.
 
-An arrow with a rest parameter is a subtype only of an arrow that also has a rest
-parameter. This includes finite tuple, empty tuple, and optional rest forms. An arrow
-with an optional parameter cannot become a subtype of a zero-parameter arrow.
+**Implementation.** Partial. The checker still accepts a function that
+ignores extra arguments and can match fixed parameters against a tuple
+rest. It already rejects a rest parameter on the source arrow when the
+target has none.
 
 ## 2. Switch case admission
 
@@ -524,8 +532,9 @@ Registration throws `ClassCastError`. This callback needs two arguments. The
 uncaught-error handler receives one `Object`. The unhandled-promise-rejection
 handler receives an `Error` and an `Object`.
 
-**Decision.** Deferred. Event-specific overloads would reject this call during
-compilation and affect callers whose event name is a union of the two names.
+**Decision.** Deferred. A contract tying each event to its handler would
+reject this call during compilation. It must also account for callers
+that receive the event name as a `string` (Q72).
 
 **Implementation.** The public `on` declaration accepts either callback for either
 event. It casts the callback to the selected handler during registration.
@@ -557,8 +566,10 @@ continues after the switch.
 the enum declaration, the compiler must make no language decision from
 the values assigned to its members. For `enum E { A = 1, B = 1 }`, a switch
 with only `case E.A` warns that a case is missing. Listing both names covers
-the enum. At runtime, `E.B` matches the first case because the values compare
-equal.
+the enum. Each member must match its own label by identity (Q73).
+
+**Implementation.** The current comparison can send `E.B` to the first
+label when the payloads are equal.
 
 **Deferred enum fixes**
 
@@ -598,10 +609,8 @@ function f(s: string) {
 }
 ```
 
-**Decision.** Accept the assignment. A guard restricts the initial value of
-`t`, but the inferred type of a writable local can be widened to `string`.
-An explicit annotation determines which writes the local accepts. The policy
-for inferred return types is open (question 40).
+**Decision.** Accept the assignment. Comparing `s` with `"stop"` leaves
+its type `string` on both branches. The copy has the same type (Q71).
 
 **Implementation.** The inferred write type of `t` is `string`. A spelling
 comparison concerns the value read by the test. For `T extends string`, a
@@ -800,9 +809,9 @@ author chooses the type visible to the caller. For example, `makeReader`
 can declare its return type as `() => string`. Ordinary source-level unions
 remain eligible for inference.
 
-**Implementation.** The checker reports ESE547006 on `makeReader` because
-its inferred result is `() => (string - "stop")`. It accepts an explicit
-result of `() => string`. After tests against independent interfaces
+**Implementation.** The checker infers `() => string` for `makeReader`.
+The guard excludes a value without creating a new type (Q71).
+After tests against independent interfaces
 `A` and `B`, `wrap<T>(value: T): Cell<T>` can still infer `T = A & B`
 inside the function. Returning that cell from a named function also requires
 an explicit result annotation.
@@ -875,28 +884,25 @@ The inferred write type of each local is `Choice`.
 **Implementation.** Copying a value or selecting it in a conditional
 preserves the enum type.
 
-## 44. What element type does iteration over a tuple promise?
+## 44. Can a longer tuple be used as a shorter tuple?
 
 ```ets
-function first(xs: [string, string]): string {
-    for (const x of xs) { return x; }
-    return "";
-}
+function pairLength(xs: [string, string]): int { return xs.length; }
+const triple: [string, string, int] = ["a", "b", 7];
+pairLength(triple);
 ```
 
-**Decision.** Keep the iterator's declared element type under the current
-tuple subtyping rules. A three-element tuple of type `[string, string, int]`
-can be passed to a parameter of type `[string, string]`. Iteration visits
-the integer as well as both strings. A more precise rule for iteration
-depends on revisiting tuple subtyping and the iterator contract.
+**Decision.** Reject the call. Tuples of different lengths are unrelated
+by subtyping in both the frontend and the runtime. In particular, a
+three-element tuple must fail an `instanceof Tuple2` test through `Object`.
+The common `Tuple` interface still declares iteration over `Any`.
 
-**Implementation.** The tuple iterator declares elements of type `Any`. The
-checker gives `x` type `Any` and rejects the return with ESE0091. Testing
-`x instanceof string` before returning it makes the example compile.
-There is a second way to observe an integer here. A subclass of
-`Tuple2<string, string>` can override `unsafeGet(index: int): Any` and
-return an integer for either position. Such an instance is accepted as
-`[string, string]`, and the inherited iterator calls the override.
+**Implementation.** Pending. The checker accepts the argument by comparing
+only the first two positions. At runtime `Tuple3` extends `Tuple2`,
+`pairLength(triple)` returns 3 and iteration visits all three elements.
+A subclass of `Tuple2` can also override `unsafeGet` and change what
+iteration yields. Above 16 elements, all lengths share `TupleN`. A class
+test alone cannot distinguish a 17-element tuple from an 18-element tuple.
 
 ## 45. What can be written to a copy made inside a guard?
 
@@ -957,19 +963,18 @@ iterations still need support. Both loop examples select the required overload.
 ## 47. Does a trailing lambda select the same overload as a lambda argument?
 
 ```ets
-function integer(callback: () => int): int { return callback(); }
-function text(callback: () => string): int { return callback().length; }
-overload choose { integer, text }
+function choose(tag: string, callback: () => int): int { return callback(); }
+function choose(tag: Object, callback: () => string): int { return callback().length; }
 
-function run(): int { return choose() { return "hello"; }; }
+function run(): int { return choose("tag") { return "hello"; }; }
 ```
 
 **Decision.** Check a trailing lambda using the same argument inference
 and first-match overload resolution as an explicit lambda. The lambda's
 body participates in applicability, so `run()` returns 5.
 
-**Implementation.** Both forms select `text` and return 5. The checker
-checks the lambda body as part of testing each candidate.
+**Implementation.** Both forms select the second declaration and return 5.
+The first parameter distinguishes the two overloads after erasure (Q69).
 
 ## 48. Can one inferred return supply the type of another return's object literal?
 
@@ -1233,29 +1238,42 @@ const middle: double = 9007199254740992.0;
 const high: long = 9007199254740993;
 ```
 
-**Decision.**
+**Decision.** Admit equality and ordering between fixed-width integers
+and floating-point operands, including direct `long` and `double`
+comparisons. Compare the exact values represented by the operands.
+Boxing, smart casts and constant folding must preserve the result.
+Swapping operands preserves equality and reverses the ordering relation.
+The same equality rule applies through `Any`. Characters follow Q62.
 
-1. Reject direct equality between statically known `Long` and `Double`
-   operands. Audit numeric operators by operand pair, including equality,
-   ordering, arithmetic, bitwise and shift operators, and compound assignments.
-   Keep the existing integer conversion for floating-point operands of bitwise
-   and shift operators, and warn when the conversion is implicit. Compare
-   primitive promotion and boxed comparison separately where the rules differ.
-2. For comparisons admitted by the checker that use numeric value equality,
-   compare the exact represented values at runtime, including operands passed
-   through `Any`. `equal(low, middle)` must be true and
-   `equal(high, middle)` must be false. The numeric result for a permitted
-   pair must agree across static operand types and boxing.
+Both `==` and `===` compare numeric values across widths. Signed zeros
+compare equal. NaN compares unequal to every value, including itself, and
+all four ordering comparisons with NaN are false. Arithmetic retains its
+usual promotions. Bitwise and shift operators retain the integer conversion
+of floating-point operands and warn when it is implicit.
 
-**Open.** Specify the treatment of NaN and signed zero and whether `==` and
-`===` share the same numeric rule.
+**SemanticLint.** Keep `mixed-numeric-comparison` for equality and ordering
+when the floating-point type cannot represent every value of the integer
+type. This covers `int` with `float` and `long` with `float` or `double` in
+either order. Keep `int` with `double` and `short` with `float` quiet.
+An earlier implicit conversion can already have rounded an operand.
+Report that conversion separately with `numeric-precision`. The comparison
+itself must introduce no rounding.
 
-**Implementation.** Direct `Long`/`Double` equality is rejected. Semantic
-lint warns by default when a bitwise or shift operator converts a floating-point
-operand to an integer. Ordinary floating-point arithmetic retains its existing
-promotion. The runtime compares a boxed long with a floating-point operand by
-checking that the latter represents an in-range integer and comparing the
-resulting integer values.
+**Required cases.** For the values above, `low == middle` and
+`equal(low, middle)` are true. Both `high == middle` and
+`equal(high, middle)` are false, and `high > middle` is true. An `int` holding
+`16777217` is greater than a `float` holding `16777216.0f`. Check both
+operand orders, direct and saved conditions, and comparisons repeated
+after narrowing. Cover fractions on both sides of zero, the signed
+64-bit limits, adjacent floating-point values, infinities, NaN and signed
+zeros. Verify warning and suppression behavior independently of results.
+
+**Implementation.** Partial. The checker still rejects direct `long` and
+`double` equality. Primitive comparisons can round an integer before
+comparing, while boxed equality already checks the represented values.
+An exact comparison can use existing primitive instructions. Widen
+`int` and `float` to `double` exactly. For `long`, a single unboxed
+comparison with `double` also handles a widened `float`.
 
 ## 62. How does ordering compare a character with a signed short?
 
@@ -1268,8 +1286,13 @@ function wide(c: char, zero: int): boolean { return c > zero; }
 number. Character ordering takes two character operands. Character arithmetic
 is governed separately by question 13.
 
-**Implementation.** Both comparisons are rejected. Character equality
-continues to use the ordinary equality operation.
+**Equality.** A character can equal only another character. Admit
+`c'a' == 97` and `c'a' === 97` and warn that the result is always false.
+Both comparisons remain false through `Any`. A successful comparison
+with a character literal therefore establishes `char`.
+
+**Implementation.** Both ordering examples are rejected. Equality still
+compares characters with numeric code units.
 
 ## 63. Does admitting `undefined` make an interface property optional?
 
@@ -1368,47 +1391,65 @@ promises.
 bound, other scalar bounds that cannot contain promises, and unions of those
 bounds. A bound that admits promises keeps the operator symbolic.
 
-## 69. Can an overload combine methods with the same assembly signature?
+## 69. May overloads differ only in erased type arguments?
 
 ```ets
 function read(values: Array<int>): int { return values[0]; }
 function read(values: Array<string>): int { return values[0].length; }
 ```
 
-**Decision.** Remove explicit overload lists. Ordinary overloads use the
-language's first-match rules. Declarations with the same assembly signature
-require distinct names, including when their parameter types differ only by a
-generic argument.
+**Decision.** Reject the second declaration. Both methods would have the
+same name and the same emitted parameter type, `Array` (Q20). First-match
+resolution applies only to a valid set of declarations.
 
-**Implementation.** Overload-list syntax is rejected. Named constructors and
-ordinary overloading remain available. Method override checks still enforce
-unique implementation of each inherited contract.
+**Implementation.** The checker reports ESE0131 for this collision,
+including in declaration files. Explicit overload lists are unsupported.
 
-## 70. What does typeof contribute to inference and flow?
+## 70. When does a typeof comparison narrow its operand?
 
 ```ets
 function inspect(x: string | int | undefined): string {
     const tag = typeof x;
-    const isText = typeof x === "string";
+    const isText = "string" === typeof x;
     if (isText) { return x; }
     return tag;
 }
 ```
 
-**Decision.** Every typeof expression has type string. A test against a written
-tag can refine the operand, including a saved Boolean test and a switch case.
-Exhaustiveness for switch on typeof depends on the operand types and the
-runtime tags they can produce. One case on an ordinary string is never enough.
+**Decision.** `typeof` returns `string`. Only a direct `==` or `===` comparison
+with a string literal, in either operand order, can narrow the queried
+value. Ordinary flow rules apply to the resulting Boolean, including a
+saved guard such as `isText`. Comparing `tag` with `"string"`, comparing
+two `typeof` results, and switching on `typeof x` use ordinary string rules.
 
-**Open.** Should the checker recover tags from local String values or from
-a comparison such as typeof x === typeof y? Require a written tag for now.
-Widening a tag to string must never make that tag applicable to every value.
+**Implementation.** Flow analysis and SemanticLint recognize the same
+source comparison. Neither a named constant nor a concatenation folded
+to a string counts as a written literal. The false branch of a supported
+comparison can narrow, so `!(typeof x === "string")` can refine `x` even
+though `typeof x !== "string"` does not. A switch on the tag needs a
+default or a later return when the function must return a value.
 
-**Implementation.** The checker uses runtime tag spellings in flow tests.
-Only primitive representations let code generation supply the tag directly.
-Reference operands use the runtime operation.
+**Effect.** A successful test establishes any source membership guaranteed
+by the tag (Q74). For example, the following functions must accept a
+string and take the fallback for a string enum member.
 
-## 71. What can equality with a string establish?
+```ets
+const text = (x: Any): string => typeof x == "string" ? x : "other";
+const label = (x: Function | string): string => typeof x == "string" ? x : "other";
+```
+
+A rewrite to `instanceof` requires agreement in both directions, single
+evaluation and preservation of the inferred branch types. The tag
+`"object"` includes `null` and excludes functions. Both differ from
+`instanceof Object`. A function tag gives no particular call signature.
+
+**Implementation gap.** The VM still reports the payload tag of an enum
+(Q73). A `BaseEnum<string>` subclass implementing `Function` can currently
+have tag `"string"` and be falsy. The checker rejects both examples.
+SemanticLint reports `typeof-comparison` as a warning. A future lowering
+that rewrites a comparison must report a lint error at the source comparison.
+
+## 71. What does comparing a local with a string literal establish?
 
 ```ets
 function find(value: string | undefined): string {
@@ -1418,35 +1459,169 @@ function find(value: string | undefined): string {
 }
 ```
 
-**Decision.** A match can prove this value is present. A miss cannot remove
-String from its type. String enums can compare equal to a string through
-their payload, so a match cannot prove that the value is a String object
-when other comparable types are admitted.
+**Decision.** The literal has type `string`. Ordinary equality narrowing
+gives `value` type `string` on a match and leaves it `string | undefined`
+on a miss. Other strings can still occur on the false branch.
 
-**Open.** How much value reasoning should remain after type inference has
-forgotten a spelling? Preserve locally justified comparisons and
-conservatively type each string expression as string.
+A match also establishes `string` for an input of type `Any`. An enum
+member cannot match its string payload (Q73).
 
-**Implementation.** Equality facts keep the compared spelling separately
-from type information. A comparison can eliminate incompatible types without
-creating a singleton type or an exclusion of one spelling.
+**Implementation.** The checker distinguishes saved comparisons with
+different strings without creating literal types. The VM still compares
+string enum members by payload. The checker retains `Any` on a match.
 
-## 72. How should APIs express a fixed set of string values?
+## 72. How should an API represent a fixed set of strings?
 
 ```ets
 enum ColorMode { Light = "light", Dark = "dark" }
 function setColorMode(mode: ColorMode): void {}
 ```
 
-**Decision.** Use enums for the closed choices previously expressed as
-string literal types in ArkUI3. Encode their string payloads at text
-boundaries such as JSON and expression evaluation.
+**Decision.** Choose the representation for each API. An enum can express
+a closed set of choices. An API that consumes text can accept `string`
+and validate the text where required.
 
-**Provisional.** Intl option names and process event names use `string` at
-their existing text interfaces. The runtime validates these inputs where
-the consumer requires a closed set. Separate enum-typed stdlib contracts
-remain open, including the callback choice in Q27.
+**Implementation.** ArkUI3 uses enums for choices such as color mode and
+writes their string values to text formats. Intl option values and process
+event names remain strings. `StdProcess.on` throws for an unknown event.
+The process handler contract is deferred (Q27).
 
-**Implementation.** The parser rejects string literal type annotations.
-ArkUI3 callers pass enum members. Tests check the serialized catalog name
-and the color mode observed by expressions.
+**Retained behavior.** With `new Intl.Segmenter("en", { granularity: "unknown" })`,
+`segment("ab")` yields `"a"` and `"b"` using the grapheme fallback.
+`resolvedOptions().granularity` returns the supplied `"unknown"` even though
+the segmenter used `"grapheme"`. Keep this behavior for now.
+
+## 73. How do conditions, typeof and equality observe an enum instance?
+
+```ets
+enum E { A = 10, B = 1, C = 1 }
+function same(x: Any, y: Any): boolean { return x === y; }
+```
+
+**Decision.** Enum instances behave as ordinary objects, including
+instances of `BaseEnum` and its subclasses. An instance is truthy.
+Its tag is `"function"` if callable and `"object"` otherwise. Equality
+uses identity. Both `same(E.B, E.C)` and `same(E.B, 1)` return false.
+Admit direct comparisons such as `E.B == 1` and warn when the outcome
+is statically known. An assignment or argument conversion that requires
+the payload remains a separate operation.
+
+**Ordering.** Reject direct ordering comparisons on enum instances,
+including `E.A < E.B`. To compare the numbers, write
+`E.A.valueOf() < E.B.valueOf()`.
+
+**Implementation.** The frontend extracts payloads in some typed operations.
+The VM also observes payloads through references. Ordering uses payloads.
+
+## 74. What does a successful guard prove about a local?
+
+```ets
+function flag(x: Any): boolean {
+    if (typeof x === "boolean") return x;
+    return false;
+}
+```
+
+**Decision.** Refine a stable local by the source type guaranteed by the
+observation, even when its incoming type is `Any`. The example must
+compile. Equality to `true` also establishes `boolean`. Equality to
+`1` does not establish `int` because other numeric types can match.
+Each branch must retain all original values that can reach it, including
+values admitted by compatible changes to a library hierarchy (Q78).
+
+**Implementation.** The checker often only eliminates existing union
+constituents. It retains `Any` in the example.
+
+## 75. May source code name the VM class Null?
+
+```ets
+function f(x: Any): Object {
+    if (x instanceof Null) return x;
+    return new Object();
+}
+```
+
+**Decision.** Hide the VM class from application source. The language
+value and type `null` remain available. How to restrict access is open.
+
+**Implementation.** Deferred. The public declaration admits the example.
+The VM accepts `null` in the test and throws when returning it as `Object`.
+
+## 76. Do two references to the same bound method compare equal?
+
+```ets
+class C { f(): int { return 1; } }
+const c = new C();
+const first = c.f;
+const second = c.f;
+```
+
+**Decision.** Retain equality by resolved method and receiver.
+`first` and `second` compare equal. The same rule applies to methods
+bound to enum receivers. Collection lookup is a separate question (Q77).
+
+**Implementation.** Ordinary bound references can compare equal but hash
+into different buckets. The VM excludes enum receivers from the comparison
+of separately created references.
+
+## 77. Which equality relation governs collection lookup?
+
+```ets
+const one: byte = 1;
+const xs: Any[] = [one];
+const found = xs.includes(1);
+```
+
+**Decision.** Open. Must `includes`, `Map` and `Set` use the same relation
+across numeric representations and separately created bound method
+references? Which operations should consider NaN equal to itself?
+A hash-based lookup must give equal keys the same hash under its chosen
+relation.
+
+**Implementation.** A stored Byte can be missed by an Int query even
+when reversing the two representations succeeds. A Long and a Double
+representing 4294967296 can compare equal but hash differently. Separate
+references to the same bound method can also reach different buckets.
+
+## 78. May a library add a supertype without recompiling clients?
+
+```ets
+// Library
+export final class A {
+    unsafeCall(...args: FixedArray<Any>): Any { return undefined; }
+}
+
+// Client
+function f(x: A | (() => int)): int {
+    if (x instanceof Function) return x();
+    return 0;
+}
+```
+
+**Decision.** Allow otherwise compatible library updates to add supertypes
+without recompiling clients. Adding `implements Function` to `A` is such
+an update. Reject the call `x()` even against the original library.
+
+1. **Diagnostics.** The checker may warn that a test has a known result
+   under the declarations available at compilation.
+2. **Execution.** Preserve any test whose outcome a permitted update can
+   change. A warning alone never justifies removing the test or a branch.
+3. **Smart casts.** Retain every alternative that can pass the test under
+   a permitted update. Even a final class can acquire an interface.
+   In the example, success proves `Function` but cannot establish the
+   zero-argument signature. A test of `x instanceof B` can still establish
+   `B` when the runtime checks that membership.
+
+**Required cases.** Compile a client against the original library, then
+replace only the library. For a parameter `x: A`, both `x instanceof Function`
+and `x instanceof Function ? 1 : 0` must observe the change. Repeat with
+a saved guard and with a class acquiring `Integral` as a superclass.
+Check both versions reject the unsafe union refinements. Verify that
+direct membership tests still allow uses justified by the tested type.
+
+**Implementation.** Pending. The checker accepts the original client,
+which returns zero for `new A()`. With the replacement library, the test
+succeeds and the original client throws when casting `A` to `Function0`.
+Recompiling rejects the call.
+The same issue arises for `x: A | int` when `A` acquires `Integral` as a
+base class and the client returns `x` as `int` after `x instanceof Integral`.

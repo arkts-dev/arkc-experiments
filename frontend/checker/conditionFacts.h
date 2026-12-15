@@ -18,6 +18,7 @@
 
 #include "checker/flowState.h"
 #include "libarkbase/utils/span.h"
+#include "util/ustring.h"
 
 #include <optional>
 #include <utility>
@@ -30,6 +31,13 @@ class SwitchStatement;
 
 namespace ark::es2panda::checker {
 
+struct TypeofComparison {
+    ir::Expression const *operand;
+    util::StringView tag;
+};
+
+std::optional<TypeofComparison> GetTypeofComparison(ir::BinaryExpression const *binary);
+
 // Upper bounds on the values of local bindings after a checked predicate.
 // Read the completed operand types. The caller's current checking position
 // may have different local values from those at this predicate.
@@ -39,7 +47,7 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBoun
 bool HasOnlyLiteralCases(ir::SwitchStatement const *statement);
 Type *GetCaseTypeBound(Checker *checker, ir::Expression const *discriminant, ir::Expression const *label, bool matched);
 Type *GetLiteralSwitchMissBound(Checker *checker, ir::SwitchStatement const *statement);
-varbinder::Variable const *SwitchSubject(Checker *checker, ir::Expression const *value);
+varbinder::Variable const *GetRefinableVariable(Checker *checker, ir::Expression const *value);
 void ApplyCaseMiss(Checker *checker, ir::Expression const *value, ir::Expression const *label);
 
 void RefineConditions(Checker *checker, ir::ScriptFunction const *function, FlowFacts &facts,

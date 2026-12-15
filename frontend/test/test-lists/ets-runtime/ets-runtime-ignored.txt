@@ -184,7 +184,6 @@ smart_cast/self_inequality_nan.ets
 smart_cast/typeof_callable.ets
 smart_cast/typeof_callable_collections.ets
 smart_cast/typeof_guard_edges.ets
-smart_cast/typeof_guard_identity.ets
 smart_cast/typeof_nullable_object.ets
 smart_cast/typeof_numeric_bound.ets
 smart_cast/typeof_numeric_widths.ets

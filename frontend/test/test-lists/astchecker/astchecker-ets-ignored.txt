@@ -118,7 +118,3 @@ ast/compiler/ets/semantic-lint/mixed_long_equality.ets
 ast/compiler/ets/smart_cast/added_function_interface.ets
 ast/compiler/ets/smart_cast/added_integral_base.ets
 ast/compiler/ets/smart_cast/guard_limits.ets
-
-# Only direct typeof equality with a literal can refine the operand.
-ast/compiler/ets/smart_cast/typeof_guard_forms.ets
-ast/compiler/ets/smart_cast/typeof_tag_coverage.ets

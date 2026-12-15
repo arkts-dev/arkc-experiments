@@ -13,16 +13,20 @@
  * limitations under the License.
  */
 
-function size(x: string | boolean | undefined): int {
+function select(x: string): int { return 1; }
+function select(x: Any): int { return 2; }
+
+function classify(x: string | boolean | undefined): int {
     switch (typeof x) {
-        case "string": return x.length;
-        case "boolean": return 1;
+        case "string": return select(x);
+        case "boolean": return 3;
         case "undefined": return 0;
+        default: throw new Error();
     }
 }
 
 function main() {
-    arktest.assertEQ(size("abc"), 3);
-    arktest.assertEQ(size(false), 1);
-    arktest.assertEQ(size(undefined), 0);
+    arktest.assertEQ(classify("abc"), 2);
+    arktest.assertEQ(classify(false), 3);
+    arktest.assertEQ(classify(undefined), 0);
 }

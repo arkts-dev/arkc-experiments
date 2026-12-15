@@ -690,19 +690,14 @@ static ObjectType *InitializeObjectBuiltinType(Checker *checker, ir::AstNode *de
 
 static ObjectType *InitializeStringBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
-    auto stringFlags = ObjectFlags::BUILTIN_STRING;
-    auto *stringType = CreateBuiltinObjectType(checker, declNode, flags, stringFlags);
-    auto *stringObj =
-        checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::STRING_BUILTIN, stringType)->AsObjectType();
-    return stringObj;
+    auto *stringType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_STRING);
+    return checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::STRING_BUILTIN, stringType)->AsObjectType();
 }
 
 static ObjectType *InitializeBigIntBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
     auto *bigIntType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_BIGINT);
-    auto *bigIntObj =
-        checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::BIG_INT_BUILTIN, bigIntType)->AsObjectType();
-    return bigIntObj;
+    return checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::BIG_INT_BUILTIN, bigIntType)->AsObjectType();
 }
 
 static ObjectType *InitializeArrayBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)

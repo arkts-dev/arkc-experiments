@@ -95,11 +95,6 @@ void TypePrinter::PrintImpl(Type const *type, std::stringstream &ss)
             PrintResizableArrayType(type->AsResizableArrayType(), ss);
             return;
         }
-        if (type->IsBigIntType() && type->AsObjectType()->SuperType() != nullptr &&
-            type->AsObjectType()->SuperType()->IsBigIntType()) {
-            ss << "bigint";
-            return;
-        }
         if (type->IsObjectType()) {
             PrintObjectType(type->AsObjectType(), ss);
             return;

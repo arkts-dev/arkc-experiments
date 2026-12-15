@@ -16,52 +16,52 @@
 function select(x: string): int { return 1; }
 function select(x: Any): int { return 2; }
 
-function direct(x: string): int {
+function direct(x: string | undefined): int {
     if (x === "a") { return select(x); }
     return 0;
 }
 
-function earlyReturn(x: string): int {
+function earlyReturn(x: string | undefined): int {
     if (!(x === "a")) { return 0; }
     return select(x);
 }
 
-function saved(x: string): int {
+function saved(x: string | undefined): int {
     const matched = x === "a";
     if (matched) { return select(x); }
     return 0;
 }
 
-function comparedToTrue(x: string): int {
+function comparedToTrue(x: string | undefined): int {
     if ((x === "a") === true) { return select(x); }
     return 0;
 }
 
-function conditional(x: string, flag: boolean): int {
+function conditional(x: string | undefined, flag: boolean): int {
     if (flag ? (x === "a") : (x === "a")) { return select(x); }
     return 0;
 }
 
-function disjunction(x: string, flag: boolean): int {
+function disjunction(x: string | undefined, flag: boolean): int {
     if ((flag && (x === "a")) || (!flag && (x === "a"))) { return select(x); }
     return 0;
 }
 
-function inLoop(x: string): int {
+function inLoop(x: string | undefined): int {
     do {
         if (x === "a") { return select(x); }
     } while (false);
     return 0;
 }
 
-function joined(x: string, flag: boolean): int {
+function joined(x: string | undefined, flag: boolean): int {
     let matched = false;
     if (flag) { matched = x === "a"; } else { matched = x === "a"; }
     if (matched) { return select(x); }
     return 0;
 }
 
-function caught(x: string): int {
+function caught(x: string | undefined): int {
     const error = new Error();
     const matched = x === "a";
     try {
@@ -72,8 +72,8 @@ function caught(x: string): int {
     return 0;
 }
 
-function check(x: string, flag: boolean, expected: int) {
-    arktest.assertEQ(select(x), 1);
+function check(x: string | undefined, flag: boolean, expected: int) {
+    arktest.assertEQ(select(x), 2);
     arktest.assertEQ(direct(x), expected);
     arktest.assertEQ(earlyReturn(x), expected);
     arktest.assertEQ(saved(x), expected);
@@ -90,4 +90,5 @@ function main() {
     check("a", false, 1);
     check("b", true, 0);
     check("b", false, 0);
+    check(undefined, true, 0);
 }

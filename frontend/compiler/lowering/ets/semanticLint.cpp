@@ -429,14 +429,8 @@ private:
         if (MayLosePrecision(lhs, rhs) || MayLosePrecision(rhs, lhs)) {
             checker_->LogDiagnostic(diagnostic::LINT_MIXED_NUMERIC_COMPARISON, node->Start());
         }
-        auto op = node->OperatorType();
-        if (op == lexer::TokenType::PUNCTUATOR_EQUAL || op == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL) {
-            auto *left = node->Left();
-            auto *right = node->Right();
-            if ((left->IsTypeofExpression() && right->IsStringLiteral()) ||
-                (right->IsTypeofExpression() && left->IsStringLiteral())) {
-                checker_->LogDiagnostic(diagnostic::LINT_TYPEOF_COMPARISON, node->Start());
-            }
+        if (checker::GetTypeofComparison(node)) {
+            checker_->LogDiagnostic(diagnostic::LINT_TYPEOF_COMPARISON, node->Start());
         }
     }
 

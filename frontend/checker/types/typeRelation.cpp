@@ -625,15 +625,13 @@ bool TypeRelation::CheckIdentity(Type const *first, Type const *second)
         return second->IsArrowType() &&
                CheckFunctionIdentity(first->AsArrowType()->ArrowSignature(), second->AsArrowType()->ArrowSignature());
     }
-    if (first->IsBigIntType())
-        return second->IsBigIntType();
     if (first->IsObjectType()) {
         // Applications can be reserved before their argument/header publication.
         // Equal temporary empty argument lists are not a stable identity proof.
         if (!first->AsObjectType()->IsHeaderComplete() ||
             (second->IsObjectType() && !second->AsObjectType()->IsHeaderComplete()))
             PreventCaching();
-        return second->IsObjectType() && !second->IsStringType() && !second->IsBigIntType() &&
+        return second->IsObjectType() &&
                HasSameNominalConstructor(first->AsObjectType(), second->AsObjectType()) &&
                equalArguments(first->AsObjectType()->TypeArguments(), second->AsObjectType()->TypeArguments());
     }

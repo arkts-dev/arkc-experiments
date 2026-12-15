@@ -19,9 +19,14 @@ function test(x: Any, tag: string): void {
     const c = typeof x == tag;
     const d = typeof x != "boolean";
     const e = typeof x;
+    const name = "string";
+    const f = typeof x === name;
+    const g = "str" + "ing" == typeof x;
+    const h = typeof x === typeof tag;
+    const i = "number" !== typeof x;
     // @SuppressWarnings("typeof-comparison")
     const silent = typeof x === "string";
 }
 
-/* @@@ loose Warning Warning W1188180: Consider using 'instanceof' instead of comparing 'typeof' with a string. */
-/* @@@ strict Warning Warning W1188180: Consider using 'instanceof' instead of comparing 'typeof' with a string. */
+/* @@@ loose Warning Warning W1188180: Use 'instanceof' for type tests. 'typeof' returns a string tag. */
+/* @@@ strict Warning Warning W1188180: Use 'instanceof' for type tests. 'typeof' returns a string tag. */

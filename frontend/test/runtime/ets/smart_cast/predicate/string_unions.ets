@@ -16,52 +16,52 @@
 function select(x: string): int { return 1; }
 function select(x: Any): int { return 2; }
 
-function direct(x: string, m: string): int {
+function direct(x: string | int, m: string | boolean): int {
     if (x === m) { return select(x); }
     return 0;
 }
 
-function earlyReturn(x: string, m: string): int {
+function earlyReturn(x: string | int, m: string | boolean): int {
     if (!(x === m)) { return 0; }
     return select(x);
 }
 
-function saved(x: string, m: string): int {
+function saved(x: string | int, m: string | boolean): int {
     const matched = x === m;
     if (matched) { return select(x); }
     return 0;
 }
 
-function comparedToTrue(x: string, m: string): int {
+function comparedToTrue(x: string | int, m: string | boolean): int {
     if ((x === m) === true) { return select(x); }
     return 0;
 }
 
-function conditional(x: string, m: string, flag: boolean): int {
+function conditional(x: string | int, m: string | boolean, flag: boolean): int {
     if (flag ? (x === m) : (x === m)) { return select(x); }
     return 0;
 }
 
-function disjunction(x: string, m: string, flag: boolean): int {
+function disjunction(x: string | int, m: string | boolean, flag: boolean): int {
     if ((flag && (x === m)) || (!flag && (x === m))) { return select(x); }
     return 0;
 }
 
-function inLoop(x: string, m: string): int {
+function inLoop(x: string | int, m: string | boolean): int {
     do {
         if (x === m) { return select(x); }
     } while (false);
     return 0;
 }
 
-function joined(x: string, m: string, flag: boolean): int {
+function joined(x: string | int, m: string | boolean, flag: boolean): int {
     let matched = false;
     if (flag) { matched = x === m; } else { matched = x === m; }
     if (matched) { return select(x); }
     return 0;
 }
 
-function caught(x: string, m: string): int {
+function caught(x: string | int, m: string | boolean): int {
     const error = new Error();
     const matched = x === m;
     try {
@@ -72,8 +72,8 @@ function caught(x: string, m: string): int {
     return 0;
 }
 
-function check(x: string, m: string, flag: boolean, expected: int) {
-    arktest.assertEQ(select(x), 1);
+function check(x: string | int, m: string | boolean, flag: boolean, expected: int) {
+    arktest.assertEQ(select(x), 2);
     arktest.assertEQ(direct(x, m), expected);
     arktest.assertEQ(earlyReturn(x, m), expected);
     arktest.assertEQ(saved(x, m), expected);
@@ -90,4 +90,5 @@ function main() {
     check("b", "b", false, 1);
     check("a", "b", true, 0);
     check("a", "b", false, 0);
+    check(1, true, true, 0);
 }

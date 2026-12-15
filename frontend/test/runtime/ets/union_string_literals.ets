@@ -47,10 +47,6 @@ function f2(x: number|string, y: string): boolean {
     return x == y
 }
 
-// function f3(a: "aa"|"bb"|"cc" = "bb") { // #22952
-//     return a;
-// }
-
 function f4(a: (p: string) => string,
               b: (p: string) => string) {
     b = a
@@ -63,7 +59,7 @@ function f5(x: string) {
 
 function main(): void {
     arktest.assertEQ(foo<string>("abc"), "ff")
-    arktest.assertEQ(foo<string>("abc"), "ff")
+    arktest.assertEQ(foo("abc"), "ff")
 
     arktest.assertEQ(a, "bcd")
 
@@ -79,10 +75,6 @@ function main(): void {
     arktest.assertTrue(f1("abc", x))
     arktest.assertTrue(f2("abc", x))
     arktest.assertTrue(!f2("abc", "xyz"))
-
-    // #22952
-    // arktest.assertEQ(f3(), "bb")
-    // arktest.assertEQ(f3("aa"), "aa")
 
     arktest.assertEQ(f5("aa"), 2)
     arktest.assertEQ(f5("bbb"), 3)

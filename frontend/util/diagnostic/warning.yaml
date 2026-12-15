@@ -104,10 +104,6 @@ warning:
   suppression_name: non-completing-finally
   message: "Finally clause cannot complete normally"
 
-- name: FUNCTION_ASM_SIG_COLLISION
-  id: 22
-  message: "Function {} with this assembly signature already declared."
-
 - name: GEN_STDLIB_DECLS
   id: 2002
   message: "A 'stdlib' source '{}' is resolved to a '.d.ets' file in '--gen-stdlib' mode. Please use '--arktsconfig=<panda_src>/plugins/ets/stdlib/stdconfig.json'"
@@ -192,7 +188,7 @@ warning:
 
 - name: LINT_TYPEOF_COMPARISON
   id: 1188180
-  message: "Consider using 'instanceof' instead of comparing 'typeof' with a string."
+  message: "Use 'instanceof' for type tests. 'typeof' returns a string tag."
   suppression_name: typeof-comparison
 
 - name: LINT_UNION_CALL
@@ -331,6 +327,7 @@ warning:
 
 graveyard:
 - 18
+- 22
 - 27
 - 28
 - 29

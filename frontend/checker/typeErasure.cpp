@@ -588,19 +588,9 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
             return Read(
                 types_.GlobalTypes()->GlobalFunctionBuiltinType(arity, signature->HasRestParameter() && !tupleRest));
         }
-        // Literal and builtin object forms share the builtin declaration. Do
-        // not recurse through Read(builtin): the builtin itself also satisfies
-        // IsStringType/IsBigIntType, so that would turn it into a cycle cut (any).
-        auto *nominal = type;
-        if (type->IsStringType())
-            nominal = types_.GlobalTypes()->GlobalStringBuiltinType();
-        else if (type->IsBigIntType())
-            nominal = types_.GlobalTypes()->GlobalBigIntBuiltinType();
-        if (nominal == nullptr)
-            return Read(nullptr);
-        ES2PANDA_ASSERT(nominal->IsObjectType());
+        ES2PANDA_ASSERT(type->IsObjectType());
         RuntimeType value {Kind::NOMINAL};
-        value.nominal = nominal->AsObjectType();
+        value.nominal = type->AsObjectType();
         if (!value.nominal->IsHeaderComplete()) {
             provisional_ = true;
             QueryCacheScope::MarkIncomplete();

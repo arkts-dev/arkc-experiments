@@ -141,7 +141,7 @@ enum BuiltinTypeKind : byte {
     void = 14,
     undefined = 15,
     null = 16,
-    array = 17, // element type is the first type argument, the size (if fixed) is the second one (as a string literal type)
+    array = 17, // Array<T> has one element type argument.
 }
 
 table BuiltinType {

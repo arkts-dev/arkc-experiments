@@ -3955,7 +3955,6 @@ static Type *CheckExplicitTypeArgumentsRequired(Checker *checker, ir::Expression
     return nullptr;
 }
 
-// Handles non-method types and cases where the method reference is actually a call or overload declaration.
 static Type *HandleNonMethodAndCallSite(Checker *checker, ir::Expression *use, Type *type)
 {
     auto *parent = use->Parent();
@@ -5017,7 +5016,7 @@ checker::Type *NodeChecker::Check(ir::ThisExpression *expr)
     return expr->TsType();
 }
 
-checker::Type *NodeChecker::Check([[maybe_unused]] ir::TypeofExpression *expr)
+checker::Type *NodeChecker::Check(ir::TypeofExpression *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
@@ -6079,9 +6078,8 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     auto input = state.Facts();
     auto *value = st->Discriminant();
     Type *domain = analyzer.CheckNode(value);
-    auto *typeOf = value->IsTypeofExpression() ? value->AsTypeofExpression() : nullptr;
-    auto *remaining = typeOf == nullptr ? domain : typeOf->Argument()->TsType();
-    auto *subject = SwitchSubject(checker, value);
+    auto *remaining = domain;
+    auto *subject = GetRefinableVariable(checker, value);
     bool hasDefault = false;
     for (auto *clause : st->Cases()) {
         auto *test = clause->Test();
@@ -6100,11 +6098,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
         if (!ContainsTypeError(remaining) && !ContainsTypeError(caseType) && !caseType->IsMethodType() &&
             !remaining->IsMethodType() && !caseType->IsExtensionFuncHelperType() &&
             !remaining->IsExtensionFuncHelperType()) {
-            if (typeOf == nullptr) {
-                remaining = NarrowByInequality(checker, checker->MaybeBoxType(remaining), caseType, false);
-            } else if (test->IsStringLiteral()) {
-                remaining = NarrowByTypeof(checker, remaining, test->AsStringLiteral()->Str(), false);
-            }
+            remaining = NarrowByInequality(checker, checker->MaybeBoxType(remaining), caseType, false);
         }
         // A miss constrains the saved value. It constrains a later read of
         // the local only if the local still holds that value.
@@ -6120,7 +6114,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     if (!exhaustive && !ContainsTypeError(remaining) && !remaining->IsMethodType() &&
                !remaining->IsExtensionFuncHelperType()) {
         exhaustive = checker->Relation()->IsSubtypeOf(remaining, checker->GlobalNeverType());
-        if (!exhaustive && typeOf == nullptr && state.HasNormalContinuation() && HasFiniteSwitchDomain(checker, domain)) {
+        if (!exhaustive && state.HasNormalContinuation() && HasFiniteSwitchDomain(checker, domain)) {
             exhaustive = CasesCoverFiniteType(checker, st, remaining);
         }
     }

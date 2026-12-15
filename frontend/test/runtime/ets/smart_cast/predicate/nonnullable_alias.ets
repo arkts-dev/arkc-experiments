@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-type Maybe = string | null | undefined;
+type Maybe = string | int | null | undefined;
 type Present<T> = NonNullable<T>;
 
 function select(x: string): int { return 1; }
@@ -76,7 +76,7 @@ function caught<T extends Maybe>(x: Present<T>): int {
 }
 
 function check<T extends Maybe>(x: Present<T>, flag: boolean, expected: int) {
-    arktest.assertEQ(select(x), 1);
+    arktest.assertEQ(select(x), 2);
     arktest.assertEQ(direct<T>(x), expected);
     arktest.assertEQ(earlyReturn<T>(x), expected);
     arktest.assertEQ(saved<T>(x), expected);
@@ -93,4 +93,5 @@ function main() {
     check<Maybe>("a", false, 1);
     check<Maybe>("b", true, 0);
     check<Maybe>("b", false, 0);
+    check<Maybe>(1, true, 0);
 }

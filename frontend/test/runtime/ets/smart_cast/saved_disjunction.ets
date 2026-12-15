@@ -16,9 +16,7 @@
 final class First {}
 final class Second {}
 
-type Choice = string;
-
-function text(x: string): Choice {
+function text(x: string | undefined): string {
     const allowed = x === "yes" || x === "no";
     if (allowed) { return x; }
     throw new Error();
@@ -31,31 +29,31 @@ function objects(x: Object): First | Second {
 }
 
 function mixed(x: string | double | undefined): string | undefined {
-    const numeric = x !== undefined && typeof x !== "string";
+    const numeric = x !== undefined && !(typeof x === "string");
     if (!numeric) { return x; }
     return undefined;
 }
 
-function choose(x: Choice): int { return 1; }
+function choose(x: string): int { return 1; }
 function choose(x: Any): int { return 2; }
 
-function unknown(x: string, anyValue: boolean): int {
+function unknown(x: string | undefined, anyValue: boolean): int {
     const allowed = x === "yes" || x === "no" || anyValue;
     return allowed ? choose(x) : 0;
 }
 
-function split(x: string, yes: boolean): Choice {
+function split(x: string | undefined, yes: boolean): string {
     const allowed = (yes && x === "yes") || (!yes && x === "no");
     if (allowed) { return x; }
     throw new Error();
 }
 
 final class Entry {
-    readonly key: string;
-    constructor(key: string) { this.key = key; }
+    readonly key: string | undefined;
+    constructor(key: string | undefined) { this.key = key; }
 }
 
-function field(entry: Entry): Choice {
+function field(entry: Entry): string {
     const key = entry.key;
     const allowed = key === "yes" || key === "no";
     if (allowed) { return key; }
@@ -72,13 +70,13 @@ function receiver(entry: Yes | No | Other): Yes | No {
     throw new Error();
 }
 
-function replaced(x: string, replace: boolean): int {
+function replaced(x: string | undefined, replace: boolean): int {
     const allowed = x === "yes" || x === "no";
-    if (replace) { x = "other"; }
+    if (replace) { x = undefined; }
     return allowed ? choose(x) : 0;
 }
 
-function fromChoice(value: string, marker: string): Choice {
+function fromChoice(value: string | undefined, marker: string): string {
     const allowed = (marker === "a" && marker === "b") || value === "yes" || value === "no";
     if (allowed) { return value; }
     throw new Error();
@@ -88,13 +86,14 @@ function main() {
     arktest.assertEQ(fromChoice("yes", "a"), "yes");
     arktest.assertEQ(field(new Entry("yes")), "yes");
     arktest.assertTrue(receiver(new No()) instanceof No);
-    arktest.assertEQ(replaced("yes", true), 1);
+    arktest.assertEQ(replaced("yes", true), 2);
     arktest.assertEQ(text("no"), "no");
     arktest.assertTrue(objects(new Second()) instanceof Second);
     arktest.assertEQ(mixed("value"), "value");
     arktest.assertEQ(mixed(undefined), undefined);
     arktest.assertEQ(mixed(3.0), undefined);
-    arktest.assertEQ(unknown("other", true), 1);
+    arktest.assertEQ(unknown("other", true), 2);
+    arktest.assertEQ(unknown(undefined, true), 2);
     arktest.assertEQ(split("yes", true), "yes");
     arktest.assertEQ(split("no", false), "no");
 }

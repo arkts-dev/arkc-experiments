@@ -464,7 +464,7 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                 auto *clause = nodes[point].source->AsSwitchCaseStatement();
                 auto *statement = clause->Parent()->AsSwitchStatement();
                 auto *value = statement->Discriminant();
-                auto *binding = SwitchSubject(checker_, value);
+                auto *binding = GetRefinableVariable(checker_, value);
                 if (CanRefineVariable(binding)) {
                     auto const &prior = graph_.Predecessors()[point];
                     bool const literal = prior.size() == 1 &&
