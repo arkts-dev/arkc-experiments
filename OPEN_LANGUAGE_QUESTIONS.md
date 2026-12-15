@@ -1549,8 +1549,9 @@ function f(x: Any): Object {
 **Decision.** Hide the VM class from application source. The language
 value and type `null` remain available. How to restrict access is open.
 
-**Implementation.** Deferred. The public declaration admits the example.
-The VM accepts `null` in the test and throws when returning it as `Object`.
+**Implementation.** The class is still visible. A test of its VM class
+establishes the singleton `null`, so returning the value as `Object` in the
+example is rejected. Restricting access to the declaration remains open.
 
 ## 76. Do two references to the same bound method compare equal?
 
@@ -1626,9 +1627,10 @@ a saved guard and with a class acquiring `Integral` as a superclass.
 Check both versions reject the unsafe union refinements. Verify that
 direct membership tests still allow uses justified by the tested type.
 
-**Implementation.** Pending. The checker accepts the original client,
-which returns zero for `new A()`. With the replacement library, the test
-succeeds and the original client throws when casting `A` to `Function0`.
-Recompiling rejects the call.
-The same issue arises for `x: A | int` when `A` acquires `Integral` as a
-base class and the client returns `x` as `int` after `x instanceof Integral`.
+**Implementation.** A class test can establish `Entry & Integral` without
+eliminating the original `Entry` alternative in favor of `int`. The same
+principle applies when an imported interface gains a parent and its local
+implementations acquire the new interface indirectly. The compiler relies
+on fixed class hierarchies for its built-ins. For example, `Int` cannot
+become a `Floating`, and `Array` cannot become a tuple. This does not freeze
+the hierarchy of an ordinary library class that extends a built-in.

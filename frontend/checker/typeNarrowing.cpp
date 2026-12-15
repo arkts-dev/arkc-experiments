@@ -58,7 +58,7 @@ static bool HasIdentityEquality(Checker *checker, Type const *type)
     auto *relation = checker->Relation();
     return !relation->IsRuntimeSubtypeOf(checker->GlobalIntBuiltinType(), object) &&
            !relation->IsRuntimeSubtypeOf(checker->GlobalDoubleBuiltinType(), object) &&
-           !relation->IsRuntimeSubtypeOf(checker->GlobalNullType(), object);
+           !RuntimeTypeQuery::IsNullClass(object);
 }
 
 // A value drawn from a union can come from any constituent. A value in an

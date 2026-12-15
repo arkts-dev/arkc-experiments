@@ -1024,6 +1024,11 @@ Type *EffectiveTypeQuery::ReadNominal(ObjectType const *type)
     return result;
 }
 
+bool RuntimeTypeQuery::IsNullClass(ObjectType const *type)
+{
+    return type->internalName_ == compiler::Signatures::NULL_ASSEMBLY_TYPE;
+}
+
 InstanceofCheck GetInstanceofCheck(Checker const *checker, Type const *target)
 {
     auto *relation = checker->Relation();
@@ -1032,6 +1037,11 @@ InstanceofCheck GetInstanceofCheck(Checker const *checker, Type const *target)
     auto *carrier = target->IsNeverType() || relation->IsNullishOnly(target)
                         ? nullptr
                         : &RuntimeTypeQuery(checker->Types()).Get(target);
+    // The VM class Null has a single instance, the language value null.
+    // Its class test establishes null, never an ordinary object reference.
+    if (carrier != nullptr && carrier->kind == Kind::NOMINAL && RuntimeTypeQuery::IsNullClass(carrier->nominal)) {
+        return {target, nullptr, true, acceptsUndefined};
+    }
     return {target, carrier, acceptsNull, acceptsUndefined};
 }
 

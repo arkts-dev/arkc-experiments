@@ -16,7 +16,6 @@
 type BlockingQueueI = containers.BlockingQueue<int>;
 type BQConstructorI = (capacity: int)=>BlockingQueueI;
 type TestFunction = (constr: BQConstructorI) => void;
-type BlockingQueue = containers.LinkedBlockingQueue<int> | containers.ArrayBlockingQueue<int>;
 
 function addLaunch<T> (arr: Array<Promise<T>>, func: ()=>T): void {
 	arr.push(launch(func));
@@ -81,18 +80,16 @@ function testGetFirstNoConcurent(constr: BQConstructorI) {
 	arktest.assertEQ(queue.getFirst(), undefined);
 }
 
-function testGetEndNoConcurent(constr: BQConstructorI) {
-	let queue = constr(50);
-	let queueBQ = (queue as BlockingQueue);
+function testGetEndNoConcurent(queue: BlockingQueueI, getEnd: () => int | undefined) {
 	queue.push(10);
-	arktest.assertEQ(queueBQ.getEnd(), 10);
-	arktest.assertEQ(queueBQ.getEnd(), 10);
+	arktest.assertEQ(getEnd(), 10);
+	arktest.assertEQ(getEnd(), 10);
 	queue.push(20);
-	arktest.assertEQ(queueBQ.getEnd(), 20);
+	arktest.assertEQ(getEnd(), 20);
 	queue.pop();
-	arktest.assertEQ(queueBQ.getEnd(), 20);
+	arktest.assertEQ(getEnd(), 20);
 	queue.pop();
-	arktest.assertEQ(queueBQ.getEnd(), undefined);
+	arktest.assertEQ(getEnd(), undefined);
 }
 
 function testIsEmptyNoConcurrent(constr: BQConstructorI) {
@@ -173,7 +170,6 @@ function main(): int {
 		["testTooManyAdd", testTooManyAdd],
 		["testTooManyPoll", testTooManyPoll],
 		["testGetFirstNoConcurent", testGetFirstNoConcurent],
-		["testGetEndNoConcurent", testGetEndNoConcurent],
 		["testIsEmptyNoConcurrent", testIsEmptyNoConcurrent],
 		["testSizeNoConcurrent", testSizeNoConcurrent],
 		["testSizeNoConcurrent2", testSizeNoConcurrent2],
@@ -201,6 +197,15 @@ function main(): int {
 			arktestsuite.addTest(name, ()=>testF(constr));
 		}
 	}
+
+	LBQTestSuitecase.addTest("testGetEndNoConcurent", () => {
+		const queue = new containers.LinkedBlockingQueue<int>(50);
+		return testGetEndNoConcurent(queue, queue.getEnd);
+	});
+	ABQTestSuitecase.addTest("testGetEndNoConcurent", () => {
+		const queue = new containers.ArrayBlockingQueue<int>(50);
+		return testGetEndNoConcurent(queue, queue.getEnd);
+	});
 
 	let codeLBQ = LBQTestSuitecase.run();
 	let codeABQ = ABQTestSuitecase.run();

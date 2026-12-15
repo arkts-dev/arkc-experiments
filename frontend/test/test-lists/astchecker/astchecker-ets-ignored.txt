@@ -107,8 +107,3 @@ ast/compiler/ets/not_initialized_variable/uninitialized_type_parameter_field.ets
 ast/compiler/ets/context-sensitive-expr-neg/numeric_union_literal_argument.ets
 ast/compiler/ets/readonly/readonly_nested_array_write.ets
 ast/compiler/ets/return_this/receiver_dependent_return.ets
-
-# Membership tests must account for library classes acquiring supertypes.
-ast/compiler/ets/smart_cast/added_function_interface.ets
-ast/compiler/ets/smart_cast/added_integral_base.ets
-ast/compiler/ets/smart_cast/guard_limits.ets

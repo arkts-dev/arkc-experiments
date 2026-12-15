@@ -185,8 +185,6 @@ public:
 
     bool IsGlobalObjectType() const noexcept;
 
-    bool IsNotBaseObject() const noexcept;
-
     bool IsPropertyInherited(Checker *checker, const varbinder::Variable *var);
 
     bool IsPropertyOfAscendant(Checker *checker, const varbinder::Variable *var) const;

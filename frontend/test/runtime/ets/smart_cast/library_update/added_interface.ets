@@ -18,7 +18,15 @@ files: ['./updated/types.ets']
 ---*/
 
 // Compile against the original hierarchy and load the replacement at runtime.
-import { Action } from "./original/types";
+import { Action, Callback } from "./original/types";
+
+final class Local implements Callback {
+    unsafeCall(...args: FixedArray<Any>): Any { return args.length; }
+}
+
+function inherited(x: Local): int {
+    return x instanceof Function ? 1 : 0;
+}
 
 function check(x: Action) {
     arktest.assertTrue(x instanceof Function);
@@ -33,4 +41,5 @@ function check(x: Action) {
 
 function main() {
     check(new Action());
+    arktest.assertEQ(inherited(new Local()), 1);
 }

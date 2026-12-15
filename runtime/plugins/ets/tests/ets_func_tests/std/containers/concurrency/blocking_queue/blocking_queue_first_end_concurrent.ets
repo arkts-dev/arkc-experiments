@@ -16,7 +16,6 @@
 type BlockingQueueI = containers.BlockingQueue<int>;
 type BQConstructorI = (capacity: int)=>BlockingQueueI;
 type TestFunction = (constr: BQConstructorI) => Promise<void>;
-type BlockingQueue = containers.LinkedBlockingQueue<int> | containers.ArrayBlockingQueue<int>;
 
 function addLaunch<T> (arr: Array<Promise<T>>, func: ()=>T): void {
 	arr.push(launch(func));
@@ -77,9 +76,7 @@ async function testGetFirstConcurent(constr: BQConstructorI): Promise<void> {
 	await awaitAll(getJobs);
 }
 
-async function testGetEndConcurent(constr: BQConstructorI): Promise<void> {
-	let queue = constr(50);
-	let queueBQ = queue as BlockingQueue;
+async function testGetEndConcurent(queue: BlockingQueueI, getEnd: () => int | undefined): Promise<void> {
 	const PUSH_COUNT = 100;
 	const JOB_COUNT = 4;
 
@@ -92,8 +89,8 @@ async function testGetEndConcurent(constr: BQConstructorI): Promise<void> {
 
 	let getF: ()=>void = ()=>{
 		for (let i = 0; i < PUSH_COUNT; ++i ) {
-			let val = queueBQ.getEnd();
-			arktest.assertTrue(i >= 0 && i < PUSH_COUNT);
+			const val = getEnd();
+			arktest.assertTrue(val === undefined || (val >= 0 && val < PUSH_COUNT));
 		}
 	}
 
@@ -110,7 +107,6 @@ async function testGetEndConcurent(constr: BQConstructorI): Promise<void> {
 function main(): int {
 	let tests: Array<[String, TestFunction]> = [
 		["testGetFirstConcurent", testGetFirstConcurent],
-		["testGetEndConcurent", testGetEndConcurent],
 	];
 
     let LBQTestSuitecase = new arktest.ArkTestsuite("LinkedBlockingQueueTest")
@@ -133,6 +129,15 @@ function main(): int {
 			arktestsuite.addAsyncTest(name, async () => { await testF(constr); });
 		}
 	}
+
+	LBQTestSuitecase.addAsyncTest("testGetEndConcurent", () => {
+		const queue = new containers.LinkedBlockingQueue<int>(50);
+		return testGetEndConcurent(queue, queue.getEnd);
+	});
+	ABQTestSuitecase.addAsyncTest("testGetEndConcurent", () => {
+		const queue = new containers.ArrayBlockingQueue<int>(50);
+		return testGetEndConcurent(queue, queue.getEnd);
+	});
 
 	let codeLBQ = LBQTestSuitecase.run();
 	let codeABQ = ABQTestSuitecase.run();

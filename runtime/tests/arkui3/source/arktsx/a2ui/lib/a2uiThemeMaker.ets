@@ -288,7 +288,7 @@ class JSONData {
     getString(key: string, defaultValue: string): string {
         const value = this.data.get(key)
         if (value !== undefined) {
-            const strValue = value.toString()
+            const strValue = `${value}`
             // Check if it's an object representation
             if (strValue.length >= 7 && strValue.substring(0, 7) === '[object') {
                 return defaultValue

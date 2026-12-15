@@ -56,3 +56,5 @@ Promise.allSettled(thenable).then<void, void>((values: PromiseSettledResult<stri
 });
 /* @@? 37:9 Warning Warning W73227: Narrow the union receiver before accessing this property. */
 /* @@? 37:56 Warning Warning W73227: Narrow the union receiver before accessing this property. */
+/* @@? 41:22 Warning Warning W369037: Unchecked cast from 'PromiseFulfilledResult<String>|PromiseRejectedResult' to 'PromiseFulfilledResult<String>'. */
+/* @@? 46:10 Warning Warning W369037: Unchecked cast from 'PromiseFulfilledResult<String>|PromiseRejectedResult' to 'PromiseFulfilledResult<String>'. */

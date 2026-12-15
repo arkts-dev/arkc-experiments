@@ -20,18 +20,11 @@
 #include "checker/types/ets/methodType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
-#include "generated/signatures.h"
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "objectType.h"
 
 namespace ark::es2panda::checker {
-
-bool ObjectType::IsNotBaseObject() const noexcept
-{
-    return internalName_ == compiler::Signatures::NULL_ASSEMBLY_TYPE;
-}
-
 
 bool ObjectType::IsGlobalObjectType() const noexcept
 {

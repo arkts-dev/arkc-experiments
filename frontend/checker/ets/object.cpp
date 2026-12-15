@@ -522,7 +522,7 @@ static bool CheckObjectTypeAndSuperType(Checker *checker, ObjectType *type)
 
     if (classDef->Super() == nullptr || !classDef->Super()->IsTypeNode()) {
         type->MarkHeaderResolved(ObjectFlags::RESOLVED_SUPER);
-        if (type != checker->GlobalObjectType() && !type->IsNotBaseObject()) {
+        if (type != checker->GlobalObjectType() && !RuntimeTypeQuery::IsNullClass(type)) {
             type->SetSuperType(checker->GlobalObjectType());
         }
         return true;

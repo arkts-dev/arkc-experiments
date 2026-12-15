@@ -29,3 +29,5 @@ export final class Entry extends Integral {
     toFloat(): float { return 0.0f; }
     toDouble(): double { return 0.0; }
 }
+
+export interface Callback extends Function {}

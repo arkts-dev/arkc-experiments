@@ -15,7 +15,9 @@
 
 #include "checker/checker.h"
 #include "checker/decisionDiagram.h"
+#include "checker/declarations.h"
 #include "checker/queryCacheScope.h"
+#include "checker/typeErasure.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/intersectionType.h"
@@ -24,6 +26,10 @@
 #include "checker/types/ets/types.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
+#include "parser/program/program.h"
+#include "public/public.h"
+#include "varbinder/binder.h"
+#include "varbinder/variable.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -87,11 +93,59 @@ unsigned GetExplicitNullishMembers(GlobalTypeContext const &types, Type const *t
     return visit(visit, type);
 }
 
-// Two unrelated class declarations cannot have a common subclass. A final
-// class can only satisfy interfaces already implemented by its declaration.
-// The VM links fixed and value arrays as final classes extending Object with
-// no interface table. Resizable Array uses its ordinary nominal hierarchy.
-// Generic arguments and access qualifiers cannot create new class ancestry.
+static bool IsFinalClass(ObjectType const *type)
+{
+    auto *decl = type->GetDeclNode();
+    return decl != nullptr && decl->HasAnyModifier(ir::ModifierFlags::FINAL);
+}
+
+// Imported declarations can acquire supertypes independently of the
+// client. Use the compilation root, since the checker visits dependencies
+// while resolving declarations. Built-in class layouts are part of the
+// compiler contract (in particular Array and TupleN stay distinct).
+static bool CanChangeBases(TypeRelation &relation, ObjectType const *type)
+{
+    auto *base = type->GetConstOriginalBaseType();
+    auto *binding = base->Variable();
+    if (binding != nullptr && binding->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE)) {
+        return false;
+    }
+    auto *decl = base->GetDeclNode();
+    auto *program = decl != nullptr ? decl->Program() : nullptr;
+    auto *binder = relation.GetChecker()->Binder();
+    return program == nullptr || binder == nullptr || program->IsDeclarationModule() ||
+           (program != binder->GetContext()->parserProgram && !binder->IsGenStdLib());
+}
+
+static bool CanGainSuperclass(TypeRelation &relation, ObjectType const *type, ObjectType const *candidate)
+{
+    if (IsFinalClass(candidate) || type->HasObjectFlag(ObjectFlags::VALUE_TYPED) || RuntimeTypeQuery::IsNullClass(type)) {
+        return false;
+    }
+    for (auto *base = type; base != nullptr && !base->IsGlobalObjectType(); base = base->SuperType()) {
+        if (CanChangeBases(relation, base)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool CanGainInterface(TypeRelation &relation, ObjectType const *type)
+{
+    if (type->HasObjectFlag(ObjectFlags::VALUE_TYPED) || RuntimeTypeQuery::IsNullClass(type)) {
+        return false;
+    }
+    if (!IsFinalClass(type) || CanChangeBases(relation, type)) {
+        return true;
+    }
+    // Even a local final class can implement a new interface indirectly
+    // when an imported interface gains a parent.
+    auto bases = CollectSupertypes(type);
+    return std::any_of(bases.begin(), bases.end(), [&](auto *base) { return CanChangeBases(relation, base); });
+}
+
+// The VM links fixed and value arrays as final classes extending Object
+// with no interface table. Resizable Array uses its nominal hierarchy.
 static bool HaveDisjointAtomicTypes(TypeRelation &relation, Type const *left, Type const *right)
 {
     // A tuple is an instance of its TupleN class. Source tuple elements
@@ -124,7 +178,9 @@ static bool HaveDisjointAtomicTypes(TypeRelation &relation, Type const *left, Ty
     if (first != nullptr && second != nullptr) {
         bool related = first == second || relation.IsRuntimeSubtypeOf(first, second) ||
                        relation.IsRuntimeSubtypeOf(second, first);
-        return !related && hierarchy.IsComplete();
+        return !related && hierarchy.IsComplete() &&
+               !CanGainSuperclass(relation, first, second) &&
+               !CanGainSuperclass(relation, second, first);
     }
     if (second != nullptr) {
         first = second;
@@ -133,8 +189,7 @@ static bool HaveDisjointAtomicTypes(TypeRelation &relation, Type const *left, Ty
     if (first == nullptr || right == nullptr) {
         return false;
     }
-    auto *decl = first->GetDeclNode();
-    return decl != nullptr && decl->HasAnyModifier(ir::ModifierFlags::FINAL) && right->IsObjectType() &&
+    return right->IsObjectType() && !CanGainInterface(relation, first) &&
            right->AsObjectType()->HasObjectFlag(ObjectFlags::INTERFACE) && right->AsObjectType()->IsHeaderComplete() &&
            !relation.IsRuntimeSubtypeOf(first, right) && hierarchy.IsComplete();
 }

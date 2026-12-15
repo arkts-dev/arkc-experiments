@@ -91,6 +91,7 @@ private:
 class RuntimeTypeQuery final {
 public:
     explicit RuntimeTypeQuery(GlobalTypeContext const &types);
+    static bool IsNullClass(ObjectType const *type);
     RuntimeType const &Get(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
     RuntimeType const &GetForEmission(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
     RuntimeType const &GetArrayElement(Type const *array);

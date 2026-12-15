@@ -20,7 +20,15 @@ function isNull(value: Any): boolean {
     return false;
 }
 
+function nil(value: Any): null | undefined {
+    if (value instanceof Null | undefined) { return value; }
+    return undefined;
+}
+
 function main() {
+    arktest.assertTrue(nil(null) === null);
+    arktest.assertTrue(nil(undefined) === undefined);
+    arktest.assertTrue(nil(new Object()) === undefined);
     arktest.assertTrue(isNull(null));
     arktest.assertFalse(isNull(undefined));
     arktest.assertFalse(isNull(new Object()));

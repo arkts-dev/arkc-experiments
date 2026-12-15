@@ -30,5 +30,5 @@ function membership(x: Entry): Integral | undefined {
     return undefined;
 }
 
-/* @@@ value Error Semantic error ESE0091: Type 'Entry|Int' is not compatible with the enclosing method's return type 'Int' */
+/* @@@ value Error Semantic error ESE0091: Type '(Entry & Integral)|Int' is not compatible with the enclosing method's return type 'Int' */
 /* @@@ updated Error Semantic error ESE0091: Type 'UpdatedEntry|Int' is not compatible with the enclosing method's return type 'Int' */

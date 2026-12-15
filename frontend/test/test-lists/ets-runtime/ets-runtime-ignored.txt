@@ -115,13 +115,6 @@ enum_values_own_array.ets
 finally_awaits_promise_like.ets
 map_shortened_source.ets
 
-# Narrowing can discard the null singleton.
-smart_cast/null_singleton.ets
-
 # Array search and key lookup disagree with numeric equality across widths.
 numeric_array_search.ets
 numeric_collection_keys.ets
-
-# Library updates can change membership tests in compiled clients.
-smart_cast/library_update/added_base.ets
-smart_cast/library_update/added_interface.ets
