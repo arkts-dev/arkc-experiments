@@ -148,14 +148,17 @@ static bool CanGainInterface(TypeRelation &relation, ObjectType const *type)
 // with no interface table. Resizable Array uses its nominal hierarchy.
 static bool HaveDisjointAtomicTypes(TypeRelation &relation, Type const *left, Type const *right)
 {
-    // A tuple is an instance of its TupleN class. Source tuple elements
-    // constrain the fields, but cannot change that class's ancestry.
-    if (left != nullptr && left->IsTupleType()) {
-        left = left->AsTupleType()->GetWrapperType();
-    }
-    if (right != nullptr && right->IsTupleType()) {
-        right = right->AsTupleType()->GetWrapperType();
-    }
+    // These source types guarantee a nominal upper bound. Disjoint
+    // bounds imply disjoint inputs, independently of the tuple elements
+    // or the arrow signature.
+    auto nominal = [&](Type const *type) -> Type const * {
+        if (type != nullptr && type->IsTupleType()) {
+            return type->AsTupleType()->GetWrapperType();
+        }
+        return type != nullptr && type->IsArrowType() ? relation.GetChecker()->GlobalBuiltinFunctionType() : type;
+    };
+    left = nominal(left);
+    right = nominal(right);
     QueryCacheScope hierarchy;
     if (left != nullptr && right != nullptr && (left->IsArrayType() || right->IsArrayType())) {
         auto *array = left->IsArrayType() ? left : right;

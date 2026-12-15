@@ -19,7 +19,6 @@ static bool PeepholeStringEquals(GraphVisitor *v, IntrinsicInst *intrinsic);
 static bool PeepholeStringSubstring(GraphVisitor *v, IntrinsicInst *intrinsic);
 static bool PeepholeEquals(GraphVisitor *v, IntrinsicInst *intrinsic);
 static bool PeepholeStrictEquals(GraphVisitor *v, IntrinsicInst *intrinsic);
-static bool PeepholeTypeof(GraphVisitor *v, IntrinsicInst *intrinsic);
 static bool PeepholeIntShortToString(GraphVisitor *v, IntrinsicInst *intrinsic);
 static bool PeepholeLongToString(GraphVisitor *v, IntrinsicInst *intrinsic);
 static bool PeepholeFloatToString(GraphVisitor *v, IntrinsicInst *intrinsic);

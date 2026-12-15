@@ -605,11 +605,6 @@ private:
 
     util::StringView ToAssemblerType(const es2panda::checker::Type *type) const;
 
-    template <bool IS_SRTICT = false>
-    void HandleDefinitelyNullishEquality(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse);
-    template <bool IS_SRTICT = false>
-    void HandlePossiblyNullishEquality(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse, Label *ifTrue);
-
     void EmitIsNull([[maybe_unused]] const ir::AstNode *node)
     {
         Sa().Emit<EtsIsnullvalue>(node);
@@ -624,38 +619,11 @@ private:
         }
     }
 
-    template <bool IS_SRTICT = false>
-    void EmitEtsEquals([[maybe_unused]] const ir::AstNode *node, [[maybe_unused]] const VReg lhs,
-                       [[maybe_unused]] const VReg rhs)
-    {
-        if constexpr (IS_SRTICT) {
-            Ra().Emit<EtsStrictequals>(node, lhs, rhs);
-        } else {
-            Ra().Emit<EtsEquals>(node, lhs, rhs);
-        }
-    }
-
     template <typename T>
     void StoreValueIntoArray(const ir::AstNode *const node, const VReg arr, const VReg index)
     {
         Ra().Emit<T>(node, arr, index);
     }
-
-    template <typename Br>
-    void InverseCondition(const ir::AstNode *node, Br const &br, Label *target, bool inverse = true)
-    {
-        if (!inverse) {
-            br(target);
-            return;
-        }
-        Label *loc = AllocLabel();
-        br(loc);
-        JumpTo(node, target);
-        SetLabel(node, loc);
-    }
-
-    template <bool IS_SRTICT = false>
-    void RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse);
 
     template <typename Compare, typename Cond>
     void BinaryNumberComparison(const ir::AstNode *node, VReg lhs, Label *ifFalse)
@@ -664,7 +632,7 @@ private:
         Sa().Emit<Cond>(node, ifFalse);
     }
 
-    template <typename IntCompare, typename CondCompare, bool IS_STRICT = false>
+    template <typename Equality, typename Branch>
     void BinaryEqualityCondition(const ir::AstNode *node, VReg lhs, Label *ifFalse);
 
     void CompareLongAndDouble(const ir::AstNode *node, VReg lhs, bool nanGreater);

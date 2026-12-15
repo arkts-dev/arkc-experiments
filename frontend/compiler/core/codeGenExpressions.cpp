@@ -62,6 +62,7 @@
 
 #include <cmath>
 #include <mutex>
+#include <type_traits>
 #include <utility>
 
 namespace ark::es2panda::compiler {
@@ -1353,19 +1354,19 @@ void CodeGen::Condition(const ir::AstNode *node, lexer::TokenType op, VReg lhs, 
 {
     switch (op) {
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL: {
-            BinaryEqualityCondition<Jne, Jnez, true>(node, lhs, ifFalse);
+            BinaryEqualityCondition<EtsStrictequals, Jeqz>(node, lhs, ifFalse);
             break;
         }
         case lexer::TokenType::PUNCTUATOR_EQUAL: {
-            BinaryEqualityCondition<Jne, Jnez>(node, lhs, ifFalse);
+            BinaryEqualityCondition<EtsEquals, Jeqz>(node, lhs, ifFalse);
             break;
         }
         case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL: {
-            BinaryEqualityCondition<Jeq, Jeqz, true>(node, lhs, ifFalse);
+            BinaryEqualityCondition<EtsStrictequals, Jnez>(node, lhs, ifFalse);
             break;
         }
         case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
-            BinaryEqualityCondition<Jeq, Jeqz>(node, lhs, ifFalse);
+            BinaryEqualityCondition<EtsEquals, Jnez>(node, lhs, ifFalse);
             break;
         }
         case lexer::TokenType::PUNCTUATOR_LESS_THAN: {
@@ -1651,21 +1652,26 @@ void CodeGen::EmitNeverError(const ir::AstNode *node)
     SetAccumulatorType(savedAccType);
 }
 
-template <typename IntCompare, typename CondCompare, bool IS_STRICT>
+template <typename Equality, typename Branch>
 void CodeGen::BinaryEqualityCondition(const ir::AstNode *node, VReg lhs, Label *ifFalse)
 {
     if (targetType_->IsReferenceType()) {
-        RegScope rs(this);
-        VReg arg0 = AllocReg();
-        StoreAccumulator(node, arg0);
-        InverseCondition(
-            node, [this, node, lhs, arg0](Label *tgt) { RefEqualityLoose<IS_STRICT>(node, lhs, arg0, tgt); }, ifFalse,
-            std::is_same_v<CondCompare, Jeqz>);
+        RegScope scope(this);
+        auto rhs = AllocReg();
+        StoreAccumulator(node, rhs);
+        Ra().Emit<Equality>(node, lhs, rhs);
+        Sa().Emit<Branch>(node, ifFalse);
         SetAccumulatorType(Checker()->GlobalBooleanType());
         return;
     }
 
-    BinaryRelationCondition<IntCompare, CondCompare>(node, lhs, ifFalse);
+    // Reference equality produces true on a match. Primitive comparison
+    // produces zero on a match, so its failure branch has the opposite sense.
+    if constexpr (std::is_same_v<Branch, Jeqz>) {
+        BinaryRelationCondition<Jne, Jnez>(node, lhs, ifFalse);
+    } else {
+        BinaryRelationCondition<Jeq, Jeqz>(node, lhs, ifFalse);
+    }
 }
 
 // Produce the sign of rhs - lhs, as cmp.64 does. Rounding the integer
@@ -1807,114 +1813,6 @@ void CodeGen::BinaryBitwiseArithmetic(const ir::AstNode *node, VReg lhs)
     }
 
     ApplyCast(node, node->AsExpression()->TsType());
-}
-
-template <bool IS_STRICT>
-void CodeGen::HandleDefinitelyNullishEquality(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse)
-{
-    if constexpr (IS_STRICT) {
-        LoadAccumulator(node, lhs);
-        Ra().Emit<JneObj>(node, rhs, ifFalse);
-    } else {
-        auto ltype = GetVRegType(lhs);
-        ES2PANDA_ASSERT(ltype != nullptr);
-        LoadAccumulator(node, Checker()->Relation()->IsNullishOnly(ltype) ? rhs : lhs);
-        BranchIfNotNullish(node, ifFalse);
-    }
-}
-
-template <bool IS_STRICT>
-void CodeGen::HandlePossiblyNullishEquality(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse, Label *ifTrue)
-{
-    Label *ifLhsNullish = AllocLabel();
-    Label *out = AllocLabel();
-
-    LoadAccumulator(node, lhs);
-    BranchIfNullish(node, ifLhsNullish);
-
-    LoadAccumulator(node, rhs);
-    BranchIfNullish(node, ifFalse);
-    JumpTo(node, out);
-
-    SetLabel(node, ifLhsNullish);
-    if constexpr (IS_STRICT) {
-        Ra().Emit<JneObj>(node, rhs, ifFalse);
-    } else {
-        LoadAccumulator(node, rhs);
-        BranchIfNotNullish(node, ifFalse);
-    }
-    JumpTo(node, ifTrue);
-
-    SetLabel(node, out);
-    SetAccumulatorType(nullptr);
-}
-
-// LEGACY equality representation views select value dispatch. These factories
-// are not source intersections or cast-admission proofs.
-static std::optional<std::tuple<checker::Type const *, util::StringView, bool>> SelectLooseObjComparator(
-    CodeGen *etsg, checker::Type const *lhs, checker::Type const *rhs)
-{
-    auto checker = const_cast<checker::Checker *>(etsg->Checker());
-    auto alhs = checker->Relation()->GetConversionBound(checker->GetNonNullishType(const_cast<checker::Type *>(lhs)));
-    auto arhs = checker->Relation()->GetConversionBound(checker->GetNonNullishType(const_cast<checker::Type *>(rhs)));
-    if (alhs == nullptr || arhs == nullptr) {
-        return std::nullopt;
-    }
-    ES2PANDA_ASSERT(alhs != nullptr && arhs != nullptr);
-    if (!alhs->IsObjectType() || !arhs->IsObjectType()) {
-        return std::nullopt;
-    }
-    if (!checker->Relation()->IsIdenticalTo(alhs, arhs)) {
-        return std::nullopt;
-    }
-    auto obj = alhs->AsObjectType();
-    if (!obj->HasObjectFlag(checker::ObjectFlags::VALUE_TYPED)) {
-        return std::nullopt;
-    }
-    // NOTE(vpukhov): emit faster code
-    bool isFinal = obj->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL);
-    auto methodSig =
-        MakeView(etsg, etsg->Emitter()->AddDependence(etsg->Dependencies(),
-                                                      checker::RuntimeTypeQuery(obj->Domain()).Get(obj).name.Mutf8()) +
-                           ".equals:Y;u1;");
-    return std::make_tuple(obj, methodSig, isFinal);
-}
-
-template <bool IS_STRICT>
-void CodeGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse)
-{
-    auto ltype = GetVRegType(lhs);
-    auto rtype = GetVRegType(rhs);
-    ES2PANDA_ASSERT(ltype != nullptr && rtype != nullptr);
-    // LEGACY reference equality dispatch: the nullish shortcut can elide the comparison
-    // based on source types, which do not account for undefined from reflection.
-    if (Checker()->Relation()->IsNullishOnly(ltype) || Checker()->Relation()->IsNullishOnly(rtype)) {
-        HandleDefinitelyNullishEquality<IS_STRICT>(node, lhs, rhs, ifFalse);
-    } else if (auto spec = SelectLooseObjComparator(this, ltype, rtype); spec.has_value()) {
-        auto &[assumeType, methodSig, isDevirtual] = *spec;
-        auto ifTrue = AllocLabel();
-        if (!Checker()->Relation()->IsDisjointFromNullish(ltype) ||
-            !Checker()->Relation()->IsDisjointFromNullish(rtype)) {
-            HandlePossiblyNullishEquality<IS_STRICT>(node, lhs, rhs, ifFalse, ifTrue);
-        }
-        LoadAccumulator(node, rhs);
-        AssumeNonNullish(node, assumeType);
-        StoreAccumulator(node, rhs);
-        LoadAccumulator(node, lhs);
-        AssumeNonNullish(node, assumeType);
-        StoreAccumulator(node, lhs);
-        if (!isDevirtual) {
-            CallExact(node, methodSig, lhs, rhs);
-        } else {
-            CallExactDevirtual(node, methodSig, lhs, rhs);
-        }
-        BranchIfFalse(node, ifFalse);
-        SetLabel(node, ifTrue);
-    } else {
-        EmitEtsEquals<IS_STRICT>(node, lhs, rhs);
-        BranchIfFalse(node, ifFalse);
-    }
-    SetAccumulatorType(nullptr);
 }
 
 void CodeGen::CompileStatements(const ArenaVector<ir::Statement *> &statements)

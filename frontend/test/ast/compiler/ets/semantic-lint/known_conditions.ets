@@ -102,3 +102,21 @@ function suppressed(x: A): B {
 /* @@@ failed Warning Warning W682544: Cast from 'A' to 'B' always fails. */
 /* @@@ unchecked Warning Warning W369037: Unchecked cast from 'Object' to 'Array<Int>'. */
 /* @@? 78:12 Warning Warning W816719: This cast has no effect. */
+
+final class Final {}
+
+function observations(fn: () => int, closed: Final, open: A): void {
+    const reflexive = /* @@ reflexive */fn === fn;
+    const distinct = /* @@ distinct */fn === "text";
+    // @SuppressWarnings("typeof-comparison")
+    const callable = /* @@ callable */typeof fn === "string";
+    // @SuppressWarnings("typeof-comparison")
+    const isObject = /* @@ object */typeof closed === "object";
+    // @SuppressWarnings("typeof-comparison")
+    const either = typeof open === "object";
+}
+
+/* @@@ reflexive Warning Warning W378312: This test is always true. */
+/* @@@ distinct Warning Warning W378312: This test is always false. */
+/* @@@ callable Warning Warning W378312: This test is always false. */
+/* @@@ object Warning Warning W378312: This test is always true. */

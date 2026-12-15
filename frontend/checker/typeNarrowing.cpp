@@ -351,7 +351,10 @@ Type *NarrowByTypeof(Checker *checker, Type *source, util::StringView tag, bool 
                 checker->Relation()->IsSubtypeOf(part, checker->GlobalBuiltinFunctionType())) {
                 return matched ? checker->GlobalNeverType() : part;
             }
-            if (part->IsNullType() || part->IsArrayType()) {
+            if (part->IsNullType() ||
+                (HasIdentityEquality(checker, part) &&
+                 checker->Relation()->IsIntersectionSubtypeOf(part, checker->GlobalBuiltinFunctionType(),
+                                                               checker->GlobalNeverType()))) {
                 return matched ? part : checker->GlobalNeverType();
             }
             return part;

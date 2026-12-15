@@ -62,7 +62,6 @@ intrinsics:
     impl: ark::ets::intrinsics::CompilerEtsTypeof
     set_flags: [ no_nullptr ]
     clear_flags: [ acc_read, no_dce ]
-    peephole_func: PeepholeTypeof
 
   - name: CompilerEtsIstrue
     space: ets

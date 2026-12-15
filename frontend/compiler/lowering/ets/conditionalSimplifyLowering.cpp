@@ -30,22 +30,6 @@
 
 namespace ark::es2panda::compiler {
 
-static bool IsEnumOperandInParentBinaryExpression(ir::ConditionalExpression *const expr,
-                                                  const checker::Type *const replacementType)
-{
-    if (!replacementType->IsEnumType()) {
-        return false;
-    }
-
-    auto *const parent = expr->Parent();
-    if (parent == nullptr || !parent->IsBinaryExpression()) {
-        return false;
-    }
-
-    auto *const binary = parent->AsBinaryExpression();
-    return binary->Left() == expr || binary->Right() == expr;
-}
-
 static bool IsSafeIdentifierLikeExpr(const ir::Expression *expr)
 {
     // A non-null assertion can throw. Its operand being a local identifier
@@ -109,7 +93,7 @@ static ir::AstNode *SimplifyConditional(public_lib::Context *context, ir::Condit
         !checker->IsTypeIdenticalTo(replacementType, conditionalType)) {
         return expr;
     }
-    if (IsSafeToEraseConstantTest(expr->Test()) && !IsEnumOperandInParentBinaryExpression(expr, replacementType)) {
+    if (IsSafeToEraseConstantTest(expr->Test())) {
         replacement->SetParent(expr->Parent());
         return replacement;
     }

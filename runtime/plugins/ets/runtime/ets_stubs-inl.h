@@ -69,11 +69,6 @@ ALWAYS_INLINE inline bool EtsReferenceEquals(EtsExecutionContext *executionCtx, 
     return EtsValueTypedEquals(executionCtx, ref1, ref2);
 }
 
-ALWAYS_INLINE inline bool EtsIstrue(EtsExecutionContext *executionCtx, EtsObject *obj)
-{
-    return EtsGetIstrue(executionCtx, obj);
-}
-
 // CC-OFFNXT(C_RULE_ID_INLINE_FUNCTION_SIZE) Perf critical common runtime code stub
 inline EtsClass *GetMethodOwnerClassInFrames(EtsExecutionContext *executionCtx, uint32_t depth)
 {

@@ -31,7 +31,6 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
@@ -825,16 +824,6 @@ void AssignmentAnalysis::AnalyzeId(const ir::Identifier *id, const ir::AstNode *
     if (id->Parent()->IsProperty() && id->Parent()->AsProperty()->Key() == id &&
         id->Parent()->Parent()->IsObjectExpression()) {
         return;  // inside ObjectExpression
-    }
-
-    if (id->Parent()->IsBinaryExpression()) {
-        const ir::BinaryExpression *binExpr = id->Parent()->AsBinaryExpression();
-        if ((binExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_EQUAL ||
-             binExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NOT_EQUAL) &&
-            (binExpr->Left()->IsNullLiteral() || binExpr->Right()->IsNullLiteral() ||
-             binExpr->Left()->IsUndefinedLiteral() || binExpr->Right()->IsUndefinedLiteral())) {
-            return;  // null/undefined comparison with == or != operators (e.g. in assert statement)
-        }
     }
 
     if (id->Parent()->IsMemberExpression()) {

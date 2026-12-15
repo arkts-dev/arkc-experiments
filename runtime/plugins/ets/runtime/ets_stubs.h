@@ -44,7 +44,7 @@ inline EtsClass *GetMethodOwnerClassInFrames(EtsExecutionContext *executionCtx, 
 // Compute typeof
 EtsString *EtsGetTypeof(EtsObject *obj);
 
-bool EtsGetIstrue(EtsExecutionContext *executionCtx, EtsObject *obj);
+bool EtsIstrue(EtsExecutionContext *executionCtx, EtsObject *obj);
 
 }  // namespace ark::ets
 

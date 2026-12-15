@@ -4627,3 +4627,7 @@
 17.experimental_features/01.type_char/02.char_operations/cmp_ref_51.ets
 17.experimental_features/01.type_char/02.char_operations/equality_non_char_const_u0001.ets
 17.experimental_features/01.type_char/02.char_operations/equality_non_char_let_u0001.ets
+
+# A comparison reads its operands and requires definite assignment.
+07.expressions/28.equality_expressions/03.equality_with_null_or_undefined/null_and_undefined_equality_43.ets
+07.expressions/28.equality_expressions/03.equality_with_null_or_undefined/null_and_undefined_equality_44.ets

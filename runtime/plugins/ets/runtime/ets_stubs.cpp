@@ -300,17 +300,14 @@ EtsString *EtsGetTypeof(EtsObject *obj)
     return CreateStringFromBoxedClass(cls);
 }
 
-bool EtsGetIstrue(EtsExecutionContext *executionCtx, EtsObject *obj)
+bool EtsIstrue(EtsExecutionContext *executionCtx, EtsObject *obj)
 {
     if (EtsReferenceNullish(executionCtx, obj)) {
         return false;
     }
     EtsClass *cls = obj->GetClass();
 
-    if (!cls->IsValueTyped()) {
-        return true;
-    }
-    if (cls->IsFunctionReference()) {
+    if (!cls->IsValueTyped() || cls->IsFunctionReference()) {
         return true;
     }
     if (obj->IsStringClass()) {

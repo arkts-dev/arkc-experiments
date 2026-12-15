@@ -13,15 +13,15 @@
  * limitations under the License.
  */
 
-#include "compiler/optimizer/optimizations/peepholes.h"
 #include "compiler/optimizer/ir/analysis.h"
 #include "compiler/optimizer/ir/runtime_interface.h"
 #include "compiler/optimizer/optimizations/const_folding.h"
-#include "optimizer/ir/datatype.h"
-#include "runtime/include/coretypes/string.h"
+#include "compiler/optimizer/optimizations/peepholes.h"
+#include "cross_values.h"
 #include "optimizer/analysis/dominators_tree.h"
 #include "optimizer/analysis/loop_analyzer.h"
-#include "cross_values.h"
+#include "optimizer/ir/datatype.h"
+#include "runtime/include/coretypes/string.h"
 
 namespace ark::compiler {
 
@@ -64,17 +64,19 @@ static bool ReplaceTypeofWithIsInstance(IntrinsicInst *intrinsic)
     auto runtime = graph->GetRuntime();
     auto method = graph->GetMethod();
 
-    // #15311: MethodId may from another abc file, so use GetSaveState to get the method
+    // Inlined string constants belong to the file of their defining method.
     if (loadString->GetSaveState()->GetMethod() != nullptr) {
         method = loadString->GetSaveState()->GetMethod();
     }
 
-    auto stringValue = runtime->GetStringValue(method, typeId);
-    RuntimeInterface::ClassPtr klass;
-    uint32_t ktypeId = 0;
-    if (stringValue == "string") {
-        klass = runtime->GetStringClass(method, &ktypeId);
-    } else {
+    // Only the string tag is equivalent to this class test. Other tags
+    // such as "object" describe sets that differ from the named class.
+    if (runtime->GetStringValue(method, typeId) != "string") {
+        return false;
+    }
+    uint32_t classId = 0;
+    auto klass = runtime->GetStringClass(method, &classId);
+    if (klass == nullptr) {
         return false;
     }
 
@@ -82,12 +84,12 @@ static bool ReplaceTypeofWithIsInstance(IntrinsicInst *intrinsic)
     auto saveState = typeOf->GetInput(1U).GetInst();
     ASSERT(saveState->GetOpcode() == Opcode::SaveState);
     auto loadClass =
-        graph->CreateInstLoadClass(DataType::REFERENCE, pc, saveState, TypeIdMixin {ktypeId, method}, nullptr);
+        graph->CreateInstLoadClass(DataType::REFERENCE, pc, saveState, TypeIdMixin {classId, method}, nullptr);
     loadClass->SetClass(klass);
     auto *bb = saveState->GetBasicBlock();
     bb->InsertAfter(loadClass, saveState);
     auto isInstance = graph->CreateInstIsInstance(DataType::BOOL, pc, typeOf->GetInput(0).GetInst(), loadClass,
-                                                  saveState, TypeIdMixin {typeId, method}, ClassType::OTHER_CLASS);
+                                                  saveState, TypeIdMixin {classId, method}, ClassType::OTHER_CLASS);
     intrinsic->ReplaceUsers(isInstance);
     bb->InsertAfter(isInstance, loadClass);
     return true;
@@ -240,13 +242,8 @@ static bool ReplaceWithStdCoreStringEquals(IntrinsicInst *intrinsic, Graph *grap
 
 static bool MayBeBoxedFloating(RuntimeInterface::ClassPtr klass, compiler::Graph *graph)
 {
-    if (klass == nullptr) {
-        return true;
-    }
-    if (graph->GetRuntime()->IsClassBoxedFloat(klass) || graph->GetRuntime()->IsClassBoxedDouble(klass)) {
-        return true;
-    }
-    return false;
+    return klass == nullptr || graph->GetRuntime()->IsClassBoxedFloat(klass) ||
+           graph->GetRuntime()->IsClassBoxedDouble(klass);
 }
 
 bool Peepholes::PeepholeEquals([[maybe_unused]] GraphVisitor *v, IntrinsicInst *intrinsic)
@@ -293,11 +290,6 @@ bool Peepholes::PeepholeStrictEquals([[maybe_unused]] GraphVisitor *v, Intrinsic
     return ReplaceWithStdCoreStringEquals(intrinsic, graph) || ReplaceIfNonValueTyped(intrinsic, graph);
 }
 
-bool Peepholes::PeepholeTypeof([[maybe_unused]] GraphVisitor *v, IntrinsicInst *intrinsic)
-{
-    return ReplaceTypeofWithIsInstance(intrinsic);
-}
-
 static bool HandleIstrueNullAndUnique(Inst *input, IntrinsicInst *intrinsic, Graph *graph)
 {
     if (!input->IsNullPtr() && !input->IsLoadUniqueObject()) {
@@ -307,34 +299,13 @@ static bool HandleIstrueNullAndUnique(Inst *input, IntrinsicInst *intrinsic, Gra
     return true;
 }
 
-static bool HandleIstrueFunctionReference(RuntimeInterface::ClassPtr klass, IntrinsicInst *intrinsic, Graph *graph,
-                                          RuntimeInterface *runtime)
-{
-    if (!runtime->IsFunctionReference(klass)) {
-        return false;
-    }
-    intrinsic->ReplaceUsers(graph->FindOrCreateConstant<bool>(true));
-    return true;
-}
-
-static bool HandleIstrueNonValueTypedClass(RuntimeInterface::ClassPtr klass, Inst *input, IntrinsicInst *intrinsic,
-                                           Graph *graph, RuntimeInterface *runtime)
-{
-    if (runtime->IsClassValueTyped(klass) || input->GetOpcode() != Opcode::NewObject) {
-        return false;
-    }
-    // Assume new objects are always truthy.
-    intrinsic->ReplaceUsers(graph->FindOrCreateConstant<bool>(true));
-    return true;
-}
-
 static bool HandleIstrueBigInt(RuntimeInterface::ClassPtr klass, Inst *input, IntrinsicInst *intrinsic, Graph *graph,
                                RuntimeInterface *runtime)
 {
-    if (!runtime->IsBigIntClass(klass)) {
+    if (!runtime->IsBigIntClass(klass) || !IsInstNotNull(input)) {
         return false;
     }
-    auto fieldPtr = runtime->GetFieldPtrByName(input->GetObjectTypeInfo().GetClass(), "sign");
+    auto fieldPtr = runtime->GetFieldPtrByName(klass, "sign");
     if (fieldPtr == nullptr) {
         return false;
     }
@@ -379,8 +350,8 @@ static bool HandleIstrueStringClass(RuntimeInterface::ClassPtr klass, Inst *inpu
     return true;
 }
 
-template <typename FloatType, typename IntType>
-Inst *CreateIstrueFloatCheck(Graph *graph, BasicBlock *trueBlock, Inst *loadObjectInst, IntrinsicInst *intrinsic)
+template <typename FloatType>
+static Inst *CreateIstrueFloatCheck(Graph *graph, BasicBlock *trueBlock, Inst *loadObjectInst, IntrinsicInst *intrinsic)
 {
     auto pc = intrinsic->GetPc();
 
@@ -495,9 +466,9 @@ static bool HandleIstrueBoxedClass(RuntimeInterface::ClassPtr klass, Inst *input
     // Generate the actual truthiness check depending on the boxed type.
     Inst *result = nullptr;
     if (valueType == DataType::FLOAT64) {
-        result = CreateIstrueFloatCheck<double, int64_t>(graph, trueBlock, loadObjectInst, intrinsic);
+        result = CreateIstrueFloatCheck<double>(graph, trueBlock, loadObjectInst, intrinsic);
     } else if (valueType == DataType::FLOAT32) {
-        result = CreateIstrueFloatCheck<float, int32_t>(graph, trueBlock, loadObjectInst, intrinsic);
+        result = CreateIstrueFloatCheck<float>(graph, trueBlock, loadObjectInst, intrinsic);
     } else {
         result = HandleIstrueNonFloatBoxed(intrinsic, graph, loadObjectInst, valueType);
     }
@@ -535,9 +506,14 @@ bool Peepholes::PeepholeIstrue([[maybe_unused]] GraphVisitor *v, [[maybe_unused]
         return false;
     }
 
-    return (HandleIstrueFunctionReference(klass, intrinsic, graph, runtime) ||
-            HandleIstrueNonValueTypedClass(klass, input, intrinsic, graph, runtime) ||
-            HandleIstrueBigInt(klass, input, intrinsic, graph, runtime) ||
+    // A propagated class describes the non-null values. A reference
+    // of that class may still be undefined.
+    if ((input->GetOpcode() == Opcode::NewObject && !runtime->IsClassValueTyped(klass)) ||
+        (runtime->IsFunctionReference(klass) && IsInstNotNull(input))) {
+        intrinsic->ReplaceUsers(graph->FindOrCreateConstant<bool>(true));
+        return true;
+    }
+    return (HandleIstrueBigInt(klass, input, intrinsic, graph, runtime) ||
             HandleIstrueStringClass(klass, input, intrinsic, graph, runtime) ||
             HandleIstrueBoxedClass(klass, input, intrinsic, graph, runtime));
 }

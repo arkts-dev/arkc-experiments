@@ -1268,12 +1268,18 @@ after narrowing. Cover fractions on both sides of zero, the signed
 64-bit limits, adjacent floating-point values, infinities, NaN and signed
 zeros. Verify warning and suppression behavior independently of results.
 
-**Implementation.** Unboxed comparisons widen an integer of up to 32 bits
-and a float to double exactly. When a long and a floating operand tie after
-widening, compare the original integer with the integral floating value.
+**Implementation.** Unboxed comparisons use the narrowest common
+representation that preserves both operands. A float can represent a
+short exactly. Comparing a float with an int uses double. When a long and
+a floating operand tie after widening, compare the original integer with
+the integral floating value.
 A tie at 2^63 always orders the floating operand above the long. Folding
 uses the same rule. Boxed equality checks the range and integrality of a
 floating operand before converting it to long.
+
+**Open.** Should mixed ordering with `bigint` also be exact? The current
+conversion to double makes `9007199254740993n <= 9007199254740992.0` true.
+Equality treats a bigint and a fixed-width number as distinct.
 
 ## 62. How does ordering compare a character with a signed short?
 
