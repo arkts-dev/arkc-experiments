@@ -24,7 +24,17 @@ function large(x: Any): bigint {
     return 0n;
 }
 
+function saved<T extends long | float>(x: T, y: string | double | undefined): double {
+    const equal = x === y;
+    if (equal) { return y; }
+    return -1.0;
+}
+
 function main() {
+    arktest.assertEQ(saved<long>(1, 1.0), 1.0);
+    arktest.assertEQ(saved<float>(1.0f, 1.0), 1.0);
+    arktest.assertEQ(saved<long>(1, "1"), -1.0);
+    arktest.assertEQ(saved<float>(1.0f, undefined), -1.0);
     arktest.assertTrue(flag(true));
     arktest.assertFalse(flag(1));
     arktest.assertEQ(large(1n), 1n);

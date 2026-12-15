@@ -155,49 +155,6 @@ static Type *GetShiftOperandType(Checker *checker, Type *type, bool doPromotion)
     return const_cast<Type *>(bound);
 }
 
-static bool CheckBinaryOperatorForBigInt(Checker *checker, Type *left, Type *right, lexer::TokenType op)
-{
-    if ((left == nullptr) || (right == nullptr)) {
-        return false;
-    }
-
-    // Allow operations between BigInt and numeric types - number will be converted to BigInt
-    bool leftIsBigInt = left->IsBigIntType();
-    bool rightIsBigInt = right->IsBigIntType();
-    // Allow if either operand is BigInt.
-    // The non-BigInt operand will be converted to BigInt during lowering.
-    if ((leftIsBigInt && checker->CheckIfNumeric(right)) || (rightIsBigInt && checker->CheckIfNumeric(left))) {
-        switch (op) {
-            case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
-            case lexer::TokenType::PUNCTUATOR_LESS_THAN:
-            case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_NOT_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
-                return true;
-            default:
-                break;
-        }
-    }
-
-    if (!leftIsBigInt || !rightIsBigInt) {
-        return false;
-    }
-
-    switch (op) {
-        case lexer::TokenType::KEYW_INSTANCEOF:
-        case lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT:
-            // This is handled in the main CheckBinaryOperator function
-            return false;
-        default:
-            break;
-    }
-
-    return true;
-}
-
 static bool CheckBinaryPlusMultDivOperandsForUnionType(Checker *checker, const Type *leftType, const Type *rightType,
                                                        const ir::Expression *left, const ir::Expression *right)
 {
@@ -244,6 +201,10 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
 
 static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext op, NumericOperatorKind kind)
 {
+    if (op.leftType->IsBigIntType() && op.rightType->IsBigIntType() &&
+        op.operationType != lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT) {
+        return checker->GlobalBigIntType();
+    }
     if (kind == NumericOperatorKind::SHIFT) {
         RepairTypeErrorWithDefault(&op.leftType, checker->GlobalIntBuiltinType());
         RepairTypeErrorWithDefault(&op.rightType, checker->GlobalIntBuiltinType());
@@ -318,16 +279,13 @@ static Type *GetLogicalResult(Checker *checker, Type *leftValue, Type *rightValu
     auto *rightType = rightValue;
     RepairTypeErrorsInOperands(&leftType, &rightType);
     ERROR_TYPE_CHECK(checker, leftType, return checker->GlobalTypeError());
-    if (takeRight == true) {
-        return rightType;
+    if (takeRight.has_value()) {
+        return *takeRight ? rightType : leftType;
     }
     // Logical selection preserves values. In particular a Double literal must
     // not acquire the other operand's Int/Long type (or change its truth value).
     auto *left = checker->MaybeBoxType(leftValue);
     auto *selected = NarrowByTruthiness(checker, left, returnsTruthyLeft);
-    if (!selected->IsNeverType() && NarrowByTruthiness(checker, left, !returnsTruthyLeft)->IsNeverType()) {
-        return left;
-    }
     return checker->GetNormalizedType(CreateUnionType(checker, {selected, checker->MaybeBoxType(rightValue)}));
 }
 
@@ -365,6 +323,10 @@ static Type *ComparisonType(Checker *checker, BinaryOperatorContext const &op)
         op.operationType == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
         op.operationType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL) {
         return CreateUnionType(checker, {checker->MaybeBoxType(left), checker->MaybeBoxType(right)});
+    }
+    if ((left->IsBigIntType() && (right->IsBigIntType() || checker->CheckIfNumeric(right))) ||
+        (right->IsBigIntType() && checker->CheckIfNumeric(left))) {
+        return checker->GlobalBigIntType();
     }
     if (left->IsUnionType() || right->IsUnionType()) {
         checker->LogError(diagnostic::BINOP_UNION, {}, op.pos);
@@ -482,26 +444,6 @@ static std::tuple<Type *, Type *> CheckArithmeticOperations(Checker *checker, Bi
     return {checker->GlobalBooleanBuiltinType(), ComparisonType(checker, op)};
 }
 
-static std::tuple<Type *, Type *> ResolveCheckBinaryOperatorForBigInt(Checker *checker, Type *leftType, Type *rightType,
-                                                                      lexer::TokenType operationType,
-                                                                      lexer::SourcePosition)
-{
-    switch (operationType) {
-        case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN:
-        case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
-            return {checker->GlobalBooleanBuiltinType(), checker->GlobalBigIntType()};
-        case lexer::TokenType::PUNCTUATOR_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_NOT_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
-            return {checker->GlobalBooleanBuiltinType(), checker->GlobalBooleanBuiltinType()};
-        default:
-            return {leftType, rightType};
-    }
-}
-
 static bool CanContextualizeIntegerLiteral(Checker *checker, Type const *target, lexer::Number const &number)
 {
     if (!target->IsBuiltinNumeric()) {
@@ -598,9 +540,6 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
     }
 
     if (shortCircuit) {
-        if (CheckBinaryOperatorForBigInt(this, leftType, rightType, operationType)) {
-            return ResolveCheckBinaryOperatorForBigInt(this, leftType, rightType, operationType, pos);
-        }
         auto *type = operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING
                          ? CheckBinaryOperatorNullishCoalescing(this, leftType, rightType, pos)
                          : GetLogicalResult(this, leftType, rightType,
@@ -625,10 +564,6 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         right->IsBigIntLiteral() && IsBigIntZeroLiteral(right)) {
         LogError(diagnostic::BIGINT_DIVISION_BY_ZERO, {}, right->Start());
         return {GlobalTypeError(), GlobalTypeError()};
-    }
-
-    if (CheckBinaryOperatorForBigInt(this, leftType, rightType, operationType)) {
-        return ResolveCheckBinaryOperatorForBigInt(this, leftType, rightType, operationType, pos);
     }
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)

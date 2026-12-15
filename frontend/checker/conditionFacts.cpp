@@ -1007,7 +1007,7 @@ private:
                 return;
             }
             // A stable value can match at most one tag, one string spelling
-            // and one of null or undefined. An enum can match both a tag and a spelling.
+            // and one of null or undefined. These groups are independent.
             for (auto kind : {TestKind::TYPEOF, TestKind::STRING_EQUAL, TestKind::EQUAL}) {
                 std::vector<Formula> atoms;
                 for (auto const &test : tests) {
@@ -1317,15 +1317,12 @@ private:
                 step.atom = found->atom;
             }
         }
-        if (!step.atom && use_ == Use::REFINEMENT) {
-            auto *tested = const_cast<Type *>(marker->TsType());
-            if (tested->IsNullType() || tested->IsUndefinedType() || tested->IsStringType()) {
-                // A checked operand type can restrict a local after an actual
-                // comparison. It cannot certify the outcome of that comparison
-                // for reachability or lowering.
-                step.atom = NewAtom();
-                compared_.push_back({variable, nullptr, strict, *step.atom, tested});
-            }
+        if (!step.atom && use_ == Use::REFINEMENT && IsComparisonType(marker->TsType())) {
+            // A match constrains the local even if the other operand is
+            // computed. Different evaluations of that operand may produce
+            // different values, so never reuse this atom for another test.
+            step.atom = NewAtom();
+            compared_.push_back({variable, nullptr, strict, *step.atom, const_cast<Type *>(marker->TsType())});
         }
         if (negate && step.atom.has_value()) {
             step.atom = diagram_.Not(*step.atom);

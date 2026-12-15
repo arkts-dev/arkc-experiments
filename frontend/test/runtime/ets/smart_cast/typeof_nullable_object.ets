@@ -15,7 +15,8 @@
 
 function inspect(x: Any): int {
     if (typeof x === "object") {
-        if (x === null) { return 1; }
+        const obj: Object | null = x;
+        if (obj === null) { return 1; }
         return 2;
     }
     if (typeof x === "function") { return 3; }

@@ -1764,9 +1764,7 @@
 
 # Logical expressions return only the operand values selected by short-circuit evaluation.
 07.expressions/22.binary_expressions/extended_conditional_runtime_type_func_example.ets
-07.expressions/22.binary_expressions/extended_conditional_runtime_type_string.ets
 07.expressions/22.binary_expressions/extended_conditional_runtime_type_tuple_example.ets
-07.expressions/22.binary_expressions/extended_conditional_runtime_type_union_example.ets
 
 # The helper promises Object, but awaiting an Object can produce null or undefined.
 09.classes/06.field_declarations/05.fields_with_late_initialization/fields_with_late_initialization_rte_163.ets

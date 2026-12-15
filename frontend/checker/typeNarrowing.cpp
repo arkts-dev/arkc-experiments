@@ -342,6 +342,10 @@ Type *NarrowByTypeof(Checker *checker, Type *source, util::StringView tag, bool 
     // "object" includes null and excludes functions. No class test has
     // this meaning. In particular, an array subclass can be callable.
     if (tag.Is("object")) {
+        if (matched) {
+            auto *objects = CreateUnionType(checker, {checker->GlobalObjectType(), checker->GlobalNullType()});
+            source = NarrowToTypeBound(checker, source, objects);
+        }
         return NarrowValues(checker, source, [&](Type *part) {
             if (IsScalar(part) || part->IsUndefinedType() ||
                 checker->Relation()->IsSubtypeOf(part, checker->GlobalBuiltinFunctionType())) {
@@ -354,12 +358,9 @@ Type *NarrowByTypeof(Checker *checker, Type *source, util::StringView tag, bool 
         });
     }
     auto *bound = TypeofBound(checker, tag);
-    if (matched) {
-        return NarrowToTypeBound(checker, checker->MaybeBoxType(source), bound);
-    }
-    return NarrowValues(checker, source, [&](Type *part) {
-        return checker->Relation()->IsSubtypeOf(checker->MaybeBoxType(part), bound) ? checker->GlobalNeverType() : part;
-    });
+    source = checker->MaybeBoxType(source);
+    return matched ? NarrowToTypeBound(checker, source, bound)
+                   : checker->GetNormalizedType(CreateDifferenceType(checker, source, bound));
 }
 
 static bool IsNumber(Checker *checker, Type *type)

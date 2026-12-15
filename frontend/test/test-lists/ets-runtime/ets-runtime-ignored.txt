@@ -122,10 +122,6 @@ smart_cast/null_singleton.ets
 numeric_array_search.ets
 numeric_collection_keys.ets
 
-# Saved comparisons with scalar operands.
-smart_cast/char_equality_guard.ets
-smart_cast/scalar_equality_guard.ets
-
 # Library updates can change membership tests in compiled clients.
 smart_cast/library_update/added_base.ets
 smart_cast/library_update/added_interface.ets

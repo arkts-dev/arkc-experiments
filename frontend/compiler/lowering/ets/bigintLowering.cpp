@@ -21,36 +21,12 @@
 #include "ir/expression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/literals/bigIntLiteral.h"
-#include "ir/expressions/literals/numberLiteral.h"
 
 namespace ark::es2panda::compiler {
 
 std::string_view BigIntLowering::Name() const
 {
     return "BigIntLowering";
-}
-
-// Helper function to check if a type is numeric (including boxed types)
-static bool IsNumericType(public_lib::Context *ctx, checker::Type *type)
-{
-    if (type == nullptr) {
-        return false;
-    }
-    auto checker = ctx->GetChecker();
-    return checker->CheckIfNumeric(type);
-}
-
-static bool IsFloatingPoint(ir::Expression *expr, public_lib::Context *ctx)
-{
-    if (expr->IsNumberLiteral()) {
-        auto number = expr->AsNumberLiteral()->Number();
-        return number.IsFloat() || number.IsDouble();
-    }
-    if (expr->TsType() != nullptr) {
-        auto checker = ctx->GetChecker();
-        return checker->CheckIfFloatingPoint(expr->TsType());
-    }
-    return false;
 }
 
 static ir::Expression *CreateBigInt(public_lib::Context *ctx, ir::BigIntLiteral *literal)
@@ -73,102 +49,38 @@ static ir::Expression *CreateBigInt(public_lib::Context *ctx, ir::BigIntLiteral 
     return loweringResult;
 }
 
-static ir::Expression *CovertBigIntToNumber(public_lib::Context *ctx, ir::Expression *expr)
+static void LowerBigIntOrdering(public_lib::Context *ctx, ir::BinaryExpression *expr)
 {
-    ES2PANDA_ASSERT(expr->TsType()->IsBigIntType());
-    auto checker = ctx->GetChecker();
-    auto parser = ctx->parser;
-    ir::Expression *loweringResult =
-        parser->CreateFormattedExpression("@@E1.doubleValue()", expr->Clone(ctx->Allocator(), nullptr))->AsExpression();
-    loweringResult->SetRange(expr->Range());
-    loweringResult->SetParent(expr->Parent());
-    ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
-    checker->Binder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
-    checker->Analyzer().CheckNode(loweringResult);
-    return loweringResult;
-}
-
-static ir::Expression *CreateBigIntFromNumericExpression(public_lib::Context *ctx, ir::Expression *expr)
-{
-    auto parser = ctx->parser;
-    auto checker = ctx->GetChecker();
-    // Clone the expression first to avoid circular references
-    auto *argumentExpr = expr->Clone(ctx->allocator, nullptr)->AsExpression();
-    ir::Expression *loweringResult = parser->CreateFormattedExpression("new BigInt(@@E1)", argumentExpr);
-    // Copy source range information from the original expression
-    loweringResult->SetRange(expr->Range());
-    loweringResult->SetParent(expr->Parent());
-    ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
-    checker->Binder()->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
-    checker->Analyzer().CheckNode(loweringResult);
-    return loweringResult;
-}
-
-static bool IsRelationOp(lexer::TokenType opType)
-{
-    return opType == lexer::TokenType::PUNCTUATOR_EQUAL || opType == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
-           opType == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
-           opType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL ||
-           opType == lexer::TokenType::PUNCTUATOR_LESS_THAN || opType == lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL ||
-           opType == lexer::TokenType::PUNCTUATOR_GREATER_THAN ||
-           opType == lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL;
-}
-
-static bool IsEqualityOp(lexer::TokenType opType)
-{
-    return (opType == lexer::TokenType::PUNCTUATOR_EQUAL) || (opType == lexer::TokenType::PUNCTUATOR_NOT_EQUAL) ||
-           (opType == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL) ||
-           (opType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL);
-}
-
-static bool ConvertToSuitableCompareExpression(public_lib::Context *ctx, ir::BinaryExpression *expr)
-{
-    // Don't apply BigInt conversion to logical operators or instanceof - they should preserve original types
-    auto op = expr->OperatorType();
-    if (op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND || op == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
-        op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND_EQUAL || op == lexer::TokenType::PUNCTUATOR_LOGICAL_OR_EQUAL ||
-        op == lexer::TokenType::KEYW_INSTANCEOF) {
-        return false;
+    if (expr->OperationType() == nullptr || !expr->OperationType()->IsBigIntType()) {
+        return;
     }
-
     auto *left = expr->Left();
     auto *right = expr->Right();
-    bool leftIsBigInt = (left->TsType() != nullptr && left->TsType()->IsBigIntType()) || left->IsBigIntLiteral();
-    bool rightIsBigInt = (right->TsType() != nullptr && right->TsType()->IsBigIntType()) || right->IsBigIntLiteral();
-    // Convert when one operand is BigInt and the other is numeric (including literals and expressions)
-    if (leftIsBigInt && !rightIsBigInt && IsNumericType(ctx, right->TsType())) {
-        // If the right operand is a floating point, convert the left operand to a floating point to avoid loss of
-        // precision
-        if (IsEqualityOp(expr->OperatorType())) {
-            return false;
-        }
-        if (IsFloatingPoint(right, ctx) && IsRelationOp(op)) {
-            ir::Expression *newLeft = CovertBigIntToNumber(ctx, left);
-            expr->SetLeft(newLeft);
-            return true;
-        }
-        ir::Expression *newRight = CreateBigIntFromNumericExpression(ctx, right);
-        expr->SetRight(newRight);
-        return true;
+    bool const leftBig = left->TsType()->IsBigIntType();
+    if (leftBig == right->TsType()->IsBigIntType()) {
+        return;
     }
-
-    if (rightIsBigInt && !leftIsBigInt && IsNumericType(ctx, left->TsType())) {
-        // If the left operand is a floating point, convert the right operand to a floating point to avoid loss of
-        // precision
-        if (IsEqualityOp(expr->OperatorType())) {
-            return false;
-        }
-        if (IsFloatingPoint(left, ctx) && IsRelationOp(op)) {
-            ir::Expression *newRight = CovertBigIntToNumber(ctx, right);
-            expr->SetRight(newRight);
-            return true;
-        }
-        ir::Expression *newLeft = CreateBigIntFromNumericExpression(ctx, left);
-        expr->SetLeft(newLeft);
-        return true;
+    auto *bigint = leftBig ? left : right;
+    auto *number = leftBig ? right : left;
+    auto *checker = ctx->GetChecker();
+    bool const floating = checker->CheckIfFloatingPoint(number->TsType());
+    // LEGACY: mixed bigint ordering rounds the bigint for comparison
+    // with a float. For example, 9007199254740993n can compare <= 2^53.
+    // The exact fixed-width comparison rule does not cover bigint.
+    auto *operand = floating ? bigint : number;
+    auto *converted = ctx->parser->CreateFormattedExpression(floating ? "@@E1.doubleValue()" : "new BigInt(@@E1)",
+                                                            operand->Clone(ctx->Allocator(), nullptr)->AsExpression());
+    converted->SetRange(operand->Range());
+    converted->SetParent(expr);
+    ScopesInitPhase::RunExternalNode(converted, checker->Binder());
+    checker->Binder()->ResolveReferencesForScope(converted, NearestScope(converted));
+    if (operand == left) {
+        expr->SetLeft(converted);
+    } else {
+        expr->SetRight(converted);
     }
-
-    return false;
+    expr->SetTsType(nullptr);
+    checker->Analyzer().CheckNode(expr);
 }
 
 bool BigIntLowering::PerformForProgram(parser::Program *const program)
@@ -180,14 +92,8 @@ bool BigIntLowering::PerformForProgram(parser::Program *const program)
                 return CreateBigInt(ctx, ast->AsBigIntLiteral());
             }
 
-            if (ast->IsBinaryExpression()) {
-                auto expr = ast->AsBinaryExpression();
-                bool doCheck = ConvertToSuitableCompareExpression(ctx, expr);
-                if (doCheck) {
-                    // Clear the type to force recalculation of the correct result type
-                    expr->SetTsType(nullptr);
-                    ctx->GetChecker()->Analyzer().CheckNode(expr);
-                }
+            if (ast->IsBinaryExpression() && ast->AsBinaryExpression()->IsOrderedComparison()) {
+                LowerBigIntOrdering(ctx, ast->AsBinaryExpression());
             }
 
             return ast;
