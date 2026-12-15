@@ -18,6 +18,11 @@ class Parent { score(): int { return 1; } }
 class Child extends Parent {
     override score(): int { return 2; }
     parentScore(): () => int { return super.score; }
+    otherSite(): () => int { return super.score; }
+}
+
+class Inherited extends Parent {
+    parentScore(): () => int { return super.score; }
 }
 
 function main(): void {
@@ -28,6 +33,9 @@ function main(): void {
     arktest.assertEQ(first(), 1);
     arktest.assertEQ(second(), 1);
     arktest.assertTrue(first === second);
+    arktest.assertTrue(first === child.otherSite());
+    const inherited = new Inherited();
+    arktest.assertTrue(inherited.parentScore() === inherited.score);
     arktest.assertFalse(first === other);
     arktest.assertFalse(first === child.score);
 }

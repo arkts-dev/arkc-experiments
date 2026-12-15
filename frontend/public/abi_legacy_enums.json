@@ -1684,5 +1684,35 @@
         21
       ]
     ]
+  },
+  "ClassDefinitionModifiers": {
+    "kind": "flags",
+    "namespace": "ir",
+    "flags": [
+      "NONE",
+      "DECLARATION",
+      "ID_REQUIRED",
+      "GLOBAL",
+      "HAS_SUPER",
+      "SET_CTOR_ID",
+      "EXTERN",
+      "ANONYMOUS",
+      "GLOBAL_INITIALIZED",
+      "CLASS_DECL",
+      "INNER",
+      "FROM_EXTERNAL",
+      "LOCAL",
+      "CLASSDEFINITION_CHECKED",
+      "NAMESPACE_TRANSFORMED",
+      "STRING_ENUM_TRANSFORMED",
+      "NUMERIC_ENUM_TRANSFORMED",
+      "FROM_STRUCT",
+      "FUNCTIONAL_REFERENCE",
+      "INIT_IN_CCTOR"
+    ],
+    "flag_unions": [
+      {"name": "DECLARATION_ID_REQUIRED", "flags": ["DECLARATION", "ID_REQUIRED"]},
+      {"name": "MODULE", "flags": ["NAMESPACE_TRANSFORMED", "GLOBAL"]}
+    ]
   }
 }

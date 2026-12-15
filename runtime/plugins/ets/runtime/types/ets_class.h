@@ -567,6 +567,11 @@ public:
         return (GetFlags() & IS_FUNCTION_REFERENCE) != 0;
     }
 
+    [[nodiscard]] bool IsDirectMethodReference() const
+    {
+        return (GetFlags() & IS_DIRECT_METHOD_REFERENCE) != 0;
+    }
+
     [[nodiscard]] bool IsEtsEnum() const
     {
         return (GetFlags() & IS_ETS_ENUM) != 0;
@@ -717,6 +722,7 @@ public:
     // To get information about boxed type.
     constexpr static uint32_t BOXED_TYPE_FIELD_START = 27;
     constexpr static uint32_t BOXED_TYPE_FIELD_SIZE = 3;
+    constexpr static uint32_t IS_DIRECT_METHOD_REFERENCE = 1U << 30U;
 
 private:
     using BoxedTypeField = BitField<uint32_t, BOXED_TYPE_FIELD_START, BOXED_TYPE_FIELD_SIZE>;

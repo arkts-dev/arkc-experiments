@@ -57,8 +57,7 @@ enum class ClassDefinitionModifiers : uint32_t {
     STRING_ENUM_TRANSFORMED = 1U << 14U,
     NUMERIC_ENUM_TRANSFORMED = 1U << 15U,
     FROM_STRUCT = 1U << 16U,
-    FUNCTIONAL_REFERENCE = 1U << 17U,
-    // Bit 18 is retired.
+    // Bits 17 and 18 are retired.
     INIT_IN_CCTOR = 1U << 19U,
     DECLARATION_ID_REQUIRED = DECLARATION | ID_REQUIRED,
     MODULE = NAMESPACE_TRANSFORMED | GLOBAL
@@ -70,6 +69,11 @@ template <>
 struct enumbitops::IsAllowedType<ark::es2panda::ir::ClassDefinitionModifiers> final : std::true_type {};
 
 namespace ark::es2panda::ir {
+
+struct MethodReference {
+    EPtr<MethodDefinition> method {};
+    bool isSuper {false};
+};
 
 class ClassDefinition final : public AnnotationAllowed<TypedAstNode> {
 public:
@@ -359,14 +363,14 @@ public:
         return AsMutable<ClassDefinition>()->localIndex_;
     }
 
-    [[nodiscard]] MethodDefinition *FunctionalReferenceReferencedMethod() const noexcept
+    [[nodiscard]] MethodReference const &ReferencedMethod() const noexcept
     {
-        return functionalReferenceReferencedMethod_;
+        return reference_;
     }
 
-    void SetFunctionalReferenceReferencedMethod(MethodDefinition *functionalReferenceReferencedMethod)
+    void SetReferencedMethod(MethodReference reference)
     {
-        functionalReferenceReferencedMethod_ = functionalReferenceReferencedMethod;
+        reference_ = reference;
     }
 
     [[nodiscard]] const std::string &LocalPrefix() const noexcept
@@ -544,7 +548,7 @@ private:
     static std::atomic<int> classCounter_;
     int localIndex_ {};
     std::string localPrefix_ {};
-    EPtr<MethodDefinition> functionalReferenceReferencedMethod_ {};
+    MethodReference reference_;
     ArenaVector<const ir::ClassDeclaration *> exportedClasses_;
 };
 }  // namespace ark::es2panda::ir

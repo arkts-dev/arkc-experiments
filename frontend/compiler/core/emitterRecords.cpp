@@ -798,7 +798,7 @@ void Emitter::GenInterfaceRecord(detail::EmitterDependencies *dependencies, cons
 std::vector<pandasm::AnnotationData> Emitter::GenAnnotations(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef)
 {
     std::vector<pandasm::AnnotationData> annotations;
-    if ((classDef->Modifiers() & ir::ClassDefinitionModifiers::FUNCTIONAL_REFERENCE) != 0U) {
+    if (classDef->ReferencedMethod().method != nullptr) {
         annotations.emplace_back(GenAnnotationFunctionalReference(dependencies, classDef));
     }
     return annotations;
@@ -1154,19 +1154,19 @@ pandasm::AnnotationData Emitter::GenAnnotationFunctionalReference(detail::Emitte
 {
     AddDependence(dependencies, std::string(Signatures::ARKRUNTIME_ANNOTATION_FUNCTIONAL_REFERENCE));
     pandasm::AnnotationData functionalReference(Signatures::ARKRUNTIME_ANNOTATION_FUNCTIONAL_REFERENCE);
-    bool isStatic = classDef->FunctionalReferenceReferencedMethod()->HasAnyModifier(ir::ModifierFlags::STATIC);
-    ES2PANDA_ASSERT(const_cast<ir::ClassDefinition *>(classDef) != nullptr);
-    pandasm::AnnotationElement value(
+    auto const &reference = classDef->ReferencedMethod();
+    ir::MethodDefinition *method = reference.method;
+    auto name = ToAssemblerSignature(method->Function());
+    AddDependence(dependencies, name);
+    functionalReference.AddElement(pandasm::AnnotationElement(
         Signatures::ANNOTATION_KEY_VALUE,
-        std::make_unique<pandasm::ScalarValue>(
-            pandasm::ScalarValue::Create<pandasm::Value::Type::METHOD>(const_cast<ir::ClassDefinition *>(classDef)
-                                                                           ->FunctionalReferenceReferencedMethod()
-                                                                           ->Function()
-                                                                           ->Scope()
-                                                                           ->InternalName()
-                                                                           .Mutf8(),
-                                                                       isStatic)));
-    functionalReference.AddElement(std::move(value));
+        std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::METHOD>(
+            name, method->HasAnyModifier(ir::ModifierFlags::STATIC)))));
+    if (reference.isSuper) {
+        functionalReference.AddElement(pandasm::AnnotationElement(
+            "direct",
+            std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::U1>(true))));
+    }
     return functionalReference;
 }
 

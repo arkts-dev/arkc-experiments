@@ -840,10 +840,8 @@ ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags, 
             flags |= ObjectFlags::INNER;
         if (definition->IsModule())
             flags |= ObjectFlags::GLOBAL;
-    }
-    if (declNode->IsClassDefinition() &&
-        declNode->AsClassDefinition()->FunctionalReferenceReferencedMethod() != nullptr) {
-        flags |= ObjectFlags::FUNCTIONAL_REFERENCE;
+        if (definition->ReferencedMethod().method != nullptr)
+            flags |= ObjectFlags::FUNCTIONAL_REFERENCE;
     }
 
     auto const [name, internalName] = GetObjectTypeDeclNames(declNode);

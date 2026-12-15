@@ -101,7 +101,7 @@ struct LambdaInfo final {
     util::StringView name = "";
     ArenaSet<varbinder::Variable *> *capturedVars = nullptr;
     ir::Expression *callReceiver = nullptr;
-    bool isFunctionReference = false;
+    ir::MethodReference reference;
     checker::ObjectType *objType = nullptr;
     ir::TSTypeParameterInstantiation *funcRefTypeParams = nullptr;
     bool isFunctionAsync = false;
@@ -1476,17 +1476,6 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
     return classDeclaration;
 }
 
-static void SetModifiersForFunctionReference(ir::ClassDefinition *classDefinition, ir::MethodDefinition *callee,
-                                             LambdaInfo const *info)
-{
-    if (info->isFunctionReference) {
-        ES2PANDA_ASSERT(callee->Function());
-        classDefinition->SetFunctionalReferenceReferencedMethod(callee);
-        classDefinition->SetModifiers(classDefinition->Modifiers() |
-                                      ir::ClassDefinitionModifiers::FUNCTIONAL_REFERENCE);
-    }
-}
-
 static void GenerateRestInvokeForOptionalParams(public_lib::Context *ctx, LambdaInfo const *info,
                                                 LambdaClassInvokeInfo &lciInfo)
 {
@@ -1584,7 +1573,7 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
         ctx, info, newTypeParams, signature->MinArgCount() != signature->ArgCount() ? fnInterface : nullptr,
         lambdaProviderClass);
     auto classDefinition = classDeclaration->Definition();
-    SetModifiersForFunctionReference(classDefinition, callee, info);
+    classDefinition->SetReferencedMethod(info->reference);
 
     CreateLambdaClassFields(ctx, classDefinition, info, &substitution);
     CreateLambdaClassConstructor(ctx, classDefinition, info, &substitution);
@@ -1661,7 +1650,8 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
     return newExpr;
 }
 
-static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda)
+static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda,
+                                  ir::MethodDefinition *superMethod = nullptr)
 {
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker();
@@ -1687,7 +1677,11 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     } else if (info.calleeInterface != nullptr) {
         info.callReceiver = allocator->New<ir::ThisExpression>();
     }
-    info.isFunctionReference = false;
+    if (superMethod != nullptr) {
+        // The wrapper implements the call. Equality refers to the original
+        // nonvirtual method, even at two different reference sites.
+        info.reference = {superMethod, true};
+    }
     info.isFunctionAsync = lambda->Function()->IsAsyncFunc();
 
     auto *callee = CreateCallee(ctx, lambda, &info);
@@ -1815,7 +1809,7 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
     info.name = CreateCalleeName(ctx);
     info.isFunctionAsync = method->HasAnyModifier(ir::ModifierFlags::ASYNC);
     info.capturedVars = allocator->New<ArenaSet<varbinder::Variable *>>(allocator->Adapter());
-    info.isFunctionReference = true;
+    info.reference = {method, false};
 
     if (method->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         info.callReceiver = nullptr;
@@ -1860,7 +1854,7 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
         // an arbitrary receiver expression their historical evaluation timing
         // still needs a capture computer; ordinary source forbids those values.
         auto *lam = CreateMethodReferenceWrapper(ctx, funcRef);
-        return lam == nullptr ? funcRef : ConvertLambda(ctx, lam);
+        return lam == nullptr ? funcRef : ConvertLambda(ctx, lam, isSuper ? method : nullptr);
     }
 
     const LambdaInfo info = GenerateLambdaInfoForFunctionReference(ctx, funcRef, method);

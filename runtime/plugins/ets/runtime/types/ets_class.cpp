@@ -496,6 +496,9 @@ void EtsClass::Initialize(EtsClass *superClass, uint16_t accessFlags, bool isPri
                            annotationName)) {
                 flags |= (IS_FUNCTION_REFERENCE | IS_VALUE_TYPED);
                 FunctionalReferenceAnnotationCallBack(this, pfile, &ada, errorHandler);
+                if (ada.GetCount() > 1 && ada.GetElement(1).GetScalarValue().Get<uint8_t>() != 0) {
+                    flags |= IS_DIRECT_METHOD_REFERENCE;
+                }
             }
         });
     }

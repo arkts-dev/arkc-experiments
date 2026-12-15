@@ -107,19 +107,13 @@ namespace_tests/namespace_import_type_test/namespace_import.ets
 default_parameter_scope.ets
 awaited_tests/inferred_async_generic_payload.ets
 
-# Closure storage, enum enumeration and bound superclass methods.
+# Closure storage and enum enumeration.
 captured_for_counter_writes.ets
 enum_values_own_array.ets
-super_method_reference_equality.ets
 
 # Array.map publishes unfilled slots and Promise.finally skips custom thenables.
 finally_awaits_promise_like.ets
 map_shortened_source.ets
-
-# Bound method equality on enum receivers.
-enum_bound_dispatch.ets
-enum_bound_method.ets
-enum_method_receiver.ets
 
 # Equality and typeof guards on widened enum values.
 smart_cast/enum_string_guard.ets

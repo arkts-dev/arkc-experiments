@@ -1562,9 +1562,11 @@ const second = c.f;
 `first` and `second` compare equal. The same rule applies to methods
 bound to enum receivers. Collection lookup is a separate question (Q77).
 
-**Implementation.** Ordinary bound references can compare equal but hash
-into different buckets. The VM excludes enum receivers from the comparison
-of separately created references.
+**Implementation.** A virtual reference resolves the method on its receiver.
+A `super` reference selects the base implementation directly. References
+from different expressions can compare equal when they select the same
+method and their receivers compare equal. Distinct enum members remain
+distinct receivers even when their payloads coincide.
 
 ## 77. Which equality relation governs collection lookup?
 
