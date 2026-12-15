@@ -16,8 +16,13 @@
 enum Word { A = "a" }
 function literal(value: Any): string | undefined {
     const same = value === "a";
-    if (same) { return /* @@ value */value; }
+    if (same) { return value; }
     return undefined;
 }
 
-/* @@? 19:38 Error Semantic error ESE0091: Type 'Any' is not compatible with the enclosing method's return type 'String|undefined' */
+function miss(value: Word | string): string {
+    if (value === "a") { return value; }
+    return /* @@ miss */value;
+}
+
+/* @@@ miss Error Semantic error ESE0091: Type 'Word|String' is not compatible with the enclosing method's return type 'String' */

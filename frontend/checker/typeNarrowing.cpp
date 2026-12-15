@@ -33,8 +33,11 @@
 
 namespace ark::es2panda::checker {
 
-bool HasOrdinaryClassInstances(Checker *checker, Type const *type)
+static bool HasIdentityEquality(Checker *checker, Type const *type)
 {
+    if (type->IsArrayType() || type->IsTupleType()) {
+        return true;
+    }
     if (!type->IsObjectType()) {
         return false;
     }
@@ -279,122 +282,122 @@ Type *ExcludeInstanceof(Checker *checker, Type *source, Type *target)
                ? CreateDifferenceType(checker, source, target) : nullptr;
 }
 
-util::StringView PrimitiveTypeofTag(TypeFlag unboxedFlag)
+// The same tags are emitted for primitive operands and observed through
+// references. A successful tag test identifies the boxed source type.
+struct PrimitiveTag {
+    TypeFlag flag;
+    char const *name;
+    Type *(Checker::*type)() const;
+};
+
+static constexpr PrimitiveTag PRIMITIVE_TAGS[] = {
+    {TypeFlag::BOOLEAN, "boolean", &Checker::GlobalBooleanBuiltinType},
+    {TypeFlag::BYTE, "byte", &Checker::GlobalByteBuiltinType},
+    {TypeFlag::CHAR, "char", &Checker::GlobalCharBuiltinType},
+    {TypeFlag::SHORT, "short", &Checker::GlobalShortBuiltinType},
+    {TypeFlag::INT, "int", &Checker::GlobalIntBuiltinType},
+    {TypeFlag::LONG, "long", &Checker::GlobalLongBuiltinType},
+    {TypeFlag::FLOAT, "float", &Checker::GlobalFloatBuiltinType},
+    {TypeFlag::DOUBLE, "number", &Checker::GlobalDoubleBuiltinType},
+    {TypeFlag::VOID, "undefined", &Checker::GlobalUndefinedType},
+};
+
+util::StringView PrimitiveTypeofTag(TypeFlag flag)
 {
-    switch (unboxedFlag) {
-        case TypeFlag::BOOLEAN:
-            return "boolean";
-        case TypeFlag::BYTE:
-            return "byte";
-        case TypeFlag::CHAR:
-            return "char";
-        case TypeFlag::SHORT:
-            return "short";
-        case TypeFlag::INT:
-            return "int";
-        case TypeFlag::LONG:
-            return "long";
-        case TypeFlag::FLOAT:
-            return "float";
-        case TypeFlag::DOUBLE:
-            return "number";
-        case TypeFlag::VOID:
-            return "undefined";
-        default:
-            ES2PANDA_UNREACHABLE();
+    for (auto const &tag : PRIMITIVE_TAGS) {
+        if (tag.flag == flag) {
+            return tag.name;
+        }
     }
+    ES2PANDA_UNREACHABLE();
 }
 
-static std::optional<bool> HasTypeofTag(Checker *checker, Type *type, util::StringView tag)
+static Type *TypeofBound(Checker *checker, util::StringView name)
 {
-    if (auto *primitive = checker->MaybeUnboxType(type); primitive->IsPrimitiveType()) {
-        return tag == PrimitiveTypeofTag(Checker::TypeKind(primitive));
-    }
-    if (type->IsUndefinedType()) {
-        return tag.Is("undefined");
-    }
-    if (type->IsArrayType() || type->IsNullType() || type->IsEnumType()) {
-        return tag.Is("object");
-    }
-    if (type->IsStringType()) {
-        return tag.Is("string");
-    }
-    if (type->IsBigIntType()) {
-        return tag.Is("bigint");
-    }
-    auto *function = checker->GlobalBuiltinFunctionType();
-    auto *relation = checker->Relation();
-    if (type->IsArrowType() || (type->IsObjectType() && relation->IsSubtypeOf(type, function))) {
-        return tag.Is("function");
-    }
-    if (type->IsResizableArrayType() || type->IsTupleType() || HasOrdinaryClassInstances(checker, type)) {
-        // An open class can have a subclass that also implements Function.
-        if (relation->IsIntersectionSubtypeOf(type, function, checker->GlobalNeverType())) {
-            return tag.Is("object");
-        }
-        if (!tag.Is("object") && !tag.Is("function")) {
-            return false;
+    for (auto const &tag : PRIMITIVE_TAGS) {
+        if (name == tag.name) {
+            return (checker->*tag.type)();
         }
     }
-    return std::nullopt;
+    if (name.Is("string")) {
+        return checker->GlobalBuiltinStringType();
+    }
+    if (name.Is("bigint")) {
+        return checker->GlobalBigIntType();
+    }
+    if (name.Is("function")) {
+        return checker->GlobalBuiltinFunctionType();
+    }
+    return checker->GlobalNeverType();
+}
+
+static bool IsScalar(Type const *type)
+{
+    return type->IsPrimitiveType() ||
+           (type->IsObjectType() && type->AsObjectType()->HasObjectFlag(ObjectFlags::VALUE_TYPED));
 }
 
 Type *NarrowByTypeof(Checker *checker, Type *source, util::StringView tag, bool matched)
 {
+    // "object" includes null and excludes functions. No class test has
+    // this meaning. In particular, an array subclass can be callable.
+    if (tag.Is("object")) {
+        return NarrowValues(checker, source, [&](Type *part) {
+            if (IsScalar(part) || part->IsUndefinedType() ||
+                checker->Relation()->IsSubtypeOf(part, checker->GlobalBuiltinFunctionType())) {
+                return matched ? checker->GlobalNeverType() : part;
+            }
+            if (part->IsNullType() || part->IsArrayType()) {
+                return matched ? part : checker->GlobalNeverType();
+            }
+            return part;
+        });
+    }
+    auto *bound = TypeofBound(checker, tag);
+    if (matched) {
+        return NarrowToTypeBound(checker, checker->MaybeBoxType(source), bound);
+    }
     return NarrowValues(checker, source, [&](Type *part) {
-        auto outcome = HasTypeofTag(checker, part, tag);
-        return outcome.has_value() && *outcome != matched ? checker->GlobalNeverType() : part;
+        return checker->Relation()->IsSubtypeOf(checker->MaybeBoxType(part), bound) ? checker->GlobalNeverType() : part;
     });
 }
 
-enum class EqualityKind { UNKNOWN, IDENTITY, CHAR, STRING, NUMBER, BOOLEAN, BIGINT };
-
-static EqualityKind GetEqualityKind(Checker *checker, Type *type)
+static bool IsNumber(Checker *checker, Type *type)
 {
-    if (type->IsStringType()) {
-        return EqualityKind::STRING;
-    }
-    if (type->IsBigIntType()) {
-        return EqualityKind::BIGINT;
-    }
-    auto *unboxed = checker->MaybeUnboxType(type);
-    if (unboxed->IsBooleanType()) {
-        return EqualityKind::BOOLEAN;
-    }
-    if (unboxed->HasTypeFlag(TypeFlag::NUMERIC)) {
-        return EqualityKind::NUMBER;
-    }
-    if (unboxed->IsCharType()) {
-        return EqualityKind::CHAR;
-    }
-    if (type->IsArrayType() || type->IsTupleType() || HasOrdinaryClassInstances(checker, type)) {
-        return EqualityKind::IDENTITY;
-    }
-    return EqualityKind::UNKNOWN;
+    return checker->MaybeUnboxType(type)->HasTypeFlag(TypeFlag::NUMERIC);
 }
 
 static Type *EqualAlternative(Checker *checker, Type *value, Type *marker, Type *tested, bool strict)
 {
-    auto *relation = checker->Relation();
-    if (marker->IsNullType() || marker->IsUndefinedType() || marker->IsVoidType()) {
-        return CreateIntersectionType(checker, {value, strict ? marker : checker->GlobalUnionUndefinedNull()});
+    if (!strict && (marker->IsNullType() || marker->IsUndefinedType())) {
+        return CreateIntersectionType(checker, {value, checker->GlobalUnionUndefinedNull()});
+    }
+    // Identity transfers all established memberships, including other
+    // conjuncts and the parameter itself, not just its upper bound.
+    if (HasIdentityEquality(checker, value) || HasIdentityEquality(checker, marker)) {
+        return NarrowToTypeBound(checker, value, tested);
+    }
+    // A numeric match does not establish a width. Retain every possible
+    // numeric alternative, including a parameter bounded by Numeric.
+    if (IsNumber(checker, marker)) {
+        if (IsNumber(checker, value)) {
+            return value;
+        }
+        if (IsScalar(value) || value->IsNullType() || value->IsUndefinedType() || value->IsArrowType()) {
+            return checker->GlobalNeverType();
+        }
+        return value;
+    }
+    // Strings, booleans, characters and bigints only match their own
+    // class. Bound method references compare the method and receiver.
+    if (IsScalar(marker) || marker->IsNullType() || marker->IsUndefinedType()) {
+        return NarrowToTypeBound(checker, value, marker);
     }
     if (value->IsNullType() || value->IsUndefinedType()) {
         auto *required = strict ? value : checker->GlobalUnionUndefinedNull();
-        return relation->IsIntersectionSubtypeOf(marker, required, checker->GlobalNeverType())
+        return checker->Relation()->IsIntersectionSubtypeOf(marker, required, checker->GlobalNeverType())
                    ? checker->GlobalNeverType() : value;
     }
-    auto first = GetEqualityKind(checker, value);
-    auto second = GetEqualityKind(checker, marker);
-    if (first == EqualityKind::IDENTITY || second == EqualityKind::IDENTITY || second == EqualityKind::CHAR) {
-        // Ordinary objects match by identity. A character can only match
-        // another character, even when its code unit equals a number.
-        return CreateIntersectionType(checker, {value, tested});
-    }
-    if (first != EqualityKind::UNKNOWN && second != EqualityKind::UNKNOWN && first != second) {
-        return checker->GlobalNeverType();
-    }
-    // Equal numbers can have different widths.
     return value;
 }
 
@@ -429,16 +432,8 @@ Type *NarrowBySelfInequality(Checker *checker, Type *source)
 {
     // Both reads denote the same value. A boxed Float or Double can still
     // compare unequal to itself through ets.refeq when it contains NaN.
-    return NarrowValues(checker, source, [&](Type *part) {
-        if (part->IsNullType() || part->IsUndefinedType()) {
-            return checker->GlobalNeverType();
-        }
-        auto kind = GetEqualityKind(checker, part);
-        if (kind == EqualityKind::UNKNOWN || checker->CheckIfFloatingPoint(part)) {
-            return part;
-        }
-        return checker->GlobalNeverType();
-    });
+    auto *floating = CreateUnionType(checker, {checker->GlobalFloatBuiltinType(), checker->GlobalDoubleBuiltinType()});
+    return NarrowToTypeBound(checker, source, floating);
 }
 
 Type *NarrowByTruthiness(Checker *checker, Type *source, bool truthy)
@@ -447,8 +442,7 @@ Type *NarrowByTruthiness(Checker *checker, Type *source, bool truthy)
         source = checker->GetNonNullishType(source);
     }
     return NarrowValues(checker, source, [&](Type *part) -> Type * {
-        if (!truthy && (part->IsArrayType() || part->IsResizableArrayType() || part->IsTupleType() ||
-                        part->IsArrowType() || HasOrdinaryClassInstances(checker, part))) {
+        if (!truthy && (part->IsArrowType() || HasIdentityEquality(checker, part))) {
             return checker->GlobalNeverType();
         }
         return part;

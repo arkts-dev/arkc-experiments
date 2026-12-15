@@ -42,7 +42,7 @@ checker/
 ├── semanticAnalyzerUnreachable.cpp      # [in scope] Unreachable code analysis
 ├── ets/                 # [in scope] ETS-specific submodules (see ets/ list below)
 ├── types/               # Type representation and relations (ETS types in scope only)
-│   ├── type.*, typeRelation.*, typeFlag.h, typeFacts.h, typeError.h, typeMapping.h
+│   ├── type.*, typeRelation.*, typeFlag.h, typeError.h, typeMapping.h
 │   ├── ets/             # [in scope] ETS types (primitive, object, union, tuple, function, etc.)
 │   ├── ts/              # Rarely modified
 │   └── globalTypesHolder.*, signature.*

@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_H
 
-#include "checker/types/typeFacts.h"
 #include "checker/types/typeMapping.h"
 #include "util/eheap.h"
 
@@ -154,8 +153,6 @@ public:
     }
 
     bool IsLambdaObject(Checker *checker) const;
-
-    virtual TypeFacts GetTypeFacts() const;
 
     virtual void Iterate([[maybe_unused]] const TypeTraverser &func) const {};
 

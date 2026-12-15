@@ -166,7 +166,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/expressions/unaryExpression.h
     ${ES2PANDA_ROOT}/ir/ts/tsThisType.h
     ${ES2PANDA_ROOT}/checker/types/ets/typeParameter.h
-    ${ES2PANDA_ROOT}/checker/types/typeFacts.h
     ${ES2PANDA_ROOT}/checker/types/globalTypesHolder.h
     ${ES2PANDA_ROOT}/ir/ets/classLiteral.h
     ${ES2PANDA_ROOT}/ir/ets/destructuring.h
@@ -328,7 +327,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/nullishTypes.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/type.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsNonNullExpression.yaml
-    ${LIBGEN_DIR}/gen/headers/checker/types/typeFacts.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/tupleType.yaml
     ${LIBGEN_DIR}/gen/headers/pathsToHeaders.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/forOfStatement.yaml

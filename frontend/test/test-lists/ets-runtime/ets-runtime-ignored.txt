@@ -115,11 +115,6 @@ enum_values_own_array.ets
 finally_awaits_promise_like.ets
 map_shortened_source.ets
 
-# Equality and typeof guards on widened enum values.
-smart_cast/enum_string_guard.ets
-smart_cast/enum_string_tag.ets
-smart_cast/enum_intersection.ets
-
 # Narrowing can discard the null singleton.
 smart_cast/null_singleton.ets
 
@@ -127,23 +122,10 @@ smart_cast/null_singleton.ets
 numeric_array_search.ets
 numeric_collection_keys.ets
 
-# Character equality through saved guards.
+# Saved comparisons with scalar operands.
 smart_cast/char_equality_guard.ets
+smart_cast/scalar_equality_guard.ets
 
 # Library updates can change membership tests in compiled clients.
 smart_cast/library_update/added_base.ets
 smart_cast/library_update/added_interface.ets
-
-# Narrowing from equality and typeof disagrees with the runtime observations.
-smart_cast/numeric_equality_families.ets
-smart_cast/saved_string_equality.ets
-smart_cast/scalar_equality_guard.ets
-smart_cast/self_inequality_nan.ets
-smart_cast/typeof_callable.ets
-smart_cast/typeof_callable_collections.ets
-smart_cast/typeof_guard_edges.ets
-smart_cast/typeof_nullable_object.ets
-smart_cast/typeof_numeric_bound.ets
-smart_cast/typeof_numeric_widths.ets
-smart_cast/typeof_saved_copy.ets
-smart_cast/typeof_scalar_tags.ets

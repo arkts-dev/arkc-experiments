@@ -1531,8 +1531,11 @@ compile. Equality to `true` also establishes `boolean`. Equality to
 Each branch must retain all original values that can reach it, including
 values admitted by compatible changes to a library hierarchy (Q78).
 
-**Implementation.** The checker often only eliminates existing union
-constituents. It retains `Any` in the example.
+**Implementation.** The checker intersects the incoming type with the type
+guaranteed by a tag or scalar comparison. Equality between numbers retains
+every possible width. A stable value unequal to itself is a Float or Double
+containing NaN. A successful function tag establishes membership in
+`Function` without supplying an invocation signature.
 
 ## 75. May source code name the VM class Null?
 

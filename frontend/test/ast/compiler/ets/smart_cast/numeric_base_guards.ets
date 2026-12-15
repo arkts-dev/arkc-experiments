@@ -30,4 +30,4 @@ function bySelfComparison(x: Floating | float): float {
 
 /* @@@ zero Error Semantic error ESE0091: Type 'Integral|undefined' is not compatible with the enclosing method's return type 'undefined' */
 /* @@@ equal Error Semantic error ESE0091: Type 'Integral|Double' is not compatible with the enclosing method's return type 'Double' */
-/* @@@ nan Error Semantic error ESE0091: Type 'Floating|Float' is not compatible with the enclosing method's return type 'Float' */
+/* @@@ nan Error Semantic error ESE0091: Type 'Float|Double' is not compatible with the enclosing method's return type 'Float' */

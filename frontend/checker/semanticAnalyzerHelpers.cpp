@@ -23,6 +23,7 @@
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
+#include "checker/typeNarrowing.h"
 #include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
 #include "checker/types/ets/methodType.h"
@@ -889,7 +890,7 @@ static std::optional<bool> TryResolveTypeKnownTruthiness(Checker *checker, const
 {
     ES2PANDA_ASSERT(test != nullptr);
 
-    auto const *const testType = test->TsType();
+    auto *testType = const_cast<Type *>(test->TsType());
     if (testType == nullptr) {
         return std::nullopt;
     }
@@ -907,8 +908,7 @@ static std::optional<bool> TryResolveTypeKnownTruthiness(Checker *checker, const
         return std::nullopt;
     }
 
-    if (checker->Relation()->IsDisjointFromNullish(testType) &&
-        checker->Relation()->HasOnlyTruthyNonNullishValues(testType)) {
+    if (NarrowByTruthiness(checker, testType, false)->IsNeverType()) {
         return true;
     }
 

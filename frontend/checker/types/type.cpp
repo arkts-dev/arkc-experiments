@@ -68,11 +68,6 @@ bool Type::IsLambdaObject(Checker *checker) const
     return false;
 }
 
-TypeFacts Type::GetTypeFacts() const
-{
-    return TypeFacts::NONE;
-}
-
 Type *Type::AsSuper([[maybe_unused]] Checker *checker, [[maybe_unused]] varbinder::Variable *sourceVar)
 {
     return nullptr;

@@ -23,7 +23,6 @@ namespace ark::es2panda::checker {
 class Checker;
 class Type;
 
-bool HasOrdinaryClassInstances(Checker *checker, Type const *type);
 bool HasFiniteSwitchDomain(Checker *checker, Type *type);
 Type *NarrowToTypeBound(Checker *checker, Type *source, Type *bound);
 Type *NarrowByCast(Checker *checker, Type *source, Type *target, Type *checkedTarget = nullptr);

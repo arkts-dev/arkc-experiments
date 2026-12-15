@@ -16,7 +16,6 @@
 #include "checker/checker.h"
 #include "checker/decisionDiagram.h"
 #include "checker/queryCacheScope.h"
-#include "checker/typeNarrowing.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/intersectionType.h"
@@ -254,12 +253,6 @@ public:
         return candidates;
     }
 
-    template <typename Predicate>
-    bool IsCoveredByAtoms(Formula value, Predicate matches)
-    {
-        return !CanSatisfy(value, Judgment::SUBTYPE, matches);
-    }
-
     NullishDomain GetNullishDomain(Formula value)
     {
         auto null = Atom(relation_.checker_->GlobalNullType());
@@ -464,23 +457,6 @@ private:
             constraints_ = Constraints {bounds, atoms_.size(), judgment, std::move(implications)};
         }
         return *constraints_;
-    }
-
-    template <typename Predicate>
-    bool CanSatisfy(Formula value, Judgment judgment, Predicate excluded)
-    {
-        if (value == 0) {
-            return false;
-        }
-        auto &constraints = GetConstraints(judgment);
-        for (size_t i = 0; value != 0 && i < atoms_.size(); ++i) {
-            auto atom = atoms_[i];
-            if (atom.projection == Projection::TYPE && excluded(atom.type)) {
-                value = diagram_.And(value, diagram_.Not(diagram_.Atom(i)));
-            }
-        }
-        return value != 0 &&
-               constraints.implications.CanSatisfy(diagram_.Nodes(), diagram_.And(value, constraints.bounds));
     }
 
     bool CanSatisfy(Formula value, Judgment judgment)
@@ -760,31 +736,6 @@ NullishDomain TypeRelation::GetNullishDomain(Type const *type)
     compound.PrepareOperands({type});
     auto result = compound.GetNullishDomain(compound.Build(type));
     publication.CacheResult(nullishDomains_, type, result);
-    return result;
-}
-
-bool TypeRelation::HasOnlyTruthyNonNullishValues(Type const *type)
-{
-    checker_->Types().CheckType(type);
-    if (type == nullptr) {
-        return false;
-    }
-    if (auto it = truthyNonNullish_.find(type); it != truthyNonNullish_.end()) {
-        return it->second;
-    }
-    QueryCacheScope publication;
-    auto matches = [this](auto *atom) { return atom != nullptr &&
-               (atom->IsNullType() || atom->IsUndefinedType() || atom->IsVoidType() || atom->IsNeverType() ||
-                HasOrdinaryClassInstances(checker_, atom)); };
-    auto result = [&]() {
-        if (matches(type)) {
-            return true;
-        }
-        CompoundTypeRelation compound(*this);
-        compound.PrepareOperands({type});
-        return compound.IsCoveredByAtoms(compound.Build(type), matches);
-    }();
-    publication.CacheResult(truthyNonNullish_, type, result);
     return result;
 }
 

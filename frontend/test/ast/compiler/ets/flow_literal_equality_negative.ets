@@ -35,16 +35,13 @@ function fallthrough(value: string): string {
 }
 function main() {}
 
-
-/* @@? 22:32 Error Semantic error ESE0091: Type 'Any' is not compatible with the enclosing method's return type 'String' */
-
 class Item { read(): int { return 1; } }
 function strictUnknownNil(value: Item | null | undefined, marker: null | undefined): Item {
     if (value !== marker) { return value; }
     return new Item();
 }
 
-/* @@? 43:36 Error Semantic error ESE0091: Type 'Item|null|undefined' is not compatible with the enclosing method's return type 'Item' */
+/* @@? 40:36 Error Semantic error ESE0091: Type 'Item|null|undefined' is not compatible with the enclosing method's return type 'Item' */
 
 function normalizedJoin<T extends string>(value: T, choose: boolean): string {
     if (choose) {
