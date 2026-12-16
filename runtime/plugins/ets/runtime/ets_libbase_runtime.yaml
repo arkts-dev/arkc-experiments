@@ -5291,7 +5291,6 @@ intrinsics:
       args:
          - std.core.String
     impl: ark::ets::intrinsics::UnsafeMemoryStringGetSizeInBytes
-    clear_flags: [ can_throw, heap_inv ]
 
 ############
 # std.core #
