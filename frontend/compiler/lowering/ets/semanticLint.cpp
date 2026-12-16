@@ -95,20 +95,24 @@ static bool IsFloatingOperand(checker::Checker *checker, const ir::Expression *o
     return type != nullptr && type->HasTypeFlag(checker::TypeFlag::FLOATING_POINT);
 }
 
-static void WarnAboutNumericConversion(checker::Checker *checker, const ir::Expression *operand,
-                                       const checker::Type *source, const checker::Type *operation)
+static bool MayLosePrecision(const ir::Expression *operand, const checker::Type *source, const checker::Type *target)
 {
-    if (!checker::MayLosePrecision(source, operation)) {
-        return;
+    if (!checker::MayLosePrecision(source, target)) {
+        return false;
     }
     if (operand->IsNumberLiteral() && operand->AsNumberLiteral()->Number().IsInteger()) {
         const auto &number = operand->AsNumberLiteral()->Number();
-        if (operation->IsFloatType() ? number.IntegerFitsFloating<float>() : number.IntegerFitsFloating<double>()) {
-            return;
-        }
+        return target->IsFloatType() ? !number.IntegerFitsFloating<float>() : !number.IntegerFitsFloating<double>();
     }
+    return true;
+}
 
-    checker->LogDiagnostic(diagnostic::LINT_NUMERIC_PRECISION, {operation}, operand->Start());
+static void WarnAboutNumericConversion(checker::Checker *checker, const ir::Expression *operand,
+                                       const checker::Type *source, const checker::Type *operation)
+{
+    if (MayLosePrecision(operand, source, operation)) {
+        checker->LogDiagnostic(diagnostic::LINT_NUMERIC_PRECISION, {operation}, operand->Start());
+    }
 }
 
 template <class Expression>
@@ -361,6 +365,8 @@ public:
                 auto result = checker::GetKnownComparisonResult(checker_, node);
                 if (result.has_value() && proof.IsComplete()) {
                     WarnConstantCondition(node, *result);
+                } else {
+                    CheckTypeofComparison(node);
                 }
             } else if (node->IsLogicalExtended()) {
                 WarnAboutTruthiness(checker_, node->Left());
@@ -455,10 +461,27 @@ private:
         };
         auto *lhs = numeric(node->Left());
         auto *rhs = numeric(node->Right());
-        if (checker::MayLosePrecision(lhs, rhs) || checker::MayLosePrecision(rhs, lhs)) {
+        if (MayLosePrecision(node->Left(), lhs, rhs) || MayLosePrecision(node->Right(), rhs, lhs)) {
             checker_->LogDiagnostic(diagnostic::LINT_MIXED_NUMERIC_COMPARISON, node->Start());
         }
-        if (checker::GetTypeofComparison(node)) {
+    }
+
+    void CheckTypeofComparison(const ir::BinaryExpression *node)
+    {
+        auto comparison = checker::GetTypeofComparison(node);
+        if (!comparison.has_value()) {
+            return;
+        }
+        auto *source = const_cast<checker::Type *>(comparison->operand->TsType());
+        if (source == nullptr || checker::ContainsTypeError(source)) {
+            return;
+        }
+        checker::QueryCacheScope proof;
+        auto *matching = checker::NarrowByTypeof(checker_, source, comparison->tag, true);
+        auto *unboxed = checker_->MaybeUnboxType(matching);
+        if ((unboxed->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR | checker::TypeFlag::BOOLEAN) ||
+             matching->IsStringType() || matching->IsBigIntType()) &&
+            proof.IsComplete()) {
             checker_->LogDiagnostic(diagnostic::LINT_TYPEOF_COMPARISON, node->Start());
         }
     }

@@ -27,12 +27,10 @@ export class Formatter {
     }
 
     private static isFunction(obj: Object): boolean {
-        // @SuppressWarnings("typeof-comparison")
         return (typeof obj === 'function')
     }
 
     private static isObject(obj: Object): boolean {
-        // @SuppressWarnings("typeof-comparison")
         return (typeof obj === 'object')
     }
 

@@ -92,7 +92,6 @@ function suppressed(x: A): B {
 /* @@@ excluded Warning Warning W378312: This test is always false. */
 /* @@@ same Warning Warning W378312: This test is always true. */
 /* @@@ tag Warning Warning W378312: This test is always true. */
-/* @@@ tag Warning Warning W1188180: Use 'instanceof' for type tests. 'typeof' returns a string tag. */
 /* @@@ disjoint Warning Warning W378312: This test is always false. */
 /* @@@ payload Warning Warning W378312: This test is always false. */
 /* @@@ self Warning Warning W378312: This test is always true. */
@@ -108,11 +107,8 @@ final class Final {}
 function observations(fn: () => int, closed: Final, open: A): void {
     const reflexive = /* @@ reflexive */fn === fn;
     const distinct = /* @@ distinct */fn === "text";
-    // @SuppressWarnings("typeof-comparison")
     const callable = /* @@ callable */typeof fn === "string";
-    // @SuppressWarnings("typeof-comparison")
     const isObject = /* @@ object */typeof closed === "object";
-    // @SuppressWarnings("typeof-comparison")
     const either = typeof open === "object";
 }
 

@@ -22,7 +22,12 @@ function compare(i: int, n: long, f: float, d: double, s: short): void {
     const h = /* @@ reverse */f <= i;
     const j = /* @@ strictNe */i !== f;
     const k = /* @@ greater */n > f;
-    const folded = /* @@ folded */1 < 2.0f;
+    const folded = 1 < 2.0f;
+    const exactFloatLiteral = f >= 16777218;
+    const exactDoubleLiteral = 9007199254740994 < d;
+    const inexactFloatLiteral = /* @@ inexactFloat */16777217 == f;
+    const inexactDoubleLiteral = /* @@ inexactDouble */d < 9007199254740993;
+    const foldedInexact = /* @@ foldedInexact */9007199254740993 > 9007199254740992.0;
     const exact = i == d;
     const orderExact = i < d;
     const exactReverse = d === i;
@@ -41,4 +46,6 @@ function compare(i: int, n: long, f: float, d: double, s: short): void {
 /* @@@ reverse Warning Warning W1009975: The floating-point type in this comparison cannot represent every value of the integer type. */
 /* @@@ strictNe Warning Warning W1009975: The floating-point type in this comparison cannot represent every value of the integer type. */
 /* @@@ greater Warning Warning W1009975: The floating-point type in this comparison cannot represent every value of the integer type. */
-/* @@@ folded Warning Warning W1009975: The floating-point type in this comparison cannot represent every value of the integer type. */
+/* @@@ inexactFloat Warning Warning W1009975: The floating-point type in this comparison cannot represent every value of the integer type. */
+/* @@@ inexactDouble Warning Warning W1009975: The floating-point type in this comparison cannot represent every value of the integer type. */
+/* @@@ foldedInexact Warning Warning W1009975: The floating-point type in this comparison cannot represent every value of the integer type. */

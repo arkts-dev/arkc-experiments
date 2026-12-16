@@ -22,7 +22,6 @@ function check(code: Code, token: Token, other: Code, value: Any) {
     const possible = code == other;
     const erased = token === value;
     const payload = code.valueOf() == 1;
-    // @SuppressWarnings("typeof-comparison")
     const tag = /* @@ tag */typeof token == "string";
     // @SuppressWarnings("constant-condition")
     const silent = 1 == code;

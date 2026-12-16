@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-function test(x: Any, tag: string): void {
+function test(x: string | double | boolean, tag: string): void {
     const a = /* @@ loose */typeof x == "string";
     const b = /* @@ strict */"number" === typeof x;
     const c = typeof x == tag;
@@ -25,8 +25,25 @@ function test(x: Any, tag: string): void {
     const h = typeof x === typeof tag;
     const i = "number" !== typeof x;
     // @SuppressWarnings("typeof-comparison")
-    const silent = typeof x === "string";
+    const silent = typeof x === "boolean";
+}
+
+enum Text { Empty = "", Nonempty = "text" }
+enum Count { Zero = 0, One = 1 }
+
+function open(x: Any): boolean {
+    return /* @@ open */typeof x === "string";
+}
+
+function withEnum(x: Text | string | Count | int | null | (() => int)): void {
+    const text = /* @@ enumString */typeof x === "string";
+    const count = /* @@ enumInt */typeof x === "int";
+    const objectTag = typeof x === "object";
+    const callable = typeof x === "function";
 }
 
 /* @@@ loose Warning Warning W1188180: Use 'instanceof' for type tests. 'typeof' returns a string tag. */
 /* @@@ strict Warning Warning W1188180: Use 'instanceof' for type tests. 'typeof' returns a string tag. */
+/* @@@ open Warning Warning W1188180: Use 'instanceof' for type tests. 'typeof' returns a string tag. */
+/* @@@ enumString Warning Warning W1188180: Use 'instanceof' for type tests. 'typeof' returns a string tag. */
+/* @@@ enumInt Warning Warning W1188180: Use 'instanceof' for type tests. 'typeof' returns a string tag. */

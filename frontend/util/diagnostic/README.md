@@ -16,12 +16,14 @@ stable name for `@SuppressWarnings` in addition to its numeric diagnostic ID.
 - `union-call` and `union-property` flag method calls and property accesses
   that dispatch over a union receiver. Narrowing to one receiver avoids both.
 - `typeof-comparison` suggests `instanceof` for `==` or `===` between `typeof`
-  and a written string literal, in either order. A tag test can have different
-  semantics. For example, `typeof null` is `"object"` while `null instanceof Object`
-  is false.
+  and a written string literal, in either order, when the tag identifies a
+  primitive type. Constant comparisons are reported by `constant-condition`.
+  The `"object"` tag also matches `null`.
 - `mixed-numeric-comparison` flags comparisons of `int` with `float`, or
   `long` with `float` or `double`, where the floating-point type cannot
-  represent every integer of the other type. Existing errors still apply.
+  represent every integer of the other type. Integer literals that are exactly
+  representable in the comparison's floating-point type are not flagged.
+  Existing errors still apply.
 - `numeric-precision` flags implicit conversions with the same risk in
   arithmetic, arguments, initializers, assignments and returns.
 - `narrowing-assignment` flags a compound assignment that converts its
