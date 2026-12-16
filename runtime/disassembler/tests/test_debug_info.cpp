@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
+#include "assembly-parser.h"
+#include "disassembler.h"
+
+#include <gtest/gtest.h>
 #include <iostream>
 #include <regex>
 #include <string>
-
-#include <gtest/gtest.h>
-#include "disassembler.h"
-#include "assembly-parser.h"
 
 static inline std::string ExtractFuncBody(const std::string &text, const std::string &header)
 {
@@ -91,7 +91,7 @@ TEST(TestDebugInfo, TestDebugInfo)
         std::sregex_iterator(instructions.begin(), instructions.end(), instRegex), std::sregex_iterator()));
 
     const ark::disasm::ProgInfo &progInfo = d.GetProgInfo();
-    auto gIt = progInfo.methodsStaticInfo.find("g:()");
+    auto gIt = progInfo.methodsStaticInfo.find("g:u1;");
     ASSERT_NE(gIt, progInfo.methodsStaticInfo.end());
     // In case of pandasm the table should contain entry on each instruction
     ASSERT_EQ(gIt->second.lineNumberTable.size(), instructionCount);

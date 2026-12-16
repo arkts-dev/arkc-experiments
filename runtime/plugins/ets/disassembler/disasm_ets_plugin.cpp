@@ -147,7 +147,7 @@ void Disassembler::GetETSMetadata(pandasm::Function *method, const panda_file::F
     });
 
     if (!annList.empty()) {
-        const auto methodName = GetMethodSignature(methodId);
+        const auto methodName = GetMethodKey(methodId);
         progAnn_.methodAnnotations.emplace(methodName, std::move(annList));
     }
 }

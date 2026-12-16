@@ -13,12 +13,13 @@
  * limitations under the License.
  */
 
-#include <iostream>
-#include <string>
-
-#include <gtest/gtest.h>
 #include "assembly-parser.h"
 #include "disassembler.h"
+
+#include <gtest/gtest.h>
+#include <iostream>
+#include <string>
+#include <utility>
 
 static inline std::string ExtractFuncBody(const std::string &text, const std::string &header)
 {
@@ -57,6 +58,31 @@ TEST(FunctionsTest, EmptyFunction)
     ASSERT_EQ(line, ".function void A(i32 a0) <static> {");
     std::getline(ss, line);
     ASSERT_EQ(line, "}");
+}
+
+TEST(FunctionsTest, DifferentReturnTypes)
+{
+    auto program = pandasm::Parser().Parse(R"(
+        .function i32 read() {}
+        .function i64 other() {}
+    )");
+    ASSERT_TRUE(program);
+    // Assembly syntax distinguishes overloads by parameters. The bytecode
+    // producer can also emit a bridge differing only in its result.
+    auto &methods = program.Value().functionStaticTable;
+    auto method = methods.extract("other:()");
+    ASSERT_FALSE(method.empty());
+    method.mapped().name = "read";
+    method.key() = "read:i64;";
+    methods.insert(std::move(method));
+    auto file = pandasm::AsmEmitter::Emit(program.Value());
+    ASSERT_NE(file, nullptr);
+    Disassembler disassembler;
+    disassembler.Disassemble(file);
+    std::stringstream output;
+    disassembler.Serialize(output);
+    EXPECT_NE(output.str().find(".function i32 read()"), std::string::npos);
+    EXPECT_NE(output.str().find(".function i64 read()"), std::string::npos);
 }
 
 TEST(FunctionsTest, OverloadingTest)

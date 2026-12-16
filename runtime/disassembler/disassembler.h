@@ -136,6 +136,7 @@ private:
     std::string ArrayValueToString(const panda_file::ArrayValue &value, const std::string &type, size_t idx);
 
     std::string GetFullMethodName(const panda_file::File::EntityId &methodId) const;
+    std::string GetMethodKey(const panda_file::File::EntityId &methodId) const;
     std::string GetMethodSignature(const panda_file::File::EntityId &methodId) const;
     std::string GetFullRecordName(const panda_file::File::EntityId &classId) const;
 

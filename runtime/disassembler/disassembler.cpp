@@ -264,7 +264,7 @@ void Disassembler::Serialize(const pandasm::Function &method, std::ostream &os, 
 {
     std::ostringstream headerSs;
     SerializePrintStartInfo(method, headerSs);
-    const std::string signature = pandasm::GetFunctionSignatureFromName(method.name, method.params);
+    const std::string signature = pandasm::MangleFunctionName(method.name, method.params, method.returnType);
     const auto methodIter = progAnn_.methodAnnotations.find(signature);
     if (methodIter != progAnn_.methodAnnotations.end()) {
         Serialize(*method.metadata, methodIter->second, headerSs);
@@ -358,7 +358,7 @@ void Disassembler::AddMethodToTables(const panda_file::File::EntityId &methodId)
     pandasm::Function newMethod("", fileLanguage_);
     GetMethod(&newMethod, methodId);
 
-    const auto signature = pandasm::GetFunctionSignatureFromName(newMethod.name, newMethod.params);
+    const auto signature = pandasm::MangleFunctionName(newMethod.name, newMethod.params, newMethod.returnType);
     auto isStatic = methodAccessor.IsStatic();
     auto &functionTable = isStatic ? prog_.functionStaticTable : prog_.functionInstanceTable;
     if (functionTable.find(signature) != functionTable.end()) {
@@ -388,7 +388,7 @@ void Disassembler::GetMethod(pandasm::Function *method, const panda_file::File::
     GetParams(method, methodAccessor.GetProtoId());
     GetMetaData(method, methodId);
 
-    const auto signature = pandasm::GetFunctionSignatureFromName(method->name, method->params);
+    const auto signature = pandasm::MangleFunctionName(method->name, method->params, method->returnType);
     method->IsStatic() ? methodStaticNameToId_.emplace(signature, methodId)
                        : methodInstanceNameToId_.emplace(signature, methodId);
 
@@ -1244,6 +1244,16 @@ std::string Disassembler::GetFullMethodName(const panda_file::File::EntityId &me
     return className + methodNameRaw;
 }
 
+// A covariant return bridge and its target have identical parameter lists.
+// Keep the full prototype in the tables even when assembly uses a shorter call spelling.
+std::string Disassembler::GetMethodKey(const panda_file::File::EntityId &methodId) const
+{
+    panda_file::MethodDataAccessor accessor(*file_, methodId);
+    pandasm::Function method(GetFullMethodName(methodId), fileLanguage_);
+    GetParams(&method, accessor.GetProtoId());
+    return pandasm::MangleFunctionName(method.name, method.params, method.returnType);
+}
+
 std::string Disassembler::GetMethodSignature(const panda_file::File::EntityId &methodId) const
 {
     ark::panda_file::MethodDataAccessor methodAccessor(*file_, methodId);
@@ -2066,7 +2076,7 @@ IdList Disassembler::GetInstructions(pandasm::Function *method, panda_file::File
             const auto argMethodIdx = bcIns.GetId().AsIndex();
             const auto argMethodId = file_->ResolveMethodIndex(methodId, argMethodIdx);
 
-            const auto argMethodSignature = GetMethodSignature(argMethodId);
+            const auto argMethodSignature = GetMethodKey(argMethodId);
             panda_file::MethodDataAccessor methodAccessor(*file_, argMethodId);
             const auto &functionTable =
                 methodAccessor.IsStatic() ? prog_.functionStaticTable : prog_.functionInstanceTable;
