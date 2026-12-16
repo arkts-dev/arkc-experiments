@@ -55,17 +55,6 @@ struct CoroutineManagerConfig {
 };
 // NOLINTEND(readability-identifier-naming, misc-non-private-member-variables-in-classes)
 
-/// @brief defines the scheduling policy for a coroutine. Maybe in future we would like to add more types.
-enum class CoroutineSchedulingPolicy {
-    /// choose the least busy worker
-    ANY_WORKER,
-    /**
-     * same as any_worker but exclude the main worker from available hosts on launch and
-     * disallow non_main -> main transitions on migration
-     */
-    NON_MAIN_WORKER
-};
-
 /// @brief defines the selection policy for a worker.
 enum class WorkerSelectionPolicy {
     /// choose the least busy worker
@@ -164,9 +153,6 @@ public:
     /// Destroy a coroutine with an entrypoint
     virtual void DestroyEntrypointfulCoroutine(Coroutine *co);
 
-    void SetSchedulingPolicy(CoroutineSchedulingPolicy policy);
-    CoroutineSchedulingPolicy GetSchedulingPolicy() const;
-
     virtual bool IsUserCoroutineLimitReached() const
     {
         return false;
@@ -244,9 +230,6 @@ protected:
 
 private:
     CoroutineFactory coFactory_ = nullptr;
-
-    mutable os::memory::Mutex policyLock_;
-    CoroutineSchedulingPolicy schedulingPolicy_ GUARDED_BY(policyLock_) = CoroutineSchedulingPolicy::NON_MAIN_WORKER;
 
     // the coroutine manager config
     CoroutineManagerConfig config_;

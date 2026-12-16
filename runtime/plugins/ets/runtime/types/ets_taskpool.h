@@ -25,7 +25,6 @@ namespace ark::ets::intrinsics::taskpool {
 constexpr const char *TASKPOOL_LAUNCH_MODE = "launch";
 constexpr const char *TASKPOOL_EAWORKER_MODE = "eaworker";
 // taskpool eaworker limit
-constexpr uint32_t TASKPOOL_EAWORKER_INIT_NUM = 3;
 constexpr uint32_t TASKPOOL_MIN_EWORKERS_LIMIT = 4;
 constexpr uint32_t TASKPOOL_INITIAL_EWORKERS_COUNT = 2;
 constexpr uint32_t TASKPOOL_MANAGER_EWORKERS_COUNT = 1;

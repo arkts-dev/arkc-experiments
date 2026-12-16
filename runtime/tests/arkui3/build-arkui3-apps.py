@@ -308,6 +308,12 @@ def main():
         prepare_io_test_resources(out)
     if args.run_tests and any(p['name']=='arktsx.cv' for p in inventory):
         prepare_cv_test_models(out)
+    # Isolate application storage from the host account and other test runs.
+    if args.run_tests:
+        for variable,name in [('XDG_DATA_HOME','app-data'),('XDG_RUNTIME_DIR','run')]:
+            path=out/name
+            path.mkdir(mode=0o700,exist_ok=True)
+            env[variable]=str(path)
     results=[]
     def save():
         (out/'results.json').write_text(json.dumps({'packages':len(inventory),'results':results,'ark_unchanged':None},indent=2)+'\n')
@@ -351,11 +357,9 @@ def main():
             test_env=env.copy()
             if pkg['name']=='arktsx.device':
                 test_env['ARKTSX_DEVICE_SIMULATE']='1'
-            if pkg['name']=='arktsx.preso':
-                test_env['ARK_OPTS']=(test_env.get('ARK_OPTS','')+' --coroutine-stack-size-pages=512').strip()
             if pkg['name']=='arktsx.http-client':
                 # Its multiplatform target uses arkts run, as declared by run:test.
-                test_cmd=[SDK/'bin/arkts','run','test/common/index.ets','--no-build','--tag','headless']
+                test_cmd=[SDK/'bin/arkts','run','test/common/index.ets','--no-build','--tag','headless','--verbose']
             else:
                 test_cmd=[SDK/'bin/arkui3','test','--project',directory,'--verbose']
             code=call(test_cmd,directory,test_env,log,timeout=args.test_timeout)

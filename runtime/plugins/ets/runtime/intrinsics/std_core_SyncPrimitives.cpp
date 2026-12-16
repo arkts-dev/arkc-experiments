@@ -123,7 +123,12 @@ void EtsWriteUnlock(EtsRWLock *rwLock)
 
 int64_t GetCoroutineCount()
 {
-    return EtsCoroutine::GetCurrent()->GetCoroutineManager()->GetCoroutineCount();
+    int64_t count = 0;
+    JobExecutionContext::GetCurrent()->GetManager()->EnumerateJobs([&count](Job *) {
+        ++count;
+        return true;
+    });
+    return count;
 }
 
 }  // namespace ark::ets::intrinsics

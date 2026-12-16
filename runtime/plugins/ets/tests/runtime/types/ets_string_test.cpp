@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ets_coroutine.h"
+#include "ets_vm.h"
 #include "include/mem/panda_string.h"
 #include "libarkbase/utils/utf.h"
 #include "runtime/include/class_linker_extension.h"
@@ -55,13 +55,13 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        coroutine_->ManagedCodeBegin();
+        thread_ = ManagedThread::GetCurrent();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coroutine_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
     }
 
     static EtsString *CreateString(std::string_view str)
@@ -78,7 +78,7 @@ public:
 
 private:
     RuntimeOptions options_;
-    EtsCoroutine *coroutine_ = nullptr;
+    ManagedThread *thread_ = nullptr;
 };
 
 TEST_F(EtsStringTest, StringClassMetadata)

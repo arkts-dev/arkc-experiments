@@ -20,13 +20,13 @@ import { attach, fns } from './utils'
 function main() {
     loadLibrary('ets_debug_session_attach_lib')
 
-    arktest.assertEQ(attach.attachDebugSession(), attach.DebugSessionAttachErrorCode.OK)
+    arktest.assertEQ(attach.attachDebugSession(), attach.DebugSessionAttachErrorCode.OK.valueOf())
     fns.sum(1, 2)
     const sumEvents = attach.countEventsForMethod('sum')
     arktest.assertLT(0, sumEvents)
 
     // Repeated attach is no-op
-    arktest.assertEQ(attach.attachDebugSession(), attach.DebugSessionAttachErrorCode.ALREADY_ATTACHED)
+    arktest.assertEQ(attach.attachDebugSession(), attach.DebugSessionAttachErrorCode.ALREADY_ATTACHED.valueOf())
     fns.sum(1, 2)
     arktest.assertLT(sumEvents, attach.countEventsForMethod('sum'))
 }

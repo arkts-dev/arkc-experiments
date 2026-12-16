@@ -16,7 +16,7 @@
 #include <gtest/gtest.h>
 
 #include "include/thread_scopes.h"
-#include "plugins/ets/runtime/ets_coroutine.h"
+#include "plugins/ets/runtime/ets_vm.h"
 #include "plugins/ets/runtime/types/ets_class.h"
 #include "plugins/ets/runtime/types/ets_std_core_array.h"
 #include "plugins/ets/runtime/types/ets_string.h"
@@ -43,10 +43,10 @@ public:
         options.SetBootPandaFiles({stdlib});
 
         Runtime::Create(options);
-        EtsCoroutine *coroutine = EtsCoroutine::GetCurrent();
-        vm_ = coroutine->GetPandaVM();
+        ManagedThread *thread = ManagedThread::GetCurrent();
+        vm_ = PandaEtsVM::GetCurrent();
 
-        coreStringClass_ = PlatformTypes(coroutine)->coreString;
+        coreStringClass_ = PlatformTypes(thread)->coreString;
     }
 
     ~EtsStdCoreArrayTest() override
@@ -63,20 +63,20 @@ public:
                                              MIRROR_FIELD_INFO(EtsStdCoreArray, buffer_, "buffer")};
     }
 
-    void CheckObjectIsString(EtsCoroutine *coro, EtsObject *obj, std::string_view expected)
+    void CheckObjectIsString(ManagedThread *thread, EtsObject *obj, std::string_view expected)
     {
-        ASSERT_FALSE(coro->HasPendingException());
+        ASSERT_FALSE(thread->HasPendingException());
         ASSERT_NE(obj, nullptr);
         ASSERT_TRUE(obj->IsInstanceOf(coreStringClass_));
         ASSERT_TRUE(EtsString::FromEtsObject(obj)->IsEqual(expected.data()));
     }
 
-    void CheckArrayElements(EtsCoroutine *coro, EtsHandle<EtsObjectArray> &dataArray)
+    void CheckArrayElements(ManagedThread *thread, EtsHandle<EtsObjectArray> &dataArray)
     {
         for (size_t i = 0, end = dataArray->GetLength(); i < end; ++i) {
             const auto sampleString = std::to_string(i);
             auto *result = dataArray->Get(i);
-            CheckObjectIsString(coro, result, sampleString);
+            CheckObjectIsString(thread, result, sampleString);
         }
     }
 
@@ -96,12 +96,12 @@ TEST_F(EtsStdCoreArrayTest, MemoryLayout)
 
 TEST_F(EtsStdCoreArrayTest, EtsStdCoreArrayCreate)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    ScopedManagedCodeThread s(coro);
+    auto *thread = ManagedThread::GetCurrent();
+    ScopedManagedCodeThread s(thread);
 
-    auto *array = EtsStdCoreArray::Create(EtsExecutionContext::FromMT(coro), ARRAY_LENGTH);
+    auto *array = EtsStdCoreArray::Create(EtsExecutionContext::FromMT(thread), ARRAY_LENGTH);
     ASSERT_NE(array, nullptr);
-    ASSERT_TRUE(array->IsExactlyStdCoreArray(EtsExecutionContext::FromMT(coro)));
+    ASSERT_TRUE(array->IsExactlyStdCoreArray(EtsExecutionContext::FromMT(thread)));
 
     ASSERT_EQ(array->GetActualLengthFromStdCoreArray(), ARRAY_LENGTH);
 
@@ -111,16 +111,16 @@ TEST_F(EtsStdCoreArrayTest, EtsStdCoreArrayCreate)
     ASSERT_GE(dataArray->GetLength(), ARRAY_LENGTH);
 
     EtsInt length = 0;
-    ASSERT_TRUE(array->GetLength(EtsExecutionContext::FromMT(coro), &length));
-    ASSERT_FALSE(coro->HasPendingException());
+    ASSERT_TRUE(array->GetLength(EtsExecutionContext::FromMT(thread), &length));
+    ASSERT_FALSE(thread->HasPendingException());
     ASSERT_EQ(length, ARRAY_LENGTH);
 }
 
 TEST_F(EtsStdCoreArrayTest, GetRef)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *executionCtx = EtsExecutionContext::FromMT(coro);
-    ScopedManagedCodeThread s(coro);
+    auto *thread = ManagedThread::GetCurrent();
+    auto *executionCtx = EtsExecutionContext::FromMT(thread);
+    ScopedManagedCodeThread s(thread);
     EtsHandleScope hs(executionCtx);
 
     EtsHandle array(executionCtx, EtsStdCoreArray::Create(executionCtx, ARRAY_LENGTH));
@@ -136,15 +136,15 @@ TEST_F(EtsStdCoreArrayTest, GetRef)
         // Check that `GetRef` works correctly
         auto result = array->GetRef(executionCtx, i);
         ASSERT_TRUE(result.has_value());
-        CheckObjectIsString(coro, *result, sampleString);
+        CheckObjectIsString(thread, *result, sampleString);
     }
 }
 
 TEST_F(EtsStdCoreArrayTest, StdCoreArrayGet)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *executionCtx = EtsExecutionContext::FromMT(coro);
-    ScopedManagedCodeThread s(coro);
+    auto *thread = ManagedThread::GetCurrent();
+    auto *executionCtx = EtsExecutionContext::FromMT(thread);
+    ScopedManagedCodeThread s(thread);
     EtsHandleScope hs(executionCtx);
 
     EtsHandle array(executionCtx, EtsStdCoreArray::Create(executionCtx, ARRAY_LENGTH));
@@ -159,15 +159,15 @@ TEST_F(EtsStdCoreArrayTest, StdCoreArrayGet)
 
         // Check that `GetRef` works correctly
         EtsObject *result = array->StdCoreArrayGet(i);
-        CheckObjectIsString(coro, result, sampleString);
+        CheckObjectIsString(thread, result, sampleString);
     }
 }
 
 TEST_F(EtsStdCoreArrayTest, GetRefWithError)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *executionCtx = EtsExecutionContext::FromMT(coro);
-    ScopedManagedCodeThread s(coro);
+    auto *thread = ManagedThread::GetCurrent();
+    auto *executionCtx = EtsExecutionContext::FromMT(thread);
+    ScopedManagedCodeThread s(thread);
     EtsHandleScope hs(executionCtx);
 
     EtsHandle array(executionCtx, EtsStdCoreArray::Create(executionCtx, ARRAY_LENGTH));
@@ -175,14 +175,14 @@ TEST_F(EtsStdCoreArrayTest, GetRefWithError)
 
     auto result = array->GetRef(executionCtx, ARRAY_LENGTH);
     ASSERT_FALSE(result.has_value());
-    ASSERT_TRUE(coro->HasPendingException());
+    ASSERT_TRUE(thread->HasPendingException());
 }
 
 TEST_F(EtsStdCoreArrayTest, SetRef)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *executionCtx = EtsExecutionContext::FromMT(coro);
-    ScopedManagedCodeThread s(coro);
+    auto *thread = ManagedThread::GetCurrent();
+    auto *executionCtx = EtsExecutionContext::FromMT(thread);
+    ScopedManagedCodeThread s(thread);
     EtsHandleScope hs(executionCtx);
 
     EtsHandle array(executionCtx, EtsStdCoreArray::Create(executionCtx, ARRAY_LENGTH));
@@ -193,42 +193,42 @@ TEST_F(EtsStdCoreArrayTest, SetRef)
         const auto sampleString = std::to_string(i);
         auto *expectedString = EtsString::CreateFromUtf8(sampleString.c_str(), sampleString.size())->AsObject();
         ASSERT_TRUE(array->SetRef(executionCtx, i, expectedString));
-        ASSERT_FALSE(coro->HasPendingException());
+        ASSERT_FALSE(thread->HasPendingException());
 
         auto *result = dataArray->Get(i);
-        CheckObjectIsString(coro, result, sampleString);
+        CheckObjectIsString(thread, result, sampleString);
     }
-    CheckArrayElements(coro, dataArray);
+    CheckArrayElements(thread, dataArray);
 }
 
 TEST_F(EtsStdCoreArrayTest, StdCoreArraySet)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *executionCtx = EtsExecutionContext::FromMT(coro);
-    ScopedManagedCodeThread s(coro);
+    auto *thread = ManagedThread::GetCurrent();
+    auto *executionCtx = EtsExecutionContext::FromMT(thread);
+    ScopedManagedCodeThread s(thread);
     EtsHandleScope hs(executionCtx);
 
     EtsHandle array(executionCtx, EtsStdCoreArray::Create(executionCtx, ARRAY_LENGTH));
     ASSERT_NE(array.GetPtr(), nullptr);
 
-    EtsHandle dataArray(EtsExecutionContext::FromMT(coro), array->GetDataFromStdCoreArray());
+    EtsHandle dataArray(EtsExecutionContext::FromMT(thread), array->GetDataFromStdCoreArray());
     for (size_t i = 0; i < ARRAY_LENGTH; ++i) {
         const auto sampleString = std::to_string(i);
         auto *expectedString = EtsString::CreateFromUtf8(sampleString.c_str(), sampleString.size())->AsObject();
         array->StdCoreArraySet(i, expectedString);
-        ASSERT_FALSE(coro->HasPendingException());
+        ASSERT_FALSE(thread->HasPendingException());
 
         auto *result = dataArray->Get(i);
-        CheckObjectIsString(coro, result, sampleString);
+        CheckObjectIsString(thread, result, sampleString);
     }
-    CheckArrayElements(coro, dataArray);
+    CheckArrayElements(thread, dataArray);
 }
 
 TEST_F(EtsStdCoreArrayTest, SetRefWithError)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *executionCtx = EtsExecutionContext::FromMT(coro);
-    ScopedManagedCodeThread s(coro);
+    auto *thread = ManagedThread::GetCurrent();
+    auto *executionCtx = EtsExecutionContext::FromMT(thread);
+    ScopedManagedCodeThread s(thread);
     EtsHandleScope hs(executionCtx);
 
     EtsHandle array(executionCtx, EtsStdCoreArray::Create(executionCtx, ARRAY_LENGTH));
@@ -236,7 +236,7 @@ TEST_F(EtsStdCoreArrayTest, SetRefWithError)
 
     auto result = array->SetRef(executionCtx, ARRAY_LENGTH, nullptr);
     ASSERT_FALSE(result);
-    ASSERT_TRUE(coro->HasPendingException());
+    ASSERT_TRUE(thread->HasPendingException());
 }
 
 }  // namespace ark::ets::test

@@ -135,45 +135,6 @@ class IterationWaiter implements DispatcherWaiter {
     cleanup(): void {}
 }
 
-class DelayTestWaiter implements DispatcherWaiter {
-    private iterations: int = 0
-    private maxIterations: int
-    private delayResolved: boolean = false
-
-    constructor(maxIterations: int) {
-        this.maxIterations = maxIterations
-    }
-
-    setDelayResolved(resolved: boolean): void {
-        this.delayResolved = resolved
-    }
-
-    getDelayResolved(): boolean {
-        return this.delayResolved
-    }
-
-    getIterations(): int {
-        return this.iterations
-    }
-
-    wait(timeout_ms: int): WaitResult {
-        this.iterations++
-        if (timeout_ms > 0) {
-            Libc.usleep(timeout_ms * 1000)
-        } else {
-            Libc.usleep(1000) // 1ms
-        }
-        if (this.iterations < this.maxIterations && !this.delayResolved) {
-            return WaitResult.WORK
-        }
-        return this.delayResolved || this.iterations >= this.maxIterations ? WaitResult.DONE : WaitResult.TIMEOUT
-    }
-    wakeup(): void {}
-    markWoken(value: boolean): void {}
-    isWoken(): boolean { return false }
-    cleanup(): void {}
-}
-
 export function testDispatcher(): void {
     suite("Dispatcher") {
         test("setTimeout returns unique ID") {
@@ -194,17 +155,15 @@ export function testDispatcher(): void {
 
         test("clearTimeout removes timer") {
             let owner = new TestDispatcherOwner()
-            let waiter = new SimpleWaiter()
-            let dispatcher = new Dispatcher(waiter, owner, undefined)
+            const waiter = new PausedWaiter()
+            const dispatcher = new Dispatcher(waiter, owner, undefined)
+            waiter.entered.promise.awaitSync()
 
             let callbackCalled = false
-            let id = dispatcher.setTimeout(() => { callbackCalled = true }, 100)
-
-            // Clear before dispatcher runs
+            const id = dispatcher.setTimeout(() => { callbackCalled = true }, 0)
             dispatcher.clearTimeout(id)
-
-            // Start and immediately stop dispatcher
-            dispatcher.shutdown()
+            waiter.resume.resolve(undefined)
+            dispatcher.join()
 
             Assert.isFalse(callbackCalled, "Callback should not be called after clearTimeout")
             Assert.equal(owner.errors.length, 0, "Should have no errors")
@@ -267,24 +226,15 @@ export function testDispatcher(): void {
         }
 
         test("delay resolves after timeout") {
-            let owner = new TestDispatcherOwner()
-            let maxIterations = 20
-
-            let waiter = new DelayTestWaiter(maxIterations)
-
-            let dispatcher = new Dispatcher(waiter, owner, undefined)
-
-            // Start the delay and mark when it resolves
-            dispatcher.delay(5).then(() => {
-                waiter.setDelayResolved(true)
-            })
-
-            dispatcher.join() // Wait for dispatcher to stop (when delay resolved or max iterations)
-
-            Assert.isTrue(waiter.getDelayResolved(), "Delay should have resolved")
-            Assert.equal(owner.errors.length, 0, "Should have no errors")
-
-            dispatcher.shutdown()
+            const owner = new TestDispatcherOwner()
+            const dispatcher = new Dispatcher(PipeWaiter.create()!, owner, undefined)
+            try {
+                const resolved = waitForCompletion(() => dispatcher.delay(5).then(() => true))
+                Assert.isTrue(resolved, "Delay should have resolved")
+                Assert.equal(owner.errors.length, 0, "Should have no errors")
+            } finally {
+                dispatcher.shutdown()
+            }
         }
 
         test("setTimeout works with PipeWaiter") {
@@ -422,6 +372,22 @@ class TrackableWaiter implements DispatcherWaiter {
     cleanup(): void {}
 }
 
+// Pause the first wait after registration. On release the dispatcher
+// processes pending timers once more before the second wait ends the loop.
+class PausedWaiter extends TrackableWaiter {
+    readonly entered = new PromiseWithResolvers<void>()
+    readonly resume = new PromiseWithResolvers<void>()
+    private first = true
+
+    override wait(timeout_ms: int): WaitResult {
+        if (!this.first) return WaitResult.DONE
+        this.first = false
+        this.entered.resolve(undefined)
+        this.resume.promise.awaitSync()
+        return WaitResult.TIMEOUT
+    }
+}
+
 class TestHub implements WakeupHub {
     registered: DispatcherWaiter[] = []
     wakeupAllCount: int = 0
@@ -466,29 +432,21 @@ export function testWakeupHub(): void {
         }
 
         test("wakeupAll wakes sleeping dispatchers") {
-            let owner1 = new TestDispatcherOwner()
-            let owner2 = new TestDispatcherOwner()
-            let waiter1 = new TrackableWaiter(WaitResult.WORK, 3)
-            let waiter2 = new TrackableWaiter(WaitResult.WORK, 3)
-            let hub = new TestHub()
+            const hub = new TestHub()
+            const waiter1 = new PausedWaiter()
+            const waiter2 = new PausedWaiter()
+            const dispatcher1 = new Dispatcher(waiter1, new TestDispatcherOwner(), hub)
+            waiter1.entered.promise.awaitSync()
+            const dispatcher2 = new Dispatcher(waiter2, new TestDispatcherOwner(), hub)
+            waiter2.entered.promise.awaitSync()
 
-            let dispatcher1 = new Dispatcher(waiter1, owner1, hub)
-            let dispatcher2 = new Dispatcher(waiter2, owner2, hub)
-
-            // Give dispatchers time to start
-            Libc.usleep(3000)
-
-            // Wakeup all sleeping dispatchers
             hub.wakeupAll()
-
-            // Wait for iterations to complete
-            Libc.usleep(10000)
-
-            dispatcher1.shutdown()
-            dispatcher2.shutdown()
-
-            // waiter2 should have been woken by hub at least once
-            Assert.isTrue(waiter2.wakeupCount > 0, `waiter2 should have been woken, got ${waiter2.wakeupCount}`)
+            waiter1.resume.resolve(undefined)
+            dispatcher1.join()
+            waiter2.resume.resolve(undefined)
+            dispatcher2.join()
+            Assert.equal(waiter1.wakeupCount, 1, "First dispatcher should be woken once")
+            Assert.equal(waiter2.wakeupCount, 1, "Second dispatcher should be woken once")
         }
 
         test("wakeupAll clears sleeping set before waking") {

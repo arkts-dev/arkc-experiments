@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-// Test async bridge
+// Verify argument restoration after suspension.
 // Check all parameters are passed correctly for different architectures
 
 let called: boolean = false;
@@ -43,12 +43,14 @@ function prepare(): void {
 // check no-args static function call
 async function foo(): Promise<Object | null> {
     called = true;
+    await Promise.resolve();
     return null;
 }
 
 // check function call when all arguments are in registers on x86-64
 async function amd64_small(i1: int, i2: int, i3: int, i4: int, i5: int, f1: double, f2: double, f3: double, f4: double, f5: double, f6: double, f7: double, f8: double): Promise<Object | null> {
     called = true;
+    await Promise.resolve();
     assert_eq(i1, 1);
     assert_eq(i2, 2);
     assert_eq(i3, 3);
@@ -68,6 +70,7 @@ async function amd64_small(i1: int, i2: int, i3: int, i4: int, i5: int, f1: doub
 // check function call when some arguments are passed via the stack on x86-64
 async function amd64_large(i1: int, i2: int, i3: int, i4: int, i5: int, i6: int, f1: double, f2: double, f3: double, f4: double, f5: double, f6: double, f7: double, f8: double, f9: double): Promise<Object | null> {
     called = true;
+    await Promise.resolve();
     assert_eq(i1, 1);
     assert_eq(i2, 2);
     assert_eq(i3, 3);
@@ -89,6 +92,7 @@ async function amd64_large(i1: int, i2: int, i3: int, i4: int, i5: int, i6: int,
 // check function call when all arguments are in registers on arm32
 async function arm32_small(i1: int, i2: int, i3: int): Promise<Object | null> {
     called = true;
+    await Promise.resolve();
     assert_eq(i1, 1);
     assert_eq(i2, 2);
     assert_eq(i3, 3);
@@ -98,6 +102,7 @@ async function arm32_small(i1: int, i2: int, i3: int): Promise<Object | null> {
 // check function call when some arguments are passed via the stack on arm32
 async function arm32_large(i1: int, i2: int, i3: int, i4: int, i5: int): Promise<Object | null> {
     called = true;
+    await Promise.resolve();
     assert_eq(i1, 1);
     assert_eq(i2, 2);
     assert_eq(i3, 3);
@@ -109,6 +114,7 @@ async function arm32_large(i1: int, i2: int, i3: int, i4: int, i5: int): Promise
 // check function call when all arguments are in registers on arm32hf
 async function arm32hf_small(i1: int, i2: int, i3: int, f1: double, f2: double, f3: double, f4: double, f5: double, f6: double, f7: double, f8: double): Promise<Object | null> {
     called = true;
+    await Promise.resolve();
     assert_eq(i1, 1);
     assert_eq(i2, 2);
     assert_eq(i3, 3);
@@ -126,6 +132,7 @@ async function arm32hf_small(i1: int, i2: int, i3: int, f1: double, f2: double, 
 // check function call when some arguments are passed via the stack on arm32hf
 async function arm32hf_large(i1: int, i2: int, i3: int, i4: int, f1: double, f2: double, f3: double, f4: double, f5: double, f6: double, f7: double, f8: double, f9: double): Promise<Object | null> {
     called = true;
+    await Promise.resolve();
     assert_eq(i1, 1);
     assert_eq(i2, 2);
     assert_eq(i3, 3);
@@ -145,6 +152,7 @@ async function arm32hf_large(i1: int, i2: int, i3: int, i4: int, f1: double, f2:
 // check function call when all arguments are in registers on arm64
 async function arm64_small(i1: int, i2: int, i3: int, i4: int, i5: int, i6: int, i7: int, f1: double, f2: double, f3: double, f4: double, f5: double, f6: double, f7: double, f8: double): Promise<Object | null> {
     called = true;
+    await Promise.resolve();
     assert_eq(i1, 1);
     assert_eq(i2, 2);
     assert_eq(i3, 3);
@@ -166,6 +174,7 @@ async function arm64_small(i1: int, i2: int, i3: int, i4: int, i5: int, i6: int,
 // check function call when some arguments are passed via the stack on arm64
 async function arm64_large(i1: int, i2: int, i3: int, i4: int, i5: int, i6: int, i7: int, i8: int, f1: double, f2: double, f3: double, f4: double, f5: double, f6: double, f7: double, f8: double, f9: double): Promise<Object | null> {
     called = true;
+    await Promise.resolve();
     assert_eq(i1, 1);
     assert_eq(i2, 2);
     assert_eq(i3, 3);

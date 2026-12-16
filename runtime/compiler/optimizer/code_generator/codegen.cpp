@@ -1111,8 +1111,9 @@ void Codegen::CreateVreg(const Location &location, Inst *inst, const VirtualRegi
             if (!Is64BitsArch(GetArch())) {
                 slot = ((location.GetValue() << 1U) + 1);
             }
+            auto type = GetSuspendSlotType(inst, vreg);
             codeBuilder_->AddVReg(VRegInfo(GetFrameLayout().GetFirstSpillSlot() + slot, VRegInfo::Location::SLOT,
-                                           IrTypeToMetainfoType(inst->GetType()), vreg.GetVRegType()));
+                                           IrTypeToMetainfoType(type), vreg.GetVRegType()));
             break;
         }
         case LocationType::IMMEDIATE: {

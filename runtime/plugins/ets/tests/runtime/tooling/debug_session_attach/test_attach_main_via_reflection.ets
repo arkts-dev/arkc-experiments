@@ -29,7 +29,7 @@ export function attachImpl(): int {
 function main() {
     loadLibrary('ets_debug_session_attach_lib')
 
-    arktest.assertEQ(attachViaReflection(), attach.DebugSessionAttachErrorCode.OK)
+    arktest.assertEQ(attachViaReflection(), attach.DebugSessionAttachErrorCode.OK.valueOf())
     if (!attach.isAotEnabled()) {
         arktest.assertLT(0, attach.countEventsForMethod('attachViaReflection'))
     }

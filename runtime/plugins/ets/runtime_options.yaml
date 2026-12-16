@@ -180,11 +180,11 @@ options:
   lang:
     - ets
   type: std::string
-  default: stackful
+  default: stackless
   possible_values:
     - stackful
     - stackless
-  description: chooses coroutine implementation (either OS thread based emulation or full-featured fiber like)
+  description: selects the coroutine implementation for async bytecode
 
 - name: coroutine-workers-count
   lang:

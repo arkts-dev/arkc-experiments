@@ -62,7 +62,7 @@ function main() {
     arktest.assertEQ(proxyBeforeAttach.compute(1, 2), 3)
     arktest.assertEQ(0, attach.countEventsForMethod('compute'))
 
-    arktest.assertEQ(attach.attachDebugSession(), attach.DebugSessionAttachErrorCode.OK)
+    arktest.assertEQ(attach.attachDebugSession(), attach.DebugSessionAttachErrorCode.OK.valueOf())
 
     arktest.assertEQ(proxyBeforeAttach.compute(1, 2), 3)
     const computeEvents = attach.countEventsForMethod('compute')

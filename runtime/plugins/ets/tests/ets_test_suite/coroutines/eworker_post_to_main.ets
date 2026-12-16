@@ -47,6 +47,6 @@ async function testEworkerPost2Main(): Promise<void> {
 async function main(): Promise<int> {
     let testSuite = new arktest.ArkTestsuite('coroutines.eworker_post_to_main');
     testSuite.addAsyncTest('testEworkerPost2Main', testEworkerPost2Main);
-    let res = testSuite.run();
+    let res = await testSuite.runAsync();
     return res;
 }

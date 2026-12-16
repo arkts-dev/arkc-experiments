@@ -15,15 +15,16 @@
 #ifndef PANDA_RUNTIME_EXECUTION_JOB_MANAGER_H
 #define PANDA_RUNTIME_EXECUTION_JOB_MANAGER_H
 
-#include "runtime/thread_manager.h"
-#include "runtime/include/runtime.h"
+#include "libarkbase/clang.h"
 #include "runtime/execution/dfx/async_stack_helper.h"
 #include "runtime/execution/job.h"
-#include "runtime/execution/job_worker_group.h"
 #include "runtime/execution/job_launch.h"
+#include "runtime/execution/job_worker_group.h"
 #include "runtime/include/mem/panda_smart_pointers.h"
-#include "libarkbase/clang.h"
-#include <type_traits>
+#include "runtime/include/runtime.h"
+#include "runtime/thread_manager.h"
+
+#include <atomic>
 #include <utility>
 
 namespace ark {
@@ -31,6 +32,8 @@ namespace ark {
 class JobExecutionContext;
 class JobWorkerThread;
 class JobEvent;
+
+enum class CoroutineSchedulingPolicy { ANY_WORKER, NON_MAIN_WORKER };
 
 /**
  * @brief Common manager for job scheduling and worker thread coordination.
@@ -88,20 +91,24 @@ public:
     virtual void RegisterExecutionContext(JobExecutionContext *executionCtx) = 0;
     virtual bool TerminateExecutionContext(JobExecutionContext *executionCtx) = 0;
 
-    template <typename JobT = Job, typename = std::enable_if_t<std::is_base_of_v<Job, JobT>>>
-    JobT *CreateJob(PandaString name, Job::EntrypointInfo &&epInfo,
+    Job *CreateJob(PandaString name, Job::EntrypointInfo &&epInfo,
                     JobPriority priority = JobPriority::DEFAULT_PRIORITY, Job::Type type = Job::Type::MUTATOR,
                     bool abortFlag = false)
     {
         auto id = AllocateJobId();
         mem::InternalAllocatorPtr allocator = Runtime::GetCurrent()->GetInternalAllocator();
-        auto *job = allocator->New<JobT>(std::move(name), id, std::move(epInfo), priority, type, abortFlag);
-        return job;
+        return allocator->New<Job>(std::move(name), id, std::move(epInfo), priority, type, abortFlag);
     }
 
     void DestroyJob(Job *job);
 
     virtual LaunchResult Launch(Job *job, const LaunchParams &params) = 0;
+
+    void SetSchedulingPolicy(CoroutineSchedulingPolicy policy)
+    {
+        schedulingPolicy_ = policy;
+    }
+
     virtual void ExecuteJobs() = 0;
     virtual void Await(JobEvent *awaitee) RELEASE(awaitee) = 0;
 
@@ -199,14 +206,9 @@ public:
      * NOTE(konstanting): consider extending this interface to allow for disabling the individual job
      * operations, like JobOperation::LAUNCH, AWAIT, SCHEDULE, ALL
      */
-    virtual void DisableJobSwitch() {}
-    /// Enable job switch for the current worker.
-    virtual void EnableJobSwitch() {}
-    /// @return true if job switch for the current worker is disabled
-    virtual bool IsJobSwitchDisabled()
-    {
-        return false;
-    }
+    void DisableJobSwitch();
+    void EnableJobSwitch();
+    bool IsJobSwitchDisabled() const;
 
     uint64_t GetCurrentTime() const
     {
@@ -232,6 +234,10 @@ public:
     }
 
 protected:
+    AffinityMask CalcAffinityMask(const JobWorkerThreadGroup::Id &groupId) const;
+    static constexpr size_t USER_JOB_LIMIT = 7000;
+    static_assert(USER_JOB_LIMIT + AffinityMask::MAX_WORKERS_COUNT < MAX_JOB_ID);
+
     /// Worker enumerator, returns true iff cb call succeeds for every worker
     virtual bool EnumerateWorkersImpl(const EnumerateWorkerCallback &cb) const = 0;
     /// Jobs enumerator - applies callback to every registered job
@@ -244,6 +250,8 @@ protected:
     static_assert(MAX_WORKER_ID >= MAIN_WORKER_ID);
 
 private:
+    std::atomic<CoroutineSchedulingPolicy> schedulingPolicy_ {CoroutineSchedulingPolicy::NON_MAIN_WORKER};
+
     // allocator of worker ids
     os::memory::Mutex workerIdLock_;
     PandaList<JobWorkerThread::Id> freeWorkerIds_ GUARDED_BY(workerIdLock_);

@@ -278,18 +278,10 @@ extern "C" void StdSystemScheduleCoroutine()
 
 extern "C" void StdSystemSetCoroutineSchedulingPolicy(int32_t policy)
 {
-    auto *executionCtx = JobExecutionContext::GetCurrent();
-    if (Coroutine::MutatorIsCoroutine(executionCtx)) {
-        constexpr auto POLICIES_MAPPING =
-            std::array {CoroutineSchedulingPolicy::ANY_WORKER, CoroutineSchedulingPolicy::NON_MAIN_WORKER};
-        ASSERT((policy >= 0) && (static_cast<size_t>(policy) < POLICIES_MAPPING.size()));
-        CoroutineSchedulingPolicy newPolicy = POLICIES_MAPPING[policy];
-
-        Coroutine *coro = Coroutine::CastFromMutator(executionCtx);
-        ASSERT(coro != nullptr);
-        auto *cm = static_cast<CoroutineManager *>(coro->GetVM()->GetThreadManager());
-        cm->SetSchedulingPolicy(newPolicy);
-    }
+    constexpr auto POLICIES =
+        std::array {CoroutineSchedulingPolicy::ANY_WORKER, CoroutineSchedulingPolicy::NON_MAIN_WORKER};
+    ASSERT(policy >= 0 && static_cast<size_t>(policy) < POLICIES.size());
+    JobExecutionContext::GetCurrent()->GetManager()->SetSchedulingPolicy(POLICIES[policy]);
 }
 
 extern "C" int32_t StdSystemGetCoroutineId()

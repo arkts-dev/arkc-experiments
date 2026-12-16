@@ -63,23 +63,16 @@ Job::ManagedEntrypointInfo::~ManagedEntrypointInfo()
 
 void Job::InvokeEntrypoint()
 {
-    InvokeEntrypointImpl(false);
-}
-
-void Job::InvokeEntrypointImpl(bool resumedFrame)
-{
     ASSERT(HasEntrypoint());
     ASSERT(GetExecutionContext() == JobExecutionContext::GetCurrent());
 
     if (HasManagedEntrypoint()) {
         auto executionCtx = GetExecutionContext();
         ASSERT(executionCtx != nullptr);
-        auto invokeMethod = [this, executionCtx, resumedFrame]() {
+        auto invokeMethod = [this, executionCtx]() {
             auto &args = GetManagedEntrypointArguments();
-            auto callFlags = resumedFrame ? CallFlags {CallFlags::IS_RESUMED} : CallFlags {};
-            PreInvokeExecutionContextUpdate();
+            auto callFlags = suspensionContext_ != nullptr ? CallFlags {CallFlags::IS_RESUMED} : CallFlags {};
             Value result = GetManagedEntrypoint()->Invoke(executionCtx, args.data(), callFlags);
-            PostInvokeExecutionContextUpdate();
             if (GetStatus() != Job::Status::BLOCKED) {
                 executionCtx->OnJobCompletion(result);
             }

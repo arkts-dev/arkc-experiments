@@ -678,7 +678,7 @@ export final class Promise<out T> implements PromiseLike<T> {
     }
 
     /**
-     * Suspend coroutine until the promise is completed
+     * Process queued jobs on this worker until the promise settles.
      *
      * @returns promise completion value
      */

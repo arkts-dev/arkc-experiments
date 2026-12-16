@@ -18,7 +18,6 @@
 
 #include "plugins/ets/tests/ani/ani_gtest/ani_gtest.h"
 
-#include "plugins/ets/runtime/ets_coroutine.h"
 #include "plugins/ets/runtime/ets_vm.h"
 #include "plugins/ets/runtime/types/ets_error.h"
 
@@ -44,8 +43,8 @@ private:
 
 TEST_F(EtsVMInitPreallocTest, PreallocatedOOMObjectTest)
 {
-    auto coroutine = EtsCoroutine::GetCurrent();
-    auto etsVm = coroutine->GetPandaVM();
+    auto thread = ManagedThread::GetCurrent();
+    auto etsVm = PandaEtsVM::GetCurrent();
     auto oomObj = etsVm->GetOOMErrorObject();
 
     ASSERT_NE(oomObj, nullptr);
@@ -53,7 +52,7 @@ TEST_F(EtsVMInitPreallocTest, PreallocatedOOMObjectTest)
     auto oomClass = oomObj->ClassAddr<ark::Class>();
     ASSERT_NE(oomClass->GetDescriptor(), nullptr);
 
-    auto ctx = coroutine->GetLanguageContext();
+    auto ctx = thread->GetLanguageContext();
     auto descriptorGot = utf::Mutf8AsCString(oomClass->GetDescriptor());
     auto descriptorExp = utf::Mutf8AsCString(ctx.GetOutOfMemoryErrorClassDescriptor());
     ASSERT_STREQ(descriptorGot, descriptorExp);
@@ -75,7 +74,7 @@ TEST_F(EtsVMInitPreallocTest, ThrowPreallocatedOOMObjectTest)
                                    EtsOutOfMemoryError::DEFAULT_OOM_STACK.size(), &oomStack),
               ANI_OK);
 
-    auto res = CallEtsFunction<ani_boolean>("PreallocTest", "testThrowingPreallocOOMObject", oomName, oomMsg, oomStack);
+    auto res = CallEtsFunction<ani_boolean>("ets_vm_init_prealloc_test", "testThrowingPreallocOOMObject", oomName, oomMsg, oomStack);
     ASSERT_EQ(res, true);
 }
 
@@ -98,7 +97,7 @@ TEST_F(EtsVMInitPreallocTest, ThrowPreallocatedOOMObjectTwiceTest)
               ANI_OK);
 
     auto res =
-        CallEtsFunction<ani_boolean>("PreallocTest", "testThrowingPreallocOOMObjectTwice", oomName, oomMsg, oomStack);
+        CallEtsFunction<ani_boolean>("ets_vm_init_prealloc_test", "testThrowingPreallocOOMObjectTwice", oomName, oomMsg, oomStack);
     ASSERT_EQ(res, true);
 }
 #endif

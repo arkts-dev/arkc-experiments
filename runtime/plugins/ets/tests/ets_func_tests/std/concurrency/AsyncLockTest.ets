@@ -63,7 +63,7 @@ function asyncLockQueryNonexistentNameTest(): int {
 async function asyncLockDeadLockTest(): Promise<int> {
     let lock = new AsyncLock();
 
-    let promise = lock.lockAsync((): int => {
+    let promise = lock.lockAsync(async (): Promise<int> => {
         try {
             await lock.lockAsync((): int => {
                 return 0;
@@ -85,7 +85,7 @@ async function asyncLockAvailableTest(): Promise<int> {
     let lock = new AsyncLock();
     let options = new AsyncLockOptions(true, null, 0)
 
-    let promise = lock.lockAsync((): int => {
+    let promise = lock.lockAsync(async (): Promise<int> => {
         try {
             await lock.lockAsync((): int => {
                 return 0;
@@ -166,7 +166,7 @@ asyncLockAppTestsuite.addAsyncTest("twoThreadsAcquireOwnLocks", async () => {
 })
 
 asyncLockAppTestsuite.addAsyncTest("multipleWakeupTest", async () => {
-    arktest.assertTrue(multipleWakeupTest().awaitSync())
+    arktest.assertTrue(await multipleWakeupTest())
 })
 
 asyncLockAppTestsuite.addAsyncTest("waitForLock", async () => {
@@ -437,7 +437,7 @@ async function abortTest(): Promise<boolean> {
             throw new Error('Test failed. Promise is fulfilled.')
         },
         (err: Error): void => {
-             arktest.assertEQ(err.message, "AsyncLock:: Operation aborted by signal", 'Test failed. Wrong error value.');
+             arktest.assertEQ(err.message, "Aborted", 'Test failed. Wrong error value.');
     }
     );
     return await check(p1, "abortTest");
@@ -494,22 +494,21 @@ function twoThreadedDeadlockT2(lockNameL1: string, lockNameL2: string, flagBuf: 
 }
 
 async function twoLocksSingleTest(): Promise<boolean> {
-    let sab = new ArrayBuffer(4);
-    let flagBuf = new Uint32Array(sab);
-    flagBuf[0] = 0;
-    let lock1 = new AsyncLock();
-    let lock2 = new AsyncLock();
-
-    let p1 = lock1.lockAsync<void>(async () => {
-        swapChanged(flagBuf, 0, 1);
-        await Promise.resolve();
-        swapChanged(flagBuf, 1, 0);
-    }, AsyncLockMode.EXCLUSIVE);
-    let p2 = lock2.lockAsync<void>(async () => {
-        swapChanged(flagBuf, 0, 2);
-        await Promise.resolve();
-        swapChanged(flagBuf, 2, 0);
-    }, AsyncLockMode.EXCLUSIVE);
+    const lock1 = new AsyncLock();
+    const lock2 = new AsyncLock();
+    const entered = new PromiseWithResolvers<void>();
+    const resumed = new PromiseWithResolvers<void>();
+    const p1 = lock1.lockAsync<void>(async () => {
+        entered.resolve(undefined);
+        await resumed.promise;
+        arktest.assertEQ(lock1.query().held.length, 1);
+    });
+    const p2 = lock2.lockAsync<void>(async () => {
+        await entered.promise;
+        arktest.assertEQ(lock1.query().held.length, 1);
+        arktest.assertEQ(lock2.query().held.length, 1);
+        resumed.resolve(undefined);
+    });
     return await check(Promise.all([p1, p2]), "twoLocksSingleTest");
 }
 
@@ -646,9 +645,7 @@ async function sequentialLockInf(): Promise<boolean> {
     let sab = new ArrayBuffer(4);
     let flagBuf = new Uint32Array(sab);
     flagBuf[0] = 0;
-    // NOTE(mredkin): #23718 signatures needed
-    // taskpool.execute(lockHolderJob, lockNameB, 1000, flagBuf);
-    launch(lockHolderJob, lockNameB, 1000, flagBuf);
+    launch(() => lockHolderJob(lockNameB, 1000, flagBuf));
     let p = new Promise<Any>((resolve, reject) => {
         let lockA = new AsyncLock();
         lockA.lockAsync(() => {
@@ -789,7 +786,7 @@ async function acquireLockTwiceReject(outerMode: AsyncLockMode, innerMode: Async
     return new Promise<void>((resolve, reject) => {
         let innerOptions = new AsyncLockOptions<void>();
         innerOptions.isAvailable = isAvailable;
-        lock.lockAsync(async (): void => {
+        lock.lockAsync(async (): Promise<void> => {
              await  lock.lockAsync(() => {
             }, innerMode, innerOptions).then((): void => {
                 reject(new Error("Test failed"));
@@ -894,22 +891,19 @@ async function simpleDeadLock2Locks()
     let options = new AsyncLockOptions<string>();
     options.timeout = 1000;
     
-    let p1 = lockA.lockAsync( async  () => {
-        await lockB.lockAsync(() => {}
-        , AsyncLockMode.EXCLUSIVE,options)
-    }, AsyncLockMode.EXCLUSIVE, options).then(()=> {
-        throw Error ('Test is failed. Promise is fullfilled');
-    }, (error : Error) => {
-        arktest.assertTrue(error.message.search(nameA) > 0,  "Test failed");
-    })
-   
-   let p2 =  lockB.lockAsync(async  () => {
-        await lockA.lockAsync(() => {}, AsyncLockMode.EXCLUSIVE, options)
-    }, AsyncLockMode.EXCLUSIVE, options) .then( () => { 
-        throw Error ('Test is failed. Promise is fullfilled');
-    }, 
-    (error : Error ) => {
-         arktest.assertTrue(error.message.search(nameB) > 0,  "Test failed");
+    // Timing out one request breaks the cycle and lets the other one acquire the lock.
+    const p1 = lockA.lockAsync<void>(async () => {
+        await lockB.lockAsync<void, string>(() => {}, AsyncLockMode.EXCLUSIVE, options);
+    }).then(() => {
+        throw new Error("Expected the request for lock B to time out");
+    }, (error: Error) => {
+        arktest.assertTrue(error.message.includes(nameA));
+        arktest.assertTrue(error.message.includes(nameB));
+    });
+    const p2 = lockB.lockAsync<void>(async () => {
+        await lockA.lockAsync<void>(() => {
+            arktest.assertEQ(lockA.query().held.length, 1);
+        });
     });
     return await check(Promise.all([p1, p2]), "simpleDeadLock2");
 }
@@ -1004,7 +998,7 @@ async function testAsyncLockErrorthrow(){
             throw new Error('Asynclock ExcluSive error');
         }, AsyncLockMode.EXCLUSIVE);
     }
-    let test2 = () => {
+    let test2 = async () => {
         await AsyncLock.request("asyncTask").lockAsync(()=>{
             count++;
         }, AsyncLockMode.SHARED);
@@ -1024,7 +1018,7 @@ async function testAsyncLockOrder() {
     let n = 0;
     let ar: Array<int> = [];
     let lock = new AsyncLock();
-    let promises: Promise<Promise<void>>[] = [];
+    let promises: Promise<void>[] = [];
     promises.push(lock.lockAsync(async () => {
         await new Promise<number>((resolve) => { setTimeout(resolve, 100, 1.0) });
         ar.push(1);

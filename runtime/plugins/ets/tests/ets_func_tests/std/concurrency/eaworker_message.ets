@@ -152,26 +152,19 @@ function testUncaughtExceptionHandler() {
     eaw1.quit();
 }
 
-function testPostTask() {
-    let waiter1 = new Event();
-    let waiter2 = new Event();
-    let eawMain = EAWorker.main();
-    let checkCount = 0;
-    eawMain.postTask(() => {
-        checkCount ++;
-        waiter1.fire();
-    });
-    waiter1.wait();
-    let eawNoMain = new EAWorker();
-    eawNoMain.start();
-    eawNoMain.postTask(() => {
-        checkCount ++ ;
-        waiter2.fire();
-    })
-
-    waiter2.wait();
-    eawNoMain.quit();
-    arktest.assertEQ(checkCount, 2);
+async function testPostTask(): Promise<void> {
+    const main = EAWorker.main();
+    const other = new EAWorker();
+    other.start();
+    try {
+        for (const worker of [main, other]) {
+            const posted = new PromiseWithResolvers<int>();
+            worker.postTask(() => posted.resolve(CoroutineExtras.getWorkerId()));
+            arktest.assertEQ(await posted.promise, worker.getWorkerId());
+        }
+    } finally {
+        await other.join();
+    }
 }
 
 function testPriority() {
@@ -378,7 +371,7 @@ function main() {
     suite.addTest('testQuit', testQuit);
     suite.addAsyncTest('testCurrent', testCurrent);
     suite.addTest('testUncaughtExceptionHandler', testUncaughtExceptionHandler);
-    suite.addTest('testPostTask', testPostTask);
+    suite.addAsyncTest('testPostTask', testPostTask);
     suite.addTest('testPriority', testPriority);
     suite.addTest('testCommunication', testCommunication);
     suite.addAsyncTest('testMainWorker', testMain);

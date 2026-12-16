@@ -21,7 +21,6 @@
 #include "runtime/include/gc_task.h"
 #include "runtime/tests/test_utils.h"
 #include "plugins/ets/runtime/ets_vm.h"
-#include "plugins/ets/runtime/ets_coroutine.h"
 #include "plugins/ets/runtime/ets_handle.h"
 #include "plugins/ets/runtime/ets_handle_scope.h"
 #include "plugins/ets/runtime/types/ets_class.h"
@@ -54,8 +53,7 @@ public:
         options.SetBootPandaFiles({stdlib});
 
         Runtime::Create(options);
-        EtsCoroutine *coroutine = EtsCoroutine::GetCurrent();
-        vm_ = coroutine->GetPandaVM();
+        vm_ = PandaEtsVM::GetCurrent();
     }
 
     ~EtsFinalizationRegistryLayoutTest() override

@@ -77,10 +77,6 @@ spec/13.Compilation_Units_Packages_and_Modules/06.Export_Directives/13.6.3.Re-Ex
 # TypeError: Value is possibly nullish
 std/core/std_core_BigInt_instance_BigInt_toString_011.ets
 
-# 3.
-# TypeError: Type '(resolve: () => void) => void' is not compatible with type '(resolve: (value: void|PromiseLike<void>) => void, reject: (error: Error) => void) => void'
-std/concurrency/AsyncLockTest.ets
-
 # Deprecated operations on char #27402
 std/core/std_core_array_map_char_array_func_char.ets
 std/core/std_core_array_slice_char_array.ets

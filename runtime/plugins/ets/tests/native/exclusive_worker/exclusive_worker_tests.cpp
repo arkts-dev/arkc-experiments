@@ -17,7 +17,7 @@
 #include "plugins/ets/tests/ani/ani_gtest/ani_gtest.h"
 #include "plugins/ets/runtime/types/ets_taskpool.h"
 #include "runtime/execution/affinity_mask.h"
-#include "runtime/execution/coroutines/coroutine.h"
+#include "runtime/execution/job_execution_context.h"
 #include "runtime/include/runtime.h"
 
 namespace ark::ets::test {
@@ -88,8 +88,6 @@ public:
             ani_option {"--ext:compiler-enable-jit", nullptr},
             // Note: here set the coroutine-e-workers-limit to 2 to save system resources
             ani_option {"--ext:coroutine-e-workers-limit=2", nullptr},
-            // Note: reduce the maximum the coroutine number here to save system resources in the limit test
-            ani_option {"--ext:coroutines-stack-mem-limit=268435456", nullptr},
         };
     }
 
@@ -149,7 +147,7 @@ public:
             status = vm_->AttachCurrentThread(&aniArgs, ANI_VERSION_1, &workerEnv);
             ASSERT(status == ANI_ERROR);
 
-            ani_int eWorkerId = Coroutine::GetCurrent()->GetWorker()->GetId();
+            ani_int eWorkerId = JobExecutionContext::GetCurrent()->GetWorker()->GetId();
             CallStaticVoidMethod(workerEnv, "setWorkerId", "i:", eWorkerId);
 
             ani_boolean res {};
@@ -209,7 +207,7 @@ private:
 
         event.Fire();
 
-        ani_int eWorkerId = Coroutine::GetCurrent()->GetWorker()->GetId();
+        ani_int eWorkerId = JobExecutionContext::GetCurrent()->GetWorker()->GetId();
         CallStaticVoidMethod(workerEnv, "setWorkerId", "i:", eWorkerId);
 
         ani_boolean res {};

@@ -74,6 +74,7 @@ public:
 
     void CacheLocalObjectsInExecutionCtx() override;
 
+    bool HasPendingLocalJobs() override;
     void ExecuteJobsUntilIdle() override;
 
     void CompleteAllAffinedJobs();
@@ -87,7 +88,7 @@ private:
 
     Job *TakeNextJob() REQUIRES(runnablesLock_);
 
-    bool ExecuteRunnableJob();
+    Job *NextRunnableJob();
 
     void WaitForRunnables();
 
@@ -103,9 +104,8 @@ private:
 
     void AddJobInWaiters(JobEvent *blocker, Job *job) RELEASE(*blocker);
 
-    void RegisterIncomingJob(Job *newJob);
 
-    void ExecuteJob(Job *job);
+    void FinishJob(Job *job);
 
     void ProcessTimerEvents();
 

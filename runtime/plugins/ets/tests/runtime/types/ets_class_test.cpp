@@ -16,7 +16,7 @@
 #include <gtest/gtest.h>
 
 #include "get_test_class.h"
-#include "ets_coroutine.h"
+#include "ets_vm.h"
 
 #include "types/ets_class.h"
 #include "types/ets_method.h"
@@ -56,14 +56,14 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        vm_ = coroutine_->GetPandaVM();
-        coroutine_->ManagedCodeBegin();
+        thread_ = ManagedThread::GetCurrent();
+        vm_ = PandaEtsVM::GetCurrent();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coroutine_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
     }
 
     static std::vector<MirrorFieldInfo> GetClassMembers()
@@ -90,7 +90,7 @@ protected:
 
 private:
     RuntimeOptions options_;
-    EtsCoroutine *coroutine_ = nullptr;
+    ManagedThread *thread_ = nullptr;
 };
 
 TEST_F(EtsClassTest, ClassMemoryLayout)

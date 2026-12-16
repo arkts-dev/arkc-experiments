@@ -15,11 +15,11 @@
 
 import { loadLibrary } from "arkruntime";
 
-import { attach, fns, Event } from './utils'
+import { attach, fns } from './utils'
 
 function launchAttachImpl() {
     const s = attach.attachDebugSession()
-    arktest.assertEQ(s, attach.DebugSessionAttachErrorCode.OK)
+    arktest.assertEQ(s, attach.DebugSessionAttachErrorCode.OK.valueOf())
     fns.mul(2, 3)
 }
 
@@ -28,19 +28,20 @@ async function main() {
 
     const params: LaunchParams = {workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.GENERAL)}
     const attachLock = new RWLock()
-    const startEvent = new Event()
+    const startEvent = new PromiseWithResolvers<void>()
 
-    const jobAttach = launch(params, async () => {
+    const jobAttach = launch(params, () => {
         const writeLock = attachLock.writeLock()
         writeLock.lock()
-        await startEvent.setAll()
-
-        launchAttachImpl()
-
-        writeLock.unlock()
+        try {
+            startEvent.resolve(undefined)
+            launchAttachImpl()
+        } finally {
+            writeLock.unlock()
+        }
     })
     const job = launch(params, async () => {
-        await startEvent.wait()
+        await startEvent.promise
 
         const readLock = attachLock.readLock()
         readLock.lock()
@@ -48,7 +49,7 @@ async function main() {
         readLock.unlock()
     })
 
-    await startEvent.wait()
+    await startEvent.promise
     const readLock = attachLock.readLock()
     readLock.lock()
     fns.sum(2, 1)

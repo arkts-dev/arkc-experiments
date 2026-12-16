@@ -15,71 +15,35 @@
 
 import { Coroutine } from "arkruntime";
 
-class CoroutineLimit {
-    coroCount: int;
-    static readonly MAX_COROUTINE_COUNT: int = 7000;
-};
+const LIMIT = 7000;
 
-function startTest(limitTest: (limit: CoroutineLimit) => void) {
-    let limit = new CoroutineLimit();
-    try {
-        limitTest(limit);
-    } catch (e) {
-        arktest.assertTrue(e instanceof CoroutinesLimitExceedError);
-        arktest.assertEQ(limit.coroCount, CoroutineLimit.MAX_COROUTINE_COUNT);
+function checkLimit(create: () => void): void {
+    for (let i = 0; i < LIMIT; i++) {
+        create();
     }
+    arktest.expectThrow(create, (e: Error) => e instanceof CoroutinesLimitExceedError);
     Coroutine.Schedule();
 }
 
-function asyncLimitTest() {
-    let asyncLimit = (limit: CoroutineLimit) => {
-        let aFunc: (() => Promise<void>) | null = null;
-        aFunc = async () => {
-            limit.coroCount++;
-            await aFunc!();
-        }
-        aFunc!().awaitSync();
-    };
-    startTest(asyncLimit);
+async function suspend(): Promise<void> {
+    await Promise.resolve(undefined);
 }
 
-function timerLimitTest() {
-    let timerLimit = (limit: CoroutineLimit) => {
-        while (true) {
-            setTimeout(() => {}, 0);
-            limit.coroCount++;
-        }
-    };
-    startTest(timerLimit);
+function asyncLimitTest(): void {
+    // A stackless call only needs a job at its first suspension.
+    for (let i = 0; i < LIMIT; i++) {
+        suspend();
+    }
+    arktest.expectThrow(() => { suspend().awaitSync(); }, (e: Error) => e instanceof CoroutinesLimitExceedError);
+    Coroutine.Schedule();
 }
 
-function launchLimitTest() {
-    let launchLimit = (limit: CoroutineLimit) => {
-        let wGroup: LaunchParams = { workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.EXACT_ID, [0]) };
-        while (true) {
-            launch(wGroup) {};
-            limit.coroCount++;
-        }
-    };
-    startTest(launchLimit);
-}
-
-function promiseLimitTest() {
-    let promiseLimit = (limit: CoroutineLimit) => {
-        let p = Promise.resolve(undefined);
-        while (true) {
-            p.then(() => {});
-            limit.coroCount++;
-        }
-    };
-    startTest(promiseLimit);
-}
-
-function main() {
-    let testSuite = new arktest.ArkTestsuite('coroutine_limits');
-    testSuite.addTest('asyncLimitTest', asyncLimitTest);
-    testSuite.addTest('timerLimitTest', timerLimitTest);
-    testSuite.addTest('launchLimitTest', launchLimitTest);
-    testSuite.addTest('promiseLimitTest', promiseLimitTest);
-    testSuite.run();
+function main(): int {
+    const suite = new arktest.ArkTestsuite("coroutine_limits");
+    suite.addTest("asyncLimitTest", asyncLimitTest);
+    suite.addTest("timerLimitTest", () => checkLimit(() => { setTimeout(() => {}, 0); }));
+    suite.addTest("launchLimitTest", () => checkLimit(() => { launch(() => {}); }));
+    const settled = Promise.resolve(undefined);
+    suite.addTest("promiseLimitTest", () => checkLimit(() => { settled.then(() => {}); }));
+    return suite.run();
 }

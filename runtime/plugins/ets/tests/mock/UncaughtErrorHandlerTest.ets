@@ -22,7 +22,7 @@ class Event {
     }
 
     public Wait() {
-        this.promise.awaitSync();
+        waitForCompletion(() => this.promise);
     }
 
     public Fire() {
@@ -86,12 +86,18 @@ function SimpleConcurrentTest(): void {
         procManager.exit(2);
     });
 
-    const params: LaunchParams = {abortFlag: true, workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.MAIN)};
-    launch(params) {
+    const contender: LaunchParams = {
+        abortFlag: true, workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.EXACT_ID, [1])
+    };
+    const timer: LaunchParams = {
+        abortFlag: true, workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.EXACT_ID, [2])
+    };
+    launch(contender) {
         first_event.Wait();
-        setTimeout(() => {
-            second_event.Fire();
-        }, 500);
+        // Replacing a listener blocks until the first callback returns. Signal it from another worker.
+        launch(timer) {
+            setTimeout(() => second_event.Fire(), 500);
+        };
         StdProcess.on('uncaughtError', (err: Object): void => {
             procManager.exit(1);
         });

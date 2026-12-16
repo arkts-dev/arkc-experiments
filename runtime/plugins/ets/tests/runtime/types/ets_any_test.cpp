@@ -15,7 +15,6 @@
 
 #include <gtest/gtest.h>
 
-#include "ets_coroutine.h"
 #include "ets_vm.h"
 #include "types/ets_class.h"
 
@@ -51,14 +50,14 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        vm_ = coroutine_->GetPandaVM();
-        coroutine_->ManagedCodeBegin();
+        thread_ = ManagedThread::GetCurrent();
+        vm_ = PandaEtsVM::GetCurrent();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coroutine_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
     }
 
 protected:
@@ -66,7 +65,7 @@ protected:
 
 private:
     RuntimeOptions options_;
-    EtsCoroutine *coroutine_ = nullptr;
+    ManagedThread *thread_ = nullptr;
 };
 
 TEST_F(EtsAnyClassTest, AnyTypeBaseClass)

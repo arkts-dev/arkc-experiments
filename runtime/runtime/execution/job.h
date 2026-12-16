@@ -53,9 +53,8 @@ class JobExecutionContext;
  * @see JobExecutionContext
  * @see JobManager
  * @see JobWorkerThread
- * @see SuspendableJob
  */
-class Job {
+class Job final {
 public:
     /**
      * Status transitions:
@@ -210,7 +209,25 @@ public:
         return asyncStackID_;
     }
     /// invokes job's entrypoint within execution context
-    virtual void InvokeEntrypoint();
+    void InvokeEntrypoint();
+
+    // A resumed frame belongs to its job even when it runs other jobs recursively on this worker.
+    // A worker can interleave continuations from different task submissions.
+    // The identity follows the submitted work across suspension and resumption.
+    struct TaskIdentity {
+        int32_t taskId = 0;
+        int32_t submissionId = 0;
+    };
+
+    TaskIdentity &GetTaskIdentity()
+    {
+        return taskIdentity_;
+    }
+
+    ObjectHeader *&GetSuspensionContext()
+    {
+        return suspensionContext_;
+    }
 
     Job(PandaString name, Id id, EntrypointInfo &&epInfo, JobPriority priority, Type type, bool abortFlag)
         : name_(std::move(name)),
@@ -224,35 +241,13 @@ public:
 
     NO_COPY_SEMANTIC(Job);
 
-    Job(Job &&other)
-        : name_(std::move(other.name_)),
-          id_(other.id_),
-          entrypoint_(std::move(other.entrypoint_)),
-          priority_(other.priority_),
-          type_(other.type_),
-          abortFlag_(other.abortFlag_),
-          affinityMask_(other.affinityMask_),
-          // Atomic with relaxed order reason: no order requirement
-          status_(other.status_.load(std::memory_order_relaxed)),
-          executionCtx_(other.executionCtx_),
-          asyncStackID_(other.asyncStackID_)
-    {
-        other.executionCtx_ = nullptr;
-        other.asyncStackID_ = 0U;
-        // Atomic with relaxed order reason: no order requirement
-        other.status_.store(Status::CREATED, std::memory_order_relaxed);
-    }
-    Job &operator=(Job &&other) = delete;
+    NO_MOVE_SEMANTIC(Job);
 
-    virtual ~Job() = default;
-
-protected:
-    void InvokeEntrypointImpl(bool resumedFrame);
+    ~Job() = default;
 
 private:
-    virtual void PreInvokeExecutionContextUpdate() {};
-    virtual void PostInvokeExecutionContextUpdate() {};
-
+    TaskIdentity taskIdentity_;
+    ObjectHeader *suspensionContext_ = nullptr;
     /// job's stuff
     PandaString name_;
     Id id_;

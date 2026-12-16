@@ -121,9 +121,8 @@ export class EAWorker {
         this.worker = new StaticWorker(name);
     }
 
-    protected setInitialTask(task: Object): void {
-        // @SuppressWarnings("unchecked-cast")
-        this.initialTask = task as Task;
+    protected setInitialTask(task: Task): void {
+        this.initialTask = task;
     }
 
     /**
@@ -167,11 +166,14 @@ export class EAWorker {
             this.worker.start(() => {
                 try {
                     EAWorker.getWorkers().set(CoroutineExtras.getWorkerId(), this);
-                    let wrappedInitialTask = this.worker.wrapTask<void>(this.initialTask);
-                    wrappedInitialTask();
+                    this.initialTask();
                 } catch (e) {
-                    this.releaseUserWorkerSlot();
-                    throw e;
+                    const handler = this.worker.getErrorHandler();
+                    if (handler === undefined) {
+                        this.releaseUserWorkerSlot();
+                        throw e;
+                    }
+                    handler(e);
                 }
             });
         } catch (e) {
@@ -367,7 +369,8 @@ abstract class InternalWorker {
     private readonly name: string;
     protected workerId: int;
     private errorHandler: ErrorHandlerType | undefined = undefined;
-    private joiningPromise = new Promise<void>((res) => {});
+    private readonly joiningPromise = new Promise<void>((res) => {});
+    private readonly closing = new PromiseWithResolvers<void>();
 
     constructor(name: string, workerId: int) {
         this.name = name;
@@ -385,13 +388,20 @@ abstract class InternalWorker {
         let wrappedTask = () => {
             this.workerId = CoroutineExtras.getWorkerId();
             initialTask();
+            // The worker stays available for local jobs until its final task completes.
+            this.closing.promise.awaitResolution();
         }
         this.workerId = ExclusiveLauncher.elaunch(wrappedTask, this.joiningPromise, this.getName());
     }
 
     join(finalTask: Task): Promise<void> {
-        this.runImpl<void>(finalTask);
-        InternalWorker.join(this.workerId);
+        this.runImpl<void>(() => {
+            try {
+                finalTask();
+            } finally {
+                this.closing.resolve(undefined);
+            }
+        });
         return this.joiningPromise;
     }
 
@@ -440,7 +450,6 @@ abstract class InternalWorker {
      */
     private static native setCurrentWorkerPriority(priority: int): void;
 
-    private static native join(workerId: int): void;
 }
 
 class StaticWorker extends InternalWorker {

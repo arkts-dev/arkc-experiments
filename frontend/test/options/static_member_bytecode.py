@@ -31,18 +31,17 @@ def main():
     with tempfile.TemporaryDirectory(prefix="static-member-", dir=work) as directory:
         abc = pathlib.Path(directory) / "members.abc"
         assembly = abc.with_suffix(".pa")
-        for stackless in ("false", "true"):
-            subprocess.run([compiler, "--extension=ets", "--opt-level=0", f"--stackless-coros={stackless}",
-                            f"--output={abc}", source], check=True, timeout=60)
-            subprocess.run([disassembler, abc, assembly], check=True, timeout=60)
-            text = assembly.read_text(encoding="utf-8")
-            assert not re.search(r"^\s+(?:any\.|ets\.(?:ldobj|stobj|call)\.name)", text, re.MULTILINE)
-            for method, expected in controls.items():
-                body = re.search(rf"^\.function [^\n]*\.{method}\([^\n]*\{{\n(.*?)^\}}", text, re.M | re.S)
-                assert body, f"Missing method {method} (stackless={stackless})"
-                for pattern in expected:
-                    assert re.search(pattern, body[1]), f"{method}: missing {pattern} (stackless={stackless})"
-    print("Static field, accessor and method emission passed in both coroutine modes.")
+        subprocess.run([compiler, "--extension=ets", "--opt-level=0",
+                        f"--output={abc}", source], check=True, timeout=60)
+        subprocess.run([disassembler, abc, assembly], check=True, timeout=60)
+        text = assembly.read_text(encoding="utf-8")
+        assert not re.search(r"^\s+(?:any\.|ets\.(?:ldobj|stobj|call)\.name)", text, re.MULTILINE)
+        for method, expected in controls.items():
+            body = re.search(rf"^\.function [^\n]*\.{method}\([^\n]*\{{\n(.*?)^\}}", text, re.M | re.S)
+            assert body, f"Missing method {method}"
+            for pattern in expected:
+                assert re.search(pattern, body[1]), f"{method}: missing {pattern}"
+    print("Static field, accessor and method emission passed.")
 
 
 if __name__ == "__main__":

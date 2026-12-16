@@ -20,8 +20,17 @@ type BQConstructorI = (capacity: int) => BlockingQueueI;
 type TestFunction = (constr: BQConstructorI) => Promise<void>;
 type BlockingQueue = containers.LinkedBlockingQueue<int> | containers.ArrayBlockingQueue<int>;
 
-function addLaunch<T> (arr: Array<Promise<T>>, func: () => T): void {
-    arr.push(launch(func));
+// A producer and a consumer on the same worker can block each other.
+async function onWorker<T>(task: () => T): Promise<T> {
+    const worker = new EAWorker();
+    worker.start();
+    try {
+        const result = worker.run<T>(task);
+        await result;
+        return result;
+    } finally {
+        await worker.join();
+    }
 }
 
 async function awaitAll <T> (arr: Array<Promise<T>>): Promise<Array<T>> {
@@ -77,7 +86,7 @@ async function testOrderAddAndPollMany(constr: BQConstructorI): Promise<void> {
         for (let i = 0; i < JOB_COUNT; ++ i) prev[i] = -1;
         while (true) {
             let val = queue.poll();
-            Coroutine.Schedule();
+
             if (val == undefined) continue;
             if (val == EXTRA) break;
             found.push(val as int);
@@ -89,12 +98,12 @@ async function testOrderAddAndPollMany(constr: BQConstructorI): Promise<void> {
     };
 
     for (let i = 0; i < JOB_COUNT; ++i) {
-        addLaunch(adders, makeAddF(i));
-        addLaunch(pollers, pollF);
+        adders.push(onWorker(makeAddF(i)));
+        pollers.push(onWorker(pollF));
     }
 
     // each must be found in poll or lost in add
-    let check: FixedArray<int> = new FixedArray<int>(JOB_COUNT * ADD_COUNT, 0);     await awaitAll(adders);
+    let check: FixedArray<int> = new FixedArray<int>(JOB_COUNT * ADD_COUNT, 0);
     let lost = await awaitAll(adders);
     let found = await awaitAll(pollers);
     lost.forEach(arr => arr.forEach(i => { ++check[i] }));
@@ -128,7 +137,7 @@ async function testAddAndPollCount(constr: BQConstructorI): Promise<void> {
         let polled: FixedArray<int> = new FixedArray<int>(ADD_COUNT, 0);
         while (true) {
             let val = queue.poll();
-            Coroutine.Schedule();
+
             if (val == undefined)
                 continue;
             if (val == EXTRA) {
@@ -138,8 +147,8 @@ async function testAddAndPollCount(constr: BQConstructorI): Promise<void> {
         }
     };
     for (let i = 0; i < JOB_COUNT; ++i) {
-        addLaunch(adders, addFunction);
-        addLaunch(pollers, pollFunction);
+        adders.push(onWorker(addFunction));
+        pollers.push(onWorker(pollFunction));
     }
 
     let finalCounter: FixedArray<int> = new FixedArray<int>(ADD_COUNT, 0);

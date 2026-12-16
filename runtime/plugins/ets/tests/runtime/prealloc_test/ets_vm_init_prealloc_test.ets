@@ -15,25 +15,20 @@
 
 import { GC } from "arkruntime";
 
-function fillHeap(arr: Object[], numberOfIter: number): void
-{
-    let globalIdx = 0;
-    const objectSize = GC.getObjectSize(new Object());
-    const count = Math.pow(2, 20) / (objectSize / 8);
+class Link {
+    readonly previous: Object;
 
-    arr[globalIdx++] = new Object[count.toInt()](new Object());
-    arr[globalIdx++] = new Object[(count / 2).toInt()](new Object());
-    arr[globalIdx++] = new Object[(count / 32).toInt()](new Object());
-    arr[globalIdx++] = new Object[(count / 64).toInt()](new Object());
-    arr[globalIdx++] = new Object[(count / 128).toInt()](new Object());
-    arr[globalIdx++] = new Object[(count / 256).toInt()](new Object());
-
-    let newIterNmb = numberOfIter - globalIdx;
-    for (let idx = 0; idx < newIterNmb; ++idx) {
-        arr[globalIdx++] = new Object;
+    constructor(previous: Object) {
+        this.previous = previous;
     }
+}
 
-    throw new Error("ets_vm_init_prealloc_test.ets: unsuccessful attempt of fill the heap.");
+function fillHeap(arr: Object[]): void {
+    // A large allocation can fail while there is still space for a fresh error.
+    // Keep a chain of small allocations live until even the error needs the reserve.
+    while (true) {
+        arr[0] = new Link(arr[0]);
+    }
 }
 
 function compareErrorObjects(
@@ -69,12 +64,11 @@ function compareErrorObjects(
 
 function testThrowingPreallocOOMObjectSuite(): Error
 {
-    let numberOfIter = 900000;
-    let arr = new Object[numberOfIter](new Object());
+    const arr: Object[] = [new Object()];
 
     let error: Error;
     try {
-        fillHeap(arr, numberOfIter);
+        fillHeap(arr);
     } catch(e) {
         if (e instanceof OutOfMemoryError){
             return e;
@@ -99,13 +93,11 @@ function testThrowingPreallocOOMObject(
 
 function testThrowingPreallocOOMObjectTwiceSuite(): Error
 {
-    let numberOfIter = 900000;
-    let arr = new Object[numberOfIter](new Object());
-    let arr2: Object;
+    const arr: Object[] = [new Object()];
 
     let error: Error = new Error("testThrowingPreallocOOMObjectTwiceSuite failed");
     try {
-        fillHeap(arr, numberOfIter);
+        fillHeap(arr);
     } catch(e) {
         if (!(e instanceof OutOfMemoryError)) {
             throw e;
@@ -114,8 +106,7 @@ function testThrowingPreallocOOMObjectTwiceSuite(): Error
 
     try {
         // Try to allocate more memory to get one more OOM
-        arr2 = new Object[numberOfIter](new Object());
-        fillHeap(arr2, numberOfIter);
+        fillHeap(arr);
     } catch(e) {
         if (e instanceof OutOfMemoryError){
             error = e;

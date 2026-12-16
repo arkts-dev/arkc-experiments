@@ -383,8 +383,8 @@ options:
 
 - name: stackless-coros
   type: bool
-  default: false
-  description: "(experimental) Emit bytecode that supports stackless coroutines"
+  default: true
+  description: "Emit stackless async bytecode"
 
 - name: incremental
   type: bool

@@ -23,6 +23,7 @@
 #include "runtime/execution/job_manager.h"
 #include "runtime/execution/job_priority.h"
 #include "runtime/execution/job_events.h"
+#include "runtime/include/exceptions.h"
 #include "runtime/include/panda_vm.h"
 #include "runtime/include/runtime_notification.h"
 #include "runtime/include/thread_scopes.h"
@@ -32,17 +33,23 @@
 namespace ark {
 
 StacklessJobManager::StacklessJobManager(const JobManagerConfig &config, JobExecCtxFactory factory)
-    : JobManager(), config_(config), execCtxFactory_(factory), programCompletionEvent_(this)
+    : JobManager(), config_(config), execCtxFactory_(factory),
+      programCompletionEvent_(this)
 {
 }
 
 void StacklessJobManager::InitializeScheduler(Runtime *runtime, PandaVM *vm)
 {
+    const auto limit = runtime->GetOptions().GetCoroutinesUserLimit();
+    userJobLimit_ = limit == 0 ? USER_JOB_LIMIT : std::min<uint64_t>(limit, USER_JOB_LIMIT);
     GetAsyncStackHelper().Initialize();
     GetAsyncStackHelper().CheckLoadDfxAsyncStackFunc();
 
     InitializeWorkerIdAllocator();
     CalculateWorkerLimits();
+    if (commonWorkersCount_ == 1) {
+        SetSchedulingPolicy(CoroutineSchedulingPolicy::ANY_WORKER);
+    }
     CreateMainExecutionContext(runtime, vm);
     CreateGeneralWorkers(commonWorkersCount_ - 1, runtime, vm);  // 1 is for MAIN here
     LOG(DEBUG, EXECUTION) << "StacklessJobManager(): successfully created and activated " << GetExistingWorkersCount()
@@ -60,6 +67,7 @@ void StacklessJobManager::InitializeManagedStructures(const JobWorkerThread::Cre
 
     os::memory::LockHolder l {workersLock_};
 
+    createWorkerObjects_ = createEtsObj;
     auto numWorkers = workers_.size();
     workersLock_.Unlock();
 
@@ -75,7 +83,6 @@ void StacklessJobManager::InitializeManagedStructures(const JobWorkerThread::Cre
         w->InitWorkerLocalObjects(std::move(eachWorkerLocalObjects[i++]));
         w->CacheLocalObjectsInExecutionCtx();
     }
-    executionCtx->UpdateCachedObjects();
 }
 
 void StacklessJobManager::WaitForDeregistration()
@@ -113,7 +120,8 @@ void StacklessJobManager::RegisterExecutionContext(JobExecutionContext *executio
 {
     os::memory::LockHolder lock(jobCtxListLock_);
     jobExecCtxs_.insert(executionCtx);
-    RegisterJob(executionCtx->GetJob());
+    [[maybe_unused]] bool registered = RegisterJob(executionCtx->GetJob());
+    ASSERT(registered);
     executionCtx->GetVM()->GetGC()->OnMutatorCreate(executionCtx);
 }
 
@@ -140,33 +148,35 @@ bool StacklessJobManager::TerminateExecutionContext(JobExecutionContext *executi
 
 LaunchResult StacklessJobManager::Launch(Job *job, const LaunchParams &params)
 {
-    os::memory::LockHolder lh(workersLock_);
-    LOG(DEBUG, EXECUTION) << "Choosing worker for job " << job->GetName();
-    auto [w, affinityMask] = ChooseWorkerForJob(params);
-    if UNLIKELY (w == nullptr) {
-        DestroyJob(job);
-        ThrowRuntimeException("Unable to launch job: no suitable worker was found");
-        return LaunchResult::NO_SUITABLE_WORKER;
+    if (UNLIKELY(!RegisterJob(job))) {
+        ThrowCoroutinesLimitExceedError("Reached the limit for the number of active jobs.");
+        return LaunchResult::RESOURCE_LIMIT_EXCEED;
     }
-    job->SetAffinityMask(affinityMask);
-
-    uint64_t stackId = GetAsyncStackHelper().CollectAsyncStack(dfx::StackType::STACK_TYPE_LAUNCH,
-                                                               dfx::AsyncStackHelper::DEFAULT_STACK_DEPTH);
-    job->SetAsyncStackID(stackId);
-    LOG(DEBUG, EXECUTION) << "Launch: job " << job->GetName() << " with async stack ID " << stackId;
-
+    job->SetAsyncStackID(GetAsyncStackHelper().CollectAsyncStack(dfx::StackType::STACK_TYPE_LAUNCH,
+                                                                dfx::AsyncStackHelper::DEFAULT_STACK_DEPTH));
     if (params.launchImmediately) {
-        workersLock_.Unlock();
-        w->AddJobAndExecute(job);
-        workersLock_.Lock();
+        auto *worker = GetCurrentWorker();
+        job->SetAffinityMask(AffinityMask::FromGroupId(JobWorkerThreadGroup::GenerateExactWorkerId(worker->GetId())));
+        worker->AddJobAndExecute(job);
         return LaunchResult::OK;
     }
-    if (params.startEvent != nullptr) {
-        w->AddJobWithDependency(job, params.startEvent);
-        return LaunchResult::OK;
+    {
+        os::memory::LockHolder lock(workersLock_);
+        auto [worker, mask] = ChooseWorkerForJob(params);
+        if (worker != nullptr) {
+            job->SetAffinityMask(mask);
+            if (params.startEvent != nullptr) {
+                worker->AddJobWithDependency(job, params.startEvent);
+            } else {
+                worker->AddRunnableJob(job);
+            }
+            return LaunchResult::OK;
+        }
     }
-    w->AddRunnableJob(job);
-    return LaunchResult::OK;
+    RemoveJobFromRegistry(job);
+    DestroyJob(job);
+    ThrowRuntimeException("Unable to launch job: no suitable worker was found");
+    return LaunchResult::NO_SUITABLE_WORKER;
 }
 
 void StacklessJobManager::ExecuteJobs()
@@ -310,6 +320,8 @@ void StacklessJobManager::FinalizeGeneralWorkers(size_t howMany, [[maybe_unused]
         auto *job =
             CreateJob("[finalization job]", std::move(epInfo), JobPriority::CRITICAL_PRIORITY, Job::Type::FINALIZER);
         ASSERT(job != nullptr);
+        [[maybe_unused]] bool registered = RegisterJob(job);
+        ASSERT(registered);
         finWorker->AddRunnableJob(job);
     }
 
@@ -348,6 +360,7 @@ void StacklessJobManager::PostZygoteFork()
 
 void StacklessJobManager::OnWorkerStartup(JobWorkerThread *worker)
 {
+    worker->OnBeforeWorkerStartup(createWorkerObjects_);
     os::memory::LockHolder lock(workersLock_);
     workers_.push_back(StacklessJobWorkerThread::FromJobWorkerThread(worker));
     ++activeWorkersCount_;
@@ -534,42 +547,41 @@ StacklessJobWorkerThread *StacklessJobManager::CreateWorker(Runtime *runtime, Pa
 std::pair<StacklessJobWorkerThread *, AffinityMask> StacklessJobManager::ChooseWorkerForJob(const LaunchParams &params)
 {
     auto *currentW = GetCurrentWorker();
-    if (params.launchImmediately || (params.groupId == JobWorkerThreadGroup::AnyId() && currentW->InExclusiveMode())) {
+    if (params.groupId == JobWorkerThreadGroup::AnyId() && currentW->InExclusiveMode()) {
         return {currentW, AffinityMask::FromGroupId(JobWorkerThreadGroup::GenerateExactWorkerId(currentW->GetId()))};
     }
 
-    auto mask = AffinityMask::FromGroupId(params.groupId);
-    std::vector<StacklessJobWorkerThread *> suitableWorkers;
-
-#ifndef NDEBUG
-    LOG(DEBUG, EXECUTION) << "Evaluating load factors:";
-    for (auto w : workers_) {
-        LOG(DEBUG, EXECUTION) << w->GetName() << ": LF = " << w->GetLoadFactor();
+    auto mask = CalcAffinityMask(params.groupId);
+    StacklessJobWorkerThread *selected = nullptr;
+    for (auto *worker : workers_) {
+        if (!mask.IsWorkerAllowed(worker->GetId()) || (worker != currentW && worker->IsDisabledForCrossWorkersLaunch())) {
+            continue;
+        }
+        if (selected == nullptr || worker->GetLoadFactor() < selected->GetLoadFactor()) {
+            selected = worker;
+        }
     }
-#endif
-    std::copy_if(workers_.begin(), workers_.end(), std::back_inserter(suitableWorkers), [this, mask](auto *w) {
-        bool isMasked = mask.IsWorkerAllowed(w->GetId());
-        auto isSameWorker = GetCurrentWorker() == w;
-        // NOTE(panferovi): shouldn't we restrict exclusive workers?
-        return isMasked && (isSameWorker || !w->IsDisabledForCrossWorkersLaunch());
-    });
-    if (suitableWorkers.empty()) {
-        return {nullptr, AffinityMask::Empty()};
-    }
-    auto wIt =
-        std::min_element(suitableWorkers.begin(), suitableWorkers.end(), [](const auto *first, const auto *second) {
-            // choosing the least loaded worker from the allowed worker set
-            return first->GetLoadFactor() < second->GetLoadFactor();
-        });
-    LOG(DEBUG, EXECUTION) << "Chose worker: " << (*wIt)->GetName();
-    return {*wIt, mask};
+    return {selected, mask};
 }
 
-void StacklessJobManager::RegisterJob(Job *job)
+static bool IsUserJob(const Job *job)
 {
-    ASSERT(job != nullptr);
+    // Worker contexts have no entrypoint. They and finalizers must remain available at the limit.
+    return job->GetType() == Job::Type::MUTATOR && job->HasEntrypoint();
+}
+
+bool StacklessJobManager::RegisterJob(Job *job)
+{
     os::memory::LockHolder lh(jobRegistryLock_);
-    jobRegistry_.insert(job);
+    if (IsUserJob(job)) {
+        if (userJobs_ == userJobLimit_) {
+            return false;
+        }
+        ++userJobs_;
+    }
+    [[maybe_unused]] auto inserted = jobRegistry_.insert(job).second;
+    ASSERT(inserted);
+    return true;
 }
 
 void StacklessJobManager::RemoveJobFromRegistry(Job *job)
@@ -578,6 +590,10 @@ void StacklessJobManager::RemoveJobFromRegistry(Job *job)
         os::memory::LockHolder lh(jobRegistryLock_);
         [[maybe_unused]] auto removed = jobRegistry_.erase(job);
         ASSERT(removed != 0);
+        if (IsUserJob(job)) {
+            ASSERT(userJobs_ != 0);
+            --userJobs_;
+        }
     }
     CheckProgramCompletion();
 }
@@ -597,6 +613,7 @@ void StacklessJobManager::WaitForMutatorJobsCompletion()
 {
     // CC-OFFNXT(G.CTL.03): false positive
     while (true) {
+        GetCurrentWorker()->GetSchedulerExecutionCtx()->ListUnhandledEventsOnProgramExit();
         {
             os::memory::LockHolder lkCompletion(programCompletionLock_);
             if (AllJobsAreExecuted() && (GetExclusiveWorkersCount() == 0)) {
@@ -606,7 +623,6 @@ void StacklessJobManager::WaitForMutatorJobsCompletion()
             programCompletionEvent_.Lock();
         }
         GetCurrentWorker()->ExecuteJobsUntilHappened(&programCompletionEvent_);
-        GetCurrentWorker()->GetSchedulerExecutionCtx()->ListUnhandledEventsOnProgramExit();
         LOG(DEBUG, COROUTINES) << "StacklessJobManager::WaitForMutatorJobsCompletion(): possibly "
                                   "spurious wakeup from wait...";
     }

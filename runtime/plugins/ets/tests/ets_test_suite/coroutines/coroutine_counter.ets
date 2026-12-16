@@ -13,54 +13,32 @@
  * limitations under the License.
  */
 
-
+import { Coroutine } from "arkruntime";
 import { CoroutineExtras } from "arkruntime/debug";
 
-let event_coro = new PromiseWithResolvers<int>()
-let event_main = new PromiseWithResolvers<int>()
-const cnt = 100
-
-async function test() {
-    await event_coro.promise
-    return 1
+async function suspend(event: Promise<int>): Promise<int> {
+    return await event;
 }
 
-async function testCoro() {
-    const start_count = CoroutineExtras.getCoroutineCount()
-
-   let arr: Array<Promise<int>> = new Array<Promise<int>>()
-
-    for (let i = 0; i < cnt; ++i) {
-        arr.push(test())
+function testCoroCount(): void {
+    const event = new PromiseWithResolvers<int>();
+    const pending = new Array<Promise<int>>();
+    const initial = CoroutineExtras.getCoroutineCount();
+    for (let i = 0; i < 100; ++i) {
+        pending.push(suspend(event.promise));
     }
-    let count = CoroutineExtras.getCoroutineCount()
-
-    arktest.assertEQ(start_count + cnt, count)
-
-    event_coro.resolve(0)
-
-    for (let i = 0; i < cnt; ++i) {
-        await arr[i]
+    arktest.assertEQ(CoroutineExtras.getCoroutineCount(), initial + pending.length);
+    event.resolve(1);
+    Coroutine.Schedule();
+    arktest.assertEQ(CoroutineExtras.getCoroutineCount(), initial);
+    for (const result of pending) {
+        // @SuppressWarnings("await-sync")
+        arktest.assertEQ(result.awaitSync(), 1);
     }
-
-    count = CoroutineExtras.getCoroutineCount()
-
-    arktest.assertEQ(start_count, count)
-
-    event_main.resolve(0)
- 
 }
 
-async function  payload ()  {
-        const start_count = CoroutineExtras.getCoroutineCount()
-        testCoro()
-        await event_main.promise
-        arktest.assertEQ(start_count , CoroutineExtras.getCoroutineCount())
-}   
-
-async function main(): Promise<int> {
-    let testsuite = new arktest.ArkTestsuite("CoroCount");
-    testsuite.addAsyncTest('testCoroCount', payload)
-    let res = await testsuite.runAsync();
-    return res;
+function main(): int {
+    const suite = new arktest.ArkTestsuite("CoroCount");
+    suite.addTest("testCoroCount", testCoroCount);
+    return suite.run();
 }

@@ -50,15 +50,14 @@ void EtsPromise::OnPromiseCompletion(EtsExecutionContext *executionCtx, EtsPromi
     ASSERT(queueSize == 0 || cbQueue != nullptr);
     ASSERT(queueSize == 0 || workerDomainQueue != nullptr);
 
-    if (promise->GetState() == STATE_REJECTED && queueSize == 0) {
-        executionCtx->GetPandaVM()->GetUnhandledObjectManager()->AddRejectedPromise(promise, executionCtx);
-    }
-
-    // Unblock awaitee jobs
+    bool awaited = false;
     if (Runtime::GetCurrent()->GetOptions().GetCoroutineImpl() == "stackful") {
         promise->GetEvent<CoroutineMode::STACKFUL>(executionCtx)->Fire();
     } else {
-        promise->GetEvent<CoroutineMode::STACKLESS>(executionCtx)->ResolveDependencies();
+        awaited = promise->GetEvent<CoroutineMode::STACKLESS>(executionCtx)->ResolveDependencies();
+    }
+    if (!awaited && promise->GetState() == STATE_REJECTED && queueSize == 0) {
+        executionCtx->GetPandaVM()->GetUnhandledObjectManager()->AddRejectedPromise(promise, executionCtx);
     }
 
     if (queueSize == 0) {

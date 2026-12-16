@@ -23,7 +23,7 @@ function main() {
     arktest.assertEQ(fns.sum(1, 2), 3)
     arktest.assertEQ(attach.countEventsForMethod('sum'), 0)
 
-    arktest.assertEQ(attach.attachDebugSession(), attach.DebugSessionAttachErrorCode.OK)
+    arktest.assertEQ(attach.attachDebugSession(), attach.DebugSessionAttachErrorCode.OK.valueOf())
 
     arktest.assertEQ(fns.sum(2, 3), 5)
     arktest.assertLT(0, attach.countEventsForMethod('sum'))

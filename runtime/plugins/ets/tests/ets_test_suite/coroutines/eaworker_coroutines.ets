@@ -92,10 +92,6 @@ async function testLaunchThrow(): Promise<boolean> {
     return false;
 }
 
-function testFooAsync(): number {
-    return fooAsync().awaitSync();
-}
-
 function testAddAsyncSchedule(): void {
     clearCounter();
 
@@ -105,10 +101,6 @@ function testAddAsyncSchedule(): void {
 
 async function recursiveAsyncFoo(): Promise<number> {
     return fooAsync();
-}
-
-function testRecursiveAsync(): number {
-    return recursiveAsyncFoo().awaitSync();
 }
 
 async function testAsyncThrow(): Promise<boolean> {
@@ -142,9 +134,9 @@ async function testACoroutineEaworker(): Promise<void> {
 async function testAJCoroutineEaworker(): Promise<void> {
     let ew = new EAWorker();
     ew.start();
-    let p0 = ew.run<number>(testFooAsync);
+    let p0 = ew.run<number>(fooAsync);
     let p1 = ew.run<void>(testAddAsyncSchedule);
-    let p2 = ew.run<number>(testRecursiveAsync);
+    let p2 = ew.run<number>(recursiveAsyncFoo);
     let p3 = ew.run<boolean>(testLaunchThrow);
 
     arktest.assertEQ(EXPECTED_VALUE, await p0);
@@ -160,7 +152,7 @@ async function testACAJcoroutine(): Promise<void> {
     let ew = new EAWorker();
     ew.start();
     let p1 = ew.run<number>(testFooLaunch);
-    let p2 = ew.run<number>(testFooAsync);
+    let p2 = ew.run<number>(fooAsync);
 
     let res1 = await p1;
     let res2 = await p2;
@@ -173,13 +165,8 @@ async function testACAJcoroutine(): Promise<void> {
 async function testACoroutineCallAJCoroutine(): Promise<void> {
     let ew = new EAWorker();
     ew.start();
-    let p1 = ew.run<number>(() => {
-        return (async (): Promise<number> => {
-            let p1: Promise<Promise<number>> = launch(fooAsync)
-            let result = await p1;
-            return result;
-        // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-        })().awaitSync();
+    let p1 = ew.run<number>(async () => {
+        return await launch(fooAsync);
     });
     await ew.join();
     arktest.assertEQ(EXPECTED_VALUE, await p1);
@@ -246,7 +233,7 @@ function testOfPrioritySetting(): void {
     e.quit();
 }
 
-function main(): int {
+async function main(): Promise<int> {
     const suite = new arktest.ArkTestsuite('EAWorker Test Suite');
 
     suite.addAsyncTest('testACoroutineEaworker', testACoroutineEaworker);
@@ -258,5 +245,5 @@ function main(): int {
     suite.addAsyncTest('testInitTaskEAWorker', testInitTaskEAWorker);
     suite.addTest('testOfPrioritySetting', testOfPrioritySetting);
 
-    return suite.run();
+    return await suite.runAsync();
 }

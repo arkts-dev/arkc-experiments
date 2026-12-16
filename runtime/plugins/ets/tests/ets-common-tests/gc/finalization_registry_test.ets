@@ -129,7 +129,7 @@ function registerNoTokenTest() {
         for (let i of seq) {
             objects[i] = {};
             doFullGC();
-            jobsNoToken[i]!.promise.awaitSync();
+            waitForCompletion(() => jobsNoToken[i]!.promise);
 
             arktest.assertEQ(resultsNoToken.length, 1);
             arktest.assertEQ(resultsNoToken[0], i);
@@ -339,7 +339,7 @@ function finRegReenqueueTest(): void {
     registerGarbage(finReg1!, finReg2!, COUNT, tokens);
     doFullGC();
     for (let i = 0; i < COUNT; ++i) {
-        jobs[i]!.promise.awaitSync()
+        waitForCompletion(() => jobs[i]!.promise)
     }
 
     for (let i = 0; i < COUNT; ++i) {
@@ -350,7 +350,7 @@ function finRegReenqueueTest(): void {
     registerGarbage(finReg2!, finReg1!, COUNT, tokens);
     doFullGC();
     for (let i = 0; i < COUNT; ++i) {
-        jobs[i]!.promise.awaitSync()
+        waitForCompletion(() => jobs[i]!.promise)
     }
 }
 

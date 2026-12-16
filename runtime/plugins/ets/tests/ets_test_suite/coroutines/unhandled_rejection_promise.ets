@@ -86,7 +86,8 @@ async function testUnhandledPromiseRejection(): Promise<void> {
         throw new Error(rejectionReason);
     });
 
-    waiter.wait();
+    await waiter.wait();
+    arktest.assertEQ(count, REJECTION_COUNT);
 }
 
 async function main(): Promise<int> {

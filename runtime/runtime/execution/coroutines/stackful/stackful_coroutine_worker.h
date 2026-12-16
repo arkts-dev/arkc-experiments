@@ -139,12 +139,6 @@ public:
      */
     void CompleteAllAffinedCoroutines();
 
-    /* debugging tools */
-    // See CoroutineManager/StackfulCoroutineManager for details
-    void DisableCoroutineSwitch();
-    void EnableCoroutineSwitch();
-    bool IsCoroutineSwitchDisabled();
-
     /// @brief Migrate all not affinned coroutines from worker
     void MigrateCoroutines() {}
 
@@ -280,12 +274,6 @@ private:  // data members
 
     // the timestamp of the last coroutine context switch
     std::atomic<uint64_t> lastCtxSwitchTimeMillis_ = 0;
-
-    /**
-     * This counter is incremented on DisableCoroutineSwitch calls and decremented on EnableCoroutineSwitch calls.
-     * The value 0 means that coroutine switch is ENABLED.
-     */
-    uint32_t disableCoroSwitchCounter_ = 0;
 
     GenericEvent allCoroutinesExecuted_;
 

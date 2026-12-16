@@ -381,7 +381,7 @@ function testDoubleRemoveMessage() {
     let waiter = new Promise<int>((res, rej)=>{awake_waiter = res;})
 
     let handler = new concurrency.MessageHandler((msg: concurrency.Message) => {
-        (async ()=>{await waiter;})().awaitSync()
+        waiter.awaitSync();
     }, worker);
 
     let message = new concurrency.Message(1, handler);

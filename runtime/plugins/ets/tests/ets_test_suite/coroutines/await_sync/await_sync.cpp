@@ -23,25 +23,14 @@
 
 namespace ark::ets::test {
 
-// NOLINTNEXTLINE(fuchsia-multiple-inheritance)
-class EtsCoroutineAwaitSyncTest : public ani::testing::AniTest, public ::testing::WithParamInterface<const char *> {
-private:
-    std::string coroOptionStr_;  // Stores the constructed option string
-
+class EtsCoroutineAwaitSyncTest : public ani::testing::AniTest {
 protected:
-    void SetUp() override
-    {
-        coroOptionStr_ = std::string("--ext:coroutine-impl=") + GetParam();
-        ani::testing::AniTest::SetUp();
-    }
-
     std::vector<ani_option> GetExtraAniOptions() override
     {
         ani_option gcType = {"--ext:gc-type=epsilon", nullptr};
         ani_option jit = {"--ext:compiler-enable-jit=false", nullptr};
-        ani_option coroImpl = {coroOptionStr_.c_str(), nullptr};
         ani_option coroutineWorkersCount = {"--ext:coroutine-workers-count=2", nullptr};
-        return {gcType, jit, coroImpl, coroutineWorkersCount};
+        return {gcType, jit, coroutineWorkersCount};
     }
 };
 
@@ -62,7 +51,7 @@ static ani_boolean IsBlocked([[maybe_unused]] ani_env *env, ani_long jobId)
 static const ani_native_function NATIVE_FUNC_CHECK_IF_BLOCKED = {"isBlocked", "l:z",
                                                                  reinterpret_cast<void *>(IsBlocked)};
 
-TEST_P(EtsCoroutineAwaitSyncTest, AwaitSyncTest)
+TEST_F(EtsCoroutineAwaitSyncTest, AwaitSyncTest)
 {
     ani_module module {};
     ASSERT_EQ(env_->FindModule("await_sync", &module), ANI_OK);
@@ -76,8 +65,5 @@ TEST_P(EtsCoroutineAwaitSyncTest, AwaitSyncTest)
     auto result = CallEtsFunction<ani_int>("await_sync", "main");
     ASSERT_EQ(result, 0);
 }
-
-INSTANTIATE_TEST_SUITE_P(CoroutineImplementations, EtsCoroutineAwaitSyncTest,
-                         ::testing::Values("stackful", "stackless"));
 
 }  // namespace ark::ets::test

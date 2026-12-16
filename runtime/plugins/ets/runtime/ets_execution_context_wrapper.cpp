@@ -41,6 +41,10 @@ EtsExecutionContextWrapper::EtsExecutionContextWrapper(ThreadId id, mem::Interna
 
 void EtsExecutionContextWrapper::Initialize()
 {
+    if (!Runtime::GetOptions().IsArkAot()) {
+        InitForStackOverflowCheck(ManagedThread::STACK_OVERFLOW_RESERVED_SIZE,
+                                  ManagedThread::STACK_OVERFLOW_PROTECTED_SIZE);
+    }
     executionCtx_.Initialize();
     GetManager()->RegisterExecutionContext(this);
     GetJob()->SetStatus(Job::Status::RUNNABLE);
@@ -48,14 +52,7 @@ void EtsExecutionContextWrapper::Initialize()
 
 void EtsExecutionContextWrapper::UpdateCachedObjects()
 {
-    auto *worker = GetWorker();
-
-    ASSERT_MANAGED_CODE();
-    // update the string cache pointer
-    auto *cacheRef =
-        worker->GetLocalStorage().Get<JobWorkerThread::DataIdx::FLATTENED_STRING_CACHE, mem::Reference *>();
-    auto *cache = GetVM()->GetGlobalObjectStorage()->Get(cacheRef);
-    SetFlattenedStringCache(cache);
+    executionCtx_.UpdateCachedObjects();
 }
 
 void EtsExecutionContextWrapper::CacheBuiltinClasses()
@@ -122,6 +119,15 @@ void EtsExecutionContextWrapper::CompletePromise(EtsPromise *completedPromise, E
     intrinsics::helpers::EtsPromiseResolveImpl(GetExecutionCtx(), completedPromise, retObject);
 }
 
+void EtsExecutionContextWrapper::ExecuteJob(Job *job)
+{
+    JobExecutionContext::ExecuteJob(job);
+    // An inline managed call propagates its exception to the enclosing invocation.
+    if (HasPendingException() && job->HasAbortFlag() && IsInNativeCode()) {
+        executionCtx_.GetPandaVM()->HandleUncaughtException();
+    }
+}
+
 void EtsExecutionContextWrapper::OnJobCompletion(Value returnValue)
 {
     auto *job = GetJob();
@@ -149,15 +155,6 @@ void EtsExecutionContextWrapper::OnJobCompletion(Value returnValue)
     [[maybe_unused]] EtsHandleScope scope(GetExecutionCtx());
     EtsHandle<EtsPromise> completedPromise(GetExecutionCtx(), EtsPromise::FromEtsObject(completionObj));
     CompletePromise(completedPromise.GetPtr(), retObject, job);
-}
-
-void EtsExecutionContextWrapper::VisitGCRoots(const GCRootVisitor &cb)
-{
-    JobExecutionContext::VisitGCRoots(cb);
-
-    if (asyncContext_ != nullptr) {
-        cb({mem::RootType::ROOT_THREAD, reinterpret_cast<ObjectHeader **>(&asyncContext_)});
-    }
 }
 
 }  // namespace ark::ets

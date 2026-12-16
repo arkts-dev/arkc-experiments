@@ -25,6 +25,7 @@
 
 #include "libarkbase/os/mutex.h"
 
+#include <algorithm>
 #include <thread>
 
 namespace ark {
@@ -49,10 +50,18 @@ StacklessJobWorkerThread::StacklessJobWorkerThread(Runtime *runtime, PandaVM *vm
 
 void StacklessJobWorkerThread::ExecuteJobs()
 {
-    bool hasRunnables = true;
-    while (hasRunnables) {
-        ProcessTimerEvents();
-        hasRunnables = ExecuteRunnableJob();
+    auto *job = NextRunnableJob();
+    while (job != nullptr) {
+        GetSchedulerExecutionCtx()->ExecuteJob(job);
+        auto *next = NextRunnableJob();
+        // Rejection handlers can enqueue continuations. Keep the final job
+        // registered until they return, so shutdown cannot stop this worker
+        // between observing an empty queue and publishing the new jobs.
+        if (next == nullptr) {
+            GetSchedulerExecutionCtx()->OnJobsDrained();
+        }
+        FinishJob(job);
+        job = next;
     }
 }
 
@@ -123,7 +132,8 @@ void StacklessJobWorkerThread::UnblockWaiters(JobEvent *blocker)
         auto *job = waiter->second;
         waiters_.erase(waiter);
         if (blocker->GetType() == JobEvent::Type::BLOCKING) {
-            // we shouldn't add job to the runnables in this case
+            // Pair the signal with the waiter's check under runnablesLock_ so a wakeup cannot be lost.
+            os::memory::LockHolder lock(runnablesLock_);
             runnablesCv_.Signal();
             return;
         }
@@ -134,15 +144,14 @@ void StacklessJobWorkerThread::UnblockWaiters(JobEvent *blocker)
 void StacklessJobWorkerThread::AddRunnableJob(Job *job)
 {
     ASSERT(job != nullptr);
-    RegisterIncomingJob(job);
     PushToRunnableQueue(job, job->GetPriority());
 }
 
 void StacklessJobWorkerThread::AddJobAndExecute(Job *job)
 {
     ASSERT(job != nullptr);
-    RegisterIncomingJob(job);
-    ExecuteJob(job);
+    GetSchedulerExecutionCtx()->ExecuteJob(job);
+    FinishJob(job);
 }
 
 void StacklessJobWorkerThread::AddJobWithDependency(Job *job, JobEvent *dependency)
@@ -155,7 +164,6 @@ void StacklessJobWorkerThread::AddJobWithDependency(Job *job, JobEvent *dependen
         AddRunnableJob(job);
         return;
     }
-    RegisterIncomingJob(job);
     job->SetStatus(Job::Status::BLOCKED);
     AddJobInWaiters(dependency, job);
 }
@@ -220,22 +228,11 @@ void StacklessJobWorkerThread::PushToRunnableQueue(Job *job, JobPriority priorit
     PostSchedulingTask();
 }
 
-void StacklessJobWorkerThread::RegisterIncomingJob(Job *newJob)
+Job *StacklessJobWorkerThread::NextRunnableJob()
 {
-    jobManager_->RegisterJob(newJob);
-}
-
-bool StacklessJobWorkerThread::ExecuteRunnableJob()
-{
-    Job *nextJob = nullptr;
-    {
-        os::memory::LockHolder lh(runnablesLock_);
-        if (nextJob = TakeNextJob(); nextJob == nullptr) {
-            return false;
-        }
-    }
-    ExecuteJob(nextJob);
-    return true;
+    ProcessTimerEvents();
+    os::memory::LockHolder lh(runnablesLock_);
+    return TakeNextJob();
 }
 
 Job *StacklessJobWorkerThread::TakeNextJob()
@@ -262,9 +259,8 @@ Job *StacklessJobWorkerThread::TakeNextJob()
     return TakeNextJob();
 }
 
-void StacklessJobWorkerThread::ExecuteJob(Job *job)
+void StacklessJobWorkerThread::FinishJob(Job *job)
 {
-    GetSchedulerExecutionCtx()->ExecuteJob(job);
     if (job->GetStatus() == Job::Status::RUNNING) {
         job->SetStatus(Job::Status::TERMINATING);
         jobManager_->RemoveJobFromRegistry(job);
@@ -315,6 +311,16 @@ void StacklessJobWorkerThread::CacheLocalObjectsInExecutionCtx()
 {
     GetSchedulerExecutionCtx()->CacheBuiltinClasses();
     GetSchedulerExecutionCtx()->UpdateCachedObjects();
+}
+
+bool StacklessJobWorkerThread::HasPendingLocalJobs()
+{
+    os::memory::LockHolder waiters(waitersLock_);
+    os::memory::LockHolder runnables(runnablesLock_);
+    // A worker waiting for shutdown is idle. Its own blocking wait is not queued work.
+    return !runnables_.Empty() || std::any_of(waiters_.begin(), waiters_.end(), [](const auto &waiter) {
+        return waiter.first->GetType() != JobEvent::Type::BLOCKING;
+    });
 }
 
 void StacklessJobWorkerThread::ExecuteJobsUntilIdle()

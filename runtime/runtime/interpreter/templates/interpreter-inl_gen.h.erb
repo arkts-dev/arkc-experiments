@@ -191,8 +191,11 @@ void ExecuteImpl(ManagedThread *thread, const uint8_t *pc, Frame *frame, bool ju
         return;
     }
 %   elsif i.properties.include?('suspend')
+    if (UNLIKELY(thread->HasPendingException())) {
+        DISPATCH(state.GetDispatchTable(), handler.GetExceptionOpcode());
+    }
     if (handler.GetFrame()->IsStackless()) {
-        handler.template HandleAwaitStackless<BytecodeInstruction::Format::PREF_V8>();
+        handler.template HandleAwaitStackless<BytecodeInstruction::Format::<%= i.format.pretty.upcase %>>();
         ASSERT(handler.GetFrame()->GetMethod()->GetPandaFile()->GetHeader()->quickenedFlag
             || handler.IsPrimaryOpcodeValid());
         DISPATCH(state.GetDispatchTable(), handler.GetExceptionOpcode());
@@ -258,6 +261,19 @@ void ExecuteImpl(ManagedThread *thread, const uint8_t *pc, Frame *frame, bool ju
                || handler.IsPrimaryOpcodeValid() || (handler.GetExceptionOpcode() == UINT8_MAX + NUM_PREFIXED + 1));
         DISPATCH(state.GetDispatchTable(), handler.GetExceptionOpcode());
     } else {
+        return;
+    }
+%   elsif i.properties.include?('suspend')
+    if (UNLIKELY(thread->HasPendingException())) {
+        DISPATCH(state.GetDispatchTable(), handler.GetExceptionOpcode());
+    }
+    if (handler.GetFrame()->IsStackless()) {
+        handler.template HandleAwaitStackless<BytecodeInstruction::Format::<%= i.format.pretty.upcase %>>();
+        ASSERT(handler.GetFrame()->GetMethod()->GetPandaFile()->GetHeader()->quickenedFlag
+            || handler.IsPrimaryOpcodeValid());
+        DISPATCH(state.GetDispatchTable(), handler.GetExceptionOpcode());
+    } else {
+        // it means that the method was called by Invoke and prev frame is a cpp frame
         return;
     }
 %   else

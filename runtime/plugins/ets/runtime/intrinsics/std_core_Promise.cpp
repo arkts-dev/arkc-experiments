@@ -33,7 +33,6 @@
 #include "runtime/execution/job_launch.h"
 #include "runtime/execution/job_worker_group.h"
 #include "runtime/execution/job_worker_thread.h"
-#include "runtime/execution/stackless/suspendable_job.h"
 
 namespace ark::ets::intrinsics {
 
@@ -109,7 +108,7 @@ void EtsPromiseSubmitCallback(EtsPromise *promise, EtsObject *callback)
         hpromise->SubmitCallback(executionCtx, hcallback.GetPtr(), workerDomain);
         return;
     }
-    executionCtx->GetPandaVM()->GetUnhandledObjectManager()->RemoveRejectedPromise(hpromise.GetPtr(), executionCtx);
+    executionCtx->GetPandaVM()->GetUnhandledObjectManager()->RemoveRejectedPromise(hpromise.GetPtr());
     ASSERT(hpromise->GetQueueSize() == 0);
     ASSERT(hpromise->GetCallbackQueue(executionCtx) == nullptr);
     ASSERT(hpromise->GetWorkerDomainQueue(executionCtx) == nullptr);
@@ -121,11 +120,12 @@ void EtsPromiseSubmitCallback(EtsPromise *promise, EtsObject *callback)
 
 EtsObject *EtsAwaitPromise(EtsPromise *promise)
 {
-    return helpers::EtsAwaitPromiseImpl(promise, -1, -1, -1);
+    return helpers::WaitForPromise(promise, EtsEventWithDependencies::WaitMode::RUN_JOBS);
 }
 
 EtsObject *EtsAwaitPromiseSync(EtsPromise *promise)
 {
-    return helpers::EtsAwaitPromiseSyncImpl(promise);
+    return helpers::WaitForPromise(promise, EtsEventWithDependencies::WaitMode::BLOCK_WORKER);
 }
+
 }  // namespace ark::ets::intrinsics

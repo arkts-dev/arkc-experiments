@@ -14,6 +14,8 @@
  */
 #include "runtime/execution/job_events.h"
 #include "runtime/execution/job_execution_context.h"
+#include "runtime/execution/stackless/stackless_job_manager.h"
+#include "runtime/execution/stackless/stackless_job_worker_thread.h"
 #include "plugins/ets/runtime/ets_vm.h"
 #include "plugins/ets/runtime/ets_platform_types.h"
 #include "plugins/ets/runtime/types/ets_sync_primitives.h"
@@ -385,12 +387,12 @@ void EtsEventWithDependencies::AddDependency(JobEvent *dependency)
     GetWaitersList(executionCtx)->PushBack(awaitee);
 }
 
-void EtsEventWithDependencies::ResolveDependencies()
+bool EtsEventWithDependencies::ResolveDependencies()
 {
     auto state = state_.exchange(FIRE_STATE | DEPENDENCY_BIT, std::memory_order_acq_rel);
     ASSERT(HasDependencyBit(state_));
     if (IsFireState(state)) {
-        return;
+        return false;
     }
 
     auto *waitersList = GetWaitersList(EtsExecutionContext::GetCurrent());
@@ -407,9 +409,10 @@ void EtsEventWithDependencies::ResolveDependencies()
             allocator->Delete(blocker);
         }
     }
+    return GetNumberOfWaiters(state) != 0;
 }
 
-void EtsEventWithDependencies::WaitBlocking()
+void EtsEventWithDependencies::Wait(WaitMode mode)
 {
     // Atomic with relaxed order reason: acq_rel in CAS
     auto state = state_.load(std::memory_order_relaxed);
@@ -431,7 +434,13 @@ void EtsEventWithDependencies::WaitBlocking()
 
     blockingEvent.Lock();
     GetWaitersList(EtsExecutionContext::GetCurrent())->PushBack(node);
-    blockingEvent.Wait();
+    if (mode == WaitMode::RUN_JOBS) {
+        ScopedNativeCodeThread native(executionCtx);
+        auto *manager = static_cast<StacklessJobManager *>(executionCtx->GetManager());
+        manager->GetCurrentWorker()->ExecuteJobsUntilHappened(&blockingEvent);
+    } else {
+        blockingEvent.Wait();
+    }
 }
 
 }  // namespace ark::ets

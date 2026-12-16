@@ -18,7 +18,6 @@
 
 #include <gtest/gtest.h>
 
-#include "ets_coroutine.h"
 #include "ets_platform_types.h"
 #include "ets_vm.h"
 
@@ -55,14 +54,14 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        vm_ = coroutine_->GetPandaVM();
-        coroutine_->ManagedCodeBegin();
+        thread_ = ManagedThread::GetCurrent();
+        vm_ = PandaEtsVM::GetCurrent();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coroutine_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
     }
 
     EtsClassLinker *GetClassLinker()
@@ -77,7 +76,7 @@ public:
 
 private:
     PandaEtsVM *vm_ = nullptr;  // NOLINT(misc-non-private-member-variables-in-classes)
-    EtsCoroutine *coroutine_ = nullptr;
+    ManagedThread *thread_ = nullptr;
 };
 
 }  // namespace ark::ets::test

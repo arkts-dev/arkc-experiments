@@ -18,17 +18,8 @@ import { periodicAnimation, rememberAnimatedState } from 'arkui.incremental.runt
 import { ApplicationContext, Column, RunApplication, Text } from 'arktsx.ui'
 import { Libc } from 'arktsx.libc'
 
-// Test-harness state (like _testExitCode in harness.ets): a per-frame counter
-// bumped by the animation's reactive read, plus the pass/fail result.
-class AnimationProbe {
-    // Plain (non-reactive) field — written on the main loop, read once on the
-    // worker. Avoids a MutableState read+write in the content lambda, which
-    // would create a self-dependency and re-render loop.
-    frames: long = 0
-}
-
-let _probe: AnimationProbe | undefined = undefined
-let _pacingFailed: boolean = false
+const frames = new AtomicInt(0)
+let pacingFailed: boolean = false
 
 @memo
 function PacingApp(ctx: ApplicationContext) {
@@ -40,9 +31,19 @@ function PacingApp(ctx: ApplicationContext) {
         // idling into the 1000 ms poll. Each re-run of this content lambda is one
         // rendered frame.
         Text(`tick ${anim.value.toInt() % 1000}`, { fontSize: 20 })
-        const probe = _probe
-        if (probe !== undefined) {
-            probe.frames = probe.frames + 1
+        // Start measuring on the first redraw. Window creation and initial
+        // compilation can take longer than the entire sampling interval.
+        if (frames.fetchAdd(1) === 1) {
+            ctx.getDispatcher().setTimeout(() => {
+                const count = frames.load() - 2
+                if (count < 15) {
+                    console.error(`[ANIMATION-PACING] FAIL: ${count} frames in 2s (idle-poll throttling?)`)
+                    pacingFailed = true
+                } else {
+                    console.log(`[ANIMATION-PACING] PASS: ${count} frames in 2s`)
+                }
+                ctx.requestExit()
+            }, 2000)
         }
     }
 }
@@ -63,23 +64,6 @@ export function testAnimationPacing(): void {
         frameWidth: 300,
         frameHeight: 200,
         headless: true,
-        onInitApp: (ctx: ApplicationContext) => {
-            _probe = new AnimationProbe()
-            ctx.getDispatcher().setTimeout(() => {
-                const frames: long = _probe!.frames
-                // Paced: ~16–60 Hz (32–120 frames over 2 s, the headless 17 ms
-                // interval plus per-frame overhead is not a precise 60 Hz).
-                // Throttled: the 1000 ms idle poll yields ~2–3 frames. 15 sits
-                // far from both, so a slow CI runner still passes.
-                if (frames < 15) {
-                    console.error(`[ANIMATION-PACING] FAIL: ${frames} frames in 2s (idle-poll throttling?)`)
-                    _pacingFailed = true
-                } else {
-                    console.log(`[ANIMATION-PACING] PASS: ${frames} frames in 2s`)
-                }
-                ctx.requestExit()
-            }, 2000)
-        },
     })
-    new StdProcess.ProcessManager().exit(_pacingFailed ? 1 : 0)
+    new StdProcess.ProcessManager().exit(pacingFailed ? 1 : 0)
 }

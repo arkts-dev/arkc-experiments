@@ -20,10 +20,26 @@
 #include "plugins/ets/runtime/ets_vm.h"
 #include "plugins/ets/runtime/ets_class_linker_extension.h"
 #include "runtime/include/thread_scopes.h"
+#include "runtime/mem/refstorage/global_object_storage.h"
 
 namespace ark::ets {
 
 EtsExecutionContext::EtsExecutionContext(ManagedThread *mThread) : mThread_(mThread) {}
+
+void EtsExecutionContext::UpdateCachedObjects()
+{
+    ASSERT_MANAGED_CODE();
+    auto *thread = JobExecutionContext::CastFromMutator(GetMT());
+    auto &local = thread->GetWorker()->GetLocalStorage();
+    auto *storage = GetPandaVM()->GetGlobalObjectStorage();
+    using Index = JobWorkerThread::DataIdx;
+    thread->SetFlattenedStringCache(storage->Get(local.Get<Index::FLATTENED_STRING_CACHE, mem::Reference *>()));
+    if (LIKELY(Runtime::GetOptions().IsUseStringCaches())) {
+        thread->SetDoubleToStringCache(storage->Get(local.Get<Index::DOUBLE_TO_STRING_CACHE, mem::Reference *>()));
+        thread->SetFloatToStringCache(storage->Get(local.Get<Index::FLOAT_TO_STRING_CACHE, mem::Reference *>()));
+        thread->SetLongToStringCache(storage->Get(local.Get<Index::LONG_TO_STRING_CACHE, mem::Reference *>()));
+    }
+}
 
 void EtsExecutionContext::Initialize()
 {
@@ -58,8 +74,6 @@ void EtsExecutionContext::CacheBuiltinClasses()
 
 void EtsExecutionContext::CleanUp()
 {
-    taskpoolTaskid_ = INVALID_TASKPOOL_TASK_ID;
-    taskpoolSubmissionId_ = INVALID_TASKPOOL_SUBMISSION_ID;
     etsAniEnv_->CleanUp();
 }
 
@@ -83,26 +97,6 @@ PandaEtsVM *EtsExecutionContext::GetPandaVM() const
     return static_cast<PandaEtsVM *>(GetMT()->GetVM());
 }
 
-void EtsExecutionContext::SetTaskpoolTaskId(int32_t taskid)
-{
-    taskpoolTaskid_ = taskid;
-}
-
-int32_t EtsExecutionContext::GetTaskpoolTaskId() const
-{
-    return taskpoolTaskid_;
-}
-
-void EtsExecutionContext::SetTaskpoolSubmissionId(int32_t submissionId)
-{
-    taskpoolSubmissionId_ = submissionId;
-}
-
-int32_t EtsExecutionContext::GetTaskpoolSubmissionId() const
-{
-    return taskpoolSubmissionId_;
-}
-
 void EtsExecutionContext::ProcessUnhandledRejectedPromises(bool listAllObjects)
 {
     if (Runtime::GetOptions().IsArkAot()) {
@@ -111,7 +105,8 @@ void EtsExecutionContext::ProcessUnhandledRejectedPromises(bool listAllObjects)
     auto *umanager = GetPandaVM()->GetUnhandledObjectManager();
     ASSERT(umanager != nullptr);
     ASSERT_NATIVE_CODE();
-    if (umanager->HasRejectedPromiseObjects(this, listAllObjects)) {
+    // A handler can reject another promise synchronously, including during VM shutdown.
+    while (umanager->HasRejectedPromiseObjects(this, listAllObjects)) {
         LOG(DEBUG, EXECUTION) << "Start processing unhandled promises in "
                               << JobExecutionContext::CastFromMutator(GetMT())->GetJob()->GetName();
         {

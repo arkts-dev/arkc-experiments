@@ -52,7 +52,7 @@ async function verifyWorkerId(domain: WorkerDomain, hint: Array<WorkerId>, expec
                 verifyWorkerIdCallback(expected)
             };
         } catch (e) {
-            arktest.assertEQ((e as Error).message, 'Unable to launch coroutine: no suitable worker was found');
+            arktest.assertEQ((e as Error).message, 'Unable to launch job: no suitable worker was found');
         }
     } else {
         await launch(params) {

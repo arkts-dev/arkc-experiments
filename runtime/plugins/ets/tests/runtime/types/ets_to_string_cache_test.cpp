@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "ets_coroutine.h"
 #include "plugins/ets/runtime/ets_execution_context.h"
 #include "types/ets_string.h"
 #include "intrinsics/helpers/ets_to_string_cache.h"
@@ -78,15 +77,14 @@ public:
     {
         ASSERT(Runtime::GetCurrent() != nullptr);
         ASSERT(PandaEtsVM::GetCurrent() != nullptr);
-        mainCoro_ = EtsCoroutine::CastFromThread(JobExecutionContext::GetCurrent()->GetManager()->GetMainThread());
-        ASSERT(mainCoro_ != nullptr);
+        mainThread_ = JobExecutionContext::GetCurrent()->GetManager()->GetMainThread();
+        ASSERT(mainThread_ != nullptr);
     }
     void TestMainLoop(double value, [[maybe_unused]] bool needCheck)
     {
         auto *thread = ManagedThread::GetCurrent();
         auto *cache = DoubleToStringCache::FromCoreType(thread->GetDoubleToStringCache());
-        auto *etsCoro = EtsCoroutine::GetCurrent();
-        [[maybe_unused]] auto [str, result] = cache->GetOrCacheImpl(EtsExecutionContext::FromMT(etsCoro), value);
+        [[maybe_unused]] auto [str, result] = cache->GetOrCacheImpl(EtsExecutionContext::FromMT(thread), value);
 #ifndef NDEBUG
         // don't always check to increase pressure
         if (needCheck) {
@@ -103,9 +101,9 @@ public:
 #endif
     }
 
-    EtsCoroutine *GetMainCoro()
+    ManagedThread *GetMainThread()
     {
-        return mainCoro_;
+        return mainThread_;
     }
 
     std::mt19937 &GetEngine()
@@ -131,24 +129,22 @@ public:
 
 private:
     std::mt19937 engine_;
-    EtsCoroutine *mainCoro_ {};
+    ManagedThread *mainThread_ {};
 };
 
 TEST_F(EtsToStringCacheTest, BitcastTestCached)
 {
     auto &engine = GetEngine();
-    auto coro = GetMainCoro();
     auto *thread = ManagedThread::GetCurrent();
     std::uniform_int_distribution<uint32_t> dis(0, std::numeric_limits<uint32_t>::max());
-    coro->ManagedCodeBegin();
-    auto etsCoro = EtsCoroutine::GetCurrent();
-    ASSERT(coro == etsCoro);
+    thread->ManagedCodeBegin();
+    ASSERT(GetMainThread() == thread);
     auto *cache = DoubleToStringCache::FromCoreType(thread->GetDoubleToStringCache());
 
     for (uint32_t i = 0; i < TEST_ARRAY_SIZE; i++) {
         auto longValue = (static_cast<uint64_t>(dis(engine)) << BITS_PER_UINT32) | dis(engine);
         auto value = bit_cast<double>(longValue);
-        auto *str = cache->GetOrCache(EtsExecutionContext::FromMT(etsCoro), value);
+        auto *str = cache->GetOrCache(EtsExecutionContext::FromMT(thread), value);
         ASSERT(!str->IsUtf16());
         auto res = str->GetMutf8();
 
@@ -174,7 +170,7 @@ TEST_F(EtsToStringCacheTest, BitcastTestCached)
         }
     }
 
-    coro->ManagedCodeEnd();
+    thread->ManagedCodeEnd();
 }
 
 TEST_F(EtsToStringCacheTest, BitcastTestRaw)

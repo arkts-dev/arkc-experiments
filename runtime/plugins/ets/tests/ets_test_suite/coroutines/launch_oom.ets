@@ -39,9 +39,8 @@ function testLaunchOOM(): void {
     arktest.assertTrue(false, 'No error thrown but should be!');
 }
 
-async function main(): Promise<int> {
-    let testSuite = new arktest.ArkTestsuite('coroutines.launch_oom');
-    testSuite.addTest('testLaunchOOM', testLaunchOOM);
-    let res = await testSuite.runAsync();
-    return res;
+function main(): int {
+    const suite = new arktest.ArkTestsuite("coroutines.launch_oom");
+    suite.addTest("testLaunchOOM", testLaunchOOM);
+    return suite.run();
 }

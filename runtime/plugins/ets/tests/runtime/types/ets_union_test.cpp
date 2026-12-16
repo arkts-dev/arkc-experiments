@@ -18,7 +18,6 @@
 #include "assembly-emitter.h"
 #include "assembly-parser.h"
 #include "plugins/ets/runtime/ets_class_linker_extension.h"
-#include "plugins/ets/runtime/ets_coroutine.h"
 #include "plugins/ets/runtime/ets_vm.h"
 #include "verification/type/type_system.h"
 #include "libarkbase/utils/utf.h"
@@ -55,14 +54,14 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        vm_ = coroutine_->GetPandaVM();
-        coroutine_->ManagedCodeBegin();
+        thread_ = ManagedThread::GetCurrent();
+        vm_ = PandaEtsVM::GetCurrent();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coroutine_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
     }
 
     bool CheckConstituentClasses(EtsClass *unionClass, const std::vector<PandaString> &consClassesList)
@@ -89,7 +88,7 @@ protected:
 
 private:
     RuntimeOptions options_;
-    EtsCoroutine *coroutine_ = nullptr;
+    ManagedThread *thread_ = nullptr;
 };
 
 TEST_F(EtsUnionTest, CreateUnionClass)

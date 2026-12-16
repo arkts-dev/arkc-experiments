@@ -15,7 +15,7 @@
 
 #include "intrinsics.h"
 #include <gtest/gtest.h>
-#include "ets_coroutine.h"
+#include "ets_vm.h"
 #include "types/ets_string.h"
 #include "types/ets_array.h"
 #include "libarkbase/utils/utf.h"
@@ -54,18 +54,18 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        coroutine_->ManagedCodeBegin();
+        thread_ = ManagedThread::GetCurrent();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coroutine_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
     }
 
 private:
     RuntimeOptions options_;
-    EtsCoroutine *coroutine_ = nullptr;
+    ManagedThread *thread_ = nullptr;
 };
 
 TEST_F(EtsStringBuilderTest, CharToString)

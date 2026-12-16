@@ -61,21 +61,24 @@ public:
 TEST_F(NameManglingAsmTest, asyncFunctionNameGen)
 {
     std::string_view input = R"(
-      async function TestFunc0() {}
+      async function TestFunc0() { await Promise.resolve(0); }
       async function TestFunc1(i: int | undefined) {}
       async function TestFunc2(i: int | undefined, j: number | undefined) {}
     )";
 
     SetCurrentProgram(input);
 
-    auto result0 = GetFunction("dummy.ETSGLOBAL.%%async-TestFunc0:std.core.Promise;", program_->functionStaticTable);
+    auto result0 = GetFunction("dummy.ETSGLOBAL.TestFunc0:std.core.Promise;", program_->functionStaticTable);
     ASSERT_NE(result0, nullptr);
+    EXPECT_TRUE(std::any_of(result0->ins.begin(), result0->ins.end(), [](auto const &ins) {
+        return ins.opcode == ark::pandasm::Opcode::ETS_ASYNC_AWAIT;
+    }));
 
     auto result1 =
-        GetFunction("dummy.ETSGLOBAL.%%async-TestFunc1:std.core.Int;std.core.Promise;", program_->functionStaticTable);
+        GetFunction("dummy.ETSGLOBAL.TestFunc1:std.core.Int;std.core.Promise;", program_->functionStaticTable);
     ASSERT_NE(result1, nullptr);
 
-    auto result2 = GetFunction("dummy.ETSGLOBAL.%%async-TestFunc2:std.core.Int;std.core.Double;std.core.Promise;",
+    auto result2 = GetFunction("dummy.ETSGLOBAL.TestFunc2:std.core.Int;std.core.Double;std.core.Promise;",
                                program_->functionStaticTable);
     ASSERT_NE(result2, nullptr);
 }
@@ -90,10 +93,10 @@ TEST_F(NameManglingAsmTest, asyncMethodNameGen)
         }
     )";
 
-    CheckUsingFunctionInstanceTable(input, "dummy.TestClass.%%async-testMethod0:std.core.Promise;");
-    CheckUsingFunctionInstanceTable(input, "dummy.TestClass.%%async-testMethod1:std.core.Int;std.core.Promise;");
+    CheckUsingFunctionInstanceTable(input, "dummy.TestClass.testMethod0:std.core.Promise;");
+    CheckUsingFunctionInstanceTable(input, "dummy.TestClass.testMethod1:std.core.Int;std.core.Promise;");
     CheckUsingFunctionInstanceTable(
-        input, "dummy.TestClass.%%async-testMethod2:std.core.Int;std.core.Double;std.core.Promise;");
+        input, "dummy.TestClass.testMethod2:std.core.Int;std.core.Double;std.core.Promise;");
 }
 
 TEST_F(NameManglingAsmTest, interfaceGetterNameGen)

@@ -59,23 +59,17 @@ async function asyncCondVarNotifyOneTest() {
         await event.ResetFlag();
         let afterWait = new AtomicBoolean(false);
         let afterSet = new AtomicBoolean(false);
-        let job1 = launch() {
-            // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-            (async () => {
+        let job1 = launch(async () => {
             await event.Wait();
             arktest.assertTrue(afterSet.load());
             afterWait.store(true);
-            })().awaitSync()
-        };
-        let job2 = launch() {
-            // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-            (async () => {
+        });
+        let job2 = launch(async () => {
             Coroutine.Schedule();
             arktest.assertFalse(afterWait.load());
             afterSet.store(true);
             await event.SetOne();
-            })().awaitSync()
-        };
+        });
         await job1;
         await job2;
         arktest.assertTrue(afterWait.load());
@@ -88,25 +82,19 @@ async function asyncCondVarNotifyAllTest() {
         await event.ResetFlag();
         let counter = new AtomicInt(0);
         const tasks_counter = 10;
-        let jobs = Array.create<Promise<void> | undefined>(tasks_counter, undefined);
+        let jobs = Array.create<Promise<Promise<void>> | undefined>(tasks_counter, undefined);
         for (let i = 0; i < tasks_counter; ++i) {
             const id = i.toInt();
-            jobs[id] = launch() {
-                // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-                (async () => {
+            jobs[id] = launch(async () => {
                 await event.Wait();
                 counter.fetchAdd(1);
-                })().awaitSync()
-            };
+            });
         }
         arktest.assertEQ(counter.load(), 0);
-        let setAll = launch() {
-            // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-            (async () => {
+        let setAll = launch(async () => {
             Coroutine.Schedule();
             await event.SetAll();
-            })().awaitSync()
-        };
+        });
         await setAll;
         for (let job of jobs) {
            await job!;
@@ -119,16 +107,14 @@ async function asyncCondVarTestNotifyWithoutWaiters() {
     let workload = 1000;
     let mutex_ = new concurrency.stackless.AsyncMutex();
     let flagCV_ = new concurrency.stackless.AsyncCondVar();
-    await launch() {
-        (async () => {
+    await launch(async () => {
         for (let i = 0; i < workload; ++i) {
             await mutex_.lock();
             flagCV_.notifyOne(mutex_);
             flagCV_.notifyAll(mutex_);
             mutex_.unlock();
         }
-        })().awaitSync()
-    };
+    });
 }
 
 async function main(): Promise<int> {

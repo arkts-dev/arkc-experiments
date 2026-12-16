@@ -104,12 +104,19 @@ export namespace containers.stackless {
         public async push(element: T): Promise<void> {
             const newNode = new ListNode<T>(element);
             let previousSize: int = -1;
-            this.pushMutex.lock();
-            try {
-                await this.waitFullQueue();
-                previousSize = this.completeEnqueueLocked(newNode);
-            } finally {
-                this.pushMutex.unlock();
+            while (true) {
+                let ready: Promise<void>;
+                this.pushMutex.lock();
+                try {
+                    if (this.atomicsGetSize() < this.actualCapacity) {
+                        previousSize = this.completeEnqueueLocked(newNode);
+                        break;
+                    }
+                    ready = this.pushCondVar.wait();
+                } finally {
+                    this.pushMutex.unlock();
+                }
+                await ready;
             }
             this.resumeConsumersIfQueueWasEmpty(previousSize);
         }
@@ -124,13 +131,20 @@ export namespace containers.stackless {
         public async pop(): Promise<Awaited<T>> {
             let previousSize: int = -1;
             let first: T | undefined = undefined;
-            this.popMutex.lock();
-            try {
-                await this.waitEmptyQueue();
-                first = this.dequeueElementLocked();
-                previousSize = this.completeDequeueLocked();
-            } finally {
-                this.popMutex.unlock();
+            while (true) {
+                let ready: Promise<void>;
+                this.popMutex.lock();
+                try {
+                    if (this.atomicsGetSize() > 0) {
+                        first = this.dequeueElementLocked();
+                        previousSize = this.completeDequeueLocked();
+                        break;
+                    }
+                    ready = this.popCondVar.wait();
+                } finally {
+                    this.popMutex.unlock();
+                }
+                await ready;
             }
             this.resumeProducersIfQueueWasFull(previousSize);
             return Promise.resolve(first);
@@ -271,32 +285,6 @@ export namespace containers.stackless {
          */
         public remainingCapacity(): int {
             return this.actualCapacity - this.atomicsGetSize();
-        }
-
-        /**
-         * Waits asynchronously until the queue is no longer full.
-         * Resumes when at least one additional element can be inserted.
-         *
-         * @returns { Promise<void> } A promise that resolves after free space becomes available,
-         *     and after the waiting coroutine is resumed.
-         */
-        private async waitFullQueue(): Promise<void> {
-            while (this.atomicsGetSize() == this.actualCapacity) {
-                await this.pushCondVar.wait(this.pushMutex);
-            }
-        }
-
-        /**
-         * Waits asynchronously until the queue is no longer empty.
-         * Resumes when at least one element becomes available to remove.
-         *
-         * @returns { Promise<void> } A promise that resolves after an element becomes available,
-         *     and after the waiting coroutine is resumed.
-         */
-        private async waitEmptyQueue(): Promise<void> {
-            while (this.atomicsGetSize() == 0) {
-                await this.popCondVar.wait(this.popMutex);
-            }
         }
 
         /**
@@ -522,8 +510,8 @@ export namespace containers.stackless {
 
         private pushMutex: Mutex = new Mutex();
         private popMutex: Mutex = new Mutex();
-        private pushCondVar: concurrency.stackless.AsyncCondVarBasedMutex = new concurrency.stackless.AsyncCondVarBasedMutex();
-        private popCondVar: concurrency.stackless.AsyncCondVarBasedMutex = new concurrency.stackless.AsyncCondVarBasedMutex();
+        private readonly pushCondVar = new WaitersList();
+        private readonly popCondVar = new WaitersList();
         private actualCapacity: int = Int.MAX_VALUE;
         private actualSize: AtomicInt = new AtomicInt(0);
         private head: ListNode<T>;

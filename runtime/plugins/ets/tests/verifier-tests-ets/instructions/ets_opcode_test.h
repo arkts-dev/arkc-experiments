@@ -23,7 +23,7 @@
 #include "assembly-parser.h"
 #include "include/method.h"
 #include "plugins/ets/runtime/ets_class_linker_extension.h"
-#include "plugins/ets/runtime/ets_coroutine.h"
+#include "runtime/include/managed_thread.h"
 #include "public.h"
 #include "verification/type/type_system.h"
 #include "verification/public_internal.h"
@@ -65,13 +65,13 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        coroutine_->ManagedCodeBegin();
+        thread_ = ManagedThread::GetCurrent();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coroutine_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
     }
 
     std::unique_ptr<const panda_file::File> EmitPandasm(const char *source)
@@ -105,7 +105,7 @@ protected:
 private:
     verifier::Config *config_ = nullptr;
     RuntimeOptions options_;
-    EtsCoroutine *coroutine_ = nullptr;
+    ManagedThread *thread_ = nullptr;
 };
 
 }  // namespace ark::ets::test

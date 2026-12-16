@@ -126,11 +126,6 @@ static void AddObjectImpl(PandaUnorderedSet<EtsObject *> &objects, EtsObject *ob
     objects.insert(object);
 }
 
-static void RemoveObjectImpl(PandaUnorderedSet<EtsObject *> &objects, EtsObject *object)
-{
-    objects.erase(object);
-}
-
 static PandaVector<EtsHandle<EtsObject>> TransformToVectorOfHandles(EtsExecutionContext *executionCtx,
                                                                     const PandaUnorderedSet<EtsObject *> &objects)
 {
@@ -225,15 +220,16 @@ void UnhandledObjectManager::AddRejectedPromise(EtsPromise *promise, EtsExecutio
     AddObjectImpl(rejectedPromises_[workerId], promise->AsObject());
 }
 
-void UnhandledObjectManager::RemoveRejectedPromise(EtsPromise *promise, EtsExecutionContext *removerExecutionCtx)
+void UnhandledObjectManager::RemoveRejectedPromise(EtsPromise *promise)
 {
+    // A continuation resumes on its own worker, which can differ from the rejecting worker.
     os::memory::LockHolder lh(mutex_);
-    auto workerId = JobExecutionContext::CastFromMutator(removerExecutionCtx->GetMT())->GetWorker()->GetId();
-    auto it = rejectedPromises_.find(workerId);
-    if (it != rejectedPromises_.end()) {
-        RemoveObjectImpl(it->second, promise->AsObject());
-        if (it->second.empty()) {
-            rejectedPromises_.erase(it);
+    for (auto it = rejectedPromises_.begin(); it != rejectedPromises_.end(); ++it) {
+        if (it->second.erase(promise->AsObject()) != 0) {
+            if (it->second.empty()) {
+                rejectedPromises_.erase(it);
+            }
+            return;
         }
     }
 }

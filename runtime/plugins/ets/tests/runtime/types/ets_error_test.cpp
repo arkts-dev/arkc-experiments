@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "plugins/ets/runtime/ets_vm.h"
 #include <gtest/gtest.h>
 
 #include "plugins/ets/runtime/ets_exceptions.h"
@@ -41,8 +42,7 @@ public:
         options.SetBootPandaFiles({stdlib});
 
         Runtime::Create(options);
-        EtsCoroutine *coroutine = EtsCoroutine::GetCurrent();
-        vm_ = coroutine->GetPandaVM();
+        vm_ = PandaEtsVM::GetCurrent();
     }
 
     ~EtsErrorTest() override
@@ -84,17 +84,17 @@ TEST_F(EtsErrorTest, StdCoreErrorMemoryLayout)
 
 TEST_F(EtsErrorTest, NativeExceptionPreservesCause)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    ScopedManagedCodeThread managedScope(coro);
-    auto *executionCtx = EtsExecutionContext::FromMT(coro);
+    auto *thread = ManagedThread::GetCurrent();
+    ScopedManagedCodeThread managedScope(thread);
+    auto *executionCtx = EtsExecutionContext::FromMT(thread);
     EtsHandleScope scope(executionCtx);
     auto *klass = PlatformTypes(executionCtx)->coreError;
     EtsHandle<EtsObject> cause(executionCtx, SetupEtsException(executionCtx, klass, "original"));
     ASSERT_NE(cause.GetPtr(), nullptr);
-    coro->SetException(cause.GetPtr()->GetCoreType());
+    thread->SetException(cause.GetPtr()->GetCoreType());
     auto *error = SetupEtsException(executionCtx, klass, "replacement");
     ASSERT_NE(error, nullptr);
-    EXPECT_FALSE(coro->HasPendingException());
+    EXPECT_FALSE(thread->HasPendingException());
     EXPECT_EQ(GetCause(error), cause.GetPtr()->GetCoreType());
 }
 

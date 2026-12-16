@@ -46,15 +46,14 @@ if (( FRONTEND )); then
   step frontend-native ninja -C "$BUILD" -j"$BUILD_JOBS" -k0 es2panda_gtests \
     es2panda-api-abi-test es2panda-runtime-boundary-test es2panda-legacy-names-test \
     es2panda-language-profile-test \
-    ets_test_suite_coroutines_launch_yield_stackful_default_workers_one-ets-int \
-    ets_test_suite_coroutines_launch_yield_stackless_default_workers_auto-ets-int || failed=1
+    ets_test_suite_coroutines_int ets_debug_session_attach_test_suite_int || failed=1
   if (( failed )); then cat "$REPORT/status.tsv"; exit 1; fi
   for group in astchecker parser warnings srcdumper runtime plugin func-all common; do
     step "$group" ./test.sh "$group" || failed=1
   done
   if step arkui3-sdk ./runtime/tests/arkui3/build-arkui3-sdk.py --clean; then
     step arkui3 ./runtime/tests/arkui3/build-arkui3-apps.py \
-      --clean --tests --native --output build/arkui3-ci-frontend || failed=1
+      --clean --run-tests --native --output build/arkui3-ci-frontend || failed=1
   fi
   step cts-interpreter ./test.sh cts || failed=1
   cat "$REPORT/status.tsv"

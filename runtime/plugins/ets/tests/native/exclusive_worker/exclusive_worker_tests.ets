@@ -41,7 +41,7 @@ function asyncCall(): boolean {
     let l = async (): Promise<boolean> => {
         return Promise.resolve(call());
     }
-    return l().awaitSync();
+    return waitForCompletion(l);
 }
 
 // LaunchCallMethod
@@ -60,8 +60,8 @@ class Event {
         })
     }
 
-    public wait() {
-        this.promise.awaitSync();
+    public wait(): Promise<Number> {
+        return this.promise;
     }
 
     public fire() {
@@ -78,8 +78,8 @@ let eWorkerLaunchEvent = new Event();
 
 function mainRoutine() {
     CoroutineExtras.setSchedulingPolicy(CoroutineExtras.POLICY_NON_MAIN);
-    let l = () => {
-        eWorkerLaunchEvent.wait();
+    let l = async () => {
+        await eWorkerLaunchEvent.wait();
         mainEvent.fire();
     }
     launch(l);
@@ -87,12 +87,12 @@ function mainRoutine() {
 
 function eWorkerRoutine(): boolean {
     async () => {
-        eWorkerAsyncEvent.wait();
+        await eWorkerAsyncEvent.wait();
     }();
 
-    let l = () => {
+    let l = async () => {
         eWorkerLaunchEvent.fire();
-        mainEvent.wait();
+        await mainEvent.wait();
         eWorkerAsyncEvent.fire();
     }
     launch(l);
@@ -153,7 +153,7 @@ async function asyncCallWithoutAwait(): Promise<Promise<boolean>> {
 // recursive async functions
 function recursiveAsync(): boolean {
     let res : Promise<Promise<boolean>> = asyncCallWithoutAwait();
-    return (async(): Promise<boolean> => await res)().awaitSync();
+    return waitForCompletion(async (): Promise<boolean> => await res);
 }
 
 function launchAsyncFunctions(): Promise<boolean> {
@@ -162,7 +162,7 @@ function launchAsyncFunctions(): Promise<boolean> {
 
 function ACoroutineCallAsyncFunctions(): boolean {
     let res : Promise<Promise<boolean>> = launch(launchAsyncFunctions) as Promise<Promise<boolean>>
-    return res.awaitSync().awaitSync();
+    return waitForCompletion(async (): Promise<boolean> => await (await res));
 
 }
 function asyncFunctionLaunchCall(): Promise<boolean> {
@@ -171,7 +171,7 @@ function asyncFunctionLaunchCall(): Promise<boolean> {
 
 function asyncFunctionLaunchACoroutine(): boolean {
     let res : Promise<boolean> = asyncFunctionLaunchCall();
-    return res.awaitSync();
+    return waitForCompletion(() => res);
 }
 
 // oom
@@ -263,6 +263,7 @@ function EACoroutineSendToMain(): boolean {
     launch() {
         e2m.push(true);
     };
+    Coroutine.Schedule();
     return m2e.pop();
 }
 

@@ -15,7 +15,7 @@
 
 #include <gtest/gtest.h>
 
-#include "ets_coroutine.h"
+#include "ets_vm.h"
 #include "types/ets_map.h"
 
 #include "plugins/ets/tests/runtime/types/ets_test_mirror_classes.h"
@@ -41,8 +41,7 @@ public:
         options.SetBootPandaFiles({stdlib});
 
         Runtime::Create(options);
-        EtsCoroutine *coroutine = EtsCoroutine::GetCurrent();
-        vm_ = coroutine->GetPandaVM();
+        vm_ = PandaEtsVM::GetCurrent();
     }
 
     ~EtsMapTest() override

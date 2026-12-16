@@ -56,7 +56,6 @@
 #include "plugins/ets/runtime/types/ets_async_context-inl.h"
 #include "runtime/execution/job_events.h"
 #include "runtime/include/mem/panda_containers.h"
-#include "runtime/execution/stackless/suspendable_job.h"
 
 namespace ark::ets {
 
@@ -504,7 +503,7 @@ extern "C" EtsObject *EtsAsyncUnpackEntrypoint(EtsPromise *promise)
     }
 
     ASSERT(promise->IsRejected());
-    executionCtx->GetPandaVM()->GetUnhandledObjectManager()->RemoveRejectedPromise(promise, executionCtx);
+    executionCtx->GetPandaVM()->GetUnhandledObjectManager()->RemoveRejectedPromise(promise);
     executionCtx->GetMT()->SetException(promise->GetValue(executionCtx)->GetCoreType());
     return nullptr;
 }

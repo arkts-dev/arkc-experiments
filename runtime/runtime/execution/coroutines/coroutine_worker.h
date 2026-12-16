@@ -45,12 +45,6 @@ public:
         return false;
     }
 
-    virtual bool HasPendingLocalJobs()
-    {
-        return false;
-    }
-
-private:
 };
 
 }  // namespace ark

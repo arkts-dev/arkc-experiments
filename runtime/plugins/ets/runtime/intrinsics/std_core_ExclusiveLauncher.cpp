@@ -13,27 +13,23 @@
  * limitations under the License.
  */
 
-#include "runtime/execution/job_execution_context.h"
-#include "runtime/execution/affinity_mask.h"
-#include "runtime/execution/job_launch.h"
-#include "runtime/execution/job_priority.h"
-#include "plugins/ets/runtime/ets_execution_context.h"
 #include "intrinsics.h"
 #include "libarkbase/os/mutex.h"
-#include "runtime/include/exceptions.h"
-#include "runtime/include/thread_scopes.h"
-#include "runtime/mem/refstorage/reference.h"
 #include "plugins/ets/runtime/ets_class_linker_extension.h"
+#include "plugins/ets/runtime/ets_execution_context.h"
 #include "plugins/ets/runtime/ets_utils.h"
 #include "plugins/ets/runtime/ets_vm.h"
 #include "plugins/ets/runtime/types/ets_method.h"
 #include "plugins/ets/runtime/types/ets_object.h"
 #include "plugins/ets/runtime/types/ets_string.h"
-#include "plugins/ets/runtime/intrinsics/helpers/intrinsic_timer_impl.h"
+#include "runtime/execution/affinity_mask.h"
+#include "runtime/execution/job_execution_context.h"
+#include "runtime/include/exceptions.h"
+#include "runtime/include/thread_scopes.h"
+#include "runtime/mem/refstorage/reference.h"
 
 #include <cstdint>
 #include <thread>
-#include <unordered_map>
 
 namespace ark::ets::intrinsics {
 
@@ -80,55 +76,15 @@ static JobExecutionContext *TryCreateEAWorker(PandaEtsVM *etsVM, bool &limitIsRe
     return eaExecCtx;
 }
 
-class SchedulingHelper {
-public:
-    void StartPeriodicScheduling()
-    {
-        auto schedEntrypoint = [](void *) {
-            auto *jobCtx = JobExecutionContext::GetCurrent();
-            auto *jobMan = jobCtx->GetManager();
-
-            jobMan->ExecuteJobs();
-        };
-        auto entrypoint = helpers::NativeEntrypoint {schedEntrypoint, nullptr};
-        auto tid = helpers::CreateTimer(std::move(entrypoint), PERIODIC_SCHEDULING_DELAY, true);
-        auto wid = JobExecutionContext::GetCurrent()->GetWorker()->GetId();
-        {
-            os::memory::LockHolder lh(idsLock_);
-            [[maybe_unused]] auto [_, inserted] = schedulingJobIds_.insert({wid, tid});
-            ASSERT(inserted);
-        }
-    }
-
-    void StopPeriodicScheduling(JobWorkerThread::Id wid)
-    {
-        helpers::TimerId tid = 0;
-        {
-            os::memory::LockHolder lh(idsLock_);
-            auto idIt = schedulingJobIds_.find(wid);
-            ASSERT(idIt != schedulingJobIds_.end());
-            tid = idIt->second;
-            schedulingJobIds_.erase(idIt);
-        }
-        helpers::StopTimer(tid);
-    }
-
-private:
-    static constexpr uint64_t PERIODIC_SCHEDULING_DELAY = 100U;
-
-    os::memory::Mutex idsLock_;
-    std::unordered_map<JobWorkerThread::Id, helpers::TimerId> schedulingJobIds_ GUARDED_BY(idsLock_);
-};
-
-// NOLINTNEXTLINE(fuchsia-statically-constructed-objects)
-static SchedulingHelper g_eaWorkerHelper = {};
-
-static void EAWorkerLoop(PandaEtsVM *etsVM, mem::Reference *taskRef, [[maybe_unused]] mem::Reference *joiningPromiseRef)
+static void EAWorkerLoop(PandaEtsVM *etsVM, mem::Reference *taskRef, mem::Reference *joiningPromiseRef)
 {
     auto *refStorage = etsVM->GetGlobalObjectStorage();
     RunExclusiveTask(taskRef, refStorage);
-
-    JobExecutionContext::GetCurrent()->GetWorker()->ExecuteJobsUntilIdle();
+    auto *ctx = JobExecutionContext::GetCurrent();
+    if (ctx->HasPendingException()) {
+        etsVM->HandleUncaughtException();
+    }
+    ctx->GetWorker()->ExecuteJobsUntilIdle();
 
     ResolveJoiningPromise(joiningPromiseRef, refStorage);
 }
@@ -166,7 +122,6 @@ EtsInt ExclusiveLaunch(EtsObject *task, EtsPromise *joiningPromise, EtsString *n
                     return;
                 }
                 workerId = eaExecCtx->GetWorker()->GetId();
-                g_eaWorkerHelper.StartPeriodicScheduling();
                 event.Fire();
                 EAWorkerLoop(etsVM, taskRef, joiningPromiseRef);
                 etsVM->GetJobManager()->DetachExclusiveWorker();
@@ -182,11 +137,6 @@ EtsInt ExclusiveLaunch(EtsObject *task, EtsPromise *joiningPromise, EtsString *n
         return INVALID_WORKER_ID;
     }
     return workerId;
-}
-
-void JoinExclusiveWorker(EtsInt workerId)
-{
-    g_eaWorkerHelper.StopPeriodicScheduling(workerId);
 }
 
 extern "C" EtsInt StdCoroutineGetExclusiveWorkersLimit()

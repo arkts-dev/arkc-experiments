@@ -28,13 +28,8 @@ public:
 
     std::vector<ani_option> GetExtraAniOptions() override
     {
-        const char *mode = std::getenv("ANI_EXAMPLE_STACKLESS");
-        const char *coroutineOption = mode != nullptr && std::string_view(mode) == "1"
-                                          ? "--ext:coroutine-impl=stackless"
-                                          : "--ext:coroutine-impl=stackful";
         return {{"--ext:compiler-enable-jit=false", nullptr},
-                {"--ext:compiler-enable-osr=false", nullptr},
-                {coroutineOption, nullptr}};
+                {"--ext:compiler-enable-osr=false", nullptr}};
     }
 };
 

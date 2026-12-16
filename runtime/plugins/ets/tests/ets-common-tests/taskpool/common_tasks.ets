@@ -70,41 +70,30 @@ function delayWithYield(duration: int): void {
     Coroutine.Schedule();
 }
 
-function launchImpl(func: () => Any): Promise<Any> {
-    return launch(func);
-}
-
-function testDelayFunc(): Any {
-    let task1 = new taskpool.Task(returnFailAbc);
-    let res: string = '';
-    let isTask1Finished = new PromiseWithResolvers<void>();
-    taskpool.executeDelayed(100, task1).catch((e: Any) => {
-        res = (e as Error).message;
-        isTask1Finished.resolve(undefined);
-    })
-    isTask1Finished.promise.awaitSync();
-    return res;
+async function testDelayFunc(): Promise<string> {
+    try {
+        await taskpool.executeDelayed(100, new taskpool.Task(returnFailAbc));
+    } catch (e) {
+        return e.message;
+    }
+    throw new AssertionError("Expected the delayed task to fail");
 }
 
 async function taskExecuteDelayedTest(): Promise<void> {
     CoroutineExtras.setSchedulingPolicy(CoroutineExtras.POLICY_NON_MAIN);
     try {
-        let res1 = await launchImpl(testDelayFunc);
-        arktest.assertEQ(res1, 'Concurrent function failed');
-        let task2 = new taskpool.Task(longFunc, 50);
+        const message = await launch(testDelayFunc);
+        arktest.assertEQ(message, 'Concurrent function failed');
         try {
-            await taskpool.executeDelayed(-100, task2);
-            arktest.assertTrue(false, 'taskpool:: The delayTime is less than zero error expected')
-        } catch(e) {
-            if (e instanceof AssertionError) throw e
-            arktest.assertEQ(e.message, 'taskpool:: The delayTime is less than zero')
+            await taskpool.executeDelayed(-100, new taskpool.Task(longFunc, 50));
+            arktest.assertTrue(false, 'taskpool:: The delayTime is less than zero error expected');
+        } catch (e) {
+            if (e instanceof AssertionError) throw e;
+            arktest.assertEQ(e.message, 'taskpool:: The delayTime is less than zero');
         }
-
-    } catch (e) {
-        // NOTE(wangzhaoyong, #25035): del try catch when fix stackoverflow and invalid error message
-        arktest.assertEQ(e instanceof NullPointerError, true);
+    } finally {
+        CoroutineExtras.setSchedulingPolicy(CoroutineExtras.POLICY_ANY);
     }
-    CoroutineExtras.setSchedulingPolicy(CoroutineExtras.POLICY_ANY);
 }
 
 async function getDelayedTaskInfoTest(): Promise<void> {

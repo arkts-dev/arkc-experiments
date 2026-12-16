@@ -15,8 +15,6 @@
 
 package std.concurrency;
 
-import { SyncEvent } from "arkruntime";
-
 import { CoroutineExtras } from "arkruntime/debug";
 
 type AsyncLockCallback<T> = () => Promise<T>|T;
@@ -30,11 +28,10 @@ export enum AsyncLockMode {
 class PendingLockRequest {
     constructor(asyncLockInfo: AsyncLockInfo) {
         this.asyncLockInfo = asyncLockInfo;
-        this.event = new SyncEvent();
     }
 
-    public asyncLockInfo: AsyncLockInfo;
-    public event: SyncEvent;
+    readonly asyncLockInfo: AsyncLockInfo;
+    readonly ready = new PromiseWithResolvers<void>();
 }
 
 export class AsyncLock {
@@ -102,49 +99,45 @@ export class AsyncLock {
      *     timeout exceeded.
      */
     public lockAsync<T, U>(callback: AsyncLockCallback<T>, mode: AsyncLockMode, options: AsyncLockOptions<U>): Promise<T> {
-        let callerCID = CoroutineExtras.getCoroutineId();
-        let asyncLockInfo = new AsyncLockInfo(this.name, mode, callerCID);
-        let wrapped = (l: AsyncLock) => { return l.syncwrapper<T, U>(callback, options, asyncLockInfo); }
-        if (!this.canAcquireLock(mode, callerCID, asyncLockInfo)) {
-            this.mutex.lock();
-            const pendingRequest = new PendingLockRequest(asyncLockInfo);
-            this.pending.add(asyncLockInfo);
-            this.pendingQueue.push(pendingRequest);
-            this.mutex.unlock();
-            wrapped = (l: AsyncLock) => {
-                return l.wrapper<T, U>(callback, callerCID, mode, options, asyncLockInfo, pendingRequest);
-            }
-        }
-        return AsyncLock.launchPromise<T>(wrapped, this);
-    }
-
-    private canAcquireLock(mode: AsyncLockMode, callerCID: int, asyncLockInfo: AsyncLockInfo) : boolean {
+        const info = new AsyncLockInfo(this.name, mode, CoroutineExtras.getCoroutineId());
         this.mutex.lock();
+        let pending: PendingLockRequest | undefined;
         try {
-            if (this.holderCID == 0 && this.mode == AsyncLockMode.UNLOCKED) {
-                this.trimPendingQueueHeadUnsafe();
-                if (this.pendingQueueHead != this.pendingQueue.length) {
-                    return false;
-                }
-                this.counter = 1;
-                this.held.add(asyncLockInfo);
-                this.holderCID = callerCID;
-                this.mode = mode;
-                return true;
+            if (!this.tryAcquireUnsafe(info)) {
+                pending = new PendingLockRequest(info);
+                this.pending.add(info);
+                this.pendingQueue.push(pending);
             }
-            if (mode == AsyncLockMode.SHARED && this.mode == AsyncLockMode.SHARED) {
-                if (this.hasPendingExclusiveRequestUnsafe()) {
-                    return false;
-                }
-                this.counter++;
-                this.held.add(asyncLockInfo);
-                this.mode = mode;
-                return true;
-            }
-            return false;
         } finally {
             this.mutex.unlock();
         }
+        return this.execute<T, U>(callback, options, info, pending);
+    }
+
+    private tryAcquireUnsafe(info: AsyncLockInfo): boolean {
+        const mode = info.mode;
+        const callerCID = info.contextId;
+        if (this.holderCID == 0 && this.mode == AsyncLockMode.UNLOCKED) {
+            this.trimPendingQueueHeadUnsafe();
+            if (this.pendingQueueHead != this.pendingQueue.length) {
+                return false;
+            }
+            this.counter = 1;
+            this.held.add(info);
+            this.holderCID = callerCID;
+            this.mode = mode;
+            return true;
+        }
+        if (mode == AsyncLockMode.SHARED && this.mode == AsyncLockMode.SHARED) {
+            if (this.hasPendingExclusiveRequestUnsafe()) {
+                return false;
+            }
+            this.counter++;
+            this.held.add(info);
+            this.mode = mode;
+            return true;
+        }
+        return false;
     }
 
     private throwsignalAbortError<U>(options : AsyncLockOptions<U>) {
@@ -160,49 +153,29 @@ export class AsyncLock {
         }
     }
 
-    private syncwrapper<T,U>(callback: AsyncLockCallback<T>, options : AsyncLockOptions<U>, asyncLockInfo: AsyncLockInfo) : Promise<Awaited<T>> {
-        try {
-            return Promise.resolve<T>(callback()).finally(() => {
-                this.unlock(asyncLockInfo);
-                if (options.signal != null && options.signal!.aborted == true) {
-                    this.fireCondEvent();
-                    this.throwsignalAbortError<U>(options)
-                }
-            });
-        } catch(e) {
-            this.unlock(asyncLockInfo);
-            throw e;
+    private async execute<T, U>(callback: AsyncLockCallback<T>, options: AsyncLockOptions<U>,
+        info: AsyncLockInfo, pending: PendingLockRequest | undefined): Promise<T> {
+        // Even an uncontended lock runs the callback asynchronously on the requesting worker.
+        await Promise.resolve(undefined);
+        if (pending !== undefined) {
+            await this.acquire<U>(pending, options);
         }
-    }
-
-    private static launchPromise<T>(f: Function, ...args: FixedArray<Any>): Promise<T> {
-        let resolver: (((v: T | PromiseLike<T>) => void) | undefined) = undefined;
-        let rejecter: (((error: Error) => void) | undefined) = undefined;
-        let p = new Promise<T>((res, rej) => {
-            resolver = res
-            rejecter = rej;
-        })
-        let cb = () => {
-            try {
-                // @SuppressWarnings("unchecked-cast")
-                let v = f.unsafeCall(...args) as T
-                resolver!(v)
-            } catch (e) {
-                rejecter!(e)
+        try {
+            const result = new Promise<T>(resolve => resolve(callback()));
+            await result;
+            return result;
+        } finally {
+            this.unlock(info);
+            if (options.signal != null && options.signal!.aborted) {
+                this.throwsignalAbortError<U>(options);
             }
         }
-        launchSameWorker(cb)
-        return p;
     }
 
-    private wrapper<T, U>(callback: AsyncLockCallback<T>, callerCID: int, mode: AsyncLockMode,
-        options: AsyncLockOptions<U>, asyncLockInfo: AsyncLockInfo, pendingRequest: PendingLockRequest) : Promise<Awaited<T>> {
-        this.lock<U>(callerCID, mode, asyncLockInfo, pendingRequest, options);
-        return this.syncwrapper<T, U>(callback, options,  asyncLockInfo);
-    }
-
-    private lock<U>(callerCID: int, mode: AsyncLockMode, asyncLockInfo: AsyncLockInfo, pendingRequest: PendingLockRequest,
-        options: AsyncLockOptions<U>): void {
+    private async acquire<U>(pendingRequest: PendingLockRequest, options: AsyncLockOptions<U>): Promise<void> {
+        const asyncLockInfo = pendingRequest.asyncLockInfo;
+        const callerCID = asyncLockInfo.contextId;
+        const mode = asyncLockInfo.mode;
         let isDone: AtomicFlag = new AtomicFlag(false);
         let isTimeoutExec: AtomicFlag = new AtomicFlag(false);
         let timeoutArmed: AtomicFlag = new AtomicFlag(options.timeout > 0);
@@ -214,7 +187,7 @@ export class AsyncLock {
               }
               this.queryAllDeadlocks();
               isTimeoutExec.set(true);
-              pendingRequest.event.fire();
+              pendingRequest.ready.resolve(undefined);
            }, options.timeout);
         }
 
@@ -245,7 +218,7 @@ export class AsyncLock {
                 this.mutex.unlock();
 
                 if (isDone.get() == false) {
-                    pendingRequest.event.wait();
+                    await pendingRequest.ready.promise;
                 }
             }
         } finally {
@@ -284,7 +257,7 @@ export class AsyncLock {
         let headInfo = this.pendingQueue[this.pendingQueueHead].asyncLockInfo;
         if (headInfo.mode == AsyncLockMode.EXCLUSIVE) {
             if (this.holderCID == 0) {
-                this.pendingQueue[this.pendingQueueHead].event.fire();
+                this.pendingQueue[this.pendingQueueHead].ready.resolve(undefined);
             }
             return;
         }
@@ -297,7 +270,7 @@ export class AsyncLock {
             if (req.asyncLockInfo.mode != AsyncLockMode.SHARED) {
                 break;
             }
-            req.event.fire();
+            req.ready.resolve(undefined);
         }
     }
 

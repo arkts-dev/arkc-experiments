@@ -15,7 +15,7 @@
 
 #include <gtest/gtest.h>
 
-#include "ets_coroutine.h"
+#include "ets_vm.h"
 #include "plugins/ets/runtime/ets_execution_context.h"
 #include "intrinsics.h"
 #include "entrypoints_gen.h"
@@ -57,25 +57,25 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        coroutine_->ManagedCodeBegin();
+        thread_ = ManagedThread::GetCurrent();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coroutine_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
     }
 
     template <typename IntIter>
     EtsObjectArray *CreateCharCodeArray(IntIter first, IntIter last)
     {
         using CharCode = EtsBoxPrimitive<EtsInt>;
-        EtsClass *klass = CharCode::GetEtsBoxClass(EtsExecutionContext::FromMT(coroutine_));
+        EtsClass *klass = CharCode::GetEtsBoxClass(EtsExecutionContext::FromMT(thread_));
         ASSERT(klass != nullptr);
         auto length = std::distance(first, last);
         EtsObjectArray *charCodeArray = EtsObjectArray::Create(klass, length);
         std::for_each(first, last, [&charCodeArray, this, idx = 0U](int d) mutable {
-            auto *boxedValue = CharCode::Create(EtsExecutionContext::FromMT(coroutine_), d);
+            auto *boxedValue = CharCode::Create(EtsExecutionContext::FromMT(thread_), d);
             charCodeArray->Set(idx++, boxedValue);
         });
         return charCodeArray;
@@ -86,9 +86,9 @@ public:
         // Allocate and create the buffer
         auto *buffer = CreateCharCodeArray(codes.begin(), codes.end());
         // Allocate the array object
-        auto *array = EtsStdCoreArray::Create(EtsExecutionContext::FromMT(coroutine_), codes.size());
+        auto *array = EtsStdCoreArray::Create(EtsExecutionContext::FromMT(thread_), codes.size());
         // Fill the array with the pre-created buffer
-        ObjectAccessor::SetObject(coroutine_, array, EtsStdCoreArray::GetBufferOffset(), buffer->GetCoreType());
+        ObjectAccessor::SetObject(thread_, array, EtsStdCoreArray::GetBufferOffset(), buffer->GetCoreType());
         return array;
     }
 
@@ -111,7 +111,7 @@ public:
 
 private:
     RuntimeOptions options_;
-    EtsCoroutine *coroutine_ = nullptr;
+    ManagedThread *thread_ = nullptr;
 };
 
 class EtsStringFromCharCodeTest : public BasicEtsStringFromCharCodeTest {};

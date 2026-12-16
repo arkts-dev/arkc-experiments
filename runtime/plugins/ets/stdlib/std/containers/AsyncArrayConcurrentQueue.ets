@@ -39,7 +39,6 @@ export namespace containers.stackless {
             this.capacitySize = capacity;
             this.array = Array.create<T|undefined>(this.capacitySize, undefined);
             this.mutex = new Mutex();
-            this.condVar = new concurrency.stackless.AsyncCondVarBasedMutex();
         }
 
         /**
@@ -68,12 +67,20 @@ export namespace containers.stackless {
         * @returns { Promise<void> } A Promise that resolves when the element has been successfully added to the queue.
         */
         public async push(el: T): Promise<void> {
-            this.mutex.lock();
-            await this.waitUntilQueueIsNotFull();
-            this.array[this.curTailIdx] = el;
-            this.increaseTailIdx();
-            this.condVar.notifyOne();
-            this.mutex.unlock();
+            while (true) {
+                let ready: Promise<void>;
+                this.mutex.lock();
+                try {
+                    if (!this.isQueueFull) {
+                        this.enqueue(el);
+                        return;
+                    }
+                    ready = this.producers.wait();
+                } finally {
+                    this.mutex.unlock();
+                }
+                await ready;
+            }
         }
 
         /**
@@ -82,16 +89,18 @@ export namespace containers.stackless {
         * @returns { Promise<T> } A Promise that resolves when the element has been successfully removed from the queue.
         */
         public async pop(): Promise<Awaited<T>> {
-            this.mutex.lock();
-            await this.waitUntilQueueIsNotEmpty();
-            try {
-                const val = this.array[this.curHeadIdx];
-                this.array[this.curHeadIdx] = undefined;
-                this.increaseHeadIdx();
-                this.condVar.notifyOne();
-                return Promise.resolve(val!);
-            } finally {
-                this.mutex.unlock();
+            while (true) {
+                let ready: Promise<void>;
+                this.mutex.lock();
+                try {
+                    if (!this.isQueueEmpty) {
+                        return Promise.resolve(this.dequeue());
+                    }
+                    ready = this.consumers.wait();
+                } finally {
+                    this.mutex.unlock();
+                }
+                await ready;
             }
         }
 
@@ -107,9 +116,7 @@ export namespace containers.stackless {
                 if (this.isQueueFull) {
                     return false;
                 }
-                this.array[this.curTailIdx] = element;
-                this.increaseTailIdx();
-                this.condVar.notifyOne();
+                this.enqueue(element);
                 return true;
             } finally {
                 this.mutex.unlock();
@@ -128,11 +135,7 @@ export namespace containers.stackless {
                 if (this.isQueueEmpty) {
                     return undefined;
                 }
-                const val = this.array[this.curHeadIdx];
-                this.array[this.curHeadIdx] = undefined;
-                this.increaseHeadIdx();
-                this.condVar.notifyOne();
-                return val;
+                return this.dequeue();
             } finally {
                 this.mutex.unlock();
             }
@@ -225,23 +228,18 @@ export namespace containers.stackless {
             return this.capacitySize - this.size;
         }
 
-        private async waitUntilQueueIsNotEmpty() {
-            while (this.isQueueEmpty) {
-                // Currently, the queue is empty. Need to await.
-                // This method is used for waiting until the ArrayConcurrentQueue
-                // has at least one element.
-
-                await this.condVar.wait(this.mutex);
-            }
+        private enqueue(element: T): void {
+            this.array[this.curTailIdx] = element;
+            this.increaseTailIdx();
+            this.consumers.notifyOne();
         }
 
-        private async waitUntilQueueIsNotFull() {
-            while (this.isQueueFull) {
-                // Currently, the queue is full. Need to await.
-                // This method is used for waiting until the ArrayConcurrentQueue
-                // is not full.
-                await this.condVar.wait(this.mutex);
-            }
+        private dequeue(): T {
+            const value = this.array[this.curHeadIdx]!;
+            this.array[this.curHeadIdx] = undefined;
+            this.increaseHeadIdx();
+            this.producers.notifyOne();
+            return value;
         }
 
         private increaseTailIdx(): void {
@@ -270,7 +268,8 @@ export namespace containers.stackless {
         private curHeadIdx: int = 0;                           // Index of the first element in a ArrayConcurrentQueue
         private curTailIdx: int = 0;                           // Index of the last element in a ArrayConcurrentQueue
         private mutex: Mutex;                                 // push/pop Mutex
-        private condVar: concurrency.stackless.AsyncCondVarBasedMutex; // push/pop CondVar
+        private readonly consumers = new WaitersList();
+        private readonly producers = new WaitersList();
         private capacitySize: int = 0;
         private isQueueFull: boolean = false;
         private isQueueEmpty: boolean = true;

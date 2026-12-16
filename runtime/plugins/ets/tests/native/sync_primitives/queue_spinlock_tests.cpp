@@ -94,13 +94,13 @@ private:
     static void SpinlockGuard(ani_env *env, ani_object spinlock, ani_object callback)
     {
         ani::ScopedManagedCodeFix s(env);
-        auto *coro = EtsCoroutine::GetCurrent();
+        auto *thread = ManagedThread::GetCurrent();
         auto coreSpinlock = EtsQueueSpinlock::FromEtsObject(s.ToInternalType(spinlock));
-        EtsHandleScope hs(EtsExecutionContext::FromMT(coro));
-        EtsHandle<EtsQueueSpinlock> hSpinlock(EtsExecutionContext::FromMT(coro), coreSpinlock);
-        EtsHandle<EtsObject> hCallback(EtsExecutionContext::FromMT(coro), s.ToInternalType(callback));
+        EtsHandleScope hs(EtsExecutionContext::FromMT(thread));
+        EtsHandle<EtsQueueSpinlock> hSpinlock(EtsExecutionContext::FromMT(thread), coreSpinlock);
+        EtsHandle<EtsObject> hCallback(EtsExecutionContext::FromMT(thread), s.ToInternalType(callback));
         EtsQueueSpinlock::Guard guard(hSpinlock);
-        LambdaUtils::InvokeVoid(coro, hCallback.GetPtr());
+        LambdaUtils::InvokeVoid(thread, hCallback.GetPtr());
     }
 
     static ani_boolean SpinlockIsHeld(ani_env *env, ani_object spinlock)
@@ -111,7 +111,7 @@ private:
     }
 };
 
-// Checks that the coroutine has exclusive access to the critical section
+// Checks that the thread has exclusive access to the critical section
 TEST_F(EtsNativeQueueSpinlockTest, ExclusiveAccess)
 {
     CallStaticVoidMethod(env_, "exclusiveAccess", ":");

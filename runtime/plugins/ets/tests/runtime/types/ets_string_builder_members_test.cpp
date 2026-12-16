@@ -15,7 +15,7 @@
 
 #include "intrinsics.h"
 #include <gtest/gtest.h>
-#include "ets_coroutine.h"
+#include "ets_vm.h"
 #include "types/ets_string.h"
 #include "types/ets_array.h"
 #include "plugins/ets/tests/runtime/types/ets_test_mirror_classes.h"
@@ -45,7 +45,7 @@ public:
         options_.SetBootPandaFiles({stdlib});
 
         Runtime::Create(options_);
-        vm_ = EtsCoroutine::GetCurrent()->GetPandaVM();
+        vm_ = PandaEtsVM::GetCurrent();
     }
 
     ~EtsStringBuilderMembersTest() override
@@ -58,13 +58,13 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        coroutine_->ManagedCodeBegin();
+        thread_ = ManagedThread::GetCurrent();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coroutine_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
     }
 
     static std::vector<MirrorFieldInfo> GetMembers()
@@ -80,7 +80,7 @@ protected:
 
 private:
     RuntimeOptions options_;
-    EtsCoroutine *coroutine_ = nullptr;
+    ManagedThread *thread_ = nullptr;
 };
 
 TEST_F(EtsStringBuilderMembersTest, MemoryLayout)

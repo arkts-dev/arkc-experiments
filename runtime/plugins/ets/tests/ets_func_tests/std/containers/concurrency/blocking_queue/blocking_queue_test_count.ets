@@ -13,15 +13,23 @@
  * limitations under the License.
  */
 
-import { Coroutine } from "arkruntime";
 
 type BlockingQueueI = containers.BlockingQueue<int>;
 type BQConstructorI = (capacity: int)=>BlockingQueueI;
 type TestFunction = (constr: BQConstructorI) => Promise<void>;
 type BlockingQueue = containers.LinkedBlockingQueue<int> | containers.ArrayBlockingQueue<int>;
 
-function addLaunch<T> (arr: Array<Promise<T>>, func: ()=>T): void {
-	arr.push(launch(func));
+// A producer and a consumer on the same worker can block each other.
+async function onWorker<T>(task: () => T): Promise<T> {
+    const worker = new EAWorker();
+    worker.start();
+    try {
+        const result = worker.run<T>(task);
+        await result;
+        return result;
+    } finally {
+        await worker.join();
+    }
 }
 
 async function awaitAll <T> (arr: Array<Promise<T>>): Promise<Array<T>> {
@@ -71,14 +79,14 @@ async function testPopAndPushCount(constr: BQConstructorI): Promise<void> {
 			let val = queue.pop();
 			if (val == EXTRA) break;
 			++ counter[val];
-			Coroutine.Schedule();
+
 		}
 		return counter;
 	};
 
 	for (let i = 0; i < JOB_COUNT; ++i) {
-		addLaunch(pushers, pushFunction);
-		addLaunch(poppers, popFunction);
+		pushers.push(onWorker(pushFunction));
+		poppers.push(onWorker(popFunction));
 	}
 
 	await awaitAll<void>(pushers);

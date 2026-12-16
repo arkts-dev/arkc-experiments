@@ -90,13 +90,6 @@ public:
         return manager_;
     }
 
-    virtual ObjectHeader *GetSuspensionContext() const
-    {
-        return nullptr;
-    }
-
-    virtual void SetSuspensionContext([[maybe_unused]] mem::Reference *asyncContext) {}
-
     virtual void ExecuteJob(Job *job);
 
     virtual void UpdateCachedObjects() {}
@@ -104,6 +97,8 @@ public:
     virtual void CacheBuiltinClasses() {}
 
     virtual void OnJobCompletion(Value result);
+
+    virtual void OnJobsDrained() {}
 
     /// @brief list unhandled language specific events on program exit
     virtual void ListUnhandledEventsOnProgramExit() {}

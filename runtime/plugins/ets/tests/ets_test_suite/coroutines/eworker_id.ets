@@ -63,6 +63,6 @@ async function main(): Promise<int> {
     let testSuite = new arktest.ArkTestsuite('coroutines.eworker_id');
     testSuite.addAsyncTest('testEworkerId', testEworkerId);
     testSuite.addAsyncTest('testGetEAWorkerId', testGetEAWorkerId);
-    let res = testSuite.run();
+    let res = await testSuite.runAsync();
     return res;
 }

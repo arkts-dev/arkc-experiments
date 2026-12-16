@@ -30,7 +30,7 @@ function attachAndThrow(): int {
 function main() {
     loadLibrary('ets_debug_session_attach_lib')
 
-    arktest.assertEQ(attachAndThrow(), attach.DebugSessionAttachErrorCode.OK)
+    arktest.assertEQ(attachAndThrow(), attach.DebugSessionAttachErrorCode.OK.valueOf())
     if (!attach.isAotEnabled()) {
         arktest.assertLT(0, attach.countEventsForMethod('attachAndThrow'))
     }

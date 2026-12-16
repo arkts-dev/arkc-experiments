@@ -40,7 +40,7 @@ public:
     void AddRejectedPromise(EtsPromise *promise, EtsExecutionContext *adderExecutionCtx);
 
     /// @brief Removes rejected promise from internal storage
-    void RemoveRejectedPromise(EtsPromise *promise, EtsExecutionContext *removerExecutionCtx);
+    void RemoveRejectedPromise(EtsPromise *promise);
 
     /**
      * Invokes managed method to apply custom handler on stored rejected promises
@@ -70,9 +70,6 @@ public:
 
 private:
     PandaUnorderedMap<JobWorkerThread::Id, PandaUnorderedSet<EtsObject *>> rejectedPromises_ GUARDED_BY(mutex_);
-    // NOTE: The current implementation doesn't handle the case where a promise is
-    // rejected in one worker and handled in another. This is considered undefined behavior.
-
     mutable os::memory::Mutex mutex_;
     PandaEtsVM *vm_;
 

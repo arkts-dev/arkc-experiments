@@ -76,8 +76,6 @@ public:
 
     JobManagerConfig &GetConfig();
 
-    void RegisterJob(Job *job);
-
     void RemoveJobFromRegistry(Job *job);
 
 private:
@@ -88,6 +86,8 @@ private:
     bool EnumerateWorkersImpl(const EnumerateWorkerCallback &cb) const override;
 
     bool EnumerateJobsImpl(const EnumerateJobsCallback &cb) const override;
+
+    bool RegisterJob(Job *job);
 
     void CalculateWorkerLimits();
 
@@ -118,6 +118,7 @@ private:
     JobManagerConfig config_;
     // job execution context factory
     JobExecCtxFactory execCtxFactory_;
+    JobWorkerThread::CreatePluginObjFunc createWorkerObjects_;
 
     // for thread safety with GC
     mutable os::memory::Mutex jobCtxListLock_;
@@ -126,6 +127,8 @@ private:
 
     // for thread safety with GC
     mutable os::memory::Mutex jobRegistryLock_;
+    size_t userJobLimit_ {USER_JOB_LIMIT};
+    size_t userJobs_ GUARDED_BY(jobRegistryLock_) = 0;
     // all registered jobs
     PandaSet<Job *> jobRegistry_ GUARDED_BY(jobRegistryLock_);
 

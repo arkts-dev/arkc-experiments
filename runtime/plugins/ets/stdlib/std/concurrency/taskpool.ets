@@ -313,7 +313,7 @@ export namespace taskpool {
 
         constructor () {
             super(((): void => {}) as Object, "taskpool", true);
-            this.setInitialTask((() => this.workerBody()) as Object);
+            this.setInitialTask(() => { this.workerBody(); });
             initGlobalTaskQueues();
             this.start();
             this.workerId = this.getWorkerId()!.toInt();
@@ -324,15 +324,37 @@ export namespace taskpool {
             this.start();
         }
 
-        private workerBody() {
+        private async workerBody(): Promise<void> {
             while (this.isWorkerActive()) {
                 if (this.tryAdvanceRetireRequest()) {
                     continue;
                 }
-                let queuedExecution = getTaskFromGlobalQueue(this); // Now handles blocking internally to avoid CPU busy waiting
+                let queuedExecution = getTaskWithAttempts();
                 if (queuedExecution === undefined) {
-                    continue;
+                    addToIdleWorkers(this);
+                    // Publish the waiter and check the queue under the same lock as notification.
+                    // An idle worker still has to run timers and continuations of earlier tasks.
+                    let wakeup: Promise<void> | undefined;
+                    globalTaskQueuesMutex.lock();
+                    try {
+                        queuedExecution = getTaskWithAttempts();
+                        if (queuedExecution === undefined && this.isWorkerActive() && !this.hasRetireRequested()) {
+                            const signal = new PromiseWithResolvers<void>();
+                            taskWaiters.push(signal);
+                            wakeup = signal.promise;
+                        }
+                    } finally {
+                        globalTaskQueuesMutex.unlock();
+                    }
+                    if (wakeup !== undefined) {
+                        await wakeup;
+                        continue;
+                    }
+                    if (queuedExecution === undefined) {
+                        continue;
+                    }
                 }
+                waitingTasksNum.fetchSub(1);
                 const task = queuedExecution.task;
                 removeFromIdleWorkers(this);
 
@@ -377,11 +399,7 @@ export namespace taskpool {
 
         closeWorker(): void {
             this.setWorkerActive(false);
-            globalTaskQueuesMutex.lockGuard(() => {
-                // notiy all to make sure the right one can be closed
-                // other workers' idle time will update
-                globalTaskCondVar.notifyAll(globalTaskQueuesMutex);
-            });
+            notifyNewTaskAvailable();
             this.join();
         }
 
@@ -1061,9 +1079,7 @@ export namespace taskpool {
                 });
                 if (shouldActivatePendingTask) {
                     if (!tryActivatePendingDependencyTask(dependentTask)) {
-                        globalTaskQueuesMutex.lockGuard(() => {
-                            globalTaskCondVar.notifyOne(globalTaskQueuesMutex);
-                        });
+                        wakeOneWorker();
                     }
                 }
             }
@@ -1145,6 +1161,9 @@ export namespace taskpool {
             } catch (e) {
                 this.handleTaskFailure(e);
                 taskResultPromise = Promise.reject(e);
+            } finally {
+                setSubmissionId(previousSubmissionId);
+                setTaskId(previousTaskId);
             }
 
             // We cannot reliably calculate ioDuration in 1.2 due to possible coroutine switches.
@@ -1209,8 +1228,6 @@ export namespace taskpool {
             return taskResultPromise.finally(() => {
                 try {
                     this.unregisterRunningExecutionRecord(executionRecord);
-                    setSubmissionId(previousSubmissionId);
-                    setTaskId(previousTaskId);
                     taskFinishedhandle();
                     this.finishExecutionRecord(executionRecord);
                 } finally {
@@ -1295,9 +1312,7 @@ export namespace taskpool {
                 waitingTasksNum.fetchAdd(1);
                 tryTriggerExpand();
                 // Notify waiting workers using condition variable
-                globalTaskQueuesMutex.lockGuard(() => {
-                    globalTaskCondVar.notifyOne(globalTaskQueuesMutex);
-                });
+                wakeOneWorker();
             } 
             this.callUserCallback(this.onEnqueueCallback);
         }
@@ -3215,9 +3230,7 @@ export namespace taskpool {
                     workers.add(w);
                 }
                 for(let i = 0; i < waitingTasksNum.load(); i++) {
-                    globalTaskQueuesMutex.lockGuard(() => {
-                        globalTaskCondVar.notifyOne(globalTaskQueuesMutex);
-                    });
+                    wakeOneWorker();
                 }
                 isWorkersInitialized.set(true);
             })
@@ -3324,56 +3337,10 @@ export namespace taskpool {
         return priority;
     }
 
-    /**
-     * @brief Get task from new task queues with priority logic
-     * Uses condition variable to wait when no tasks are available to avoid busy waiting
-     * @returns Task if task has no dependency, undefined - otherwise.
-     */
-    function getTaskFromGlobalQueue(worker: GlobalQueueWorker): QueuedExecution | undefined {
-        // First try non-blocking priority selection
-        // here get task with attempts is used to avoid missing tasks
-        let queuedExecution = getTaskWithAttempts();
-        if (queuedExecution != undefined) {
-            waitingTasksNum.fetchSub(1);
-            return queuedExecution;
-        }
-        
-        // No tasks available, wait on condition variable to avoid CPU busy waiting
-        // Only wait if worker is active
-        if (!worker.isWorkerActive()) {
-            return undefined;
-        }
+    function wakeOneWorker(): void {
         globalTaskQueuesMutex.lockGuard(() => {
-            // Double-check after acquiring lock to avoid race condition
-            queuedExecution = getTaskWithAttempts();
+            taskWaiters.shift()?.resolve(undefined);
         });
-        if (queuedExecution != undefined) {
-            waitingTasksNum.fetchSub(1);
-            return queuedExecution;
-        }
-        if (!worker.isWorkerActive()) {
-            return undefined;
-        }
-        if (worker.hasRetireRequested()) {
-            worker.tryAdvanceRetireRequest();
-            return undefined;
-        }
-        addToIdleWorkers(worker);
-        globalTaskQueuesMutex.lockGuard(() => {
-            // Re-check after publishing idle state to avoid missing a wake-up.
-            queuedExecution = getTaskWithAttempts();
-            if (queuedExecution === undefined && worker.isWorkerActive() && !worker.hasRetireRequested()) {
-                Coroutine.Schedule();
-                globalTaskCondVar.wait(globalTaskQueuesMutex);
-            }
-        });
-        // After waking up, try again (task might still be undefined due to spurious wakeup)
-        if (queuedExecution != undefined) {
-            waitingTasksNum.fetchSub(1);
-            return queuedExecution;
-        }
-        worker.tryAdvanceRetireRequest();
-        return undefined;
     }
 
     function getTaskWithAttempts(): QueuedExecution | undefined {
@@ -3477,9 +3444,7 @@ export namespace taskpool {
         while (globalTaskQueue.get(normalizeTaskQueuePriority(queuedExecution.priority))?.add(queuedExecution) !== true) {
             Coroutine.Schedule();
         }
-        globalTaskQueuesMutex.lockGuard(() => {
-            globalTaskCondVar.notifyOne(globalTaskQueuesMutex);
-        });
+        wakeOneWorker();
         return true;
     }
 
@@ -3539,7 +3504,10 @@ export namespace taskpool {
      */
     function notifyNewTaskAvailable(): void {
         globalTaskQueuesMutex.lockGuard(() => {
-            globalTaskCondVar.notifyAll(globalTaskQueuesMutex);
+            for (const waiter of taskWaiters) {
+                waiter.resolve(undefined);
+            }
+            taskWaiters.length = 0;
         });
     }
 
@@ -3623,7 +3591,7 @@ export namespace taskpool {
 
     // New task queue management variables
     const globalTaskQueuesMutex: Mutex = new Mutex();
-    const globalTaskCondVar: SyncCondVar = new SyncCondVar();
+    const taskWaiters: PromiseWithResolvers<void>[] = [];
     const globalTaskCounterMutex: Mutex = new Mutex();
     const pendingDependencyTasksMutex: Mutex = new Mutex();
     let globalHighTaskExecuteCount: AtomicInt = new AtomicInt(0);

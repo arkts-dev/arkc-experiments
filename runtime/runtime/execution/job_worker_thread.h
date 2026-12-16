@@ -139,13 +139,31 @@ public:
     /// @return true if current method is called from another worker instance
     bool IsCrossWorkerCall();
 
+    virtual bool HasPendingLocalJobs() = 0;
     virtual void ExecuteJobsUntilIdle() = 0;
+
+    void DisableJobSwitch()
+    {
+        ++jobSwitchDepth_;
+    }
+
+    void EnableJobSwitch()
+    {
+        ASSERT(IsJobSwitchDisabled());
+        --jobSwitchDepth_;
+    }
+
+    bool IsJobSwitchDisabled() const
+    {
+        return jobSwitchDepth_ != 0;
+    }
 
 private:
     /// should be called once the VM is ready to create managed objects in the managed heap
     void InitializeManagedStructures(const CreatePluginObjFunc &createEtsObj = nullptr);
 
 private:
+    uint32_t jobSwitchDepth_ = 0;
     Runtime *runtime_ = nullptr;
     PandaString name_;
     Id id_ = INVALID_ID;

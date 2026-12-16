@@ -19,7 +19,6 @@
 #include "types/ets_object.h"
 
 #include "ets_vm.h"
-#include "ets_coroutine.h"
 #include "ets_class_linker_extension.h"
 #include "assembly-emitter.h"
 #include "assembly-parser.h"
@@ -60,13 +59,13 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        coroutine_->ManagedCodeBegin();
+        thread_ = ManagedThread::GetCurrent();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coroutine_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
     }
 
     void SetClassesPandasmSources();
@@ -74,7 +73,7 @@ public:
 
 private:
     RuntimeOptions options_;
-    EtsCoroutine *coroutine_ = nullptr;
+    ManagedThread *thread_ = nullptr;
     std::unordered_map<std::string, const char *> sources_;
 
 protected:
@@ -135,7 +134,7 @@ EtsClass *EtsObjectTest::GetTestClass(std::string className)
     className.insert(0, 1, 'L');
     className.push_back(';');
 
-    EtsClass *klass = coroutine_->GetPandaVM()->GetClassLinker()->GetClass(className.c_str());
+    EtsClass *klass = PandaEtsVM::GetCurrent()->GetClassLinker()->GetClass(className.c_str());
     ASSERT(klass);
     return klass;
 }

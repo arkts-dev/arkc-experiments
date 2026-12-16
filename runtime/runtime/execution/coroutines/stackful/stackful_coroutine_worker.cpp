@@ -271,26 +271,6 @@ void StackfulCoroutineWorker::OnNewCoroutineStartup(Coroutine *co)
     FinalizeTerminatedCoros();
 }
 
-void StackfulCoroutineWorker::DisableCoroutineSwitch()
-{
-    ++disableCoroSwitchCounter_;
-    LOG(DEBUG, COROUTINES) << "Coroutine switch on " << GetName()
-                           << " has been disabled! Recursive ctr = " << disableCoroSwitchCounter_;
-}
-
-void StackfulCoroutineWorker::EnableCoroutineSwitch()
-{
-    ASSERT(IsCoroutineSwitchDisabled());
-    --disableCoroSwitchCounter_;
-    LOG(DEBUG, COROUTINES) << "Coroutine switch on " << GetName()
-                           << " has been enabled! Recursive ctr = " << disableCoroSwitchCounter_;
-}
-
-bool StackfulCoroutineWorker::IsCoroutineSwitchDisabled()
-{
-    return disableCoroSwitchCounter_ > 0;
-}
-
 #ifndef NDEBUG
 void StackfulCoroutineWorker::PrintRunnables(const PandaString &requester)
 {
@@ -578,7 +558,7 @@ void StackfulCoroutineWorker::UpdateLoadFactor()
 
 void StackfulCoroutineWorker::EnsureCoroutineSwitchEnabled(Coroutine *coro)
 {
-    if (IsCoroutineSwitchDisabled()) {
+    if (IsJobSwitchDisabled()) {
         coro->PrintCallStack();
         LOG(FATAL, COROUTINES) << "ERROR ERROR ERROR >>> Trying to switch coroutines on " << GetName()
                                << " when coroutine switch is DISABLED!!! <<< ERROR ERROR ERROR";

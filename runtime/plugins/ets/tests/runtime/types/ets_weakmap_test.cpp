@@ -15,7 +15,7 @@
 
 #include <gtest/gtest.h>
 
-#include "ets_coroutine.h"
+#include "ets_vm.h"
 #include "types/ets_object.h"
 #include "types/ets_string.h"
 #include "types/ets_bigint.h"
@@ -49,8 +49,8 @@ public:
         options.SetBootPandaFiles({stdlib});
 
         Runtime::Create(options);
-        coro_ = EtsCoroutine::GetCurrent();
-        vm_ = coro_->GetPandaVM();
+        thread_ = ManagedThread::GetCurrent();
+        vm_ = PandaEtsVM::GetCurrent();
     }
 
     ~EtsWeakMapTest() override
@@ -63,16 +63,16 @@ public:
 
     void SetUp() override
     {
-        coro_->ManagedCodeBegin();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coro_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
     }
 
 protected:
-    EtsCoroutine *coro_ = nullptr;  // NOLINT(misc-non-private-member-variables-in-classes)
+    ManagedThread *thread_ = nullptr;  // NOLINT(misc-non-private-member-variables-in-classes)
     PandaEtsVM *vm_ = nullptr;      // NOLINT(misc-non-private-member-variables-in-classes)
 };
 
@@ -82,7 +82,7 @@ TEST_F(EtsWeakMapTest, ValidateKeyAcceptsObjects)
     EtsClass *objectClass = PlatformTypes()->coreObject;
     ASSERT_NE(objectClass, nullptr);
 
-    EtsObject *obj = EtsObject::Create(EtsExecutionContext::FromMT(coro_), objectClass);
+    EtsObject *obj = EtsObject::Create(EtsExecutionContext::FromMT(thread_), objectClass);
     ASSERT_NE(obj, nullptr);
 
     // Object should be a valid WeakMap key
@@ -94,7 +94,7 @@ TEST_F(EtsWeakMapTest, ValidateKeyAcceptsObjects)
 TEST_F(EtsWeakMapTest, ValidateKeyRejectsBooleanBox)
 {
     EtsObject *boxedBool =
-        EtsBoxPrimitive<EtsBoolean>::Create(EtsExecutionContext::FromMT(coro_), static_cast<EtsBoolean>(1));
+        EtsBoxPrimitive<EtsBoolean>::Create(EtsExecutionContext::FromMT(thread_), static_cast<EtsBoolean>(1));
     ASSERT_NE(boxedBool, nullptr);
 
     EtsBoolean result = intrinsics::EtsWeakMapValidateKey(boxedBool);
@@ -105,7 +105,7 @@ TEST_F(EtsWeakMapTest, ValidateKeyRejectsBooleanBox)
 TEST_F(EtsWeakMapTest, ValidateKeyRejectsIntBox)
 {
     // NOLINTNEXTLINE(readability-magic-numbers)
-    EtsObject *boxedInt = EtsBoxPrimitive<EtsInt>::Create(EtsExecutionContext::FromMT(coro_), 42);
+    EtsObject *boxedInt = EtsBoxPrimitive<EtsInt>::Create(EtsExecutionContext::FromMT(thread_), 42);
     ASSERT_NE(boxedInt, nullptr);
 
     EtsBoolean result = intrinsics::EtsWeakMapValidateKey(boxedInt);
@@ -116,7 +116,7 @@ TEST_F(EtsWeakMapTest, ValidateKeyRejectsIntBox)
 TEST_F(EtsWeakMapTest, ValidateKeyRejectsLongBox)
 {
     // NOLINTNEXTLINE(readability-magic-numbers)
-    EtsObject *boxedLong = EtsBoxPrimitive<EtsLong>::Create(EtsExecutionContext::FromMT(coro_), 100L);
+    EtsObject *boxedLong = EtsBoxPrimitive<EtsLong>::Create(EtsExecutionContext::FromMT(thread_), 100L);
     ASSERT_NE(boxedLong, nullptr);
 
     EtsBoolean result = intrinsics::EtsWeakMapValidateKey(boxedLong);
@@ -127,7 +127,7 @@ TEST_F(EtsWeakMapTest, ValidateKeyRejectsLongBox)
 TEST_F(EtsWeakMapTest, ValidateKeyRejectsDoubleBox)
 {
     // NOLINTNEXTLINE(readability-magic-numbers)
-    EtsObject *boxedDouble = EtsBoxPrimitive<EtsDouble>::Create(EtsExecutionContext::FromMT(coro_), 3.14);
+    EtsObject *boxedDouble = EtsBoxPrimitive<EtsDouble>::Create(EtsExecutionContext::FromMT(thread_), 3.14);
     ASSERT_NE(boxedDouble, nullptr);
 
     EtsBoolean result = intrinsics::EtsWeakMapValidateKey(boxedDouble);
@@ -138,7 +138,7 @@ TEST_F(EtsWeakMapTest, ValidateKeyRejectsDoubleBox)
 TEST_F(EtsWeakMapTest, ValidateKeyRejectsFloatBox)
 {
     // NOLINTNEXTLINE(readability-magic-numbers)
-    EtsObject *boxedFloat = EtsBoxPrimitive<EtsFloat>::Create(EtsExecutionContext::FromMT(coro_), 2.5F);
+    EtsObject *boxedFloat = EtsBoxPrimitive<EtsFloat>::Create(EtsExecutionContext::FromMT(thread_), 2.5F);
     ASSERT_NE(boxedFloat, nullptr);
 
     EtsBoolean result = intrinsics::EtsWeakMapValidateKey(boxedFloat);
@@ -150,7 +150,7 @@ TEST_F(EtsWeakMapTest, ValidateKeyRejectsByteBox)
 {
     EtsObject *boxedByte =
         // NOLINTNEXTLINE(readability-magic-numbers)
-        EtsBoxPrimitive<EtsByte>::Create(EtsExecutionContext::FromMT(coro_), static_cast<EtsByte>(10));
+        EtsBoxPrimitive<EtsByte>::Create(EtsExecutionContext::FromMT(thread_), static_cast<EtsByte>(10));
     ASSERT_NE(boxedByte, nullptr);
 
     EtsBoolean result = intrinsics::EtsWeakMapValidateKey(boxedByte);
@@ -162,7 +162,7 @@ TEST_F(EtsWeakMapTest, ValidateKeyRejectsShortBox)
 {
     EtsObject *boxedShort =
         // NOLINTNEXTLINE(readability-magic-numbers)
-        EtsBoxPrimitive<EtsShort>::Create(EtsExecutionContext::FromMT(coro_), static_cast<EtsShort>(1000));
+        EtsBoxPrimitive<EtsShort>::Create(EtsExecutionContext::FromMT(thread_), static_cast<EtsShort>(1000));
     ASSERT_NE(boxedShort, nullptr);
 
     EtsBoolean result = intrinsics::EtsWeakMapValidateKey(boxedShort);
@@ -173,7 +173,7 @@ TEST_F(EtsWeakMapTest, ValidateKeyRejectsShortBox)
 TEST_F(EtsWeakMapTest, ValidateKeyRejectsCharBox)
 {
     EtsObject *boxedChar =
-        EtsBoxPrimitive<EtsChar>::Create(EtsExecutionContext::FromMT(coro_), static_cast<EtsChar>('A'));
+        EtsBoxPrimitive<EtsChar>::Create(EtsExecutionContext::FromMT(thread_), static_cast<EtsChar>('A'));
     ASSERT_NE(boxedChar, nullptr);
 
     EtsBoolean result = intrinsics::EtsWeakMapValidateKey(boxedChar);
@@ -194,12 +194,12 @@ TEST_F(EtsWeakMapTest, ValidateKeyRejectsString)
 // Test that BigInt is rejected
 TEST_F(EtsWeakMapTest, ValidateKeyRejectsBigInt)
 {
-    EtsClass *bigIntClass = PlatformTypes(coro_)->coreBigInt;
+    EtsClass *bigIntClass = PlatformTypes(thread_)->coreBigInt;
     ASSERT_NE(bigIntClass, nullptr);
 
     // Create a simple BigInt object (we can't easily construct a proper BigInt from C++,
     // but we can test that the class detection works by creating an object of BigInt class)
-    EtsObject *bigInt = EtsObject::Create(EtsExecutionContext::FromMT(coro_), bigIntClass);
+    EtsObject *bigInt = EtsObject::Create(EtsExecutionContext::FromMT(thread_), bigIntClass);
     ASSERT_NE(bigInt, nullptr);
 
     EtsBoolean result = intrinsics::EtsWeakMapValidateKey(bigInt);
@@ -212,7 +212,7 @@ TEST_F(EtsWeakMapTest, ValidateKeyRejectsNullValue)
     EtsClass *nullValueClass = PlatformTypes()->coreNull;
     ASSERT_NE(nullValueClass, nullptr);
 
-    EtsObject *nullValue = EtsObject::Create(EtsExecutionContext::FromMT(coro_), nullValueClass);
+    EtsObject *nullValue = EtsObject::Create(EtsExecutionContext::FromMT(thread_), nullValueClass);
     ASSERT_NE(nullValue, nullptr);
 
     EtsBoolean result = intrinsics::EtsWeakMapValidateKey(nullValue);
@@ -237,7 +237,7 @@ TEST_F(EtsWeakMapTest, ValidateKeyAcceptsMultipleReferenceTypes)
     EtsClass *errorClass = PlatformTypes()->coreError;
     ASSERT_NE(errorClass, nullptr);
 
-    EtsObject *error = EtsObject::Create(EtsExecutionContext::FromMT(coro_), errorClass);
+    EtsObject *error = EtsObject::Create(EtsExecutionContext::FromMT(thread_), errorClass);
     ASSERT_NE(error, nullptr);
 
     EtsBoolean result = intrinsics::EtsWeakMapValidateKey(error);

@@ -23,7 +23,7 @@ namespace ark::ets::intrinsics::helpers {
 
 EtsObject *EtsAwaitPromiseImpl(EtsPromise *promise, int32_t refCount = -1, int32_t primCount = -1, int32_t pc = -1);
 
-EtsObject *EtsAwaitPromiseSyncImpl(EtsPromise *promise);
+EtsObject *WaitForPromise(EtsPromise *promise, EtsEventWithDependencies::WaitMode mode);
 
 void EtsPromiseResolveImpl(EtsExecutionContext *executionCtx, EtsPromise *promise, EtsObject *value);
 

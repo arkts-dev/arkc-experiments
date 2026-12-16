@@ -59,31 +59,25 @@ public:
         return MEMBER_OFFSET(EtsExecutionContextWrapper, executionCtx_);
     }
 
-    ObjectHeader *GetSuspensionContext() const override
-    {
-        return EtsAsyncContext::ToCoreType(asyncContext_);
-    }
-
-    void SetSuspensionContext(mem::Reference *asyncCtxRef) override
-    {
-        if (asyncCtxRef == nullptr) {
-            asyncContext_ = nullptr;
-            return;
-        }
-        auto *etsAsyncCtxRef = EtsReference::CastFromReference(asyncCtxRef);
-        auto *refStorage = executionCtx_.GetPandaAniEnv()->GetEtsReferenceStorage();
-        asyncContext_ = EtsAsyncContext::FromEtsObject(refStorage->GetEtsObject(etsAsyncCtxRef));
-    }
-
     void Initialize();
 
     void UpdateCachedObjects() override;
 
     void CacheBuiltinClasses() override;
 
+    void ExecuteJob(Job *job) override;
+
     void OnJobCompletion(Value returnValue) override;
 
-    void VisitGCRoots(const GCRootVisitor &cb) override;
+    void OnJobsDrained() override
+    {
+        executionCtx_.ProcessUnhandledRejectedPromises(false);
+    }
+
+    void ListUnhandledEventsOnProgramExit() override
+    {
+        executionCtx_.ProcessUnhandledRejectedPromises(true);
+    }
 
 protected:
     // we would like everyone to use the factory to create a EtsExecutionContextWrapper
@@ -96,7 +90,6 @@ private:
     void CompletePromise(EtsPromise *completedPromise, EtsObject *retObject, Job *job);
 
     EtsExecutionContext executionCtx_;
-    EtsAsyncContext *asyncContext_ = nullptr;
 
     // Allocator calls our protected ctor
     friend class mem::Allocator;

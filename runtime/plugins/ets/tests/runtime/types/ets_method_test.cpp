@@ -18,7 +18,7 @@
 #include "plugins/ets/runtime/ets_execution_context.h"
 #include "libarkbase/utils/utils.h"
 #include "get_test_class.h"
-#include "ets_coroutine.h"
+#include "ets_vm.h"
 
 #include "types/ets_method.h"
 #include "plugins/ets/runtime/ani/scoped_objects_fix.h"
@@ -57,8 +57,8 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        auto *env = EtsExecutionContext::FromMT(coroutine_)->GetPandaAniEnv();
+        thread_ = ManagedThread::GetCurrent();
+        auto *env = EtsExecutionContext::FromMT(thread_)->GetPandaAniEnv();
         s_ = new ani::ScopedManagedCodeFix(env);
     }
 
@@ -69,7 +69,7 @@ public:
 
 private:
     RuntimeOptions options_;
-    EtsCoroutine *coroutine_ = nullptr;
+    ManagedThread *thread_ = nullptr;
     ani::ScopedManagedCodeFix *s_ = nullptr;
 
 protected:

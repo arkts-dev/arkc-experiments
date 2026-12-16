@@ -257,9 +257,6 @@ spec/17.Experimental_Features/Iterable_Types/for_of_10.ets
 spec/17.Experimental_Features/Iterable_Types/for_of_11.ets
 spec/17.Experimental_Features/Iterable_Types/for-of-s01-array-08.ets
 
-#28321
-std/concurrency/eaworker_message_ignored.ets
-
 ### Type Erasure
 std/containers/BuiltinArrayMapTest.ets
 
@@ -323,9 +320,6 @@ std/core/std_core_BigInt_instance_BigInt_toString_011.ets
 std/core/TypeCreateErasedBodyTest.ets
 std/core/NumberTest.ets
 regression/15278_0.ets
-
-#30585
-std/core/EAWorker_out_of_coro_creation.ets
 
 #31475
 std/core/DateTest.ets

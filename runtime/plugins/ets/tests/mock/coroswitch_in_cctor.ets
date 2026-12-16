@@ -13,11 +13,14 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 class Switcher {
     static x : int = Switcher.doSwitch();
 
     static doSwitch(): int {
         Switcher.foo();
+        Coroutine.Schedule();
         return 0;
     }
 

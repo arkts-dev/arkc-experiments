@@ -17,77 +17,39 @@ package std.containers;
 
 export namespace containers.stackless {
 
-type CallbackT = (arg: undefined) => void;
-type OptionalNode = Node | undefined;
-
-class Node {
-    constructor(resolver: CallbackT) {
-        this.resolver = resolver;
-    }
-    public static exchange(oldNode: OptionalNode, newNode: OptionalNode): OptionalNode {
-        let tmpNode = oldNode;
-        oldNode = newNode;
-        return tmpNode;
+    final class Waiter {
+        readonly ready: PromiseWithResolvers<void> = new PromiseWithResolvers<void>();
+        next: Waiter | undefined;
     }
 
-    public resolver: CallbackT;
-    public next: OptionalNode = undefined;
-}
+    // The queue mutex protects both the condition and its waiters. Register
+    // before unlocking, then suspend only after releasing the mutex.
+    final class WaitersList {
+        private head: Waiter | undefined;
+        private tail: Waiter | undefined;
 
-class WaitersList {
-    constructor() {
-        this.tail_ = new AtomicReference<OptionalNode>(undefined);
-    }
-
-    /**
-    * creates promise and pushes to the queue
-    * caller should await on this promise
-    */
-    public async suspend(): Promise<void> {
-        // NOTE(alimovilya. #34831) workaround
-        let pResolver : CallbackT = (x: undefined) => {};
-        let promise = new Promise<void>((resolve, reject) => {
-            pResolver = (x: undefined) => {
-                resolve(undefined)
-            };
-        })
-        let node = new Node(pResolver);
-        node.next = this.tail_.load();
-        let tmp = node.next;
-        while (this.tail_.compareAndSwap(node.next, node) != tmp) {
-            node.next = this.tail_.load();
-            tmp = node.next;
+        wait(): Promise<void> {
+            const waiter = new Waiter();
+            const tail = this.tail;
+            if (tail === undefined) {
+                this.head = waiter;
+            } else {
+                tail.next = waiter;
+            }
+            this.tail = waiter;
+            return waiter.ready.promise;
         }
-        return promise;
-    }
 
-    /**
-    * resolves promise and pops from the queue
-    */
-    public resume(): void {
-        while (this.head_ == undefined && !this.restockQueue()) {
+        notifyOne(): void {
+            const waiter = this.head;
+            if (waiter === undefined) {
+                return;
+            }
+            this.head = waiter.next;
+            if (this.head === undefined) {
+                this.tail = undefined;
+            }
+            waiter.ready.resolve(undefined);
         }
-        let node = this.head_;
-        this.head_ = this.head_!.next;
-        node!.resolver(undefined);
     }
-
-    /**
-    * takes list from tail_, reverses it and puts it into head_
-    */
-    private restockQueue(): boolean {
-        let tail = this.tail_.exchange(undefined);
-        while (tail != undefined) {
-            let newHead = tail;
-            tail = tail.next;
-            newHead.next = this.head_;
-            this.head_ = newHead;
-        }
-        return this.head_ != undefined;
-    }
-
-    private tail_ : AtomicReference<OptionalNode>;
-    private head_ : OptionalNode = undefined;
-}
-
 }

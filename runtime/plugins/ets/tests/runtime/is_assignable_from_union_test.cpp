@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "plugins/ets/runtime/ets_vm.h"
 #include "ani/ani.h"
 #include "ani_gtest.h"
 
@@ -24,24 +25,24 @@ public:
     void SetUp() override
     {
         AniTest::SetUp();
-        coro_ = EtsCoroutine::GetCurrent();
-        coro_->ManagedCodeBegin();
+        thread_ = ManagedThread::GetCurrent();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coro_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
         AniTest::TearDown();
     }
 
     EtsClass *GetClassFromDesc(std::string_view desc)
     {
-        EtsClassLinker *classLinker = coro_->GetPandaVM()->GetClassLinker();
+        EtsClassLinker *classLinker = PandaEtsVM::GetCurrent()->GetClassLinker();
         return classLinker->GetClass(desc.data(), false, nullptr);
     }
 
 private:
-    EtsCoroutine *coro_ = nullptr;
+    ManagedThread *thread_ = nullptr;
 };
 
 // NOLINTBEGIN(readability-identifier-naming)

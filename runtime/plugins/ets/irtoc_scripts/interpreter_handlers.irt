@@ -169,7 +169,6 @@ macro(:handle_ets_async_await) do |v, size|
 
   async_ctx_usual := call_runtime("EtsAwaitResolutionEntrypoint", awaitee).ref
   If(async_ctx_usual, 0).EQ.Unlikely {
-    call_runtime("ThrowNullPointerExceptionFromInterpreter").void
     move_to_exception
   }
 

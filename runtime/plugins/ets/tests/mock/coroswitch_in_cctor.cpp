@@ -35,7 +35,6 @@ protected:
             std::abort();
         }
         options.SetBootPandaFiles({stdlib, "coroswitch_in_cctor.abc"});
-        options.SetCoroutineImpl("stackful");
 
         Runtime::Create(options);
     }
@@ -50,10 +49,7 @@ protected:
 };
 
 using CoroInCctorDeathTest = CoroInCctorTest;
-/**
- * Death test. Tries to call an async function from a static ctor, hence creates a coroutine and switches to it, which
- * is prohibited. Should cause the program to be abort()-ed
- */
+// The synchronous prefix of an async call can run in a static initializer. Switching jobs cannot.
 TEST_F(CoroInCctorDeathTest, FatalOnCoroSwitchInCctor)
 {
     const std::string mainFunc = "coroswitch_in_cctor.ETSGLOBAL::main";

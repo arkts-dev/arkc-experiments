@@ -13,79 +13,49 @@
  * limitations under the License.
  */
 
-import { Coroutine } from "arkruntime";
-
-type callbackT = (id: int) => void;
-
 let event = new PromiseWithResolvers<void>();
 
-class SharedJob<T> {
-    constructor(jobs: Array<T>) {
-        this.sharedJob = new PromiseWithResolvers<void>();
-        SharedJob.completeJob(jobs, this.sharedJob);
-    }
-
-    public Await(): void {
-        this.sharedJob.promise.awaitSync();
-    }
-
-    private static async completeJob<T>(jobs: Array<T>, sharedJob: PromiseWithResolvers<void>) {
-        Coroutine.Schedule();
-        for (let job of jobs) {
-            if (job instanceof Promise) {
-                await job;
-            } else if (job instanceof PromiseWithResolvers) {
-                await job.promise;
-            } else {
-                throw new Error('invalid type')
-            }
-        }
-        sharedJob.resolve(undefined);
-    }
-
-    private sharedJob: PromiseWithResolvers<void>;
-}
-
-function runConcurrently(callback: callbackT, coroutines: number) {
+async function runConcurrently(callback: (id: int) => void, count: int): Promise<void> {
     let jobs = new Array<Promise<void>>();
-    for (let i = 0; i < coroutines; ++i) {
-        const id = i.toInt();
-        jobs.push(launch() {
-            return callback(id)
-        });
+    for (let i = 0; i < count; ++i) {
+        const id = i;
+        jobs.push(launch(() => callback(id)));
     }
-    return new SharedJob<Promise<void>>(jobs);
+    await Promise.all(jobs);
 }
 
 // The test checks exclusive access to the critical section
-function exclusiveLockTest(locker: Lock) {
+async function exclusiveLockTest(locker: Lock): Promise<void> {
     const coroutines = 10;
     const workload = 1000;
 
     let count = 0;
-    runConcurrently((id: int) => {
+    await runConcurrently((id: int) => {
         for (let i = 0; i < workload; ++i) {
             locker.lock();
             count++;
             locker.unlock();
         }
-    }, coroutines).Await();
+    }, coroutines);
     arktest.assertEQ(count, coroutines * workload);
 }
 
 // The test checks that there is no deadlock with the ReadLock
-function sharedLockTest() {
-    const coroutines = 10;
-
-    let rLock = new RWLock().readLock();
-    let jobs = new Array<PromiseWithResolvers<void>>(coroutines, (index: int) => new PromiseWithResolvers<void>());
-    let sharedJob = new SharedJob<PromiseWithResolvers<void>>(jobs);
-    runConcurrently((id: int) => {
-        rLock.lock();
-        jobs[id].resolve(undefined);
-        sharedJob.Await();
-        rLock.unlock();
-    }, coroutines).Await();
+async function sharedLockTest(): Promise<void> {
+    const lock = new RWLock().readLock();
+    const ready = new PromiseWithResolvers<void>();
+    const release = new PromiseWithResolvers<void>();
+    lock.lock();
+    const reader = launch(() => {
+        lock.lock();
+        ready.resolve(undefined);
+        release.promise.awaitSync();
+        lock.unlock();
+    });
+    await ready.promise;
+    lock.unlock();
+    release.resolve(undefined);
+    await reader;
 }
 
 // The test checks whether the correct error was thrown
@@ -160,19 +130,19 @@ async function readWriteMutualExclusionTest(): Promise<void> {
     arktest.assertTrue(writeAcquired);
 }
 
-function exclusiveMutexLockTest() {
-    exclusiveLockTest(new Mutex());
+async function exclusiveMutexLockTest(): Promise<void> {
+    await exclusiveLockTest(new Mutex());
 }
 
-function exclusiveRWLockTest() {
-    exclusiveLockTest(new RWLock().writeLock());
+async function exclusiveRWLockTest(): Promise<void> {
+    await exclusiveLockTest(new RWLock().writeLock());
 }
 
 async function main(): Promise<int> {
     let testSuite = new arktest.ArkTestsuite('coroutines.sync_primitives');
-    testSuite.addTest('exclusiveMutexLockTest', exclusiveMutexLockTest);
-    testSuite.addTest('exclusiveRWLockTest', exclusiveRWLockTest);
-    testSuite.addTest('sharedLockTest', sharedLockTest);
+    testSuite.addAsyncTest('exclusiveMutexLockTest', exclusiveMutexLockTest);
+    testSuite.addAsyncTest('exclusiveRWLockTest', exclusiveRWLockTest);
+    testSuite.addAsyncTest('sharedLockTest', sharedLockTest);
     testSuite.addTest('illegalLockStateTest', illegalLockStateTest);
     testSuite.addAsyncTest('readWriteMutualExclusionTest', async () => { await readWriteMutualExclusionTest(); });
 

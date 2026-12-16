@@ -38,7 +38,7 @@ async function out_of_coro_test() {
         arktest.assertTrue(e instanceof CoroutinesLimitExceedError);
         arktest.assertEQ(
             e.toString(),
-            'CoroutinesLimitExceedError: Unable to create a new coroutine: reached the limit for the number of existing coroutines.'
+            'CoroutinesLimitExceedError: Reached the limit for the number of active jobs.'
         );
     }
     arktest.assertTrue(errorCaught, 'Coroutine limit error was expected');

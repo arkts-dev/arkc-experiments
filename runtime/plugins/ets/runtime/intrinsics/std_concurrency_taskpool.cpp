@@ -13,21 +13,22 @@
  * limitations under the License.
  */
 
-#include <atomic>
-#include <algorithm>
-#include <thread>
-#include "plugins/ets/runtime/ets_execution_context.h"
 #include "libarkbase/os/time.h"
+#include "plugins/ets/runtime/ets_execution_context.h"
 #include "plugins/ets/runtime/types/ets_primitives.h"
 #include "plugins/ets/runtime/types/ets_taskpool.h"
 #include "runtime/execution/affinity_mask.h"
 #include "runtime/execution/coroutines/coroutine_manager.h"
-#include "runtime/execution/coroutines/coroutine_worker.h"
 #include "runtime/execution/dfx/async_stack_helper.h"
 #include "runtime/execution/job_execution_context.h"
 #include "runtime/execution/job_manager.h"
-#include "runtime/include/thread.h"
+#include "runtime/execution/job_worker_thread.h"
 #include "runtime/include/runtime.h"
+#include "runtime/include/thread.h"
+
+#include <algorithm>
+#include <atomic>
+#include <thread>
 
 namespace ark::ets::intrinsics::taskpool {
 namespace {
@@ -100,31 +101,22 @@ extern "C" EtsInt GenerateTaskId()
 
 extern "C" EtsInt GetTaskId()
 {
-    auto *executionCtx = EtsExecutionContext::GetCurrent();
-    ASSERT(executionCtx != nullptr);
-    auto id = executionCtx->GetTaskpoolTaskId();
-    return id;
+    return Job::GetCurrent()->GetTaskIdentity().taskId;
 }
 
 extern "C" void SetTaskId(EtsInt taskId)
 {
-    auto *executionCtx = EtsExecutionContext::GetCurrent();
-    ASSERT(executionCtx != nullptr);
-    executionCtx->SetTaskpoolTaskId(taskId);
+    Job::GetCurrent()->GetTaskIdentity().taskId = taskId;
 }
 
 extern "C" EtsInt GetSubmissionId()
 {
-    auto *executionCtx = EtsExecutionContext::GetCurrent();
-    ASSERT(executionCtx != nullptr);
-    return executionCtx->GetTaskpoolSubmissionId();
+    return Job::GetCurrent()->GetTaskIdentity().submissionId;
 }
 
 extern "C" void SetSubmissionId(EtsInt submissionId)
 {
-    auto *executionCtx = EtsExecutionContext::GetCurrent();
-    ASSERT(executionCtx != nullptr);
-    executionCtx->SetTaskpoolSubmissionId(submissionId);
+    Job::GetCurrent()->GetTaskIdentity().submissionId = submissionId;
 }
 
 extern "C" EtsInt GenerateGroupId()
@@ -172,7 +164,7 @@ extern "C" EtsBoolean CurrentWorkerHasPendingLocalJobs()
 {
     auto *executionCtx = JobExecutionContext::GetCurrent();
     ASSERT(executionCtx != nullptr);
-    auto *worker = static_cast<CoroutineWorker *>(executionCtx->GetWorker());
+    auto *worker = executionCtx->GetWorker();
     ASSERT(worker != nullptr);
     return ark::ets::ToEtsBoolean(worker->HasPendingLocalJobs());
 }

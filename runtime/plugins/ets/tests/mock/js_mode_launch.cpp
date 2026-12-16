@@ -17,15 +17,16 @@
 
 #include "runtime/include/runtime.h"
 #include "plugins/ets/runtime/ets_ani_env.h"
-#include "plugins/ets/runtime/ets_coroutine.h"
+#include "plugins/ets/runtime/ets_execution_context.h"
+#include "runtime/execution/job.h"
 
 namespace ark::ets::test {
 
 static int64_t GetCoroId([[maybe_unused]] ani_env *env, [[maybe_unused]] ani_class cls)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    ASSERT(PandaAniEnv::FromAniEnv(env)->GetExecutionContext()->GetMT() == coro);
-    return reinterpret_cast<ani_long>(coro);
+    auto *job = Job::GetCurrent();
+    ASSERT(PandaAniEnv::FromAniEnv(env)->GetExecutionContext()->GetMT() == ManagedThread::GetCurrent());
+    return job->GetId();
 }
 
 class JsModeLaunchTest : public testing::Test {
@@ -44,7 +45,6 @@ protected:
             std::abort();
         }
         options.SetBootPandaFiles({stdlib, "js_mode_launch.abc"});
-        options.SetCoroutineImpl("stackful");
 
         Runtime::Create(options);
 

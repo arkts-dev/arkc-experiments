@@ -22,7 +22,6 @@
 #include "compiler/lowering/ets/arrayForOfLowering.h"
 #include "compiler/lowering/ets/arrayLiteralLowering.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
-#include "compiler/lowering/ets/asyncMethodLoweringStackless.h"
 #include "compiler/lowering/ets/awaitLowering.h"
 #include "compiler/lowering/ets/bigintLowering.h"
 #include "compiler/lowering/ets/binaryExpressionLowering.h"
@@ -159,7 +158,6 @@ std::vector<Phase *> GetPhaseList()
         new OpAssignmentLowering,
         new AnnotationCopyPostLowering,
         new AsyncMethodLowering,
-        new AsyncMethodLoweringStackless,
         // Expand tuple positions before applying conversions to their destination slots.
         new SpreadConstructionPhase,
         new EnumPostCheckLoweringPhase,

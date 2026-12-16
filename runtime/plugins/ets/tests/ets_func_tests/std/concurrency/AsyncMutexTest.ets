@@ -21,12 +21,10 @@ async function asyncMutexStressTest() {
     const workload = 5;
 
     let count: int = 0;
-    let jobs = Array.create<Promise<void> | undefined>(tasks_counter, undefined);
+    let jobs = Array.create<Promise<Promise<void>> | undefined>(tasks_counter, undefined);
     for (let i = 0; i < tasks_counter; ++i) {
         const id = i.toInt();
-        jobs[id] = launch() {
-            // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-            (async () => {
+        jobs[id] = launch(async () => {
             for (let i = 0; i < workload; ++i) {
                 await mutex.lock();
                 let temp = count;
@@ -35,8 +33,7 @@ async function asyncMutexStressTest() {
                 arktest.assertEQ(temp + 1, count);
                 mutex.unlock();
             }
-            })().awaitSync()
-        };
+        });
     }
     for (let job of jobs) {
         await job!;
@@ -54,16 +51,13 @@ async function asyncMutexHardUnlockTest() {
     let mutex = new concurrency.stackless.AsyncMutex()
     const tasks_counter = 10;
 
-    let jobs = Array.create<Promise<void> | undefined>(tasks_counter, undefined);
+    let jobs = Array.create<Promise<Promise<void>> | undefined>(tasks_counter, undefined);
     for (let i = 0; i < tasks_counter; ++i) {
         const id = i.toInt();
-        jobs[id] = launch() {
-            // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-            (async () => {
+        jobs[id] = launch(async () => {
             await mutex.lock();
             mutex.unlock();
-            })().awaitSync()
-        };
+        });
     }
 
     for (let job of jobs) {
@@ -79,12 +73,10 @@ async function asyncMutexExclusiveAcquireTest() {
     let flag = false;
 
     const tasks_counter = 5;
-    let jobs = Array.create<Promise<void> | undefined>(tasks_counter, undefined);
+    let jobs = Array.create<Promise<Promise<void>> | undefined>(tasks_counter, undefined);
     for (let i = 0; i < tasks_counter; ++i) {
         const id = i.toInt();
-        jobs[id] = launch() {
-            // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-            (async () => {
+        jobs[id] = launch(async () => {
             await mutex.lock();
             Coroutine.Schedule();
             arktest.assertEQ(flag, false);
@@ -93,8 +85,7 @@ async function asyncMutexExclusiveAcquireTest() {
             arktest.assertEQ(flag, true);
             flag = false;
             mutex.unlock();
-            })().awaitSync()
-        };
+        });
     }
     for (let job of jobs) {
         await job!;

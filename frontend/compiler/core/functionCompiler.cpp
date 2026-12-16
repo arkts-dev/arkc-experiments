@@ -16,6 +16,7 @@
 #include "checker/checker.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/base/catchTable.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/codeGen.h"
 #include "functionCompiler.h"
@@ -33,6 +34,7 @@
 #include "ir/statements/expressionStatement.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsEnumMember.h"
+#include "public/public.h"
 #include "util/helpers.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
@@ -86,6 +88,11 @@ void FunctionCompiler::CompileSourceBlock(CodeGen *etsg, const ir::BlockStatemen
 void FunctionCompiler::ExtendWithDefaultReturn(CodeGen *etsg, const ir::AstNode *node,
                                                const ir::ScriptFunction *scriptFunc)
 {
+    if (scriptFunc->IsAsyncFunc() && etsg->Context()->config->options->IsStacklessCoros()) {
+        etsg->LoadAccumulatorUndefined(node);
+        etsg->ReturnAcc(node);
+        return;
+    }
     if (etsg->ReturnType()->IsVoidType()) {
         etsg->EmitReturnVoid(node);
         return;
@@ -165,7 +172,20 @@ void FunctionCompiler::CompileFunction(CodeGen *etsg)
         }
     }
     if (auto *const body = decl->Body(); body != nullptr && body->IsBlockStatement()) {
+        if (!decl->IsAsyncFunc() || !etsg->Context()->config->options->IsStacklessCoros()) {
+            CompileSourceBlock(etsg, body->AsBlockStatement());
+            return;
+        }
+
+        // Source handlers have priority over the outer promise rejection handler.
+        const auto &labels = etsg->CreateCatchTable()->LabelSet();
+        etsg->SetLabel(body, labels.TryBegin());
+        etsg->EmitEtsAsyncDispatch(body);
         CompileSourceBlock(etsg, body->AsBlockStatement());
+        etsg->SetLabel(body, labels.TryEnd());
+        etsg->SetLabel(body, labels.CatchBegin());
+        etsg->EmitEtsAsyncReject(body, etsg->StoreError(body));
+        etsg->SetLabel(body, labels.CatchEnd());
     }
 }
 

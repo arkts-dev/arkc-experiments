@@ -512,10 +512,11 @@ class EtsEventWithDependencies : protected EtsEvent {
 public:
     void AddDependency(JobEvent *dependency);
 
-    void ResolveDependencies();
+    // Returns whether any job was already waiting for this promise.
+    bool ResolveDependencies();
 
-    // Synchronously block the current worker thread until this event fires.
-    void WaitBlocking();
+    enum class WaitMode { BLOCK_WORKER, RUN_JOBS };
+    void Wait(WaitMode mode);
 
     static EtsEventWithDependencies *Create(EtsExecutionContext *executionCtx);
 

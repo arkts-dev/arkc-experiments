@@ -103,15 +103,6 @@ public:
     /// Should be called at the end of the VM native interface call
     void OnNativeCallExit(JobExecutionContext *executionCtx) override;
 
-    /* debugging tools */
-    /**
-     * For StackfulCoroutineManager implementation: a fatal error is issued if an attempt to switch coroutines on
-     * current worker is detected when coroutine switch is disabled.
-     */
-    void DisableJobSwitch() override;
-    void EnableJobSwitch() override;
-    bool IsJobSwitchDisabled() override;
-
     /* profiling tools */
     JobStats &GetPerfStats()
     {
@@ -159,7 +150,6 @@ protected:
 private:
     StackfulCoroutineContext *CreateCoroutineContextImpl(bool needStack);
     StackfulCoroutineWorker *ChooseWorkerForCoroutine(Coroutine *co) REQUIRES(workersLock_);
-    AffinityMask CalcAffinityMask(const JobWorkerThreadGroup::Id &groupId = JobWorkerThreadGroup::AnyId());
 
     Coroutine *GetCoroutineInstanceForLaunch(Job *job, AffinityMask affinityMask);
     LaunchResult LaunchImpl(Job *job, const JobWorkerThreadGroup::Id &groupId, JobEvent *startEvent);

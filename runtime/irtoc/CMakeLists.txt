@@ -146,7 +146,8 @@ function(irtoc_generate)
                                 ${irtoc_cpu_features}
                                 --plugins ${IRTOC_PLUGINS_FILE}
         WORKING_DIRECTORY   ${ARG_WORKING_DIRECTORY}
-        DEPENDS             ${IRTOC_LANG_SOURCES} ${ARG_INPUT_FILES} ${ISA} ${ISAPI} ${IRTOC_SOURCE_DIR}/scripts/common.irt ${IRTOC_PLUGINS_FILE}
+        DEPENDS             $<TARGET_PROPERTY:interpreter_irt_combine,IRTOC_PLUGIN_FILES>
+                            ${IRTOC_LANG_SOURCES} ${ARG_INPUT_FILES} ${ISA} ${ISAPI} ${IRTOC_SOURCE_DIR}/scripts/common.irt ${IRTOC_PLUGINS_FILE}
     )
 
     add_custom_target(${ARG_TARGET} DEPENDS ${ARG_OUTPUT_FILES} irtoc_plugins_txt)

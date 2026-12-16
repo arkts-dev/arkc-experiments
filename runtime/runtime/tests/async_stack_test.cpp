@@ -34,12 +34,10 @@ uint32_t g_setCalls = 0U;
 uint32_t g_getCalls = 0U;
 thread_local uint64_t g_submitterStackId = 0U;
 
-ark::Job CreateTestJob(uint64_t asyncStackId)
+static ark::Job CreateTestJob(ark::Job::Id id = 1U)
 {
-    ark::Job job(ark::PandaString {}, 1U, ark::Job::EntrypointInfo {}, ark::JobPriority::DEFAULT_PRIORITY,
-                 ark::Job::Type::MUTATOR, false);
-    job.SetAsyncStackID(asyncStackId);
-    return job;
+    return ark::Job(ark::PandaString {}, id, ark::Job::EntrypointInfo {}, ark::JobPriority::DEFAULT_PRIORITY,
+                    ark::Job::Type::MUTATOR, false);
 }
 
 void InitializeAsyncStackHelper(ark::dfx::AsyncStackHelper &asyncStackHelper)
@@ -179,7 +177,8 @@ TEST(AsyncStackTest, ScopeForJobSetsAndRestoresStackId)
     constexpr uint64_t previousStackId = 0x1111U;
     constexpr uint64_t jobStackId = 0x2222U;
     g_submitterStackId = previousStackId;
-    auto job = CreateTestJob(jobStackId);
+    auto job = CreateTestJob();
+    job.SetAsyncStackID(jobStackId);
     TestAsyncStackHelper asyncStackHelper;
     InitializeAsyncStackHelper(asyncStackHelper);
 
@@ -199,7 +198,8 @@ TEST(AsyncStackTest, ScopeForJobIgnoresZeroStackId)
     ResetDfxState();
     constexpr uint64_t previousStackId = 0x3333U;
     g_submitterStackId = previousStackId;
-    auto job = CreateTestJob(0U);
+    auto job = CreateTestJob();
+    job.SetAsyncStackID(0U);
     TestAsyncStackHelper asyncStackHelper;
     InitializeAsyncStackHelper(asyncStackHelper);
 
@@ -217,7 +217,8 @@ TEST(AsyncStackTest, ScopeForJobKeepsCurrentIdWhenItAlreadyMatches)
     ResetDfxState();
     constexpr uint64_t jobStackId = 0x4444U;
     g_submitterStackId = jobStackId;
-    auto job = CreateTestJob(jobStackId);
+    auto job = CreateTestJob();
+    job.SetAsyncStackID(jobStackId);
     TestAsyncStackHelper asyncStackHelper;
     InitializeAsyncStackHelper(asyncStackHelper);
 
@@ -239,8 +240,10 @@ TEST(AsyncStackTest, NestedJobScopesRestoreStackIdsInOrder)
     constexpr uint64_t outerJobStackId = 0x6666U;
     constexpr uint64_t innerJobStackId = 0x7777U;
     g_submitterStackId = outerPreviousStackId;
-    auto outerJob = CreateTestJob(outerJobStackId);
-    auto innerJob = CreateTestJob(innerJobStackId);
+    auto outerJob = CreateTestJob(1U);
+    auto innerJob = CreateTestJob(2U);
+    outerJob.SetAsyncStackID(outerJobStackId);
+    innerJob.SetAsyncStackID(innerJobStackId);
     TestAsyncStackHelper asyncStackHelper;
     InitializeAsyncStackHelper(asyncStackHelper);
 
@@ -273,7 +276,8 @@ TEST(AsyncStackTest, HelperStubIsNoop)
 
 TEST(AsyncStackTest, ScopeWithStubIsNoop)
 {
-    auto job = CreateTestJob(TEST_STACK_ID);
+    auto job = CreateTestJob();
+    job.SetAsyncStackID(TEST_STACK_ID);
     ark::dfx::AsyncStackHelper asyncStackHelper;
     InitializeAsyncStackHelper(asyncStackHelper);
 

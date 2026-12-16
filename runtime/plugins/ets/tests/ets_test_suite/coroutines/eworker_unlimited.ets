@@ -97,6 +97,6 @@ async function testEworkerUnlimited(): Promise<void> {
 async function main(): Promise<int> {
     let testSuite = new arktest.ArkTestsuite('coroutines.eworker_unlimited');
     testSuite.addAsyncTest('testEworkerUnlimited', testEworkerUnlimited);
-    let res = testSuite.run();
+    let res = await testSuite.runAsync();
     return res;
 }

@@ -373,92 +373,6 @@ public:
 // NOLINTNEXTLINE (cert-err58-cpp)
 const IntrinsicInfo::InfosMap IntrinsicInfo::INFOS = IntrinsicInfo::InitIntrinsicInfos();
 
-class IntrinsicAsyncDispatch final : public IntrinsicInfo {
-public:
-    util::StringView Name() const override
-    {
-        return "asyncdispatch";
-    }
-
-    checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const override
-    {
-        CheckParams(checker, intrin);
-
-        if (intrin->Arguments().size() != 0U) {
-            return InvalidateIntrinsic(checker, intrin);
-        }
-
-        return intrin->SetTsType(checker->GlobalUndefinedType());
-    }
-
-    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
-    {
-        etsg->EmitEtsAsyncDispatch(intrin);
-    }
-};
-
-class IntrinsicAsyncResolve final : public IntrinsicInfo {
-public:
-    util::StringView Name() const override
-    {
-        return "asyncresolve";
-    }
-
-    checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const override
-    {
-        CheckParams(checker, intrin);
-
-        if (intrin->Arguments().size() != 1U) {
-            return InvalidateIntrinsic(checker, intrin);
-        }
-
-        return intrin->SetTsType(checker->GlobalAnyType());
-    }
-
-    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
-    {
-        compiler::RegScope rs(etsg);
-
-        const auto [value] = Args<1U>(intrin);
-        etsg->Compile(value);
-
-        const auto resultReg = etsg->AllocReg();
-        etsg->StoreAccumulator(intrin, resultReg);
-        etsg->EmitEtsAsyncResolve(intrin, resultReg);
-    }
-};
-
-class IntrinsicAsyncReject final : public IntrinsicInfo {
-public:
-    util::StringView Name() const override
-    {
-        return "asyncreject";
-    }
-
-    checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const override
-    {
-        CheckParams(checker, intrin);
-
-        if (intrin->Arguments().size() != 1U) {
-            return InvalidateIntrinsic(checker, intrin);
-        }
-
-        return intrin->SetTsType(checker->GlobalAnyType());
-    }
-
-    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
-    {
-        compiler::RegScope rs(etsg);
-
-        const auto [error] = Args<1U>(intrin);
-        etsg->Compile(error);
-
-        const auto resultReg = etsg->AllocReg();
-        etsg->StoreAccumulator(intrin, resultReg);
-        etsg->EmitEtsAsyncReject(intrin, resultReg);
-    }
-};
-
 IntrinsicInfo::InfosMap IntrinsicInfo::InitIntrinsicInfos()
 {
     IntrinsicInfo::InfosMap infos;
@@ -475,9 +389,6 @@ IntrinsicInfo::InfosMap IntrinsicInfo::InitIntrinsicInfos()
     registerIntrin(std::make_unique<IntrinsicUnreachable>());
     registerIntrin(std::make_unique<IntrinsicCreateRawFixedArray>());
     registerIntrin(std::make_unique<IntrinsicCreateRawResizableArray>());
-    registerIntrin(std::make_unique<IntrinsicAsyncDispatch>());
-    registerIntrin(std::make_unique<IntrinsicAsyncResolve>());
-    registerIntrin(std::make_unique<IntrinsicAsyncReject>());
     return infos;
 }
 

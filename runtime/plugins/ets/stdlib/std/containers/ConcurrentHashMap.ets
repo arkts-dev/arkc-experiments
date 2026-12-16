@@ -15,7 +15,7 @@
 
 package std.containers;
 
-import { Coroutine, Runtime } from "arkruntime";
+import { Runtime } from "arkruntime";
 
 export namespace containers {
 
@@ -141,7 +141,6 @@ export namespace containers {
         private bucketsMutex: Mutex = new Mutex();
         private delMutex: Mutex = new Mutex();
         private sizeVal: AtomicsCounter = new AtomicsCounter(0);
-        private setVal: AtomicsCounter = new AtomicsCounter(0);
 
         // TODO #33602: replace with const enum
         //private static readonly ENTRY_KEY = 0;
@@ -218,9 +217,6 @@ export namespace containers {
                 return;
             }
             const newSize = this.buckets.length * 2;
-            while (this.setVal.get() != 0) {
-                Coroutine.Schedule();
-            }
             this.buckets = new ConcurrentHashMapBucket<K, V>[newSize](undefined);
             const entriesIter = this.mappedIterator<MapNode<K, V>>((e: MapNode<K, V>): MapNode<K, V> => e)
             iteratorForEach<MapNode<K, V>>(entriesIter, (e: MapNode<K, V>): void => {
@@ -365,44 +361,43 @@ export namespace containers {
         * @returns { this } return this.
         */
         public set(key: K, val: V): this {
-            // insert into buckets
+            // Keep the bucket table stable through insertion. Running another job
+            // while holding the table lock can block that job on the very same lock.
             this.bucketsMutex.lock();
-            this.setVal.increase();
-            const buck = this.getOrCreateBucket(key);
-            const buckIndex = this.getBucketIndex(key);
-            this.bucketsMutex.unlock();
             this.mutex.lock();
-            const buckSize = buck.length;
-            for (let i = 0; i < buckSize; i++) {
-                const node = this.atomicBucketAt(buckIndex, buck, i);
-                if (node === undefined) {
-                    continue;
+            try {
+                const buck = this.getOrCreateBucket(key);
+                const buckIndex = this.getBucketIndex(key);
+                const buckSize = buck.length;
+                for (let i = 0; i < buckSize; i++) {
+                    const node = this.atomicBucketAt(buckIndex, buck, i);
+                    if (node === undefined) {
+                        continue;
+                    }
+                    if (ConcurrentHashMap.sameValueZero(node.key, key)) {
+                        node.val = val;
+                        return this;
+                    }
                 }
-                if (ConcurrentHashMap.sameValueZero(node.key, key)) {
-                    node.val = val;
-                    this.setVal.decrease();
-                    this.mutex.unlock();
-                    return this;
+
+                // not found, add to insertion-ordered list
+                const newNode = new MapNode<K, V>(key, val);
+                if (this.headNode === undefined) {
+                    this.headNode = new MapNode<K, V>(key, val);
                 }
+
+                const headNode = this.headNode!;
+                newNode.next = headNode;
+                newNode.prev = headNode.prev;
+                headNode.prev.next = newNode;
+                headNode.prev = newNode;
+                this.sizeVal.increase();
+
+                this.atomicSetBucketAt(buckIndex, buck, 0, newNode, true);
+            } finally {
+                this.mutex.unlock();
+                this.bucketsMutex.unlock();
             }
-
-            // not found, add to insertion-ordered list
-            const newNode = new MapNode<K, V>(key, val);
-            if (this.headNode === undefined) {
-                this.headNode = new MapNode<K, V>(key, val);
-            }
-
-            const headNode = this.headNode!;
-            newNode.next = headNode;
-            newNode.prev = headNode.prev;
-            headNode.prev.next = newNode;
-            headNode.prev = newNode;
-            this.sizeVal.increase();
-
-            this.atomicSetBucketAt(buckIndex, buck, 0, newNode, true);
-            this.setVal.decrease();
-            this.mutex.unlock();
-
             this.rehash();
 
             return this;
@@ -569,9 +564,6 @@ export namespace containers {
                     }
                 }
                 this.bucketsMutex.lock();
-                while (this.setVal.get() != 0) {
-                    Coroutine.Schedule();
-                }
                 this.buckets = new ConcurrentHashMapBucket<K, V>[ConcurrentHashMap.MIN_BUCKETS_COUNT](undefined);
                 this.recreateMutex.lock();
                 this.bucketMutex = new (Mutex | undefined)[ConcurrentHashMap.MIN_BUCKETS_COUNT](undefined);

@@ -28,7 +28,7 @@ function attachNested(): int {
 function main() {
     loadLibrary('ets_debug_session_attach_lib')
 
-    arktest.assertEQ(attachNested(), attach.DebugSessionAttachErrorCode.OK)
+    arktest.assertEQ(attachNested(), attach.DebugSessionAttachErrorCode.OK.valueOf())
     if (!attach.isAotEnabled()) {
         arktest.assertLT(0, attach.countEventsForMethod('attachInLeaf'))
         arktest.assertLT(0, attach.countEventsForMethod('attachNested'))

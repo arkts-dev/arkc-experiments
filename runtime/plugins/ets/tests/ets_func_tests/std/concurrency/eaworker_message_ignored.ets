@@ -60,9 +60,9 @@ function testWrapTaskErrorHandling() {
     eaw.start();
     waiter.wait();
     arktest.assertTrue(errorCaught);
-    arktest.expectError(() => {
-        eaw.quit();
-    }, 'Unable to launch coroutine: no suitable worker was found');
+    // A handled initializer error must not leak into the next task.
+    arktest.assertEQ(eaw.run<int>(() => 42).awaitSync(), 42);
+    eaw.quit();
 }
 
 function main() {

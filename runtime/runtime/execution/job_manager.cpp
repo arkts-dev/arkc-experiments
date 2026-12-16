@@ -18,6 +18,33 @@
 
 namespace ark {
 
+void JobManager::DisableJobSwitch()
+{
+    JobExecutionContext::GetCurrent()->GetWorker()->DisableJobSwitch();
+}
+
+void JobManager::EnableJobSwitch()
+{
+    JobExecutionContext::GetCurrent()->GetWorker()->EnableJobSwitch();
+}
+
+bool JobManager::IsJobSwitchDisabled() const
+{
+    return JobExecutionContext::GetCurrent()->GetWorker()->IsJobSwitchDisabled();
+}
+
+AffinityMask JobManager::CalcAffinityMask(const JobWorkerThreadGroup::Id &groupId) const
+{
+    ASSERT(groupId != JobWorkerThreadGroup::InvalidId());
+    auto mask = AffinityMask::FromGroupId(groupId);
+    // An explicit request for the main worker takes precedence over the default launch policy.
+    if (schedulingPolicy_ == CoroutineSchedulingPolicy::NON_MAIN_WORKER &&
+        !JobWorkerThreadGroup::HasOnlyWorker(groupId, MAIN_WORKER_ID)) {
+        mask.SetWorkerNotAllowed(MAIN_WORKER_ID);
+    }
+    return mask;
+}
+
 void JobManager::DestroyJob(Job *job)
 {
     if (job == nullptr) {

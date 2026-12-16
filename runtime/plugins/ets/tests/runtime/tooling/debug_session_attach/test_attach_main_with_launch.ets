@@ -40,7 +40,7 @@ async function main() {
     })
 
     const s = attach.attachDebugSession()
-    arktest.assertEQ(s, attach.DebugSessionAttachErrorCode.OK)
+    arktest.assertEQ(s, attach.DebugSessionAttachErrorCode.OK.valueOf())
     writeLock.unlock()
     fns.mul(2, 3)
 

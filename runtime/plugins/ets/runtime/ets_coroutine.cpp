@@ -179,27 +179,8 @@ EtsObject *EtsCoroutine::GetReturnValueAsObject(panda_file::Type returnType, Val
 
 void EtsCoroutine::UpdateCachedObjects()
 {
-    auto *worker = GetWorker();
-    ASSERT(worker != nullptr);
-
     if (GetType() == Coroutine::Type::MUTATOR) {
-        ASSERT_MANAGED_CODE();
-        auto *gStorage = GetVM()->GetGlobalObjectStorage();
-        auto &lStorage = worker->GetLocalStorage();
-
-        // update the flattenedString cache pointer
-        auto *cacheRef = lStorage.Get<CoroutineWorker::DataIdx::FLATTENED_STRING_CACHE, mem::Reference *>();
-        SetFlattenedStringCache(gStorage->Get(cacheRef));
-
-        // update toString cache pointers
-        if (LIKELY(Runtime::GetOptions().IsUseStringCaches())) {
-            auto *cacheRefD = lStorage.Get<CoroutineWorker::DataIdx::DOUBLE_TO_STRING_CACHE, mem::Reference *>();
-            SetDoubleToStringCache(gStorage->Get(cacheRefD));
-            auto *cacheRefF = lStorage.Get<CoroutineWorker::DataIdx::FLOAT_TO_STRING_CACHE, mem::Reference *>();
-            SetFloatToStringCache(gStorage->Get(cacheRefF));
-            auto *cacheRefL = lStorage.Get<CoroutineWorker::DataIdx::LONG_TO_STRING_CACHE, mem::Reference *>();
-            SetLongToStringCache(gStorage->Get(cacheRefL));
-        }
+        executionCtx_.UpdateCachedObjects();
     }
 }
 
@@ -213,9 +194,7 @@ void EtsCoroutine::OnContextSwitchedTo()
 void EtsCoroutine::OnChildCoroutineCreated(Coroutine *child)
 {
     Coroutine::OnChildCoroutineCreated(child);
-    EtsCoroutine::CastFromThread(child)->GetExecutionCtx()->SetTaskpoolTaskId(executionCtx_.GetTaskpoolTaskId());
-    EtsCoroutine::CastFromThread(child)->GetExecutionCtx()->SetTaskpoolSubmissionId(
-        executionCtx_.GetTaskpoolSubmissionId());
+    child->GetJob()->GetTaskIdentity() = GetJob()->GetTaskIdentity();
 }
 
 void EtsCoroutine::HandleUncaughtException()

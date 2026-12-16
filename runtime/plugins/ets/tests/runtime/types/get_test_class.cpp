@@ -35,15 +35,15 @@ EtsClass *GetTestClass(const char *source, const char *className, const std::str
     ASSERT(classLinker);
     classLinker->AddPandaFile(std::move(pf));
 
-    EtsCoroutine *coroutine = EtsCoroutine::GetCurrent();
-    EtsClassLinker *etsClassLinker = coroutine->GetPandaVM()->GetClassLinker();
+    ManagedThread *thread = ManagedThread::GetCurrent();
+    EtsClassLinker *etsClassLinker = PandaEtsVM::GetCurrent()->GetClassLinker();
 
     EtsClass *klass = etsClassLinker->GetClass(className);
     if (klass == nullptr) {
         return nullptr;
     }
 
-    ctx.InitializeClass(classLinker, coroutine, klass->GetRuntimeClass());
+    ctx.InitializeClass(classLinker, thread, klass->GetRuntimeClass());
 
     return klass;
 }

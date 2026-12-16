@@ -123,16 +123,4 @@ CoroutineManager::CoroutineFactory CoroutineManager::GetCoroutineFactory()
     return coFactory_;
 }
 
-void CoroutineManager::SetSchedulingPolicy(CoroutineSchedulingPolicy policy)
-{
-    os::memory::LockHolder lock(policyLock_);
-    schedulingPolicy_ = policy;
-}
-
-CoroutineSchedulingPolicy CoroutineManager::GetSchedulingPolicy() const
-{
-    os::memory::LockHolder lock(policyLock_);
-    return schedulingPolicy_;
-}
-
 }  // namespace ark

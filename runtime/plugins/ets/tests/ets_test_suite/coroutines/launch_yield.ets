@@ -25,7 +25,8 @@ function add(a: int): String {
 }
 
 function testLaunchYield(): void {
-    launch<String>() {
+    const here: LaunchParams = { workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.MAIN) };
+    launch<String>(here) {
         return add(5)
     };
     Coroutine.Schedule();

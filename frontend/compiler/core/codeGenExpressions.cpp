@@ -601,6 +601,7 @@ void CodeGen::EmitEtsAsyncReject([[maybe_unused]] const ir::AstNode *node, [[may
 {
     ES2PANDA_ASSERT(IsAsync());
     Ra().Emit<EtsAsyncReject, 1>(node, error);
+    Sa().Emit<ReturnObj>(node);
 }
 
 VReg CodeGen::GetThisReg() const
@@ -655,6 +656,16 @@ void CodeGen::EmitReturnVoid(const ir::AstNode *node)
 
 void CodeGen::ReturnAcc(const ir::AstNode *node)
 {
+    // A finalizer can replace a pending return or throw. Settle the promise only
+    // when the return actually exits the function, after unwinding finalizers.
+    if (IsAsync() && Context()->config->options->IsStacklessCoros()) {
+        RegScope scope(this);
+        auto result = AllocReg();
+        StoreAccumulator(node, result);
+        EmitEtsAsyncResolve(node, result);
+        Sa().Emit<ReturnObj>(node);
+        return;
+    }
     const auto *const accType = GetAccumulatorType();
     ES2PANDA_ASSERT(accType != nullptr);
 

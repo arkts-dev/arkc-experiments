@@ -36,11 +36,11 @@ async function async_function_chain(caller_wid: int, chain_len: int): Promise<in
     return await async_chain_element(caller_wid, chain_len);
 }
 
-function compare_worker_ids_async(chain_len: int): int {
+async function compare_worker_ids_async(chain_len: int): Promise<int> {
     L.log('Testing async function chain');
 
     let id_main: int = CoroutineExtras.getWorkerId();
-    let result = async_function_chain(id_main, chain_len).awaitSync();
+    let result = await async_function_chain(id_main, chain_len);
     if (result == 0) {
         L.log('Successfully ran the async function chain')
     } else {
@@ -111,9 +111,9 @@ async function run_batch_await(batch_size: int): Promise<int> {
     return 0;
 }
 
-function testCompareWorkerIdsAsync(): void {
+async function testCompareWorkerIdsAsync(): Promise<void> {
     // Test 1. Run an async function chain and check that all worker IDs are equal to MAIN's
-    if (compare_worker_ids_async(5) != 0) {
+    if (await compare_worker_ids_async(5) != 0) {
         arktest.assertTrue(false, 'compare async function worker IDs test failed');
     }
 }
@@ -148,7 +148,7 @@ async function testRunBatchAwait(): Promise<void> {
 
 async function main(): Promise<int> {
     let testSuite = new arktest.ArkTestsuite('coroutines.launch_error');
-    testSuite.addTest('testCompareWorkerIdsAsync', testCompareWorkerIdsAsync);
+    testSuite.addAsyncTest('testCompareWorkerIdsAsync', testCompareWorkerIdsAsync);
     testSuite.addTest('testCompareWorkerIds', testCompareWorkerIds);
     testSuite.addAsyncTest('testRunBatchLaunch', testRunBatchLaunch);
     testSuite.addAsyncTest('testRunAwaitChain', testRunAwaitChain);

@@ -13,59 +13,41 @@
  * limitations under the License.
  */
 
-#include <cstdlib>
-#include <gtest/gtest.h>
-
 #include "plugins/ets/tests/ani/ani_gtest/ani_gtest.h"
+#include "runtime/execution/job_execution_context.h"
+#include "runtime/execution/job_manager.h"
 
-#include "plugins/ets/runtime/ets_coroutine.h"
-
-#include "plugins/ets/runtime/ets_vm.h"
-#include "plugins/ets/runtime/types/ets_error.h"
-
-#include "runtime/include/class.h"
-#include "runtime/include/object_header.h"
-#include "runtime/execution/coroutines/stackful/stackful_coroutine_manager.h"
+#include <gtest/gtest.h>
 
 namespace ark::ets::test {
 
 class EtsCoroutineDFXTest : public ani::testing::AniTest {
-public:
-    static ani_function ResolveFunction(ani_env *env, std::string_view methodName, std::string_view signature)
-    {
-        ani_module md;
-        [[maybe_unused]] auto status = env->FindModule("coroutine_dfx_test", &md);
-        ASSERT(status == ANI_OK);
-        ani_function func;
-        status = env->Module_FindFunction(md, methodName.data(), signature.data(), &func);
-        ASSERT(status == ANI_OK);
-        return func;
-    }
-
 private:
     std::vector<ani_option> GetExtraAniOptions() override
     {
-        ani_option gcType = {"--ext:gc-type=epsilon", nullptr};
-        ani_option jit = {"--ext:compiler-enable-jit=false", nullptr};
-        // Use coroutine-workers-count = 1 to guaranty that after schedule
-        ani_option coroutineWorkersCount = {"--ext:coroutine-workers-count=1", nullptr};
-        return std::vector<ani_option> {gcType, jit, coroutineWorkersCount};
+        return {{"--ext:gc-type=epsilon", nullptr},
+                {"--ext:compiler-enable-jit=false", nullptr},
+                {"--ext:coroutine-workers-count=1", nullptr}};
     }
 };
 
-TEST_F(EtsCoroutineDFXTest, PrintStackTest)
+TEST_F(EtsCoroutineDFXTest, SuspendedMethod)
 {
-    auto coroutine = EtsCoroutine::GetCurrent();
-    auto etsVm = coroutine->GetPandaVM();
-    auto *coroutineManager = static_cast<StackfulCoroutineManager *>(etsVm->GetJobManager());
-
+    auto *manager = JobExecutionContext::GetCurrent()->GetManager();
     CallEtsFunction<ani_int>("coroutine_dfx_test", "startWaitCoro");
-    coroutineManager->ExecuteJobs();
-    auto coroInfo = coroutineManager->GetAllWorkerFullStatus()->OutputInfo();
-    ASSERT_TRUE(coroInfo.find("Status: BLOCKED") != coroInfo.npos);
-    ASSERT_TRUE(coroInfo.find("coroutine_dfx_test.ETSGLOBAL::%%async-waiter") !=
-                coroInfo.npos);  // check if it contains stack with waiter()
+    manager->ExecuteJobs();
+
+    // A suspended async method has a managed entrypoint but no live stack.
+    bool found = false;
+    manager->EnumerateJobs([&found](Job *job) {
+        if (job->GetStatus() == Job::Status::BLOCKED && job->GetSuspensionContext() != nullptr) {
+            found |= job->GetManagedEntrypoint()->GetFullName().find("coroutine_dfx_test.ETSGLOBAL::waiter") !=
+                     PandaString::npos;
+        }
+        return true;
+    });
     CallEtsFunction<ani_int>("coroutine_dfx_test", "notify");
+    EXPECT_TRUE(found);
 }
 
 }  // namespace ark::ets::test

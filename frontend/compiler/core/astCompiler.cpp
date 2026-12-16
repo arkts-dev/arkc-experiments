@@ -1270,7 +1270,7 @@ static void EmitDefaultValueOrVoidReturn(CodeGen *etsg, const ir::ReturnStatemen
         etsg->EmitNeverError(st);
         return;
     }
-    if (!etsg->Context()->config->options->IsStacklessCoros() && etsg->IsAsync()) {
+    if (etsg->IsAsync()) {
         etsg->LoadAccumulatorUndefined(st);
         etsg->ReturnAcc(st);
         return;

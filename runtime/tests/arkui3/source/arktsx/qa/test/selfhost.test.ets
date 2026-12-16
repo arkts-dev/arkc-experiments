@@ -14,7 +14,7 @@
  */
 
 import { memo } from 'arkui.incremental.runtime.annotations'
-import { rememberMutableState } from "arkui.incremental.runtime"
+import { remember, rememberMutableState } from "arkui.incremental.runtime"
 import {
     ApplicationContext,
     Button,
@@ -113,7 +113,7 @@ class SelfhostDriver {
                 this.outcome.finished = true
             })
             .catch((e: Error): void => {
-                this.outcome.error = e.message
+                this.outcome.error = e.stack ?? e.message
                 this.outcome.finished = true
             })
             .finally((): void => {
@@ -201,7 +201,16 @@ function verify(outcome: SelfhostOutcome, name: string, body: () => void): void 
 export function main(): void {
     const outcome = new SelfhostOutcome()
 
-    RunApplication(QaSelfhostApp, {
+    RunApplication(@memo()(app: ApplicationContext) => {
+        QaSelfhostApp(app)
+        // The window is attached before its content is composed. A timer in
+        // onInitApp can fire before there is a window to capture.
+        remember(() => {
+            const dispatcher = app.getDispatcher()
+            const driver = new SelfhostDriver(new QaSession(app.getApplicationControl(), dispatcher), outcome)
+            dispatcher.setTimeout(() => driver.start(), 0)
+        })
+    }, {
         appTitle: "qa-selfhost",
         frameWidth: 300,
         frameHeight: 200,
@@ -211,20 +220,14 @@ export function main(): void {
         // hanging the suite; a healthy flow needs ~20 frames.
         maxIterations: 5000,
         onInitApp: (app: ApplicationContext): void => {
-            const control = app.getApplicationControl()
-            control.setTestMode(true)
-            const session = new QaSession(control, app.getDispatcher())
-            const driver = new SelfhostDriver(session, outcome)
-            app.getDispatcher().setTimeout((): void => {
-                driver.start()
-            }, 100)
+            app.getApplicationControl().setTestMode(true)
         },
     })
 
     // RunApplication returned — the app exited; verify the captured flow.
     verify(outcome, "driver flow completed", (): void => {
         Assert.isTrue(outcome.finished, "driver should finish before app exit")
-        Assert.equal(outcome.error, "", "driver error")
+        Assert.equal(outcome.error, "")
         Assert.equal(outcome.stepsFailed, 0, "deliberate-failure steps must throw, not pass")
         Assert.isFalse(outcome.wrongErrorType, "failures must be QaExpectError/QaWaitError")
     })

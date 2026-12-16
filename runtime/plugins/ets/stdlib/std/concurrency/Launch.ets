@@ -125,7 +125,8 @@ export class WorkerGroup {
 }
 
 /**
- * Wait for the completion of an asynchronous callback and returns its result.
+ * Wait for an asynchronous callback and return its result.
+ * The current worker can execute other queued jobs while the callback is pending.
  *
  * @param asyncCallback Asynchronous callback function that returns a promise.
  *
@@ -134,9 +135,7 @@ export class WorkerGroup {
  * @throws The rejection error if the promise is rejected.
  */
 export function waitForCompletion<T>(asyncCallback: () => Promise<T>): T {
-    let resultPromise = asyncCallback();
-    // @SuppressWarnings("await-sync")
-    return resultPromise.awaitSync();
+    return asyncCallback().awaitResolution();
 }
 
 function launchInternal<R>(coroFun: () => R, launchParams?: LaunchParams): Promise<R> {

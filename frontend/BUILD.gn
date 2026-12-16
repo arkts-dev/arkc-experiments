@@ -141,7 +141,6 @@ libes2panda_sources = [
   "compiler/lowering/ets/arrayForOfLowering.cpp",
   "compiler/lowering/ets/arrayLiteralLowering.cpp",
   "compiler/lowering/ets/asyncMethodLowering.cpp",
-  "compiler/lowering/ets/asyncMethodLoweringStackless.cpp",
   "compiler/lowering/ets/awaitLowering.cpp",
   "compiler/lowering/ets/bigintLowering.cpp",
   "compiler/lowering/ets/binaryExpressionLowering.cpp",

@@ -16,15 +16,15 @@
 import { CoroutineExtras } from "arkruntime/debug";
 
 async function testElauncherId(): Promise<void> {
-    let resolveFn: (val: number) => void;
-    let p = new Promise<number>((resolve: (val: number) => void) => {
-        resolveFn = resolve;
-    });
-    ExclusiveLauncher.elaunch(() => {
-        resolveFn(CoroutineExtras.getWorkerId());
-    });
-    let eLauncherId = await p;
-    arktest.assertNE(eLauncherId, CoroutineExtras.getWorkerId());
+    const worker = new EAWorker();
+    worker.start();
+    try {
+        const id = await worker.run<int>(() => CoroutineExtras.getWorkerId());
+        arktest.assertEQ(id, worker.getWorkerId());
+        arktest.assertNE(id, CoroutineExtras.getWorkerId());
+    } finally {
+        await worker.join();
+    }
 }
 
 async function main(): Promise<int> {

@@ -22,7 +22,6 @@
 #include "runtime/include/gc_task.h"
 #include "runtime/tests/test_utils.h"
 #include "plugins/ets/runtime/ets_vm.h"
-#include "plugins/ets/runtime/ets_coroutine.h"
 #include "plugins/ets/runtime/ets_handle.h"
 #include "plugins/ets/runtime/ets_handle_scope.h"
 #include "plugins/ets/runtime/types/ets_class.h"
@@ -55,8 +54,7 @@ public:
         options.SetBootPandaFiles({stdlib});
 
         Runtime::Create(options);
-        EtsCoroutine *coroutine = EtsCoroutine::GetCurrent();
-        vm_ = coroutine->GetPandaVM();
+        vm_ = PandaEtsVM::GetCurrent();
     }
 
     ~EtsFinalizableWeakRefTest() override
@@ -100,10 +98,10 @@ public:
 
     static void TriggerGC()
     {
-        auto *coro = EtsCoroutine::GetCurrent();
+        auto *thread = ManagedThread::GetCurrent();
         auto *obj = AllocObjectInYoung();
-        EtsHandleScope hs(EtsExecutionContext::FromMT(coro));
-        VMHandle<ObjectHeader> hObj(EtsCoroutine::GetCurrent(), obj);
+        EtsHandleScope hs(EtsExecutionContext::FromMT(thread));
+        VMHandle<ObjectHeader> hObj(ManagedThread::GetCurrent(), obj);
         while (hObj.GetPtr() == obj) {
             AllocObjectInYoung();
         }
@@ -125,9 +123,9 @@ TEST_F(EtsFinalizableWeakRefTest, FinalizableWeakRefMemoryLayout)
 
 TEST_F(EtsFinalizableWeakRefTest, NativeLinksStartUndefined)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    ScopedManagedCodeThread managedScope(coro);
-    auto *executionCtx = EtsExecutionContext::FromMT(coro);
+    auto *thread = ManagedThread::GetCurrent();
+    ScopedManagedCodeThread managedScope(thread);
+    auto *executionCtx = EtsExecutionContext::FromMT(thread);
     auto *node = EtsFinalizableWeakRef::Create(executionCtx);
     ASSERT_NE(node, nullptr);
     // Native list links represent ArkTS undefined as nullptr.
@@ -176,9 +174,9 @@ private:
 TEST_F(EtsFinalizableWeakRefTest, RegisterFinalizerTest)
 {
     // Initialize
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *executionCtx = EtsExecutionContext::FromMT(coro);
-    ScopedManagedCodeThread managedScope(coro);
+    auto *thread = ManagedThread::GetCurrent();
+    auto *executionCtx = EtsExecutionContext::FromMT(thread);
+    ScopedManagedCodeThread managedScope(thread);
     static constexpr size_t EVENT_COUNT = 10U;
     TestEvent<EVENT_COUNT> event;
     // Create referents
@@ -217,10 +215,10 @@ TEST_F(EtsFinalizableWeakRefTest, RegisterFinalizerTest)
 
 TEST_F(EtsFinalizableWeakRefTest, UnregisterFinalizerTwiceTest)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *executionCtx = EtsExecutionContext::FromMT(coro);
-    ScopedManagedCodeThread managedScope(coro);
-    EtsHandleScope hs(EtsExecutionContext::FromMT(coro));
+    auto *thread = ManagedThread::GetCurrent();
+    auto *executionCtx = EtsExecutionContext::FromMT(thread);
+    ScopedManagedCodeThread managedScope(thread);
+    EtsHandleScope hs(EtsExecutionContext::FromMT(thread));
 
     auto *objectClass = vm_->GetClassLinker()->GetClassRoot(EtsClassRoot::OBJECT);
     auto handle = EtsHandle<EtsObject>(executionCtx, EtsObject::Create(objectClass));

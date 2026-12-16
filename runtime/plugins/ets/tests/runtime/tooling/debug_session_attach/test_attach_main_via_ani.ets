@@ -26,7 +26,7 @@ function attachViaAniImpl() {
 function main() {
     loadLibrary('ets_debug_session_attach_lib')
 
-    arktest.assertEQ(attachViaAniImpl(), attach.DebugSessionAttachErrorCode.OK)
+    arktest.assertEQ(attachViaAniImpl(), attach.DebugSessionAttachErrorCode.OK.valueOf())
     if (!attach.isAotEnabled()) {
         arktest.assertLT(0, attach.countEventsForMethod('attachViaAniImpl'))
     }

@@ -58,6 +58,7 @@
 #include "plugins/ets/runtime/types/ets_std_core_array.h"
 #include "plugins/ets/runtime/types/ets_box_primitive.h"
 #include "plugins/ets/runtime/intrinsics/helpers/ets_to_string_cache.h"
+#include "plugins/ets/runtime/intrinsics/helpers/intrinsic_promise_impl.h"
 #include "plugins/ets/runtime/finalreg/finalization_registry_manager.h"
 
 #include "libarkbase/taskmanager/task_manager.h"
@@ -91,12 +92,18 @@ static mem::MemoryManager *CreateMM(Runtime *runtime, const RuntimeOptions &opti
     return mem::MemoryManager::Create(ctx, allocator, gcType, gcSettings, gcTriggerConfig, heapOptions);
 }
 
+static uint32_t TaskpoolWorkerReservation(const RuntimeOptions &options)
+{
+    using namespace ets::intrinsics::taskpool;
+    if (options.GetTaskpoolMode(plugins::LangToRuntimeType(panda_file::SourceLang::ETS)) != TASKPOOL_EAWORKER_MODE) {
+        return 0;
+    }
+    // A user can exhaust the EAWorker quota before the pool starts or expands.
+    return GetDefaultTaskPoolEWorkersLimit(options) + TASKPOOL_MANAGER_EWORKERS_COUNT + MAIN_EWORKER_RESERVED_COUNT;
+}
+
 static CoroutineManagerConfig CreateCoroutineManagerConfig(const RuntimeOptions &options)
 {
-    auto &taskPoolMode = options.GetTaskpoolMode(plugins::LangToRuntimeType(panda_file::SourceLang::ETS));
-    auto taskpoolEWorkersCount = ets::intrinsics::taskpool::GetDefaultTaskPoolEWorkersLimit(options) +
-                                 ets::intrinsics::taskpool::TASKPOOL_MANAGER_EWORKERS_COUNT +
-                                 ets::intrinsics::taskpool::MAIN_EWORKER_RESERVED_COUNT;
     CoroutineManagerConfig cfg {
         // enable drain queue interface
         options.IsCoroutineEnableFeaturesAniDrainQueue(plugins::LangToRuntimeType(panda_file::SourceLang::ETS)),
@@ -113,19 +120,15 @@ static CoroutineManagerConfig CreateCoroutineManagerConfig(const RuntimeOptions 
         // enable external timer implementation
         options.IsCoroutineEnableFeaturesEnableExternalTimer(plugins::LangToRuntimeType(panda_file::SourceLang::ETS)),
         // number of reserved workers for taskpool
-        taskPoolMode == ets::intrinsics::taskpool::TASKPOOL_EAWORKER_MODE ? taskpoolEWorkersCount : 0};
+        TaskpoolWorkerReservation(options)};
     return cfg;
 }
 
 static JobManagerConfig CreateJobManagerConfig(const RuntimeOptions &options)
 {
-    auto &taskPoolMode = options.GetTaskpoolMode(plugins::LangToRuntimeType(panda_file::SourceLang::ETS));
-    JobManagerConfig cfg {options.GetCoroutineWorkersCount(plugins::LangToRuntimeType(panda_file::SourceLang::ETS)),
-                          options.GetCoroutineEWorkersLimit(plugins::LangToRuntimeType(panda_file::SourceLang::ETS)),
-                          taskPoolMode == ets::intrinsics::taskpool::TASKPOOL_EAWORKER_MODE
-                              ? ets::intrinsics::taskpool::TASKPOOL_EAWORKER_INIT_NUM
-                              : 0};
-    return cfg;
+    const auto lang = plugins::LangToRuntimeType(panda_file::SourceLang::ETS);
+    return {options.GetCoroutineWorkersCount(lang), options.GetCoroutineEWorkersLimit(lang),
+            TaskpoolWorkerReservation(options)};
 }
 
 /* static */
@@ -643,26 +646,16 @@ static Expected<int, Runtime::Error> WaitForEntrypointCompletion(Value result)
     }
 
     auto *executionCtx = EtsExecutionContext::GetCurrent();
-    EtsHandle<EtsPromise> promise(executionCtx, EtsPromise::FromCoreType(result.GetAs<ObjectHeader *>()));
+    auto *promise = EtsPromise::FromCoreType(result.GetAs<ObjectHeader *>());
     ASSERT(promise->GetClass() == PlatformTypes(executionCtx)->corePromise);
-
-    while (promise->IsLinked() || promise->IsPending()) {
-        ScopedNativeCodeThread nativeCode(executionCtx->GetMT());
-        JobExecutionContext::CastFromMutator(executionCtx->GetMT())->GetManager()->ExecuteJobs();
+    auto *value = intrinsics::helpers::WaitForPromise(promise, EtsEventWithDependencies::WaitMode::RUN_JOBS);
+    if (value == nullptr) {
+        return 0;  // Promise<void> or a pending exception
     }
-    ASSERT(promise->IsResolved() || promise->IsRejected());
-
-    if (promise->IsResolved()) {
-        if (promise->GetValue(executionCtx) == nullptr) {
-            return 0;  // Promise<void>
-        }
-        if (promise->GetValue(executionCtx)->GetClass() == PlatformTypes(executionCtx)->coreInt) {
-            return EtsBoxPrimitive<EtsInt>::FromCoreType(promise->GetValue(executionCtx))->GetValue();
-        }
-        return Unexpected(Runtime::Error::INVALID_ENTRY_POINT);
+    if (value->GetClass() == PlatformTypes(executionCtx)->coreInt) {
+        return EtsBoxPrimitive<EtsInt>::FromCoreType(value)->GetValue();
     }
-    executionCtx->GetMT()->SetException(promise->GetValue(executionCtx)->GetCoreType());
-    return 0;
+    return Unexpected(Runtime::Error::INVALID_ENTRY_POINT);
 }
 
 Expected<int, Runtime::Error> PandaEtsVM::InvokeEntrypointImpl(Method *entrypoint, const std::vector<std::string> &args)
@@ -741,36 +734,6 @@ void PandaEtsVM::HandleUncaughtException()
     GetUnhandledObjectManager()->InvokeErrorHandler(executionCtx, exception);
 }
 
-void HandleEmptyArguments(PandaVector<Value> &arguments, const GCRootVisitor &visitor, const Job *job)
-{
-    // arguments may be empty in the following cases:
-    // 1. The entrypoint is static and doesn't accept any arguments
-    // 2. The job is launched.
-    // 3. The entrypoint is the main method
-    Method *entrypoint = job->GetManagedEntrypoint();
-    panda_file::ShortyIterator it(entrypoint->GetShorty());
-    size_t argIdx = 0;
-    ++it;  // skip return type
-    if (!entrypoint->IsStatic()) {
-        // handle 'this' argument
-        ASSERT(arguments[argIdx].IsReference());
-        ASSERT(arguments[argIdx].GetAs<ObjectHeader *>() != nullptr);
-        visitor(mem::GCRoot(mem::RootType::ROOT_THREAD, arguments[argIdx].GetGCRoot()));
-        ++argIdx;
-    }
-    while (it != panda_file::ShortyIterator()) {
-        if ((*it).GetId() == panda_file::Type::TypeId::REFERENCE) {
-            ASSERT(arguments[argIdx].IsReference());
-            ObjectHeader *arg = arguments[argIdx].GetAs<ObjectHeader *>();
-            if (arg != nullptr) {
-                visitor(mem::GCRoot(mem::RootType::ROOT_THREAD, arguments[argIdx].GetGCRoot()));
-            }
-        }
-        ++it;
-        ++argIdx;
-    }
-}
-
 void PandaEtsVM::AddRootProvider(mem::RootProvider *provider)
 {
     os::memory::LockHolder lock(rootProviderlock_);
@@ -795,14 +758,18 @@ void PandaEtsVM::VisitVmRoots(const GCRootVisitor &visitor)
         }
         return true;
     });
-    // NOTE(panferovi): Jobs as GC roots (issue #33719)
     GetJobManager()->EnumerateJobs([visitor](Job *job) {
         if (!job->HasManagedEntrypoint()) {
             return true;
         }
-        PandaVector<Value> &arguments = job->GetManagedEntrypointArguments();
-        if (!arguments.empty()) {
-            HandleEmptyArguments(arguments, visitor, job);
+        auto &context = job->GetSuspensionContext();
+        if (context != nullptr) {
+            visitor(mem::GCRoot(mem::RootType::ROOT_THREAD, &context));
+        }
+        for (auto &arg : job->GetManagedEntrypointArguments()) {
+            if (arg.IsReference() && arg.GetAs<ObjectHeader *>() != nullptr) {
+                visitor(mem::GCRoot(mem::RootType::ROOT_THREAD, arg.GetGCRoot()));
+            }
         }
         return true;
     });

@@ -101,7 +101,7 @@ async function main(): Promise<int> {
     testSuite.addAsyncTest('arrayParameter', arrayParameter);
     testSuite.addAsyncTest('primitiveParameter', primitiveParameter);
     testSuite.addAsyncTest("undefinedTest", undefinedTest);
-    let res = testSuite.run();
+    let res = await testSuite.runAsync();
     await eaw.join();
     return res;
 }

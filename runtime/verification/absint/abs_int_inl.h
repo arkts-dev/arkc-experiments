@@ -3517,7 +3517,7 @@ public:
             return false;
         }
 
-        SetAcc(refType_);
+        SetAcc(GetTypeSystem()->Promise());
         MoveToNextInst<FORMAT>();
         return true;
     }
@@ -3543,7 +3543,7 @@ public:
             return false;
         }
 
-        SetAcc(refType_);
+        SetAcc(GetTypeSystem()->Promise());
         MoveToNextInst<FORMAT>();
         return true;
     }

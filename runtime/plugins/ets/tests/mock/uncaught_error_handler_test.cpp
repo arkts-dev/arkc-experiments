@@ -37,7 +37,6 @@ protected:
             std::abort();
         }
         options.SetBootPandaFiles({stdlib, "UncaughtErrorHandlerTest.abc"});
-        options.SetCoroutineImpl("stackful");
 
         Runtime::Create(options);
         if (Runtime::GetCurrent() == nullptr) {

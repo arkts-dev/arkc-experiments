@@ -243,11 +243,11 @@ TEST_F(EtsVMTest, InitTest)
     AssertPrimitiveContainerClassRoot(classLinker, EtsClassRoot::FLOAT_ARRAY);
     AssertPrimitiveContainerClassRoot(classLinker, EtsClassRoot::DOUBLE_ARRAY);
 
-    EtsCoroutine *etsCoroutine = EtsCoroutine::GetCurrent();
-    ASSERT_NE(etsCoroutine, nullptr);
+    ManagedThread *thread = ManagedThread::GetCurrent();
+    ASSERT_NE(thread, nullptr);
 
-    auto vm = etsCoroutine->GetVM();
-    ASSERT_EQ(vm->GetAssociatedThread(), etsCoroutine);
+    auto vm = thread->GetVM();
+    ASSERT_EQ(vm->GetAssociatedThread(), thread);
 
     ASSERT_NE(vm, nullptr);
     ASSERT_EQ(ext->GetLanguage(), vm->GetLanguageContext().GetLanguage());

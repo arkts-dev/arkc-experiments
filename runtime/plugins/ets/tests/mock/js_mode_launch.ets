@@ -33,8 +33,9 @@ export function main(): int {
         console.print("Invalid counter: expected 5 but was " + counter + "\n");
         return 1;
     }
-    if (mainCoroutineId == addCoroutineId) {
-        console.print("Function add is called in the same coroutine");
+    // The synchronous prefix runs in the caller until the first suspension.
+    if (mainCoroutineId != addCoroutineId) {
+        console.print("Function add changed jobs before the first await");
         return 2;
     }
     return 0;

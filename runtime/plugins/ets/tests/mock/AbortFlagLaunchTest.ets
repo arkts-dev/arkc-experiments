@@ -20,7 +20,8 @@ function Failing(): int {
 }
 
 function SetTimeoutTest(): void {
-    setTimeout(Failing);
+    setTimeout(Failing, 0);
+    Coroutine.Schedule();
 }
 
 function AbortTest(): void {

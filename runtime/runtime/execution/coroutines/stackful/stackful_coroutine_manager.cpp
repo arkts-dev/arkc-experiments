@@ -209,21 +209,6 @@ void StackfulCoroutineManager::OnWorkerStartupImpl(StackfulCoroutineWorker *work
                            << activeWorkersCount_;
 }
 
-void StackfulCoroutineManager::DisableJobSwitch()
-{
-    GetCurrentWorker()->DisableCoroutineSwitch();
-}
-
-void StackfulCoroutineManager::EnableJobSwitch()
-{
-    GetCurrentWorker()->EnableCoroutineSwitch();
-}
-
-bool StackfulCoroutineManager::IsJobSwitchDisabled()
-{
-    return GetCurrentWorker()->IsCoroutineSwitchDisabled();
-}
-
 void StackfulCoroutineManager::InitializeScheduler(Runtime *runtime, PandaVM *vm)
 {
     GetAsyncStackHelper().Initialize();
@@ -530,24 +515,6 @@ StackfulCoroutineWorker *StackfulCoroutineManager::ChooseWorkerForCoroutine(Coro
     ASSERT(co != nullptr);
     auto maskValue = co->GetJob()->GetAffinityMask();
     return ChooseWorkerImpl(WorkerSelectionPolicy::LEAST_LOADED, maskValue);
-}
-
-AffinityMask StackfulCoroutineManager::CalcAffinityMask(const JobWorkerThreadGroup::Id &groupId)
-{
-    ASSERT(groupId != JobWorkerThreadGroup::InvalidId());
-    AffinityMask mask = AffinityMask::FromGroupId(groupId);
-    switch (GetSchedulingPolicy()) {
-        case CoroutineSchedulingPolicy::NON_MAIN_WORKER: {
-            if (!JobWorkerThreadGroup::HasOnlyWorker(groupId, MAIN_WORKER_ID)) {
-                mask.SetWorkerNotAllowed(MAIN_WORKER_ID);
-            }
-            break;
-        }
-        default:
-        case CoroutineSchedulingPolicy::ANY_WORKER:
-            break;
-    }
-    return mask;
 }
 
 Coroutine *StackfulCoroutineManager::GetCoroutineInstanceForLaunch(Job *job, AffinityMask affinityMask)
@@ -1124,8 +1091,7 @@ void StackfulCoroutineManager::CalculateUserCoroutinesLimits(size_t &userCorouti
     size_t estimatedSystemCoroCount = SYSTEM_COROS_PER_WORKER * (commonWorkersCount_ + exclusiveWorkersLimit_);
 
     ASSERT(coroutineCountLimit_ > estimatedSystemCoroCount);
-    constexpr size_t USER_COROUTINE_LIMIT = 7000;
-    size_t userCoroutineMaxLimit = std::min(USER_COROUTINE_LIMIT, coroutineCountLimit_ - estimatedSystemCoroCount);
+    size_t userCoroutineMaxLimit = std::min(USER_JOB_LIMIT, coroutineCountLimit_ - estimatedSystemCoroCount);
 
     if (limit == 0) {  // Auto set
         LOG(DEBUG, COROUTINES)

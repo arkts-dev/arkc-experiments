@@ -76,8 +76,7 @@ cmake --build build/default --parallel "${ARKC_JOBS:-24}" -- -k0
 ./test.sh func
 ninja -C build/default -j"${ARKC_JOBS:-24}" es2panda-api-abi-test \
   es2panda-runtime-boundary-test \
-  ets_test_suite_coroutines_launch_yield_stackful_default_workers_one-ets-int \
-  ets_test_suite_coroutines_launch_yield_stackless_default_workers_auto-ets-int
+  ets_test_suite_coroutines_int ets_debug_session_attach_test_suite_int
 ```
 
 For SDK/API changes, add a focused clean ArkUI3 integration check:
@@ -88,7 +87,7 @@ ARK_OPTS="--compiler-enable-jit=false --compiler-enable-osr=false" \
   --package arktsx.a2ui.billboard --output "$PWD/build/cleanup-apps"
 ```
 
-Frontend dead-code cleanup does not run JIT or AOT tests, including final validation. Avoid `./ci.sh`, `./test.sh full`, `./test.sh checker` (its Ruby harness invokes backend JIT/AOT checks), and mixed-mode Ninja aggregates for this work. Extend final checks with `parser`, `warnings`, `srcdumper`, `func-all`, and `common` as needed; run CTS 7.0 once with `./test.sh cts` (interpreter only). Both coroutine modes, binary metadata, and comparable selectable features remain required regardless of coverage. An execution solely from a unit test does not establish production use.
+Frontend dead-code cleanup does not run JIT or AOT tests, including final validation. Avoid `./ci.sh`, `./test.sh full`, `./test.sh checker` (its Ruby harness invokes backend JIT/AOT checks), and mixed-mode Ninja aggregates for this work. Extend final checks with `parser`, `warnings`, `srcdumper`, `func-all`, and `common` as needed; run CTS 7.0 once with `./test.sh cts` (interpreter only). Verification uses stackless coroutines. Retain binary metadata and comparable selectable features regardless of coverage. An execution solely from a unit test does not establish production use.
 
 `./test.sh names` rejects AS/JS-prefixed implementation identifiers, dynamic/gradual/gradula remnants, retired `any.*` instruction helpers, obsolete TS type mappings/flags, and removed allocator/phase aliases in frontend C++ source and headers. It also rejects a restored `frontend/linter` directory. Native shared-library filename macros remain supported for compiler plugins. When the build is configured it also checks generated frontend C++ files, including keyword classes and signature metadata. The Ninja equivalent is `es2panda-legacy-names-test`. Comments, strings/test fixtures, and ordinary AST/async/ASCII/assignment/JSON/sanitizer vocabulary and arithmetic-shift opcodes are skipped. The retired `Language` enum and its per-node/import state are absent. Supported API slots and published AST tag numbers retain their positions. The `brief` profile runs this audit first; its plugin step uses the explicitly interpreter-only `es2panda-brief-plugin-int` target.
 
@@ -122,10 +121,10 @@ C++ unit tests, frontend C API tests, interop/declgen tests, and LSP tests are e
 
 Reports under `build/frontend-baseline/reports/` contain separate frontend implementation, public API and CLI profiles, text reports, full function/region JSON, summaries, and module identities. Additional frozen component images are reported when matching profiles exist; images with no profiles are identified explicitly. The identical CLI/stdlib-bootstrap executable images share one report, which does not prove that both invocation paths ran. Only fresh profiles from this collection are considered, selected by each frozen library's ELF build ID. Counters from different shared libraries are never merged together. LLVM diagnostics make export fail; investigate them before using the data.
 
-Both stackless and stackful frontend paths are required retention exceptions even when uncovered. Coverage identifies candidates; remove code only after tracing its callers and dependencies. Keep questionable core-language paths, mark them with explanatory code comments, and investigate them after removing clearly unused components.
+The compiler and VM use stackless coroutines by default. Verification uses one stackless standard library across all execution modes. The optional stackful implementation is outside the verification matrix. Coverage identifies candidates; remove code only after tracing its callers and dependencies. Keep questionable core-language paths, mark them with explanatory code comments, and investigate them after removing clearly unused components.
 
 ## Frontend CI and compatibility
 
 Uncovered frontend C-API exports and their C-API test fixtures were retired using the ArkUI3/interpreter coverage snapshot. The CFG dump subsystem and `--dump-cfg` option were removed. The runner `recheck` suite depended on the retired C-API test plugin and was removed with it.
 
-Run `./ci.sh --frontend` for frontend CI: FastVerify with profile collection disabled, retained native frontend tests/ABI guards, all selected ETS runner suites with interpreter execution, and every ArkUI3 compile/test target. CTS runs once in interpreter mode. ArkUI3 targets are compiled and packaged; host integration execution remains in the original full CI profile. The frontend and functional suites run first, followed by a clean ArkUI3 build and interpreter CTS. Reports: `build/ci-frontend/status.tsv`.
+Run `./ci.sh --frontend` for frontend CI: FastVerify with profile collection disabled, retained native frontend tests/ABI guards, all selected ETS runner suites with interpreter execution, and every ArkUI3 compile/test target. CTS runs once in interpreter mode. ArkUI3 host tests run against freshly built SDK and application targets. The frontend and functional suites run first, followed by a clean ArkUI3 build and interpreter CTS. Reports: `build/ci-frontend/status.tsv`.

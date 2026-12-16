@@ -18,8 +18,17 @@ type BQConstructorI = (capacity: int)=>BlockingQueueI;
 type TestFunction = (constr: BQConstructorI) => Promise<void>;
 type BlockingQueue = containers.LinkedBlockingQueue<int> | containers.ArrayBlockingQueue<int>;
 
-function addLaunch<T> (arr: Array<Promise<T>>, func: ()=>T): void {
-	arr.push(launch(func));
+// A producer and a consumer on the same worker can block each other.
+async function onWorker<T>(task: () => T): Promise<T> {
+    const worker = new EAWorker();
+    worker.start();
+    try {
+        const result = worker.run<T>(task);
+        await result;
+        return result;
+    } finally {
+        await worker.join();
+    }
 }
 
 async function awaitAll <T> (arr: Array<Promise<T>>): Promise<Array<T>> {
@@ -58,8 +67,8 @@ async function testOrderPopAndPushF(queue: BlockingQueueI): Promise<void> {
 		arktest.assertEQ(queue.pop(), i);
 	};
 	await awaitAll([
-		launch(pushF),
-		launch(popF)
+		onWorker(pushF),
+		onWorker(popF)
 	]);
 
 	arktest.assertTrue(queue.isEmpty());
@@ -79,8 +88,8 @@ async function testOrderAddAndPollF(queue: BlockingQueueI): Promise<void> {
 		}
 	}
 	await awaitAll([
-		launch(addF),
-		launch(pollF),
+		onWorker(addF),
+		onWorker(pollF),
 	]);
 }
 

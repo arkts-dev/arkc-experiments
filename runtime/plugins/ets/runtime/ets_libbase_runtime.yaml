@@ -5927,8 +5927,6 @@ intrinsics:
       ret: Y
       args: []
     impl: ark::ets::intrinsics::EtsAwaitPromise
-    codegen_arch: [amd64, arm64]
-    codegen_func: CreateAwaitResolution
 
   - name: StdPromiseAwaitSync
     space: ets
@@ -8850,17 +8848,6 @@ intrinsics:
       ret: void
       args: [i32]
     impl: ark::ets::intrinsics::SetCurrentWorkerPriority
-
-  - name: EtsEAWorkerJoin
-    space: ets
-    class_name: std.core.InternalWorker
-    method_name: join
-    static: true
-    signature:
-      ret: void
-      args:
-        - i32
-    impl: ark::ets::intrinsics::JoinExclusiveWorker
 
 ###################
 # std.concurrency #

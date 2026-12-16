@@ -37,7 +37,7 @@ EXCLUSIONS = {
     "interop-and-declgen-tests": "No interop, hybrid, or declaration-generator suite is invoked.",
     "lsp-tests": "No LSP suite or test executable is invoked.",
 }
-RETENTION = ["Both stackless and stackful frontend modes, even when uncovered.",
+RETENTION = ["Stackful execution is outside verification and cannot be assessed from these profiles.",
              "Coverage alone is not proof that a core-language path is removable."]
 
 

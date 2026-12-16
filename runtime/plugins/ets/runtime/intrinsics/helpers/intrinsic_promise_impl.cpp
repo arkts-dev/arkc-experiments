@@ -23,11 +23,10 @@
 #include "runtime/include/exceptions.h"
 #include "runtime/execution/job_execution_context.h"
 #include "runtime/execution/stackless/stackless_job_manager.h"
-#include "runtime/execution/stackless/suspendable_job.h"
 
 namespace ark::ets::intrinsics::helpers {
 
-static void LaunchJobWithDependency(JobExecutionContext *executionCtx, Job *job, EtsAsyncContext *asyncCtx,
+static bool LaunchJobWithDependency(JobExecutionContext *executionCtx, Job *job, EtsAsyncContext *asyncCtx,
                                     EtsPromise *promise)
 {
     auto *etsCtx = EtsExecutionContext::FromMT(executionCtx);
@@ -36,12 +35,16 @@ static void LaunchJobWithDependency(JobExecutionContext *executionCtx, Job *job,
     auto *dependency = Runtime::GetCurrent()->GetInternalAllocator()->New<GenericEvent>(jobMan);
     auto groupId = JobWorkerThreadGroup::GenerateExactWorkerId(executionCtx->GetWorker()->GetId());
     LaunchParams lParams {job->GetPriority(), groupId, dependency};
-    [[maybe_unused]] auto launchResult = jobMan->Launch(job, lParams);
-
-    ASSERT(launchResult == LaunchResult::OK);
-    ASSERT(!lParams.launchImmediately);  // so we can suppress csa
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.WasteObjHeader)
+    auto result = jobMan->Launch(job, lParams);
+    if (UNLIKELY(result != LaunchResult::OK)) {
+        if (result == LaunchResult::RESOURCE_LIMIT_EXCEED) {
+            jobMan->DestroyJob(job);
+        }
+        Runtime::GetCurrent()->GetInternalAllocator()->Delete(dependency);
+        return false;
+    }
     promise->GetEvent<CoroutineMode::STACKLESS>(etsCtx)->AddDependency(dependency);
+    return true;
 }
 
 static PandaVector<Value> FillEntrypointArgs(Method *method)
@@ -93,7 +96,7 @@ static EtsObject *HandleAwaitStackful(EtsPromise *promise)
         LOG(DEBUG, COROUTINES) << "Promise::await: promise is already resolved!";
         return promiseHandle->GetValue(etsCtx);
     }
-    etsCtx->GetPandaVM()->GetUnhandledObjectManager()->RemoveRejectedPromise(promiseHandle.GetPtr(), etsCtx);
+    etsCtx->GetPandaVM()->GetUnhandledObjectManager()->RemoveRejectedPromise(promiseHandle.GetPtr());
     LOG(DEBUG, COROUTINES) << "Promise::await: promise is already rejected!";
     auto *exc = promiseHandle->GetValue(etsCtx);
     etsCtx->GetMT()->SetException(exc->GetCoreType());
@@ -136,14 +139,16 @@ EtsObject *EtsAwaitPromiseImpl(EtsPromise *promise, int32_t refCount, int32_t pr
     if UNLIKELY (asyncCtxHandle.GetPtr() == nullptr) {
         return nullptr;
     }
-    auto refStor = EtsExecutionContext::FromMT(executionCtx)->GetPandaAniEnv()->GetEtsReferenceStorage();
-    auto *aCtxRef = EtsReference::CastToReference(refStor->NewEtsRef(asyncCtx, EtsReference::EtsObjectType::LOCAL));
     auto *asyncMethod = StackWalker::Create(etsCtx->GetMT()).GetMethod();
     auto args = FillEntrypointArgs(asyncMethod);
     auto epInfo = Job::ManagedEntrypointInfo {nullptr, asyncMethod, std::move(args)};
-    auto *job = executionCtx->GetManager()->CreateJob<SuspendableJob>(asyncMethod->GetFullName(), std::move(epInfo));
-    job->SetSuspensionContext(aCtxRef);
-    LaunchJobWithDependency(executionCtx, job, asyncCtxHandle.GetPtr(), promiseHandle.GetPtr());
+    auto *job = executionCtx->GetManager()->CreateJob(asyncMethod->GetFullName(), std::move(epInfo),
+                                                      JobPriority::HIGH_PRIORITY);
+    job->GetTaskIdentity() = executionCtx->GetJob()->GetTaskIdentity();
+    job->GetSuspensionContext() = asyncCtxHandle->GetCoreType();
+    if (!LaunchJobWithDependency(executionCtx, job, asyncCtxHandle.GetPtr(), promiseHandle.GetPtr())) {
+        return nullptr;
+    }
     return asyncCtxHandle.GetPtr();
 }
 
@@ -154,14 +159,14 @@ static EtsObject *HandleSettledPromise(EtsExecutionContext *etsCtx, EtsHandle<Et
         LOG(DEBUG, COROUTINES) << "Promise::awaitSync: promise is resolved!";
         return promiseHandle->GetValue(etsCtx);
     }
-    etsCtx->GetPandaVM()->GetUnhandledObjectManager()->RemoveRejectedPromise(promiseHandle.GetPtr(), etsCtx);
+    etsCtx->GetPandaVM()->GetUnhandledObjectManager()->RemoveRejectedPromise(promiseHandle.GetPtr());
     LOG(DEBUG, COROUTINES) << "Promise::awaitSync: promise is rejected!";
     auto *exc = promiseHandle->GetValue(etsCtx);
     etsCtx->GetMT()->SetException(exc->GetCoreType());
     return nullptr;
 }
 
-EtsObject *EtsAwaitPromiseSyncImpl(EtsPromise *promise)
+EtsObject *WaitForPromise(EtsPromise *promise, EtsEventWithDependencies::WaitMode mode)
 {
     JobExecutionContext *executionCtx = JobExecutionContext::GetCurrent();
     EtsExecutionContext *etsCtx = EtsExecutionContext::FromMT(executionCtx);
@@ -183,12 +188,8 @@ EtsObject *EtsAwaitPromiseSyncImpl(EtsPromise *promise)
     [[maybe_unused]] EtsHandleScope scope(etsCtx);
     EtsHandle<EtsPromise> promiseHandle(etsCtx, promise);
 
-    LOG(DEBUG, COROUTINES) << "Promise::awaitSync: starting blocking await for a promise...";
-
-    promiseHandle->GetEvent<CoroutineMode::STACKLESS>(etsCtx)->WaitBlocking();
+    promiseHandle->GetEvent<CoroutineMode::STACKLESS>(etsCtx)->Wait(mode);
     ASSERT(!promiseHandle->IsPending() && !promiseHandle->IsLinked());
-    LOG(DEBUG, COROUTINES) << "Promise::awaitSync: blocking await finished.";
-
     return HandleSettledPromise(etsCtx, promiseHandle);
 }
 

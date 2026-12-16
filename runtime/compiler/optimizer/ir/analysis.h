@@ -25,6 +25,19 @@ namespace ark::compiler {
 /// The file contains small analysis functions which can be used in different passes
 class Inst;
 class BasicBlock;
+
+// Suspension also saves compiler temporaries without a bytecode register. Some
+// of these (notably class descriptors) have IR type REFERENCE but are raw
+// pointers. Only GC roots belong in the continuation's managed reference array.
+// Other temporary slots are restored verbatim and never used for deoptimization.
+inline DataType::Type GetSuspendSlotType(Inst *input, VirtualRegister vreg)
+{
+    if (!vreg.IsBridge()) {
+        return input->GetType();
+    }
+    return input->IsMovableObject() ? DataType::REFERENCE : DataType::INT64;
+}
+
 // returns Store value, for StoreArrayPair and StoreArrayPairI saved not last store value in second_value
 Inst *InstStoredValue(Inst *inst, Inst **secondValue);
 Inst *InstStoredValue(Inst *inst);

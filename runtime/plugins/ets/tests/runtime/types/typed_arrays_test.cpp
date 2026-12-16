@@ -15,7 +15,7 @@
 
 #include <gtest/gtest.h>
 
-#include "ets_coroutine.h"
+#include "ets_vm.h"
 
 #include "plugins/ets/runtime/ets_execution_context.h"
 #include "types/ets_class.h"
@@ -56,15 +56,15 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        vm_ = coroutine_->GetPandaVM();
+        thread_ = ManagedThread::GetCurrent();
+        vm_ = PandaEtsVM::GetCurrent();
     }
 
     void TearDown() override {}
 
 protected:
     PandaEtsVM *vm_ = nullptr;           // NOLINT(misc-non-private-member-variables-in-classes)
-    EtsCoroutine *coroutine_ = nullptr;  // NOLINT(misc-non-private-member-variables-in-classes)
+    ManagedThread *thread_ = nullptr;  // NOLINT(misc-non-private-member-variables-in-classes)
 
     EtsClass *GetClass(const char *name) const
     {
@@ -251,12 +251,12 @@ protected:
     void SetUp() override
     {
         AbstractTypedArrayTest::SetUp();
-        coroutine_->ManagedCodeBegin();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coroutine_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
         AbstractTypedArrayTest::TearDown();
     }
 
@@ -267,7 +267,7 @@ protected:
         auto *arrayKlass = GetClassInManagedCode(GetTypedArrayClassName<Elem>());
         ASSERT(arrayKlass != nullptr);
         auto *array =
-            static_cast<TypedArray *>(TypedArray::Create(EtsExecutionContext::FromMT(coroutine_), arrayKlass));
+            static_cast<TypedArray *>(TypedArray::Create(EtsExecutionContext::FromMT(thread_), arrayKlass));
         ASSERT(array != nullptr);
         *static_cast<EtsInt *>(ToVoidPtr(ToUintPtr(array) + TypedArray::GetLengthIntOffset())) =
             static_cast<EtsInt>(values.size());
@@ -276,7 +276,7 @@ protected:
         *static_cast<EtsDouble *>(ToVoidPtr(ToUintPtr(array) + TypedArray::GetByteLengthOffset())) =
             static_cast<EtsDouble>(byteLength);
 
-        auto *arrayBuffer = EtsStdCoreArrayBuffer::Create(EtsExecutionContext::FromMT(coroutine_), byteLength);
+        auto *arrayBuffer = EtsStdCoreArrayBuffer::Create(EtsExecutionContext::FromMT(thread_), byteLength);
         ASSERT(arrayBuffer != nullptr);
         auto *buffer = arrayBuffer->GetData();
         ASSERT(buffer != nullptr);

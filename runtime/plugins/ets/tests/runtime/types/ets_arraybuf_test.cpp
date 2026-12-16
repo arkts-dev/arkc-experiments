@@ -14,7 +14,7 @@
  */
 
 #include <cstdint>
-#include "ets_coroutine.h"
+#include "ets_vm.h"
 #include "ets_mirror_class_test_base.h"
 
 #include "types/ets_class.h"
@@ -54,14 +54,14 @@ public:
 
     void SetUp() override
     {
-        coroutine_ = EtsCoroutine::GetCurrent();
-        vm_ = coroutine_->GetPandaVM();
-        coroutine_->ManagedCodeBegin();
+        thread_ = ManagedThread::GetCurrent();
+        vm_ = PandaEtsVM::GetCurrent();
+        thread_->ManagedCodeBegin();
     }
 
     void TearDown() override
     {
-        coroutine_->ManagedCodeEnd();
+        thread_->ManagedCodeEnd();
     }
 
     const EtsPlatformTypes *GetPlatformTypes()
@@ -80,7 +80,7 @@ public:
 
 private:
     PandaEtsVM *vm_ = nullptr;  // NOLINT(misc-non-private-member-variables-in-classes)
-    EtsCoroutine *coroutine_ = nullptr;
+    ManagedThread *thread_ = nullptr;
 };
 
 TEST_F(EtsArrayBufferTest, MemoryLayout)
@@ -97,8 +97,8 @@ TEST_F(EtsArrayBufferTest, ReallocateToNonMovable)
 {
     static constexpr int EXPECTED_LEN = 24;
 
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *executionCtx = EtsExecutionContext::FromMT(coro);
+    auto *thread = ManagedThread::GetCurrent();
+    auto *executionCtx = EtsExecutionContext::FromMT(thread);
     [[maybe_unused]] EtsHandleScope scope(executionCtx);
     EtsHandle<EtsStdCoreArrayBuffer> handle(executionCtx, EtsStdCoreArrayBuffer::Create(executionCtx, EXPECTED_LEN));
     ASSERT_NE(handle.GetPtr(), nullptr);

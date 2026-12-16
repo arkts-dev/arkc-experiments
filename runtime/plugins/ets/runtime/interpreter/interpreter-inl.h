@@ -280,7 +280,7 @@ public:
         }
 
         ASSERT(awaitee->IsRejected());
-        executionCtx->GetPandaVM()->GetUnhandledObjectManager()->RemoveRejectedPromise(awaitee, executionCtx);
+        executionCtx->GetPandaVM()->GetUnhandledObjectManager()->RemoveRejectedPromise(awaitee);
         executionCtx->GetMT()->SetException(awaitee->GetValue(executionCtx)->GetCoreType());
         this->MoveToExceptionHandler();
     }

@@ -30,7 +30,7 @@ function attachInLoop(): int {
 function main() {
     loadLibrary('ets_debug_session_attach_lib')
 
-    arktest.assertEQ(attachInLoop(), attach.DebugSessionAttachErrorCode.OK)
+    arktest.assertEQ(attachInLoop(), attach.DebugSessionAttachErrorCode.OK.valueOf())
     if (!attach.isAotEnabled()) {
         arktest.assertLT(0, attach.countEventsForMethod('attachInLoop'))
     }

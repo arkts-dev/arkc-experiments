@@ -15,58 +15,33 @@
 
 import { Coroutine } from "arkruntime";
 
-class Event {
-    constructor() {
-        this.promise = new Promise<boolean>((resolve: (val: boolean) => void) => {
-            this.resolveFn = resolve;
-        })
-    }
-
-    public wait(): boolean {
-        return this.promise.awaitSync();
-    }
-
-    public fire(val: boolean = true) {
-        this.resolveFn!(val);
-    }
-
-    private promise: Promise<boolean>;
-    private resolveFn: ((val: boolean) => void) | null = null;
-}
-
 async function asyncRWLockSharedReadTest() {
     let rwLock = new concurrency.stackless.AsyncReadWriteLock();
     let readLock = rwLock.readLock();
     const tasks_counter = 10;
 
     let sharedValue: int = 42;
-    let jobs = Array.create<Promise<void> | undefined>(tasks_counter, undefined);
+    let jobs = Array.create<Promise<Promise<void>> | undefined>(tasks_counter, undefined);
 
     // First, acquire read lock in main task
     let acquiredInMain = false;
-    let job0 = launch() {
-        // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-        (async () => {
+    let job0 = launch(async () => {
         await readLock.lock();
         acquiredInMain = true;
 
         for (let i = 0; i < tasks_counter; ++i) {
             const id = i.toInt();
-            jobs[id] = launch() {
-                // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-                (async () => {
+            jobs[id] = launch(async () => {
                 await readLock.lock();
                 let value = sharedValue;
                 Coroutine.Schedule();
                 arktest.assertEQ(value, 42);
                 readLock.unlock();
-                })().awaitSync()
-            };
+            });
         }
 
         readLock.unlock();
-        })().awaitSync()
-    };
+    });
 
     await job0;
     for (let job of jobs) {
@@ -83,13 +58,11 @@ async function asyncRWLockExclusiveWriteTest() {
     const workload = 5;
 
     let count: int = 0;
-    let jobs = Array.create<Promise<void> | undefined>(tasks_counter, undefined);
+    let jobs = Array.create<Promise<Promise<void>> | undefined>(tasks_counter, undefined);
 
     for (let i = 0; i < tasks_counter; ++i) {
         const id = i.toInt();
-        jobs[id] = launch() {
-            // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-            (async () => {
+        jobs[id] = launch(async () => {
             for (let j = 0; j < workload; ++j) {
                 await writeLock.lock();
                 let temp = count;
@@ -98,8 +71,7 @@ async function asyncRWLockExclusiveWriteTest() {
                 arktest.assertEQ(temp + 1, count);
                 writeLock.unlock();
             }
-            })().awaitSync()
-        };
+        });
     }
     for (let job of jobs) {
         await job!;
@@ -117,35 +89,28 @@ async function asyncRWLockReadWriteMutualExclusionTest() {
     let writeLockAttempted = false;
     let readLockHeld = false;
 
-    let waiter1 = new Event();
-    let waiter = new Event();
+    const writerStarted = new PromiseWithResolvers<void>();
 
-    let job0 = launch() {
-        // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-        (async () => {
+    let job0 = launch(async () => {
         await readLock.lock();
         readLockHeld = true;
 
-        let job1 = launch() {
-            // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-            (async () => {
+        let job1 = launch(async () => {
             writeLockAttempted = true;
-            waiter1.fire();
+            writerStarted.resolve(undefined);
             await writeLock.lock();
             writeAcquired = true;
             Coroutine.Schedule();
             writeLock.unlock();
-            })().awaitSync()
-        };
-        waiter1.wait();
+        });
+        await writerStarted.promise;
         arktest.assertTrue(writeLockAttempted);
         arktest.assertFalse(writeAcquired);
 
         readLock.unlock();
         await job1;
         arktest.assertTrue(writeAcquired);
-        })().awaitSync()
-    };
+    });
 
     await job0;
 }
@@ -180,12 +145,10 @@ async function asyncRWLockWriteWriteExclusionTest() {
     let flag = false;
     const tasks_counter = 5;
 
-    let jobs = Array.create<Promise<void> | undefined>(tasks_counter, undefined);
+    let jobs = Array.create<Promise<Promise<void>> | undefined>(tasks_counter, undefined);
     for (let i = 0; i < tasks_counter; ++i) {
         const id = i.toInt();
-        jobs[id] = launch() {
-            // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-            (async () => {
+        jobs[id] = launch(async () => {
             await writeLock.lock();
             Coroutine.Schedule();
             arktest.assertEQ(flag, false);
@@ -194,8 +157,7 @@ async function asyncRWLockWriteWriteExclusionTest() {
             arktest.assertEQ(flag, true);
             flag = false;
             writeLock.unlock();
-            })().awaitSync()
-        };
+        });
     }
 
     for (let job of jobs) {
@@ -210,12 +172,10 @@ async function asyncRWLockMultipleReadersTest() {
     const readers_count = 10;
     let activeReaders = Array.create<int>(readers_count, 0);
 
-    let jobs = Array.create<Promise<void> | undefined>(readers_count, undefined);
+    let jobs = Array.create<Promise<Promise<void>> | undefined>(readers_count, undefined);
     for (let i = 0; i < readers_count; ++i) {
         const id = i.toInt();
-        jobs[id] = launch() {
-            // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-            (async () => {
+        jobs[id] = launch(async () => {
             await readLock.lock();
             activeReaders[id] = 1;
             Coroutine.Schedule();
@@ -228,8 +188,7 @@ async function asyncRWLockMultipleReadersTest() {
 
             activeReaders[id] = 0;
             readLock.unlock();
-            })().awaitSync()
-        };
+        });
     }
 
     for (let job of jobs) {
@@ -248,13 +207,11 @@ async function asyncRWLockMixedStressTest() {
     const workload = 5;
 
     let total_jobs = reader_count + writer_count;
-    let jobs = Array.create<Promise<void> | undefined>(total_jobs, undefined);
+    let jobs = Array.create<Promise<Promise<void>> | undefined>(total_jobs, undefined);
 
     for (let i = 0; i < reader_count; ++i) {
         const id = i.toInt();
-        jobs[id] = launch() {
-            // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-            (async () => {
+        jobs[id] = launch(async () => {
             for (let j = 0; j < workload; ++j) {
                 await readLock.lock();
                 let temp = sharedCounter;
@@ -262,15 +219,12 @@ async function asyncRWLockMixedStressTest() {
                 arktest.assertTrue(temp >= 0);
                 readLock.unlock();
             }
-            })().awaitSync()
-        };
+        });
     }
 
     for (let i = 0; i < writer_count; ++i) {
         const id = (reader_count + i).toInt();
-        jobs[id] = launch() {
-            // NOTE(zhuheng_z, #11066): should be removed after launch will be correctly supported for async functions
-            (async () => {
+        jobs[id] = launch(async () => {
             for (let j = 0; j < workload; ++j) {
                 await writeLock.lock();
                 let temp = sharedCounter;
@@ -279,8 +233,7 @@ async function asyncRWLockMixedStressTest() {
                 arktest.assertEQ(sharedCounter, temp + 1);
                 writeLock.unlock();
             }
-            })().awaitSync()
-        };
+        });
     }
 
     for (let job of jobs) {

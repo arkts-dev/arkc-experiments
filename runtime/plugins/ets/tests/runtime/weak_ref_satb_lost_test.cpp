@@ -16,7 +16,6 @@
 #include <gtest/gtest.h>
 
 #include "runtime/tests/test_utils.h"
-#include "plugins/ets/runtime/ets_coroutine.h"
 #include "plugins/ets/runtime/ets_vm.h"
 #include "runtime/include/gc_task.h"
 #include "runtime/include/thread_scopes.h"
@@ -83,7 +82,7 @@ TEST_F(WeakRefLostTest, WeakRefLostTest)
 {
     auto *mthread = ManagedThread::GetCurrent();
     ScopedManagedCodeThread managedScope(mthread);
-    auto *vm = ets::EtsCoroutine::GetCurrent()->GetPandaVM();
+    auto *vm = ets::PandaEtsVM::GetCurrent();
     auto *gc = vm->GetGC();
 
     auto *execContext = ets::EtsExecutionContext::GetCurrent();

@@ -62,10 +62,10 @@ async function check_sync_id_nonmain(number_of_coros: int): Promise<int> {
     return result == 0 ? result : 1;
 }
 
-function check_default_policy(): int {
+async function check_default_policy(): Promise<int> {
     L.log('Testing the DEFAULT affinity type');
 
-    if (check_async_id().awaitSync() != 0) {
+    if (await check_async_id() != 0) {
         L.logError('async function worker ID is different from launcher function worker ID');
         return 1;
     }
@@ -76,7 +76,7 @@ async function check_nonmain_policy(): Promise<int> {
     L.log('Testing the NON_MAIN affinity type');
     CoroutineExtras.setSchedulingPolicy(CoroutineExtras.POLICY_NON_MAIN);
 
-    if (check_async_id().awaitSync() != 0) {
+    if (await check_async_id() != 0) {
         L.logError('async function worker ID is different from launcher function worker ID');
         return 1;
     }
@@ -87,9 +87,9 @@ async function check_nonmain_policy(): Promise<int> {
     return 0;
 }
 
-function testAsyncDefaultPolicy(): void {
+async function testAsyncDefaultPolicy(): Promise<void> {
     // Test 1. Check that the async function will execute on the same worker
-    if (check_default_policy() != 0) {
+    if (await check_default_policy() != 0) {
         arktest.assertTrue(false, 'test for the DEFAULT affinity type failed');
     }
 }
@@ -116,7 +116,7 @@ function testExclusiveLaunchFlag(): void {
 async function main(): Promise<int> {
     // Call L's enableLogging method to enable logs.
     let testSuite = new arktest.ArkTestsuite('coroutines.affinity');
-    testSuite.addTest('testAsyncDefaultPolicy', testAsyncDefaultPolicy);
+    testSuite.addAsyncTest('testAsyncDefaultPolicy', testAsyncDefaultPolicy);
     testSuite.addAsyncTest('testAsyncNonMainPolicy', testAsyncNonMainPolicy);
     let res = await testSuite.runAsync();
     return res;

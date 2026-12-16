@@ -73,12 +73,13 @@ void FillSaveStateSuspendInputs::UpdateCounters(SaveStateInst *saveStateSuspend)
     uint32_t primCount = 0;
     uint32_t suspendBridges = 0;
     for (size_t i = 0U; i < saveStateSuspend->GetInputsCount(); ++i) {
-        if (saveStateSuspend->GetVirtualRegister(i).IsBridge()) {
+        auto vreg = saveStateSuspend->GetVirtualRegister(i);
+        if (vreg.IsBridge()) {
             ++suspendBridges;
         }
 
-        auto *input = saveStateSuspend->GetInput(i).GetInst();
-        if (IsReference(input->GetType())) {
+        auto *input = saveStateSuspend->GetDataFlowInput(i);
+        if (IsReference(GetSuspendSlotType(input, vreg))) {
             ++refCount;
         } else {
             ++primCount;
