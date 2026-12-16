@@ -208,7 +208,7 @@ class #E {
 - `CheckerPhase`: assign types to all nodes that need to have a type. Subsequent phases are started under the assumption that all
 nodes have appropriate type
 
-- `EnumPostCheckLoweringPhase`: support access to enums
+- `ImplicitConversionLowering` applies enum value conversions and propagates assignment targets to conditional branches before boxing.
 
 ```
 enum Commands {

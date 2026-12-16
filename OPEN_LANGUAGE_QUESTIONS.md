@@ -596,7 +596,7 @@ skips the label for `E.A` even if both have the same payload.
    passes `1` in `take(Code.A)` even when the loaded enum defines
    `Code.A = 2`. An explicit
    `Code.A.valueOf()` reads `2`. Both conversions should read the loaded
-   member. [Enum conversion lowering](frontend/compiler/lowering/ets/enumPostCheckLowering.cpp)
+   member. [Enum conversion lowering](frontend/compiler/lowering/ets/implicitConversionLowering.cpp)
 2. The compiler accepts `enum Other { B = Code.A }` by copying the value
    when both enums are in one source file. Moving `Code` to an imported
    module makes the same initializer fail. Checking this expression must

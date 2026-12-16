@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_ENUM_POST_CHECK_LOWERING_H
-#define ES2PANDA_COMPILER_ENUM_POST_CHECK_LOWERING_H
+#ifndef ES2PANDA_COMPILER_IMPLICIT_CONVERSION_LOWERING_H
+#define ES2PANDA_COMPILER_IMPLICIT_CONVERSION_LOWERING_H
 
 #include "compiler/lowering/phase.h"
 
@@ -26,20 +26,19 @@ class CallExpression;
 
 namespace ark::es2panda::compiler {
 
-// A call built after this pass can materialize the enum conversions of its
-// already selected signature before its arguments enter code generation.
-void LowerEnumCallArguments(public_lib::Context *ctx, ir::CallExpression *call);
+// Index lowering creates calls after the normal argument conversion pass.
+void LowerArgumentConversions(public_lib::Context *ctx, ir::CallExpression *call);
 
-class EnumPostCheckLoweringPhase final : public PhaseForProgramsToBeEmitted {
+class ImplicitConversionLowering final : public PhaseForProgramsToBeEmitted {
 public:
-    EnumPostCheckLoweringPhase() noexcept = default;
+    ImplicitConversionLowering() noexcept = default;
     std::string_view Name() const override
     {
-        return "EnumPostCheckLoweringPhase";
+        return "ImplicitConversionLowering";
     }
     bool PerformForProgram(parser::Program *program) override;
 };
 
 }  // namespace ark::es2panda::compiler
 
-#endif  // ES2PANDA_COMPILER_ENUM_POST_CHECK_LOWERING_H
+#endif  // ES2PANDA_COMPILER_IMPLICIT_CONVERSION_LOWERING_H

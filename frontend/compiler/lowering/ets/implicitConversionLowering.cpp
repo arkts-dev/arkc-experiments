@@ -14,13 +14,14 @@
  */
 
 #include "checker/checker.h"
+#include "checker/ets/typeRelationContext.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
-#include "compiler/lowering/ets/enumPostCheckLowering.h"
+#include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/base/classProperty.h"
@@ -65,11 +66,10 @@ static ir::Expression *ExtractValue(public_lib::Context *ctx, ir::Expression *ex
     return call;
 }
 
-static ir::Expression *AdjustAssignedValue(public_lib::Context *ctx, ir::Expression *expression,
-                                           checker::Type const *target);
+static ir::Expression *AdjustAssignedValue(public_lib::Context *ctx, ir::Expression *expression, checker::Type *target);
 
 static void AdjustConditionalBranches(public_lib::Context *ctx, ir::ConditionalExpression *conditional,
-                                      checker::Type const *target)
+                                      checker::Type *target)
 {
     auto *checker = ctx->GetChecker();
     auto *consequent = conditional->Consequent();
@@ -81,15 +81,9 @@ static void AdjustConditionalBranches(public_lib::Context *ctx, ir::ConditionalE
             conditional->SetAlternate(AdjustAssignedValue(ctx, operand, target));
         }
     }
-    if (consequent != conditional->Consequent() || alternate != conditional->Alternate()) {
-        // The extracted payload can change the join of the operand types.
-        conditional->SetTsType(nullptr);
-        CheckLoweredNode(checker->Binder(), checker, conditional);
-    }
 }
 
-static ir::Expression *AdjustAssignedValue(public_lib::Context *ctx, ir::Expression *expression,
-                                           checker::Type const *target)
+static ir::Expression *AdjustAssignedValue(public_lib::Context *ctx, ir::Expression *expression, checker::Type *target)
 {
     if (expression == nullptr || target == nullptr || expression->TsType() == nullptr ||
         expression->TsType()->IsTypeError() || target->IsTypeError()) {
@@ -98,15 +92,21 @@ static ir::Expression *AdjustAssignedValue(public_lib::Context *ctx, ir::Express
     auto *checker = ctx->GetChecker();
     auto *relation = checker->Relation();
     auto *source = expression->TsType();
-    if (expression->IsConditionalExpression() &&
-        relation->GetAssignmentResult(source, target) != checker::AssignmentResult::ACCEPTED) {
-        AdjustConditionalBranches(ctx, expression->AsConditionalExpression(), target);
+    if (expression->IsConditionalExpression() && !relation->IsAssignableTo(source, target)) {
+        // Only a branch-wise assignment can convert an Int | Double expression to
+        // Double | undefined. Give the conditional its destination type so unboxing
+        // lowering widens the Int before boxing it and merging the branches.
+        auto result = checker::GetExpressionAssignmentResult(relation, expression, source, target);
+        if (result == checker::AssignmentResult::ACCEPTED) {
+            AdjustConditionalBranches(ctx, expression->AsConditionalExpression(), target);
+            expression->SetTsType(target);
+        }
         return expression;
     }
 
     auto *bound = relation->GetConversionBound(source);
     if (bound != nullptr && bound->IsEnumType() && !relation->IsSubtypeOf(bound, target) &&
-        relation->GetAssignmentResult(bound, target) == checker::AssignmentResult::ACCEPTED) {
+        relation->IsAssignableTo(bound, target)) {
         return ExtractValue(ctx, expression);
     }
     return expression;
@@ -139,7 +139,7 @@ static void AdjustArguments(public_lib::Context *ctx, ArenaVector<ir::Expression
     }
 }
 
-void LowerEnumCallArguments(public_lib::Context *ctx, ir::CallExpression *call)
+void LowerArgumentConversions(public_lib::Context *ctx, ir::CallExpression *call)
 {
     AdjustArguments(ctx, call->Arguments(), call->Signature());
 }
@@ -210,7 +210,7 @@ static void AdjustConstructArguments(public_lib::Context *ctx, ir::NewClassInsta
     AdjustArguments(ctx, args, construction->Signature());
 }
 
-static void AdjustEnumUses(public_lib::Context *ctx, ir::AstNode *node)
+static void LowerImplicitConversions(public_lib::Context *ctx, ir::AstNode *node)
 {
     switch (node->Type()) {
         case ir::AstNodeType::ARRAY_EXPRESSION:
@@ -225,7 +225,7 @@ static void AdjustEnumUses(public_lib::Context *ctx, ir::AstNode *node)
             AdjustBinaryOperands(ctx, node->AsBinaryExpression());
             break;
         case ir::AstNodeType::CALL_EXPRESSION:
-            LowerEnumCallArguments(ctx, node->AsCallExpression());
+            LowerArgumentConversions(ctx, node->AsCallExpression());
             break;
         case ir::AstNodeType::CLASS_PROPERTY: {
             auto *property = node->AsClassProperty();
@@ -312,10 +312,10 @@ static void AdjustEnumUses(public_lib::Context *ctx, ir::AstNode *node)
     }
 }
 
-bool EnumPostCheckLoweringPhase::PerformForProgram(parser::Program *program)
+bool ImplicitConversionLowering::PerformForProgram(parser::Program *program)
 {
     program->Ast()->TransformChildrenRecursivelyPostorder([ctx = Context()](ir::AstNode *const node) {
-        AdjustEnumUses(ctx, node);
+        LowerImplicitConversions(ctx, node);
         return node;
     });
     return true;

@@ -29,7 +29,7 @@ compiler/lowering/
 | Method | Description | Typical use |
 |--------|--------------|-------------|
 | **ArenaAllocator::New\<T\>(...)** | Allocate node via static allocator API (no allocator instance needed) | `ArenaAllocator::New<ir::Identifier>(...)`, `ArenaAllocator::New<ir::OpaqueTypeNode>(...)`; e.g. boxingForLocals, restArgsLowering |
-| **ctx->AllocNode\<T\>(...) / checker->AllocNode\<T\>(...)** | Allocate via Context/Checker allocator | arrayLiteralLowering, enumPostCheckLowering, fixedarrayLowering (OpaqueTypeNode, BlockExpression, etc.) |
+| **ctx->AllocNode\<T\>(...) / checker->AllocNode\<T\>(...)** | Allocate via Context/Checker allocator | arrayLiteralLowering, implicitConversionLowering, fixedarrayLowering (OpaqueTypeNode, BlockExpression, etc.) |
 | **parser->CreateFormattedExpression(str, nodes) / CreateFormattedStatement** | Template string → AST: source snippet with placeholders (e.g. `"let @@I1 = new Array<@@T2>(@@E3);"`), `@@I`/`@@T`/`@@E` for identifier/type/expression; parser parses to AST | arrayLiteralLowering, objectLiteralLowering, restArgsLowering, defaultParametersLowering, fixedarrayLowering |
 | **Gensym(allocator)** | Unique temporary identifier node (`ir::Identifier`), prefix `gensym%%_` | Use with CreateFormatted* as temp names; see util.h/util.cpp |
 

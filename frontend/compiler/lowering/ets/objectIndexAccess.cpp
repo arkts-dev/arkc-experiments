@@ -16,7 +16,7 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/signatureMatch.h"
-#include "compiler/lowering/ets/enumPostCheckLowering.h"
+#include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -80,7 +80,7 @@ static ir::CallExpression *LowerIndexAccess(public_lib::Context *ctx, ir::Member
     auto *binder = checker->Binder();
     auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, NearestScope(original->Parent()));
     CheckLoweredNode(binder, checker, call);
-    LowerEnumCallArguments(ctx, call);
+    LowerArgumentConversions(ctx, call);
     if (assignment != nullptr) {
         call->AddModifiers(ir::ModifierFlags::SETTER);
     }

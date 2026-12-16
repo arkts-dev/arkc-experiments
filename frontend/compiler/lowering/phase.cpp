@@ -34,12 +34,12 @@
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/destructuringPhase.h"
 #include "compiler/lowering/ets/enumLowering.h"
-#include "compiler/lowering/ets/enumPostCheckLowering.h"
 #include "compiler/lowering/ets/expandBrackets.h"
 #include "compiler/lowering/ets/exportAnonymousConst.h"
 #include "compiler/lowering/ets/expressionLambdaLowering.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/fixedarrayLowering.h"
+#include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/ets/initModuleLowering.h"
 #include "compiler/lowering/ets/instantiateMethodsPhase.h"
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
@@ -160,7 +160,7 @@ std::vector<Phase *> GetPhaseList()
         new AsyncMethodLowering,
         // Expand tuple positions before applying conversions to their destination slots.
         new SpreadConstructionPhase,
-        new EnumPostCheckLoweringPhase,
+        new ImplicitConversionLowering,
         new RestArgsLowering,
         new DestructuringPhase,
         new BigIntLowering,
