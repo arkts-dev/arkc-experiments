@@ -138,3 +138,25 @@ function main(): void {
     let r = testOsr('1234567', '1234567')  // long enough strings to create tree string
     arktest.assertTrue(r > 0)
 }
+
+//! CHECKER      Keep flattened strings rooted across a call sharing the null check's state
+//! RUN_PAOC     options: "--compiler-regex=string_flat_check.*splitLabel " +
+//!                       "--compiler-inlining-blacklist=std.core.String::indexOf --compiler-ignore-failures=false"
+//! METHOD       "string_flat_check.ETSGLOBAL::splitLabel"
+//! PASS_AFTER   "StringFlatCheck"
+//! INST         /CallStatic.*String::indexOf/
+//! INST         "StringFlatCheck"
+//! RUN          options: "--compiler-enable-jit=false",
+//!              entry: "string_flat_check.ETSGLOBAL::testSplitLabel"
+function splitLabel(line: string): string {
+    const body = line.trim();
+    const colon = body.indexOf(":");
+    const left = colon >= 0 ? body.substring(0, colon).trim() : body.trim();
+    const right = colon >= 0 ? body.substring(colon + 1).trim() : "";
+    return right + left;
+}
+
+function testSplitLabel(): void {
+    arktest.assertEQ(splitLabel("a : b "), "ba");
+    arktest.assertEQ(splitLabel("c "), "c");
+}

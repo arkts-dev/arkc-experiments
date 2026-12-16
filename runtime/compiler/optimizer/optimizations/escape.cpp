@@ -2285,18 +2285,25 @@ void ScalarReplacement::FixPhiInputTypes()
             continue;
         }
         auto phiSize = DataType::GetTypeSize(phi->GetType(), arch);
-        for (auto &i : phi->GetInputs()) {
-            auto input = i.GetInst();
+        for (size_t i = 0; i < phi->GetInputsCount(); ++i) {
+            auto *input = phi->GetInput(i).GetInst();
             /* constants are taken care of by constprop and existing
              * phis have to be properly casted already */
             if (LIKELY(phiSize == DataType::GetTypeSize(input->GetType(), arch) ||
                        input->IsOneOf(Opcode::Constant, Opcode::Phi))) {
                 continue;
             }
-            /* replace the wider-than-phi-type input with the cast */
-            auto cast = graph_->CreateInstCast(phi->GetType(), input->GetPc(), input, input->GetType());
-            phi->ReplaceInput(input, cast);
-            input->InsertAfter(cast);
+            // Narrow on the incoming path. A parameter is defined in the start block,
+            // which cannot contain executable instructions.
+            auto *cast = graph_->CreateInstCast(phi->GetType(), input->GetPc(), input, input->GetType());
+            auto *pred = phi->GetPhiInputBb(i);
+            auto *last = pred->GetLastInst();
+            if (last != nullptr && last->IsControlFlow()) {
+                last->InsertBefore(cast);
+            } else {
+                pred->AppendInst(cast);
+            }
+            phi->SetInput(i, cast);
         }
     }
 }

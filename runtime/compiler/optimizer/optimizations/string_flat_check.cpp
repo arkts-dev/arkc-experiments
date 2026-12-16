@@ -130,7 +130,9 @@ bool StringFlatCheck::MoveThroughDominationTree(Inst *flatCheck, IntrinsicInst *
     }
 
     auto *flatCheckInputInst = flatCheck->GetInput(0).GetInst();
-    if (foundSaveState->IsDominate(flatCheckInputInst) && !flatCheckInputInst->IsNullCheck()) {
+    // A null check can share its state with a subsequent call. Inserting a
+    // movable string between the state and that call would leave it unrooted.
+    if (foundSaveState->IsDominate(flatCheckInputInst)) {
         return false;
     }
 
@@ -138,12 +140,7 @@ bool StringFlatCheck::MoveThroughDominationTree(Inst *flatCheck, IntrinsicInst *
     flatCheck->GetBasicBlock()->EraseInst(flatCheck->GetSaveState());
     flatCheck->GetBasicBlock()->EraseInst(flatCheck);
 
-    if (foundSaveState->IsDominate(flatCheckInputInst)) {
-        ASSERT(flatCheckInputInst->IsNullCheck());
-        flatCheckInputInst->InsertAfter(flatCheck);
-    } else {
-        foundSaveState->InsertBefore(flatCheck);
-    }
+    foundSaveState->InsertBefore(flatCheck);
 
     auto *saveState = CopySaveState(GetGraph(), foundSaveState);
     InsertStringFlatCheckSaveState(flatCheck, saveState);
