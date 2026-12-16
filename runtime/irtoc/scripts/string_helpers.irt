@@ -964,10 +964,23 @@ def GenerateStringEquals(lang, dynamic, cgmode = :FastPath)
         If(str2_orig, 0).EQ.Unlikely.b {
           Goto(:NotEqual)
         }
+        # equals accepts an arbitrary object. Check its class before reading
+        # the string header or passing either operand to the string slow path.
+        class1 := load_class(str1_orig)
+        class2 := load_class(str2_orig)
+        If(load_base_class(class1), load_base_class(class2)).NE.Unlikely.b {
+          Goto(:NotEqual)
+        }
         length1 := LoadI(str1_orig).Imm(Constants::STRING_LENGTH_OFFSET).u32
         length2 := LoadI(str2_orig).Imm(Constants::STRING_LENGTH_OFFSET).u32
-        If(length1, length2).NE.Unlikely.b {
+        # Equal character counts can have different encodings, for example
+        # an ASCII slice of a UTF-16 string and a compressed literal.
+        diff_flags := Xor(length1, length2).u32
+        If(ShrI(diff_flags).Imm(Constants::STRING_LENGTH_SHIFT).u32, 0).NE.Unlikely.b {
           Goto(:NotEqual)
+        }
+        If(AndI(diff_flags).Imm(1).u32, 0).NE.Unlikely.b {
+          Goto(:SlowPathEntrypoint)
         }
         length := Cast(length1.u32).u64
       end
@@ -986,15 +999,8 @@ def GenerateStringEquals(lang, dynamic, cgmode = :FastPath)
           # StringEquals requires FlatCheck, so str_orig1 ('this') argument must not be 'TreeString'
           # if cgmode is :FastPath.
           check_not_tree_string_type(str1_orig) if defines.DEBUG
-          # Still have to check if it is 'SlicedString'.
-          class1 := load_class(str1_orig)
           If(LoadI(class1).Imm(Constants::STRING_TYPE_OFFSET).u64, Constants::STRING_TYPE_SLICE).EQ {
             Goto(:SlowPathEntrypoint)
-          }
-          # str2_orig can be any object, so if it's not String, then return 'false'
-          class2 := load_class(str2_orig)
-          If(load_base_class(class1), load_base_class(class2)).NE.Unlikely.b {
-            Goto(:NotEqual)
           }
           # now check string kind of str2_orig
           type2 := LoadI(class2).Imm(Constants::STRING_TYPE_OFFSET).u64
