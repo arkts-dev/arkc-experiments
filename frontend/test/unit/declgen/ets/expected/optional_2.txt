@@ -1,7 +1,4 @@
 'use static'
-// arkts method bridge layout: 2
-// arkts method bridge owner: 6f7074696f6e616c5f322e43
-// arkts method bridge owner: 6f7074696f6e616c5f322e455453474c4f42414c
 
 
 export class C {

@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-interface Entry<T> { read(value: T): Object }
-class /* @@ implementation */Reader implements Entry<string> {
-    read(value: string): string { return "first"; }
-    read(value: Object): Object { return "second"; }
+class Token {}
+interface Entry<T extends Object> { read(value: T): int }
+class Reader implements Entry<Token> {
+    read(value: Object): int { return 11; }
 }
 
-/* @@@ implementation Error Semantic error ESE293852: Ambiguous implementation of member 'read' in 'Reader'. */
+/* @@? 18:38 Error Semantic error ESE0190: Reader is not abstract and does not override abstract method read(value: Token): Int in Entry */

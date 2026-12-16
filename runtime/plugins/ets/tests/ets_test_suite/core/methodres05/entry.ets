@@ -77,7 +77,7 @@ namespace test3 {
     }
 
     export function run(): void {
-        arktest.assertEQ((new C1() as I1).m({} as A3), "C1");
+        arktest.assertEQ((new C1() as I1).m({} as A3), "I1");
         arktest.assertEQ((new C1() as I2).m({} as A1), "C1");
         arktest.assertEQ((new C1() as I3).m({} as A2), "I3");
     }
@@ -181,10 +181,10 @@ namespace test5 {
 
     export function run(): void {
         const a1 = new A1();
-        arktest.assertEQ((new C5() as I1).m(a1), "C5");
-        arktest.assertEQ((new C6() as I1).m(a1), "C6");
-        arktest.assertEQ((new C7() as I1).m(a1), "C7");
-        arktest.assertEQ((new C8() as I1).m(a1), "C8");
+        arktest.assertEQ((new C5() as I1).m(a1), "I1");
+        arktest.assertEQ((new C6() as I1).m(a1), "B2");
+        arktest.assertEQ((new C7() as I1).m(a1), "I1");
+        arktest.assertEQ((new C8() as I1).m(a1), "B2");
     }
 }
 
@@ -195,7 +195,7 @@ export namespace test6 {
     export function run(): void {
         const a1 = new dep.test6.A1();
 
-        arktest.assertEQ((new dep.test6.C4() as dep.test6.I1).m(a1), "C1");
+        arktest.assertEQ((new dep.test6.C4() as dep.test6.I1).m(a1), "I1");
         arktest.assertEQ((new dep.test6.C5() as dep.test6.I1).m(a1), "C2");
 
         const c6 = new C6();
@@ -204,11 +204,11 @@ export namespace test6 {
 
         arktest.assertEQ((new dep.test6.C7() as dep.test6.I2).m(a1), "I2");
 
-        arktest.assertEQ((new dep.test6.C9() as dep.test6.I1).m(a1), "C1");
+        arktest.assertEQ((new dep.test6.C9() as dep.test6.I1).m(a1), "I1");
 
         const c10 = new C10();
         arktest.expectThrow(() => { (c10 as dep.test6.C3).m(a1); }, (e) => e instanceof LinkerAbstractMethodError);
-        arktest.expectThrow(() => { (c10 as dep.test6.I1).m(a1); }, (e) => e instanceof LinkerAbstractMethodError);
+        arktest.assertEQ((c10 as dep.test6.I1).m(a1), "I1");
     }
 }
 

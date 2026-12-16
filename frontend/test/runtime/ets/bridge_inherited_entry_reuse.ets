@@ -21,28 +21,27 @@ class DerivedInput extends B {}
 interface Input<T> { read(value: T): int; }
 interface Other<T> { read(value: T): int { return 22; } }
 class Parent<T extends A> implements Input<T> { read(value: T): int { return 11; } }
-class Combined extends Parent<A> implements Other<OtherInput> {}
-class Refined extends Parent<A> implements Other<OtherInput> {
+class Combined extends Parent<A> implements Other<A> {}
+class Refined extends Parent<A> implements Other<A> {
     read(value: A): int { return 33; }
 }
-class Applied extends Parent<B> implements Other<DerivedInput> {}
-function throughApplied(value: Other<DerivedInput>): int { return value.read(new DerivedInput()); }
-function throughOther(value: Other<OtherInput>): int { return value.read(new OtherInput()); }
+class Applied extends Parent<B> implements Other<B> {}
+function throughApplied(value: Other<B>): int { return value.read(new DerivedInput()); }
+function throughOther(value: Other<A>): int { return value.read(new OtherInput()); }
 
 interface ValueInput<T> { read(value: T): T; }
 interface ValueOther<T, R> { read(value: T): R { throw new Error("unused default"); } }
 class ValueParent<T extends A> implements ValueInput<T> { read(value: T): T { return value; } }
-class ValueRefined extends ValueParent<A> implements ValueOther<OtherInput, B> {
+class ValueRefined extends ValueParent<A> implements ValueOther<A, B> {
     read(value: A): B { return new B(); }
 }
 class ValueMoreRefined extends ValueRefined {
     read(value: A): C { return new C(); }
 }
-function throughValueOther(value: ValueOther<OtherInput, B>): B { return value.read(new OtherInput()); }
+function throughValueOther(value: ValueOther<A, B>): B { return value.read(new OtherInput()); }
 
 function main() {
-    // Parent already has the erased entry. Reuse it rather than emitting a
-    // second adapter that conflicts with the unrelated interface's default.
+    // The inherited bridge invokes the exact applied implementation virtually.
     arktest.assertEQ(throughOther(new Combined()), 11);
     arktest.assertEQ(throughOther(new Refined()), 33);
     // The applied parameter is B, rather than Parent's bound A.

@@ -35,16 +35,16 @@ class A {
         let arr = this.arr;
         // check methods from ReadonlyArray
         arktest.assertFalse(arr.keys().next().done);
-        assertArrayEQ(arr.filter((v, i, a) => i == 0), [0]);
+        assertArrayEQ(arr.filter((v, i) => i == 0), [0]);
         arktest.assertEQ(arr.at(1), 1);
         assertArrayEQ(arr.concat([11],[12,13]), [0,1,2,3,4,5,6,7,8,9,11,12,13])
-        arktest.assertEQ(arr.find((v,i,a)=>i==2), 2);
-        arktest.assertEQ(arr.findIndex((v,i,a)=>v==3), 3);
+        arktest.assertEQ(arr.find((v, i) => i == 2), 2);
+        arktest.assertEQ(arr.findIndex((v) => v == 3), 3);
         arktest.assertTrue(arr.includes(4));
         arktest.assertEQ(arr.indexOf(5), 5);
         arktest.assertFalse(arr.values().next().done);
         arktest.assertFalse(arr.entries().next().done);
-        assertArrayEQ(arr.map<int>((v,i,ar)=>v), arr);
+        assertArrayEQ(arr.map<int>((v) => v), arr);
 
         // check methods from Object
         arktest.assertEQ(arr.toString(), "0,1,2,3,4,5,6,7,8,9")

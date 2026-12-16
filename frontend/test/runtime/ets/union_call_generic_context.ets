@@ -21,7 +21,17 @@ function named(value: A | B): int {
     const cb: (x: string) => string = x => x + "!";
     return value.f("a", cb);
 }
+// T is a valid argument for U. The declarations need not override one another.
+class Text { f<T extends string>(value: T, cb: (x: T) => string): int { return cb(value).length; } }
+class Wide { f<U extends Object>(value: U, cb: (x: U) => Object): int { return cb(value).toString().length + 10; } }
+function narrowFirst(value: Text | Wide): int { return value.f("a", x => x + "!"); }
+function wideFirst(value: Wide | Text): int { return value.f("a", x => x + "!"); }
+
 function main(): void {
+    arktest.assertEQ(narrowFirst(new Text()), 2);
+    arktest.assertEQ(narrowFirst(new Wide()), 12);
+    arktest.assertEQ(wideFirst(new Text()), 2);
+    arktest.assertEQ(wideFirst(new Wide()), 12);
     arktest.assertEQ(inline(new A()), 2); arktest.assertEQ(inline(new B()), 12);
     arktest.assertEQ(reversed(new A()), 2); arktest.assertEQ(reversed(new B()), 12);
     arktest.assertEQ(named(new A()), 2); arktest.assertEQ(named(new B()), 12);

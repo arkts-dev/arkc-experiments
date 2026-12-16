@@ -829,7 +829,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
         return this.values()
     }
 
-    // === methods with incompatible implementation ===
     /**
      * Returns the elements of an array that meet the condition specified in a callback function.
      *
@@ -837,7 +836,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *     predicate function one time for each element in the array.
      * @returns { Array<T> } A new array with the elements that pass the test.
      */
-    public override filter(predicate: (value: T, index: int, array: Array<T>) => boolean): Array<T> {
+    public filter(predicate: (value: T, index: int, array: Array<T>) => boolean): Array<T> {
         const res = new Array<T>()
         const len = this.actualLength
         for (let i: int = 0; i < len && i < this.actualLength; i++) {
@@ -847,6 +846,10 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             }
         }
         return res
+    }
+
+    public override filter(predicate: (value: T, index: int) => boolean): Array<T> {
+        return this.filter((value, index, _) => predicate(value, index));
     }
 
     /**
@@ -1071,7 +1074,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @returns { T | undefined } The value of the first element that satisfies the provided testing function;
      *     otherwise, undefined.
      */
-    public override find(predicate: (value: T, index: int, array: Array<T>) => boolean): T | undefined {
+    public find(predicate: (value: T, index: int, array: Array<T>) => boolean): T | undefined {
         const len = this.actualLength
         for (let i = 0; i < len && i < this.actualLength; i++) {
             const val = this.$_get_unsafe(i);
@@ -1082,6 +1085,10 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
         return undefined;
     }
 
+    public override find(predicate: (value: T, index: int) => boolean): T | undefined {
+        return this.find((value, index, _) => predicate(value, index));
+    }
+
     /**
      * Returns the index of the first element in the array where predicate is true, and -1 otherwise.
      *
@@ -1089,7 +1096,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { function } predicate A function to execute on each value in the array.
      * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
      */
-    public override findIndex(predicate: (value: T, index: int, array: Array<T>) => boolean): int {
+    public findIndex(predicate: (value: T, index: int, array: Array<T>) => boolean): int {
         const len = this.actualLength
         for (let i = 0; i < len && i < this.actualLength; i++) {
             if (predicate(this.$_get_unsafe(i), i, this)) {
@@ -1097,6 +1104,10 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             }
         }
         return -1;
+    }
+
+    public override findIndex(predicate: (value: T, index: int) => boolean): int {
+        return this.findIndex((value, index, _) => predicate(value, index));
     }
 
     /**
@@ -1107,7 +1118,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { function } predicate A function to execute on each value in the array.
      * @returns { T | undefined } The value of the element if found; otherwise, undefined.
      */
-    public override findLast(predicate: (elem: T, index: int, array: Array<T>) => boolean): T | undefined {
+    public findLast(predicate: (elem: T, index: int, array: Array<T>) => boolean): T | undefined {
         for (let i = this.actualLength - 1; i >= 0 && i < this.actualLength; i--) {
             const val = this.$_get_unsafe(i);
             if (predicate(val, i, this)) {
@@ -1115,6 +1126,10 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             }
         }
         return undefined;
+    }
+
+    public override findLast(predicate: (elem: T, index: int) => boolean): T | undefined {
+        return this.findLast((elem, index, _) => predicate(elem, index));
     }
 
     /**
@@ -1126,7 +1141,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *     coercible to the Boolean value false, or until the end of the array.
      * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
      */
-    public override every(predicate: (value: T, index: int, array: Array<T>) => boolean): boolean {
+    public every(predicate: (value: T, index: int, array: Array<T>) => boolean): boolean {
         let curArrLength = this.actualLength
         for (let i = 0; i < curArrLength && i < this.actualLength; i++) {
             if (!predicate(this.$_get_unsafe(i), i, this)) {
@@ -1134,6 +1149,10 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             }
         }
         return true;
+    }
+
+    public override every(predicate: (value: T, index: int) => boolean): boolean {
+        return this.every((value, index, _) => predicate(value, index));
     }
 
     /**
@@ -1145,7 +1164,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *     coercible to the Boolean value true, or until the end of the array.
      * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
      */
-    public override some(predicate: (value: T, index: int, array: Array<T>) => boolean): boolean {
+    public some(predicate: (value: T, index: int, array: Array<T>) => boolean): boolean {
         const len = this.actualLength
         for (let i = 0; i < len && i < this.actualLength; i++) {
             if (predicate(this.$_get_unsafe(i), i, this)) {
@@ -1153,6 +1172,10 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             }
         }
         return false
+    }
+
+    public override some(predicate: (value: T, index: int) => boolean): boolean {
+        return this.some((value, index, _) => predicate(value, index));
     }
 
     /**
@@ -1163,13 +1186,17 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { function } predicate A function to execute on each value in the array.
      * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
      */
-    public override findLastIndex(predicate: (element: T, index: int, array: Array<T>) => boolean): int {
+    public findLastIndex(predicate: (element: T, index: int, array: Array<T>) => boolean): int {
         for (let i = this.actualLength - 1; i >= 0 && i < this.actualLength; i--) {
             if (predicate(this.$_get_unsafe(i), i, this)) {
                 return i
             }
         }
         return -1
+    }
+
+    public override findLastIndex(predicate: (element: T, index: int) => boolean): int {
+        return this.findLastIndex((element, index, _) => predicate(element, index));
     }
 
     /**
@@ -1181,7 +1208,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *     callbackfn function one time for each element in the array.
      * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
      */
-    public override reduce(callbackfn: (previousValue: T, currentValue: T, index: int, array: Array<T>) => T): T {
+    public reduce(callbackfn: (previousValue: T, currentValue: T, index: int, array: Array<T>) => T): T {
         if (this.actualLength == 0) {
             throw new TypeError("Reduce of empty array with no initial value")
         }
@@ -1193,6 +1220,10 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
         return acc
     }
 
+    public override reduce(callbackfn: (previousValue: T, currentValue: T, index: int) => T): T {
+        return this.reduce((previousValue, currentValue, index, _) => callbackfn(previousValue, currentValue, index));
+    }
+
     /**
      * Calls the specified callback function for all the elements in an array. The return value of the callback function
      * is the accumulated result, and is provided as an argument in the next call to the callback function.
@@ -1202,13 +1233,17 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *     callbackfn function one time for each element in the array.
      * @param { U } initialValue The initial value of the accumulator.
      */
-    public override reduce<U = T>(callbackfn: (previousValue: U, currentValue: T, index: int, array: Array<T>) => U, initialValue: U): U {
+    public reduce<U = T>(callbackfn: (previousValue: U, currentValue: T, index: int, array: Array<T>) => U, initialValue: U): U {
         let acc = initialValue
         const len = this.actualLength
         for (let i = 0; i < len && i < this.actualLength; i++) {
             acc = callbackfn(acc, this.$_get_unsafe(i), i, this)
         }
         return acc
+    }
+
+    public override reduce<U = T>(callbackfn: (previousValue: U, currentValue: T, index: int) => U, initialValue: U): U {
+        return this.reduce<U>((previousValue, currentValue, index, _) => callbackfn(previousValue, currentValue, index), initialValue);
     }
 
     /**
@@ -1220,7 +1255,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *     callbackfn function one time for each element in the array.
      * @param { U } initialValue The initial value of the accumulator.
      */
-    public override reduceRight<U>(callbackfn: (previousValue: U, currentValue: T, index: int, array: Array<T>) => U, initialValue: U): U {
+    public reduceRight<U>(callbackfn: (previousValue: U, currentValue: T, index: int, array: Array<T>) => U, initialValue: U): U {
         let acc = initialValue
         for (let i = this.actualLength - 1; i >= 0; i--) {
             if (i < this.actualLength) {
@@ -1230,6 +1265,10 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
         return acc
     }
 
+    public override reduceRight<U>(callbackfn: (previousValue: U, currentValue: T, index: int) => U, initialValue: U): U {
+        return this.reduceRight<U>((previousValue, currentValue, index, _) => callbackfn(previousValue, currentValue, index), initialValue);
+    }
+
     /**
      * Performs the specified action for each element in an array.
      *
@@ -1237,7 +1276,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
      *     function one time for each element in the array.
      */
-    public override forEach(callbackfn: (value: T, index: int, array: Array<T>) => void): void {
+    public forEach(callbackfn: (value: T, index: int, array: Array<T>) => void): void {
         const len0 = this.actualLength;
         for (let i = 0; i < len0 && i < this.actualLength; i++) {
             if (i >= this.actualLength) {
@@ -1245,6 +1284,10 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             }
             callbackfn(this.$_get_unsafe(i), i, this)
         }
+    }
+
+    public override forEach(callbackfn: (value: T, index: int) => void): void {
+        this.forEach((value, index, _) => callbackfn(value, index));
     }
 
     /**
@@ -1665,13 +1708,17 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *     executes, the returned value is added to the new array.
      * @returns { Array<U> } A new array with each element being the result of the callback function.
      */
-    public override map<U>(callbackfn: (value: T, index: int, array: Array<T>) => U): Array<U> {
+    public map<U>(callbackfn: (value: T, index: int, array: Array<T>) => U): Array<U> {
         const len = this.actualLength;
         let res : FixedArray<Any> = new FixedArray<Any>(len);
         for (let i = 0; i < len && i < this.actualLength; i++) {
             res[i] = callbackfn(this.$_get_unsafe(i), i, this);
         }
         return new Array<U>(FROM_BUFFER, res);
+    }
+
+    public override map<U>(callbackfn: (value: T, index: int) => U): Array<U> {
+        return this.map<U>((value, index, _) => callbackfn(value, index));
     }
 
     /**
@@ -1683,7 +1730,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *     callbackfn function one time for each element in the array.
      * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
      */
-    public override reduceRight(callbackfn: (previousValue: T, currentValue: T, index: int, array: Array<T>) => T): T {
+    public reduceRight(callbackfn: (previousValue: T, currentValue: T, index: int, array: Array<T>) => T): T {
         if (this.actualLength == 0) {
             throw new TypeError("Reduce of empty array with no initial value")
         }
@@ -1694,6 +1741,10 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             }
         }
         return acc
+    }
+
+    public override reduceRight(callbackfn: (previousValue: T, currentValue: T, index: int) => T): T {
+        return this.reduceRight((previousValue, currentValue, index, _) => callbackfn(previousValue, currentValue, index));
     }
 
 }

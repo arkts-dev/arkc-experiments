@@ -107,7 +107,7 @@ public:
         size_t releasers_ {};
     };
 
-    void DumpImports(std::string &res);
+    std::string Header() const;
 
     // Postdump
     auto BuildPostDumpIndirectDepsPhaseLockGuard()

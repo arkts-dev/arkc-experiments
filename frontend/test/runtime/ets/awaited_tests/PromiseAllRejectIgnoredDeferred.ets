@@ -13,19 +13,19 @@
  * limitations under the License.
  */
 class Fulfill implements PromiseLike<string> {
-    then<U, E>(onFulfill?: (value: string) => U | PromiseLike<U>, _?:
+    then<U, E>(onFulfill: (value: string) => U | PromiseLike<U>, _?:
             (error: Error) => E | PromiseLike<E>): PromiseLike<Awaited<U | E>> {
         return Promise.resolve().then<U>((): U | PromiseLike<U> => {
-            return onFulfill!('abc');
+            return onFulfill('abc');
         });
     }
 }
 
 class Reject implements PromiseLike<string> {
-    then<U, E>(onFulfilled?: (value: string) => U | PromiseLike<U>, onRejected?:
+    then<U, E>(onFulfilled: (value: string) => U | PromiseLike<U>, onRejected?:
             (error: Error) => E | PromiseLike<E>): PromiseLike<Awaited<U| E>> {
         return Promise.resolve().then<E>((): E | PromiseLike<E> => {
-            onFulfilled!('def');
+            onFulfilled('def');
             return onRejected!(new Error('xyz'));
         });
     }

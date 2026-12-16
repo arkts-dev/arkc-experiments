@@ -30,8 +30,8 @@ export interface NeedsOverride extends LeftEntry, RightEntry {}
 class ExplicitReader implements NeedsOverride { value(): int { return 5; } }
 
 function main() {
-    arktest.assertEQ(read(new Reader()), 2);
+    arktest.assertEQ(read(new Reader()), 1);
     const literal: Overloaded = {};
-    arktest.assertEQ(read(literal), 2);
+    arktest.assertEQ(read(literal), 1);
     arktest.assertEQ(new ExplicitReader().value(), 5);
 }

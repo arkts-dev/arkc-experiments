@@ -31,3 +31,7 @@ function main() {
     arktest.assertEQ(throughBase(x), 2);
     arktest.assertEQ(throughEntry(x), 2);
 }
+
+/* @@? 21:42 Error Semantic error ESE0136: Method read(v: Object): Int in Parent not overriding any method */
+/* @@? 23:54 Error Semantic error ESE0190: Child is not abstract and does not override abstract method read(v: Special): Int in Entry */
+/* @@? 24:18 Error Semantic error ESE0136: Method read(v: Kind): Int in Child not overriding any method */

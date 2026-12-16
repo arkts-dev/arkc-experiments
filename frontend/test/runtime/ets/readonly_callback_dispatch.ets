@@ -13,24 +13,24 @@
  * limitations under the License.
  */
 
-interface Mark {}
-class Token implements Mark {}
-interface Entry<T extends Object> { read(value: T): int }
-
-class Parent {
-    read(value: Token): string { return "wrong"; }
-    read(value: Mark): int { return 37; }
+class Logged extends Array<int> {
+    visits: int = 0;
+    override forEach(callback: (value: int, index: int, array: Array<int>) => void): void {
+        this.visits++;
+        super.forEach(callback);
+    }
 }
-class Child extends Parent implements Entry<Token> {}
 
-class WideParent {
-    read(value: Object): string { return "wrong"; }
-    read(value: Mark): int { return 41; }
+function checkValue(value: int): void { arktest.assertEQ(value, 3); }
+function visit(values: ReadonlyArray<int>): void {
+    values.forEach(checkValue);
+    values.forEach((value, index) => arktest.assertEQ(value, values[index]));
 }
-class WideChild extends WideParent implements Entry<Token> {}
 
-function read(value: Entry<Token>): int { return value.read(new Token()); }
 function main() {
-    arktest.assertEQ(read(new Child()), 37);
-    arktest.assertEQ(read(new WideChild()), 41);
+    const values = new Logged();
+    values.push(2);
+    values.forEach((value, index, array) => { array[index] = value + 1; });
+    visit(values);
+    arktest.assertEQ(values.visits, 3);
 }

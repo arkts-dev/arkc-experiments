@@ -1224,23 +1224,11 @@ static void GetInterfacesOfClass(Checker *checker, ObjectType *type, ArenaVector
     }
 }
 
-static bool AreOverrideCompatible(Checker *checker, Signature const *const s1, Signature const *const s2)
-{
-    // Two functions, methods or constructors M and N have the same signature if
-    // their names and type parameters (if any) are the same, and their formal parameter
-    // types are also the same (after the formal parameter types of N are adapted to the type parameters of M).
-    // Signatures s1 and s2 are override-equivalent only if s1 and s2 are the same.
-    if (s1->Function()->Id()->Name() != s2->Function()->Id()->Name()) {
-        return false;
-    }
-    return checker::SignatureCanOverride(checker->Relation(), s1, s2);
-}
-
 static void CheckIfOverrideIsValidInInterface(Checker *checker, ObjectType *classType, Signature const *sig,
                                               Signature const *sigFunc)
 {
     bool throwError = false;
-    if (AreOverrideCompatible(checker, sigFunc, sig) &&
+    if (MethodCanOverride(checker, sigFunc, sig) &&
         sigFunc->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) ==
             sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         // optional property has no ABSTRACT flag, and abstract method may not has GETTER_OR_SETTER flag
@@ -1256,13 +1244,8 @@ static void CheckIfOverrideIsValidInInterface(Checker *checker, ObjectType *clas
         throwError = true;
     } else if (sigFunc->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) ==
                sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        // LEGACY: inherited-interface admission compares erased applied source
-        // contracts, not keys in one emitted record. Keep the applied views
-        // explicit until interface dispatch validation replaces this approximation.
-        if ((checker::SignatureParametersIdentical(checker->Relation(), sig, sigFunc) &&
-             (sig->GetSignatureInfo()->restVar == nullptr) == (sigFunc->GetSignatureInfo()->restVar == nullptr)) ||
-            checker::RuntimeSignatureIsIdenticalTo(checker::RuntimeSignature(sigFunc, sigFunc),
-                                                   checker::RuntimeSignature(sig, sig))) {
+        if (checker::SignatureParametersIdentical(checker->Relation(), sig, sigFunc) ||
+            checker::RuntimeSignatureIsIdenticalTo(sigFunc, sig)) {
             throwError = true;
         }
     }
@@ -1410,15 +1393,7 @@ static void ValidateAbstractSignature(Checker *checker, std::vector<MethodType *
                 !checker::IsDerivedFromDeclaration(completed->Owner(), (*abstractSignature)->Owner()->GetDeclNode())) {
                 continue;
             }
-            // Adapting method binders below replaces the implementation's
-            // parameters with the required binders. That substitution erases
-            // evidence of a narrower implementation bound: read<U extends
-            // String>(U) would appear to implement read<T>(T), although an
-            // interface caller can supply Int. Check the universal input
-            // contract before replacing the signature binders, including
-            // inherited methods.
-            if (!checker::CheckOverrideTypeParameters(checker, Span<Type const *const>(completed->TypeParams()),
-                                                      Span<Type const *const>((*abstractSignature)->TypeParams()))) {
+            if (!SameTypeParameterBounds(checker, completed, *abstractSignature)) {
                 continue;
             }
             Signature const *substImplemented = checker->AdjustForTypeParameters(*abstractSignature, completed);
@@ -1427,7 +1402,8 @@ static void ValidateAbstractSignature(Checker *checker, std::vector<MethodType *
                 continue;
             }
 
-            if (!AreOverrideCompatible(checker, *abstractSignature, substImplemented) ||
+            if ((*abstractSignature)->Function()->Id()->Name() != substImplemented->Function()->Id()->Name() ||
+                !SignatureParametersIdentical(checker->Relation(), *abstractSignature, substImplemented) ||
                 !checker->IsReturnTypeSubstitutable(substImplemented, *abstractSignature)) {
                 continue;
             }

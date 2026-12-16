@@ -19,8 +19,6 @@ interface Specialized extends Input<int> {
 }
 class Reader implements Specialized { read(value: Object): int { return 22; } }
 class PrimitiveReader implements Specialized { read(value: int): int { return 33; } }
-class Parent<T> { read(value: T): int { return 77; } }
-class InheritedReader extends Parent<Object> implements Specialized {}
 function generic(value: Input<int>): int { return value.read(1); }
 function specialized(value: Specialized): int { return value.read(1); }
 
@@ -35,7 +33,7 @@ interface IntProperty extends Property<int> {
 }
 class Store implements IntProperty {
     get item(): int { return 44; }
-    set item(value: Object) { observed = value as int; }
+    set item(value: int) { observed = value; }
 }
 function property(value: Property<int>): void {
     arktest.assertEQ(value.item, 44);
@@ -48,10 +46,8 @@ function intProperty(value: IntProperty): void {
     arktest.assertEQ(observed, 66);
 }
 function main() {
-    arktest.assertEQ(generic(new InheritedReader()), 77);
-    arktest.assertEQ(specialized(new InheritedReader()), 77);
-    arktest.assertEQ(generic(new Reader()), 22);
-    arktest.assertEQ(specialized(new Reader()), 22);
+    arktest.assertEQ(generic(new Reader()), 11);
+    arktest.assertEQ(specialized(new Reader()), 11);
     arktest.assertEQ(generic(new PrimitiveReader()), 33);
     arktest.assertEQ(specialized(new PrimitiveReader()), 33);
     property(new Store());

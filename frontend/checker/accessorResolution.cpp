@@ -135,7 +135,7 @@ static bool SetterOverrides(Checker *checker, Signature const *candidate, Signat
     return owner != nullptr && baseOwner != nullptr && owner->GetDeclNode() != nullptr &&
            baseOwner->GetDeclNode() != nullptr && owner->GetDeclNode() != baseOwner->GetDeclNode() &&
            IsDerivedFromDeclaration(owner, baseOwner->GetDeclNode()) &&
-           SignatureParametersCanOverride(checker->Relation(), base, candidate);
+           SignatureParametersIdentical(checker->Relation(), base, candidate);
 }
 
 Signature const *ResolveOrdinarySetter(Checker *checker, MethodType const *method, StoreOperand value,

@@ -15,9 +15,9 @@
 
 class Token {}
 interface Entry<T extends Object> { read(value: T): int }
-class /* @@ implementation */Reader implements Entry<Token> {
+class Reader implements Entry<Token> {
     read(value: Token): int { return 1; }
     read(value: Object): int { return 2; }
 }
 
-/* @@@ implementation Error Semantic error ESE293852: Ambiguous implementation of member 'read' in 'Reader'. */
+/* @@? 20:9 Error Semantic error ESE293850: Method 'read' in 'Reader' conflicts with an inherited method at runtime. */

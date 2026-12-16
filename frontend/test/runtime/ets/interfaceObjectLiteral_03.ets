@@ -40,7 +40,7 @@ function main() {
   let c: I = {
     c1: { a: 'aa' },
     c2: { a: 'aaa', b: 'bb' },
-    foo (f: A): string {
+    foo (f: B): string {
       return f.a;
     },
   };

@@ -76,7 +76,7 @@ class EmptyPainter implements ImagePainter {
     type?: ImagePainterType
     constructor() {}
     paintTiled(canvas: Canvas, tileRect: Rect, dstRect: Rect, paint: Paint, sampling?: SamplingMode): void {}
-    paint(canvas: Canvas, rect: Rect, paint?: Paint, sampling?: SamplingMode, fill?: boolean): void {}
+    paint(canvas: Canvas, rect: Rect, paint: Paint, sampling?: SamplingMode, fill?: boolean): void {}
     close(): void {}
 }
 
@@ -572,7 +572,7 @@ class VectorPainter implements ImagePainter {
         recorder.close()
     }
 
-    paint(canvas: Canvas, rect: Rect, paint?: Paint, sampling?: SamplingMode, fill?: boolean): void {
+    paint(canvas: Canvas, rect: Rect, paint: Paint, sampling?: SamplingMode, fill?: boolean): void {
         const root = this.dom.root
         if (fill === true) {
             root.setPreserveAspectRatio(

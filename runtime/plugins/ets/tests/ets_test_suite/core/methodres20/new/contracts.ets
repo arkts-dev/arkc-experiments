@@ -25,3 +25,12 @@ export namespace test3 {
         m(x: A1): string { return "I2a" }
     }
 }
+
+export namespace test2 {
+    export class A1 { }
+
+    export interface I1 {
+        m(x: A1): string
+        m(x: Object): string { return "I1o" }
+    }
+}

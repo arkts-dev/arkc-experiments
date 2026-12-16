@@ -16,7 +16,6 @@
 #include "checker/signatureRelations.h"
 #include "checker/typeErasure.h"
 #include "checker/types/signature.h"
-#include "checker/types/typeRelation.h"
 #include "ir/base/scriptFunction.h"
 
 #include <cstddef>
@@ -81,52 +80,22 @@ bool RuntimeSignatureParametersIdentical(RuntimeSignature const &first, RuntimeS
     // Equal keys do not establish a source relation or prove an invalid type.
     RuntimeTypeQuery query(first.header->Domain());
     for (size_t index = 0; index < RuntimeParameterCount(first.header); ++index) {
-        if (RuntimeParameter(query, first, index).name != RuntimeParameter(query, second, index).name) {
+        if (!RuntimeParameter(query, first, index).SameDescriptor(RuntimeParameter(query, second, index))) {
             return false;
         }
     }
     return true;
 }
 
-bool RuntimeSignatureIsIdenticalTo(RuntimeSignature const &first, RuntimeSignature const &second)
+bool RuntimeSignatureIsIdenticalTo(Signature const *first, Signature const *second)
 {
-    if (!RuntimeSignatureParametersIdentical(first, second)) {
+    RuntimeSignature left(first);
+    RuntimeSignature right(second);
+    if (!RuntimeSignatureParametersIdentical(left, right)) {
         return false;
     }
-    RuntimeTypeQuery query(first.header->Domain());
-    return RuntimeResult(query, first).name == RuntimeResult(query, second).name;
-}
-
-bool RuntimeSignatureOverrides(Signature const *base, Signature const *derived)
-{
-    return RuntimeSignatureOverrides(RuntimeSignature(base), RuntimeSignature(derived));
-}
-
-bool RuntimeSignatureOverrides(RuntimeSignature const &base, RuntimeSignature const &derived)
-{
-    auto const &types = base.header->Domain();
-    derived.header->CheckDomain(types);
-    if (!HaveSameRuntimeParameterCount(base, derived)) {
-        return false;
-    }
-    // Read the checked header; its declaration determines the calling convention.
-    // Do not substitute an applied source signature or erase a generic slot into
-    // an unboxed bound. The source prefix/rest distinction is irrelevant here.
-    RuntimeTypeQuery query(types);
-    auto const &result = RuntimeResult(query, derived);
-    // A VM novalue return overrides every return slot. Source emptiness alone
-    // does not change a generic declaration's reference return convention.
-    if (result.kind != RuntimeType::Kind::NON_RETURNING &&
-        !TypeRelation::IsRuntimeSubtypeOf(types, result, RuntimeResult(query, base))) {
-        return false;
-    }
-    for (size_t index = 0; index < RuntimeParameterCount(base.header); ++index) {
-        if (!TypeRelation::IsRuntimeSubtypeOf(types, RuntimeParameter(query, base, index),
-                                              RuntimeParameter(query, derived, index))) {
-            return false;
-        }
-    }
-    return true;
+    RuntimeTypeQuery query(first->Domain());
+    return RuntimeResult(query, left).SameDescriptor(RuntimeResult(query, right));
 }
 
 }  // namespace ark::es2panda::checker

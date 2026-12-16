@@ -1,9 +1,4 @@
 'use static'
-// arkts method bridge layout: 2
-// arkts method bridge owner: 6e616d6573706163655f7265742e455453474c4f42414c
-// arkts method bridge owner: 6e616d6573706163655f7265742e4e53
-// arkts method bridge owner: 6e616d6573706163655f7265742e4e532e56616c7565
-// arkts method bridge owner: 6e616d6573706163655f7265742e56616c7565496d706c
 
 
 export class ValueImpl extends NS.Value {

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { LinkerMethodConflictError } from "arkruntime";
+import { LinkerAbstractMethodError } from "arkruntime";
 
 import * as Contracts from "@dep/contracts";
 import * as Implementation from "@dep/implementation";
@@ -31,36 +31,27 @@ namespace test1 {
     export function run(): void {
         const c = new C1();
         const a1 = new A1();
-        arktest.assertEQ((c as I1).m(a1), "I1o");
+        arktest.assertEQ((c as I1).m(a1), "I1a");
         arktest.assertEQ((c as I1).m(new Object()), "I1o");
     }
 }
 
 namespace test2 {
-    class A1 { }
-
-    interface I1 {
-        m(x: A1): string
-        m(x: Object): string { return "I1o" }
-    }
-
-    class C1 implements I1 { }
+    class C1 implements Contracts.test2.I1 { }
 
     export function run(): void {
         const c = new C1();
-        const a1 = new A1();
-        arktest.assertEQ((c as I1).m(a1), "I1o");
-        arktest.assertEQ((c as I1).m(new Object()), "I1o");
+        const a1 = new Contracts.test2.A1();
+        arktest.expectThrow(() => { (c as Contracts.test2.I1).m(a1); }, (e) => e instanceof LinkerAbstractMethodError);
+        arktest.assertEQ((c as Contracts.test2.I1).m(new Object()), "I1o");
     }
 }
 
 export namespace test3 {
     export function run(): void {
-        arktest.expectThrow(() => {
-            const c = new Implementation.test3.C1();
-            const a1 = new Contracts.test3.A1();
-            (c as Contracts.test3.I1).m(a1);
-        }, (e) => e instanceof LinkerMethodConflictError);
+        const c = new Implementation.test3.C1();
+        const a1 = new Contracts.test3.A1();
+        arktest.assertEQ((c as Contracts.test3.I1).m(a1), "I2a");
     }
 }
 
@@ -77,7 +68,7 @@ namespace test4 {
 
     export function run(): void {
         const c = new C1();
-        arktest.assertEQ((c as I1).m(new A1()), "C1");
+        arktest.assertEQ((c as I1).m(new A1()), "I1");
     }
 }
 
@@ -94,7 +85,7 @@ namespace test5 {
     export function run(): void {
         const c = new C1();
         const a1 = new A1();
-        arktest.assertEQ((c as I1).m(a1), "broad");
+        arktest.assertEQ((c as I1).m(a1), "narrow");
         arktest.assertEQ((c as I1).m(new Object()), "broad");
     }
 }
@@ -135,7 +126,7 @@ namespace test7 {
     export function run(): void {
         const b = new B();
         const a1 = new A1();
-        arktest.assertEQ((b as I1).m(a1), "I1o");
+        arktest.assertEQ((b as I1).m(a1), "I1a");
         arktest.assertEQ((b as I1).m(new Object()), "I1o");
     }
 }

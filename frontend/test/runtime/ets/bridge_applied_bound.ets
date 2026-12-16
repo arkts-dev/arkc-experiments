@@ -13,18 +13,19 @@
  * limitations under the License.
  */
 
-class OverloadValue {}
-class FirstOverloadValue extends OverloadValue {}
-class SecondOverloadValue extends OverloadValue {}
-
-interface OverloadHandler {
-    handle(value: FirstOverloadValue): OverloadValue;
-    handle(value: SecondOverloadValue): OverloadValue;
+class A {}
+class B extends A {}
+interface Narrow<T extends B> { read(value: T): A }
+interface Wide<T extends A> { read(value: T): A }
+class Implementation<T extends B> implements Narrow<T>, Wide<T> {
+    read(value: T): A { return value; }
 }
 
-function exercise(handler: OverloadHandler): void {
-    arktest.assertTrue(handler.handle(new FirstOverloadValue()) instanceof FirstOverloadValue);
-    arktest.assertTrue(handler.handle(new SecondOverloadValue()) instanceof FirstOverloadValue);
+function narrow(x: Narrow<B>, v: B): A { return x.read(v); }
+function wide(x: Wide<B>, v: B): A { return x.read(v); }
+function main() {
+    const reader = new Implementation<B>();
+    const value = new B();
+    arktest.assertTrue(narrow(reader, value) === value);
+    arktest.assertTrue(wide(reader, value) === value);
 }
-
-exercise({ handle: (value: OverloadValue): FirstOverloadValue => new FirstOverloadValue() });

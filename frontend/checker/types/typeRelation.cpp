@@ -970,26 +970,4 @@ bool SignatureParametersIdentical(TypeRelation *relation, Signature const *first
            relation->IsIdenticalTo(first->RestVar()->TsType(), second->RestVar()->TsType());
 }
 
-bool SignatureParametersCanOverride(TypeRelation *relation, Signature const *base, Signature const *derived)
-{
-    if (base->ArgCount() != derived->ArgCount() || base->HasRestParameter() != derived->HasRestParameter() ||
-        base->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
-            derived->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
-        return false;
-    }
-    for (size_t i = 0; i < base->ArgCount(); ++i) {
-        if (!relation->IsSubtypeOf(base->Params()[i]->TsType(), derived->Params()[i]->TsType())) {
-            return false;
-        }
-    }
-    return !base->HasRestParameter() ||
-           relation->IsIdenticalTo(base->RestVar()->TsType(), derived->RestVar()->TsType());
-}
-
-bool SignatureCanOverride(TypeRelation *relation, Signature const *base, Signature const *derived)
-{
-    return SignatureParametersCanOverride(relation, base, derived) &&
-           relation->IsSubtypeOf(derived->ReturnType(), base->ReturnType());
-}
-
 }  // namespace ark::es2panda::checker

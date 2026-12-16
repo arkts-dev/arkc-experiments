@@ -13,23 +13,23 @@
  * limitations under the License.
  */
 
-#include <array>
-
-#include "plugins/ets/runtime/ets_platform_types.h"
-#include "plugins/ets/runtime/ets_execution_context.h"
-#include "plugins/ets/runtime/ets_itable_builder.h"
-#include "plugins/ets/runtime/ets_language_context.h"
-#include "plugins/ets/runtime/ets_vtable_builder.h"
-#include "plugins/ets/runtime/types/ets_method.h"
-#include "plugins/ets/runtime/types/ets_string.h"
-#include "plugins/ets/runtime/ets_exceptions.h"
-#include "plugins/ets/runtime/ets_handle_scope.h"
-#include "plugins/ets/runtime/ets_handle.h"
-#include "plugins/ets/runtime/types/ets_error.h"
-#include "plugins/ets/runtime/types/ets_array.h"
-#include "plugins/ets/runtime/types/ets_object.h"
 #include "include/mem/panda_string.h"
 #include "intrinsics.h"
+#include "plugins/ets/runtime/ets_exceptions.h"
+#include "plugins/ets/runtime/ets_execution_context.h"
+#include "plugins/ets/runtime/ets_handle.h"
+#include "plugins/ets/runtime/ets_handle_scope.h"
+#include "plugins/ets/runtime/ets_itable_builder.h"
+#include "plugins/ets/runtime/ets_language_context.h"
+#include "plugins/ets/runtime/ets_platform_types.h"
+#include "plugins/ets/runtime/ets_vtable_builder.h"
+#include "plugins/ets/runtime/types/ets_array.h"
+#include "plugins/ets/runtime/types/ets_error.h"
+#include "plugins/ets/runtime/types/ets_method.h"
+#include "plugins/ets/runtime/types/ets_object.h"
+#include "plugins/ets/runtime/types/ets_string.h"
+
+#include <array>
 
 namespace ark::ets {
 
@@ -39,9 +39,9 @@ void EtsLanguageContext::ThrowException(ManagedThread *thread, const uint8_t *mu
                       utf::Mutf8AsCString(mutf8Msg));
 }
 
-PandaUniquePtr<ITableBuilder> EtsLanguageContext::CreateITableBuilder(ClassLinkerErrorHandler *errHandler) const
+PandaUniquePtr<ITableBuilder> EtsLanguageContext::CreateITableBuilder(ClassLinkerErrorHandler *) const
 {
-    return MakePandaUnique<EtsITableBuilder>(errHandler);
+    return MakePandaUnique<EtsITableBuilder>();
 }
 
 PandaUniquePtr<VTableBuilder> EtsLanguageContext::CreateVTableBuilder(ClassLinkerErrorHandler *errHandler) const

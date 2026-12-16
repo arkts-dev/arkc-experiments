@@ -27,6 +27,7 @@ function right(value: IndexProtocolSecond): string {
 interface ContractWideInput { $_get(index: Object): string }
 interface ContractNarrowInput { $_get(index: string): Object }
 class ContractVarianceBoth implements ContractWideInput, ContractNarrowInput {
+    $_get(index: string): Object { return new Object(); }
     $_get(index: Object): string { return "variance"; }
 }
 function wideFirst(value: ContractWideInput): string {

@@ -1,6 +1,4 @@
 'use static'
-// arkts method bridge layout: 2
-// arkts method bridge owner: 66756e635f756e696f6e2e455453474c4f42414c
 
 
 export function foo(): ((()=> void) | undefined);

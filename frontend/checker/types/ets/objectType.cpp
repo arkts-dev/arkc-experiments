@@ -231,7 +231,7 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Check
     return res;
 }
 
-// Override selection follows declaration ancestry and Ark parameter/result variance.
+// Only matching parameter lists can override an inherited method.
 // Covariant results do not introduce another source overload of the same method.
 static bool MergeOverriddenSignature(std::vector<Signature const *> &signatures, Signature const *sigToInsert,
                                      TypeRelation *relation)
@@ -243,12 +243,12 @@ static bool MergeOverriddenSignature(std::vector<Signature const *> &signatures,
             continue;
         }
         if (IsDerivedFromDeclaration(sigToReplace->Owner(), sigToInsert->Owner()->GetDeclNode()) &&
-            checker::SignatureCanOverride(relation, sigToInsert, sigToReplace)) {
+            checker::MethodCanOverride(relation->GetChecker(), sigToInsert, sigToReplace)) {
             // Already overridden by a subtype's signature
             return true;
         }
         if (IsDerivedFromDeclaration(sigToInsert->Owner(), sigToReplace->Owner()->GetDeclNode()) &&
-            checker::SignatureCanOverride(relation, sigToReplace, sigToInsert)) {
+            checker::MethodCanOverride(relation->GetChecker(), sigToReplace, sigToInsert)) {
             sigToReplace = sigToInsert;
             return true;
         }

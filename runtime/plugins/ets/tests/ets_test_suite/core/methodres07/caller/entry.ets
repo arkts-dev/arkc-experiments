@@ -22,7 +22,7 @@ export namespace test1 {
     export function run(): void {
         const c = new Implementation.test1.C1();
         const a1 = new Contracts.test1.A1();
-        arktest.expectThrow(() => { (c as Contracts.test1.I1).m(a1); }, (e) => e instanceof LinkerMethodConflictError);
+        arktest.expectThrow(() => { (c as Contracts.test1.I1).m(a1); }, (e) => e instanceof LinkerAbstractMethodError);
         arktest.expectThrow(() => { (c as Contracts.test1.I2).m(a1); }, (e) => e instanceof LinkerAbstractMethodError);
         arktest.assertEQ((c as Contracts.test1.I3).m(a1), "I3");
         arktest.expectThrow(() => { (c as Contracts.test1.I4).m(a1); }, (e) => e instanceof LinkerAbstractMethodError);

@@ -25,3 +25,12 @@ export namespace test3 {
         m(x: A1): string { throw new Error() }
     }
 }
+
+export namespace test2 {
+    export class A1 { }
+
+    export interface I1 {
+        m(x: A1): string { throw new Error() }
+        m(x: Object): string { return "I1o" }
+    }
+}

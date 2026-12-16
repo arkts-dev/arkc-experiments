@@ -15,7 +15,6 @@
 
 #include "checker/checker.h"
 #include "compiler/lowering/ets/declGenPhase.h"
-#include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -57,21 +56,16 @@ static void CallDeclgen(public_lib::Context *ctx, parser::Program *prog)
 {
     ir::Declgen dg {ctx};
     ir::SrcDumper dumper {&dg};
-    std::vector<ir::AstNode const *> roots;
     if (prog->Is<util::ModuleKind::PACKAGE>()) {
         for (const auto *fraction : prog->As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms()) {
-            roots.push_back(fraction->Ast());
             fraction->Ast()->Dump(&dumper);
         }
     } else {
-        roots.push_back(prog->Ast());
         prog->Ast()->Dump(&dumper);
     }
     dumper.GetDeclgen()->Run();
 
-    std::string res = MethodBridgeDeclarationHeader({roots.data(), roots.size()});
-    dg.DumpImports(res);
-    res += dumper.Str();
+    auto res = dg.Header() + dumper.Str();
     GenerateAnnotation(ctx, prog->GlobalClass(), res);
 }
 

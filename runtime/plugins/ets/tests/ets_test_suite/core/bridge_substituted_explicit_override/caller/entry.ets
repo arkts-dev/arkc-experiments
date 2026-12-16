@@ -23,10 +23,10 @@ function throughParent(value: Parent<B>): string { return value.read(new B()); }
 function main(): void {
     const generic = new GenericChild<DerivedB>();
     arktest.assertEQ(generic.read(new B()), "child");
-    arktest.assertEQ(throughGenericParent<DerivedB>(generic), "child");
+    arktest.assertEQ(throughGenericParent<DerivedB>(generic), "second");
     const reversed = new ReversedChild();
     arktest.assertEQ(reversed.read(new B()), "child");
-    arktest.assertEQ(throughReversedParent(reversed), "child");
+    arktest.assertEQ(throughReversedParent(reversed), "second");
     const child = new Child();
     arktest.assertEQ(child.read(new B()), "child");
     arktest.assertEQ(throughParent(child), "child");

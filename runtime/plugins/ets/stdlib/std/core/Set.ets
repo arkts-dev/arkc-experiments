@@ -39,14 +39,10 @@ export interface ReadonlySet<T> extends Iterable<T> {
      *
      * @param { function } callbackfn - The callback function to execute for each element.
      */
-    forEach(callbackfn: (value: T, value2: T, set: ReadonlySet<T>) => void): void;
+    forEach(callbackfn: (value: T, value2: T) => void): void;
 
     forEach(callbackfn: (value: T) => void): void {
-        this.forEach((value: T, value2: T, set: ReadonlySet<T>): void => { callbackfn(value); });
-    }
-
-    forEach(callbackfn: (value: T, value2: T) => void): void {
-        this.forEach((value: T, value2: T, set: ReadonlySet<T>): void => { callbackfn(value, value2); });
+        this.forEach((value: T, value2: T): void => { callbackfn(value); });
     }
 
     /**
@@ -328,7 +324,7 @@ export class Set<K> implements ReadonlySet<K> {
      *
      * @param { function } callbackfn - The callback function to execute for each element.
      */
-    override forEach(callbackfn: (k: K, v: K, set: Set<K>) => void): void {
+    forEach(callbackfn: (k: K, v: K, set: Set<K>) => void): void {
         let it = this.keys();
         while (true) {
             const v = it.next()
@@ -338,6 +334,10 @@ export class Set<K> implements ReadonlySet<K> {
             // @SuppressWarnings("unchecked-cast")
             callbackfn(v.value as K, v.value as K, this)
         }
+    }
+
+    override forEach(callbackfn: (k: K, v: K) => void): void {
+        this.forEach((k, v, _) => callbackfn(k, v));
     }
 }
 

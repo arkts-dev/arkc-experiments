@@ -13,10 +13,8 @@
  * limitations under the License.
  */
 
-// Test cases for bridge methods with union types in base class
-// Base: union types (int | string, etc.)
-// Derived: Object or Any (contravariance)
-// Tests cover: all primitive types, null, various union sizes, multiple arguments, interfaces
+// Widening a parameter declares a separate overload. Calls through the base
+// type still use its original parameter types.
 
 // ============================================================================
 // Category 1: One argument - all primitives in union
@@ -165,6 +163,7 @@ interface I16 {
     foo(x: int | string): string
 }
 class Impl16 implements I16 {
+    foo(x: int | string): string { return "exact" }
     foo(x: Object): string { return "derived" }
 }
 
@@ -173,6 +172,7 @@ interface I17 {
     bar(a: boolean | float, b: int | long): string
 }
 class Impl17 implements I17 {
+    bar(a: boolean | float, b: int | long): string { return "exact" }
     bar(a: Object, b: Object): string { return "derived" }
 }
 
@@ -215,63 +215,61 @@ function main() {
     ts.addTest("1. int|string -> Object", () => {
         let derived = new Derived1()
         let base: Base1 = derived as Base1
-        arktest.assertEQ(base.foo(42), "derived")
+        arktest.assertEQ(base.foo(42), "base")
     })
 
     ts.addTest("2. byte|short|int -> Object", () => {
         let derived = new Derived2()
         let base: Base2 = derived as Base2
         let val: byte = 1 as byte
-        arktest.assertEQ(base.foo(val), "derived")
+        arktest.assertEQ(base.foo(val), "base")
     })
 
     ts.addTest("3. int|long|float -> Object", () => {
         let derived = new Derived3()
         let base: Base3 = derived as Base3
         let val: long = 1 as long
-        arktest.assertEQ(base.foo(val), "derived")
+        arktest.assertEQ(base.foo(val), "base")
     })
 
     ts.addTest("4. float|double|string -> Object", () => {
         let derived = new Derived4()
         let base: Base4 = derived as Base4
         let val: float = 1.0 as float
-        arktest.assertEQ(base.foo(val), "derived")
+        arktest.assertEQ(base.foo(val), "base")
     })
 
-    // Negative test: no override when union contains null
-    ts.addTest("5. char|boolean|null -> Object (no override)", () => {
+    ts.addTest("5. char|boolean|null -> Object", () => {
         let derived = new Derived5()
         let base: Base5 = derived as Base5
         let val: char = c'a'
-        // No override should happen because union contains null
         arktest.assertEQ(base.foo(val), "base")
     })
 
     ts.addTest("6. int|string|boolean|float -> Object", () => {
         let derived = new Derived6()
         let base: Base6 = derived as Base6
-        arktest.assertEQ(base.foo(42), "derived")
+        arktest.assertEQ(base.foo(42), "base")
     })
 
     ts.addTest("7. many primitives -> Any", () => {
         let derived = new Derived7()
         let base: Base7 = derived as Base7
         let val: int = 1 as int
-        arktest.assertEQ(base.foo(val), "derived")
+        arktest.assertEQ(base.foo(val), "base")
     })
 
     ts.addTest("8. int|string|null -> Any", () => {
         let derived = new Derived8()
         let base: Base8 = derived as Base8
-        arktest.assertEQ(base.foo(42), "derived")
+        arktest.assertEQ(base.foo(42), "base")
     })
 
     // Category 2: Two arguments
     ts.addTest("9. two args int|string, boolean|float -> Object, Object", () => {
         let derived = new Derived9()
         let base: Base9 = derived as Base9
-        arktest.assertEQ(base.foo(42, true), "derived")
+        arktest.assertEQ(base.foo(42, true), "base")
     })
 
     ts.addTest("10. two args byte|short, int|long -> Object, Object", () => {
@@ -279,7 +277,7 @@ function main() {
         let base: Base10 = derived as Base10
         let a: byte = 1 as byte
         let b: int = 1 as int
-        arktest.assertEQ(base.foo(a, b), "derived")
+        arktest.assertEQ(base.foo(a, b), "base")
     })
 
     ts.addTest("11. two args int|string|boolean, float|double -> Object, Object", () => {
@@ -287,14 +285,14 @@ function main() {
         let base: Base11 = derived as Base11
         let a: int = 42 as int
         let b: float = 1.0 as float
-        arktest.assertEQ(base.foo(a, b), "derived")
+        arktest.assertEQ(base.foo(a, b), "base")
     })
 
     // Category 3: Three+ arguments
     ts.addTest("12. three args -> Object, Object, Object", () => {
         let derived = new Derived12()
         let base: Base12 = derived as Base12
-        arktest.assertEQ(base.foo(42, true, 1.0), "derived")
+        arktest.assertEQ(base.foo(42, true, 1.0), "base")
     })
 
     ts.addTest("13. three args complex -> Object, Object, Object", () => {
@@ -303,48 +301,48 @@ function main() {
         let a: int = 1 as int
         let b: long = 1 as long
         let c: double = 1.0 as double
-        arktest.assertEQ(base.foo(a, b, c), "derived")
+        arktest.assertEQ(base.foo(a, b, c), "base")
     })
 
     ts.addTest("14. four args -> Object, Object, Object, Object", () => {
         let derived = new Derived14()
         let base: Base14 = derived as Base14
         let d: float = 1.0 as float
-        arktest.assertEQ(base.foo(1 as int, "test", true, d), "derived")
+        arktest.assertEQ(base.foo(1 as int, "test", true, d), "base")
     })
 
     // Category 4: Multi-level inheritance
     ts.addTest("15. multi-level inheritance", () => {
         let derived = new Derived15()
         let base: Base15 = derived as Base15
-        arktest.assertEQ(base.foo(42), "derived")
+        arktest.assertEQ(base.foo(42), "base")
     })
 
     // Category 5: Interfaces
     ts.addTest("16. interface int|string -> Object", () => {
         let impl: I16 = new Impl16()
-        arktest.assertEQ(impl.foo(42), "derived")
+        arktest.assertEQ(impl.foo(42), "exact")
     })
 
     ts.addTest("17. interface boolean|float, int|long -> Object", () => {
         let impl: I17 = new Impl17()
         let b: boolean = true
         let i: int = 1 as int
-        arktest.assertEQ(impl.bar(b, i), "derived")
+        arktest.assertEQ(impl.bar(b, i), "exact")
     })
 
     // Category 6: BigInt
     ts.addTest("18. int|bigint|string -> Object", () => {
         let derived = new Derived18()
         let base: Base18 = derived as Base18
-        arktest.assertEQ(base.foo(42), "derived")
+        arktest.assertEQ(base.foo(42), "base")
     })
 
     // Category 7: Mixed
     ts.addTest("19. mixed int|string, boolean -> Object, Object", () => {
         let derived = new Derived19()
         let base: Base19 = derived as Base19
-        arktest.assertEQ(base.foo(42, true), "derived")
+        arktest.assertEQ(base.foo(42, true), "base")
     })
 
     ts.addTest("20. mixed byte, int|long, float|double|string|null -> Object", () => {
@@ -353,7 +351,7 @@ function main() {
         let x: byte = 1 as byte
         let y: int = 1 as int
         let z: double = 1.0 as double
-        arktest.assertEQ(base.foo(x, y, z), "derived")
+        arktest.assertEQ(base.foo(x, y, z), "base")
     })
 
     return ts.run()

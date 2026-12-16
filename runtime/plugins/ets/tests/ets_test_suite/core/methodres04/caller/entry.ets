@@ -13,16 +13,13 @@
  * limitations under the License.
  */
 
-import { LinkerMethodConflictError } from "arkruntime";
-
 import * as Contracts from "@dep/contracts";
 import * as Implementation from "@dep/implementation";
 import * as Subclass from "@dep/subclass";
 
 export namespace test1 {
     export function run(): void {
-        arktest.expectThrow(() => { (new Implementation.test1.C1() as Contracts.test1.I1).m(new Contracts.test1.A1(), new Contracts.test1.A1()); },
-            (e) => e instanceof LinkerMethodConflictError);
+        arktest.assertEQ((new Implementation.test1.C1() as Contracts.test1.I1).m(new Contracts.test1.A1(), new Contracts.test1.A1()), "I1");
     }
 }
 
@@ -39,15 +36,14 @@ namespace test2 {
     }
 
     export function run(): void {
-        arktest.assertEQ((new C1() as I1).m(new A1()), "C1a");
+        arktest.assertEQ((new C1() as I1).m(new A1()), "I1");
     }
 }
 
 export namespace test3 {
     export function run(): void {
         const c2 = new Subclass.test3.C2();
-        arktest.expectThrow(() => { (c2 as Contracts.test3.I1).m(new Contracts.test3.A1(), new Contracts.test3.A1()); },
-            (e) => e instanceof LinkerMethodConflictError);
+        arktest.assertEQ((c2 as Contracts.test3.I1).m(new Contracts.test3.A1(), new Contracts.test3.A1()), "I1");
     }
 }
 

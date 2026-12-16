@@ -13,13 +13,14 @@
  * limitations under the License.
  */
 
-class Base {}
-class Derived extends Base {}
-class Parent {
-    f(value: Derived): Base { return new Base(); }
-}
-class Child extends Parent {
-    override f(value: Base): Derived { return new Derived(); }
-}
-function dispatch(parent: Parent, value: Derived): Base { return parent.f(value); }
-arktest.assertTrue(dispatch(new Child(), new Derived()) instanceof Derived);
+class A {}
+class B extends A {}
+class C extends B {}
+class OtherInput extends A {}
+class DerivedInput extends B {}
+interface Input<T> { read(value: T): int; }
+interface Other<T> { read(value: T): int { return 22; } }
+class Parent<T extends A> implements Input<T> { read(value: T): int { return 11; } }
+class Combined extends Parent<A> implements Other<OtherInput> {}
+
+/* @@? 24:7 Error Semantic error ESE293851: Bridge for member 'read' conflicts with a member of 'Parent<A>'. */

@@ -22,8 +22,11 @@ class Entry extends BaseEnum<string> {
 function check(base: BaseEnum<string>, derived: Entry) {
     const method = base.valueOf;
     arktest.assertEQ(method(), "override");
-    arktest.assertTrue(method == derived.valueOf);
-    arktest.assertTrue(derived.valueOf === method);
+    arktest.assertEQ(derived.valueOf(), "override");
+    // The base reference selects a bridge with a different return descriptor.
+    arktest.assertTrue(method === base.valueOf);
+    arktest.assertFalse(method == derived.valueOf);
+    arktest.assertFalse(derived.valueOf === method);
     arktest.assertFalse(method === derived.alias);
     arktest.assertFalse(method == new Entry().valueOf);
 }

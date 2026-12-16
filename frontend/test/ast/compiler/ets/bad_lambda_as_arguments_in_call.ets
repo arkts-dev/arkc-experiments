@@ -30,8 +30,8 @@ const visited: Base10[] = [];
 
 /* @@ label2 */[0, 1, 2].forEach(()=>{/* @@ label3 */({})});
 
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for forEach(((p1: Double|String, p2: Double|String) => undefined)) */
+/* @@@ label1 Error Semantic error ESE0127: No matching call signature for forEach(((p1: Double|String) => undefined)) */
 /* @@? 28:33 Error Semantic error ESE0087: Property 'value' does not exist on type 'Double' */
 /* @@? 28:33 Error Semantic error ESE0087: Property 'value' does not exist on type 'String' */
-/* @@@ label2 Error Semantic error ESE0127: No matching call signature for forEach(((p1: Int, p2: Int) => undefined)) */
+/* @@@ label2 Error Semantic error ESE0127: No matching call signature for forEach(((p1: Int) => undefined)) */
 /* @@@ label3 Error Semantic error ESE0062: need to specify target type for class composite */

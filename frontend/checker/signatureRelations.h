@@ -36,25 +36,18 @@ struct RuntimeSignature final {
 // Signature judgments borrow read-only type terms and relation proof state.
 // They neither convert expressions nor perform inference. Failed proofs may
 // populate completed caches; they do not change source signatures.
-// Arrow functions may ignore extra arguments supplied by their caller.
 [[nodiscard]] bool SignatureIsIdenticalTo(TypeRelation *relation, Signature const *source, Signature const *target);
 // Completed value contracts: declaration-local type arguments must already be
 // applied. This is the arrow judgment, without allocating an ArrowType wrapper.
 [[nodiscard]] bool SignatureIsSubtypeOf(TypeRelation *relation, Signature const *source, Signature const *target);
-[[nodiscard]] bool SignatureCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
 // Declaration checks name the part of a signature being compared; they never change type identity.
 [[nodiscard]] bool SignatureParametersIdentical(TypeRelation *, Signature const *, Signature const *);
-[[nodiscard]] bool SignatureParametersCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
 [[nodiscard]] bool OverloadsCoincideAfterSubstitution(Checker *, Signature const *, Signature const *);
 // Compare emitted signature keys, independently of method names and staticness.
 // Parameter-only identity is used where source overloads cannot differ by result.
 // Runtime header queries borrow the signatures' compilation domain and do not
 // depend on an active checker or source-relation proof state.
-[[nodiscard]] bool RuntimeSignatureIsIdenticalTo(RuntimeSignature const &, RuntimeSignature const &);
+[[nodiscard]] bool RuntimeSignatureIsIdenticalTo(Signature const *, Signature const *);
 [[nodiscard]] bool RuntimeSignatureParametersIdentical(RuntimeSignature const &, RuntimeSignature const &);
-// Compare declaration headers as emitted after primitive lowering, using Ark dispatch variance.
-[[nodiscard]] bool RuntimeSignatureOverrides(Signature const *base, Signature const *derived);
-[[nodiscard]] bool RuntimeSignatureOverrides(RuntimeSignature const &base, RuntimeSignature const &derived);
-
 }  // namespace ark::es2panda::checker
 #endif

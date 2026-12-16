@@ -16,19 +16,18 @@
 class A {}
 class B extends A {}
 class Other extends A {}
-class Parent {
+class Parent<T extends A> {
     read(value: B): string { return "B"; }
-}
-class Child<T extends A> extends Parent {
     read(value: T): string { return this.consume(value); }
     consume(value: T): string { return "T"; }
 }
-class Concrete extends Child<Other> {
+interface Entry { read(value: B): string; }
+class Reader extends Parent<Other> implements Entry {
     consume(value: Other): string { return "Other"; }
 }
-function throughParent(value: Parent): string { return value.read(new B()); }
+function throughInterface(value: Entry): string { return value.read(new B()); }
 function main(): void {
-    arktest.assertEQ(throughParent(new Concrete()), "B");
+    const reader = new Reader();
+    arktest.assertEQ(reader.read(new B()), "B");
+    arktest.assertEQ(throughInterface(reader), "B");
 }
-
-/* @@? 23:9 Error Semantic error ESE293850: Method 'read' in 'Child<T>' conflicts with an inherited method at runtime. */

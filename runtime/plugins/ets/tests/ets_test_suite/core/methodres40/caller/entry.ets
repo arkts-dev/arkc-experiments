@@ -150,8 +150,8 @@ namespace test7 {
 
     export function run(): void {
         const c = new C()
-        arktest.assertEQ((c as I).n(), "C")
-        arktest.assertEQ((c as I).m(new A1()), "C")
+        arktest.assertEQ((c as I).n(), "I.m")
+        arktest.assertEQ((c as I).m(new A1()), "I.m")
     }
 }
 

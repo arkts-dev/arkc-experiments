@@ -16,24 +16,9 @@
 #ifndef PANDA_PLUGINS_ETS_RUNTIME_ETS_VTABLE_BUILDER_H_
 #define PANDA_PLUGINS_ETS_RUNTIME_ETS_VTABLE_BUILDER_H_
 
-#include <cstddef>
-#include <utility>
-
-#include "libarkfile/proto_data_accessor.h"
-#include "runtime/class_linker_context.h"
-#include "runtime/include/vtable_builder_variance-inl.h"
-#include "plugins/ets/runtime/ets_vm.h"
+#include "runtime/include/vtable_builder_base.h"
 
 namespace ark::ets {
-
-bool ETSProtoIsOverriddenBy(const ClassLinkerContext *ctx, Method::ProtoId const &base, Method::ProtoId const &derv);
-
-struct EtsVTableCompatibleSignatures {
-    bool operator()(const ClassLinkerContext *ctx, const Method::ProtoId &base, const Method::ProtoId &derv) const
-    {
-        return ETSProtoIsOverriddenBy(ctx, base, derv);
-    }
-};
 
 struct EtsVTableOverridePred {
     bool operator()(const MethodInfo *base, const MethodInfo *derv) const
@@ -50,8 +35,24 @@ struct EtsVTableOverridePred {
     static bool IsInSamePackage(const MethodInfo &info1, const MethodInfo &info2);
 };
 
-using EtsVTableBuilder = VarianceVTableBuilder<EtsVTableCompatibleSignatures, EtsVTableOverridePred>;
+class EtsVTableBuilder final : public VTableBuilderBase<false, EtsVTableOverridePred> {
+public:
+    explicit EtsVTableBuilder(ClassLinkerErrorHandler *errHandler) : VTableBuilderBase(errHandler) {}
+
+private:
+    bool ProcessProxyClassMethod(const MethodInfo *info) override;
+    bool ProcessDefaultMethod(ITable itable, size_t itableIdx, MethodInfo *info) override;
+    void ResolveInterfaceMethodsHook(ITable itable, size_t superItableSize) override;
+
+    std::optional<size_t> FindClassMethod(const MethodInfo *info);
+    std::optional<IfaceMethodDispatch> ResolveDefault(ITable itable, size_t superItableSize, Method *method);
+
+    using Methods = InternalArenaVector<Method *>;
+    using Declarations = InternalArenaVector<std::pair<Method *, bool>>;
+    InternalArenaUnorderedMap<uint32_t, Declarations *> interfaceMethods_ {allocator_};
+    Methods candidates_ {allocator_};
+};
 
 }  // namespace ark::ets
 
-#endif  // !PANDA_PLUGINS_ETS_RUNTIME_ETS_ITABLE_BUILDER_H_
+#endif  // PANDA_PLUGINS_ETS_RUNTIME_ETS_VTABLE_BUILDER_H_

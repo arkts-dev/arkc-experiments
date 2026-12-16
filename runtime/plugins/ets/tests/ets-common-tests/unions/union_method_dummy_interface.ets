@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -37,6 +37,10 @@ function test(c: A1 | Dummy, a: I3): String { return c.m(a) }
 
 function main() {
   arktest.assertEQ(test(new A1(), {}), 'A1');
-  arktest.assertEQ(test(new A2(), {}), 'A2');
-  arktest.assertEQ(test(new A3(), {}), 'A2');
+  // The A1 branch selects m(I3). Neither subclass overrides that entry.
+  arktest.assertEQ(test(new A2(), {}), 'A1');
+  arktest.assertEQ(test(new A3(), {}), 'A1');
+  arktest.assertEQ(test(new Dummy(), {}), 'Dummy');
+  arktest.assertEQ(new A2().m({} as I1), 'A2');
+  arktest.assertEQ(new A3().m({} as I2), 'A3');
 }

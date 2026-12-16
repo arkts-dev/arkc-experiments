@@ -13,11 +13,6 @@
  * limitations under the License.
  */
 
-interface GenericEntry<T> { read(value: T): Object }
-interface StringEntry { read(value: string): Object }
-class /* @@ implementation */Reader implements GenericEntry<string>, StringEntry {
-    read(value: string): string { return value; }
-}
+import { Base } from "@dep/base";
 
-// The source method is unique, but both it and its Any bridge match StringEntry.
-/* @@@ implementation Error Semantic error ESE293852: Ambiguous implementation of member 'read' in 'Reader'. */
+export interface Derived<T> extends Base<T> { readonly item: T; }

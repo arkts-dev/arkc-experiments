@@ -15,7 +15,7 @@
 
 // Caller declarations retain the actual implementation hierarchy and headers.
 // Their bodies were compiled using contract-view, not the current contracts.
-import { Base, A, E4, E6, K4 } from "@proxy/interfaces";
+import { Base, Derived, A, B1, B2, D2, E4, E6, F6, K4, R11, R12 } from "@proxy/interfaces";
 
 export class AImpl implements A {
     foo(x: Base): double;
@@ -31,4 +31,31 @@ export class KImpl implements K4 {
     c: Int;
     foo(a: Int): Int;
     foo(a: Base): Int;
+}
+
+export class B1Impl implements B1 {
+    foo(x: Base): double;
+}
+
+export class B2Impl extends B1Impl implements B2 {
+    foo(x: Base): double;
+}
+
+export class DImpl implements D2 {
+    goo(x: Derived): Derived;
+}
+
+export class FImpl implements F6 {
+    i: Int;
+    goo(x: Derived): Derived;
+}
+
+export class RImpl1 implements R11 {
+    a?: Int;
+    b?: Number;
+}
+
+export class RImpl2 implements R12 {
+    a?: Int;
+    b?: Number;
 }

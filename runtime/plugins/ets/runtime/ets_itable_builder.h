@@ -18,10 +18,9 @@
 
 #include "libarkbase/utils/span.h"
 #include "runtime/include/class.h"
-#include "runtime/include/itable_builder.h"
 #include "runtime/include/itable.h"
+#include "runtime/include/itable_builder.h"
 #include "runtime/include/vtable_builder_interface.h"
-#include "runtime/mem/internal_arena_allocator.h"
 
 namespace ark {
 
@@ -31,10 +30,8 @@ class ClassLinker;
 
 namespace ark::ets {
 
-class EtsITableBuilder : public ITableBuilder {
+class EtsITableBuilder final : public ITableBuilder {
 public:
-    explicit EtsITableBuilder(ClassLinkerErrorHandler *errHandler) : errorHandler_(errHandler) {}
-
     bool Build(ClassLinker *classLinker, Class *base, Span<Class *> classInterfaces, bool isInterface) override;
 
     bool Resolve(Class *klass) override;
@@ -44,11 +41,6 @@ public:
         dispatches_ = dispatches;
     }
 
-    void SetAllocator(mem::InternalArenaAllocator *allocator) override
-    {
-        allocator_ = allocator;
-    }
-
     void UpdateClass(Class *klass) override;
 
     void DumpITable([[maybe_unused]] Class *klass) override;
@@ -56,16 +48,13 @@ public:
     ITable GetITable() const override
     {
         return itable_;
-    };
+    }
 
 private:
     static Method *ResolveMethod(Span<Method *> vtable, Class *klass, const IfaceMethodDispatch &disp);
 
     ITable itable_;
     Span<const IfaceMethodDispatch> dispatches_;
-    mem::InternalArenaAllocator *allocator_ {nullptr};
-    // base-class ctor expects this field
-    ClassLinkerErrorHandler *errorHandler_ __attribute__((unused));
 };
 
 }  // namespace ark::ets

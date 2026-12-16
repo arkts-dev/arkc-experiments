@@ -23,7 +23,6 @@
 #include "compiler/core/compilerImpl.h"
 #include "compiler/core/emitter.h"
 #include "compiler/lowering/checkerPhase.h"
-#include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/resolveIdentifiers.h"
 #include "es2panda.h"
@@ -120,10 +119,7 @@ void HandleGenerateDecl(public_lib::Context *context, const parser::Program *pro
     dumper.GetDeclgen()->Run();
     dumper.DumpExports();
 
-    ir::AstNode const *root = program->Ast();
-    std::string res = MethodBridgeDeclarationHeader({&root, 1U});
-    dg.DumpImports(res);
-    res += dumper.Str();
+    auto res = dg.Header() + dumper.Str();
 
     std::string_view textToWrite;
     if (context->config->options->IsStoreDeclarationCacheDirectlyInMemory()) {
@@ -157,11 +153,9 @@ static void GenDeclsForStdlib(public_lib::Context *context)
     context->parserProgram->GetExternalDecls()->Visit([context](parser::PackageProgram *extProgram) {
         ir::Declgen dg {context};
         ir::SrcDumper dumper {&dg};
-        std::vector<ir::AstNode const *> roots;
         ES2PANDA_ASSERT(!extProgram->GetUnmergedPackagePrograms().empty());
         // NOTE(dkofanov): stdlib is not merged yet, but should be in 'PackageImplicitImport' lowering.
         for (const auto *fraction : extProgram->GetUnmergedPackagePrograms()) {
-            roots.push_back(fraction->Ast());
             fraction->Ast()->Dump(&dumper);
         }
         dumper.GetDeclgen()->Run();
@@ -176,9 +170,7 @@ static void GenDeclsForStdlib(public_lib::Context *context)
             path = parentDir.append("/").append(path);
         }
 
-        std::string res = MethodBridgeDeclarationHeader({roots.data(), roots.size()});
-        dg.DumpImports(res);
-        res += dumper.Str();
+        auto res = dg.Header() + dumper.Str();
 
         WriteStringToFile(context, path, std::move(res));
     });

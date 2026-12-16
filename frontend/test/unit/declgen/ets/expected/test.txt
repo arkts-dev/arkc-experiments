@@ -1,7 +1,4 @@
 'use static'
-// arkts method bridge layout: 2
-// arkts method bridge owner: 746573742e43
-// arkts method bridge owner: 746573742e455453474c4f42414c
 
 
 import * as f from "./export";

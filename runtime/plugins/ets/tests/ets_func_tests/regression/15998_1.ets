@@ -14,8 +14,8 @@
  */
 
 /*---
-desc: Issue 15998. Contravariant arg overriding for functional type
-tags: []
+desc: Issue 15998. A different callback parameter type cannot override the interface method
+tags: [compile-only, negative]
 ---*/
 
 let test: int = 0;

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { LinkerMethodConflictError } from "arkruntime";
+import { LinkerAbstractMethodError, LinkerMethodConflictError } from "arkruntime";
 
 import * as LocalImplementation from "@entry/implementation";
 
@@ -25,7 +25,7 @@ export namespace test1 {
         const c = new LocalImplementation.test1.C();
         arktest.assertEQ((c as Contracts.test1.I3).m(new Contracts.test1.A1()), "I3");
         arktest.assertEQ((c as Contracts.test1.I2).m(new Contracts.test1.A1()), "I2");
-        arktest.expectThrow(() => { (c as Contracts.test1.I1).m(new Contracts.test1.A1()); }, (e) => e instanceof LinkerMethodConflictError);
+        arktest.assertEQ((c as Contracts.test1.I1).m(new Contracts.test1.A1()), "I3");
     }
 }
 
@@ -33,7 +33,7 @@ export namespace test2_i1 {
 
     export function run(): void {
         const c = new LocalImplementation.test2_i1.C();
-        arktest.expectThrow(() => { (c as Contracts.test2_i1.I1).m(new Contracts.test2_i1.A1()); }, (e) => e instanceof LinkerMethodConflictError);
+        arktest.assertEQ((c as Contracts.test2_i1.I1).m(new Contracts.test2_i1.A1()), "I3");
     }
 }
 
@@ -86,22 +86,12 @@ export namespace test3_i5 {
 }
 
 namespace test4 {
-    class A1 { }
-
-    interface I1 {
-        m(x: A1): string
-    }
-
-    interface I2 extends I1 {
-        m(x: Object): string { return "I2" }
-    }
-
-    class C implements I2 { }
+    class C implements Contracts.test4.I2 { }
 
     export function run(): void {
         const c = new C();
-        arktest.assertEQ((c as I1).m(new A1()), "I2");
-        arktest.assertEQ((c as I2).m(new A1()), "I2");
+        arktest.expectThrow(() => { (c as Contracts.test4.I1).m(new Contracts.test4.A1()); }, (e) => e instanceof LinkerAbstractMethodError);
+        arktest.assertEQ((c as Contracts.test4.I2).m(new Contracts.test4.A1()), "I2");
     }
 }
 
@@ -110,7 +100,7 @@ namespace test5a {
     class A { m(x: Object): string { return "A" } }
     interface I1 { m(x: A1): string { return "I1" } }
     class B extends A implements I1 { }
-    export function run(): void { const b = new B(); arktest.assertEQ((b as I1).m(new A1()), "A"); }
+    export function run(): void { const b = new B(); arktest.assertEQ((b as I1).m(new A1()), "I1"); }
 }
 
 namespace test5b {
@@ -128,7 +118,7 @@ namespace test5c {
     interface I1 { m(x: A1): string { return "I1" } }
     interface I3 extends I1 { m(x: A1): string { return "I3" } }
     class B extends A implements I3 { }
-    export function run(): void { const b = new B(); arktest.assertEQ((b as I3).m(new A1()), "A"); }
+    export function run(): void { const b = new B(); arktest.assertEQ((b as I3).m(new A1()), "I3"); }
 }
 
 namespace test6a { class D { m(): string { return "D" } } export function run(): void { const d = new D(); arktest.assertEQ(d.m(), "D"); } }

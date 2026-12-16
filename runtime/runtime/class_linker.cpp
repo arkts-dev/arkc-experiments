@@ -852,7 +852,6 @@ bool ClassLinker::LinkMethods(Class *klass, ClassInfo *classInfo,
 
     auto dispatches = classInfo->vtableBuilder->GetIfaceMethodDispatches();
     classInfo->itableBuilder->SetDispatches(dispatches);
-    classInfo->itableBuilder->SetAllocator(classInfo->vtableBuilder->GetAllocator());
 
     if (!classInfo->itableBuilder->Resolve(klass)) {
         return false;

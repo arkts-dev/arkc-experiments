@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-import { LinkerAbstractMethodError, LinkerMethodConflictError } from "arkruntime";
+import { LinkerAbstractMethodError } from "arkruntime";
 
 import * as Contracts from "@dep/contracts";
 import * as Implementation from "@dep/implementation";
 
 export namespace test1 {
     export function run(): void {
-        arktest.expectThrow(() => { (new Implementation.test1.C1() as Contracts.test1.I1).m(new Contracts.test1.A1(), new Contracts.test1.A1()); }, (e) => e instanceof LinkerMethodConflictError);
+        arktest.assertEQ((new Implementation.test1.C1() as Contracts.test1.I1).m(new Contracts.test1.A1(), new Contracts.test1.A1()), "I1");
     }
 }
 
@@ -39,7 +39,7 @@ namespace test2 {
 
     export function run(): void {
         const b = new B();
-        arktest.assertEQ((b as I1).m(new A1()), "A");
+        arktest.assertEQ((b as I1).m(new A1()), "I1");
         arktest.assertEQ(b.m(new A1()), "A");
     }
 }
@@ -61,7 +61,7 @@ namespace test3 {
 
     export function run(): void {
         const b = new B();
-        arktest.assertEQ((b as I1).m(new A1()), "B");
+        arktest.assertEQ((b as I1).m(new A1()), "A");
         arktest.assertEQ(b.m(new A1()), "B");
     }
 }
@@ -81,9 +81,9 @@ namespace test4 {
     export function run(): void {
         const c = new C1();
         const a1 = new A1();
-        arktest.assertEQ((c as I1).m(a1), "broad");
+        arktest.assertEQ((c as I1).m(a1), "narrow");
         arktest.assertEQ((c as I1).m(new Object()), "broad");
-        arktest.assertEQ((c as I2).m(a1), "broad");
+        arktest.assertEQ((c as I2).m(a1), "narrow");
     }
 }
 

@@ -48,14 +48,10 @@ export interface ReadonlyMap<K, V> extends Iterable<[K, V]> {
      *
      * @param callbackfn to apply
      */
-    forEach(callbackfn: (value: V, key: K, map: ReadonlyMap<K, V>) => void): void;
+    forEach(callbackfn: (value: V, key: K) => void): void;
 
     forEach(callbackfn: (value: V) => void): void {
-        this.forEach((value: V, key: K, map: ReadonlyMap<K, V>): void => { callbackfn(value); });
-    }
-
-    forEach(callbackfn: (value: V, key: K) => void): void {
-        this.forEach((value: V, key: K, map: ReadonlyMap<K, V>): void => { callbackfn(value, key); });
+        this.forEach((value: V, key: K): void => { callbackfn(value); });
     }
 
     /**
@@ -820,7 +816,7 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
      *
      * @param callbackfn to apply
      */
-    override forEach(callbackfn: (v: V, k: K, map: Map<K, V>) => void): void {
+    forEach(callbackfn: (v: V, k: K, map: Map<K, V>) => void): void {
         let curData = this.data
         this.buckets.chgItersCounter(+1)
 
@@ -839,6 +835,10 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
             }
         }
         this.buckets.chgItersCounter(-1)
+    }
+
+    override forEach(callbackfn: (v: V, k: K) => void): void {
+        this.forEach((v, k, _) => callbackfn(v, k));
     }
 
     /**

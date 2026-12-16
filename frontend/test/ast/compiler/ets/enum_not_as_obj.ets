@@ -16,6 +16,6 @@ enum Colorset {Red, Green,Blue};
 const result = JSON.stringify(Colorset);
 console.log("Hello",result);
 
-/* @@? 16:16 Error Semantic error ESE0124: Expected 2 arguments, got 1. */
+/* @@? 16:31 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
 /* @@? 16:16 Error Semantic error ESE0127: No matching call signature for stringify(Colorset) */
 /* @@? 16:31 Error Semantic error ESE154289: Enum 'Colorset' cannot be used as object */

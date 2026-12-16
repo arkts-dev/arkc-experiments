@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-import { LinkerMethodConflictError } from "arkruntime";
-
 import * as dep from "@dep/x"
 
 namespace test1a {
@@ -94,7 +92,7 @@ namespace test3 {
 
     export function run(): void {
         const c = new C();
-        arktest.assertEQ((c as I1).m(new A1(), new B1()), "I2");
+        arktest.assertEQ((c as I1).m(new A1(), new B1()), "I1");
         arktest.assertEQ((c as I2).m(new A1(), new B1()), "I2");
         arktest.assertEQ((c as I2).m(new Object(), new B1()), "I2");
     }
@@ -104,9 +102,7 @@ export namespace test4a {
     class C implements dep.test4a.I2, dep.test4a.I3 { }
     export function run(): void {
         const c = new C();
-        arktest.expectThrow(() => {
-            (c as dep.test4a.I1).m(new dep.test4a.A1(), new dep.test4a.B1());
-        }, (e) => e instanceof LinkerMethodConflictError);
+        arktest.assertEQ((c as dep.test4a.I1).m(new dep.test4a.A1(), new dep.test4a.B1()), "I1");
     }
 }
 
@@ -140,7 +136,7 @@ namespace test5 {
 
     export function run(): void {
         const c = new C();
-        arktest.assertEQ((c as I).m(new A1(), new B1()), "C");
+        arktest.assertEQ((c as I).m(new A1(), new B1()), "I");
         arktest.assertEQ(c.m(new A1(), new B1()), "C");
         arktest.assertEQ(c.m(new Object(), new Object()), "C");
     }
@@ -185,8 +181,8 @@ namespace test7 {
 
     export function run(): void {
         const c = new C();
-        arktest.assertEQ((c as I1).m(new A1(), new B1()), "I3");
-        arktest.assertEQ((c as I2).m(new Object(), new B1()), "I3");
+        arktest.assertEQ((c as I1).m(new A1(), new B1()), "I1");
+        arktest.assertEQ((c as I2).m(new Object(), new B1()), "I2");
         arktest.assertEQ((c as I3).m(new Object(), new Object()), "I3");
     }
 }

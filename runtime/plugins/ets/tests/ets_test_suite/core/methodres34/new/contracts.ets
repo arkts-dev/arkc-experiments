@@ -26,3 +26,11 @@ export namespace test4 {
         m(): string
     }
 }
+
+export namespace test6 {
+    export class A1 { }
+
+    export interface I {
+        m(x: A1): string
+    }
+}

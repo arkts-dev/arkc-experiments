@@ -44,11 +44,10 @@ class VarianceChild extends VarianceBase {
 /* @@? 23:6 Error Semantic error ESE293850: Method 'f' in 'GenericChild' conflicts with an inherited method at runtime. */
 /* @@? 28:6 Error Semantic error ESE293850: Method 'f' in 'OrdinaryImplementation' conflicts with an inherited method at runtime. */
 /* @@? 33:6 Error Semantic error ESE293850: Method 'f' in 'GenericImplementation' conflicts with an inherited method at runtime. */
-/* @@? 40:6 Error Semantic error ESE293850: Method 'f' in 'VarianceChild' conflicts with an inherited method at runtime. */
 
 class GenericArityBase { f<T>(x: T): int { return 11; } }
 class GenericArityChild extends GenericArityBase {
     f<T, U>(x: T): int { return 22; }
 }
 
-/* @@? 51:6 Error Semantic error ESE293850: Method 'f' in 'GenericArityChild' conflicts with an inherited method at runtime. */
+/* @@? 50:6 Error Semantic error ESE293850: Method 'f' in 'GenericArityChild' conflicts with an inherited method at runtime. */

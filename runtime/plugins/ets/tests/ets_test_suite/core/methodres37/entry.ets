@@ -32,8 +32,8 @@ namespace test1 {
 
     export function run(): void {
         const c = new C()
-        arktest.assertEQ((c as I1).m(new A1()), "C")
-        arktest.assertEQ((c as I2).m(new A2()), "C")
+        arktest.assertEQ((c as I1).m(new A1()), "I1")
+        arktest.assertEQ((c as I2).m(new A2()), "I2")
     }
 }
 
@@ -138,7 +138,7 @@ namespace test6 {
     export function run(): void {
         const c = new C()
         arktest.assertEQ((c as I1).m(new A1()), "C")
-        arktest.assertEQ((c as I2).m(new A2()), "C")
+        arktest.assertEQ((c as I2).m(new A2()), "I2")
     }
 }
 

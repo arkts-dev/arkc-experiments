@@ -82,11 +82,9 @@ void ConstructObjectHeader(Checker *checker, ObjectType *source, ObjectType *res
 void CompleteObjectHeaderApplications(Checker *checker, ObjectType *source);
 void ResolveApplicationHeader(Checker *checker, ObjectType const *application);
 
-// Declaration-scope instantiation: rename implementation binders into the
-// required scope before comparing bounds. This may intern bound applications;
-// the subtype relation itself only reads the resulting immutable terms.
-bool CheckOverrideTypeParameters(Checker *checker, Span<Type const *const> implementation,
-                                 Span<Type const *const> required);
+// Compare method binders after renaming them into one scope.
+bool SameTypeParameterBounds(Checker *checker, Signature const *first, Signature const *second);
+bool MethodCanOverride(Checker *checker, Signature const *base, Signature const *derived);
 
 struct MethodDeclaration final {
     ObjectType const *owner;

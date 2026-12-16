@@ -44,7 +44,7 @@ namespace test1 {
         const d = new D();
         arktest.assertEQ(d.m(new A1()), "D");
         arktest.assertEQ(d.m(new Object()), "D");
-        arktest.assertEQ((d as I1).m(new A1()), "D");
+        arktest.assertEQ((d as I1).m(new A1()), "I1");
         arktest.assertEQ((d as I2).m(new A1()), "D");
     }
 }
@@ -122,9 +122,9 @@ namespace test5 {
     export function run(): void {
         const d = new LocalSubclass.test5.D();
         arktest.assertEQ(d.m(new LocalContracts.test5.A1()), "D");
-        arktest.assertEQ((d as LocalContracts.test5.I1).m(new LocalContracts.test5.A1()), "D");
+        arktest.assertEQ((d as LocalContracts.test5.I1).m(new LocalContracts.test5.A1()), "I3");
         arktest.assertEQ((d as LocalContracts.test5.I2).m(new LocalContracts.test5.A1()), "D");
-        arktest.assertEQ((d as LocalContracts.test5.I3).m(new LocalContracts.test5.A1()), "D");
+        arktest.assertEQ((d as LocalContracts.test5.I3).m(new LocalContracts.test5.A1()), "I3");
     }
 }
 

@@ -1,0 +1,4 @@
+{
+    "compilerOptions": {"package": "@dep", "baseUrl": "."},
+    "include": ["./*.ets"]
+}

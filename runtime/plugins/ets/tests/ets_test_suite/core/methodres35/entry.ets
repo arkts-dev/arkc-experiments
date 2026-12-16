@@ -50,7 +50,7 @@ namespace test2 {
 
     export function run(): void {
         const a = new A();
-        arktest.assertEQ((a as I).m(new A1()), "A");
+        arktest.assertEQ((a as I).m(new A1()), "I");
     }
 }
 
@@ -133,7 +133,7 @@ namespace test6 {
 
     export function run(): void {
         const b = new B();
-        arktest.assertEQ((b as I).m(new A1()), "A");
+        arktest.assertEQ((b as I).m(new A1()), "I");
     }
 }
 

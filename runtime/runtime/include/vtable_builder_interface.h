@@ -27,9 +27,6 @@ template <typename Key, typename T, typename Hash = std::hash<Key>, typename Key
 using InternalArenaUnorderedMap =
     std::unordered_map<Key, T, Hash, KeyEqual, mem::InternalArenaAllocator::Adapter<std::pair<const Key, T>>>;
 
-template <class Key, class Hash = std::hash<Key>, class KeyEqual = std::equal_to<Key>>
-using InternalArenaUnorderedSet = std::unordered_set<Key, Hash, KeyEqual, mem::InternalArenaAllocator::Adapter<Key>>;
-
 template <typename T>
 using InternalArenaVector = std::vector<T, mem::InternalArenaAllocator::Adapter<T>>;
 
@@ -70,7 +67,6 @@ private:
 // always interface Method*, class Method* not yet materialized during SetupClassInfo
 struct IfaceMethodDispatch {
     enum class Kind : uint8_t {
-        REMAP_VTABLE,
         CLASS_METHOD,
         COPIED_ORDINARY,
         COPIED_CONFLICT,
@@ -108,8 +104,6 @@ public:
     virtual Span<const CopiedMethod> GetCopiedMethods() const = 0;
 
     virtual Span<const IfaceMethodDispatch> GetIfaceMethodDispatches() const = 0;
-
-    virtual mem::InternalArenaAllocator *GetAllocator() = 0;
 
     virtual ~VTableBuilder() = default;
 

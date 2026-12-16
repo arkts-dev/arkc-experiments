@@ -13,15 +13,15 @@
  * limitations under the License.
  */
 
-import { Base, A, E4, E6, K4 } from "@proxy/interfaces";
+import { Base, Derived, A, B1, B2, D2, E4, E6, F6, K4, R11, R12 } from "@proxy/interfaces";
 
 export class AImpl implements A {
-    override foo(x: Base): double { return 1.2 }
+    foo(x: Base): double { return 1.2 }
     override foo(x: number): double { return 100 }
 }
 
 export class AImplChild extends AImpl {
-    override foo(x: Object): double { return 42 }
+    foo(x: Object): double { return 42 }
 }
 
 export class EImpl implements E4, E6 {
@@ -34,4 +34,31 @@ export class KImpl implements K4 {
     c: Int
     override foo(a: Int): Int { return 1 }
     override foo(a: Base): Int { return 2 }
+}
+
+export class B1Impl implements B1 {
+    foo(x: Base): double { return 2.2 } // overrides B1.foo
+}
+
+export class B2Impl extends B1Impl implements B2 {
+    foo(x: Base): double { return 3.3 }
+}
+
+export class DImpl implements D2 {
+    goo(x: Derived): Derived { return new Derived(3) }
+}
+
+export class FImpl implements F6 {
+    i: Int = 0
+    goo(x: Derived): Derived { return new Derived(3) }
+}
+
+export class RImpl1 implements R11 {
+    a?: Int
+    b?: Number
+}
+
+export class RImpl2 implements R12 {
+    a?: Int
+    b?: Number
 }

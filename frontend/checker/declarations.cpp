@@ -692,36 +692,14 @@ Signature const *ResolveInferredReturnType(Checker *checker, Signature const *si
     return signature->WithInferredReturnType(checker->Relation(), definition);
 }
 
-bool CheckOverrideTypeParameters(Checker *checker, Span<Type const *const> implementation,
-                                 Span<Type const *const> required)
+bool MethodCanOverride(Checker *checker, Signature const *base, Signature const *derived)
 {
-    if (implementation.Size() != required.Size()) {
-        return false;
-    }
-    Substitution renaming;
-    for (size_t index = 0; index < required.Size(); ++index) {
-        checker->EmplaceSubstituted(&renaming, const_cast<TypeParameter *>(implementation[index]->AsTypeParameter()),
-                                    const_cast<Type *>(required[index]));
-    }
-    for (size_t index = 0; index < required.Size(); ++index) {
-        auto *requiredBound = required[index]->AsTypeParameter()->GetConstraintType();
-        auto *implementationBound = implementation[index]->AsTypeParameter()->GetConstraintType();
-        auto *appliedBound = implementationBound->Substitute(checker->Relation(), &renaming);
-        if (!checker->Relation()->IsSubtypeOf(requiredBound, appliedBound)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-static bool MethodCanOverride(Checker *checker, Signature const *base, Signature const *derived)
-{
-    if (!CheckOverrideTypeParameters(checker, Span<Type const *const>(derived->TypeParams()),
-                                     Span<Type const *const>(base->TypeParams()))) {
+    if (!SameTypeParameterBounds(checker, derived, base)) {
         return false;
     }
     auto *adapted = checker->AdjustForTypeParameters(base, derived);
-    return adapted != nullptr && SignatureCanOverride(checker->Relation(), base, adapted);
+    return adapted != nullptr && SignatureParametersIdentical(checker->Relation(), base, adapted) &&
+           checker->Relation()->IsSubtypeOf(adapted->ReturnType(), base->ReturnType());
 }
 
 static Signature const *FindPublishedMethod(Checker *checker, ObjectType const *owner, ir::ScriptFunction const *function)
@@ -842,17 +820,8 @@ std::vector<MethodDeclaration> MostSpecificInterfaceMethods(Checker *checker, Sp
     std::vector<MethodDeclaration> result;
     for (auto const &candidate : candidates) {
         bool shadowed = std::any_of(candidates.begin(), candidates.end(), [&](MethodDeclaration const &other) {
-            if (candidate.signature->Function() == other.signature->Function() ||
-                !checker->Relation()->IsSubtypeOf(other.owner, candidate.owner) ||
-                !MethodCanOverride(checker, candidate.signature, other.signature)) {
-                return false;
-            }
-            // Interface defaults can override another overload in that same
-            // interface. Class overloads are separate implementations instead.
-            // Keep both declarations if their contracts mutually cover each
-            // other: that does not establish a unique body.
-            return !checker->Relation()->IsSubtypeOf(candidate.owner, other.owner) ||
-                   !MethodCanOverride(checker, other.signature, candidate.signature);
+            return other.owner->GetDeclNode() != candidate.owner->GetDeclNode() &&
+                   IsDerivedFromDeclaration(other.owner, candidate.owner->GetDeclNode());
         });
         if (!shadowed) {
             result.push_back(candidate);

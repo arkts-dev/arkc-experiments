@@ -43,40 +43,28 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * Tests whether all elements in the array pass the test implemented by the specified function.
      *
      * @param { Function } predicate A function used to test each element.
-     *     The function receives three parameters:
-     *     value (the value of the current element), index (the index of the current element),
-     *     and obj (the current array object being traversed).
+     *     It receives the element and its index.
      * @returns { boolean } Returns true if the callback function returns true for every element;
      *     otherwise returns false.
      */
-    every(predicate: (value: T, index: int, array: ReadonlyArray<T>) => boolean): boolean;
+    every(predicate: (value: T, index: int) => boolean): boolean;
 
     every(predicate: (value: T) => boolean): boolean {
-        return this.every((value: T, index: int, array: ReadonlyArray<T>) => predicate(value));
-    }
-
-    every(predicate: (value: T, index: int) => boolean): boolean {
-        return this.every((value: T, index: int, array: ReadonlyArray<T>) => predicate(value, index));
+        return this.every((value: T, index: int) => predicate(value));
     }
 
     /**
      * Creates a new array containing all elements that pass the test implemented by the provided function.
      *
      * @param { Function } predicate A function used to test each element of the array.
-     *     Returns true to keep the element, false to discard it. The function receives three parameters:
-     *     value (the value of the current element), index (the index of the current element),
-     *     and obj (the current array object being traversed).
+     *     Returns true to keep the element, false to discard it. It receives the element and its index.
      * @returns { Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T> }
      *     A new array containing all elements that pass the test.
      */
-    filter(predicate: (value: T, index: int, array: ReadonlyArray<T>) => boolean): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T>;
+    filter(predicate: (value: T, index: int) => boolean): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T>;
 
     filter(predicate: (value: T) => boolean): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T> {
-        return this.filter((value: T, index: int, array: ReadonlyArray<T>) => predicate(value));
-    }
-
-    filter(predicate: (value: T, index: int) => boolean): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T> {
-        return this.filter((value: T, index: int, array: ReadonlyArray<T>) => predicate(value, index));
+        return this.filter((value: T, index: int) => predicate(value));
     }
 
     /**
@@ -84,20 +72,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * or undefined if no element satisfies it.
      *
      * @param { Function } predicate A function used to test each element of the array.
-     *     The function receives three parameters:
-     *     value (the value of the current element), index (the index of the current element),
-     *     and obj (the current array object being traversed).
+     *     It receives the element and its index.
      * @returns { T | undefined } The value of the first element in the array that satisfies the testing function,
      *     or undefined if none.
      */
-    find(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): T | undefined;
+    find(predicate: (value: T, index: int) => boolean): T | undefined;
 
     find(predicate: (value: T) => boolean): T | undefined {
-        return this.find((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value));
-    }
-
-    find(predicate: (value: T, index: int) => boolean): T | undefined {
-        return this.find((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value, index));
+        return this.find((value: T, index: int) => predicate(value));
     }
 
     /**
@@ -105,20 +87,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * or undefined if no element satisfies it.
      *
      * @param { Function } predicate A function used to test each element of the array.
-     *     The function receives three parameters:
-     *     value (the value of the current element), index (the index of the current element),
-     *     and obj (the current array object being traversed).
+     *     It receives the element and its index.
      * @returns { T | undefined } The value of the last element in the array that satisfies the testing function,
      *     or undefined if none.
      */
-    findLast(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): T | undefined;
+    findLast(predicate: (value: T, index: int) => boolean): T | undefined;
 
     findLast(predicate: (value: T) => boolean): T | undefined {
-        return this.findLast((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value));
-    }
-
-    findLast(predicate: (value: T, index: int) => boolean): T | undefined {
-        return this.findLast((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value, index));
+        return this.findLast((value: T, index: int) => predicate(value));
     }
 
     /**
@@ -126,20 +102,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * or -1 if no element satisfies it.
      *
      * @param { Function } predicate A function used to test each element of the array.
-     *     The function receives three parameters:
-     *     value (the value of the current element), index (the index of the current element),
-     *     and obj (the current array object being traversed).
+     *     It receives the element and its index.
      * @returns { int } The index of the first element in the array that satisfies the testing function,
      *     or -1 if not found.
      */
-    findIndex(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): int;
+    findIndex(predicate: (value: T, index: int) => boolean): int;
 
     findIndex(predicate: (value: T) => boolean): int {
-        return this.findIndex((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value));
-    }
-
-    findIndex(predicate: (value: T, index: int) => boolean): int {
-        return this.findIndex((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value, index));
+        return this.findIndex((value: T, index: int) => predicate(value));
     }
 
     /**
@@ -147,38 +117,26 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * or -1 if no element satisfies it.
      *
      * @param { Function } predicate A function used to test each element of the array.
-     *     The function receives three parameters:
-     *     value (the value of the current element), index (the index of the current element),
-     *     and obj (the current array object being traversed).
+     *     It receives the element and its index.
      * @returns { int } The index of the last element in the array that satisfies the testing function,
      *     or -1 if not found.
      */
-    findLastIndex(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): int;
+    findLastIndex(predicate: (value: T, index: int) => boolean): int;
 
     findLastIndex(predicate: (value: T) => boolean): int {
-        return this.findLastIndex((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value));
-    }
-
-    findLastIndex(predicate: (value: T, index: int) => boolean): int {
-        return this.findLastIndex((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value, index));
+        return this.findLastIndex((value: T, index: int) => predicate(value));
     }
 
     /**
      * Executes a provided function once for each element in the array.
      *
      * @param { Function } action A function to execute for each element in the array.
-     *     The function receives three parameters:
-     *     value (the value of the current element), index (the index of the current element),
-     *     and array (the current array object being traversed).
+     *     It receives the element and its index.
      */
-    forEach(action: (value: T, index: int, array: ReadonlyArray<T>) => void): void;
+    forEach(action: (value: T, index: int) => void): void;
 
     forEach(action: (value: T) => void): void {
-        this.forEach((value: T, index: int, array: ReadonlyArray<T>): void => { action(value); });
-    }
-
-    forEach(action: (value: T, index: int) => void): void {
-        this.forEach((value: T, index: int, array: ReadonlyArray<T>): void => { action(value, index); });
+        this.forEach((value: T, index: int): void => { action(value); });
     }
 
     /**
@@ -255,81 +213,54 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * Creates a new array with the result of calling a provided function on every element in this array.
      *
      * @param { Function } mapper Function
-     *     that produces an element of the new array. The function receives three parameters:
-     *     value (the value of the current element), index (the index of the current element),
-     *     array (the current array object being traversed).
+     *     that produces an element of the new array. It receives the element and its index.
      * @returns { Array<U> } A new array where each element is the result of the callback function.
      */
-    map<U>(mapper: (value: T, index: int, array: ReadonlyArray<T>) => U): Array<U>;
+    map<U>(mapper: (value: T, index: int) => U): Array<U>;
 
     map<U>(mapper: (value: T) => U): Array<U> {
-        return this.map<U>((value: T, index: int, array: ReadonlyArray<T>) => mapper(value));
-    }
-
-    map<U>(mapper: (value: T, index: int) => U): Array<U> {
-        return this.map<U>((value: T, index: int, array: ReadonlyArray<T>) => mapper(value, index));
+        return this.map<U>((value: T, index: int) => mapper(value));
     }
 
     /**
      * Executes a user-supplied reducer function on each element of the array (processed in ascending order),
      * and aggregates the results into a single return value.
      *
-     * @param { Function } reducer A "reducer" function with four parameters:
-     *     previousValue (the value resulting from the previous call to "reducer"),
-     *     currentValue (the current element), currentIndex (the index of the current element),
-     *     and array (the array itself).
+     * @param { Function } reducer Receives the accumulator, the current element and its index.
      * @returns { T } The accumulated result of the function's processing.
      */
-    reduce(reducer: (previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T;
+    reduce(reducer: (previousValue: T, currentValue: T, currentIndex: int) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T;
 
     reduce(reducer: (previousValue: T, currentValue: T) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T {
-        return this.reduce((previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue));
-    }
-
-    reduce(reducer: (previousValue: T, currentValue: T, currentIndex: int) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T {
-        return this.reduce((previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue, currentIndex));
+        return this.reduce((previousValue: T, currentValue: T, currentIndex: int) => reducer(previousValue, currentValue));
     }
 
     /**
      * Executes a user-supplied reducer function on each element of the array (in ascending order), 
      * aggregating the results into a single return value.
      *
-     * @param { Function } reducer A "reducer" function with four parameters:
-     *     previousValue (the value resulting from the previous call to "reducer"),
-     *     currentValue (the current element), currentIndex (the index of the current element),
-     *     and array (the array itself).
+     * @param { Function } reducer Receives the accumulator, the current element and its index.
      * @param { U } initialValue The value to use as the first argument to the first call of the callback function.
      *     If no initial value is supplied, the first element of the array will be used.
      * @returns { U } The accumulated result of the reducer function processing.
      */
-    reduce<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => U, initialValue: U): U;
+    reduce<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int) => U, initialValue: U): U;
 
     reduce<U>(reducer: (previousValue: U, currentValue: T) => U, initialValue: U): U {
-        return this.reduce<U>((previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue), initialValue);
-    }
-
-    reduce<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int) => U, initialValue: U): U {
-        return this.reduce<U>((previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue, currentIndex), initialValue);
+        return this.reduce<U>((previousValue: U, currentValue: T, currentIndex: int) => reducer(previousValue, currentValue), initialValue);
     }
 
     /**
      * Accepts a function as an accumulator and processes each value of the array (from right to left)
      * to reduce it to a single value.
      *
-     * @param { Function } reducer A "reducer" function with four parameters:
-     *     previousValue (the value resulting from the previous call to "reducer"),
-     *     currentValue (the current element), currentIndex (the index of the current element),
-     *     and array (the array itself).
+     * @param { Function } reducer Receives the accumulator, the current element and its index.
      * @returns { T } The accumulated result of the function's processing.
      */
-    reduceRight(reducer: (previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T;
+    reduceRight(reducer: (previousValue: T, currentValue: T, currentIndex: int) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T;
 
     reduceRight(reducer: (previousValue: T, currentValue: T) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T {
-        return this.reduceRight((previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue));
-    }
-
-    reduceRight(reducer: (previousValue: T, currentValue: T, currentIndex: int) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T {
-        return this.reduceRight((previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue, currentIndex));
+        return this.reduceRight((previousValue: T, currentValue: T, currentIndex: int) => reducer(previousValue, currentValue));
     }
 
     /**
@@ -337,23 +268,16 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * to reduce it to a single value.
      *
      * @param { (previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => U }
-     *     reducer A "reducer" function with four parameters:
-     *     previousValue (the value resulting from the previous call to "reducer"),
-     *     currentValue (the current element), currentIndex (the index of the current element),
-     *     and array (the array itself).
+     *     reducer Receives the accumulator, the current element and its index.
      * @param { U } initialValue The value to use as the first argument
      *     when the callback function is called for the first time.
      *     If no initial value is provided, the last element of the array will be used.
      * @returns { U } The accumulated result of the function's processing.
      */
-    reduceRight<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => U, initialValue: U): U;
+    reduceRight<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int) => U, initialValue: U): U;
 
     reduceRight<U>(reducer: (previousValue: U, currentValue: T) => U, initialValue: U): U {
-        return this.reduceRight<U>((previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue), initialValue);
-    }
-
-    reduceRight<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int) => U, initialValue: U): U {
-        return this.reduceRight<U>((previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue, currentIndex), initialValue);
+        return this.reduceRight<U>((previousValue: U, currentValue: T, currentIndex: int) => reducer(previousValue, currentValue), initialValue);
     }
 
     /**
@@ -379,19 +303,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *
      * @param { Function }
      *     predicate A function used to test each element of the array.
-     *     The function receives three parameters: value (the value of the current element),
-     *     index (the index of the current element), and array (the current array object being traversed).
+     *     It receives the element and its index.
      * @returns { boolean } Returns true if the callback function returns true for at least one element;
      *     otherwise returns false.
      */
-    some(predicate: (value: T, index: int, array: ReadonlyArray<T>) => boolean): boolean;
+    some(predicate: (value: T, index: int) => boolean): boolean;
 
     some(predicate: (value: T) => boolean): boolean {
-        return this.some((value: T, index: int, array: ReadonlyArray<T>) => predicate(value));
-    }
-
-    some(predicate: (value: T, index: int) => boolean): boolean {
-        return this.some((value: T, index: int, array: ReadonlyArray<T>) => predicate(value, index));
+        return this.some((value: T, index: int) => predicate(value));
     }
 
     /**

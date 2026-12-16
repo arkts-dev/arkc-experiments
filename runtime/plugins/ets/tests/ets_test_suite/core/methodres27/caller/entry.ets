@@ -95,7 +95,8 @@ namespace test6 {
         arktest.assertEQ(d.m(new LocalContracts.test6.A1()), "D");
         arktest.assertEQ(d.m(new Object()), "D");
         arktest.assertEQ((d as LocalContracts.test6.I1).m(new Object()), "D");
-        arktest.assertEQ((d as LocalContracts.test6.I1).m(new LocalContracts.test6.A1()), "D");
+        arktest.expectThrow(() => { (d as LocalContracts.test6.I1).m(new LocalContracts.test6.A1()); },
+            (e) => e instanceof LinkerMethodConflictError);
     }
 }
 

@@ -27,6 +27,7 @@ function right(value: MethodProtocolSecond): string {
 interface ContractWideInput { read(index: Object): string }
 interface ContractNarrowInput { read(index: string): Object }
 class ContractVarianceBoth implements ContractWideInput, ContractNarrowInput {
+    read(index: string): Object { return new Object(); }
     read(index: Object): string { return "variance"; }
 }
 function wideFirst(value: ContractWideInput): string {

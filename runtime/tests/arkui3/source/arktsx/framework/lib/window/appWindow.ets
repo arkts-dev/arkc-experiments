@@ -184,13 +184,13 @@ export class AppWindowStateImpl implements AppWindowState {
     get clipboard(): Clipboard {
         return this.redrawer.clipboard
     }
-    addNativeEventSource(generator: object /*NativeRenderer*/, callback: () => void): void {
+    addNativeEventSource(generator: NativeRenderer, callback: () => void): void {
         // TODO: soft keyboard
     }
     /**
      * Remove native event source.
      */
-    removeNativeEventSource(generator: object /*NativeRenderer*/): void {
+    removeNativeEventSource(generator: NativeRenderer): void {
     }
 }
 

@@ -23,4 +23,3 @@ interface I2 extends I {
 
 
 /* @@? 21:3 Error Semantic error ESE985118: Class member fn with type Float in I2 cannot implement fn with type Int property from interface I because the implementing return type is not compatible with the interface return type. */
-/* @@? 21:3 Error Semantic error ESE0136: Method fn(): Float in I2 not overriding any method */

@@ -49,7 +49,7 @@ class Child extends Parent implements Entry<Token> {
 Reject a class if an adapter would override a different inherited method, including an
 inherited final method.
 
-## 4. Ordinary overloads matching one interface entry
+## 4. Which overload implements an interface method?
 
 **Decision.** Decided.
 
@@ -63,9 +63,11 @@ class C implements I {
 }
 ```
 
-Reject a class when several of its methods implement one interface method.
+Only `read(string)` implements `I.read`. Calling through `I` returns 2.
+Calling through `C` with a string selects the first applicable overload and
+returns 1. A warning about the order of the overloads still applies.
 
-## 5. Several source methods requiring one bridge
+## 5. Which overload supplies a generic bridge?
 
 **Decision.** Decided.
 
@@ -79,10 +81,12 @@ class Reader implements Entry<string> {
 }
 ```
 
-Select a unique source implementation before generating or reusing an adapter.
-Declaration order and matching emitted signatures cannot resolve ambiguity.
+The applied parameter is `string`. The bridge calls `read(string)`, which
+returns `"first"`. The other overload takes `Object` and remains independent.
+If `T` instead has bound `Object`, that overload occupies the required bridge
+entry. Reject the collision as in question 3.
 
-## 6. Several overrides of one class method
+## 6. Does a broader parameter override a class method?
 
 **Decision.** Decided.
 
@@ -96,7 +100,8 @@ class Child extends Parent {
 }
 ```
 
-Reject a class when several of its methods override the same inherited class method.
+Only the first method overrides `Parent.read`. The second is a distinct
+overload. An explicit `override` on that overload is an error.
 
 ## 7. Unrelated interface defaults
 
@@ -184,7 +189,7 @@ class Parent<T extends A> {
     read(x: B): string { return "second"; }
 }
 class Child extends Parent<B> {
-    read(x: A): string { return "child"; }
+    read(x: B): string { return "child"; }
 }
 ```
 
@@ -1653,3 +1658,56 @@ implementations acquire the new interface indirectly. The compiler relies
 on fixed class hierarchies for its built-ins. For example, `Int` cannot
 become a `Floating`, and `Array` cannot become a tuple. This does not freeze
 the hierarchy of an ordinary library class that extends a built-in.
+
+## 79. Should mutable collections pass themselves to callbacks?
+
+```ets
+function increment(xs: Array<int>): void {
+    xs.forEach((value, index, array) => { array[index] = value + 1; });
+}
+```
+
+**Decision for readonly interfaces.** Omit the collection argument from
+callbacks in `ReadonlyArray`, `ReadonlyMap` and `ReadonlySet`. Keep the
+shorter overloads, including those that supply an index or key. Mutable
+collections retain their full callback overloads, so `increment` remains
+valid. A callback taking `Array<T>` and one taking `ReadonlyArray<T>` are
+different parameter types for overriding, even when both erase to `Function3`.
+
+**Open, postponed.** Should mutable collections also omit the collection
+argument? In the example the callback could capture `xs` and write
+`xs[index] = value + 1`. A named callback that operates on whichever
+collection invokes it would need another way to receive that collection.
+
+**Implementation.** Readonly callbacks receive the value and, where
+applicable, the key or index. Mutable collections implement those methods
+and retain the overloads that pass the collection itself.
+
+## 80. Which methods override one another?
+
+**Decision.** Match the name, accessor kind, method type parameter bounds,
+parameter types and rest form after substituting the receiver's type arguments
+and renaming method type parameters. The result may be covariant.
+An override cannot widen a parameter. Arrow subtyping is unchanged.
+
+**Implementation.** The VM matches a method name and the complete emitted
+prototype, including the result. It does not resolve parameter or return
+classes to select a method. The compiler emits bridges for generic erasure
+and covariant results. Interface defaults follow question 7.
+
+## 81. Do references to a bridge and its target compare equal?
+
+```ets
+class A { f(): Object { return "old"; } }
+class B extends A { override f(): string { return "new"; } }
+function compare(a: A, b: B): boolean { return a.f === b.f; }
+const x = new B();
+compare(x, x); // false
+```
+
+**Decision.** Compare the receiver and the selected method entry. Both calls
+return `"new"`. The reference through `A` selects the bridge returning
+`Object`, while the reference through `B` selects the method returning
+`string`. Both `==` and `===` return false.
+
+**Implementation.** Bound references use the entries selected by the VM.

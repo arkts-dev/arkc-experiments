@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-import { Base, OptionalStorageSetting, write } from "@dep/base";
+import { OptionalStorageSetting, write } from "@dep/base";
+import { Derived } from "@dep/derived";
 
 interface RequiredStorageSetting extends OptionalStorageSetting {
     enabled: boolean;
@@ -36,7 +37,6 @@ class Item {
     code: int;
     constructor(code: int) { this.code = code; }
 }
-interface Derived<T> extends Base<T> { item: T; }
 class Holder<T> implements Derived<T> {
     private stored: T;
     constructor(value: T) { this.stored = value; }

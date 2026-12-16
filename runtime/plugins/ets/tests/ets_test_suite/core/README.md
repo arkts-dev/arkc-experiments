@@ -1,8 +1,9 @@
 # Method-resolution fixtures
 
-These tests preserve the source classes, interfaces, inheritance edges, method
-contracts, method bodies and runtime assertions of the original fixtures. Types
-that previously shared a file now use separate modules and explicit imports.
+Each test exercises the declared hierarchy and method bodies at runtime.
+Dispatch selects an exact prototype, including the result. An overload that
+takes a wider parameter cannot satisfy a narrower abstract method or replace
+a narrower default. Modules use explicit imports.
 Each concrete namespace belongs to its own module; namespaces from different
 modules are never merged. Class and interface names stay the same throughout a
 test, including its dependency declarations.
@@ -35,16 +36,34 @@ signatures and modifiers; the differences are:
 methods were added. Its runtime still loads the original abstract redeclaration
 in `I2` and the original empty replacement class `C`.
 
+`methodres47` supplies the parameter and result classes of native methods only
+at compile time. Linking the subclass and dispatching an unrelated method must
+succeed without resolving those classes.
+
 `bridge_superclass_first_dispatch` retains the frontend runtime test of the same
 name. `ObjectChild` is compiled against `parent-view`, where the earlier
 `Parent.read` takes `Token`. The runtime loads the original `Parent.read(Object)`
 and the original subclass implementations. `MarkChild` is compiled against the
-real parent. The original six assertions exercise the resulting difference in
-dispatch through `Parent`, `MarkEntry<Token>` and `ObjectEntry<Token>`.
+real parent. Dispatch through `Parent` reaches its own
+`read(Object)` on a `MarkChild`. Dispatch through `MarkEntry<Token>` reaches
+the bridge for `read(Mark)` and calls `MarkChild.read(Token)`.
+
+In methodres20, methodres24, methodres34 and methodres43, the caller compiles
+against a default for the narrow method. The replacement makes that method
+abstract. The wider overload remains callable through its own prototype.
+
+In `bridge_substituted_explicit_override` the children compile against
+`read(B)`. The caller sees the first overload of each parent. At runtime
+both overloads exist. Only `read(T)` has the same descriptor as the child's
+`read(A)`, so the order of the parent declarations matters at the call site.
+
+In `inherited_property_setters`, `Derived` compiles against the getter in
+`Base`, and `Holder` against the getter in `Derived`. Both interfaces have
+setters at runtime. The test exercises a write through the base interface.
 
 `overload_interface_2` retains the original `A<T>`, `B<R>`, `C` and `Impl` hierarchy
 and the two direct-call assertions. `Impl` is compiled against the interface API
-before `foo` was added; the runtime loads the original interfaces with `foo`.
+before `foo` was added. The runtime loads the interfaces with `foo`.
 Both original single-unit frontend inputs now reside under
 `frontend/test/ast/compiler/ets/`, where they check the intended bridge-conflict
 diagnostic. Their runtime assertions are also kept there for comparison.

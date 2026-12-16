@@ -27,7 +27,7 @@ function main(): void {
     const marker = new MarkChild();
     arktest.assertEQ(marker.read(argument), 22);
     arktest.assertEQ(throughParent(marker, argument), 11);
-    arktest.assertEQ(throughMarker(marker, argument), 11);
+    arktest.assertEQ(throughMarker(marker, argument), 22);
     const objectChild = new ObjectChild();
     arktest.assertEQ(objectChild.read(argument), 33);
     arktest.assertEQ(throughParent(objectChild, argument), 33);

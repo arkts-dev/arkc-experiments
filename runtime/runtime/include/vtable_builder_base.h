@@ -319,7 +319,7 @@ auto SameNameMethodInfoIterator(UMap &umap, MethodInfo const *info)
 }
 
 // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-template <bool VISIT_SUPERITABLE>
+template <bool VISIT_SUPERITABLE, class OverridePred>
 class VTableBuilderBase : public VTableBuilder {
 public:
     bool Build(panda_file::ClassDataAccessor *cda, Class *baseClass, ITable itable, ClassLinkerContext *ctx) override;
@@ -350,15 +350,10 @@ public:
         return {dispatches_.data(), dispatches_.size()};
     }
 
-    mem::InternalArenaAllocator *GetAllocator() override
-    {
-        return &allocator_;
-    }
-
 protected:
     explicit VTableBuilderBase(ClassLinkerErrorHandler *errHandler) : errorHandler_(errHandler) {}
 
-    [[nodiscard]] virtual bool ProcessClassMethod(const MethodInfo *info) = 0;
+    [[nodiscard]] bool ProcessClassMethod(const MethodInfo *info);
     [[nodiscard]] virtual bool ProcessDefaultMethod(ITable itable, size_t itableIdx, MethodInfo *methodInfo) = 0;
 
     [[nodiscard]] virtual bool ProcessProxyClassMethod([[maybe_unused]] const MethodInfo *info)
@@ -375,11 +370,8 @@ protected:
     mem::InternalArenaAllocator allocator_ {Runtime::GetCurrent()->GetInternalAllocator()};
     VTableInfo vtable_ {allocator_};
     size_t numVmethods_ {0};
-    size_t baseVTableSize_ {0};
     InternalArenaVector<CopiedMethod> orderedCopiedMethods_ {allocator_};
     InternalArenaVector<IfaceMethodDispatch> dispatches_ {allocator_};
-    InternalArenaVector<MethodInfo const *> baseMethodInfoByIndex_ {allocator_};
-    bool vtableAppendedOnly_ {true};
     ClassLinkerErrorHandler *errorHandler_;
 
 private:

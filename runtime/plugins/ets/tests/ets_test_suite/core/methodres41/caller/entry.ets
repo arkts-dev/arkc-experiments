@@ -109,7 +109,7 @@ namespace test4 {
 
     export function run(): void {
         const b = new B()
-        arktest.assertEQ((b as I1).m(new A1()), "B")
+        arktest.assertEQ((b as I1).m(new A1()), "I1")
         arktest.assertEQ(b.m(new A1()), "B")
     }
 }

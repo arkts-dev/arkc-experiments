@@ -15,10 +15,18 @@
 
 class A {}
 class B extends A {}
-interface Narrow<T extends B> { read(value: T): A }
-interface Wide<T extends A> { read(value: T): A }
-class /* @@ conflict */Implementation<T extends B> implements Narrow<T>, Wide<T> {
-    read(value: T): A { return value; }
+class Other extends A {}
+class Parent {
+    read(value: B): string { return "B"; }
 }
-
-/* @@@ conflict Error Semantic error ESE293852: Ambiguous implementation of member 'read' in 'Implementation<T>'. */
+class Child<T extends A> extends Parent {
+    read(value: T): string { return this.consume(value); }
+    consume(value: T): string { return "T"; }
+}
+class Concrete extends Child<Other> {
+    consume(value: Other): string { return "Other"; }
+}
+function throughParent(value: Parent): string { return value.read(new B()); }
+function main(): void {
+    arktest.assertEQ(throughParent(new Concrete()), "B");
+}

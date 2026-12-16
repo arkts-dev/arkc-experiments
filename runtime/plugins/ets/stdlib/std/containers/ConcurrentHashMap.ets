@@ -679,11 +679,15 @@ export namespace containers {
         *
         * @param callbackfn to apply
         */
-        public override forEach(callbackfn: (value: V, key: K, map: ConcurrentHashMap<K, V>) => void): void {
+        public forEach(callbackfn: (value: V, key: K, map: ConcurrentHashMap<K, V>) => void): void {
             const entriesIter = this.mappedIterator<MapNode<K, V>>((e: MapNode<K, V>): MapNode<K, V> => e);
             iteratorForEach<MapNode<K, V>>(entriesIter, (e: MapNode<K, V>): void => {
                 callbackfn(e.val, e.key, this);
             });
+        }
+
+        public override forEach(callbackfn: (value: V, key: K) => void): void {
+            this.forEach((value, key, _) => callbackfn(value, key));
         }
     }
 }

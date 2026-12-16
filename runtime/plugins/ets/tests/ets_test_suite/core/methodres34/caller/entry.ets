@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { LinkerMethodConflictError } from "arkruntime";
+import { LinkerAbstractMethodError, LinkerMethodConflictError } from "arkruntime";
 
 import * as Contracts from "@dep/contracts";
 import * as Implementation from "@dep/implementation";
@@ -103,19 +103,13 @@ namespace test5 {
 }
 
 namespace test6 {
-    class A1 { }
-
-    interface I {
-        m(x: A1): string
-    }
-
-    class A implements I {
+    class A implements Contracts.test6.I {
         m(x: Object): string { return "A" }
     }
 
     export function run(): void {
         const a = new A();
-        arktest.assertEQ((a as I).m(new A1()), "A");
+        arktest.expectThrow(() => { (a as Contracts.test6.I).m(new Contracts.test6.A1()); }, (e) => e instanceof LinkerAbstractMethodError);
     }
 }
 

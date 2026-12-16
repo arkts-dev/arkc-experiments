@@ -103,7 +103,7 @@ export namespace test4_i3 {
 export namespace test5 {
     export function run(): void {
         const c = new Implementation.test5.C();
-        arktest.expectThrow(() => { (c as Contracts.test5.I1).m(new Contracts.test5.A1()); }, (e) => e instanceof LinkerMethodConflictError);
+        arktest.assertEQ((c as Contracts.test5.I1).m(new Contracts.test5.A1()), "I2");
         arktest.assertEQ((c as Contracts.test5.I1).m(new Object()), "I1");
         arktest.assertEQ((c as Contracts.test5.I2).m(new Contracts.test5.A1()), "I2");
         arktest.assertEQ((c as Contracts.test5.I2).m(new Object()), "I1");

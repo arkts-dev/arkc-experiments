@@ -50,17 +50,11 @@ struct RuntimeType final {
     ObjectType const *nominal {nullptr};
     uint32_t rank {0};
     std::vector<RuntimeType const *> members {};
-    // LEGACY assembly spelling, also used by emission dependency tables.
-    // Source imports can retain '/' where binary imports use '.'. Persistent
-    // artifact identities must use CanonicalRuntimeTypeName instead.
+    // Source and binary imports can use different namespace separators.
     util::StringView name {};
     bool operator==(RuntimeType const &other) const;
+    bool SameDescriptor(RuntimeType const &other) const;
 };
-
-// Stable artifact spelling of an already computed runtime projection. This
-// canonicalizes namespace separators and aggregate ordering; it is not a source
-// type identity or a new type computer. Assembly dependency keys retain name.
-std::string CanonicalRuntimeTypeName(RuntimeType const &type);
 
 struct RuntimeArrayConstructor final {
     RuntimeType const *type;

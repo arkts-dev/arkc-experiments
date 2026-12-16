@@ -62,8 +62,8 @@ inline VTableInfo::CopiedMethodEntry &VTableInfo::UpdateCopiedEntry(const Method
     return copiedMethods_.emplace_hint(it, repl, entry)->second;
 }
 
-template <bool VISIT_SUPERITABLE>
-void VTableBuilderBase<VISIT_SUPERITABLE>::BuildForInterface(panda_file::ClassDataAccessor *cda)
+template <bool VISIT_SUPERITABLE, class OverridePred>
+void VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::BuildForInterface(panda_file::ClassDataAccessor *cda)
 {
     ASSERT(cda->IsInterface());
     cda->EnumerateMethods([this](panda_file::MethodDataAccessor &mda) {
@@ -79,8 +79,8 @@ void VTableBuilderBase<VISIT_SUPERITABLE>::BuildForInterface(panda_file::ClassDa
     });
 }
 
-template <bool VISIT_SUPERITABLE>
-void VTableBuilderBase<VISIT_SUPERITABLE>::BuildForInterface(Span<Method> methods)
+template <bool VISIT_SUPERITABLE, class OverridePred>
+void VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::BuildForInterface(Span<Method> methods)
 {
     for (const auto &method : methods) {
         if (method.IsStatic()) {
@@ -95,26 +95,46 @@ void VTableBuilderBase<VISIT_SUPERITABLE>::BuildForInterface(Span<Method> method
     }
 }
 
-template <bool VISIT_SUPERITABLE>
-void VTableBuilderBase<VISIT_SUPERITABLE>::AddBaseMethods(Class *baseClass)
+template <bool VISIT_SUPERITABLE, class OverridePred>
+void VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::AddBaseMethods(Class *baseClass)
 {
     auto baseMethods = allocator_.New<InternalArenaForwardList<MethodInfo>>(allocator_);
     ASSERT(baseMethods != nullptr);
 
     if (baseClass != nullptr) {
-        baseVTableSize_ = baseClass->GetVTable().size();
-        baseMethodInfoByIndex_.clear();
-        baseMethodInfoByIndex_.reserve(baseVTableSize_);
         for (auto const &method : baseClass->GetVTable()) {
             auto &mi = baseMethods->emplace_front(method, 0, true);
-            baseMethodInfoByIndex_.push_back(&mi);
             vtable_.AddEntry(&mi);
         }
     }
 }
 
-template <bool VISIT_SUPERITABLE>
-bool VTableBuilderBase<VISIT_SUPERITABLE>::AddClassMethods(panda_file::ClassDataAccessor *cda, ClassLinkerContext *ctx)
+template <bool VISIT_SUPERITABLE, class OverridePred>
+bool VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::ProcessClassMethod(const MethodInfo *info)
+{
+    bool overrides = false;
+    for (auto it = SameNameMethodInfoIterator(vtable_.Methods(), info); !it.IsEmpty(); it.Next()) {
+        auto &[base, entry] = it.Value();
+        if (!base->IsBase() || base->GetProtoId() != info->GetProtoId() || !OverridePred {}(base, info)) {
+            continue;
+        }
+        if (UNLIKELY(base->IsFinal())) {
+            OnVTableConflict(errorHandler_, ClassLinker::Error::OVERRIDES_FINAL, "Method overrides final method",
+                             info, base);
+            return false;
+        }
+        entry.SetCandidate(info);
+        overrides = true;
+    }
+    if (!overrides) {
+        vtable_.AddEntry(info);
+    }
+    return true;
+}
+
+template <bool VISIT_SUPERITABLE, class OverridePred>
+bool VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::AddClassMethods(panda_file::ClassDataAccessor *cda,
+                                                                         ClassLinkerContext *ctx)
 {
     ASSERT(cda != nullptr);
     auto classMethods = allocator_.New<InternalArenaForwardList<MethodInfo>>(allocator_);
@@ -134,8 +154,8 @@ bool VTableBuilderBase<VISIT_SUPERITABLE>::AddClassMethods(panda_file::ClassData
     return true;
 }
 
-template <bool VISIT_SUPERITABLE>
-bool VTableBuilderBase<VISIT_SUPERITABLE>::AddClassMethods(Span<Method> methods)
+template <bool VISIT_SUPERITABLE, class OverridePred>
+bool VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::AddClassMethods(Span<Method> methods)
 {
     auto classMethods = allocator_.New<InternalArenaForwardList<MethodInfo>>(allocator_);
     ASSERT(classMethods != nullptr);
@@ -154,8 +174,8 @@ bool VTableBuilderBase<VISIT_SUPERITABLE>::AddClassMethods(Span<Method> methods)
     return true;
 }
 
-template <bool VISIT_SUPERITABLE>
-bool VTableBuilderBase<VISIT_SUPERITABLE>::AddProxyClassMethods(Span<Method *> methods)
+template <bool VISIT_SUPERITABLE, class OverridePred>
+bool VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::AddProxyClassMethods(Span<Method *> methods)
 {
     auto *classMethods = allocator_.New<InternalArenaForwardList<MethodInfo>>(allocator_);
     ASSERT(classMethods != nullptr);
@@ -172,8 +192,9 @@ bool VTableBuilderBase<VISIT_SUPERITABLE>::AddProxyClassMethods(Span<Method *> m
     return true;
 }
 
-template <bool VISIT_SUPERITABLE>
-bool VTableBuilderBase<VISIT_SUPERITABLE>::AddDefaultInterfaceMethods(ITable itable, size_t superItableSize)
+template <bool VISIT_SUPERITABLE, class OverridePred>
+bool VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::AddDefaultInterfaceMethods(ITable itable,
+                                                                                    size_t superItableSize)
 {
     auto defaultMethods = allocator_.New<InternalArenaForwardList<MethodInfo>>(allocator_);
     ASSERT(defaultMethods != nullptr);
@@ -203,8 +224,8 @@ bool VTableBuilderBase<VISIT_SUPERITABLE>::AddDefaultInterfaceMethods(ITable ita
 }
 
 // must run after hook, step 3 creates CONFLICT copied methods
-template <bool VISIT_SUPERITABLE>
-void VTableBuilderBase<VISIT_SUPERITABLE>::BuildOrderedCopiedMethods()
+template <bool VISIT_SUPERITABLE, class OverridePred>
+void VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::BuildOrderedCopiedMethods()
 {
     orderedCopiedMethods_.clear();
     orderedCopiedMethods_.resize(vtable_.CopiedMethods().size());
@@ -216,9 +237,9 @@ void VTableBuilderBase<VISIT_SUPERITABLE>::BuildOrderedCopiedMethods()
     }
 }
 
-template <bool VISIT_SUPERITABLE>
-bool VTableBuilderBase<VISIT_SUPERITABLE>::Build(panda_file::ClassDataAccessor *cda, Class *baseClass, ITable itable,
-                                                 ClassLinkerContext *ctx)
+template <bool VISIT_SUPERITABLE, class OverridePred>
+bool VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::Build(panda_file::ClassDataAccessor *cda, Class *baseClass,
+                                                               ITable itable, ClassLinkerContext *ctx)
 {
     if (cda->IsInterface()) {
         BuildForInterface(cda);
@@ -237,9 +258,9 @@ bool VTableBuilderBase<VISIT_SUPERITABLE>::Build(panda_file::ClassDataAccessor *
     return true;
 }
 
-template <bool VISIT_SUPERITABLE>
-bool VTableBuilderBase<VISIT_SUPERITABLE>::Build(Span<Method> methods, Class *baseClass, ITable itable,
-                                                 bool isInterface)
+template <bool VISIT_SUPERITABLE, class OverridePred>
+bool VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::Build(Span<Method> methods, Class *baseClass, ITable itable,
+                                                               bool isInterface)
 {
     if (isInterface) {
         BuildForInterface(methods);
@@ -258,9 +279,10 @@ bool VTableBuilderBase<VISIT_SUPERITABLE>::Build(Span<Method> methods, Class *ba
     return true;
 }
 
-template <bool VISIT_SUPERITABLE>
-bool VTableBuilderBase<VISIT_SUPERITABLE>::FilterProxyClassMethods(Span<Method *> input, PandaVector<Method *> *output,
-                                                                   Class *baseClass)
+template <bool VISIT_SUPERITABLE, class OverridePred>
+bool VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::FilterProxyClassMethods(Span<Method *> input,
+                                                                                 PandaVector<Method *> *output,
+                                                                                 Class *baseClass)
 {
     AddBaseMethods(baseClass);
     if (!AddProxyClassMethods(input)) {
@@ -274,8 +296,8 @@ bool VTableBuilderBase<VISIT_SUPERITABLE>::FilterProxyClassMethods(Span<Method *
     return true;
 }
 
-template <bool VISIT_SUPERITABLE>
-void VTableBuilderBase<VISIT_SUPERITABLE>::UpdateClass(Class *klass) const
+template <bool VISIT_SUPERITABLE, class OverridePred>
+void VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::UpdateClass(Class *klass) const
 {
     if (klass->IsInterface()) {
         if (hasDefaultMethods_) {
@@ -291,8 +313,8 @@ void VTableBuilderBase<VISIT_SUPERITABLE>::UpdateClass(Class *klass) const
     vtable_.UpdateClass(klass);
 }
 
-template <bool VISIT_SUPERITABLE>
-bool VTableBuilderBase<VISIT_SUPERITABLE>::CollectProxyMethods(PandaVector<Method *> *output)
+template <bool VISIT_SUPERITABLE, class OverridePred>
+bool VTableBuilderBase<VISIT_SUPERITABLE, OverridePred>::CollectProxyMethods(PandaVector<Method *> *output)
 {
     auto &methodsUmap = vtable_.Methods();
     for (auto it : methodsUmap) {

@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+import { LinkerAbstractMethodError } from "arkruntime";
+
+import * as Contracts from "@dep/x";
 
 namespace test1 {
     class A1 { }
@@ -26,25 +29,18 @@ namespace test1 {
 
     export function run(): void {
         const c = new C1();
-        arktest.assertEQ((c as I1).m(new A1()), "broad");
+        arktest.assertEQ((c as I1).m(new A1()), "narrow");
         arktest.assertEQ((c as I1).m(new Object()), "broad");
     }
 }
 
 namespace test2 {
-    class A1 { }
-
-    interface I1 {
-        m(x: A1): string
-        m(x: Object): string { return "broad" }
-    }
-
-    class C1 implements I1 { }
+    class C1 implements Contracts.test2.I1 { }
 
     export function run(): void {
         const c = new C1();
-        arktest.assertEQ((c as I1).m(new A1()), "broad");
-        arktest.assertEQ((c as I1).m(new Object()), "broad");
+        arktest.expectThrow(() => { (c as Contracts.test2.I1).m(new Contracts.test2.A1()); }, (e) => e instanceof LinkerAbstractMethodError);
+        arktest.assertEQ((c as Contracts.test2.I1).m(new Object()), "broad");
     }
 }
 
@@ -62,8 +58,8 @@ namespace test3 {
 
     export function run(): void {
         const c = new C1();
-        arktest.assertEQ((c as I1).m(new A2()), "broad");
-        arktest.assertEQ((c as I1).m(new A1()), "broad");
+        arktest.assertEQ((c as I1).m(new A2()), "narrow2");
+        arktest.assertEQ((c as I1).m(new A1()), "narrow1");
         arktest.assertEQ((c as I1).m(new Object()), "broad");
     }
 }
@@ -101,7 +97,7 @@ namespace test5 {
 
     export function run(): void {
         const b = new B();
-        arktest.assertEQ((b as I1).m(new A1()), "broad");
+        arktest.assertEQ((b as I1).m(new A1()), "narrow");
         arktest.assertEQ((b as I1).m(new Object()), "broad");
     }
 }

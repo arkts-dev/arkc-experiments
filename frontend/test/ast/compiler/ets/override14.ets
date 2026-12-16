@@ -21,3 +21,4 @@ class B extends A {
   override fn<D>(t1: D, t2: Object): int { return 1; }
 }
 
+/* @@? 21:14 Error Semantic error ESE0136: Method fn<D>(t1: D, t2: Object): Int in B not overriding any method */

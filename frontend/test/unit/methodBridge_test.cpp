@@ -128,7 +128,7 @@ TEST_F(MethodBridgeTest, RecursiveBoundsBelongToTheBridgeBinderScope)
     EXPECT_TRUE(visited);
 }
 
-TEST_F(MethodBridgeTest, InterfaceForwardingKeepsSourceGroupsAndInheritedBodies)
+TEST_F(MethodBridgeTest, InterfaceBridgesKeepSourceGroupsAndInheritedBodies)
 {
     bool visited = false;
     InitializeChecker(
@@ -166,35 +166,29 @@ TEST_F(MethodBridgeTest, InterfaceForwardingKeepsSourceGroupsAndInheritedBodies)
             EXPECT_EQ(owner->InstanceMethods(checker).at("read")->TsType(), source);
             EXPECT_EQ(source->CallSignatures().front(), original);
             ir::MethodDefinition *adapter = nullptr;
-            ir::MethodDefinition *forwarder = nullptr;
             for (auto *member : definition->Body()->Body()) {
                 if (!member->IsMethodDefinition() || member->AsMethodDefinition()->Bridge() == nullptr) {
                     continue;
                 }
                 auto *method = member->AsMethodDefinition();
                 EXPECT_EQ(method->Function()->Signature()->Owner()->GetDeclNode(), definition);
-                if (method->Id()->Name() == "read") {
-                    ASSERT_EQ(adapter, nullptr);
-                    adapter = method;
-                } else {
-                    ASSERT_EQ(forwarder, nullptr);
-                    forwarder = method;
-                }
+                EXPECT_EQ(method->Id()->Name(), "read");
+                ASSERT_EQ(adapter, nullptr);
+                adapter = method;
             }
             ASSERT_NE(adapter, nullptr);
-            ASSERT_NE(forwarder, nullptr);
-            EXPECT_EQ(forwarder->Bridge()->implementation, original);
+            EXPECT_EQ(adapter->Bridge()->implementation, original);
             std::size_t references = 0;
             adapter->Function()->Body()->IterateRecursively([&](ir::AstNode *node) {
                 if (node->IsIntrinsicNode() && node->AsIntrinsicNode()->Id() == "virtualmethod") {
                     ++references;
                     auto *method = node->AsIntrinsicNode()->Arguments()[1]->AsTypeNode()->TsType()->AsMethodType();
                     ASSERT_EQ(method->CallSignatures().size(), 1U);
-                    EXPECT_EQ(method->CallSignatures().front(), forwarder->Function()->Signature());
+                    EXPECT_EQ(method->CallSignatures().front(), original);
                 }
             });
             EXPECT_EQ(references, 1U);
-            for (auto const &[name, count] : {std::pair {"Reader", 1U}, std::pair {"Child", 0U}}) {
+            for (auto name : {"Reader", "Child"}) {
                 auto *type = FindClassType(checker->Binder(), name)->AsObjectType();
                 EXPECT_EQ(type->InstanceMethods(checker).at("read")->TsType()->AsMethodType()->CallSignatures().size(),
                           1U);
@@ -202,10 +196,9 @@ TEST_F(MethodBridgeTest, InterfaceForwardingKeepsSourceGroupsAndInheritedBodies)
                 for (auto *member : type->GetDeclNode()->AsClassDefinition()->Body()) {
                     if (member->IsMethodDefinition() && member->AsMethodDefinition()->Bridge() != nullptr) {
                         ++generated;
-                        EXPECT_NE(member->AsMethodDefinition()->Id()->Name(), "read");
                     }
                 }
-                EXPECT_EQ(generated, count) << name;
+                EXPECT_EQ(generated, 0U) << name;
             }
             definition->IterateRecursively([](ir::AstNode *node) {
                 node->Iterate([&](ir::AstNode *child) { EXPECT_EQ(child->Parent(), node); });
@@ -215,42 +208,18 @@ TEST_F(MethodBridgeTest, InterfaceForwardingKeepsSourceGroupsAndInheritedBodies)
     EXPECT_TRUE(visited);
 }
 
-TEST_F(MethodBridgeTest, ArtifactNamesIgnoreTransportNamespaceSpelling)
+TEST_F(MethodBridgeTest, RuntimeDescriptorComparesEmittedSlots)
 {
-    bool visited = false;
-    InitializeChecker(
-        "runtime_names.ets", R"(
-        class A {}
-        class B {}
-        type Choice = A | B;
-        type Items = FixedArray<Choice>;
-    )",
-        [&](public_lib::Context *context) {
-            auto *checker = context->GetChecker();
-            ASSERT_FALSE(checker->IsAnyError()) << GetAnyError().Message();
-            checker::RuntimeTypeQuery runtime(checker->Types());
-            auto first = runtime.Get(FindClassType(checker->Binder(), "A"));
-            auto second = runtime.Get(FindClassType(checker->Binder(), "B"));
-            auto firstName = first.name.Mutf8();
-            auto secondName = second.name.Mutf8();
-            std::replace(firstName.begin(), firstName.end(), '.', '/');
-            std::replace(secondName.begin(), secondName.end(), '.', '/');
-            // Transport spelling varies independently of the borrowed declaration.
-            first.name = util::StringView(firstName);
-            second.name = util::StringView(secondName);
-            auto const &source = runtime.Get(FindTypeAlias(checker, "Choice"));
-            ASSERT_EQ(source.kind, checker::RuntimeType::Kind::UNION);
-            auto imported = source;
-            imported.members = {&second, &first};
-            EXPECT_EQ(checker::CanonicalRuntimeTypeName(source), checker::CanonicalRuntimeTypeName(imported));
-            auto const &array = runtime.Get(FindTypeAlias(checker, "Items"));
-            ASSERT_EQ(array.kind, checker::RuntimeType::Kind::ARRAY);
-            auto importedArray = array;
-            importedArray.members = {&imported};
-            EXPECT_EQ(checker::CanonicalRuntimeTypeName(array), checker::CanonicalRuntimeTypeName(importedArray));
-            visited = true;
-        });
-    EXPECT_TRUE(visited);
+    using RuntimeType = checker::RuntimeType;
+    RuntimeType source {RuntimeType::Kind::ARRAY};
+    source.name = util::StringView("{Uapi/A,api/B}[]");
+    auto imported = source;
+    imported.name = util::StringView("{Uapi.A,api.B}[]");
+    EXPECT_TRUE(source.SameDescriptor(imported));
+    imported.name = util::StringView("{Uapi.A,api.C}[]");
+    EXPECT_FALSE(source.SameDescriptor(imported));
+    imported.name = util::StringView("{Uapi.A,api.B}[][]");
+    EXPECT_FALSE(source.SameDescriptor(imported));
 }
 
 TEST_F(MethodBridgeTest, ExistingClassEntriesDoNotNeedInterfaceHelpers)
@@ -261,7 +230,7 @@ TEST_F(MethodBridgeTest, ExistingClassEntriesDoNotNeedInterfaceHelpers)
         class B extends A {}
         interface Input<T extends A> { read(value: T): int; }
         interface Specialized extends Input<B> { read(value: B): int { return 1; } }
-        class Reader implements Specialized { read(value: A): int { return 2; } }
+        class Reader implements Specialized { read(value: B): int { return 2; } }
     )",
                       [&](public_lib::Context *context) {
                           auto *checker = context->GetChecker();

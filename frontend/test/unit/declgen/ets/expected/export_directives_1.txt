@@ -1,8 +1,4 @@
 'use static'
-// arkts method bridge layout: 2
-// arkts method bridge owner: 6578706f72745f646972656374697665735f312e4131
-// arkts method bridge owner: 6578706f72745f646972656374697665735f312e4132
-// arkts method bridge owner: 6578706f72745f646972656374697665735f312e455453474c4f42414c
 
 
 export function foo78(x: A1): A3;

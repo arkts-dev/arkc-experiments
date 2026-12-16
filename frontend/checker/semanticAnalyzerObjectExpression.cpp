@@ -473,7 +473,6 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
         return false;
     }
 
-    auto *const relation = checker->Relation();
     auto *const sourceSignature = valueType->AsArrowType()->ArrowSignature();
     std::string methodType {};
 
@@ -482,13 +481,8 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
             continue;
         }
 
-        if (checker::CheckOverrideTypeParameters(checker, Span<Type const *const>(sourceSignature->TypeParams()),
-                                                   Span<Type const *const>(targetSignature->TypeParams()))) {
-            auto *const substSignature = checker->AdjustForTypeParameters(sourceSignature, targetSignature);
-
-            if (checker::SignatureCanOverride(relation, substSignature, sourceSignature)) {
-                return true;
-            }
+        if (checker::MethodCanOverride(checker, targetSignature, sourceSignature)) {
+            return true;
         }
         methodType += checker::TypePrinter::ToString(targetSignature) + " | ";
     }

@@ -1,6 +1,4 @@
 'use static'
-// arkts method bridge layout: 2
-// arkts method bridge owner: 6578706f72745f646972656374697665735f322e455453474c4f42414c
 
 
 import { A1 as A1, foo78 as foo78 } from "./export_directives_1.d.ets";

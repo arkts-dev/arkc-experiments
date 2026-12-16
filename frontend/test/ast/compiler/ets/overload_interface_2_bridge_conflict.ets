@@ -37,3 +37,5 @@ function main() {
 
 // Runtime assertions are retained in the core multi-module fixture.
 /* @@@ conflict Error Semantic error ESE293851: Bridge for member 'foo' conflicts with a member of 'A<Int>'. */
+
+/* @@? 22:1 Warning Warning W90187: Method 'foo' is declared in A and B interfaces. */

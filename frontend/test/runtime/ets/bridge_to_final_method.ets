@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-class Parent { read(value: string): int { return 0; } }
-class /* @@ implementation */Child extends Parent {
-    read(value: string): int { return 1; }
-    read(value: Object): int { return 2; }
-}
+class Token {}
+class Parent { final read(value: Token): int { return 11; } }
+interface Entry<T extends Object> { read(value: T): int }
+class Child extends Parent implements Entry<Token> {}
 
-/* @@@ implementation Error Semantic error ESE293852: Ambiguous implementation of member 'read' in 'Child'. */
+function read(x: Entry<Token>): int { return x.read(new Token()); }
+function main() { arktest.assertEQ(read(new Child()), 11); }

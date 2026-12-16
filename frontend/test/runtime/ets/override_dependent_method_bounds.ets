@@ -23,14 +23,7 @@ class Local implements Entry {
 }
 function read(value: Entry): string { return value.read<Object, string>("bound"); }
 
-interface Restricted { read<T extends string>(value: T): T }
-class General implements Restricted {
-    read<A>(value: A): A { return value; }
-}
-function restricted(value: Restricted): string { return value.read<string>("broader"); }
-
 function main() {
     arktest.assertEQ(read(new Child()), "bound");
     arktest.assertEQ(read(new Local()), "bound");
-    arktest.assertEQ(restricted(new General()), "broader");
 }

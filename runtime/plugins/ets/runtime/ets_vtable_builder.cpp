@@ -15,12 +15,9 @@
 
 #include "plugins/ets/runtime/ets_vtable_builder.h"
 
-#include "ets_class_linker_extension.h"
-#include "runtime/include/class_linker.h"
+#include "runtime/include/vtable_builder_base-inl.h"
 
 namespace ark::ets {
-
-static constexpr uint32_t ASSIGNABILITY_MAX_DEPTH = 256U;
 
 bool EtsVTableOverridePred::IsInSamePackage(const MethodInfo &info1, const MethodInfo &info2)
 {
@@ -60,252 +57,118 @@ bool EtsVTableOverridePred::IsInSamePackage(const MethodInfo &info1, const Metho
     return isSamePackage;
 }
 
-class RefTypeLink {
-public:
-    explicit RefTypeLink(const ClassLinkerContext *ctx, uint8_t const *descr) : ctx_(ctx), descriptor_(descr) {}
-    RefTypeLink(const ClassLinkerContext *ctx, panda_file::File const *pf, panda_file::File::EntityId idx)
-        : ctx_(ctx), pf_(pf), id_(idx), descriptor_(pf->GetStringData(idx).data)
-    {
-    }
-
-    static RefTypeLink InPDA(const ClassLinkerContext *ctx, panda_file::ProtoDataAccessor &pda, uint32_t idx)
-    {
-        return RefTypeLink(ctx, &pda.GetPandaFile(), pda.GetReferenceType(idx));
-    }
-
-    uint8_t const *GetDescriptor()
-    {
-        return descriptor_;
-    }
-
-    ALWAYS_INLINE static bool AreEqual(RefTypeLink const &a, RefTypeLink const &b)
-    {
-        if (LIKELY(a.pf_ == b.pf_ && a.pf_ != nullptr)) {
-            return a.id_ == b.id_;
+bool EtsVTableBuilder::ProcessProxyClassMethod(const MethodInfo *info)
+{
+    for (auto it = SameNameMethodInfoIterator(vtable_.Methods(), info); !it.IsEmpty(); it.Next()) {
+        auto *other = it.Value().first;
+        if (other->GetProtoId() == info->GetProtoId()) {
+            vtable_.ReplaceEntryWith(other, info);
+            return true;
         }
-        return utf::IsEqual(a.descriptor_, b.descriptor_);
     }
+    vtable_.AddEntry(info);
+    return true;
+}
 
-    ALWAYS_INLINE std::optional<panda_file::ClassDataAccessor> CreateCDA()
-    {
-        if (UNLIKELY(!Resolve())) {
+std::optional<size_t> EtsVTableBuilder::FindClassMethod(const MethodInfo *info)
+{
+    for (auto it = SameNameMethodInfoIterator(vtable_.Methods(), info); !it.IsEmpty(); it.Next()) {
+        auto &[base, entry] = it.Value();
+        auto *method = entry.CandidateOr(base);
+        if (method->IsPublic() && method->GetProtoId() == info->GetProtoId() && !method->IsInterfaceMethod()) {
+            return entry.GetIndex();
+        }
+    }
+    return std::nullopt;
+}
+
+bool EtsVTableBuilder::ProcessDefaultMethod(ITable, size_t, MethodInfo *info)
+{
+    if (!FindClassMethod(info).has_value()) {
+        vtable_.AddCopiedEntry(info);
+    }
+    return true;
+}
+
+void EtsVTableBuilder::ResolveInterfaceMethodsHook(ITable itable, size_t superItableSize)
+{
+    if (itable.Size() == superItableSize && numVmethods_ == 0) {
+        return;
+    }
+    for (size_t i = 0; i < itable.Size(); ++i) {
+        auto methods = itable[i].GetInterface()->GetVirtualMethods();
+        for (size_t j = 0; j < methods.size(); ++j) {
+            auto *method = &methods[j];
+            MethodInfo info(method);
+            if (auto slot = FindClassMethod(&info)) {
+                dispatches_.push_back({IfaceMethodDispatch::Kind::CLASS_METHOD, method, *slot, i, j});
+            } else if (itable.Size() != superItableSize) {
+                if (auto dispatch = ResolveDefault(itable, superItableSize, method)) {
+                    dispatch->itableIndex = i;
+                    dispatch->methodIndex = j;
+                    dispatches_.push_back(*dispatch);
+                }
+            }
+        }
+    }
+}
+
+std::optional<IfaceMethodDispatch> EtsVTableBuilder::ResolveDefault(ITable itable, size_t superItableSize,
+                                                                    Method *method)
+{
+    // LinearizeITable places each interface after its parents. In reverse order
+    // every more specific declaration, including an abstract one, is seen first.
+    if (interfaceMethods_.empty()) {
+        for (size_t i = itable.Size(); i > 0; --i) {
+            for (auto &candidate : itable[i - 1].GetInterface()->GetVirtualMethods()) {
+                auto &bucket = interfaceMethods_[GetHash32String(candidate.GetName().data)];
+                if (bucket == nullptr) {
+                    bucket = allocator_.New<Declarations>(allocator_);
+                }
+                bucket->emplace_back(&candidate, i <= superItableSize);
+            }
+        }
+    }
+    candidates_.clear();
+    Method *implementation = nullptr;
+    for (auto [candidate, inherited] : *interfaceMethods_.at(GetHash32String(method->GetName().data))) {
+        auto *owner = candidate->GetClass();
+        if (candidate->GetName() != method->GetName() || candidate->GetProtoId() != method->GetProtoId() ||
+            (owner != method->GetClass() && !owner->Implements(method->GetClass()))) {
+            continue;
+        }
+        // New interfaces precede the inherited ones in this traversal.
+        // If none refines this entry, retain the superclass's resolved slot.
+        if (inherited && candidates_.empty()) {
             return std::nullopt;
         }
-        return panda_file::ClassDataAccessor(*pf_, id_);
-    }
-
-private:
-    bool Resolve()
-    {
-        if (IsResolved()) {
-            return true;
+        if (std::any_of(candidates_.begin(), candidates_.end(),
+                        [owner](Method *other) { return other->GetClass()->Implements(owner); })) {
+            continue;
         }
-
-        auto linker = Runtime::GetCurrent()->GetClassLinker();
-
-        for (auto itctx = const_cast<ClassLinkerContext *>(ctx_); itctx != nullptr;
-             itctx = EtsClassLinkerExtension::GetParentContext(itctx)) {
-            if (auto cls = linker->FindLoadedClass(descriptor_, itctx); cls != nullptr) {
-                ASSERT(!cls->IsArrayClass());
-                pf_ = cls->GetPandaFile();
-                id_ = cls->GetFileId();
-                return true;
-            }
-        }
-
-        ctx_->EnumeratePandaFilesInChain([this](panda_file::File const &itpf) {
-            auto itClassId = itpf.GetClassId(descriptor_);
-            if (itClassId.IsValid() && !itpf.IsExternal(itClassId)) {
-                pf_ = &itpf;
-                id_ = itClassId;
-                return false;
-            }
-            return true;
-        });
-        return IsResolved();
-    }
-
-    bool IsResolved() const
-    {
-        return (pf_ != nullptr) && !pf_->IsExternal(id_);
-    }
-
-    const ClassLinkerContext *ctx_ {};
-    panda_file::File const *pf_ {};
-    panda_file::File::EntityId id_ {};
-    uint8_t const *descriptor_ {};
-};
-
-static inline bool IsPrimitveDescriptor(uint8_t const *descr)
-{
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    return descr[0] != 0 && descr[1] == 0;
-}
-
-static bool RefIsAssignableToImpl(const ClassLinkerContext *ctx, RefTypeLink sub, RefTypeLink super, uint32_t depth);
-
-static bool RefExtendsOrImplements(const ClassLinkerContext *ctx, RefTypeLink sub, RefTypeLink super, uint32_t depth)
-{
-    auto superCDAOpt = super.CreateCDA();
-    if (!superCDAOpt.has_value()) {
-        return false;
-    }
-    panda_file::ClassDataAccessor const &superCDA = superCDAOpt.value();
-    if (superCDA.IsFinal()) {
-        return false;
-    }
-    auto subCDAOpt = sub.CreateCDA();
-    if (!subCDAOpt.has_value()) {
-        return false;
-    }
-    panda_file::ClassDataAccessor const &subCDA = subCDAOpt.value();
-
-    if (superCDA.IsInterface()) {
-        for (size_t i = 0; i < subCDA.GetIfacesNumber(); ++i) {
-            auto iface = RefTypeLink(ctx, &subCDA.GetPandaFile(), subCDA.GetInterfaceId(i));
-            if (RefIsAssignableToImpl(ctx, iface, super, depth)) {
-                return true;
-            }
+        candidates_.push_back(candidate);
+        if (!candidate->IsAbstract()) {
+            implementation = candidate;
         }
     }
-    if (subCDA.IsInterface()) {
-        return superCDA.GetSuperClassId().GetOffset() == 0;
-    }
-    if (subCDA.GetSuperClassId().GetOffset() == 0) {
-        return false;
-    }
-    return RefIsAssignableToImpl(ctx, RefTypeLink(ctx, &subCDA.GetPandaFile(), subCDA.GetSuperClassId()), super, depth);
-}
 
-// NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-static bool UnionIsAssignableToRef(const ClassLinkerContext *ctx, RefTypeLink subUnion, RefTypeLink superRef,
-                                   uint32_t depth)
-{
-    auto idx = 2U;
-    const auto *descriptor = subUnion.GetDescriptor();
-    while (descriptor[idx] != '}') {
-        auto typeSp = ClassHelper::GetUnionComponent(&(descriptor[idx]));
-        idx += typeSp.Size();
-
-        PandaString typeDescCopy(utf::Mutf8AsCString(typeSp.Data()), typeSp.Size());
-        auto type = RefTypeLink(ctx, utf::CStringAsMutf8(typeDescCopy.c_str()));
-        bool isAssignableTo = RefIsAssignableToImpl(ctx, type, superRef, depth);
-        if (!isAssignableTo) {
-            return false;
+    using Kind = IfaceMethodDispatch::Kind;
+    if (implementation == nullptr) {
+        return IfaceMethodDispatch {Kind::AME, candidates_.front()};
+    }
+    if (candidates_.size() > 1) {
+        auto &entry = vtable_.AddCopiedEntry(allocator_.New<MethodInfo>(method));
+        entry.SetStatus(CopiedMethod::Status::CONFLICT);
+        return IfaceMethodDispatch {Kind::COPIED_CONFLICT, method, entry.GetIndex()};
+    }
+    MethodInfo info(implementation);
+    for (auto it = SameNameMethodInfoIterator(vtable_.CopiedMethods(), &info); !it.IsEmpty(); it.Next()) {
+        auto &[copy, entry] = it.Value();
+        if (copy->GetMethod() == implementation && entry.GetStatus() == CopiedMethod::Status::ORDINARY) {
+            return IfaceMethodDispatch {Kind::COPIED_ORDINARY, implementation, entry.GetIndex()};
         }
     }
-    return true;
-}
-
-static bool IsAssignableToUnion(const ClassLinkerContext *ctx, RefTypeLink sub, RefTypeLink superUnion, uint32_t depth)
-{
-    auto idx = 2U;
-    const auto *descriptor = superUnion.GetDescriptor();
-    while (descriptor[idx] != '}') {
-        auto typeSp = ClassHelper::GetUnionComponent(&(descriptor[idx]));
-        idx += typeSp.Size();
-
-        PandaString typeDescCopy(utf::Mutf8AsCString(typeSp.Data()), typeSp.Size());
-        auto type = RefTypeLink(ctx, utf::CStringAsMutf8(typeDescCopy.c_str()));
-        bool isAssignableTo = RefIsAssignableToImpl(ctx, sub, type, depth);
-        if (isAssignableTo) {
-            return true;
-        }
-    }
-    return false;
-}
-// NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-
-static bool RefIsAssignableToImpl(const ClassLinkerContext *ctx, RefTypeLink sub, RefTypeLink super, uint32_t depth)
-{
-    if (UNLIKELY(depth-- == 0)) {
-        LOG(ERROR, CLASS_LINKER) << "Max class assignability test depth reached";
-        return false;
-    }
-    if (RefTypeLink::AreEqual(sub, super)) {
-        return true;
-    }
-    if (IsPrimitveDescriptor(sub.GetDescriptor()) || IsPrimitveDescriptor(super.GetDescriptor())) {
-        return false;
-    }
-
-    if (utf::IsEqual(super.GetDescriptor(), utf::CStringAsMutf8("LY;"))) {
-        return true;
-    }
-    if (utf::IsEqual(sub.GetDescriptor(), utf::CStringAsMutf8("LY;"))) {
-        return false;
-    }
-    if (utf::IsEqual(super.GetDescriptor(), utf::CStringAsMutf8("LN;"))) {
-        return false;
-    }
-    if (utf::IsEqual(sub.GetDescriptor(), utf::CStringAsMutf8("LN;"))) {
-        return true;
-    }
-
-    if (ClassHelper::IsArrayDescriptor(super.GetDescriptor())) {
-        if (!ClassHelper::IsArrayDescriptor(sub.GetDescriptor())) {
-            return false;
-        }
-        RefTypeLink subComp(ctx, ClassHelper::GetComponentDescriptor(sub.GetDescriptor()));
-        RefTypeLink superComp(ctx, ClassHelper::GetComponentDescriptor(super.GetDescriptor()));
-        return RefIsAssignableToImpl(ctx, subComp, superComp, depth);
-    }
-    if (ClassHelper::IsUnionDescriptor(sub.GetDescriptor())) {
-        return UnionIsAssignableToRef(ctx, sub, super, depth);
-    }
-    if (ClassHelper::IsUnionDescriptor(super.GetDescriptor())) {
-        return IsAssignableToUnion(ctx, sub, super, depth);
-    }
-    if (ClassHelper::IsArrayDescriptor(sub.GetDescriptor())) {
-        // Array classes use the ETS Object root as their base and inherit its
-        // vtable. They have no class record to walk through RefExtendsOrImplements.
-        auto *linker = Runtime::GetCurrent()->GetClassLinker();
-        auto *object = linker->GetExtension(panda_file::SourceLang::ETS)->GetClassRoot(ClassRoot::OBJECT);
-        return object != nullptr && RefTypeLink::AreEqual(super, RefTypeLink(ctx, object->GetDescriptor()));
-    }
-
-    return RefExtendsOrImplements(ctx, sub, super, depth);
-}
-
-static inline bool RefIsAssignableTo(const ClassLinkerContext *ctx, RefTypeLink sub, RefTypeLink super)
-{
-    return RefIsAssignableToImpl(ctx, sub, super, ASSIGNABILITY_MAX_DEPTH);
-}
-
-static inline bool IsAssignableRefs(const ClassLinkerContext *ctx, const RefTypeLink &dervRef,
-                                    const RefTypeLink &baseRef, size_t idx)
-{
-    return idx == 0 ? RefIsAssignableTo(ctx, dervRef, baseRef) : RefIsAssignableTo(ctx, baseRef, dervRef);
-}
-
-bool ETSProtoIsOverriddenBy(const ClassLinkerContext *ctx, Method::ProtoId const &base, Method::ProtoId const &derv)
-{
-    ASSERT(ctx != nullptr);
-    auto basePDA = panda_file::ProtoDataAccessor(base.GetPandaFile(), base.GetEntityId());
-    auto dervPDA = panda_file::ProtoDataAccessor(derv.GetPandaFile(), derv.GetEntityId());
-    if (dervPDA.GetNumElements() != basePDA.GetNumElements()) {
-        return false;
-    }
-    uint32_t numElems = basePDA.GetNumElements();
-
-    bool dervRetIsNever = dervPDA.GetType(0).GetId() == panda_file::Type::TypeId::NOVALUE;
-    uint32_t start = dervRetIsNever ? 1U : 0U;
-    uint32_t baseRefIdx = (dervRetIsNever && basePDA.GetType(0).IsReference()) ? 1U : 0U;
-    uint32_t dervRefIdx = 0;
-
-    for (uint32_t i = start; i < numElems; ++i) {
-        if (dervPDA.GetType(i) != basePDA.GetType(i)) {
-            return false;
-        }
-        if (dervPDA.GetType(i).IsReference()) {
-            auto dervRef = RefTypeLink::InPDA(ctx, dervPDA, dervRefIdx++);
-            auto baseRef = RefTypeLink::InPDA(ctx, basePDA, baseRefIdx++);
-            if (!IsAssignableRefs(ctx, dervRef, baseRef, i)) {
-                return false;
-            }
-        }
-    }
-    return true;
+    UNREACHABLE();
 }
 
 }  // namespace ark::ets

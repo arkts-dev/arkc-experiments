@@ -175,6 +175,7 @@ add_corert_project_test(mr_44 methodres44 caller
 add_corert_project_test(mr_45 methodres45 caller
                        new-contracts new-implementation old-contracts old-implementation)
 add_corert_test(mr_46 methodres46/entry.ets)
+add_corert_project_test(mr_47 methodres47 caller base)
 
 add_corert_project_test(bridge_superclass_first_dispatch bridge_superclass_first_dispatch caller
                        contracts parent marker-child object-child)
@@ -185,4 +186,4 @@ add_corert_project_test(bridge_specialized_implementation_binding bridge_special
 add_corert_project_test(bridge_substituted_explicit_override bridge_substituted_explicit_override caller
                        parents children generic)
 add_corert_project_test(overload_interface_2 overload_interface_2 caller contracts implementation)
-add_corert_project_test(inherited_property_setters inherited_property_setters caller base)
+add_corert_project_test(inherited_property_setters inherited_property_setters caller base derived)

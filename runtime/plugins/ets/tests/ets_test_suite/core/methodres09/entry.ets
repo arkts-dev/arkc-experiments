@@ -37,7 +37,7 @@ namespace test1 {
     class C4 extends C1 implements I1 { }
 
     export function run(): void {
-        arktest.assertEQ((new C3() as I1).m(new A1()), "C2");
+        arktest.assertEQ((new C3() as I1).m(new A1()), "I1");
         arktest.assertEQ((new C4() as I1).m(new A1()), "I1");
     }
 }
@@ -55,7 +55,7 @@ namespace test2 {
     class C1 extends A2 implements I1 { }
 
     export function run(): void {
-        arktest.assertEQ((new C1() as I1).m(new A1()), "A2");
+        arktest.assertEQ((new C1() as I1).m(new A1()), "A1");
     }
 }
 
@@ -166,8 +166,8 @@ namespace test7 {
 
     export function run(): void {
         const a = new A();
-        arktest.assertEQ((a as I).m(new A1()), "A.obj");
-        arktest.assertEQ((a as I).m(new A2()), "A.obj");
+        arktest.assertEQ((a as I).m(new A1()), "I");
+        arktest.assertEQ((a as I).m(new A2()), "I");
     }
 }
 

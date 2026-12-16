@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,21 +13,11 @@
  * limitations under the License.
  */
 
-let res = 0;
+export namespace test2 {
+    export class A1 { }
 
-class A {
-    foo<T extends B>(x: T): void {
-        res = 1
+    export interface I1 {
+        m(x: A1): string
+        m(x: Object): string { return "broad" }
     }
-}
-
-class B extends A {
-    override foo<T extends A>(x: T) {
-       res = 2
-    }
-}
-
-function main() {
-    new B().foo<B>(new B())
-    arktest.assertEQ(res, 2)
 }

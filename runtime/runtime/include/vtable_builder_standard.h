@@ -19,25 +19,17 @@
 
 namespace ark {
 
-struct VTableProtoIdentical {
-    bool operator()(const Method::ProtoId &base, const Method::ProtoId &derv) const
-    {
-        return base == derv;
-    }
-};
-
 template <class OverridePred>
-class StandardVTableBuilder final : public VTableBuilderBase<true> {
+class StandardVTableBuilder final : public VTableBuilderBase<true, OverridePred> {
 public:
-    explicit StandardVTableBuilder(ClassLinkerErrorHandler *errHandler) : VTableBuilderBase(errHandler) {}
+    explicit StandardVTableBuilder(ClassLinkerErrorHandler *errHandler) : VTableBuilderBase<true, OverridePred>(errHandler) {}
 
 private:
-    [[nodiscard]] bool ProcessClassMethod(const MethodInfo *info) override;
     [[nodiscard]] bool ProcessDefaultMethod(ITable itable, size_t itableIdx, MethodInfo *methodInfo) override;
 
     std::optional<MethodInfo const *> ScanConflictingDefaultMethods(const MethodInfo *info);
 
-    static bool IsOverriddenBy(Method::ProtoId const &base, Method::ProtoId const &derv);
+    using VTableBuilderBase<true, OverridePred>::vtable_;
 
     static bool IsMaxSpecificInterfaceMethod(const Class *iface, const Method &method, size_t startindex,
                                              const ITable &itable);

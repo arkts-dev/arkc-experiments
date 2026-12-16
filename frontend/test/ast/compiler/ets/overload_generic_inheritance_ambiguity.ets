@@ -30,7 +30,7 @@ function annotations(parent: Parent<B>, entry: Entry<B>): void {}
 
 interface /* @@ extension */Derived extends Entry<B> {}
 class Child extends Parent<B> {
-    /* @@ inheritance */read(value: A): string { return "child"; }
+    /* @@ inheritance */read(value: B): string { return "child"; }
 }
 
 /* @@@ extension Error Semantic error ESE293852: Ambiguous implementation of member 'read' in 'Derived'. */

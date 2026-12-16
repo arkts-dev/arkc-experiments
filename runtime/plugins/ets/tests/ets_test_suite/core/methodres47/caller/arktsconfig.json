@@ -1,0 +1,12 @@
+{
+    "compilerOptions": {
+        "package": "@entry",
+        "baseUrl": ".",
+        "paths": {
+            "@dep/types": ["../types/types"],
+            "@dep/base": ["../base/base"]
+        }
+    },
+    "include": ["./*.ets"],
+    "references": [{"path": "../types"}, {"path": "../base"}]
+}

@@ -203,7 +203,7 @@ namespace test8 {
     }
 
     export function run(): void {
-        arktest.assertEQ((new C2() as I1).m(new A1()), "C1");
+        arktest.assertEQ((new C2() as I1).m(new A1()), "C2");
     }
 }
 

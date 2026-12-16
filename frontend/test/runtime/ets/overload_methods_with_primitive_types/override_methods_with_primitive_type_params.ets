@@ -13,13 +13,11 @@
  * limitations under the License.
  */
 
-// Test cases for bridge methods with primitive type parameters
-// Base: primitive types (int, string)
-// Derived: Object/Any (contravariance)
-// Bridge needed to call Derived method through Base reference
+// Widening a parameter declares a separate overload. Calls through the base
+// type still use its original parameter types.
 
 // ============================================================================
-// Test 1: Basic primitive-to-Object override (byte)
+// Test 1: Basic primitive-to-Object overload (byte)
 // ============================================================================
 class BaseByte {
     foo(a: byte): string { return "base" }
@@ -212,7 +210,7 @@ class BaseOverloadIntInt {
 }
 
 class DerivedOverloadIntInt extends BaseOverloadIntInt {
-    override foo(x: Object, z: Object): string { return "derived-overload" }
+    foo(x: Object, z: Object): string { return "derived-overload" }
 }
 
 function main() {
@@ -222,42 +220,42 @@ function main() {
     ts.addTest("byte to Object", () => {
         let derived = new DerivedByte()
         let base: BaseByte = derived as BaseByte
-        arktest.assertEQ(base.foo(1), "derived-byte")
+        arktest.assertEQ(base.foo(1), "base")
     })
 
     // Test 2: short
     ts.addTest("short to Object", () => {
         let derived = new DerivedShort()
         let base: BaseShort = derived as BaseShort
-        arktest.assertEQ(base.foo(1), "derived-short")
+        arktest.assertEQ(base.foo(1), "base")
     })
 
     // Test 3: int
     ts.addTest("int to Object", () => {
         let derived = new DerivedInt()
         let base: BaseInt = derived as BaseInt
-        arktest.assertEQ(base.foo(1), "derived-int")
+        arktest.assertEQ(base.foo(1), "base")
     })
 
     // Test 4: long
     ts.addTest("long to Object", () => {
         let derived = new DerivedLong()
         let base: BaseLong = derived as BaseLong
-        arktest.assertEQ(base.foo(1), "derived-long")
+        arktest.assertEQ(base.foo(1), "base")
     })
 
     // Test 5: float
     ts.addTest("float to Object", () => {
         let derived = new DerivedFloat()
         let base: BaseFloat = derived as BaseFloat
-        arktest.assertEQ(base.foo(1.0), "derived-float")
+        arktest.assertEQ(base.foo(1.0), "base")
     })
 
     // Test 6: double
     ts.addTest("double to Object", () => {
         let derived = new DerivedDouble()
         let base: BaseDouble = derived as BaseDouble
-        arktest.assertEQ(base.foo(1.0), "derived-double")
+        arktest.assertEQ(base.foo(1.0), "base")
     })
 
     // Test 7: char
@@ -265,91 +263,91 @@ function main() {
         let derived = new DerivedChar()
         let base: BaseChar = derived as BaseChar
         let c: char = c'a'
-        arktest.assertEQ(base.foo(c), "derived-char")
+        arktest.assertEQ(base.foo(c), "base")
     })
 
     // Test 8: boolean
     ts.addTest("boolean to Object", () => {
         let derived = new DerivedBoolean()
         let base: BaseBoolean = derived as BaseBoolean
-        arktest.assertEQ(base.foo(true), "derived-boolean")
+        arktest.assertEQ(base.foo(true), "base")
     })
 
     // Test 9: string
     ts.addTest("string to Object", () => {
         let derived = new DerivedString()
         let base: BaseString = derived as BaseString
-        arktest.assertEQ(base.foo("test"), "derived-string")
+        arktest.assertEQ(base.foo("test"), "base")
     })
 
     // Test 10: All primitives to Any
     ts.addTest("byte to Any", () => {
         let derived = new DerivedAnyByte()
         let base: BaseAnyByte = derived as BaseAnyByte
-        arktest.assertEQ(base.foo(1), "derived-any-byte")
+        arktest.assertEQ(base.foo(1), "base")
     })
 
     ts.addTest("short to Any", () => {
         let derived = new DerivedAnyShort()
         let base: BaseAnyShort = derived as BaseAnyShort
-        arktest.assertEQ(base.foo(1), "derived-any-short")
+        arktest.assertEQ(base.foo(1), "base")
     })
 
     ts.addTest("int to Any", () => {
         let derived = new DerivedAnyInt()
         let base: BaseAnyInt = derived as BaseAnyInt
-        arktest.assertEQ(base.foo(1), "derived-any-int")
+        arktest.assertEQ(base.foo(1), "base")
     })
 
     ts.addTest("long to Any", () => {
         let derived = new DerivedAnyLong()
         let base: BaseAnyLong = derived as BaseAnyLong
-        arktest.assertEQ(base.foo(1), "derived-any-long")
+        arktest.assertEQ(base.foo(1), "base")
     })
 
     ts.addTest("float to Any", () => {
         let derived = new DerivedAnyFloat()
         let base: BaseAnyFloat = derived as BaseAnyFloat
-        arktest.assertEQ(base.foo(1.0), "derived-any-float")
+        arktest.assertEQ(base.foo(1.0), "base")
     })
 
     ts.addTest("double to Any", () => {
         let derived = new DerivedAnyDouble()
         let base: BaseAnyDouble = derived as BaseAnyDouble
-        arktest.assertEQ(base.foo(1.0), "derived-any-double")
+        arktest.assertEQ(base.foo(1.0), "base")
     })
 
     ts.addTest("char to Any", () => {
         let derived = new DerivedAnyChar()
         let base: BaseAnyChar = derived as BaseAnyChar
         let c: char = c'a'
-        arktest.assertEQ(base.foo(c), "derived-any-char")
+        arktest.assertEQ(base.foo(c), "base")
     })
 
     ts.addTest("boolean to Any", () => {
         let derived = new DerivedAnyBoolean()
         let base: BaseAnyBoolean = derived as BaseAnyBoolean
-        arktest.assertEQ(base.foo(true), "derived-any-boolean")
+        arktest.assertEQ(base.foo(true), "base")
     })
 
     ts.addTest("string to Any", () => {
         let derived = new DerivedAnyString()
         let base: BaseAnyString = derived as BaseAnyString
-        arktest.assertEQ(base.foo("test"), "derived-any-string")
+        arktest.assertEQ(base.foo("test"), "base")
     })
 
     // Test 11: Method with multiple parameters
     ts.addTest("Multi param - int, string to Object", () => {
         let derived = new DerivedMultiParam()
         let base: BaseMultiParam = derived as BaseMultiParam
-        arktest.assertEQ(base.method(1, "test"), "derived-multi")
+        arktest.assertEQ(base.method(1, "test"), "base")
     })
 
     // Test 12: Overloaded methods with primitive types
     ts.addTest("Overloaded methods - int,int and Object,int to Object,Object", () => {
         let derived = new DerivedOverloadIntInt()
         let base: BaseOverloadIntInt = derived as BaseOverloadIntInt
-        arktest.assertEQ(base.foo("aa", 0), "derived-overload")
+        arktest.assertEQ(base.foo("aa", 0), "base-overload-2")
     })
 
     return ts.run()

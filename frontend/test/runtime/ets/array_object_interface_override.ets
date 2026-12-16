@@ -19,8 +19,8 @@ interface ArrayProtocol {
 }
 
 class Implementation implements ArrayProtocol {
-    consume(values: Object): int {
-        return values instanceof FixedArray<string | undefined> ? 31 : 0;
+    consume(values: FixedArray<string | undefined>): int {
+        return values[0] == "a" ? 31 : 0;
     }
     produce(): FixedArray<string | undefined> { return ["a"]; }
 }

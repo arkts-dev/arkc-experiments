@@ -13,41 +13,10 @@
  * limitations under the License.
  */
 
-import { Linker, Type, reflect } from "arkruntime";
+import { Linker, LinkerAbstractMethodError, LinkerMethodConflictError, Type, reflect } from "arkruntime";
 
-import { Base, Derived, A1, A2, A, E1, E2, E3, E4, E5, E6, K1, K2, K3, K4 } from "@proxy/interfaces";
-import { AImpl, AImplChild, EImpl, KImpl } from "@proxy/implementation";
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-interface B1 {
-    foo(x: Base): double { return 1.1 }
-}
-
-class B1Impl implements B1 {
-    foo(x: Base): double { return 2.2 } // overrides B1.foo
-}
-
-interface B2 {
-    foo(x: Derived): double
-}
-
-class B2Impl extends B1Impl implements B2 {
-    foo(x: Base): double { return 3.3 } // overrides B2.foo, B1Impl.foo
-}
-
+import { Base, Derived, A1, A2, A, B1, B2, D1, D2, E4, E6, F1, F6, K1, K2, K3, K4, R11, R12 } from "@proxy/interfaces";
+import { AImpl, AImplChild, B1Impl, B2Impl, DImpl, EImpl, FImpl, KImpl, RImpl1, RImpl2 } from "@proxy/implementation";
 
 interface C1 {
     foo(x: string): double { return 1.1 }
@@ -63,73 +32,6 @@ interface C2 {
 
 class C2Impl extends C1Impl implements C2 {
     foo(x: int): double { return 3.3 }
-}
-
-
-interface D1 {
-    foo(x: Derived): double
-
-    boo(x: Derived): double { return 27.1 }
-
-    goo(x: Derived): Object { return new Base(1) }
-}
-
-interface D2 extends D1 {
-    foo(x: Base): double { return -511 }
-
-    boo(x: Base, y: double): double { return y }
-
-    goo(x: Derived): Base { return new Base(2) }
-}
-
-class DImpl implements D2 {
-    goo(x: Derived): Derived { return new Derived(3) }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-interface F1 {
-    i: Int
-    foo(x: Derived): double
-}
-
-interface F2 extends F1 {
-    boo(x: Derived): double { return 27.1 }
-}
-
-interface F3 extends F2 {
-    goo(x: Derived): Object { return new Base(1) }
-}
-
-interface F4 extends F3 {
-    foo(x: Base): double { return -511 }
-}
-
-interface F5 extends F4 {
-    boo(x: Base, y: double): double { return y }
-}
-
-interface F6 extends F5 {
-    goo(x: Derived): Base { return new Base(2) }
-}
-
-class FImpl implements F6 {
-    i: Int = 0
-    goo(x: Derived): Derived { return new Derived(3) }
 }
 
 
@@ -254,18 +156,6 @@ interface J5 extends J4 {
 interface J6 extends J3, J5 {}
 
 class JImpl implements J6 {}
-
-
-
-
-
-
-
-
-
-
-
-
 
 interface L1 {
     a?: Int
@@ -415,63 +305,6 @@ class PImpl2 implements P6 {
     c: Int
     override foo(a: Int, b: Int): Int { return 4 }
     override foo(a: Int, b: Int, c: Base): Int { return 5 }
-}
-
-
-interface R1 {
-    foo(): Int
-    foo(a: Int): Int
-    bar(): Int
-}
-
-interface R2 extends R1 {
-    foo(): Int { return 1 }
-}
-
-interface R3 extends R1 {
-    bar(): Int { return 2 }
-}
-
-interface R4 extends R2 {
-    foo(a: Int = 1): Int { return 3 }
-}
-
-interface R5 extends R3 {
-    buz(a: Int = 1): Int { return 4 }
-}
-
-interface R6 {
-    a?: Int
-}
-
-interface R7<T> extends R6 {
-    foo(a: T, b: Base): Int { return 5 }
-}
-
-interface R8 extends R7<Double> {
-    foo(a: Base): Double { return 6.0 }
-}
-
-interface R9<T> extends R5, R8 {
-    b?: Number
-}
-
-interface R10 extends R4, R6, R9<Double> {
-    bar(a: Int, b:Int = 10): Int { return 7 }
-}
-
-interface R11 extends R10 {}
-
-interface R12 extends R10 {}
-
-class RImpl1 implements R11 {
-    a?: Int
-    b?: Number
-}
-
-class RImpl2 implements R12{
-    a?: Int
-    b?: Number
 }
 
 
@@ -713,7 +546,7 @@ function testAIfaceAImpl(proxyObj: A, val1: double, val2: double, val3: double) 
 function singleInterfaceTest1() {
     let target = new AImpl
     let proxyObj = createProxy([ Type.from<A>() ], new Handler<A>(target), Type.of(target).getLinker())
-    testAIfaceAImpl(proxyObj as A, 1.2, 100, -1.1)
+    testAIfaceAImpl(proxyObj as A, 1.0, 100, -1.1)
     testA1IfaceAImpl(proxyObj as A1)
     testA2IfaceAImpl(proxyObj as A2, 100)
 }
@@ -721,9 +554,9 @@ function singleInterfaceTest1() {
 function singleInterfaceTargetsChain() {
     let target = new AImplChild
     let proxyObj = createProxy([ Type.from<A>() ], new Handler<A>(target), Type.of(target).getLinker())
-    testAIfaceAImpl(proxyObj as A, 42, 42, -1.1)
+    testAIfaceAImpl(proxyObj as A, 1.0, 100, -1.1)
     testA1IfaceAImpl(proxyObj as A1)
-    testA2IfaceAImpl(proxyObj as A2, 42)
+    testA2IfaceAImpl(proxyObj as A2, 100)
 }
 
 function testD2IFace(proxyObj: D2, val1: double, val2: double, val3: double) {
@@ -749,7 +582,7 @@ function testB1Iface(proxyObj: B1) {
 }
 
 function testB2Iface(proxyObj: B2) {
-    arktest.assertEQ(proxyObj.foo(new Derived), 2.2)
+    arktest.expectThrow(() => { proxyObj.foo(new Derived) }, e => e instanceof LinkerAbstractMethodError)
     testIsLastEventMethod()
 }
 
@@ -760,7 +593,7 @@ function multipleTargets1() {
     let handler = new DualTargetsHandler<B1, B2>(target1, target2, Type.from<B1>(), Type.from<B2>())
     let proxyObj = createProxy([ Type.from<B1>(), Type.from<B2>() ], handler, Type.of(target1).getLinker())
 
-    // Proxy take only subtype foo, so in both cases B1.foo will passed in handler, and then traversed by handler to B1Impl
+    // The proxy keeps both entries. B2Impl.foo(Base) cannot implement B2.foo(Derived).
     testB1Iface(proxyObj as B1)
     testB2Iface(proxyObj as B2)
 }
@@ -787,11 +620,11 @@ function multipleTargets2() {
 }
 
 function testE4Iface(proxyObj: E4) {
-    arktest.assertEQ(proxyObj.foo(new Base), 777.111)
+    arktest.expectThrow(() => { proxyObj.foo(new Base) }, e => e instanceof LinkerMethodConflictError)
     testIsLastEventMethod()
-    arktest.assertEQ(proxyObj.foo(new Derived), 777.111)
+    arktest.expectThrow(() => { proxyObj.foo(new Derived) }, e => e instanceof LinkerMethodConflictError)
     testIsLastEventMethod()
-    arktest.assertEQ(proxyObj.foo(1000), 777.111)
+    arktest.assertEQ(proxyObj.foo(1000), 444.111)
     testIsLastEventMethod()
     arktest.assertEQ(proxyObj.foo(c'f'), 777.222)
     testIsLastEventMethod()
@@ -800,9 +633,9 @@ function testE4Iface(proxyObj: E4) {
 }
 
 function testE6Iface(proxyObj: E6) {
-    arktest.assertEQ(proxyObj.foo(new Base), 777.111)
+    arktest.expectThrow(() => { proxyObj.foo(new Base) }, e => e instanceof LinkerMethodConflictError)
     testIsLastEventMethod()
-    arktest.assertEQ(proxyObj.foo(new Derived), 777.111)
+    arktest.expectThrow(() => { proxyObj.foo(new Derived) }, e => e instanceof LinkerMethodConflictError)
     testIsLastEventMethod()
     arktest.assertEQ(proxyObj.foo(1000), 111.222)
     testIsLastEventMethod()

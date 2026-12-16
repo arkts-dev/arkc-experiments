@@ -306,14 +306,16 @@ static std::string DumpImplicitImportsOfSpecifier(Declgen *dg, ImportSpecifier *
     return res;
 }
 
-void Declgen::DumpImports(std::string &res)
+std::string Declgen::Header() const
 {
+    std::string res = "'use static'\n\n";
     if (!imports_.empty()) {
         res += '\n';
         for (auto const *import : imports_) {
             res += ir::SrcDumper::DumpEtsSrc(import);  // Instead, 'DumpImport' should be called when it will be fixed.
         }
     }
+    return res;
 }
 
 void Declgen::DumpNode(SrcDumper *dumper, const std::string &key)

@@ -1,20 +1,16 @@
 # ProxyComplexTests
 
-This versioned project retains every original class/interface declaration,
-method body, caller function, assertion and test registration from the former
-functional test. Module imports and exports supply the compilation boundaries.
+The VM loads the interfaces from `contracts` and the target classes from
+`implementation`. The two checking views supply declarations only.
 
-`contracts` and `implementation` are the only loaded library modules. The
-implementation is checked against a view before `A1.foo(char)`,
-`E1.foo(double)`, `E4.foo(char)`, and `K1<T>.foo(T)` were introduced. The caller
-uses the complete contracts and the unchanged implementation declarations.
-Neither checking view contributes runtime bytecode.
+The targets compile against `contract-view`, before the addition of
+`A1.foo(char)`, `B2.foo(Derived)`, `D1.foo(Derived)`, `E1.foo(double)`,
+`E4.foo(char)`, `E6.foo(Base)`, `F1.foo(Derived)`, `K1<T>.foo(T)` and
+`R1.foo(Int)`. The caller sees the full interfaces and the target declarations
+in `implementation-view`.
 
-This preserves the original VM default-method cases: recompiling the classes
-against the complete interfaces would insert adapters for the new primitive
-entries and would reject EImpl's ambiguous implementation of foo(char).
-The runtime still receives the original hierarchy and method contracts.
-
-The existing project-test harness runs this test at frontend optimization level
-2 in interpreter, JIT and AOT modes supported by the build. Frontend brief/CI
-profiles include its C++ and IRTOC interpreter targets.
+The proxy must keep different prototypes separate. In particular,
+`B1.foo(Base)` reaches the first target, while `B2.foo(Derived)` reaches
+the second target and fails because it lacks that method. For the shared
+`E2.foo(Base)` entry, a default in E3 and an abstract redeclaration in E6
+conflict. The unrelated `EImpl.foo(Object)` cannot resolve that conflict.

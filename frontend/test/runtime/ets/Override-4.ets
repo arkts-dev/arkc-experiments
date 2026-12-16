@@ -24,6 +24,7 @@ abstract class A {
 
 class B extends A {
     foo(x: X): string { return "B.foo(X)" }
+    foo(x: Double): String { return "B.foo(Double)" }
     foo(x: Floating): String { return "B.foo(Floating)" }
 }
 
@@ -34,6 +35,6 @@ class C extends A {
 
 function main() {
     arktest.assertEQ(new B().foo(new Y()), "B.foo(X)")
-    arktest.assertEQ(new B().foo(new Double()), "B.foo(Floating)")
+    arktest.assertEQ(new B().foo(new Double()), "B.foo(Double)")
     arktest.assertEQ(new C().foo2(new Y()), "C.foo2(Y)")
 }

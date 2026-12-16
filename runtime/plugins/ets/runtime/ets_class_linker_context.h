@@ -51,8 +51,6 @@ public:
 
     void EnumeratePandaFiles(const std::function<bool(const panda_file::File &)> &cb) const override;
 
-    void EnumeratePandaFilesInChain(const std::function<bool(const panda_file::File &)> &cb) const override;
-
     PandaVector<std::string_view> GetPandaFilePaths() const override
     {
         PandaVector<std::string_view> filePaths;

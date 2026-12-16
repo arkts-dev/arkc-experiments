@@ -4,7 +4,7 @@
         "baseUrl": ".",
         "paths": {
             "@dep/parents": [
-                "../parents-view/parents"
+                "../overload-view/parents"
             ]
         }
     },
@@ -13,7 +13,7 @@
     ],
     "references": [
         {
-            "path": "../parents-view"
+            "path": "../overload-view"
         }
     ]
 }

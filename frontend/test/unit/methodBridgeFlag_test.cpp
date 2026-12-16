@@ -15,7 +15,6 @@
 
 #include "assembler/assembly-emitter.h"
 #include "assembler/assembly-program.h"
-#include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "libarkfile/method_data_accessor.h"
 #include "libarkfile/modifiers.h"
 #include "test/utils/asm_test.h"
@@ -89,8 +88,7 @@ TEST_F(MethodBridgeFlagTest, InterfaceGetterEntriesRetainBothReturnConventions)
         {"dummy.IntProperty.%%get-item:Y;", ACC_BRIDGE},
         {"dummy.Reader.%%get-item:i32;", 0},
     };
-    // Return-only overloads are distinct bytecode entries. Inspect the complete
-    // serialized method inventory; the text disassembler can omit one of them.
+    // The bridge and its target must both survive serialization.
     pandasm::AsmEmitter::PandaFileToPandaAsmMaps names;
     auto file = pandasm::AsmEmitter::Emit(*program_, &names);
     ASSERT_NE(file, nullptr) << pandasm::AsmEmitter::GetLastError();
@@ -126,7 +124,7 @@ protected:
     std::filesystem::path directory_;
 };
 
-TEST_F(MethodBridgeImportTest, EmbeddedDeclarationsPublishTheForwardingConvention)
+TEST_F(MethodBridgeImportTest, EmbeddedDeclarationsExposeOnlySourceMethods)
 {
     const auto sourcePath = (directory_ / "dummy.ets").string();
     std::array args {ES2PANDA_BIN_PATH, "--emit-declaration=true", "--gen-stdlib=false"};
@@ -153,13 +151,11 @@ TEST_F(MethodBridgeImportTest, EmbeddedDeclarationsPublishTheForwardingConventio
         }
         ASSERT_EQ(annotation.GetElements().size(), 1U);
         auto text = annotation.GetElements().front().GetValue()->GetAsScalar()->GetValue<std::string>();
-        EXPECT_EQ(text.find(METHOD_BRIDGE_LAYOUT), 0U);
-        EXPECT_NE(text.find("// arkts method bridge owner: 64756d6d792e5370656369616c697a6564\n"), std::string::npos);
+        EXPECT_EQ(text.find("'use static'"), 0U);
+        EXPECT_NE(text.find("Specialized"), std::string::npos);
+        EXPECT_NE(text.find("Reader"), std::string::npos);
         EXPECT_EQ(text.find("declare "), std::string::npos);
-        EXPECT_NE(text.find("// arkts method bridge owner: 64756d6d792e526561646572\n"), std::string::npos);
-        EXPECT_EQ(text.find("// arkts method bridge owner: 6170692e45787465726e616c\n"), std::string::npos);
-        EXPECT_EQ(text.find("// arkts method bridge owner: 6170692e45787465726e616c526561646572\n"),
-                  std::string::npos);
+        EXPECT_EQ(text.find("arkts method bridge"), std::string::npos);
         EXPECT_EQ(text.find("bridge%%"), std::string::npos);
         found = true;
     }
@@ -246,20 +242,20 @@ TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
     }
     EXPECT_GT(importedRecords, 0U);
     size_t importedMethods = 0;
-    size_t localForwarders = 0;
+    size_t localEntries = 0;
     for (auto const &[name, method] : consumer->functionInstanceTable) {
         if (name.find("@bridge.") == 0) {
             EXPECT_FALSE(method.HasImplementation()) << name;
             EXPECT_TRUE(method.ins.empty()) << name;
             ++importedMethods;
         }
-        if (name.find("@consumer.consumer.Reader.bridge%%") == 0) {
+        if (name.find("@consumer.consumer.Reader.read:") == 0) {
             EXPECT_TRUE(method.HasImplementation()) << name;
-            ++localForwarders;
+            ++localEntries;
         }
     }
     EXPECT_GT(importedMethods, 0U);
-    EXPECT_EQ(localForwarders, 1U);
+    EXPECT_EQ(localEntries, 1U);
 
     // Import the same declarations from source, including an unused class.
     // Only the producer checks and publishes every declaration in that module.
@@ -283,20 +279,20 @@ TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
     }
     EXPECT_GT(importedRecords, 0U);
     importedMethods = 0;
-    localForwarders = 0;
+    localEntries = 0;
     for (auto const &[name, method] : sourceConsumer->functionInstanceTable) {
         if (name.find("@bridge") == 0) {
             EXPECT_FALSE(method.HasImplementation()) << name;
             EXPECT_TRUE(method.ins.empty()) << name;
             ++importedMethods;
         }
-        if (name.find("@consumer.source_consumer.Reader.bridge%%") == 0) {
+        if (name.find("@consumer.source_consumer.Reader.read:") == 0) {
             EXPECT_TRUE(method.HasImplementation()) << name;
-            ++localForwarders;
+            ++localEntries;
         }
     }
     EXPECT_GT(importedMethods, 0U);
-    EXPECT_EQ(localForwarders, 1U);
+    EXPECT_EQ(localEntries, 1U);
 }
 
 }  // namespace ark::es2panda::compiler::test

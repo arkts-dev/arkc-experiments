@@ -13,15 +13,16 @@
  * limitations under the License.
  */
 
-interface First {}
-interface Second extends First {}
-class Other implements First {}
-class Token implements Second {}
-interface I<T extends First> { read(value: T): int }
-interface J<T extends Second> { read(value: T): int }
-class /* @@ collision */Reader implements I<Other>, J<Token> {
-    read(value: Other): int { return 11; }
-    read(value: Token): int { return 22; }
+import { Missing, Other } from "@dep/types";
+import { Parent, Reader } from "@dep/base";
+
+// Neither signature type is supplied to the VM. Linking Child compares
+// the descriptors in both files without loading either declaration.
+class Child extends Parent implements Reader {
+    override native read(value: Missing): Missing;
+    native read(value: Object): Other;
+    override marker(): int { return 2; }
 }
 
-/* @@@ collision Error Semantic error ESE293851: Bridge for member 'read' conflicts with a member of 'J<Token>'. */
+function call(x: Parent): int { return x.marker(); }
+arktest.assertEQ(call(new Child()), 2);

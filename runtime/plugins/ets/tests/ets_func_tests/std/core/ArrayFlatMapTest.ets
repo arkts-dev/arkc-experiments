@@ -55,31 +55,31 @@ class MyReadonlyArray<T> implements ReadonlyArray<T> {
         throw new Error('Not used in test');
     }
 
-    override every(predicate: (value: T, index: int, array: ReadonlyArray<T>) => boolean): boolean {
+    override every(predicate: (value: T, index: int) => boolean): boolean {
         throw new Error('Not used in test');
     }
 
-    override filter(predicate: (value: T, index: int, array: ReadonlyArray<T>) => boolean): Array<T> {
+    override filter(predicate: (value: T, index: int) => boolean): Array<T> {
         throw new Error('Not used in test');
     }
 
-    override find(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): T | undefined {
+    override find(predicate: (value: T, index: int) => boolean): T | undefined {
         throw new Error('Not used in test');
     }
 
-    override findLast(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): T | undefined {
+    override findLast(predicate: (value: T, index: int) => boolean): T | undefined {
         throw new Error('Not used in test');
     }
 
-    override findIndex(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): int {
+    override findIndex(predicate: (value: T, index: int) => boolean): int {
         throw new Error('Not used in test');
     }
 
-    override findLastIndex(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): int {
+    override findLastIndex(predicate: (value: T, index: int) => boolean): int {
         throw new Error('Not used in test');
     }
 
-    override forEach(action: (value: T, index: int, array: ReadonlyArray<T>) => void): void {
+    override forEach(action: (value: T, index: int) => void): void {
         throw new Error('Not used in test');
     }
 
@@ -107,23 +107,23 @@ class MyReadonlyArray<T> implements ReadonlyArray<T> {
         throw new Error('Not used in test');
     }
 
-    override map<U>(mapper: (value: T, index: int, array: ReadonlyArray<T>) => U): Array<U> {
+    override map<U>(mapper: (value: T, index: int) => U): Array<U> {
         return this.impl.map<U>(mapper);
     }
 
-    override reduce(reducer: (previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => T): T {
+    override reduce(reducer: (previousValue: T, currentValue: T, currentIndex: int) => T): T {
         throw new Error('Not used in test');
     }
 
-    override reduce<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => U, initialValue: U): U {
+    override reduce<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int) => U, initialValue: U): U {
         throw new Error('Not used in test');
     }
 
-    override reduceRight(reducer: (previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => T): T {
+    override reduceRight(reducer: (previousValue: T, currentValue: T, currentIndex: int) => T): T {
         throw new Error('Not used in test');
     }
 
-    override reduceRight<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => U, initialValue: U): U {
+    override reduceRight<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int) => U, initialValue: U): U {
         throw new Error('Not used in test');
     }
 
@@ -131,7 +131,7 @@ class MyReadonlyArray<T> implements ReadonlyArray<T> {
         throw new Error('Not used in test');
     }
 
-    override some(predicate: (value: T, index: int, array: ReadonlyArray<T>) => boolean): boolean {
+    override some(predicate: (value: T, index: int) => boolean): boolean {
         throw new Error('Not used in test');
     }
 }

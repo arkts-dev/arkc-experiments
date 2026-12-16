@@ -37,8 +37,6 @@ public:
 
     virtual void SetDispatches([[maybe_unused]] Span<const IfaceMethodDispatch> dispatches) {}
 
-    virtual void SetAllocator([[maybe_unused]] mem::InternalArenaAllocator *allocator) {}
-
     virtual void UpdateClass(Class *klass) = 0;
 
     virtual void DumpITable(Class *klass) = 0;

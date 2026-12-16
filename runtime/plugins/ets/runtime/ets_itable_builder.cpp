@@ -14,61 +14,12 @@
  */
 
 #include "ets_itable_builder.h"
-
 #include "include/method.h"
-#include "plugins/ets/runtime/ets_class_linker_extension.h"
-#include "plugins/ets/runtime/ets_vm.h"
-#include "plugins/ets/runtime/ets_vtable_builder.h"
+#include "runtime/bridge/bridge.h"
 #include "runtime/include/class_linker.h"
 #include "runtime/include/mem/panda_containers.h"
-#include "runtime/bridge/bridge.h"
 
 namespace ark::ets {
-
-struct VTableDiff {
-    struct ChangedSlot {
-        Method *oldMethod;
-        Method *newMethod;
-    };
-    explicit VTableDiff(mem::InternalArenaAllocator *allocator) : changed(*allocator) {}
-    InternalArenaVector<ChangedSlot> changed;  // NOLINT(misc-non-private-member-variables-in-classes)
-};
-
-static VTableDiff ComputeVTableDiff(mem::InternalArenaAllocator *allocator, Span<Method *> superVtable,
-                                    Span<Method *> vtable)
-{
-    VTableDiff diff(allocator);
-    for (size_t k = 0; k < superVtable.size(); k++) {
-        if (superVtable[k] != vtable[k]) {
-            diff.changed.push_back({superVtable[k], vtable[k]});
-        }
-    }
-    return diff;
-}
-
-// CC-OFFNXT(G.FUD.06, huge_method) perf critical, solid logic
-static void RemapInheritedClassEntries(ITable &itable, const VTableDiff &diff)
-{
-    for (size_t i = 0; i < itable.Size(); i++) {
-        auto &entry = itable[i];
-        auto methods = entry.GetMethods();
-        // NOLINTNEXTLINE(modernize-loop-convert)
-        for (size_t j = 0; j < methods.size(); j++) {
-            auto *m = methods[j];
-            if (m == nullptr || m->GetClass()->IsInterface() || m->IsDefaultInterfaceMethod()) {
-                continue;
-            }
-            for (auto const &slot : diff.changed) {
-                ASSERT(!slot.newMethod->GetClass()->IsInterface());
-                ASSERT(!slot.newMethod->IsDefaultInterfaceMethod());
-                if (slot.oldMethod == m) {
-                    methods[j] = slot.newMethod;
-                    break;
-                }
-            }
-        }
-    }
-}
 
 static Span<ITable::Entry> CloneBaseITable(ClassLinker *classLinker, Class *base, size_t size)
 {
@@ -178,14 +129,6 @@ bool EtsITableBuilder::Resolve(Class *klass)
     auto vtable = klass->GetVTable();
 
     for (auto const &disp : dispatches_) {
-        if (disp.kind == IfaceMethodDispatch::Kind::REMAP_VTABLE) {
-            ASSERT(disp.method == nullptr);
-            auto *base = klass->GetBase();
-            ASSERT(base != nullptr);
-            auto diff = ComputeVTableDiff(allocator_, base->GetVTable(), vtable);
-            RemapInheritedClassEntries(itable_, diff);
-            continue;
-        }
         ASSERT(disp.itableIndex < itable_.Size());
         auto &entry = itable_[disp.itableIndex];
         ASSERT(disp.methodIndex < entry.GetMethods().size());
@@ -198,8 +141,6 @@ bool EtsITableBuilder::Resolve(Class *klass)
 Method *EtsITableBuilder::ResolveMethod(Span<Method *> vtable, Class *klass, const IfaceMethodDispatch &disp)
 {
     switch (disp.kind) {
-        case IfaceMethodDispatch::Kind::REMAP_VTABLE:
-            UNREACHABLE();
         case IfaceMethodDispatch::Kind::CLASS_METHOD:
             ASSERT(disp.resolveIndex < vtable.size());
             ASSERT(vtable[disp.resolveIndex]->GetName() == disp.method->GetName());

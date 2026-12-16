@@ -17,7 +17,5 @@ import { A, Plain } from "./bridge_declared_default_origin_conflict_api";
 
 class OtherInput extends A {}
 interface Other<T> { read(value: T): int { return 22; } }
-// A class-owned forwarder retains the default method's declaring interface.
-class /* @@ conflict */Combined extends Plain implements Other<OtherInput> {}
-
-/* @@@ conflict Error Semantic error ESE293851: Bridge for member 'read' conflicts with a member of 'Plain'. */
+// Both defaults belong to their respective interfaces. Plain declares no class entry.
+class Combined extends Plain implements Other<OtherInput> {}

@@ -71,7 +71,7 @@ export interface Drawer {
     preDraw(canvas: Canvas, node: ComponentNode): void
     draw(canvas: Canvas, node: ComponentNode): void
     postDraw(canvas: Canvas, node: ComponentNode): void
-    updateRect(node: ComponentNode, global: boolean): RoundedRectangle
+    updateRect(node: ComponentNode, global?: boolean): RoundedRectangle
     clean(): void
 }
 

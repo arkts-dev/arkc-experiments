@@ -128,3 +128,15 @@ export namespace test3_i5 {
         m(x: A1): string { throw new Error() }
     }
 }
+
+export namespace test4 {
+    export class A1 { }
+
+    export interface I1 {
+        m(x: A1): string { throw new Error() }
+    }
+
+    export interface I2 extends I1 {
+        m(x: Object): string { return "I2" }
+    }
+}

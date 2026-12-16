@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 
-// Checking view for implementations compiled before these interface members:
-// A1.foo(char), E1.foo(double), E4.foo(char), and K1<T>.foo(T).
-// The runtime loads the complete contracts module. This view is never emitted.
+// Earlier API used to compile the implementations. Only contracts supplies runtime definitions.
 export class Base {
     public value: double = 0
     constructor(v: double = 0) { this.value = v }
@@ -45,7 +43,7 @@ export interface E2 extends E1 {
 }
 
 export interface E3 extends E2, E5 {
-    foo(x: Base): double { return 333.111 } // overrides E1.foo, implements E2.foo
+    foo(x: Base): double { return 333.111 } // implements E2.foo
 }
 
 export interface E4 extends E3 {
@@ -53,12 +51,10 @@ export interface E4 extends E3 {
 }
 
 export interface E5 extends E2 {
-    foo(x: Base): double { return 555.111 } // overrides E1.foo, implements E2.foo
+    foo(x: Base): double { return 555.111 } // implements E2.foo
 }
 
-export interface E6 extends E5 {
-    foo(x: Base): double
-}
+export interface E6 extends E5 {}
 
 export interface K1<T> {
     a: Int
@@ -75,3 +71,92 @@ export interface K3<T> {
 }
 
 export interface K4 extends K2, K3<Base> {}
+
+export interface B1 {
+    foo(x: Base): double { return 1.1 }
+}
+
+export interface B2 {}
+
+export interface D1 {
+    boo(x: Derived): double { return 27.1 }
+
+    goo(x: Derived): Object { return new Base(1) }
+}
+
+export interface D2 extends D1 {
+    foo(x: Base): double { return -511 }
+
+    boo(x: Base, y: double): double { return y }
+
+    goo(x: Derived): Base { return new Base(2) }
+}
+
+export interface F1 {
+    i: Int
+}
+
+export interface F2 extends F1 {
+    boo(x: Derived): double { return 27.1 }
+}
+
+export interface F3 extends F2 {
+    goo(x: Derived): Object { return new Base(1) }
+}
+
+export interface F4 extends F3 {
+    foo(x: Base): double { return -511 }
+}
+
+export interface F5 extends F4 {
+    boo(x: Base, y: double): double { return y }
+}
+
+export interface F6 extends F5 {
+    goo(x: Derived): Base { return new Base(2) }
+}
+
+export interface R1 {
+    foo(): Int
+    bar(): Int
+}
+
+export interface R2 extends R1 {
+    foo(): Int { return 1 }
+}
+
+export interface R3 extends R1 {
+    bar(): Int { return 2 }
+}
+
+export interface R4 extends R2 {
+    foo(a: Int = 1): Int { return 3 }
+}
+
+export interface R5 extends R3 {
+    buz(a: Int = 1): Int { return 4 }
+}
+
+export interface R6 {
+    a?: Int
+}
+
+export interface R7<T> extends R6 {
+    foo(a: T, b: Base): Int { return 5 }
+}
+
+export interface R8 extends R7<Double> {
+    foo(a: Base): Double { return 6.0 }
+}
+
+export interface R9<T> extends R5, R8 {
+    b?: Number
+}
+
+export interface R10 extends R4, R6, R9<Double> {
+    bar(a: Int, b:Int = 10): Int { return 7 }
+}
+
+export interface R11 extends R10 {}
+
+export interface R12 extends R10 {}

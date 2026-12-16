@@ -13,11 +13,14 @@
  * limitations under the License.
  */
 
-class Token {}
-class Parent { final read(value: Token): int { return 11; } }
-interface Entry<T extends Object> { read(value: T): int }
-class /* @@ collision */Child extends Parent implements Entry<Token> {}
+// The dependent modules compile against this API. The interpreter loads parents/parents.ets.
 
-// The inherited body satisfies the source contract, but its adapter would
-// override the final read(Token) under the runtime's parameter variance.
-/* @@@ collision Error Semantic error ESE293851: Bridge for member 'read' conflicts with a member of 'Parent'. */
+export class A {}
+export class B extends A {}
+export class Parent<T extends A> {
+    read(x: B): string { return "second"; }
+}
+
+export class ReversedParent<T extends A> {
+    read(x: B): string { return "second"; }
+}

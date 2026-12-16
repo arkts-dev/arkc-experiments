@@ -15,18 +15,11 @@
 
 class Token {}
 interface Entry<T extends Object> { read(value: T): int }
-class Reader implements Entry<Token> {
-    read(value: Object): int { return 11; }
-}
 class FinalReader implements Entry<Token> {
     final read(value: Token): int { return 33; }
 }
 function throughEntry(value: Entry<Token>): int { return value.read(new Token()); }
 function main() {
-    // The existing Object method already implements the erased entry. It must
-    // not be duplicated by a generated adapter.
-    arktest.assertEQ(throughEntry(new Reader()), 11);
-    arktest.assertEQ(new Reader().read(new Token()), 11);
     // An adapter in the declaring class does not override an inherited final.
     arktest.assertEQ(throughEntry(new FinalReader()), 33);
 }

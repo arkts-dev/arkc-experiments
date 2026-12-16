@@ -1,6 +1,4 @@
 'use static'
-// arkts method bridge layout: 2
-// arkts method bridge owner: 656e756d322e455453474c4f42414c
 
 
 import { foo as foo, SomeEnum as SomeEnum } from "./enum1.d.ets";

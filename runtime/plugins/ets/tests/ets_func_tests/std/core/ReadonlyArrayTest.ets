@@ -56,39 +56,39 @@ const TEST_ARRAY: FixedArray<Number> = [10, -1, 237, -5, 148, 65, 3, 34, 0, 12];
 
 function main(): int {
     const suite = new arktest.ArkTestsuite('ReadonlyArray tests');
-    suite.addTest('findWithFuncArg3ReadonlyArray', findWithFuncArg3ReadonlyArray);
-    suite.addTest('findIndexFuncArg3ReadonlyArray', findIndexFuncArg3ReadonlyArray);
-    suite.addTest('mapFuncArg3ReadonlyArray', mapFuncArg3ReadonlyArray);
-    suite.addTest('everyFuncArg3ReadonlyArray', everyFuncArg3ReadonlyArray);
-    suite.addTest('filterFuncArg3ReadonlyArray', filterFuncArg3ReadonlyArray);
-    suite.addTest('reduceFuncArg4ReadonlyArray', reduceFuncArg4ReadonlyArray);
-    suite.addTest('reduceFuncArg4ReadonlyArrayWithInitialValue', reduceFuncArg4ReadonlyArrayWithInitialValue);
-    suite.addTest('reduceRightFuncArg4ReadonlyArray', reduceRightFuncArg4ReadonlyArray);
-    suite.addTest('reduceRightFuncArg4ReadonlyArrayWithInitialValue', reduceRightFuncArg4ReadonlyArrayWithInitialValue);
-    suite.addTest('forEachFuncArg3ReadonlyArray', forEachFuncArg3ReadonlyArray);
+    suite.addTest('findWithFuncArg2ReadonlyArray', findWithFuncArg2ReadonlyArray);
+    suite.addTest('findIndexFuncArg2ReadonlyArray', findIndexFuncArg2ReadonlyArray);
+    suite.addTest('mapFuncArg2ReadonlyArray', mapFuncArg2ReadonlyArray);
+    suite.addTest('everyFuncArg2ReadonlyArray', everyFuncArg2ReadonlyArray);
+    suite.addTest('filterFuncArg2ReadonlyArray', filterFuncArg2ReadonlyArray);
+    suite.addTest('reduceFuncArg3ReadonlyArray', reduceFuncArg3ReadonlyArray);
+    suite.addTest('reduceFuncArg3ReadonlyArrayWithInitialValue', reduceFuncArg3ReadonlyArrayWithInitialValue);
+    suite.addTest('reduceRightFuncArg3ReadonlyArray', reduceRightFuncArg3ReadonlyArray);
+    suite.addTest('reduceRightFuncArg3ReadonlyArrayWithInitialValue', reduceRightFuncArg3ReadonlyArrayWithInitialValue);
+    suite.addTest('forEachFuncArg2ReadonlyArray', forEachFuncArg2ReadonlyArray);
     suite.addTest('testIteratorWithEmptyReadonlyArray', testIteratorWithEmptyReadonlyArray);
     suite.addTest('testIteratorWithNonEmptyReadonlyArray', testIteratorWithNonEmptyReadonlyArray);
     suite.addTest('testLastIndexOf', testLastIndexOf);
     return suite.run();
 }
 
-function filterPositiveElement(elem: Number, index: int, arr: ReadonlyArray<Number>): boolean {
-    return arr[index] == elem && elem == 12 && index > 0;
+function filterPositiveElement(elem: Number, index: int): boolean {
+    return TEST_ARRAY[index] == elem && elem == 12 && index > 0;
 }
 
-function filterNegativeElement(elem: Number, index: int, arr: ReadonlyArray<Number>): boolean {
-    return arr[index] == elem && elem < 0 && index > 0;
+function filterNegativeElement(elem: Number, index: int): boolean {
+    return TEST_ARRAY[index] == elem && elem < 0 && index > 0;
 }
 
-function filterUndefinedElement(elem: Number, index: int, arr: ReadonlyArray<Number>): boolean {
-    return arr[index] == elem && elem == undefined && index < 0;
+function filterUndefinedElement(elem: Number, index: int): boolean {
+    return TEST_ARRAY[index] == elem && elem == undefined && index < 0;
 }
 
-function filterNullElement(elem: Number, index: int, arr: ReadonlyArray<Number>) {
-    return arr[index] == elem && elem == null && index > 0;
+function filterNullElement(elem: Number, index: int) {
+    return TEST_ARRAY[index] == elem && elem == null && index > 0;
 }
 
-function findWithFuncArg3ReadonlyArray() {
+function findWithFuncArg2ReadonlyArray() {
     const arr: ReadonlyArray<Number> = Arrays.copy(TEST_ARRAY);
     arktest.assertEQ(arr.find(filterPositiveElement), 12);
     arktest.assertEQ(arr.find(filterNegativeElement), -1);
@@ -96,7 +96,7 @@ function findWithFuncArg3ReadonlyArray() {
     arktest.assertEQ(arr.find(filterNullElement), undefined);
 }
 
-function findIndexFuncArg3ReadonlyArray() {
+function findIndexFuncArg2ReadonlyArray() {
     const arr: ReadonlyArray<Number> = Arrays.copy(TEST_ARRAY);
     arktest.assertEQ(arr.findIndex(filterPositiveElement), 9);
     arktest.assertEQ(arr.findIndex(filterNegativeElement), 1);
@@ -104,9 +104,9 @@ function findIndexFuncArg3ReadonlyArray() {
     arktest.assertEQ(arr.findIndex(filterNullElement), -1);
 }
 
-function mapFuncArg3ReadonlyArray() {
-    let mappingFunc = (v: Number, index: int, arr: ReadonlyArray<Number>): Number =>
-        index < 4 && index < arr.length ? arr[index] * arr[index] : 0;
+function mapFuncArg2ReadonlyArray() {
+    let mappingFunc = (v: Number, index: int): Number =>
+        index < 4 ? v * v : 0;
 
     let arrEmpty: ReadonlyArray<Number> = new Array<Number>;
     let res0 = arrEmpty.map<Number>(mappingFunc);
@@ -122,18 +122,18 @@ function mapFuncArg3ReadonlyArray() {
     }
 }
 
-function everyFuncArg3ReadonlyArray() {
+function everyFuncArg2ReadonlyArray() {
     const emptyArray: ReadonlyArray<Number> = new Array<Number>;
     arktest.assertTrue(emptyArray.every(filterPositiveElement));
 
     const testArray: ReadonlyArray<Number> = Arrays.copy(TEST_ARRAY);
-    const everyResult = testArray.every((n: Number, i: int, ns: ReadonlyArray<Number>) => n >= -5 && n <= 237);
+    const everyResult = testArray.every((n: Number, i: int) => n >= -5 && n <= 237);
     arktest.assertTrue(everyResult);
 }
 
-function filterFuncArg3ReadonlyArray() {
-    let fnTrue = (v: Number, index: int, arr: ReadonlyArray<Number>): boolean => {
-        return arr[index] == v && v > -1000;
+function filterFuncArg2ReadonlyArray() {
+    let fnTrue = (v: Number, index: int): boolean => {
+        return TEST_ARRAY[index] == v && v > -1000;
     }
     let arrEmpty = new Array<Number>;
     arktest.assertEQ(arrEmpty.filter(fnTrue).length, 0);
@@ -143,20 +143,20 @@ function filterFuncArg3ReadonlyArray() {
 
     arktest.assertTrue(Arrays.equals(res, arr));
 
-    let fnFalse = (v: Number, index: int, arr: ReadonlyArray<Number>): boolean => {
-        return arr.at(index) == v && v == undefined;
+    let fnFalse = (v: Number, index: int): boolean => {
+        return TEST_ARRAY[index] == v && v == undefined;
     }
     arktest.assertEQ(arr.filter(fnFalse).length, 0);
 }
 
-function reduceFunc(a: Number, b: Number, index: int, arr: ReadonlyArray<Number>): Number {
-    if (index < 0 || index >= arr.length) {
+function reduceFunc(a: Number, b: Number, index: int): Number {
+    if (index < 0 || index >= TEST_ARRAY.length) {
         return -1;
     }
-    return a + b + arr[index];
+    return a + b + TEST_ARRAY[index];
 }
 
-function reduceFuncArg4ReadonlyArray() {
+function reduceFuncArg3ReadonlyArray() {
     let arrEmpty: ReadonlyArray<Number> = new Array<Number>;
     arktest.expectThrow(() => { arrEmpty.reduce(reduceFunc); }, (e) => { return e instanceof TypeError; });
 
@@ -166,7 +166,7 @@ function reduceFuncArg4ReadonlyArray() {
 }
 
 // NOTE(smirnovandrei) add 'test' prefix to all test functions
-function reduceFuncArg4ReadonlyArrayWithInitialValue() {
+function reduceFuncArg3ReadonlyArrayWithInitialValue() {
     let arrEmpty = new Array<Number>;
     let initialValue: number = 0;
     let res = arrEmpty.reduce(reduceFunc, initialValue);
@@ -178,7 +178,7 @@ function reduceFuncArg4ReadonlyArrayWithInitialValue() {
     arktest.assertEQ(res, 996);
 }
 
-function reduceRightFuncArg4ReadonlyArray() {
+function reduceRightFuncArg3ReadonlyArray() {
     let arrEmpty: ReadonlyArray<Number> = new Array<Number>;
     arktest.expectThrow(() => { arrEmpty.reduceRight(reduceFunc); }, (e) => { return e instanceof TypeError; });
 
@@ -187,7 +187,7 @@ function reduceRightFuncArg4ReadonlyArray() {
     arktest.assertEQ(res, 994);
 }
 
-function reduceRightFuncArg4ReadonlyArrayWithInitialValue() {
+function reduceRightFuncArg3ReadonlyArrayWithInitialValue() {
     let arrEmpty = new Array<Number>;
     let initialValue: number = 0;
     let res = arrEmpty.reduce(reduceFunc, initialValue);
@@ -199,13 +199,13 @@ function reduceRightFuncArg4ReadonlyArrayWithInitialValue() {
     arktest.assertEQ(res, 996);
 }
 
-function forEachFuncArg3ReadonlyArray() {
+function forEachFuncArg2ReadonlyArray() {
     let s = new String;
-    let fn = (a: Number, index: int, arr: ReadonlyArray<Number>): void => {
-        if (index < 0 && index >= arr.length) {
+    let fn = (a: Number, index: int): void => {
+        if (index < 0 && index >= TEST_ARRAY.length) {
             s = '';
         } else {
-            let tmp = arr[index] + a;
+            let tmp = TEST_ARRAY[index] + a;
             s += tmp.toString() + ',';
         }
     }

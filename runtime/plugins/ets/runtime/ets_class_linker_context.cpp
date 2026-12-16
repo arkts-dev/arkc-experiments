@@ -167,38 +167,6 @@ bool TryLoadingClassInChain(const uint8_t *descriptor, DecoratorErrorHandler &er
     return true;
 }
 
-/// @brief Walks through RuntimeLinker chain and enumerates all panda files
-bool TryEnumeratePandaFilesInChain(const ClassLinkerContext *ctx,
-                                   const std::function<bool(const panda_file::File &)> &cb)
-{
-    ASSERT(ctx != nullptr);
-
-    if (ctx->IsBootContext()) {
-        ctx->EnumeratePandaFiles(cb);
-        return true;
-    }
-
-    // All non-boot contexts are represented by EtsClassLinkerContext
-    auto *etsLinkerContext = reinterpret_cast<const EtsClassLinkerContext *>(ctx);
-    auto *runtimeLinker = etsLinkerContext->GetRuntimeLinker();
-    ASSERT(runtimeLinker != nullptr);
-    if (!runtimeLinker->IsInstanceOf(PlatformTypes()->coreAbcRuntimeLinker)) {
-        // Unexpected behavior, cannot walk through chain
-        return false;
-    }
-
-    auto *abcRuntimeLinker = EtsAbcRuntimeLinker::FromEtsObject(runtimeLinker);
-    auto *parentLinker = abcRuntimeLinker->GetParentLinker();
-    ASSERT(parentLinker != nullptr);
-    auto *parentContext = parentLinker->GetClassLinkerContext();
-    if (!TryEnumeratePandaFilesInChain(parentContext, cb)) {
-        return false;
-    }
-
-    ctx->EnumeratePandaFiles(cb);
-    return true;
-}
-
 }  // namespace
 
 Class *EtsClassLinkerContext::LoadClass(const uint8_t *descriptor, [[maybe_unused]] bool needCopyDescriptor,
@@ -239,14 +207,6 @@ void EtsClassLinkerContext::EnumeratePandaFilesImpl(const std::function<bool(con
 void EtsClassLinkerContext::EnumeratePandaFiles(const std::function<bool(const panda_file::File &)> &cb) const
 {
     EnumeratePandaFilesImpl(cb);
-}
-
-void EtsClassLinkerContext::EnumeratePandaFilesInChain(const std::function<bool(const panda_file::File &)> &cb) const
-{
-    [[maybe_unused]] bool succeeded = TryEnumeratePandaFilesInChain(this, cb);
-    // `RuntimeLinker` chain must be always traversed correctly,
-    // because `AbcRuntimeLinker` is the only base class for all user-defined linkers
-    ASSERT(succeeded);
 }
 
 // Once a definition has been selected, a missing dependency is not a lookup miss.

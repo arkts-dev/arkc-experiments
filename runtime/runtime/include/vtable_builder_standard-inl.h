@@ -21,43 +21,6 @@
 namespace ark {
 
 template <class OverridePred>
-bool StandardVTableBuilder<OverridePred>::IsOverriddenBy(Method::ProtoId const &base, Method::ProtoId const &derv)
-{
-    if (&base.GetPandaFile() == &derv.GetPandaFile() && base.GetEntityId() == derv.GetEntityId()) {
-        return true;
-    }
-    return VTableProtoIdentical()(base, derv);
-}
-
-template <class OverridePred>
-bool StandardVTableBuilder<OverridePred>::ProcessClassMethod(const MethodInfo *info)
-{
-    bool compatibleFound = false;
-
-    for (auto it = SameNameMethodInfoIterator(vtable_.Methods(), info); !it.IsEmpty(); it.Next()) {
-        auto &[itInfo, itEntry] = it.Value();
-
-        if (!itInfo->IsBase()) {
-            continue;
-        }
-        if (IsOverriddenBy(itInfo->GetProtoId(), info->GetProtoId()) && OverridePred()(itInfo, info)) {
-            if (UNLIKELY(itInfo->IsFinal())) {
-                OnVTableConflict(errorHandler_, ClassLinker::Error::OVERRIDES_FINAL, "Method overrides final method",
-                                 info, itInfo);
-                return false;
-            }
-            itEntry.SetCandidate(info);
-            compatibleFound = true;
-        }
-    }
-
-    if (!compatibleFound) {
-        vtable_.AddEntry(info);
-    }
-    return true;
-}
-
-template <class OverridePred>
 std::optional<MethodInfo const *> StandardVTableBuilder<OverridePred>::ScanConflictingDefaultMethods(
     const MethodInfo *info)
 {
@@ -66,7 +29,7 @@ std::optional<MethodInfo const *> StandardVTableBuilder<OverridePred>::ScanConfl
         MethodInfo const *itinfo = it.Value().second.CandidateOr(it.Value().first);
         VTableInfo::MethodEntry *itentry = &it.Value().second;
 
-        if (!IsOverriddenBy(info->GetProtoId(), itinfo->GetProtoId())) {
+        if (info->GetProtoId() != itinfo->GetProtoId()) {
             continue;
         }
         if (!itinfo->IsInterfaceMethod()) {
@@ -82,7 +45,7 @@ std::optional<MethodInfo const *> StandardVTableBuilder<OverridePred>::ScanConfl
 
     for (auto it = SameNameMethodInfoIterator(vtable_.CopiedMethods(), info); !it.IsEmpty(); it.Next()) {
         MethodInfo const *itinfo = it.Value().first;
-        if (!IsOverriddenBy(info->GetProtoId(), itinfo->GetProtoId())) {
+        if (info->GetProtoId() != itinfo->GetProtoId()) {
             continue;
         }
         if (itinfo->GetMethod()->GetClass()->Implements(info->GetMethod()->GetClass())) {
@@ -110,7 +73,7 @@ bool StandardVTableBuilder<OverridePred>::IsMaxSpecificInterfaceMethod(const Cla
             if (method.GetName() != curmethod.GetName()) {
                 continue;
             }
-            if (IsOverriddenBy(method.GetProtoId(), curmethod.GetProtoId())) {
+            if (method.GetProtoId() == curmethod.GetProtoId()) {
                 return false;
             }
         }

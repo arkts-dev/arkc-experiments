@@ -17,7 +17,7 @@ interface OptionalReadContract {
     read(value?: string): Object;
 }
 class RequiredReadImplementation implements OptionalReadContract {
-    read(value: Any): string { return "read"; }
+    read(value: string | undefined): string { return "read"; }
 }
 function checkClassCall(value: RequiredReadImplementation): void {
     // Implementing an optional-parameter interface does not add an overload

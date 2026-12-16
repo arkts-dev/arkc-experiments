@@ -25,4 +25,3 @@ abstract class A implements I {
 
 
 /* @@@ label Error Semantic error ESE985118: Class member foo with type A in A cannot implement foo with type I property from interface I because the implementing return type is not compatible with the interface return type. */
-/* @@@ label Error Semantic error ESE0136: Method foo(): A in A not overriding any method */

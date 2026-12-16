@@ -2,8 +2,8 @@
     "compilerOptions": {
         "package": "@entry",
         "baseUrl": ".",
-        "paths": {"@dep/base": ["../base-view/base"]}
+        "paths": {"@dep/base": ["../base-view/base"], "@dep/derived": ["../derived-view/derived"]}
     },
     "include": ["./*.ets"],
-    "references": [{"path": "../base-view"}]
+    "references": [{"path": "../base-view"}, {"path": "../derived-view"}]
 }

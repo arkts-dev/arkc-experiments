@@ -76,6 +76,7 @@ interface DIface {
 }
 
 class CD implements CIface, DIface {
+    override foo(d: Derived): int { return 2 }
     override foo(b: Base): int { return 1 }
 }
 
@@ -427,7 +428,7 @@ function testInvokeDIface(proxyObj: DIface) {
     let fooRes = proxyObj.foo(new Derived())
     arktest.assertEQ(LATEST_EVENT, Event.METHOD_CALLED)
     arktest.assertTrue(fooRes instanceof int)
-    arktest.assertEQ(fooRes, 1)
+    arktest.assertEQ(fooRes, 2)
     LATEST_EVENT = Event.NONE
 }
 
@@ -440,11 +441,10 @@ function testOverloads() {
 
     checkIsProxy(proxyInstance1)
     testInvokeCIface(proxyInstance1 as CIface)
-    testInvokeDIface(proxyInstance1 as DIface) // owner type still CIface
+    testInvokeDIface(proxyInstance1 as DIface)
 
     let interfaces2: FixedArray<Type> = [ Type.from<DIface>(), Type.from<CIface>() ]
     let handler2 = new Handler(obj)
-    // even DIface passed foremost in Proxy.create, foo from CIface will be chosen as more basic.
     let proxyInstance2 = reflect.Proxy.create(linker, interfaces2, handler2)
 
     checkIsProxy(proxyInstance2)
@@ -802,7 +802,7 @@ function testInvokeUIface(proxyObj: UIface) {
     let fooRes = proxyObj.foo(new Derived)
     arktest.assertEQ(LATEST_EVENT, Event.METHOD_CALLED)
     arktest.assertTrue(fooRes instanceof double)
-    arktest.assertEQ(fooRes, 2.0)
+    arktest.assertEQ(fooRes, -1.1)
     LATEST_EVENT = Event.NONE
 }
 

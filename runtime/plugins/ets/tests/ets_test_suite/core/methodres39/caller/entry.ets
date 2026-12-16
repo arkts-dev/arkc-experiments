@@ -35,7 +35,7 @@ namespace test1 {
 
     export function run(): void {
         const b = new B();
-        arktest.assertEQ((b as I).m(new A1()), "A");
+        arktest.assertEQ((b as I).m(new A1()), "B");
         arktest.assertEQ(b.m(new A1()), "B");
         arktest.assertEQ(b.m(new Object()), "A");
     }
@@ -44,7 +44,7 @@ namespace test1 {
 export namespace test2 {
     export function run(): void {
         const b = new Subclass.test2.B();
-        arktest.expectThrow(() => { (b as Contracts.test2.I).m(new Contracts.test2.A1()); }, (e) => e instanceof LinkerMethodConflictError);
+        arktest.assertEQ((b as Contracts.test2.I).m(new Contracts.test2.A1()), "B.a1");
     }
 }
 

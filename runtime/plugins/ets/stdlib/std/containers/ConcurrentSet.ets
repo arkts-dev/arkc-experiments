@@ -176,8 +176,12 @@ export namespace containers {
         *
         * @param callbackfn to apply
         */
-        public override forEach(callbackfn: (value: T, value2: T, set: ConcurrentSet<T>) => void): void {
+        public forEach(callbackfn: (value: T, value2: T, set: ConcurrentSet<T>) => void): void {
             iteratorForEach<T>(this.keys(), (x: T): void => callbackfn(x, x, this));
+        }
+
+        public override forEach(callbackfn: (value: T, value2: T) => void): void {
+            this.forEach((value, value2, _) => callbackfn(value, value2));
         }
     }
 

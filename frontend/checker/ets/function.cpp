@@ -351,7 +351,7 @@ static TypeParameter *ApplyTypeArgumentDefaults(Checker *checker, Signature cons
 }
 
 static bool CheckCallTypeArgumentBounds(Checker *checker, Signature const *signature, Substitution const &arguments,
-                                       lexer::SourcePosition const &pos)
+                                       lexer::SourcePosition const *pos)
 {
     auto *relation = checker->Relation();
     for (auto *type : signature->TypeParams()) {
@@ -367,7 +367,9 @@ static bool CheckCallTypeArgumentBounds(Checker *checker, Signature const *signa
         }
         bound = bound->Substitute(relation, &arguments);
         if (!relation->IsSubtypeOf(argument, bound)) {
-            checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {argument, bound}, pos);
+            if (pos != nullptr) {
+                checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {argument, bound}, *pos);
+            }
             return false;
         }
     }
@@ -386,7 +388,7 @@ static bool CompleteCallTypeArguments(Checker *checker, Signature const *signatu
         return false;
     }
     return ResolveInferredArguments(checker, signature, arguments, pos) &&
-           CheckCallTypeArgumentBounds(checker, signature, *arguments, pos);
+           CheckCallTypeArgumentBounds(checker, signature, *arguments, &pos);
 }
 
 static void ReportUninferredLambdaParameters(Checker *checker, ir::AstNode *node)
@@ -494,7 +496,7 @@ static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker
                           {sigParams.size(), std::max(params.size(), substitution.size())}, pos);
         return std::nullopt;
     }
-    if (!CheckCallTypeArgumentBounds(checker, signature, substitution, pos)) {
+    if (!CheckCallTypeArgumentBounds(checker, signature, substitution, &pos)) {
         return std::nullopt;
     }
     return substitution;
@@ -1598,34 +1600,6 @@ static bool IsOverridableIn(Signature const *signature)
     return signature->HasSignatureFlag(SignatureFlags::PROTECTED);
 }
 
-static bool IsMethodOverridesOther(Checker *checker, Signature const *base, Signature const *derived)
-{
-    if (derived->Function()->IsConstructor()) {
-        return false;
-    }
-
-    if (base == derived) {
-        return true;
-    }
-
-    if (derived->HasSignatureFlag(SignatureFlags::STATIC) != base->HasSignatureFlag(SignatureFlags::STATIC)) {
-        return false;
-    }
-
-    if (IsOverridableIn(base)) {
-        if (checker::SignatureParametersCanOverride(checker->Relation(), base, derived)) {
-            if (derived->HasSignatureFlag(SignatureFlags::STATIC)) {
-                return false;
-            }
-
-            derived->Function()->AddModifiers(ir::ModifierFlags::OVERRIDE);
-            return true;
-        }
-    }
-
-    return false;
-}
-
 enum class OverrideErrorCode {
     NO_ERROR,
     OVERRIDDEN_FINAL,
@@ -1657,21 +1631,43 @@ static OverrideErrorCode CheckOverride(Checker *checker, Signature const *signat
     return OverrideErrorCode::NO_ERROR;
 }
 
+static Substitution RenameTypeParameters(Checker *checker, Signature const *from, Signature const *to)
+{
+    ES2PANDA_ASSERT(from->TypeParams().size() == to->TypeParams().size());
+    Substitution renaming;
+    for (size_t i = 0; i < from->TypeParams().size(); ++i) {
+        checker->EmplaceSubstituted(&renaming, from->TypeParams()[i]->AsTypeParameter(), to->TypeParams()[i]);
+    }
+    return renaming;
+}
+
 Signature const *Checker::AdjustForTypeParameters(Signature const *source, Signature const *target)
 {
-    auto &sourceTypeParams = source->GetSignatureInfo()->typeParams;
-    auto &targetTypeParams = target->GetSignatureInfo()->typeParams;
-    if (sourceTypeParams.size() != targetTypeParams.size()) {
+    if (source->TypeParams().size() != target->TypeParams().size()) {
         return nullptr;
     }
-    if (sourceTypeParams.empty()) {
+    if (source->TypeParams().empty()) {
         return target;
     }
-    auto substitution = Substitution {};
-    for (size_t ix = 0; ix < sourceTypeParams.size(); ix++) {
-        EmplaceSubstituted(&substitution, targetTypeParams[ix]->AsTypeParameter(), sourceTypeParams[ix]);
+    auto renaming = RenameTypeParameters(this, target, source);
+    return target->Substitute(Relation(), &renaming);
+}
+
+bool SameTypeParameterBounds(Checker *checker, Signature const *first, Signature const *second)
+{
+    if (first->TypeParams().size() != second->TypeParams().size()) {
+        return false;
     }
-    return target->Substitute(Relation(), &substitution);
+    auto renaming = RenameTypeParameters(checker, second, first);
+    auto *relation = checker->Relation();
+    for (size_t i = 0; i < first->TypeParams().size(); ++i) {
+        auto *left = first->TypeParams()[i]->AsTypeParameter()->GetConstraintType();
+        auto *right = second->TypeParams()[i]->AsTypeParameter()->GetConstraintType();
+        if (!relation->IsIdenticalTo(left, right->Substitute(relation, &renaming))) {
+            return false;
+        }
+    }
+    return true;
 }
 
 static void ReportOverrideError(Checker *checker, Signature const *signature, Signature const *overriddenSignature,
@@ -1733,10 +1729,7 @@ static bool SameOverloadParameters(Checker *checker, Signature const *first, Sig
         });
     };
     if (first->MinimumParameterCount() != second->MinimumParameterCount() || !hasBinders(first) || !hasBinders(second) ||
-        !CheckOverrideTypeParameters(checker, Span<Type const *const>(first->TypeParams()),
-                                     Span<Type const *const>(second->TypeParams())) ||
-        !CheckOverrideTypeParameters(checker, Span<Type const *const>(second->TypeParams()),
-                                     Span<Type const *const>(first->TypeParams()))) {
+        !SameTypeParameterBounds(checker, first, second)) {
         return false;
     }
     return SignatureParametersIdentical(checker->Relation(), first, checker->AdjustForTypeParameters(first, second));
@@ -1775,31 +1768,15 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
     bool const compareAppliedOverloads = !site->IsInterface() && !site->TypeArguments().empty() && signatures.size() > 1U;
     std::vector<Signature const *> overridden;
     for (auto *it : signatures) {
-        bool typeParamError = false;
-        if (!checker::CheckOverrideTypeParameters(checker,
-                                                    Span<Type const *const>(signature->TypeParams()),
-                                                    Span<Type const *const>(it->TypeParams()))) {
-            typeParamError = true;
-        }
-
         auto *itSubst = checker->AdjustForTypeParameters(signature, it);
 
-        if (itSubst == nullptr) {
+        if (itSubst == nullptr || !IsOverridableIn(itSubst) || signature->Function()->IsConstructor() ||
+            signature->HasSignatureFlag(SignatureFlags::STATIC) || itSubst->HasSignatureFlag(SignatureFlags::STATIC)) {
             continue;
         }
-
-        if (itSubst->HasSignatureFlag(SignatureFlags::ABSTRACT) || site->HasObjectFlag(ObjectFlags::INTERFACE)) {
-            if ((itSubst->Function()->IsSetter() && !signature->Function()->IsSetter()) ||
-                (itSubst->Function()->IsGetter() && !signature->Function()->IsGetter())) {
-                continue;
-            }
-        }
-
-        if (!IsMethodOverridesOther(checker, itSubst, signature)) {
+        if (!SignatureParametersIdentical(checker->Relation(), itSubst, signature)) {
             if (signature->Function()->IsInterfaceProperty() && signature->Function()->IsSetter() &&
-                itSubst->Function()->IsSetter() && IsOverridableIn(itSubst) &&
-                !itSubst->HasSignatureFlag(SignatureFlags::STATIC) && signature->Params().size() == 1U &&
-                itSubst->Params().size() == 1U) {
+                itSubst->Function()->IsSetter() && signature->Params().size() == 1U && itSubst->Params().size() == 1U) {
                 checker->LogError(diagnostic::PROP_INCOMPAT,
                                   {itSubst->Params()[0]->TsType(), signature->Params()[0]->TsType(),
                                    signature->Function()->Id()->Name()},
@@ -1808,7 +1785,7 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
             continue;
         }
 
-        if (typeParamError) {
+        if (!SameTypeParameterBounds(checker, signature, it)) {
             ReportOverrideError(checker, signature, it, OverrideErrorCode::INCOMPATIBLE_TYPEPARAM);
             return false;
         }
@@ -1838,6 +1815,7 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
                 bases.push_back(it->Function());
             }
         }
+        signature->Function()->AddModifiers(ir::ModifierFlags::OVERRIDE);
         isOverridingAnySignature = true;
     }
 
@@ -1863,119 +1841,6 @@ static bool CheckInterfaceOverride(Checker *checker, OverrideMap &overrides, Obj
     return isOverriding;
 }
 
-static bool HasMultipleOverridesOfSameSuperInterfaceMethod(Checker *const checker, ObjectType *const interface,
-                                                           Signature const *const first, Signature const *const second,
-                                                           Signature const **const conflictingSuperMethod)
-{
-    PropertySearchFlags const flags =
-        PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
-    auto *const target = interface->GetProperty(checker, first->Function()->Id()->Name(), flags);
-    if (target == nullptr || target->TsType() == nullptr || target->TsType()->IsTypeError()) {
-        for (auto *const superInterface : interface->Interfaces()) {
-            if (HasMultipleOverridesOfSameSuperInterfaceMethod(checker, superInterface, first, second,
-                                                               conflictingSuperMethod)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    for (auto *const base : target->TsType()->AsMethodType()->CallSignatures()) {
-        auto *const firstSubst = checker->AdjustForTypeParameters(first, base);
-        auto *const secondSubst = checker->AdjustForTypeParameters(second, base);
-        if (firstSubst == nullptr || secondSubst == nullptr) {
-            continue;
-        }
-
-        if (IsMethodOverridesOther(checker, firstSubst, first) &&
-            IsMethodOverridesOther(checker, secondSubst, second)) {
-            if (conflictingSuperMethod != nullptr) {
-                *conflictingSuperMethod = base;
-            }
-            return true;
-        }
-    }
-
-    for (auto *const superInterface : interface->Interfaces()) {
-        if (HasMultipleOverridesOfSameSuperInterfaceMethod(checker, superInterface, first, second,
-                                                           conflictingSuperMethod)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static bool ShouldSkipOverrideConflictCandidate(Signature const *const current, Signature const *const other)
-{
-    auto const currentPos = current->Function()->Start();
-    auto const otherPos = other->Function()->Start();
-    auto const sameProgram = currentPos.Program() == otherPos.Program();
-    auto const hasPositionInfo = currentPos.line != 0 && otherPos.line != 0;
-    if (sameProgram && hasPositionInfo) {
-        return (currentPos.line < otherPos.line) ||
-               (currentPos.line == otherPos.line && currentPos.index <= otherPos.index);
-    }
-    return other < current;
-}
-
-static Signature const *FindConflictingSuperInterfaceMethod(Checker *const checker, ObjectType *const owner,
-                                                      Signature const *const signature, Signature const *const other)
-{
-    Signature const *conflictingSuperMethod = nullptr;
-    for (auto *const superInterface : owner->Interfaces()) {
-        if (HasMultipleOverridesOfSameSuperInterfaceMethod(checker, superInterface, signature, other,
-                                                           &conflictingSuperMethod)) {
-            return conflictingSuperMethod != nullptr ? conflictingSuperMethod : other;
-        }
-    }
-    return nullptr;
-}
-
-static void ReportMultipleInterfaceOverrideConflict(Checker *const checker, Signature const *const signature,
-                                                    Signature const *const other, Signature const *const conflictingSuperMethod)
-{
-    checker->LogError(diagnostic::CONFLICTING_INTERFACE_OVERRIDE_OF_SAME_SUPER_METHOD,
-                      {signature->Function()->Id()->Name(), signature, signature->Owner(), signature->Owner(),
-                       other->Function()->Id()->Name(), other, other->Owner(),
-                       conflictingSuperMethod->Function()->Id()->Name(), conflictingSuperMethod,
-                       conflictingSuperMethod->Owner()},
-                      signature->Function()->Start());
-}
-
-static bool CheckMultipleInterfaceOverrides(Checker *const checker, Signature const *const signature)
-{
-    auto *const owner = signature->Owner();
-    ES2PANDA_ASSERT(owner != nullptr);
-    if (!owner->HasObjectFlag(ObjectFlags::INTERFACE) || owner->Interfaces().empty()) {
-        return false;
-    }
-
-    PropertySearchFlags const flags =
-        PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
-    auto *const target = owner->GetProperty(checker, signature->Function()->Id()->Name(), flags);
-    if (target == nullptr || target->TsType() == nullptr || target->TsType()->IsTypeError()) {
-        return false;
-    }
-
-    for (auto *const other : target->TsType()->AsMethodType()->CallSignatures()) {
-        if (other == signature || other->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) != signature->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-            continue;
-        }
-        // Report only on the second declaration.
-        if (ShouldSkipOverrideConflictCandidate(signature, other)) {
-            continue;
-        }
-
-        auto *const conflictingSuperMethod = FindConflictingSuperInterfaceMethod(checker, owner, signature, other);
-        if (conflictingSuperMethod != nullptr) {
-            ReportMultipleInterfaceOverrideConflict(checker, signature, other, conflictingSuperMethod);
-            return true;
-        }
-    }
-
-    return false;
-}
-
 void Checker::CheckOverride(Signature const *signature)
 {
     ES2PANDA_ASSERT(signature != nullptr);
@@ -1985,10 +1850,6 @@ void Checker::CheckOverride(Signature const *signature)
     bool isOverriding = false;
 
     if (!owner->HasObjectFlag(ObjectFlags::CLASS | ObjectFlags::INTERFACE)) {
-        return;
-    }
-
-    if (CheckMultipleInterfaceOverrides(this, signature)) {
         return;
     }
 
@@ -2262,11 +2123,20 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
     auto const &operands = withTrailing.has_value() ? *withTrailing : arguments;
     util::DiagnosticStorage failedLiteralDiagnostics;
 
-    for (size_t i = 0; i < signaturesNumber; ++i) {
+    // Diagnose the last applicable arity. An unrelated overload with more
+    // parameters must not hide an error in a contextually typed argument.
+    auto limit = signaturesNumber;
+    if (check == CallCheck::SELECT && trailingCall == nullptr) {
+        while (limit > 0 && !CheckCallArity(checker, signatures[limit - 1], source, pos, false)) {
+            --limit;
+        }
+        if (limit == 0) {
+            limit = signaturesNumber;
+        }
+    }
+    for (size_t i = 0; i < limit; ++i) {
         auto *sig = signatures[i];
-        // LEGACY: ordinary overloaded methods report the final candidate's
-        // detailed argument errors, including errors within contextual lambdas.
-        bool const reportErrorsWhileChecking = check == CallCheck::SELECT && i + 1 == signaturesNumber;
+        bool const reportErrorsWhileChecking = check == CallCheck::SELECT && i + 1 == limit;
 
         if (notVisibleSignature != nullptr && !IsSignatureAccessible(sig, owner, checker->Relation())) {
             continue;
@@ -2443,12 +2313,15 @@ static bool CanContextualizeUnionCall(Checker *checker, Signature const *candida
             // A concrete context can supply values for subsequent inference.
             return true;
         }
-        if (!CheckOverrideTypeParameters(checker, Span<Type const *const>(other->TypeParams()),
-                                         Span<Type const *const>(candidate->TypeParams()))) {
+        if (other->TypeParams().size() != candidate->TypeParams().size()) {
             return false;
         }
-        other = checker->AdjustForTypeParameters(candidate, other);
-        ES2PANDA_ASSERT(other != nullptr);
+        // Every type argument admitted by the context must satisfy the other declaration.
+        auto renaming = RenameTypeParameters(checker, other, candidate);
+        if (!CheckCallTypeArgumentBounds(checker, other, renaming, nullptr)) {
+            return false;
+        }
+        other = other->Substitute(checker->Relation(), &renaming);
     } else if (!candidate->TypeParams().empty()) {
         return false;
     }

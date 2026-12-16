@@ -14,10 +14,9 @@
  */
 
 interface Entry { read(value: string): int }
-class /* @@ implementation */Reader implements Entry {
+class Reader implements Entry {
     read(value: Object): int { return 1; }
     /* @@ shadowed */read(value: string): int { return 2; }
 }
 
-/* @@@ implementation Error Semantic error ESE293852: Ambiguous implementation of member 'read' in 'Reader'. */
 /* @@@ shadowed Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(value: String) => Int' will never be selected for a call, as the preceding entity with the signature '(value: Object) => Int' prevails. */

@@ -114,3 +114,15 @@ export namespace test3_i5 {
 
     export interface I5 extends I1 { m(x: A1): string { return "I5" } }
 }
+
+export namespace test4 {
+    export class A1 { }
+
+    export interface I1 {
+        m(x: A1): string
+    }
+
+    export interface I2 extends I1 {
+        m(x: Object): string { return "I2" }
+    }
+}
