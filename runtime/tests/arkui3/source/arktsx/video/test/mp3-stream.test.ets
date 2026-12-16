@@ -54,7 +54,7 @@ export function main(): void {
     let samples = 0
     while (samples < 400) {
         const status = demuxer.readSample(audioTrack, sample.address(), sample.length(), info.address())
-        if (status === SampleStatus.EOS) {
+        if (status === SampleStatus.EOS.valueOf()) {
             decoder.finishStreaming()
             // Drain whatever the final chunk decodes to.
             while (true) {
@@ -64,7 +64,7 @@ export function main(): void {
             }
             break
         }
-        Assert.equal(status, SampleStatus.OK, `readSample ${samples}: ${demuxer.getLastError()}`)
+        Assert.equal(status, SampleStatus.OK.valueOf(), `readSample ${samples}: ${demuxer.getLastError()}`)
         const sampleInfo = VideoSampleInfo.fromInfoArray(info)
         decoder.feed(sample.address(), sampleInfo.sizeBytes)
         samples++

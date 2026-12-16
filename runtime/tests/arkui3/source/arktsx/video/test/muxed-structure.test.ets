@@ -56,7 +56,7 @@ export function main(): void {
     const sample = new DirectBuffer(1024 * 1024)
     const info = new DirectBuffer(32)
     const status = demuxer.readSample(videoTrack, sample.address(), sample.length(), info.address())
-    Assert.equal(status, SampleStatus.OK, `first sample: ${demuxer.getLastError()}`)
+    Assert.equal(status, SampleStatus.OK.valueOf(), `first sample: ${demuxer.getLastError()}`)
     const sampleInfo = VideoSampleInfo.fromInfoArray(info)
     Assert.isTrue(sampleInfo.sizeBytes > 0, "first sample size")
     Assert.isTrue(sampleInfo.isKeyframe(), "first sample must be a keyframe")

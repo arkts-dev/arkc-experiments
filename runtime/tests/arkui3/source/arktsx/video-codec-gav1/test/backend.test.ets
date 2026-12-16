@@ -27,7 +27,7 @@ export function testGav1BackendRegistration(): void {
 
     // Empty config is rejected as INVALID_ARGUMENT before anything else.
     const code = session.configure(nullptr, 0, 0)
-    Assert.equal(code, VideoError.INVALID_ARGUMENT, "empty configure() should be INVALID_ARGUMENT")
+    Assert.equal(code, VideoError.INVALID_ARGUMENT.valueOf(), "empty configure() should be INVALID_ARGUMENT")
 
     session.close()
     console.log("gav1 backend registration test passed")

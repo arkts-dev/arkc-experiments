@@ -506,7 +506,7 @@ export class VideoPlayer {
 
         const demuxer = MediaDemuxer.create()
         const openCode = demuxer.open(data.address(), data.length().toLong())
-        if (openCode !== VideoError.OK) {
+        if (openCode !== VideoError.OK.valueOf()) {
             this.fail(toVideoErrorOrInternal(openCode), `load: open failed: ${demuxer.getLastError()}`)
             demuxer.close()
             return false
@@ -560,7 +560,7 @@ export class VideoPlayer {
             // parallel, which the discipline does not handle and yields
             // garbage frames on multi-core machines (the decode goldens pin 1).
             const configureCode = session.configure(config.address(), configLength, 1)
-            if (configureCode !== VideoError.OK) {
+            if (configureCode !== VideoError.OK.valueOf()) {
                 this.fail(
                     toVideoErrorOrInternal(configureCode),
                     `load: configure failed: ${session.getLastErrorText()}`)
@@ -781,10 +781,10 @@ export class VideoPlayer {
                     const status = this.demuxer!.readSample(
                         this.audioTrack, this.audioSampleBuffer!.address(),
                         this.audioSampleBuffer!.length(), this.infoBuffer!.address())
-                    if (status === SampleStatus.EOS) {
+                    if (status === SampleStatus.EOS.valueOf()) {
                         audioEos = true
                         this.mp3Decoder?.finishStreaming()
-                    } else if (status === SampleStatus.OK) {
+                    } else if (status === SampleStatus.OK.valueOf()) {
                         const info = VideoSampleInfo.fromInfoArray(this.infoBuffer!)
                         if (this.audioCodec === MediaCodec.MP3) {
                             this.mp3Decoder!.feed(this.audioSampleBuffer!.address(), info.sizeBytes)
@@ -919,16 +919,16 @@ export class VideoPlayer {
             const sample = this.sampleBuffer!
             const info = this.infoBuffer!
             const status = this.demuxer!.readSample(this.videoTrack, sample.address(), sample.length(), info.address())
-            if (status === SampleStatus.EOS) {
+            if (status === SampleStatus.EOS.valueOf()) {
                 this.endOfSamples = true
                 break
             }
-            if (status === SampleStatus.BUFFER_TOO_SMALL) {
+            if (status === SampleStatus.BUFFER_TOO_SMALL.valueOf()) {
                 // A code, not error text: readSample left the cursor in place.
                 this.growSampleBuffer()
                 continue
             }
-            if (status !== SampleStatus.OK) {
+            if (status !== SampleStatus.OK.valueOf()) {
                 this.fail(
                     VideoError.DECODER_ERROR,
                     `readSample failed: ${this.demuxer!.getLastError()}`)
@@ -938,11 +938,11 @@ export class VideoPlayer {
             const slot = this.rgbaRing[this.ringIndex % RGBA_RING_SLOTS]
             const decodeStatus = this.session!.decode(
                 sample.address(), sampleInfo.sizeBytes, slot.address(), slot.length())
-            if (decodeStatus === DecodeStatus.FRAME_READY) {
+            if (decodeStatus === DecodeStatus.FRAME_READY.valueOf()) {
                 this.recordDecodedFrame(sampleInfo.ptsUs, slot)
                 return true
             }
-            if (decodeStatus === DecodeStatus.ERROR) {
+            if (decodeStatus === DecodeStatus.ERROR.valueOf()) {
                 // A mid-stream resolution growth decodes into a too-small
                 // slot before the new size is knowable — re-size the ring
                 // and keep going rather than failing the stream (the frame
@@ -963,13 +963,13 @@ export class VideoPlayer {
         const slot = this.rgbaRing[this.ringIndex % RGBA_RING_SLOTS]
         while (this.drainIndex < RGBA_RING_SLOTS + 8) {
             const flushStatus = this.session!.flush(slot.address(), slot.length())
-            if (flushStatus === DecodeStatus.FRAME_READY) {
+            if (flushStatus === DecodeStatus.FRAME_READY.valueOf()) {
                 const gap = this.lastSamplePtsUs - this.previousSamplePtsUs
                 this.recordDecodedFrame(this.lastSamplePtsUs + gap * (this.drainIndex + 1).toLong(), slot)
                 this.drainIndex++
                 return true
             }
-            if (flushStatus === DecodeStatus.ERROR) {
+            if (flushStatus === DecodeStatus.ERROR.valueOf()) {
                 this.fail(
                     VideoError.DECODER_ERROR,
                     `flush failed: ${this.session!.getLastErrorText()}`)

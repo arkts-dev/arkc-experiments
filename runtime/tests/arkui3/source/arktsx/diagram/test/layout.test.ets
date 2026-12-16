@@ -207,7 +207,7 @@ export function main(): void {
         const coloredNode = positionedNodeOf(coloredPos, "A")
         if (plainNode !== undefined && iconicNode !== undefined && coloredNode !== undefined) {
             Assert.isTrue(iconicNode.width > plainNode.width)
-            Assert.equal(iconicNode.icon, SvgIcons.Lock)
+            Assert.equal(iconicNode.icon, SvgIcons.Lock.valueOf())
             Assert.isTrue(iconicNode.iconSize !== undefined && iconicNode.iconSize! > 0)
             Assert.equal(iconicNode.iconColor, undefined)
             if (coloredNode.iconColor !== undefined) {
@@ -225,7 +225,7 @@ export function main(): void {
         const classPos = layoutDiagram(classModel, measurer)
         const classNode = positionedNodeOf(classPos, "A")
         if (classNode !== undefined) {
-            Assert.equal(classNode.icon, SvgIcons.Lock)
+            Assert.equal(classNode.icon, SvgIcons.Lock.valueOf())
             Assert.isTrue(classNode.width > 0)
         } else {
             Assert.fail("class node A missing")
@@ -235,7 +235,7 @@ export function main(): void {
         const erPos = layoutDiagram(erModel, measurer)
         const erNode = positionedNodeOf(erPos, "A")
         if (erNode !== undefined) {
-            Assert.equal(erNode.icon, SvgIcons.Lock)
+            Assert.equal(erNode.icon, SvgIcons.Lock.valueOf())
             Assert.isTrue(erNode.width > 0)
         } else {
             Assert.fail("er node A missing")

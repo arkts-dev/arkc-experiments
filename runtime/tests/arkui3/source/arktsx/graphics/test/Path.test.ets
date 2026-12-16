@@ -193,8 +193,8 @@ export function main(): void {
             if (verbs) {
                 const verbsArray = new Uint8Array(verbs)
                 Assert.equal(verbsArray.length, 2)
-                Assert.equal(verbsArray[0], PathVerb.MOVE)
-                Assert.equal(verbsArray[1], PathVerb.LINE)
+                Assert.equal(verbsArray[0], PathVerb.MOVE.valueOf())
+                Assert.equal(verbsArray[1], PathVerb.LINE.valueOf())
             }
         }
 
@@ -209,12 +209,12 @@ export function main(): void {
             if (verbs) {
                 const verbsArray = new Uint8Array(verbs)
                 Assert.equal(verbsArray.length, 6)
-                Assert.equal(verbsArray[0], PathVerb.MOVE)
-                Assert.equal(verbsArray[1], PathVerb.LINE)
-                Assert.equal(verbsArray[2], PathVerb.CLOSE)
-                Assert.equal(verbsArray[3], PathVerb.MOVE)
-                Assert.equal(verbsArray[4], PathVerb.LINE)
-                Assert.equal(verbsArray[5], PathVerb.LINE)
+                Assert.equal(verbsArray[0], PathVerb.MOVE.valueOf())
+                Assert.equal(verbsArray[1], PathVerb.LINE.valueOf())
+                Assert.equal(verbsArray[2], PathVerb.CLOSE.valueOf())
+                Assert.equal(verbsArray[3], PathVerb.MOVE.valueOf())
+                Assert.equal(verbsArray[4], PathVerb.LINE.valueOf())
+                Assert.equal(verbsArray[5], PathVerb.LINE.valueOf())
             }
         }
 

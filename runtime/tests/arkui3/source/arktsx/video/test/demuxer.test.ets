@@ -47,7 +47,7 @@ function openFixture(path: string): MediaDemuxer {
     Assert.isTrue(data.length() > 32, `fixture ${path} should be non-trivial`)
     const demuxer = MediaDemuxer.create()
     const code = demuxer.open(data.address(), data.length().toLong())
-    Assert.equal(code, VideoError.OK, `open(${path}) failed: ${demuxer.getLastError()}`)
+    Assert.equal(code, VideoError.OK.valueOf(), `open(${path}) failed: ${demuxer.getLastError()}`)
     return demuxer
 }
 
@@ -58,8 +58,8 @@ function readAllSamples(demuxer: MediaDemuxer): VideoSampleInfo[] {
     try {
         while (true) {
             const status = demuxer.readSample(0, sample.address(), sample.length(), info.address())
-            if (status === SampleStatus.EOS) break
-            Assert.equal(status, SampleStatus.OK, `readSample failed: ${demuxer.getLastError()}`)
+            if (status === SampleStatus.EOS.valueOf()) break
+            Assert.equal(status, SampleStatus.OK.valueOf(), `readSample failed: ${demuxer.getLastError()}`)
             samples.push(VideoSampleInfo.fromInfoArray(info))
         }
     } finally {
@@ -131,7 +131,7 @@ export function testDemuxerSampleWalk(): void {
         try {
             Assert.equal(
                 demuxer.readSample(0, sample.address(), sample.length(), info.address()),
-                SampleStatus.EOS, "post-EOS read must stay EOS")
+                SampleStatus.EOS.valueOf(), "post-EOS read must stay EOS")
         } finally {
             sample.close()
             info.close()
@@ -154,7 +154,7 @@ export function testDemuxerSeek(): void {
         const info = new DirectBuffer(32)
         try {
             const status = demuxer.readSample(0, sample.address(), sample.length(), info.address())
-            Assert.equal(status, SampleStatus.OK, "read after seek")
+            Assert.equal(status, SampleStatus.OK.valueOf(), "read after seek")
             const first = VideoSampleInfo.fromInfoArray(info)
             Assert.equal(first.ptsUs, landed, "post-seek sample pts == landed pts")
             Assert.isTrue(first.isKeyframe(), "post-seek sample must be a keyframe")
@@ -181,7 +181,7 @@ export function testDemuxerResetTrack(): void {
     const demuxer = openFixture(FIXTURE_SMALL)
     try {
         const first = readAllSamples(demuxer)
-        Assert.equal(demuxer.resetTrack(0), VideoError.OK, "resetTrack")
+        Assert.equal(demuxer.resetTrack(0), VideoError.OK.valueOf(), "resetTrack")
         const again = readAllSamples(demuxer)
         Assert.equal(again.length, first.length, "same sample count after reset")
         Assert.equal(again[0].ptsUs, first[0].ptsUs, "restarts at frame 0")
@@ -201,7 +201,7 @@ export function testDemuxerTruncated(): void {
         try {
             truncated.copyFrom(data, 0, 0, cut)
             const demuxer = MediaDemuxer.create()
-            Assert.equal(demuxer.open(truncated.address(), truncated.length().toLong()), VideoError.OK,
+            Assert.equal(demuxer.open(truncated.address(), truncated.length().toLong()), VideoError.OK.valueOf(),
                 "open succeeds on a header-complete file")
             const sample = new DirectBuffer(SAMPLE_CAPACITY)
             const info = new DirectBuffer(32)
@@ -209,8 +209,8 @@ export function testDemuxerTruncated(): void {
                 let sawTruncation = false
                 while (true) {
                     const status = demuxer.readSample(0, sample.address(), sample.length(), info.address())
-                    if (status === SampleStatus.EOS) break
-                    if (status === SampleStatus.ERROR) {
+                    if (status === SampleStatus.EOS.valueOf()) break
+                    if (status === SampleStatus.ERROR.valueOf()) {
                         Assert.isTrue(demuxer.getLastError().includes("TRUNCATED"),
                             `expected TRUNCATED, got: ${demuxer.getLastError()}`)
                         sawTruncation = true
@@ -240,7 +240,7 @@ export function testDemuxerBadContainer(): void {
         }
         const demuxer = MediaDemuxer.create()
         Assert.equal(demuxer.open(garbage.address(), garbage.length()),
-            VideoError.UNSUPPORTED_CONTAINER, "garbage input")
+            VideoError.UNSUPPORTED_CONTAINER.valueOf(), "garbage input")
         Assert.equal(demuxer.getTrackCount(), 0, "no tracks after failed open")
         Assert.isTrue(demuxer.getLastError().includes("UNSUPPORTED_CONTAINER"), "error text names the state")
         demuxer.close()
@@ -259,10 +259,10 @@ export function testDemuxerBufferTooSmall(): void {
             const status = demuxer.readSample(0, tiny.address(), tiny.length(), info.address())
             // Capacity failures are a status, not error text: the sample is
             // not consumed and the same sample reads out after growing.
-            Assert.equal(status, SampleStatus.BUFFER_TOO_SMALL, "tiny buffer must report BUFFER_TOO_SMALL")
+            Assert.equal(status, SampleStatus.BUFFER_TOO_SMALL.valueOf(), "tiny buffer must report BUFFER_TOO_SMALL")
             const grown = new DirectBuffer(1024 * 1024)
             const retryStatus = demuxer.readSample(0, grown.address(), grown.length(), info.address())
-            Assert.equal(retryStatus, SampleStatus.OK, "retry with a grown buffer must succeed")
+            Assert.equal(retryStatus, SampleStatus.OK.valueOf(), "retry with a grown buffer must succeed")
             grown.close()
         } finally {
             tiny.close()
@@ -349,7 +349,7 @@ export function testDemuxerMp4MatchesIvfSamples(): void {
             const ivfStatus = ivf.readSample(0, ivfSample.address(), ivfSample.length(), ivfInfo.address())
             const mp4Status = mp4.readSample(0, mp4Sample.address(), mp4Sample.length(), mp4InfoBuf.address())
             Assert.equal(mp4Status, ivfStatus, `statuses diverge at sample ${count}`)
-            if (ivfStatus === SampleStatus.EOS) break
+            if (ivfStatus === SampleStatus.EOS.valueOf()) break
             const a = VideoSampleInfo.fromInfoArray(ivfInfo)
             const b = VideoSampleInfo.fromInfoArray(mp4InfoBuf)
             // AV1-in-MP4 samples omit the leading temporal-delimiter OBU that
@@ -403,7 +403,7 @@ export function testDemuxerMp4Seek(): void {
         const info = new DirectBuffer(32)
         try {
             const status = demuxer.readSample(0, sample.address(), sample.length(), info.address())
-            Assert.equal(status, SampleStatus.OK, "read after seek")
+            Assert.equal(status, SampleStatus.OK.valueOf(), "read after seek")
             const first = VideoSampleInfo.fromInfoArray(info)
             Assert.equal(first.ptsUs, landed, "post-seek sample pts == landed pts")
             Assert.isTrue(first.isKeyframe(), "post-seek sample must be a keyframe")
@@ -436,7 +436,7 @@ export function testDemuxerMp4Truncated(): void {
             truncated.copyFrom(data, 0, 0, cut)
             const demuxer = MediaDemuxer.create()
             Assert.equal(demuxer.open(truncated.address(), truncated.length().toLong()),
-                VideoError.TRUNCATED, "open must fail on a truncated moov")
+                VideoError.TRUNCATED.valueOf(), "open must fail on a truncated moov")
             Assert.isTrue(demuxer.getLastError().includes("TRUNCATED"),
                 `expected TRUNCATED, got: ${demuxer.getLastError()}`)
             Assert.equal(demuxer.getTrackCount(), 0, "no tracks after failed open")
@@ -455,7 +455,7 @@ export function testDemuxerMp4FragmentedRejected(): void {
     try {
         const demuxer = MediaDemuxer.create()
         Assert.equal(demuxer.open(data.address(), data.length().toLong()),
-            VideoError.UNSUPPORTED_CONTAINER, "fragmented MP4 must be rejected")
+            VideoError.UNSUPPORTED_CONTAINER.valueOf(), "fragmented MP4 must be rejected")
         Assert.isTrue(demuxer.getLastError().includes("fragmented"),
             `error must name fragmentation, got: ${demuxer.getLastError()}`)
         demuxer.close()
@@ -476,8 +476,8 @@ function readAllSamplesOnTrack(demuxer: MediaDemuxer, track: int): VideoSampleIn
     try {
         while (true) {
             const status = demuxer.readSample(track, sample.address(), sample.length(), info.address())
-            if (status === SampleStatus.EOS) break
-            Assert.equal(status, SampleStatus.OK, `readSample(track ${track}) failed: ${demuxer.getLastError()}`)
+            if (status === SampleStatus.EOS.valueOf()) break
+            Assert.equal(status, SampleStatus.OK.valueOf(), `readSample(track ${track}) failed: ${demuxer.getLastError()}`)
             samples.push(VideoSampleInfo.fromInfoArray(info))
         }
     } finally {

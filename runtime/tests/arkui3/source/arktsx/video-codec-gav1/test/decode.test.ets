@@ -141,7 +141,7 @@ function decodeFixture(path: string, expectedFrames: int, threadCount: int): Dec
     const demuxer = MediaDemuxer.create()
     Assert.equal(
         demuxer.open(data.address(), data.length().toLong()),
-        VideoError.OK,
+        VideoError.OK.valueOf(),
         `open(${path}) failed: ${demuxer.getLastError()}`
     )
 
@@ -160,21 +160,21 @@ function decodeFixture(path: string, expectedFrames: int, threadCount: int): Dec
 
         const session = createDecoderSession(MediaCodec.AV1)
         const code = session.configure(config.address(), configLength, threadCount)
-        Assert.equal(code, VideoError.OK, `configure failed: ${session.getLastErrorText()}`)
+        Assert.equal(code, VideoError.OK.valueOf(), `configure failed: ${session.getLastErrorText()}`)
 
         const midIndex = expectedFrames / 2
         while (true) {
             const status = demuxer.readSample(0, sample.address(), sample.length(), info.address())
-            if (status === SampleStatus.EOS) break
-            Assert.equal(status, SampleStatus.OK, `readSample failed: ${demuxer.getLastError()}`)
+            if (status === SampleStatus.EOS.valueOf()) break
+            Assert.equal(status, SampleStatus.OK.valueOf(), `readSample failed: ${demuxer.getLastError()}`)
             const si = VideoSampleInfo.fromInfoArray(info)
             const dstat = session.decode(sample.address(), si.sizeBytes, rgba.address(), rgba.length())
-            if (dstat === DecodeStatus.FRAME_READY) {
+            if (dstat === DecodeStatus.FRAME_READY.valueOf()) {
                 Assert.equal(session.getWidth(), walk.width, "decoder width must match track")
                 Assert.equal(session.getHeight(), walk.height, "decoder height must match track")
                 recordFrame(walk, rgba, rgba.length(), midIndex)
             } else {
-                Assert.equal(dstat, DecodeStatus.NEED_MORE_INPUT, `decode failed: ${session.getLastErrorText()}`)
+                Assert.equal(dstat, DecodeStatus.NEED_MORE_INPUT.valueOf(), `decode failed: ${session.getLastErrorText()}`)
                 walk.sawNeedMoreInput = true
             }
         }
@@ -182,8 +182,8 @@ function decodeFixture(path: string, expectedFrames: int, threadCount: int): Dec
         // Drain any reorder tail; every subsequent flush must end at EOS.
         while (true) {
             const dstat = session.flush(rgba.address(), rgba.length())
-            if (dstat === DecodeStatus.EOS) break
-            Assert.equal(dstat, DecodeStatus.FRAME_READY, `flush failed: ${session.getLastErrorText()}`)
+            if (dstat === DecodeStatus.EOS.valueOf()) break
+            Assert.equal(dstat, DecodeStatus.FRAME_READY.valueOf(), `flush failed: ${session.getLastErrorText()}`)
             recordFrame(walk, rgba, rgba.length(), midIndex)
         }
 
@@ -360,7 +360,7 @@ export function testAv1ReDecodeAfterIdle(): void {
 
     const data = readFileBinarySync(FIXTURE_SMALL)
     const demuxer = MediaDemuxer.create()
-    Assert.equal(demuxer.open(data.address(), data.length().toLong()), VideoError.OK, "open failed")
+    Assert.equal(demuxer.open(data.address(), data.length().toLong()), VideoError.OK.valueOf(), "open failed")
 
     const width = demuxer.getTrackWidth(0)
     const height = demuxer.getTrackHeight(0)
@@ -373,26 +373,26 @@ export function testAv1ReDecodeAfterIdle(): void {
         const configLength = demuxer.getTrackConfig(0, config.address(), config.length())
         const session = createDecoderSession(MediaCodec.AV1)
         // threadCount 0 exercises the automatic clamping path.
-        Assert.equal(session.configure(config.address(), configLength, 0), VideoError.OK, "configure failed")
+        Assert.equal(session.configure(config.address(), configLength, 0), VideoError.OK.valueOf(), "configure failed")
 
         // Decode the first (key)frame and keep its bytes + hash.
-        Assert.equal(demuxer.readSample(0, sample.address(), sample.length(), info.address()), SampleStatus.OK, "readSample")
+        Assert.equal(demuxer.readSample(0, sample.address(), sample.length(), info.address()), SampleStatus.OK.valueOf(), "readSample")
         const si = VideoSampleInfo.fromInfoArray(info)
         stash.copyFrom(sample, 0, 0, si.sizeBytes)
         Assert.equal(session.decode(stash.address(), si.sizeBytes, rgba.address(), rgba.length()),
-            DecodeStatus.FRAME_READY, "first decode should produce a frame")
+            DecodeStatus.FRAME_READY.valueOf(), "first decode should produce a frame")
         const hashBefore = fnv1a64(rgba, 0, rgba.length()).toString()
 
         // "Seek": drop decoder state, then decode the same keyframe again.
         session.flushToIdle()
         Assert.equal(session.decode(stash.address(), si.sizeBytes, rgba.address(), rgba.length()),
-            DecodeStatus.FRAME_READY, "re-decode after flushToIdle should produce a frame")
+            DecodeStatus.FRAME_READY.valueOf(), "re-decode after flushToIdle should produce a frame")
         const hashAfter = fnv1a64(rgba, 0, rgba.length()).toString()
         Assert.equal(hashAfter, hashBefore, "re-decoded keyframe must be bit-identical")
 
         // A stale drain after new input must not report frames.
         session.flushToIdle()
-        Assert.equal(session.flush(rgba.address(), rgba.length()), DecodeStatus.EOS,
+        Assert.equal(session.flush(rgba.address(), rgba.length()), DecodeStatus.EOS.valueOf(),
             "flush on an idle decoder must report EOS")
 
         session.close()
@@ -423,7 +423,7 @@ export function testAv1DecodeErrorPaths(): void {
             try {
                 scratch.writeInt8(0, 0)
                 Assert.equal(session.decode(scratch.address(), 1, rgba.address(), rgba.length()),
-                    DecodeStatus.ERROR, "decode before configure must fail")
+                    DecodeStatus.ERROR.valueOf(), "decode before configure must fail")
                 Assert.isTrue(session.getLastErrorText().length > 0, "error text must explain the failure")
             } finally {
                 scratch.close()

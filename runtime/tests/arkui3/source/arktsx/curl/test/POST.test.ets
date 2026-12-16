@@ -22,7 +22,7 @@ export function main(): void {
     suite("CurlEasy POST Tests") {
         test("HTTP POST with JSON data should succeed") {
             const initResult = Curl.global_init(0)
-            Assert.equal(initResult, CurlCode.CURLE_OK, `global_init failed: ${Curl.strerror(initResult)}`)
+            Assert.equal(initResult, CurlCode.CURLE_OK.valueOf(), `global_init failed: ${Curl.strerror(initResult)}`)
 
             try {
                 const easy = CurlEasy.init()

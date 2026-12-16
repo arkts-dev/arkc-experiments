@@ -1981,7 +1981,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
         // because DNS resolves instantly and connect has zero latency.
         if (this.isCancelled()) return WaitResult.DONE
         let runningHandles = new OutI32()
-        let rc: int
+        let rc: CurlMCode
         try {
             rc = this.curl.perform(runningHandles)
         } catch (e) {
@@ -2107,9 +2107,13 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
             }
             if (message === undefined) break
 
-            if (message.get_msg() == CurlMsgType.CURLMSG_DONE) {
+            if (message.get_msg() == CurlMsgType.CURLMSG_DONE.valueOf()) {
                 const easyHandle = message.get_easy_handle()
                 const resultCode = message.get_result()
+                // A completion can immediately start a retry on another worker.
+                // Detach this transfer before publishing either completion.
+                const stream = this.getStream(easyHandle.ptr)
+                stream?.removeFromMulti()
                 // Notify completion handler if registered
                 let handler: CurlCompletionHandler | undefined = undefined
                 this.mutex.lock()
@@ -2122,7 +2126,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
                     this.mutex.unlock()
                 }
                 if (handler) {
-                    if (resultCode !== CurlCode.CURLE_OK) {
+                    if (resultCode !== CurlCode.CURLE_OK.valueOf()) {
                         if (HttpClient.debug) console.log(`Request failed with curl error ${resultCode}: ${Curl.strerror(resultCode)}`)
                         const err = new HttpClientError(`HTTP request failed: ${Curl.strerror(resultCode)}`, U.mapCurlError(resultCode))
                         handler.onCurlComplete(resultCode, err)
@@ -2130,10 +2134,8 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
                         handler.onCurlComplete(resultCode)
                     }
                 }
-                // Also notify HttpStream if registered
-                const stream = this.getStream(easyHandle.ptr)
                 if (stream) {
-                    if (resultCode !== CurlCode.CURLE_OK) {
+                    if (resultCode !== CurlCode.CURLE_OK.valueOf()) {
                         // Transfer failed
                         if (HttpClient.debug) console.log(`Stream request failed with curl error ${resultCode}: ${Curl.strerror(resultCode)}`)
                         const err = new HttpClientError(`HTTP request failed: ${Curl.strerror(resultCode)}`, U.mapCurlError(resultCode))
@@ -2142,8 +2144,6 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
                         // Transfer succeeded, complete with 0 bytes (EOF)
                         stream.complete(0)
                     }
-                    // Remove curl handle from multi, keep stream alive for reading pending data
-                    stream.removeFromMulti()
                 }
             }
             // Check if there are more messages

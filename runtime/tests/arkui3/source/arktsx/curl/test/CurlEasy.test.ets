@@ -38,7 +38,7 @@ export function main(): void {
 
         test("HTTP GET to example.com should succeed") {
             const initResult = Curl.global_init(0)
-            Assert.equal(initResult, CurlCode.CURLE_OK, `global_init failed: ${Curl.strerror(initResult)}`)
+            Assert.equal(initResult, CurlCode.CURLE_OK.valueOf(), `global_init failed: ${Curl.strerror(initResult)}`)
 
             try {
                 const easy = CurlEasy.init()
@@ -67,7 +67,7 @@ export function main(): void {
 
         test("HTTP GET to nonexistent-site.com should fail with reasonable error") {
             const initResult = Curl.global_init(0)
-            Assert.equal(initResult, CurlCode.CURLE_OK, `global_init failed: ${Curl.strerror(initResult)}`)
+            Assert.equal(initResult, CurlCode.CURLE_OK.valueOf(), `global_init failed: ${Curl.strerror(initResult)}`)
 
             try {
                 const easy = CurlEasy.init()
@@ -99,7 +99,7 @@ export function main(): void {
 
         test("HTTPS GET to huawei.com should succeed") {
             const initResult = Curl.global_init(0)
-            Assert.equal(initResult, CurlCode.CURLE_OK, `global_init failed: ${Curl.strerror(initResult)}`)
+            Assert.equal(initResult, CurlCode.CURLE_OK.valueOf(), `global_init failed: ${Curl.strerror(initResult)}`)
 
             try {
                 const easy = CurlEasy.init()
@@ -128,7 +128,7 @@ export function main(): void {
 
         test("HTTP GET to example.com and count HTML tags") {
             const initResult = Curl.global_init(0)
-            Assert.equal(initResult, CurlCode.CURLE_OK, `global_init failed: ${Curl.strerror(initResult)}`)
+            Assert.equal(initResult, CurlCode.CURLE_OK.valueOf(), `global_init failed: ${Curl.strerror(initResult)}`)
 
             try {
                 const easy = CurlEasy.init()
@@ -161,7 +161,7 @@ export function main(): void {
 
         test("HTTP GET with write callback") {
             const initResult = Curl.global_init(0)
-            Assert.equal(initResult, CurlCode.CURLE_OK, `global_init failed: ${Curl.strerror(initResult)}`)
+            Assert.equal(initResult, CurlCode.CURLE_OK.valueOf(), `global_init failed: ${Curl.strerror(initResult)}`)
 
             try {
                 const easy = CurlEasy.init()
@@ -207,7 +207,7 @@ export function main(): void {
         // Disabled: HTTP POST with read callback - has implementation issues
         // test("HTTP POST with read callback") {
         //     const initResult = Curl.global_init(0)
-        //     Assert.equal(initResult, CurlCode.CURLE_OK, `global_init failed: ${Curl.strerror(initResult)}`)
+        //     Assert.equal(initResult, CurlCode.CURLE_OK.valueOf(), `global_init failed: ${Curl.strerror(initResult)}`)
         //
         //     try {
         //         const easy = CurlEasy.init()
@@ -268,7 +268,7 @@ export function main(): void {
 
         test("HTTP GET with progress callback") {
             const initResult = Curl.global_init(0)
-            Assert.equal(initResult, CurlCode.CURLE_OK, `global_init failed: ${Curl.strerror(initResult)}`)
+            Assert.equal(initResult, CurlCode.CURLE_OK.valueOf(), `global_init failed: ${Curl.strerror(initResult)}`)
 
             try {
                 const easy = CurlEasy.init()
@@ -310,7 +310,7 @@ export function main(): void {
 
         test("HTTP GET with header callback") {
             const initResult = Curl.global_init(0)
-            Assert.equal(initResult, CurlCode.CURLE_OK, `global_init failed: ${Curl.strerror(initResult)}`)
+            Assert.equal(initResult, CurlCode.CURLE_OK.valueOf(), `global_init failed: ${Curl.strerror(initResult)}`)
 
             try {
                 const easy = CurlEasy.init()
@@ -347,7 +347,7 @@ export function main(): void {
 
         test("HTTP GET with debug callback") {
             const initResult = Curl.global_init(0)
-            Assert.equal(initResult, CurlCode.CURLE_OK, `global_init failed: ${Curl.strerror(initResult)}`)
+            Assert.equal(initResult, CurlCode.CURLE_OK.valueOf(), `global_init failed: ${Curl.strerror(initResult)}`)
 
             try {
                 const easy = CurlEasy.init()
@@ -389,7 +389,7 @@ export function main(): void {
 
         test("HTTP GET with various curl options") {
             const initResult = Curl.global_init(0)
-            Assert.equal(initResult, CurlCode.CURLE_OK, `global_init failed: ${Curl.strerror(initResult)}`)
+            Assert.equal(initResult, CurlCode.CURLE_OK.valueOf(), `global_init failed: ${Curl.strerror(initResult)}`)
 
             try {
                 const easy = CurlEasy.init()

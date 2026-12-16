@@ -422,10 +422,10 @@ export view Home(state: app.HomeState): View {
         }
 
         test("an icon spec is a name first, a path second") {
-            Assert.equal(resolveIconPath("Sun"), SvgIcons.Sun)
-            Assert.equal(resolveIconPath("sun"), SvgIcons.Sun)
-            Assert.equal(resolveIconPath("arrow-down"), SvgIcons.ArrowDown)
-            Assert.equal(resolveIconPath("  Settings  "), SvgIcons.Settings)
+            Assert.equal(resolveIconPath("Sun"), SvgIcons.Sun.valueOf())
+            Assert.equal(resolveIconPath("sun"), SvgIcons.Sun.valueOf())
+            Assert.equal(resolveIconPath("arrow-down"), SvgIcons.ArrowDown.valueOf())
+            Assert.equal(resolveIconPath("  Settings  "), SvgIcons.Settings.valueOf())
             Assert.equal(resolveIconPath("M0 0h24v24"), "M0 0h24v24")
             Assert.equal(resolveIconPath("m0 0h24"), "m0 0h24")
             Assert.isTrue(resolveIconPath("Sunshine") === undefined)

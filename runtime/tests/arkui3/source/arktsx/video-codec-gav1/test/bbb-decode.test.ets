@@ -42,10 +42,10 @@ export function main(): void {
     let firstMeanRed = 0
     for (let sampleIndex = 0; sampleIndex < EXPECTED_SAMPLES; sampleIndex++) {
         const status = demuxer.readSample(0, sample.address(), sample.length(), info.address())
-        Assert.equal(status, SampleStatus.OK, `readSample ${sampleIndex}: ${demuxer.getLastError()}`)
+        Assert.equal(status, SampleStatus.OK.valueOf(), `readSample ${sampleIndex}: ${demuxer.getLastError()}`)
         const sampleInfo = VideoSampleInfo.fromInfoArray(info)
         const decodeStatus = session.decode(sample.address(), sampleInfo.sizeBytes, rgba.address(), rgba.length())
-        if (decodeStatus === DecodeStatus.FRAME_READY) {
+        if (decodeStatus === DecodeStatus.FRAME_READY.valueOf()) {
             frames++
             if (frames === 1) {
                 let sum = 0
@@ -55,7 +55,7 @@ export function main(): void {
                 firstMeanRed = sum / 512
             }
         } else {
-            Assert.equal(decodeStatus, DecodeStatus.NEED_MORE_INPUT,
+            Assert.equal(decodeStatus, DecodeStatus.NEED_MORE_INPUT.valueOf(),
                 `decode ${sampleIndex}: ${session.getLastErrorText()}`)
         }
     }

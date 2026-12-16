@@ -14,8 +14,7 @@
  */
 import { Assert } from "@koalaui/harness"
 import { LogicalNotFunction, LogicalAndFunction, LogicalOrFunction, FormatStringFunction } from "../lib/localFunctions"
-import { DynamicValue, DataBinding, DynamicPrimitiveValue, DynamicType } from "../lib/types"
-import { MockResolver } from "../lib/types"
+import { DataBinding, DynamicPrimitiveValue, DynamicString, DynamicType, DynamicValue, MockResolver } from "../lib/types"
 import { Parser as ExprParser } from "../lib/expression/parser"
 import { Evaluator, EvalResult, VariableResolver, Value } from "../lib/expression/evaluator"
 import { RequiredFunction, LengthFunction, SetDataModelFunction } from "../lib/extensionFunctions"
@@ -38,7 +37,7 @@ class CaptureResolver extends MockResolver {
     capturedPath: string = ""
     capturedValue: string = ""
 
-    updateDynamicString(value: DynamicValue, newValue: string): void {
+    override updateDynamicString(value: DynamicString, newValue: string): void {
         if (value instanceof DataBinding) {
             this.capturedPath = (value as DataBinding).path
         } else {

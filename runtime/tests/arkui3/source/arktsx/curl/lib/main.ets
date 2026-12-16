@@ -23,7 +23,7 @@ export function main(): void {
 
   // Initialize libcurl globally
   const initResult = Curl.global_init(0)
-  if (initResult !== CurlCode.CURLE_OK) {
+  if (initResult !== CurlCode.CURLE_OK.valueOf()) {
     console.error("curl_global_init() failed:", Curl.strerror(initResult))
     return
   }

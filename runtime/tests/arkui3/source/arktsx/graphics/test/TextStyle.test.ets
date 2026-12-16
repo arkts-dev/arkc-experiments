@@ -89,7 +89,7 @@ export function main(): void {
             Assert.equal(textStyle.letterSpacing, 1.25)
             Assert.equal(textStyle.wordSpacing, 2.0)
             Assert.equal(textStyle.locale, "en-US")
-            Assert.equal(textStyle.baselineMode, BaselineMode.IDEOGRAPHIC)
+            Assert.equal(textStyle.baselineMode, BaselineMode.IDEOGRAPHIC.valueOf())
 
             const gotStyle = textStyle.fontStyle
             Assert.equal(gotStyle.weight, FontWeight.BOLD.valueOf())

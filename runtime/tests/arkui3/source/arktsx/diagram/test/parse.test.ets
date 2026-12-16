@@ -277,7 +277,7 @@ export function main(): void {
         const model = parseMermaid("flowchart LR\nApp[\"Mini-app\"] --> Filter[\"Filter\"]\nicon App Lock")
         const app = findNode(model, "App")
         if (app !== undefined) {
-            Assert.equal(app.icon, SvgIcons.Lock)
+            Assert.equal(app.icon, SvgIcons.Lock.valueOf())
         } else {
             Assert.fail("node App missing")
         }
@@ -302,7 +302,7 @@ export function main(): void {
         const model = parseMermaid("flowchart LR\nA[Foo]\nB[Bar]\nicon A Lock #2166D1\nicon B Lock")
         const a = findNode(model, "A")
         if (a !== undefined) {
-            Assert.equal(a.icon, SvgIcons.Lock)
+            Assert.equal(a.icon, SvgIcons.Lock.valueOf())
             if (a.iconColor !== undefined) {
                 Assert.isTrue(a.iconColor! == 0xFF2166D1.toInt())
             } else {
@@ -314,7 +314,7 @@ export function main(): void {
         // Without the color token the icon resolves and the color stays unset.
         const b = findNode(model, "B")
         if (b !== undefined) {
-            Assert.equal(b.icon, SvgIcons.Lock)
+            Assert.equal(b.icon, SvgIcons.Lock.valueOf())
             Assert.equal(b.iconColor, undefined)
         } else {
             Assert.fail("node B missing")
@@ -346,19 +346,19 @@ export function main(): void {
     test("icon directive applies to sequence participants by id", () => {
         const model = parseMermaid("sequenceDiagram\nparticipant A as Alice\nparticipant B as Bob\nicon A Lock\nA->>B: hi")
         Assert.equal(model.participants.length, 2)
-        Assert.equal(model.participants[0].icon, SvgIcons.Lock)
+        Assert.equal(model.participants[0].icon, SvgIcons.Lock.valueOf())
         Assert.equal(model.participants[1].icon, undefined)
     })
 
     test("icon directive applies to class boxes by name", () => {
         const model = parseMermaid("classDiagram\nclass Animal {\n+int age\n}\nicon Animal Lock")
         Assert.equal(model.classes.length, 1)
-        Assert.equal(model.classes[0].icon, SvgIcons.Lock)
+        Assert.equal(model.classes[0].icon, SvgIcons.Lock.valueOf())
     })
 
     test("icon directive applies to er entities by name", () => {
         const model = parseMermaid("erDiagram\nCUSTOMER {\nstring name\n}\nicon CUSTOMER Lock")
         Assert.equal(model.erEntities.length, 1)
-        Assert.equal(model.erEntities[0].icon, SvgIcons.Lock)
+        Assert.equal(model.erEntities[0].icon, SvgIcons.Lock.valueOf())
     })
 }
