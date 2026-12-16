@@ -787,17 +787,25 @@ extern "C" void EtsStdCoreArrayUnshiftInternal(ObjectHeader *arrayHeader, EtsInt
     auto *buffer = EtsArray::FromEtsObject(EtsObject::FromCoreType(bufferHeader));
     auto dstLen = buffer->GetLength() * sizeof(ObjectPointerType);
     auto *dst = buffer->GetData<ObjectPointerType>();
-    auto *array = EtsArray::FromEtsObject(EtsObject::FromCoreType(arrayHeader));
-    auto *arraySrc = array->GetData<ObjectPointerType>();
+    auto valuesLen = values->GetActualLengthFromStdCoreArray();
     auto arraySrcLen = arrayLen * sizeof(ObjectPointerType);
-    auto valuesSrcLen = values->GetActualLengthFromStdCoreArray() * sizeof(ObjectPointerType);
-    [[maybe_unused]] auto error0 =
+    auto valuesSrcLen = valuesLen * sizeof(ObjectPointerType);
+    if (arraySrcLen == 0 && valuesSrcLen == 0) {
+        return;
+    }
+    ASSERT(arraySrcLen + valuesSrcLen <= dstLen);
+    if (arraySrcLen != 0) {
+        auto *array = EtsArray::FromEtsObject(EtsObject::FromCoreType(arrayHeader));
+        auto *src = array->GetData<ObjectPointerType>();
         // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-        memmove_s(dst + values->GetActualLengthFromStdCoreArray(), dstLen - valuesSrcLen, arraySrc, arraySrcLen);
-    ASSERT(error0 == 0);
-    auto *valuesSrc = values->GetDataFromStdCoreArray()->GetData<ObjectPointerType>();
-    [[maybe_unused]] auto error1 = memmove_s(dst, dstLen, valuesSrc, valuesSrcLen);
-    ASSERT(error1 == 0);
+        [[maybe_unused]] auto error = memmove_s(dst + valuesLen, dstLen - valuesSrcLen, src, arraySrcLen);
+        ASSERT(error == 0);
+    }
+    if (valuesSrcLen != 0) {
+        auto *src = values->GetDataFromStdCoreArray()->GetData<ObjectPointerType>();
+        [[maybe_unused]] auto error = memmove_s(dst, dstLen, src, valuesSrcLen);
+        ASSERT(error == 0);
+    }
 
     auto *executionCtx = EtsExecutionContext::GetCurrent();
     ASSERT(executionCtx != nullptr);
