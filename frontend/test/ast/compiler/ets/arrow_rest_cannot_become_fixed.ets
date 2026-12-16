@@ -32,5 +32,5 @@ function generic<T>(value: (...items: [T, T]) => T): (x: T, y: T) => T {
 /* @@? 17:12 Error Semantic error ESE0091: Type '((...p1: [Int, Int]) => Int)' is not compatible with the enclosing method's return type '((p1: Int, p2: Int) => Int)' */
 /* @@? 20:12 Error Semantic error ESE0091: Type '((...p1: []) => Int)' is not compatible with the enclosing method's return type '(() => Int)' */
 /* @@? 23:12 Error Semantic error ESE0091: Type '((p1: Int, ...p2: [Int]) => Int)' is not compatible with the enclosing method's return type '((p1: Int, p2: Int) => Int)' */
-/* @@? 26:12 Error Semantic error ESE0091: Type '((p1: Int|undefined, ...p2: []) => Int)' is not compatible with the enclosing method's return type '((p1: Int|undefined) => Int)' */
+/* @@? 26:12 Error Semantic error ESE0091: Type '((p1?: Int|undefined, ...p2: []) => Int)' is not compatible with the enclosing method's return type '((p1?: Int|undefined) => Int)' */
 /* @@? 29:12 Error Semantic error ESE0091: Type '((...p1: [T, T]) => T)' is not compatible with the enclosing method's return type '((p1: T, p2: T) => T)' */

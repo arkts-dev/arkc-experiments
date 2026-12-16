@@ -15,7 +15,7 @@
 
 package std.core;
 
-type RejectedObjectListener = StdProcess.RejectedObjectListener;
+type EventListener = StdProcess.EventListener;
 
 /**
  * @class Stores EventListener that handles rejected promises and jobs
@@ -25,7 +25,7 @@ export class RejectedHandler {
      * Constructs a new RejectedHandler with an empty listener set.
      */
     constructor() {
-        this.handlers = new containers.ConcurrentSet<RejectedObjectListener>();
+        this.handlers = new containers.ConcurrentSet<EventListener>();
     }
 
     /**
@@ -33,8 +33,8 @@ export class RejectedHandler {
      *
      * @param cb the listener
      */
-    constructor(cb: RejectedObjectListener) {
-        this.handlers = new containers.ConcurrentSet<RejectedObjectListener>();
+    constructor(cb: EventListener) {
+        this.handlers = new containers.ConcurrentSet<EventListener>();
         this.handlers.add(cb);
     }
 
@@ -43,7 +43,7 @@ export class RejectedHandler {
      *
      * @param cb new callback
      */
-    public register(cb: RejectedObjectListener): void {
+    public register(cb: EventListener): void {
         this.handlers.add(cb);
     }
 
@@ -52,7 +52,7 @@ export class RejectedHandler {
      *
      * @param cb The callback to be removed from the handler set.
      */
-    public unregister(cb: RejectedObjectListener): void {
+    public unregister(cb: EventListener): void {
         this.handlers.delete(cb);
     }
 
@@ -72,7 +72,9 @@ export class RejectedHandler {
      */
     public apply(reason: Error, obj: Object): void {
         for (const handler of this.handlers) {
-            handler(reason, obj);
+            // Keep the registered listener itself for off(). A unary listener
+            // takes only the reason, a binary one also receives the promise.
+            (handler as Function).unsafeCall(reason, obj);
         }
     }
 
@@ -84,5 +86,5 @@ export class RejectedHandler {
         return this.handlers.size;
     }
 
-    private handlers: containers.ConcurrentSet<RejectedObjectListener>;
+    private handlers: containers.ConcurrentSet<EventListener>;
 }

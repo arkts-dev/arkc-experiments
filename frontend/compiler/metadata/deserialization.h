@@ -46,7 +46,7 @@ private:
                                        ir::MethodDefinition *primary = nullptr) const;
     ir::ClassDefinition *CreateClass(parser::Program *program, util::StringView className) const;
     ir::TypeNode *CreateBuiltinType(Metadata::BuiltinTypeKind kind) const;
-    ir::TypeNode *CreateType(const void *type, Metadata::Type kind) const;
+    ir::TypeNode *CreateType(const void *type, Metadata::Type kind, varbinder::Scope *scope) const;
     ir::ClassProperty *CreateField(const ir::ClassDefinition *classDef, util::StringView fieldName,
                                    ir::TypeNode &returnType, ir::ModifierFlags modifiers) const;
     static const std::map<Metadata::BuiltinTypeKind, ir::PrimitiveKind> BUILTIN_PRIMITIVE_TYPES;

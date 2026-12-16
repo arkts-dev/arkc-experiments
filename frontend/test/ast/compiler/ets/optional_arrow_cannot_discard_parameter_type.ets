@@ -18,4 +18,4 @@ function forget(value: (item?: Element) => void): () => void {
     return value;
 }
 
-/* @@? 18:12 Error Semantic error ESE0091: Type '((p1: Element|undefined) => undefined)' is not compatible with the enclosing method's return type '(() => undefined)' */
+/* @@? 18:12 Error Semantic error ESE0091: Type '((p1?: Element|undefined) => undefined)' is not compatible with the enclosing method's return type '(() => undefined)' */

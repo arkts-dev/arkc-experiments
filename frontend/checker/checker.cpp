@@ -215,7 +215,6 @@ void Checker::ResetForRecheck()
     Queries().unionInstantiationCacheMap_.clear();
     Queries().intersectionInstantiationCacheMap_.clear();
     Queries().differences_.clear();
-    Queries().arrowToFuncInterfaces_.clear();
     Queries().cachedComputedAbstracts_.clear();
     auto &overrides = Queries().overrides_;
     for (auto it = overrides.begin(); it != overrides.end();) {

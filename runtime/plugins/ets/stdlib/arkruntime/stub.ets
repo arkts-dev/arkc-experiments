@@ -20,37 +20,33 @@ export namespace stub {
     // Allocate an array of the exact runtime array type. Callers initialize its elements.
     export native function allocateFixedArray(type: Type, length: int): Object;
 
-    /**
-     * Creates an array of the original type with the specified elements prepended.
-     *
-     * @param { FixedArray<Any> } original The original FixedArray
-     * @param { FixedArray<Any> } front The FixedArray to prepend
-     * @returns { FixedArray<Any> } A new FixedArray containing the prepended elements
-     */
-    export function prependElements(original: FixedArray<Any>, front: FixedArray<Any>): FixedArray<Any> {
-        let res = allocateFixedArray(Type.of(original), original.length + front.length) as FixedArray<Any>
-        for (let i: int = 0; i < front.length; ++i) {
-            res[i] = front[i]
-        }
-        for (let i: int = 0; i < original.length; ++i) {
-            res[i + front.length] = original[i]
-        }
-        return res
+    // FunctionN shares a descriptor across arities. Casts query the receiver once,
+    // including when several different arities are allowed by a union.
+    export function functionArity(value: FunctionN<Any>): int {
+        return value.arity;
     }
 
-    /**
-     * Creates an array of the original type with the specified elements removed from the front.
-     *
-     * @param { FixedArray<Any> } original The original FixedArray
-     * @param { int } count The number of elements to remove from the front
-     * @returns { FixedArray<Any> } A new FixedArray with the specified elements removed
-     */
-    export function dropFrontElements(original: FixedArray<Any>, count: int): FixedArray<Any> {
-        let res = allocateFixedArray(Type.of(original), original.length - count) as FixedArray<Any>
-        for (let i: int = count; i < original.length; ++i) {
-            res[i - count] = original[i]
+    export function throwFunctionArityError(): void {
+        throw new ClassCastError("Wrong function arity");
+    }
+
+    // Dynamic calls supply individual arguments. The last invocation slot of
+    // an open rest function holds the arguments after the declared prefix.
+    export function packArguments(args: FixedArray<Any>, required: int, fixed: int, rest: boolean): FixedArray<Any> {
+        if (args.length < required) { throw new ArgumentsUnderapplicationError(); }
+        if (!rest && args.length == fixed) { return args; }
+        let result = new FixedArray<Any>(rest ? fixed + 1 : fixed);
+        for (let i = 0; i < fixed && i < args.length; i++) {
+            result[i] = args[i];
         }
-        return res
+        if (rest) {
+            let tail = new FixedArray<Any>(args.length > fixed ? args.length - fixed : 0);
+            for (let i = 0; i < tail.length; i++) {
+                tail[i] = args[fixed + i];
+            }
+            result[fixed] = tail;
+        }
+        return result;
     }
 
     // String concatenation accepts the full Any domain, including null and undefined.

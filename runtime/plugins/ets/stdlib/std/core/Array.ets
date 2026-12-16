@@ -146,6 +146,10 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
         }
     }
 
+    public constructor(arrayLen: int, initializer: () => T) {
+        this(arrayLen, (index: int) => initializer());
+    }
+
     /**
      * Creates a new instance of Array with the given elements.
      *
@@ -302,6 +306,14 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
         return ret
     }
 
+    public static from<T, U>(values: FixedArray<T>, mapfn: (v: T) => U): Array<U> {
+        return Array.from<T, U>(values, (v: T, k: int) => mapfn(v));
+    }
+
+    public static from<T, U>(values: FixedArray<T>, mapfn: () => U): Array<U> {
+        return Array.from<T, U>(values, (v: T, k: int) => mapfn());
+    }
+
     /**
      * Creates a new `Array` instance from an iterable object, applying a mapping function to each element.
      * Every value to be added to the array is first passed through this function, and `mapfn`'s return value is added
@@ -321,6 +333,14 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             idx[0] += 1
         })
         return ret
+    }
+
+    public static from<T, U>(iterable: ArrayLike<T> | Iterable<T>, mapfn: (v: T) => U): Array<U> {
+        return Array.from<T, U>(iterable, (v: T, k: int) => mapfn(v));
+    }
+
+    public static from<T, U>(iterable: ArrayLike<T> | Iterable<T>, mapfn: () => U): Array<U> {
+        return Array.from<T, U>(iterable, (v: T, k: int) => mapfn());
     }
 
     private searchUndefined(fi: int, len: int): boolean {
@@ -925,6 +945,14 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             }
         }
         return result;
+    }
+
+    public flatMap<U = T>(fn: (v: T) => U | ReadonlyArray<U>): Array<U> {
+        return this.flatMap<U>((v: T, k: int, arr: Array<T>) => fn(v));
+    }
+
+    public flatMap<U = T>(fn: (v: T, k: int) => U | ReadonlyArray<U>): Array<U> {
+        return this.flatMap<U>((v: T, k: int, arr: Array<T>) => fn(v, k));
     }
 
     // === methods common among all arrays ===

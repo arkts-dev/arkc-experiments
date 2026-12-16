@@ -56,12 +56,8 @@ public:
 #undef SM
     // NOLINTEND(cppcoreguidelines-macro-usage)
 
-    // Arity threshold for functional types
-    static constexpr uint32_t CORE_FUNCTION_ARITY_THRESHOLD = 17U;
     static constexpr uint32_t ASCII_CHAR_TABLE_SIZE = 128;
 
-    std::array<EtsClass *, CORE_FUNCTION_ARITY_THRESHOLD> coreFunctions {};
-    std::array<EtsClass *, CORE_FUNCTION_ARITY_THRESHOLD> coreFunctionRs {};
     static constexpr size_t MAX_TUPLE_SIZE = 15;
     std::array<EtsClass *, MAX_TUPLE_SIZE + 1> tuples {};
 

@@ -14,12 +14,9 @@
  */
 
 class Result {}
-function widen(value: () => Result): (item?: Any) => Result {
-    return value;
-}
 function main() {
     const result = new Result();
-    const callback = widen((): Result => result);
+    const callback: (item?: Any) => Result = () => result;
     arktest.assertEQ(callback(), result);
     arktest.assertEQ(callback("ignored"), result);
 }

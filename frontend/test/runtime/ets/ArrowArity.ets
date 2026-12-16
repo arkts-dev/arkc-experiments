@@ -27,10 +27,10 @@ function p2call(f: (p1: S, p2: S) => S, a: S[]) {
     return f(a[0], a[1])
 }
 function p012call(f: () => S, a: S[]) {
-    return p0call(f, a) + p1call(f, a) + p2call(f, a)
+    return p0call(f, a) + p1call(() => f(), a) + p2call(() => f(), a)
 }
 function p_12call(f: (p1: S) => S, a: S[]) {
-    return p1call(f, a) + p2call(f, a)
+    return p1call(f, a) + p2call((x) => f(x), a)
 }
 function p__2call(f: (p1: S, p2: S) => S, a: S[]) {
     return p2call(f, a)
@@ -50,15 +50,15 @@ function testBasicArity() {
     let f2 = (a1: S, a2: S) => "/f2:" + a1 + a2
 
     xassert(p012call(f0, args), "/f0:/f0:/f0:")
-    xassert(p_12call(f0, args), "/f0:/f0:")
+    xassert(p_12call(() => f0(), args), "/f0:/f0:")
     xassert(p_12call(f1, args), "/f1:a/f1:a")
-    xassert(p__2call(f0, args), "/f0:")
-    xassert(p__2call(f1, args), "/f1:a")
+    xassert(p__2call(() => f0(), args), "/f0:")
+    xassert(p__2call((x) => f1(x), args), "/f1:a")
     xassert(p__2call(f2, args), "/f2:ab")
 
-    xassert(r0__call(f0, args), "/f0:/f0:/f0:")
-    xassert(r_1_call(f0, args), "/f0:/f0:")
-    xassert(r_1_call(f1, args), "/f1:a/f1:a")
+    xassert(r0__call(() => f0(), args), "/f0:/f0:/f0:")
+    xassert(r_1_call(() => f0(), args), "/f0:/f0:")
+    xassert(r_1_call((x) => f1(x), args), "/f1:a/f1:a")
 }
 testBasicArity();
 
@@ -69,9 +69,6 @@ function testOptionalArity() {
     let f1 = (a1: S, a2?: S) => "/f1:" + a1 + tou(a2)
     let f2 = (a1: S, a2: S) => "/f2:" + a1 + a2
 
-    // Note: p012call and p_12call expect functions with fewer parameters
-    // than f0 and f1 have, so they cannot be called with these functions
-    // according to the function subtype rules.
     xassert(p__2call(f0, args), "/f0:ab")
     xassert(p__2call(f1, args), "/f1:ab")
     xassert(p__2call(f2, args), "/f2:ab")
@@ -88,9 +85,6 @@ function testDfltArity() {
     let f1 = (a1: S, a2: S = "y") => "/f1:" + a1 + a2
     let f2 = (a1: S, a2: S) => "/f2:" + a1 + a2
 
-    // Note: p012call and p_12call expect functions with fewer parameters
-    // than f0 and f1 have, so they cannot be called with these functions
-    // according to the function subtype rules.
     xassert(p__2call(f0, args), "/f0:ab")
     xassert(p__2call(f1, args), "/f1:ab")
     xassert(p__2call(f2, args), "/f2:ab")

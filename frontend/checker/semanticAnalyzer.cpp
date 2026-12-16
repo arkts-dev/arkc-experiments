@@ -821,11 +821,7 @@ static checker::Type *CheckMethodDefinitionHelper(Checker *checker, ir::MethodDe
         // override checks describe the declarations from which it was derived.
         return method->TsType();
     }
-    // NOTE(gogabr): temporary, until we have proper bridges, see #16485
-    // Don't check overriding for synthetic functional classes.
-    if ((method->Parent()->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
-        checker->CheckOverride(method->Function()->Signature());
-    }
+    checker->CheckOverride(method->Function()->Signature());
 
     for (auto *overload : method->Overloads()) {
         checker->Analyzer().CheckNode(overload);
@@ -1155,8 +1151,16 @@ static bool CheckArrayClass(Checker *checker, Type *type, ir::Expression const *
 
 static bool CheckRestArrayClass(Checker *checker, Signature const *signature, ir::Expression const *expr)
 {
-    return !signature->HasRestParameter() || !checker->IsCheckingSource() ||
-           CheckArrayClass(checker, signature->RestVar()->TsType(), expr);
+    if (!signature->HasRestParameter() || !checker->IsCheckingSource()) {
+        return true;
+    }
+    // A bound on the container does not identify the array class to allocate.
+    auto *container = signature->RestVar()->TsType();
+    if (container->IsTypeParameter()) {
+        checker->LogError(diagnostic::FIXED_ARRAY_ELEMENT_CLASS_UNKNOWN, {container}, expr->Start());
+        return false;
+    }
+    return CheckArrayClass(checker, signature->RestContainer(), expr);
 }
 
 static bool CheckCallRestArrayClass(Checker *checker, Signature const *signature, ir::Expression const *call,
@@ -1165,7 +1169,7 @@ static bool CheckCallRestArrayClass(Checker *checker, Signature const *signature
     if (!signature->HasRestParameter()) {
         return true;
     }
-    if (signature->ArgCount() < implicitArguments) {
+    if (signature->ArgCount() < implicitArguments || signature->RestVar()->TsType()->IsTypeParameter()) {
         return CheckRestArrayClass(checker, signature, call);
     }
     auto const prefix = signature->ArgCount() - implicitArguments;
@@ -1803,39 +1807,24 @@ static Type *PreferredAsyncReturnType(Checker *checker, Type *preferredType)
     return preferredType;
 }
 
-static Type *ContextualLambdaParameterType(Checker *checker, Signature const *signature, size_t index, bool isRest)
+static bool MatchesLambdaParameters(ir::ScriptFunction *lambda, Signature const *signature)
 {
-    auto const &parameters = signature->Params();
-    auto *rest = signature->RestVar();
-    if (isRest) {
-        return index == parameters.size() && rest != nullptr ? rest->TsType() : nullptr;
+    auto const &params = lambda->Params();
+    if (params.size() != signature->ArgCount() + static_cast<size_t>(signature->HasRestParameter())) {
+        return false;
     }
-    if (index < parameters.size()) {
-        return parameters[index]->TsType();
-    }
-    if (rest == nullptr) {
-        return nullptr;
-    }
-    auto *restType = rest->TsType();
-    if (restType->IsTupleType()) {
-        auto *tuple = restType->AsTupleType();
-        auto offset = index - parameters.size();
-        return offset < tuple->GetTupleSize() ? tuple->GetTypeAtIndex(offset) : nullptr;
-    }
-    return checker->GetElementTypeOfArray(restType);
+    return params.empty() || params.back()->AsParameterExpression()->IsRestParameter() == signature->HasRestParameter();
 }
 
 static void ApplyLambdaContext(Checker *checker, ir::ScriptFunction *lambda, Signature const *signature)
 {
     for (size_t i = 0; i < lambda->Params().size(); ++i) {
-        auto *const lambdaParam = lambda->Params().at(i)->AsParameterExpression()->Ident();
-        if (lambdaParam->TypeAnnotation() == nullptr) {
-            auto *type = ContextualLambdaParameterType(checker, signature, i,
-                                                       lambda->Params()[i]->AsParameterExpression()->IsRestParameter());
-            if (type != nullptr) {
-                lambdaParam->Variable()->SetTsType(type);
-                lambdaParam->SetTsType(type);
-            }
+        auto *parameter = lambda->Params()[i];
+        auto *id = parameter->AsParameterExpression()->Ident();
+        if (parameter->AsParameterExpression()->TypeAnnotation() == nullptr) {
+            auto *type = i == signature->ArgCount() ? signature->RestVar()->TsType() : signature->Params()[i]->TsType();
+            id->Variable()->SetTsType(type);
+            id->SetTsType(type);
         }
     }
 
@@ -1905,14 +1894,26 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
 
     auto *lambda = expr->Function();
     if (auto *context = SingleLambdaContext(preferredType); context != nullptr) {
-        ApplyLambdaContext(checker, lambda, context);
         auto *call = expr->Parent()->IsCallExpression() ? expr->Parent()->AsCallExpression() : nullptr;
         bool const receiver = call != nullptr && call->TrailingLambda() == expr && !lambda->HasReceiver() &&
                               context->IsExtensionFunction() && !context->Params().empty();
         auto const &params = lambda->Params();
-        bool const fixed = !context->HasRestParameter() && context->IsExtensionFunction() == lambda->HasReceiver() &&
-                           (params.empty() || !params.back()->AsParameterExpression()->IsRestParameter());
-        checker::BuildFunctionSignature(checker, lambda, receiver || fixed ? context : nullptr);
+        bool const shortened = !context->HasRestParameter() && context->IsExtensionFunction() == lambda->HasReceiver() &&
+                               params.size() < context->ArgCount() &&
+                               (params.empty() || !params.back()->AsParameterExpression()->IsRestParameter());
+        if (receiver || shortened || MatchesLambdaParameters(lambda, context)) {
+            ApplyLambdaContext(checker, lambda, context);
+        } else {
+            // A mismatched parameter list cannot give types to unannotated parameters.
+            // Fully annotated lambdas can still be checked and diagnosed by their type.
+            for (auto *param : expr->Function()->Params()) {
+                if (param->AsParameterExpression()->TypeAnnotation() == nullptr) {
+                    checker->LogError(diagnostic::LAMBDA_PARAMETER_MISMATCH, {preferredType}, expr->Start());
+                    return false;
+                }
+            }
+        }
+        checker::BuildFunctionSignature(checker, lambda, receiver || shortened ? context : nullptr);
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
         return true;
     }
@@ -1920,7 +1921,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
     ES2PANDA_ASSERT(preferredType->IsUnionType());
     auto entry = checker->Analyzer().State();
     for (auto &ct : preferredType->AsUnionType()->ConstituentTypes()) {
-        if (!ct->IsArrowType()) {
+        if (!ct->IsArrowType() || !MatchesLambdaParameters(expr->Function(), ct->AsArrowType()->ArrowSignature())) {
             continue;
         }
         ArgumentInferenceScope::Trial conversions(checker->Analyzer());
@@ -2010,7 +2011,7 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     }
     for (auto *parameter : expr->Function()->Params()) {
         if (!parameter->IsParameterExpression()) {
-            checker->LogError(diagnostic::INVALID_LAMBDA_PARAMETER, {}, parameter->Start());
+            checker->LogError(diagnostic::INVALID_LAMBDA_PARAMETER, parameter->Start());
             return checker->InvalidateType(expr);
         }
     }

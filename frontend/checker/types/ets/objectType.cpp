@@ -436,36 +436,6 @@ bool ObjectType::IsBoxedPrimitive() const
     return this->IsUnboxableObject();
 }
 
-Signature const *ObjectType::GetFunctionalInterfaceInvokeSignature(Checker *checker) const
-{
-    ES2PANDA_ASSERT(HasObjectFlag(ObjectFlags::FUNCTIONAL));
-
-    // NOTE(vpukhov): this is still better than to retain any "functional" state in ObjectType
-    auto [foundArity, hasRest] = [this, checker]() {
-        auto baseType = GetConstOriginalBaseType();
-        for (size_t arity = 0; arity <= checker->GlobalBuiltinFunctionTypeVariadicThreshold(); ++arity) {
-            if (auto itf = checker->GlobalBuiltinFunctionType(arity, false); itf == baseType) {
-                return std::make_pair(arity, false);
-            }
-            if (auto itf = checker->GlobalBuiltinFunctionType(arity, true); itf == baseType) {
-                return std::make_pair(arity, true);
-            }
-        }
-        ES2PANDA_UNREACHABLE();
-    }();
-
-    std::string invokeName = checker->FunctionalInterfaceInvokeName(foundArity, hasRest);
-    auto *invoke = GetProperty(checker, util::StringView(invokeName),
-                               PropertySearchFlags::SEARCH_INSTANCE_METHOD | PropertySearchFlags::SEARCH_IN_INTERFACES |
-                                   PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
-    ES2PANDA_ASSERT(invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsMethodType());
-    auto const &signatures = invoke->TsType()->AsMethodType()->CallSignatures();
-    // The selected builtin invoke operation has one declared shape. There is no
-    // overload selection here: each arity/rest form has its own operation name.
-    ES2PANDA_ASSERT(signatures.size() == 1U);
-    return signatures.front();
-}
-
 Type *ObjectType::AsSuper(Checker *checker, varbinder::Variable *sourceVar)
 {
     if (sourceVar == nullptr) {

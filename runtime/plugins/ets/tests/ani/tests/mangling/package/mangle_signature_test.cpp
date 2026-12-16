@@ -456,10 +456,10 @@ TEST_F(MangleSignatureTest, FormatUnion_NewToRuntime)
     ASSERT_TRUE(desc.has_value());
     EXPECT_STREQ(desc.value().c_str(), "{ULa/b;[ILstd/core/Double;}:{ULe;Lstd/core/Null;}");
 
-    // type F = (u: (e | double) | FixedArray<string[] | FunctionR1>) => void
-    desc = Mangle::ConvertSignature("X{X{E{e}C{std.core.Double}}A{X{A{C{std.core.String}}C{std.core.FunctionR1}}}}:");
+    // type F = (u: (e | double) | FixedArray<string[] | Function2>) => void
+    desc = Mangle::ConvertSignature("X{X{E{e}C{std.core.Double}}A{X{A{C{std.core.String}}C{arkruntime.Function2}}}}:");
     ASSERT_TRUE(desc.has_value());
-    EXPECT_STREQ(desc.value().c_str(), "{U{ULe;Lstd/core/Double;}[{ULstd/core/FunctionR1;[Lstd/core/String;}}:V");
+    EXPECT_STREQ(desc.value().c_str(), "{U[{ULarkruntime/Function2;[Lstd/core/String;}{ULe;Lstd/core/Double;}}:V");
 
     // type F = (u: number | string | FixedArray<char>) => (mangle_signature_test.E | mangle_signature_test.B) |
     // mangle_signature_test.AOptions
@@ -1094,7 +1094,7 @@ TEST_F(MangleSignatureTest, Class_BindNativeMethods)
 
     std::array functions = {
         ani_native_function {"foo", "C{std.core.Array}:C{std.core.Array}", foo1},
-        ani_native_function {"foo", "C{std.core.Array}C{std.core.Function1}:", foo2},
+        ani_native_function {"foo", "C{std.core.Array}C{arkruntime.Function1}:", foo2},
     };
 
     ani_class cls {};
@@ -1109,7 +1109,7 @@ TEST_F(MangleSignatureTest, Class_BindNativeMethods_OldFormat)
 
     std::array functions = {
         ani_native_function {"foo", "Lstd/core/Array;:Lstd/core/Array;", foo1},
-        ani_native_function {"foo", "Lstd/core/Array;Lstd/core/Function1;:V", foo2},
+        ani_native_function {"foo", "Lstd/core/Array;Larkruntime/Function1;:V", foo2},
     };
 
     ani_class cls {};
@@ -1125,7 +1125,7 @@ TEST_F(MangleSignatureTest, Namespace_BindNativeFunctions)
 
     std::array functions = {
         ani_native_function {"foo", "C{std.core.Array}:C{std.core.Array}", foo1},
-        ani_native_function {"foo", "C{std.core.Array}C{std.core.Function1}:", foo2},
+        ani_native_function {"foo", "C{std.core.Array}C{arkruntime.Function1}:", foo2},
     };
 
     ani_namespace ns {};
@@ -1140,7 +1140,7 @@ TEST_F(MangleSignatureTest, Namespace_BindNativeFunctions_OldFormat)
 
     std::array functions = {
         ani_native_function {"foo", "Lstd/core/Array;:Lstd/core/Array;", foo1},
-        ani_native_function {"foo", "Lstd/core/Array;Lstd/core/Function1;:V", foo2},
+        ani_native_function {"foo", "Lstd/core/Array;Larkruntime/Function1;:V", foo2},
     };
 
     ani_namespace ns {};
@@ -1156,7 +1156,7 @@ TEST_F(MangleSignatureTest, Module_BindNativeFunctions)
 
     std::array functions = {
         ani_native_function {"foo", "C{std.core.Array}:C{std.core.Array}", foo1},
-        ani_native_function {"foo", "C{std.core.Array}C{std.core.Function1}:", foo2},
+        ani_native_function {"foo", "C{std.core.Array}C{arkruntime.Function1}:", foo2},
     };
 
     ani_module m {};
@@ -1171,7 +1171,7 @@ TEST_F(MangleSignatureTest, Module_BindNativeFunctions_OldFormat)
 
     std::array functions = {
         ani_native_function {"foo", "Lstd/core/Array;:Lstd/core/Array;", foo1},
-        ani_native_function {"foo", "Lstd/core/Array;Lstd/core/Function1;:V", foo2},
+        ani_native_function {"foo", "Lstd/core/Array;Larkruntime/Function1;:V", foo2},
     };
 
     ani_module m {};

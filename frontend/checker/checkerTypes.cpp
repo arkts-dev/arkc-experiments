@@ -424,21 +424,6 @@ ObjectType *Checker::GlobalBuiltinIteratorResultType() const
     return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalIteratorResultBuiltinType);
 }
 
-ObjectType *Checker::GlobalBuiltinFunctionType(size_t nargs, bool hasRest) const
-{
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalFunctionBuiltinType, nargs, hasRest);
-}
-
-ObjectType *Checker::GlobalBuiltinLambdaType(size_t nargs, bool hasRest) const
-{
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalLambdaBuiltinType, nargs, hasRest);
-}
-
-size_t Checker::GlobalBuiltinFunctionTypeVariadicThreshold() const
-{
-    return GetGlobalTypesHolder()->VariadicFunctionTypeThreshold();
-}
-
 ObjectType *Checker::GlobalBuiltinBoxType(Type *contents)
 {
     ES2PANDA_ASSERT(contents->IsReferenceType());
@@ -507,15 +492,6 @@ Type *Checker::GetBitwiseOperandType(Type *type) const
         return type->IsPrimitiveType() ? GlobalLongType() : GlobalLongBuiltinType();
     }
     return type;
-}
-
-/* Invoke method name in functional interfaces */
-std::string Checker::FunctionalInterfaceInvokeName(size_t arity, bool hasRest)
-{
-    if (arity < GlobalBuiltinFunctionTypeVariadicThreshold()) {
-        return (hasRest ? "invokeR" : "invoke") + std::to_string(arity);
-    }
-    return "unsafeCall";
 }
 
 }  // namespace ark::es2panda::checker

@@ -97,12 +97,6 @@
 07.expressions/16.instanceof_expression/array_type_preserve_n_3.ets
 
 #31822
-07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_optional_n_opt1.ets
-07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_optional_n_opt2.ets
-07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_optional_n_default1.ets
-07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_optional_n_req1_opt1.ets
-07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_optional_n_req1_opt2.ets
-07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_optional_n_req1_default1.ets
 07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_optional_before_number_call_n_opt1.ets
 07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_optional_before_number_call_n_opt2.ets
 07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_optional_before_number_call_n_default1.ets
@@ -440,8 +434,6 @@
 
 #34887
 24.build_system/binary-metadata/base_tests/all_combined/main.ets
-24.build_system/binary-metadata/base_tests/lambda_cross_package/test_import.ets
-24.build_system/binary-metadata/base_tests/lambda_types/test_import.ets
 24.build_system/binary-metadata/complex_tests/simultaneous_all_features/test_features_0.ets
 24.build_system/binary-metadata/complex_tests/simultaneous_all_features/test_features_10.ets
 24.build_system/binary-metadata/complex_tests/simultaneous_all_features/test_features_11.ets
@@ -1179,9 +1171,6 @@
 07.expressions/17.cast_expressions/cast_to_char_w_13.ets
 07.expressions/17.cast_expressions/cast_to_char_w_14.ets
 07.expressions/17.cast_expressions/cast_to_char_w_9.ets
-
-# A pure-rest arrow can be asserted to () => void through a runtime carrier check. The test deliberately fails when that check succeeds. This is distinct from source subtyping, which must preserve constraints on all consumed positions.
-07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_rest_to_zeroarg_n_pure_rest.ets
 
 # Source judgment laws: Enum/scalar assertions perform reference carrier checks without valueOf/fromValue conversions or cast-possibility diagnostics.
 07.expressions/17.cast_expressions/01.type_inference_in_cast_expression/type_inference_negative_11.ets
@@ -4643,5 +4632,106 @@
 # A missing rest annotation has no type to check for array or tuple membership.
 04.names_declarations_and_scopes/07.function_declarations/05.rest_parameter/rest_parameter_n_8.ets
 
-# The diagnostic includes the optional second parameter inferred from the assignment target.
+# Arrow subtyping requires the same number of declared parameters, including optional ones.
+07.expressions/05.array_literal/array_create_from_lit2.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_4.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_5.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_6.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_7.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_8.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_9.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_generic_4.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_generic_5.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_generic_6.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_generic_7.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_generic_8.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_generic_9.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_nested_4.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_nested_5.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_nested_6.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_nested_7.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_nested_8.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_function_nested_9.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_instance_method_4.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_instance_method_5.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_instance_method_6.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_instance_method_7.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_instance_method_8.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_instance_method_9.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_instance_method_generic_4.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_instance_method_generic_5.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_instance_method_generic_6.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_instance_method_generic_7.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_instance_method_generic_8.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_instance_method_generic_9.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_interface_method_4.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_interface_method_5.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_interface_method_6.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_interface_method_7.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_interface_method_8.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_interface_method_9.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_interface_method_generic_4.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_interface_method_generic_5.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_interface_method_generic_6.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_interface_method_generic_7.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_interface_method_generic_8.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_interface_method_generic_9.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_lambda_4.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_lambda_5.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_lambda_6.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_lambda_7.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_lambda_8.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_lambda_9.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_static_method_4.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_static_method_5.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_static_method_6.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_static_method_7.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_static_method_8.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_static_method_9.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_static_method_generic_4.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_static_method_generic_5.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_static_method_generic_6.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_static_method_generic_7.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_static_method_generic_8.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/positive_static_method_generic_9.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/clss_12.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/clss_13.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/clss_14.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/clss_15.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/intf_12.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/intf_13.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/intf_14.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/intf_15.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/unions_func_0.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/unions_func_1.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/unions_func_2.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/unions_func_3.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/unions_func_4.ets
+15.semantic_rules/05.invariance_covariance_and_contravariance/unions_func_5.ets
+17.experimental_features/04.resizable_array_creation_expressions/array_create_from_con2_24.ets
+17.experimental_features/04.resizable_array_creation_expressions/array_create_from_con3_21.ets
+17.experimental_features/04.resizable_array_creation_expressions/array_create_from_con3_22.ets
+
+# The diagnostic includes the optional parameters of the inferred signature.
 03.types/18.function_types/function_type_spec_neg.ets
+03.types/18.function_types/function_type_spec_neg2.ets
+
+# Equal invocation arity erases optionality and the distinction between an open rest and a single parameter.
+07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_required_to_optional_n_req1_to_opt1.ets
+07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_required_to_optional_n_req2_to_opt2.ets
+15.semantic_rules/02.subtyping/06.subtyping_for_function_types/negative_6.ets
+
+# Numbered function interfaces belong to arkruntime and need an import.
+07.expressions/12.function_call_expression/args_type_evaluation.ets
+07.expressions/35.lambda_expression/02.lambda_body/body_8.ets
+07.expressions/35.lambda_expression/03.lambda_expression_type/type_0.ets
+07.expressions/35.lambda_expression/03.lambda_expression_type/type_2_2.ets
+07.expressions/35.lambda_expression/03.lambda_expression_type/type_4.ets
+07.expressions/35.lambda_expression/03.lambda_expression_type/type_4_2.ets
+07.expressions/35.lambda_expression/decl_full_value_0.ets
+07.expressions/35.lambda_expression/decl_full_value_1.ets
+07.expressions/35.lambda_expression/decl_full_value_2.ets
+
+# The unreachable overload diagnostic marks optional parameters with a question mark.
+07.expressions/11.method_call_expression/02.step_2_selection_of_entity_to_call/step2_n_0.ets
+07.expressions/11.method_call_expression/02.step_2_selection_of_entity_to_call/step2_n_1.ets

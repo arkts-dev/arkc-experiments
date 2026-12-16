@@ -1,0 +1,62 @@
+{#
+/**
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+-#}
+{% for name, result, retval in [
+    ('every', 'boolean', 'boolean'), ('some', 'boolean', 'boolean'),
+    ('find', 'boolean', elType + ' | undefined'), ('findIndex', 'boolean', 'int'),
+    ('findLastIndex', 'boolean', 'int'),
+    ('map', elType, arrayType), ('filter', 'boolean', arrayType), ('forEach', 'void', 'void')
+] %}
+    public {{name}}(fn: (value: {{elType}}) => {{result}}): {{retval}} {
+        {% if retval != 'void' %}return {% endif %}this.{{name}}((value, index, array) => fn(value))
+    }
+
+    public {{name}}(fn: (value: {{elType}}, index: int) => {{result}}): {{retval}} {
+        {% if retval != 'void' %}return {% endif %}this.{{name}}((value, index, array) => fn(value, index))
+    }
+{% endfor %}
+{%- for name in ['reduce', 'reduceRight'] %}
+    public {{name}}(fn: (acc: {{elType}}, value: {{elType}}) => {{elType}}): {{elType}} {
+        return this.{{name}}((acc, value, index, array) => fn(acc, value))
+    }
+
+    public {{name}}(fn: (acc: {{elType}}, value: {{elType}}, index: int) => {{elType}}): {{elType}} {
+        return this.{{name}}((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public {{name}}<U>(fn: (acc: U, value: {{elType}}) => U, initial: U): U {
+        return this.{{name}}<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public {{name}}<U>(fn: (acc: U, value: {{elType}}, index: int) => U, initial: U): U {
+        return this.{{name}}<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+{% endfor %}
+    public static from<T>(source: ArrayLike<T>, fn: (value: T) => {{elType}}): {{arrayType}} {
+        return {{arrayType}}.from<T>(source, (value, index) => fn(value))
+    }
+
+    public static from(source: Iterable<{{elType}}>, fn: (value: {{elType}}) => {{elType}}): {{arrayType}} {
+        return {{arrayType}}.from(source, (value: {{elType}}, index: number) => fn(value))
+    }
+
+    public findLast(fn: (value: {{elType}}) => boolean): {{elType}} {
+        return {{lastResult % 'this.findLast((value, index, array) => fn(value))'}}
+    }
+
+    public findLast(fn: (value: {{elType}}, index: int) => boolean): {{elType}} {
+        return {{lastResult % 'this.findLast((value, index, array) => fn(value, index))'}}
+    }

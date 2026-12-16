@@ -20,6 +20,10 @@
 
 namespace ark::es2panda::compiler {
 
+// A plugin may rebuild a callback type from its parameter list. Expose the
+// complete signature once overload selection has finished.
+void MaterializeArrowParameters(public_lib::Context *context, ir::ScriptFunction *function);
+
 class CallTargetPhase final : public PhaseForProgramsWithBodies {
 public:
     std::string_view Name() const override

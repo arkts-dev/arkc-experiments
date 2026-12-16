@@ -14,16 +14,17 @@
  */
 
 // A named invoke protocol is not a structural arrow or another protocol.
-function fixed(value: FunctionR0<Any, Any>): Function0<Any> {
+import { Function0, Function1 } from "arkruntime";
+function fixed(value: Function1<Any, Any>): Function0<Any> {
     return value;
 }
-function arrow(value: FunctionR0<Any, Any>): (...args: Any[]) => Any {
+function arrow(value: Function1<Any, Any>): (...args: Any[]) => Any {
     return value;
 }
-function nominal(value: (...args: Any[]) => Any): FunctionR0<Any, Any> {
+function nominal(value: (...args: Any[]) => Any): Function1<Any, Any> {
     return value;
 }
 
-/* @@? 18:12 Error Semantic error ESE0091: Type 'FunctionR0<Any,Any>' is not compatible with the enclosing method's return type 'Function0<Any>' */
-/* @@? 21:12 Error Semantic error ESE0091: Type 'FunctionR0<Any,Any>' is not compatible with the enclosing method's return type '((...p1: Array<Any>) => Any)' */
-/* @@? 24:12 Error Semantic error ESE0091: Type '((...p1: Array<Any>) => Any)' is not compatible with the enclosing method's return type 'FunctionR0<Any,Any>' */
+/* @@? 19:12 Error Semantic error ESE0091: Type 'Function1<Any,Any>' is not compatible with the enclosing method's return type 'Function0<Any>' */
+/* @@? 22:12 Error Semantic error ESE0091: Type 'Function1<Any,Any>' is not compatible with the enclosing method's return type '((...p1: Array<Any>) => Any)' */
+/* @@? 25:12 Error Semantic error ESE0091: Type '((...p1: Array<Any>) => Any)' is not compatible with the enclosing method's return type 'Function1<Any,Any>' */

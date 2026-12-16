@@ -46,7 +46,6 @@ using ComputedAbstracts =
     std::unordered_map<ObjectType *, std::pair<std::vector<MethodType *>, std::unordered_set<ObjectType *>>>;
 using ObjectInstantiationMap = std::unordered_map<ObjectType *, std::unordered_map<std::string, ObjectType *>>;
 using GlobalArraySignatureMap = std::unordered_map<RuntimeArrayConstructor const *, Signature const *>;
-using ArrowInterfaceMap = std::unordered_map<ArrowType const *, ObjectType *>;
 
 // Compilation-owned semantic caches and backend registrations. Recheck clears
 // semantic answers; backend registrations for unchanged lowered types survive.
@@ -62,7 +61,6 @@ private:
     friend class Checker;
     friend class RuntimeTypeQuery;
     friend class GlobalTypeContext;
-    friend ObjectType *ArrowToFunctionalInterface(Checker *, ArrowType const *);
     friend Type *CreateIntersectionType(Checker *, Span<Type *const>);
     friend Type *CreateDifferenceType(Checker *, Type *, Type *);
     friend Type *CreateUnionType(Checker *, Span<Type *const>);
@@ -87,7 +85,6 @@ private:
         }
     };
     std::unordered_map<std::pair<Type *, Type *>, Type *, DifferenceKeyHash> differences_;
-    ArrowInterfaceMap arrowToFuncInterfaces_;
     GlobalArraySignatureMap globalArraySignatures_;
     ComputedAbstracts cachedComputedAbstracts_;
     std::unordered_map<ir::ScriptFunction const *, std::vector<ir::ScriptFunction const *>> overrides_;

@@ -1299,7 +1299,7 @@ InterfaceBridgePlan const &BridgePlanner::InterfacePlan(ObjectType const *type)
 ClassBridgePlan const &BridgePlanner::DeclarationPlan(ObjectType const *type)
 {
     auto *node = type->GetDeclNode();
-    if (node == nullptr || !node->IsClassDefinition() || node->HasAnyModifier(ir::ModifierFlags::FUNCTIONAL)) {
+    if (node == nullptr || !node->IsClassDefinition()) {
         return empty_;
     }
     auto *definition = node->AsClassDefinition();
@@ -1354,7 +1354,7 @@ bool MethodBridgesPhase::PerformForProgram(parser::Program *program)
             interfaces.push_back(node->AsTSInterfaceDeclaration());
         }
         if (node->IsClassDefinition() &&
-            !node->HasAnyModifier(ir::ModifierFlags::DECLARE | ir::ModifierFlags::FUNCTIONAL)) {
+            !node->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
             definitions.push_back(node->AsClassDefinition());
         }
     });

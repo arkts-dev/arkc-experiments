@@ -711,6 +711,14 @@ export final class SparseArray<T> implements Iterable<T> {
         }
     }
 
+    public forEach(fn: (value: T) => void): void {
+        this.forEach((value, index, array) => fn(value));
+    }
+
+    public forEach(fn: (value: T, index: int) => void): void {
+        this.forEach((value, index, array) => fn(value, index));
+    }
+
     /**
      * Creates a new array populated with the results of calling a provided function on every element in the calling
      * array.
@@ -793,6 +801,14 @@ export final class SparseArray<T> implements Iterable<T> {
         return acc as T
     }
 
+    public reduce(fn: (acc: T, value: T) => T): T {
+        return this.reduce((acc, value, index, array) => fn(acc, value));
+    }
+
+    public reduce(fn: (acc: T, value: T, index: int) => T): T {
+        return this.reduce((acc, value, index, array) => fn(acc, value, index));
+    }
+
     /**
      * Calls the specified callback function for all the elements in an array, in descending order. The return value of
      * the callback function is the accumulated result, and is provided as an argument in the next call to the callback
@@ -825,6 +841,14 @@ export final class SparseArray<T> implements Iterable<T> {
 
         // @SuppressWarnings("unchecked-cast")
         return acc as T
+    }
+
+    public reduceRight(fn: (acc: T, value: T) => T): T {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value));
+    }
+
+    public reduceRight(fn: (acc: T, value: T, index: int) => T): T {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value, index));
     }
 
     /**
@@ -983,6 +1007,14 @@ export final class SparseArray<T> implements Iterable<T> {
         return undefined
     }
 
+    public find(fn: (value: T) => boolean): T | undefined {
+        return this.find((value, index, array) => fn(value));
+    }
+
+    public find(fn: (value: T, index: int) => boolean): T | undefined {
+        return this.find((value, index, array) => fn(value, index));
+    }
+
     /**
      * Returns the index of the first element in the array where predicate is true, and -1 otherwise.
      *
@@ -997,6 +1029,14 @@ export final class SparseArray<T> implements Iterable<T> {
             }
         }
         return -1
+    }
+
+    public findIndex(fn: (value: T) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value));
+    }
+
+    public findIndex(fn: (value: T, index: int) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value, index));
     }
 
     /**
@@ -1019,6 +1059,14 @@ export final class SparseArray<T> implements Iterable<T> {
         return undefined
     }
 
+    public findLast(fn: (value: T) => boolean): T | undefined {
+        return this.findLast((value, index, array) => fn(value));
+    }
+
+    public findLast(fn: (value: T, index: int) => boolean): T | undefined {
+        return this.findLast((value, index, array) => fn(value, index));
+    }
+
     /**
      * Iterates the array in reverse order and returns the index of the first element that satisfies the provided
      * testing function. If no elements satisfy the testing function, -1 is returned.
@@ -1034,6 +1082,14 @@ export final class SparseArray<T> implements Iterable<T> {
             }
         }
         return -1
+    }
+
+    public findLastIndex(fn: (value: T) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value));
+    }
+
+    public findLastIndex(fn: (value: T, index: int) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value, index));
     }
 
     private searchDouble(val: double, fi: int, len: int): boolean {

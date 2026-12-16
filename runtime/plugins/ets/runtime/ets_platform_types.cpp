@@ -175,17 +175,6 @@ EtsPlatformTypes::EtsPlatformTypes([[maybe_unused]] EtsExecutionContext *executi
 #undef SM
     // NOLINTEND(cppcoreguidelines-macro-usage)
 
-    for (size_t i = 0; i < coreFunctions.size(); ++i) {
-        PandaString descr = "Lstd/core/Function" + PandaString(std::to_string(i)) + ";";
-        PreloadType(classLinker, &coreFunctions[i], descr);
-        updateOffset(&coreFunctions[i]);
-    }
-    for (size_t i = 0; i < coreFunctionRs.size(); ++i) {
-        PandaString descr = "Lstd/core/FunctionR" + PandaString(std::to_string(i)) + ";";
-        PreloadType(classLinker, &coreFunctionRs[i], descr);
-        updateOffset(&coreFunctionRs[i]);
-    }
-
     for (size_t i = 0; i < tuples.size(); ++i) {
         PandaString descr = "Larkruntime/Tuple" + PandaString(std::to_string(i)) + ";";
         PreloadType(classLinker, &tuples[i], descr);

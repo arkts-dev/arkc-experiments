@@ -1262,3 +1262,1651 @@ export function copyOf(src: FixedArray<Any>): FixedArray<Any> {
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
  */
 export native function copyTo(src: FixedArray<Any>, dst: FixedArray<Any>, dstStart: int, srcStart: int, srcEnd: int): void;
+
+export function every(self: FixedArray<boolean>, fn: (value: boolean) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: FixedArray<boolean>, fn: (value: boolean, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: FixedArray<boolean>, fn: (value: boolean) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: FixedArray<boolean>, fn: (value: boolean, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: FixedArray<boolean>, fn: (value: boolean) => boolean): boolean | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: FixedArray<boolean>, fn: (value: boolean, index: int) => boolean): boolean | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: FixedArray<boolean>, fn: (value: boolean) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: FixedArray<boolean>, fn: (value: boolean, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: FixedArray<boolean>, fn: (value: boolean) => boolean): boolean | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: FixedArray<boolean>, fn: (value: boolean, index: int) => boolean): boolean | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: FixedArray<boolean>, fn: (value: boolean) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: FixedArray<boolean>, fn: (value: boolean, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: FixedArray<boolean>, fn: (value: boolean) => boolean): FixedArray<boolean> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: FixedArray<boolean>, fn: (value: boolean, index: int) => boolean): FixedArray<boolean> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: FixedArray<boolean>, fn: (value: boolean) => boolean): FixedArray<boolean> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: FixedArray<boolean>, fn: (value: boolean, index: int) => boolean): FixedArray<boolean> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: FixedArray<boolean>, fn: (value: boolean) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: FixedArray<boolean>, fn: (value: boolean, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: FixedArray<boolean>, fn: (acc: boolean, value: boolean) => boolean): boolean {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: FixedArray<boolean>, fn: (acc: boolean, value: boolean, index: int) => boolean): boolean {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: FixedArray<boolean>, fn: (acc: U, value: boolean) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: FixedArray<boolean>, fn: (acc: U, value: boolean, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: FixedArray<boolean>, fn: (acc: boolean, value: boolean) => boolean): boolean {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: FixedArray<boolean>, fn: (acc: boolean, value: boolean, index: int) => boolean): boolean {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: FixedArray<boolean>, fn: (acc: U, value: boolean) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: FixedArray<boolean>, fn: (acc: U, value: boolean, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: ValueArray<boolean>, fn: (value: boolean) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: ValueArray<boolean>, fn: (value: boolean, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: ValueArray<boolean>, fn: (value: boolean) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: ValueArray<boolean>, fn: (value: boolean, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: ValueArray<boolean>, fn: (value: boolean) => boolean): boolean | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: ValueArray<boolean>, fn: (value: boolean, index: int) => boolean): boolean | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: ValueArray<boolean>, fn: (value: boolean) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: ValueArray<boolean>, fn: (value: boolean, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: ValueArray<boolean>, fn: (value: boolean) => boolean): boolean | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: ValueArray<boolean>, fn: (value: boolean, index: int) => boolean): boolean | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: ValueArray<boolean>, fn: (value: boolean) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: ValueArray<boolean>, fn: (value: boolean, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: ValueArray<boolean>, fn: (value: boolean) => boolean): ValueArray<boolean> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: ValueArray<boolean>, fn: (value: boolean, index: int) => boolean): ValueArray<boolean> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: ValueArray<boolean>, fn: (value: boolean) => boolean): ValueArray<boolean> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: ValueArray<boolean>, fn: (value: boolean, index: int) => boolean): ValueArray<boolean> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: ValueArray<boolean>, fn: (value: boolean) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: ValueArray<boolean>, fn: (value: boolean, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: ValueArray<boolean>, fn: (acc: boolean, value: boolean) => boolean): boolean {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: ValueArray<boolean>, fn: (acc: boolean, value: boolean, index: int) => boolean): boolean {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: ValueArray<boolean>, fn: (acc: U, value: boolean) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: ValueArray<boolean>, fn: (acc: U, value: boolean, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: ValueArray<boolean>, fn: (acc: boolean, value: boolean) => boolean): boolean {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: ValueArray<boolean>, fn: (acc: boolean, value: boolean, index: int) => boolean): boolean {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: ValueArray<boolean>, fn: (acc: U, value: boolean) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: ValueArray<boolean>, fn: (acc: U, value: boolean, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: FixedArray<byte>, fn: (value: byte) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: FixedArray<byte>, fn: (value: byte, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: FixedArray<byte>, fn: (value: byte) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: FixedArray<byte>, fn: (value: byte, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: FixedArray<byte>, fn: (value: byte) => boolean): byte | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: FixedArray<byte>, fn: (value: byte, index: int) => boolean): byte | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: FixedArray<byte>, fn: (value: byte) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: FixedArray<byte>, fn: (value: byte, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: FixedArray<byte>, fn: (value: byte) => boolean): byte | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: FixedArray<byte>, fn: (value: byte, index: int) => boolean): byte | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: FixedArray<byte>, fn: (value: byte) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: FixedArray<byte>, fn: (value: byte, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: FixedArray<byte>, fn: (value: byte) => byte): FixedArray<byte> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: FixedArray<byte>, fn: (value: byte, index: int) => byte): FixedArray<byte> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: FixedArray<byte>, fn: (value: byte) => boolean): FixedArray<byte> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: FixedArray<byte>, fn: (value: byte, index: int) => boolean): FixedArray<byte> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: FixedArray<byte>, fn: (value: byte) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: FixedArray<byte>, fn: (value: byte, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: FixedArray<byte>, fn: (acc: byte, value: byte) => byte): byte {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: FixedArray<byte>, fn: (acc: byte, value: byte, index: int) => byte): byte {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: FixedArray<byte>, fn: (acc: U, value: byte) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: FixedArray<byte>, fn: (acc: U, value: byte, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: FixedArray<byte>, fn: (acc: byte, value: byte) => byte): byte {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: FixedArray<byte>, fn: (acc: byte, value: byte, index: int) => byte): byte {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: FixedArray<byte>, fn: (acc: U, value: byte) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: FixedArray<byte>, fn: (acc: U, value: byte, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: ValueArray<byte>, fn: (value: byte) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: ValueArray<byte>, fn: (value: byte, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: ValueArray<byte>, fn: (value: byte) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: ValueArray<byte>, fn: (value: byte, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: ValueArray<byte>, fn: (value: byte) => boolean): byte | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: ValueArray<byte>, fn: (value: byte, index: int) => boolean): byte | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: ValueArray<byte>, fn: (value: byte) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: ValueArray<byte>, fn: (value: byte, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: ValueArray<byte>, fn: (value: byte) => boolean): byte | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: ValueArray<byte>, fn: (value: byte, index: int) => boolean): byte | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: ValueArray<byte>, fn: (value: byte) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: ValueArray<byte>, fn: (value: byte, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: ValueArray<byte>, fn: (value: byte) => byte): ValueArray<byte> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: ValueArray<byte>, fn: (value: byte, index: int) => byte): ValueArray<byte> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: ValueArray<byte>, fn: (value: byte) => boolean): ValueArray<byte> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: ValueArray<byte>, fn: (value: byte, index: int) => boolean): ValueArray<byte> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: ValueArray<byte>, fn: (value: byte) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: ValueArray<byte>, fn: (value: byte, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: ValueArray<byte>, fn: (acc: byte, value: byte) => byte): byte {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: ValueArray<byte>, fn: (acc: byte, value: byte, index: int) => byte): byte {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: ValueArray<byte>, fn: (acc: U, value: byte) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: ValueArray<byte>, fn: (acc: U, value: byte, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: ValueArray<byte>, fn: (acc: byte, value: byte) => byte): byte {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: ValueArray<byte>, fn: (acc: byte, value: byte, index: int) => byte): byte {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: ValueArray<byte>, fn: (acc: U, value: byte) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: ValueArray<byte>, fn: (acc: U, value: byte, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: FixedArray<short>, fn: (value: short) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: FixedArray<short>, fn: (value: short, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: FixedArray<short>, fn: (value: short) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: FixedArray<short>, fn: (value: short, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: FixedArray<short>, fn: (value: short) => boolean): short | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: FixedArray<short>, fn: (value: short, index: int) => boolean): short | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: FixedArray<short>, fn: (value: short) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: FixedArray<short>, fn: (value: short, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: FixedArray<short>, fn: (value: short) => boolean): short | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: FixedArray<short>, fn: (value: short, index: int) => boolean): short | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: FixedArray<short>, fn: (value: short) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: FixedArray<short>, fn: (value: short, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: FixedArray<short>, fn: (value: short) => short): FixedArray<short> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: FixedArray<short>, fn: (value: short, index: int) => short): FixedArray<short> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: FixedArray<short>, fn: (value: short) => boolean): FixedArray<short> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: FixedArray<short>, fn: (value: short, index: int) => boolean): FixedArray<short> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: FixedArray<short>, fn: (value: short) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: FixedArray<short>, fn: (value: short, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: FixedArray<short>, fn: (acc: short, value: short) => short): short {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: FixedArray<short>, fn: (acc: short, value: short, index: int) => short): short {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: FixedArray<short>, fn: (acc: U, value: short) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: FixedArray<short>, fn: (acc: U, value: short, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: FixedArray<short>, fn: (acc: short, value: short) => short): short {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: FixedArray<short>, fn: (acc: short, value: short, index: int) => short): short {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: FixedArray<short>, fn: (acc: U, value: short) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: FixedArray<short>, fn: (acc: U, value: short, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: ValueArray<short>, fn: (value: short) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: ValueArray<short>, fn: (value: short, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: ValueArray<short>, fn: (value: short) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: ValueArray<short>, fn: (value: short, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: ValueArray<short>, fn: (value: short) => boolean): short | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: ValueArray<short>, fn: (value: short, index: int) => boolean): short | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: ValueArray<short>, fn: (value: short) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: ValueArray<short>, fn: (value: short, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: ValueArray<short>, fn: (value: short) => boolean): short | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: ValueArray<short>, fn: (value: short, index: int) => boolean): short | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: ValueArray<short>, fn: (value: short) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: ValueArray<short>, fn: (value: short, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: ValueArray<short>, fn: (value: short) => short): ValueArray<short> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: ValueArray<short>, fn: (value: short, index: int) => short): ValueArray<short> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: ValueArray<short>, fn: (value: short) => boolean): ValueArray<short> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: ValueArray<short>, fn: (value: short, index: int) => boolean): ValueArray<short> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: ValueArray<short>, fn: (value: short) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: ValueArray<short>, fn: (value: short, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: ValueArray<short>, fn: (acc: short, value: short) => short): short {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: ValueArray<short>, fn: (acc: short, value: short, index: int) => short): short {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: ValueArray<short>, fn: (acc: U, value: short) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: ValueArray<short>, fn: (acc: U, value: short, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: ValueArray<short>, fn: (acc: short, value: short) => short): short {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: ValueArray<short>, fn: (acc: short, value: short, index: int) => short): short {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: ValueArray<short>, fn: (acc: U, value: short) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: ValueArray<short>, fn: (acc: U, value: short, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: FixedArray<int>, fn: (value: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: FixedArray<int>, fn: (value: int, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: FixedArray<int>, fn: (value: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: FixedArray<int>, fn: (value: int, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: FixedArray<int>, fn: (value: int) => boolean): int | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: FixedArray<int>, fn: (value: int, index: int) => boolean): int | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: FixedArray<int>, fn: (value: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: FixedArray<int>, fn: (value: int, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: FixedArray<int>, fn: (value: int) => boolean): int | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: FixedArray<int>, fn: (value: int, index: int) => boolean): int | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: FixedArray<int>, fn: (value: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: FixedArray<int>, fn: (value: int, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: FixedArray<int>, fn: (value: int) => int): FixedArray<int> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: FixedArray<int>, fn: (value: int, index: int) => int): FixedArray<int> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: FixedArray<int>, fn: (value: int) => boolean): FixedArray<int> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: FixedArray<int>, fn: (value: int, index: int) => boolean): FixedArray<int> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: FixedArray<int>, fn: (value: int) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: FixedArray<int>, fn: (value: int, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: FixedArray<int>, fn: (acc: int, value: int) => int): int {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: FixedArray<int>, fn: (acc: int, value: int, index: int) => int): int {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: FixedArray<int>, fn: (acc: U, value: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: FixedArray<int>, fn: (acc: U, value: int, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: FixedArray<int>, fn: (acc: int, value: int) => int): int {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: FixedArray<int>, fn: (acc: int, value: int, index: int) => int): int {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: FixedArray<int>, fn: (acc: U, value: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: FixedArray<int>, fn: (acc: U, value: int, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: ValueArray<int>, fn: (value: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: ValueArray<int>, fn: (value: int, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: ValueArray<int>, fn: (value: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: ValueArray<int>, fn: (value: int, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: ValueArray<int>, fn: (value: int) => boolean): int | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: ValueArray<int>, fn: (value: int, index: int) => boolean): int | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: ValueArray<int>, fn: (value: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: ValueArray<int>, fn: (value: int, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: ValueArray<int>, fn: (value: int) => boolean): int | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: ValueArray<int>, fn: (value: int, index: int) => boolean): int | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: ValueArray<int>, fn: (value: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: ValueArray<int>, fn: (value: int, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: ValueArray<int>, fn: (value: int) => int): ValueArray<int> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: ValueArray<int>, fn: (value: int, index: int) => int): ValueArray<int> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: ValueArray<int>, fn: (value: int) => boolean): ValueArray<int> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: ValueArray<int>, fn: (value: int, index: int) => boolean): ValueArray<int> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: ValueArray<int>, fn: (value: int) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: ValueArray<int>, fn: (value: int, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: ValueArray<int>, fn: (acc: int, value: int) => int): int {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: ValueArray<int>, fn: (acc: int, value: int, index: int) => int): int {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: ValueArray<int>, fn: (acc: U, value: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: ValueArray<int>, fn: (acc: U, value: int, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: ValueArray<int>, fn: (acc: int, value: int) => int): int {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: ValueArray<int>, fn: (acc: int, value: int, index: int) => int): int {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: ValueArray<int>, fn: (acc: U, value: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: ValueArray<int>, fn: (acc: U, value: int, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: FixedArray<long>, fn: (value: long) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: FixedArray<long>, fn: (value: long, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: FixedArray<long>, fn: (value: long) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: FixedArray<long>, fn: (value: long, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: FixedArray<long>, fn: (value: long) => boolean): long | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: FixedArray<long>, fn: (value: long, index: int) => boolean): long | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: FixedArray<long>, fn: (value: long) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: FixedArray<long>, fn: (value: long, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: FixedArray<long>, fn: (value: long) => boolean): long | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: FixedArray<long>, fn: (value: long, index: int) => boolean): long | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: FixedArray<long>, fn: (value: long) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: FixedArray<long>, fn: (value: long, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: FixedArray<long>, fn: (value: long) => long): FixedArray<long> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: FixedArray<long>, fn: (value: long, index: int) => long): FixedArray<long> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: FixedArray<long>, fn: (value: long) => boolean): FixedArray<long> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: FixedArray<long>, fn: (value: long, index: int) => boolean): FixedArray<long> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: FixedArray<long>, fn: (value: long) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: FixedArray<long>, fn: (value: long, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: FixedArray<long>, fn: (acc: long, value: long) => long): long {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: FixedArray<long>, fn: (acc: long, value: long, index: int) => long): long {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: FixedArray<long>, fn: (acc: U, value: long) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: FixedArray<long>, fn: (acc: U, value: long, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: FixedArray<long>, fn: (acc: long, value: long) => long): long {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: FixedArray<long>, fn: (acc: long, value: long, index: int) => long): long {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: FixedArray<long>, fn: (acc: U, value: long) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: FixedArray<long>, fn: (acc: U, value: long, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: ValueArray<long>, fn: (value: long) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: ValueArray<long>, fn: (value: long, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: ValueArray<long>, fn: (value: long) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: ValueArray<long>, fn: (value: long, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: ValueArray<long>, fn: (value: long) => boolean): long | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: ValueArray<long>, fn: (value: long, index: int) => boolean): long | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: ValueArray<long>, fn: (value: long) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: ValueArray<long>, fn: (value: long, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: ValueArray<long>, fn: (value: long) => boolean): long | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: ValueArray<long>, fn: (value: long, index: int) => boolean): long | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: ValueArray<long>, fn: (value: long) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: ValueArray<long>, fn: (value: long, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: ValueArray<long>, fn: (value: long) => long): ValueArray<long> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: ValueArray<long>, fn: (value: long, index: int) => long): ValueArray<long> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: ValueArray<long>, fn: (value: long) => boolean): ValueArray<long> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: ValueArray<long>, fn: (value: long, index: int) => boolean): ValueArray<long> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: ValueArray<long>, fn: (value: long) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: ValueArray<long>, fn: (value: long, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: ValueArray<long>, fn: (acc: long, value: long) => long): long {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: ValueArray<long>, fn: (acc: long, value: long, index: int) => long): long {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: ValueArray<long>, fn: (acc: U, value: long) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: ValueArray<long>, fn: (acc: U, value: long, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: ValueArray<long>, fn: (acc: long, value: long) => long): long {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: ValueArray<long>, fn: (acc: long, value: long, index: int) => long): long {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: ValueArray<long>, fn: (acc: U, value: long) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: ValueArray<long>, fn: (acc: U, value: long, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: FixedArray<float>, fn: (value: float) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: FixedArray<float>, fn: (value: float, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: FixedArray<float>, fn: (value: float) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: FixedArray<float>, fn: (value: float, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: FixedArray<float>, fn: (value: float) => boolean): float | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: FixedArray<float>, fn: (value: float, index: int) => boolean): float | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: FixedArray<float>, fn: (value: float) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: FixedArray<float>, fn: (value: float, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: FixedArray<float>, fn: (value: float) => boolean): float | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: FixedArray<float>, fn: (value: float, index: int) => boolean): float | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: FixedArray<float>, fn: (value: float) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: FixedArray<float>, fn: (value: float, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: FixedArray<float>, fn: (value: float) => float): FixedArray<float> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: FixedArray<float>, fn: (value: float, index: int) => float): FixedArray<float> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: FixedArray<float>, fn: (value: float) => boolean): FixedArray<float> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: FixedArray<float>, fn: (value: float, index: int) => boolean): FixedArray<float> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: FixedArray<float>, fn: (value: float) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: FixedArray<float>, fn: (value: float, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: FixedArray<float>, fn: (acc: float, value: float) => float): float {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: FixedArray<float>, fn: (acc: float, value: float, index: int) => float): float {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: FixedArray<float>, fn: (acc: U, value: float) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: FixedArray<float>, fn: (acc: U, value: float, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: FixedArray<float>, fn: (acc: float, value: float) => float): float {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: FixedArray<float>, fn: (acc: float, value: float, index: int) => float): float {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: FixedArray<float>, fn: (acc: U, value: float) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: FixedArray<float>, fn: (acc: U, value: float, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: ValueArray<float>, fn: (value: float) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: ValueArray<float>, fn: (value: float, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: ValueArray<float>, fn: (value: float) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: ValueArray<float>, fn: (value: float, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: ValueArray<float>, fn: (value: float) => boolean): float | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: ValueArray<float>, fn: (value: float, index: int) => boolean): float | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: ValueArray<float>, fn: (value: float) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: ValueArray<float>, fn: (value: float, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: ValueArray<float>, fn: (value: float) => boolean): float | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: ValueArray<float>, fn: (value: float, index: int) => boolean): float | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: ValueArray<float>, fn: (value: float) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: ValueArray<float>, fn: (value: float, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: ValueArray<float>, fn: (value: float) => float): ValueArray<float> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: ValueArray<float>, fn: (value: float, index: int) => float): ValueArray<float> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: ValueArray<float>, fn: (value: float) => boolean): ValueArray<float> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: ValueArray<float>, fn: (value: float, index: int) => boolean): ValueArray<float> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: ValueArray<float>, fn: (value: float) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: ValueArray<float>, fn: (value: float, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: ValueArray<float>, fn: (acc: float, value: float) => float): float {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: ValueArray<float>, fn: (acc: float, value: float, index: int) => float): float {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: ValueArray<float>, fn: (acc: U, value: float) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: ValueArray<float>, fn: (acc: U, value: float, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: ValueArray<float>, fn: (acc: float, value: float) => float): float {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: ValueArray<float>, fn: (acc: float, value: float, index: int) => float): float {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: ValueArray<float>, fn: (acc: U, value: float) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: ValueArray<float>, fn: (acc: U, value: float, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: FixedArray<double>, fn: (value: double) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: FixedArray<double>, fn: (value: double, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: FixedArray<double>, fn: (value: double) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: FixedArray<double>, fn: (value: double, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: FixedArray<double>, fn: (value: double) => boolean): double | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: FixedArray<double>, fn: (value: double, index: int) => boolean): double | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: FixedArray<double>, fn: (value: double) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: FixedArray<double>, fn: (value: double, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: FixedArray<double>, fn: (value: double) => boolean): double | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: FixedArray<double>, fn: (value: double, index: int) => boolean): double | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: FixedArray<double>, fn: (value: double) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: FixedArray<double>, fn: (value: double, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: FixedArray<double>, fn: (value: double) => double): FixedArray<double> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: FixedArray<double>, fn: (value: double, index: int) => double): FixedArray<double> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: FixedArray<double>, fn: (value: double) => boolean): FixedArray<double> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: FixedArray<double>, fn: (value: double, index: int) => boolean): FixedArray<double> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: FixedArray<double>, fn: (value: double) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: FixedArray<double>, fn: (value: double, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: FixedArray<double>, fn: (acc: double, value: double) => double): double {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: FixedArray<double>, fn: (acc: double, value: double, index: int) => double): double {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: FixedArray<double>, fn: (acc: U, value: double) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: FixedArray<double>, fn: (acc: U, value: double, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: FixedArray<double>, fn: (acc: double, value: double) => double): double {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: FixedArray<double>, fn: (acc: double, value: double, index: int) => double): double {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: FixedArray<double>, fn: (acc: U, value: double) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: FixedArray<double>, fn: (acc: U, value: double, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: ValueArray<double>, fn: (value: double) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: ValueArray<double>, fn: (value: double, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: ValueArray<double>, fn: (value: double) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: ValueArray<double>, fn: (value: double, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: ValueArray<double>, fn: (value: double) => boolean): double | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: ValueArray<double>, fn: (value: double, index: int) => boolean): double | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: ValueArray<double>, fn: (value: double) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: ValueArray<double>, fn: (value: double, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: ValueArray<double>, fn: (value: double) => boolean): double | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: ValueArray<double>, fn: (value: double, index: int) => boolean): double | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: ValueArray<double>, fn: (value: double) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: ValueArray<double>, fn: (value: double, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: ValueArray<double>, fn: (value: double) => double): ValueArray<double> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: ValueArray<double>, fn: (value: double, index: int) => double): ValueArray<double> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: ValueArray<double>, fn: (value: double) => boolean): ValueArray<double> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: ValueArray<double>, fn: (value: double, index: int) => boolean): ValueArray<double> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: ValueArray<double>, fn: (value: double) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: ValueArray<double>, fn: (value: double, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: ValueArray<double>, fn: (acc: double, value: double) => double): double {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: ValueArray<double>, fn: (acc: double, value: double, index: int) => double): double {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: ValueArray<double>, fn: (acc: U, value: double) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: ValueArray<double>, fn: (acc: U, value: double, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: ValueArray<double>, fn: (acc: double, value: double) => double): double {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: ValueArray<double>, fn: (acc: double, value: double, index: int) => double): double {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: ValueArray<double>, fn: (acc: U, value: double) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: ValueArray<double>, fn: (acc: U, value: double, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: FixedArray<char>, fn: (value: char) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: FixedArray<char>, fn: (value: char, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: FixedArray<char>, fn: (value: char) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: FixedArray<char>, fn: (value: char, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: FixedArray<char>, fn: (value: char) => boolean): char | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: FixedArray<char>, fn: (value: char, index: int) => boolean): char | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: FixedArray<char>, fn: (value: char) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: FixedArray<char>, fn: (value: char, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: FixedArray<char>, fn: (value: char) => boolean): char | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: FixedArray<char>, fn: (value: char, index: int) => boolean): char | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: FixedArray<char>, fn: (value: char) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: FixedArray<char>, fn: (value: char, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: FixedArray<char>, fn: (value: char) => char): FixedArray<char> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: FixedArray<char>, fn: (value: char, index: int) => char): FixedArray<char> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: FixedArray<char>, fn: (value: char) => boolean): FixedArray<char> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: FixedArray<char>, fn: (value: char, index: int) => boolean): FixedArray<char> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: FixedArray<char>, fn: (value: char) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: FixedArray<char>, fn: (value: char, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: FixedArray<char>, fn: (acc: char, value: char) => char): char {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: FixedArray<char>, fn: (acc: char, value: char, index: int) => char): char {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: FixedArray<char>, fn: (acc: U, value: char) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: FixedArray<char>, fn: (acc: U, value: char, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: FixedArray<char>, fn: (acc: char, value: char) => char): char {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: FixedArray<char>, fn: (acc: char, value: char, index: int) => char): char {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: FixedArray<char>, fn: (acc: U, value: char) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: FixedArray<char>, fn: (acc: U, value: char, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+
+export function every(self: ValueArray<char>, fn: (value: char) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value))
+}
+
+export function every(self: ValueArray<char>, fn: (value: char, index: int) => boolean): boolean {
+    return every(self, (value, index, array) => fn(value, index))
+}
+
+export function some(self: ValueArray<char>, fn: (value: char) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value))
+}
+
+export function some(self: ValueArray<char>, fn: (value: char, index: int) => boolean): boolean {
+    return some(self, (value, index, array) => fn(value, index))
+}
+
+export function find(self: ValueArray<char>, fn: (value: char) => boolean): char | undefined {
+    return find(self, (value, index, array) => fn(value))
+}
+
+export function find(self: ValueArray<char>, fn: (value: char, index: int) => boolean): char | undefined {
+    return find(self, (value, index, array) => fn(value, index))
+}
+
+export function findIndex(self: ValueArray<char>, fn: (value: char) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value))
+}
+
+export function findIndex(self: ValueArray<char>, fn: (value: char, index: int) => boolean): int {
+    return findIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function findLast(self: ValueArray<char>, fn: (value: char) => boolean): char | undefined {
+    return findLast(self, (value, index, array) => fn(value))
+}
+
+export function findLast(self: ValueArray<char>, fn: (value: char, index: int) => boolean): char | undefined {
+    return findLast(self, (value, index, array) => fn(value, index))
+}
+
+export function findLastIndex(self: ValueArray<char>, fn: (value: char) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value))
+}
+
+export function findLastIndex(self: ValueArray<char>, fn: (value: char, index: int) => boolean): int {
+    return findLastIndex(self, (value, index, array) => fn(value, index))
+}
+
+export function map(self: ValueArray<char>, fn: (value: char) => char): ValueArray<char> {
+    return map(self, (value, index, array) => fn(value))
+}
+
+export function map(self: ValueArray<char>, fn: (value: char, index: int) => char): ValueArray<char> {
+    return map(self, (value, index, array) => fn(value, index))
+}
+
+export function filter(self: ValueArray<char>, fn: (value: char) => boolean): ValueArray<char> {
+    return filter(self, (value, index, array) => fn(value))
+}
+
+export function filter(self: ValueArray<char>, fn: (value: char, index: int) => boolean): ValueArray<char> {
+    return filter(self, (value, index, array) => fn(value, index))
+}
+
+export function forEach(self: ValueArray<char>, fn: (value: char) => void): void {
+    forEach(self, (value, index, array) => fn(value))
+}
+
+export function forEach(self: ValueArray<char>, fn: (value: char, index: int) => void): void {
+    forEach(self, (value, index, array) => fn(value, index))
+}
+
+export function reduce(self: ValueArray<char>, fn: (acc: char, value: char) => char): char {
+    return reduce(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduce(self: ValueArray<char>, fn: (acc: char, value: char, index: int) => char): char {
+    return reduce(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduce<U>(self: ValueArray<char>, fn: (acc: U, value: char) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduce<U>(self: ValueArray<char>, fn: (acc: U, value: char, index: int) => U, initial: U): U {
+    return reduce<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+export function reduceRight(self: ValueArray<char>, fn: (acc: char, value: char) => char): char {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function reduceRight(self: ValueArray<char>, fn: (acc: char, value: char, index: int) => char): char {
+    return reduceRight(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function reduceRight<U>(self: ValueArray<char>, fn: (acc: U, value: char) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function reduceRight<U>(self: ValueArray<char>, fn: (acc: U, value: char, index: int) => U, initial: U): U {
+    return reduceRight<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}

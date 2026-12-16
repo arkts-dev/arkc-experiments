@@ -497,6 +497,25 @@ RuntimeType const &RuntimeTypeQuery::GetArrayElement(Type const *array)
     return layout.rank == 1U ? *layout.members[0] : Array(*layout.members[0], layout.rank - 1U);
 }
 
+// A descriptor and its cast must follow the same bounds. A difference
+// erases to the minuend. The separate nullish check can still reject undefined.
+static Type const *ErasureBound(Type const *type)
+{
+    if (type->IsTypeAliasType()) {
+        return type->AsTypeAliasType()->GetTargetType();
+    }
+    if (type->IsTypeParameter()) {
+        return type->AsTypeParameter()->GetConstraintType();
+    }
+    if (type->IsWildcardType()) {
+        return type->AsWildcardType()->GetUnderlying();
+    }
+    if (type->IsDifferenceType()) {
+        return type->AsDifferenceType()->Minuend();
+    }
+    return type;
+}
+
 RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
 {
     QueryCacheScope publication;
@@ -519,16 +538,8 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
     auto const &result = [&]() -> RuntimeType const & {
         if (type->IsTypeError())
             return Atom(Kind::INVALID);
-        if (type->IsTypeAliasType())
-            return Read(type->AsTypeAliasType()->targetType_);
-        if (type->IsTypeParameter())
-            return Read(type->AsTypeParameter()->GetConstraintType());
-        if (type->IsWildcardType())
-            return Read(type->AsWildcardType()->GetUnderlying());
-        if (type->IsDifferenceType()) {
-            // Runtime descriptors have no subtraction operator. The minuend is
-            // a carrier cover; source exclusions remain relation obligations.
-            return Read(type->AsDifferenceType()->Minuend());
+        if (auto *bound = ErasureBound(type); bound != type) {
+            return Read(bound);
         }
         if (type->IsAwaitedType()) {
             std::vector<RuntimeType const *> values;
@@ -581,12 +592,8 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
         if (type->IsTupleType())
             return Read(type->AsTupleType()->GetWrapperType());
         if (type->IsArrowType()) {
-            auto *function = type->AsArrowType();
-            auto *signature = function->ArrowSignature();
-            bool tupleRest = signature->HasRestParameter() && signature->RestVar()->TsType()->IsTupleType();
-            auto arity = signature->MinimumParameterCount();
-            return Read(
-                types_.GlobalTypes()->GlobalFunctionBuiltinType(arity, signature->HasRestParameter() && !tupleRest));
+            auto arity = type->AsArrowType()->ArrowSignature()->InvocationArity();
+            return Read(types_.GlobalTypes()->GlobalFunctionBuiltinType(arity));
         }
         ES2PANDA_ASSERT(type->IsObjectType());
         RuntimeType value {Kind::NOMINAL};
@@ -840,9 +847,8 @@ Type *EffectiveTypeQuery::ReadValue(RuntimeTypeQuery &runtime, Type const *sourc
         return CreateUnionType(checker_, {value, checker_->GlobalUndefinedType()});
     }
     if (use == ValueUse::RUNTIME_CHECK && source->IsArrowType()) {
-        // A FunctionN test checks a named invocation method. It cannot establish
-        // the adapters required by structural arrow subtyping. Function is the
-        // common source supertype of the tested interface and the arrow.
+        // A runtime invocation interface distinguishes argument counts, but
+        // does not establish parameter types, optionality or rest conventions.
         return CreateUnionType(checker_, {checker_->GlobalBuiltinFunctionType(), checker_->GlobalUndefinedType()});
     }
     auto *value = ReadSlot(slot, SlotUse::ERASED_VALUE);
@@ -1045,6 +1051,39 @@ InstanceofCheck GetInstanceofCheck(Checker const *checker, Type const *target)
     return {target, carrier, acceptsNull, acceptsUndefined};
 }
 
+static void CollectFunctionArities(ReferenceCastCheck &check, Type const *type, std::vector<Type const *> &seen)
+{
+    if (type == nullptr || type->IsUndefinedType() || type->IsNeverType()) {
+        return;
+    }
+    auto *bound = ErasureBound(type);
+    if (bound != type || type->IsUnionType()) {
+        if (std::find(seen.begin(), seen.end(), type) != seen.end()) {
+            return;
+        }
+        seen.push_back(type);
+        if (bound != type) {
+            CollectFunctionArities(check, bound, seen);
+        } else {
+            for (auto *part : type->AsUnionType()->ConstituentTypes()) {
+                CollectFunctionArities(check, part, seen);
+            }
+        }
+        return;
+    }
+    if (type->IsArrowType()) {
+        auto arity = type->AsArrowType()->ArrowSignature()->InvocationArity();
+        if (arity >= GlobalTypesHolder::FUNCTION_N_ARITY) {
+            check.functionArities.push_back(arity);
+            return;
+        }
+    }
+    // A union member with its own descriptor can accept the value independently.
+    if (!seen.empty()) {
+        check.alternatives.push_back(type);
+    }
+}
+
 ReferenceCastCheck GetReferenceCastCheck(Checker const *checker, Type const *source, Type const *target)
 {
     using CastKind = ReferenceCastCheck::Kind;
@@ -1059,7 +1098,10 @@ ReferenceCastCheck GetReferenceCastCheck(Checker const *checker, Type const *sou
         return {target, target, CastKind::THROW_ON_SUCCESS, true};
     }
     bool rejectsUndefined = !relation->IsDisjointFromUndefined(source) && relation->IsDisjointFromUndefined(target);
-    return {target, target, CastKind::CHECK_CAST, rejectsUndefined};
+    ReferenceCastCheck check {target, target, CastKind::CHECK_CAST, rejectsUndefined};
+    std::vector<Type const *> seen;
+    CollectFunctionArities(check, target, seen);
+    return check;
 }
 
 Type *EffectiveTypeQuery::GetInstanceofUpperBound(Type *type)

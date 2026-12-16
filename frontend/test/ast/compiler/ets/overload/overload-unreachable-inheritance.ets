@@ -28,4 +28,4 @@ function choose3(a: C, b: C)  {}
 
 /* @@? 21:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: B) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: A) => undefined' prevails. */
 /* @@? 24:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: C) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: A) => undefined' prevails. */
-/* @@? 27:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: C, b: C) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: A, b: B|undefined) => undefined' prevails. */
+/* @@? 27:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: C, b: C) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: A, b?: B|undefined) => undefined' prevails. */

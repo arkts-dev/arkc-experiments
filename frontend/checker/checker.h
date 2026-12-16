@@ -152,7 +152,6 @@ public:
 
     friend class ObjectType;
     friend class RuntimeTypeQuery;
-    friend ObjectType *ArrowToFunctionalInterface(Checker *, ArrowType const *);
     friend Type *CreateUnionType(Checker *, Span<Type *const>);
     friend Type *CreateIntersectionType(Checker *, Span<Type *const>);
     friend Type *CreateDifferenceType(Checker *, Type *, Type *);
@@ -251,10 +250,6 @@ public:
     ObjectType *GlobalBuiltinIteratorType() const;
     ObjectType *GlobalBuiltinIteratorResultType() const;
     ObjectType *GlobalBuiltinBoxType(Type *contents);
-
-    ObjectType *GlobalBuiltinFunctionType(size_t nargs, bool hasRest) const;
-    ObjectType *GlobalBuiltinLambdaType(size_t nargs, bool hasRest) const;
-    size_t GlobalBuiltinFunctionTypeVariadicThreshold() const;
 
     Type *GlobalTypeError() const;
     [[nodiscard]] Type *InvalidateType(ir::Typed<ir::AstNode> *node);
@@ -388,7 +383,6 @@ public:
                                        ir::AstNode *body);
 
     // Helpers
-    std::string FunctionalInterfaceInvokeName(size_t arity, bool hasRest);
     static std::string GetAsyncImplName(const util::StringView &name);
     static std::string GetAsyncImplName(ir::MethodDefinition *asyncMethod);
     Type *GetReferencedTypeFromBase(Type *baseType, ir::Expression *name);

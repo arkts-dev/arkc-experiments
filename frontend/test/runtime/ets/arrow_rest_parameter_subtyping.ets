@@ -21,7 +21,7 @@ function pickRestPair(...values: [Base, Base]): Base {
     return result;
 }
 function split(value: (...values: [Base, Base]) => Base): (first: Base, ...values: [Base]) => Base {
-    return value;
+    return (first, ...tail: [Base]) => value(first, tail[0]);
 }
 function narrow(value: (...values: [Base, Base]) => Base): (...values: [Derived, Derived]) => Base {
     return value;
@@ -38,5 +38,5 @@ function main(): void {
     let args: [Derived, Derived] = [left, right];
     arktest.assertTrue(narrow(callback)(...args) === left);
     arktest.assertTrue(args[0] === left);
-    arktest.assertTrue(applyPair(positional, [left, right]) === right);
+    arktest.assertTrue(applyPair((...pair: [Base, Base]) => positional(pair[0], pair[1]), [left, right]) === right);
 }

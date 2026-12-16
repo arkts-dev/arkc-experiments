@@ -29,7 +29,7 @@
 import { memo } from "arkui.incremental.runtime.annotations"
 import { MutableState, RepeatByArray, rememberMutableState, toCallsiteID } from "arkui.incremental.runtime"
 import { Process } from "arktsx.io"
-import { FontStyle } from "arktsx.graphics"
+import { FontStyle, PointerEvent } from "arktsx.graphics"
 import {
     Alignment,
     AnimatedVisibility,
@@ -143,7 +143,7 @@ function profileCode(id: AestheticProfileId): string {
 
 /** A selectable chip — the app's segmented-selector idiom. */
 @memo
-function OptionChip(label: string, selected: boolean, onClick: () => void): void {
+function OptionChip(label: string, selected: boolean, onClick: (event: PointerEvent) => void): void {
     Row({
         heightPolicy: SizePolicy.Wrapped,
         contentAlignment: Alignment.Center,

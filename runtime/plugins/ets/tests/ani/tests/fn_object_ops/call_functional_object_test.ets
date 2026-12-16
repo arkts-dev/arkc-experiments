@@ -17,7 +17,7 @@ file_name: ani_test_fn_object_ops_call_functional_object
 ---*/
 
 class NotFnObj {
-    invoke0(): String {
+    invoke(): String {
         return "test";
     }
 }

@@ -500,14 +500,14 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
         this.readResolve = undefined
         this.mutex.unlock()
         if (resolve !== undefined) {
-            (resolve as (v: void) => void)(undefined as void)
+            resolve()
         }
     }
 
     onSocketWritable(): void {}
 
     onSocketError(): void {
-        let resolve: ((v: void) => void) | undefined = undefined
+        let resolve: (() => void) | undefined = undefined
         this.mutex.lock()
         try {
             if (this.closed) return
@@ -523,7 +523,7 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
             this.mutex.unlock()
         }
         if (resolve !== undefined) {
-            (resolve as (v: void) => void)(undefined as void)
+            resolve()
         }
     }
 

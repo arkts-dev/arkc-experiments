@@ -24,4 +24,4 @@ function foo(a : int, b:int, c:int = 10) : string
 }
 
 /* @@? 21:1 Error Semantic error ESE0130: Function foo is already declared. */
-/* @@? 21:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Int, b: Int, _: Int|undefined) => String' will never be selected for a call, as the preceding entity with the signature '(a: Int, b: Int, c: Int|undefined) => String' prevails. */
+/* @@? 21:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Int, b: Int, _?: Int|undefined) => String' will never be selected for a call, as the preceding entity with the signature '(a: Int, b: Int, c?: Int|undefined) => String' prevails. */

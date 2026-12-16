@@ -20,5 +20,5 @@ function forgetRest(value: (...items: Any[]) => void): () => void {
     return value;
 }
 
-/* @@? 17:12 Error Semantic error ESE0091: Type '((p1: Any|undefined) => undefined)' is not compatible with the enclosing method's return type '(() => undefined)' */
+/* @@? 17:12 Error Semantic error ESE0091: Type '((p1?: Any|undefined) => undefined)' is not compatible with the enclosing method's return type '(() => undefined)' */
 /* @@? 20:12 Error Semantic error ESE0091: Type '((...p1: Array<Any>) => undefined)' is not compatible with the enclosing method's return type '(() => undefined)' */

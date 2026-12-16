@@ -767,6 +767,10 @@ export class RegExp extends Object {
         })
     }
 
+    public replace(str: String, replacer: (substr: String) => String): String {
+        return this.replace(str, (substr: String, args: Object[]) => replacer(substr))
+    }
+
     private postProcessReplaceResults(
         str: String,
         results: RegExpExecArray[],

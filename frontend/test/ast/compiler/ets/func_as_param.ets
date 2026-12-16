@@ -20,6 +20,6 @@ function getFuncWithArgsZero(func: (() => void) | (() => Promise<void>)) {
     });
 }
 
-/* @@? 17:12 Error Semantic error ESE0127: No matching construct signature for std.core.Promise(((p1: ((p1: PromiseLike<undefined>) => undefined), p2: ((p1: Error) => undefined)) => Promise<undefined>)) */
-/* @@? 17:36 Error Semantic error ESE0046: Type '((p1: ((p1: PromiseLike<undefined>) => undefined), p2: ((p1: Error) => undefined)) => Promise<undefined>)' is not compatible with type '((p1: ((p1: PromiseLike<undefined>|undefined) => undefined), p2: ((p1: Error) => undefined)) => undefined)' at index 1 */
+/* @@? 17:12 Error Semantic error ESE0127: No matching construct signature for std.core.Promise(((p1: ((p1: PromiseLike<undefined>) => undefined)) => Promise<undefined>)) */
+/* @@? 17:36 Error Semantic error ESE0046: Type '((p1: ((p1: PromiseLike<undefined>) => undefined)) => Promise<undefined>)' is not compatible with type '((p1: ((p1: PromiseLike<undefined>|undefined) => undefined)) => undefined)' at index 1 */
 /* @@? 18:16 Warning Warning W369037: Unchecked cast from '((() => undefined))|((() => Promise<undefined>))' to '(() => Promise<undefined>)'. */

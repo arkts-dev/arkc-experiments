@@ -261,7 +261,7 @@ function main(): void {
 /* @@? 123:6 Error Syntax error ESY0227: Unexpected token 'abc'. */
 /* @@? 123:6 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */
 /* @@? 123:6 Error Semantic error ESE0143: Unresolved reference abc */
-/* @@? 125:16 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => Promise<undefined>' will never be selected for a call, as the preceding entity with the signature '(param: Object|undefined) => undefined' prevails. */
+/* @@? 125:16 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => Promise<undefined>' will never be selected for a call, as the preceding entity with the signature '(param?: Object|undefined) => undefined' prevails. */
 /* @@? 132:14 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 137:16 Error Syntax error ESY0101: Catch clause variable cannot have an initializer. */
 /* @@? 137:16 Error Syntax error ESY0230: Expected ')', got '='. */

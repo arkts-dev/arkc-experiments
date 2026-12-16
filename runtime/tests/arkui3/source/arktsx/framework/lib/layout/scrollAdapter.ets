@@ -225,7 +225,7 @@ export class ScrollAdapterBase implements ScrollAdapter {
     onLayout?: () => void
 
     /** A callback to compute delta offset when dragging out of the range. */
-    onOverDrag?: (delta: float, dragAnimationState?: DragAnimationState) => float
+    onOverDrag?: (delta: float, dragAnimationState: DragAnimationState) => float
 
     /** Event called after user tries to scroll behind bounds. */
     onScrollBehindBounds?: () => void

@@ -66,6 +66,17 @@ namespace TestNamespace{
         let res:int = 4;
         return res;
     }
+    function zero(a: () => void): int { return 0; }
+    function optional(a: (x?: int) => void): int { return 1; }
+    function tupleRest(a: (x: int, ...xs: [int, int]) => void): int { return 3; }
+    function fifteen(a: (a0: int, a1: int, a2: int, a3: int, a4: int, a5: int, a6: int, a7: int,
+                         a8: int, a9: int, a10: int, a11: int, a12: int, a13: int, ...xs: int[]) => void): int {
+        return 15;
+    }
+    function sixteen(a: (a0: int, a1: int, a2: int, a3: int, a4: int, a5: int, a6: int, a7: int,
+                         a8: int, a9: int, a10: int, a11: int, a12: int, a13: int, a14: int, ...xs: int[]) => void): int {
+        return 16;
+    }
     function funcUndefined(a:undefined){
         let res:int = 5;
         return res;

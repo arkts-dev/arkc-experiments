@@ -32,7 +32,7 @@ import {
     SizePolicy,
     Text,
 } from "arktsx.ui"
-import { FontStyle } from "arktsx.graphics"
+import { FontStyle, PointerEvent } from "arktsx.graphics"
 import {
     remember,
     rememberDisposable,
@@ -196,8 +196,8 @@ export function TabDevice(): void {
 function LocationSection(
     status: MutableState<string>,
     fix: MutableState<string>,
-    onGetLocation: () => void,
-    onStopUpdates: () => void,
+    onGetLocation: (event: PointerEvent) => void,
+    onStopUpdates: (event: PointerEvent) => void,
 ): void {
     Column({ contentGap: 4, color: Color.Transparent }) {
         Text("location", { fontStyle: FontStyle.BOLD })
@@ -216,8 +216,8 @@ function LocationSection(
 function NfcSection(
     status: MutableState<string>,
     tag: MutableState<string>,
-    onReadTag: () => void,
-    onStopReader: () => void,
+    onReadTag: (event: PointerEvent) => void,
+    onStopReader: (event: PointerEvent) => void,
 ): void {
     Column({ contentGap: 4, color: Color.Transparent }) {
         Text("nfc", { fontStyle: FontStyle.BOLD })
@@ -235,8 +235,8 @@ function SensorSection(
     infos: SensorInfo[],
     status: MutableState<string>,
     sample: MutableState<string>,
-    onWatchGyro: () => void,
-    onStopGyro: () => void,
+    onWatchGyro: (event: PointerEvent) => void,
+    onStopGyro: (event: PointerEvent) => void,
 ): void {
     Column({ contentGap: 4, color: Color.Transparent }) {
         Text("sensors", { fontStyle: FontStyle.BOLD })

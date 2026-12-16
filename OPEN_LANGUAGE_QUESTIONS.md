@@ -14,10 +14,13 @@ even when empty. An optional parameter still counts as a parameter.
 Parameter types remain contravariant and results covariant. Method
 overriding has separate rules.
 
-**Implementation.** Partial. The checker still accepts a function that
-ignores extra arguments and can match fixed parameters against a tuple
-rest. It already rejects a rest parameter on the source arrow when the
-target has none.
+**Implementation.** Implemented. Numbered invocation interfaces in
+`arkruntime` are independent. Optional positions take `undefined` when
+omitted. A tuple rest contributes one position per element and an open
+rest contributes one array. From 16 positions onward, `FunctionN` records
+the invocation arity. Erasure can still hide differences between source
+signatures with the same invocation arity. Dynamic calls through
+`Function.unsafeCall` retain their separate argument rules.
 
 ## 2. Switch case admission
 
@@ -545,8 +548,10 @@ handler receives an `Error` and an `Object`.
 reject this call during compilation. It must also account for callers
 that receive the event name as a `string` (Q72).
 
-**Implementation.** The public `on` declaration accepts either callback for either
-event. It casts the callback to the selected handler during registration.
+**Implementation.** Both `on` and `off` accept either callback. Registration
+for an uncaught error casts the listener to the unary type. Promise rejection
+keeps the original listener for removal and calls it dynamically so that a
+unary listener receives just the reason.
 
 ## 28. What happens when no case of an exhaustive switch matches at runtime?
 

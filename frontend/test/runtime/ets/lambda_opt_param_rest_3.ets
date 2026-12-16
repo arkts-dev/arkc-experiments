@@ -14,26 +14,26 @@
  */
 
 
-function foo(f: (a1: string, ...args: string[]) => string) {
-    let a0 =  f("a0")
+function foo(f: (a0: string, a1?: string, a2?: string, a3?: string, a4?: string, a5?: string, a6?: string, a7?: string, a8?: string, a9?: string, a10?: string, a11?: string, a12?: string, a13?: string, a14?: string, a15?: string, a16?: string, a17?: string, a18?: string) => string) {
+    let a0 = f("a0")
     arktest.assertEQ(a0,  "a0-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined")
-    let a1 =  f("a0", "a1")
+    let a1 = f("a0", "a1")
     arktest.assertEQ(a1,  "a0-a1-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined")
-    let a2 =  f("a0", "a1", "a2")
+    let a2 = f("a0", "a1", "a2")
     arktest.assertEQ(a2,  "a0-a1-a2-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined")
-    let a3 =  f("a0", "a1", "a2", "a3")
+    let a3 = f("a0", "a1", "a2", "a3")
     arktest.assertEQ(a3,  "a0-a1-a2-a3-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined")
-    let a4 =  f("a0", "a1", "a2", "a3", "a4")
+    let a4 = f("a0", "a1", "a2", "a3", "a4")
     arktest.assertEQ(a4,  "a0-a1-a2-a3-a4-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined")
-    let a5 =  f("a0", "a1", "a2", "a3", "a4", "a5")
+    let a5 = f("a0", "a1", "a2", "a3", "a4", "a5")
     arktest.assertEQ(a5,  "a0-a1-a2-a3-a4-a5-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined")
-    let a6 =  f("a0", "a1", "a2", "a3", "a4", "a5", "a6")
+    let a6 = f("a0", "a1", "a2", "a3", "a4", "a5", "a6")
     arktest.assertEQ(a6,  "a0-a1-a2-a3-a4-a5-a6-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined")
-    let a7 =  f("a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7")
+    let a7 = f("a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7")
     arktest.assertEQ(a7,  "a0-a1-a2-a3-a4-a5-a6-a7-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined")
-    let a8 =  f("a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8")
+    let a8 = f("a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8")
     arktest.assertEQ(a8,  "a0-a1-a2-a3-a4-a5-a6-a7-a8-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined")
-    let a9 =  f("a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9")
+    let a9 = f("a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9")
     arktest.assertEQ(a9,  "a0-a1-a2-a3-a4-a5-a6-a7-a8-a9-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined")
     let a10 = f("a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10")
     arktest.assertEQ(a10, "a0-a1-a2-a3-a4-a5-a6-a7-a8-a9-a10-undefined-undefined-undefined-undefined-undefined-undefined-undefined-undefined")
@@ -53,14 +53,14 @@ function foo(f: (a1: string, ...args: string[]) => string) {
     arktest.assertEQ(a17, "a0-a1-a2-a3-a4-a5-a6-a7-a8-a9-a10-a11-a12-a13-a14-a15-a16-a17-undefined")
     let a18 = f("a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "a11", "a12", "a13", "a14", "a15", "a16", "a17", "a18")
     arktest.assertEQ(a18, "a0-a1-a2-a3-a4-a5-a6-a7-a8-a9-a10-a11-a12-a13-a14-a15-a16-a17-a18")
-    let a19 = f("a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "a11", "a12", "a13", "a14", "a15", "a16", "a17", "a18", "a19")
+    let a19 = (f as Function).unsafeCall("a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "a11", "a12", "a13", "a14", "a15", "a16", "a17", "a18", "a19")
     arktest.assertEQ(a19, "a0-a1-a2-a3-a4-a5-a6-a7-a8-a9-a10-a11-a12-a13-a14-a15-a16-a17-a18")
-    let a20 = f("a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "a11", "a12", "a13", "a14", "a15", "a16", "a17", "a18", "a19", "a20")
+    let a20 = (f as Function).unsafeCall("a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "a11", "a12", "a13", "a14", "a15", "a16", "a17", "a18", "a19", "a20")
     arktest.assertEQ(a20, "a0-a1-a2-a3-a4-a5-a6-a7-a8-a9-a10-a11-a12-a13-a14-a15-a16-a17-a18")
 }
 
 function main() {
-    let f1 = ((a0: string,
+    let f1 = (a0: string,
                 a1?: string,
                 a2?: string,
                 a3?: string,
@@ -98,6 +98,6 @@ function main() {
                 a16 + "-" +
                 a17 + "-" +
                 a18;
-    }) as Function
-    foo(f1 as (a1: string, ...args: string[]) => string)
+    }
+    foo(f1)
 }

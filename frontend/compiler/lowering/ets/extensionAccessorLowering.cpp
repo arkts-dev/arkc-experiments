@@ -122,28 +122,32 @@ static void LowerTrailingArgument(public_lib::Context *context, ir::CallExpressi
     args.push_back(trailing);
 }
 
-static void MaterializeArrowReceiver(public_lib::Context *context, ir::ScriptFunction *function)
+void MaterializeArrowParameters(public_lib::Context *context, ir::ScriptFunction *function)
 {
     auto *signature = function->Signature();
-    if (signature == nullptr || !signature->IsExtensionFunction() || !function->Params().empty()) {
+    if (signature == nullptr || function->Params().size() >= signature->ArgCount()) {
         return;
     }
     auto *allocator = context->Allocator();
-    auto *type = signature->Params().front()->TsType();
-    auto *annotation = context->AllocNode<ir::OpaqueTypeNode>(type, allocator);
-    auto *id = util::NodeAllocator::ForceSetParent<ir::Identifier>(
-        allocator, varbinder::Binder::MANDATORY_PARAM_THIS, annotation, allocator);
-    auto *param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, id, false, allocator);
-    param->SetParent(function);
-    param->SetRange(function->Range());
     auto *binder = context->GetChecker()->Binder();
     auto scope = varbinder::LexicalScope<varbinder::FunctionParamScope>::Enter(binder, function->Scope()->ParamScope());
-    auto *variable = binder->AddParamDecl(param);
-    variable->SetTsType(type);
-    param->SetVariable(variable);
-    id->SetTsType(type);
-    param->SetTsType(type);
-    function->EmplaceParams(param);
+    for (size_t i = function->Params().size(); i < signature->ArgCount(); ++i) {
+        auto *type = signature->Params()[i]->TsType();
+        auto name = i == 0 && signature->IsExtensionFunction() ? varbinder::Binder::MANDATORY_PARAM_THIS
+                                                               : GenName(context).View();
+        auto *annotation = context->AllocNode<ir::OpaqueTypeNode>(type, allocator);
+        auto *id = util::NodeAllocator::ForceSetParent<ir::Identifier>(allocator, name, annotation, allocator);
+        auto *param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(
+            allocator, id, i >= signature->MinArgCount(), allocator);
+        param->SetParent(function);
+        param->SetRange(function->Range());
+        auto *variable = binder->AddParamDecl(param);
+        variable->SetTsType(type);
+        param->SetVariable(variable);
+        id->SetTsType(type);
+        param->SetTsType(type);
+        function->EmplaceParams(param);
+    }
 }
 
 static ir::AstNode *LowerExtensionReceiverReference(public_lib::Context *context, ir::ThisExpression *node)
@@ -169,7 +173,7 @@ bool CallTargetPhase::PerformForProgram(parser::Program *program)
             LowerClassCall(context, node->AsCallExpression());
             LowerTrailingArgument(context, node->AsCallExpression());
         } else if (node->IsArrowFunctionExpression()) {
-            MaterializeArrowReceiver(context, node->AsArrowFunctionExpression()->Function());
+            MaterializeArrowParameters(context, node->AsArrowFunctionExpression()->Function());
         } else if (node->IsThisExpression()) {
             return LowerExtensionReceiverReference(context, node->AsThisExpression());
         }

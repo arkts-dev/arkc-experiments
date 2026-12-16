@@ -79,28 +79,6 @@ static inline void AssertAccumulatorValueMaterialized(CodeGen const *etsg)
     ES2PANDA_ASSERT(!accType->IsVoidType());
 }
 
-static const ir::AstNode *MakeInvalidDebugNode(CodeGen *etsg)
-{
-    auto *debugNode = etsg->Context()->allocator->New<ir::Identifier>(etsg->Context()->allocator);
-    debugNode->SetRange(lexer::SourceRange {});
-    return debugNode;
-}
-
-static bool IsLambdaInvokeCall(const ir::AstNode *node)
-{
-    if (!node->IsCallExpression()) {
-        return false;
-    }
-
-    const auto *callee = node->AsCallExpression()->Callee();
-    if (!callee->IsMemberExpression()) {
-        return false;
-    }
-
-    const auto *object = callee->AsMemberExpression()->Object();
-    return object->TsType() != nullptr && object->TsType()->IsArrowType();
-}
-
 CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Context *context,
                  std::tuple<varbinder::FunctionScope *, ProgramElement *, AstCompiler *> toCompile) noexcept
     : astCompiler_(std::get<AstCompiler *>(toCompile)),
@@ -735,6 +713,37 @@ void CodeGen::IsInstance(const ir::AstNode *const node, const VReg srcReg, const
     SetLabel(node, end);
 }
 
+void CodeGen::CheckFunctionArity(const ir::AstNode *node, const checker::ReferenceCastCheck &check)
+{
+    RegScope scope(this);
+    auto value = MoveAccToReg(node);
+    auto *success = AllocLabel();
+    if (!check.rejectsUndefined) {
+        BranchIfUndefined(node, success);
+    }
+    for (auto *alternative : check.alternatives) {
+        LoadAccumulator(node, value);
+        EmitIsInstance(node, ToAssemblerType(alternative));
+        BranchIfTrue(node, success);
+    }
+    auto function = value;
+    if (!check.alternatives.empty()) {
+        LoadAccumulator(node, value);
+        EmitCheckCast(node, Signatures::BUILTIN_FUNCTIONN, true);
+        function = MoveAccToReg(node);
+    }
+    CallExact(node, Signatures::BUILTIN_RUNTIME_FUNCTION_ARITY, function);
+    SetAccumulatorType(Checker()->GlobalIntType());
+    auto actual = MoveAccToReg(node);
+    for (auto expected : check.functionArities) {
+        LoadAccumulatorInt(node, static_cast<int32_t>(expected));
+        JumpCompareRegister<Jeq>(node, actual, success);
+    }
+    CallExact(node, Signatures::BUILTIN_RUNTIME_THROW_FUNCTION_ARITY_ERROR);
+    SetLabel(node, success);
+    LoadAccumulator(node, value);
+}
+
 void CodeGen::CheckedReferenceNarrowing(const ir::AstNode *node, const checker::Type *target)
 {
     auto const *source = GetAccumulatorType();
@@ -745,6 +754,9 @@ void CodeGen::CheckedReferenceNarrowing(const ir::AstNode *node, const checker::
     using Kind = checker::ReferenceCastCheck::Kind;
     if (check.kind != Kind::NO_CHECK) {
         EmitCheckCast(node, ToAssemblerType(check.carrier), check.rejectsUndefined);
+        if (!check.functionArities.empty()) {
+            CheckFunctionArity(node, check);
+        }
         if (check.kind == Kind::THROW_ON_SUCCESS) {
             // NOTE(kurnevichstanislav): #34489 Workaround for verifier and BCO.
             EmitNeverError(node);
@@ -757,15 +769,11 @@ void CodeGen::GuardUncheckedType(const ir::AstNode *node, const checker::Type *u
 {
     if (unchecked != nullptr) {
         SetAccumulatorType(unchecked);
-        // Hide compiler-generated guards for erased lambda/Any calls from source-level stepping.
-        const auto *debugNode = IsLambdaInvokeCall(node) && unchecked->IsAnyType() ? MakeInvalidDebugNode(this) : node;
-        // this check guards possible type violations, **do not relax it**
-        CheckedReferenceNarrowing(debugNode, Checker()->MaybeBoxType(target));
-        // Because on previous step accumulator type may be set in CheckerReferenceNarrowing to boxed counterpart of
-        // target We need to apply unbox conversion if needed to avoid RTE
+        // A generic read checks its boxed carrier before any primitive conversion.
+        CheckedReferenceNarrowing(node, Checker()->MaybeBoxType(target));
         ES2PANDA_ASSERT(GetAccumulatorType() != nullptr);
         if (target->IsPrimitiveType() && GetAccumulatorType()->IsUnboxableObject()) {
-            ApplyConversion(debugNode, target);
+            ApplyConversion(node, target);
         }
     }
     SetAccumulatorType(target);

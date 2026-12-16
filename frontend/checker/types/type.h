@@ -152,8 +152,6 @@ public:
         return variable_;
     }
 
-    bool IsLambdaObject(Checker *checker) const;
-
     virtual void Iterate([[maybe_unused]] const TypeTraverser &func) const {};
 
     void IterateRecursively(TypeTraverser const &func) const

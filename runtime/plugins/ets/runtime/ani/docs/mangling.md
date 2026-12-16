@@ -85,18 +85,8 @@ env->FindClass("A{C{app.ns.Klass}}", &arrCls);
 
 ### Function Types
 
-* _Function types_ are represented with their runtime types - see [Function.ets](../../../stdlib/std/core/Function.ets)
-* Count number of _required parameters_ of lambda, which is later denoted as `RequiredParamsCount`
-
-```
-FunctionalTypeEncoding ::=
-    'C' '{' 'std.core.Function' RequiredParamsCount '}'
-    ;
-
-FunctionalTypeWithRestParamsEncoding ::=
-    'C' '{' 'std.core.FunctionR' RequiredParamsCount '}'
-    ;
-```
+* [Function interfaces](../../../stdlib/arkruntime/Function.ets) count invocation arguments, including optional parameters. Count a tuple rest by its length and an array rest as one argument.
+* Use `C{arkruntime.Function0}` through `C{arkruntime.Function15}` for those arities and `C{arkruntime.FunctionN}` for 16 or more.
 
 ### Union Types
 
@@ -116,8 +106,6 @@ UnionConstituentTypeEncoding ::=
     | EnumEncoding
     | PartialEncoding
     | FixedArrayEncoding
-    | FunctionalTypeEncoding
-    | FunctionalTypeWithRestParamsEncoding
     ;
 ```
 
@@ -131,8 +119,6 @@ TypeEncoding ::=
     | EnumEncoding
     | PartialEncoding
     | FixedArrayEncoding
-    | FunctionalTypeEncoding
-    | FunctionalTypeWithRestParamsEncoding
     | UnionEncoding
     ;
 
@@ -160,7 +146,7 @@ function foo(a0: Integral, a1: double, arg2: float, arg3: SomeEnum): void
 function foo(a0: Required<Iface>, a1: null, a2: undefined, a3: (...args: FixedArray<double>) => double): Double
 
 // ANI mangled type
-"C{app.ns.Iface}C{std.core.Null}UC{std.core.FunctionR0}:C{std.core.Double}"
+"C{app.ns.Iface}C{std.core.Null}UC{arkruntime.Function1}:C{std.core.Double}"
 ```
 
 ### Union types representations in ANI

@@ -30,7 +30,6 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -99,50 +98,52 @@ Type *ComposeReturnType(Checker *checker, ir::TypeNode *typeAnnotation, bool isA
     return isAsync ? checker->CreatePromiseOf(checker->GlobalUndefinedType()) : checker->GlobalUndefinedType();
 }
 
-static varbinder::LocalVariable *SetupSignatureParameter(ir::ParameterExpression *param, Type *type)
+static Type *ResolveParameterType(Checker *checker, ir::ParameterExpression *param)
 {
-    auto *const variable = param->Ident()->Variable();  // #23134
+    if (param->TypeAnnotation() != nullptr) {
+        auto *type = TypeResolver(checker).Resolve(param->TypeAnnotation());
+        return param->IsOptional() ? CreateUnionType(checker, {type, checker->GlobalUndefinedType()}) : type;
+    }
+    if (auto *type = param->Ident()->TsType(); type != nullptr) {
+        return type;
+    }
+    if (!param->Ident()->IsErrorPlaceHolder()) {
+        checker->LogError(diagnostic::INFER_FAILURE_FUNC_PARAM, {param->Ident()->Name()}, param->Start());
+    }
+    return checker->GlobalTypeError();
+}
+
+static bool AppendSignatureInfoParam(Checker *checker, SignatureInfo *info, ir::ParameterExpression *param)
+{
+    auto *variable = param->Ident()->Variable();
     if (variable == nullptr) {
-        return nullptr;
+        return false;
+    }
+    auto *type = ResolveParameterType(checker, param);
+    if (param->IsRestParameter()) {
+        auto *container = RestParameterContainer(type);
+        if (container == nullptr || (!container->IsTypeError() && !container->IsAnyArrayOrTupleType())) {
+            checker->LogError(diagnostic::ONLY_ARRAY_OR_TUPLE_FOR_REST, {}, param->Start());
+            type = checker->GlobalTypeError();
+        } else if (container->IsTupleType() && container->AsTupleType()->GetTupleSize() != 0U) {
+            // A nonempty tuple suffix makes every preceding position required.
+            info->minArgCount = static_cast<uint32_t>(info->params.size());
+        }
     }
     param->Ident()->SetTsType(type);
     variable->SetTsType(type);
-    return variable->AsLocalVariable();
-}
-
-// Should be moved to original ComposeSignatureInfo after AST fix
-static bool AppendSignatureInfoParam(Checker *checker, SignatureInfo *sigInfo, ir::ParameterExpression *param)
-{
-    auto variable = SetupSignatureParameter(param, [checker, param]() {
-        if (param->TypeAnnotation() != nullptr) {
-            auto type = checker::TypeResolver(checker).Resolve(param->TypeAnnotation());
-            return param->IsOptional() ? checker::CreateUnionType(checker, {type, checker->GlobalUndefinedType()})
-                                       : type;
-        }
-        if (param->Ident()->TsType() != nullptr) {
-            return param->Ident()->TsType();
-        }
-
-        if (!param->Ident()->IsErrorPlaceHolder()) {
-            checker->LogError(diagnostic::INFER_FAILURE_FUNC_PARAM, {param->Ident()->Name()}, param->Start());
-        }
-
-        return checker->GlobalTypeError();
-    }());
-    if (variable == nullptr) {  // #23134
-        return false;
-    }
+    auto *parameter = checker->Allocator()->New<SignatureParameter>(variable->AsLocalVariable());
     if (param->IsRestParameter()) {
+        info->restVar = parameter;
         return true;
     }
-
-    sigInfo->params.push_back(checker->Allocator()->New<SignatureParameter>(variable));
+    info->params.push_back(parameter);
     if (!param->IsOptional()) {
-        ++sigInfo->minArgCount;
+        ++info->minArgCount;
     }
     ERROR_SANITY_CHECK(checker,
-                       !param->IsOptional() || param->Ident()->TsType()->IsTypeError() ||
-                           checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), param->Ident()->TsType()),
+                       !param->IsOptional() || type->IsTypeError() ||
+                           checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type),
                        return false);
     return true;
 }
@@ -189,57 +190,6 @@ static bool AppendSignatureInfoParams(Checker *checker, SignatureInfo *signature
     return true;
 }
 
-static Type *ResolveRestParameterType(Checker *checker, ir::ParameterExpression *param)
-{
-    Type *paramType = nullptr;
-    if (param->TypeAnnotation() != nullptr) {
-        paramType = checker::TypeResolver(checker).Resolve(param->RestParameter()->TypeAnnotation());
-    } else if (param->Ident()->TsType() != nullptr) {
-        paramType = param->Ident()->TsType();
-    }
-
-    if (paramType == nullptr) {
-        ES2PANDA_ASSERT(checker->IsAnyError());  // #23134
-    } else if (paramType->IsTypeParameter()) {
-        paramType = paramType->AsTypeParameter()->GetConstraintType();
-    }
-
-    return paramType;
-}
-
-static bool FinalizeRestParameter(Checker *checker, SignatureInfo *signatureInfo,
-                                  ArenaVector<ir::Expression *> const &params)
-{
-    auto *const lastParam = params.empty() ? nullptr : params.back()->AsParameterExpression();
-    if (lastParam == nullptr || !lastParam->IsRestParameter()) {
-        return true;
-    }
-
-    Type *restParamType = ResolveRestParameterType(checker, lastParam);
-    if (restParamType == nullptr) {
-        return false;
-    }
-
-    ES2PANDA_ASSERT(restParamType != nullptr);
-    if (!restParamType->IsTypeError() && !restParamType->IsAnyArrayOrTupleType()) {
-        checker->LogError(diagnostic::ONLY_ARRAY_OR_TUPLE_FOR_REST, {}, lastParam->Start());
-        restParamType = checker->GlobalTypeError();
-    }
-
-    signatureInfo->restVar = checker->Allocator()->New<SignatureParameter>(
-        SetupSignatureParameter(lastParam, restParamType));
-    ES2PANDA_ASSERT(signatureInfo->restVar != nullptr);
-
-    if (restParamType->IsTupleType() && restParamType->AsTupleType()->GetTupleSize() != 0U) {
-        // A required tuple suffix follows every prefix position. An empty tuple
-        // adds no required position and must not turn optional parameters into
-        // required ones merely because a rest annotation was present.
-        signatureInfo->minArgCount = static_cast<uint32_t>(signatureInfo->params.size());
-    }
-
-    return true;
-}
-
 SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::TSTypeParameterDeclaration *typeParams,
                                     ArenaVector<ir::Expression *> const &params)
 {
@@ -249,10 +199,6 @@ SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::TSTypeParameterDeclara
     }
 
     if (!AppendSignatureInfoParams(checker, signatureInfo, params)) {
-        return nullptr;
-    }
-
-    if (!FinalizeRestParameter(checker, signatureInfo, params)) {
         return nullptr;
     }
 
@@ -280,23 +226,26 @@ static void ValidateMainSignature(Checker *checker, ir::ScriptFunction *func)
     }
 }
 
-// A contextual lambda has one signature, including parameters unused by its body.
-// Keep these bindings out of the source scope. Overload trials can discard the
-// signature, and only the selected parameters become syntax during lowering.
+// A trailing extension lambda can refer to its implicit receiver via this.
+// Other omitted parameters bind no names. Reuse their immutable signature
+// entries and give them fresh names only when emitting the callee.
 static void CompleteLambdaParameters(Checker *checker, ir::ScriptFunction *func, SignatureInfo *info,
                                      Signature const *context, bool implicitReceiver)
 {
-    auto *allocator = checker->Allocator();
-    for (size_t i = info->params.size(); i < context->ArgCount(); ++i) {
-        auto name = implicitReceiver && i == 0 ? varbinder::Binder::MANDATORY_PARAM_THIS
-                                               : compiler::GenName(checker->Binder()->GetContext()).View();
-        auto *declaration = allocator->New<varbinder::ParameterDecl>(name);
+    if (implicitReceiver) {
+        ES2PANDA_ASSERT(info->params.empty());
+        auto *allocator = checker->Allocator();
+        auto *declaration = allocator->New<varbinder::ParameterDecl>(varbinder::Binder::MANDATORY_PARAM_THIS);
         declaration->BindNode(func);
         auto *variable = allocator->New<varbinder::LocalVariable>(
             declaration, varbinder::VariableFlags::LOCAL | varbinder::VariableFlags::VAR);
         variable->SetScope(func->Scope()->ParamScope());
-        variable->SetTsType(context->Params()[i]->TsType());
+        variable->SetTsType(context->Params().front()->TsType());
         info->params.push_back(allocator->New<SignatureParameter>(variable));
+        ++info->minArgCount;
+    }
+    for (size_t i = info->params.size(); i < context->ArgCount(); ++i) {
+        info->params.push_back(context->Params()[i]);
         if (i < context->MinArgCount()) {
             info->minArgCount = i + 1;
         }

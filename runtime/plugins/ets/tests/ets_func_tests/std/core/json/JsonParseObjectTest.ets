@@ -91,7 +91,7 @@ function testJsonParseObjectAsNull(): void {
 function testJsonObjectAsFunction(): void {
 	arktest.expectError(() => {
 		const obj = JSON.parse<object>(OBJ_JSON, Type.from<() => void>())
-	}, "Incorrect type: 'std.core.Function0' doesn't provide default public constructor")
+	}, "Incorrect type: 'arkruntime.Function0' doesn't provide default public constructor")
 }
 
 function main(): int {

@@ -16,6 +16,7 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/queryCacheScope.h"
+#include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeErasure.h"
 #include "checker/types/ets/arrowType.h"
@@ -910,13 +911,8 @@ bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
         return super->IsTupleType() && sub->IsTupleType() &&
                SameTypeArguments(this, super->AsTupleType()->GetTupleTypesList(), sub->AsTupleType()->GetTupleTypesList());
     }
-    // Arrows describe one source call shape. Nominal FunctionN/FunctionRN
-    // interfaces describe independent named invocation methods; an implementation
-    // of one does not necessarily implement another, even for equal call shapes.
-    // Only arrow-to-arrow subtyping is structural. Lambda lowering supplies its
-    // runtime protocols, and explicit assertions check those protocols at runtime.
-    // Treating an arbitrary nominal invocation interface as an arrow also creates
-    // transitive paths to interfaces the original object does not implement.
+    // Only arrows carry source parameter types and rest conventions.
+    // The invocation interfaces expose an erased calling convention.
     if (sub->IsArrowType()) {
         return super->IsArrowType() ? SignatureIsSubtypeOf(this, sub->AsArrowType()->ArrowSignature(),
                                                            super->AsArrowType()->ArrowSignature())
@@ -925,46 +921,25 @@ bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
     return sub->IsObjectType() && CheckObjectSubtype(sub->AsObjectType(), super);
 }
 
-static Type const *ParameterAt(TypeRelation *relation, Signature const *signature, size_t index)
-{
-    if (index < signature->ArgCount()) {
-        return signature->Params()[index]->TsType();
-    }
-    if (!signature->HasRestParameter()) {
-        return nullptr;
-    }
-    auto const *rest = signature->RestVar()->TsType();
-    if (rest->IsTupleType()) {
-        auto const *tuple = rest->AsTupleType();
-        index -= signature->ArgCount();
-        return index < tuple->GetTupleSize() ? tuple->GetTypeAtIndex(index) : nullptr;
-    }
-    return relation->GetChecker()->GetElementTypeOfArray(rest);
-}
-
 bool SignatureIsSubtypeOf(TypeRelation *relation, Signature const *sub, Signature const *super)
 {
     sub->CheckDomain(relation->GetChecker()->Types());
     super->CheckDomain(relation->GetChecker()->Types());
-    if (super->MinimumParameterCount() < sub->MinimumParameterCount() ||
-        (sub->HasRestParameter() && !super->HasRestParameter())) {
+    if (!sub->HasSameParameterShape(super) || sub->MinimumParameterCount() > super->MinimumParameterCount()) {
         return false;
     }
-    // Compare each fixed position and one position past both finite prefixes.
-    // Beyond that point, either a signature ignores arguments or its array-rest
-    // element repeats forever. A function may ignore extra arguments, but every
-    // argument it consumes must be accepted without an implicit conversion.
-    // Rest containers are packed by call/lambda lowering; mutable tuple subtype
-    // rules do not describe the contravariance of the individual arguments.
-    auto positions = std::max(sub->FixedParameterCount(), super->FixedParameterCount());
-    for (size_t index = 0; index <= positions; ++index) {
-        auto const *source = ParameterAt(relation, sub, index);
-        auto const *target = ParameterAt(relation, super, index);
-        // Subtyping must preserve every position consumed by the source,
-        // including optional positions. Accepting Any at a missing target
-        // position would discard the source call shape. This restriction is
-        // independent of the parameter's type.
-        if (source != nullptr && (target == nullptr || !relation->IsSubtypeOf(target, source))) {
+    if (sub->HasRestParameter() && sub->RestVar()->TsType()->IsTypeParameter() &&
+        !relation->IsSubtypeOf(super->RestVar()->TsType(), sub->RestVar()->TsType())) {
+        return false;
+    }
+    // Rest arguments initialize fresh storage. Compare the input elements,
+    // including the repeating element of an open rest, contravariantly.
+    auto *checker = relation->GetChecker();
+    auto count = sub->InvocationArity();
+    for (size_t i = 0; i < count; ++i) {
+        auto *source = GetCallParameterType(checker, sub, i, false);
+        auto *target = GetCallParameterType(checker, super, i, false);
+        if (!relation->IsSubtypeOf(target, source)) {
             return false;
         }
     }

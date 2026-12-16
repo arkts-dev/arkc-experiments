@@ -22,4 +22,5 @@ function main(): void {
 }
 
 /* @@@ label Error Syntax error ESY0133: Default value is allowed only for optional parameters. */
-/* @@? 21:24 Error Semantic error ESE0046: Type '((p1: String) => Int)' is not compatible with type '((p1: String|undefined) => Int)' at index 2 */
+/* @@? 21:24 Error Semantic error ESE0046: Type '((p1: String) => Int)' is not compatible with type '((p1?: String|undefined) => Int)' at index 2 */
+/* @@? 21:4 Error Semantic error ESE0127: No matching call signature for gf(String, ((p1: String) => Int)) */

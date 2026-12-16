@@ -55,7 +55,7 @@ function main(): void {
     arktest.assertEQ(rest(...tuple), "spread4");
     let fixed: FixedTupleArrow = (text: string, value: int): string => rest(text, value);
     arktest.assertEQ(fixed("fixed", 5), "fixed5");
-    let fromFixed: (...values: [string, int]) => string = fixed;
+    const fromFixed: RestTupleArrow = (...values) => fixed(values[0], values[1]);
     arktest.assertEQ(fromFixed("rest", 6), "rest6");
     const returned = fixedTupleBoundary(fixed);
     arktest.assertEQ(returned("return", 9), "return9");
@@ -63,5 +63,5 @@ function main(): void {
     const holder = new TupleArrowHolder(fixed);
     arktest.assertEQ(holder.callback("field", 10), "field10");
     arktest.assertTrue(holder.callback === fixed);
-    arktest.assertEQ(restTupleBoundary(fixed)("back", 11), "back11");
+    arktest.assertEQ(restTupleBoundary(fromFixed)("back", 11), "back11");
 }

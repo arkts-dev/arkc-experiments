@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeParameter.h"
@@ -246,6 +248,23 @@ Offset<> MetadataSerializationPhase::BuildTypeParameterType(FlatBufferBuilder &b
 
 std::pair<Metadata::Type, Offset<>> MetadataSerializationPhase::BuildType(FlatBufferBuilder &builder, const Type *type)
 {
+    if (type->IsArrowType()) {
+        auto *signature = type->AsArrowType()->ArrowSignature();
+        auto params = BuildValueParams(builder, signature);
+        auto [kind, result] = BuildType(builder, signature->ReturnType());
+        return {Metadata::Type_Function,
+                Metadata::CreateFunctionType(builder, params, kind, result, signature->IsExtensionFunction()).Union()};
+    }
+    if (type->IsArrayType()) {
+        auto *array = type->AsArrayType();
+        auto [kind, element] = BuildType(builder, array->ElementType());
+        auto name = builder.CreateSharedString(array->IsValueArray() ? "ValueArray" : "FixedArray");
+        auto kinds = builder.CreateVector(std::vector<uint8_t> {kind});
+        auto arguments = builder.CreateVector(std::vector<Offset<>> {element});
+        return {Metadata::Type_Ref,
+                Metadata::CreateTypeRef(builder, name, kinds, arguments, type->HasTypeFlag(checker::TypeFlag::READONLY))
+                    .Union()};
+    }
     if (type->IsUnionType()) {
         return {Metadata::Type::Type_Union, BuildCompoundType(builder, type)};
     }

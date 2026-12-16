@@ -38,6 +38,7 @@
 
 namespace ark::es2panda::checker {
 class Checker;
+struct ReferenceCastCheck;
 }
 
 namespace ark::es2panda::compiler {
@@ -609,6 +610,8 @@ private:
     {
         Sa().Emit<EtsIsnullvalue>(node);
     }
+
+    void CheckFunctionArity(const ir::AstNode *node, const checker::ReferenceCastCheck &check);
 
     void EmitIsInstance(const ir::AstNode *node, util::StringView target)
     {

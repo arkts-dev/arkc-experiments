@@ -31,6 +31,8 @@
 #include "globalTypesHolder.h"
 #include "util/helpers.h"
 
+#include <algorithm>
+
 namespace ark::es2panda::checker {
 
 void GlobalTypesHolder::AddNumberedTypes(ArenaAllocator *allocator)
@@ -42,15 +44,8 @@ void GlobalTypesHolder::AddNumberedTypes(ArenaAllocator *allocator)
         }
     };
 
-    addTypes("std.core.Function", GlobalTypeId::FUNCTION0_CLASS, GlobalTypeId::FUNCTION16_CLASS);
-    addTypes("std.core.Lambda", GlobalTypeId::LAMBDA0_CLASS, GlobalTypeId::LAMBDA16_CLASS);
-
-    addTypes("std.core.FunctionR", GlobalTypeId::FUNCTIONR0_CLASS, GlobalTypeId::FUNCTIONR16_CLASS);
-    addTypes("std.core.LambdaR", GlobalTypeId::LAMBDAR0_CLASS, GlobalTypeId::LAMBDAR16_CLASS);
-
-    builtinNameMappings_.emplace("std.core.FunctionN", GlobalTypeId::FUNCTIONN_CLASS);
-    builtinNameMappings_.emplace("std.core.LambdaN", GlobalTypeId::LAMBDAN_CLASS);
-
+    addTypes("arkruntime.Function", GlobalTypeId::FUNCTION0_CLASS, GlobalTypeId::FUNCTION15_CLASS);
+    builtinNameMappings_.emplace("arkruntime.FunctionN", GlobalTypeId::FUNCTIONN_CLASS);
     addTypes("arkruntime.Tuple", GlobalTypeId::TUPLE0_CLASS, GlobalTypeId::TUPLE15_CLASS);
 }
 
@@ -361,27 +356,9 @@ Type *GlobalTypesHolder::GlobalDoubleBoxBuiltinType()
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::DOUBLE_BOX_BUILTIN));
 }
 
-size_t GlobalTypesHolder::VariadicFunctionTypeThreshold()
+Type *GlobalTypesHolder::GlobalFunctionBuiltinType(size_t arity) const noexcept
 {
-    return static_cast<size_t>(GlobalTypeId::FUNCTIONN_CLASS) - static_cast<size_t>(GlobalTypeId::FUNCTION0_CLASS);
-}
-
-Type *GlobalTypesHolder::GlobalFunctionBuiltinType(size_t nargs, bool hasRest)
-{
-    if (nargs < VariadicFunctionTypeThreshold()) {
-        auto base = hasRest ? GlobalTypeId::FUNCTIONR0_CLASS : GlobalTypeId::FUNCTION0_CLASS;
-        return globalTypes_.at(static_cast<size_t>(base) + nargs);
-    }
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::FUNCTIONN_CLASS));
-}
-
-Type *GlobalTypesHolder::GlobalLambdaBuiltinType(size_t nargs, bool hasRest)
-{
-    if (nargs < VariadicFunctionTypeThreshold()) {
-        auto base = hasRest ? GlobalTypeId::LAMBDAR0_CLASS : GlobalTypeId::LAMBDA0_CLASS;
-        return globalTypes_.at(static_cast<size_t>(base) + nargs);
-    }
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::LAMBDAN_CLASS));
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::FUNCTION0_CLASS) + std::min(arity, FUNCTION_N_ARITY));
 }
 
 Type *GlobalTypesHolder::GlobalTupleBuiltinType(size_t nargs) const noexcept

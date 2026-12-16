@@ -364,20 +364,21 @@ void TypePrinter::PrintImpl(Signature const *signature, std::stringstream &ss, b
     }
 
     ss << "(";
-    size_t pidx = 1;
+    size_t pidx = 0;
 
     for (auto it = signature->Params().begin(); it != signature->Params().end(); it++) {
         ss << (!signature->HasFunction()
-                   ? "p" + std::to_string(pidx++)
+                   ? "p" + std::to_string(pidx + 1)
                    : (!(*it)->Name().StartsWith(compiler::GENSYM_CORE) ? (*it)->Name().Utf8() : compiler::DUMMY_ID));
 
-        if ((*it)->HasFlag(varbinder::VariableFlags::OPTIONAL)) {
+        if (pidx >= signature->MinArgCount()) {
             ss << "?";
         }
 
         ss << ": ";
 
         PrintImpl((*it)->TsType(), ss);
+        ++pidx;
 
         if (std::next(it) != signature->Params().end()) {
             ss << ", ";
@@ -390,7 +391,7 @@ void TypePrinter::PrintImpl(Signature const *signature, std::stringstream &ss, b
         }
 
         ss << "...";
-        ss << (!signature->HasFunction()                                         ? "p" + std::to_string(pidx++)
+        ss << (!signature->HasFunction()                                         ? "p" + std::to_string(pidx + 1)
                : !signature->RestVar()->Name().StartsWith(compiler::GENSYM_CORE) ? signature->RestVar()->Name().Utf8()
                                                                                  : compiler::DUMMY_ID);
         ss << ": ";

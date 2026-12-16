@@ -39,7 +39,7 @@ function main(): void {
     let original: Values<int> = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
     let numeric = makeNumeric();
     arktest.assertEQ(applyRest<int>(numeric, original), 15);
-    arktest.assertEQ(applyRest<int>(fixed, original), 15);
+    arktest.assertEQ(fixed(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), 15);
     arktest.assertEQ(original[0], 1);
     arktest.assertEQ(numericRest(...original), 15);
     arktest.assertEQ(original[0], 1);

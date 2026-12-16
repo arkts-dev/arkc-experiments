@@ -42,7 +42,6 @@ enum class ModifierFlags : uint32_t {
     OVERRIDE = 1U << 13U,
     CONSTRUCTOR = 1U << 14U,
     SYNCHRONIZED = 1U << 15U,
-    FUNCTIONAL = 1U << 16U,
     IN = 1U << 17U,
     OUT = 1U << 18U,
     INTERNAL = 1U << 19U,

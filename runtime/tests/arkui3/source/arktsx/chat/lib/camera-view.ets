@@ -58,7 +58,7 @@ import { CAMERA_SHADER_WATER_RIPPLE, CAMERA_SHADER_CHROMATIC,
          compileCameraEffect, ShaderEffectOverlay,
          cameraEffectLabel } from 'arktsx.ui'
 import { pointer } from '@koalaui/interop'
-import { Canvas, Paint, PaintMode, RoundedRectangle, FontStyle, Image as SkiaImage, ColorType, ColorAlphaType, ImageInfo, ColorInfo, ColorSpace, Data, EncodedImageFormat, Extension, VideoTexture, DirectContext, Redrawer, Platform } from 'arktsx.graphics'
+import { Canvas, Paint, PaintMode, RoundedRectangle, FontStyle, Image as SkiaImage, ColorType, ColorAlphaType, ImageInfo, ColorInfo, ColorSpace, Data, EncodedImageFormat, Extension, VideoTexture, DirectContext, Redrawer, Platform, PointerEvent } from 'arktsx.graphics'
 import { DirectBuffer, Dispatcher, PipeWaiter, Process } from 'arktsx.io'
 import { Libc } from 'arktsx.libc'
 import { Camera, openCamera, isValidDevicePath, FrameData, getCameraDevices, CameraInfo, CameraPosition } from 'arktsx.camera'
@@ -963,7 +963,7 @@ export class CameraPreviewState {
 const YUAN_SIGN = '¥'
 
 @memo
-function CancelButton(@memo_skip onClick: () => void): void {
+function CancelButton(@memo_skip onClick: (event: PointerEvent) => void): void {
     Container({
         height: 32,
         padding: indents(12, 6),

@@ -256,8 +256,7 @@ static bool PacksRestBeforeArgument(Signature const *signature, ArenaVector<ir::
     if (signature == nullptr) {
         return true;
     }
-    if (argument + implicitArguments != signature->ArgCount() || !signature->HasRestParameter() ||
-        signature->RestVar()->TsType()->IsTupleType()) {
+    if (argument + implicitArguments != signature->ArgCount() || !signature->HasOpenRest()) {
         return false;
     }
     // Packing a single indexed spread first evaluates the array to copy.

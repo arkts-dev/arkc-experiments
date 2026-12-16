@@ -242,12 +242,7 @@ const testTypedArraySort = parametrize<ObjectTypeAndExpectations<number[]>>(
     }
 )
 
-type ApplyFunction<T> =
-    ((element: {{.item.type}}, index: number, array: {{.item.objectType}}) => T)
-    | ((element: {{.item.type}}, index: number) => T)
-    | ((element: {{.item.type}}) => T)
-    | (() => T)
-type FindCallable = ApplyFunction<boolean>
+type FindCallable = (element: {{.item.type}}, index: int, array: {{.item.objectType}}) => boolean
 
 type ExpectationsOptIN = [{{.item.type}} | undefined, number | undefined]
 type FCAndExpectations = [FindCallable, ExpectationsOptIN]
@@ -264,7 +259,7 @@ const testTypedArrayFindAndFindIndex = parametrize<ObjectTypeAndExpectations<FCA
                {{.item.create}}(50)
            ),
            [
-               (element: {{.item.type}}, index: number, array: {{.item.objectType}}) => element > {{.item.create}}(4),
+               (element: {{.item.type}}, index: int, array: {{.item.objectType}}) => element > {{.item.create}}(4),
                [{{.item.create}}(5), 2 as number] as ExpectationsOptIN
            ]
        ] as ObjectTypeAndExpectations<FCAndExpectations>,

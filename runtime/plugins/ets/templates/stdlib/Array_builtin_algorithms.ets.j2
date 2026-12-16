@@ -198,3 +198,40 @@ export function copyTo(src: FixedArray<{{T}}>, dst: FixedArray<{{T}}>, dstStart:
 export native function copyTo(src: FixedArray<{{T}}>, dst: FixedArray<{{T}}>, dstStart: int, srcStart: int, srcEnd: int): void;
 {%- endif %}
 {%- endfor %}
+
+{# Named callbacks keep their arity. Forward to the full implementation for each storage type. #}
+{% for T in ['boolean', 'byte', 'short', 'int', 'long', 'float', 'double', 'char'] %}
+{% for A in ['FixedArray<' + T + '>', 'ValueArray<' + T + '>'] %}
+{% for name, result, retval in [
+    ('every', 'boolean', 'boolean'), ('some', 'boolean', 'boolean'),
+    ('find', 'boolean', T + ' | undefined'), ('findIndex', 'boolean', 'int'),
+    ('findLast', 'boolean', T + ' | undefined'), ('findLastIndex', 'boolean', 'int'),
+    ('map', T, A), ('filter', 'boolean', A), ('forEach', 'void', 'void')
+] %}
+export function {{name}}(self: {{A}}, fn: (value: {{T}}) => {{result}}): {{retval}} {
+    {% if retval != 'void' %}return {% endif %}{{name}}(self, (value, index, array) => fn(value))
+}
+
+export function {{name}}(self: {{A}}, fn: (value: {{T}}, index: int) => {{result}}): {{retval}} {
+    {% if retval != 'void' %}return {% endif %}{{name}}(self, (value, index, array) => fn(value, index))
+}
+{% endfor %}
+{% for name in ['reduce', 'reduceRight'] %}
+export function {{name}}(self: {{A}}, fn: (acc: {{T}}, value: {{T}}) => {{T}}): {{T}} {
+    return {{name}}(self, (acc, value, index, array) => fn(acc, value))
+}
+
+export function {{name}}(self: {{A}}, fn: (acc: {{T}}, value: {{T}}, index: int) => {{T}}): {{T}} {
+    return {{name}}(self, (acc, value, index, array) => fn(acc, value, index))
+}
+
+export function {{name}}<U>(self: {{A}}, fn: (acc: U, value: {{T}}) => U, initial: U): U {
+    return {{name}}<U>(self, (acc, value, index, array) => fn(acc, value), initial)
+}
+
+export function {{name}}<U>(self: {{A}}, fn: (acc: U, value: {{T}}, index: int) => U, initial: U): U {
+    return {{name}}<U>(self, (acc, value, index, array) => fn(acc, value, index), initial)
+}
+{%- endfor %}
+{%- endfor %}
+{%- endfor %}

@@ -26,6 +26,7 @@ class Obj2 {
 }
 
 function foo(o: Obj<string>, o2: Obj2) {
-    gg = o2.method;
+    const zero: () => void = o2.method;
+    zero();
     gg = o.method;
 }

@@ -87,63 +87,7 @@ enum class GlobalTypeId : std::size_t {
     FUNCTION13_CLASS,
     FUNCTION14_CLASS,
     FUNCTION15_CLASS,
-    FUNCTION16_CLASS,
     FUNCTIONN_CLASS,
-
-    LAMBDA0_CLASS,
-    LAMBDA1_CLASS,
-    LAMBDA2_CLASS,
-    LAMBDA3_CLASS,
-    LAMBDA4_CLASS,
-    LAMBDA5_CLASS,
-    LAMBDA6_CLASS,
-    LAMBDA7_CLASS,
-    LAMBDA8_CLASS,
-    LAMBDA9_CLASS,
-    LAMBDA10_CLASS,
-    LAMBDA11_CLASS,
-    LAMBDA12_CLASS,
-    LAMBDA13_CLASS,
-    LAMBDA14_CLASS,
-    LAMBDA15_CLASS,
-    LAMBDA16_CLASS,
-    LAMBDAN_CLASS,
-
-    FUNCTIONR0_CLASS,
-    FUNCTIONR1_CLASS,
-    FUNCTIONR2_CLASS,
-    FUNCTIONR3_CLASS,
-    FUNCTIONR4_CLASS,
-    FUNCTIONR5_CLASS,
-    FUNCTIONR6_CLASS,
-    FUNCTIONR7_CLASS,
-    FUNCTIONR8_CLASS,
-    FUNCTIONR9_CLASS,
-    FUNCTIONR10_CLASS,
-    FUNCTIONR11_CLASS,
-    FUNCTIONR12_CLASS,
-    FUNCTIONR13_CLASS,
-    FUNCTIONR14_CLASS,
-    FUNCTIONR15_CLASS,
-    FUNCTIONR16_CLASS,
-
-    LAMBDAR0_CLASS,
-    LAMBDAR1_CLASS,
-    LAMBDAR2_CLASS,
-    LAMBDAR3_CLASS,
-    LAMBDAR4_CLASS,
-    LAMBDAR5_CLASS,
-    LAMBDAR6_CLASS,
-    LAMBDAR7_CLASS,
-    LAMBDAR8_CLASS,
-    LAMBDAR9_CLASS,
-    LAMBDAR10_CLASS,
-    LAMBDAR11_CLASS,
-    LAMBDAR12_CLASS,
-    LAMBDAR13_CLASS,
-    LAMBDAR14_CLASS,
-    LAMBDAR15_CLASS,
-    LAMBDAR16_CLASS,
 
     TUPLE0_CLASS,
     TUPLE1_CLASS,
@@ -220,10 +164,9 @@ public:
     Type *GlobalFloatBoxBuiltinType();
     Type *GlobalDoubleBoxBuiltinType();
 
-    // Functional types
-    size_t VariadicFunctionTypeThreshold();
-    Type *GlobalFunctionBuiltinType(size_t nargs, bool hasRest);
-    Type *GlobalLambdaBuiltinType(size_t nargs, bool hasRest);
+    [[nodiscard]] Type *GlobalFunctionBuiltinType(size_t arity) const noexcept;
+    static constexpr size_t FUNCTION_N_ARITY =
+        static_cast<size_t>(GlobalTypeId::FUNCTIONN_CLASS) - static_cast<size_t>(GlobalTypeId::FUNCTION0_CLASS);
 
     // Tuple types
     [[nodiscard]] Type *GlobalTupleBuiltinType(size_t nargs) const noexcept;

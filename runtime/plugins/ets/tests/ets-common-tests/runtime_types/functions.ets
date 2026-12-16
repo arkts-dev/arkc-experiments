@@ -13,24 +13,27 @@
  * limitations under the License.
  */
 
+import { Function1, Function2 } from "arkruntime";
+
 function xassert(a: Any, b: Any) { return arktest.assertEQ(a, b) }
 
 function fakeLambdaInvoke(a: string, b: string | undefined): string {
     return a + (b === undefined ? 'u' : b);
 }
 
-class FakeLambdaObject extends Lambda2<Any, Any, Any> implements Function1<Any, Any> {
+class FakeLambdaObject implements Function1<Any, Any>, Function2<Any, Any, Any> {
     public constructor() { }
 
-    public invoke1(a: Any): Any {
+    public invoke(a: Any): Any {
         return fakeLambdaInvoke(a as string, undefined)
     }
 
-    public invokeR1(a: Any, ...r: FixedArray<Any>): Any {
-        return fakeLambdaInvoke(a as string, r.length == 0 ? undefined : r[0] as string | undefined)
+    public unsafeCall(...r: FixedArray<Any>): Any {
+        if (r.length == 0) { throw new RangeError("Missing argument"); }
+        return this.invoke(r[0], r.length == 1 ? undefined : r[1])
     }
 
-    public invoke2(a: Any, b: Any): Any {
+    public invoke(a: Any, b: Any): Any {
         return fakeLambdaInvoke(a as string, b as string | undefined)
     }
 
@@ -40,22 +43,15 @@ class FakeLambdaObject extends Lambda2<Any, Any, Any> implements Function1<Any, 
 }
 
 function testF1(f: Function1<Any, Any>) {
-    xassert(f.invoke1('a'), 'au')
-    xassert(f.invoke2('a', 'b'), 'ab')
-    xassert(f.invoke3('a', 'b', 'c'), 'ab')
-    xassert(f.invokeR1('a'), 'au')
-    xassert(f.invokeR1('a', 'b'), 'ab')
-    xassert(f.invokeR1('a', 'b', 'c'), 'ab')
-    xassert(f.invokeR2('a', 'b'), 'ab')
-    xassert(f.invokeR2('a', 'b', 'c'), 'ab')
-    xassert(f.invokeR3('a', 'b', 'c'), 'ab')
-    xassert(f.invokeR3('a', 'b', 'c', 'd'), 'ab')
+    xassert(f.invoke('a'), 'au')
     xassert(f.unsafeCall('a'), 'au')
     xassert(f.unsafeCall('a', 'b'), 'ab')
     xassert(f.unsafeCall('a', 'b', 'c'), 'ab')
 }
 
 function testF2(f: Function2<Any, Any, Any>) {
+    xassert(f.invoke('a', 'b'), 'ab')
+    xassert(f.unsafeCall('a', 'b', 'c', 'd'), 'ab')
     xassert(f.unsafeCall('a'), 'au')
     xassert(f.unsafeCall('a', 'b'), 'ab')
     xassert(f.unsafeCall('a', 'b', 'c'), 'ab')

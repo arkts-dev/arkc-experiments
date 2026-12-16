@@ -53,7 +53,7 @@ ignored_list:
       Type: [Clone]
       Options: [IsEtsSemanticLint, SetEtsSemanticLint, WasSetEtsSemanticLint,
                 IsWarningsAsErrors, SetWarningsAsErrors, WasSetWarningsAsErrors]
-      ObjectType: [IsHeaderComplete, MarkHeaderResolved, GetFunctionalInterfaceInvokeSignature]
+      ObjectType: [IsHeaderComplete, MarkHeaderResolved]
       Identifier: [Accessors, SetAccessors, IsLabel]
       # Physical loop destinations are internal binding/lowering state.
       LabelledStatement: [ContinueTarget, SetContinueTarget]

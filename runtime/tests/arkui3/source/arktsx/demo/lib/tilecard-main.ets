@@ -31,7 +31,7 @@ import {
     getGraspProxyEnv,
     indents,
 } from 'arktsx.ui'
-import { FontStyle } from 'arktsx.graphics'
+import { FontStyle, PointerEvent } from 'arktsx.graphics'
 import { rememberMutableState } from 'arkui.incremental.runtime'
 import { Libc } from 'arktsx.libc'
 import { Process } from 'arktsx.io'
@@ -50,7 +50,7 @@ const FORM_FOLDABLE = 'foldable'
 const FORM_TABLET = 'tablet'
 
 @memo
-function FormFactorButton(label: string, active: boolean, onSelect: () => void): void {
+function FormFactorButton(label: string, active: boolean, onSelect: (event: PointerEvent) => void): void {
     Container({
         widthPolicy: SizePolicy.Wrapped,
         height: 26,

@@ -44,8 +44,6 @@ ObjectType *ReserveObjectDeclaration(Checker *checker, ir::AstNode *declaration)
 Type *CreateCommonNominalSupertype(Checker *checker, Span<Type *const> sources, ObjectType *declaration);
 
 // Semantic conversions preserve the current specialization cache and checking effects.
-ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type);
-ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type, size_t arity);
 
 // Structural conjunctions stay factored; construction never distributes unions.
 Type *CreateIntersectionType(Checker *checker, Span<Type *const> constituents);

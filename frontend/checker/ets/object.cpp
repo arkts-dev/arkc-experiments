@@ -1849,18 +1849,11 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
 
     checker::ResolveMembers(this, classType);
 
-    // LEGACY lambda adapter contract: synthetic invocation methods still use
-    // erased Any signatures, so ordinary source overriding validation is skipped
-    // here. Their bodies are checked, but this does not validate that every
-    // inherited runtime invocation protocol has an implementation. A source-
-    // typed adapter/bridge representation must replace this bypass (#16485).
-    if ((static_cast<ir::AstNode *>(classDef)->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
-        auto const &position = ident != nullptr ? ident->Start() : classDef->Start();
-        if (!CheckInheritedInterfaceApplications(this, classType, position)) {
-            return;
-        }
-        ValidateOverriding(classType, classDef->Start());
+    auto const &position = ident != nullptr ? ident->Start() : classDef->Start();
+    if (!CheckInheritedInterfaceApplications(this, classType, position)) {
+        return;
     }
+    ValidateOverriding(classType, classDef->Start());
 
     compiler::MaterializeInterfaceFieldAccessors(this, classType);
     CheckClassElement(classDef);

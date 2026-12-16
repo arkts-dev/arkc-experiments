@@ -61,7 +61,7 @@ import {
     stroke,
     systemClipboard,
 } from "arktsx.ui"
-import { FontStyle, FrameData } from "arktsx.graphics"
+import { FontStyle, FrameData, PointerEvent } from "arktsx.graphics"
 import { DEAL_UI_SURFACE_ID } from "../lib/index"
 import {
     AestheticAxis,
@@ -387,7 +387,7 @@ function PaletteDropdown(model: MutableState<PaletteModel>): void {
 
 /** A tab chip on the recessed dark strip. */
 @memo
-function TabChip(label: string, selected: boolean, onSelect: () => void): void {
+function TabChip(label: string, selected: boolean, onSelect: (event: PointerEvent) => void): void {
     Row({
         heightPolicy: SizePolicy.Wrapped,
         contentAlignment: Alignment.Center,
@@ -544,9 +544,9 @@ export function AestheticsPanel(
     paletteModel: MutableState<PaletteModel>,
     show: MutableState<boolean>,
     tab: MutableState<int>,
-    onMeasure: () => void,
+    onMeasure: (event: PointerEvent) => void,
     onJudgeRemote: () => void,
-    onCancel: () => void,
+    onCancel: (event: PointerEvent) => void,
 ): void {
     const showSettings = rememberMutableState<boolean>(false)
     const scrollAdapter = rememberScrollAdapter()

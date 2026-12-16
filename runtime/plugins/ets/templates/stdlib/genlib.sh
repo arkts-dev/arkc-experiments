@@ -23,10 +23,9 @@ readonly BLT_ARR_ARG="${GEN_STDCORE_PATH}/BuiltinArrayAlgorithms.ets"
 readonly DATAVIEW="${GEN_STDCORE_PATH}/DataView.ets"
 readonly TYPED_ARR="${GEN_STDCORE_PATH}/TypedArrays.ets"
 readonly TYPED_UARR="${GEN_STDCORE_PATH}/TypedUArrays.ets"
-readonly FUNC="${GEN_STDCORE_PATH}/Function.ets"
 readonly GEN_STUB_PATH="${1:-${GENPATH}}/arkruntime"
 readonly TUP="${GEN_STUB_PATH}/Tuple.ets"
-readonly LAMBDA_CALL="${GEN_STUB_PATH}/LambdaCall.ets"
+readonly FUNC="${GEN_STUB_PATH}/Function.ets"
 
 cd "$SCRIPT_DIR"
 
@@ -58,13 +57,9 @@ echo "Generating ${TYPED_UARR}"
 "${JINJA_PATH}" "${SCRIPT_DIR}/typedUArray.ets.j2" -o "${TYPED_UARR}"
 
 # Generate Functions
+mkdir -p "${GEN_STUB_PATH}"
 echo "Generating ${FUNC}"
 "${JINJA_PATH}" "${SCRIPT_DIR}/Function.ets.j2" -o "${FUNC}"
-
-# Generate the companion Lambda dispatch in the internal runtime namespace.
-mkdir -p "$(dirname "${LAMBDA_CALL}")"
-echo "Generating ${LAMBDA_CALL}"
-"${JINJA_PATH}" "${SCRIPT_DIR}/LambdaCall.ets.j2" -o "${LAMBDA_CALL}"
 
 # Generate Tuples
 echo "Generating ${TUP}"

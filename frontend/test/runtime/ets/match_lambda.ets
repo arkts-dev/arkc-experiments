@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-function foo(r: (...args: Any[]) => void) : int {return 1}
+function foo(r: (x: int, ...args: Any[]) => void) : int {return 1}
 function foo(r: (args: Object[]) => void) : int {return 2}
 function main() {
     arktest.assertEQ(foo((args: Object[]) : void => {}), 2)

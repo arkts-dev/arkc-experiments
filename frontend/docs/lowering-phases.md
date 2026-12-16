@@ -351,7 +351,7 @@ class C {
   public f(): int {
     let ll = 2;
     let lam = new %%lambda-lambda_invoke-0(this, ll);
-    return lam.invoke0();
+    return lam.invoke();
   }
 
   public lambda_invoke-0(ll: int): int {
@@ -360,7 +360,7 @@ class C {
 
 }
 
-final class %%lambda-lambda_invoke-0 implements Function0<Int> {
+final class %%lambda-lambda_invoke-0 implements arkruntime.Function0<Any> {
   public $this: C;
 
   public ll: int;
@@ -370,11 +370,7 @@ final class %%lambda-lambda_invoke-0 implements Function0<Int> {
     this.ll = ll;
   }
 
-  public invoke0(): Object|null|undefined {
-    return this.$this.lambda_invoke-0(this.ll) as Object|null|undefined;
-  }
-
-  public $_invoke(): int {
+  public invoke(): Any {
     return this.$this.lambda_invoke-0(this.ll);
   }
 }

@@ -317,18 +317,13 @@ Type Builder::BuildRequired(std::string_view fullName)
     return CreateType(origName, "C");
 }
 
-Type Builder::BuildFunctionalObject(std::size_t nrRequiredArgs, bool hasResetArgs)
+Type Builder::BuildFunctionalObject(std::size_t fixedCount, bool hasOpenRest)
 {
-    std::string descriptor;
-    const int reserveLength = 30U;
-    descriptor.reserve(reserveLength);
-
-    descriptor += "std.core.Function";
-    if (hasResetArgs) {
-        descriptor += "R";
-    }
-    descriptor += std::to_string(nrRequiredArgs);
-
+    constexpr size_t MAX_NUMBERED_ARITY = 15U;
+    auto arity = fixedCount <= MAX_NUMBERED_ARITY - static_cast<size_t>(hasOpenRest)
+                     ? std::to_string(fixedCount + static_cast<size_t>(hasOpenRest))
+                     : "N";
+    auto descriptor = "arkruntime.Function" + arity;
     return CreateType(descriptor, "C");
 }
 
@@ -589,9 +584,9 @@ SignatureBuilder &SignatureBuilder::AddRequired(std::initializer_list<std::strin
     return *this;
 }
 
-SignatureBuilder &SignatureBuilder::AddFunctionalObject(std::size_t nrRequiredArgs, bool hasResetArgs)
+SignatureBuilder &SignatureBuilder::AddFunctionalObject(std::size_t fixedCount, bool hasOpenRest)
 {
-    impl_->AddParam(Builder::BuildFunctionalObject(nrRequiredArgs, hasResetArgs));
+    impl_->AddParam(Builder::BuildFunctionalObject(fixedCount, hasOpenRest));
     return *this;
 }
 
@@ -715,9 +710,9 @@ SignatureBuilder &SignatureBuilder::SetReturnRequired(std::initializer_list<std:
     return *this;
 }
 
-SignatureBuilder &SignatureBuilder::SetReturnFunctionalObject(std::size_t nrRequiredArgs, bool hasResetArgs)
+SignatureBuilder &SignatureBuilder::SetReturnFunctionalObject(std::size_t fixedCount, bool hasOpenRest)
 {
-    impl_->SetReturn(Builder::BuildFunctionalObject(nrRequiredArgs, hasResetArgs));
+    impl_->SetReturn(Builder::BuildFunctionalObject(fixedCount, hasOpenRest));
     return *this;
 }
 

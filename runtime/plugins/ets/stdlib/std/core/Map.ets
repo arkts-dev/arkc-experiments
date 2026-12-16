@@ -50,6 +50,14 @@ export interface ReadonlyMap<K, V> extends Iterable<[K, V]> {
      */
     forEach(callbackfn: (value: V, key: K, map: ReadonlyMap<K, V>) => void): void;
 
+    forEach(callbackfn: (value: V) => void): void {
+        this.forEach((value: V, key: K, map: ReadonlyMap<K, V>): void => { callbackfn(value); });
+    }
+
+    forEach(callbackfn: (value: V, key: K) => void): void {
+        this.forEach((value: V, key: K, map: ReadonlyMap<K, V>): void => { callbackfn(value, key); });
+    }
+
     /**
      * Returns elements from the Map as an keys Iterator
      *

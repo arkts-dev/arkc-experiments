@@ -731,12 +731,7 @@ const testTypedArraySortWithNaNReversed = parametrize<ObjectTypeAndExpectations<
 
 {%- endif %}
 
-type ApplyFunction<T> =
-    ((element: {{.item.type}}, index: number, array: {{.item.objectType}}) => T)
-    | ((element: {{.item.type}}, index: number) => T)
-    | ((element: {{.item.type}}) => T)
-    | (() => T)
-type FindCallable = ApplyFunction<boolean>
+type FindCallable = (element: {{.item.type}}, index: int, array: {{.item.objectType}}) => boolean
 
 type ExpectationsOptIN = [{{.item.type}} | undefined, number | undefined]
 type FCAndExpectations = [FindCallable, ExpectationsOptIN]
@@ -753,7 +748,7 @@ const testTypedArrayFindAndFindIndex = parametrize<ObjectTypeAndExpectations<FCA
                {{.item.create}}(-50)
            ),
            [
-               (element: {{.item.type}}, index: number, array: {{.item.objectType}}) => element < {{.item.create}}(0),
+               (element: {{.item.type}}, index: int, array: {{.item.objectType}}) => element < {{.item.create}}(0),
                [{{.item.create}}(-5), 2. as double] as ExpectationsOptIN
            ]
        ] as ObjectTypeAndExpectations<FCAndExpectations>,

@@ -158,14 +158,10 @@ table TypeRef {
     readonly_array:bool;
 }
 
-table FunctionTypeParam {
-    name:string;
-    type:Type (required);
-}
-
 table FunctionType {
-    params:[FunctionTypeParam];
+    params:[ValueParamDecl];
     return_type:Type (required);
+    receiver:bool;
 }
 
 table TupleType {

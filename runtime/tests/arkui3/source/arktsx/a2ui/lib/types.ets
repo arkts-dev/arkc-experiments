@@ -1378,6 +1378,18 @@ export class CustomComponentDescriptor {
     constructor(
         name: string,
         childrenMode: CustomChildrenMode,
+        @memo render: (props: ComponentCommonOptions) => void,
+        parseJSON?: ComponentJsonParser,
+        wrapChild?: CustomChildWrapper
+    ) {
+        this(name, childrenMode, @memo (props: ComponentCommonOptions, @memo content?: () => void) => {
+            render(props)
+        }, parseJSON, wrapChild)
+    }
+
+    constructor(
+        name: string,
+        childrenMode: CustomChildrenMode,
         renderFunction: CustomComponentBuilder,
         parseJSON?: ComponentJsonParser,
         wrapChild?: CustomChildWrapper

@@ -31,6 +31,7 @@
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
+#include "ir/ets/functionType.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
@@ -171,7 +172,7 @@ ValueParamsInfo MetadataDeserializationPhase::CreateValueParams(
             parameter = checker->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, id);
         }
         auto *valueParam = checker->AllocNode<ir::ParameterExpression>(parameter, fbValueParam->optional(), allocator);
-        valueParam->SetTypeAnnotation(CreateType(fbValueParam->type(), fbValueParam->type_type()));
+        valueParam->SetTypeAnnotation(CreateType(fbValueParam->type(), fbValueParam->type_type(), paramScope));
         auto [variable, unused] = paramScope->AddParamDecl(allocator, checker->Binder(), valueParam);
         valueParam->SetVariable(variable);
         valueParams.emplace_back(valueParam);
@@ -197,10 +198,11 @@ TypeParamsInfo MetadataDeserializationPhase::CreateTypeParams(
                                                                                      : ir::ModifierFlags::NONE;
         auto *constraint = fbTypeParam->constraint_type() == Metadata::Type_NONE
                                ? nullptr
-                               : CreateType(fbTypeParam->constraint(), fbTypeParam->constraint_type());
-        auto *defaultType = fbTypeParam->default_type_type() == Metadata::Type_NONE
-                                ? nullptr
-                                : CreateType(fbTypeParam->default_type(), fbTypeParam->default_type_type());
+                               : CreateType(fbTypeParam->constraint(), fbTypeParam->constraint_type(), typeParamScope);
+        auto *defaultType =
+            fbTypeParam->default_type_type() == Metadata::Type_NONE
+                ? nullptr
+                : CreateType(fbTypeParam->default_type(), fbTypeParam->default_type_type(), typeParamScope);
         auto typeParam = Context()->AllocNode<ir::TSTypeParameter>(id, constraint, defaultType, modifiers, allocator);
         const auto binderTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(id->Name());
         binderTypeParamDecl->BindNode(typeParam);
@@ -246,7 +248,7 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefini
     }
 
     auto [valueParams, paramsScope] = CreateValueParams(method.value_params(), parentScope);
-    auto *returnType = CreateType(method.return_type(), method.return_type_type());
+    auto *returnType = CreateType(method.return_type(), method.return_type_type(), paramsScope);
 
     const auto methodDef = checker->CreateMethod(methodName, modifiers | ir::ModifierFlags::EXPORT, flags,
                                                  std::move(valueParams), paramsScope, returnType, nullptr);
@@ -281,7 +283,8 @@ ir::TypeNode *MetadataDeserializationPhase::CreateBuiltinType(const Metadata::Bu
     return Context()->AllocNode<ir::PrimitiveType>(BUILTIN_PRIMITIVE_TYPES.at(kind), Context()->Allocator());
 }
 
-ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const Metadata::Type kind) const
+ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, Metadata::Type kind,
+                                                       varbinder::Scope *scope) const
 {
     const auto ctx = Context();
     const auto allocator = ctx->Allocator();
@@ -329,9 +332,9 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const M
                 ES2PANDA_ASSERT(reference->arguments_type() != nullptr &&
                                 reference->arguments()->size() == reference->arguments_type()->size());
                 for (size_t index = 0; index < reference->arguments()->size(); ++index) {
-                    arguments.push_back(
-                        CreateType(reference->arguments()->Get(index),
-                                   static_cast<Metadata::Type>(reference->arguments_type()->Get(index))));
+                    arguments.push_back(CreateType(reference->arguments()->Get(index),
+                                                   static_cast<Metadata::Type>(reference->arguments_type()->Get(index)),
+                                                   scope));
                 }
             }
             auto *parameters =
@@ -357,8 +360,8 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const M
             }
             ArenaVector<ir::TypeNode *> constituentTypes(allocator->Adapter());
             for (size_t i = 0; i < fbConstituentTypes->size(); i++) {
-                constituentTypes.emplace_back(CreateType(fbConstituentTypes->Get(i),
-                                                         static_cast<Metadata::Type>(fbConstituentTypeKinds->Get(i))));
+                constituentTypes.emplace_back(CreateType(
+                    fbConstituentTypes->Get(i), static_cast<Metadata::Type>(fbConstituentTypeKinds->Get(i)), scope));
             }
 
             if (tuple != nullptr) {
@@ -374,9 +377,18 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const M
             }
             return ctx->AllocNode<ir::UnionType>(std::move(constituentTypes), allocator);
         }
+        case Metadata::Type_Function: {
+            auto *function = static_cast<const Metadata::FunctionType *>(type);
+            auto [parameters, parameterScope] = CreateValueParams(function->params(), scope);
+            auto *result = CreateType(function->return_type(), function->return_type_type(), parameterScope);
+            auto *node = ctx->AllocNode<ir::FunctionType>(
+                ir::FunctionSignature(nullptr, std::move(parameters), result, function->receiver()),
+                ir::ScriptFunctionFlags::NONE, allocator);
+            node->SetScope(parameterScope);
+            parameterScope->BindNode(node);
+            return node;
+        }
         case Metadata::Type_NONE:
-        case Metadata::Type_Function:
-            ES2PANDA_ASSERT(false);  // Deserialization of types above is not supported yet
             break;
     }
     auto *program = ctx->parserProgram->Binder()->Program();
@@ -413,7 +425,7 @@ bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)
             classDef->Scope()->SetParent(scope);
         }
         if (classDecl->extended_class_type() != Metadata::Type_NONE) {
-            auto *base = CreateType(classDecl->extended_class(), classDecl->extended_class_type());
+            auto *base = CreateType(classDecl->extended_class(), classDecl->extended_class_type(), classDef->Scope());
             base->SetParent(classDef);
             classDef->SetSuper(base);
         }
@@ -429,7 +441,7 @@ bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)
 
         for (const auto fieldDecl : *classDecl->fields()) {
             const auto fieldName = fieldDecl->name()->string_view();
-            const auto type = CreateType(fieldDecl->return_type(), fieldDecl->return_type_type());
+            const auto type = CreateType(fieldDecl->return_type(), fieldDecl->return_type_type(), classDef->Scope());
             const auto modifiers = ir::ModifierFlags::PUBLIC | ir::ModifierFlags::DECLARE |
                                    (fieldDecl->is_static() ? ir::ModifierFlags::STATIC : ir::ModifierFlags::NONE);
 

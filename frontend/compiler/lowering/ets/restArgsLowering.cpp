@@ -40,23 +40,7 @@ namespace ark::es2panda::compiler {
 using AstNodePtr = ir::AstNode *;
 static bool ShouldProcessRestParameters(checker::Signature const *signature, const ArenaVector<ir::Expression *> &arguments)
 {
-    return signature != nullptr && signature->HasRestParameter() &&
-           !signature->RestVar()->TsType()->IsTupleType() && arguments.size() >= signature->MinArgCount();
-}
-
-// desc: Spec 1.2.1: 'Spread expression always copies values from original arrays.
-// A callee changes elements of its own copy, but not elements of arrays used in the call'.
-// To do so we have to complete lowering for call expressions with spread argument.
-// Without spread argument we can skip the lowering except some cases.
-static bool CanSkipRestArgsLowering(checker::Type *restParamType, bool isArrowType, bool hasSpreadArg)
-{
-    if (!hasSpreadArg) {
-        if (!isArrowType && (restParamType->IsResizableArrayType() || restParamType->IsReadonlyArrayType())) {
-            return false;
-        }
-        return true;
-    }
-    return false;
+    return signature != nullptr && signature->HasOpenRest() && arguments.size() >= signature->MinArgCount();
 }
 
 static void PreserveRestArgSmartTypes(public_lib::Context *context, ArenaVector<ir::Expression *> &copiedArguments)
@@ -80,13 +64,11 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
                                                      : expr->AsNewClassInstanceExpression()->GetArguments();
     const auto *signature = expr->IsCallExpression() ? expr->AsCallExpression()->Signature()
                                                      : expr->AsNewClassInstanceExpression()->Signature();
-    checker::Type *restParamType = signature->RestVar()->TsType();
-    auto arrayTypeNode =
-        checker->AllocNode<ir::OpaqueTypeNode>(checker->GetElementTypeOfArray(restParamType), allocator);
+    checker::Type *restParamType = signature->RestContainer();
     const size_t numRegularParams = signature->Params().size();
     const size_t numExtraArgs = arguments.size() > numRegularParams ? arguments.size() - numRegularParams : 0;
-    if (!restParamType->IsArrayType() && numExtraArgs == 0) {
-        return parser->CreateFormattedExpression("new Array<@@T1>()", arrayTypeNode);
+    if (!isArrowType && !restParamType->IsArrayType() && numExtraArgs == 0) {
+        return parser->CreateFormattedExpression("new Array<@@T1>()", checker->GetElementTypeOfArray(restParamType));
     }
 
     auto const prefixCount = std::min(numRegularParams, arguments.size());
@@ -94,12 +76,9 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
                                                   allocator->Adapter());
     bool hasSpreadArg = std::any_of(copiedArguments.begin(), copiedArguments.end(),
                                     [](ir::Expression *arg) { return arg->IsSpreadElement(); });
-    if (CanSkipRestArgsLowering(restParamType, isArrowType, hasSpreadArg)) {
-        return nullptr;
-    }
     if (hasSpreadArg) {
-        // FunctionR.invoke receives boxed elements. Its bridge constructs the ValueArray
-        // when the arrow body declares a primitive rest array.
+        // A spread produces fresh storage. Arrows transport boxed elements
+        // because the body can require a different writable array class.
         auto *arrayType = isArrowType ? checker->CreateArrayType(checker->GetElementTypeOfArray(restParamType))
                                       : restParamType;
         auto *blockExpression = CreateSpreadLiteral(context, copiedArguments, arrayType, initializers);
@@ -109,12 +88,12 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
         return blockExpression;
     }
 
-    //  NOTE (DZ): will be redundant after smart-types processing refactoring.
-    //  Add cast to actual smart type to preserve it if required:
+    if (isArrowType || restParamType->IsArrayType()) {
+        return nullptr;
+    }
     PreserveRestArgSmartTypes(context, copiedArguments);
     // Rest arguments initialize fresh storage before the callee receives its readonly view.
-    auto *storage = restParamType->IsArrayType() ? restParamType
-                       : checker->CreateResizableArrayType(checker->GetElementTypeOfArray(restParamType));
+    auto *storage = checker->CreateResizableArrayType(checker->GetElementTypeOfArray(restParamType));
     return CreateInitializedArray(context, copiedArguments, storage, expr->Range());
 }
 
@@ -187,11 +166,11 @@ static ir::SpreadElement *PackTupleRestArguments(public_lib::Context *context,
                                                const ArenaVector<ir::Expression *> &arguments,
                                                CheckedInitializers &initializers)
 {
-    if (signature == nullptr || !signature->HasRestParameter() || !signature->RestVar()->TsType()->IsTupleType()) {
+    if (signature == nullptr || !signature->HasRestParameter() || !signature->RestContainer()->IsTupleType()) {
         return nullptr;
     }
     auto *allocator = context->allocator;
-    auto *tupleType = signature->RestVar()->TsType();
+    auto *tupleType = signature->RestContainer();
     auto prefix = std::min(signature->ArgCount(), arguments.size());
     ArenaVector<ir::Expression *> elements(arguments.begin() + prefix, arguments.end(), allocator->Adapter());
     ir::Expression *value;
@@ -253,12 +232,6 @@ static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpressio
             return RebuildCallExpression(context, callExpr, signature, tuple, initializers);
         }
     }
-    bool hasSpreadArg = std::any_of(callExpr->Arguments().begin(), callExpr->Arguments().end(),
-                                    [](ir::Expression *arg) { return arg->IsSpreadElement(); });
-    if (isArrowType && !hasSpreadArg) {
-        return callExpr;
-    }
-
     if (!ShouldProcessRestParameters(signature, callExpr->Arguments())) {
         return callExpr;
     }

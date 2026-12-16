@@ -21,6 +21,7 @@
 import {
     AppEntryLauncher,
     ApplicationEntry,
+    applicationEntry,
     ApplicationOptions,
     UserView,
 } from "arktsx.ui"
@@ -43,7 +44,7 @@ export class SceneDemoUserView extends UserView {
     }
 
     getApp(): ApplicationEntry {
-        return SceneDemoApp
+        return applicationEntry(SceneDemoApp)
     }
 
     getOptions(): ApplicationOptions {

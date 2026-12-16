@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
-// union infer in top-level variable assign. 
+import { Function0, Function1, Function2, Function3 } from "arkruntime";
+
+// union infer in top-level variable assign.
 type U = ((x: int) => int) | ((x: string, y: int) => int) | ((x: int) => string)
 let f1: U = (x) => {return x + 1};
-let f2: U = (x) => {return x.length}
+let f2: U = (x, y) => {return x.length}
 let f3: U = (x) => {return "aaa"}
 let f4: U = (x) => {return 33}
 let f5: U = (x, y) => {return x.length + y}
@@ -30,7 +32,7 @@ arktest.assertEQ((f5 as ((x: string, y: int) => int))("aaa", 3), 6)
 // union infer in variable assign. 
 function inner_test() {
     let f1: U = (x) => {return x + 1};
-    let f2: U = (x) => {return x.length}
+    let f2: U = (x, y) => {return x.length}
     let f3: U = (x) => {return "aaa"}
     let f4: U = (x) => {return 33}
     let f5: U = (x, y) => {return x.length + y}
@@ -49,15 +51,16 @@ class A {
 }
 type U2 = (() => string) | ((x: string) => string) | ((x: string, y: int) => string) | (((x: string, y: int, z: A) => string))
 function test(cb: U2) {
-    let callRes = (cb as ((x: string, y: int, z: A) => string))("args1", 0, new A());
     if (cb instanceof Function0) {
-        arktest.assertEQ(callRes, "empty args")
+        arktest.assertEQ((cb as () => string)(), "empty args")
     } else if (cb instanceof Function1) {
-        arktest.assertEQ(callRes, "args1")
+        arktest.assertEQ((cb as (x: string) => string)("args1"), "args1")
     } else if (cb instanceof Function2) {
-        arktest.assertEQ(callRes, "two args: args1, 0")
-    } else if (cb instanceof Function3) {
-        arktest.assertEQ(callRes, "three args: args1, 0, a-prop")
+        arktest.assertEQ((cb as (x: string, y: int) => string)("args1", 0), "two args: args1, 0")
+    } else {
+        arktest.assertTrue(cb instanceof Function3)
+        arktest.assertEQ((cb as (x: string, y: int, z: A) => string)("args1", 0, new A()),
+                         "three args: args1, 0, a-prop")
     }
 }
 

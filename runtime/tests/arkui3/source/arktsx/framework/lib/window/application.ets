@@ -1504,6 +1504,15 @@ export function RunApplication(
     }
 }
 
+export function RunApplication(
+    @memo
+    ui: (app: ApplicationContext) => void,
+    options?: ApplicationOptions,
+    userData?: string
+): void {
+    RunApplication(applicationEntry(ui), options, userData)
+}
+
 export class ComponentFlagData {
     currentComponent: ComponentNode | undefined // Currently highlighted component
     active: boolean = false // Indicates whether the component is currently active (true) or inactive (false)
@@ -1710,7 +1719,11 @@ RunApplication(MyApp)
 
 See also: [RunApplication], [UserView], [ApplicationContext]
 */
-export type ApplicationEntry =  @memo (context: ApplicationContext, userData?: jsonx.JsonElement) => void
+export type ApplicationEntry = @memo (context: ApplicationContext, userData?: jsonx.JsonElement) => void
+
+export function applicationEntry(@memo ui: (context: ApplicationContext) => void): ApplicationEntry {
+    return @memo()(context: ApplicationContext) => ui(context)
+}
 
 /*
 Abstract class for platform-specific (mobile) application views.
@@ -1729,7 +1742,7 @@ class MainUserView extends UserView {
     this.height = height
   }
 
-  getApp(): ApplicationEntry { return MyApp }
+  getApp(): ApplicationEntry { return applicationEntry(MyApp) }
   getOptions(): ApplicationOptions {
     return { appTitle: "My App", frameWidth: this.width.toInt(), frameHeight: this.height.toInt() }
   }

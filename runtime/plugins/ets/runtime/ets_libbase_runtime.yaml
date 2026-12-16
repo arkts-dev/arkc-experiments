@@ -7740,7 +7740,7 @@ intrinsics:
     static: false
     signature:
       ret: void
-      args: [ std.core.Function0 ]
+      args: [ arkruntime.Function0 ]
     impl: ark::ets::intrinsics::EtsQueueSpinlockGuard
 
   - name: StdSyncReadLock
@@ -8875,7 +8875,7 @@ intrinsics:
     signature:
       ret: std.core.Promise
       args:
-        - std.core.Function0
+        - arkruntime.Function0
         - u1
         - i64[]
     impl: ark::ets::intrinsics::EtsLaunchInternalPromiseNative

@@ -15,7 +15,6 @@
 
 #include "checker/checker.h"
 #include "checker/types/ets/objectType.h"
-#include "generated/signatures.h"
 #include "type.h"
 
 namespace ark::es2panda::checker {
@@ -53,19 +52,6 @@ bool Type::IsBigIntType() const
 bool Type::IsBuiltinNumeric() const noexcept
 {
     return IsObjectType() && AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_NUMERIC);
-}
-
-bool Type::IsLambdaObject(Checker *checker) const
-{
-    if (IsObjectType() && (AsObjectType()->HasObjectFlag(checker::ObjectFlags::FUNCTIONAL_INTERFACE) ||
-                           AsObjectType()->HasObjectFlag(checker::ObjectFlags::CLASS))) {
-        auto *invoke = AsObjectType()->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(
-            checker, compiler::Signatures::STATIC_INVOKE_METHOD);
-        if (invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsMethodType()) {
-            return true;
-        }
-    }
-    return false;
 }
 
 Type *Type::AsSuper([[maybe_unused]] Checker *checker, [[maybe_unused]] varbinder::Variable *sourceVar)

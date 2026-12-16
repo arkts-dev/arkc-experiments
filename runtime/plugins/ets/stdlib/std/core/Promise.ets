@@ -125,6 +125,12 @@ export final class Promise<out T> implements PromiseLike<T> {
         }
     }
 
+    constructor(callback: (resolve: (value: PromiseLike<T>|T) => void) => void) {
+        this((resolve: (value: PromiseLike<T>|T) => void, reject: (error: Error) => void): void => {
+            callback(resolve);
+        });
+    }
+
     /**
      * Schedule callback to execute after the promise is resolved
      *
@@ -205,6 +211,11 @@ export final class Promise<out T> implements PromiseLike<T> {
         }
         this.submitCallback(fn as Object);
         return promise;
+    }
+
+    then<U = T, E = never>(onFulfilled: () => PromiseLike<U>|U,
+            onRejected: (error: Error) => PromiseLike<E>|E): Promise<Awaited<U|E>> {
+        return this.then<U, E>((value: T) => onFulfilled(), onRejected);
     }
 
     // NOTE(audovichenko): Add '?' to onRejection param. Issue #20001

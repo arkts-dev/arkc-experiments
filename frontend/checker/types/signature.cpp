@@ -102,21 +102,43 @@ void Signature::CheckDomain(const GlobalTypeContext &types) const
     }
 }
 
+Type *RestParameterContainer(Type *type)
+{
+    // Signature construction checks constraint cycles before resolving parameters.
+    while (type != nullptr && type->IsTypeParameter()) {
+        type = type->AsTypeParameter()->GetConstraintType();
+    }
+    return type;
+}
+
+bool Signature::HasOpenRest() const
+{
+    auto *rest = RestContainer();
+    return rest != nullptr && !rest->IsTupleType();
+}
+
+bool Signature::HasSameParameterShape(Signature const *other) const
+{
+    return ArgCount() == other->ArgCount() && HasRestParameter() == other->HasRestParameter() &&
+           HasOpenRest() == other->HasOpenRest() && FixedParameterCount() == other->FixedParameterCount();
+}
+
 size_t Signature::FixedParameterCount() const
 {
-    auto const *rest = RestVar();
-    return ArgCount() +
-           (rest != nullptr && rest->TsType()->IsTupleType() ? rest->TsType()->AsTupleType()->GetTupleSize() : 0U);
+    auto *rest = RestContainer();
+    return ArgCount() + (rest != nullptr && rest->IsTupleType() ? rest->AsTupleType()->GetTupleSize() : 0U);
+}
+
+size_t Signature::InvocationArity() const
+{
+    // An open rest occupies one array slot. A tuple rest occupies one slot per element.
+    return FixedParameterCount() + static_cast<size_t>(HasOpenRest());
 }
 
 size_t Signature::MinimumParameterCount() const
 {
-    auto const *rest = RestVar();
-    // A nonempty tuple suffix fixes the last required position. An empty
-    // tuple contributes no position, so optional prefix parameters stay optional.
-    return rest != nullptr && rest->TsType()->IsTupleType() && rest->TsType()->AsTupleType()->GetTupleSize() != 0U
-               ? FixedParameterCount()
-               : MinArgCount();
+    auto count = FixedParameterCount();
+    return count == ArgCount() ? MinArgCount() : count;
 }
 
 Signature const *Signature::WithReturnType(Type *type) const

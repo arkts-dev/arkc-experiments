@@ -1940,10 +1940,6 @@ static void CheckVariance(Checker *checker, ObjectType const *owner, Type const 
     }
     if (type->IsObjectType()) {
         auto *object = type->AsObjectType();
-        if (object->HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
-            return CheckSignatureVariance(checker, owner, object->GetFunctionalInterfaceInvokeSignature(checker),
-                                          variance, source, active);
-        }
         const auto &arguments = object->TypeArguments();
         const auto &parameters = object->GetConstOriginalBaseType()->TypeArguments();
         ES2PANDA_ASSERT(arguments.size() == parameters.size());

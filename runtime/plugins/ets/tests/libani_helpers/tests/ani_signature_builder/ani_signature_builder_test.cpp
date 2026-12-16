@@ -90,10 +90,13 @@ TEST(BuilderTest, ClassEnumPartialRequired)
 TEST(BuilderTest, FunctionalObject)
 {
     Type funcType = Builder::BuildFunctionalObject(2, false);
-    ASSERT_EQ(funcType.Descriptor(), "std.core.Function2");
+    ASSERT_EQ(funcType.Descriptor(), "arkruntime.Function2");
 
-    Type funcTypeReset = Builder::BuildFunctionalObject(3, true);
-    ASSERT_EQ(funcTypeReset.Descriptor(), "std.core.FunctionR3");
+    Type funcTypeRest = Builder::BuildFunctionalObject(3, true);
+    ASSERT_EQ(funcTypeRest.Descriptor(), "arkruntime.Function4");
+    ASSERT_EQ(Builder::BuildFunctionalObject(14, true).Descriptor(), "arkruntime.Function15");
+    ASSERT_EQ(Builder::BuildFunctionalObject(15, true).Descriptor(), "arkruntime.FunctionN");
+    ASSERT_EQ(Builder::BuildFunctionalObject(16, false).Descriptor(), "arkruntime.FunctionN");
 }
 
 TEST(BuilderTest, SignatureDescriptorDirect)
@@ -149,7 +152,7 @@ TEST(SignatureBuilderTest, ComplexSignatureBuilder)
         "ifzC{com.example.ComplexClass}"
         "E{com.example.MyEnum}P{com.example.PartialClass}"
         "C{com.example.RequiredClass}"
-        "C{std.core.FunctionR4}"
+        "C{arkruntime.Function5}"
         ":C{com.example.ReturnClass}";
     ASSERT_EQ(sig, expectedSig);
 }
@@ -234,7 +237,7 @@ TEST(SignatureBuilderExtraTest, SetReturnFunctionalObject)
     SignatureBuilder sb {};
     sb.Add(Builder::BuildInt()).Add(Builder::BuildFloat());
     sb.SetReturnFunctionalObject(3, true);
-    ASSERT_EQ(sb.BuildSignatureDescriptor(), "if:C{std.core.FunctionR3}");
+    ASSERT_EQ(sb.BuildSignatureDescriptor(), "if:C{arkruntime.Function4}");
 }
 
 TEST(SignatureBuilderExtraTest, MultipleSetReturnCalls)

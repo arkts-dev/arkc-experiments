@@ -101,11 +101,10 @@ Type *GetCallParameterType(Checker const *checker, Signature const *signature, s
         return signature->Params()[index]->TsType();
     }
 
-    auto const *rest = signature->RestVar();
-    if (rest == nullptr) {
+    auto *restType = signature->RestContainer();
+    if (restType == nullptr) {
         return nullptr;
     }
-    auto *restType = rest->TsType();
     if (util::Helpers::IsArrayType(restType)) {
         return checker->GetElementTypeOfArray(restType);
     }
@@ -1136,12 +1135,19 @@ private:
         if (parameter->IsArrowType() && argument->IsArrowType()) {
             auto *target = parameter->AsArrowType()->ArrowSignature();
             auto *source = argument->AsArrowType()->ArrowSignature();
-            auto output = input;
-            for (size_t i = 0; i < std::min(target->ArgCount(), source->ArgCount()); ++i) {
-                output =
-                    Collect(target->Params()[i]->TsType(), source->Params()[i]->TsType(), Reverse(direction), output);
+            if (!target->HasSameParameterShape(source)) {
+                return {};
             }
-            if (target->HasRestParameter() && source->HasRestParameter()) {
+            auto output = input;
+            // A binder on the rest itself needs the container as evidence. Otherwise
+            // infer from the same positions and element types as arrow subtyping.
+            bool inferContainer = target->HasRestParameter() && target->RestVar()->TsType()->IsTypeParameter();
+            auto count = inferContainer ? target->ArgCount() : target->InvocationArity();
+            for (size_t i = 0; i < count; ++i) {
+                output = Collect(GetCallParameterType(checker_, target, i, false),
+                                 GetCallParameterType(checker_, source, i, false), Reverse(direction), output);
+            }
+            if (inferContainer) {
                 output = Collect(target->RestVar()->TsType(), source->RestVar()->TsType(), Reverse(direction), output);
             }
             return Collect(target->ReturnType(), source->ReturnType(), direction, output);
@@ -1203,8 +1209,7 @@ static bool AddCallArgumentConstraint(Checker *checker, ArgumentConstraints &con
                                       Type *parameter, Type *operand, ir::Expression *argument, size_t index)
 {
     if (argument == nullptr || !argument->IsSpreadElement() || index < signature->ArgCount() ||
-        signature->RestVar() == nullptr ||
-        signature->RestVar()->TsType()->IsTupleType()) {
+        !signature->HasOpenRest()) {
         return constraints.Add(parameter, operand);
     }
     if (operand->IsTupleType()) {
@@ -1394,7 +1399,7 @@ static Type *GetCallSpreadElementType(Checker *checker, Type *spread, ir::Expres
 static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argument, Signature const *substitutedSig, [[maybe_unused]] size_t index)
 {
     auto *const restArgument = argument->AsSpreadElement()->Argument();
-    Type *targetType = substitutedSig->RestVar()->TsType();
+    Type *targetType = substitutedSig->RestContainer();
 
     argument->SetPreferredType(targetType);
     Type *argumentType = checker->Analyzer().CheckNode(argument);
@@ -1424,8 +1429,8 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
 
 static bool HasValidTupleRestArguments(Signature const *signature, CallOperands arguments)
 {
-    auto *rest = signature->RestVar();
-    if (rest == nullptr || !rest->TsType()->IsTupleType()) {
+    auto *rest = signature->RestContainer();
+    if (rest == nullptr || !rest->IsTupleType()) {
         return true;
     }
     auto const count = arguments.Size();
@@ -1435,7 +1440,7 @@ static bool HasValidTupleRestArguments(Signature const *signature, CallOperands 
     if (count == prefix + 1U && arguments.IsSpreadAt(prefix)) {
         return true;
     }
-    if (count - prefix != rest->TsType()->AsTupleType()->GetTupleSize()) {
+    if (count - prefix != rest->AsTupleType()->GetTupleSize()) {
         return false;
     }
     for (size_t index = prefix; index < count; ++index) {
@@ -2484,7 +2489,7 @@ static bool AcceptsCheckedArguments(Checker *checker, Signature const *signature
         auto *operand = arguments[i];
         auto *expression = call.operands.ExpressionAt(i);
         if (spread) {
-            if (util::Helpers::IsArrayType(signature->RestVar()->TsType())) {
+            if (signature->HasOpenRest()) {
                 operand = GetCallSpreadElementType(checker, operand, expression);
             }
             expression = expression->AsSpreadElement()->Argument();
@@ -2562,7 +2567,7 @@ static bool ValidateUnionCallInputs(Checker *checker, CallSite const &call,
             return false;
         }
         auto *operand = arguments[i];
-        if (spread && util::Helpers::IsArrayType(first->RestVar()->TsType())) {
+        if (spread && first->HasOpenRest()) {
             operand = GetCallSpreadElementType(checker, operand, call.operands.ExpressionAt(i));
         }
         if (context != nullptr) {
@@ -2753,7 +2758,7 @@ static std::optional<SignatureApplication> ValidateOrderSignature(Checker *check
     }
 
     // Check rest parameter(s) if any exists
-    if (hasRestParameter && (count < argCount || signature->RestVar()->TsType()->IsTupleType()) &&
+    if (hasRestParameter && (count < argCount || !signature->HasOpenRest()) &&
         (!ValidateSignatureRestParams(checker, signature, arguments, range.start) || !diagnostics.ValidMatchStatus())) {
         return std::nullopt;
     }

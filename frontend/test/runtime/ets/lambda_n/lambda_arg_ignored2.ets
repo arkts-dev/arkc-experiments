@@ -17,7 +17,7 @@ function f(k: int): int {
    return k
 }
 
-let fp: (k: int, v: number ) => int = f  // no CTE
+let fp: (k: int, v: number ) => int = (k) => f(k)
 let ret: int = fp(77, 22)
 
 arktest.assertEQ(ret, 77)

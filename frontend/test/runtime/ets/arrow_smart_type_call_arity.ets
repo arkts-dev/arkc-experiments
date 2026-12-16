@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Function0 } from "arkruntime";
+
 function main(): void {
     testContexts();
     let value: (x: int, y: int) => int = (x: int): int => x;

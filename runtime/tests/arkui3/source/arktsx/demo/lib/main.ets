@@ -21,6 +21,7 @@ import {
     ApplicationControl,
     AppEntryLauncher,
     ApplicationEntry,
+    applicationEntry,
     ApplicationOptions,
     Button, ButtonCornersType, ButtonViewType, ButtonSizeType,
     Color,
@@ -465,7 +466,7 @@ export class DemoUserView extends UserView {
     }
 
     getApp(): ApplicationEntry {
-        return MyApplication
+        return applicationEntry(MyApplication)
     }
 
     getOptions(): ApplicationOptions {

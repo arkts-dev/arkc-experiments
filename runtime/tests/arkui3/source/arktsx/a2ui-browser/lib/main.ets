@@ -21,6 +21,7 @@ import {
     ApplicationContext,
     AppEntryLauncher,
     ApplicationEntry,
+    applicationEntry,
     ApplicationOptions,
     UserView,
     RunApplication,
@@ -1660,7 +1661,7 @@ export function main(): void {
             frameHeight: 800,
             headless: isHeadless(),
             graspUrl: getGraspProxyEnv() ?? "a2ui-browser@localhost:4001",
-            onInitApp: installTickerScheduler,
+            onInitApp: (app) => installTickerScheduler(app),
             onDeinitApp: () => {
                 Libc.exit(0)
             },
@@ -1682,7 +1683,7 @@ export function main(): void {
         frameHeight: 720,
         headless: isHeadless(),
         graspUrl: getGraspProxyEnv() ?? "a2ui-browser@localhost:4001",
-        onInitApp: installTickerScheduler,
+        onInitApp: (app) => installTickerScheduler(app),
         onDeinitApp: () => {
             Libc.exit(0)
         },
@@ -1762,7 +1763,7 @@ class BrowserUserView extends UserView {
     }
 
     getApp(): ApplicationEntry {
-        return MobileBrowserApp
+        return applicationEntry(MobileBrowserApp)
     }
 
     getOptions(): ApplicationOptions {

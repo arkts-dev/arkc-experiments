@@ -37,7 +37,7 @@
 import { memo } from 'arkui.incremental.runtime.annotations'
 import { remember, rememberMutableState } from 'arkui.incremental.runtime'
 import {
-    AmbientWindow, AppEntryLauncher, ApplicationContext, ApplicationEntry, ApplicationOptions, Button, ButtonCornersType, ButtonSizeType,
+    AmbientWindow, AppEntryLauncher, ApplicationContext, ApplicationEntry, applicationEntry, ApplicationOptions, Button, ButtonCornersType, ButtonSizeType,
     ButtonViewType, Color, Column, ComponentEvent, HapticCenter, HapticScene, OnDispose, Row,
     RunApplication, SizePolicy, Text, UserView, ambientHapticCenter, getGraspProxyEnv, indents,
 } from 'arktsx.ui'
@@ -522,7 +522,7 @@ export class MirrorUserView extends UserView {
     }
 
     getApp(): ApplicationEntry {
-        return MirrorApp
+        return applicationEntry(MirrorApp)
     }
 
     getOptions(): ApplicationOptions {

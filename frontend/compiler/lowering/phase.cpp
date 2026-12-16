@@ -149,9 +149,9 @@ std::vector<Phase *> GetPhaseList()
         new MetadataSerializationPhase,
         new DeclGenPhase,
         new InternalAPICheck,
-        new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
-        // Rechecking plugins still see source calls and their bound operands.
+        // A plugin that transforms a callback must see every argument, including a trailing lambda.
         new CallTargetPhase,
+        new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
         new SwitchLoweringPhase,
         new ConstructorInitLowering,
         new AwaitLoweringPhase,

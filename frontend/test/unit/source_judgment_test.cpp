@@ -52,7 +52,7 @@ namespace ark::es2panda {
 TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
 {
     InitializeChecker("source_judgment_laws.ets", R"(
-        import { Tuple1, Tuple2 } from "arkruntime";
+        import { Tuple1, Tuple2, Function0, Function1, Function2, FunctionN } from "arkruntime";
         class Base {}
         class Derived extends Base {}
         class Invariant<T> {}
@@ -106,10 +106,10 @@ TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
         type RecursiveOther = Base | Array<RecursiveOther>;
         type FunctionZero = Function0<Base>;
         type FunctionOne = Function1<Base, Base>;
-        type FunctionRestZero = FunctionR0<Base, Base>;
-        type FunctionRestOne = FunctionR1<Base, Base, Base>;
+        type PackedOne = Function1<FixedArray<Base>, Base>;
+        type PackedTwo = Function2<Base, FixedArray<Base>, Base>;
         type ErasedFunctionOne = Function1<Any, Any>;
-        type ErasedFunctionRestOne = FunctionR1<Any, Any, Any>;
+        type ErasedPackedTwo = Function2<Any, Any, Any>;
         type NumericEnumAlias = NumericEnum;
         type StringEnumAlias = StringEnum;
         type GenericInvoke = FunctionN<Base>;
@@ -171,10 +171,10 @@ TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
                       "RecursiveOther",
                       "FunctionZero",
                       "FunctionOne",
-                      "FunctionRestZero",
-                      "FunctionRestOne",
+                      "PackedOne",
+                      "PackedTwo",
                       "ErasedFunctionOne",
-                      "ErasedFunctionRestOne",
+                      "ErasedPackedTwo",
                       "NumericEnumAlias",
                       "StringEnumAlias",
                       "GenericInvoke",
@@ -211,7 +211,25 @@ TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
             EXPECT_FALSE(relation->IsSubtypeOf(two, checker->GetReadonlyCollectionType(FindTypeAlias(checker, "One"))));
         }
     }
-    EXPECT_TRUE(relation->IsSubtypeOf(FindTypeAlias(checker, "RestPair"), FindTypeAlias(checker, "SplitPair")));
+    for (auto pair : {std::pair {"RestPair", "SplitPair"},
+                      {"Callback", "ArrowBase"},
+                      {"Callback", "Optional"},
+                      {"FixedPair", "RestPair"},
+                      {"ArrayRest", "PrefixRest"},
+                      {"ArrowBase", "RestCallback"},
+                      {"ArrayRest", "RestCallback"},
+                      {"OptionalEmpty", "Optional"},
+                      {"FunctionZero", "FunctionOne"},
+                      {"FunctionOne", "GenericInvoke"}}) {
+        auto *left = FindTypeAlias(checker, pair.first);
+        auto *right = FindTypeAlias(checker, pair.second);
+        EXPECT_FALSE(relation->IsSubtypeOf(left, right));
+        EXPECT_FALSE(relation->IsSubtypeOf(right, left));
+        EXPECT_FALSE(relation->IsAssignableTo(left, right));
+        EXPECT_FALSE(relation->IsAssignableTo(right, left));
+    }
+    EXPECT_TRUE(relation->IsSubtypeOf(FindTypeAlias(checker, "Optional"), FindTypeAlias(checker, "ArrowBase")));
+    EXPECT_TRUE(relation->IsSubtypeOf(FindTypeAlias(checker, "ArrayRest"), FindTypeAlias(checker, "DerivedRest")));
     EXPECT_TRUE(relation->IsSubtypeOf(FindTypeAlias(checker, "RestCallback"), FindTypeAlias(checker, "RestDerived")));
     EXPECT_FALSE(relation->IsSubtypeOf(FindTypeAlias(checker, "RestPair"), FindTypeAlias(checker, "FixedPair")));
     EXPECT_FALSE(relation->IsSubtypeOf(FindTypeAlias(checker, "OptionalEmpty"), FindTypeAlias(checker, "Optional")));
@@ -219,8 +237,7 @@ TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
         relation->IsSubtypeOf(FindTypeAlias(checker, "OptionalAnyEmpty"), FindTypeAlias(checker, "OptionalAny")));
     EXPECT_FALSE(relation->IsSubtypeOf(FindTypeAlias(checker, "ArrayRest"), FindTypeAlias(checker, "Callback")));
     EXPECT_FALSE(relation->IsSubtypeOf(FindTypeAlias(checker, "Optional"), FindTypeAlias(checker, "Callback")));
-    EXPECT_FALSE(
-        relation->IsSubtypeOf(FindTypeAlias(checker, "FunctionRestZero"), FindTypeAlias(checker, "FunctionZero")));
+    EXPECT_FALSE(relation->IsSubtypeOf(FindTypeAlias(checker, "PackedOne"), FindTypeAlias(checker, "FunctionZero")));
     EXPECT_FALSE(relation->IsSubtypeOf(FindTypeAlias(checker, "FunctionZero"), FindTypeAlias(checker, "Callback")));
     EXPECT_FALSE(relation->IsSubtypeOf(FindTypeAlias(checker, "Callback"), FindTypeAlias(checker, "FunctionZero")));
     EXPECT_FALSE(relation->IsSubtypeOf(checker->GlobalIntBuiltinType(), checker->GlobalLongBuiltinType()));
@@ -694,12 +711,16 @@ TEST_F(GlobalObjectTypeTest, ArrowSubtypingPreservesConsumedPositionsAndEmptyDif
         class Result {}
         type Callback = () => Result;
         type OptionalCallback = (arg?: Any) => Result;
+        type RequiredCallback = (arg: string) => Result;
         type RestCallback = (...args: Any[]) => Result;
     )");
     auto *checker = Checker();
     auto *relation = checker->Relation();
-    auto *first = FindTypeAlias(checker, "Callback");
-    auto *second = FindTypeAlias(checker, "OptionalCallback");
+    auto *emptyArgs = FindTypeAlias(checker, "Callback");
+    auto *first = FindTypeAlias(checker, "OptionalCallback");
+    auto *second = FindTypeAlias(checker, "RequiredCallback");
+    EXPECT_FALSE(relation->IsSubtypeOf(emptyArgs, first));
+    EXPECT_FALSE(relation->IsSubtypeOf(first, emptyArgs));
     auto *never = checker->GlobalNeverType();
     auto *any = checker->GlobalAnyType();
     ASSERT_FALSE(relation->IsIdenticalTo(first, second));

@@ -17,8 +17,7 @@ function invokeRest(callback: (first: int, ...remaining: int[]) => int): int {
     return callback(2, 5);
 }
 
-// A callback may ignore the remaining arguments or explicitly accept them.
-arktest.assertEQ(invokeRest((first) => first), 2);
+arktest.assertEQ(invokeRest((first, ...remaining) => first), 2);
 arktest.assertEQ(invokeRest((first: int, ...remaining: int[]) => first + remaining[0]), 7);
 // The fixed parameter still obtains its contextual type beside an explicitly typed rest parameter.
 arktest.assertEQ(invokeRest((first, ...remaining: int[]) => first + remaining[0]), 7);

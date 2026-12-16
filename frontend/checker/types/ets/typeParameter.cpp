@@ -31,7 +31,7 @@ Type *TypeParameter::Substitute([[maybe_unused]] TypeRelation *relation, const S
         auto *replacement = repl->second;
         // This annotation belongs to a use of the logical parameter. Even an
         // identity substitution must retain that use; returning its declaration
-        // here silently loses the variance exemption in FunctionR rest inputs.
+        // here would lose the variance exemption on the annotated use.
         if (replacement == GetOriginal()) {
             return this;
         }

@@ -13,11 +13,15 @@
  * limitations under the License.
  */
 
+import { FunctionN } from "arkruntime";
+
 type Action = (a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int, i: int,
                j: int, k: int, l: int, m: int, n: int, o: int, p: int, q: int) => int;
 
 class Empty extends BaseEnum<string> implements FunctionN<int> {
     constructor() { super("", "Empty"); }
+    get arity(): int { return 17; }
+    invoke(args: FixedArray<Any>): int { return args.length; }
     unsafeCall(...args: FixedArray<Any>): Any { return args.length; }
 }
 

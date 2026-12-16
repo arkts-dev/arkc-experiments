@@ -17,5 +17,5 @@ function testRest<T>(a: (t: T, t1: T, ...ts: T[]) => void): T { throw new Error(
 
 testRest((t1:number, t2:boolean, t3) => {})
 
-/* @@? 18:1 Error Semantic error ESE0127: No matching call signature for testRest(((p1: Double, p2: Boolean, p3: never) => undefined)) */
-/* @@? 18:10 Error Semantic error ESE0046: Type '((p1: Double, p2: Boolean, p3: never) => undefined)' is not compatible with type '((p1: never, p2: never, ...p3: Array<never>) => undefined)' at index 1 */
+/* @@? 18:1 Error Semantic error ESE0127: No matching call signature for testRest(...) */
+/* @@? 18:1 Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'testRest'. Specify the type argument explicitly. */

@@ -106,7 +106,9 @@ public:
     static Type BuildPartial(std::string_view fullName);
     static Type BuildRequired(std::initializer_list<std::string_view> fullName);
     static Type BuildRequired(std::string_view fullName);
-    static Type BuildFunctionalObject(std::size_t nrRequiredArgs, bool hasResetArgs);
+    // Count optional parameters and tuple-rest elements in fixedCount.
+    // An open rest contributes one additional array argument.
+    static Type BuildFunctionalObject(std::size_t fixedCount, bool hasOpenRest);
     static Type BuildArray(Type const &type);
 
     static std::string BuildSignatureDescriptor(std::initializer_list<Type> args);
@@ -161,7 +163,7 @@ public:
     SignatureBuilder &AddPartial(std::initializer_list<std::string_view> fullName);
     SignatureBuilder &AddRequired(std::string_view fullName);
     SignatureBuilder &AddRequired(std::initializer_list<std::string_view> fullName);
-    SignatureBuilder &AddFunctionalObject(std::size_t nrRequiredArgs, bool hasResetArgs);
+    SignatureBuilder &AddFunctionalObject(std::size_t fixedCount, bool hasOpenRest);
 
     SignatureBuilder &SetReturnUndefined();
     SignatureBuilder &SetReturnNull();
@@ -186,7 +188,7 @@ public:
     SignatureBuilder &SetReturnPartial(std::initializer_list<std::string_view> fullName);
     SignatureBuilder &SetReturnRequired(std::string_view fullName);
     SignatureBuilder &SetReturnRequired(std::initializer_list<std::string_view> fullName);
-    SignatureBuilder &SetReturnFunctionalObject(std::size_t nrRequiredArgs, bool hasResetArgs);
+    SignatureBuilder &SetReturnFunctionalObject(std::size_t fixedCount, bool hasOpenRest);
 
     std::string BuildSignatureDescriptor();
 

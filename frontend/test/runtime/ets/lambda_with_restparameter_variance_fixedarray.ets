@@ -14,7 +14,7 @@
  */
 
 function main(){
-    let f1:(a:String, b:String, c:String, ...args:FixedArray<String>) =>void = (a:String, b:String, ...args:FixedArray<String>)=>{
+    let f1:(a:String, b:String, ...args:FixedArray<String>) =>void = (a:String, b:String, ...args:FixedArray<Object>)=>{
         if(a != undefined){
             arktest.assertEQ(a,"000");
         }

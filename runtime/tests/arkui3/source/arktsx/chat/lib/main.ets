@@ -23,6 +23,7 @@ import {
     AppEntryLauncher,
     ApplicationContext,
     ApplicationEntry,
+    applicationEntry,
     ApplicationOptions,
     AmbientContext,
     Color,
@@ -466,7 +467,7 @@ function FormFactorIcon(formFactor: string) {
 }
 
 @memo
-function FormFactorButton(formFactor: string, activeFormFactor: string, onSelect: () => void) {
+function FormFactorButton(formFactor: string, activeFormFactor: string, onSelect: (event: PointerEvent) => void) {
     Container({
         color: activeFormFactor === formFactor
             ? AmbientTheme().colors.base.primary.withAlpha(60)
@@ -1195,7 +1196,7 @@ export class ChatUserView extends UserView {
     }
 
     getApp(): ApplicationEntry {
-        return ChatApplication
+        return applicationEntry(ChatApplication)
     }
 
     getOptions(): ApplicationOptions {

@@ -2901,7 +2901,7 @@ TEST_F(GlobalObjectTypeTest, FunctionSubtypingPreservesArityAndTupleParameters)
                           auto *relation = checker->Relation();
                           for (int attempt = 0; attempt < 2; ++attempt) {
                               EXPECT_FALSE(relation->IsSubtypeOf(tuple, empty));
-                              EXPECT_TRUE(relation->IsSubtypeOf(empty, integer));
+                              EXPECT_FALSE(relation->IsSubtypeOf(empty, integer));
                               EXPECT_FALSE(relation->IsSubtypeOf(tuple, integer));
                           }
                           checked = true;
@@ -3483,7 +3483,7 @@ TEST_F(GlobalObjectTypeTest, UnrelatedSubstitutionSharesTheFunctionalInterface)
     auto *declaration = FindClassType(checker->Binder(), "SharingParameter")->AsObjectType();
     checker::Substitution substitution;
     substitution.emplace(declaration->TypeArguments()[0]->AsTypeParameter(), checker->GlobalBuiltinStringType());
-    auto *function = checker->GlobalBuiltinFunctionType(1, false)->AsObjectType();
+    auto *function = checker->GetGlobalTypesHolder()->GlobalFunctionBuiltinType(1)->AsObjectType();
     EXPECT_EQ(function->Substitute(checker->Relation(), &substitution), function);
 }
 

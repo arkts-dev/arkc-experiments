@@ -152,6 +152,9 @@ struct ReferenceCastCheck final {
     Type const *carrier;
     Kind kind;
     bool rejectsUndefined;
+    // Only large arrows need a value check in addition to the VM descriptor.
+    std::vector<size_t> functionArities {};
+    std::vector<Type const *> alternatives {};
 };
 
 InstanceofCheck GetInstanceofCheck(Checker const *checker, Type const *target);

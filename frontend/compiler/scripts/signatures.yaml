@@ -79,8 +79,6 @@ defines:
   - name: ctor
     ref: CONSTRUCTOR
   - name: $_invoke
-    ref: LAMBDA_OBJECT_INVOKE
-  - name: $_invoke
     ref: STATIC_INVOKE_METHOD
   - name: $_instantiate
     ref: STATIC_INSTANTIATE_METHOD
@@ -289,218 +287,56 @@ builtins:
     package: PKG_ARKRUNTIME
     ref: BUILTIN_DOUBLE_BOX
   - name: Function0
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION0
   - name: Function1
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION1
   - name: Function2
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION2
   - name: Function3
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION3
   - name: Function4
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION4
   - name: Function5
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION5
   - name: Function6
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION6
   - name: Function7
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION7
   - name: Function8
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION8
   - name: Function9
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION9
   - name: Function10
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION10
   - name: Function11
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION11
   - name: Function12
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION12
   - name: Function13
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION13
   - name: Function14
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION14
   - name: Function15
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTION15
-  - name: Function16
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTION16
   - name: FunctionN
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FUNCTIONN
-
-  - name: Lambda0
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA0
-  - name: Lambda1
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA1
-  - name: Lambda2
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA2
-  - name: Lambda3
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA3
-  - name: Lambda4
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA4
-  - name: Lambda5
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA5
-  - name: Lambda6
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA6
-  - name: Lambda7
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA7
-  - name: Lambda8
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA8
-  - name: Lambda9
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA9
-  - name: Lambda10
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA10
-  - name: Lambda11
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA11
-  - name: Lambda12
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA12
-  - name: Lambda13
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA13
-  - name: Lambda14
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA14
-  - name: Lambda15
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA15
-  - name: Lambda16
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDA16
-  - name: LambdaN
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAN
-
-  - name: FunctionR0
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR0
-  - name: FunctionR1
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR1
-  - name: FunctionR2
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR2
-  - name: FunctionR3
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR3
-  - name: FunctionR4
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR4
-  - name: FunctionR5
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR5
-  - name: FunctionR6
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR6
-  - name: FunctionR7
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR7
-  - name: FunctionR8
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR8
-  - name: FunctionR9
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR9
-  - name: FunctionR10
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR10
-  - name: FunctionR11
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR11
-  - name: FunctionR12
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR12
-  - name: FunctionR13
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR13
-  - name: FunctionR14
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR14
-  - name: FunctionR15
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR15
-  - name: FunctionR16
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTIONR16
-
-  - name: LambdaR0
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR0
-  - name: LambdaR1
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR1
-  - name: LambdaR2
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR2
-  - name: LambdaR3
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR3
-  - name: LambdaR4
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR4
-  - name: LambdaR5
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR5
-  - name: LambdaR6
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR6
-  - name: LambdaR7
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR7
-  - name: LambdaR8
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR8
-  - name: LambdaR9
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR9
-  - name: LambdaR10
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR10
-  - name: LambdaR11
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR11
-  - name: LambdaR12
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR12
-  - name: LambdaR13
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR13
-  - name: LambdaR14
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR14
-  - name: LambdaR15
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR15
-  - name: LambdaR16
-    package: PKG_STD_CORE
-    ref: BUILTIN_LAMBDAR16
 
   - name: Tuple0
     package: PKG_ARKRUNTIME
@@ -552,6 +388,20 @@ builtins:
     ref: BUILTIN_TUPLE15
 
 signatures:
+  - callee: BUILTIN_STUB
+    method_name: functionArity
+    params: [BUILTIN_FUNCTIONN]
+    return_type: PRIMITIVE_INT
+    ref: BUILTIN_RUNTIME_FUNCTION_ARITY
+    external_static: true
+
+  - callee: BUILTIN_STUB
+    method_name: throwFunctionArityError
+    params: []
+    return_type: PRIMITIVE_VOID
+    ref: BUILTIN_RUNTIME_THROW_FUNCTION_ARITY_ERROR
+    external_static: true
+
   - callee: BUILTIN_STUB
     method_name: stringifyAny
     params: [ANY_ASSEMBLY_TYPE]

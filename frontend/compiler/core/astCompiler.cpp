@@ -206,7 +206,7 @@ static void ConvertRestArguments(checker::Checker *const checker, ir::Expression
         return;
     }
 
-    auto *restType = signature->RestVar()->TsType();
+    auto *restType = signature->RestContainer();
     if (restType->IsArrayType() || restType->IsTupleType() || restType->IsResizableArrayType() ||
         restType->IsReadonlyArrayType()) {
         std::size_t const argumentCount = arguments.size();

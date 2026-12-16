@@ -37,7 +37,7 @@ import {
     AnimatedState, MutableState, RunEffect, remember, rememberDisposable, rememberMutableState, RepeatByArray, mutableState,
 } from 'arkui.incremental.runtime'
 import {
-    Alignment, AmbientWindow, AppEntryLauncher, ApplicationContext, ApplicationEntry, ApplicationOptions,
+    Alignment, AmbientWindow, AppEntryLauncher, ApplicationContext, ApplicationEntry, applicationEntry, ApplicationOptions,
     Color, Column, ComponentEvent, ComponentNode, Container, getGraspProxyEnv, indents, OnClick, OnDispose,
     Orientation, PointerEvent, RoundedCorners, Row, RunApplication, ScrollAdapter, Scrollable,
     ShaderEffectBuilder, ShaderSurface, SizePolicy, Text, UserView, ZStack, rememberScrollAdapter,
@@ -1093,7 +1093,7 @@ export class GazeUserView extends UserView {
     }
 
     getApp(): ApplicationEntry {
-        return GazeDemoApp
+        return applicationEntry(GazeDemoApp)
     }
 
     getOptions(): ApplicationOptions {

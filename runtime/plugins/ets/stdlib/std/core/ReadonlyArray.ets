@@ -51,6 +51,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      */
     every(predicate: (value: T, index: int, array: ReadonlyArray<T>) => boolean): boolean;
 
+    every(predicate: (value: T) => boolean): boolean {
+        return this.every((value: T, index: int, array: ReadonlyArray<T>) => predicate(value));
+    }
+
+    every(predicate: (value: T, index: int) => boolean): boolean {
+        return this.every((value: T, index: int, array: ReadonlyArray<T>) => predicate(value, index));
+    }
+
     /**
      * Creates a new array containing all elements that pass the test implemented by the provided function.
      *
@@ -62,6 +70,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     A new array containing all elements that pass the test.
      */
     filter(predicate: (value: T, index: int, array: ReadonlyArray<T>) => boolean): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T>;
+
+    filter(predicate: (value: T) => boolean): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T> {
+        return this.filter((value: T, index: int, array: ReadonlyArray<T>) => predicate(value));
+    }
+
+    filter(predicate: (value: T, index: int) => boolean): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T> {
+        return this.filter((value: T, index: int, array: ReadonlyArray<T>) => predicate(value, index));
+    }
 
     /**
      * Returns the value of the first element in the array that satisfies the provided testing function,
@@ -76,6 +92,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      */
     find(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): T | undefined;
 
+    find(predicate: (value: T) => boolean): T | undefined {
+        return this.find((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value));
+    }
+
+    find(predicate: (value: T, index: int) => boolean): T | undefined {
+        return this.find((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value, index));
+    }
+
     /**
      * Returns the value of the last element in the array that satisfies the provided testing function,
      * or undefined if no element satisfies it.
@@ -88,6 +112,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     or undefined if none.
      */
     findLast(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): T | undefined;
+
+    findLast(predicate: (value: T) => boolean): T | undefined {
+        return this.findLast((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value));
+    }
+
+    findLast(predicate: (value: T, index: int) => boolean): T | undefined {
+        return this.findLast((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value, index));
+    }
 
     /**
      * Returns the index of the first element in the array that satisfies the provided testing function,
@@ -102,6 +134,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      */
     findIndex(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): int;
 
+    findIndex(predicate: (value: T) => boolean): int {
+        return this.findIndex((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value));
+    }
+
+    findIndex(predicate: (value: T, index: int) => boolean): int {
+        return this.findIndex((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value, index));
+    }
+
     /**
      * Returns the index of the last element in the array that satisfies the provided testing function,
      * or -1 if no element satisfies it.
@@ -115,6 +155,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      */
     findLastIndex(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): int;
 
+    findLastIndex(predicate: (value: T) => boolean): int {
+        return this.findLastIndex((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value));
+    }
+
+    findLastIndex(predicate: (value: T, index: int) => boolean): int {
+        return this.findLastIndex((value: T, index: int, obj: ReadonlyArray<T>) => predicate(value, index));
+    }
+
     /**
      * Executes a provided function once for each element in the array.
      *
@@ -124,6 +172,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     and array (the current array object being traversed).
      */
     forEach(action: (value: T, index: int, array: ReadonlyArray<T>) => void): void;
+
+    forEach(action: (value: T) => void): void {
+        this.forEach((value: T, index: int, array: ReadonlyArray<T>): void => { action(value); });
+    }
+
+    forEach(action: (value: T, index: int) => void): void {
+        this.forEach((value: T, index: int, array: ReadonlyArray<T>): void => { action(value, index); });
+    }
 
     /**
      * Joins all elements of an array (or an array-like object) into a string and returns this string.
@@ -206,6 +262,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      */
     map<U>(mapper: (value: T, index: int, array: ReadonlyArray<T>) => U): Array<U>;
 
+    map<U>(mapper: (value: T) => U): Array<U> {
+        return this.map<U>((value: T, index: int, array: ReadonlyArray<T>) => mapper(value));
+    }
+
+    map<U>(mapper: (value: T, index: int) => U): Array<U> {
+        return this.map<U>((value: T, index: int, array: ReadonlyArray<T>) => mapper(value, index));
+    }
+
     /**
      * Executes a user-supplied reducer function on each element of the array (processed in ascending order),
      * and aggregates the results into a single return value.
@@ -217,6 +281,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * @returns { T } The accumulated result of the function's processing.
      */
     reduce(reducer: (previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T;
+
+    reduce(reducer: (previousValue: T, currentValue: T) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T {
+        return this.reduce((previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue));
+    }
+
+    reduce(reducer: (previousValue: T, currentValue: T, currentIndex: int) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T {
+        return this.reduce((previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue, currentIndex));
+    }
 
     /**
      * Executes a user-supplied reducer function on each element of the array (in ascending order), 
@@ -232,6 +304,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      */
     reduce<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => U, initialValue: U): U;
 
+    reduce<U>(reducer: (previousValue: U, currentValue: T) => U, initialValue: U): U {
+        return this.reduce<U>((previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue), initialValue);
+    }
+
+    reduce<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int) => U, initialValue: U): U {
+        return this.reduce<U>((previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue, currentIndex), initialValue);
+    }
+
     /**
      * Accepts a function as an accumulator and processes each value of the array (from right to left)
      * to reduce it to a single value.
@@ -243,6 +323,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * @returns { T } The accumulated result of the function's processing.
      */
     reduceRight(reducer: (previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T;
+
+    reduceRight(reducer: (previousValue: T, currentValue: T) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T {
+        return this.reduceRight((previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue));
+    }
+
+    reduceRight(reducer: (previousValue: T, currentValue: T, currentIndex: int) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T {
+        return this.reduceRight((previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue, currentIndex));
+    }
 
     /**
      * Accepts a function as an accumulator and processes each value of the array (from right to left)
@@ -259,6 +347,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * @returns { U } The accumulated result of the function's processing.
      */
     reduceRight<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => U, initialValue: U): U;
+
+    reduceRight<U>(reducer: (previousValue: U, currentValue: T) => U, initialValue: U): U {
+        return this.reduceRight<U>((previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue), initialValue);
+    }
+
+    reduceRight<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int) => U, initialValue: U): U {
+        return this.reduceRight<U>((previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => reducer(previousValue, currentValue, currentIndex), initialValue);
+    }
 
     /**
      * The method returns a new array object that is a shallow copy of the original array determined by begin and end
@@ -289,6 +385,14 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     otherwise returns false.
      */
     some(predicate: (value: T, index: int, array: ReadonlyArray<T>) => boolean): boolean;
+
+    some(predicate: (value: T) => boolean): boolean {
+        return this.some((value: T, index: int, array: ReadonlyArray<T>) => predicate(value));
+    }
+
+    some(predicate: (value: T, index: int) => boolean): boolean {
+        return this.some((value: T, index: int, array: ReadonlyArray<T>) => predicate(value, index));
+    }
 
     /**
      * Returns a new array iterator object that contains the values for each index in the array.

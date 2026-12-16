@@ -46,7 +46,7 @@ function HelloWorld() {
 
 export function main(): void {
     Libc.initCrashHandlers()
-    RunApplication(HelloWorld, {
+    RunApplication(@memo()() => HelloWorld(), {
         appTitle: "ArkUI3 Playground",
         frameWidth: 600,
         frameHeight: 1300,

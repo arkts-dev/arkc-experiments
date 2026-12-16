@@ -379,7 +379,7 @@ export namespace StdProcess {
     */
     export function on(type: string, listener: EventListener): void {
         if (type == "unhandledPromiseRejection") {
-            setRejectedPromiseHandler(listener);
+            rejectedPromiseHandler.register(listener);
             return;
         }
         if (type == "uncaughtError") {
@@ -399,7 +399,7 @@ export namespace StdProcess {
     * @param { string } type type of storage event
     * @returns { boolean } indicating if the event has been removed successfully
     */
-    export function off(type: string, listener?: RejectedObjectListener): boolean {
+    export function off(type: string, listener?: EventListener): boolean {
         if (type == "unhandledPromiseRejection") {
             if (listener) {
                 rejectedPromiseHandler.unregister(listener);
@@ -475,16 +475,6 @@ export namespace StdProcess {
         ret[1] = killSignal
         ret[2] = maxBuffer
         return ret;
-    }
-
-    /**
-    * This method updates handler that is applied to
-    * unhandled rejected promises at the program exit
-    *
-    * @param { RejectedObjectListener } listener user-provided handler
-    */
-    function setRejectedPromiseHandler(listener: RejectedObjectListener): void {
-        rejectedPromiseHandler.register(listener);
     }
 
     /**

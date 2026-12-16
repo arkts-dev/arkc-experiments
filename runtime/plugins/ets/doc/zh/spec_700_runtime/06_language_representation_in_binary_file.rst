@@ -229,16 +229,13 @@
 函数类型
 ================================================================================
 
-|LANG| 的 *函数类型* 在二进制文件中由预定义 :ref:`Class <RT Class>` 表示，该 :ref:`Class <RT Class>` 取决于 *函数类型* 的参数个数，
-以及签名中是否存在 *rest 参数*。
-对于不含 *rest 参数* 的 *函数类型*，其 :ref:`Class <RT Class>` 的 :ref:`Type Descriptor <RT Type Descriptor>` 匹配 ``RefType``，
-对应的 :ref:`全限定名 <RT Fully Qualified Name>` 为 ``std.core.Function0``、
-``std.core.Function1``、...、``std.core.Function16`` 或 ``std.core.FunctionN``。
-具体 :ref:`Type Descriptor <RT Type Descriptor>` 取决于该 *函数类型* 的参数个数。
-而对于带有 *rest 参数* 的 *函数类型*，其 :ref:`Class <RT Class>` 的 :ref:`Type Descriptor <RT Type Descriptor>` 同样匹配 ``RefType``，
-对应的 :ref:`全限定名 <RT Fully Qualified Name>` 为 ``std.core.FunctionR0``、
-``std.core.FunctionR1``、...、``std.core.FunctionR15`` 或 ``std.core.FunctionR16``。
-具体 :ref:`Type Descriptor <RT Type Descriptor>` 取决于该 *函数类型* 的参数个数。
+函数对象实现 ``std.core.Function`` 以及一个调用接口。接收者和可选参数各占一个位置，
+元组形式的剩余参数占元组长度个位置，数组形式的剩余参数占一个位置。捕获的变量不计入参数个数。
+
+参数个数为 0 至 15 时，对应的接口为 ``arkruntime.Function0`` 至 ``arkruntime.Function15``，
+其 ``invoke`` 方法接收相应数量的参数。参数个数为 16 或更多时，
+``arkruntime.FunctionN`` 提供参数个数，``invoke`` 接收长度相同的数组。
+动态调用使用 ``std.core.Function.unsafeCall``。
 
 .. _RT Functional Objects:
 

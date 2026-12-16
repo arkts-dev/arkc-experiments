@@ -61,6 +61,8 @@ private:
 
 varbinder::LocalVariable *GetParameterBinding(SignatureParameter const *parameter);
 
+[[nodiscard]] Type *RestParameterContainer(Type *type);
+
 class SignatureInfo final {
 public:
     explicit SignatureInfo(const GlobalTypeContext &types);
@@ -169,6 +171,17 @@ public:
     {
         return signatureInfo_->params.size();
     }
+
+    // The rest parameter keeps its declared type. Only argument packing and
+    // positional checks use the container guaranteed by its constraint.
+    [[nodiscard]] Type *RestContainer() const
+    {
+        return HasRestParameter() ? RestParameterContainer(RestVar()->TsType()) : nullptr;
+    }
+
+    [[nodiscard]] bool HasOpenRest() const;
+    [[nodiscard]] bool HasSameParameterShape(Signature const *other) const;
+    [[nodiscard]] size_t InvocationArity() const;
 
     // Finite source call positions, including tuple-rest elements. Array rest
     // contributes no finite suffix. ArgCount() remains the declaration prefix.

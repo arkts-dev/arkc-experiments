@@ -92,21 +92,6 @@ public:
         returnType->SetParent(newNode);
     }
 
-    ir::TSInterfaceDeclaration *FunctionalInterface()
-    {
-        return AsMutable<FunctionType>()->functionalInterface_;
-    }
-
-    const ir::TSInterfaceDeclaration *FunctionalInterface() const
-    {
-        return AsMutable<FunctionType>()->functionalInterface_;
-    }
-
-    void SetFunctionalInterface(ir::TSInterfaceDeclaration *functionalInterface)
-    {
-        AsMutable<FunctionType>()->functionalInterface_ = functionalInterface;
-    }
-
     ir::ScriptFunctionFlags Flags()
     {
         return AsMutable<FunctionType>()->funcFlags_;
@@ -137,7 +122,6 @@ public:
 private:
     varbinder::Scope *scope_ {};
     FunctionSignature signature_;
-    ir::TSInterfaceDeclaration *functionalInterface_ {};
     ir::ScriptFunctionFlags funcFlags_;
 };
 }  // namespace ark::es2panda::ir

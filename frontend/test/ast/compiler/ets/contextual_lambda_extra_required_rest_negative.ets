@@ -22,5 +22,5 @@ function main(): void {
     /* @@ call */invokeRest(/* @@ argument */(first, second) => first + second);
 }
 
-/* @@@ call Error Semantic error ESE0127: No matching call signature for invokeRest(((p1: Int, p2: Int) => Int)) */
-/* @@@ argument Error Semantic error ESE0046: Type '((p1: Int, p2: Int) => Int)' is not compatible with type '((p1: Int, ...p2: Array<Int>) => Int)' at index 1 */
+/* @@@ call Error Semantic error ESE0127: No matching call signature for invokeRest(...) */
+/* @@@ argument Error Semantic error ESE639433: Lambda parameters must match the number and rest form of '((p1: Int, ...p2: Array<Int>) => Int)'. */

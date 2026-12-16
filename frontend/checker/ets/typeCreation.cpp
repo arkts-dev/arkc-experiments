@@ -151,74 +151,6 @@ Type *CreateCommonNominalSupertype(Checker *checker, Span<Type *const> sources, 
     return publication.IsComplete() ? result : nullptr;
 }
 
-static ObjectType *ArrowSignatureToFunctionalInterface(Checker *checker, Signature const *signature, size_t arity)
-{
-    auto *rest = signature->RestVar();
-    bool tupleRest = rest != nullptr && rest->TsType()->IsTupleType();
-    if (rest != nullptr && !tupleRest) {
-        auto sigParamsSize = signature->Params().size();
-        auto nPosParams = arity < sigParamsSize ? arity : sigParamsSize;
-        auto *functionN = checker->GlobalBuiltinFunctionType(nPosParams, true);
-
-        if (nPosParams >= checker->GetGlobalTypesHolder()->VariadicFunctionTypeThreshold()) {
-            return functionN;
-        }
-
-        auto substitution = Substitution {};
-        ES2PANDA_ASSERT(functionN != nullptr && nPosParams <= functionN->TypeArguments().size());
-        for (size_t i = 0; i < nPosParams; i++) {
-            substitution.emplace(functionN->TypeArguments()[i]->AsTypeParameter(), signature->Params()[i]->TsType());
-        }
-        auto *elementType = checker->GetElementTypeOfArray(rest->TsType());
-        substitution.emplace(functionN->TypeArguments()[nPosParams]->AsTypeParameter(), elementType);
-        substitution.emplace(functionN->TypeArguments()[nPosParams + 1]->AsTypeParameter(), signature->ReturnType());
-        auto result = functionN->Substitute(checker->Relation(), &substitution);
-        return result;
-    }
-
-    ES2PANDA_ASSERT(arity >= signature->MinimumParameterCount() && arity <= signature->FixedParameterCount());
-    auto *funcIface = checker->GlobalBuiltinFunctionType(arity, false);
-    if (arity >= checker->GetGlobalTypesHolder()->VariadicFunctionTypeThreshold()) {
-        return funcIface;
-    }
-
-    auto substitution = Substitution {};
-    for (size_t i = 0; i < arity; i++) {
-        auto *parameter = i < signature->ArgCount()
-                              ? signature->Params()[i]->TsType()
-                              : rest->TsType()->AsTupleType()->GetTypeAtIndex(i - signature->ArgCount());
-        substitution.emplace(funcIface->TypeArguments()[i]->AsTypeParameter(), parameter);
-    }
-    substitution.emplace(funcIface->TypeArguments()[arity]->AsTypeParameter(), signature->ReturnType());
-    auto result = funcIface->Substitute(checker->Relation(), &substitution);
-
-    return result;
-}
-
-ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type)
-{
-    checker->Types().CheckType(type);
-    auto &cached = checker->Queries().arrowToFuncInterfaces_;
-
-    auto found = cached.find(type);
-    if (LIKELY(found != cached.end())) {
-        return found->second;
-    }
-    return cached
-        .emplace(type, ArrowSignatureToFunctionalInterface(checker, type->ArrowSignature(),
-                                                             type->ArrowSignature()->MinimumParameterCount()))
-        .first->second;
-}
-
-ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type, size_t arity)
-{
-    checker->Types().CheckType(type);
-    if (LIKELY(arity == type->ArrowSignature()->MinimumParameterCount())) {
-        return ArrowToFunctionalInterface(checker, type);
-    }
-    return ArrowSignatureToFunctionalInterface(checker, type->ArrowSignature(), arity);
-}
-
 Type *CreateUnionType(Checker *checker, Span<Type *const> constituentTypes)
 {
     std::vector<Type *> members;
@@ -749,10 +681,6 @@ static ObjectType *InitializeSimpleGlobalBuiltinObjectType(Checker *checker, Glo
 static ObjectType *InitializeGlobalBuiltinObjectType(Checker *checker, GlobalTypeId globalId, ir::AstNode *declNode,
                                                      ObjectFlags flags)
 {
-    if ((globalId >= GlobalTypeId::FUNCTION0_CLASS && globalId <= GlobalTypeId::FUNCTIONN_CLASS) ||
-        (globalId >= GlobalTypeId::FUNCTIONR0_CLASS && globalId <= GlobalTypeId::FUNCTIONR16_CLASS)) {
-        flags |= ObjectFlags::FUNCTIONAL;
-    }
     auto *const complexType = InitializeComplexGlobalBuiltinObjectType(checker, globalId, declNode, flags);
     if (complexType != nullptr) {
         return complexType;

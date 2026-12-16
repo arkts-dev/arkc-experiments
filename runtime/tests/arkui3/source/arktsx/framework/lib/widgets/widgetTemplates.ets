@@ -478,7 +478,7 @@ export function RoundIconButton(
         buttonShape: ButtonShapeType.Equal,
         buttonView: buttonView,
         color: color,
-        onClick: onClick,
+        onClick: () => onClick(),
     }) {
         IconByPathSVG(iconSize, iconPath, { foreground: iconColor })
     }

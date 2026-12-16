@@ -20,9 +20,8 @@ function main(): void {
         arktest.assertEQ(tail.length, 0);
         entered++;
     };
-    const zero = zeroArgumentCast(rest);
-    arktest.assertTrue(zero === rest);
-    zero();
+    arktest.expectThrow(() => { zeroArgumentCast(rest); }, (error: Error) => error instanceof ClassCastError);
+    rest();
     arktest.assertEQ(entered, 1);
     const requiredHead = (head: string, ...tail: string[]): void => {};
     arktest.expectThrow(() => { zeroArgumentCast(requiredHead); }, (error: Error) => error instanceof ClassCastError);

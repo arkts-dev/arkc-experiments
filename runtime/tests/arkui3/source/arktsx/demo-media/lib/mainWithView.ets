@@ -16,6 +16,7 @@
 import {
     AppEntry,
     ApplicationEntry,
+    applicationEntry,
     ApplicationOptions,
     sleep,
     UserView,
@@ -51,7 +52,7 @@ class MediaDemoUserView extends UserView {
     }
 
     getApp(): ApplicationEntry {
-        return MyApplication
+        return applicationEntry(MyApplication)
     }
 
     getOptions(): ApplicationOptions {

@@ -39,7 +39,7 @@ public:
         std::string_view registerSignature = "C{std.core.Object}YC{std.core.Object}:";
         ASSERT_EQ(env_->Class_FindMethod(finRegClass, "register", registerSignature.data(), registerMethod), ANI_OK);
 
-        std::string_view ctorSignature = "C{std.core.Function1}:";
+        std::string_view ctorSignature = "C{arkruntime.Function1}:";
         ani_method ctor = nullptr;
         ASSERT_EQ(env_->Class_FindMethod(finRegClass, "<ctor>", ctorSignature.data(), &ctor), ANI_OK);
 
@@ -109,7 +109,7 @@ private:
             env_->Object_New(nativeCallbackClass_, nativeCallbackCtor_, &nativeCb, reinterpret_cast<ani_long>(cb)),
             ANI_OK);
 
-        std::string factorySignature = "C{" + callbackClassName_ + "}:C{std.core.Function1}";
+        std::string factorySignature = "C{" + callbackClassName_ + "}:C{arkruntime.Function1}";
         std::string_view creatorName = "createCallbackWithArg";
 
         ani_ref createdManagedCb = nullptr;

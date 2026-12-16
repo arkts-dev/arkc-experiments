@@ -25,8 +25,7 @@ Template file (.j2) → genlib.sh → Generated .ets file
 | --- | --- |
 | `typedArray.ets.j2` | `std/core/TypedArrays.ets` |
 | `typedUArray.ets.j2` | `std/core/TypedUArrays.ets` |
-| `Function.ets.j2` | `std/core/Function.ets` |
-| `LambdaCall.ets.j2` | `arkruntime/LambdaCall.ets` |
+| `Function.ets.j2` | `arkruntime/Function.ets` |
 | `Tuple.ets.j2` | `arkruntime/Tuple.ets` |
 | `DataView.ets.j2` | `std/core/DataView.ets` |
 | `Array_builtin_algorithms.ets.j2` | `std/core/BuiltinArrayAlgorithms.ets` |

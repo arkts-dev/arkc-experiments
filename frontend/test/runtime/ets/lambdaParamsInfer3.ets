@@ -13,9 +13,17 @@
  * limitations under the License.
  */
 
+import { Function0, Function1 } from "arkruntime";
+
 type Callback = (() => void) | ((n: number) => void) | ((n: number, n2: number) => void)
 function fn(callback: Callback): void {
-    callback(1, 2)
+    if (callback instanceof Function0) {
+        (callback as () => void)()
+    } else if (callback instanceof Function1) {
+        (callback as (n: number) => void)(1)
+    } else {
+        (callback as (n: number, n2: number) => void)(1, 2)
+    }
 }
 
 // test for lambda as param.

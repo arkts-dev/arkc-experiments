@@ -129,14 +129,6 @@ function describeCapability(record: CapabilityRecord): string {
 }
 
 /**
- * A feature's row key: an identity the store hands out per name, not a position
- * and not a hash of one — two features cannot share a row.
- */
-function capabilityKey(record: CapabilityRecord): int {
-    return record.key
-}
-
-/**
  * A sample's row key: its position. The list above is a module constant that
  * nothing reorders, so a position is as stable as the item itself — which is
  * why the parameter it is not read from is spelled `_`.
@@ -318,7 +310,7 @@ function Panel(style?: PanelStyle, @memo content?: () => void): void {
 
 /** A labelled button, for the one action that must not have to be discovered. */
 @memo
-function LabelButton(text: string, onClick: () => void): void {
+function LabelButton(text: string, onClick: (event: PointerEvent) => void): void {
     Container({
         widthPolicy: SizePolicy.Wrapped,
         height: 30,
@@ -358,7 +350,7 @@ function IconButton(icon: string, label: string, onClick: () => void): void {
         // how a white glyph ends up on a white circle.
         backgroundColor: COLOR_CARD,
         stroke: stroke(1, COLOR_TRACK),
-        onClick: onClick,
+        onClick: () => onClick(),
     }) {
         ImageByPathSVG(icon, { foreground: COLOR_TEXT, width: 15, height: 15 })
     }
@@ -372,7 +364,7 @@ function AccentButton(text: string, onClick: () => void): void {
         alignment: Alignment.Center,
         corners: roundedCorners(10),
         backgroundColor: COLOR_ACCENT,
-        onClick: onClick,
+        onClick: () => onClick(),
     }) {
         Text(text, { fontSize: 14, fontStyle: FontStyle.BOLD, color: COLOR_ON_ACCENT, oneline: true })
     }
@@ -867,7 +859,7 @@ function FieldRow(label: string, hint: string, initial: string, commit: (value: 
             // field that starts empty commits that empty value the moment it is
             // created, which is how opening Settings erased the stored key.
             onPaste: (pasted: string): void => { commit(pasted) },
-            onValueCommitted: commit,
+            onValueCommitted: (value) => commit(value),
         })
         if (hint.length > 0) {
             Text(hint, { fontSize: 11, color: COLOR_HINT, oneline: false, widthPolicy: SizePolicy.Stretched })
@@ -1122,7 +1114,8 @@ function CapabilityPanel(
             ? "none yet — this app has been compiled, not taught"
             : `${records.length} kept under ${capabilities.directoryPath()}`,
             { fontSize: 11, color: COLOR_HINT, oneline: false, widthPolicy: SizePolicy.Stretched })
-        RepeatByArray(records, capabilityKey, (record: CapabilityRecord): void => {
+        // Each feature name keeps its key when rows move.
+        RepeatByArray(records, (record: CapabilityRecord) => record.key, (record: CapabilityRecord): void => {
             CapabilityRow(record, tryIt)
         })
         // The features the app can add while there is no model behind the seam.

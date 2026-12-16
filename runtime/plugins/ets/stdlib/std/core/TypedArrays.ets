@@ -1086,18 +1086,118 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
     }
 
     /// === with element lambda functions ===
-
-    /**
-     * Finds the last element in the Int8Array that satisfies the condition
-     *
-     * @param { function } fn - condition
-     * @returns { number } - the last element that satisfies fn
-     */
-    public findLast(fn: (val: number) => boolean): number {
-        let newF: (val: number, index: int, array: Int8Array) => boolean =
-            (val: number, index: int, array: Int8Array): boolean => { return fn(val) }
-        return (this.findLast(newF)).toDouble()
+    public every(fn: (value: number) => boolean): boolean {
+        return this.every((value, index, array) => fn(value))
     }
+
+    public every(fn: (value: number, index: int) => boolean): boolean {
+        return this.every((value, index, array) => fn(value, index))
+    }
+
+    public some(fn: (value: number) => boolean): boolean {
+        return this.some((value, index, array) => fn(value))
+    }
+
+    public some(fn: (value: number, index: int) => boolean): boolean {
+        return this.some((value, index, array) => fn(value, index))
+    }
+
+    public find(fn: (value: number) => boolean): number | undefined {
+        return this.find((value, index, array) => fn(value))
+    }
+
+    public find(fn: (value: number, index: int) => boolean): number | undefined {
+        return this.find((value, index, array) => fn(value, index))
+    }
+
+    public findIndex(fn: (value: number) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value))
+    }
+
+    public findIndex(fn: (value: number, index: int) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value, index))
+    }
+
+    public findLastIndex(fn: (value: number) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value))
+    }
+
+    public findLastIndex(fn: (value: number, index: int) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value, index))
+    }
+
+    public map(fn: (value: number) => number): Int8Array {
+        return this.map((value, index, array) => fn(value))
+    }
+
+    public map(fn: (value: number, index: int) => number): Int8Array {
+        return this.map((value, index, array) => fn(value, index))
+    }
+
+    public filter(fn: (value: number) => boolean): Int8Array {
+        return this.filter((value, index, array) => fn(value))
+    }
+
+    public filter(fn: (value: number, index: int) => boolean): Int8Array {
+        return this.filter((value, index, array) => fn(value, index))
+    }
+
+    public forEach(fn: (value: number) => void): void {
+        this.forEach((value, index, array) => fn(value))
+    }
+
+    public forEach(fn: (value: number, index: int) => void): void {
+        this.forEach((value, index, array) => fn(value, index))
+    }
+
+    public reduce(fn: (acc: number, value: number) => number): number {
+        return this.reduce((acc, value, index, array) => fn(acc, value))
+    }
+
+    public reduce(fn: (acc: number, value: number, index: int) => number): number {
+        return this.reduce((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public reduce<U>(fn: (acc: U, value: number) => U, initial: U): U {
+        return this.reduce<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public reduce<U>(fn: (acc: U, value: number, index: int) => U, initial: U): U {
+        return this.reduce<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+
+    public reduceRight(fn: (acc: number, value: number) => number): number {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value))
+    }
+
+    public reduceRight(fn: (acc: number, value: number, index: int) => number): number {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public reduceRight<U>(fn: (acc: U, value: number) => U, initial: U): U {
+        return this.reduceRight<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public reduceRight<U>(fn: (acc: U, value: number, index: int) => U, initial: U): U {
+        return this.reduceRight<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+
+    public static from<T>(source: ArrayLike<T>, fn: (value: T) => number): Int8Array {
+        return Int8Array.from<T>(source, (value, index) => fn(value))
+    }
+
+    public static from(source: Iterable<number>, fn: (value: number) => number): Int8Array {
+        return Int8Array.from(source, (value: number, index: number) => fn(value))
+    }
+
+    public findLast(fn: (value: number) => boolean): number {
+        return (this.findLast((value, index, array) => fn(value))).toDouble()
+    }
+
+    public findLast(fn: (value: number, index: int) => boolean): number {
+        return (this.findLast((value, index, array) => fn(value, index))).toDouble()
+    }
+
 
     /**
      * Sorts in-place by numeric value in ascending order.
@@ -2507,18 +2607,118 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
     }
 
     /// === with element lambda functions ===
-
-    /**
-     * Finds the last element in the Int16Array that satisfies the condition
-     *
-     * @param { function } fn - condition
-     * @returns { number } - the last element that satisfies fn
-     */
-    public findLast(fn: (val: number) => boolean): number {
-        let newF: (val: number, index: int, array: Int16Array) => boolean =
-            (val: number, index: int, array: Int16Array): boolean => { return fn(val) }
-        return (this.findLast(newF)).toDouble()
+    public every(fn: (value: number) => boolean): boolean {
+        return this.every((value, index, array) => fn(value))
     }
+
+    public every(fn: (value: number, index: int) => boolean): boolean {
+        return this.every((value, index, array) => fn(value, index))
+    }
+
+    public some(fn: (value: number) => boolean): boolean {
+        return this.some((value, index, array) => fn(value))
+    }
+
+    public some(fn: (value: number, index: int) => boolean): boolean {
+        return this.some((value, index, array) => fn(value, index))
+    }
+
+    public find(fn: (value: number) => boolean): number | undefined {
+        return this.find((value, index, array) => fn(value))
+    }
+
+    public find(fn: (value: number, index: int) => boolean): number | undefined {
+        return this.find((value, index, array) => fn(value, index))
+    }
+
+    public findIndex(fn: (value: number) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value))
+    }
+
+    public findIndex(fn: (value: number, index: int) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value, index))
+    }
+
+    public findLastIndex(fn: (value: number) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value))
+    }
+
+    public findLastIndex(fn: (value: number, index: int) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value, index))
+    }
+
+    public map(fn: (value: number) => number): Int16Array {
+        return this.map((value, index, array) => fn(value))
+    }
+
+    public map(fn: (value: number, index: int) => number): Int16Array {
+        return this.map((value, index, array) => fn(value, index))
+    }
+
+    public filter(fn: (value: number) => boolean): Int16Array {
+        return this.filter((value, index, array) => fn(value))
+    }
+
+    public filter(fn: (value: number, index: int) => boolean): Int16Array {
+        return this.filter((value, index, array) => fn(value, index))
+    }
+
+    public forEach(fn: (value: number) => void): void {
+        this.forEach((value, index, array) => fn(value))
+    }
+
+    public forEach(fn: (value: number, index: int) => void): void {
+        this.forEach((value, index, array) => fn(value, index))
+    }
+
+    public reduce(fn: (acc: number, value: number) => number): number {
+        return this.reduce((acc, value, index, array) => fn(acc, value))
+    }
+
+    public reduce(fn: (acc: number, value: number, index: int) => number): number {
+        return this.reduce((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public reduce<U>(fn: (acc: U, value: number) => U, initial: U): U {
+        return this.reduce<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public reduce<U>(fn: (acc: U, value: number, index: int) => U, initial: U): U {
+        return this.reduce<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+
+    public reduceRight(fn: (acc: number, value: number) => number): number {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value))
+    }
+
+    public reduceRight(fn: (acc: number, value: number, index: int) => number): number {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public reduceRight<U>(fn: (acc: U, value: number) => U, initial: U): U {
+        return this.reduceRight<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public reduceRight<U>(fn: (acc: U, value: number, index: int) => U, initial: U): U {
+        return this.reduceRight<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+
+    public static from<T>(source: ArrayLike<T>, fn: (value: T) => number): Int16Array {
+        return Int16Array.from<T>(source, (value, index) => fn(value))
+    }
+
+    public static from(source: Iterable<number>, fn: (value: number) => number): Int16Array {
+        return Int16Array.from(source, (value: number, index: number) => fn(value))
+    }
+
+    public findLast(fn: (value: number) => boolean): number {
+        return (this.findLast((value, index, array) => fn(value))).toDouble()
+    }
+
+    public findLast(fn: (value: number, index: int) => boolean): number {
+        return (this.findLast((value, index, array) => fn(value, index))).toDouble()
+    }
+
 
     /**
      * Sorts in-place by numeric value in ascending order.
@@ -3908,18 +4108,118 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
     }
 
     /// === with element lambda functions ===
-
-    /**
-     * Finds the last element in the Int32Array that satisfies the condition
-     *
-     * @param { function } fn - condition
-     * @returns { number } - the last element that satisfies fn
-     */
-    public findLast(fn: (val: number) => boolean): number {
-        let newF: (val: number, index: int, array: Int32Array) => boolean =
-            (val: number, index: int, array: Int32Array): boolean => { return fn(val) }
-        return (this.findLast(newF)).toDouble()
+    public every(fn: (value: number) => boolean): boolean {
+        return this.every((value, index, array) => fn(value))
     }
+
+    public every(fn: (value: number, index: int) => boolean): boolean {
+        return this.every((value, index, array) => fn(value, index))
+    }
+
+    public some(fn: (value: number) => boolean): boolean {
+        return this.some((value, index, array) => fn(value))
+    }
+
+    public some(fn: (value: number, index: int) => boolean): boolean {
+        return this.some((value, index, array) => fn(value, index))
+    }
+
+    public find(fn: (value: number) => boolean): number | undefined {
+        return this.find((value, index, array) => fn(value))
+    }
+
+    public find(fn: (value: number, index: int) => boolean): number | undefined {
+        return this.find((value, index, array) => fn(value, index))
+    }
+
+    public findIndex(fn: (value: number) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value))
+    }
+
+    public findIndex(fn: (value: number, index: int) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value, index))
+    }
+
+    public findLastIndex(fn: (value: number) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value))
+    }
+
+    public findLastIndex(fn: (value: number, index: int) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value, index))
+    }
+
+    public map(fn: (value: number) => number): Int32Array {
+        return this.map((value, index, array) => fn(value))
+    }
+
+    public map(fn: (value: number, index: int) => number): Int32Array {
+        return this.map((value, index, array) => fn(value, index))
+    }
+
+    public filter(fn: (value: number) => boolean): Int32Array {
+        return this.filter((value, index, array) => fn(value))
+    }
+
+    public filter(fn: (value: number, index: int) => boolean): Int32Array {
+        return this.filter((value, index, array) => fn(value, index))
+    }
+
+    public forEach(fn: (value: number) => void): void {
+        this.forEach((value, index, array) => fn(value))
+    }
+
+    public forEach(fn: (value: number, index: int) => void): void {
+        this.forEach((value, index, array) => fn(value, index))
+    }
+
+    public reduce(fn: (acc: number, value: number) => number): number {
+        return this.reduce((acc, value, index, array) => fn(acc, value))
+    }
+
+    public reduce(fn: (acc: number, value: number, index: int) => number): number {
+        return this.reduce((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public reduce<U>(fn: (acc: U, value: number) => U, initial: U): U {
+        return this.reduce<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public reduce<U>(fn: (acc: U, value: number, index: int) => U, initial: U): U {
+        return this.reduce<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+
+    public reduceRight(fn: (acc: number, value: number) => number): number {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value))
+    }
+
+    public reduceRight(fn: (acc: number, value: number, index: int) => number): number {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public reduceRight<U>(fn: (acc: U, value: number) => U, initial: U): U {
+        return this.reduceRight<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public reduceRight<U>(fn: (acc: U, value: number, index: int) => U, initial: U): U {
+        return this.reduceRight<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+
+    public static from<T>(source: ArrayLike<T>, fn: (value: T) => number): Int32Array {
+        return Int32Array.from<T>(source, (value, index) => fn(value))
+    }
+
+    public static from(source: Iterable<number>, fn: (value: number) => number): Int32Array {
+        return Int32Array.from(source, (value: number, index: number) => fn(value))
+    }
+
+    public findLast(fn: (value: number) => boolean): number {
+        return (this.findLast((value, index, array) => fn(value))).toDouble()
+    }
+
+    public findLast(fn: (value: number, index: int) => boolean): number {
+        return (this.findLast((value, index, array) => fn(value, index))).toDouble()
+    }
+
 
     /**
      * Sorts in-place by numeric value in ascending order.
@@ -5348,18 +5648,118 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
     }
 
     /// === with element lambda functions ===
-
-    /**
-     * Finds the last element in the BigInt64Array that satisfies the condition
-     *
-     * @param { function } fn - condition
-     * @returns { BigInt } - the last element that satisfies fn
-     */
-    public findLast(fn: (val: BigInt) => boolean): BigInt {
-        let newF: (val: BigInt, index: int, array: BigInt64Array) => boolean =
-            (val: BigInt, index: int, array: BigInt64Array): boolean => { return fn(val) }
-        return new BigInt(this.findLast(newF))
+    public every(fn: (value: BigInt) => boolean): boolean {
+        return this.every((value, index, array) => fn(value))
     }
+
+    public every(fn: (value: BigInt, index: int) => boolean): boolean {
+        return this.every((value, index, array) => fn(value, index))
+    }
+
+    public some(fn: (value: BigInt) => boolean): boolean {
+        return this.some((value, index, array) => fn(value))
+    }
+
+    public some(fn: (value: BigInt, index: int) => boolean): boolean {
+        return this.some((value, index, array) => fn(value, index))
+    }
+
+    public find(fn: (value: BigInt) => boolean): BigInt | undefined {
+        return this.find((value, index, array) => fn(value))
+    }
+
+    public find(fn: (value: BigInt, index: int) => boolean): BigInt | undefined {
+        return this.find((value, index, array) => fn(value, index))
+    }
+
+    public findIndex(fn: (value: BigInt) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value))
+    }
+
+    public findIndex(fn: (value: BigInt, index: int) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value, index))
+    }
+
+    public findLastIndex(fn: (value: BigInt) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value))
+    }
+
+    public findLastIndex(fn: (value: BigInt, index: int) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value, index))
+    }
+
+    public map(fn: (value: BigInt) => BigInt): BigInt64Array {
+        return this.map((value, index, array) => fn(value))
+    }
+
+    public map(fn: (value: BigInt, index: int) => BigInt): BigInt64Array {
+        return this.map((value, index, array) => fn(value, index))
+    }
+
+    public filter(fn: (value: BigInt) => boolean): BigInt64Array {
+        return this.filter((value, index, array) => fn(value))
+    }
+
+    public filter(fn: (value: BigInt, index: int) => boolean): BigInt64Array {
+        return this.filter((value, index, array) => fn(value, index))
+    }
+
+    public forEach(fn: (value: BigInt) => void): void {
+        this.forEach((value, index, array) => fn(value))
+    }
+
+    public forEach(fn: (value: BigInt, index: int) => void): void {
+        this.forEach((value, index, array) => fn(value, index))
+    }
+
+    public reduce(fn: (acc: BigInt, value: BigInt) => BigInt): BigInt {
+        return this.reduce((acc, value, index, array) => fn(acc, value))
+    }
+
+    public reduce(fn: (acc: BigInt, value: BigInt, index: int) => BigInt): BigInt {
+        return this.reduce((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public reduce<U>(fn: (acc: U, value: BigInt) => U, initial: U): U {
+        return this.reduce<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public reduce<U>(fn: (acc: U, value: BigInt, index: int) => U, initial: U): U {
+        return this.reduce<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+
+    public reduceRight(fn: (acc: BigInt, value: BigInt) => BigInt): BigInt {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value))
+    }
+
+    public reduceRight(fn: (acc: BigInt, value: BigInt, index: int) => BigInt): BigInt {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public reduceRight<U>(fn: (acc: U, value: BigInt) => U, initial: U): U {
+        return this.reduceRight<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public reduceRight<U>(fn: (acc: U, value: BigInt, index: int) => U, initial: U): U {
+        return this.reduceRight<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+
+    public static from<T>(source: ArrayLike<T>, fn: (value: T) => BigInt): BigInt64Array {
+        return BigInt64Array.from<T>(source, (value, index) => fn(value))
+    }
+
+    public static from(source: Iterable<BigInt>, fn: (value: BigInt) => BigInt): BigInt64Array {
+        return BigInt64Array.from(source, (value: BigInt, index: number) => fn(value))
+    }
+
+    public findLast(fn: (value: BigInt) => boolean): BigInt {
+        return new BigInt(this.findLast((value, index, array) => fn(value)))
+    }
+
+    public findLast(fn: (value: BigInt, index: int) => boolean): BigInt {
+        return new BigInt(this.findLast((value, index, array) => fn(value, index)))
+    }
+
 
     /**
      * Sorts in-place by numeric value in ascending order.
@@ -6754,18 +7154,118 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
     }
 
     /// === with element lambda functions ===
-
-    /**
-     * Finds the last element in the Float32Array that satisfies the condition
-     *
-     * @param { function } fn - condition
-     * @returns { number } - the last element that satisfies fn
-     */
-    public findLast(fn: (val: number) => boolean): number {
-        let newF: (val: number, index: int, array: Float32Array) => boolean =
-            (val: number, index: int, array: Float32Array): boolean => { return fn(val) }
-        return (this.findLast(newF)).toDouble()
+    public every(fn: (value: number) => boolean): boolean {
+        return this.every((value, index, array) => fn(value))
     }
+
+    public every(fn: (value: number, index: int) => boolean): boolean {
+        return this.every((value, index, array) => fn(value, index))
+    }
+
+    public some(fn: (value: number) => boolean): boolean {
+        return this.some((value, index, array) => fn(value))
+    }
+
+    public some(fn: (value: number, index: int) => boolean): boolean {
+        return this.some((value, index, array) => fn(value, index))
+    }
+
+    public find(fn: (value: number) => boolean): number | undefined {
+        return this.find((value, index, array) => fn(value))
+    }
+
+    public find(fn: (value: number, index: int) => boolean): number | undefined {
+        return this.find((value, index, array) => fn(value, index))
+    }
+
+    public findIndex(fn: (value: number) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value))
+    }
+
+    public findIndex(fn: (value: number, index: int) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value, index))
+    }
+
+    public findLastIndex(fn: (value: number) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value))
+    }
+
+    public findLastIndex(fn: (value: number, index: int) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value, index))
+    }
+
+    public map(fn: (value: number) => number): Float32Array {
+        return this.map((value, index, array) => fn(value))
+    }
+
+    public map(fn: (value: number, index: int) => number): Float32Array {
+        return this.map((value, index, array) => fn(value, index))
+    }
+
+    public filter(fn: (value: number) => boolean): Float32Array {
+        return this.filter((value, index, array) => fn(value))
+    }
+
+    public filter(fn: (value: number, index: int) => boolean): Float32Array {
+        return this.filter((value, index, array) => fn(value, index))
+    }
+
+    public forEach(fn: (value: number) => void): void {
+        this.forEach((value, index, array) => fn(value))
+    }
+
+    public forEach(fn: (value: number, index: int) => void): void {
+        this.forEach((value, index, array) => fn(value, index))
+    }
+
+    public reduce(fn: (acc: number, value: number) => number): number {
+        return this.reduce((acc, value, index, array) => fn(acc, value))
+    }
+
+    public reduce(fn: (acc: number, value: number, index: int) => number): number {
+        return this.reduce((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public reduce<U>(fn: (acc: U, value: number) => U, initial: U): U {
+        return this.reduce<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public reduce<U>(fn: (acc: U, value: number, index: int) => U, initial: U): U {
+        return this.reduce<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+
+    public reduceRight(fn: (acc: number, value: number) => number): number {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value))
+    }
+
+    public reduceRight(fn: (acc: number, value: number, index: int) => number): number {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public reduceRight<U>(fn: (acc: U, value: number) => U, initial: U): U {
+        return this.reduceRight<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public reduceRight<U>(fn: (acc: U, value: number, index: int) => U, initial: U): U {
+        return this.reduceRight<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+
+    public static from<T>(source: ArrayLike<T>, fn: (value: T) => number): Float32Array {
+        return Float32Array.from<T>(source, (value, index) => fn(value))
+    }
+
+    public static from(source: Iterable<number>, fn: (value: number) => number): Float32Array {
+        return Float32Array.from(source, (value: number, index: number) => fn(value))
+    }
+
+    public findLast(fn: (value: number) => boolean): number {
+        return (this.findLast((value, index, array) => fn(value))).toDouble()
+    }
+
+    public findLast(fn: (value: number, index: int) => boolean): number {
+        return (this.findLast((value, index, array) => fn(value, index))).toDouble()
+    }
+
 
     /**
      * Sorts in-place by numeric value in ascending order.
@@ -8063,18 +8563,118 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
     }
 
     /// === with element lambda functions ===
-
-    /**
-     * Finds the last element in the Float64Array that satisfies the condition
-     *
-     * @param { function } fn - condition
-     * @returns { number } - the last element that satisfies fn
-     */
-    public findLast(fn: (val: number) => boolean): number {
-        let newF: (val: number, index: int, array: Float64Array) => boolean =
-            (val: number, index: int, array: Float64Array): boolean => { return fn(val) }
-        return (this.findLast(newF)).toDouble()
+    public every(fn: (value: number) => boolean): boolean {
+        return this.every((value, index, array) => fn(value))
     }
+
+    public every(fn: (value: number, index: int) => boolean): boolean {
+        return this.every((value, index, array) => fn(value, index))
+    }
+
+    public some(fn: (value: number) => boolean): boolean {
+        return this.some((value, index, array) => fn(value))
+    }
+
+    public some(fn: (value: number, index: int) => boolean): boolean {
+        return this.some((value, index, array) => fn(value, index))
+    }
+
+    public find(fn: (value: number) => boolean): number | undefined {
+        return this.find((value, index, array) => fn(value))
+    }
+
+    public find(fn: (value: number, index: int) => boolean): number | undefined {
+        return this.find((value, index, array) => fn(value, index))
+    }
+
+    public findIndex(fn: (value: number) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value))
+    }
+
+    public findIndex(fn: (value: number, index: int) => boolean): int {
+        return this.findIndex((value, index, array) => fn(value, index))
+    }
+
+    public findLastIndex(fn: (value: number) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value))
+    }
+
+    public findLastIndex(fn: (value: number, index: int) => boolean): int {
+        return this.findLastIndex((value, index, array) => fn(value, index))
+    }
+
+    public map(fn: (value: number) => number): Float64Array {
+        return this.map((value, index, array) => fn(value))
+    }
+
+    public map(fn: (value: number, index: int) => number): Float64Array {
+        return this.map((value, index, array) => fn(value, index))
+    }
+
+    public filter(fn: (value: number) => boolean): Float64Array {
+        return this.filter((value, index, array) => fn(value))
+    }
+
+    public filter(fn: (value: number, index: int) => boolean): Float64Array {
+        return this.filter((value, index, array) => fn(value, index))
+    }
+
+    public forEach(fn: (value: number) => void): void {
+        this.forEach((value, index, array) => fn(value))
+    }
+
+    public forEach(fn: (value: number, index: int) => void): void {
+        this.forEach((value, index, array) => fn(value, index))
+    }
+
+    public reduce(fn: (acc: number, value: number) => number): number {
+        return this.reduce((acc, value, index, array) => fn(acc, value))
+    }
+
+    public reduce(fn: (acc: number, value: number, index: int) => number): number {
+        return this.reduce((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public reduce<U>(fn: (acc: U, value: number) => U, initial: U): U {
+        return this.reduce<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public reduce<U>(fn: (acc: U, value: number, index: int) => U, initial: U): U {
+        return this.reduce<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+
+    public reduceRight(fn: (acc: number, value: number) => number): number {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value))
+    }
+
+    public reduceRight(fn: (acc: number, value: number, index: int) => number): number {
+        return this.reduceRight((acc, value, index, array) => fn(acc, value, index))
+    }
+
+    public reduceRight<U>(fn: (acc: U, value: number) => U, initial: U): U {
+        return this.reduceRight<U>((acc, value, index, array) => fn(acc, value), initial)
+    }
+
+    public reduceRight<U>(fn: (acc: U, value: number, index: int) => U, initial: U): U {
+        return this.reduceRight<U>((acc, value, index, array) => fn(acc, value, index), initial)
+    }
+
+    public static from<T>(source: ArrayLike<T>, fn: (value: T) => number): Float64Array {
+        return Float64Array.from<T>(source, (value, index) => fn(value))
+    }
+
+    public static from(source: Iterable<number>, fn: (value: number) => number): Float64Array {
+        return Float64Array.from(source, (value: number, index: number) => fn(value))
+    }
+
+    public findLast(fn: (value: number) => boolean): number {
+        return (this.findLast((value, index, array) => fn(value))).toDouble()
+    }
+
+    public findLast(fn: (value: number, index: int) => boolean): number {
+        return (this.findLast((value, index, array) => fn(value, index))).toDouble()
+    }
+
 
     /**
      * Sorts in-place by numeric value in ascending order.

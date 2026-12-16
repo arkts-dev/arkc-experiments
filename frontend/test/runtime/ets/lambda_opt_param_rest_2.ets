@@ -18,12 +18,10 @@ function foo(f: (a1: string, ...args: string[]) => void) {
 }
 
 function test() {
-    try {
-        let f = ((a: string, b?: string) => {}) as Function
-        foo(f as (a1: string, ...args: string[]) => void)
-    } catch (e) {
-        arktest.assertTrue(false);
-    }
+    const f: Function = (a: string, b?: string) => {};
+    // The second position receives a packed rest array, which is not a string.
+    arktest.expectThrow(() => { foo(f as (a1: string, ...args: string[]) => void); },
+                        (error: Error) => error instanceof ClassCastError);
 }
 
 test()

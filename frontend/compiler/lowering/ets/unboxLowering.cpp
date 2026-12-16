@@ -17,6 +17,7 @@
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
 #include "checker/scopeContext.h"
+#include "checker/signatureMatch.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
@@ -822,14 +823,9 @@ static void AdjustCallArgsForCallee(UnboxContext *uctx, ir::ScriptFunction *func
         auto *arg = arguments[i];
 
         if (i >= func->Signature()->Params().size()) {
-            auto *restVar = callSig->RestVar();
-            if (restVar != nullptr &&
-                !arg->IsSpreadElement()) {  // NOTE(gogabr) should we try to unbox spread elements?
-                auto *restType = restVar->TsType();
-                auto *restElemType = restType->IsTupleType()
-                                         ? restType->AsTupleType()->GetTypeAtIndex(i - callSig->ArgCount())
-                                         : uctx->checker->GetElementTypeOfArray(restType);
-                arguments[i] = AdjustType(uctx, arg, restElemType);
+            if (callSig->HasRestParameter() && !arg->IsSpreadElement()) {
+                auto *element = checker::GetCallParameterType(uctx->checker, callSig, i, false);
+                arguments[i] = AdjustType(uctx, arg, element);
             }
         } else {
             auto *origSigType = func->Signature()->Params()[i]->TsType();

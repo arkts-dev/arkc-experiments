@@ -86,6 +86,26 @@ TEST_F(SignatureBuilderTest, PrimitiveTypeSignatureTest)
     ASSERT_EQ(env_->Class_FindStaticMethod(cls, "func", signature.c_str(), &sMethod), ANI_OK);
 }
 
+TEST_F(SignatureBuilderTest, FunctionSignatureTest)
+{
+    ani_namespace ns {nullptr};
+    ASSERT_EQ(env_->FindNamespace(namespace_.Descriptor().c_str(), &ns), ANI_OK);
+    auto check = [this, ns](const char *name, size_t fixed, bool rest) {
+        SignatureBuilder builder;
+        builder.AddFunctionalObject(fixed, rest).SetReturnInt();
+        auto signature = builder.BuildSignatureDescriptor();
+        ani_function function {nullptr};
+        EXPECT_EQ(env_->Namespace_FindFunction(ns, name, signature.c_str(), &function), ANI_OK) << name;
+    };
+    check("zero", 0U, false);
+    check("optional", 1U, false);
+    check("func", 2U, false);
+    check("func", 2U, true);
+    check("tupleRest", 3U, false);
+    check("fifteen", 14U, true);
+    check("sixteen", 15U, true);
+}
+
 TEST_F(SignatureBuilderTest, ReferenceTypeSignatureTest)
 {
     const Module stdCore = Builder::BuildModule("std.core");
@@ -103,16 +123,6 @@ TEST_F(SignatureBuilderTest, ReferenceTypeSignatureTest)
     SignatureBuilder sbEnum {};
     sbEnum.AddEnum({module_.Name(), "COLOR"}).SetReturnInt();
     signature = sbEnum.BuildSignatureDescriptor();
-    ASSERT_EQ(env_->Namespace_FindFunction(ns, "func", signature.c_str(), &nsFunction), ANI_OK);
-
-    SignatureBuilder sbFnType {};
-    sbFnType.AddFunctionalObject(2U, false).SetReturnInt();
-    signature = sbFnType.BuildSignatureDescriptor();
-    ASSERT_EQ(env_->Namespace_FindFunction(ns, "func", signature.c_str(), &nsFunction), ANI_OK);
-
-    SignatureBuilder sbFnTypeRestArgs {};
-    sbFnTypeRestArgs.AddFunctionalObject(2U, true).SetReturnInt();
-    signature = sbFnTypeRestArgs.BuildSignatureDescriptor();
     ASSERT_EQ(env_->Namespace_FindFunction(ns, "func", signature.c_str(), &nsFunction), ANI_OK);
 
     SignatureBuilder sbUndefined {};

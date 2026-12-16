@@ -41,6 +41,14 @@ export interface ReadonlySet<T> extends Iterable<T> {
      */
     forEach(callbackfn: (value: T, value2: T, set: ReadonlySet<T>) => void): void;
 
+    forEach(callbackfn: (value: T) => void): void {
+        this.forEach((value: T, value2: T, set: ReadonlySet<T>): void => { callbackfn(value); });
+    }
+
+    forEach(callbackfn: (value: T, value2: T) => void): void {
+        this.forEach((value: T, value2: T, set: ReadonlySet<T>): void => { callbackfn(value, value2); });
+    }
+
     /**
      * Despite name, returns elements from the Set.
      *

@@ -25,7 +25,7 @@ import {
 } from "arktsx.ui"
 import { Libc } from "arktsx.libc"
 import { Process } from "arktsx.io"
-import { Canvas, Paint, RoundedRectangle } from "arktsx.graphics"
+import { Canvas, Paint, PointerEvent, RoundedRectangle } from "arktsx.graphics"
 
 
 function hsvToRgb(h: double, s: double, v: double): int {
@@ -60,7 +60,7 @@ function StfAnimation() {
         circleCount.value = n
     }
 
-    const submitName = () => {
+    const submitName = (_event: PointerEvent) => {
         const name = nameInput.text.trim()
         if (name.length > 0) {
             greeting.value = "Hello, " + name + "!"

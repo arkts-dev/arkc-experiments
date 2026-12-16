@@ -45,7 +45,7 @@ import {
     MutableState
 } from 'arkui.incremental.runtime'
 import { Title } from "../utils/headers"
-import { Platform } from "arktsx.graphics"
+import { Platform, PointerEvent } from "arktsx.graphics"
 
 @memo
 export function CalendarTab(): void {
@@ -186,7 +186,7 @@ function AddEventButtons(info: CalendarInfo): void {
     const syncDesc = tr("team-sync")
     const gymDesc = tr("gym")
 
-    const addToday = () => {
+    const addToday = (_event: PointerEvent) => {
         info.addDayEvents(new Date(), {
             dayName: todayName,
             entries: [
@@ -200,7 +200,7 @@ function AddEventButtons(info: CalendarInfo): void {
         })
     }
 
-    const addTomorrow = () => {
+    const addTomorrow = (_event: PointerEvent) => {
         const tomorrow = new Date()
         tomorrow.setDate(tomorrow.getDate() + 1)
         info.addDayEvents(tomorrow, {

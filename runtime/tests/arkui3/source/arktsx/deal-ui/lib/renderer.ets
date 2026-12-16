@@ -28,6 +28,7 @@ import {
     contextLocalValue,
 } from 'arkui.incremental.runtime'
 import {
+    TextCommitReason,
     Alignment,
     AmbientTheme,
     Button,
@@ -123,6 +124,12 @@ export type DealUiComponentBuilder = @memo (node: RenderNode, @memo content?: ()
 export class ComponentDescriptor {
     readonly name: string
     readonly renderFunction: DealUiComponentBuilder
+
+    constructor(name: string, @memo render: (node: RenderNode) => void) {
+        this(name, @memo (node: RenderNode, @memo content?: () => void) => {
+            render(node)
+        })
+    }
 
     constructor(name: string, renderFunction: DealUiComponentBuilder) {
         this.name = name
@@ -1154,7 +1161,7 @@ function submitOnValue(invoke: ((payload: Value | undefined) => void) | undefine
 function inputOnValueCommitted(
     onSubmit: ((payload: Value | undefined) => void) | undefined,
     onBlur: ((payload: Value | undefined) => void) | undefined
-): (value: string) => void {
+): (value: string, reason: TextCommitReason) => void {
     return (value: string): void => {
         if (onSubmit !== undefined) {
             onSubmit(Value.ofString(value))

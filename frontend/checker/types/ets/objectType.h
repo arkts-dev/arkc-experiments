@@ -219,8 +219,6 @@ public:
         return HasObjectFlag(ObjectFlags::INTERFACE);
     }
 
-    Signature const *GetFunctionalInterfaceInvokeSignature(Checker *checker) const;
-
     ObjectFlags BuiltInKind() const
     {
         return static_cast<checker::ObjectFlags>(flags_ & ObjectFlags::BUILTIN_TYPE);

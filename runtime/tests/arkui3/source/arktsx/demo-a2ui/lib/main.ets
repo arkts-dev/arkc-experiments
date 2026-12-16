@@ -20,6 +20,7 @@ import {
     ApplicationContext,
     ApplicationControl,
     ApplicationEntry,
+    applicationEntry,
     ApplicationOptions,
     Button,
     Color,
@@ -249,7 +250,7 @@ export class A2uiUserView extends UserView {
     }
 
     getApp(): ApplicationEntry {
-        return MyApplication
+        return applicationEntry(MyApplication)
     }
 
     getOptions(): ApplicationOptions {

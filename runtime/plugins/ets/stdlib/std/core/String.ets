@@ -1731,6 +1731,10 @@ export final class String extends Object implements Comparable<String>, Iterable
         return this.replace(searchValue, replacer)
     }
 
+    public replace(searchValue: StringOrRegExp, replacer: (substr: String) => String): String {
+        return this.replace(searchValue, (substr: String, args: Object[]) => replacer(substr))
+    }
+
     /**
      * Returns a new string with all matches of a pattern replaced by a replacement
      *
@@ -1869,6 +1873,10 @@ export final class String extends Object implements Comparable<String>, Iterable
             return re.replace(this, replacer)
         }
         return this.replaceAll(searchValue, replacer)
+    }
+
+    public replaceAll(searchValue: StringOrRegExp, replacer: (substr: String) => String): String {
+        return this.replaceAll(searchValue, (substr: String, args: Object[]) => replacer(substr))
     }
 
     /**

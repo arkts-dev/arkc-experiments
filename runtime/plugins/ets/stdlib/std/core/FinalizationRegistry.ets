@@ -66,6 +66,10 @@ export final class FinalizationRegistry<T> {
         this.buckets = new FixedArray<FinRegNode<T> | undefined>(FinalizationRegistry.INITIAL_BUCKETS_COUNT, undefined)
     }
 
+    public constructor(callback: () => void | Promise<void>) {
+        this((value: T) => callback());
+    }
+
     /**
      * @returns size of the FinalizationRegistry
      */

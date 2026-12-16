@@ -22,3 +22,5 @@ function main() {
     let foo4: (a0?: Double, a1?: Double, ...a2: (Double|undefined)[]) => Double|undefined = foo1
 }
 
+/* @@? 21:80 Error Semantic error ESE0318: Type '((...p1: Array<Double|undefined>) => Double|undefined)' cannot be assigned to type '((p1?: Double|undefined, ...p2: Array<Double|undefined>) => Double|undefined)' */
+/* @@? 22:93 Error Semantic error ESE0318: Type '((...p1: Array<Double|undefined>) => Double|undefined)' cannot be assigned to type '((p1?: Double|undefined, p2?: Double|undefined, ...p3: Array<Double|undefined>) => Double|undefined)' */

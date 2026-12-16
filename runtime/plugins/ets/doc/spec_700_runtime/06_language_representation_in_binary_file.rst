@@ -258,17 +258,16 @@ and erases element types.
 Functional Types
 ================
 
-The |LANG| *functional types* are represented in a binary file by a
-predefined :ref:`Class <RT Class>` that depends on the number of parameters of the *functional type*
-and on the presence of a *rest parameter* in the signature.
-The :ref:`Type Descriptor <RT Type Descriptor>` of this :ref:`Class <RT Class>` for *functional types* without a
-*rest parameter* matches ``RefType`` with the :ref:`Fully Qualified Name <RT Fully Qualified Name>`
-``std.core.Function0``, ``std.core.Function1``, ..., ``std.core.Function16``, or ``std.core.FunctionN``.
-The exact :ref:`Type Descriptor <RT Type Descriptor>` depends on the number of parameters of the *functional type*.
-However, the :ref:`Type Descriptor <RT Type Descriptor>` of this :ref:`Class <RT Class>` for *functional types* with a
-*rest parameter* matches ``RefType`` with the :ref:`Fully Qualified Name <RT Fully Qualified Name>`
-``std.core.FunctionR0``, ``std.core.FunctionR1``, ..., ``std.core.FunctionR15``, or ``std.core.FunctionR16``.
-The exact :ref:`Type Descriptor <RT Type Descriptor>` depends on the number of parameters of the *functional type*.
+Each function implements one invocation interface in addition to
+``std.core.Function``. Count each declared parameter, including a receiver
+and optional parameters, once. A tuple rest contributes its length and
+an array rest contributes one position. Captured variables do not count.
+
+For zero through fifteen positions, ``arkruntime.Function0`` through
+``arkruntime.Function15`` declare ``invoke`` with the corresponding number
+of arguments. For sixteen or more, ``arkruntime.FunctionN`` exposes the
+arity and takes one array of that length in ``invoke``. A dynamic call
+uses ``std.core.Function.unsafeCall``.
 
 .. _RT Functional Objects:
 

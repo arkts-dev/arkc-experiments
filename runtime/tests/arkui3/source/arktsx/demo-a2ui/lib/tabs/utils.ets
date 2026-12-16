@@ -55,7 +55,7 @@ enum FormFactor {
 }
 
 @memo
-function FormFactorButton(formFactor: FormFactor, activeFormFactor: FormFactor, onSelect: () => void) {
+function FormFactorButton(formFactor: FormFactor, activeFormFactor: FormFactor, onSelect: (event: PointerEvent) => void) {
     Container({
         color: activeFormFactor === formFactor
             ? AmbientTheme().colors.base.primary.withAlpha(60)

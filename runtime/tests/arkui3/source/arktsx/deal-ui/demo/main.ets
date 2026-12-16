@@ -235,7 +235,7 @@ class FormFactor {
 }
 
 @memo
-function FormFactorButton(formFactor: string, activeFormFactor: string, onSelect: () => void): void {
+function FormFactorButton(formFactor: string, activeFormFactor: string, onSelect: (event: PointerEvent) => void): void {
     Container({
         backgroundColor: activeFormFactor === formFactor
             ? AmbientTheme().colors.base.primary.withAlpha(40)
@@ -311,7 +311,7 @@ function ThemeButton(dark: MutableState<boolean>): void {
 }
 
 @memo
-function MeasureButton(onMeasure: () => void): void {
+function MeasureButton(onMeasure: (event: PointerEvent) => void): void {
     Container({
         backgroundColor: Color.Transparent,
         width: 32,
@@ -330,7 +330,7 @@ function MeasureButton(onMeasure: () => void): void {
 
 /** A 32pt circular icon button for the top bar, beside the form-factor switch. */
 @memo
-function BarIcon(icon: string, onClick: () => void): void {
+function BarIcon(icon: string, onClick: (event: PointerEvent) => void): void {
     Container({
         backgroundColor: Color.Transparent,
         width: 32,
@@ -348,9 +348,9 @@ function FormFactorBar(
     active: MutableState<string>,
     dark: MutableState<boolean>,
     editing: MutableState<boolean>,
-    onMeasure: () => void,
-    onSave: () => void,
-    onLoad: () => void
+    onMeasure: (event: PointerEvent) => void,
+    onSave: (event: PointerEvent) => void,
+    onLoad: (event: PointerEvent) => void
 ): void {
     const window = AmbientWindow()
     Container({
@@ -485,7 +485,7 @@ function EditorPanel(
     // looking at the picture. A layout that never settles is clean in the source
     // and obvious on the screen, so a source-only Improve reports "already ok"
     // about a screen that is visibly broken.
-    const improve = (): void => {
+    const improve = (_event: PointerEvent): void => {
         if (generating.value || improving.value) {
             return
         }
@@ -802,7 +802,7 @@ function EditorPanel(
                         contentAlignment: Alignment.Center,
                         backgroundColor: generating.value ? COLOR_TRACK : COLOR_GOOD,
                         corners: roundedCorners(8),
-                        onClick: generate,
+                        onClick: () => generate(),
                     }) {
                         Text(generating.value ? "Writing…" : "Generate",
                             { fontSize: 14, fontStyle: FontStyle.BOLD, color: generating.value ? COLOR_HINT : Color.White })
@@ -873,7 +873,7 @@ function EditorIcon(icon: string, label: string, onClick: () => void): void {
         height: 32,
         alignment: Alignment.Center,
         corners: RoundedCorners.Circle,
-        onClick: onClick,
+        onClick: () => onClick(),
     }) {
         ImageByPathSVG(icon, { foreground: COLOR_TEXT, width: 17, height: 17 })
     }
@@ -1220,7 +1220,7 @@ function DealUiDemo(
     // Save/Load act on the source the editor holds, whether or not it is open:
     // every render writes its file into the editor's text, so there is always a
     // current source to save.
-    const saveScreen = (): void => {
+    const saveScreen = (_event: PointerEvent): void => {
         const filename = storage.saveScreen(editorState.text)
         if (filename.length === 0) {
             error.value = "Save failed: nothing to save, or " + storage.directory() + " is not writable."
@@ -1235,7 +1235,7 @@ function DealUiDemo(
         }
     }
 
-    const showSavedScreens = (): void => {
+    const showSavedScreens = (_event: PointerEvent): void => {
         showScreens.value = true
     }
 
@@ -1310,7 +1310,7 @@ function DealUiDemo(
             })
     })
 
-    const onMeasure = remember(() => (): void => { runMeasure(false) })
+    const onMeasure = remember(() => (_event: PointerEvent): void => { runMeasure(false) })
 
     const onJudgeRemote = remember(() => (): void => {
         if (judgingRemote.value) {
@@ -1323,7 +1323,7 @@ function DealUiDemo(
         runMeasure(true)
     })
 
-    const onCancelAesthetics = remember(() => (): void => {
+    const onCancelAesthetics = remember(() => (_event: PointerEvent): void => {
         measureEpoch.value = measureEpoch.value + 1
         measuringAesthetics.value = false
         judgingRemote.value = false

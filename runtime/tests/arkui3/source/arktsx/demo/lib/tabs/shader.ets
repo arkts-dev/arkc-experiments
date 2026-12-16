@@ -449,7 +449,7 @@ function buildShaderGallery(): ShaderEntry[] {
 // ---------------------------------------------------------------------------
 
 @memo
-function ShaderCard(entry: ShaderEntry, expanded: boolean, onDoubleClick: () => void): void {
+function ShaderCard(entry: ShaderEntry, expanded: boolean, onDoubleClick: (event: PointerEvent) => void): void {
     const effectState = rememberMutableState(ShaderEffect.createShaderEffect(entry.skslSource))
     if (expanded) {
         ShaderSurface(effectState.value, {
@@ -459,9 +459,7 @@ function ShaderCard(entry: ShaderEntry, expanded: boolean, onDoubleClick: () => 
             shadow: shadow(4, Color.Black.withAlpha(120), false),
             color: Color.Black,
         }) {
-            OnDoubleClick((event: PointerEvent) => {
-                onDoubleClick()
-            })
+            OnDoubleClick(onDoubleClick)
             Column({
                 widthPolicy: SizePolicy.Stretched,
                 heightPolicy: SizePolicy.Wrapped,
@@ -484,9 +482,7 @@ function ShaderCard(entry: ShaderEntry, expanded: boolean, onDoubleClick: () => 
                     buttonSize: ButtonSizeType.Small,
                     color: Color.White.withAlpha(220),
                     foreground: Color.White,
-                    onClick: (_event: PointerEvent) => {
-                        onDoubleClick()
-                    }
+                    onClick: onDoubleClick
                 })
                 const progress = rememberAnimatedState(() => timeAnimation((time: long): number => {
                     const period = 3000.0
@@ -516,9 +512,7 @@ function ShaderCard(entry: ShaderEntry, expanded: boolean, onDoubleClick: () => 
                 shadow: shadow(4, Color.Black.withAlpha(120), false),
                 color: Color.Black,
             }) {
-                OnDoubleClick((event: PointerEvent) => {
-                    onDoubleClick()
-                })
+                OnDoubleClick(onDoubleClick)
                 Column({
                     widthPolicy: SizePolicy.Wrapped,
                     heightPolicy: SizePolicy.Wrapped,

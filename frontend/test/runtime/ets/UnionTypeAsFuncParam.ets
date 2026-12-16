@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Function0, Function2 } from "arkruntime";
+
 type Func1 = () => void
 type Func2 = (num: number, str: string) => number
 

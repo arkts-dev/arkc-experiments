@@ -897,6 +897,10 @@ semantic:
   message: "Lambda with a non-void return type must return a value."
   code_fix_ids: [FixAddFunctionReturnStatement]
 
+- name: LAMBDA_PARAMETER_MISMATCH
+  id: 639433
+  message: "Lambda parameters must match the number and rest form of '{}'."
+
 - name: LATE_INITIALIZATION_FIELD_HAS_INVALID_TYPE
   id: 376
   message: "Late-initialized field cannot be nullish types or possibly nullish types."

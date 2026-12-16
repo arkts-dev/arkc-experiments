@@ -1388,6 +1388,10 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
             {%- set elType, castToEl, castFromEl = element['subsetType'], ('BigInt.fromULong(%s)' if element['subsetType'] == 'BigInt' else asElementCompat), fromElementCompat %}
         {%- endif %}
 
+    {%- set arrayType = element['name'] + 'Array' %}
+    {%- set lastResult = '%s' %}
+    {%- include "typedArrayCallbacks.ets.j2" %}
+
     /**
      * Determines whether the specified callback function returns true for any element of an array.
      *
