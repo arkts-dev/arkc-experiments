@@ -6427,6 +6427,21 @@ static bool ValueFitsTargetType(ir::TSAsExpression *expr)
     return true;
 }
 
+// A plugin can replace an authored operand with a source-less expression.
+static lexer::SourcePosition OperandDiagnosticPosition(const ir::Expression *expression)
+{
+    const auto *origin = expression->OriginalNode();
+    if (origin != nullptr) {
+        const auto authored = origin->Start();
+        if (authored.Program() != nullptr && authored.index != origin->End().index) {
+            // Rechecking can give a replacement its enclosing range, which is
+            // less precise than the original operand's source location.
+            return authored;
+        }
+    }
+    return expression->Start();
+}
+
 static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Type *source, Type *target)
 {
     auto result = checker->Relation()->GetCastResult(source, target);
@@ -6450,7 +6465,7 @@ static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Typ
         bool generated = assertion != nullptr && assertion->OriginalNode() != nullptr;
         if (!generated && !compiler::IsSyntheticIdentifier(expression)) {
             checker->LogDiagnostic(diagnostic::UNCHECKED_CAST, {source, target},
-                                   expression->Start());
+                                   OperandDiagnosticPosition(expression));
         }
     }
     if (auto *binding = ReadBinding(expression); HasLocalStorage(binding)) {
@@ -6553,7 +6568,8 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
             exprType = binding->TsType();
         }
     } else if (checker->Relation()->IsDisjointFromNullish(exprType)) {
-        checker->LogDiagnostic(diagnostic::NON_NULLISH_OPERAND, {"ensure-not-nullish"}, expr->Expr()->Start());
+        checker->LogDiagnostic(diagnostic::NON_NULLISH_OPERAND, {"ensure-not-nullish"},
+                               OperandDiagnosticPosition(expr->Expr()));
     }
     // Construction retains an immutable subtraction while declarations are
     // being published. A checked body expression must expose the current normal

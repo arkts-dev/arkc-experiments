@@ -2001,6 +2001,15 @@ void Parser::WarnPackageDeprecated()
 
 void Parser::RaisePackageDeprecatedMessage()
 {
+    // Only the configured stdlib's consumers skip this diagnostic. A path
+    // that merely contains "stdlib" retains the legacy diagnostic below.
+    const auto &options = GetOptions();
+    if (!options.IsGenStdlib() && options.WasSetStdlib()) {
+        const auto root = ark::os::GetAbsolutePath(options.GetStdlib());
+        if (!util::Helpers::RelPathByStrippingPrefix(GetProgram()->AbsoluteName().Mutf8(), root).empty()) {
+            return;
+        }
+    }
     if (util::Helpers::IsStdLib(GetProgram())) {
         WarnPackageDeprecated();
     } else {

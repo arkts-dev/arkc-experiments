@@ -19,3 +19,5 @@ function lengthOf(x: string | null): int | undefined { return x?.length; }
 function absent(x: null): undefined { return x?.absentMember; }
 
 function stringify(value: Object): string { return String(value); }
+
+function redundantCast(value: string): string { return value as string; }

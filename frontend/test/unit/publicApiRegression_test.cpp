@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "generated/diagnostic.h"
 #include "gtest/gtest.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
@@ -23,6 +24,7 @@
 #include "test/utils/panda_executable_path_getter.h"
 #include "util/diagnosticEngine.h"
 
+#include <algorithm>
 #include <array>
 #include <filesystem>
 
@@ -36,7 +38,7 @@ protected:
         ASSERT_NE(api_, nullptr);
         auto const *compiler = ::test::utils::PandaExecutablePathGetter::Get()[0];
         auto const sourcePath = (std::filesystem::path(__FILE__).parent_path() / "public_api_input.ets").string();
-        std::array args {compiler, "--simultaneous", sourcePath.c_str()};
+        std::array args {compiler, "--simultaneous", "--ets-semantic-lint=true", sourcePath.c_str()};
         config_ = api_->CreateConfig(args.size(), args.data());
         ASSERT_NE(config_, nullptr);
         auto const *source = sourcePath.c_str();
@@ -74,6 +76,26 @@ protected:
 private:
     es2panda_Config *config_ = nullptr;
 };
+
+TEST_F(PublicApiRegressionTest, ProgramRecheckDoesNotRepeatSourceLint)
+{
+    auto *context = reinterpret_cast<public_lib::Context *>(context_);
+    auto *source = SourceProgram();
+    ASSERT_NE(source, nullptr);
+    const auto &warnings = context->diagnosticEngine->GetDiagnosticStorage(util::DiagnosticType::WARNING);
+    auto redundantCasts = [&warnings]() {
+        return std::count_if(warnings.begin(), warnings.end(), [](const auto &warning) {
+            return warning->GetId() == diagnostic::LINT_REDUNDANT_CAST.Id();
+        });
+    };
+    ASSERT_EQ(redundantCasts(), 1);
+
+    source->SetProgramModified(true);
+    api_->AstNodeRecheck(context_, api_->ProgramAst(context_, api_->ContextProgram(context_)));
+
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_CHECKED);
+    EXPECT_EQ(redundantCasts(), 1);
+}
 
 TEST_F(PublicApiRegressionTest, FailedProgramRecheckPreventsAssembly)
 {
