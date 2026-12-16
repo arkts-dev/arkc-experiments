@@ -4642,3 +4642,6 @@
 
 # A missing rest annotation has no type to check for array or tuple membership.
 04.names_declarations_and_scopes/07.function_declarations/05.rest_parameter/rest_parameter_n_8.ets
+
+# The diagnostic includes the optional second parameter inferred from the assignment target.
+03.types/18.function_types/function_type_spec_neg.ets

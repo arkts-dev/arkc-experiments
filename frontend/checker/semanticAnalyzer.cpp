@@ -1828,10 +1828,6 @@ static Type *ContextualLambdaParameterType(Checker *checker, Signature const *si
 static void ApplyLambdaContext(Checker *checker, ir::ScriptFunction *lambda, Signature const *signature)
 {
     for (size_t i = 0; i < lambda->Params().size(); ++i) {
-        if (!lambda->Params().at(i)->IsParameterExpression()) {
-            checker->LogError(diagnostic::INVALID_LAMBDA_PARAMETER, lambda->Params().at(i)->Start());
-            continue;
-        }
         auto *const lambdaParam = lambda->Params().at(i)->AsParameterExpression()->Ident();
         if (lambdaParam->TypeAnnotation() == nullptr) {
             auto *type = ContextualLambdaParameterType(checker, signature, i,
@@ -1885,25 +1881,38 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir:
     }
 }
 
+static Signature const *SingleLambdaContext(Type const *type)
+{
+    if (type->IsArrowType()) {
+        return type->AsArrowType()->ArrowSignature();
+    }
+
+    Signature const *context = nullptr;
+    for (auto *part : type->AsUnionType()->ConstituentTypes()) {
+        if (part->IsArrowType()) {
+            if (context != nullptr) {
+                return nullptr;
+            }
+            context = part->AsArrowType()->ArrowSignature();
+        }
+    }
+    return context;
+}
+
 static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Type *preferredType, Checker *checker)
 {
     ES2PANDA_ASSERT(preferredType->IsUnionType() || preferredType->IsArrowType());
 
-    auto *call = expr->Parent()->IsCallExpression() ? expr->Parent()->AsCallExpression() : nullptr;
-    bool const trailing = call != nullptr && call->TrailingLambda() == expr && !expr->Function()->HasReceiver();
-    if (trailing && preferredType->IsUnionType()) {
-        auto *withoutUndefined = checker->RemoveUndefinedType(preferredType);
-        if (withoutUndefined->IsArrowType()) {
-            preferredType = withoutUndefined;
-        }
-    }
-    if (preferredType->IsArrowType()) {
-        auto *context = preferredType->AsArrowType()->ArrowSignature();
-        ApplyLambdaContext(checker, expr->Function(), context);
-        auto *implicitReceiver = trailing && context->IsExtensionFunction() && !context->Params().empty()
-                                     ? context->Params().front()
-                                     : nullptr;
-        checker::BuildFunctionSignature(checker, expr->Function(), implicitReceiver);
+    auto *lambda = expr->Function();
+    if (auto *context = SingleLambdaContext(preferredType); context != nullptr) {
+        ApplyLambdaContext(checker, lambda, context);
+        auto *call = expr->Parent()->IsCallExpression() ? expr->Parent()->AsCallExpression() : nullptr;
+        bool const receiver = call != nullptr && call->TrailingLambda() == expr && !lambda->HasReceiver() &&
+                              context->IsExtensionFunction() && !context->Params().empty();
+        auto const &params = lambda->Params();
+        bool const fixed = !context->HasRestParameter() && context->IsExtensionFunction() == lambda->HasReceiver() &&
+                           (params.empty() || !params.back()->AsParameterExpression()->IsRestParameter());
+        checker::BuildFunctionSignature(checker, lambda, receiver || fixed ? context : nullptr);
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
         return true;
     }
@@ -1998,6 +2007,12 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     checker->CheckAnnotations(expr);
     if (expr->TsType() != nullptr) {
         return expr->TsType();
+    }
+    for (auto *parameter : expr->Function()->Params()) {
+        if (!parameter->IsParameterExpression()) {
+            checker->LogError(diagnostic::INVALID_LAMBDA_PARAMETER, {}, parameter->Start());
+            return checker->InvalidateType(expr);
+        }
     }
     checker::ScopeContext scopeCtx(checker, expr->Function()->Scope());
 
@@ -3202,8 +3217,6 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
     if (expr->target_ != nullptr && !expr->IsIgnoreConstAssign()) {
         ValidateWriteTarget(checker, expr->target_, expr);
     }
-
-    checker->InferLambdaInAssignmentExpression(expr);
 
     auto *accessors = expr->Left()->IsIdentifier() ? expr->Left()->AsIdentifier()->Accessors()
                       : expr->Left()->IsMemberExpression() ? expr->Left()->AsMemberExpression()->Accessors()

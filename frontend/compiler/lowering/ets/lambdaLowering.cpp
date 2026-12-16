@@ -423,14 +423,16 @@ static ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir
 
     auto paramLexScope = varbinder::LexicalScope<varbinder::ParamScope>::Enter(varBinder, paramScope);
 
-    for (auto capturedVar : captured) {
-        auto *newType = capturedVar->TsType()->Substitute(checker->Relation(), substitution);
-        auto newId = util::NodeAllocator::ForceSetParent<ir::Identifier>(
-            allocator, capturedVar->Name(), allocator->New<ir::OpaqueTypeNode>(newType, allocator), allocator);
-        auto param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, newId, false, allocator);
-        auto *var = InitNewParameterVariable(varBinder, param, newType, paramScope);
+    auto addParameter = [&](util::StringView name, checker::Type *type) {
+        auto *newType = type->Substitute(checker->Relation(), substitution);
+        auto *id = util::NodeAllocator::ForceSetParent<ir::Identifier>(
+            allocator, name, allocator->New<ir::OpaqueTypeNode>(newType, allocator), allocator);
+        auto *param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, id, false, allocator);
         resParams.push_back(param);
-        varMap[capturedVar] = var;
+        return InitNewParameterVariable(varBinder, param, newType, paramScope);
+    };
+    for (auto *capture : captured) {
+        varMap[capture] = addParameter(capture->Name(), capture->TsType());
     }
 
     for (auto *oldParam : lambda->Function()->Params()) {
@@ -461,6 +463,14 @@ static ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir
             // Restart varbinder to set correct scopes for inner parameters
             ScopesInitPhase::RunExternalNode(newParam->TypeAnnotation(), varBinder);
         }
+    }
+
+    // Lambdas synthesized by earlier lowerings have the same contextual
+    // signature as source lambdas. Materialize unused slots only in the callee.
+    auto *signature = lambda->TsType()->AsArrowType()->ArrowSignature();
+    for (size_t i = lambda->Function()->Params().size(); i < signature->ArgCount(); ++i) {
+        auto *slot = signature->Params()[i];
+        addParameter(slot->Name(), slot->TsType());
     }
 
     return {resParams, varMap};

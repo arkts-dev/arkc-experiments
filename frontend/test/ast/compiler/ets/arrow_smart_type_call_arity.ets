@@ -15,21 +15,28 @@
 
 function direct(): void {
     let value: (x: int, y: int) => int = (x: int): int => x;
-    value(1, 2);
+    value(1);
 }
 function copied(): void {
     let value: (x: int, y: int) => int = (x: int): int => x;
     const alias = value;
-    alias(1, 2);
+    alias(1);
 }
 function nullable(): void {
     let value: ((x: int, y: int) => int) | undefined = (x: int): int => x;
-    if (value !== undefined) { value(1, 2); }
+    if (value !== undefined) { value(1); }
 }
 
-/* @@? 18:5 Error Semantic error ESE0124: Expected 1 arguments, got 2. */
-/* @@? 18:5 Error Semantic error ESE0127: No matching call signature for (1, 2) */
-/* @@? 23:5 Error Semantic error ESE0124: Expected 1 arguments, got 2. */
-/* @@? 23:5 Error Semantic error ESE0127: No matching call signature for (1, 2) */
-/* @@? 27:32 Error Semantic error ESE0124: Expected 1 arguments, got 2. */
-/* @@? 27:32 Error Semantic error ESE0127: No matching call signature for (1, 2) */
+/* @@? 18:5 Error Semantic error ESE0124: Expected 2 arguments, got 1. */
+/* @@? 18:5 Error Semantic error ESE0127: No matching call signature for (1) */
+/* @@? 23:5 Error Semantic error ESE0124: Expected 2 arguments, got 1. */
+/* @@? 23:5 Error Semantic error ESE0127: No matching call signature for (1) */
+/* @@? 27:32 Error Semantic error ESE0124: Expected 2 arguments, got 1. */
+/* @@? 27:32 Error Semantic error ESE0127: No matching call signature for (1) */
+
+function optional(): void {
+    let f: (x?: number, y?: string) => void = () => {};
+    f = (x: number) => {};
+}
+
+/* @@? 39:9 Error Semantic error ESE0318: Type '((p1: Double, p2: String|undefined) => undefined)' cannot be assigned to type '((p1: Double|undefined, p2: String|undefined) => undefined)' */

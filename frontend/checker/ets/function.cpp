@@ -2764,11 +2764,12 @@ static std::optional<SignatureApplication> ValidateOrderSignature(Checker *check
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam)
 {
     if (argument->IsArrowFunctionExpression()) {
-        auto *context = paramType->IsTypeParameter() ? paramType : checker->GetMemberLookupType(paramType);
-        if (checker->IsCheckingSource() && argument->TsType() != nullptr && argument->PreferredType() != context) {
+        // Preserve the alternative callback signatures. Member lookup can
+        // normalize a union to a single supertype before the literal is checked.
+        if (checker->IsCheckingSource() && argument->TsType() != nullptr && argument->PreferredType() != paramType) {
             DiscardExpressionTrial(checker, argument);
         }
-        argument->SetPreferredType(context);
+        argument->SetPreferredType(paramType);
     } else if (argument->IsObjectExpression() || argument->IsArrayExpression() || argument->IsConditionalExpression()) {
         argument->SetPreferredType(paramType);
     }

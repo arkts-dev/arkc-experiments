@@ -34,7 +34,7 @@ function main(): void {
     let fn: fn_type = (str1: String, str2: String, str3: String): void => {
         arktest.assertEQ(str1 + str2 + str3, "helloworld!");
     };
-    fn("hello", "world", "!");
+    fn("hello", "world", "!", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17");
 
     let fooRetVal =
         foo((s1: String, s2: String, s3: String, s4: String, s5: String,

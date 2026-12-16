@@ -36,7 +36,6 @@ class Type;
 class ObjectType;
 class MethodType;
 class Signature;
-class SignatureParameter;
 class SignatureInfo;
 
 // An active body cannot supply its own inferred result to a recursive use.
@@ -68,7 +67,7 @@ Type *ComposeReturnType(Checker *checker, ir::TypeNode *typeAnnotation, bool isA
 SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::TSTypeParameterDeclaration *typeParams,
                                     ArenaVector<ir::Expression *> const &params);
 void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func,
-                            SignatureParameter const *implicitReceiver = nullptr);
+                            Signature const *lambdaContext = nullptr);
 MethodType *BuildMethodType(Checker *checker, ir::ScriptFunction *func);
 Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method);
 [[nodiscard]] Signature const *ResolveInferredReturnType(Checker *checker, Signature const *signature);

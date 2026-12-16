@@ -3,7 +3,8 @@
 ## 1. Can arrow subtyping change the parameter count or rest form?
 
 ```ets
-const f: (x: int) => int = () => 1;
+const zero = () => 1;
+const f: (x: int) => int = zero;
 const g: (...xs: [int]) => int = (x: int) => x;
 ```
 
@@ -237,12 +238,20 @@ body contains an explicit throw. Broader inference of never remains open.
 
 ```ets
 let f: (x: int, y: int) => int = (x: int) => x;
-f(1);                         // valid: current smart type has one parameter
-f(1, 2);                      // compilation error: too many arguments
+f(1);                         // missing argument
+f(1, 2);                      // valid
 ```
 
-Use the flow-refined arrow type to check calls and report overapplication as a
-compilation error. Whether to treat extra arguments as a warning is open.
+A contextual lambda can omit unused trailing fixed parameters. They belong
+to its signature, including their optionality, and introduce no names in
+its body. A single callable target suffices even if the value can also be
+undefined. A union with several callable alternatives does not supply
+missing parameters. Rest parameters must be written explicitly.
+
+Check each overload in declaration order with its own parameter types.
+Ordinary and trailing lambdas follow the same rule. A stored function
+already has its signature. Check calls against the flow-refined signature,
+including its argument count.
 
 ## 17. Unreachable returns as contextual class hints
 

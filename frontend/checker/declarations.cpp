@@ -30,6 +30,7 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -279,8 +280,30 @@ static void ValidateMainSignature(Checker *checker, ir::ScriptFunction *func)
     }
 }
 
-void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func,
-                            SignatureParameter const *implicitReceiver)
+// A contextual lambda has one signature, including parameters unused by its body.
+// Keep these bindings out of the source scope. Overload trials can discard the
+// signature, and only the selected parameters become syntax during lowering.
+static void CompleteLambdaParameters(Checker *checker, ir::ScriptFunction *func, SignatureInfo *info,
+                                     Signature const *context, bool implicitReceiver)
+{
+    auto *allocator = checker->Allocator();
+    for (size_t i = info->params.size(); i < context->ArgCount(); ++i) {
+        auto name = implicitReceiver && i == 0 ? varbinder::Binder::MANDATORY_PARAM_THIS
+                                               : compiler::GenName(checker->Binder()->GetContext()).View();
+        auto *declaration = allocator->New<varbinder::ParameterDecl>(name);
+        declaration->BindNode(func);
+        auto *variable = allocator->New<varbinder::LocalVariable>(
+            declaration, varbinder::VariableFlags::LOCAL | varbinder::VariableFlags::VAR);
+        variable->SetScope(func->Scope()->ParamScope());
+        variable->SetTsType(context->Params()[i]->TsType());
+        info->params.push_back(allocator->New<SignatureParameter>(variable));
+        if (i < context->MinArgCount()) {
+            info->minArgCount = i + 1;
+        }
+    }
+}
+
+void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, Signature const *lambdaContext)
 {
     ES2PANDA_ASSERT(func != nullptr);
     bool isArrow = func->IsArrow();
@@ -307,21 +330,11 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func,
                            ? func->GetPreferredReturnType()
                            : ComposeReturnType(checker, func->ReturnTypeAnnotation(), func->IsAsyncFunc());
 
-    if (implicitReceiver != nullptr && signatureInfo != nullptr) {
-        ES2PANDA_ASSERT(isArrow && !func->HasReceiver() && signatureInfo->params.empty());
-        // The candidate owns this binding. Lowering registers the selected
-        // receiver as an ordinary parameter in the function's scope.
-        auto *allocator = checker->Allocator();
-        auto *declaration = allocator->New<varbinder::ParameterDecl>(varbinder::Binder::MANDATORY_PARAM_THIS);
-        declaration->BindNode(func);
-        auto *variable = allocator->New<varbinder::LocalVariable>(
-            declaration, varbinder::VariableFlags::LOCAL | varbinder::VariableFlags::VAR);
-        variable->SetScope(func->Scope()->ParamScope());
-        variable->SetTsType(implicitReceiver->TsType());
-        signatureInfo->params.push_back(allocator->New<SignatureParameter>(variable));
-        ++signatureInfo->minArgCount;
+    bool const implicitReceiver = lambdaContext != nullptr && lambdaContext->IsExtensionFunction() && !func->HasReceiver();
+    if (lambdaContext != nullptr && signatureInfo != nullptr) {
+        CompleteLambdaParameters(checker, func, signatureInfo, lambdaContext, implicitReceiver);
     }
-    auto *signature = ComposeSignature(checker, func, signatureInfo, returnType, nameVar, implicitReceiver != nullptr);
+    auto *signature = ComposeSignature(checker, func, signatureInfo, returnType, nameVar, implicitReceiver);
     if (signature == nullptr) {  // #23134
         ES2PANDA_ASSERT(checker->IsAnyError());
         return;

@@ -15,9 +15,6 @@
 
 /*---
 desc: Issue 21490. Function type arity
-tags: [negative, compile-only]
-expected_out:
-  - "[21490_0.ets:30:9] Semantic error ESE0124: Expected 0 arguments, got 1."
 ---*/
 
 type ft = (value?: String) => void
@@ -32,6 +29,3 @@ function main(): int {
     }
     return 0;
 }
-
-/* @@? 30:9 Error Semantic error ESE0124: Expected 0 arguments, got 1. */
-/* @@? 30:9 Error Semantic error ESE0127: No matching call signature for (Kaboom) */

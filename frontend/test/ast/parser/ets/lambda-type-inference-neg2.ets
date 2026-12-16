@@ -23,5 +23,5 @@ function main(): void {
 
 // This test should be negative because of the return type mismatch
 
-/* @@? 21:5 Error Semantic error ESE0127: No matching call signature for foo(((p1: Int) => undefined)) */
-/* @@? 21:23 Error Semantic error ESE0046: Type '((p1: Int) => undefined)' is not compatible with type '((p1: Int, p2: Int) => Int)' at index 1 */
+/* @@? 21:5 Error Semantic error ESE0127: No matching call signature for foo(((p1: Int, p2: Int) => undefined)) */
+/* @@? 21:23 Error Semantic error ESE0046: Type '((p1: Int, p2: Int) => undefined)' is not compatible with type '((p1: Int, p2: Int) => Int)' at index 1 */

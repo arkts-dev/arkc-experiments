@@ -499,62 +499,6 @@ Type *Checker::ApplyUnaryOperatorPromotion(Type *type, bool isCondExpr)
     return type;
 }
 
-static void SetTypeforLambdaParamWithoutTypeAnnotation(ir::ParameterExpression *param, Type *type)
-{
-    auto *const lambdaParam = param->Ident();
-    if (lambdaParam->TypeAnnotation() != nullptr) {
-        return;
-    }
-    if (lambdaParam->Variable() != nullptr) {
-        lambdaParam->Variable()->SetTsType(type);
-    }
-    lambdaParam->SetTsType(type);
-}
-
-void Checker::InferLambdaInAssignmentExpression(ir::AssignmentExpression *const expr)
-{
-    auto *left = expr->Left();
-    auto *right = expr->Right();
-
-    if (!right->IsArrowFunctionExpression()) {
-        return;
-    }
-
-    if (left->TsType() == nullptr || !left->TsType()->IsArrowType()) {
-        return;
-    }
-
-    ArenaVector<ir::Expression *> lambdaParams = right->AsArrowFunctionExpression()->Function()->Params();
-    Signature const *sig = left->TsType()->AsArrowType()->ArrowSignature();
-
-    size_t paramCount = sig->Params().size();
-    if (sig->RestVar() != nullptr) {
-        paramCount++;
-    }
-
-    if (paramCount != lambdaParams.size()) {
-        return;
-    }
-
-    if (std::any_of(lambdaParams.begin(), lambdaParams.end(),
-                    [](auto &param) { return !param->IsParameterExpression(); })) {
-        return;
-    }
-
-    if (sig->RestVar() != nullptr) {
-        if (!lambdaParams.back()->AsParameterExpression()->IsRestParameter()) {
-            return;
-        }
-        SetTypeforLambdaParamWithoutTypeAnnotation(lambdaParams.back()->AsParameterExpression(),
-                                                   sig->RestVar()->TsType());
-        paramCount--;
-    }
-    for (size_t i = 0; i < paramCount; i++) {
-        auto *inferredType = sig->Params()[i]->TsType();
-        SetTypeforLambdaParamWithoutTypeAnnotation(lambdaParams[i]->AsParameterExpression(), inferredType);
-    }
-}
-
 checker::Type *Checker::FixOptionalVariableType(varbinder::Variable *const bindingVar, ir::ModifierFlags flags)
 {
     ES2PANDA_ASSERT(bindingVar != nullptr);
