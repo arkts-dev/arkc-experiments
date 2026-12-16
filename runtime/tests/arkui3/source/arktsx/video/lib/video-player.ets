@@ -227,6 +227,7 @@ export class VideoPlayerOptions {
 // scheduling jitter), drop when further than this behind it.
 const PRESENT_AHEAD_US: long = 5000
 const LATE_DROP_US: long = 40000
+const AUDIO_STALL_MS = 1000
 const RGBA_RING_SLOTS: int = 3
 const INITIAL_SAMPLE_CAPACITY: int = 1024 * 1024
 const INFO_CAPACITY: int = 32
@@ -460,20 +461,12 @@ export class VideoPlayer {
         // setState() refuses to leave CLOSED afterwards, so a late in-flight
         // worker closure cannot clobber the terminal state.
         this.stateValue = PlaybackState.CLOSED
-        // Enqueued directly: enqueue() drops post-close control calls by
-        // design, and teardown still must run. If shutdown() clears the timer
-        // first, the native handles live until process exit — bounded, and
-        // the same trade camera-view makes for its worker shutdown.
+        // shutdown() cancels queued timers. Shut down the private dispatcher
+        // from the teardown callback so closing a tab releases its native handles.
         this.worker.setTimeout((): void => {
             this.teardownPipeline()
+            if (this.ownsWorker) this.worker.shutdown()
         }, 0)
-        if (this.ownsWorker) {
-            // shutdown() does not await in-flight tasks; the pump re-checks
-            // this.closed after every await and exits before touching freed
-            // pipeline state. Wall-clock sleeps are dispatcher timers, which
-            // shutdown() rejects — the pump's catch treats that as a stop.
-            this.worker.shutdown()
-        }
     }
 
     // --- Worker side: preparation. ---
@@ -839,6 +832,8 @@ export class VideoPlayer {
     }
 
     private async runPump(generation: int): Promise<void> {
+        let lastPosition: long = -1
+        let lastAdvance = Date.now()
         try {
             while (!this.closed && this.generation === generation) {
                 if (this.stateValue !== PlaybackState.PLAYING) {
@@ -856,6 +851,26 @@ export class VideoPlayer {
                 if (nowUs + PRESENT_AHEAD_US >= this.pendingPtsUs) {
                     this.presentPending()
                     continue
+                }
+                // Some audio backends open successfully but never consume a sample.
+                // A frozen audio clock would leave the first video frame on screen forever.
+                const audio = this.audioPlayer
+                if (audio !== undefined) {
+                    if (nowUs !== lastPosition) {
+                        lastPosition = nowUs
+                        lastAdvance = Date.now()
+                    } else if (Date.now() - lastAdvance >= AUDIO_STALL_MS) {
+                        console.warn("[VideoPlayer] Audio clock stopped advancing. Continuing without audio.")
+                        // Invalidate the feed before waking any writer blocked on the full ring.
+                        this.generation++
+                        generation = this.generation
+                        audio.unblockNeedData()
+                        audio.stop()
+                        this.audioPlayer = undefined
+                        this.clock = new WallPlaybackClock(this.worker)
+                        this.anchorPositionUs = nowUs
+                        this.anchorClockUs = this.clock.nowUs()
+                    }
                 }
                 await this.clock.sleepUs(this.pendingPtsUs - PRESENT_AHEAD_US - nowUs)
             }

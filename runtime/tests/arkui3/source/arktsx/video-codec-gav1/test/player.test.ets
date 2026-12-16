@@ -268,6 +268,30 @@ async function testDeckClipPlayback(dispatcher: Dispatcher, path: string): Promi
     }
 }
 
+// A backend can accept the audio format without ever consuming samples.
+// Loading alone presents the first frame, so check that playback advances.
+async function testVideoWithAudio(dispatcher: Dispatcher): Promise<void> {
+    const options = new VideoPlayerOptions()
+    options.dispatcher = dispatcher
+    const player = new VideoPlayer(options)
+    const log = new FrameLog()
+    player.onFrame = (frame: DecodedVideoFrame): void => { log.ptsUs.push(frame.ptsUs) }
+    try {
+        const ok = await player.load(new FileVideoSource("../video/test/fixtures/bigbuckbunny-av1-mp3.mp4"))
+        Assert.isTrue(ok, player.errorText())
+        player.play()
+        for (let i = 0; i < 60 && log.count() < 2; i++) {
+            await dispatcher.delay(50)
+        }
+        Assert.isTrue(log.count() >= 2 && log.lastPtsUs() > log.ptsUs[0], "Video must advance past the poster frame")
+        player.pause()
+        await settle(dispatcher)
+    } finally {
+        player.close()
+        await settle(dispatcher)
+    }
+}
+
 export async function main(): Promise<void> {
     registerGav1Backend() // idempotent
 
@@ -280,6 +304,7 @@ export async function main(): Promise<void> {
                 testPlayerLoadAndComplete(dispatcher)
                     .then((): Promise<void> => testPlayerPauseSeekResume(dispatcher))
                     .then((): Promise<void> => testPlayerLoopRestarts(dispatcher))
+                    .then((): Promise<void> => testVideoWithAudio(dispatcher))
                     .then((): Promise<void> => {
                         // Sequenced, not parallel: one player and clock per clip.
                         let chain: Promise<void> = Promise.resolve()
