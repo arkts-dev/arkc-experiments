@@ -323,7 +323,6 @@ regression/15278_0.ets
 
 #31475
 std/core/DateTest.ets
-std/concurrency/message_basic_interface.ets
 spec/15.Semantic_Rules/Compatibility_Features/Extended_Conditional_Expressions/string/expr/string-expression-assert.ets
 
 # Patch4: reference equality executes without a compile-time overlap/comparability gate.

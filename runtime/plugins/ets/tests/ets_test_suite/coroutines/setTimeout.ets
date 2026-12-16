@@ -86,52 +86,6 @@ function clearIntervalFromAnotherTimer() {
     }, mediumTimeout);
 }
 
-function setIntervalWithDifferentMsgAndDelay() {
-    let flag = true;
-
-    let id0 = setInterval("setIntervalMsg0 in setIntervalWithDifferentMsgAndDelay", shortTimeout);
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id0);
-    }, shortTimeout);
-
-    let id1 = setInterval("setIntervalMsg1 in setIntervalWithDifferentMsgAndDelay", null);
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id1);
-    }, shortTimeout);
-
-    let id2 = setInterval("setIntervalMsg2 in setIntervalWithDifferentMsgAndDelay", undefined);
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id2);
-    }, shortTimeout);
-
-    let id3 = setInterval("setIntervalMsg3 in setIntervalWithDifferentMsgAndDelay");
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id3);
-    }, shortTimeout);
-
-    let id4 = setInterval("", null);
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id4);
-    }, shortTimeout);
-
-    let id5 = setInterval("", undefined);
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id5);
-    }, shortTimeout);
-
-    let id6 = setInterval("");
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id6);
-    }, shortTimeout);
-}
-
 function setIntervalWithFuncAndDifferentDelay() {
     let flag = false;
 
@@ -156,80 +110,13 @@ function setIntervalWithFuncAndDifferentDelay() {
     }, shortTimeout);
 }
 
-function setTimeoutWithDifferentMsgAndDelay() {
-    let id0 = setInterval("setIntervalMsg0 in setTimeoutWithDifferentMsgAndDelay", shortTimeout);
-    setTimeout("setTimeoutMsg0 in setTimeoutWithDifferentMsgAndDelay", shortTimeout);
-    clearInterval(id0);
-
-    let id1 = setInterval("setIntervalMsg1 in setTimeoutWithDifferentMsgAndDelay", null);
-    setTimeout("setTimeoutMsg1 in setTimeoutWithDifferentMsgAndDelay", null);
-    clearInterval(id1);
-
-    let id2 = setInterval("setIntervalMsg2 in setTimeoutWithDifferentMsgAndDelay", undefined);
-    setTimeout("setTimeoutMsg2 in setTimeoutWithDifferentMsgAndDelay", undefined);
-    clearInterval(id2);
-
-    let id3 = setInterval("setIntervalMsg3 in setTimeoutWithDifferentMsgAndDelay");
-    setTimeout("setTimeoutMsg3 in setTimeoutWithDifferentMsgAndDelay", shortTimeout);
-    clearInterval(id3);
-
-    let id4 = setInterval("", null);
-    setTimeout("", null);
-    clearInterval(id4);
-
-    let id5 = setInterval("", undefined);
-    setTimeout("", undefined);
-    clearInterval(id5);
-
-    let id6 = setInterval("");
-    setTimeout("", shortTimeout);
-    clearInterval(id6);
-}
-
-function setTimeoutWithFuncAndDifferentDelay() {
-    let flag = true;
-
-    let id0 = setInterval("setIntervalMsg0 in setTimeoutWithFuncAndDifferentDelay", shortTimeout);
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id0);
-    }, shortTimeout);
-
-    let id1 = setInterval("setIntervalMsg1 in setTimeoutWithFuncAndDifferentDelay", null);
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id1);
-    }, null);
-
-    let id2 = setInterval("setIntervalMsg2 in setTimeoutWithFuncAndDifferentDelay", undefined);
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id2);
-    }, undefined);
-
-    let id3 = setInterval("setIntervalMsg3 in setTimeoutWithFuncAndDifferentDelay");
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id3);
-    }, shortTimeout);
-
-    let id4 = setInterval("", null);
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id4);
-    }, null);
-
-    let id5 = setInterval("", undefined);
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id5);
-    }, undefined);
-
-    let id6 = setInterval("");
-    setTimeout(() => {
-        arktest.assertTrue(flag);
-        clearInterval(id6);
-    }, shortTimeout);
+async function setTimeoutWithFuncAndDifferentDelay(): Promise<void> {
+    const delays: (int | null | undefined)[] = [shortTimeout, null, undefined];
+    for (const delay of delays) {
+        const done = new PromiseWithResolvers<void>();
+        setTimeout(() => { done.resolve(undefined); }, delay);
+        await done.promise;
+    }
 }
 
 function clearTimeoutFromAnotherWorkerTest() {
@@ -327,10 +214,8 @@ async function main(): Promise<int> {
     testSuite.addTest('clearIntervalTestWithUndefinedId', clearIntervalTestWithUndefinedId);
     testSuite.addTest('clearIntervalTestFromCallback', clearIntervalTestFromCallback);
     testSuite.addTest('clearIntervalFromAnotherTimer', clearIntervalFromAnotherTimer);
-    testSuite.addTest('setIntervalWithDifferentMsgAndDelay', setIntervalWithDifferentMsgAndDelay);
     testSuite.addTest('setIntervalWithFuncAndDifferentDelay', setIntervalWithFuncAndDifferentDelay);
-    testSuite.addTest('setTimeoutWithDifferentMsgAndDelay', setTimeoutWithDifferentMsgAndDelay);
-    testSuite.addTest('setTimeoutWithFuncAndDifferentDelay', setTimeoutWithFuncAndDifferentDelay);
+    testSuite.addAsyncTest('setTimeoutWithFuncAndDifferentDelay', setTimeoutWithFuncAndDifferentDelay);
     testSuite.addTest('clearTimeoutFromAnotherWorkerTest', clearTimeoutFromAnotherWorkerTest);
     testSuite.addTest('setTimeoutAndIntervalTest', setTimeoutAndIntervalTest);
     testSuite.addTest('sameWorkerIdTest', sameWorkerIdTest);

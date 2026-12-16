@@ -16,8 +16,7 @@
 type L = StdDebug.Logger
 
 const kTotal = 7;
-const asynclock = new AsyncLock();
-let current = 0;
+const current = new AtomicInt(0);
 
 async function AsyncFailing(): Promise<string> {
     throw Error('AsyncFailing');
@@ -29,15 +28,10 @@ function Failing(): string {
 
 // Called before or on the program completion
 function PromiseHandler(reason: Error, obj: Object): void {
-    // should be no-throw
-    asynclock.lockAsync((): void => {
-        current++;
-        if (current > kTotal) {
-            console.error('More rejections than expected');
-            let procManager = new StdProcess.ProcessManager();
-            procManager.exit(1);
-        }
-    },  AsyncLockMode.EXCLUSIVE);
+    if (current.fetchAdd(1) >= kTotal) {
+        console.error('More rejections than expected');
+        new StdProcess.ProcessManager().exit(1);
+    }
 }
 
 function testUnhandledRejection(): void {

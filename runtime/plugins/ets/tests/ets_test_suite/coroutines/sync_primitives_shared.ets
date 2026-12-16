@@ -43,24 +43,9 @@ async function asyncQueueWakeups(): Promise<void> {
     arktest.assertTrue(linkedQueue.isEmpty());
 }
 
-async function rejectsInvalidMutex(): Promise<void> {
-    let cond = new concurrency.stackless.AsyncCondVarBasedMutex();
-    await arktest.expectThrowAsync(async () => { await cond.wait(new Object()); },
-        (e: Error) => e instanceof ClassCastError);
-    // A rejected argument must not leave a phantom waiter for notifyAll to drain.
-    let mutex = new Mutex();
-    mutex.lock();
-    cond.notifyAll();
-    let pending = cond.wait(mutex);
-    mutex.lockGuard(() => { cond.notifyOne(); });
-    await pending;
-    mutex.unlock();
-}
-
 async function main(): Promise<int> {
     let suite = new arktest.ArkTestsuite("shared synchronization primitives");
     suite.addTest("guard releases on exception", guardReleasesOnException);
     suite.addAsyncTest("async queue wakeups", asyncQueueWakeups);
-    suite.addAsyncTest("invalid condition variable mutex", rejectsInvalidMutex);
     return await suite.runAsync();
 }

@@ -46,3 +46,21 @@
 03.types/18.function_types/01.type_function/positive_7.ets
 03.types/18.function_types/01.type_function/positive_8.ets
 03.types/18.function_types/01.type_function/positive_9.ets
+
+# Named asynchronous locks are not part of the standard library.
+16.concurrency/05.synchronization/01.asynchronous_lock/asynclock_0.ets
+16.concurrency/05.synchronization/01.asynchronous_lock/asynclock_1.ets
+16.concurrency/05.synchronization/01.asynchronous_lock/asynclock_2.ets
+16.concurrency/05.synchronization/01.asynchronous_lock/concurrent_access_0.ets
+16.concurrency/05.synchronization/01.asynchronous_lock/concurrent_access_1.ets
+16.concurrency/05.synchronization/01.asynchronous_lock/concurrent_access_2.ets
+16.concurrency/05.synchronization/01.asynchronous_lock/deadlock_n_0.ets
+16.concurrency/05.synchronization/01.asynchronous_lock/deadlock_n_1.ets
+16.concurrency/05.synchronization/01.asynchronous_lock/deadlock_n_2.ets
+
+# These tests require AsyncReadWriteLock or AsyncCondVar.
+16.concurrency/04.parallel_execution/02.eaworker_api/eaworker_two_workers_smoke.ets
+16.concurrency/05.synchronization/03.asynchronous_read_write_lock/asynchronous_read_write_lock.ets
+16.concurrency/05.synchronization/03.asynchronous_read_write_lock/asynchronous_read_write_lock_n_0.ets
+16.concurrency/05.synchronization/03.asynchronous_read_write_lock/asynchronous_read_write_lock_n_1.ets
+16.concurrency/05.synchronization/04.asynchronous_condition_variable/asynchronous_condition_variable.ets

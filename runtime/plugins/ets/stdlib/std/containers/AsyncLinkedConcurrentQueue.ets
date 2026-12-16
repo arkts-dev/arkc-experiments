@@ -62,7 +62,6 @@ export namespace containers.stackless {
          */
         public constructor(capacity: int) {
             if (capacity <= 0) {
-                // #33368: Add a typed Error for AsyncLock and other Error
                 throw new RangeError("LinkedConcurrentQueue:: Invalid capacity");
             }
             this.actualCapacity = capacity;

@@ -9,7 +9,7 @@ This directory contains the ArkTS-Sta standard library within ArkCompiler Runtim
 | Directory | Responsibility | Implicit Import | Special Constraints |
 | --- | --- | --- | --- |
 | `std/core/` | Core types: Array, String, Promise, Error, TypedArrays, Functions, Global, primitive wrappers, reflection, JsonElement | Yes | Most native/intrinsic-dense area |
-| `std/concurrency/` | Concurrency primitives: taskpool, workers, AsyncLock, Atomics, SyncPrimitives | Yes | Concurrency primitives involve lock semantics, task scheduling, and memory ordering — high-risk area |
+| `std/concurrency/` | Concurrency primitives: taskpool, workers, AsyncMutex, Atomics, SyncPrimitives | Yes | Concurrency primitives involve lock semantics, task scheduling, and memory ordering — high-risk area |
 | `std/containers/` | Data structures: HashMap, TreeMap (AVL tree), TreeSet, HashSet, Queue, LinkedList | Yes | TreeMap/TreeSet are generated from Jinja2 templates for generics |
 | `std/testing/` | ArkTest unit testing framework | Yes | |
 | `std/debug/` | Debugging tools, logging | Yes | |

@@ -13,34 +13,15 @@
  * limitations under the License.
  */
 
-class Event {
-    constructor() {
-        this.promise = new Promise<boolean>((resolve: (val: boolean) => void) => {
-            this.resolveFn = resolve;
-        })
-    }
-
-    public wait(): boolean {
-        return this.promise.awaitSync();
-    }
-
-    public fire(val: boolean = true) {
-        this.resolveFn!(val);
-    }
-
-    private promise: Promise<boolean>;
-    private resolveFn: ((val: boolean) => void) | null = null;
-}
-
-function main(): int {
+async function main(): Promise<int> {
     let LinkedBlockingQueueTestsuite = new arktest.ArkTestsuite("LinkedBlockingQueueGetEndTest")
     LinkedBlockingQueueTestsuite.addTest("getEndFill", getEndFillTest)
     LinkedBlockingQueueTestsuite.addTest("getEndMoreType", getEndMoreTypeTest)
     LinkedBlockingQueueTestsuite.addTest("getEndEmpty", getEndEmptyTest)
     LinkedBlockingQueueTestsuite.addTest("getEndOne", getEndOneTest)
     LinkedBlockingQueueTestsuite.addTest("getEndCapacity", getEndCapacityTest)
-    LinkedBlockingQueueTestsuite.addAsyncTest("getEndConcurrent", async () => { await getEndConcurrentTest(); })
-    return LinkedBlockingQueueTestsuite.run()
+    LinkedBlockingQueueTestsuite.addAsyncTest("getEndConcurrent", getEndConcurrentTest)
+    return await LinkedBlockingQueueTestsuite.runAsync()
 }
 
 function getEndFillTest() {
@@ -101,38 +82,23 @@ const JOB_COUNT = 3
 const PUSH_COUNT_PER_JOB = 5
 const TOTAL_CALLBACKS = JOB_COUNT * PUSH_COUNT_PER_JOB
 async function getEndConcurrentTest() {
-    let testBlockingQueue = new containers.LinkedBlockingQueue<int>(TOTAL_CALLBACKS)
-    let flag: AtomicFlag = new AtomicFlag(false)
-    let lock = new AsyncLock()
-    let completed = new AtomicInt(0)
-    let allDone = new Event()
-    let jobs: Promise<void>[] = []
+    const queue = new containers.LinkedBlockingQueue<int>(TOTAL_CALLBACKS)
+    const lock = new Mutex()
+    const jobs: Promise<void>[] = []
     for (let i = 0; i < JOB_COUNT; i++) {
-        jobs.push(launch() {
-            getEndConcurrent(testBlockingQueue, lock, flag, completed, allDone);
-        })
-    }
-    for (let i = 0; i < JOB_COUNT; i++) {
-        await jobs[i]
-    }
-    allDone.wait()
-    if (flag.get()) {
-        throw new Error("assert testBQ == val failed in getEndConcurrentTest")
-    }
-}
-
-function getEndConcurrent(testBQ: containers.LinkedBlockingQueue<int>, lock: AsyncLock,
-                          flag: AtomicFlag, completed: AtomicInt, allDone: Event) {
-    for (let i: int = 0; i < PUSH_COUNT_PER_JOB; i++) {
-        let val = i
-        lock.lockAsync(() => {
-            testBQ.push(val)
-            if (testBQ.getEnd() != val) {
-                flag.set(true)
+        const start = i * PUSH_COUNT_PER_JOB
+        jobs.push(launch((): void => {
+            for (let j = 0; j < PUSH_COUNT_PER_JOB; j++) {
+                const value = start + j
+                lock.lockGuard(() => {
+                    queue.push(value)
+                    arktest.assertEQ(queue.getEnd(), value)
+                })
             }
-            if (completed.fetchAdd(1) + 1 == TOTAL_CALLBACKS) {
-                allDone.fire()
-            }
-        })
+        }))
     }
+    for (const job of jobs) {
+        await job
+    }
+    arktest.assertEQ(queue.size, TOTAL_CALLBACKS)
 }

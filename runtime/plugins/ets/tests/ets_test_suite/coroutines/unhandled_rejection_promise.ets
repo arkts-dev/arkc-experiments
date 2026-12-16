@@ -13,47 +13,19 @@
  * limitations under the License.
  */
 
-const asynclock = new AsyncLock();
 const REJECTION_COUNT = 5;
 const rejectionReason = 'get unhandled promise rejection';
 
-let waiter = new Event();
-let count = 0;
-
-class Event {
-    constructor() {
-        this.promise = new Promise<boolean>((resolve: (val: boolean) => void) => {
-            this.resolveFn = resolve;
-        })
-    }
-
-    public async wait(): Promise<boolean> {
-        return await this.promise;
-    }
-
-    public fire(val: boolean = true) {
-        this.resolveFn!(val);
-    }
-
-    private promise: Promise<boolean>;
-    private resolveFn: ((val: boolean) => void) | null = null;
-}
-
-async function countCheck() {
-    await asynclock.lockAsync(() => {
-        count++;
-        if (count == REJECTION_COUNT) {
-            arktest.assertEQ(count, REJECTION_COUNT);
-            waiter.fire();
-        }
-    },  AsyncLockMode.EXCLUSIVE);
-}
+const waiter = new PromiseWithResolvers<void>();
+const count = new AtomicInt(0);
 
 async function testUnhandledPromiseRejection(): Promise<void> {
     StdProcess.on('unhandledPromiseRejection', (reason: Error, obj: Object): void => {
         arktest.assertTrue(obj instanceof Promise, 'The object should be of type Promise');
         arktest.assertEQ(reason.message, rejectionReason);
-        countCheck();
+        if (count.fetchAdd(1) + 1 == REJECTION_COUNT) {
+            waiter.resolve(undefined);
+        }
     });
 
     new Promise<string>((res, rej) => {
@@ -86,8 +58,8 @@ async function testUnhandledPromiseRejection(): Promise<void> {
         throw new Error(rejectionReason);
     });
 
-    await waiter.wait();
-    arktest.assertEQ(count, REJECTION_COUNT);
+    await waiter.promise;
+    arktest.assertEQ(count.load(), REJECTION_COUNT);
 }
 
 async function main(): Promise<int> {

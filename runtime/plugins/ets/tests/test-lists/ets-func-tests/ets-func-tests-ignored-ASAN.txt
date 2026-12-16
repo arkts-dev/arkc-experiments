@@ -6,10 +6,6 @@ koala-related-benchmarks/benchmark-lambda-no-lambda-original.ets
 
 #34658
 ets_func_tests/spec/03.types/References_Types/Bigint/bigint-arithmetic-sub-2-operands-negative-number-2.ets
-#33832
-ets_func_tests/std/concurrency/AsyncRWLockTest.ets
-#33585
-ets_func_tests/std/concurrency/AsyncCondVarTest.ets
 #34645
 ets_func_tests/std/containers/array_blocking_queue/ArrayBlockingQueue_PopTest.ets
 #32636
@@ -97,7 +93,6 @@ ets_func_tests/spec/17.Experimental_Features/17.9.Default_and_Static_Interface_M
 ets_func_tests/spec/17.Experimental_Features/Iterable_Types/for-of-s01-array-11.ets
 ets_func_tests/spec/17.Experimental_Features/Iterable_Types/for-of-s01-string-03.ets
 ets_func_tests/std/concurrency/eaworker_message.ets
-ets_func_tests/std/concurrency/workerlocal_test.ets
 ets_func_tests/std/containers/array_blocking_queue/ArrayBlockingQueue_AddTest.ets
 ets_func_tests/std/containers/array_blocking_queue/ArrayBlockingQueue_GetEndTest.ets
 ets_func_tests/std/containers/array_blocking_queue/ArrayBlockingQueue_PollTest.ets

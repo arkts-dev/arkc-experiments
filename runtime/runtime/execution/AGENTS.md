@@ -58,7 +58,7 @@ Foundation Layer (../fibers)
 
 ../../plugins/ets/stdlib/                  # Standard library (ArkTS/TypeScript)
 ../../plugins/ets/stdlib/std/core/          # Core constructs (Coroutine, Job, Promise, SyncPrimitives)
-../../plugins/ets/stdlib/std/concurrency/   # High-level APIs (launch, Atomics, AsyncLock, taskpool)
+../../plugins/ets/stdlib/std/concurrency/   # High-level APIs (launch, Atomics, AsyncMutex, taskpool)
 ../../plugins/ets/stdlib/std/containers/    # Concurrent collections (ConcurrentHashMap, BlockingQueue)
 
 ../../docs/coroutines/                     # Runtime-level technical documentation
@@ -88,7 +88,7 @@ ETS (Ark TypeScript) runtime implementation. Extends base coroutine functionalit
 ### `../../plugins/ets/stdlib` - Standard Library
 User-facing APIs for ArkTS applications. Written in ArkTS (TypeScript variant). Provides:
 - High-level concurrency APIs (launch, taskpool, WorkerGroup)
-- Synchronization primitives (AsyncLock, Mutex, Event, RWLock)
+- Synchronization primitives (AsyncMutex, Mutex, Event, RWLock)
 - ES2023-compliant Atomics namespace
 - Concurrent collections (ConcurrentHashMap, BlockingQueue variants)
 - Promise-based async/await

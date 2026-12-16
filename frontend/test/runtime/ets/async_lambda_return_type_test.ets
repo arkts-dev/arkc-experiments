@@ -13,18 +13,14 @@
  * limitations under the License.
  */
 
-let money_box: number[] = Array.from<number>([10.0, 5.0, 20.0, 50.0, 100.0, 200.0, 500.0])
-let lock: AsyncLock = AsyncLock.request("lock_1")
-let len: number = 0
-
-async function initialize() {
-    len = await lock.lockAsync<number>(async () => {
-        return money_box.length
-    })
+function invoke<T>(callback: () => Promise<T> | T): Promise<T> | T {
+    return callback();
 }
 
-function main() {
-    initialize().then(() => {
-        arktest.assertEQ(len, 7)
-    })
+async function main(): Promise<void> {
+    const values: number[] = [10.0, 5.0, 20.0, 50.0, 100.0, 200.0, 500.0];
+    const length = await invoke<number>(async () => {
+        return values.length;
+    });
+    arktest.assertEQ(length, 7);
 }

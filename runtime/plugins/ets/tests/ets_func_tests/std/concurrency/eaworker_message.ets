@@ -180,42 +180,28 @@ function testPriority() {
     eaw2.quit();
 }
 
-function testCommunication() {
-    let eaw1 = new EAWorker();
-    let eaw2 = new EAWorker();
-    let waiter = new Event();
-    eaw1.start();
-    eaw2.start();
-
-    let eaw1Tag = 1111;
-    let eaw2Tag = 2222;
-    let messageGot = false;
-
-    let handler1 : concurrency.MessageHandler | undefined;
-    let handler2 : concurrency.MessageHandler | undefined;
-
-    handler1 = new concurrency.MessageHandler((msg: concurrency.Message) => {
-        arktest.assertEQ(msg.getWhat(), eaw2Tag);
-        if (msg.getObject() != undefined) {
-            let obj = msg.getObject() as string;
-            arktest.assertEQ(obj, "message from eaw2");
-            handler2?.sendMessage(new concurrency.Message(eaw1Tag, "message from eaw1", handler2!));
-        }
-    }, eaw1);
-
-    handler2 = new concurrency.MessageHandler((msg: concurrency.Message) => {
-        arktest.assertEQ(msg.getWhat(), eaw1Tag);
-        arktest.assertEQ(msg.getObject(), "message from eaw1");
-        messageGot = true;
-        waiter.fire();
-    }, eaw2);
-
-    handler1?.sendMessage(new concurrency.Message(eaw2Tag, "message from eaw2", handler1!));
-
-    waiter.wait();
-    arktest.assertEQ(messageGot, true);
-    eaw1.quit();
-    eaw2.quit();
+async function testCommunication(): Promise<void> {
+    const first = new EAWorker();
+    const second = new EAWorker();
+    first.start();
+    second.start();
+    try {
+        const reply = new PromiseWithResolvers<string>();
+        first.postTask(() => {
+            const origin = EAWorker.current();
+            second.postTask(() => {
+                if (origin === first && EAWorker.current() === second) {
+                    reply.resolve("received");
+                } else {
+                    reply.reject(new Error("Task ran on the wrong worker"));
+                }
+            });
+        });
+        arktest.assertEQ(await reply.promise, "received");
+    } finally {
+        await first.join();
+        await second.join();
+    }
 }
 
 async function testMain() {
@@ -317,53 +303,8 @@ function testRunAfterQuit() {
     });
 }
 
-function messageSendToTargetConcurrentTest() {
-    let eaw = new EAWorker();
-    eaw.start();
-    let messageCount = 0;
-    let event = new Event();
-    let handler = new concurrency.MessageHandler((msg: concurrency.Message) => {
-        messageCount++;
-        event.fire();
-    }, eaw);
-    let emptyMessage = 1;
-    let successCount: containers.LinkedBlockingQueue<int> = new containers.LinkedBlockingQueue<int>();
-    let failCount: containers.LinkedBlockingQueue<int> = new containers.LinkedBlockingQueue<int>();
-
-    let message = new concurrency.Message(emptyMessage, handler);
-    const numCoroutines = 10;
-    let allJobs: Array<Promise<void>> = new Array<Promise<void>>();
-
-    for (let i = 0; i < numCoroutines; i++) {
-        let index = i;
-        let job = launch<void>(() => {
-            try {
-                message.sendToTarget();
-                successCount.push(index);
-            } catch (e) {
-                if (e.message == 'Message:: Message already sent') {
-                    failCount.push(index);
-                } else {
-                    throw e;
-                }
-            }
-        });
-        allJobs.push(job);
-    }
-
-    for (let i = 0; i < allJobs.length; i++) {
-        allJobs[i].awaitResolution();
-    }
-
-    event.wait();
-    arktest.assertEQ(successCount.size, 1);
-    arktest.assertEQ(failCount.size, numCoroutines - 1);
-    arktest.assertEQ(messageCount, 1);
-    eaw.quit();
-}
-
-function main() {
-    const suite = new arktest.ArkTestsuite('EAWorker Message Test Suite');
+async function main(): Promise<int> {
+    const suite = new arktest.ArkTestsuite('EAWorker Test Suite');
     suite.addTest('testNamedEAWorker', testNamedEAWorker);
     suite.addTest('testTaskEAWorker', testTaskEAWorker);
     suite.addAsyncTest('testIsAliveAndQuit', testIsAliveAndQuit);
@@ -373,11 +314,10 @@ function main() {
     suite.addTest('testUncaughtExceptionHandler', testUncaughtExceptionHandler);
     suite.addAsyncTest('testPostTask', testPostTask);
     suite.addTest('testPriority', testPriority);
-    suite.addTest('testCommunication', testCommunication);
+    suite.addAsyncTest('testCommunication', testCommunication);
     suite.addAsyncTest('testMainWorker', testMain);
     suite.addTest('testQuitBeforeStart', testQuitBeforeStart);
     suite.addTest('testStartafterJoin', testStartafterJoin);
     suite.addTest('testRunAfterQuit', testRunAfterQuit);
-    suite.addTest('messageSendToTargetConcurrentTest', messageSendToTargetConcurrentTest);
-    return suite.run();
+    return await suite.runAsync();
 }

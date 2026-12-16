@@ -54,7 +54,7 @@ namespace ark::ets::intrinsics {
 
 // CC-OFFNXT(G.PRE.06): code generation
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DEFILE_FETCH_ADD_FETCH_SUB(typeName)                                                            \
+#define DEFINE_FETCH_ADD_FETCH_SUB(typeName)                                                            \
     extern "C" Ets##typeName EtsAtomic##typeName##FetchAddValue(EtsObject *atomic, Ets##typeName value) \
     {                                                                                                   \
         /* CC-OFFNXT(G.PRE.05): code generation */                                                      \
@@ -69,7 +69,7 @@ namespace ark::ets::intrinsics {
 
 // CC-OFFNXT(G.PRE.06): code generation
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DEFILE_FETCH_AND_FETCH_OR_FETCH_XOR(typeName)                                                   \
+#define DEFINE_FETCH_AND_FETCH_OR_FETCH_XOR(typeName)                                                   \
     extern "C" Ets##typeName EtsAtomic##typeName##FetchAndValue(EtsObject *atomic, Ets##typeName value) \
     {                                                                                                   \
         /* CC-OFFNXT(G.PRE.05): code generation */                                                      \
@@ -92,30 +92,19 @@ namespace ark::ets::intrinsics {
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define DEFINE_ATOMIC_METHODS_FOR_INTEGRAL_TYPE(type) \
     DEFINE_DEFAULT_ATOMIC_OPERATIONS(type)            \
-    DEFILE_FETCH_ADD_FETCH_SUB(type)                  \
-    DEFILE_FETCH_AND_FETCH_OR_FETCH_XOR(type)
-
-// CC-OFFNXT(G.PRE.02-CPP) code generation
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DEFINE_ATOMIC_METHODS_FOR_NON_INTEGRAL_TYPE(type) DEFINE_DEFAULT_ATOMIC_OPERATIONS(type)
+    DEFINE_FETCH_ADD_FETCH_SUB(type)                  \
+    DEFINE_FETCH_AND_FETCH_OR_FETCH_XOR(type)
 
 using EtsReference = EtsObject *;
-DEFINE_ATOMIC_METHODS_FOR_NON_INTEGRAL_TYPE(Reference)
-
-DEFINE_ATOMIC_METHODS_FOR_NON_INTEGRAL_TYPE(Char)
-DEFINE_ATOMIC_METHODS_FOR_NON_INTEGRAL_TYPE(Boolean)
-DEFINE_ATOMIC_METHODS_FOR_NON_INTEGRAL_TYPE(Float)
-DEFINE_ATOMIC_METHODS_FOR_NON_INTEGRAL_TYPE(Double)
+DEFINE_DEFAULT_ATOMIC_OPERATIONS(Reference)
+DEFINE_DEFAULT_ATOMIC_OPERATIONS(Boolean)
 
 DEFINE_ATOMIC_METHODS_FOR_INTEGRAL_TYPE(Int);
-DEFINE_ATOMIC_METHODS_FOR_INTEGRAL_TYPE(Short);
-DEFINE_ATOMIC_METHODS_FOR_INTEGRAL_TYPE(Byte);
 DEFINE_ATOMIC_METHODS_FOR_INTEGRAL_TYPE(Long);
 
-#undef DEFINE_ATOMIC_METHODS_FOR_NON_INTEGRAL_TYPE
 #undef DEFINE_ATOMIC_METHODS_FOR_INTEGRAL_TYPE
 #undef DEFINE_DEFAULT_ATOMIC_OPERATIONS
-#undef DEFILE_FETCH_ADD_FETCH_SUB
-#undef DEFILE_FETCH_AND_FETCH_OR_FETCH_XOR
+#undef DEFINE_FETCH_ADD_FETCH_SUB
+#undef DEFINE_FETCH_AND_FETCH_OR_FETCH_XOR
 
 }  // namespace ark::ets::intrinsics

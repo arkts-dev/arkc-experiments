@@ -30,17 +30,6 @@
          if (this === this.manager?.currentScope) { str += ' (*)' }
          return str
      }
---- a/src/manager.ets
-+++ b/src/manager.ets
-@@ -12,6 +12,8 @@
-  * See the License for the specific language governing permissions and
-  * limitations under the License.
-  */
-+
-+import { CoroutineExtras } from "arkruntime/debug";
- 
- import { createStateManager } from './core/State'
- import { MutableState, StateManager } from './state'
 --- a/src/memo/node.ets
 +++ b/src/memo/node.ets
 @@ -12,6 +12,8 @@

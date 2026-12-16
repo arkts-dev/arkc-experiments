@@ -296,18 +296,6 @@ export function setTimeout(func: Function, delayMs: int | null | undefined, ...a
 }
 
 /**
- * Print error message after the timer expires.
- *
- * @param { string } msg - the message to be printed after the timer expires.
- * @param { int | null } [delayMs]- timeout in milliseconds,
- *     if pass empty or null or undefined will be treated as 0 milliseconds.
- * @returns { int } - timer id
- */
-export function setTimeout(msg: string, delayMs?: int | null): int {
-    return setTimeout((): void => { console.error(msg) }, delayMs ?? 0);
-}
-
-/**
  * Cancel the specified timer.
  *
  * @param { int | null } [timerId] - the id of the timer returned from setTimeout,
@@ -330,18 +318,6 @@ export function clearTimeout(timerId?: int | null): void {
  */
 export function setInterval(func: Function, delayMs: int | null | undefined, ...args: FixedArray<Any>): int {
     return startTimer((): void => { func.unsafeCall(...args) }, delayMs ?? 0, true);
-}
-
-/**
- * Repeatedly print the error message with delayMs interval between calls. The first print will be after delayMs.
- *
- * @param { string } msg - the message to be printed.
- * @param { int | null } [delayMs] - timeout in milliseconds,
- *     if pass empty or null or undefined will be treated as 0 milliseconds.
- * @returns { int } - timer id
- */
-export function setInterval(msg: string, delayMs?: int | null): int {
-    return setInterval((): void => { console.error(msg) }, delayMs ?? 0);
 }
 
 /**

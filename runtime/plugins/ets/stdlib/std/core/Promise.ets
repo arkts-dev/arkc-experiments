@@ -93,7 +93,6 @@ export class PromiseRejectedResult {
 }
 
 export type PromiseSettledResult<T> = PromiseFulfilledResult<T>|PromiseRejectedResult
-export type MaybePromiseSettledResult<T> = undefined|PromiseFulfilledResult<T>|PromiseRejectedResult
 
 type PromiseInputs<T> = FixedArray<PromiseLike<T>|T> | Array<PromiseLike<T>|T>
 
@@ -453,7 +452,7 @@ export final class Promise<out T> implements PromiseLike<T> {
             (resolve: (value: PromiseSettledResult<Awaited<U>>[]) => void, _reject: (error: Error) => void): void => {
                 let settledCnt = 0;
                 // @SuppressWarnings("union-property")
-                const results = new Array<MaybePromiseSettledResult<Awaited<U>>>(promises.length, () => undefined);
+                const results = new Array<PromiseSettledResult<Awaited<U>> | undefined>(promises.length, () => undefined);
 
                 const getResults = (): PromiseSettledResult<Awaited<U>>[] => {
                     // Exploit the type erasure: `results` don't carry their full type
@@ -722,5 +721,3 @@ export final class Promise<out T> implements PromiseLike<T> {
     private queueSize: int = 0;
     private state: int = Promise.STATE_PENDING;
 }
-
-export type NullablePromise<out T> = Promise<T> | undefined;

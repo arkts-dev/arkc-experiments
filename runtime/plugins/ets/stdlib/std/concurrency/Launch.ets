@@ -78,10 +78,6 @@ export type WorkerGroupId = FixedArray<long>;
 /**
  * @internal
  */
-export type CoroutineId = int;
-/**
- * @internal
- */
 export type WorkerId = int;
 
 /**
