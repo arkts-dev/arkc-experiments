@@ -5,7 +5,8 @@
   },
   "arktsx.audio/lib/generated/framework.ets": {
     "original": "d981c6276b099a805f294fe1df13752958e0d246f3f535529ee4f70380498a2f",
-    "adapted": "1ecfc0005fa3e129d1c076b48e0b219116f97f92c88dcbe08b174164cdba7f57"
+    "previous": "1ecfc0005fa3e129d1c076b48e0b219116f97f92c88dcbe08b174164cdba7f57",
+    "adapted": "8f4859f6c5519a9f52a463b1a930a7b8a016b02b68a764a2fcf3305b4bd7be29"
   },
   "arktsx.camera/lib/generated/framework.ets": {
     "original": "08ac699c3871054623c6dd1bae6f2e419c8fc443f68c7d039da9b6ce038b0822",

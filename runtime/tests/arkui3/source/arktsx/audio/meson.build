@@ -60,7 +60,7 @@ endif
 platform_defines = meson.get_external_property('platform_defines', [])
 
 src = 'src/cpp'
-third_party = '../../third-party'
+third_party = get_option('third_party')
 
 # Audio sources that use miniaudio (needs ObjC++ on iOS for AVFoundation)
 audio_miniaudio_sources = [

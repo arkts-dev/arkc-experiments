@@ -1,0 +1,26 @@
+--- a/framework.ets
++++ b/framework.ets
+@@ -31,3 +31,2 @@
+   static native _AudioPlayer_Create(): pointer
+-  @ani.unsafe.Direct
+   static native _AudioPlayer_Open(self: pointer, sampleRate: int, channels: int, ringBufferSizeBytes: int): int
+@@ -39,3 +38,2 @@
+   static native _AudioPlayer_Pause(self: pointer): void
+-  @ani.unsafe.Direct
+   static native _AudioPlayer_Stop(self: pointer): void
+@@ -52,3 +50,2 @@
+   static native _AudioPlayer_NeedData(self: pointer): object
+-  @ani.unsafe.Direct
+   static native _AudioPlayer_UnblockNeedData(self: pointer): void
+@@ -63,3 +60,2 @@
+   static native _AudioRecorder_Create(): pointer
+-  @ani.unsafe.Direct
+   static native _AudioRecorder_Open(self: pointer, sampleRate: int, channels: int, ringBufferSizeBytes: int): int
+@@ -69,3 +65,2 @@
+   static native _AudioRecorder_Pause(self: pointer): void
+-  @ani.unsafe.Direct
+   static native _AudioRecorder_Stop(self: pointer): void
+@@ -80,3 +75,2 @@
+   static native _AudioRecorder_HasData(self: pointer): object
+-  @ani.unsafe.Direct
+   static native _AudioRecorder_UnblockHasData(self: pointer): void

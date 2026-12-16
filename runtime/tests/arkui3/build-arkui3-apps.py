@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compile every ArkUI3 workspace target and runnable demo using the existing frontend build."""
-import argparse, datetime, hashlib, json, os, pathlib, re, shutil, signal, subprocess, sys, time, zipfile
+import argparse, datetime, filecmp, hashlib, json, os, pathlib, re, shutil, signal, subprocess, sys, time, zipfile
 ROOT=pathlib.Path(__file__).resolve().parents[3]
 REPO=pathlib.Path(__file__).resolve().parent/'source'
 SDK=ROOT/'build/arkui3-sdk-local'
@@ -231,7 +231,7 @@ def prepare_sdk_source_compatibility(env,out):
 
 
 def prepare_native_modules(env,out,ark_build):
-    # Rebuild corrected device and assembler bindings from this checkout.
+    # Rebuild native bindings from this checkout.
     # The pinned SDK supplies their headers and native build tools.
     bundle=SDK/'node_modules/@idlizer/ui2abc/dest/node_modules/@panda/sdk/driver/build_system/node_modules'
     for dependency in ('chalk','minimist','json5'):
@@ -243,7 +243,7 @@ def prepare_native_modules(env,out,ark_build):
             raise RuntimeError('Foreign native-build node_modules: '+str(modules))
         if not modules.exists() and not modules.is_symlink():
             modules.symlink_to(bundle, target_is_directory=True)
-    for name in ('device', 'assembler'):
+    for name in ('device', 'audio', 'assembler'):
         module=REPO/'arktsx'/name
         prebuilts=module/'prebuilts'
         if prebuilts.is_symlink():
@@ -253,10 +253,32 @@ def prepare_native_modules(env,out,ark_build):
             prebuilts.mkdir()
         log=out/'logs'/(name+'-native-build.log')
         command=['node',REPO/'arktsx/scripts/build-native.mjs','.','linux-x64']
+        if name=='audio':
+            command+=['-D','third_party='+str(SDK/'third-party')]
         if name=='assembler':
             command+=['-D','arkc_source='+str(ROOT),'-D','arkc_build='+str(ark_build)]
         code=call(command,module,env,log)
         if code: raise RuntimeError('Native build failed; see '+str(log))
+
+def bundle_native_modules(directory,env):
+    # The SDK launcher can finish with an empty native asset manifest. Use the
+    # project's hook outputs so generated bindings and the modules they load
+    # always come from the same build, even when a bundle already exists.
+    lib=directory/'platforms/linux/build/x64/debug/bundle/lib'
+    paths=subprocess.check_output([SDK/'bin/arkts','tool','hooks','-p',directory,
+                                   '--platform','linux','--arch','x64'],cwd=directory,env=env,text=True)
+    modules={}
+    for path in paths.splitlines():
+        for asset in json.loads(pathlib.Path(path).read_text())['assets']:
+            source=pathlib.Path(asset['encoding']['file'])
+            if modules.setdefault(source.name,source)!=source:
+                raise RuntimeError(f'Conflicting native modules for {source.name}')
+    if not modules:
+        raise RuntimeError(f'No native modules declared for {directory}')
+    for name,source in modules.items():
+        dest=lib/name
+        if not dest.is_file() or not filecmp.cmp(source,dest,shallow=False):
+            shutil.copy2(source,dest)
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
@@ -355,6 +377,7 @@ def main():
             log=out/'logs'/(safe+'-native.log')
             env['LLVM_PROFILE_FILE']=profile(safe+'-native')
             code=call([SDK/'bin/arkui3','build','-p','linux'],directory,env,log)
+            if code==0: bundle_native_modules(directory,env)
             results.append({'package':pkg['name'],'target':'native-linux','status':'passed' if code==0 else 'failed','exit_code':code,'log':str(log.relative_to(out))});save()
         if args.run_tests and 'test' in pkg['targets']:
             log=out/'logs'/(safe+'-run-tests.log')

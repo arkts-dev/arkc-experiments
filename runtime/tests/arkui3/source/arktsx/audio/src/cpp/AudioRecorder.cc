@@ -155,7 +155,7 @@ KOALA_INTEROP_DIRECT_0(AudioRecorder_Create, KNativePointer)
 // ---------------------------------------------------------------------------
 // Interop: open(sampleRate, channels, ringBufferSizeBytes)
 // ---------------------------------------------------------------------------
-KInt impl_AudioRecorder_Open(KNativePointer self, KInt sampleRate, KInt channels, KInt ringBufferSize) {
+KInt impl_AudioRecorder_Open(KVMContext /*vmContext*/, KNativePointer self, KInt sampleRate, KInt channels, KInt ringBufferSize) {
     auto* s = reinterpret_cast<AudioRecorderState*>(self);
     if (!s) return -1;
 
@@ -175,7 +175,7 @@ KInt impl_AudioRecorder_Open(KNativePointer self, KInt sampleRate, KInt channels
 
     return 0;
 }
-KOALA_INTEROP_DIRECT_4(AudioRecorder_Open, KInt, KNativePointer, KInt, KInt, KInt)
+KOALA_INTEROP_CTX_4(AudioRecorder_Open, KInt, KNativePointer, KInt, KInt, KInt)
 
 // ---------------------------------------------------------------------------
 // Internal: start the capture device
@@ -326,13 +326,13 @@ KOALA_INTEROP_DIRECT_V1(AudioRecorder_Pause, KNativePointer)
 // ---------------------------------------------------------------------------
 // Interop: stop()
 // ---------------------------------------------------------------------------
-void impl_AudioRecorder_Stop(KNativePointer self) {
+void impl_AudioRecorder_Stop(KVMContext /*vmContext*/, KNativePointer self) {
     auto* s = reinterpret_cast<AudioRecorderState*>(self);
     if (!s) return;
     std::lock_guard<std::mutex> lock(s->mutex);
     s->cleanup();
 }
-KOALA_INTEROP_DIRECT_V1(AudioRecorder_Stop, KNativePointer)
+KOALA_INTEROP_CTX_V1(AudioRecorder_Stop, KNativePointer)
 
 // ---------------------------------------------------------------------------
 // Interop: isCapturing()
@@ -398,13 +398,13 @@ KOALA_INTEROP_CTX_1(AudioRecorder_HasData, KVMObjectHandle, KNativePointer)
 // ---------------------------------------------------------------------------
 // Interop: unblockHasData()
 // ---------------------------------------------------------------------------
-void impl_AudioRecorder_UnblockHasData(KNativePointer self) {
+void impl_AudioRecorder_UnblockHasData(KVMContext /*vmContext*/, KNativePointer self) {
     auto* s = reinterpret_cast<AudioRecorderState*>(self);
     if (!s) return;
     auto* d = s->hasDataDeferred.exchange(nullptr);
     if (d) d->resolve(d, nullptr, 0);
 }
-KOALA_INTEROP_DIRECT_V1(AudioRecorder_UnblockHasData, KNativePointer)
+KOALA_INTEROP_CTX_V1(AudioRecorder_UnblockHasData, KNativePointer)
 
 // ---------------------------------------------------------------------------
 // Static: getDeviceCount()

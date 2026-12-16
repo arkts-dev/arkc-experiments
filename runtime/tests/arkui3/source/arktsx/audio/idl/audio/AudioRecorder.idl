@@ -17,6 +17,7 @@ interface AudioRecorder {
 
     // Open capture device with given format. Must be called before start/read.
     // ringBufferSizeBytes defaults to ~2 seconds of PCM if 0.
+    [ForceContext]
     i32 open(i32 sampleRate, i32 channels, i32 ringBufferSizeBytes);
 
     // Begin capturing audio from microphone
@@ -24,6 +25,7 @@ interface AudioRecorder {
     // Pause capture (resumable via start())
     void pause();
     // Stop capture and release all resources
+    [ForceContext]
     void stop();
 
     // Query state
@@ -46,6 +48,7 @@ interface AudioRecorder {
     [ForceContext]
     Object hasData();
     // Resolve pending hasData from managed side (e.g. on stop).
+    [ForceContext]
     void unblockHasData();
 
     // --- Capture device enumeration ---

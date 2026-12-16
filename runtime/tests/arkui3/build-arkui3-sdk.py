@@ -247,14 +247,12 @@ def adapt_pinned_ani_bindings(package, source, dest):
         return
     if actual not in (entry['original'], entry.get('previous')):
         return  # Locally regenerated source belongs to the generator, not this adapter.
-    if package == 'arktsx.device' and actual == entry['original']:
-        # The checked-in device IDLs use [ForceContext] and the native definitions
-        # use KOALA_INTEROP_CTX. Apply the fixed diff only to the exact archive member.
-        patch = patches / 'arkui3-0.4.13-device-force-context.patch'
+    # Methods that can resolve a pending promise require a VM context.
+    # Patch the pinned input, including when upgrading a previously adapted cache.
+    patch = patches / f"arkui3-{VERSION}-{package.removeprefix('arktsx.')}-force-context.patch"
+    if patch.is_file():
         text = subprocess.run(['patch', '--batch', '--forward', '--fuzz=0', '--silent', '--reject-file=-',
                                '--output=-', str(original), str(patch)], check=True, stdout=subprocess.PIPE).stdout
-        if hashlib.sha256(text).hexdigest() != entry['previous']:
-            raise RuntimeError('Unexpected pinned device ForceContext patch result')
     else:
         text = binding.read_bytes()
     text = text.replace(b'\nimport { registerNativeModuleLibraryName,',

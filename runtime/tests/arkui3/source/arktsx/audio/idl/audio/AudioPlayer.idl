@@ -15,6 +15,7 @@ interface AudioPlayer {
 
     // Open device with given format. Must be called before play/write.
     // ringBufferSizeBytes defaults to ~1 second of PCM if 0.
+    [ForceContext]
     i32 open(i32 sampleRate, i32 channels, i32 ringBufferSizeBytes);
 
     // Push PCM s16le data into the ring buffer.
@@ -26,6 +27,7 @@ interface AudioPlayer {
     // Pause playback (resumable via play())
     void pause();
     // Stop playback and release all resources
+    [ForceContext]
     void stop();
 
     // Set playback volume (0.0 to 1.0)
@@ -50,6 +52,7 @@ interface AudioPlayer {
     [ForceContext]
     Object needData();
     // Resolve pending needData from managed side (e.g. on stop).
+    [ForceContext]
     void unblockNeedData();
 
     // --- Device enumeration ---

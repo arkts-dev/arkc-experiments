@@ -174,7 +174,7 @@ KOALA_INTEROP_DIRECT_0(AudioPlayer_Create, KNativePointer)
 // ---------------------------------------------------------------------------
 // Interop: open(sampleRate, channels, ringBufferSizeBytes)
 // ---------------------------------------------------------------------------
-KInt impl_AudioPlayer_Open(KNativePointer self, KInt sampleRate, KInt channels, KInt ringBufferSize) {
+KInt impl_AudioPlayer_Open(KVMContext /*vmContext*/, KNativePointer self, KInt sampleRate, KInt channels, KInt ringBufferSize) {
     auto* s = reinterpret_cast<AudioPlayerState*>(self);
     if (!s) return -1;
 
@@ -193,7 +193,7 @@ KInt impl_AudioPlayer_Open(KNativePointer self, KInt sampleRate, KInt channels, 
 
     return 0;
 }
-KOALA_INTEROP_DIRECT_4(AudioPlayer_Open, KInt, KNativePointer, KInt, KInt, KInt)
+KOALA_INTEROP_CTX_4(AudioPlayer_Open, KInt, KNativePointer, KInt, KInt, KInt)
 
 // ---------------------------------------------------------------------------
 // Internal: start the audio device
@@ -375,13 +375,13 @@ KOALA_INTEROP_DIRECT_V1(AudioPlayer_Pause, KNativePointer)
 // ---------------------------------------------------------------------------
 // Interop: stop()
 // ---------------------------------------------------------------------------
-void impl_AudioPlayer_Stop(KNativePointer self) {
+void impl_AudioPlayer_Stop(KVMContext /*vmContext*/, KNativePointer self) {
     auto* s = reinterpret_cast<AudioPlayerState*>(self);
     if (!s) return;
     std::lock_guard<std::mutex> lock(s->mutex);
     s->cleanup();
 }
-KOALA_INTEROP_DIRECT_V1(AudioPlayer_Stop, KNativePointer)
+KOALA_INTEROP_CTX_V1(AudioPlayer_Stop, KNativePointer)
 
 // ---------------------------------------------------------------------------
 // Interop: setVolume(f32)
@@ -541,10 +541,10 @@ KOALA_INTEROP_CTX_1(AudioPlayer_NeedData, KVMObjectHandle, KNativePointer)
 // ---------------------------------------------------------------------------
 // Interop: unblockNeedData()
 // ---------------------------------------------------------------------------
-void impl_AudioPlayer_UnblockNeedData(KNativePointer self) {
+void impl_AudioPlayer_UnblockNeedData(KVMContext /*vmContext*/, KNativePointer self) {
     auto* s = reinterpret_cast<AudioPlayerState*>(self);
     if (!s) return;
     auto* d = s->needDataDeferred.exchange(nullptr);
     if (d) d->resolve(d, nullptr, 0);
 }
-KOALA_INTEROP_DIRECT_V1(AudioPlayer_UnblockNeedData, KNativePointer)
+KOALA_INTEROP_CTX_V1(AudioPlayer_UnblockNeedData, KNativePointer)
