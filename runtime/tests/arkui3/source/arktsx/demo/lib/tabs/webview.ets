@@ -14,21 +14,26 @@
  */
 
 import { memo } from 'arkui.incremental.runtime.annotations'
-import { Column, SizePolicy } from "arktsx.ui"
+import { rememberMutableState } from "arkui.incremental.runtime"
+import { Column, SizePolicy, Text } from "arktsx.ui"
 import { WebView, WebViewStyle } from "arktsx.webview"
 
-/**
- * Embedded browser demo: a WebView filling the tab. On mobile the browser is a
- * native overlay (Android WebView / OHOS ArkWeb / iOS WKWebView); on desktop it
- * is a WebKitGTK snapshot composited into the Skia scene.
- */
+// Linux composites Chromium snapshots. Mobile and macOS use native overlays.
 @memo
 export function TabWebView(): void {
+    const failure = rememberMutableState<string | undefined>(undefined)
     Column({ widthPolicy: SizePolicy.Stretched, heightPolicy: SizePolicy.Stretched }) {
-        WebView(undefined, {
-            initialUrl: "https://www.huawei.com",
-            widthPolicy: SizePolicy.Stretched,
-            heightPolicy: SizePolicy.Stretched,
-        } as WebViewStyle)
+        const message = failure.value
+        if (message !== undefined) {
+            Text(message)
+        } else {
+            WebView(undefined, {
+                initialUrl: "https://www.huawei.com",
+                widthPolicy: SizePolicy.Stretched,
+                heightPolicy: SizePolicy.Stretched,
+            } as WebViewStyle, {
+                onError: (_code: number, message: string) => { failure.value = message }
+            })
+        }
     }
 }

@@ -272,7 +272,7 @@ export function testDispatcher(): void {
             Libc.usleep(80 * 1000) // 80ms, expect about 5 intervals
             dispatcher.clearTimeout(intervalId)
             dispatcher.shutdown()
-            Assert.isTrue(callbackCount > 0, "Interval should fire at least once")
+            Assert.isTrue(callbackCount >= 2, "A repeating timer must wake the dispatcher again without other I/O")
             console.log(`Interval fired ${callbackCount} times`)
         }
 

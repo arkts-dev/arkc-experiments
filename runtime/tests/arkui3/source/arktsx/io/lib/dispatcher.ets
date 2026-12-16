@@ -272,12 +272,13 @@ export class Dispatcher {
                         timer.expiration = now + timer.interval
                     } else {
                         this.timers.delete(timer.id)
+                        continue
                     }
-                } else {
-                    const timeout = (Math.ceil((timer.expiration - now) / 1000)).toInt()
-                    if (this.nextTimeout === -1 || timeout < this.nextTimeout) {
-                        this.nextTimeout = timeout
-                    }
+                }
+                // A rescheduled interval also limits the next blocking wait.
+                const timeout = (Math.ceil((timer.expiration - now) / 1000)).toInt()
+                if (this.nextTimeout === -1 || timeout < this.nextTimeout) {
+                    this.nextTimeout = timeout
                 }
             }
             this.mutex.unlock()

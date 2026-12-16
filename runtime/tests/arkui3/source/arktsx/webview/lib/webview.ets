@@ -21,9 +21,11 @@ import {
     rememberDisposable,
     scheduleCallback,
 } from "arkui.incremental.runtime"
+import { Dispatcher } from "arktsx.io"
 import { pointer, nullptr } from "@koalaui/interop"
 import { DirectContext, Image, VideoTexture, OS, Platform, getTimestamp } from "arktsx.graphics"
 import {
+    AmbientContext,
     Component,
     ComponentBoundsChangedEvent,
     CurrentWindow,
@@ -95,6 +97,7 @@ class WebViewHost {
         userAgent: string | undefined,
         environment: pointer,
         appContext: pointer,
+        dispatcher: Dispatcher,
     ) {
         this.controller = controller
         this.callbacks = callbacks
@@ -113,14 +116,22 @@ class WebViewHost {
             // Linux desktop: headless Chromium driven over CDP. macOS uses the
             // native WKWebView overlay path above, like the mobile platforms.
             this.handle = nullptr
-            const chromium = new ChromiumWebView()
+            const chromium = new ChromiumWebView(dispatcher)
             this.chromium = chromium
             chromium.setScreenshotCallback((image: Image | undefined) => {
                 if (image !== undefined) {
                     this.painterState.value = makeSkoalaImagePainter(image)
                 }
             })
-            chromium.start(initialUrl ?? "about:blank", width, height)
+            const reportError = (message: string): void => {
+                scheduleCallback(() => {
+                    if (this.chromium !== chromium) return
+                    console.error(`[WebView] ${message}`)
+                    this.callbacks?.onError?.(-1, message)
+                })
+            }
+            chromium.start(initialUrl ?? "about:blank", width, height, reportError)
+                .catch((error: Error) => reportError(error.message))
         }
     }
 
@@ -315,6 +326,7 @@ export function WebView(
 ): void {
     const ctl = remember(() => controller ?? new WebViewController())
     const window = CurrentWindow()
+    const app = AmbientContext()
 
     const host = rememberDisposable((): WebViewHost => {
         const fctx = getForeignContext()
@@ -328,7 +340,7 @@ export function WebView(
             style?.initialUrl, style?.html, style?.baseUrl,
             style?.javascriptEnabled, style?.userAgent,
             fctx !== undefined ? fctx.environment : nullptr,
-            fctx !== undefined ? fctx.appContext : nullptr)
+            fctx !== undefined ? fctx.appContext : nullptr, app.getDispatcher())
         hst.start()
         return hst
     }, (hst: WebViewHost | undefined): void => {

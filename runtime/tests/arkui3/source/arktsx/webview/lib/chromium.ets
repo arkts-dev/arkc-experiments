@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { DirectBuffer, base64DecodeToBuffer, Dispatcher, PipeWaiter } from "arktsx.io"
+import { DirectBuffer, base64DecodeToBuffer, Dispatcher } from "arktsx.io"
 import { Image, Data, getTimestamp } from "arktsx.graphics"
 import { scheduleCallback } from "arkui.incremental.runtime"
 import { CdpClient, CdpBrowser } from "arktsx.cdp"
@@ -33,16 +33,28 @@ export class ChromiumWebView {
     private scrollY: int = 0
     private screenshotCallback: ((image: Image | undefined) => void) | undefined = undefined
     private captureTimer: int = -1
-    private dispatcher: Dispatcher | undefined = undefined
+    private closed = false
+    private readonly dispatcher: Dispatcher
 
-    async start(url: string, width: int, height: int): Promise<void> {
-        this.cdp = await CdpBrowser.get().newTab(url, width, height)
-        this.cdp?.pageEnable()
+    constructor(dispatcher: Dispatcher) {
+        this.dispatcher = dispatcher
+    }
+
+    async start(url: string, width: int, height: int, onError: (message: string) => void): Promise<void> {
+        const client = await CdpBrowser.get().newTab("about:blank", width, height)
+        if (this.closed) {
+            await client.close()
+            return
+        }
+        this.cdp = client
+        client.setDisconnectHandler(onError)
+        client.on("Page.loadEventFired", () => { this.captureNow() })
+        client.pageEnable()
         this.resize(width, height)
-        this.cdp?.pageNavigate(url)
+        client.pageNavigate(url)
         // Event-driven drain: pollLoop suspends until a frame arrives, so it
         // doesn't spin. Fire-and-forget; close() stops it via the ws close.
-        this.cdp?.pollLoop()
+        client.pollLoop()
         // Fallback refresh at 1/s so a page that changes without input still
         // updates.
         this.scheduleCapture()
@@ -60,22 +72,9 @@ export class ChromiumWebView {
         this.requestScreenshot(cb)
     }
 
-    private getDispatcher(): Dispatcher {
-        const existing = this.dispatcher
-        if (existing !== undefined) return existing
-        const waiter = PipeWaiter.create()
-        if (waiter === undefined) {
-            throw new Error("failed to create webview dispatcher")
-        }
-        const dispatcher = new Dispatcher(waiter, undefined, undefined)
-        this.dispatcher = dispatcher
-        return dispatcher
-    }
-
     private scheduleCapture(): void {
         if (this.captureTimer >= 0) return
-        const dispatcher = this.getDispatcher()
-        this.captureTimer = dispatcher.setTimeout(() => {
+        this.captureTimer = this.dispatcher.setTimeout(() => {
             this.captureTimer = -1
             // Hop to the UI thread before touching painterState (via the host's
             // screenshot callback).
@@ -163,10 +162,13 @@ export class ChromiumWebView {
 
     async close(): Promise<void> {
         if (this.captureTimer >= 0) {
-            this.getDispatcher().clearTimeout(this.captureTimer)
+            this.dispatcher.clearTimeout(this.captureTimer)
             this.captureTimer = -1
         }
-        await this.cdp?.close()
+        this.closed = true
+        const client = this.cdp
         this.cdp = undefined
+        client?.setDisconnectHandler(undefined)
+        await client?.close()
     }
 }
