@@ -24,7 +24,7 @@ import {
     rememberMutableState,
     rememberTransition,
 } from "arkui.incremental.runtime"
-import { Image, ImageStyle } from "../components/image"
+import { ImageByPathSVG, ImageStyle } from "../components/image"
 import {
     OnClick,
     OnPointerDown,
@@ -219,7 +219,7 @@ export function Popup(
                             const hoveredButtonColor = remember(() => Styles.innerStyleOf(tooltipStyle, "HoveredCloseButton").color)
                             const isHovered = rememberMutableState(false)
 
-                            Image(SvgIcons.CloseButton, {
+                            ImageByPathSVG(SvgIcons.CloseButton, {
                                 size: size(18, 18),
                                 alignment: Alignment.EndCenter,
                                 hoverable: true

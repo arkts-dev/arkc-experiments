@@ -16,6 +16,7 @@
 import { memo } from 'arkui.incremental.runtime.annotations'
 import {
     Column,
+    DataLoader,
     Row,
     Text,
     Container,
@@ -32,7 +33,7 @@ import {
     Orientation,
     tr,
 } from "arktsx.ui"
-import { Repeat } from "arkui.incremental.runtime"
+import { Repeat, remember } from "arkui.incremental.runtime"
 import {
     SvgIcons,
 } from "arktsx.ui"
@@ -150,9 +151,9 @@ function IconRow(entries: IconEntry[], start: int, count: int): void {
 export function TabIcons(): void {
     // Loaded at function scope (not module scope) — module-level I/O breaks the
     // OHOS AOT compiler.
-    const BUS_CARD_SVG: string = readFileSync("assets/" + $r.raw.svg.busCard)
-    const DIAL_CARD_SVG: string = readFileSync("assets/" + $r.raw.svg.dialCard)
-    const CHECK_CARD_SVG: string = readFileSync("assets/" + $r.raw.svg.checkCard)
+    const BUS_CARD_SVG: string = remember(() => readFileSync(DataLoader.assetPath($r.raw.svg.busCard)))
+    const DIAL_CARD_SVG: string = remember(() => readFileSync(DataLoader.assetPath($r.raw.svg.dialCard)))
+    const CHECK_CARD_SVG: string = remember(() => readFileSync(DataLoader.assetPath($r.raw.svg.checkCard)))
     Column({
         contentGap: 6,
         color: Color.Transparent,

@@ -311,14 +311,15 @@ function MyApplication(context: ApplicationContext) {
                     }
                     tabs.push(canvasTab)
                 }
-                // Default to the shaders tab.
+                const initialTab = Process.current().getEnv("ARKUI3_DEMO_TAB")
                 let initialIndex = 0
                 for (let i = 0; i < ALL_TABS.length; i++) {
-                    if (ALL_TABS[i].key === "shaders") {
+                    if (ALL_TABS[i].key === initialTab) {
                         initialIndex = i
                         break
                     }
                 }
+                console.log(`[DEMO] Initial tab: ${ALL_TABS[initialIndex].key}`)
                 return new TabController(tabs, {
                     initialIndex: initialIndex,
                     easing: Easing.EaseInOut,
@@ -360,6 +361,13 @@ function MyApplication(context: ApplicationContext) {
             })
 
             ScrollableBasicFlowTabs(controller)
+            if (isHeadless()) {
+                // onInitApp runs before the first window exists.
+                RunEffect(controller, () => {
+                    const control = context.getApplicationControl()
+                    control.getFrameDataThen(() => { control.requestExit() })
+                })
+            }
         }
     }
 
@@ -410,7 +418,7 @@ export function main(): void {
         frameWidth: 1024,
         frameHeight: 768,
         enableDebug: true,
-        headless: isHeadless(),
+        headless: headless,
         graspUrl: (app: ApplicationContext): string | undefined => {
             const storage = app.getPersistentStorage()
             const stored = storage.get<string>("graspProxy", "")
@@ -425,13 +433,6 @@ export function main(): void {
             }
             console.log(`[DEMO] No grasp proxy configured`)
             return undefined
-        },
-        onInitApp: (app: ApplicationContext) => {
-            const control = app.getApplicationControl()
-            control.sendMessage("click", [200, 100])
-            if (headless) {
-                control.exitApp(0)
-            }
         },
         onDeinitApp: () => {
             console.log('[DEMO] on deinit app')

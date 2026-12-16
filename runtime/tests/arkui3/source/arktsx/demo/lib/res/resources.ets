@@ -58,6 +58,9 @@
 //   $r.raw.svg.busCard
 //   $r.raw.svg.checkCard
 //   $r.raw.svg.dialCard
+//   $r.raw.video.av1320x180
+//   $r.raw.video.av1320x180Mp4
+//   $r.raw.video.bigbuckbunnyAv1Mp3
 //   $r.drawables.demo
 //   $r.fonts.harmonyOsSans
 //   $r.fonts.harmonyOsSansCondensed
@@ -449,6 +452,26 @@ export class RSvgResources {
 
 }
 /**
+ * Raw resources under "video/"
+ */
+export class RVideoResources {
+    /** Resource ID: av1-320x180 */
+    get av1320x180(): string {
+        return "raw/video/av1-320x180.ivf"
+    }
+
+    /** Resource ID: av1-320x180_mp4 */
+    get av1320x180Mp4(): string {
+        return "raw/video/av1-320x180.mp4"
+    }
+
+    /** Resource ID: bigbuckbunny-av1-mp3 */
+    get bigbuckbunnyAv1Mp3(): string {
+        return "raw/video/bigbuckbunny-av1-mp3.mp4"
+    }
+
+}
+/**
  * Raw resource accessor — preserves directory hierarchy
  * Usage: $r.raw.css.themeMockV1
  */
@@ -456,6 +479,7 @@ export class RResources {
     readonly css: RCssResources = new RCssResources()
     readonly json: RJsonResources = new RJsonResources()
     readonly svg: RSvgResources = new RSvgResources()
+    readonly video: RVideoResources = new RVideoResources()
     /** Resource ID: demo_anim */
     get demoAnim(): string {
         return "raw/demo_anim.webp"

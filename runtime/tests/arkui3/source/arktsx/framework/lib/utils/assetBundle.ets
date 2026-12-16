@@ -117,12 +117,7 @@ export class AssetBundle {
             if (DataLoader.isUnsafeAssetPath(relativePath)) {
                 return false
             }
-            const root = DataLoader.assetRoot ?? "."
-            const filePath = `${root}/${relativePath}`
-            // stat-based check: Dir.stat reports a missing file as a zeroed
-            // FileStat (never throws), and it must not map the whole file
-            // just to answer a boolean question.
-            return existsSync(filePath)
+            return existsSync(DataLoader.assetPath(relativePath))
         }
         // For non-asset URLs, try as local file path
         return existsSync(url)

@@ -16,7 +16,7 @@
 import { LruCache } from "./cache"
 import { Data, HostInterface } from "arktsx.graphics"
 import { HttpClient, RequestOptions } from "arktsx.http-client"
-import { DirectBuffer } from "arktsx.io"
+import { DirectBuffer, existsSync } from "arktsx.io"
 import { AppImpl } from "../window/application"
 
 /** Strips the query string so a signed access token never reaches a log line. */
@@ -519,6 +519,17 @@ export class DataLoader {
         return false
     }
 
+    /** Resolve a packaged resource for consumers that need a local filename. */
+    static assetPath(path: string): string {
+        if (DataLoader.isUnsafeAssetPath(path)) {
+            throw new Error(`Unsafe asset path: ${path}`)
+        }
+        const root = DataLoader.assetRoot ?? "."
+        const file = `${root}/${path}`
+        // Development runners may point at the project rather than its assets directory.
+        return existsSync(file) ? file : `${root}/assets/${path}`
+    }
+
     /**
      * Load data from URL: file://, http://, https://, asset://, bundle://, resource://.
      * Binary-only: HTTP responses are stored in DirectBuffer and converted to Data.
@@ -530,21 +541,8 @@ export class DataLoader {
         // Handle asset:// URLs — resolve against configured asset root
         if (url.startsWith("asset://")) {
             const relativePath = url.substring("asset://".length)
-            if (DataLoader.isUnsafeAssetPath(relativePath)) {
-                throw new Error(`Unsafe asset path: ${relativePath}`)
-            }
-            const root = DataLoader.assetRoot ?? "."
-            let filePath = `${root}/${relativePath}`
-            let data = Data.makeFromFileName(filePath)
-            if (data) {
-                return data
-            }
-            // Fallback: try with "assets/" prefix (for local dev without runner)
-            filePath = `${root}/assets/${relativePath}`
-            data = Data.makeFromFileName(filePath)
-            if (data) {
-                return data
-            }
+            const data = Data.makeFromFileName(DataLoader.assetPath(relativePath))
+            if (data) return data
             throw new Error(`Asset not found: ${relativePath}`)
         }
 

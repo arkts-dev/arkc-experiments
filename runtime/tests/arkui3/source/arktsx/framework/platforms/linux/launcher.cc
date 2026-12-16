@@ -123,6 +123,11 @@ int ArkUi3LauncherMain()
     const std::string appDir = parentDirectory(executablePath());
     const std::string abcDir = appDir + "/assets/abc";
     const std::string nativeLibDir = appDir + "/lib";
+    const std::string resources = appDir + "/assets/resources";
+    if (setenv("ARKUI3_ASSETS_DIR", resources.c_str(), 0) != 0) {
+        perror("ARKUI3_ASSETS_DIR");
+        return 1;
+    }
 
     fprintf(stderr, "[arkui3] launcher: entry=%s abcDir=%s libdir=%s\n",
         entryModule, abcDir.c_str(), nativeLibDir.c_str());

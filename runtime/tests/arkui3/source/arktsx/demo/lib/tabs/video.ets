@@ -14,20 +14,14 @@
  */
 
 import { memo } from 'arkui.incremental.runtime.annotations'
+import { $r } from "../res/resources"
 import { Title } from "../utils/headers"
 import { MutableState, remember, rememberMutableState } from 'arkui.incremental.runtime'
-import { Column, Row, Container, Color, Text, RoundedCorners, indents, SizePolicy, OnAppear, OnDispose, ComponentEvent, OnClick, OnPointerDrag, OnResize, ComponentBoundsChangedEvent } from "arktsx.ui"
+import { DataLoader, Column, Row, Container, Color, Text, RoundedCorners, indents, SizePolicy, OnAppear, OnDispose, ComponentEvent, OnClick, OnPointerDrag, OnResize, ComponentBoundsChangedEvent } from "arktsx.ui"
 import { PointerEvent } from "arktsx.graphics"
 import { ShaderCanvas, VideoViewState, VideoView, FileVideoSource } from "arktsx.video"
 import { VideoTabState, PlasmaTouchState, createPlasmaController, createAvatarController } from "./video-shader"
 
-// Real decode-backed video fixtures (same encodes the module tests verify
-// against). Paths are relative to arktsx/demo, where `npm run demo` executes.
-const FIXTURE_IVF = "../video/test/fixtures/av1-320x180.ivf"
-const FIXTURE_MP4 = "../video/test/fixtures/av1-320x180.mp4"
-// Big Buck Bunny (Blender Foundation, CC-BY 3.0), AV1 + MP3 — has a real
-// audio track, so it exercises the M5 audio-master sync path.
-const FIXTURE_BBB = "../video/test/fixtures/bigbuckbunny-av1-mp3.mp4"
 const SEEK_STEP_US: long = 5000000 // ±5 s
 
 // Simple labeled control button. The framework Button renders its theme fill
@@ -98,7 +92,8 @@ export function TabVideo(): void {
     const video = rememberMutableState<VideoViewState | undefined>(undefined)
     const sourceName = rememberMutableState<string>("(no source)")
 
-    const loadSource = (path: string, name: string): void => {
+    const loadSource = (path: string): void => {
+        const name = path.substring(path.lastIndexOf("/") + 1)
         console.log(`[VideoTab] loadSource ${name}`)
         const previous = video.value
         video.value = undefined // detach from rendering before teardown
@@ -108,7 +103,7 @@ export function TabVideo(): void {
         const fresh = new VideoViewState()
         video.value = fresh
         sourceName.value = name
-        fresh.load(new FileVideoSource(path), true).then((ok: boolean): void => {
+        fresh.load(new FileVideoSource(DataLoader.assetPath(path)), true).then((ok: boolean): void => {
             console.log(`[VideoTab] load ${name} -> ${ok}`)
             if (ok) fresh.play()
         })
@@ -131,7 +126,8 @@ export function TabVideo(): void {
             // already playing, extra appear events are ignored.
             console.log("[VideoTab] OnAppear")
             if (video.value === undefined) {
-                loadSource(FIXTURE_BBB, "bigbuckbunny-av1-mp3.mp4")
+                // Big Buck Bunny (Blender Foundation, CC-BY 3.0) includes an MP3 audio track.
+                loadSource($r.raw.video.bigbuckbunnyAv1Mp3)
             }
         })
         OnDispose((event: ComponentEvent) => {
@@ -146,9 +142,9 @@ export function TabVideo(): void {
         Text(`AV1 via libgav1 — ${sourceName.value}`, { fontSize: 12, color: Color.Gray })
         Row({ contentGap: 8 }) {
             // Source selectors (steel blue) vs transport controls (dark gray).
-            VideoButton("IVF", Color.rgb(70, 130, 180), () => { loadSource(FIXTURE_IVF, "av1-320x180.ivf") })
-            VideoButton("MP4", Color.rgb(70, 130, 180), () => { loadSource(FIXTURE_MP4, "av1-320x180.mp4") })
-            VideoButton("BBB (audio)", Color.rgb(46, 160, 67), () => { loadSource(FIXTURE_BBB, "bigbuckbunny-av1-mp3.mp4") })
+            VideoButton("IVF", Color.rgb(70, 130, 180), () => { loadSource($r.raw.video.av1320x180) })
+            VideoButton("MP4", Color.rgb(70, 130, 180), () => { loadSource($r.raw.video.av1320x180Mp4) })
+            VideoButton("BBB (audio)", Color.rgb(46, 160, 67), () => { loadSource($r.raw.video.bigbuckbunnyAv1Mp3) })
             VideoButton("play/pause", Color.rgb(58, 62, 68), () => { video.value?.toggle() })
             VideoButton("−5s", Color.rgb(58, 62, 68), () => { seekBy(-SEEK_STEP_US) })
             VideoButton("+5s", Color.rgb(58, 62, 68), () => { seekBy(SEEK_STEP_US) })
