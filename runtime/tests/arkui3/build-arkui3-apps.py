@@ -17,6 +17,25 @@ def call(cmd,cwd,env,log,timeout=None):
             f.write('Host test timeout exceeded\n')
             return 124
 
+# The compiler handles source suppressions and warnings-as-errors. Native
+# packagers and resource tools can emit diagnostics while returning success.
+BUILD_WARNING = re.compile(
+    r'(?:^|\s)(?:warning(?: W\d+)?:|CMake Warning\b|(?:npm|yarn) warn\b|\[warn(?:ing)?\]|warn:)',
+    re.IGNORECASE,
+)
+
+
+def build_step(cmd, cwd, env, log):
+    code = call(cmd, cwd, env, log)
+    if code == 0:
+        with log.open(errors='replace') as output:
+            for number, line in enumerate(output, 1):
+                if BUILD_WARNING.search(re.sub(r'\x1b\[[0-9;]*m', '', line)):
+                    print(f'{log}:{number}: {line.strip()}', file=sys.stderr)
+                    return 1
+    return code
+
+
 def read_inventory(env,out):
     text=subprocess.check_output(['node',str(pathlib.Path(__file__).resolve().parent/'arkui3-inventory.cjs'),str(REPO),str(SDK)],env=env,text=True)
     (out/'inventory.json').write_text(text)
@@ -288,7 +307,7 @@ def prepare_native_modules(env,out,ark_build):
             command+=['-D','third_party='+str(SDK/'third-party')]
         if name=='assembler':
             command+=['-D','arkc_source='+str(ROOT),'-D','arkc_build='+str(ark_build)]
-        code=call(command,module,env,log)
+        code=build_step(command,module,env,log)
         if code: raise RuntimeError('Native build failed; see '+str(log))
 
 def bundle_native_modules(directory,env):
@@ -355,7 +374,7 @@ def main():
     env['LLVM_PROFILE_FILE']=profile('setup')
     before=json.loads((SDK/'local-build.json').read_text())
     ark_before={name:hashlib.sha256((pathlib.Path(before['ark_build'])/name).read_bytes()).hexdigest() for name in before['ark_artifacts']}
-    if call([SDK/'bin/arkts','apm','install'],REPO,env,out/'logs/install.log'): raise RuntimeError('Dependency resolution failed; see install.log')
+    if build_step([SDK/'bin/arkts','apm','install'],REPO,env,out/'logs/install.log'): raise RuntimeError('Dependency resolution failed; see install.log')
     prepare_sdk_source_compatibility(env,out)
     prepare_native_modules(env,out,ark_build)
     inventory=read_inventory(env,out)
@@ -382,10 +401,10 @@ def main():
             package_file=directory/'package.json'
             package_scripts=json.loads(package_file.read_text()).get('scripts',{}) if package_file.exists() else {}
             if 'res:fonts' in package_scripts:
-                if call(['npm','run','res:fonts'],directory,env,out/'logs'/(safe+'-fonts.log')):
+                if build_step(['npm','run','res:fonts'],directory,env,out/'logs'/(safe+'-fonts.log')):
                     raise RuntimeError('Font resource preparation failed for '+pkg['name'])
             resource_cli=SDK/'arktsx/tools/resource-plugin/dist/cli.js'
-            code=call(['node',resource_cli,'-i','assets','-o','lib/res','-l','default','--locales','default,en-US'],directory,env,out/'logs'/(safe+'-resources.log'))
+            code=build_step(['node',resource_cli,'-i','assets','-o','lib/res','-l','default','--locales','default,en-US'],directory,env,out/'logs'/(safe+'-resources.log'))
             if code: results.append({'package':pkg['name'],'target':'resources','status':'failed','exit_code':code})
         for target in ([] if args.tests_only else pkg['targets']+pkg['extras']):
             is_test=target=='test'
@@ -397,7 +416,7 @@ def main():
             start=time.monotonic()
             cmd=[SDK/'bin/arkts','build','--project',directory,'--target',target,'--platform','linux','--output',artifact,'--verbose']
             if is_test:cmd+=['--tag','headless']
-            code=call(cmd,directory,env,log)
+            code=build_step(cmd,directory,env,log)
             if code==0 and (artifact is None or not artifact.is_file()): code=1
             result={'package':pkg['name'],'target':target,'status':'passed' if code==0 else 'failed','exit_code':code,'seconds':round(time.monotonic()-start,2),'log':str(log.relative_to(out))}
             if collect_profiles: result['profile_prefix']=key
@@ -407,7 +426,7 @@ def main():
         if args.native and pkg['native']:
             log=out/'logs'/(safe+'-native.log')
             env['LLVM_PROFILE_FILE']=profile(safe+'-native')
-            code=call([SDK/'bin/arkui3','build','-p','linux'],directory,env,log)
+            code=build_step([SDK/'bin/arkui3','build','-p','linux'],directory,env,log)
             if code==0: bundle_native_modules(directory,env)
             results.append({'package':pkg['name'],'target':'native-linux','status':'passed' if code==0 else 'failed','exit_code':code,'log':str(log.relative_to(out))});save()
         if args.run_tests and 'test' in pkg['targets']:

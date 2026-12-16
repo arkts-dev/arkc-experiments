@@ -158,6 +158,13 @@ def adapt_diagnostic_failure(sdk):
             continue
         end = text.index('\nfunction loadPlugin(', begin)
         body = text[begin:end]
+        # Match the standard library's policy after source warning suppressions.
+        options = "'--extension', 'ets', '--stdlib'"
+        strict = "'--extension', 'ets', '--warnings-as-errors=true', '--stdlib'"
+        if body.count(options) == 1:
+            body = body.replace(options, strict)
+        elif body.count(strict) != 1:
+            raise RuntimeError('Unexpected pinned SDK compiler options: ' + str(path))
         marker = '// arkc: always flush diagnostics, including failed compilation'
         if marker not in body:
             first = body.index('    const options = libarkts.Options.createOptions(')
@@ -197,8 +204,8 @@ def adapt_diagnostic_failure(sdk):
         raise RuntimeError('Pinned SDK diagnostic adapter targets not found')
     return patched
 
-def validate_diagnostic_failure(sdk, build, name, source_text, diagnostic):
-    """Check that the SDK reports the diagnostic and rejects the program."""
+def validate_diagnostics(sdk, build, name, source_text, diagnostic=None, *, simultaneous=True):
+    """Require clean bytecode output or rejection with the expected source diagnostic."""
     probe = BASE / 'arkui3-sdk-probes'
     probe.mkdir(exist_ok=True)
     source = probe / (name + '.ets')
@@ -207,14 +214,21 @@ def validate_diagnostic_failure(sdk, build, name, source_text, diagnostic):
     source.write_text(source_text)
     driver = sdk / 'node_modules/@idlizer/ui2abc/dest/node_modules/@koalaui/libarkts/lib/es2panda.js'
     env = dict(os.environ, PANDA_SDK_PATH=str(BASE / 'arkui3-toolchain'), LLVM_PROFILE_FILE='/dev/null')
+    mode = ['--simultaneous'] if simultaneous else []
     result = subprocess.run(
-        ['node', str(driver), '--simultaneous', '--arktsconfig', str(build / 'tools/es2panda/generated/arktsconfig.json'),
+        ['node', str(driver), *mode, '--arktsconfig', str(build / 'tools/es2panda/generated/arktsconfig.json'),
          '--output', str(artifact), str(source)],
         env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
     log = source.with_suffix('.log')
     log.write_text(result.stdout)
-    if result.returncode != 1 or diagnostic + ':' not in result.stdout or artifact.exists():
-        raise RuntimeError('SDK diagnostic failure probe failed: ' + str(log) + '\n' + result.stdout[-4000:])
+    if diagnostic is None:
+        passed = (result.returncode == 0 and artifact.is_file() and artifact.stat().st_size > 0
+                  and not re.search(r'Warning W\d+:', result.stdout))
+    else:
+        passed = (result.returncode == 1 and not artifact.exists()
+                  and re.search(r'^\[[^\n]+\] ' + re.escape(diagnostic) + r':', result.stdout, flags=re.M))
+    if not passed:
+        raise RuntimeError(f'SDK diagnostic probe failed: {log}\n' + result.stdout[-4000:])
     return {'exit_code': result.returncode, 'diagnostic': diagnostic, 'log': str(log)}
 
 def adapt_platform_assets(sdk):
@@ -413,11 +427,24 @@ def main():
     rc.write_text(desired)
     build=pathlib.Path(os.environ.get('ARKC_BUILD',str(BASE/'default'))).resolve()
     adapted_type_queries = adapt_type_queries(BOOT, build)
-    diagnostic_probe = validate_diagnostic_failure(BOOT, build, 'diagnostic-failure',
-        'function main(): void { let value: int = "invalid"; }\n', 'ESE0318')
+    diagnostic_probe = validate_diagnostics(BOOT, build, 'diagnostic-failure',
+        'function main(): void { let value: int = "invalid"; }\n', 'Semantic error ESE0318')
+    cast = 'function redundantCast(value: string): string {\n    return value as string;\n}\n'
+    suppressed = cast.replace('    return', '    // @SuppressWarnings("redundant-cast")\n    return')
+    warning_probe = validate_diagnostics(BOOT, build, 'warning-as-error', cast, 'Warning W816719')
+    suppressed_probe = validate_diagnostics(BOOT, build, 'suppressed-warning', suppressed)
+    partial = suppressed.replace('return value as string;', 'const copy = value as string;\n    return copy as string;')
+    per_file_probe = validate_diagnostics(BOOT, build, 'per-file-warning', partial,
+                                          'Warning W816719', simultaneous=False)
+    unused_probe = validate_diagnostics(BOOT, build, 'unused-suppression',
+        suppressed.replace('value as string', 'value'), 'Warning W326047')
     artifacts={str(p.relative_to(build)):digest(p) for p in [build/'bin/es2panda',build/'lib/libes2panda-lib.so',build/'lib/libes2panda-public.so',build/'bin/ark']}
     manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'static_frontend_bindings':adapted_bindings,'runtime_exit_status_adapter':adapted_runtime_exit,'diagnostic_failure_adapters':adapted_diagnostics,'diagnostic_failure_probe':diagnostic_probe,'type_query_adapter':adapted_type_queries}
     manifest['memo_diagnostic_adapters'] = memo_diagnostics
+    manifest['warning_as_error_probe'] = warning_probe
+    manifest['suppressed_warning_probe'] = suppressed_probe
+    manifest['per_file_warning_probe'] = per_file_probe
+    manifest['unused_suppression_probe'] = unused_probe
     (SDK/'local-build.json').write_text(json.dumps(manifest,indent=2)+'\n')
     tools=SDK/'build-tools'
     tools.mkdir(exist_ok=True)
