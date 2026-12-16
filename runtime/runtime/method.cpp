@@ -232,6 +232,17 @@ Value Method::Invoke(ManagedThread *thread, Value *args, CallFlags callFlags)
     if (thread->HasPendingException()) {
         return Value();
     }
+    // Dispatch stubs unwind directly to a managed caller. A native caller (for example
+    // reflection) must first release its handles and return with the exception pending.
+    auto *entry = GetCompiledEntryPoint();
+    if (UNLIKELY(entry == GetDefaultConflictMethodStub())) {
+        ThrowIncompatibleClassChangeErrorForMethodConflict(this);
+        return Value();
+    }
+    if (UNLIKELY(entry == GetAbstractMethodStub())) {
+        ThrowAbstractMethodError(this);
+        return Value();
+    }
     return InvokeImpl<InvokeHelperStatic>(thread, GetNumArgs(), args, callFlags);
 }
 

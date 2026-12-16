@@ -212,11 +212,14 @@ public:
           shorty_(method->shorty_),
           saverTryCounter_(method->saverTryCounter_)
     {
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-union-access)
-        pointer_.nativePointer.store(
-            // Atomic with relaxed order reason: data race with native_pointer_ with no synchronization or ordering
-            // constraints imposed on other reads or writes NOLINTNEXTLINE(cppcoreguidelines-pro-type-union-access)
-            method->pointer_.nativePointer.load(std::memory_order_relaxed), std::memory_order_relaxed);
+        // A default method can be copied after its declaring interface has been profiled.
+        // Each method owns its profile. Only native and proxy entry data can be shared.
+        if (method->IsNative() || method->IsProxy()) {
+            SetNativePointer(method->GetNativePointer());
+        } else {
+            // The copy has not been published yet.
+            pointer_.profilingData.store(nullptr, std::memory_order_relaxed);
+        }
 
         // Atomic with release order reason: data race with compiled_entry_point_ with dependecies on writes before the
         // store which should become visible acquire

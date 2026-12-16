@@ -58,7 +58,8 @@ function simple() {
     let t2 = new T2();
     assert_stub(() => { stub() })
 
-    a.p1(t2); assert_stub(() => { a.n1(t1) });
+    assert_stub(() => { a.p1(t2) });
+    assert_stub(() => { a.n1(t1) });
     a.p2();
 }
 
@@ -81,7 +82,8 @@ function loops() {
     let b2 = new B2();
     assert_stub(() => { stub() })
 
-    b.p1(b2); assert_stub(() => { b.n1(b1) });
+    assert_stub(() => { b.p1(b2) });
+    assert_stub(() => { b.n1(b1) });
     b.p2();
 }
 
@@ -100,7 +102,7 @@ function overrideMultiple() {
 
     assert_stub(() => { c.m(new T0()) });
     c.m(new T1());
-    c.m(new T2());
+    assert_stub(() => { c.m(new T2()) });
 }
 
 class D1 {
@@ -125,7 +127,7 @@ class E2 extends E1 {
 function overrideFixedArrayUnion1() {
     let e: E1 = E2.create();
     const fa: FixedArray<string> = ['s', '1']
-    e.m(fa)
+    assert_stub(() => { e.m(fa) });
 }
 
 class F1 {
@@ -138,7 +140,7 @@ class F2 extends F1 {
 function overrideFixedArrayUnion2() {
     let f: F1 = F2.create();
     const fa: FixedArray<string | number> = ['s', 1]
-    f.m(fa)
+    assert_stub(() => { f.m(fa) });
 }
 
 class G1 {

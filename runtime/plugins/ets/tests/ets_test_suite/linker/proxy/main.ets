@@ -52,8 +52,8 @@ function getTargetObject(linker: Linker): Object {
     return targetAsStaticField!.getValue() as Object
 }
 
-function invokeTestMyInterfaceImpl(linker: Linker, proxyObj: reflect.Proxy) {
-    let global: Type | undefined = linker.loadClass("myinterface.ETSGLOBAL", true)
+function invokeTestMyInterface(linker: Linker, moduleName: string, proxyObj: reflect.Proxy) {
+    let global: Type | undefined = linker.loadClass(moduleName + ".ETSGLOBAL", true)
     arktest.assertNE(global, undefined)
 
     let staticMethod: reflect.StaticMethod | undefined = global!.getStaticMethod("testMyInterface")
@@ -79,7 +79,8 @@ function test1(abcFiles: Array<string>) {
     let handler = new Handler<Object>(target)
 
     let proxyInstance = reflect.Proxy.create(Type.current().getLinker(), interfaces, handler)
-    invokeTestMyInterfaceImpl(linker, proxyInstance)
+    invokeTestMyInterface(linker, "myinterface", proxyInstance)
+    invokeTestMyInterface(linker2, "myinterface2", proxyInstance)
 }
 
 function main() {

@@ -13,7 +13,20 @@
  * limitations under the License.
  */
 
+import { reflect } from "arkruntime";
+
 export interface MyInterface2 {
     foo(value: int): int
     foo(value: object): double
+}
+
+export function testMyInterface(proxy: reflect.Proxy): void {
+    const proxyObj = proxy as MyInterface2
+    // The target implements foo(Derived), but the proxy must forward this
+    // distinct foo(Object) entry to the handler with MyInterface2 as owner.
+    const errorcheck = (e: Error) => {
+        return (e instanceof TypeError)
+            && e.message === "Object type [myinterface.MyInterfaceImpl] is not compatible with method owner type [myinterface2.MyInterface2]"
+    }
+    arktest.expectThrow(() => { proxyObj.foo(new Object()) }, errorcheck)
 }

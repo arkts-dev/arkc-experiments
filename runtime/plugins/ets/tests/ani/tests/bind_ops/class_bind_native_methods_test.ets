@@ -77,7 +77,7 @@ class A {
 class B extends A {
     public native final method_B(): int;
     public override native method1(): Impl;
-    public override native method2(arg: Iface): void;
+    public native method2(arg: Iface): void;
 }
 
 class C extends B {

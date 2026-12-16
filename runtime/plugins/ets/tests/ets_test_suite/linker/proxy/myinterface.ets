@@ -26,6 +26,7 @@ export interface MyInterface {
 export class MyInterfaceImpl implements MyInterface {
     foo(value: int): int { return 1 }
     foo(value: Base): double { return 12.12 }
+    foo(value: Derived): double { return 13.13 }
 }
 
 export let instance: MyInterfaceImpl = new MyInterfaceImpl
@@ -37,10 +38,5 @@ export function testMyInterface(proxyObj: reflect.Proxy): void {
 function testMyInterfaceImpl(proxyObj: MyInterface){
     arktest.assertEQ(proxyObj.foo(10), 1)
 
-    // MyInterface2 has more subtype signature which will be taken by proxy.
-    const errorcheck = (e: Error) => {
-        return (e instanceof TypeError)
-            && e.message === "Object type [myinterface.MyInterfaceImpl] is not compatible with method owner type [myinterface2.MyInterface2]"
-    }
-    arktest.expectThrow(() => { proxyObj.foo(new Derived) }, errorcheck)
+    arktest.assertEQ(proxyObj.foo(new Derived), 13.13)
 }
