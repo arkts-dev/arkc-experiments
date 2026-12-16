@@ -15,7 +15,7 @@
 
 import { memo } from 'arkui.incremental.runtime.annotations'
 import { rememberDisposable } from 'arkui.incremental.runtime'
-import { Column, Row, Text, Container, Color, SizePolicy, withTheme, Spacer, indents, roundedCorners, stroke, AmbientContext, tr } from "arktsx.ui"
+import { Column, Container, Color, SizePolicy, withTheme, stroke, AmbientContext } from "arktsx.ui"
 import { Title } from "../utils/headers"
 import {
     ResponseMode,
@@ -28,32 +28,31 @@ import {
 } from "arktsx.a2ui"
 import { HttpClient } from "arktsx.http-client"
 
-interface Restaurant {
-    name: string
-    latitude: number
-    longitude: number
-}
-
-/**
- * Sample restaurant data similar to smarty-websocket-server.ts
- */
-const restaurants: Restaurant[] = [
-    { name: "Shanghai Center", latitude: 31.2304, longitude: 121.4737 },
-    { name: "Golden Dragon Restaurant", latitude: 31.2350, longitude: 121.4700 },
-    { name: "Lotus Garden", latitude: 31.2250, longitude: 121.4800 },
-    { name: "Bamboo Cafe", latitude: 31.2320, longitude: 121.4650 },
-    { name: "Grand Hotel", latitude: 31.2280, longitude: 121.4850 }
-]
+// A standalone demo has no local SMARTY server. Send the same Map component
+// through the A2UI reader so zoom, pan and marker rendering use the real widget.
+const LOCAL_MAP = `{
+    "version":"v0.9",
+    "updateComponents":{"surfaceId":"map","components":[{
+        "id":"root", "component":"Map", "center":[31.2304,121.4737], "zoom":14,
+        "markers":[
+            [31.2304,121.4737,"Shanghai Center"],
+            [31.2350,121.4700,"Golden Dragon Restaurant"],
+            [31.2250,121.4800,"Lotus Garden"],
+            [31.2320,121.4650,"Bamboo Cafe"],
+            [31.2280,121.4850,"Grand Hotel"]
+        ]
+    }]}
+}`
 
 /** Remote map that connects to SMARTY WebSocket server at /ws/map */
 class RemoteMapStream extends StreamedApp {
     private stream: SmartyInteractiveStream
     private connectionPromise: Promise<void>
-    private incomingCount: int = 0
-    private outgoingCount: int = 0
+    private local = false
+    private received = false
 
     constructor(httpClient: HttpClient) {
-        super("map", "fooBar", "A2UI")
+        super("map")
         console.log("[RemoteMapStream] initializing")
         this.stream = new SmartyInteractiveStream("ws://localhost:4000/ws/map", httpClient)
         const llmConfig: LLMConfig = {
@@ -67,62 +66,43 @@ class RemoteMapStream extends StreamedApp {
             stream: true,
             respond: ResponseMode.A2UI
         })
-        this.connectionPromise.catch(err => console.error("[RemoteMapStream] Connection error:", err))
     }
 
     protected enqueueInitialCommands(): void {
-        // No initial commands - UI will come from SMARTY server
+        // Wait for the first remote command before choosing a surface.
     }
 
     protected processAction(action: ServerAction): void {
-        // Forward actions to SMARTY server
-        this.outgoingCount++
-        console.log(`[RemoteMapStream] OUT #${this.outgoingCount} ${new Date().toISOString()} action: ${action.name}`)
-        if (action.context.size > 0) {
-            console.log(`[RemoteMapStream]   context size: ${action.context.size}`)
-        }
+        if (this.local) return
         this.stream.write(action.toJson()).catch(err => console.error("[RemoteMapStream] Failed to send action:", err))
     }
 
     async read(): Promise<jsonx.JsonElement | undefined> {
+        if (this.local) return super.read()
         try {
-            // Wait for connection to be established first
             await this.connectionPromise
             const element = await this.stream.read()
             if (element !== undefined) {
-                this.incomingCount++
-                console.log(`[RemoteMapStream] IN #${this.incomingCount} ${new Date().toISOString()} type: ${element.jsonType}`)
-                // Log more details for certain types
-                if (element.jsonType === jsonx.JsonType.JsonObject) {
-                    const typeElem = element.tryGetElement('type')
-                    if (typeElem && typeElem.jsonType === jsonx.JsonType.JsonString) {
-                        console.log(`[RemoteMapStream]   message type: ${typeElem.asString()}`)
-                    }
-                }
-            } else {
-                console.log(`[RemoteMapStream] IN EOF`)
+                this.received = true
+                return element
             }
-            return element
         } catch (error) {
-            console.error(`[RemoteMapStream] Error in read: ${error}`)
-            // Return undefined to signal end of stream on error
-            return undefined
+            console.warn(`[RemoteMapStream] ${error}`)
         }
+        // Never mix local commands with a partially received remote surface.
+        if (this.received) return undefined
+        this.local = true
+        console.log("[RemoteMapStream] Using local restaurant map")
+        this.enqueueSurfaceCreate(false)
+        this.enqueueCommand(LOCAL_MAP)
+        return super.read()
     }
 
-    override dispose(): void {
-        console.log(`[RemoteMapStream] traffic summary: ${this.incomingCount} incoming, ${this.outgoingCount} outgoing`)
+    dispose(): void {
         this.stream.close()
         super.dispose()
     }
 }
-
-@memo
-function RemoteMapSurface(remoteStream: RemoteMapStream) {
-    console.log("[RemoteMapSurface] rendering")
-    SurfacesFromReader(remoteStream, remoteStream, false)
-}
-
 
 @memo
 export function TabA2UIMap(): void {
@@ -144,7 +124,7 @@ export function TabA2UIMap(): void {
             minHeight: 400
         }) {
             withTheme(A2UIThemeLight) {
-                RemoteMapSurface(remoteStream)
+                SurfacesFromReader(remoteStream, remoteStream, false)
             }
         }
 
