@@ -82,6 +82,11 @@ def prepare_io_test_resources(out):
         'sha256':hashlib.sha256(content).hexdigest(),
     },indent=2)+'\n')
 
+def sdk_cache_error(package, message):
+    return RuntimeError(f'{message}. Move the cached package directory {package} aside '
+                        'and rerun ./apps.sh to reinstall the pinned package.')
+
+
 def prepare_sdk_source_compatibility(env,out):
     version = '1.5.0-dev.78036-10034'
     patches = [
@@ -189,6 +194,8 @@ def prepare_sdk_source_compatibility(env,out):
              '7bc0d589ccc414bdaae5c643a1acabb137b8da8099abf524bb7ba51860d2bb71'),
         ]),
     ]
+    patch_dir = pathlib.Path(__file__).resolve().parent / 'patches'
+    suppressions = json.loads((patch_dir / 'koalaui-warning-suppressions.json').read_text())
     report = []
     for name, file, edits in patches:
         package = ROOT/'build/arkts-cache/@koalaui'/name/version
@@ -206,8 +213,9 @@ def prepare_sdk_source_compatibility(env,out):
                 raise RuntimeError(f'Patched SDK source checksum mismatch: {source}')
         migrated = next((adapted for package_name, _, files in runtime_patches if package_name == name
                          for path, _, adapted in files if path == file), None)
-        if actual not in (edits[-1][2], migrated):
-            raise RuntimeError(f'Unexpected pinned SDK source: {source}')
+        suppressed = suppressions.get(name, {}).get(file, {}).get('after')
+        if actual not in (edits[-1][2], migrated, suppressed):
+            raise sdk_cache_error(package, f'Unexpected SDK source checksum for {source}')
         report.append({'package': f'@koalaui/{name}', 'version': version, 'file': file,
                        'original_sha256': edits[0][1], 'adapted_sha256': actual})
     for name, patch_name, edits in runtime_patches:
@@ -216,17 +224,40 @@ def prepare_sdk_source_compatibility(env,out):
             return [hashlib.sha256((package/file).read_bytes()).hexdigest() for file, _, _ in edits]
 
         before = [original for _, original, _ in edits]
-        after = [adapted for _, _, adapted in edits]
         if hashes() == before:
             patch = pathlib.Path(__file__).resolve().parent/'patches'/patch_name
             if call(['patch', '--batch', '--fuzz=0', '-p1', '--input', patch], package, env,
                     out/'logs'/f'sdk-{patch.stem}.log'):
                 raise RuntimeError(f'Failed to migrate pinned SDK package: {package}')
-        if hashes() != after:
-            raise RuntimeError(f'Unexpected runtime imports in pinned SDK package: {package}')
-        for file, original, adapted in edits:
+        for (file, original, adapted), actual in zip(edits, hashes(), strict=True):
+            suppressed = suppressions.get(name, {}).get(file, {}).get('after')
+            if actual not in (adapted, suppressed):
+                raise sdk_cache_error(package, f'Unexpected SDK source checksum for {package / file}')
             report.append({'package': f'@koalaui/{name}', 'version': version, 'file': file,
-                           'original_sha256': original, 'adapted_sha256': adapted})
+                           'original_sha256': original, 'adapted_sha256': actual})
+    # These line directives are layered on the exact compatibility-patched sources.
+    for name, files in suppressions.items():
+        package = ROOT/'build/arkts-cache/@koalaui'/name/version
+        patch = patch_dir/f'koalaui-{name}-warning-suppressions.patch'
+        pending = []
+        for file, expected in files.items():
+            source = package/file
+            actual = hashlib.sha256(source.read_bytes()).hexdigest()
+            if actual == expected['before']:
+                pending.append(file)
+            elif actual != expected['after']:
+                raise sdk_cache_error(package, f'Unexpected SDK source checksum for {source}')
+        if pending:
+            if len(pending) != len(files):
+                raise sdk_cache_error(package, 'The SDK package has partially applied warning suppressions')
+            if call(['patch', '--batch', '--forward', '--fuzz=0', '-p1', '--input', patch], package, env,
+                    out/'logs'/f'sdk-{patch.stem}.log'):
+                raise RuntimeError(f'Failed to suppress pinned SDK warnings: {package}')
+        for file, expected in files.items():
+            if hashlib.sha256((package/file).read_bytes()).hexdigest() != expected['after']:
+                raise RuntimeError(f'Unexpected patched warning suppression output: {package / file}')
+            report.append({'package': f'@koalaui/{name}', 'version': version, 'file': file,
+                           'original_sha256': expected['before'], 'adapted_sha256': expected['after']})
     (out/'sdk-source-compatibility.json').write_text(json.dumps(report, indent=2)+'\n')
 
 

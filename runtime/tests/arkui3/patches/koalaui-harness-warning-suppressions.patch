@@ -1,0 +1,17 @@
+--- a/src/arkts/assert.ts
++++ b/src/arkts/assert.ts
+@@ -272,0 +273 @@
++        // @SuppressWarnings("constant-condition")
+@@ -282,0 +284 @@
++        // @SuppressWarnings("constant-condition")
+@@ -641 +643 @@
+-            expected = error as Error
++            expected = error
+--- a/src/arkts/shared.ts
++++ b/src/arkts/shared.ts
+@@ -45,0 +46 @@
++    // @SuppressWarnings("implicit-truthiness")
+@@ -97,0 +99 @@
++    // @SuppressWarnings("implicit-truthiness")
+@@ -112,0 +115 @@
++        // @SuppressWarnings("implicit-truthiness")

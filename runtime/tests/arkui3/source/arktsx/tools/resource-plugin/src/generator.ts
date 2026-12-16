@@ -212,7 +212,7 @@ export class ResourceGenerator {
         }
         walk(resourcesPath)
 
-        const payload = entries.join('\n')
+        const payload = 'warning-directives-v1\n' + entries.join('\n')
         return crypto.createHash('sha256').update(payload).digest('hex')
     }
 
@@ -598,6 +598,7 @@ ${lines.join('\n')}
             methods += `    get ${camelCaseKey}(): string {\n`
             methods += `        const currentLocale = this.currentLocale.value\n`
             methods += `        const localeStrings = this.localeData[currentLocale]\n`
+            methods += `        // @SuppressWarnings("implicit-truthiness")\n`
             methods += `        return (localeStrings && localeStrings["${key}"]) ? localeStrings["${key}"]! : "${defaultValue}"\n`
             methods += `    }\n\n`
         }
@@ -706,6 +707,7 @@ ${methods}}
             themedMethods += `    get ${camelCaseKey}(): Color {\n`
             themedMethods += `        const currentTheme = this.currentTheme.value\n`
             themedMethods += `        const themeColors = this.themeData[currentTheme]\n`
+            themedMethods += `        // @SuppressWarnings("implicit-truthiness")\n`
             themedMethods += `        const colorValue = (themeColors && themeColors["${key}"]) ? themeColors["${key}"]! : "${defaultValue}"\n`
             themedMethods += `        return Color.parse(colorValue)\n`
             themedMethods += `    }\n\n`

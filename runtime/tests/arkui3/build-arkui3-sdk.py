@@ -132,7 +132,7 @@ def adapt_type_queries(sdk, build):
     return {'bindings': patched, 'native_adapter': str(output), 'sha256': digest(output)}
 
 def adapt_diagnostic_failure(sdk):
-    """Retired diagnostic getters stay retired; SDK teardown prints diagnostics."""
+    """Flush diagnostics during teardown and use the supported simultaneous API."""
     patched = []
     for path in sorted(sdk.rglob('libarkts.js')):
         text = path.read_text()
@@ -169,29 +169,69 @@ def adapt_diagnostic_failure(sdk):
             body = (body[:first] + '    // arkc: always flush diagnostics, including failed compilation\n'
                     + '    try {\n' + indent(work).rstrip() + '\n    } finally {\n'
                     + indent(teardown).rstrip() + '\n    }' + body[closing:])
-            path.write_text(text[:begin] + body + text[end:])
+        # Both the combined build and each per-file invocation pass their sources
+        # through CreateContextSimultaneousMode. The driver still owns the
+        # grouping of inputs and produces one artifact per invocation.
+        old = "    if (simultaneous) {\n        cmd.push('--simultaneous');\n    }"
+        args = "cmd.push(filePaths[0]);"
+        single = "    cmd.push('--simultaneous');"
+        for original in (old + "\n    " + args, old + " else {\n        " + args + "\n    }"):
+            body = body.replace(original, single)
+        if body.count(single) != 1 or args in body:
+            raise RuntimeError('Unexpected pinned SDK source arguments: ' + str(path))
+        adapted = text[:begin] + body + text[end:]
+        adapted = adapted.replace('libarkts.Context.createFromFile(filePaths[0])',
+                                  'libarkts.Context.createContextSimultaneousMode(filePaths)')
+        if adapted.count('libarkts.Context.createContextSimultaneousMode(filePaths)') != 1:
+            raise RuntimeError('Unexpected pinned SDK per-file API: ' + str(path))
+        old_api = 'libarkts.Context.createContextGenerateAbcForExternalSourceFiles);'
+        new_api = 'libarkts.Context.createContextSimultaneousMode);'
+        if adapted.count(old_api) == 1:
+            adapted = adapted.replace(old_api, new_api)
+        elif adapted.count(new_api) != 1:
+            raise RuntimeError('Unexpected pinned SDK simultaneous API: ' + str(path))
+        if adapted != text:
+            path.write_text(adapted)
         patched.append(str(path.relative_to(sdk)))
     if not patched:
         raise RuntimeError('Pinned SDK diagnostic adapter targets not found')
     return patched
 
-def validate_diagnostic_failure(sdk, build):
-    """Exercise the real SDK/native error path, including diagnostic flushing."""
+def validate_diagnostic_failure(sdk, build, name, source_text, diagnostic):
+    """Check that the SDK reports the diagnostic and rejects the program."""
     probe = BASE / 'arkui3-sdk-probes'
     probe.mkdir(exist_ok=True)
-    source = probe / 'diagnostic_failure.ets'
-    source.write_text('function main(): void { let value: int = "invalid"; }\n')
+    source = probe / (name + '.ets')
+    artifact = source.with_suffix('.abc')
+    artifact.unlink(missing_ok=True)
+    source.write_text(source_text)
     driver = sdk / 'node_modules/@idlizer/ui2abc/dest/node_modules/@koalaui/libarkts/lib/es2panda.js'
     env = dict(os.environ, PANDA_SDK_PATH=str(BASE / 'arkui3-toolchain'), LLVM_PROFILE_FILE='/dev/null')
     result = subprocess.run(
         ['node', str(driver), '--simultaneous', '--arktsconfig', str(build / 'tools/es2panda/generated/arktsconfig.json'),
-         '--output', str(probe / 'diagnostic_failure.abc'), str(source)],
+         '--output', str(artifact), str(source)],
         env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
-    log = probe / 'diagnostic-failure.log'
+    log = source.with_suffix('.log')
     log.write_text(result.stdout)
-    if result.returncode != 1 or 'Semantic error ESE0318:' not in result.stdout:
+    if result.returncode != 1 or diagnostic + ':' not in result.stdout or artifact.exists():
         raise RuntimeError('SDK diagnostic failure probe failed: ' + str(log) + '\n' + result.stdout[-4000:])
-    return {'exit_code': result.returncode, 'diagnostic': 'ESE0318', 'log': str(log)}
+    return {'exit_code': result.returncode, 'diagnostic': diagnostic, 'log': str(log)}
+
+def adapt_test_runner(sdk):
+    # Each entry has a known result type. Await handles both synchronous and
+    # asynchronous tests without generating a constant instanceof condition.
+    path = sdk / 'node_modules/@idlizer/ui2abc/dest/node_modules/@koalaui/arkts/dist/arkts.cjs'
+    text = path.read_text()
+    old = """        `            const ${e.alias}Result: void | Promise<void> = ${e.alias}();`,
+        `            if (${e.alias}Result instanceof Promise) {`,
+        `                await ${e.alias}Result;`,
+        `            }`,"""
+    new = '        `            await ${e.alias}();`,'
+    if text.count(old) == 1:
+        path.write_text(text.replace(old, new))
+    elif text.count(new) != 1:
+        raise RuntimeError('Unexpected pinned SDK test entry generator: ' + str(path))
+
 
 def adapt_runtime_exit_status(sdk):
     """The pinned CLI must report a signalled runtime child as a failure."""
@@ -262,7 +302,26 @@ def adapt_pinned_ani_bindings(package, source, dest):
     binding.write_bytes(text)
 
 
+def adapt_resource_generator(sdk):
+    generator = sdk / 'arktsx/tools/resource-plugin/dist/generator.js'
+    original = '37c0883072925b48ef0254858c5c4c727867256b3ccdf9cdb71bfc09111e8b46'
+    expected = 'f3c61ecce54f9d49bacda5786bdb106905718ba112693f5c0252ac2d16f932d5'
+    actual = digest(generator)
+    if actual == expected:
+        return
+    if actual != original:
+        raise RuntimeError('Unexpected pinned resource generator: ' + str(generator))
+    patch = pathlib.Path(__file__).resolve().parent / 'patches/arkui3-0.4.13-resource-warnings.patch'
+    text = subprocess.run(['patch', '--batch', '--forward', '--fuzz=0', '--silent', '--output=-',
+                           str(generator), str(patch)], check=True, stdout=subprocess.PIPE).stdout
+    if hashlib.sha256(text).hexdigest() != expected:
+        raise RuntimeError('Unexpected patched resource generator: ' + str(generator))
+    generator.write_bytes(text)
+
+
 def main():
+    from arkui3_memo_diagnostics import adapt_memo_diagnostics
+
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--clean',action='store_true',help='Re-extract the cached archive and reassemble the development SDK')
     args=ap.parse_args()
@@ -300,8 +359,11 @@ def main():
         actual=json.loads((nested/package/'package.json').read_text())['version']
         if actual!=version: raise RuntimeError('Unexpected '+package+' version '+actual)
     adapted_bindings = adapt_static_frontend(BOOT)
+    adapt_test_runner(BOOT)
     adapted_runtime_exit = adapt_runtime_exit_status(BOOT)
     adapted_diagnostics = adapt_diagnostic_failure(BOOT)
+    memo_diagnostics = adapt_memo_diagnostics(BOOT)
+    adapt_resource_generator(BOOT)
     subprocess.run(['bash',str(pathlib.Path(__file__).resolve().parent/'prepare-arkui3-toolchain.sh')],check=True)
     SDK.mkdir(exist_ok=True)
     for rel in ['bin','arktsx/sdk/cli']:
@@ -338,9 +400,11 @@ def main():
     rc.write_text(desired)
     build=pathlib.Path(os.environ.get('ARKC_BUILD',str(BASE/'default'))).resolve()
     adapted_type_queries = adapt_type_queries(BOOT, build)
-    diagnostic_probe = validate_diagnostic_failure(BOOT, build)
+    diagnostic_probe = validate_diagnostic_failure(BOOT, build, 'diagnostic-failure',
+        'function main(): void { let value: int = "invalid"; }\n', 'ESE0318')
     artifacts={str(p.relative_to(build)):digest(p) for p in [build/'bin/es2panda',build/'lib/libes2panda-lib.so',build/'lib/libes2panda-public.so',build/'bin/ark']}
     manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'static_frontend_bindings':adapted_bindings,'runtime_exit_status_adapter':adapted_runtime_exit,'diagnostic_failure_adapters':adapted_diagnostics,'diagnostic_failure_probe':diagnostic_probe,'type_query_adapter':adapted_type_queries}
+    manifest['memo_diagnostic_adapters'] = memo_diagnostics
     (SDK/'local-build.json').write_text(json.dumps(manifest,indent=2)+'\n')
     tools=SDK/'build-tools'
     tools.mkdir(exist_ok=True)

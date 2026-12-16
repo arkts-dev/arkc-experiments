@@ -1,0 +1,31 @@
+--- a/entry.js
++++ b/entry.js
+@@ -717 +717,10 @@
+-	        return arkts__namespace.factory.createTSAsExpression(arkts__namespace.factory.createTSNonNullExpression(arkts__namespace.factory.createBinaryExpression(factory.lambdaCacheIndexing(index), arkts__namespace.factory.createAssignmentExpression(factory.lambdaCacheIndexing(index), node, arkts__namespace.Es2pandaTokenType.TOKEN_TYPE_PUNCTUATOR_SUBSTITUTION), arkts__namespace.Es2pandaTokenType.TOKEN_TYPE_PUNCTUATOR_NULLISH_COALESCING)), factory.deduceArrowWrapperType(node), false);
++	        // Both the cache hit and the lambda stored on a miss are non-null.
++	        const coalesced = arkts__namespace.factory.createBinaryExpression(
++	            factory.lambdaCacheIndexing(index),
++	            arkts__namespace.factory.createAssignmentExpression(factory.lambdaCacheIndexing(index), node,
++	                arkts__namespace.Es2pandaTokenType.TOKEN_TYPE_PUNCTUATOR_SUBSTITUTION),
++	            arkts__namespace.Es2pandaTokenType.TOKEN_TYPE_PUNCTUATOR_NULLISH_COALESCING);
++	        const cast = arkts__namespace.factory.createTSAsExpression(coalesced, factory.deduceArrowWrapperType(node), false);
++	        // Retain the typed wrapper, but mark it as generated from the lambda.
++	        cast.originalPeer = node.peer;
++	        return cast;
+@@ -1578 +1587,3 @@
+-	                    body.addStatement(arkts__namespace.factory.createReturnStatement(undefined));
++	                    const fallthrough = arkts__namespace.factory.createReturnStatement(undefined);
++	                    fallthrough.originalPeer = body.peer;
++	                    body.addStatement(fallthrough);
+@@ -1604 +1615,5 @@
+-	                    return (_c = this.memoPluginContext.ParamRewrites) === null || _c === void 0 ? void 0 : _c.get(decl.originalPeer)();
++	                    // Keep the origin of the authored parameter use for diagnostics.
++	                    const replacement =
++	                        (_c = this.memoPluginContext.ParamRewrites) === null || _c === void 0 ? void 0 : _c.get(decl.originalPeer)();
++	                    replacement.originalPeer = node.peer;
++	                    return replacement;
+@@ -1607 +1622,3 @@
+-	                    return factory.createMemoParameterAccess(node.name);
++	                    const replacement = factory.createMemoParameterAccess(node.name);
++	                    replacement.originalPeer = node.peer;
++	                    return replacement;

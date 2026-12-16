@@ -1,0 +1,15 @@
+--- a/generator.js
++++ b/generator.js
+@@ -181,3 +181,3 @@
+         walk(resourcesPath);
+-        const payload = entries.join('\n');
++        const payload = 'warning-directives-v1\n' + entries.join('\n');
+         return crypto__namespace.createHash('sha256').update(payload).digest('hex');
+@@ -539,2 +539,3 @@
+             methods += `        const localeStrings = this.localeData[currentLocale]\n`;
++            methods += `        // @SuppressWarnings("implicit-truthiness")\n`;
+             methods += `        return (localeStrings && localeStrings["${key}"]) ? localeStrings["${key}"]! : "${defaultValue}"\n`;
+@@ -639,2 +640,3 @@
+             themedMethods += `        const themeColors = this.themeData[currentTheme]\n`;
++            themedMethods += `        // @SuppressWarnings("implicit-truthiness")\n`;
+             themedMethods += `        const colorValue = (themeColors && themeColors["${key}"]) ? themeColors["${key}"]! : "${defaultValue}"\n`;
