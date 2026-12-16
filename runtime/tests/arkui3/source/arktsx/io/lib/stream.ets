@@ -1000,7 +1000,7 @@ export class JsonAccumulatingReader implements Reader<jsonx.JsonElement>, PushRe
 
             sink.onDone()
         } catch (e) {
-            sink.onError(e as Error)
+            sink.onError(e)
         } finally {
             this.pushRunning = false
         }

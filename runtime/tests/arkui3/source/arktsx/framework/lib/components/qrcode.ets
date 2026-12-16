@@ -82,8 +82,8 @@ function QRCodeImpl(
  * call to reduce draw call overhead.
  */
 function drawQRCode(qrcode: QrCode, canvas: Canvas, rect: RoundedRectangle, fgColor: Color) {
-    const tileW = rect.width / qrcode.size
-    const tileH = rect.height / qrcode.size
+    const tileW = rect.width / qrcode.size.toFloat()
+    const tileH = rect.height / qrcode.size.toFloat()
 
     let paint = Paint.make()
     paint.color = fgColor.value
@@ -102,10 +102,10 @@ function drawQRCode(qrcode: QrCode, canvas: Canvas, rect: RoundedRectangle, fgCo
                     // Right edge = floor(column * tileW + 1), which is the right edge of
                     // the last dark module at (column-1): floor((column-1+1)*tileW + 1).
                     canvas.drawRect(
-                        rect.left + Math.floor(colStart * tileW).toFloat(),
-                        rect.top + Math.floor(row * tileH).toFloat(),
-                        rect.left + Math.floor(column * tileW + 1).toFloat(),
-                        rect.top + Math.floor(row * tileH + tileH + 1).toFloat(),
+                        rect.left + Math.floor(colStart.toFloat() * tileW).toFloat(),
+                        rect.top + Math.floor(row.toFloat() * tileH).toFloat(),
+                        rect.left + Math.floor(column.toFloat() * tileW + 1).toFloat(),
+                        rect.top + Math.floor(row.toFloat() * tileH + tileH + 1).toFloat(),
                         paint)
                     colStart = -1
                 }
@@ -114,10 +114,10 @@ function drawQRCode(qrcode: QrCode, canvas: Canvas, rect: RoundedRectangle, fgCo
         if (colStart >= 0) {
             // Row ended with a dark run; draw to the right edge of the last module.
             canvas.drawRect(
-                rect.left + Math.floor(colStart * tileW).toFloat(),
-                rect.top + Math.floor(row * tileH).toFloat(),
-                rect.left + Math.floor(qrcode.size * tileW + 1).toFloat(),
-                rect.top + Math.floor(row * tileH + tileH + 1).toFloat(),
+                rect.left + Math.floor(colStart.toFloat() * tileW).toFloat(),
+                rect.top + Math.floor(row.toFloat() * tileH).toFloat(),
+                rect.left + Math.floor(qrcode.size.toFloat() * tileW + 1).toFloat(),
+                rect.top + Math.floor(row.toFloat() * tileH + tileH + 1).toFloat(),
                 paint)
         }
     }

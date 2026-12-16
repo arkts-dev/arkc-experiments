@@ -76,13 +76,16 @@ import { similar } from '../utils'
 
 @memo
 export function UseStyle(style?: Style): void {
+    // @SuppressWarnings("implicit-truthiness")
     if (style) {
         const parent = ComponentNode.byContext('UseStyle')
+        // @SuppressWarnings("redundant-non-null-assertion")
         DataNode.attach(ComponentType.PartialStyleNode, style!, () => {
             parent.invalidateStyle()
             // onClick feeds the auto-derived Click action and clippable prunes
             // semantics to the clip region — a style carrying either changes
             // the semantic tree even when nothing moves on screen.
+            // @SuppressWarnings("redundant-non-null-assertion")
             if (style!.onClick !== undefined || style!.clippable !== undefined) {
                 SemanticsDirtyTracker.current().markDirty()
             }
@@ -105,19 +108,31 @@ export function UseLayout(layout: Layout): void {
 
 export interface ComponentInfo {
     name: string
+    // @SuppressWarnings("optional-interface-property")
     hint?: string
     /** Stable identifier for UI automation/testing. Surfaced in hierarchy dumps; not used for layout or a11y. */
+    // @SuppressWarnings("optional-interface-property")
     testId?: string
     // ---- A11y fields (extended for SemanticDrawer + grasp) ----
+    // @SuppressWarnings("optional-interface-property")
     role?: string              // ROLE_* constant or custom string
+    // @SuppressWarnings("optional-interface-property")
     value?: string             // current state text (e.g., "checked", "75%")
+    // @SuppressWarnings("optional-interface-property")
     actions?: SemanticAction[]
+    // @SuppressWarnings("optional-interface-property")
     isEnabled?: boolean
+    // @SuppressWarnings("optional-interface-property")
     isRequired?: boolean
+    // @SuppressWarnings("optional-interface-property")
     isInvalid?: boolean
+    // @SuppressWarnings("optional-interface-property")
     errorMessage?: string
+    // @SuppressWarnings("optional-interface-property")
     textDirection?: int        // TextDirection enum value
+    // @SuppressWarnings("optional-interface-property")
     headingLevel?: int
+    // @SuppressWarnings("optional-interface-property")
     properties?: Map<string, string>
 }
 
@@ -163,6 +178,7 @@ export function Component(
     content?: () => void
 ): void {
     NodeAttach(() => new ComponentNode(), () => {
+        // @SuppressWarnings("redundant-non-null-assertion", "implicit-truthiness")
         if (style) UseStyle(style!)
         content?.()
     })
@@ -170,8 +186,11 @@ export function Component(
 
 function collect<T>(node: IncrementalNode, accept: (node: IncrementalNode) => boolean): T[] {
     let components: T[] = []
+    // @SuppressWarnings("redundant-non-null-assertion")
     for (let child = node.firstChild; child != undefined; child = child!.nextSibling) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         if (accept(child!)) {
+            // @SuppressWarnings("unchecked-cast")
             components.push(child as T)
         }
     }
@@ -301,6 +320,7 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
 
     get components(): ReadonlyArray<ComponentNode> {
         let cached = this.cachedComponents
+        // @SuppressWarnings("implicit-truthiness")
         if (!cached) {
             cached = collect<ComponentNode>(this, isComponent)
             this.cachedComponents = cached
@@ -311,6 +331,7 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
 
     get componentsInZOrder(): ReadonlyArray<ComponentNode> {
         let cached = this.cachedComponentsZSorted
+        // @SuppressWarnings("implicit-truthiness")
         if (!cached) {
             // Copy first: layout reads `components` in composition order and must
             // stay untouched. Z-order is paint/hit order only.
@@ -345,7 +366,7 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
 
     sendVisibleAreaChanged(): void {
         const onVisibleAreaChange = this.style.onVisibleAreaChange
-        if (onVisibleAreaChange && (
+        if (onVisibleAreaChange !== undefined && (
             this.prevVisibleHeight !== this.visibleHeight ||
             this.prevVisibleWidth !== this.visibleWidth ||
             this.prevVisibleX !== this.visibleX ||
@@ -364,6 +385,7 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
             event.componentY = this.globalY.toInt()
             event.fullWidth =  this.boxWidth.toInt()
             event.fullHeight = this.boxHeight.toInt()
+            // @SuppressWarnings("redundant-non-null-assertion")
             onVisibleAreaChange!(event)
         }
     }
@@ -482,6 +504,7 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
         if (node.isKind(ComponentType.ComponentNode)) {
             this.setFlag(ComponentFlag.DirtyGeometry | ComponentFlag.DirtyHierarchy | ComponentFlag.DirtyEventHints)
             DamageTracker.current().add(this)
+            // @SuppressWarnings("implicit-truthiness")
             if (this.cachedComponents && !node.isKind(ComponentType.LayeredPaneNode) && !node.isKind(ComponentType.WindowNode)) {
                 this.cachedComponents = this.cachedComponentsZSorted = undefined
             }
@@ -540,13 +563,13 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
     public childrenHitBoxIntersectsWith(rect: Rect): boolean {
         const parent = this.parentComponent
         const x = parent ? parent.globalX : 0.0f
-        let intersectionL = Math.max(x + this.childrenHitBoxLeft, rect.left)
-        let intersectionR = Math.min(x + this.childrenHitBoxRight, rect.right)
+        let intersectionL = Math.max(x + this.childrenHitBoxLeft.toFloat(), rect.left)
+        let intersectionR = Math.min(x + this.childrenHitBoxRight.toFloat(), rect.right)
         if (intersectionR <= intersectionL) return false
 
         const y = parent ? parent.globalY : 0.0f
-        let intersectionT = Math.max(y + this.childrenHitBoxTop, rect.top)
-        let intersectionB = Math.min(y + this.childrenHitBoxBottom, rect.bottom)
+        let intersectionT = Math.max(y + this.childrenHitBoxTop.toFloat(), rect.top)
+        let intersectionB = Math.min(y + this.childrenHitBoxBottom.toFloat(), rect.bottom)
         if (intersectionB <= intersectionT) return false
 
         return true
@@ -594,7 +617,7 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
                     hitBox[3] - y
                 ]))
 
-                if (!i) {
+                if (i == 0) {
                     left = hitBox[0].toFloat()
                     top = hitBox[1].toFloat()
                     right = hitBox[2].toFloat()
@@ -617,10 +640,10 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
             let child = components[i]
             if (dirty) child.updateHitBox(this.globalX, this.globalY)
             if (!clip) {
-                left = Math.min(left, child.childrenHitBoxLeft + this.globalX).toFloat()
-                top = Math.min(top, child.childrenHitBoxTop + this.globalY).toFloat()
-                right = Math.max(right, child.childrenHitBoxRight + this.globalX).toFloat()
-                bottom = Math.max(bottom, child.childrenHitBoxBottom + this.globalY).toFloat()
+                left = Math.min(left, child.childrenHitBoxLeft.toFloat() + this.globalX).toFloat()
+                top = Math.min(top, child.childrenHitBoxTop.toFloat() + this.globalY).toFloat()
+                right = Math.max(right, child.childrenHitBoxRight.toFloat() + this.globalX).toFloat()
+                bottom = Math.max(bottom, child.childrenHitBoxBottom.toFloat() + this.globalY).toFloat()
             }
         }
 
@@ -670,7 +693,9 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
                 flags |= ComponentFlag.HasBoundsListeners
             }
             for (let child = this.firstChild; child; child = child?.nextSibling) {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 if (child!.isKind(ComponentType.LayeredPaneNode)) flags |= ComponentFlag.HasDescendantLayers | ComponentFlag.HasChildLayers
+                // @SuppressWarnings("redundant-non-null-assertion")
                 if (child!.isKind(ComponentType.ComponentNode)) {
                     const node = child as ComponentNode
                     if (node.hasVisibleAreaListeners) flags |= ComponentFlag.HasVisibleAreaListeners
@@ -702,9 +727,13 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
             let all: Style | undefined = undefined // created only if there is several partial styles
             let last: Style | undefined = undefined
             for (let child = this.firstChild; child; child = child?.nextSibling) {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 const partial = DataNode.extract<Style>(ComponentType.PartialStyleNode, child!)
+                // @SuppressWarnings("implicit-truthiness")
                 if (partial) {
+                    // @SuppressWarnings("implicit-truthiness")
                     if (last) {
+                        // @SuppressWarnings("implicit-truthiness")
                         if (!all) {
                             all = {}
                             appendDefinedStyle(all, last)
@@ -792,7 +821,9 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
         if (!this.isLayoutValid) {
             this.cachedLayout = Layouts.Free
             for (let child = this.firstChild; child; child = child?.nextSibling) {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 const layout = DataNode.extract<Layout>(ComponentType.LayoutNode, child!)
+                // @SuppressWarnings("implicit-truthiness")
                 if (layout) this.cachedLayout = layout
             }
             this.isLayoutValid = true
@@ -907,6 +938,7 @@ export class ComponentNode extends IncrementalNode implements Placeable, Measura
  * should NOT trigger a full layout pass.
  */
 function hasLayoutChange(style?: Style): boolean {
+    // @SuppressWarnings("implicit-truthiness")
     if (!style) return false
     return style.width !== undefined || style.height !== undefined
         || style.size !== undefined

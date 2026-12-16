@@ -83,12 +83,16 @@ export class ScrollBarOptions {
  */
 export interface ScrollBarStyle extends Style {
     /** Orientation for scrollBar */
+    // @SuppressWarnings("optional-interface-property")
     orientation?: Orientation
     /** ScrollBar display parameter */
+    // @SuppressWarnings("optional-interface-property")
     displayMode?: ScrollBarDisplayMode
     /** Style for default scrollBar thumb */
+    // @SuppressWarnings("optional-interface-property")
     thumbStyle?: Style
     /** Pointer interact only with thumb or both with scrollBar and thumb */
+    // @SuppressWarnings("optional-interface-property")
     onlyThumbInteraction?: boolean
 }
 
@@ -168,14 +172,19 @@ export function ScrollBar(
 ): void {
     adapter.contentOffset
     adapter.offsetAnimated
+    // @SuppressWarnings("redundant-non-null-assertion")
     const isScrollBarVertical = (style !== undefined && style!.orientation !== undefined
+        // @SuppressWarnings("redundant-non-null-assertion")
         ? style!.orientation! : contentOrientation) == Orientation.Vertical
+    // @SuppressWarnings("redundant-non-null-assertion")
     const displayOff = style !== undefined && style!.displayMode == ScrollBarDisplayMode.Off
 
     if (displayOff) return
 
     const themeScrollBar = ThemeStyle("ScrollBar")
+    // @SuppressWarnings("redundant-non-null-assertion")
     const alignment = style !== undefined && style!.alignment !== undefined
+        // @SuppressWarnings("redundant-non-null-assertion")
         ? style!.alignment!
         : themeScrollBar.alignment
 
@@ -198,9 +207,13 @@ function ScrollBarImpl(
         }
     }
 
+    // @SuppressWarnings("redundant-non-null-assertion")
     const useAutoMode = style !== undefined && style!.displayMode == ScrollBarDisplayMode.Auto
+    // @SuppressWarnings("redundant-non-null-assertion")
     const thumbStyle = style !== undefined ? style!.thumbStyle : undefined
+    // @SuppressWarnings("redundant-non-null-assertion")
     const onlyThumbInteraction = style !== undefined && style!.onlyThumbInteraction !== undefined
+        // @SuppressWarnings("redundant-non-null-assertion")
         ? style!.onlyThumbInteraction! : false
 
     if (useAutoMode) {
@@ -284,9 +297,12 @@ function ScrollBarContent(
         if (!onlyThumbInteraction) {
             UseWheelSupport(adapter, isScrollBarVertical ? Orientation.Vertical : Orientation.Horizontal)
             if (lazy !== undefined) {
+                // @SuppressWarnings("redundant-non-null-assertion", "implicit-truthiness")
                 scrollAmountLazyContent = lazy!.entireContentSize
+                    // @SuppressWarnings("redundant-non-null-assertion")
                     ? lazy!.entireContentSize - lazy!.viewSize
                     : adapter.scrollAmount
+                // @SuppressWarnings("redundant-non-null-assertion")
                 OnLazyBarPointerInteract(lazy!, isScrollBarVertical, thumbLength, scrollBarLength, scrollAmountLazyContent)
             } else {
                 OnBarPointerInteract(adapter, isScrollBarVertical, thumbLength, scrollBarLength)
@@ -330,6 +346,7 @@ function ScrollBarThumb(
 ): void {
     if (thumbContent !== undefined) {
         Component({ sizePolicy: SizePolicy.Wrapped }) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             thumbContent!()
         }
     } else {
@@ -340,6 +357,7 @@ function ScrollBarThumb(
             const thumbTheme = ThemeStyle("ScrollBar", "Thumb")
             UseStyle(thumbTheme)
             if (thumbStyle !== undefined)
+                // @SuppressWarnings("redundant-non-null-assertion")
                 UseStyle(thumbStyle!)
 
             UseStyle(ThumbStyle(adapter, isScrollBarVertical, thumbStyle, thumbTheme, scrollBarLength))
@@ -411,8 +429,8 @@ function OnBarPointerInteract(
         const scrollAmountThumb = scrollBarLength.value - thumbLength.value
         if (scrollAmountThumb > 0f) {
             const position = isVertical
-                ? e.y - e.componentGlobalY - thumbLength.value / 2f
-                : e.x - e.componentGlobalX - thumbLength.value / 2f
+                ? (e.y - e.componentGlobalY).toFloat() - thumbLength.value / 2f
+                : (e.x - e.componentGlobalX).toFloat() - thumbLength.value / 2f
             const contentOffset = Math.max(0, Math.min(adapter.scrollAmount, position * adapter.scrollAmount / scrollAmountThumb)).toFloat()
             adapter.forceOffset(contentOffset)
         }
@@ -424,8 +442,8 @@ function OnBarPointerInteract(
         const scrollAmountThumb = scrollBarLength.value - thumbLength.value
         if (scrollAmountThumb > 0f) {
             const position = isVertical
-                ? e.y - e.componentGlobalY - thumbLength.value / 2f
-                : e.x - e.componentGlobalX - thumbLength.value / 2f
+                ? (e.y - e.componentGlobalY).toFloat() - thumbLength.value / 2f
+                : (e.x - e.componentGlobalX).toFloat() - thumbLength.value / 2f
             const contentOffset = Math.max(0, Math.min(adapter.scrollAmount, position * adapter.scrollAmount / scrollAmountThumb)).toFloat()
             adapter.forceOffset(contentOffset)
         }
@@ -444,7 +462,7 @@ function OnThumbPointerInteract(
     OnPointerDown((e: PointerEvent) => {
         e.consume()
 
-        initialDragPosition.value = isVertical ? e.y : e.x
+        initialDragPosition.value = isVertical ? e.y.toFloat() : e.x.toFloat()
         initialDragOffset.value = adapter.contentOffset
         if (adapter.isAnimationRunning) {
             adapter.stopScrolling()
@@ -455,7 +473,7 @@ function OnThumbPointerInteract(
         e.consume()
         const scrollAmountThumb = scrollBarLength.value - thumbLength.value
         if (scrollAmountThumb > 0f) {
-            const position: float = isVertical ? e.y : e.x
+            const position: float = isVertical ? e.y.toFloat() : e.x.toFloat()
             const deltaOffset = (position - initialDragPosition.value) * adapter.scrollAmount / scrollAmountThumb
             const newOffset = Math.max(0, Math.min(adapter.scrollAmount, initialDragOffset.value + deltaOffset)).toFloat()
             adapter.forceOffset(newOffset, undefined, false)
@@ -480,10 +498,10 @@ function OnLazyBarPointerInteract(
         const scrollAmountThumb = scrollBarLength.value - thumbLength.value
         if (scrollAmountThumb > 0f) {
             const position = isVertical
-                ? e.y - e.componentGlobalY - thumbLength.value / 2f
-                : e.x - e.componentGlobalX - thumbLength.value / 2f
+                ? (e.y - e.componentGlobalY).toFloat() - thumbLength.value / 2f
+                : (e.x - e.componentGlobalX).toFloat() - thumbLength.value / 2f
             initialDragPosition.value = isVertical
-                ? e.y : e.x
+                ? e.y.toFloat() : e.x.toFloat()
             const offsetToScroll = (position / scrollAmountThumb) * scrollAmountLazyContent
             adapter.navigateOffset(offsetToScroll.toFloat())
         }
@@ -491,13 +509,13 @@ function OnLazyBarPointerInteract(
 
     OnPointerDrag((e: PointerEvent) => {
         e.consume()
-        const position: float = isVertical ? e.y : e.x
+        const position: float = isVertical ? e.y.toFloat() : e.x.toFloat()
         const deltaPosition = position - initialDragPosition.value
         const scrollAmountThumb = scrollBarLength.value - thumbLength.value
         if (deltaPosition != 0f && scrollAmountThumb > 0f) {
             const localPosition = isVertical
-                ? e.y - e.componentGlobalY - thumbLength.value / 2f
-                : e.x - e.componentGlobalX - thumbLength.value / 2f
+                ? (e.y - e.componentGlobalY).toFloat() - thumbLength.value / 2f
+                : (e.x - e.componentGlobalX).toFloat() - thumbLength.value / 2f
             const offsetToScroll = (localPosition / scrollAmountThumb) * scrollAmountLazyContent
             adapter.navigateOffset(offsetToScroll.toFloat())
         }

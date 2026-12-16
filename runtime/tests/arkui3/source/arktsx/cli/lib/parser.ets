@@ -68,7 +68,7 @@ export function parse(
     subcommands: Command[],
     allowUnknown?: boolean
 ): ParseResult {
-    const tolerant = allowUnknown === undefined ? false : allowUnknown!
+    const tolerant = allowUnknown === undefined ? false : allowUnknown
     if (argv.length === 0) {
         return buildResult(options, positionals, new Map<string, string>(), [], [])
     }
@@ -133,7 +133,7 @@ export function parse(
                         if (rawValue === undefined) {
                             i++
                         }
-                        values.set(opt.name, v!)
+                        values.set(opt.name, v)
                     } else {
                         return ParseResult.err(`Missing value for --${name}`)
                     }
@@ -157,7 +157,7 @@ export function parse(
                             const on = cmd.options[k].name
                             const sv = subResult.args.raw(on)
                             if (sv !== undefined) {
-                                values.set(on, sv!)
+                                values.set(on, sv)
                             }
                         }
                         unknownOpts.push(...subResult.args.unknownOptions())
@@ -170,7 +170,7 @@ export function parse(
                         const next = resolveValue(undefined, argv, i)
                         if (next !== undefined) {
                             i++
-                            unknownOpts.push(next!)
+                            unknownOpts.push(next)
                         }
                     }
                 } else {
@@ -193,7 +193,7 @@ export function parse(
                             const next = resolveValue(undefined, argv, i)
                             if (next !== undefined) {
                                 i++
-                                values.set(opt.name, next!)
+                                values.set(opt.name, next)
                             } else {
                                 return ParseResult.err(`Missing value for -${shortName}`)
                             }
@@ -239,7 +239,7 @@ export function parse(
                     const on = cmd.options[k].name
                     const sv = subResult.args.raw(on)
                     if (sv !== undefined) {
-                        values.set(on, sv!)
+                        values.set(on, sv)
                     }
                 }
                 unknownOpts.push(...subResult.args.unknownOptions())
@@ -287,7 +287,7 @@ function mergePositionalLists(parent: PositionalDef[], child: PositionalDef[]): 
 
 function resolveValue(rawValue: string | undefined, argv: string[], index: int): string | undefined {
     if (rawValue !== undefined) {
-        return rawValue!
+        return rawValue
     }
     const nextIdx = index + 1
     if (nextIdx < argv.length) {
@@ -313,7 +313,7 @@ function buildResult(
         const opt = options[i]
         const raw = values.get(opt.name)
         if (raw !== undefined) {
-            result.set(opt.name, raw!)
+            result.set(opt.name, raw)
         } else if (opt.hasDefault) {
             result.set(opt.name, opt.defaultValue)
         } else if (opt.required) {

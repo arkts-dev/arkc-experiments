@@ -51,6 +51,7 @@ export class SurfaceDrawer extends ComponentDrawer {
     draw(canvas: Canvas, node: ComponentNode): void {
         this.updateRect(node)
         const canvasResult = this.begin(canvas)
+        // @SuppressWarnings("implicit-truthiness")
         if (canvasResult) {
             this.canvas = canvasResult
             const currentCanvas = this.canvas
@@ -110,6 +111,7 @@ export class SurfaceNode extends ComponentNode {
 
     get picture(): Picture {
         const drawer = this.drawer
+        // @SuppressWarnings("implicit-truthiness")
         if (!drawer) throw new Error("SurfaceNode has no drawer")
         const resource = drawer.resource
         if (!resource) throw new Error("SurfaceNode drawer has no resource")
@@ -144,6 +146,7 @@ export function Surface(
         UseComponentInfo({ name: "Surface" })
         UseStyle({ clippable: true })
         UseStyle(ThemeStyle("Container"))
+        // @SuppressWarnings("implicit-truthiness")
         if (style) UseStyle(style)
         content?.()
     })

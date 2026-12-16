@@ -135,9 +135,9 @@ class PlaygroundApp extends StreamedApp {
                 const element = JSON.parseJsonElement(trimmed)
                 // Check if this is a createSurface command
                 const createSurfaceElem = element.tryGetElement('createSurface')
-                if (createSurfaceElem && createSurfaceElem.jsonType === jsonx.JsonType.JsonObject) {
+                if (createSurfaceElem !== undefined && createSurfaceElem.jsonType === jsonx.JsonType.JsonObject) {
                     const surfaceIdElem = createSurfaceElem.tryGetElement('surfaceId')
-                    if (surfaceIdElem && surfaceIdElem.jsonType === jsonx.JsonType.JsonString) {
+                    if (surfaceIdElem !== undefined && surfaceIdElem.jsonType === jsonx.JsonType.JsonString) {
                         const surfaceId = surfaceIdElem.asString()
                         newSurfaceIds.add(surfaceId)
                     }

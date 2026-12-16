@@ -56,9 +56,9 @@ export function TabCanvas(): void {
                     let widthComponent = 0
                     for (let i = 0; i < measurable.children.length; i++) {
                         height += measurable.children[i].height + gapY
-                        widthComponent += measurable.children[i].width
+                        widthComponent = (widthComponent.toFloat() + measurable.children[i].width).toInt()
                     }
-                    widthComponent += gapX * (measurable.children.length + 1)
+                    widthComponent = (widthComponent.toFloat() + gapX * (measurable.children.length + 1).toFloat()).toInt()
                     const amountIndents = 40
                     height += amountIndents - gapY
                     measurable.setSize(Math.min(widthComponent, width).toFloat(), height)
@@ -73,7 +73,7 @@ export function TabCanvas(): void {
                         const it = placeable[i]
                         widthComponent += it.width
                     }
-                    widthComponent += gapX * (placeable.length - 1)
+                    widthComponent += gapX * (placeable.length - 1).toFloat()
                     nextX = (width - widthComponent) / 2
                     for (let i = 0; i < placeable.length; i++) {
                         const it = placeable[i]

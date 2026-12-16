@@ -451,6 +451,7 @@ function ButtonIconRow(node: RenderNode, path: string | undefined, spec: string,
         } else {
             // `path` is asserted: the narrowing above survives into the closure
             // in source but not through codegen, so the `!` is what compiles.
+            // @SuppressWarnings("redundant-non-null-assertion")
             IconByPathSVG(BUTTON_ICON_SIZE, path!, { foreground: foreground })
         }
         if (label.length > 0) {

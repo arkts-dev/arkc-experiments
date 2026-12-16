@@ -369,7 +369,8 @@ export abstract class ChatGPTCompatibleClient extends LLMClient {
      * Handle network/connection errors.
      */
     private handleNetworkError(error: Error): Error {
-        let errorMsg = error.message || "Unknown error occurred"
+        const message = error.message
+        let errorMsg = message.length != 0 ? message : "Unknown error occurred"
         // If error is cancellation, return original error
         if (errorMsg.includes("Request cancelled")) {
             return error

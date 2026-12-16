@@ -39,42 +39,52 @@ export interface VisualFilterType {
     /**
      * Applies the transparency effect to the current component.
      */
+    // @SuppressWarnings("optional-interface-property")
     opacity?: number
     /**
      * Converts the content colors to grayscale.
      */
+    // @SuppressWarnings("optional-interface-property")
     grayscale?: number
     /**
      * Inverts the content colors.
      */
+    // @SuppressWarnings("optional-interface-property")
     invert?: number
     /**
      * Applies a brightness to the current component.
      */
+    // @SuppressWarnings("optional-interface-property")
     brightness?: number
     /**
      * Applies the saturation effect to the current component.
      */
+    // @SuppressWarnings("optional-interface-property")
     saturate?: number
     /**
      * Applies the contrast effect to the current component.
      */
+    // @SuppressWarnings("optional-interface-property")
     contrast?: number
     /**
      * Converts the content colors to sepia.
      */
+    // @SuppressWarnings("optional-interface-property")
     sepia?: number
     /**
      * Applies the color blend effect to the current component.
      */
+    // @SuppressWarnings("optional-interface-property")
     colorBlend?: Color
     /**
      * Applies the hue rotation effect to the current component.
      */
+    // @SuppressWarnings("optional-interface-property")
     hueRotate?: number
     /**
      * Applies the content blur effect to the current component.
      */
+    // @SuppressWarnings("optional-interface-property")
     blur?: number
 }
 
@@ -97,6 +107,7 @@ export class VisualFilterInfo {
  * @returns instance of the [VisualFilter].
  */
 export function filters(partial?: VisualFilterType): VisualFilters {
+    // @SuppressWarnings("implicit-truthiness")
     if (partial) {
         return VisualFilters.parse(partial)
     }
@@ -405,6 +416,7 @@ export class VisualFilters {
         if (this._colorFiltersInfo.length > 0) {
             let filter: ColorFilter | undefined
             for (const filterInfo of this._colorFiltersInfo.slice()) {
+                // @SuppressWarnings("non-exhaustive-switch")
                 switch (filterInfo.id) {
                     case FilterType.Opacity: {
                         filter = opacityColorFilter(filterInfo.value as number)
@@ -463,6 +475,7 @@ export class VisualFilters {
         if (this._imageFiltersInfo.length > 0) {
             let filter: ImageFilter | undefined
             for (const filterInfo of this._imageFiltersInfo.slice()) {
+                // @SuppressWarnings("non-exhaustive-switch")
                 switch (filterInfo.id) {
                     case FilterType.Blur: {
                         filter = blurColorFilter(filterInfo.value as number)
@@ -484,6 +497,7 @@ export class VisualFilters {
         }
 
         // composed color and image filters
+        // @SuppressWarnings("implicit-truthiness")
         if (composedColorFilter != undefined || composedImageFilter) {
             this._cachedPaint = Paint.make()
             this._cachedPaint!.colorFilter = composedColorFilter
@@ -518,6 +532,7 @@ export class VisualFilters {
     toString(): string {
         let result: string[] = []
         for (const filter of this._colorFiltersInfo.slice()) {
+            // @SuppressWarnings("non-exhaustive-switch")
             switch (filter.id) {
                 case FilterType.Opacity: {
                     result.push(`opacity: ${filter.value as number}`)
@@ -558,6 +573,7 @@ export class VisualFilters {
             }
         }
         for (const filter of this._imageFiltersInfo.slice()) {
+            // @SuppressWarnings("non-exhaustive-switch")
             switch (filter.id) {
                 case FilterType.Blur: {
                     result.push(`blur: ${filter.value as number}`)

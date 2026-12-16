@@ -36,6 +36,7 @@ export function dynamicPrimitiveToString(value: DynamicPrimitiveValue): string {
     if (DynamicTypeChecker.isString(value)) {
         return value as string
     } else if (DynamicTypeChecker.isBoolean(value)) {
+        // @SuppressWarnings("implicit-truthiness")
         return value ? "true" : "false"
     } else if (DynamicTypeChecker.isNumber(value)) {
         return (value as number).toString()

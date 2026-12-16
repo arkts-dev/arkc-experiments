@@ -56,10 +56,10 @@ function expectWebSearchError(action: () => void, match: string): void {
     try {
         action()
     } catch (e) {
-        caught = e as Error
+        caught = e
     }
     Assert.isTrue(caught !== undefined, `expected WebSearchError containing '${match}'`)
-    Assert.isTrue(caught!.message.includes(match), `message '${caught!.message}' should contain '${match}'`)
+    Assert.isTrue(caught!.message.includes(match), `message '${caught.message}' should contain '${match}'`)
     Assert.isTrue(caught instanceof WebSearchError, "should be WebSearchError")
 }
 
@@ -67,7 +67,7 @@ function assertStringField(parent: jsonx.JsonElement, key: string, expected: str
     const value = parent.tryGetElement(key)
     Assert.isTrue(value !== undefined, `field '${key}' should be present`)
     Assert.strictEqual(value!.jsonType, jsonx.JsonType.JsonString, `field '${key}' must be a JSON string`)
-    Assert.strictEqual(value!.asString(), expected)
+    Assert.strictEqual(value.asString(), expected)
 }
 
 export function main(): void {
@@ -84,15 +84,15 @@ export function main(): void {
             const query = parsed.tryGetElement("query")
             Assert.isTrue(query !== undefined)
             assertStringField(query!, "searchType", "SEARCH_TYPE_COM")
-            assertStringField(query!, "queryText", "тест")
-            assertStringField(query!, "familyMode", "FAMILY_MODE_STRICT")
-            assertStringField(query!, "page", "1")
+            assertStringField(query, "queryText", "тест")
+            assertStringField(query, "familyMode", "FAMILY_MODE_STRICT")
+            assertStringField(query, "page", "1")
 
             const groupSpec = parsed.tryGetElement("groupSpec")
             Assert.isTrue(groupSpec !== undefined)
             assertStringField(groupSpec!, "groupMode", "GROUP_MODE_FLAT")
-            assertStringField(groupSpec!, "groupsOnPage", "5")
-            assertStringField(groupSpec!, "docsInGroup", "1")
+            assertStringField(groupSpec, "groupsOnPage", "5")
+            assertStringField(groupSpec, "docsInGroup", "1")
 
             assertStringField(parsed, "maxPassages", "3")
             assertStringField(parsed, "l10n", "LOCALIZATION_EN")
@@ -107,7 +107,7 @@ export function main(): void {
             const query = parsed.tryGetElement("query")
             Assert.isTrue(query !== undefined)
             assertStringField(query!, "page", "0")
-            assertStringField(query!, "familyMode", "FAMILY_MODE_MODERATE")
+            assertStringField(query, "familyMode", "FAMILY_MODE_MODERATE")
         })
 
         test("russian language selects the ru search type", () => {

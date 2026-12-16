@@ -206,7 +206,7 @@ export class VoiceRecorder {
                     // is updated asynchronously on the main thread via scheduleCallback
                     if (this.localState !== RecorderState.RECORDING) return
                     scheduleCallback(() => {
-                        this.elapsedMs.value = elapsed
+                        this.elapsedMs.value = elapsed.toDouble()
                         this.levelVersion.value = this.levelVersion.value + 1
                     })
                     this.levelRing.push(rms)

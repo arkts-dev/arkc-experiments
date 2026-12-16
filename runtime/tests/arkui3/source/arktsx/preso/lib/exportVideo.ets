@@ -42,42 +42,59 @@ import { NarrationSource, narrateDeckToMp3s, shellQuote, voiceForLanguage } from
 /** Options for [exportDeckToVideo]. */
 export interface ExportVideoOptions {
     /** edge-tts voice name (default "en-US-AvaNeural"). */
+    // @SuppressWarnings("optional-interface-property")
     voice?: string
     /** Narration language (ISO-639-1 or edge-tts locale prefix). Selects the slide's localized notes and a default voice for that language. */
+    // @SuppressWarnings("optional-interface-property")
     language?: string
     /**
      * Burn the slides' notes in this language in as a caption. Independent of
      * [language] — narrate in English, caption in Chinese — and empty (the
      * default) leaves the video uncaptioned.
      */
+    // @SuppressWarnings("optional-interface-property")
     subtitleLanguage?: string
     /** Where narration text comes from (default Notes — notes with a title fallback). */
+    // @SuppressWarnings("optional-interface-property")
     narrate?: NarrationSource
     /** Minimum on-screen time in ms for slides without narration (default 3000, floored to whole seconds). */
+    // @SuppressWarnings("optional-interface-property")
     minSlideMs?: int
     /** Video frame rate (default 30). In live mode this is also the capture cadence. */
+    // @SuppressWarnings("optional-interface-property")
     fps?: int
     /** JPEG still quality 1–100 (default 92). */
+    // @SuppressWarnings("optional-interface-property")
     quality?: int
     /** Pixel multiplier for captured stills (default 1, clamped to ≥1). Stills re-rasterize from the slide's vector picture, so 2 exports a 1280×720 deck as a sharp 2560×1440 video — not an upscale. */
+    // @SuppressWarnings("optional-interface-property")
     scale?: int
     /** How the video is produced (default [ExportMode.Stills]). */
+    // @SuppressWarnings("optional-interface-property")
     mode?: ExportMode
     /** Design tokens for the deck. Default: [DEFAULT_SLIDE_THEME]. */
+    // @SuppressWarnings("optional-interface-property")
     theme?: Theme
     /** Localized strings for the deck; slide `tr()` calls resolve against it. */
+    // @SuppressWarnings("optional-interface-property")
     strings?: LocalizedStrings
     /** Live mode: transition played between slides (default Fade). */
+    // @SuppressWarnings("optional-interface-property")
     transition?: SlideTransitionKind
     /** Live mode: slide transition duration in ms (default 300). */
+    // @SuppressWarnings("optional-interface-property")
     transitionDurationMs?: int
     /** Live mode: ms from one fragment advance to the next (default 1000 — the 250ms reveal animation plays inside it). */
+    // @SuppressWarnings("optional-interface-property")
     fragmentHoldMs?: int
     /** Live mode: ms to hold the slide's final state before moving on (default 600; narration pads beyond it by cloning the last frame). */
+    // @SuppressWarnings("optional-interface-property")
     tailHoldMs?: int
     /** Delay in ms before capture — must outlast the 600ms Reveal animation (default 700). */
+    // @SuppressWarnings("optional-interface-property")
     settleMs?: int
     /** Working directory for intermediate stills/audio (default: `<output>.frames/`). */
+    // @SuppressWarnings("optional-interface-property")
     workDir?: string
     /**
      * edge-tts executable (default "edge-tts"). Commands run through
@@ -85,10 +102,13 @@ export interface ExportVideoOptions {
      * embedding running exports under a less-trusted environment should pass
      * an explicit absolute path.
      */
+    // @SuppressWarnings("optional-interface-property")
     edgeTtsCommand?: string
     /** ffmpeg executable (default "ffmpeg"; resolved via PATH, see [ExportVideoOptions.edgeTtsCommand]). */
+    // @SuppressWarnings("optional-interface-property")
     ffmpegCommand?: string
     /** ffprobe executable for live-mode audio durations (default "ffprobe"; resolved via PATH, see [ExportVideoOptions.edgeTtsCommand]). */
+    // @SuppressWarnings("optional-interface-property")
     ffprobeCommand?: string
 }
 
@@ -363,7 +383,7 @@ function captureVideoLoop(
                 const size = frame.toJPEGTo(frameBuffer, options.quality ?? 92, stillScaleOf(options).toFloat())
                 writeBinarySync(slideFramePaths(workDir, index).jpeg, frameBuffer, size)
             } catch (e) {
-                const message = e instanceof Error ? (e as Error).message : String(e)
+                const message = e.message
                 console.error(`[preso-export] capture failed on slide ${index + 1}: ${message}`)
                 frameBuffer.close()
                 control.requestExit()
@@ -453,7 +473,7 @@ function liveCaptureTick(
                     const size = frame.toJPEGTo(frameBuffer, options.quality ?? 92, stillScaleOf(options).toFloat())
                     writeBinarySync(`${framesDirFor(workDir, index)}/${frameFileName(plan.frames, frameIndex)}`, frameBuffer, size)
                 } catch (e) {
-                    const message = e instanceof Error ? (e as Error).message : String(e)
+                    const message = e.message
                     console.error(`[preso-export] capture failed on slide ${index + 1} frame ${frameIndex + 1}: ${message}`)
                     frameBuffer.close()
                     control.requestExit()

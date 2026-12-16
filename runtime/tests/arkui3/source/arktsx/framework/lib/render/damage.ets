@@ -195,7 +195,7 @@ function transformedRegion(
         }
         const matrix = matrixCache.get(current)
         if (matrix !== undefined) {
-            mapBoxThroughTransformInto(scratch, left, top, right, bottom, matrix!,
+            mapBoxThroughTransformInto(scratch, left, top, right, bottom, matrix,
                 current.globalX, current.globalY)
             left = scratch[0]
             top = scratch[1]

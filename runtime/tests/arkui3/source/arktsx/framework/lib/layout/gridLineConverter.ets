@@ -69,7 +69,7 @@ export class GridLineConverterImpl implements GridLineConverter {
 
     toLineIndex(itemIndex: long): long {
         if (this.noop(itemIndex)) return itemIndex
-        return Math.floor(itemIndex / this.lineSize).toLong()
+        return itemIndex / this.lineSize
     }
 
     toItemIndex(lineIndex: long): long {

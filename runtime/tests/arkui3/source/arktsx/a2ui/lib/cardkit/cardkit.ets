@@ -112,11 +112,15 @@ export enum CardFill {
 
 export interface CardGridStyle extends Style {
     /** An explicit dissection as [columnSpan, rowSpan] pairs, in reading order. */
+    // @SuppressWarnings("optional-interface-property")
     pieces?: number[][]
     /** An explicit lattice. Otherwise the board comes from the seed and the box. */
+    // @SuppressWarnings("optional-interface-property")
     columns?: number
+    // @SuppressWarnings("optional-interface-property")
     rows?: number
     /** Which cell each child is given. Default [CardFill.Order]. */
+    // @SuppressWarnings("optional-interface-property")
     fill?: CardFill
     /**
      * The values that choose the board and the cut, drawn once per card and kept
@@ -124,8 +128,10 @@ export interface CardGridStyle extends Style {
      * is a pure function of them: re-measuring a card — on scroll, on relayout,
      * on any frame — reproduces the same layout instead of inventing a new one.
      */
+    // @SuppressWarnings("optional-interface-property")
     random?: number[]
     /** Space between cells. Default 4. */
+    // @SuppressWarnings("optional-interface-property")
     gap?: number
 }
 
@@ -320,6 +326,7 @@ function planCard(style: CardGridStyle, childCount: int, boxWidth: number, boxHe
 
     if (style.pieces !== undefined) {
         const spans: number[][] = style.pieces!
+        // @SuppressWarnings("union-call")
         const columns: int = (style.columns ?? widestSpan(spans)).toInt()
         const placed: Rect[] | undefined = placeSpans(columns, spans)
         if (placed === undefined) return undefined
@@ -377,9 +384,13 @@ export function CardGrid(style: CardGridStyle, @memo content?: () => void): void
 }
 
 export interface CardTextStyle extends Style {
+    // @SuppressWarnings("optional-interface-property")
     color?: Color
+    // @SuppressWarnings("optional-interface-property")
     fontStyle?: FontStyle
+    // @SuppressWarnings("optional-interface-property")
     textAlign?: TextAlignment
+    // @SuppressWarnings("optional-interface-property")
     maxLines?: number
 }
 
@@ -419,8 +430,10 @@ export interface CardImageStyle extends Style {
         is scaled until its *smaller* side meets the cell, so the whole drawing
         stays visible and the leftover cell space falls outside it. A raster
         image may prefer [ImageFit.Cover], which fills the cell and crops. */
+    // @SuppressWarnings("optional-interface-property")
     fit?: ImageFit
     /** Play the picture's CSS `@keyframes`. Default false. */
+    // @SuppressWarnings("optional-interface-property")
     animated?: boolean
 }
 
@@ -550,15 +563,23 @@ export function CardIcon(url: string, style?: CardImageStyle): void {
 }
 
 export interface CardSliderStyle extends Style {
+    // @SuppressWarnings("optional-interface-property")
     value?: number
+    // @SuppressWarnings("optional-interface-property")
     min?: number
+    // @SuppressWarnings("optional-interface-property")
     max?: number
     /** Fixed [Orientation]. When omitted, the slider orients itself to the cell:
         a cell taller than it is wide is a vertical slider, wider is horizontal. */
+    // @SuppressWarnings("optional-interface-property")
     orientation?: Orientation
+    // @SuppressWarnings("optional-interface-property")
     label?: string
+    // @SuppressWarnings("optional-interface-property")
     showTips?: boolean
+    // @SuppressWarnings("optional-interface-property")
     trackThickness?: number
+    // @SuppressWarnings("optional-interface-property")
     onValueChanged?: (value: number) => void
 }
 
@@ -639,6 +660,7 @@ export function CardSlider(style?: CardSliderStyle): void {
                     heightPolicy: SizePolicy.Stretched,
                 } as SliderStyle)
                 if (style?.label !== undefined) {
+                    // @SuppressWarnings("redundant-non-null-assertion")
                     CardText(style!.label!, { maxLines: 1 } as CardTextStyle)
                 }
             }
@@ -665,6 +687,7 @@ export function CardSlider(style?: CardSliderStyle): void {
                     heightPolicy: SizePolicy.Wrapped,
                 } as SliderStyle)
                 if (style?.label !== undefined) {
+                    // @SuppressWarnings("redundant-non-null-assertion")
                     CardText(style!.label!, { maxLines: 1 } as CardTextStyle)
                 }
             }
@@ -673,14 +696,20 @@ export function CardSlider(style?: CardSliderStyle): void {
 }
 
 export interface CardTextFieldStyle extends Style {
+    // @SuppressWarnings("optional-interface-property")
     value?: string
+    // @SuppressWarnings("optional-interface-property")
     placeholder?: string
     /** Keep the text on one line. Default false — a cell wraps its content. */
+    // @SuppressWarnings("optional-interface-property")
     oneline?: boolean
     /** Smallest size the text may shrink to. Default 8. */
+    // @SuppressWarnings("optional-interface-property")
     minFontSize?: number
     /** Largest size the text may grow to. Default 96. */
+    // @SuppressWarnings("optional-interface-property")
     maxFontSize?: number
+    // @SuppressWarnings("optional-interface-property")
     onValueChanged?: (value: string) => void
 }
 
@@ -721,6 +750,7 @@ export function CardTextField(style?: CardTextFieldStyle): void {
 }
 
 export interface CardButtonStyle extends Style {
+    // @SuppressWarnings("optional-interface-property")
     disabled?: boolean
 }
 
@@ -743,10 +773,13 @@ export function CardButton(label: string, style?: CardButtonStyle): void {
 
 export interface CardOptionStyle extends Style {
     /** Draw as a radio button rather than a checkbox. */
+    // @SuppressWarnings("optional-interface-property")
     radio?: boolean
     /** Stack the marker above the label instead of beside it — what a tall or
         narrow cell wants. Defaults to the row form. */
+    // @SuppressWarnings("optional-interface-property")
     orientation?: Orientation
+    // @SuppressWarnings("optional-interface-property")
     onToggle?: () => void
 }
 

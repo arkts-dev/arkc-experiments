@@ -123,6 +123,7 @@ export enum TextAlignment {
 export interface TextOptions {
     // TODO: add custom font, size, shadow and other related text
     // rendering features support
+    // @SuppressWarnings("optional-interface-property")
     textShadow?: Shadow
     fontSize: number
     fontStyle: FontStyle
@@ -134,17 +135,28 @@ export interface TextOptions {
     thicknessMultiplier: number
     textOverflow: TextOverflow
     lineSpacing: number
+    // @SuppressWarnings("optional-interface-property")
     letterSpacing?: number
     textAlign: TextAlignment
+    // @SuppressWarnings("optional-interface-property")
     maxLines?: number
+    // @SuppressWarnings("optional-interface-property")
     selectable?: boolean
+    // @SuppressWarnings("optional-interface-property")
     selectionBackground?: Color
+    // @SuppressWarnings("optional-interface-property")
     textStroke?: Color
+    // @SuppressWarnings("optional-interface-property")
     textStrokeWidth?: number
+    // @SuppressWarnings("optional-interface-property")
     minFontSize?: number
+    // @SuppressWarnings("optional-interface-property")
     maxFontSize?: number
+    // @SuppressWarnings("optional-interface-property")
     fontScaleMode?: FontScaleMode
+    // @SuppressWarnings("optional-interface-property")
     minFontScale?: number
+    // @SuppressWarnings("optional-interface-property")
     maxFontScale?: number
 }
 
@@ -339,7 +351,7 @@ export class TextDrawer<NodeType extends TextCoreNode = TextCoreNode> extends Co
         if (textShadow) {
             let createShadow = false
             if (this.shadowPaint) {
-                if (!this._shadow?.equals(textShadow)) {
+                if (this._shadow?.equals(textShadow) !== true) {
                     this._shadow = textShadow
                     this.shadowPaint!.reset()
                     createShadow = true
@@ -354,6 +366,7 @@ export class TextDrawer<NodeType extends TextCoreNode = TextCoreNode> extends Co
                 let x = 0.0f
                 let y = options.elevation * this.defaultLightElevationOffset.toFloat()
                 let radius = options.elevation * this.defaultLightElevationRadius
+                // @SuppressWarnings("non-exhaustive-switch")
                 switch (options.type) {
                     case ShadowType.Blur:
                     case ShadowType.Inner: {
@@ -478,29 +491,53 @@ Text("Hello", {
 See also: [Text], [ButtonOptions.textStyle], [FontStyle], [FontFamily], [Color]
 */
 export interface TextStyle extends Style {
+    // @SuppressWarnings("optional-interface-property")
     textShadow?: Shadow
+    // @SuppressWarnings("optional-interface-property")
     fontSize?: number
+    // @SuppressWarnings("optional-interface-property")
     fontStyle?: FontStyle
+    // @SuppressWarnings("optional-interface-property")
     fontFamily?: FontFamily
+    // @SuppressWarnings("optional-interface-property")
     oneline?: boolean
+    // @SuppressWarnings("optional-interface-property")
     layouter?: TextLayouterType
+    // @SuppressWarnings("optional-interface-property")
     strikeThrough?: boolean
+    // @SuppressWarnings("optional-interface-property")
     underline?: boolean
+    // @SuppressWarnings("optional-interface-property")
     thicknessMultiplier?: number
+    // @SuppressWarnings("optional-interface-property")
     textOverflow?: TextOverflow
+    // @SuppressWarnings("optional-interface-property")
     lineSpacing?: number
+    // @SuppressWarnings("optional-interface-property")
     letterSpacing?: number
+    // @SuppressWarnings("optional-interface-property")
     textAlign?: TextAlignment
+    // @SuppressWarnings("optional-interface-property")
     maxLines?: number
+    // @SuppressWarnings("optional-interface-property")
     selectable?: boolean
+    // @SuppressWarnings("optional-interface-property")
     selectionBackground?: Color
+    // @SuppressWarnings("optional-interface-property")
     typeface?: Typeface
+    // @SuppressWarnings("optional-interface-property")
     textStroke?: Color
+    // @SuppressWarnings("optional-interface-property")
     textStrokeWidth?: number
+    // @SuppressWarnings("optional-interface-property")
     minFontSize?: number
+    // @SuppressWarnings("optional-interface-property")
     maxFontSize?: number
+    // @SuppressWarnings("optional-interface-property")
     fontScaleMode?: FontScaleMode
+    // @SuppressWarnings("optional-interface-property")
     minFontScale?: number
+    // @SuppressWarnings("optional-interface-property")
     maxFontScale?: number
 }
 
@@ -779,6 +816,7 @@ export class ParagraphHolder<NodeType extends TextCoreNode> {
                 RectHeightMode.TIGHT, RectWidthMode.TIGHT)
             for (const box of textRects) {
                 const textRect = box.rect
+                // @SuppressWarnings("non-exhaustive-switch")
                 switch (this.selectionData.position) {
                     case SelectionPosition.First:
                     case SelectionPosition.SingleItem:
@@ -807,6 +845,7 @@ export class ParagraphHolder<NodeType extends TextCoreNode> {
             }
         }
 
+        // @SuppressWarnings("implicit-truthiness")
         if (this.component.style.gradient) {
             const paint = Paint.make()
             this.component.style.gradient!.applyToPaint(
@@ -950,19 +989,24 @@ export class ParagraphHolder<NodeType extends TextCoreNode> {
         if (this.overflow == TextOverflow.Ellipsis) {
             paragraphStyle.ellipsis = "\u2026" // Horizontal Ellipsis (U+2026)
         }
+        // @SuppressWarnings("implicit-truthiness")
         if (this.maxLines) {
             paragraphStyle.maxLinesCount = this.maxLines!.toInt()
         }
 
         let builder = ParagraphBuilder.make(paragraphStyle, FontLoader.fontCollection)
         const fragments = this.component.fragments
+        // @SuppressWarnings("implicit-truthiness")
         if (fragments && fragments.length > 0) {
             this._text = ""
             for (const fragment of fragments) {
+                // @SuppressWarnings("union-property")
                 const options = fragment.options
                 const foreground = options.color ?? this.foreground
                 const decorationColor = options.decorationColor ?? foreground
+                // @SuppressWarnings("union-property")
                 const textFragment = fragment.text
+                // @SuppressWarnings("union-call")
                 if (fragment.isKind(ComponentType.ImageFragmentNode)) {
                     /* TODO Implement me
                     builder.addPlaceholder({
@@ -1142,6 +1186,7 @@ export class ParagraphHolder<NodeType extends TextCoreNode> {
     }
 
     private toParagraphAlignment(alignment: TextAlignment): Alignment {
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (alignment) {
             case TextAlignment.Center: {
                 return Alignment.CENTER
@@ -1157,6 +1202,7 @@ export class ParagraphHolder<NodeType extends TextCoreNode> {
 export class TextLayout<NodeType extends TextCoreNode> implements Layout {
     measure(node: ComponentNode, constraints: Constraints): void {
         RuntimeProfiler.instance?.measure()
+        // @SuppressWarnings("unchecked-cast")
         let component = node as NodeType
         const style = node.style
         // Wrap at the incoming constraint width, not the resolved box width:
@@ -1175,9 +1221,11 @@ export class TextLayout<NodeType extends TextCoreNode> implements Layout {
         }
         layoutWidth -= Math.min(layoutWidth, style.padding.amountByX)
 
+        // @SuppressWarnings("unchecked-cast")
         let paragraphHolder: ParagraphHolder<NodeType>|undefined = (component.drawer as TextDrawer<NodeType>).paragraphHolder
         if (!paragraphHolder) {
             paragraphHolder = this.createParagraphHolder(component).init(); // <-- DO NOT REMOVE THE SEMICOLON, OTHERWISE THE COMPILER FAILS
+            // @SuppressWarnings("unchecked-cast")
             (component.drawer as TextDrawer<NodeType>).paragraphHolder = paragraphHolder
         }
 
@@ -1264,6 +1312,7 @@ export class SelectionData {
 }
 
 export interface TextCoreOptions extends TextOptions {
+    // @SuppressWarnings("optional-interface-property")
     typeface?: Typeface
 }
 
@@ -1294,6 +1343,7 @@ export class TextCoreNode extends ComponentNode {
         //findNamedState<SelectionContext>(InternalNamedStates.SELECTION_CONTEXT)?.value.dropSelectionCache()
     }
 
+    // @SuppressWarnings("unchecked-cast")
     get textDrawer(): TextDrawer { return this.drawer as TextDrawer }
 
     get textOptions(): TextCoreOptions { return this.textDrawer.textOptions }
@@ -1482,8 +1532,11 @@ export class TextCoreNode extends ComponentNode {
         // goes stale and clips the tail of a line ("literal is cut"). Walk children
         // on each access — this runs in createParagraph (per rebuild), not per frame.
         const fragments = new Array<TextFragmentNode | ImageFragmentNode>()
+        // @SuppressWarnings("redundant-non-null-assertion")
         for (let child = this.firstChild; child; child = child!.nextSibling) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             if (child!.isKind(ComponentType.TextFragmentNode)) fragments.push(child as TextFragmentNode)
+            // @SuppressWarnings("redundant-non-null-assertion")
             else if (child!.isKind(ComponentType.ImageFragmentNode)) fragments.push(child as ImageFragmentNode)
         }
         return fragments
@@ -1628,7 +1681,9 @@ export function Text(
         const selection = AmbientSelection()
         if (textStyle != undefined) {
             UseStyle(ThemeStyle("Text"))
+            // @SuppressWarnings("redundant-non-null-assertion")
             UseStyle(textStyle!)
+            // @SuppressWarnings("redundant-non-null-assertion")
             UseTextOptions(textStyle!)
             if (selection.selectable) {
                 UseTextOptions({

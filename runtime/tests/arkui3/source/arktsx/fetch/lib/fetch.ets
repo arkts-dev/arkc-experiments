@@ -47,8 +47,10 @@ function mergeHeaders(defaults: string[], user?: string[]): string[] {
  * Similar to JavaScript's RequestInit interface
  */
 export interface RequestInit {
+    // @SuppressWarnings("optional-interface-property")
     method?: string
     headers: string[]  // Headers as array of "Key: Value" strings (empty array if none)
+    // @SuppressWarnings("optional-interface-property")
     body?: string
 }
 
@@ -126,7 +128,7 @@ export class Response {
 /* TODO: async */ export function fetch(url: string, init?: RequestInit): Response {
     // Initialize curl
     const initResult: int = Curl.global_init(0)
-    if (initResult !== CurlCode.CURLE_OK) {
+    if (initResult !== CurlCode.CURLE_OK.valueOf()) {
         console.error(`curl_global_init() failed: ${Curl.strerror(initResult)}`)
         return new Response(0, "")
     }
@@ -141,7 +143,7 @@ export class Response {
         try {
             // Set URL
             const setUrlResult: int = easy.setopt_string(CurlOption.URL, url)
-            if (setUrlResult !== CurlCode.CURLE_OK) {
+            if (setUrlResult !== CurlCode.CURLE_OK.valueOf()) {
                 console.error(`Failed to set URL: ${Curl.strerror(setUrlResult)}`)
                 return new Response(0, "")
             }
@@ -151,7 +153,7 @@ export class Response {
             if (method === "POST" || method === "PUT" || method === "PATCH") {
                 const body = init?.body ?? ""
                 const setPostResult: int = easy.setopt_string(CurlOption.POSTFIELDS, body)
-                if (setPostResult !== CurlCode.CURLE_OK) {
+                if (setPostResult !== CurlCode.CURLE_OK.valueOf()) {
                     console.error(`Failed to set body: ${Curl.strerror(setPostResult)}`)
                     return new Response(0, "")
                 }
@@ -167,7 +169,7 @@ export class Response {
 
             const mergedHeaders = mergeHeaders(defaultHeaders, headersArray);
             const setHeadersResult: int = easy.setopt_headers(mergedHeaders);
-            if (setHeadersResult !== CurlCode.CURLE_OK) {
+            if (setHeadersResult !== CurlCode.CURLE_OK.valueOf()) {
                 console.error(`Failed to set headers: ${Curl.strerror(setHeadersResult)}`);
                 return new Response(0, "");
             }
@@ -178,14 +180,14 @@ export class Response {
             }
             const callbackId: int = createWriteCallback(writeCallback)
             const setCallbackResult: int = easy.setopt_callback(CurlOption.WRITEFUNCTION, callbackId)
-            if (setCallbackResult !== CurlCode.CURLE_OK) {
+            if (setCallbackResult !== CurlCode.CURLE_OK.valueOf()) {
                 console.error(`Failed to set write callback: ${Curl.strerror(setCallbackResult)}`)
                 return new Response(0, "")
             }
 
             // Perform HTTP request
             const performResult: int = easy.perform()
-            if (performResult !== CurlCode.CURLE_OK) {
+            if (performResult !== CurlCode.CURLE_OK.valueOf()) {
                 console.error(`curl_easy_perform() failed: ${Curl.strerror(performResult)}`)
                 return new Response(0, "")
             }

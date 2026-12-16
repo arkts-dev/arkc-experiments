@@ -397,6 +397,7 @@ export function usesHuaweiFont(theme: Theme): boolean {
     // Identity catches themes built on the exported [huaweiFontFamily] handle;
     // the string compare catches an independently-built `fromUrl` of the same
     // file (identity alone would miss those — `fromUrl` mints fresh objects).
+    // @SuppressWarnings("constant-condition")
     return family === huaweiSansFace || (family !== undefined && family.toString() === HARMONYOS_SANS_REGULAR)
 }
 

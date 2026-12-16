@@ -30,8 +30,10 @@ export function a2uiIdProps(id: string): Map<string, string> {
 /** Accessibility attributes for assistive technologies */
 export interface AccessibilityAttributes {
     /** Optional: Short label for assistive technologies */
+    // @SuppressWarnings("optional-interface-property")
     label?: DynamicString
     /** Optional: Additional description for assistive technologies */
+    // @SuppressWarnings("optional-interface-property")
     description?: DynamicString
 }
 
@@ -397,6 +399,7 @@ export class MockResolver implements DynamicValueResolver {
     @memo
     resolveDynamicStringList(value: DynamicStringList): string[] | undefined {
         if (DynamicTypeChecker.isStringArray(value)) {
+            // @SuppressWarnings("unchecked-cast")
             return value as string[]
         }
         return undefined
@@ -419,6 +422,7 @@ export class MockResolver implements DynamicValueResolver {
         } else if (DynamicTypeChecker.isBoolean(newValue)) {
             this.updateDynamicBoolean(value as DynamicBoolean, newValue as boolean)
         } else if (DynamicTypeChecker.isStringArray(newValue)) {
+            // @SuppressWarnings("unchecked-cast")
             this.updateDynamicStringList(value as DynamicStringList, newValue as string[])
         }
     }
@@ -529,16 +533,16 @@ export class ScopedResolver implements DynamicValueResolver {
     private resolveExpressionFromInner(expr: Expression): string | undefined {
         const raw = this.inner.resolveExpression(expr)
         if (raw === undefined) return undefined
-        if (typeof raw === "string") return raw as string
-        if (typeof raw === "number") return (raw as number).toString()
-        if (typeof raw === "boolean") return (raw as boolean) ? "true" : "false"
+        if (raw instanceof string) return raw
+        if (raw instanceof number) return raw.toString()
+        if (raw instanceof boolean) return (raw) ? "true" : "false"
         return undefined
     }
 
     private resolveNumberFromExpression(expr: Expression): number | undefined {
         const raw = this.inner.resolveExpression(expr)
         if (raw === undefined) return undefined
-        if (typeof raw === "number") return raw as number
+        if (raw instanceof number) return raw
         const parsed = Number.parseFloat(raw as string)
         return Number.isNaN(parsed) ? undefined : parsed
     }
@@ -546,8 +550,8 @@ export class ScopedResolver implements DynamicValueResolver {
     private resolveBooleanFromExpression(expr: Expression): boolean | undefined {
         const raw = this.inner.resolveExpression(expr)
         if (raw === undefined) return undefined
-        if (typeof raw === "boolean") return raw as boolean
-        if (typeof raw === "number") return (raw as number) !== 0
+        if (raw instanceof boolean) return raw
+        if (raw instanceof number) return (raw) !== 0
         return (raw as string).toLowerCase() === "true"
     }
 
@@ -559,6 +563,7 @@ export class ScopedResolver implements DynamicValueResolver {
         let path = (value as DataBinding).path
         if (path.startsWith("/")) return value // Absolute paths resolved to themselves, nothing to update
 
+        // @SuppressWarnings("unchecked-cast")
         return new DataBinding(this.scope + path) as T
     }
 }
@@ -785,6 +790,7 @@ export class DynamicParser {
         } else if (DynamicTypeChecker.isBoolean(value)) {
             return jsonx.JsonElement.createBoolean(value as boolean)
         } else if (DynamicTypeChecker.isStringArray(value)) {
+            // @SuppressWarnings("unchecked-cast")
             const array = value as string[]
             const elements = array.map((v: string) => jsonx.JsonElement.createString(v))
             return jsonx.JsonElement.createArray(elements)
@@ -796,6 +802,7 @@ export class DynamicParser {
             return (value as DynamicObjectValue).toJson()
         } else {
             // Handle array of DynamicObjectValue - cast first to avoid type errors
+            // @SuppressWarnings("unchecked-cast")
             const objArrayCandidate = value as DynamicObjectValue[]
             if (Array.isArray(value) && objArrayCandidate.length > 0 && DynamicTypeChecker.isObject(objArrayCandidate[0])) {
                 const elements: jsonx.JsonElement[] = []
@@ -814,25 +821,27 @@ export class DynamicParser {
 export class DynamicTypeChecker {
     /** Check if value is a string literal in DynamicString */
     static isString(value: DynamicValue): boolean {
-        return typeof value === "string"
+        return value instanceof string
     }
 
     /** Check if value is a number literal in DynamicNumber */
     static isNumber(value: DynamicValue): boolean {
-        return typeof value === "number"
+        return value instanceof number
     }
 
     /** Check if value is a boolean literal in DynamicBoolean */
     static isBoolean(value: DynamicValue): boolean {
-        return typeof value === "boolean"
+        return value instanceof boolean
     }
 
     /** Check if value is a string array literal in DynamicStringList */
     static isStringArray(value: DynamicValue): boolean {
         if (!Array.isArray(value)) return false
+        // @SuppressWarnings("unchecked-cast")
         const arr = value as string[]
         if (arr.length === 0) return true // Empty array is a valid string array
         // Only check first element — arrays from parsing are already verified as uniform
+        // @SuppressWarnings("constant-condition")
         return typeof arr[0] === "string"
     }
 
@@ -846,6 +855,7 @@ export class DynamicTypeChecker {
         if (value === undefined || !DynamicTypeChecker.isStringArray(value)) return undefined
         // Same single checked cast isStringArray itself performs; this keeps
         // it in one place instead of at every resolution call site.
+        // @SuppressWarnings("unchecked-cast")
         const arr = value as string[]
         const out: string[] = []
         for (let i: int = 0; i < arr.length; i++) {
@@ -881,6 +891,7 @@ export class DynamicTypeChecker {
     }
 
     static asPrimitiveWithType(value: DynamicValue, type: DynamicType): DynamicPrimitiveValue | undefined {
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (type) {
             case DynamicType.StringType:
                 if (DynamicTypeChecker.isString(value)) {
@@ -899,11 +910,13 @@ export class DynamicTypeChecker {
                 break
             case DynamicType.StringListType:
                 if (DynamicTypeChecker.isStringArray(value)) {
+                    // @SuppressWarnings("unchecked-cast")
                     return value as string[]
                 }
                 break
             case DynamicType.AnyType: {
                 if (DynamicTypeChecker.isPrimitiveType(value)) {
+                    // @SuppressWarnings("unchecked-cast")
                     return value as DynamicPrimitiveValue
                 }
             }
@@ -918,6 +931,7 @@ export class DynamicTypeChecker {
      */
     static convertPrimitiveValue(value: DynamicPrimitiveValue | undefined, type: DynamicType): DynamicPrimitiveValue | undefined {
         if (value === undefined) {
+            // @SuppressWarnings("non-exhaustive-switch")
             switch (type) {
                 case DynamicType.StringType:
                     return ""
@@ -937,16 +951,16 @@ export class DynamicTypeChecker {
             return value
         }
 
-        let typeStr = typeof value
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (type) {
             case DynamicType.StringType:
-                if (typeStr === "string") {
-                    return value as string
+                if (value instanceof string) {
+                    return value
                 }
-                if (typeStr === "number") {
-                    return (value as number).toString()
+                if (value instanceof number) {
+                    return value.toString()
                 }
-                if (typeStr === "boolean") {
+                if (value instanceof boolean) {
                     return value ? "true" : "false"
                 }
                 if (value instanceof Array) {
@@ -954,29 +968,26 @@ export class DynamicTypeChecker {
                 }
                 return ""
             case DynamicType.NumberType:
-                if (typeStr === "number") {
-                    return value as number
+                if (value instanceof number) {
+                    return value
                 }
-                if (typeStr === "string") {
-                    let parsed = Number.parseFloat(value as string)
+                if (value instanceof string) {
+                    let parsed = Number.parseFloat(value)
                     if (!Number.isNaN(parsed)) return parsed
                 }
-                if (typeStr === "boolean") {
-                    return (value as boolean) ? 1 : 0
+                if (value instanceof boolean) {
+                    return value ? 1 : 0
                 }
                 return 0.0
             case DynamicType.BooleanType:
-                if (typeStr === "boolean") {
-                    return value as boolean
+                if (value instanceof boolean) {
+                    return value
                 }
-                if (typeStr === "number") {
-                    return (value as number) !== 0
+                if (value instanceof number) {
+                    return value !== 0
                 }
-                if (typeStr === "string") {
-                    // typeof does not narrow `undefined` out of the union, so
-                    // the cast is load-bearing (the W670214 label is a compiler
-                    // false positive).
-                    let lower = (value as string).toLowerCase()
+                if (value instanceof string) {
+                    let lower = value.toLowerCase()
                     if (lower === "true") return true
                     if (lower === "false") return false
                 }
@@ -991,6 +1002,7 @@ export class DynamicTypeChecker {
         }
 
         // Fallback default
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (type) {
             case DynamicType.StringType:
                 return ""
@@ -1040,10 +1052,10 @@ export class ComponentDefinition {
         // (or we could merge propsObj into obj)
 
         // For now, just add children if any
-        if (this.children instanceof ChildrenTemplate) {
-            obj.setElement("children", (this.children as ChildrenTemplate).toJson())
+        const children = this.children
+        if (children instanceof ChildrenTemplate) {
+            obj.setElement("children", children.toJson())
         } else {
-            const children = this.children as string[]
             if (children.length > 0) {
                 const childrenArray = children.map((child: string) => jsonx.JsonElement.createString(child))
                 obj.setElement("children", jsonx.JsonElement.createArray(childrenArray))

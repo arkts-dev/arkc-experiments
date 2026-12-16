@@ -94,7 +94,7 @@ export class LogEvent {
     }
     let parts = base
     for (let i = 0; i < propKeys.length; i++) {
-      let key = propKeys[i]!
+      let key = propKeys[i]
       let value = properties[key]
       if (value != undefined) {
         parts += " " + key + "=" + value
@@ -154,19 +154,19 @@ function timestampToString(ms: long): string {
   let hi = YEAR_DAYS.length - 1
   while (lo <= hi) {
     let mid = (lo + hi) / 2
-    if (YEAR_DAYS[mid]! <= days) {
+    if (YEAR_DAYS[mid] <= days) {
       year = 1970 + mid
       lo = mid + 1
     } else {
       hi = mid - 1
     }
   }
-  days -= YEAR_DAYS[year - 1970]!
+  days -= YEAR_DAYS[year - 1970]
 
   let month = 0
   let leapDays = isLeapYear(year) ? LEAP_MONTH_DAYS : NONLEAP_MONTH_DAYS
-  while (month < 12 && days >= leapDays[month]!) {
-    days -= leapDays[month]!
+  while (month < 12 && days >= leapDays[month]) {
+    days -= leapDays[month]
     month++
   }
   let day = days + 1

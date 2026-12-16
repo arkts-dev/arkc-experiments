@@ -121,7 +121,7 @@ class IndexDataSource implements ItemsDataSource<long> {
         return index
     }
     key(dataElement: long): number {
-        return dataElement
+        return dataElement.toDouble()
     }
 }
 

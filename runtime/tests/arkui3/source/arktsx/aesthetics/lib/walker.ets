@@ -95,7 +95,7 @@ export class AestheticsWalker {
         // (framework default is black); style.foreground is never the text color.
         const foreground = node.foreground
         const isText = node instanceof TextCoreNode
-        const text = isText ? (node as TextCoreNode).text : ""
+        const text = isText ? node.text : ""
         let contrast: double = 0
         if (isText && background !== undefined) {
             contrast = foreground.contrastWith(background)
@@ -155,8 +155,8 @@ export class AestheticsWalker {
      */
     private static extractInfos(node: ComponentNode): ComponentInfo[] {
         const infos: ComponentInfo[] = []
-        for (let child = node.firstChild; child != undefined; child = child!.nextSibling) {
-            const info = DataNode.extract<ComponentInfo>(ComponentType.ComponentInfoNode, child!)
+        for (let child = node.firstChild; child != undefined; child = child.nextSibling) {
+            const info = DataNode.extract<ComponentInfo>(ComponentType.ComponentInfoNode, child)
             if (info !== undefined) {
                 infos.push(info)
             }
@@ -216,13 +216,13 @@ export class AestheticsWalker {
 
     private static componentChildren(node: ComponentNode): ComponentNode[] {
         const children: ComponentNode[] = []
-        for (let child = node.firstChild; child != undefined; child = child!.nextSibling) {
-            if (child!.isKind(ComponentType.ComponentNode) ||
-                child!.isKind(ComponentType.RootNode) ||
-                child!.isKind(ComponentType.WindowNode) ||
-                child!.isKind(ComponentType.CanvasNode) ||
-                child!.isKind(ComponentType.TextCoreNode) ||
-                child!.isKind(ComponentType.ImageCoreNode)) {
+        for (let child = node.firstChild; child != undefined; child = child.nextSibling) {
+            if (child.isKind(ComponentType.ComponentNode) ||
+                child.isKind(ComponentType.RootNode) ||
+                child.isKind(ComponentType.WindowNode) ||
+                child.isKind(ComponentType.CanvasNode) ||
+                child.isKind(ComponentType.TextCoreNode) ||
+                child.isKind(ComponentType.ImageCoreNode)) {
                 children.push(child as ComponentNode)
             }
         }

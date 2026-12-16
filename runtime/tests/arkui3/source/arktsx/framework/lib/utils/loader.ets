@@ -349,9 +349,6 @@ export class HttpBinaryFetcher {
     static async fetchBinary(url: string, options?: RequestOptions): Promise<DirectBuffer> {
         // Use the Application's shared HttpClient singleton
         const client = AppImpl.getSharedHttpClient()
-        if (!client) {
-            throw new Error("[HttpBinaryFetcher] HttpClient not initialized — AppImpl.httpClient is undefined")
-        }
 
         const chunks: DirectBuffer[] = []
 
@@ -404,6 +401,7 @@ export class HttpBinaryFetcher {
         } catch (error) {
             const msg = error.message
             console.error(`[HttpBinaryFetcher] fetch failed for ${sanitizeUrl(url)}: ${msg}`)
+            // @SuppressWarnings("implicit-truthiness")
             if (error.stack) {
                 console.error(`[HttpBinaryFetcher] stack: ${error.stack}`)
             }
@@ -488,7 +486,7 @@ export class DataLoader {
                 (value: Data) => value.size,
                 DataLoader.byteBudget)
         }
-        return loader!.load(url)
+        return loader.load(url)
     }
 
     /**
@@ -570,6 +568,7 @@ export class DataLoader {
         // Resolve relative HTTP paths (starting with "/") against server base URL
         // Used when server components send absolute-path URLs that need an origin
         // But first check if it's a local file path that exists on disk
+        // @SuppressWarnings("implicit-truthiness")
         if (url.startsWith("/") && DataLoader.baseUrl) {
             // Try local file first — if it's a readable file path, load directly
             const data = Data.makeFromFileName(url)
@@ -604,9 +603,6 @@ export class DataLoader {
         // DO NOT close DirectBuffer to avoid double-free!
         const data = Data.makeWithoutCopy(buffer.address(), buffer.length())
 
-        if (!data) {
-            throw new Error(`Failed to create Data from HTTP response`)
-        }
         return data
     }
 }

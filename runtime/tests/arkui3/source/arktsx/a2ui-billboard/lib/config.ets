@@ -21,6 +21,6 @@ export const DEFAULT_BILLBOARD_URL: string = "ws://localhost:4000/smarty/ws/bill
 /** SMARTY_URL env overrides the endpoint (ws://host:port/smarty/ws/billboard). */
 export function billboardServerUrl(): string {
     const fromEnv = Process.current().getEnv("SMARTY_URL")
-    if (fromEnv !== undefined && fromEnv.length > 0) return fromEnv
+    if (fromEnv.length > 0) return fromEnv
     return DEFAULT_BILLBOARD_URL
 }

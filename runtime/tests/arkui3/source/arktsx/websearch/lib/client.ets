@@ -30,13 +30,13 @@ export function createSearchProvider(
         if (googleOptions === undefined) {
             throw new WebSearchError("google", "Google search requires GoogleSearchOptions")
         }
-        return new GoogleSearchProvider(httpClient, googleOptions!)
+        return new GoogleSearchProvider(httpClient, googleOptions)
     }
     if (provider === SearchProvider.Yandex) {
         if (yandexOptions === undefined) {
             throw new WebSearchError("yandex", "Yandex search requires YandexSearchOptions")
         }
-        return new YandexSearchProvider(httpClient, yandexOptions!)
+        return new YandexSearchProvider(httpClient, yandexOptions)
     }
     throw new WebSearchError(searchProviderToString(provider), `Unsupported search provider id: ${provider}`)
 }

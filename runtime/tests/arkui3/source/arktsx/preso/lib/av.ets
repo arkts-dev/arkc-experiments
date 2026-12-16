@@ -181,6 +181,7 @@ export function AutoAudio(path: string, autoplay: boolean = true): void {
  */
 export interface AudioPlayerOptions {
     /** Show play/pause controls (default true). */
+    // @SuppressWarnings("optional-interface-property")
     controls?: boolean
 }
 
@@ -251,15 +252,20 @@ export function AudioPlayer(path: string, options?: AudioPlayerOptions): void {
  */
 export interface VideoPlayerOptions {
     /** Loop the clip (default true). */
+    // @SuppressWarnings("optional-interface-property")
     loop?: boolean
     /** Show play/pause controls (default true). */
+    // @SuppressWarnings("optional-interface-property")
     controls?: boolean
     /** Mutable "fill the slide" flag — when set the video stretches to fill. */
+    // @SuppressWarnings("optional-interface-property")
     fill?: MutableState<boolean>
     /** Stretch to fill the available space (a grid cell) instead of fixed size. */
+    // @SuppressWarnings("optional-interface-property")
     stretch?: boolean
     /** Shared [VideoViewState] — when provided, the player renders it instead of
      * creating (and reloading) its own, so a grid→full-slide switch is instant. */
+    // @SuppressWarnings("optional-interface-property")
     state?: VideoViewState
 }
 
@@ -369,6 +375,7 @@ export function VideoPlayer(path: string, width: int, height: int, options?: Vid
                     }
                 }
                 if (fillState !== undefined) {
+                    // @SuppressWarnings("redundant-non-null-assertion")
                     const fs: MutableState<boolean> = fillState!
                     Container({
                         width: 48,

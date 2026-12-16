@@ -197,28 +197,45 @@ RunApplication(MyApp, {
 See also: [RunApplication], [UserView], [ApplicationContext]
 */
 export interface ApplicationOptions {
+    // @SuppressWarnings("optional-interface-property")
     appTitle?: string
+    // @SuppressWarnings("optional-interface-property")
     bundleName?: string
+    // @SuppressWarnings("optional-interface-property")
     frameWidth?: int
+    // @SuppressWarnings("optional-interface-property")
     frameHeight?: int
+    // @SuppressWarnings("optional-interface-property")
     graspUrl?: UrlProvider
+    // @SuppressWarnings("optional-interface-property")
     stfUrl?: UrlProvider
+    // @SuppressWarnings("optional-interface-property")
     headless?: boolean
+    // @SuppressWarnings("optional-interface-property")
     enableDebug?: boolean
     /**
      * Enable the incremental-runtime profiler (invalidations, builds, draws,
      * measures/layouts) so get_perf / getPerfSnapshot report them. Frame
      * timing (FPS, phase times, jank, RSS) is always recorded regardless.
      */
+    // @SuppressWarnings("optional-interface-property")
     perf?: boolean
+    // @SuppressWarnings("optional-interface-property")
     undecorated?: boolean
+    // @SuppressWarnings("optional-interface-property")
     transparent?: boolean
+    // @SuppressWarnings("optional-interface-property")
     resizable?: boolean
+    // @SuppressWarnings("optional-interface-property")
     iconData?: DirectBuffer
+    // @SuppressWarnings("optional-interface-property")
     iconWidth?: int
+    // @SuppressWarnings("optional-interface-property")
     iconHeight?: int
+    // @SuppressWarnings("optional-interface-property")
     appId?: string
 
+    // @SuppressWarnings("optional-interface-property")
     maxIterations?: int
 
     /**
@@ -229,6 +246,7 @@ export interface ApplicationOptions {
      * system font scale; text styles can clamp it per-component via
      * `fontScaleMode`/`minFontScale`/`maxFontScale`.
      */
+    // @SuppressWarnings("optional-interface-property")
     fontScale?: number
 
     /**
@@ -239,12 +257,14 @@ export interface ApplicationOptions {
      *
      * @param app - the application context
      */
+    // @SuppressWarnings("optional-interface-property")
     onInitApp?: (app: ApplicationContext, control: ApplicationControl) => void
 
     /**
      * Initial window mode (e.g. WindowMode.Fullscreen to start in fullscreen mode).
      * Requested right after the window is created.
      */
+    // @SuppressWarnings("optional-interface-property")
     windowMode?: WindowMode
 
     /**
@@ -252,12 +272,14 @@ export interface ApplicationOptions {
      * [WindowMonitor] value (e.g. WindowMonitor.Secondary for a billboard deck
      * shown on a second screen). Defaults to [WindowMonitor.Auto].
      */
+    // @SuppressWarnings("optional-interface-property")
     monitor?: int
 
     /**
      * App-global key handler. Attached to the window node — the default
      * focus target — so it sees keyboard input regardless of inner focus.
      */
+    // @SuppressWarnings("optional-interface-property")
     onKeyDown?: (event: KeyboardEvent) => void
 
     /**
@@ -268,6 +290,7 @@ export interface ApplicationOptions {
      *
      * @param app - the application context (still valid at call time)
      */
+    // @SuppressWarnings("optional-interface-property")
     onDeinitApp?: (app: ApplicationContext) => void
 
     /**
@@ -276,6 +299,7 @@ export interface ApplicationOptions {
      * via getHapticCenter() (iff the platform supports haptics).
      * Set to undefined explicitly to disable haptics entirely.
      */
+    // @SuppressWarnings("optional-interface-property")
     hapticCenter?: HapticCenter | undefined
 
     /**
@@ -287,6 +311,7 @@ export interface ApplicationOptions {
      * @param data - the received JSON payload
      * @returns an optional JSON response, or {@code undefined}
      */
+    // @SuppressWarnings("optional-interface-property")
     onGraspMessage?: (app: ApplicationContext, data: jsonx.JsonElement) => jsonx.JsonElement | undefined
 }
 
@@ -307,7 +332,9 @@ export class FrameDataReader implements Reader<FrameData> {
 }
 
 export interface FrameDataOptions {
+    // @SuppressWarnings("optional-interface-property")
     windowId?: string
+    // @SuppressWarnings("optional-interface-property")
     captureSemantics?: boolean
 }
 
@@ -419,13 +446,12 @@ export class ControlInterfaceImpl implements ApplicationControl {
 
     private resolveWindow(window: int | string | undefined): WindowNode {
         if (window === undefined) {
-            const win = this.app.firstWindow()!;
-            if (!win) throw new Error("No window available");
-            return win
+            return this.app.firstWindow()!
         } else if (window instanceof int) {
             const win = this.app.getWindow(window);
             if (!win) throw new Error(`No window available at index ${window}`);
             return win
+        // @SuppressWarnings("constant-condition")
         } else if (window instanceof string) {
             const win = this.app.getWindowById(window);
             if (!win) throw new Error(`No window available with id ${window}`);
@@ -464,7 +490,7 @@ export class ControlInterfaceImpl implements ApplicationControl {
     async getFrameData(windowId?: string): Promise<FrameData | undefined> {
         const win = windowId !== undefined ? this.app.getWindowById(windowId) : this.app.firstWindow();
         if (!win) throw new Error("No window available");
-        return await win.redrawer.nextFrameData(getTimestamp());
+        return await win.redrawer.nextFrameData(getTimestamp().toDouble());
     }
 
     getFrameDataThen(callback: (data: FrameData | undefined, semantics: string | undefined) => void, options?: FrameDataOptions): void {
@@ -552,29 +578,29 @@ export class ControlInterfaceImpl implements ApplicationControl {
     }
 
     pressKeyWithModifiers(key: int, modifiers: int, window?: int | string): void {
-        if (modifiers & KeyboardModifiers.Control.value.toLong()) {
+        if ((modifiers & KeyboardModifiers.Control.value.toLong()) != 0) {
             this.injectKey(this.keyToPlatformCode(Key.LeftControl), 0, 1, window);
         }
-        if (modifiers & KeyboardModifiers.Shift.value.toLong()) {
+        if ((modifiers & KeyboardModifiers.Shift.value.toLong()) != 0) {
             this.injectKey(this.keyToPlatformCode(Key.LeftShift), 0, 1, window);
         }
-        if (modifiers & KeyboardModifiers.Alt.value.toLong()) {
+        if ((modifiers & KeyboardModifiers.Alt.value.toLong()) != 0) {
             this.injectKey(this.keyToPlatformCode(Key.LeftAlt), 0, 1, window);
         }
-        if (modifiers & KeyboardModifiers.Meta.value.toLong()) {
+        if ((modifiers & KeyboardModifiers.Meta.value.toLong()) != 0) {
             this.injectKey(this.keyToPlatformCode(Key.LeftMeta), 0, 1, window);
         }
         this.pressKey(key, 0, window);
-        if (modifiers & KeyboardModifiers.Control.value.toLong()) {
+        if ((modifiers & KeyboardModifiers.Control.value.toLong()) != 0) {
             this.injectKey(this.keyToPlatformCode(Key.LeftControl), 0, 0, window);
         }
-        if (modifiers & KeyboardModifiers.Shift.value.toLong()) {
+        if ((modifiers & KeyboardModifiers.Shift.value.toLong()) != 0) {
             this.injectKey(this.keyToPlatformCode(Key.LeftShift), 0, 0, window);
         }
-        if (modifiers & KeyboardModifiers.Alt.value.toLong()) {
+        if ((modifiers & KeyboardModifiers.Alt.value.toLong()) != 0) {
             this.injectKey(this.keyToPlatformCode(Key.LeftAlt), 0, 0, window);
         }
-        if (modifiers & KeyboardModifiers.Meta.value.toLong()) {
+        if ((modifiers & KeyboardModifiers.Meta.value.toLong()) != 0) {
             this.injectKey(this.keyToPlatformCode(Key.LeftMeta), 0, 0, window);
         }
     }
@@ -636,6 +662,7 @@ export class ControlInterfaceImpl implements ApplicationControl {
 
     exitApp(code: int): void {
         const win = this.app.firstWindow();
+        // @SuppressWarnings("implicit-truthiness")
         if (win && win.redrawer) {
             win.redrawer.closeFrame();
         }
@@ -662,9 +689,9 @@ export class ControlInterfaceImpl implements ApplicationControl {
 function resolveUrl(provider: UrlProvider | undefined, app: ApplicationContext): string | undefined {
     if (provider === undefined) return undefined
     if (typeof provider === 'function') {
-        return (provider as (app: ApplicationContext) => string | undefined)(app)
+        return provider(app)
     }
-    return provider as string
+    return provider
 }
 
 export class AppImpl implements ApplicationContext, GraspCommandHandler, STFCommandHandler, DispatcherOwner {
@@ -727,6 +754,7 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
 
         if (Platform.os == OS.Android) {
             const win = this.firstWindow()
+            // @SuppressWarnings("implicit-truthiness")
             if (win && win.redrawer) {
                 win.redrawer.exitApp(0)
             }
@@ -777,14 +805,14 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
         this.initIo()
 
         this.perfObserver = new FrameTimingObserver()
-        if (options?.perf) {
+        if (options?.perf === true) {
             RuntimeProfiler.enable()
         }
 
         // Set DataLoader asset root for resolving asset:// URLs
         // Read ARKUI3_ASSETS_DIR env var (set by CLI runner), fallback to "." (CWD)
         const assetsDir = Process.current().getEnv("ARKUI3_ASSETS_DIR")
-        if (assetsDir && assetsDir.length > 0) {
+        if (assetsDir.length > 0) {
             DataLoader.setAssetRoot(assetsDir)
         } else {
             DataLoader.setAssetRoot(".")
@@ -836,18 +864,19 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
         windowNode.windowDrawer = new WindowDrawer(this, windowNode, newWindowRedrawer)
         newWindowRedrawer.setDrawer(windowNode.windowDrawer)
         let flags = 0
-        if (this.options?.headless) {
+        if (this.options?.headless === true) {
             flags |= FrameFlag_Headless
         }
-        if (this.options?.undecorated) {
+        if (this.options?.undecorated === true) {
             flags |= FrameFlag_NoDecorations
         }
-        if (this.options?.transparent) {
+        if (this.options?.transparent === true) {
             flags |= FrameFlag_Transparent
         }
         if (this.options?.resizable === false) {
             flags |= FrameFlag_NoResize
         }
+        // @SuppressWarnings("implicit-truthiness")
         if (this.options?.appId) {
             newWindowRedrawer.setAppId(this.options?.appId!)
         }
@@ -860,6 +889,7 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
         const iconData = this.options?.iconData
         const iconW = this.options?.iconWidth
         const iconH = this.options?.iconHeight
+        // @SuppressWarnings("implicit-truthiness")
         if (iconData && iconW && iconH) {
             newWindowRedrawer.setWindowIcon(
                 iconData.address(),
@@ -962,6 +992,7 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
         const rootNode = this.getRootNode()
         if (rootNode === undefined) return undefined
         const node = rootNode.value
+        // @SuppressWarnings("constant-condition")
         if (node === undefined) return undefined
         const semanticDrawer = firstWin.getSemanticDrawer()
         return ComponentHierarchyDumper.dumpHierarchyWithSemantics(node, semanticDrawer, includeInvisible)
@@ -1105,6 +1136,7 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
         this.appNode?.value
     }
 
+    // @SuppressWarnings("late-initialization")
     appNode!: ComputableState<ComponentNode>
     /** Last UI compute error, surfaced as a red crash screen instead of a black one. */
     renderError: MutableState<string | undefined>
@@ -1165,6 +1197,7 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
             // frame timing is always-on telemetry, but the clock reads are
             // direct interop calls — skip them entirely when recording is off
             const observer = this.perfObserver
+            // @SuppressWarnings("redundant-non-null-assertion")
             const trackFrameTiming = observer !== undefined && observer!.isEnabled()
             const frameStartUs: long = trackFrameTiming ? Libc.gettimeofday_us() : 0
             updateStateManager()
@@ -1196,6 +1229,7 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
     private renderLoopIterationSync(): boolean {
         try {
             const observer = this.perfObserver
+            // @SuppressWarnings("redundant-non-null-assertion")
             const trackFrameTiming = observer !== undefined && observer!.isEnabled()
             const frameStartUs: long = trackFrameTiming ? Libc.gettimeofday_us() : 0
             updateStateManager()
@@ -1293,6 +1327,7 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
         if (firstWindow !== undefined) {
             const win = firstWindow
             const drawer = win.windowDrawer
+            // @SuppressWarnings("unreachable-statement", "implicit-truthiness")
             if (!drawer) return false
             drawer.injectClick(x, y)
             return true
@@ -1496,6 +1531,7 @@ export function RunApplication(
         app.appLoop()
     } catch (e) {
         console.error("[APP] entry failed: " + e)
+        // @SuppressWarnings("implicit-truthiness")
         if (e.stack) {
             console.error('[APP] ' + e.stack)
         }
@@ -1540,11 +1576,14 @@ export class Ref<T> {
 }
 
 export function getOrCreateData<T>(key: string, flag: ActionFlag, creator: () => T): T {
+    // @SuppressWarnings("unchecked-cast")
     const map = flag.data as Map<string, Object>
     let comp = map.get(key)
+    // @SuppressWarnings("implicit-truthiness")
     if (!comp) {
         map.set(key, comp = creator() as Object)
     }
+    // @SuppressWarnings("unchecked-cast")
     return comp as T
 }
 
@@ -1553,7 +1592,7 @@ function configureSystemFlags(app: AppImpl, options?: ApplicationOptions) {
     if (ActionFlags.get("Koala System Flags") !== undefined) return
 
     // enable/disable system flags
-    ActionFlags.add("Koala System Flags", { on: !!options?.enableDebug, internal: true })
+    ActionFlags.add("Koala System Flags", { on: options?.enableDebug ?? false, internal: true })
 
     ActionFlags.add("Show Stats", {}, (flag: ActionFlag) => app.showUIStats(flag.on))
         .withShortcut(Key.F, {
@@ -1618,7 +1657,9 @@ function configureSystemFlags(app: AppImpl, options?: ApplicationOptions) {
                 const comp = getOrCreateData<ComponentFlagData>("component", flag, () => new ComponentFlagData())
                 const node = comp.currentComponent
 
+                // @SuppressWarnings("redundant-non-null-assertion", "implicit-truthiness")
                 if (flag.on && node && node!.parent) {
+                    // @SuppressWarnings("redundant-non-null-assertion")
                     comp.currentComponent = node!.parent as ComponentNode
                     comp.active = true;
                     (app).requestRedraw()
@@ -1633,7 +1674,9 @@ function configureSystemFlags(app: AppImpl, options?: ApplicationOptions) {
                 const comp = getOrCreateData<ComponentFlagData>("component", flag, () => new ComponentFlagData())
                 const node = comp.currentComponent
 
+                // @SuppressWarnings("redundant-non-null-assertion", "implicit-truthiness")
                 if (flag.on && node && node!.components.length > 0) {
+                    // @SuppressWarnings("redundant-non-null-assertion")
                     comp.currentComponent = node!.components[0]
                     comp.active = true;
                     (app).requestRedraw()
@@ -1648,6 +1691,7 @@ function configureSystemFlags(app: AppImpl, options?: ApplicationOptions) {
                 const comp = getOrCreateData<ComponentFlagData>("component", flag, () => new ComponentFlagData())
                 const drawLayerChildren = getOrCreateData("drawLayerChildren", flag, () => Ref.create(false)).get()
 
+                // @SuppressWarnings("implicit-truthiness")
                 if (!drawLayerChildren && flag.on && comp.currentComponent) {
                     const currentNode = comp.currentComponent!
                     const parent = currentNode.parentComponent
@@ -1674,6 +1718,7 @@ function configureSystemFlags(app: AppImpl, options?: ApplicationOptions) {
                 const comp = getOrCreateData<ComponentFlagData>("component", flag, () => new ComponentFlagData())
                 const drawLayerChildren = getOrCreateData("drawLayerChildren", flag, () => Ref.create(false)).get()
 
+                // @SuppressWarnings("implicit-truthiness")
                 if (!drawLayerChildren && flag.on && comp.currentComponent) {
                     const currentNode = comp.currentComponent!
                     const parent = currentNode.parentComponent
@@ -1859,6 +1904,7 @@ function resolveAppName(options?: ApplicationOptions): string {
  */
 function errorAsString(error: Error): string {
     const stack = error.stack
+    // @SuppressWarnings("implicit-truthiness")
     return stack
         ? error.toString() + '\n' + stack.replaceAll('\t', '    ')
         : error.toString()

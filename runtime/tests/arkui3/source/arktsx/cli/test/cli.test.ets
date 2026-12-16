@@ -185,6 +185,7 @@ export function main(): void {
             Assert.isTrue(result.matchedCommand!.name === "build", "Should match build")
 
             const cmd = result.matchedCommand!
+            // @SuppressWarnings("constant-condition")
             if (cmd !== undefined && cmd.hasAction()) {
                 cmd.runAction(result.args)
             }

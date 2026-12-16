@@ -104,7 +104,7 @@ export function MascotAvatar(
         UseStyle(style)
         UseStyle({
             onClick: () => {
-                avatarAnim.triggerHandsUp(avatarCtrl.timeMs)
+                avatarAnim.triggerHandsUp(avatarCtrl.timeMs.toDouble())
                 handleClick()
             },
         })
@@ -115,7 +115,7 @@ export function MascotAvatar(
         },
             (timeSeconds: number) => {
                 const timeMs: long = avatarCtrl.timeMs
-                const hu: number = avatarAnim.getHandsUpAmount(timeMs)
+                const hu: number = avatarAnim.getHandsUpAmount(timeMs.toDouble())
                 avatarCtrl.setUniform("iHandsUp", hu)
                 const target: number = checked ? 1.0 : 0.0
                 const dt: number = lastTime.value > 0.0 ? Math.min(timeSeconds - lastTime.value, 0.1) : 0.016

@@ -139,8 +139,10 @@ class SlideScore {
 }
 
 export interface ScoreAestheticsOptions {
+    // @SuppressWarnings("optional-interface-property")
     theme?: Theme
     /** HTTP client for the L3 vision judge — provided by the host, never self-instantiated. */
+    // @SuppressWarnings("optional-interface-property")
     httpClient?: HttpClientInterface
 }
 
@@ -232,12 +234,17 @@ function ScoreAestheticsApp(
     theme: Theme | undefined
 ): void {
     // @memo re-reads every param as T | undefined — assert once into aliases.
+    // @SuppressWarnings("redundant-non-null-assertion")
     const ctl: ApplicationControl = control!
+    // @SuppressWarnings("redundant-non-null-assertion")
     const cascadeRef: AestheticsCascade = cascade!
+    // @SuppressWarnings("redundant-non-null-assertion")
     const judgeRef: AestheticsCascade = judgeCascade!
+    // @SuppressWarnings("redundant-non-null-assertion")
     const disp: Dispatcher = dispatcher!
     // Whether the bad-energy zones are painted over the slide (⚡ button and
     // the `aestetics` console command share this state).
+    // @SuppressWarnings("redundant-non-null-assertion")
     const overlayState: MutableState<boolean> = showBadEnergy!
     const toggleBadEnergy: () => void = (): void => {
         overlayState.value = !overlayState.value
@@ -570,8 +577,10 @@ async function scoreSlideAsync(
     // Zones come from the still-open capture frame (boxes optional: the
     // tree only contributes the leak signature).
     const badMap = pixelFrame !== undefined ? badEnergyMap(pixelFrame, input.boxes) : undefined
+    // @SuppressWarnings("redundant-non-null-assertion")
     const badEnergy: BadEnergyRegion[] = badMap !== undefined ? badMap!.regions : []
     const pyramid = pixelFrame !== undefined ? pyramidTableauRgba(pixelFrame) : undefined
+    // @SuppressWarnings("redundant-non-null-assertion")
     console.log(`[preso-aesthetics] slide ${index} "${slide.title}": ${badEnergy.length} hotspots (p95=${badMap !== undefined ? badMap!.busynessP95.toFixed(0) : "n/a"})`)
     for (let i: int = 0; i < badEnergy.length; i++) {
         const r = badEnergy[i]
@@ -580,6 +589,7 @@ async function scoreSlideAsync(
     // Capture dump for offline inspection: the exact raster the map scored,
     // with the zone overlay painted on, into build/aesthetics-captures/.
     if (pixelFrame !== undefined && badMap !== undefined && Process.current().getEnv("AESTHETICS_DUMP_CAPTURES").length > 0) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         const overlay = renderBadEnergyOverlayPng(pixelFrame, badMap!)
         if (overlay !== undefined) {
             ensureDirSync("build/aesthetics-captures")

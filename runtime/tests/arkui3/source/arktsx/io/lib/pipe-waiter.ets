@@ -109,10 +109,11 @@ export class PipeWaiter implements DispatcherWaiter {
 
         // If poll returns -1, there was an error; continue anyway
         // The dispatcher will stop via shutdown() call
+        // @SuppressWarnings("implicit-truthiness")
         if (result > 0 && pollfdBuffer) {
             // Check revents for POLLIN (data available to read)
             const revents = pollfdBuffer.readInt16(6)
-            if (revents & (PipeWaiter.POLLIN | PipeWaiter.POLLERR | PipeWaiter.POLLHUP)) {
+            if ((revents & (PipeWaiter.POLLIN | PipeWaiter.POLLERR | PipeWaiter.POLLHUP)) != 0) {
                 // Read the byte from pipe to clear it
                 const pipeReadFile = this.pipeReadFile
                 if (pipeReadFile) {

@@ -23,9 +23,9 @@ import { parseHexColor } from "../extended/common"
 export function applyStyles(props: StyleProperties): void {
     const w = props.width
     if (w !== undefined) {
-        if (typeof w === "number") UseStyle({ width: w as number })
+        if (w instanceof number) UseStyle({ width: w })
         else {
-            const ws = w as string
+            const ws = w
             if (ws === "matchParent") UseStyle({ widthPolicy: SizePolicy.Stretched })
             else if (ws === "wrapContent") UseStyle({ widthPolicy: SizePolicy.Wrapped })
             else UseStyle({ widthSpec: ws })
@@ -34,9 +34,9 @@ export function applyStyles(props: StyleProperties): void {
 
     const h = props.height
     if (h !== undefined) {
-        if (typeof h === "number") UseStyle({ height: h as number })
+        if (h instanceof number) UseStyle({ height: h })
         else {
-            const hs = h as string
+            const hs = h
             if (hs === "matchParent") UseStyle({ heightPolicy: SizePolicy.Stretched })
             else if (hs === "wrapContent") UseStyle({ heightPolicy: SizePolicy.Wrapped })
             else UseStyle({ heightSpec: hs })
@@ -50,11 +50,12 @@ export function applyStyles(props: StyleProperties): void {
     }
 
     const margin = props.margin
-    if (margin !== undefined && typeof margin === "number") {
+    if (margin !== undefined && margin instanceof number) {
         // margin applied via component; number works
     }
 
     const pad = props.padding
+    // @SuppressWarnings("constant-condition")
     if (pad !== undefined && typeof pad === "number") {
         UseStyle({ padding: Indents.dp(pad, pad, pad, pad) })
     }
@@ -66,10 +67,10 @@ export function applyStyles(props: StyleProperties): void {
 
     const br = props.borderRadius
     if (br !== undefined) {
-        if (typeof br === "number") {
-            UseStyle({ corners: RoundedCorners.dp(br as number) })
+        if (br instanceof number) {
+            UseStyle({ corners: RoundedCorners.dp(br) })
         } else {
-            const c = br as PerCornerRadius
+            const c = br
             UseStyle({ corners: RoundedCorners.dp(c.topLeft, c.topRight, c.bottomRight, c.bottomLeft) })
         }
     }
@@ -139,14 +140,14 @@ export function applyStylesFromJson(jsonElement: jsonx.JsonElement, skipBackgrou
 }
 
 function parseBorderWidth(value: number | string): number | undefined {
-    if (typeof value === "number") {
-        const num = value as number
+    if (value instanceof number) {
+        const num = value
         if (num > 0 && num < 1) return 1  // round sub-pixel to 1px
         if (num >= 1) return num
         return undefined
     }
     // Parse string like "12px", "12vp", "12fp" - parseInt extracts the number
-    const str = value as string
+    const str = value
     const num = Number.parseInt(str, 10)
     if (Number.isNaN(num) || num < 0) return undefined
     return num
@@ -165,19 +166,12 @@ function parseLinearGradient(props: LinearGradientProps): LinearGradient | undef
         if (Array.isArray(colorItem) && colorItem.length >= 2) {
             const colorStr = colorItem[0]
             const stopRaw = colorItem[1]
-            const stop = typeof stopRaw === "number" ? stopRaw as number : 0.0
+            const stop = stopRaw instanceof number ? stopRaw : 0.0
             const color = parseHexColor(colorStr as string)
             if (color !== undefined) {
                 colors.push(color)
                 stops.push(stop)
                 hasStops = true
-            }
-        } else if (typeof colorItem === "string") {
-            // Plain color entry; skip non-strings instead of throwing on them
-            // (typeof narrows only the branch, so the cast stays).
-            const color = parseHexColor(colorItem as string)
-            if (color !== undefined) {
-                colors.push(color)
             }
         }
     }
@@ -201,12 +195,12 @@ function parseLinearGradient(props: LinearGradientProps): LinearGradient | undef
 }
 
 function parseShadowValue(value: ShadowProps | string): Shadow | undefined {
-    if (typeof value === "string") {
-        const s = value as string
+    if (value instanceof string) {
+        const s = value
         const c = parseHexColor(s)
         return shadow(5, c ?? Color.Black)
     }
-    const p = value as ShadowProps
+    const p = value
     const colorStr = p.color
     const color = colorStr !== undefined ? (parseHexColor(colorStr) ?? Color.Black) : Color.Black
     const radius = p.radius ?? 10

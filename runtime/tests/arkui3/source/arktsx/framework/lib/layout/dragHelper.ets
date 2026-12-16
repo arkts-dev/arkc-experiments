@@ -171,6 +171,7 @@ export interface OverDragSupport {
      * @return custom replacement for the given delta (0 by default)
      * @internal
      */
+    // @SuppressWarnings("optional-interface-property")
     onOverDrag?: (delta: float, dragAnimationState: DragAnimationState) => float
 }
 
@@ -275,6 +276,7 @@ export class DragHelper implements OverDragSupport, DragSupport, WheelSupport {
         const min = this.minOffset.value
         const max = this.maxOffset.value
         const result = min == max ? 0 : MIN < min && max < MAX ? clamp((this.offset - min) / (max - min), 0, 1) : NaN
+        // @SuppressWarnings("union-call")
         return result.toFloat()
     }
 
@@ -512,12 +514,13 @@ export function UseDragSupport(drag: DragSupport, orientation: Orientation): voi
     UseStyle({
         onPointerDown: (event: PointerEvent) => {
             const selection = selectionCtx?.value
+            // @SuppressWarnings("implicit-truthiness")
             if (selection && selection.selectable) {
                 startEvent.value = event
                 return
             }
             const position = (orientation == Orientation.Horizontal) ? event.x : event.y
-            if (drag.onPointerDown(event.timestamp, position)) event.consume()
+            if (drag.onPointerDown(event.timestamp, position.toFloat())) event.consume()
         },
         onPointerDrag: (event: PointerEvent) => {
             const position = (orientation == Orientation.Horizontal) ? event.x : event.y
@@ -525,15 +528,16 @@ export function UseDragSupport(drag: DragSupport, orientation: Orientation): voi
             if (start) {
                 const startPos = (orientation == Orientation.Horizontal) ? start.x : start.y
                 const selection = selectionCtx?.value
+                // @SuppressWarnings("implicit-truthiness")
                 if (selection && selection.selectable) {
                     if (Math.abs(position - startPos) <= scrollThreshold()) return
                     if (!selection.scrollClaimed) selection.claimScroll()
                     event.consume()
                 }
-                drag.onPointerDown(start.timestamp, startPos)
+                drag.onPointerDown(start.timestamp, startPos.toFloat())
                 startEvent.value = undefined
             }
-            if (drag.onPointerDrag(event.timestamp, position)) event.consume()
+            if (drag.onPointerDrag(event.timestamp, position.toFloat())) event.consume()
         },
         onPointerUp: (event: PointerEvent) => {
             if (startEvent.value) {
@@ -557,17 +561,19 @@ export function UseDragSupport2D(dragX: DragSupport, dragY: DragSupport): void {
     UseStyle({
         onPointerDown: (event: PointerEvent) => {
             const selection = selectionCtx?.value
+            // @SuppressWarnings("implicit-truthiness")
             if (selection && selection.selectable) {
                 startEvent.value = event
                 return
             }
-            if (dragX.onPointerDown(event.timestamp, event.x)) event.consume()
-            if (dragY.onPointerDown(event.timestamp, event.y)) event.consume()
+            if (dragX.onPointerDown(event.timestamp, event.x.toFloat())) event.consume()
+            if (dragY.onPointerDown(event.timestamp, event.y.toFloat())) event.consume()
         },
         onPointerDrag: (event: PointerEvent) => {
             const start = startEvent.value
             if (start) {
                 const selection = selectionCtx?.value
+                // @SuppressWarnings("implicit-truthiness")
                 if (selection && selection.selectable) {
                     const dx = event.x - start.x
                     const dy = event.y - start.y
@@ -575,12 +581,12 @@ export function UseDragSupport2D(dragX: DragSupport, dragY: DragSupport): void {
                     if (!selection.scrollClaimed) selection.claimScroll()
                     event.consume()
                 }
-                dragX.onPointerDown(start.timestamp, start.x)
-                dragY.onPointerDown(start.timestamp, start.y)
+                dragX.onPointerDown(start.timestamp, start.x.toFloat())
+                dragY.onPointerDown(start.timestamp, start.y.toFloat())
                 startEvent.value = undefined
             }
-            if (dragX.onPointerDrag(event.timestamp, event.x)) event.consume()
-            if (dragY.onPointerDrag(event.timestamp, event.y)) event.consume()
+            if (dragX.onPointerDrag(event.timestamp, event.x.toFloat())) event.consume()
+            if (dragY.onPointerDrag(event.timestamp, event.y.toFloat())) event.consume()
         },
         onPointerUp: (event: PointerEvent) => {
             if (startEvent.value) {
@@ -603,7 +609,8 @@ export function UseDragSupport2D(dragX: DragSupport, dragY: DragSupport): void {
 export function UseWheelSupport(wheel: WheelSupport, orientation: Orientation, percents?: float): void {
     UseStyle({
         onPointerScroll: (event: PointerEvent) => {
-            const delta: float = (orientation == Orientation.Horizontal) && (event.deltaX != 0) ? event.deltaX : event.deltaY
+            const delta: float = (orientation == Orientation.Horizontal) && (event.deltaX != 0) ? event.deltaX.toFloat() : event.deltaY.toFloat()
+            // @SuppressWarnings("redundant-non-null-assertion", "implicit-truthiness")
             if (wheel.onPointerScroll(percents ? percents! * delta / 100 : delta)) event.consume()
         },
     })
@@ -619,8 +626,10 @@ export function UseWheelSupport(wheel: WheelSupport, orientation: Orientation, p
 export function UseWheelSupport2D(wheelX: WheelSupport, wheelY: WheelSupport, percents?: float): void {
     UseStyle({
         onPointerScroll: (event: PointerEvent) => {
-            if (wheelX.onPointerScroll(percents ? percents! * event.deltaX / 100 : event.deltaX)) event.consume()
-            if (wheelY.onPointerScroll(percents ? percents! * event.deltaY / 100 : event.deltaY)) event.consume()
+            // @SuppressWarnings("redundant-non-null-assertion", "implicit-truthiness")
+            if (wheelX.onPointerScroll(percents ? percents! * event.deltaX.toFloat() / 100 : event.deltaX.toFloat())) event.consume()
+            // @SuppressWarnings("redundant-non-null-assertion", "implicit-truthiness")
+            if (wheelY.onPointerScroll(percents ? percents! * event.deltaY.toFloat() / 100 : event.deltaY.toFloat())) event.consume()
         },
     })
 }

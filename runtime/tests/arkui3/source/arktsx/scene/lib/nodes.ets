@@ -333,6 +333,7 @@ export function Node(
     ApplyNodeTransform(graph, node, position, rotation, scale)
     if (parent !== undefined) {
         memoize((): void => {
+            // @SuppressWarnings("redundant-non-null-assertion")
             graph.setNodeParent(node, parent!)
         })
     }
@@ -375,6 +376,7 @@ export function ModelNode(
     ApplyNodeTransform(graph, node, position, rotation, scale)
     if (parent !== undefined) {
         memoize((): void => {
+            // @SuppressWarnings("redundant-non-null-assertion")
             graph.setNodeParent(node, parent!)
         })
     }
@@ -427,6 +429,7 @@ export function LightNode(
     })
     if (parent !== undefined) {
         memoize((): void => {
+            // @SuppressWarnings("redundant-non-null-assertion")
             graph.setNodeParent(node, parent!)
         })
     }

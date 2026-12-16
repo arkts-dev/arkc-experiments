@@ -32,16 +32,22 @@ import { SizePolicy } from '../layout/policy'
  */
 export interface ProgressBarStyle extends Style {
     /** Color of the track background. */
+    // @SuppressWarnings("optional-interface-property")
     trackColor?: Color
     /** Color of the progress fill. */
+    // @SuppressWarnings("optional-interface-property")
     progressColor?: Color
     /** Height of the progress bar in dp. Default 4. */
+    // @SuppressWarnings("optional-interface-property")
     height?: number
     /** Rounded corners for the track. Defaults to fully rounded (height/2). */
+    // @SuppressWarnings("optional-interface-property")
     corners?: RoundedCorners
     /** If true, shows an animated indeterminate (marching stripe) progress bar. */
+    // @SuppressWarnings("optional-interface-property")
     indeterminate?: boolean
     /** Duration of the value change animation in milliseconds. Default 200. */
+    // @SuppressWarnings("optional-interface-property")
     animationDuration?: int
 }
 
@@ -50,14 +56,19 @@ export interface ProgressBarStyle extends Style {
  */
 export interface CircularProgressStyle extends Style {
     /** Width of the stroke in dp. Default 4. */
+    // @SuppressWarnings("optional-interface-property")
     strokeWidth?: number
     /** Color of the track circle. */
+    // @SuppressWarnings("optional-interface-property")
     trackColor?: Color
     /** Color of the progress arc. */
+    // @SuppressWarnings("optional-interface-property")
     progressColor?: Color
     /** Size (width and height) of the circular indicator in dp. Default 32. */
+    // @SuppressWarnings("optional-interface-property")
     indicatorSize?: number
     /** Duration of the value change animation in milliseconds. Default 200. */
+    // @SuppressWarnings("optional-interface-property")
     animationDuration?: int
 }
 
@@ -99,10 +110,12 @@ export function ProgressBar(value: number, style?: ProgressBarStyle): void {
             drawIndeterminateStripe(canvas, rect, progressColor, animState.value)
         }) {
             UseComponentInfo({ name: "ProgressBar" })
+            // @SuppressWarnings("implicit-truthiness")
             if (style) UseStyle(style)
         }
     } else {
         const animation = animDuration > 0 ? rememberNumberTransition(value > 0, animDuration) : undefined
+        // @SuppressWarnings("implicit-truthiness")
         const displayRatio = () => animation ? animation.value * clamp(value / 100.0, 0.0, 1.0) : clamp(value / 100.0, 0.0, 1.0)
 
         CanvasCore({
@@ -117,6 +130,7 @@ export function ProgressBar(value: number, style?: ProgressBarStyle): void {
             }
         }) {
             UseComponentInfo({ name: "ProgressBar" })
+            // @SuppressWarnings("implicit-truthiness")
             if (style) UseStyle(style)
         }
     }
@@ -139,8 +153,9 @@ export function CircularProgress(value: number | undefined, style?: CircularProg
     const trackColor = style?.trackColor ?? Color.rgb(230, 230, 234)
     const progressColor = style?.progressColor ?? Color.rgb(10, 132, 255)
     const animDuration = style?.animationDuration ?? DEFAULT_ANIMATION_DURATION
+    const v = value
 
-    if (value === undefined) {
+    if (v === undefined) {
         const animState = rememberAnimatedState<number>(() =>
             periodicAnimation<number>(16, (count: long): number => count.toFloat())
         , true)
@@ -156,8 +171,8 @@ export function CircularProgress(value: number | undefined, style?: CircularProg
         // Deliberately no UseStyle here: the theme's CircularProgress style adds
         // a stroke border that renders as an unwanted box around the spinner.
     } else {
-        const v = value as number
         const animation = animDuration > 0 ? rememberNumberTransition(v > 0, animDuration) : undefined
+        // @SuppressWarnings("implicit-truthiness")
         const displayRatio = () => animation ? animation.value * clamp(v / 100.0, 0.0, 1.0) : clamp(v / 100.0, 0.0, 1.0)
 
         CanvasCore({
@@ -172,6 +187,7 @@ export function CircularProgress(value: number | undefined, style?: CircularProg
             }
         }) {
             UseComponentInfo({ name: "CircularProgress" })
+            // @SuppressWarnings("implicit-truthiness")
             if (style) UseStyle(style)
         }
     }

@@ -26,7 +26,9 @@ export interface AvatarPart {
     readonly sdfCode: string
     /** SKSL for mix()/glow compositing lines */
     readonly compositingCode: string
+    // @SuppressWarnings("optional-interface-property")
     readonly requiredUniforms?: ShaderUniformDecl[]
+    // @SuppressWarnings("optional-interface-property")
     readonly usesState?: boolean
 }
 

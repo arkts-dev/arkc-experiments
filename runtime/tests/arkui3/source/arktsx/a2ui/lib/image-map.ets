@@ -220,6 +220,7 @@ function computeAreaBoxes(areas: ClickableArea[], imgWidth: number, imgHeight: n
 export function ImageMap(options: ImageMapOptions): void {
     const resolver = currentDynamicValueResolver()
     const surfaceState = currentSurfaceState()
+    // @SuppressWarnings("implicit-truthiness")
     const url: string = resolver ? resolver.resolveDynamicString(options.url) ?? "" : (options.url as string)
 
     UseComponentInfo({name: "A2UIImageMap", hint: url, properties: a2uiIdProps(options.id)})

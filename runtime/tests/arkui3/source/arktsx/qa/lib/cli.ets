@@ -73,7 +73,7 @@ export function qaCliMain(): boolean {
         reportDir: reportDir.length > 0 ? reportDir : DEFAULT_REPORT_DIR,
     }
 
-    const spec: QaSpec = parsed!
+    const spec: QaSpec = parsed
     const exitCode = runSpecHeadless(spec, runOptions)
     const result = lastSpecResult()
     if (result !== undefined) {

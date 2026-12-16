@@ -63,6 +63,7 @@ function AudioPlayerRender(
                 mgr.activeAudio = undefined
             }
 
+            // @SuppressWarnings("constant-condition")
             if (surfaceState !== undefined) {
                 const context = new Map<string, DynamicValue>()
                 context.set('audioId', componentId)

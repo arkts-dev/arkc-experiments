@@ -147,7 +147,7 @@ function jpegBase64(frame: PixelFrame): string {
     const info = ImageInfoExt.make(frame.width, frame.height, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL)
     const image = Image.makeRaster(info, frame.rgba.asArrayBuffer(), frame.width * 4)
     const data = image.encodeToData(EncodedImageFormat.JPEG, 80)
-    const wrapper = new DirectBuffer(data!.writableData(), data!.size, data!)
+    const wrapper = new DirectBuffer(data!.writableData(), data.size, data)
     const base64 = Base64.encodeBuffer(wrapper)
     wrapper.close()
     return base64
@@ -264,7 +264,7 @@ export function main(): void {
         const judgeConfig = visionJudgeConfigFromEnv()
         const judge = judgeConfig !== undefined ? new VisionJudge(new HttpClient(), judgeConfig) : undefined
         if (scorerLoaded) console.log(`[aesthetics-convergence] L2 local scorer loaded`)
-        if (judge !== undefined) console.log(`[aesthetics-convergence] L3 judge: ${judgeConfig!.model}`)
+        if (judge !== undefined) console.log(`[aesthetics-convergence] L3 judge: ${judgeConfig.model}`)
 
         const layerVectors: CaseLayerVectors[] = []
         const results: CaseResult[] = []
@@ -311,7 +311,7 @@ export function main(): void {
                     meanSaturation = l1.meanSaturation
                     layers.set("l1", "ran")
                 } catch (e) {
-                    layers.set("l1", `failed: ${e instanceof Error ? e.message : "broken frame"}`)
+                    layers.set("l1", `failed: ${e.message}`)
                 }
                 // L2 local neural prior
                 let neuralPrior: double = -1.0
@@ -331,7 +331,7 @@ export function main(): void {
                         l3Axes = verdict.axes
                         layers.set("l3", "ran")
                     } catch (e) {
-                        layers.set("l3", `failed: ${e instanceof Error ? e.message : "judge error"}`)
+                        layers.set("l3", `failed: ${e.message}`)
                     }
                 } else {
                     layers.set("l3", "skipped: no API key")

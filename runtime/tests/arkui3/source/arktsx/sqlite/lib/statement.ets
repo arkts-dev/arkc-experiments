@@ -175,6 +175,7 @@ export class Statement {
   get reader(): boolean { return this.returnsData }
 
   private ensureStmt(): void {
+    // @SuppressWarnings("implicit-truthiness")
     if (!this.stmt_) throw new SqliteError("Statement is finalized", 0)
   }
 
@@ -201,6 +202,7 @@ export class Statement {
 
   // #3: bind as TEXT — SQLite handles type affinity on the SQL side
   private bindValue(index: int, value: String): void {
+    // @SuppressWarnings("constant-condition")
     if (value === null || value === undefined) {
       this.stmt_!.bindNull(index)
       return

@@ -28,6 +28,7 @@ export function main(): void {
             // If the backend supports it, create a generator and an image from it
             try {
                 const generator = ImageGenerator.MakeFromNativeFunction(100, 100, "test")
+                // @SuppressWarnings("implicit-truthiness")
                 if (generator) {
                     const image = Image.makeFromGenerator(generator)
                     Assert.isDefined(image)

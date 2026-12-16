@@ -457,7 +457,9 @@ export class CameraPreviewState {
         // GPU VideoTexture creation (must run on main thread via scheduleCallback)
         if (this.useGpuRendering && gpuContext !== undefined && gpuPeer !== undefined && gpuFrame !== undefined) {
             const ctx = gpuContext
+            // @SuppressWarnings("redundant-non-null-assertion")
             const peer = gpuPeer!
+            // @SuppressWarnings("redundant-non-null-assertion")
             const frame = gpuFrame!
             const texW = this.previewWidth
             const texH = this.previewHeight
@@ -584,6 +586,7 @@ export class CameraPreviewState {
         }
         const vt = this.videoTexture!
         const image = vt.getImage()
+        // @SuppressWarnings("constant-condition")
         if (image !== undefined) {
             const prev = this.lastImage
             this.lastImage = image
@@ -614,6 +617,7 @@ export class CameraPreviewState {
             this.drawScanOverlay(this.frameBufs[idx], frame.width, frame.height)
         }
         const image = SkiaImage.makeRasterData(info, data, frame.width * 4)
+        // @SuppressWarnings("constant-condition")
         if (image !== undefined) {
             const prev = this.lastImage
             this.lastImage = image
@@ -670,10 +674,10 @@ export class CameraPreviewState {
             const timeLimit = new ScanTimeLimit()
             timeLimit.start()
             this.qrScanner.interrupter = timeLimit
-            const t0: number = Date.now()
+            const t0: number = Date.now().toDouble()
             try {
                 const result = this.qrScanner.scanFromRgbaWithHints(scanBuf, width, height, -1, 0, hints)
-                const elapsed: int = (Date.now() - t0).toInt()
+                const elapsed: int = (Date.now().toDouble() - t0).toInt()
                 if (result !== undefined && result.text.length > 0) {
                     console.log("[QR-SCAN] Decoded in " + elapsed.toString() + "ms: " + redactQrForLog(result.text))
                     this.playBeep()
@@ -685,7 +689,7 @@ export class CameraPreviewState {
                     console.error("[QR-SCAN] Attempt " + this.scanAttempts.toString() + " not found in " + elapsed.toString() + "ms")
                 }
             } catch (e) {
-                const elapsed: int = (Date.now() - t0).toInt()
+                const elapsed: int = (Date.now().toDouble() - t0).toInt()
                 console.error("[QR-SCAN] Attempt " + this.scanAttempts.toString() + " error in " + elapsed.toString() + "ms: " + e.message)
             } finally {
                 this.qrScanner.interrupter = undefined

@@ -72,20 +72,20 @@ export async function testFetchUtility(): Promise<void> {
                             break // EOF
                         }
 
-                        console.log(`Read chunk: ${chunk!.length} bytes`)
+                        console.log(`Read chunk: ${chunk.length} bytes`)
 
                         // Convert string to bytes (ASCII/UTF-8, simplified)
-                        const buffer = new ArrayBuffer(chunk!.length)
+                        const buffer = new ArrayBuffer(chunk.length)
                         const view = new Uint8Array(buffer)
-                        for (let i = 0; i < chunk!.length; i++) {
-                            view[i] = chunk!.charCodeAt(i) & 0xFF // ASCII only
+                        for (let i = 0; i < chunk.length; i++) {
+                            view[i] = chunk.charCodeAt(i) & 0xFF // ASCII only
                         }
 
                         // Write chunk to file
-                        const bytesWritten = file.write(buffer, chunk!.length)
-                        Assert.equal(bytesWritten, chunk!.length, `Should write all bytes (${bytesWritten} != ${chunk!.length})`)
+                        const bytesWritten = file.write(buffer, chunk.length)
+                        Assert.equal(bytesWritten, chunk.length, `Should write all bytes (${bytesWritten} != ${chunk.length})`)
 
-                        totalBytes += chunk!.length
+                        totalBytes += chunk.length
                         chunkCount++
                     }
 

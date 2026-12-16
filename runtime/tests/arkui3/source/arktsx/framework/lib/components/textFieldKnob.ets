@@ -258,6 +258,7 @@ export function Knob(knobController: KnobController,
     const bounds: MutableState<Rect> = rememberMutableState<Rect>(Rect.empty())
 
     OnPointerDown((event: PointerEvent) => {
+        // @SuppressWarnings("mixed-numeric-comparison")
         if (!event.consumed && event.x >= bounds.value.left && event.x <= bounds.value.right && event.y >= bounds.value.top && event.y <= bounds.value.bottom) {
             knobController.startDrag(event.x.toFloat(), event.y.toFloat(), bounds.value.left, bounds.value.top)
             menuController.visible = false
@@ -281,7 +282,7 @@ export function Knob(knobController: KnobController,
 
     OnPointerDrag((event: PointerEvent) => {
         if (!event.consumed && knobController.pressed) {
-            knobController.onDrag(event.x, event.y)
+            knobController.onDrag(event.x.toFloat(), event.y.toFloat())
             event.consume()
         }
     })
@@ -307,12 +308,12 @@ export function ComputeMenuPosition(pressPosition: Position, popupSize: Size, wi
     }
 
     let x = Math.max(1, pressPosition.x - popupSize.width / 2).toFloat()
-    let y = Math.max(1, pressPosition.y - MENU_BOTTOM_GAP - popupSize.height).toFloat()
+    let y = Math.max(1, pressPosition.y - MENU_BOTTOM_GAP.toFloat() - popupSize.height).toFloat()
 
     let rightBound = x + popupSize.width + 1
     if (rightBound > windowWidth) {
         let delta = rightBound - windowWidth
-        x -= delta
+        x = (x - delta).toFloat()
     }
 
     return new Position(x, y)

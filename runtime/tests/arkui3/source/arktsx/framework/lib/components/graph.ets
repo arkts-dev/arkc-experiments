@@ -120,12 +120,16 @@ export interface GraphMarker {
     /** Index of the point within that series. */
     pointIndex: int
     /** Pre-formatted label text drawn in the pill (caller formats). */
+    // @SuppressWarnings("optional-interface-property")
     label?: string
     /** Pill/dot color; defaults to the series color. */
+    // @SuppressWarnings("optional-interface-property")
     color?: Color
     /** Draw the colored pill behind the label (default true). */
+    // @SuppressWarnings("optional-interface-property")
     showPill?: boolean
     /** Pill placement: "above" the point (default) or at the "right" edge of the plot. */
+    // @SuppressWarnings("optional-interface-property")
     pillPosition?: GraphMarkerPillPosition
 }
 
@@ -135,58 +139,85 @@ export interface GraphMarker {
  */
 export interface GraphStyle extends Style {
     /** Draw horizontal + vertical grid lines across the plot area. */
+    // @SuppressWarnings("optional-interface-property")
     showGrid?: boolean
     /** Draw a dot at every data point. */
+    // @SuppressWarnings("optional-interface-property")
     showDots?: boolean
     /** Render the legend row (color swatch + series name per series). */
+    // @SuppressWarnings("optional-interface-property")
     showLegend?: boolean
     /** Plot-area insets for compact (sparkline) mode. */
+    // @SuppressWarnings("optional-interface-property")
     compactIndents?: Indents
     /** TODO: implement!! Plot-area insets for full mode; `start` also reserves the Y-label rail width. */
+    // @SuppressWarnings("optional-interface-property")
     viewIndents?: Indents
     /** Stroke width of the series line. */
+    // @SuppressWarnings("optional-interface-property")
     lineStrokeWidth?: float
     /** Alpha (0–255) of the area fill drawn under the line in compact mode. */
+    // @SuppressWarnings("optional-interface-property")
     areaFillAlpha?: int
     /** Color of grid lines and the chart border. */
+    // @SuppressWarnings("optional-interface-property")
     gridColor?: Color
     /** Stroke width of grid lines. */
+    // @SuppressWarnings("optional-interface-property")
     gridStrokeWidth?: float
     /** Component text style for the axis tick labels and titles. */
+    // @SuppressWarnings("optional-interface-property")
     textStyle?: ArkTextStyle
     /** Stroke width of the chart border (left + bottom axis lines). */
+    // @SuppressWarnings("optional-interface-property")
     borderStrokeWidth?: float
     /** Outer radius of data point dots. */
+    // @SuppressWarnings("optional-interface-property")
     dotRadius?: float
     /** Inner (background-colored) radius of data point dots. */
+    // @SuppressWarnings("optional-interface-property")
     dotCenterRadius?: float
     /** When set, render a single compact sparkline for `seriesData[showParticularIdx]`. */
+    // @SuppressWarnings("optional-interface-property")
     showParticularIdx?: int
     /** Show numeric tick labels along both axes. Styled via `textStyle`, defaulting to gray 11px. */
+    // @SuppressWarnings("optional-interface-property")
     showAxisLabels?: boolean
     /** Formatter for X-axis tick values (defaults to a plain number). */
+    // @SuppressWarnings("optional-interface-property")
     xAxisFormatter?: (value: number) => string
     /** Formatter for Y-axis tick values (defaults to a plain number). */
+    // @SuppressWarnings("optional-interface-property")
     yAxisFormatter?: (value: number) => string
     /** Axis title drawn under the X axis. */
+    // @SuppressWarnings("optional-interface-property")
     xAxisLabel?: string
     /** Axis title for the Y axis, drawn horizontally above the chart (rotation deferred). */
+    // @SuppressWarnings("optional-interface-property")
     yAxisLabel?: string
     /** Lower bound of the X range; defaults to the data minimum. */
+    // @SuppressWarnings("optional-interface-property")
     xMin?: number
     /** Upper bound of the X range; defaults to the data maximum. */
+    // @SuppressWarnings("optional-interface-property")
     xMax?: number
     /** Lower bound of the Y range; defaults to the (10%-padded) data minimum. */
+    // @SuppressWarnings("optional-interface-property")
     yMin?: number
     /** Upper bound of the Y range; defaults to the (10%-padded) data maximum. */
+    // @SuppressWarnings("optional-interface-property")
     yMax?: number
     /** Points to emphasize with a bold dot + label pill (see `GraphMarker`). */
+    // @SuppressWarnings("optional-interface-property")
     markers?: GraphMarker[]
     /** Render bars (one category per point index) instead of line/area. */
+    // @SuppressWarnings("optional-interface-property")
     bar?: boolean
     /** Bar mode: draw a value label pill centered above each bar top. */
+    // @SuppressWarnings("optional-interface-property")
     showBarValues?: boolean
     /** Bar mode: formats the per-bar value label (caller formats). */
+    // @SuppressWarnings("optional-interface-property")
     barValueFormatter?: (value: number) => string
 }
 
@@ -335,7 +366,7 @@ export function GraphWidget(
                 heightPolicy: SizePolicy.Stretched,
                 contentGap: 4,
             } as OrientedFlowStyle) {
-                if (style.showLegend) {
+                if (style.showLegend === true) {
                     Row({
                         contentGapStretched: true,
                         color: Color.Transparent
@@ -390,6 +421,7 @@ export function GraphWidget(
                     heightPolicy: SizePolicy.Stretched
                 } as OrientedFlowStyle) {
                     // Y axis title 
+                    // @SuppressWarnings("implicit-truthiness")
                     if (style.yAxisLabel) {
                         Text(style.yAxisLabel!, {
                             color: labelColor,
@@ -442,6 +474,7 @@ export function GraphWidget(
                 }
 
                 // X axis title (centered).
+                // @SuppressWarnings("implicit-truthiness")
                 if (style.xAxisLabel) {
                     Text(style.xAxisLabel!, {
                         color: labelColor,
@@ -527,9 +560,9 @@ function drawSeriesGraph(
     gridPaint.strokeWidth = style.gridStrokeWidth ?? 1
 
     // Grid (H + V), at i/TICKS fractions of the plot area — same fractions as the layout rails.
-    if (style.showGrid) {
+    if (style.showGrid === true) {
         for (let i = 0; i <= TICKS; i++) {
-            const y = (graphRect.top + graphRect.height * i / TICKS).toFloat()
+            const y = (graphRect.top + graphRect.height * i.toFloat() / TICKS.toFloat()).toFloat()
             canvas.drawLine(graphRect.left, y, graphRect.right, y, gridPaint)
         }
         if (xRange > 0) {
@@ -551,7 +584,7 @@ function drawSeriesGraph(
     // Bar mode: one category per point index, grouped bars per series. Branches
     // before the line/area path — bars share the grid, border and axis rails
     // already laid out above, only the series geometry differs.
-    if (style.bar) {
+    if (style.bar === true) {
         canvas.save()
         canvas.clipRect(graphRect.left, graphRect.top, graphRect.right, graphRect.bottom, ClipMode.INTERSECT, true, false)
         drawBars(canvas, graphRect, seriesData, globals)
@@ -587,7 +620,7 @@ function drawSeriesGraph(
 
     // Overlay layer (after `restore()`, canvas is `clippable:false`): dots + markers are NOT clipped
     // to the plot frame and may overflow it. Points outside the visible range are filtered out.
-    if (style.showDots) {
+    if (style.showDots === true) {
         for (const series of seriesData) {
             if (series.yValues.length === 0) continue
             fillPaint.color = series.color.value
@@ -685,9 +718,9 @@ function drawBars(
     const fillPaint = Paint.make()
     fillPaint.mode = PaintMode.FILL
     fillPaint.isAntiAlias = true
-    const groupWidth: float = graphRect.width / pointCount
+    const groupWidth: float = graphRect.width / pointCount.toFloat()
     const innerBand: float = groupWidth * 0.7f
-    const barWidth: float = innerBand / seriesData.length
+    const barWidth: float = innerBand / seriesData.length.toFloat()
     for (let si = 0; si < seriesData.length; si++) {
         const series = seriesData[si]
         fillPaint.color = series.color.value
@@ -720,9 +753,9 @@ function drawBarValues(
     // 13px: the value is the point of a bar chart at slide distance.
     textStyle.setFontSize(13)
     textStyle.setFontFamilies(Platform.defaultFontFamilies)
-    const groupWidth: float = graphRect.width / pointCount
+    const groupWidth: float = graphRect.width / pointCount.toFloat()
     const innerBand: float = groupWidth * 0.7f
-    const barWidth: float = innerBand / seriesData.length
+    const barWidth: float = innerBand / seriesData.length.toFloat()
     for (let si = 0; si < seriesData.length; si++) {
         const series = seriesData[si]
         textStyle.color = Color.White.value

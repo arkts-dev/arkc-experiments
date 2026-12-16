@@ -40,7 +40,7 @@ import { ShaderVideoSource, ShaderUniformEntry, UniformValue } from "./source"
  * ```
  */
 function uniformValueEquals(a: UniformValue, b: UniformValue): boolean {
-    if (typeof a === "number" && typeof b === "number") return a === b
+    if (a instanceof number && b instanceof number) return a === b
     const arrayA = a as number[]
     const arrayB = b as number[]
     if (!Array.isArray(arrayA) || !Array.isArray(arrayB) || arrayA.length !== arrayB.length) return false

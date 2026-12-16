@@ -409,6 +409,7 @@ export class SensorService {
     }
     if (!anyActive) return
     this.drainArmed = true
+    // @SuppressWarnings("unchecked-cast")
     const event = this.peer.waitForSensorEvent() as Promise<undefined>
     event.then(() => {
       this.drainArmed = false

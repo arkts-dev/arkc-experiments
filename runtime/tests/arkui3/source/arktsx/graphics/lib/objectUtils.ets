@@ -123,7 +123,7 @@ export function binarySearch<Element>(
             return toIndex
         return -1
     }
-    const midIndex = Math.floor(fromIndex + (toIndex - fromIndex) / 2).toLong()
+    const midIndex = fromIndex + (toIndex - fromIndex) / 2
     const result = test(elementByIndex(midIndex))
     if (result == 0)
         return midIndex

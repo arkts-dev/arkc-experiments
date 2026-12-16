@@ -106,20 +106,20 @@ export function parseDealCases(json: string): DealCase[] {
     if (array === undefined) {
         throw new ExtensionError("cases", "missing 'cases'")
     }
-    const elements = array!.tryAsArray()
+    const elements = array.tryAsArray()
     if (elements === undefined) {
         throw new ExtensionError("cases", "'cases' is not an array")
     }
     const cases: DealCase[] = []
-    for (let i = 0; i < elements!.length; i++) {
-        const item = elements![i]
+    for (let i = 0; i < elements.length; i++) {
+        const item = elements[i]
         const fn = item.tryGetElement("fn")
         const expected = item.tryGetElement("expect")
         if (fn === undefined || expected === undefined) {
             throw new ExtensionError("cases", `case ${i}: 'fn' and 'expect' are both required`)
         }
-        const name = fn!.tryAsString()
-        const want = expected!.tryAsString()
+        const name = fn.tryAsString()
+        const want = expected.tryAsString()
         if (name === undefined || want === undefined) {
             throw new ExtensionError("cases", `case ${i}: 'fn' and 'expect' must be strings`)
         }
@@ -127,10 +127,10 @@ export function parseDealCases(json: string): DealCase[] {
         // strings are strings, booleans are booleans — the same three shapes a
         // `.deal` function takes.
         const hint = item.tryGetElement("type")
-        const typeName = hint === undefined ? "int" : (hint!.tryAsString() ?? "int")
-        const resultType = dealResultType(typeName!)
+        const typeName = hint === undefined ? "int" : (hint.tryAsString() ?? "int")
+        const resultType = dealResultType(typeName)
         const raw = item.tryGetElement("args")
-        const rawArgs = raw === undefined ? new Array<jsonx.JsonElement>() : (raw!.tryAsArray() ?? new Array<jsonx.JsonElement>())
+        const rawArgs = raw === undefined ? new Array<jsonx.JsonElement>() : (raw.tryAsArray() ?? new Array<jsonx.JsonElement>())
         // A case declares its arguments' types when they differ from the result's —
         // a boolean-returning predicate takes ints, and reading those as booleans
         // would refuse a perfectly good case. Without `argTypes` the result type
@@ -138,12 +138,12 @@ export function parseDealCases(json: string): DealCase[] {
         const declared = item.tryGetElement("argTypes")
         const argTypes: string[] = []
         if (declared !== undefined) {
-            const elements = declared!.tryAsArray()
+            const elements = declared.tryAsArray()
             if (elements === undefined) {
                 throw new ExtensionError("cases", `case ${i}: 'argTypes' is not an array`)
             }
-            for (let t = 0; t < elements!.length; t++) {
-                argTypes.push(elements![t].tryAsString() ?? "int")
+            for (let t = 0; t < elements.length; t++) {
+                argTypes.push(elements[t].tryAsString() ?? "int")
             }
         }
         const args = new FixedArray<Any>(rawArgs.length)
@@ -151,7 +151,7 @@ export function parseDealCases(json: string): DealCase[] {
             const type = a < argTypes.length ? dealResultType(argTypes[a]) : resultType
             args[a] = caseArgument(rawArgs[a], type, i)
         }
-        cases.push(new DealCase(name!, args, want!, resultType))
+        cases.push(new DealCase(name, args, want, resultType))
     }
     return cases
 }
@@ -175,27 +175,27 @@ function caseArgument(element: jsonx.JsonElement, type: ValueType, index: int): 
         if (text === undefined) {
             throw new ExtensionError("cases", `case ${index}: a string argument expected a string`)
         }
-        return text!
+        return text
     }
     if (type === ValueType.BOOL) {
         const flag = element.tryAsBoolean()
         if (flag === undefined) {
             throw new ExtensionError("cases", `case ${index}: a boolean argument expected true or false`)
         }
-        return flag!
+        return flag
     }
     if (type === ValueType.F64) {
         const value = element.tryAsDouble()
         if (value === undefined) {
             throw new ExtensionError("cases", `case ${index}: a number argument expected a number`)
         }
-        return value!
+        return value
     }
     const whole = element.tryAsLong()
     if (whole === undefined) {
         throw new ExtensionError("cases", `case ${index}: an int argument expected a whole number`)
     }
-    return whole!
+    return whole
 }
 
 /** Compile a `.deal` source and hold it to its cases. */

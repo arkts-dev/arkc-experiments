@@ -448,6 +448,7 @@ export function testQrWidgetParses(): void {
     const opts = QrWidgetOptions.fromJSON(json)
     Assert.isDefined(opts)
     Assert.equal(opts!.id, "qr1")
+    // @SuppressWarnings("redundant-non-null-assertion")
     Assert.equal(opts!.width, 128)
     console.log("[TEST] QrWidget parsed (text/width/height)")
 }
@@ -462,6 +463,7 @@ export function testGeometryParses(): void {
     const opts = GeometryOptions.fromJSON(json)
     Assert.isDefined(opts)
     Assert.equal(opts!.id, "g1")
+    // @SuppressWarnings("redundant-non-null-assertion")
     Assert.equal(opts!.caption, "Triangle")
     console.log("[TEST] Geometry parsed (asymptoteCode/svgContent/caption)")
 }

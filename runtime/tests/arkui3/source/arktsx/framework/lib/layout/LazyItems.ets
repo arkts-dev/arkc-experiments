@@ -48,7 +48,8 @@ export function LazyItemsContainer<ItemsData>(
     const group = rememberMutableState<LazyItemsGroup>(new LazyItemsGroup(node))
     DataNode.attach<LazyItemsGroup>(ComponentType.LazyItemsGroupNode, group.value)
 
-    group.value.updateCount(Math.max(0, dataSource.count).toLong())
+    const count = dataSource.count
+    group.value.updateCount(count < 0 ? 0 : count)
 
     // Sync from the persistent node's active range (survives component re-creation).
     // The LazyNode persists via NodeAttach, but rememberMutableState resets when

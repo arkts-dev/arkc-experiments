@@ -180,10 +180,10 @@ export class InspectorChannel {
             names = await this.listDevicesOnServer()
         } catch (e) {
             this.model.connection.value = InspectorConnection.Failed
-            this.model.statusText.value = `device list failed: ${(e as Error).message}`
+            this.model.statusText.value = `device list failed: ${e.message}`
             // Mirrored to stdout: a failed initial connect otherwise leaves no
             // trace outside the window (the h46/h50 "silently offline" cases).
-            console.log(`[QA-INSPECTOR] device list failed: ${(e as Error).message}`)
+            console.log(`[QA-INSPECTOR] device list failed: ${e.message}`)
             return
         }
         this.model.devices.value = names
@@ -201,7 +201,7 @@ export class InspectorChannel {
             await this.requestScreenshot()
             await this.requestPerf()
         } catch (e) {
-            console.log(`[QA-INSPECTOR] startup connect failed: ${(e as Error).message}`)
+            console.log(`[QA-INSPECTOR] startup connect failed: ${e.message}`)
         }
     }
 
@@ -381,10 +381,12 @@ export class InspectorChannel {
             if (payload === undefined) {
                 throw new Error("screenshot reply is not JSON")
             }
+            // @SuppressWarnings("redundant-non-null-assertion")
             const error = readStringField(payload!, "error")
             if (error.length > 0) {
                 throw new Error(`screenshot failed: ${error}`)
             }
+            // @SuppressWarnings("redundant-non-null-assertion")
             const frame = decodeScreenshotFrame(payload!)
             if (frame === undefined) {
                 throw new Error("screenshot reply carries no image")
@@ -435,12 +437,14 @@ export class InspectorChannel {
                 this.model.statusText.value = "assess_aesthetics reply is not JSON"
                 return
             }
+            // @SuppressWarnings("redundant-non-null-assertion")
             const error = readStringField(payload!, "error")
             if (error.length > 0) {
                 this.model.statusText.value = `aesthetics failed: ${error}`
                 this.model.aestheticsSummary.value = `failed: ${error}`
                 return
             }
+            // @SuppressWarnings("redundant-non-null-assertion")
             const state = readStringField(payload!, "state")
             if (state !== "done") {
                 this.model.statusText.value = `aesthetics state: ${state}`
@@ -539,6 +543,7 @@ export class InspectorChannel {
             if (chunk === undefined) {
                 break
             }
+            // @SuppressWarnings("redundant-non-null-assertion")
             text += chunk!
             if (text.length > MAX_DOWNLOAD_CHARS) {
                 throw new Error(`list_devices reply exceeds ${MAX_DOWNLOAD_CHARS} chars`)
@@ -548,6 +553,7 @@ export class InspectorChannel {
         if (parsed === undefined) {
             throw new Error("list_devices returned an unparseable body")
         }
+        // @SuppressWarnings("redundant-non-null-assertion")
         return deviceNamesFromResult(parsed!)
     }
 
@@ -737,6 +743,7 @@ export class InspectorChannel {
                 this.resolvePendingWithText("")
                 return
             }
+            // @SuppressWarnings("redundant-non-null-assertion")
             this.resolvePendingWithText(extractContentText(data!))
             return
         }
@@ -770,6 +777,7 @@ export class InspectorChannel {
         } catch (e) {
             return Promise.resolve(text)
         }
+        // @SuppressWarnings("redundant-non-null-assertion")
         const reference = parsed!
         if (readStringField(reference, "_type") !== "file_reference") {
             return Promise.resolve(text)
@@ -800,6 +808,7 @@ export class InspectorChannel {
                 if (chunk === undefined) {
                     break
                 }
+                // @SuppressWarnings("redundant-non-null-assertion")
                 body += chunk!
                 if (body.length > MAX_DOWNLOAD_CHARS) {
                     throw new Error(`download ${path} exceeds ${MAX_DOWNLOAD_CHARS} chars`)
@@ -874,10 +883,12 @@ function deviceNamesFromResult(reply: jsonx.JsonElement): string[] {
         throw new Error(`list_devices failed: ${error}`)
     }
     const devices = reply.tryGetElement("devices")
+    // @SuppressWarnings("redundant-non-null-assertion")
     if (devices === undefined || devices!.jsonType !== jsonx.JsonType.JsonArray) {
         throw new Error("list_devices payload has no devices array")
     }
     const names: string[] = []
+    // @SuppressWarnings("redundant-non-null-assertion")
     const entries = devices!.asArray()
     for (let i: int = 0; i < entries.length; i++) {
         const name = readStringField(entries[i], "name")
@@ -957,6 +968,7 @@ function parseServerUrl(url: string): ServerUrlParts | undefined {
     if (host.length === 0 || port === undefined) {
         return undefined
     }
+    // @SuppressWarnings("redundant-non-null-assertion")
     const parts: ServerUrlParts = { host: host, port: port!, name: name, authKey: authKey }
     return parts
 }

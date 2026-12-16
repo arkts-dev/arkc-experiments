@@ -67,6 +67,7 @@ export function testTripletTheme(): void {
     // tone (80 in dark), which is not the seed.
     const theme = ThemeMaker.make(parsed)
     const expected = new ThemeTriplet(
+        // @SuppressWarnings("redundant-non-null-assertion")
         Color.parse(seed)!, ThemeBrightness.Dark, PaletteModel.M3Expressive).palette()
     if (!theme.isDark) throw new Error("a dark triplet should build a dark theme")
     if (!theme.colors.base.primary.equals(expected.primary)) {
@@ -85,12 +86,14 @@ export function testTripletTheme(): void {
     if (flat.colorModel !== undefined || flat.brightness !== undefined) {
         throw new Error("a payload without the extension must not gain one")
     }
+    // @SuppressWarnings("redundant-non-null-assertion")
     if (!ThemeMaker.make(flat).colors.base.primary.equals(Color.parse(seed)!)) {
         throw new Error("the flat path should carry the seed through unchanged")
     }
 
     // Half a triplet is not a triplet: a model with no brightness derives nothing.
     const half = ThemeJSONParser.parse('{"primaryColor":"' + seed + '","colorModel":"expressive"}')
+    // @SuppressWarnings("redundant-non-null-assertion")
     if (!ThemeMaker.make(half).colors.base.primary.equals(Color.parse(seed)!)) {
         throw new Error("colorModel without brightness must fall back to the flat path")
     }
@@ -99,6 +102,7 @@ export function testTripletTheme(): void {
     // would not be the primary delivered.
     const grey = ThemeJSONParser.parse(
         '{"primaryColor":"#808080","colorModel":"expressive","brightness":"dark"}')
+    // @SuppressWarnings("redundant-non-null-assertion")
     if (!ThemeMaker.make(grey).colors.base.primary.equals(Color.parse("#808080")!)) {
         throw new Error("an achromatic seed must fall back to the flat path")
     }

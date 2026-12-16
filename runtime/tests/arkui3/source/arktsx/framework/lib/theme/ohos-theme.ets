@@ -652,8 +652,11 @@ export function withOhosTheme(
 
 
 export interface OhosThemeColorOverrides {
+    // @SuppressWarnings("optional-interface-property")
     primary?: Color
+    // @SuppressWarnings("optional-interface-property")
     error?: Color
+    // @SuppressWarnings("optional-interface-property")
     disable?: Color
 }
 
@@ -664,6 +667,7 @@ export function createOhosTheme(
 ): Theme {
     const desc = isDark ? ohosThemeDescriptionDark() : ohosThemeDescriptionLight()
 
+    // @SuppressWarnings("implicit-truthiness")
     if (colorsOverride) {
         const orig = desc.colors
         desc.colors = Colors.fromPalette(

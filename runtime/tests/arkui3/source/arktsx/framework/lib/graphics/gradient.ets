@@ -56,6 +56,7 @@ export abstract class GradientBase implements Gradient {
         this.colors = flattenColors(colors)
         this.positions = makeColorStops(colorStops)
 
+        // @SuppressWarnings("implicit-truthiness")
         if (repeating && this.positions) {
             let size: number = 0
             for (let i = 0; i < this.positions!.length; i++) {

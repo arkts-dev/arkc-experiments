@@ -27,6 +27,7 @@ export class BinaryReader {
     }
 
     async close(): Promise<void> {
+        // @SuppressWarnings("implicit-truthiness")
         if (this.stream) {
             this.stream.close()
         }

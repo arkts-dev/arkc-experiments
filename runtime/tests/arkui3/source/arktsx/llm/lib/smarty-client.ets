@@ -31,6 +31,7 @@ interface SmartySessionInfo {
  */
 interface LLMParameters {
     temperature: number
+    // @SuppressWarnings("optional-interface-property")
     max_tokens?: int
 }
 
@@ -38,17 +39,20 @@ interface LLMConfig {
     endpoint: string
     key: string
     model: string      // fast model for routine tasks
+    // @SuppressWarnings("optional-interface-property")
     smartModel?: string // smart model for complex tasks
     parameters: LLMParameters
 }
 
 interface SmartyUser {
     query: string
+    // @SuppressWarnings("optional-interface-property")
     context?: string
 }
 
 interface SmartyRequestOptions {
     stream: boolean
+    // @SuppressWarnings("optional-interface-property")
     respond?: string
 }
 
@@ -56,6 +60,7 @@ interface SmartyRequest {
     llm: LLMConfig
     user: SmartyUser
     options: SmartyRequestOptions
+    // @SuppressWarnings("optional-interface-property")
     sessionId?: string  // Optional: reuse existing session
 }
 
@@ -96,7 +101,9 @@ export class SmartyClient extends ChatGPTCompatibleClient {
         this.smartyEndpoint = options.smartyEndpoint.endsWith('/') ?
             options.smartyEndpoint.substring(0, options.smartyEndpoint.length - 1) :
             options.smartyEndpoint
-        this.respondMode = options.respondMode || "text"
+        const respondMode = options.respondMode
+        this.respondMode = respondMode.length != 0 ? respondMode : "text"
+        // @SuppressWarnings("implicit-truthiness")
         this.deixisContextProvider = options.deixisContextProvider || (() => "")
         console.error(`[SMARTY] Client created for proxy endpoint: ${this.smartyEndpoint}`)
     }
@@ -110,7 +117,9 @@ export class SmartyClient extends ChatGPTCompatibleClient {
         this.smartyEndpoint = options.smartyEndpoint.endsWith('/') ?
             options.smartyEndpoint.substring(0, options.smartyEndpoint.length - 1) :
             options.smartyEndpoint
-        this.respondMode = options.respondMode || "text"
+        const respondMode = options.respondMode
+        this.respondMode = respondMode.length != 0 ? respondMode : "text"
+        // @SuppressWarnings("implicit-truthiness")
         this.deixisContextProvider = options.deixisContextProvider || (() => "")
     }
 
@@ -120,7 +129,8 @@ export class SmartyClient extends ChatGPTCompatibleClient {
      * but sendChatRequest will override sending to use SMARTY proxy.
      */
     protected createChatRequest(message: string, stream: boolean): ChatRequest {
-        const provider = this.options.provider || "deepseek"
+        const configuredProvider = this.options.provider
+        const provider = configuredProvider.length != 0 ? configuredProvider : "deepseek"
         const model = getLlmModelForProvider(provider, this.options.model)
 
         const request = new ChatRequest()
@@ -166,7 +176,8 @@ export class SmartyClient extends ChatGPTCompatibleClient {
      * Convert ChatRequest to SMARTY proxy request
      */
     private createSmartyRequest(chatRequest: ChatRequest): SmartyRequest {
-        const provider = this.options.provider || "deepseek"
+        const configuredProvider = this.options.provider
+        const provider = configuredProvider.length != 0 ? configuredProvider : "deepseek"
         const model = getLlmModelForProvider(provider, this.options.model)
         // Set default endpoint based on provider (only used if apiUrl not set)
         const defaultEndpoint = getLlmEndpointForProvider(provider)
@@ -179,9 +190,10 @@ export class SmartyClient extends ChatGPTCompatibleClient {
             parameters.max_tokens = chatRequest.max_tokens
         }
         const smartyOpts = this.options as SmartyOptions
+        const apiUrl = this.options.apiUrl
         const llmConfig: LLMConfig = {
-            endpoint: this.options.apiUrl || defaultEndpoint,
-            key: this.options.apiKey || "",
+            endpoint: apiUrl.length > 0 ? apiUrl : defaultEndpoint,
+            key: this.options.apiKey,
             model: model,
             parameters: parameters
         }
@@ -190,7 +202,7 @@ export class SmartyClient extends ChatGPTCompatibleClient {
         }
 
         // Build request according to SmartProxyRequest interface
-        const query = chatRequest.messages[0]?.content || ""
+        const query = chatRequest.messages[0].content
         const user: SmartyUser = { query: query }
         const deixisCtx = this.deixisContextProvider()
         if (deixisCtx.length > 0) {

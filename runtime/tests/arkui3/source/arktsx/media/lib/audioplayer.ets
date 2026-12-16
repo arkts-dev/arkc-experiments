@@ -45,13 +45,20 @@ import {
 } from "./mascot"
 
 export interface PlayerStyle {
+    // @SuppressWarnings("optional-interface-property")
     autoPlay?: boolean
+    // @SuppressWarnings("optional-interface-property")
     avatar?: boolean
     // TODO: add style for avatar instead of just size
+    // @SuppressWarnings("optional-interface-property")
     avatarSize?: number
+    // @SuppressWarnings("optional-interface-property")
     onPlayTriggered?: () => void
+    // @SuppressWarnings("optional-interface-property")
     onPlay?: () => void
+    // @SuppressWarnings("optional-interface-property")
     onCompletion?: () => void
+    // @SuppressWarnings("optional-interface-property")
     onError?: () => void
     /**
      * Called by framework when playback starts; provides a function to stop current playback.
@@ -60,6 +67,7 @@ export interface PlayerStyle {
      * and the caller (e.g. a2ui SurfaceManager) that needs to coordinate exclusive audio
      * across multiple players — without breaking encapsulation.
      */
+    // @SuppressWarnings("optional-interface-property")
     onPlaybackStarted?: (stopFn: () => void) => void
 }
 export interface AudioPlayerStyle extends Style, PlayerStyle { }
@@ -75,7 +83,7 @@ export function ArkAudioPlayer(
     const httpClient = AmbientContext().getHttpClient()
 
     // AutoPlay on first render
-    if (style?.autoPlay && filePath.length > 0 && clientState.value === undefined) {
+    if (style?.autoPlay === true && filePath.length > 0 && clientState.value === undefined) {
         scheduleCallback(() => {
             style?.onPlayTriggered?.()
             playFile(filePath, audioState, clientState, httpClient, style, hasError)
@@ -111,7 +119,7 @@ export function ArkAudioPlayer(
 
     // TODO: add dependency of style to update AudioAvatar in runtime
     const avatarSize: number = style?.avatarSize ?? 180.0
-    if (style?.avatar) {
+    if (style?.avatar === true) {
         MascotAvatar(
             audioState.value === AudioState.PLAYING,
             handleClick,
@@ -181,6 +189,7 @@ function playFile(
     // Stop any previous playback from THIS player
     const prevClient = clientState.value
     if (prevClient !== undefined) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         try { prevClient!.stop() } catch (_e) { /* already stopped */ }
     }
 

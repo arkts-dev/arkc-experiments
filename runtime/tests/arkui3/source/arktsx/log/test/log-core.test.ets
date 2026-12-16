@@ -97,8 +97,8 @@ export function testLog(): void {
       sink.emit(new LogEvent(LogLevel.INFO, "T", "m4", "f", 4, 4000, 0))
       let events = sink.getEvents()
       Assert.isTrue(events.length == 3, "should keep 3 events")
-      Assert.equal(events[0]!.message, "m2")
-      Assert.equal(events[2]!.message, "m4")
+      Assert.equal(events[0].message, "m2")
+      Assert.equal(events[2].message, "m4")
     }
 
     test("clear") {

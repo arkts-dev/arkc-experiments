@@ -56,7 +56,7 @@ function jpegBase64(frame: PixelFrame): string {
     const info = ImageInfoExt.make(frame.width, frame.height, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL)
     const image = Image.makeRaster(info, frame.rgba.asArrayBuffer(), frame.width * 4)
     const data = image.encodeToData(EncodedImageFormat.JPEG, 80)
-    const wrapper = new DirectBuffer(data!.writableData(), data!.size, data!)
+    const wrapper = new DirectBuffer(data!.writableData(), data.size, data)
     const base64 = Base64.encodeBuffer(wrapper)
     wrapper.close()
     return base64

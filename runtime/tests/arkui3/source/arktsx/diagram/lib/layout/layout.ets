@@ -40,19 +40,27 @@ export interface PositionedNode {
     strokeWidth: float
     dashed: boolean
     /** Id of the Mermaid `subgraph` this node belongs to, when it is in one. */
+    // @SuppressWarnings("optional-interface-property")
     subgraph?: string
     // Pie: the wedge's start/sweep angle in degrees (0° = 3-o'clock, clockwise).
+    // @SuppressWarnings("optional-interface-property")
     startAngle?: float
+    // @SuppressWarnings("optional-interface-property")
     sweepAngle?: float
     // ClassBox: the member/method block drawn in the body under the title bar,
     // and the title band height (the body starts at top + titleHeight).
+    // @SuppressWarnings("optional-interface-property")
     bodyText?: string
+    // @SuppressWarnings("optional-interface-property")
     titleHeight?: float
     // Optional SVG icon drawn inside the box (left of the label / title band);
     // `iconSize` is the square edge the renderer draws it at, `iconColor` an
     // optional ARGB override of the theme's icon color.
+    // @SuppressWarnings("optional-interface-property")
     icon?: string
+    // @SuppressWarnings("optional-interface-property")
     iconSize?: float
+    // @SuppressWarnings("optional-interface-property")
     iconColor?: int
 }
 
@@ -65,10 +73,14 @@ export interface PositionedEdge {
     labelX: float
     labelY: float
     // Relationship endpoint decorations (ER crow's foot / class markers).
+    // @SuppressWarnings("optional-interface-property")
     startMark?: EndMarker
+    // @SuppressWarnings("optional-interface-property")
     endMark?: EndMarker
     // Cardinality text drawn beside each endpoint (ER only).
+    // @SuppressWarnings("optional-interface-property")
     startLabel?: string
+    // @SuppressWarnings("optional-interface-property")
     endLabel?: string
 }
 
@@ -86,6 +98,7 @@ export interface PositionedDiagram {
     height: float
     nodes: PositionedNode[]
     edges: PositionedEdge[]
+    // @SuppressWarnings("optional-interface-property")
     frames?: PositionedFrame[]
 }
 
@@ -104,6 +117,7 @@ export interface LayoutOptions {
      * eight-node pipeline wraps to two rows instead of one unreadable strip.
      * Horizontal chains of five ranks or more wrap; others lay out unchanged.
      */
+    // @SuppressWarnings("optional-interface-property")
     targetAspect?: float
 }
 
@@ -130,7 +144,7 @@ export function defaultLayoutOptions(): LayoutOptions {
 }
 
 export function layoutDiagram(diagram: DiagramModel, measurer: TextMeasurer, options?: LayoutOptions): PositionedDiagram {
-    const resolved = options !== undefined ? options! : defaultLayoutOptions()
+    const resolved = options !== undefined ? options : defaultLayoutOptions()
     if (diagram.kind === DiagramKind.Sequence) {
         return layoutSequence(diagram, measurer, resolved)
     }

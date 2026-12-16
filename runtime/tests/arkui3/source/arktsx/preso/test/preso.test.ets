@@ -114,14 +114,14 @@ export function main(): void {
             Assert.equal(manifest.tryGetString("title", ""), "synthetic")
             Assert.equal(manifest.tryGetString("entryMethod", ""), PRESO_ENTRY_METHOD)
             Assert.equal(manifest.tryGetInteger("contract", 0), PRESO_CONTRACT_VERSION)
-            manifestBuffer!.close()
+            manifestBuffer.close()
 
             // Stored asset bytes must survive the write — this guards the
             // buffer-lifetime contract of addStored (deferred copy at finish()).
             const assetBuffer = reader.extractByName("fonts/noto.ttf")
             Assert.isTrue(assetBuffer !== undefined, "fonts/noto.ttf entry missing")
             Assert.equal(decodeUtf8(assetBuffer!), "font-bytes")
-            assetBuffer!.close()
+            assetBuffer.close()
             zipBuffer.close()
         })
 

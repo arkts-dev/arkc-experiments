@@ -71,6 +71,7 @@ function UseLazyGridItemsLayout(style: LazyGridStyle): void {
         heightPolicy: orientation == Orientation.Vertical ? SizePolicy.Wrapped : SizePolicy.Stretched,
     } as Style)
     const node = contextNode<LazyNode>(ComponentType.LazyNode)
+    // @SuppressWarnings("implicit-truthiness")
     if (style.lazy) {
         node.useOptions(style.lazy)
     }
@@ -91,13 +92,16 @@ function getRowLengthsForStyle(style: LazyGridStyle): Lengths {
 }
 
 function parseLengths(template?: string, count?: number, gap?: number): Lengths {
-    if (template) {
+    if (template !== undefined && template.length > 0) {
         const lengths = Lengths.parse(template)
+        // @SuppressWarnings("implicit-truthiness")
         if (gap) lengths.gap = new Length(LengthType.Pixels, gap)
         return lengths
     }
+    // @SuppressWarnings("implicit-truthiness")
     if (count) {
         const lengths = Lengths.createEqual(count)
+        // @SuppressWarnings("implicit-truthiness")
         if (gap) lengths.gap = new Length(LengthType.Pixels, gap)
         return lengths
     }

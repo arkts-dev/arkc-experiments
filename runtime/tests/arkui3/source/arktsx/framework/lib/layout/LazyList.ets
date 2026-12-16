@@ -90,6 +90,7 @@ function LazyList(
 function UseLazyListItemsLayout(style: LazyFlowListStyle): void {
     UseLayout(LazyListItemsLayout(style.orientation, undefined, style.contentGap))
     UseLazyListStyle(style)
+    // @SuppressWarnings("redundant-non-null-assertion")
     UseLazyScrollState(style.lazy!.adapter!, style.orientation ?? Orientation.Vertical)
 }
 
@@ -115,6 +116,7 @@ export function UseLazyListStyle(style: LazyFlowListStyle): void {
     } as Style)
 
     const node = contextNode<LazyNode>(ComponentType.LazyNode)
+    // @SuppressWarnings("redundant-non-null-assertion")
     node.useOptions(style.lazy!)
 }
 
@@ -134,6 +136,7 @@ export class LazyListNode extends LazyNode {
 
     @memo()
     useListOptions(style: LazyFlowListStyle): void {
+        // @SuppressWarnings("redundant-non-null-assertion")
         super.useOptions(style.lazy!)
 
         if (style.contentGap !== undefined) {

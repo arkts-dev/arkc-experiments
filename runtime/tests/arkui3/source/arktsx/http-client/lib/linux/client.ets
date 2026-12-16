@@ -238,8 +238,11 @@ interface ReadResolution {
 
 interface ConsumeResult {
     bytesConsumed: int
+    // @SuppressWarnings("optional-interface-property")
     readResolution?: ReadResolution
+    // @SuppressWarnings("optional-interface-property")
     resolutionValue?: int
+    // @SuppressWarnings("optional-interface-property")
     resolutionError?: Error
 }
 
@@ -306,7 +309,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
         const maxCopy = U.min(maxBytes, bufferAvailable)
 
         let totalCopied = 0
-        while (this.pendingChunksHead && totalCopied < maxCopy) {
+        while (this.pendingChunksHead !== undefined && totalCopied < maxCopy) {
             const chunk = this.pendingChunksHead!
             const bytesLeft = maxCopy - totalCopied
             // Calculate effective offset for this chunk
@@ -431,17 +434,17 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
 
         // Handle request body (string or UploadSource)
         if (body !== undefined) {
-            if (typeof body === 'string') {
+            if (body instanceof string) {
                 // String body: set as POSTFIELDS for POST, or use read callback for other methods
                 if (this.method === "POST") {
-                    this.curl.setopt_string(CurlOption.POSTFIELDS, body as string)
+                    this.curl.setopt_string(CurlOption.POSTFIELDS, body)
                 } else {
                     // For non-POST methods with string body, create UploadSource wrapper
-                    this.uploadSource = new StringUploadSource(body as string)
+                    this.uploadSource = new StringUploadSource(body)
                 }
             } else {
                 // UploadSource
-                this.uploadSource = body as UploadSource
+                this.uploadSource = body
                 // Set up read callback after progress callback setup
             }
         }
@@ -607,12 +610,14 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
         }
 
         // Set up read callback if upload source provided
+        // @SuppressWarnings("implicit-truthiness")
         if (this.uploadSource) {
             this.setupReadCallback()
         }
     }
 
     private setupReadCallback(): void {
+        // @SuppressWarnings("implicit-truthiness")
         if (!this.uploadSource) {
             return
         }
@@ -685,6 +690,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
             this.headerCallbackId = -1
         }
         this.client.removeStream(oldPtr)
+        // @SuppressWarnings("implicit-truthiness")
         if (this.uploadSource) {
             try { this.uploadSource!.close() } catch (e) { if (HttpClient.debug) console.error(`Error closing upload source: ${e}`) }
             this.uploadSource = undefined
@@ -749,6 +755,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
             return 0
         } finally {
             this.mutex.unlock()
+            // @SuppressWarnings("implicit-truthiness")
             if (readResolution) {
                 if (resolutionError !== undefined) {
                     readResolution.reject?.(resolutionError)
@@ -822,6 +829,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
                 headerCallbackId = this.headerCallbackId
                 this.headerCallbackId = -1
             }
+            // @SuppressWarnings("implicit-truthiness")
             if (this.uploadSource) {
                 uploadSource = this.uploadSource
                 this.uploadSource = undefined
@@ -936,6 +944,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
         }
 
         // Close upload source
+        // @SuppressWarnings("implicit-truthiness")
         if (uploadSource) {
             try {
                 uploadSource.close()
@@ -1030,6 +1039,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
             })
         } finally {
             this.mutex.unlock()
+            // @SuppressWarnings("implicit-truthiness")
             if (readResolution) {
                 if (resolutionError !== undefined) {
                     readResolution!.reject?.(resolutionError!)
@@ -1081,6 +1091,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
             // If no pending read, nothing to do
         } finally {
             this.mutex.unlock()
+            // @SuppressWarnings("implicit-truthiness")
             if (readResolution) {
                 if (resolutionError !== undefined) {
                     readResolution.reject?.(resolutionError)
@@ -1734,6 +1745,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
 
     async Post(url: string, body: string | UploadSource, options?: RequestOptions): Promise<HttpResponse> {
         const mergedOptions: RequestOptions = {}
+        // @SuppressWarnings("implicit-truthiness")
         if (options) {
             if (options.headers !== undefined) mergedOptions.headers = options.headers
             if (options.timeout !== undefined) mergedOptions.timeout = options.timeout
@@ -1776,6 +1788,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
 
     async PostBinary(url: string, body: string | UploadSource, options?: RequestOptions): Promise<BinaryHttpResponse> {
         const mergedOptions: RequestOptions = {}
+        // @SuppressWarnings("implicit-truthiness")
         if (options) {
             if (options.headers !== undefined) mergedOptions.headers = options.headers
             if (options.timeout !== undefined) mergedOptions.timeout = options.timeout
@@ -1790,6 +1803,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
 
     async Put(url: string, body?: string | UploadSource, options?: RequestOptions): Promise<HttpResponse> {
         const mergedOptions: RequestOptions = {}
+        // @SuppressWarnings("implicit-truthiness")
         if (options) {
             if (options.headers !== undefined) mergedOptions.headers = options.headers
             if (options.timeout !== undefined) mergedOptions.timeout = options.timeout
@@ -1805,6 +1819,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
 
     async PutBinary(url: string, body?: string | UploadSource, options?: RequestOptions): Promise<BinaryHttpResponse> {
         const mergedOptions: RequestOptions = {}
+        // @SuppressWarnings("implicit-truthiness")
         if (options) {
             if (options.headers !== undefined) mergedOptions.headers = options.headers
             if (options.timeout !== undefined) mergedOptions.timeout = options.timeout
@@ -1819,6 +1834,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
 
     async Patch(url: string, body?: string | UploadSource, options?: RequestOptions): Promise<HttpResponse> {
         const mergedOptions: RequestOptions = {}
+        // @SuppressWarnings("implicit-truthiness")
         if (options) {
             if (options.headers !== undefined) mergedOptions.headers = options.headers
             if (options.timeout !== undefined) mergedOptions.timeout = options.timeout
@@ -1833,6 +1849,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
 
     async PatchBinary(url: string, body?: string | UploadSource, options?: RequestOptions): Promise<BinaryHttpResponse> {
         const mergedOptions: RequestOptions = {}
+        // @SuppressWarnings("implicit-truthiness")
         if (options) {
             if (options.headers !== undefined) mergedOptions.headers = options.headers
             if (options.timeout !== undefined) mergedOptions.timeout = options.timeout
@@ -1847,6 +1864,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
 
     async Delete(url: string, body?: string | UploadSource, options?: RequestOptions): Promise<HttpResponse> {
         const mergedOptions: RequestOptions = {}
+        // @SuppressWarnings("implicit-truthiness")
         if (options) {
             if (options.headers !== undefined) mergedOptions.headers = options.headers
             if (options.timeout !== undefined) mergedOptions.timeout = options.timeout
@@ -1861,6 +1879,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
 
     async DeleteBinary(url: string, body?: string | UploadSource, options?: RequestOptions): Promise<BinaryHttpResponse> {
         const mergedOptions: RequestOptions = {}
+        // @SuppressWarnings("implicit-truthiness")
         if (options) {
             if (options.headers !== undefined) mergedOptions.headers = options.headers
             if (options.timeout !== undefined) mergedOptions.timeout = options.timeout
@@ -1988,7 +2007,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
             if (HttpClient.debug) console.log(`curl.perform failed: ${e.message}`)
             return WaitResult.DONE
         }
-        if (rc != CurlMCode.CURLM_OK) return WaitResult.DONE
+        if (rc !== CurlMCode.CURLM_OK) return WaitResult.DONE
 
         // Process completed transfers from perform
         if (!this.processMessages()) return WaitResult.DONE
@@ -2047,18 +2066,19 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
             extraFdsBuffer?.close()
             return WaitResult.DONE
         }
-        if (rc != CurlMCode.CURLM_OK) {
+        if (rc !== CurlMCode.CURLM_OK) {
             extraFdsBuffer?.close()
             return WaitResult.DONE
         }
 
         // Process raw socket events
-        if (extraFdsBuffer && rawSocketCount > 0) {
+        if (extraFdsBuffer !== undefined && rawSocketCount > 0) {
             const reventsMap = new Map<int, int>()
             let offset = 0
             for (let i = 0; i < rawSocketCount; i++) {
                 const fd = extraFdsBuffer.readInt32(offset)
                 const revents = extraFdsBuffer.readInt16(offset + 6)
+                // @SuppressWarnings("implicit-truthiness")
                 if (revents && HttpClient.debug) console.error(`[HTTP] raw socket event: fd=${fd} revents=${revents}`)
                 reventsMap.set(fd, revents)
                 offset += 8
@@ -2075,12 +2095,12 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
                 this.mutex.unlock()
             }
             for (const tuple of validHandlers) {
-                if (tuple[2] & Constants.POLLIN) {
+                if ((tuple[2] & Constants.POLLIN) != 0) {
                     if (HttpClient.debug) console.error(`[HTTP] calling onSocketReadable fd=${tuple[0]} on worker ${CoroutineExtras.getWorkerId()}`)
                     tuple[1].onSocketReadable()
                 }
-                if (tuple[2] & Constants.POLLOUT) tuple[1].onSocketWritable()
-                if (tuple[2] & (Constants.POLLERR | Constants.POLLHUP)) tuple[1].onSocketError()
+                if ((tuple[2] & Constants.POLLOUT) != 0) tuple[1].onSocketWritable()
+                if ((tuple[2] & (Constants.POLLERR | Constants.POLLHUP)) != 0) tuple[1].onSocketError()
             }
         }
         extraFdsBuffer?.close()
@@ -2119,12 +2139,14 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
                 this.mutex.lock()
                 try {
                     handler = this.completionHandlers.get(easyHandle.ptr)
+                    // @SuppressWarnings("implicit-truthiness")
                     if (handler) {
                         this.completionHandlers.delete(easyHandle.ptr)
                     }
                 } finally {
                     this.mutex.unlock()
                 }
+                // @SuppressWarnings("implicit-truthiness")
                 if (handler) {
                     if (resultCode !== CurlCode.CURLE_OK.valueOf()) {
                         if (HttpClient.debug) console.log(`Request failed with curl error ${resultCode}: ${Curl.strerror(resultCode)}`)

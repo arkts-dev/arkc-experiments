@@ -140,6 +140,7 @@ export class AppWindowStateImpl implements AppWindowState {
     height: MutableState<int> = mutableState<int>(0)
     rotation: MutableState<int> = mutableState<int>(0)
     scale: MutableState<int> = mutableState<int>(0)
+    // @SuppressWarnings("late-initialization")
     private redrawer!: Redrawer
     constructor() {}
     attachRedrawer(redrawer: Redrawer): void {
@@ -199,6 +200,7 @@ export class AppWindowStateImpl implements AppWindowState {
  */
 export function anyWindowState(): AppWindowState|undefined {
    const state = findNamedState<AppImpl>(InternalNamedStates.APPLICATION)
+   // @SuppressWarnings("implicit-truthiness")
    return state ? state.value.firstWindow()?.state as AppWindowState : undefined
 }
 

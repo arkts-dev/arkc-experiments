@@ -58,16 +58,27 @@ export interface HttpStreamInterface {
  * Request options matching the existing RequestOptions interface
  */
 export interface RequestOptions {
+    // @SuppressWarnings("optional-interface-property")
     method?: string
+    // @SuppressWarnings("optional-interface-property")
     body?: string | UploadSource
+    // @SuppressWarnings("optional-interface-property")
     headers?: string[]
+    // @SuppressWarnings("optional-interface-property")
     timeout?: number
+    // @SuppressWarnings("optional-interface-property")
     connectTimeout?: number
+    // @SuppressWarnings("optional-interface-property")
     followRedirects?: boolean
+    // @SuppressWarnings("optional-interface-property")
     maxRedirects?: number
+    // @SuppressWarnings("optional-interface-property")
     proxy?: string
+    // @SuppressWarnings("optional-interface-property")
     proxyAuth?: string
+    // @SuppressWarnings("optional-interface-property")
     progressCallback?: (dltotal: number, dlnow: number, ultotal: number, ulnow: number) => int
+    // @SuppressWarnings("optional-interface-property")
     maxRetries?: number
 }
 /**

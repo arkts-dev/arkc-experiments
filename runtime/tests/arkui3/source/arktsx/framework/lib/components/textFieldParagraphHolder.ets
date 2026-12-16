@@ -79,7 +79,7 @@ export class TextFieldCoreNode extends TextCoreNode {
         this.selection = apply(this.selection, selection, sideEffect)
         this.textOptions.selectionBackground = apply(this.textOptions.selectionBackground, selectionBackground, sideEffect)
         this.selectionForeground = apply(this.selectionForeground, selectionForeground, sideEffect)
-        this.textTransform = apply(this.textTransform, textStyle?.password ? PASSWORD_TRANSFORM : (textStyle?.textTransform ?? NO_TRANSFORM), sideEffect)
+        this.textTransform = apply(this.textTransform, textStyle?.password === true ? PASSWORD_TRANSFORM : (textStyle?.textTransform ?? NO_TRANSFORM), sideEffect)
         this.multiline = apply(this.multiline, textStyle?.multiline ?? false, sideEffect)
         this.onSelectionRectsChanged = apply(this.onSelectionRectsChanged, textStyle?.onSelectionRectsChanged, sideEffect)
         this.onParagraphUpdated = apply(this.onParagraphUpdated, textStyle?.onParagraphUpdated, sideEffect)

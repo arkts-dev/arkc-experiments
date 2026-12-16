@@ -118,8 +118,8 @@ export function main(): void {
             const found = reopened.at(saved.version)
             Assert.isTrue(found !== undefined)
             Assert.equal(found!.source, SCREEN_A)
-            Assert.equal(found!.prompt, "remember me")
-            Assert.equal(found!.status, "ok")
+            Assert.equal(found.prompt, "remember me")
+            Assert.equal(found.status, "ok")
         }
 
         test("a prompt with newlines survives the round trip") {

@@ -36,6 +36,7 @@ import { defaultTheme, DiagramTheme, drawDiagram } from './render/draw'
 
 // scale must be a positive multiplier; anything else falls back to 1 (natural).
 function resolveScale(scale?: float): float {
+    // @SuppressWarnings("redundant-non-null-assertion")
     return scale !== undefined && scale > 0 ? scale! : 1
 }
 
@@ -53,6 +54,7 @@ export function PannableDiagram(source: string, theme?: DiagramTheme, scale?: fl
     const fontCollection = remember(() => makeFontCollection())
     const measurer = remember(() => new ParagraphTextMeasurer(fontCollection))
     const positioned = memoize(() => layoutDiagram(parseMermaid(source), measurer))
+    // @SuppressWarnings("redundant-non-null-assertion")
     const resolvedTheme = theme !== undefined ? theme! : defaultTheme()
     const resolvedScale = resolveScale(scale)
     const adapterX = rememberScrollAdapter()

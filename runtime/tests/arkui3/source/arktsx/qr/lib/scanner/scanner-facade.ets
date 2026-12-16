@@ -2677,7 +2677,7 @@ function scanFromGrayscale(buffer: DirectBuffer, width: int, height: int, thresh
     }
 
     let lastError: Error = new Error("no threshold succeeded")
-    const scanStart: double = Date.now()
+    const scanStart = Date.now()
 
     // Strategy 1: Try each threshold with normal (non-inverted) image.
     let fpFoundButDecodeFailed: boolean = false
@@ -2715,14 +2715,14 @@ function scanFromGrayscale(buffer: DirectBuffer, width: int, height: int, thresh
 
     // Strategy 1b: Hybrid binarization (ZXing-style local block thresholding).
     try {
-        const s1bt: double = Date.now()
+        const s1bt = Date.now()
         const hybridMatrix: BitMatrix = hybridBinarize(buffer, width, height, actualStride)
         const result: QrDecoderResult = tryDecodeWithBitMatrix(hybridMatrix, maxTriples)
         console.error("[QR-PROFILE] S1b hybrid OK in " + (Date.now() - s1bt).toString() + "ms")
         return result
     } catch (e) {
         if (QR_DEBUG) {
-            console.log("[QR-SCAN] hybrid binarize FAILED: " + (e as Error).message)
+            console.log("[QR-SCAN] hybrid binarize FAILED: " + e.message)
         }
         lastError = e
     }
@@ -2739,7 +2739,7 @@ function scanFromGrayscale(buffer: DirectBuffer, width: int, height: int, thresh
     const upscaleFactor: int = effectiveHints.upscaleFactor
 
     if (doUpscale) {
-        const s1t: double = Date.now()
+        const s1t = Date.now()
         if (upscaleFactor >= 4) {
             // 4x upscale: two passes of 2x
             const scaled4xW: int = width * 4
@@ -2847,7 +2847,7 @@ function scanFromGrayscale(buffer: DirectBuffer, width: int, height: int, thresh
                         return result
                     } catch (e) {
                         if (QR_DEBUG) {
-                            console.log("[QR-SCAN] rotation " + rot.toString() + " transformed FPs FAILED: " + (e as Error).message)
+                            console.log("[QR-SCAN] rotation " + rot.toString() + " transformed FPs FAILED: " + e.message)
                         }
                         lastError = e
 
@@ -2872,7 +2872,7 @@ function scanFromGrayscale(buffer: DirectBuffer, width: int, height: int, thresh
                             return hybridResult
                         } catch (e2) {
                             if (QR_DEBUG) {
-                                console.log("[QR-SCAN] rotation " + rot.toString() + " hybrid FPs FAILED: " + (e2 as Error).message)
+                                console.log("[QR-SCAN] rotation " + rot.toString() + " hybrid FPs FAILED: " + e2.message)
                             }
                             lastError = e2
                         }
@@ -2889,7 +2889,7 @@ function scanFromGrayscale(buffer: DirectBuffer, width: int, height: int, thresh
                     return hybridResult
                 } catch (e2) {
                     if (QR_DEBUG) {
-                        console.log("[QR-SCAN] rotation " + rot.toString() + " hybrid detect FAILED: " + (e2 as Error).message)
+                        console.log("[QR-SCAN] rotation " + rot.toString() + " hybrid detect FAILED: " + e2.message)
                     }
                     lastError = e2
                 }
@@ -2903,7 +2903,7 @@ function scanFromGrayscale(buffer: DirectBuffer, width: int, height: int, thresh
                 return result
             } catch (e) {
                 if (QR_DEBUG) {
-                    console.log("[QR-SCAN] rotation " + rot.toString() + " FAILED: " + (e as Error).message)
+                    console.log("[QR-SCAN] rotation " + rot.toString() + " FAILED: " + e.message)
                 }
                 lastError = e
             } finally {

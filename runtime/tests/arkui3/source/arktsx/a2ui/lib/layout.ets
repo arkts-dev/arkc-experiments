@@ -281,7 +281,7 @@ export class WeightedFlowLayout extends BoxLayout {
 
             mainSize += childMainSize
             crossSize = Math.max(crossSize, childCrossSize + (isRow ? padding.amountByY : padding.amountByX))
-            gapOffset += this.gap
+            gapOffset = (gapOffset.toDouble() + this.gap).toInt()
         }
 
         // Compute available size for stretched children (accounting for all gaps)
@@ -423,6 +423,7 @@ export class WeightedFlowLayout extends BoxLayout {
         // Calculate gap for space distribution
         let spaceGap = this.gap
         if (visibleChildren.length > 1) {
+            // @SuppressWarnings("non-exhaustive-switch")
             switch (this.justify) {
                 case A2UIJustify.SpaceBetween:
                     spaceGap += availableSpace / (visibleChildren.length - 1)

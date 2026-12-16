@@ -279,10 +279,6 @@ export class AnimatedImagePlayer {
         try {
             const codec = Codec.makeFromData(data)
             data.close()
-            if (!codec) {
-                this._error = "Failed to create codec from data"
-                return false
-            }
             this.codec = codec
 
             const info = codec.imageInfo
@@ -296,6 +292,7 @@ export class AnimatedImagePlayer {
                 let duration = 100
                 try {
                     const frameInfo = codec.getFrameInfo(i)
+                    // @SuppressWarnings("implicit-truthiness")
                     if (frameInfo) {
                         const ms = frameInfo.duration
                         if (ms > 0) duration = ms

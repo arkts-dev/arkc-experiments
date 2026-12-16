@@ -49,13 +49,13 @@ export class KeyboardEventHandler {
             if (event.consumed) return
         }
         this.handleKeyboardEvent(data.focusedComponent, event)
-        if (event.consumed || (data.focusedComponent && data.focusedComponent!.style.consumeEvents)) {
+        if (event.consumed || data.focusedComponent?.style.consumeEvents === true) {
             return
         }
         const components = data.underFocusedItems
         for (let i = 0; i < components.length; i++) {
             const item = components[i]
-            if (event.consumed || (data.focusedComponent && data.focusedComponent!.style.consumeEvents)) {
+            if (event.consumed || data.focusedComponent?.style.consumeEvents === true) {
                 break
             }
             this.handleKeyboardEvent(item, event)
@@ -65,13 +65,13 @@ export class KeyboardEventHandler {
     onTextInputEvent(event: TextInputEvent): void {
         const data = this.data
         this.handleTextInputEvent(data.focusedComponent, event)
-        if (event.consumed || (data.focusedComponent && data.focusedComponent!.style.consumeEvents)) {
+        if (event.consumed || data.focusedComponent?.style.consumeEvents === true) {
             return
         }
         const components = data.underFocusedItems
         for (let i = 0; i < components.length; i++) {
             const item = components[i]
-            if (event.consumed || (data.focusedComponent && data.focusedComponent!.style.consumeEvents)) {
+            if (event.consumed || data.focusedComponent?.style.consumeEvents === true) {
                 break
             }
             this.handleTextInputEvent(item, event)
@@ -84,20 +84,21 @@ export class KeyboardEventHandler {
     
     private handleKeyboardEvent(node: ComponentNode | undefined, event: KeyboardEvent): void {
         if (node === undefined) return
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (event.type) {
             case KeyboardEventType.Down:
                 node.style.onKeyDown?.(event)
                 if (event.key == Key.Tab) {
                     const curFocused = this.context.getFocusedFocusable()
                     const res = curFocused?.focusNext()
-                    if (res) {
+                    if (res === true) {
                         event.consume()
                     }
                 }
                 if (event.key == Key.Up) {
                     const curFocused = this.context.getFocusedFocusable()
                     const res = curFocused?.focusPrevious()
-                    if (res) {
+                    if (res === true) {
                         event.consume()
                     }
                 }

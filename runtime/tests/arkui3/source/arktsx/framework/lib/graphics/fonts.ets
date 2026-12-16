@@ -168,7 +168,7 @@ export class FontLoader {
 
     static resolve(typeface: Typeface | undefined): string[] {
         let res: string[] = []
-        if (typeface && typeface !== FontLoader.defaultLoader.defTypeface) {
+        if (typeface !== undefined && typeface !== FontLoader.defaultLoader.defTypeface) {
             for (let family of typeface.fontFamilies) {
                 res.push(family)
             }

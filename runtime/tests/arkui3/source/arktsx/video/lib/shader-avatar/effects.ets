@@ -23,7 +23,9 @@ export interface AvatarEffect {
     readonly calcCode: string
     /** SKSL compositing code */
     readonly compositingCode: string
+    // @SuppressWarnings("optional-interface-property")
     readonly requiredUniforms?: ShaderUniformDecl[]
+    // @SuppressWarnings("optional-interface-property")
     readonly usesState?: boolean
 }
 

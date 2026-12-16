@@ -53,8 +53,8 @@ export function main(): void {
 
             const fg = toUnsigned(fgColor)
             const a = toUnsigned(pixels!.getColor(9, 9))
-            const b = toUnsigned(pixels!.getColor(11, 11))
-            const c = toUnsigned(pixels!.getColor(12, 12))
+            const b = toUnsigned(pixels.getColor(11, 11))
+            const c = toUnsigned(pixels.getColor(12, 12))
             const bg = toUnsigned(bgColor)
 
             Assert.isTrue(fg < a && a < b && b < c && c < bg)

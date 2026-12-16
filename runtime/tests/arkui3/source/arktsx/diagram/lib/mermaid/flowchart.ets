@@ -39,9 +39,13 @@ export const MAX_EDGES: int = 10000
 const MAX_EDGE_EXPANSION: int = 1000
 
 interface StyleSpec {
+    // @SuppressWarnings("optional-interface-property")
     fill?: int
+    // @SuppressWarnings("optional-interface-property")
     stroke?: int
+    // @SuppressWarnings("optional-interface-property")
     strokeWidth?: float
+    // @SuppressWarnings("optional-interface-property")
     dashed?: boolean
 }
 
@@ -237,7 +241,7 @@ function parseEdgeLine(line: string, diagram: DiagramModel, nodeIds: Set<string>
                 leftRaw = leftRaw.substring(0, dashPosition)
             }
         }
-        const fromIds: string[] = sources !== undefined ? sources! : resolveEndpoints(leftRaw, diagram, nodeIds, subgraph)
+        const fromIds: string[] = sources !== undefined ? sources : resolveEndpoints(leftRaw, diagram, nodeIds, subgraph)
         const nextArrow = findArrow(rightRaw, 0)
         let toIds: string[]
         let remaining = ""
@@ -350,14 +354,14 @@ function applyStyles(
         if (spec === undefined) continue
         for (let j = 0; j < assignment.nodeIds.length; j++) {
             const node = nodeMap.get(assignment.nodeIds[j])
-            if (node !== undefined) applySpec(node!, spec)
+            if (node !== undefined) applySpec(node, spec)
         }
     }
     for (let i = 0; i < styleAssignments.length; i++) {
         const assignment = styleAssignments[i]
         for (let j = 0; j < assignment.nodeIds.length; j++) {
             const node = nodeMap.get(assignment.nodeIds[j])
-            if (node !== undefined) applySpec(node!, assignment.spec)
+            if (node !== undefined) applySpec(node, assignment.spec)
         }
     }
 }

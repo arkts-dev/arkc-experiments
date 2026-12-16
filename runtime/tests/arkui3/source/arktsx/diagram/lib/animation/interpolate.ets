@@ -49,6 +49,7 @@ export interface RevealTiming {
      * as a change spreading through the graph rather than a diagram assembling
      * node by node.
      */
+    // @SuppressWarnings("optional-interface-property")
     byLevel?: boolean
 }
 
@@ -59,20 +60,28 @@ export interface RevealTiming {
  */
 export interface DiagramAnimationOptions {
     /** Per-element appear duration in milliseconds (default 300). */
+    // @SuppressWarnings("optional-interface-property")
     duration?: int
     /** Delay between consecutive nodes in milliseconds (default 90). */
+    // @SuppressWarnings("optional-interface-property")
     stagger?: int
     /** Delay between consecutive edges in milliseconds (default 60). */
+    // @SuppressWarnings("optional-interface-property")
     edgeStagger?: int
     /** Per-element easing (default `Easing.EaseOut`). */
+    // @SuppressWarnings("optional-interface-property")
     easing?: EasingCurve
     /** Change this value to replay the reveal from the beginning. */
+    // @SuppressWarnings("optional-interface-property")
     replayKey?: string
     /** Start the reveal over once it finishes, so the figure builds itself repeatedly. */
+    // @SuppressWarnings("optional-interface-property")
     loop?: boolean
     /** How long the finished figure is held before a looping reveal starts over (default 1500). */
+    // @SuppressWarnings("optional-interface-property")
     holdMs?: int
     /** Wave by graph level — see [RevealTiming.byLevel]. */
+    // @SuppressWarnings("optional-interface-property")
     byLevel?: boolean
 }
 
@@ -264,24 +273,24 @@ export function interpolateDiagrams(
             continue
         }
         const node = cloneNode(target)
-        node.centerX = lerpF(weight, source!.centerX, target.centerX)
-        node.centerY = lerpF(weight, source!.centerY, target.centerY)
-        node.width = lerpF(weight, source!.width, target.width)
-        node.height = lerpF(weight, source!.height, target.height)
-        if (source!.fill !== 0 && target.fill !== 0) {
-            node.fill = lerpColor(weight, source!.fill, target.fill)
+        node.centerX = lerpF(weight, source.centerX, target.centerX)
+        node.centerY = lerpF(weight, source.centerY, target.centerY)
+        node.width = lerpF(weight, source.width, target.width)
+        node.height = lerpF(weight, source.height, target.height)
+        if (source.fill !== 0 && target.fill !== 0) {
+            node.fill = lerpColor(weight, source.fill, target.fill)
         }
-        if (source!.stroke !== 0 && target.stroke !== 0) {
-            node.stroke = lerpColor(weight, source!.stroke, target.stroke)
+        if (source.stroke !== 0 && target.stroke !== 0) {
+            node.stroke = lerpColor(weight, source.stroke, target.stroke)
         }
-        if (source!.startAngle !== undefined && target.startAngle !== undefined) {
-            node.startAngle = lerpF(weight, source!.startAngle!, target.startAngle!)
+        if (source.startAngle !== undefined && target.startAngle !== undefined) {
+            node.startAngle = lerpF(weight, source.startAngle!, target.startAngle!)
         }
-        if (source!.sweepAngle !== undefined && target.sweepAngle !== undefined) {
-            node.sweepAngle = lerpF(weight, source!.sweepAngle!, target.sweepAngle!)
+        if (source.sweepAngle !== undefined && target.sweepAngle !== undefined) {
+            node.sweepAngle = lerpF(weight, source.sweepAngle!, target.sweepAngle!)
         }
-        if (source!.titleHeight !== undefined && target.titleHeight !== undefined) {
-            node.titleHeight = lerpF(weight, source!.titleHeight!, target.titleHeight!)
+        if (source.titleHeight !== undefined && target.titleHeight !== undefined) {
+            node.titleHeight = lerpF(weight, source.titleHeight!, target.titleHeight!)
         }
         positioned.nodes.push(node)
     }
@@ -312,11 +321,11 @@ export function interpolateDiagrams(
         positioned.edges.push({
             from: target.from,
             to: target.to,
-            points: resampleLerp(source!.points, target.points, weight),
+            points: resampleLerp(source.points, target.points, weight),
             label: target.label,
             kind: target.kind,
-            labelX: lerpF(weight, source!.labelX, target.labelX),
-            labelY: lerpF(weight, source!.labelY, target.labelY),
+            labelX: lerpF(weight, source.labelX, target.labelX),
+            labelY: lerpF(weight, source.labelY, target.labelY),
             startMark: target.startMark,
             endMark: target.endMark,
             startLabel: target.startLabel,
@@ -353,10 +362,10 @@ export function interpolateDiagrams(
                 continue
             }
             frames.push({
-                x: lerpF(weight, source!.x, target.x),
-                y: lerpF(weight, source!.y, target.y),
-                width: lerpF(weight, source!.width, target.width),
-                height: lerpF(weight, source!.height, target.height),
+                x: lerpF(weight, source.x, target.x),
+                y: lerpF(weight, source.y, target.y),
+                width: lerpF(weight, source.width, target.width),
+                height: lerpF(weight, source.height, target.height),
                 label: target.label,
                 kind: target.kind,
             })
@@ -418,7 +427,7 @@ export function revealDiagram(
 /** A node's level, defaulting to the roots' level when the graph does not name it. */
 function levelOf(levels: Map<string, int>, id: string): int {
     const level = levels.get(id)
-    return level === undefined ? 0 : level!
+    return level === undefined ? 0 : level
 }
 
 /**

@@ -90,21 +90,21 @@ const VERSIONED_ID: RegExp = new RegExp("^\\/(\\d+)\\/(.+)$")
 
 function coercePrimitive(raw: DynamicPrimitiveValue, type: DynamicType): DynamicPrimitiveValue | undefined {
     if (type === DynamicType.AnyType) return raw
-    if (typeof raw === "string") {
-        const str: string = raw as string
+    if (raw instanceof string) {
+        const str: string = raw
         if (type === DynamicType.StringType) return str
         const parsed = Number.parseFloat(str)
         if (type === DynamicType.NumberType) return Number.isNaN(parsed) ? undefined : parsed
         return str.toLowerCase() === "true"
     }
-    if (typeof raw === "number") {
-        const num: number = raw as number
+    if (raw instanceof number) {
+        const num: number = raw
         if (type === DynamicType.NumberType) return num
         if (type === DynamicType.StringType) return num.toString()
         return num !== 0
     }
-    if (typeof raw === "boolean") {
-        const bool: boolean = raw as boolean
+    if (raw instanceof boolean) {
+        const bool: boolean = raw
         if (type === DynamicType.BooleanType) return bool
         if (type === DynamicType.StringType) return bool ? "true" : "false"
         return bool ? 1 : 0
@@ -218,12 +218,13 @@ export class SurfaceState implements DynamicValueResolver {
         } else if (DynamicTypeChecker.isDataBinding(value)) {
             let binding = value as DataBinding
             let matches = binding.path.match(TRAILING_INDEX_PATTERN)
+            // @SuppressWarnings("implicit-truthiness")
             if (matches) {
                 let basePath = matches[1]!
                 let index = parseInt(matches[2]!).toInt()
                 let rawListValue = getOrCreateDynamicValue(this.dynamicValues, basePath, undefined)
                 if (rawListValue instanceof Array && index < rawListValue.length) {
-                    return rawListValue[index] as string
+                    return rawListValue[index]
                 } else {
                     return ""
                 }
@@ -296,6 +297,7 @@ export class SurfaceState implements DynamicValueResolver {
     @memo
     resolveDynamicValue(value: DynamicValue): DynamicPrimitiveValue | undefined {
         if (DynamicTypeChecker.isPrimitiveType(value)) {
+            // @SuppressWarnings("unchecked-cast")
             return value as DynamicPrimitiveValue
         } else if (DynamicTypeChecker.isDataBinding(value)) {
             let binding = value as DataBinding
@@ -542,7 +544,7 @@ export class SurfaceState implements DynamicValueResolver {
             }
         }
 
-        if (afterId) {
+        if (afterId !== undefined && afterId.length > 0) {
             // TODO implement me
         } else {
             if (parent.children instanceof ChildrenTemplate) {
@@ -599,9 +601,11 @@ export class SurfaceState implements DynamicValueResolver {
             }
 
             let componentState = this.components.get(currentId)
+            // @SuppressWarnings("implicit-truthiness")
             if (!componentState) {
                 componentState = mapGetStringKey(this.components, currentId)
             }
+            // @SuppressWarnings("implicit-truthiness")
             if (componentState) {
                 componentState.value = newComponent
             }
@@ -622,7 +626,7 @@ export class SurfaceState implements DynamicValueResolver {
         let parent = this.getById(parentId);
         if (!parent) return;
 
-        if (afterId) {
+        if (afterId !== undefined && afterId.length > 0) {
             // TODO implement me
         } else {
             if (parent.children instanceof ChildrenTemplate) {
@@ -664,6 +668,7 @@ export class SurfaceState implements DynamicValueResolver {
             this.dynamicValues.clear()
         } else {
             let state = this.dynamicValues.get(path)
+            // @SuppressWarnings("implicit-truthiness")
             if (state) {
                 state.dispose()
                 this.dynamicValues.delete(path)
@@ -719,15 +724,18 @@ export class SurfaceState implements DynamicValueResolver {
         // without modifying component IDs with version numbers.
         let actualId = id
         const versionMatch = id.match(VERSIONED_ID)
+        // @SuppressWarnings("implicit-truthiness")
         if (versionMatch) {
             actualId = versionMatch[2]!
         }
         const state = this.components.get(actualId)
+        // @SuppressWarnings("implicit-truthiness")
         if (state) {
             return state.value
         }
         // Fallback: char-by-char scan (workaround for Panda runtime string interning bug)
         const fallback = mapGetStringKey(this.components, actualId)
+        // @SuppressWarnings("implicit-truthiness")
         if (fallback) return fallback.value
         // Lazy-attach miss: reading the version subscribes this slot to
         // component creations, so it re-renders once the id appears.
@@ -753,12 +761,13 @@ export class SurfaceState implements DynamicValueResolver {
         this.dynamicValues.forEach((state, path): void => {
             const value = state.value;
             if (value === undefined) return;
-            if (typeof value === "string") {
+            if (value instanceof string) {
                 parts.push(`${path}: "${value}"`);
-            } else if (typeof value === "number") {
+            } else if (value instanceof number) {
                 parts.push(`${path}: ${value}`);
-            } else if (typeof value === "boolean") {
+            } else if (value instanceof boolean) {
                 parts.push(`${path}: ${value}`);
+            // @SuppressWarnings("constant-condition")
             } else if (value instanceof Array) {
                 // The checker labels this instanceof always-false (its model
                 // misses string[] in the union); at runtime it is the array arm.
@@ -835,6 +844,7 @@ export class SurfaceState implements DynamicValueResolver {
 /** Get or create a state entry from the unified dynamicValues map */
 function getOrCreateDynamicValue(states: Map<string, MutableState<DynamicPrimitiveValue | undefined>>, key: string, defaultValue: DynamicPrimitiveValue | undefined): DynamicPrimitiveValue | undefined {
     let mutableState = states.get(key)
+    // @SuppressWarnings("implicit-truthiness")
     if (!mutableState) {
         mutableState = globalMutableState<DynamicPrimitiveValue | undefined>(defaultValue)
         states.set(key, mutableState)
@@ -845,6 +855,7 @@ function getOrCreateDynamicValue(states: Map<string, MutableState<DynamicPrimiti
 /** Set a value in the unified dynamicValues map */
 function setDynamicValue(states: Map<string, MutableState<DynamicPrimitiveValue | undefined>>, key: string, value: DynamicPrimitiveValue): void {
     let state = states.get(key)
+    // @SuppressWarnings("implicit-truthiness")
     if (state) {
         state.value = value
     } else {
@@ -945,6 +956,7 @@ export class AttachComponentCommand implements Command {
     }
 
     toString(): string {
+        // @SuppressWarnings("implicit-truthiness")
         return `AttachComponentCommand(id="${this.id}", parentId="${this.parentId}"${this.afterId ? `, afterId="${this.afterId}"` : ''})`
     }
 

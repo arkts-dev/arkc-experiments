@@ -74,7 +74,7 @@ export class Base64 {
         }
         const tmp = new DirectBuffer(data.length)
         for (let i: int = 0; i < data.length; i++) {
-            tmp.writeInt8(i, data[i]!)
+            tmp.writeInt8(i, data[i])
         }
         const result = Libc.base64Encode(tmp.address(), data.length)
         tmp.close()

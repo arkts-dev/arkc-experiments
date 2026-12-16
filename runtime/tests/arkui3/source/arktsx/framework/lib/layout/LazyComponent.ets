@@ -93,6 +93,7 @@ export function UseLazyScrollState(
 /** @internal */
 export function scheduleCallbackWithTrace(traceMsg?: string, callback?: () => void): void {
     scheduleCallback(() => {
+        // @SuppressWarnings("implicit-truthiness")
         trace(traceMsg ? `scheduled callback: ${traceMsg}` : undefined)
         callback?.()
     })
@@ -157,13 +158,14 @@ export abstract class LazyNode extends ComponentNode {
 
     pendingComputeOffsetAsync: boolean = false
 
+    // @SuppressWarnings("late-initialization")
     adapter!: LazyScrollAdapter
 
     gridSupport: GridLineConverter = IDENTITY_GRID_LINE_CONVERTER
 
     get scrollAdapter(): ScrollAdapter | undefined {
         const parent = this.parent as ComponentNode | undefined
-        if (parent && parent.layout instanceof FlowLayoutImpl) {
+        if (parent !== undefined && parent.layout instanceof FlowLayoutImpl) {
             return (parent.layout as FlowLayoutImpl).adapter
         }
         return undefined
@@ -195,7 +197,7 @@ export abstract class LazyNode extends ComponentNode {
     }
 
     hasTrailingGap(index: long = this.model.activeRange.last): boolean {
-        return !this.model.indexAtBound(index, IntegerRangeBound.Last)
+        return !this.model.indexAtBound(index.toDouble(), IntegerRangeBound.Last)
     }
 
     private loadThresholdToFixedItemCount(): long | undefined {
@@ -366,7 +368,7 @@ export abstract class LazyNode extends ComponentNode {
         else if (this.options.capacityUnits == CapacityUnits.Items) {
             if (this.hasFixedItemSize()) {
                 const itemSize = this.fixedItemMainSize(true)
-                const capacitySize = Math.floor(itemSize * this.options.capacity).toInt()
+                const capacitySize = Math.floor(itemSize * this.options.capacity.toDouble()).toInt()
                 if (capacitySize < pageSize * 2) {
                     const min = Math.ceil(pageSize * 2 / itemSize)
                     warn(`'capacity' is too small, forced to minimum: ${min}`)
@@ -727,6 +729,7 @@ export abstract class LazyNode extends ComponentNode {
             } else if (direction == Direction.Forward) {
                 space = this.model.activeRange.last - this.model.visibleRange.last
             }
+            // @SuppressWarnings("mixed-numeric-comparison")
             return space <= this.options.loadThreshold
         }
         return false

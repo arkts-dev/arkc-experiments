@@ -127,7 +127,8 @@ export class QrCode {
             dataCodewords.push(0);
         for (let i: int = 0; i < bb.length; i++) {
             const b: bit = bb[i];
-            dataCodewords[i >>> 3] |= (b << (7 - (i & 7))).toByte();
+            const index = i >>> 3;
+            dataCodewords[index] = (dataCodewords[index] | (b << (7 - (i & 7))).toByte()).toByte();
         }
 
         // Create the QR Code object
@@ -594,7 +595,7 @@ export class QrCode {
             for (let j = 0; j < result.length; j++) {
                 result[j] = QrCode.reedSolomonMultiply(result[j], root);
                 if (j + 1 < result.length)
-                    result[j] ^= result[j + 1];
+                    result[j] = (result[j] ^ result[j + 1]).toByte();
             }
             root = QrCode.reedSolomonMultiply(root, 0x02);
         }
@@ -610,7 +611,7 @@ export class QrCode {
             result.push(0);
             for (let i: int = 0; i < divisor.length; i++) {
                 const coef: byte = divisor[i];
-                result[i] ^= QrCode.reedSolomonMultiply(coef, factor);
+                result[i] = (result[i] ^ QrCode.reedSolomonMultiply(coef, factor)).toByte();
             }
         }
         return result;

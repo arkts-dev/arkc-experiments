@@ -21,8 +21,7 @@ import { Libc } from "arktsx.libc"
 function hasCredentials(): boolean {
     const envKey = Libc.getenv("ANTHROPIC_AUTH_TOKEN")
     const envUrl = Libc.getenv("ANTHROPIC_BASE_URL")
-    return envKey !== undefined && envKey.length > 0 &&
-           envUrl !== undefined && envUrl.length > 0
+    return envKey.length > 0 && envUrl.length > 0
 }
 
 function resolveProvider(baseUrl: string): string {
@@ -42,8 +41,8 @@ function fixDeepSeekUrl(baseUrl: string): string {
 
 export async function main(): Promise<void> {
     await Async.suite("LocalSmarty", async () => {
-        const envKey = Libc.getenv("ANTHROPIC_AUTH_TOKEN") ?? ""
-        const envUrl = Libc.getenv("ANTHROPIC_BASE_URL") ?? ""
+        const envKey = Libc.getenv("ANTHROPIC_AUTH_TOKEN")
+        const envUrl = Libc.getenv("ANTHROPIC_BASE_URL")
 
         await Async.test.conditional(
             hasCredentials(),

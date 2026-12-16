@@ -94,7 +94,7 @@ export async function testWebSocket(): Promise<void> {
             try {
                     ws = await client.WebSocket(url)
                 } catch (error) {
-                    const errorMsg = error instanceof Error ? error.message : String(error)
+                    const errorMsg = error.message
                     // If no local WebSocket server is running, skip the test
                     console.log(`No local WebSocket server running: ${errorMsg}, test skipped`)
                     return // Skip test
@@ -106,15 +106,17 @@ export async function testWebSocket(): Promise<void> {
                     console.log("Connected to echo server, waiting for welcome message...")
                     const welcome = await receiveString(ws)
                     console.log(`Received welcome: ${welcome}`)
+                    // @SuppressWarnings("constant-condition")
                     Assert.isTrue(typeof welcome === 'string', "Welcome message should be a string")
-                    Assert.isTrue((welcome as string).includes("Request served by"), "Should receive echo server welcome")
+                    Assert.isTrue(welcome.includes("Request served by"), "Should receive echo server welcome")
                 } else {
                     // Local server sends welcome message
                     console.log("Connected, waiting for welcome message...")
                     const welcome = await receiveString(ws)
                     console.log(`Received: ${welcome}`)
+                    // @SuppressWarnings("constant-condition")
                     Assert.isTrue(typeof welcome === 'string', "Welcome message should be a string")
-                    Assert.isTrue((welcome as string).includes("Welcome"), "Should receive welcome message")
+                    Assert.isTrue(welcome.includes("Welcome"), "Should receive welcome message")
                 }
                 // Send a test message
                 const testMessage = "Hello WebSocket"
@@ -123,13 +125,14 @@ export async function testWebSocket(): Promise<void> {
                 // Receive echo
                 const echo = await receiveString(ws)
                 console.log(`Received echo: ${echo}`)
+                // @SuppressWarnings("constant-condition")
                 Assert.isTrue(typeof echo === 'string', "Echo should be a string")
                 if (isEchoServer) {
                     // Echo server returns the same message
-                    Assert.isTrue((echo as string) === testMessage, `Echo should be identical, got: ${echo}`)
+                    Assert.isTrue((echo) === testMessage, `Echo should be identical, got: ${echo}`)
                 } else {
                     // Local server now echoes exact message (no prefix)
-                    Assert.isTrue((echo as string) === testMessage, `Echo should be identical, got: ${echo}`)
+                    Assert.isTrue((echo) === testMessage, `Echo should be identical, got: ${echo}`)
                 }
                 // Close connection
                 await ws.close()
@@ -151,7 +154,7 @@ export async function testWebSocket(): Promise<void> {
                     Assert.isTrue(false, "Should have thrown error")
                 } catch (error) {
                     // Expected to throw error
-                    const errorMsg = error instanceof Error ? error.message : String(error)
+                    const errorMsg = error.message
                     console.log(`✓ WebSocket correctly threw error for invalid URL: ${errorMsg}`)
                     Assert.isTrue(
                         errorMsg.includes("Failed") ||
@@ -181,7 +184,7 @@ export async function testWebSocket(): Promise<void> {
                 try {
                     ws = await client.WebSocket(url)
                 } catch (error) {
-                    const errorMsg = error instanceof Error ? error.message : String(error)
+                    const errorMsg = error.message
                     console.log(`No local WebSocket server running: ${errorMsg}, test skipped`)
                     return // Skip test
                 }
@@ -191,8 +194,9 @@ export async function testWebSocket(): Promise<void> {
                 console.log("Connected, waiting for welcome message...")
                 const welcome = await receiveString(ws)
                 console.log(`Received welcome: ${welcome}`)
+                // @SuppressWarnings("constant-condition")
                 Assert.isTrue(typeof welcome === 'string', "Welcome message should be a string")
-                Assert.isTrue((welcome as string).includes("Welcome"), "Should receive welcome message")
+                Assert.isTrue(welcome.includes("Welcome"), "Should receive welcome message")
 
                 // Generate 50000 bytes text
                 let largeText = ''
@@ -210,6 +214,7 @@ export async function testWebSocket(): Promise<void> {
                     // Use readInChunks for large messages
                     const echo = await readInChunks(ws, largeTextBytes, 4096)
                     console.log(`Iteration ${i + 1}/5: received echo (${echo.length} chars, ${largeTextBytes} bytes)`)
+                    // @SuppressWarnings("constant-condition")
                     Assert.isTrue(typeof echo === 'string', "Echo should be a string")
                     Assert.isTrue(echo === largeText, `Echo should be identical on iteration ${i + 1}`)
                 }
@@ -232,7 +237,7 @@ export async function testWebSocket(): Promise<void> {
                 try {
                     ws = await client.WebSocket(url)
                 } catch (error) {
-                    const errorMsg = error instanceof Error ? error.message : String(error)
+                    const errorMsg = error.message
                     console.log(`No local WebSocket server running: ${errorMsg}, test skipped`)
                     return // Skip test
                 }
@@ -242,8 +247,9 @@ export async function testWebSocket(): Promise<void> {
                 console.log("Connected, waiting for welcome message...")
                 const welcome = await receiveString(ws)
                 console.log(`Received welcome: ${welcome}`)
+                // @SuppressWarnings("constant-condition")
                 Assert.isTrue(typeof welcome === 'string', "Welcome message should be a string")
-                Assert.isTrue((welcome as string).includes("Welcome"), "Should receive welcome message")
+                Assert.isTrue(welcome.includes("Welcome"), "Should receive welcome message")
 
                 // Generate 128KB (131072 bytes) text
                 const targetBytes = 131072
@@ -264,6 +270,7 @@ export async function testWebSocket(): Promise<void> {
                 // Use readInChunks for large messages
                 const echo = await readInChunks(ws, largeTextBytes, 65536) // 64KB chunks
                 console.log(`Received echo (${echo.length} chars, ${largeTextBytes} bytes)`)
+                // @SuppressWarnings("constant-condition")
                 Assert.isTrue(typeof echo === 'string', "Echo should be a string")
                 Assert.isTrue(echo === largeText, `Echo should be identical`)
 
@@ -285,7 +292,7 @@ export async function testWebSocket(): Promise<void> {
                 try {
                     ws = await client.WebSocket(url)
                 } catch (error) {
-                    const errorMsg = error instanceof Error ? error.message : String(error)
+                    const errorMsg = error.message
                     console.log(`No local WebSocket server running: ${errorMsg}, test skipped`)
                     return // Skip test
                 }
@@ -295,8 +302,9 @@ export async function testWebSocket(): Promise<void> {
                 console.log("Connected, waiting for welcome message...")
                 const welcome = await receiveString(ws)
                 console.log(`Received welcome: ${welcome}`)
+                // @SuppressWarnings("constant-condition")
                 Assert.isTrue(typeof welcome === 'string', "Welcome message should be a string")
-                Assert.isTrue((welcome as string).includes("Welcome"), "Should receive welcome message")
+                Assert.isTrue(welcome.includes("Welcome"), "Should receive welcome message")
 
                 // Test string with various Unicode characters
                 const testStrings = [
@@ -322,6 +330,7 @@ export async function testWebSocket(): Promise<void> {
                         echo = await receiveString(ws)
                     }
                     console.log(`Test ${i + 1}: received echo (${echo.length} chars)`)
+                    // @SuppressWarnings("constant-condition")
                     Assert.isTrue(typeof echo === 'string', "Echo should be a string")
                     Assert.isTrue(echo === testStr, `Echo should be identical for test ${i + 1}`)
                 }
@@ -343,7 +352,7 @@ export async function testWebSocket(): Promise<void> {
                 try {
                     ws = await client.WebSocket(url)
                 } catch (error) {
-                    const errorMsg = error instanceof Error ? error.message : String(error)
+                    const errorMsg = error.message
                     // If no local WebSocket server is running, skip the test
                     console.log(`No local WebSocket server running: ${errorMsg}, test skipped`)
                     return undefined // Skip test
@@ -392,7 +401,7 @@ export async function testWebSocket(): Promise<void> {
                 try {
                     ws = await client.WebSocket(url)
                 } catch (error) {
-                    const errorMsg = error instanceof Error ? error.message : String(error)
+                    const errorMsg = error.message
                     console.log(`No local WebSocket server running: ${errorMsg}, test skipped`)
                     return undefined // Skip test
                 }
@@ -442,7 +451,7 @@ export async function testWebSocket(): Promise<void> {
                 try {
                     ws = await client.WebSocket(url)
                 } catch (error) {
-                    const errorMsg = error instanceof Error ? error.message : String(error)
+                    const errorMsg = error.message
                     console.log(`No local WebSocket server running: ${errorMsg}, test skipped`)
                     return undefined // Skip test
                 }

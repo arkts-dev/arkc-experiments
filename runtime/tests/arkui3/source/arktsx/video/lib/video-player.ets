@@ -72,7 +72,6 @@ export function playbackStateToString(state: PlaybackState): string {
         case PlaybackState.FAILED: return "failed"
         case PlaybackState.CLOSED: return "closed"
     }
-    return "unknown"
 }
 
 /**
@@ -588,13 +587,13 @@ export class VideoPlayer {
         if (source instanceof FileVideoSource) {
             // readFileBinarySync maps the file pages — zero copy, and the
             // demuxer keeps only a view, so the mapping must outlive it.
-            return readFileBinarySync((source as FileVideoSource).path)
+            return readFileBinarySync(source.path)
         }
         if (!(source instanceof NetworkVideoSource)) {
             this.fail(VideoError.INVALID_ARGUMENT, "load: unsupported video source")
             return undefined
         }
-        const network = source as NetworkVideoSource
+        const network = source
         // Tracked outside the try so the finally block frees native memory on
         // every exit path — a mid-stream failure must not leak the chunks read so far.
         const chunks: DirectBuffer[] = []
@@ -823,6 +822,7 @@ export class VideoPlayer {
      */
     private async writePcm(generation: int, player: AudioPlayer, buffer: DirectBuffer, bytes: int): Promise<boolean> {
         while (player.available() < bytes) {
+            // @SuppressWarnings("unchecked-cast")
             await (player.needData() as Promise<undefined>)
             if (this.closed || this.generation !== generation) return false
         }

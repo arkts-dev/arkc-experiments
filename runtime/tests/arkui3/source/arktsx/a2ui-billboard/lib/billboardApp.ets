@@ -677,6 +677,7 @@ async function connectWithRetry(stream: SmartyInteractiveStream, llmConfig: LLMC
     // thread while the attract screen is already animating — delay() suspends
     // instead (same backoff shape as SmartyInteractiveStream.tryReconnect).
     const waiter = PipeWaiter.create()
+    // @SuppressWarnings("redundant-non-null-assertion")
     const delayDispatcher = waiter === undefined ? undefined : new Dispatcher(waiter!, undefined, undefined)
     let attempt: int = 0
     while (attempt < MAX_CONNECT_ATTEMPTS) {

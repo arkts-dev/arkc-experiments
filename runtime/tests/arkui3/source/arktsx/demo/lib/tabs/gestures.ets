@@ -40,7 +40,7 @@ export function TabGestures(): void {
         color: Color.Red,
         width: w.value,
         height: h.value,
-        transforms: rotateAt(r.value)
+        transforms: rotateAt(r.value.toFloat())
     }) {
         OnPinch({}, (event: PointerEventWithGesture<PinchGesture>) => {
             const zoom = event.gesture.zoomValue

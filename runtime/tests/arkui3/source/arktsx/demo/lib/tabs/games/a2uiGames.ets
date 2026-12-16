@@ -101,9 +101,9 @@ class GamesApp extends StreamedApp {
             try {
                 const element = JSON.parseJsonElement(trimmed)
                 const createSurfaceElem = element.tryGetElement('createSurface')
-                if (createSurfaceElem && createSurfaceElem.jsonType === jsonx.JsonType.JsonObject) {
+                if (createSurfaceElem !== undefined && createSurfaceElem.jsonType === jsonx.JsonType.JsonObject) {
                     const surfaceIdElem = createSurfaceElem.tryGetElement('surfaceId')
-                    if (surfaceIdElem && surfaceIdElem.jsonType === jsonx.JsonType.JsonString) {
+                    if (surfaceIdElem !== undefined && surfaceIdElem.jsonType === jsonx.JsonType.JsonString) {
                         newSurfaceIds.add(surfaceIdElem.asString())
                     }
                 }

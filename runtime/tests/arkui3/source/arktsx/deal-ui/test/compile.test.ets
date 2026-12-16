@@ -281,7 +281,7 @@ function checkBackEnd(rows: BackEndRow[]): void {
         try {
             lowerToCapability(parseDealFile(row.source, "m"))
         } catch (error) {
-            if (error instanceof DealDiagnostic) found = error as DealDiagnostic
+            if (error instanceof DealDiagnostic) found = error
         }
         if (found === undefined) {
             wrong += `\n  ${row.code}@${row.line}: nothing refused`

@@ -199,13 +199,13 @@ export class Evaluator {
             // undefined value represents the null literal
             return EvalResult.ok(Value.nullVal())
         }
-        if (typeof raw === "number") {
-            return EvalResult.ok(Value.num(raw as number))
+        if (raw instanceof number) {
+            return EvalResult.ok(Value.num(raw))
         }
-        if (typeof raw === "boolean") {
-            return EvalResult.ok(Value.bool(raw as boolean))
+        if (raw instanceof boolean) {
+            return EvalResult.ok(Value.bool(raw))
         }
-        return EvalResult.ok(Value.str(raw as string))
+        return EvalResult.ok(Value.str(raw))
     }
 
     private evalVariable(expr: Expr): EvalResult {

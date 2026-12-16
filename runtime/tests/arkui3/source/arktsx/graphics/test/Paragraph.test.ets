@@ -38,7 +38,9 @@ import {
 } from "./test-utils"
 
 interface ParagraphInit {
+    // @SuppressWarnings("optional-interface-property")
     style?: ParagraphStyle
+    // @SuppressWarnings("optional-interface-property")
     fonts?: FontCollection
 }
 
@@ -63,10 +65,10 @@ function createPlaceholder(width: float, height: float, baseline: float = 13): P
 }
 
 function normalizeComponents(components: string | ParagraphComponents): ParagraphComponents {
-    if (typeof components === "string") {
-        return [components as string]
+    if (components instanceof string) {
+        return [components]
     } else {
-        return components as ParagraphComponents
+        return components
     }
 }
 
@@ -77,10 +79,10 @@ function makeParagraph(components: string | ParagraphComponents, init?: Paragrap
     )
     const parts: ParagraphComponents = normalizeComponents(components)
     parts.forEach((c: string | PlaceholderStyle) => {
-        if (typeof c === "string") {
-            builder.addText(c as string)
+        if (c instanceof string) {
+            builder.addText(c)
         } else {
-            builder.addPlaceholder(c as PlaceholderStyle)
+            builder.addPlaceholder(c)
         }
     })
     return builder.build()
@@ -91,6 +93,7 @@ export function main(): void {
         test("Paragraph can be created") {
             const paragraph = makeParagraph("Simple paragraph")
             Assert.isDefined(paragraph)
+            // @SuppressWarnings("constant-condition")
             Assert.isTrue(paragraph instanceof Paragraph)
         }
 
@@ -265,7 +268,7 @@ export function main(): void {
             let hasColor = false
             for (let y = 0; y < info.height; ++y) {
                 for (let x = 0; x < info.width; ++x) {
-                    const color = pixmap!.getColor(x, y)
+                    const color = pixmap.getColor(x, y)
                     if (color != 0xff000000.toInt()) {
                         hasColor = true
                         break
@@ -283,6 +286,7 @@ export function main(): void {
             paragraph.layout(60)
             Assert.equal(paragraph.getGlyphPositionAtCoordinate(17, 17), paragraph.getGlyphPositionAtCoordinate(17, 17))
             const boundary = paragraph.getWordBoundary(2)
+            // @SuppressWarnings("constant-condition")
             Assert.isTrue(boundary instanceof IRange)
             const range = paragraph.getRectsForRange(0, 3, RectHeightMode.TIGHT, RectWidthMode.TIGHT)
             Assert.equal(range.length, 1)

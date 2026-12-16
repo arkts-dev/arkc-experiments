@@ -189,12 +189,12 @@ function runCase(source: string, path: string): Outcome {
         return new Outcome("", "")
     } catch (error) {
         if (error instanceof DealRuntimeError) {
-            return new Outcome((error as DealRuntimeError).errorCode, `${error}`)
+            return new Outcome(error.errorCode, `${error}`)
         }
         if (error instanceof DealThrown) {
             // The case's own `throw`: its code is the case's business, and for a
             // runtime-error case it is the expected one.
-            return new Outcome((error as DealThrown).thrownCode(), `${error}`)
+            return new Outcome(error.thrownCode(), `${error}`)
         }
         return new Outcome("(host)", `${error}`)
     }

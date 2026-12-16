@@ -17,10 +17,10 @@ import { ComponentCommonOptions, CustomComponentRegistry } from "./types"
 
 export function parseComponentJsonOptions(jsonElement: jsonx.JsonElement, customComponents?: CustomComponentRegistry): ComponentCommonOptions | undefined {
     const componentType = readComponentType(jsonElement)
-    if (!componentType) return undefined
+    if (componentType === undefined || componentType.length === 0) return undefined
 
     // Use registry to parse options (includes both built-in and custom)
-    if (customComponents && customComponents.has(componentType)) {
+    if (customComponents !== undefined && customComponents.has(componentType)) {
         return customComponents.parseOptions(componentType, jsonElement)
     }
 

@@ -30,6 +30,7 @@ export class Database {
   private opts_: DatabaseOptions = { memory: false, readOnly: false, fileMustExist: false, timeout: 5000 }
 
   constructor(filename: String, options?: DatabaseOptions) {
+    // @SuppressWarnings("implicit-truthiness")
     if (options) {
       this.opts_ = options
     }
@@ -97,6 +98,7 @@ export class Database {
     const stmt = this.prepare(sql)
     const results: ResultRow[] = stmt.all()
 
+    // @SuppressWarnings("implicit-truthiness")
     if (options && options.simple) {
       if (results.length === 0) return ""
       const names: String[] = results[0].names()

@@ -52,6 +52,7 @@ export interface PresoManifest {
     /** Static method on [entryClass] returning a `PresoDeck`. */
     entryMethod: string
     /** Zip entry names the player extracts to the asset root; anything else stays inert. */
+    // @SuppressWarnings("optional-interface-property")
     assets?: string[]
 }
 
@@ -113,6 +114,7 @@ function manifestFromJson(root: jsonx.JsonElement): PresoManifest {
     manifest.entryClass = root.tryGetString("entryClass", "")
     manifest.entryMethod = root.tryGetString("entryMethod", PRESO_ENTRY_METHOD)
     const assetElements = root.tryGetArray("assets")
+    // @SuppressWarnings("constant-condition")
     if (assetElements !== undefined) {
         const names: string[] = []
         for (let i = 0; i < assetElements.length; i++) {
@@ -185,6 +187,7 @@ export function writePreso(path: string, manifest: PresoManifest, deckAbcPath: s
 function envOrEmpty(name: string): string {
     try {
         const value = Libc.getenv(name)
+        // @SuppressWarnings("constant-condition")
         return value === undefined ? "" : value.toString()
     } catch (unsetVariable) {
         // getenv can fail on platforms without the variable — not an error here

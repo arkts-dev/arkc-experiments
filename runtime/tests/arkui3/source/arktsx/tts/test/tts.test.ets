@@ -21,7 +21,7 @@ import { TtsService, TtsRequest, voicesForVendor } from "arktsx.tts"
 
 function getGlmApiKey(): string | undefined {
     const key = Libc.getenv("GLM_API_KEY")
-    if (key && key.length > 0) {
+    if (key.length > 0) {
         return key.trim()
     }
     return undefined
@@ -29,7 +29,7 @@ function getGlmApiKey(): string | undefined {
 
 function getYandexApiKey(): string | undefined {
     const key = Libc.getenv("YANDEX_API_KEY")
-    if (key && key.length > 0) {
+    if (key.length > 0) {
         return key.trim()
     }
     return undefined

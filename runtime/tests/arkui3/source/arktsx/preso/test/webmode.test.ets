@@ -228,8 +228,10 @@ export function testWebModeExportCli(): void {
             const result = presoCli().parse(["--screen", "primary"])
             Assert.isTrue(result.error === undefined, `unexpected error: ${result.error ?? ""}`)
             const pdf = result.args.getString("export-pdf")
+            // @SuppressWarnings("redundant-non-null-assertion")
             Assert.isTrue(pdf === undefined || pdf!.length === 0, "export-pdf should be unset")
             const pptx = result.args.getString("export-pptx")
+            // @SuppressWarnings("redundant-non-null-assertion")
             Assert.isTrue(pptx === undefined || pptx!.length === 0, "export-pptx should be unset")
         })
 

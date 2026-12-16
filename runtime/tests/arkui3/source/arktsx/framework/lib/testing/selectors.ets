@@ -60,14 +60,19 @@ export enum BoundsMode {
 export interface SelectorFilter {
     kind: SelectorKind
     /** testId / role / text value to match. */
+    // @SuppressWarnings("optional-interface-property")
     value?: string
     /** text selectors only: exact match instead of substring. */
+    // @SuppressWarnings("optional-interface-property")
     exact?: boolean
     /** bounds selectors only. */
+    // @SuppressWarnings("optional-interface-property")
     rect?: SelectorRect
     /** bounds selectors only; default Contains. */
+    // @SuppressWarnings("optional-interface-property")
     boundsMode?: BoundsMode
     /** and / or / not children. */
+    // @SuppressWarnings("optional-interface-property")
     children?: SelectorFilter[]
 }
 
@@ -223,7 +228,7 @@ function flattenIntoAtDepth(el: jsonx.JsonElement, path: int[], out: NodeSummary
     }
     const summary = summarize(el, path)
     if (summary !== undefined) {
-        out.push(summary!)
+        out.push(summary)
     }
     const children = el.tryGetElement("children")
     if (children !== undefined && children.jsonType === jsonx.JsonType.JsonArray) {
@@ -393,10 +398,15 @@ export function queryDump(dumpJson: string, filter: SelectorFilter): NodeSummary
 
 interface SelectorWireObject {
     kind: string
+    // @SuppressWarnings("optional-interface-property")
     value?: string
+    // @SuppressWarnings("optional-interface-property")
     exact?: boolean
+    // @SuppressWarnings("optional-interface-property")
     rect?: SelectorRect
+    // @SuppressWarnings("optional-interface-property")
     boundsMode?: string
+    // @SuppressWarnings("optional-interface-property")
     children?: SelectorWireObject[]
 }
 
@@ -513,6 +523,7 @@ export function selectorToJson(filter: SelectorFilter): string {
 // ---------------------------------------------------------------------------
 
 interface QueryNodeObject {
+    // @SuppressWarnings("optional-interface-property")
     testId?: string
     type: string
     text: string
@@ -530,6 +541,7 @@ interface QueryResultObject {
     count: int
     nodes: QueryNodeObject[]
     /** Echoed when the caller narrowed the matches (runQueryDump only). */
+    // @SuppressWarnings("optional-interface-property")
     state?: string
 }
 

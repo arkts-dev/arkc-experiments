@@ -64,20 +64,26 @@ export interface AnimatedGraphOptions {
      * anything upstream of the change — or on a branch the change never
      * reaches — is left exactly as drawn. Omit it and nothing animates.
      */
+    // @SuppressWarnings("optional-interface-property")
     activateFrom?: string
     /** Delay between one level and the next, in milliseconds (default 420). */
+    // @SuppressWarnings("optional-interface-property")
     stagger?: int
     /** How long a link takes to fade back to its resting colour (default 900). */
+    // @SuppressWarnings("optional-interface-property")
     fadeMs?: int
     /**
      * How long a reached link and node hold at full colour before the fade
      * begins (default 700). Without a hold the colour is only ever at full
      * strength for an instant, so a reached node reads as half-tinted.
      */
+    // @SuppressWarnings("optional-interface-property")
     litHoldMs?: int
     /** Pause between one wave and the next (default 900). */
+    // @SuppressWarnings("optional-interface-property")
     holdMs?: int
     /** Colour a link takes when the wave reaches it (default the brand red). */
+    // @SuppressWarnings("optional-interface-property")
     litColor?: int
     /**
      * Fill a node takes once the wave reaches it (default a pale brand red).
@@ -85,10 +91,13 @@ export interface AnimatedGraphOptions {
      * `litColor`, so a reached node reads as marked without its label being
      * lost against the new ground.
      */
+    // @SuppressWarnings("optional-interface-property")
     litFill?: int
     /** Repeat the wave for as long as the figure is on screen (default true). */
+    // @SuppressWarnings("optional-interface-property")
     loop?: boolean
     /** Graph direction (default left-to-right). */
+    // @SuppressWarnings("optional-interface-property")
     direction?: Direction
     /**
      * How wide the layout is allowed to get before it wraps into strips
@@ -97,6 +106,7 @@ export interface AnimatedGraphOptions {
      * of interdependent artifacts that edge crosses whatever sits there. A wide
      * default keeps a build graph on one row and the routes clear of the boxes.
      */
+    // @SuppressWarnings("optional-interface-property")
     targetAspect?: float
     /**
      * Gap between sibling boxes, in layout units. Worth raising for a tall
@@ -104,19 +114,23 @@ export interface AnimatedGraphOptions {
      * height renders at a fixed scale — widening the layout widens the drawing
      * instead of just packing it tighter.
      */
+    // @SuppressWarnings("optional-interface-property")
     nodeGap?: float
     /** Gap between ranks, in layout units. */
+    // @SuppressWarnings("optional-interface-property")
     rankGap?: float
     /**
      * How a link rests (default [EdgeKind.DottedArrow]). The resting graph is a
      * diagram of structure, so a solid line would read as a path already taken.
      */
+    // @SuppressWarnings("optional-interface-property")
     edgeKind?: EdgeKind
     /**
      * How a link is drawn once the wave reaches it (default
      * [EdgeKind.SolidArrow]). Paired with `edgeKind`, this is the whole visual
      * grammar of the animation: a resting style and an activated one.
      */
+    // @SuppressWarnings("optional-interface-property")
     litKind?: EdgeKind
 }
 
@@ -140,7 +154,7 @@ function levelsFrom(graph: PositionedDiagram, from: string): Map<string, int> {
         const id = queue[head]
         head++
         const level = levels.get(id)
-        const depth = level === undefined ? 0 : level!
+        const depth = level === undefined ? 0 : level
         for (let e = 0; e < graph.edges.length; e++) {
             if (graph.edges[e].from !== id) continue
             const next = graph.edges[e].to
@@ -178,9 +192,10 @@ function blendColor(base: int, lit: int, t: float): int {
     if (t <= 0.0f) return base
     if (t >= 1.0f) return lit
     const a = (((base >>> 24) & 0xFF) + ((((lit >>> 24) & 0xFF) - ((base >>> 24) & 0xFF)) * t.toInt())).toInt()
-    const r = (((base >>> 16) & 0xFF) * (1 - t) + ((lit >>> 16) & 0xFF) * t).toInt()
-    const g = (((base >>> 8) & 0xFF) * (1 - t) + ((lit >>> 8) & 0xFF) * t).toInt()
-    const b = ((base & 0xFF) * (1 - t) + (lit & 0xFF) * t).toInt()
+    // Each masked channel is in [0, 255], so the conversion to float is exact.
+    const r = (((base >>> 16) & 0xFF).toFloat() * (1 - t) + ((lit >>> 16) & 0xFF).toFloat() * t).toInt()
+    const g = (((base >>> 8) & 0xFF).toFloat() * (1 - t) + ((lit >>> 8) & 0xFF).toFloat() * t).toInt()
+    const b = ((base & 0xFF).toFloat() * (1 - t) + (lit & 0xFF).toFloat() * t).toInt()
     return ((a & 0xFF) << 24) | ((r & 0xFF) << 16) | ((g & 0xFF) << 8) | (b & 0xFF)
 }
 
@@ -209,7 +224,7 @@ function tintFor(
     for (let i = 0; i < graph.edges.length; i++) {
         const level = levels.get(graph.edges[i].from)
         if (level === undefined) continue
-        const age = elapsedMs - level!.toDouble() * stagger.toDouble()
+        const age = elapsedMs - level.toDouble() * stagger.toDouble()
         if (age <= 0.0) continue
         const lit = strengthAt(age, litHoldMs, fade)
         if (lit <= 0.0) continue
@@ -240,7 +255,7 @@ function nodeRestyleFor(
     for (let i = 0; i < graph.nodes.length; i++) {
         const level = levels.get(graph.nodes[i].id)
         if (level === undefined) continue
-        const age = elapsedMs - level!.toDouble() * stagger.toDouble()
+        const age = elapsedMs - level.toDouble() * stagger.toDouble()
         if (age <= 0.0) continue
         const lit = strengthAt(age, litHoldMs, fade)
         if (lit <= 0.0) continue
@@ -274,6 +289,7 @@ export function AnimatedGraph(
     theme?: DiagramTheme,
     options?: AnimatedGraphOptions
 ): void {
+    // @SuppressWarnings("redundant-non-null-assertion")
     const resolved = theme !== undefined ? theme! : defaultTheme()
     const from = options?.activateFrom ?? ""
     const stagger = options?.stagger ?? DEFAULT_STAGGER
@@ -314,7 +330,9 @@ export function AnimatedGraph(
         const options = defaultLayoutOptions()
         options.fontSize = resolved.fontSize
         options.targetAspect = targetAspect
+        // @SuppressWarnings("redundant-non-null-assertion")
         if (requested!.nodeGap !== undefined) options.nodeGap = requested!.nodeGap!
+        // @SuppressWarnings("redundant-non-null-assertion")
         if (requested!.rankGap !== undefined) options.rankGap = requested!.rankGap!
         return layoutDiagram(model, measurer, options)
     })

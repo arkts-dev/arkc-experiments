@@ -39,6 +39,7 @@ export class FocusEventHandler {
     }
 
     private handleComponentEvent(node: ComponentNode | undefined, type: ComponentEventType): void {
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (type) {
             case ComponentEventType.FocusGet: {
                 break
@@ -100,7 +101,7 @@ export class FocusEventHandler {
         let parent = topFocused.parent
         while (parent) {
             data.underFocusedItems.push(parent as ComponentNode)
-            if (this.isModalLayer(parent as ComponentNode)) {
+            if (this.isModalLayer(parent)) {
                 break
             }
             parent = parent.parent
@@ -131,10 +132,13 @@ export function rememberFocusState(): Focusable {
 
 export interface FocusableOptions {
     /** currently enabled or not */
+    // @SuppressWarnings("optional-interface-property")
     enabled?: boolean
     /** tab index for component/group */
+    // @SuppressWarnings("optional-interface-property")
     tabIndex?: long
     /** next tabIndex to focus */
+    // @SuppressWarnings("optional-interface-property")
     nextTabIndex?: long
 }
 
@@ -169,6 +173,7 @@ export class Focusable {
     private _realTabIndex: long = 0
 
     toString(): string {
+        // @SuppressWarnings("implicit-truthiness")
         const isGroup: boolean = !!(this.childrenNum())
         return `[focusable with id =${this.id}, tabIndex=${this._tabIndex}, isGroup =${isGroup}` + (isGroup ? ` (childrenNum=${this.childrenNum()})]` : '')
     }
@@ -188,6 +193,7 @@ export class Focusable {
         }
 
         const mngr = this._manager
+        // @SuppressWarnings("implicit-truthiness")
         if (!mngr) {
             console.log('not registered');
             return undefined
@@ -225,6 +231,7 @@ export class Focusable {
      * @returns success or not
      */
     focusChild(tabIndex: long): boolean {
+        // @SuppressWarnings("implicit-truthiness")
         if (!this._manager || !this._rootComponent) {
             console.log('not registered');
             return false
@@ -249,6 +256,7 @@ export class Focusable {
     focus(): boolean {
         const mngr = this._manager
         const root = this._rootComponent
+        // @SuppressWarnings("implicit-truthiness")
         if (!mngr || !root) {
             console.log('not registered');
             return false
@@ -277,6 +285,7 @@ export class Focusable {
     private focusNextSibling(): boolean {
         const parent = this._parent
         if (parent) {
+            // @SuppressWarnings("implicit-truthiness")
             let from = this._nextTabIndex ? this._nextTabIndex : this._realTabIndex + 1
             return parent.focusNext(from)
         }
@@ -289,6 +298,7 @@ export class Focusable {
      * @returns success or not
      */
     focusNext(from: long = 0): boolean {
+        // @SuppressWarnings("implicit-truthiness")
         if (!this._manager || !this._rootComponent) {
             console.log('not registered');
             return false
@@ -332,6 +342,7 @@ export class Focusable {
         }
 
         const childrenArray = this._children
+        // @SuppressWarnings("implicit-truthiness")
         if (childrenArray && childrenArray.length) {
             return childrenArray[childrenArray.length - 1].focus()
         }
@@ -345,6 +356,7 @@ export class Focusable {
      * @returns success or not
      */
     focusPrevious(): boolean {
+        // @SuppressWarnings("implicit-truthiness")
         if (!this._manager || !this._rootComponent) {
             console.log('not registered');
             return false
@@ -378,7 +390,7 @@ export class Focusable {
             parent.registerChild(this, options?.tabIndex)
         }
 
-        if (!focusable) {
+        if (focusable !== true) {
             if (this === this._manager?.getFocusedFocusable()) {
                 scheduleCallback(() => {
                     this._manager!.resetFocus();
@@ -431,6 +443,7 @@ export class Focusable {
         // node keeps receiving text input after unmount.
         const manager = this._manager
         const root = this._rootComponent
+        // @SuppressWarnings("implicit-truthiness")
         if (manager && root) {
             if (manager.getFocusedComponent()?.id === root.id) {
                 scheduleCallback(() => manager.resetFocus())

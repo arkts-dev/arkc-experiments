@@ -50,7 +50,9 @@ export const DEFAULT_REPORT_DIR: string = "build/reports"
  * golden failure artifacts land.
  */
 export interface SpecRunOptions {
+    // @SuppressWarnings("optional-interface-property")
     goldenGenerate?: boolean
+    // @SuppressWarnings("optional-interface-property")
     reportDir?: string
 }
 
@@ -60,8 +62,10 @@ export interface SpecStepResult {
     framesUsed: int
     ms: int
     /** first line of the failure (human) */
+    // @SuppressWarnings("optional-interface-property")
     error?: string
     /** machine-readable expectation failure, when the step was an expect */
+    // @SuppressWarnings("optional-interface-property")
     failure?: ExpectFailure
 }
 
@@ -74,6 +78,7 @@ export interface SpecResult {
     /** the full wait feed — the qa/perf numbers for this run */
     waits: WaitRecord[]
     /** summary of the first failure, if any */
+    // @SuppressWarnings("optional-interface-property")
     failure?: string
 }
 
@@ -273,7 +278,7 @@ export async function runSpec(
             }
             console.log(`[QA SPEC ${spec.name}] ✓ ${label}`)
         } catch (e) {
-            let errorLine = (e as Error).message
+            let errorLine = e.message
             let expectFailure: ExpectFailure | undefined = undefined
             if (e instanceof QaExpectError) {
                 expectFailure = e.failure

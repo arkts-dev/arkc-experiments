@@ -98,7 +98,7 @@ export class BitBuffer {
             const byteIdx: int = this._bitLength >>> 3
             if (byteIdx >= byteLen)
                 throw new Error("BitBuffer capacity exceeded")
-            if ((val >>> i) & 1) {
+            if (((val >>> i) & 1) != 0) {
                 const bitOffset: int = 7 - (this._bitLength & 7)
                 this.buffer.writeInt8(byteIdx, this.buffer.readInt8(byteIdx) | (1 << bitOffset))
             }

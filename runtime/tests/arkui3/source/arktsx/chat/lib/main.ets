@@ -121,9 +121,11 @@ function createClientFromConfig(
 
     const graspProxy = getEffectiveSmartyProxy(storage)
     // If SMARTY proxy is enabled, create SmartyClient
+    // @SuppressWarnings("implicit-truthiness")
     if (useSmarty && graspProxy && graspProxy.length > 0) {
         // Parse grasp proxy string (format: name@host:port)
         const graspConfig = parseGraspProxyString(graspProxy)
+        // @SuppressWarnings("implicit-truthiness")
         if (!graspConfig) {
             console.error(`[SMARTY] Failed to parse grasp proxy: ${graspProxy}`)
             // Fall back to direct client
@@ -163,7 +165,8 @@ function createClientFromConfig(
     // Otherwise, create appropriate client based on provider
     switch (provider) {
         case 'glm':
-            const glmApiUrl = apiUrlForProvider(apiUrl, "glm") || getLlmEndpointForProvider("glm")
+            const glmApiUrlOverride = apiUrlForProvider(apiUrl, "glm")
+            const glmApiUrl = glmApiUrlOverride.length != 0 ? glmApiUrlOverride : getLlmEndpointForProvider("glm")
             const glmOptions = new GLMOptions(apiKey, glmApiUrl)
             glmOptions.model = fastModel
             glmOptions.timeout = 900000
@@ -171,7 +174,8 @@ function createClientFromConfig(
             return new GLMClient(httpClient, glmOptions)
 
         case 'deepseek':
-            const deepseekApiUrl = apiUrlForProvider(apiUrl, "deepseek") || getLlmEndpointForProvider("deepseek")
+            const deepseekApiUrlOverride = apiUrlForProvider(apiUrl, "deepseek")
+            const deepseekApiUrl = deepseekApiUrlOverride.length != 0 ? deepseekApiUrlOverride : getLlmEndpointForProvider("deepseek")
             const deepseekOptions = new DeepseekOptions(apiKey, deepseekApiUrl)
             deepseekOptions.model = fastModel
             deepseekOptions.timeout = 900000
@@ -180,7 +184,8 @@ function createClientFromConfig(
 
         case 'openrouter':
             // OpenRouter uses OpenAI-compatible API, reuse DeepSeekClient
-            const openRouterApiUrl = apiUrlForProvider(apiUrl, "openrouter") || getLlmEndpointForProvider("openrouter")
+            const openRouterApiUrlOverride = apiUrlForProvider(apiUrl, "openrouter")
+            const openRouterApiUrl = openRouterApiUrlOverride.length != 0 ? openRouterApiUrlOverride : getLlmEndpointForProvider("openrouter")
             const orOptions = new DeepseekOptions(apiKey, openRouterApiUrl)
             orOptions.model = getLlmModelForProvider("openrouter", fastModel)
             orOptions.timeout = 900000
@@ -189,7 +194,8 @@ function createClientFromConfig(
 
         case 'litellm':
             // LiteLLM proxy is OpenAI-compatible; reuse DeepSeekClient
-            const litellmApiUrl = apiUrlForProvider(apiUrl, "litellm") || getLlmEndpointForProvider("litellm")
+            const litellmApiUrlOverride = apiUrlForProvider(apiUrl, "litellm")
+            const litellmApiUrl = litellmApiUrlOverride.length != 0 ? litellmApiUrlOverride : getLlmEndpointForProvider("litellm")
             const litellmOptions = new DeepseekOptions(apiKey, litellmApiUrl)
             litellmOptions.model = getLlmModelForProvider("litellm", fastModel)
             litellmOptions.timeout = 900000
@@ -200,7 +206,8 @@ function createClientFromConfig(
             // Custom OpenAI-compatible endpoint (local llama.cpp, vLLM, Ollama):
             // direct mode uses the fast pair, so reuse DeepSeekClient with the
             // user-configured URL and free-form model name.
-            const customApiUrl = apiUrlForProvider(apiUrl, "custom") || getLlmEndpointForProvider("deepseek")
+            const customApiUrlOverride = apiUrlForProvider(apiUrl, "custom")
+            const customApiUrl = customApiUrlOverride.length != 0 ? customApiUrlOverride : getLlmEndpointForProvider("deepseek")
             const customOptions = new DeepseekOptions(apiKey, customApiUrl)
             customOptions.model = fastModel
             customOptions.timeout = 900000
@@ -209,15 +216,14 @@ function createClientFromConfig(
 
         default:
             // fallback to deepseek for unknown providers
-            const fallbackApiUrl = apiUrlForProvider(apiUrl, "deepseek") || getLlmEndpointForProvider("deepseek")
+            const fallbackApiUrlOverride = apiUrlForProvider(apiUrl, "deepseek")
+            const fallbackApiUrl = fallbackApiUrlOverride.length != 0 ? fallbackApiUrlOverride : getLlmEndpointForProvider("deepseek")
             const fallbackOptions = new DeepseekOptions(apiKey, fallbackApiUrl)
             fallbackOptions.model = fastModel
             fallbackOptions.timeout = 900000
             fallbackOptions.connectTimeout = 10000
             return new DeepSeekClient(httpClient, fallbackOptions)
     }
-    // Unreachable, but satisfies type checker
-    throw new Error(`Unsupported provider: ${provider}`)
 }
 
 
@@ -276,6 +282,7 @@ async function handleSendMessage(
         }
         const response = await llmClient.sendMessage(prompt, true, onProgress)
         if (isA2UI) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             streamProcessor!.finalize()
             messages.set(last, messages.get(last).replaceWithUI(surfaceId, ''))
         } else {
@@ -288,6 +295,7 @@ async function handleSendMessage(
             // Cancellation handled by onStop callback, do nothing
             return
         }
+        // @SuppressWarnings("implicit-truthiness")
         messages.push(ChatMessage.create(ChatMessageType.Error, `Error: ${error.message || 'Unknown error occurred'}`))
         console.error(`API Error: ${error.message}`)
     } finally {
@@ -335,6 +343,7 @@ export async function handleServerAction(llmClient: LLMClient, surface: string, 
             console.error('[handleServerAction] Failed to parse LLM response, response was:', response);
         }
     } catch (error) {
+        // @SuppressWarnings("implicit-truthiness")
         console.error(`Error handling server action: ${error.message || 'Unknown error'}`);
     }
 }
@@ -344,6 +353,7 @@ export function connectSurfaceCreationToMessages(messages: ArrayState<ChatMessag
     const surfaceMngr = currentSurfaceManager()
     const toastState = rememberToastState()
     if (holder !== undefined) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         holder!.toastState = toastState
     }
     // Keyed on the manager: callers sit in memo bodies that re-run on every
@@ -366,7 +376,7 @@ export function connectSurfaceCreationToMessages(messages: ArrayState<ChatMessag
             // Assign to first message waiting for any surface
             for (let i = messages.length - 1; i >= 0; i--) {
                 let message = messages.get(i);
-                if (message.ui && !message.surfaceId) {
+                if (message.ui && (message.surfaceId == "")) {
                     console.log(`[onSurfaceCreated] Block1: assigning surfaceId=${surfaceId} to message[${i}] (no surfaceId)`)
                     messages.set(i, message.replaceWithUI(surfaceId, message.text))
                     return
@@ -377,6 +387,7 @@ export function connectSurfaceCreationToMessages(messages: ArrayState<ChatMessag
             if (!surfaceId.startsWith('chat-status-')) {
                 for (let i = messages.length - 1; i >= 0; i--) {
                     let message = messages.get(i);
+                    // @SuppressWarnings("implicit-truthiness")
                     if (message.ui && message.surfaceId) {
                         if (!message.orderedSurfaceIds.includes(surfaceId)) {
                             const updated = message.replace(message.type, message.text)
@@ -392,6 +403,7 @@ export function connectSurfaceCreationToMessages(messages: ArrayState<ChatMessag
         }
 
         // Toast for did-you-know facts (geometry tool)
+        // @SuppressWarnings("constant-condition")
         if (toastState !== undefined) {
             mgr.onSurfaceUpdated = (surfaceId: string) => {
                 if (surfaceId === 'did-you-know') {
@@ -566,6 +578,7 @@ function ClearChatDialogButtons(chatActionsHolder: ChatActionsHolder, showState:
         // Save button
         DialogButton('Save', AmbientTheme().colors.base.primary, AmbientTheme().colors.foreground.button, (event: PointerEvent) => {
             const filename = chatActionsHolder.save?.()
+            // @SuppressWarnings("implicit-truthiness")
             if (filename && filename.length > 0) {
                 chatActionsHolder.lastError.value = ""
                 console.log(`[Chat] Saved: ${filename}`)
@@ -578,6 +591,7 @@ function ClearChatDialogButtons(chatActionsHolder: ChatActionsHolder, showState:
         // Save & Clear button
         DialogButton('Save & Clear', AmbientTheme().colors.state.press, AmbientTheme().colors.foreground.button, (event: PointerEvent) => {
             const filename = chatActionsHolder.save?.()
+            // @SuppressWarnings("implicit-truthiness")
             if (filename && filename.length > 0) {
                 chatActionsHolder.lastError.value = ""
                 console.log(`[Chat] Saved before clear: ${filename}`)
@@ -917,6 +931,7 @@ function ChatApplication(context: ApplicationContext) {
                 }) {
                     // Enable native window move on the entire header (only left mouse button)
                     OnPointerDown((event: PointerEvent) => {
+                        // @SuppressWarnings("implicit-truthiness")
                         if (window && event.button === MouseEventButton.ButtonLeft) {
                             window.startInteractiveMove()
                         }

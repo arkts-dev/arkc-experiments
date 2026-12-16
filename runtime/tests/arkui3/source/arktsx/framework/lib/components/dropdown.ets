@@ -35,10 +35,13 @@ import { ScrollBarStyle } from "./scrollbar"
  */
 export interface DropdownStyle extends ScrollableFlowStyle, OverlayOptions {
     /** Styling for the scrollbar. Only relevant when content exceeds maxHeight/maxWidth. */
+    // @SuppressWarnings("optional-interface-property")
     scrollBarStyle?: ScrollBarStyle
     /** Preferred placement relative to the anchor. Default is {@link Placement.BottomStart}. */
+    // @SuppressWarnings("optional-interface-property")
     placement?: Placement
     /** If true, automatically flip placement when there is not enough space on the preferred side. */
+    // @SuppressWarnings("optional-interface-property")
     flipEnabled?: boolean
 }
 
@@ -77,12 +80,14 @@ export function Dropdown(
                 // Scrollable needs theme corners/stroke/shadow so content is clipped to the
                 // same shape as the outer Container — otherwise content overflows past rounded corners.
                 const dropdownTheme = ThemeStyle("Dropdown")
+                // @SuppressWarnings("implicit-truthiness")
                 if (dropdownTheme) {
                     appendDefinedStyle(s, dropdownTheme)
                 }
                 s.heightPolicy = SizePolicy.Wrapped
                 s.contentAlignment = Alignment.StartCenter
                 if (style !== undefined) {
+                    // @SuppressWarnings("redundant-non-null-assertion")
                     appendDefinedFlowStyle(s, style!)
                 }
                 return withOrientation(style?.orientation ?? Orientation.Vertical, s)

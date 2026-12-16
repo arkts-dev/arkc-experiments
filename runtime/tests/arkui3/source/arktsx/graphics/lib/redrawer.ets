@@ -546,7 +546,7 @@ export class CoreRedrawer implements Redrawer {
             this.frameDataCallbacks = []
             return undefined
         }
-        const canvas = wrapCanvasBase(this.recorder.beginRecording(0, 0, this.width, this.height))
+        const canvas = wrapCanvasBase(this.recorder.beginRecording(0, 0, this.width.toFloat(), this.height.toFloat()))
         // Real CTM scale (Canvas.scale also updates the xscale/yscale
         // properties): the root picture stores device-resolution geometry and
         // the native replay uses an identity scale matrix (see initRedrawer
@@ -560,7 +560,7 @@ export class CoreRedrawer implements Redrawer {
         this.needDraw = false
         // finishRecordingAsPictureWithCull must always be called to pair with beginRecording above,
         // even when nothing was drawn — otherwise the recorder stays in an invalid state.
-        const picture = this.recorder.finishRecordingAsPictureWithCull(0, 0, this.width, this.height)
+        const picture = this.recorder.finishRecordingAsPictureWithCull(0, 0, this.width.toFloat(), this.height.toFloat())
         // Always resolve pending callbacks — even when nothing was drawn.
         // Headless streaming needs this so it doesn't hang waiting for a frame.
         // The callback gets a FrameData (acquired from the pool) even when the
@@ -573,7 +573,7 @@ export class CoreRedrawer implements Redrawer {
                 this.framePool.release(prev)
             }
             this.pictureHeldByCapture = drawn === true
-            if (drawn) {
+            if (drawn === true) {
                 // Acquire ONE FrameData and share it with all pending callbacks.
                 // Callbacks MUST NOT dispose the FrameData — the redrawer owns it
                 // and returns it to the pool on the next prepareDraw.
@@ -590,6 +590,7 @@ export class CoreRedrawer implements Redrawer {
                 // picture-sized readback per frame for as long as the request is
                 // outstanding (the caller may take seconds), and none of those
                 // buffers is reclaimed.
+                // @SuppressWarnings("unchecked-cast")
                 (Graphics.captureRetainedAsync(this.data) as Promise<void>).then((): void => {
                     if (this.closed || this.data === nullptr) {
                         this.resolveCaptures(undefined)
@@ -609,7 +610,7 @@ export class CoreRedrawer implements Redrawer {
         } else {
             this.pictureHeldByCapture = false
         }
-        if (drawn) {
+        if (drawn === true) {
             return picture
         }
         // Nothing drawn: this recorded (empty) picture is dropped here rather than
@@ -640,15 +641,17 @@ export class CoreRedrawer implements Redrawer {
         const picture = this.prepareDraw()
         // prepareDraw runs frame callbacks, which may call exitApp -> closeFrame,
         // nullifying this.data mid-iteration. Re-check before handing it to native.
-        if (picture && this.data !== nullptr && !this.closed) {
+        if (picture !== undefined && this.data !== nullptr && !this.closed) {
             const damage = this.drawer?.frameDamage()
             if (damage !== undefined) {
+                // @SuppressWarnings("unchecked-cast")
                 const pending = Graphics.drawPictureWithDamageAsync(picture, this.data, damage.fullRedraw, damage.rects) as Promise<void>
                 // The interop refs the picture for its job synchronously, so the
                 // caller's reference can go as soon as the call returns.
                 if (!this.pictureHeldByCapture) this.releasePicture(picture)
                 return pending
             }
+            // @SuppressWarnings("unchecked-cast")
             const pending = Graphics.drawPictureAsync(picture, this.data) as Promise<void>
             if (!this.pictureHeldByCapture) this.releasePicture(picture)
             return pending
@@ -664,7 +667,7 @@ export class CoreRedrawer implements Redrawer {
         // See draw(): closeFrame (from an exitApp inside a frame callback) can null
         // this.data after prepareDraw returned a picture. Guard to avoid a null-deref
         // (SIGSEGV) in drawPictureSync.
-        if (picture && this.data !== nullptr && !this.closed) {
+        if (picture !== undefined && this.data !== nullptr && !this.closed) {
             const damage = this.drawer?.frameDamage()
             if (damage !== undefined) {
                 Graphics.drawPictureWithDamageSync(picture, this.data, damage.fullRedraw, damage.rects)
@@ -788,7 +791,7 @@ export class Recorder {
         // the recorded ops, so the discarded recorder can be collected.
         this.pictureRecorder = PictureRecorder.make()
         if (canvas) {
-            this.densityValue = canvas!.xscale
+            this.densityValue = canvas.xscale
         }
         // Bake the canvas density into the recorded picture: geometry is stored
         // at device resolution. Replay positions it with a pure device-space
@@ -805,7 +808,7 @@ export class Recorder {
             d * bounds.left, d * bounds.top, d * bounds.right, d * bounds.bottom
         ))
         if (canvas) {
-            this.inheritDensity(canvas!, resultCanvas)
+            this.inheritDensity(canvas, resultCanvas)
         }
         if (d != 1.0f) {
             resultCanvas.scale(d, d)
@@ -818,7 +821,9 @@ export class Recorder {
         to.yscale = from.yscale
     }
 
+    // @SuppressWarnings("late-initialization")
     public end!: (bounds: Rect) => Finalizable
+    // @SuppressWarnings("late-initialization")
     public draw!: (canvas: Canvas, paint: Paint | undefined, resource: Finalizable | undefined, x: float, y: float) => void
 
     constructor(type: RecorderType) {
@@ -877,7 +882,7 @@ export class Recorder {
         // Concat restores content scale — so image-filter layers rasterize at
         // device resolution and offsets must already be device-scaled.
         canvas.drawPicture(
-            resource as Picture,
+            resource,
             Mat33.makeTranslate(this.density * x, this.density * y),
             this.density,
             paint ?? Paint.make()
@@ -887,7 +892,7 @@ export class Recorder {
     private drawInnerRaster(canvas: Canvas, paint: Paint | undefined, resource: Finalizable | undefined, x: float, y: float) {
         if (!(resource instanceof Picture)) throw new Error("Resource must be an instance of [Picture]!")
         canvas.drawPicture(
-            resource as Picture,
+            resource,
             Mat33.makeTranslate(this.density * x, this.density * y),
             this.density,
             paint ?? Paint.make()
@@ -897,7 +902,7 @@ export class Recorder {
     private drawVector(canvas: Canvas, resource: Finalizable | undefined, x: float, y: float) {
         if (!(resource instanceof Drawable)) throw new Error("Resource must be an instance of [Drawable]!")
         canvas.drawDrawable(
-            resource as Drawable,
+            resource,
             this.deviceTranslateMatrix(x, y),
             1.0f
         )

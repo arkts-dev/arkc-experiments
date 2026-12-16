@@ -369,12 +369,16 @@ export function Stocks(options: StocksOptions): void {
         })
 
         const themeState = AmbientThemeState()
+        // @SuppressWarnings("implicit-truthiness")
         const backgroundColorString = options.backgroundColor ? resolver.resolveDynamicString(options.backgroundColor!) : undefined
+        // @SuppressWarnings("implicit-truthiness")
         const gridColorString = options.gridColor ? resolver.resolveDynamicString(options.gridColor!) : undefined
+        // @SuppressWarnings("implicit-truthiness")
         const textColorString = options.textColor ? resolver.resolveDynamicString(options.textColor!) : undefined
         const title = options.title !== undefined ? (resolver.resolveDynamicString(options.title!) ?? "Untitled") : "Untitled"
         const description = options.description !== undefined ? (resolver.resolveDynamicString(options.description!) ?? "No description provided") : "No description provided"
         // Resolve series data
+        // @SuppressWarnings("implicit-truthiness")
         const seriesStrings = options.series ? resolver.resolveDynamicStringList(options.series) : undefined
 
         Row(ThemeStyle("Stocks", "Description") as OrientedFlowStyle) {

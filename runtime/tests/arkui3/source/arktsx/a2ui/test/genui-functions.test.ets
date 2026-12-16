@@ -22,13 +22,13 @@ import { RequiredFunction, LengthFunction, SetDataModelFunction } from "../lib/e
 class TestResolver extends MockResolver {
     resolveDynamicValueNonMemo(value: DynamicValue, type: DynamicType): DynamicPrimitiveValue | undefined {
         if (value instanceof DataBinding) {
-            const b = value as DataBinding
+            const b = value
             if (b.path === "/user/name") return "Alice"
             if (b.path === "/isActive") return true
         }
-        if (typeof value === "string") return value as string
-        if (typeof value === "number") return value as number
-        if (typeof value === "boolean") return value as boolean
+        if (value instanceof string) return value
+        if (value instanceof number) return value
+        if (value instanceof boolean) return value
         return undefined
     }
 }
@@ -39,7 +39,7 @@ class CaptureResolver extends MockResolver {
 
     override updateDynamicString(value: DynamicString, newValue: string): void {
         if (value instanceof DataBinding) {
-            this.capturedPath = (value as DataBinding).path
+            this.capturedPath = value.path
         } else {
             this.capturedPath = value as string
         }

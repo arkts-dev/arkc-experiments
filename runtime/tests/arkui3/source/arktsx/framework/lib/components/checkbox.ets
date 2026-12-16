@@ -107,27 +107,34 @@ export interface CheckedButtonStyle extends ButtonOptions, OrientedFlowStyle {
      * It must be a finite non-negative number that represents device-independent pixels.
      * By default, the button size must be specified in the current theme.
      */
+    // @SuppressWarnings("optional-interface-property")
     buttonSize?: number
     /**
      * The color of the checked button when it is checked.
      */
+    // @SuppressWarnings("optional-interface-property")
     buttonChecked?: Color
     /**
      * The color of the checked button when it is unchecked.
      */
+    // @SuppressWarnings("optional-interface-property")
     buttonUnchecked?: Color
+    // @SuppressWarnings("optional-interface-property")
     animationDuration?: int
     /**
      * Unchecked icon svg path
      */
+    // @SuppressWarnings("optional-interface-property")
     uncheckedIconSvg?: string
     /**
      * Checked icon svg path
      */
+    // @SuppressWarnings("optional-interface-property")
     checkedIconSvg?: string
     /**
      * Indeterminate icon svg path
      */
+    // @SuppressWarnings("optional-interface-property")
     indeterminateIconSvg?: string
 }
 
@@ -164,6 +171,7 @@ function CheckedButtonImpl(
         const styleWithGap = memoize<CheckedButtonStyle>((): CheckedButtonStyle => {
             let s: CheckedButtonStyle = style ?? {}
             const gap = style?.contentGap
+            // @SuppressWarnings("implicit-truthiness")
             if (gap) {
                 s.contentGap = gap
             } else {
@@ -181,7 +189,7 @@ function CheckedButtonImpl(
             })
         }
         const text = style?.text
-        if (text) {
+        if (text !== undefined && text.length > 0) {
             Text(text, style?.textStyle)
         }
         content?.()
@@ -232,6 +240,7 @@ export function CheckBoxEx(
             UseStyle({ corners: Shapes.toBorder(AmbientTheme().shapes.small) })
         }
         if (style?.corners != undefined) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             UseStyle({ corners: style!.corners! })
         }
 
@@ -255,7 +264,7 @@ export function CheckBoxEx(
         OnResize((event: ComponentBoundsChangedEvent) => {
             checkBoxSize.value = Math.min(event.width, event.height)
         })
-        if (icon) {
+        if (icon !== undefined && icon.length > 0) {
             UseStyle(ThemeStyle("CheckBox", "Checked"))
             UseStyle({
                 color: CheckBoxBackground(
@@ -377,10 +386,11 @@ function UseDisabledStyle(
     disabledTheme?: string
 ) {
     const style: Style = asHoverableStyle(disabled)
-    const realDisabled: boolean = !style.hoverable
+    const realDisabled: boolean = style.hoverable !== true
     UseStyle(style)
     if (theme !== undefined) {
         UseStyle(
+            // @SuppressWarnings("redundant-non-null-assertion")
             ThemeStyle(theme!, realDisabled ? disabledTheme : undefined)
         )
     }

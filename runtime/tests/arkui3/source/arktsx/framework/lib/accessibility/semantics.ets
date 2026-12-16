@@ -154,6 +154,7 @@ export interface SemanticAction {
      * to AccessibilityBridge.onDispatchClick which synthesizes a pointer
      * event at the node's center coordinates.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly handler?: () => void
 }
 
@@ -162,8 +163,10 @@ export interface SemanticAction {
 export interface SemanticConfig {
     name: string
     hint: string
+    // @SuppressWarnings("optional-interface-property")
     role?: string  // undefined → auto-derive; "" → hidden(); non-empty → explicit
     /** Stable automation id, surfaced in hierarchy dumps. Not a11y data. */
+    // @SuppressWarnings("optional-interface-property")
     testId?: string
     value: string
     actions: SemanticAction[]
@@ -202,7 +205,9 @@ export interface SemanticNodeData {
     readonly isInvalid: boolean
     readonly isChecked: boolean
     readonly textDirection: int
+    // @SuppressWarnings("optional-interface-property")
     readonly collectionInfo?: CollectionInfo
+    // @SuppressWarnings("optional-interface-property")
     readonly collectionItemInfo?: CollectionItemInfo
     readonly bounds: SemanticBounds
     readonly actions: SemanticAction[]
@@ -212,6 +217,7 @@ export interface SemanticNodeData {
      * text fit). Debug/grasp diagnostics — NOT serialized to the native a11y
      * tree. Text-fit problems are available only in debug builds.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly layoutErrors?: string[]
     childrenIds: long[]
     virtualChildCount: long

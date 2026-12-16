@@ -64,18 +64,28 @@ class Defaults {
 const defaults: Defaults = new Defaults(1.0, 250, 150)
 
 export interface PopupOptions {
+    // @SuppressWarnings("optional-interface-property")
     headerText?: string
+    // @SuppressWarnings("optional-interface-property")
     headerPadding?: Indents
+    // @SuppressWarnings("optional-interface-property")
     headerBackground?: Color
+    // @SuppressWarnings("optional-interface-property")
     headerForeground?: Color
 
+    // @SuppressWarnings("optional-interface-property")
     contentPadding?: Indents
+    // @SuppressWarnings("optional-interface-property")
     contentBackground?: Color
 
+    // @SuppressWarnings("optional-interface-property")
     fadeDuration?: number
+    // @SuppressWarnings("optional-interface-property")
     hasCloseButton?: boolean
 
+    // @SuppressWarnings("optional-interface-property")
     draggable?: boolean
+    // @SuppressWarnings("optional-interface-property")
     position?: Position
 }
 
@@ -150,7 +160,7 @@ export function Popup(
                     contentHeight: contentBounds.value.height,
                     position: style.alignment
                         ? undefined
-                        : style.draggable
+                        : style.draggable === true
                             ? screenPosition.value
                             : style.position,
                     alignment: style.alignment,
@@ -177,6 +187,7 @@ export function Popup(
                                 ? defaults.width.toDouble() : undefined
                         ),
                     heightPolicy: style.heightPolicy ?? (
+                        // @SuppressWarnings("implicit-truthiness")
                         style.sizePolicy || style.height || style.size?.height ? undefined : SizePolicy.Wrapped
                     ),
                     color: style.contentBackground,
@@ -192,18 +203,19 @@ export function Popup(
                     style.onBoundsChange?.(event)
                 })
 
-                if (style.draggable) {
+                if (style.draggable === true) {
                     const lastDragPosition = rememberMutableState(position(0, 0))
-                    OnPointerDown((event: PointerEvent) => { lastDragPosition.value = position(event.x, event.y) })
+                    OnPointerDown((event: PointerEvent) => { lastDragPosition.value = position(event.x.toFloat(), event.y.toFloat()) })
                     OnPointerDrag((event: PointerEvent) => {
-                        let dx = event.x - lastDragPosition.value.x
-                        let dy = event.y - lastDragPosition.value.y
-                        lastDragPosition.value = position(event.x, event.y)
+                        let dx = event.x.toFloat() - lastDragPosition.value.x
+                        let dy = event.y.toFloat() - lastDragPosition.value.y
+                        lastDragPosition.value = position(event.x.toFloat(), event.y.toFloat())
 
                         screenPosition.value = position(screenPosition.value!.x + dx, screenPosition.value!.y + dy)
                     })
                 }
 
+                // @SuppressWarnings("implicit-truthiness")
                 if (style.headerText) {
                     const tooltipStyle = ThemeStyle("Tooltip")
                     const headerStyle = Styles.innerStyleOf(tooltipStyle, "Header")
@@ -214,7 +226,7 @@ export function Popup(
                         corners: Shapes.toBorder(AmbientTheme().shapes.small),
                     }, () => {
                         Text(style.headerText!, { color: style.headerForeground ?? headerStyle.foreground! })
-                        if (style.hasCloseButton) {
+                        if (style.hasCloseButton === true) {
                             const buttonColor = remember(() => Styles.innerStyleOf(tooltipStyle, "CloseButton").color)
                             const hoveredButtonColor = remember(() => Styles.innerStyleOf(tooltipStyle, "HoveredCloseButton").color)
                             const isHovered = rememberMutableState(false)

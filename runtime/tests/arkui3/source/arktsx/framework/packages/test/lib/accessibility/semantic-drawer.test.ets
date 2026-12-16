@@ -68,6 +68,7 @@ export async function testSemanticDrawer() {
 
         await Async.test("SemanticDrawer constructs without error", async () => {
             const drawer = new SemanticDrawer()
+            // @SuppressWarnings("constant-condition")
             Assert.isTrue(drawer !== undefined)
         })
     })

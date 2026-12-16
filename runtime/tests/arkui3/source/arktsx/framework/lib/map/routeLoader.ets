@@ -70,6 +70,7 @@ function buildRouteData(data: string): LatLng[][] {
         let coords: number[] = coordsStr.flatMap((it: string) => {
             return Number.parseFloat(it)
         })
+        // @SuppressWarnings("unchecked-cast")
         let latLng: LatLng[] = coords.map((value: number, idx: int) => {
             return ((idx % 2) === 0) ? { lng: coords[idx], lat: coords[idx + 1] } as LatLng : undefined
         }).filter((it) => it !== undefined) as LatLng[]

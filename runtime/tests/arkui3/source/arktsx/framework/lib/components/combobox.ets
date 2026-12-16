@@ -80,10 +80,12 @@ export interface IconOptions {
      * The icon.
      * Visible is default.
      */
+    // @SuppressWarnings("optional-interface-property")
     visible?: boolean,
     /**
      * Style of an icon.
      */
+    // @SuppressWarnings("optional-interface-property")
     style?: Style
 }
 
@@ -94,14 +96,17 @@ export interface UnderlineOptions {
     /**
      * Color of an underline.
      */
+    // @SuppressWarnings("optional-interface-property")
     color?: Color,
     /**
      * Width of an underline.
      */
+    // @SuppressWarnings("optional-interface-property")
     width?: number,
     /**
      * Height of an underline.
      */
+    // @SuppressWarnings("optional-interface-property")
     height?: number
 }
 
@@ -112,14 +117,19 @@ export interface UnderlineOptions {
  */
 export interface ComboBoxStyle extends Style {
     /** Icon appearance (visibility, style). Dropdown arrow by default. */
+    // @SuppressWarnings("optional-interface-property")
     iconOptions?: IconOptions
     /** Underline color and dimensions below the text field. */
+    // @SuppressWarnings("optional-interface-property")
     underlineOptions?: UnderlineOptions
     /** Dropdown overlay configuration — placement, flip, dismiss mode, size, etc. */
+    // @SuppressWarnings("optional-interface-property")
     dropdownStyle?: DropdownStyle
     /** Called when the dropdown opens. */
+    // @SuppressWarnings("optional-interface-property")
     onOpen?: () => void
     /** Called when the dropdown closes. */
+    // @SuppressWarnings("optional-interface-property")
     onClose?: () => void
 }
 
@@ -192,8 +202,10 @@ function ComboBoxArrowIcon(
     const composedIcon = memoize<ImageStyle>((): ImageStyle => {
         const iconBase = ThemeStyle("ComboBox", "Icon")
         const s: ImageStyle = {}
+        // @SuppressWarnings("implicit-truthiness")
         if (iconBase) appendDefinedStyle(s, iconBase)
         const iconStyle = iconOptions?.style
+        // @SuppressWarnings("implicit-truthiness")
         if (iconStyle) appendDefinedStyle(s, iconStyle)
         // TODO: transforms property not available in current framework
         // s.transforms = rotateAt(-180 * rotation.value)
@@ -229,7 +241,9 @@ function DropdownStyled(
         const s: DropdownStyle = {}
         s.heightPolicy = SizePolicy.Wrapped
         s.contentAlignment = Alignment.StartCenter
+        // @SuppressWarnings("implicit-truthiness")
         if (dropdownStyle) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             appendDefinedFlowStyle(s, dropdownStyle!)
         }
 
@@ -243,6 +257,7 @@ function DropdownStyled(
         if (dropdownStyle?.onClose !== undefined) {
             s.onClose = () => {
                 if (!state.expanded) return
+                // @SuppressWarnings("redundant-non-null-assertion")
                 dropdownStyle!.onClose!()
             }
         } else {
@@ -342,7 +357,9 @@ export function ComboBox(
  * An extended style to configure {@link ComboBoxEditable}.
  */
 export interface ComboBoxEditableStyle extends ComboBoxStyle {
+    // @SuppressWarnings("optional-interface-property")
     onValueChanged?: (value: string) => void
+    // @SuppressWarnings("optional-interface-property")
     onSubmit?: (value: string) => void
 }
 
@@ -421,10 +438,13 @@ export function ComboBoxEditable(
     const baseStyle = ThemeStyle("ComboBox")
     const composed = memoize(() => {
         const s: Style = {}
+        // @SuppressWarnings("implicit-truthiness")
         if (baseStyle) {
             appendDefinedStyle(s, baseStyle)
         }
+        // @SuppressWarnings("implicit-truthiness")
         if (style) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             appendDefinedStyle(s, style!)
         }
         return s
@@ -463,6 +483,7 @@ export function ComboBoxEditable(
                     })
                 },
                 onKeyDown: (event) => {
+                    // @SuppressWarnings("non-exhaustive-switch")
                     switch (event.key) {
                         case Key.Down:
                             selectedItem.value < items.value.length - 1 ? selectedItem.value++ : selectedItem.value = 0

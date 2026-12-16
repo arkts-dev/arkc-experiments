@@ -56,7 +56,7 @@ export function LOG_F(tag: string, message: string, properties?: Record<string, 
   Log.logEvent(LogLevel.FATAL, tag, message, "unknown", 0, properties)
   let handler = Log.fatalHandler
   if (handler != undefined) {
-    handler!()
+    handler()
   }
 }
 
@@ -86,15 +86,15 @@ function getOrCreateCounter(map: containers.ConcurrentHashMap<string, AtomicInt>
   let counter = map.get(key)
   if (counter == undefined) {
     counter = new AtomicInt(0)
-    map.set(key, counter!)
+    map.set(key, counter)
   }
-  return counter!
+  return counter
 }
 
 function shouldLogEveryN(key: string, n: int): boolean {
   let counter = getOrCreateCounter(Log.everyNCounter, key)
-  let current = counter!.load() + 1
-  counter!.store(current)
+  let current = counter.load() + 1
+  counter.store(current)
   return (current % n) == 1
 }
 
@@ -118,9 +118,9 @@ export function LOG_E_EVERY_N(tag: string, n: int, message: string, properties?:
 
 function shouldLogFirstN(key: string, n: int): boolean {
   let counter = getOrCreateCounter(Log.firstNCounter, key)
-  let current = counter!.load()
+  let current = counter.load()
   if (current < n) {
-    counter!.store(current + 1)
+    counter.store(current + 1)
     return true
   }
   return false

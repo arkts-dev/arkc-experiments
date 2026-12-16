@@ -133,7 +133,7 @@ export function SelectableWithStyle(
                 if (style.onSelectionChanged) style.onSelectionChanged!(value)
             },
             onSelectionFinished: (event: PointerEvent): void => {
-                menuPosition.value = position(event.x, event.y)
+                menuPosition.value = position(event.x.toFloat(), event.y.toFloat())
                 showMenu.value = true
                 if (style.onSelectionFinished) style.onSelectionFinished!(event)
             },
@@ -217,7 +217,7 @@ export function SelectableArea(
 
     if (Platform.isMobile()) {
         OnPointerLongPress((event: PointerEvent): void => {
-            start.value = position(event.x, event.y)
+            start.value = position(event.x.toFloat(), event.y.toFloat())
             startOffset.value = scrollContext?.contentOffset ?? 0
             selectionStarted.value = true
 
@@ -239,6 +239,7 @@ export function SelectableArea(
             state.resetClaim()
             selectionStarted.value = false
             scrollDelta.value = 0
+            // @SuppressWarnings("implicit-truthiness")
             if (selectionManager.notEmpty && style.onSelectionFinished) {
                 style.onSelectionFinished!(_event)
             }
@@ -246,12 +247,13 @@ export function SelectableArea(
     } else {
         UseStyle({ focusable: true })
         OnPointerDown((event: PointerEvent): void => {
-            start.value = position(event.x, event.y)
+            start.value = position(event.x.toFloat(), event.y.toFloat())
             startOffset.value = scrollContext?.contentOffset ?? 0
             selectionStarted.value = true
 
             state.resetClaim()
             selectionManager.dropCache()
+            // @SuppressWarnings("implicit-truthiness")
             if (!scrollContext) {
                 const pos = start.value.translate(0, startOffset.value)
                 selectionManager.select(pos, pos, startOffset.value)
@@ -269,6 +271,7 @@ export function SelectableArea(
             state.resetClaim()
             selectionStarted.value = false
             scrollDelta.value = 0
+            // @SuppressWarnings("implicit-truthiness")
             if (selectionManager.notEmpty && style.onSelectionFinished) {
                 style.onSelectionFinished!(_event)
             }
@@ -281,11 +284,12 @@ export function SelectableArea(
 
     OnPointerDrag((event: PointerEvent): void => {
         if (selectionStarted.value && !state.scrollClaimed) {
-            const dx = Math.abs(event.x - start.value.x)
-            const dy = Math.abs(event.y - start.value.y)
+            const dx = Math.abs(event.x.toFloat() - start.value.x)
+            const dy = Math.abs(event.y.toFloat() - start.value.y)
 
             // When inside a scroll context, a primarily vertical drag past
             // the threshold is a scroll gesture — claim it and skip selection.
+            // @SuppressWarnings("implicit-truthiness")
             if (scrollContext && dy > dx && dy > SCROLL_VS_SELECT_THRESHOLD) {
                 state.claimScroll()
                 return
@@ -294,6 +298,7 @@ export function SelectableArea(
             // When inside a scroll context, wait for the scroll-vs-select
             // threshold before starting text selection, so that scroll gestures
             // are not misinterpreted as selection.
+            // @SuppressWarnings("implicit-truthiness")
             if (scrollContext && Math.max(dx, dy) < SCROLL_VS_SELECT_THRESHOLD) {
                 return
             }
@@ -302,7 +307,9 @@ export function SelectableArea(
             // where auto-scroll is needed.
             if (dy > dx && dy > SCROLL_VS_SELECT_THRESHOLD) {
                 const scrollAreaSize: float = (style.scrollAreaSize ?? SCROLL_TAP_WIDTH).toFloat()
+                // @SuppressWarnings("mixed-numeric-comparison")
                 const nearBottom = event.y > boundsBottom.value - scrollAreaSize
+                // @SuppressWarnings("mixed-numeric-comparison")
                 const nearTop = event.y < boundsTop.value + scrollAreaSize
                 if (nearTop || nearBottom) {
                     state.claimScroll()
@@ -311,7 +318,7 @@ export function SelectableArea(
                 }
             }
 
-            end.value = position(event.x, event.y)
+            end.value = position(event.x.toFloat(), event.y.toFloat())
 
             const endOffset: float = scrollContext?.contentOffset ?? 0
             selectionManager.select(
@@ -320,6 +327,7 @@ export function SelectableArea(
                 endOffset
             )
 
+            // @SuppressWarnings("implicit-truthiness")
             if (scrollContext) {
                 const scrollAreaSize: float = (style.scrollAreaSize ?? SCROLL_TAP_WIDTH).toFloat()
                 if (start.value.y < end.value.y &&
@@ -465,8 +473,8 @@ class SelectionManager {
                 }
                 for (let i = 0; i < childComponents.length; i++) {
                     const component = childComponents[i]
-                    if (component.isKind(ComponentType.TextCoreNode) && (component as TextCoreNode).textOptions.selectable) {
-                        nodes.push(component as TextCoreNode)
+                    if (component.isKind(ComponentType.TextCoreNode) && (component as TextCoreNode).textOptions.selectable === true) {
+                        nodes.push(component)
                     }
                 }
             }

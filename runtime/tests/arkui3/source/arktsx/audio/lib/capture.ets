@@ -50,6 +50,7 @@ export class CaptureStream implements ByteStream {
     }
 
     async hasData(): Promise<undefined> {
+        // @SuppressWarnings("unchecked-cast")
         return this.recorder.hasData() as Promise<undefined>
     }
 
@@ -63,7 +64,7 @@ export class CaptureStream implements ByteStream {
         if (!(buffer instanceof DirectBuffer)) {
             throw new Error("CaptureStream.read requires DirectBuffer")
         }
-        const db = buffer as DirectBuffer
+        const db = buffer
 
         const newAvail = this.recorder.available()
         if (newAvail < 1) return 0

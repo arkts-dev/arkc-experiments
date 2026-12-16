@@ -82,9 +82,11 @@ function assertDumpNode(control: ApplicationControl, testId: string, expectedTex
     const node = findNodeByTestId(root, testId)
     Assert.isTrue(node !== undefined, `dump should contain a node with testId '${testId}'`)
     if (node !== undefined) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         const textElem = node!.tryGetElement("text")
         Assert.isTrue(textElem !== undefined, `node '${testId}' should carry text`)
         if (textElem !== undefined) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             Assert.equal(textElem!.asString(), expectedText, `node '${testId}' text`)
         }
     }
@@ -109,12 +111,17 @@ export function testQaTestId(): void {
                 const node = findNodeByTestId(requireDump(control), "inc-button")
                 Assert.isTrue(node !== undefined, "inc-button should be in the dump")
                 if (node !== undefined) {
+                    // @SuppressWarnings("redundant-non-null-assertion")
                     const bounds = node!.tryGetElement("bounds")
                     Assert.isTrue(bounds !== undefined, "inc-button should carry bounds")
                     if (bounds !== undefined) {
+                        // @SuppressWarnings("redundant-non-null-assertion")
                         const x = Double.toInt(bounds!.tryGetElement("x")!.asDouble())
+                        // @SuppressWarnings("redundant-non-null-assertion")
                         const y = Double.toInt(bounds!.tryGetElement("y")!.asDouble())
+                        // @SuppressWarnings("redundant-non-null-assertion")
                         const w = Double.toInt(bounds!.tryGetElement("width")!.asDouble())
+                        // @SuppressWarnings("redundant-non-null-assertion")
                         const h = Double.toInt(bounds!.tryGetElement("height")!.asDouble())
                         control.injectClick(x + w / 2, y + h / 2)
                     }

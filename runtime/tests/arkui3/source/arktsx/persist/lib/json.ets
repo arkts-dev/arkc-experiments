@@ -536,14 +536,23 @@ export namespace JsonConverter {
      * @returns the appropriate converter function, or `undefined` if type not supported
      */
     export function find<Value>(value: Value): Converter<Value> | undefined {
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof string) { return toString as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof double) { return toDouble as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof float) { return toFloat as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof long) { return toLong as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof int) { return toInt as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof short) { return toShort as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof byte) { return toByte as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof char) { return toChar as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof boolean) { return toBoolean as Converter<Value> }
         return undefined
     }
@@ -556,14 +565,23 @@ export namespace JsonConverter {
      * @returns the appropriate converter function, or `undefined` if type not supported
      */
     export function findEx<Value>(value: Value): Converter<Value> | undefined {
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof string) { return toStringEx as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof double) { return toDoubleEx as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof float) { return toFloatEx as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof long) { return toLongEx as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof int) { return toIntEx as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof short) { return toShortEx as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof byte) { return toByteEx as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof char) { return toCharEx as Converter<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof boolean) { return toBooleanEx as Converter<Value> }
         return undefined
     }
@@ -792,15 +810,25 @@ export namespace JsonSerializer {
      */
     export function find<Value>(value: Value): Serializer<Value> | undefined {
         // assume that array without serializer is a string array
+        // @SuppressWarnings("unchecked-cast")
         if (Array.isArray(value)) { return asStringArray as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof string) { return asString as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof double) { return asDouble as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof float) { return asFloat as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof long) { return asLong as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof int) { return asInt as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof short) { return asShort as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof byte) { return asByte as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof char) { return asChar as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof boolean) { return asBoolean as Serializer<Value> }
         return undefined
     }
@@ -813,14 +841,23 @@ export namespace JsonSerializer {
      * @returns the appropriate serializer, or `undefined` if type not supported
      */
     export function findEx<Value>(value: Value): Serializer<Value> | undefined {
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof string) { return asStringEx as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof double) { return asDoubleEx as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof float) { return asFloatEx as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof long) { return asLongEx as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof int) { return asIntEx as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof short) { return asShortEx as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof byte) { return asByteEx as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof char) { return asCharEx as Serializer<Value> }
+        // @SuppressWarnings("unchecked-cast")
         if (value instanceof boolean) { return asBooleanEx as Serializer<Value> }
         return undefined
     }
@@ -834,6 +871,7 @@ export namespace JsonSerializer {
      */
     export function resolve<Value>(value: Value): Serializer<Value> {
         const serializer = find(value)
+        // @SuppressWarnings("implicit-truthiness")
         if (serializer) { return serializer }
         const name = value instanceof object ? Type.of(value).getName() : typeof value
         throw new Error('Could not resolve Serializer for type: ' + name)

@@ -537,6 +537,7 @@ export function Chat(loading: boolean, messages: ReadonlyArray<ChatMessage>,
                         }
                     }
                 })
+                // @SuppressWarnings("redundant-non-null-assertion")
                 if (recordingState!.value === RecorderState.RECORDING) {
                     CanvasCore({
                         widthPolicy: SizePolicy.Stretched,
@@ -548,6 +549,7 @@ export function Chat(loading: boolean, messages: ReadonlyArray<ChatMessage>,
                     }, (canvas: Canvas, rect: RoundedRectangle): void => {
                         const _v = recordingLevelVersion!.value
                         const levels = recordingLevelRing!.data
+                        // @SuppressWarnings("redundant-non-null-assertion")
                         const sampleCount = recordingLevelRing!.length
                         const elapsed = recordingElapsedMs!.value
                         const progress = Math.min(elapsed / 30000.0, 1.0)
@@ -640,6 +642,7 @@ export function Chat(loading: boolean, messages: ReadonlyArray<ChatMessage>,
                             }
                             if (event.key == Key.Up || event.key == Key.Down) {
                                 const h = currentHistory()
+                                // @SuppressWarnings("implicit-truthiness")
                                 if (h && h.length > 0) {
                                     const isUp = event.key == Key.Up
                                     const offset = historyOffset.value
@@ -666,6 +669,7 @@ export function Chat(loading: boolean, messages: ReadonlyArray<ChatMessage>,
                     }
                 }
                 // Overlay icons — hidden while typing or recording
+                // @SuppressWarnings("redundant-non-null-assertion")
                 if (!hasText.value && !(recordingState!.value === RecorderState.RECORDING) && onRecord !== undefined) {
                     Container({
                         width: 24,
@@ -674,6 +678,7 @@ export function Chat(loading: boolean, messages: ReadonlyArray<ChatMessage>,
                         corners: RoundedCorners.Circle,
                         focusable: false,
                         consumeEvents: true,
+                        // @SuppressWarnings("redundant-non-null-assertion")
                         onClick: () => { onRecord!() },
                     }) {
                         IconByPathSVG(14, 'M52 33C54.2091 33 56 34.7909 56 37C56 51.1058 45.569 62.7728 32 64.7139V70C32 72.2091 30.2091 74 28 74C25.7909 74 24 72.2091 24 70V64.7139C10.431 62.7728 0 51.1058 0 37C0 34.7909 1.79086 33 4 33C6.20914 33 8 34.7909 8 37C8 48.0457 16.9543 57 28 57C39.0457 57 48 48.0457 48 37C48 34.7909 49.7909 33 52 33ZM28 0C36.2843 0 43 6.71573 43 15V37L42.9951 37.3867C42.79 45.4923 36.155 52 28 52C19.7157 52 13 45.2843 13 37V15C13 6.71573 19.7157 0 28 0ZM28 8C24.134 8 21 11.134 21 15V37C21 40.866 24.134 44 28 44C31.866 44 35 40.866 35 37V15C35 11.134 31.866 8 28 8Z', {
@@ -681,6 +686,7 @@ export function Chat(loading: boolean, messages: ReadonlyArray<ChatMessage>,
                         })
                     }
                 }
+                // @SuppressWarnings("redundant-non-null-assertion")
                 if (!hasText.value && !(recordingState!.value === RecorderState.RECORDING) && onCamera !== undefined) {
                     Container({
                         width: 24,
@@ -690,6 +696,7 @@ export function Chat(loading: boolean, messages: ReadonlyArray<ChatMessage>,
                         corners: RoundedCorners.Circle,
                         focusable: false,
                         consumeEvents: true,
+                        // @SuppressWarnings("redundant-non-null-assertion")
                         onClick: () => { onCamera!() },
                     }) {
                         IconByPathSVG(16, 'M48.6709 0.00878906C62.7202 0.364645 74 11.8649 74 26V48L73.9912 48.6709C73.6354 62.7202 62.1351 74 48 74H26C11.6406 74 0 62.3594 0 48V26C1.14162e-06 11.8649 11.2798 0.364644 25.3291 0.00878906L26 0H48L48.6709 0.00878906ZM26 7C15.5066 7 7 15.5066 7 26V48C7 58.4934 15.5066 67 26 67H48C58.4934 67 67 58.4934 67 48V26C67 15.5066 58.4934 7 48 7H26ZM37 21C45.8366 21 53 28.1634 53 37C53 45.8366 45.8366 53 37 53C28.1634 53 21 45.8366 21 37C21 28.1634 28.1634 21 37 21Z', {
@@ -761,6 +768,7 @@ export function Chat(loading: boolean, messages: ReadonlyArray<ChatMessage>,
                                     input.focusable.focus()
                                 }
                             })
+                        // @SuppressWarnings("redundant-non-null-assertion")
                         } else if (recordingState!.value === RecorderState.RECORDING) {
                             onStopRecording!()
                         } else {
@@ -776,6 +784,7 @@ export function Chat(loading: boolean, messages: ReadonlyArray<ChatMessage>,
                             corners: roundedCorners(2),
                             color: AmbientTheme().colors.background.surface
                         })
+                    // @SuppressWarnings("redundant-non-null-assertion")
                     } else if (recordingState!.value === RecorderState.RECORDING) {
                         Container({
                             width: 10,
@@ -791,6 +800,7 @@ export function Chat(loading: boolean, messages: ReadonlyArray<ChatMessage>,
                 })
             }
             // Recording progress bar below input row
+            // @SuppressWarnings("redundant-non-null-assertion")
             if (recordingState!.value === RecorderState.RECORDING) {
                 const currentElapsed = recordingElapsedMs!.value
                 const progress = Math.min(currentElapsed / 30000.0, 1.0)
@@ -839,6 +849,7 @@ export function Chat(loading: boolean, messages: ReadonlyArray<ChatMessage>,
 function MessageView(message: ChatMessage, debug: boolean, simplifiedStatus: boolean, @memo_skip imageOverlayKey: MutableState<string>) {
     // TODO Remove this, stream should not be a part of message
     let text = rememberMutableState(message.getDisplayText())
+    // @SuppressWarnings("implicit-truthiness")
     if (message.ui && message.stream) {
         connectReaderToSurfaceManager(message.stream!)
     } else if (message.ui && message.restoreTraffic.length > 0) {
@@ -858,6 +869,7 @@ function MessageView(message: ChatMessage, debug: boolean, simplifiedStatus: boo
             const replayReader = new JsonElementArrayReader(elements)
             connectReaderToSurfaceManager(replayReader)
         }
+    // @SuppressWarnings("implicit-truthiness")
     } else if (message.textStream) {
         text = rememberMutableState("" as string)
         rememberReader(() => message.textStream!, (next: string | undefined) => {
@@ -869,7 +881,7 @@ function MessageView(message: ChatMessage, debug: boolean, simplifiedStatus: boo
     }
     MessageBubbleCollapsible(message, debug) {
         if (message.ui) {
-            if (message.surfaceId) {
+            if (message.surfaceId != "") {
                 if (message.surfaceId.startsWith('chat-status-')) {
                     // Status surface + workload surfaces added on demand by tools
                     Column({
@@ -911,7 +923,7 @@ function MessageView(message: ChatMessage, debug: boolean, simplifiedStatus: boo
                 // Waiting for surface creation
             }
         } else {
-            if (text.value) {
+            if (text.value != "") {
                 Row({
                     width: message.imageData.length > 0 ? 320.0 : undefined,
                     heightPolicy: SizePolicy.Wrapped,
@@ -971,6 +983,7 @@ function MessageView(message: ChatMessage, debug: boolean, simplifiedStatus: boo
                         try {
                             const data = Data.makeFromFileName(message.imagePath)
                             if (data !== undefined) {
+                                // @SuppressWarnings("redundant-non-null-assertion")
                                 systemClipboard().setImageData(data!)
                                 console.log("[Chat] Image copied to clipboard via double-click")
                             }
@@ -1153,7 +1166,7 @@ function TrafficCopyButtons(message: ChatMessage) {
                 corners: RoundedCorners.Circle,
                 onClick: () => {
                     const text = message.getInboundTrafficText()
-                    if (text) {
+                    if (text != "") {
                         context.copyToClipboard(text)
                     }
                 }
@@ -1173,7 +1186,7 @@ function TrafficCopyButtons(message: ChatMessage) {
                 corners: RoundedCorners.Circle,
                 onClick: () => {
                     const text = message.getOutboundTrafficText()
-                    if (text) {
+                    if (text != "") {
                         context.copyToClipboard(text)
                     }
                 }

@@ -44,32 +44,53 @@ export enum TextCommitReason {
 }
 
 export interface TextFieldOptions {
+    // @SuppressWarnings("optional-interface-property")
     blinkPeriod?: int
+    // @SuppressWarnings("optional-interface-property")
     pagination?: boolean
+    // @SuppressWarnings("optional-interface-property")
     copyable?: boolean
+    // @SuppressWarnings("optional-interface-property")
     pasteable?: boolean
+    // @SuppressWarnings("optional-interface-property")
     multiline?: boolean
+    // @SuppressWarnings("optional-interface-property")
     showScreenKeyboard?: boolean
+    // @SuppressWarnings("optional-interface-property")
     scrollTapWidth?: number
+    // @SuppressWarnings("optional-interface-property")
     cursorStyle?: TextCursorStyle,
+    // @SuppressWarnings("optional-interface-property")
     onSelectionRectsChanged?: (rects: TextBox[]) => void
+    // @SuppressWarnings("optional-interface-property")
     onParagraphUpdated?: (paragraph: Paragraph) => void
+    // @SuppressWarnings("optional-interface-property")
     password?: boolean
+    // @SuppressWarnings("optional-interface-property")
     textTransform?: (text: string) => string,
+    // @SuppressWarnings("optional-interface-property")
     onValueCommitted?: (value: string, reason: TextCommitReason) => void
+    // @SuppressWarnings("optional-interface-property")
     onValueChanged?: (value: string) => void
+    // @SuppressWarnings("optional-interface-property")
     onCopy?: (value: string) => void
+    // @SuppressWarnings("optional-interface-property")
     onPaste?: (value: string) => void
+    // @SuppressWarnings("optional-interface-property")
     onCut?: (value: string) => void
 }
 
 export interface PlaceholderOptions {
+    // @SuppressWarnings("optional-interface-property")
     placeholderText?: string
+    // @SuppressWarnings("optional-interface-property")
     placeholderCloseOnFocus?: boolean
+    // @SuppressWarnings("optional-interface-property")
     placeholderTextStyle?: TextStyle
 }
 
 export interface TextFieldStyle extends TextFieldOptions, PlaceholderOptions, TextStyle {
+    // @SuppressWarnings("optional-interface-property")
     textForegroundGradient?: Gradient
 }
 
@@ -79,9 +100,11 @@ export const PASSWORD_TRANSFORM: (text: string) => string = (text: string) => "\
 @memo
 export function MergeTextFieldStyles(baseStyle: TextFieldStyle | undefined, diffStyle: TextFieldStyle | undefined): TextFieldStyle {
     // Handle undefined cases
+    // @SuppressWarnings("implicit-truthiness")
     if (!baseStyle) {
         return diffStyle ?? {} as TextFieldStyle
     }
+    // @SuppressWarnings("implicit-truthiness")
     if (!diffStyle) {
         return baseStyle
     }
@@ -89,12 +112,16 @@ export function MergeTextFieldStyles(baseStyle: TextFieldStyle | undefined, diff
     const result: TextFieldStyle = {}
 
     // First, apply baseStyle: Style properties via appendDefinedStyle, then non-Style properties
+    // @SuppressWarnings("redundant-non-null-assertion")
     appendDefinedStyle(result, baseStyle!)
+    // @SuppressWarnings("redundant-non-null-assertion")
     copyNonStyleProperties(result, baseStyle!)
 
     // Then apply diffStyle: Style properties via appendDefinedStyle (properly chains event handlers),
     // then non-Style properties (overrides baseStyle values)
+    // @SuppressWarnings("redundant-non-null-assertion")
     appendDefinedStyle(result, diffStyle!)
+    // @SuppressWarnings("redundant-non-null-assertion")
     copyNonStyleProperties(result, diffStyle!)
 
     return result

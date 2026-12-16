@@ -65,7 +65,7 @@ export async function testWebSocketPrebufferRace(): Promise<void> {
 
                 await ws.close()
             } catch (error) {
-                const msg = error instanceof Error ? error.message : String(error)
+                const msg = error.message
                 if (msg.includes("Connection failed") || msg.includes("7")) {
                     console.log("Race server not running on port 8081, skipping")
                     skipped = true
@@ -105,7 +105,7 @@ export async function testWebSocketPrebufferRace(): Promise<void> {
                         const echo = await receiveString(ws)
                         Assert.isTrue(echo === msg, `Connection ${i + 1}: echo should match`)
                     } catch (innerError) {
-                        const innerMsg = innerError instanceof Error ? innerError.message : String(innerError)
+                        const innerMsg = innerError.message
                         if (innerMsg.includes("Close frame") || innerMsg.includes("EOF")) {
                             // Expected — race server closes after welcome
                         } else {
@@ -117,7 +117,7 @@ export async function testWebSocketPrebufferRace(): Promise<void> {
                     console.log(`Connection ${i + 1}/10: OK`)
                 }
             } catch (error) {
-                const msg = error instanceof Error ? error.message : String(error)
+                const msg = error.message
                 if (msg.includes("Connection failed") || msg.includes("7")) {
                     console.log("Race server not running on port 8081, skipping")
                     skipped = true

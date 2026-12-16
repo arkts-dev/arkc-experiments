@@ -38,8 +38,10 @@ import { SlideMediaDeck, SlideVideoRecord } from "./slideMedia"
  */
 export interface ExportPptxOptions {
     /** Delay in ms before capture — must outlast the 250ms Reveal animation (default 350). */
+    // @SuppressWarnings("optional-interface-property")
     settleMs?: int
     /** Slide-to-slide transition baked into each slide's `<p:transition>` (default None). */
+    // @SuppressWarnings("optional-interface-property")
     transition?: SlideTransitionKind
     /**
      * Pixel multiplier for the per-slide rasters (default 2, clamped to ≥1).
@@ -48,10 +50,13 @@ export interface ExportPptxOptions {
      * PowerPoint full-bleed image needs to stay crisp on a large screen. 1
      * restores the old logical-size rasters.
      */
+    // @SuppressWarnings("optional-interface-property")
     scale?: int
     /** Design tokens for the deck. Default: [DEFAULT_SLIDE_THEME]. */
+    // @SuppressWarnings("optional-interface-property")
     theme?: Theme
     /** Localized strings for the deck; slide `tr()` calls resolve against it. */
+    // @SuppressWarnings("optional-interface-property")
     strings?: LocalizedStrings
 }
 
@@ -160,6 +165,7 @@ export function exportDeckToPptx(deck: PresoDeck, path: string, options?: Export
                         const extension = dot < 0 ? "mp4" : source.substring(dot)
                         placed.push(new SlideMedia(`media${index + 1}-${i + 1}${extension}`, node.globalX.toInt(),
                             node.globalY.toInt(), width, height))
+                        // @SuppressWarnings("redundant-non-null-assertion")
                         outData.push(buffer!)
                     }
                     return placed

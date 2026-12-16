@@ -100,21 +100,21 @@ export async function testSelectors() {
             const save = findSummary(nodes, "save-btn")
             Assert.isTrue(save !== undefined, "save-btn should be present")
             if (save !== undefined) {
-                Assert.equal(save!.type, "button")
-                Assert.equal(save!.text, "Save")
-                Assert.isTrue(save!.enabled, "save button should be enabled")
-                Assert.isTrue(save!.clickable, "save button should be clickable")
-                Assert.equal(save!.bounds.width, 100)
-                Assert.equal(save!.path.length, 1)
-                Assert.equal(save!.path[0], 0)
+                Assert.equal(save.type, "button")
+                Assert.equal(save.text, "Save")
+                Assert.isTrue(save.enabled, "save button should be enabled")
+                Assert.isTrue(save.clickable, "save button should be clickable")
+                Assert.equal(save.bounds.width, 100)
+                Assert.equal(save.path.length, 1)
+                Assert.equal(save.path[0], 0)
             }
 
             const del = findSummary(nodes, "del-btn")
             Assert.isTrue(del !== undefined, "del-btn should be present")
             if (del !== undefined) {
-                Assert.equal(del!.type, "button", "disabled suffix should be stripped from type")
-                Assert.isTrue(!del!.enabled, "disabled suffix should surface as enabled=false")
-                Assert.equal(del!.path[0], 1)
+                Assert.equal(del.type, "button", "disabled suffix should be stripped from type")
+                Assert.isTrue(!del.enabled, "disabled suffix should surface as enabled=false")
+                Assert.equal(del.path[0], 1)
             }
 
             let hinted: NodeSummary | undefined = undefined

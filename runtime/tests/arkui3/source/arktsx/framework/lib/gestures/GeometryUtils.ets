@@ -40,8 +40,8 @@ export function pointersDifference(v1: CommonPointerEvent, v2: CommonPointerEven
         let minLen = min(count1, count2).toInt()
         let diff = new Array<Float32Array>(minLen, (i) => {
             let arr = new Float32Array(2)
-            arr[0] = v1_.xValue(i) - v2_.xValue(i)
-            arr[1] = v1_.yValue(i) - v2_.yValue(i)
+            arr[0] = (v1_.xValue(i) - v2_.xValue(i)).toFloat()
+            arr[1] = (v1_.yValue(i) - v2_.yValue(i)).toFloat()
             return arr
         })
         return diff
@@ -91,6 +91,7 @@ export function angleBetween(v1: Float32Array, v2: Float32Array) : number | unde
 
     if (l0 != 0 && l1 != 0) {
         let angleDeg = fastAtan2(determinant(v1, v2), dotProduct(v1, v2))
+        // @SuppressWarnings("implicit-truthiness")
         if (angleDeg) return mod360(angleDeg)
     }
 
@@ -106,8 +107,8 @@ export function relativeVector(event: MultiPointerEvent): Float32Array {
     let vector = new Float32Array(2)
     let dx = event.xValue(1) - event.xValue(0)
     let dy = event.yValue(1) - event.yValue(0)
-    vector[0] = dx
-    vector[1] = dy
+    vector[0] = dx.toFloat()
+    vector[1] = dy.toFloat()
     return vector
 }
 

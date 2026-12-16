@@ -90,11 +90,11 @@ function dispatchDeck(deck: PresoDeck, options: PresentationOptions | undefined,
     // 0 (the option default) means "not given": each export resolves its own
     // (video 1x, pptx 2x); an explicit --scale always wins.
     const scaleValue = args.getInt("scale")
-    const scale = scaleValue !== undefined && scaleValue! > 0 ? scaleValue : undefined
+    const scale = scaleValue !== undefined && scaleValue > 0 ? scaleValue : undefined
     // Same convention as --scale: 0 means "not given", so each export keeps its
     // own default.
     const settleValue = args.getInt("settle")
-    const settleMs = settleValue !== undefined && settleValue! > 0 ? settleValue : undefined
+    const settleMs = settleValue !== undefined && settleValue > 0 ? settleValue : undefined
     const fontValue = args.getString("font")
     const fontFamily = fontValue !== undefined && fontValue.length > 0 ? FontFamily.fromUrl(fontValue) : undefined
     if (videoPath !== undefined && videoPath.length > 0) {

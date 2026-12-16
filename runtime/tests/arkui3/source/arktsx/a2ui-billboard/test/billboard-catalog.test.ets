@@ -58,7 +58,7 @@ export function testDisplayTextParsesRoleAndContent(): void {
     const options = BillboardDisplayTextOptions.fromJSON(parseElement(`{"id": "t1", "component": "DisplayText", "content": "Hello board", "role": "display", "align": "center"}`))
     Assert.isDefined(options)
     Assert.equal(options!.role, "display")
-    Assert.equal(options!.align, "center")
+    Assert.equal(options.align, "center")
     Assert.equal(parseDisplayTextRole("caption"), DisplayTextRole.Caption)
 }
 
@@ -70,7 +70,7 @@ export function testTextParsesDslTextAndVariant(): void {
     const options = BillboardTextOptions.fromJSON(parseElement(`{"id": "t2", "component": "Text", "text": "Stories: score vs comments", "variant": "h3"}`))
     Assert.isDefined(options)
     Assert.equal(options!.text as string, "Stories: score vs comments")
-    Assert.equal(options!.variant, "h3")
+    Assert.equal(options.variant, "h3")
     const bare = BillboardTextOptions.fromJSON(parseElement(`{"id": "t3", "component": "Text", "text": "no variant"}`))
     Assert.isDefined(bare)
     Assert.equal(bare!.variant, "body")
@@ -80,8 +80,8 @@ export function testKpiStatParsesValueAndTrend(): void {
     const options = BillboardKpiStatOptions.fromJSON(parseElement(`{"id": "s1", "component": "KpiStat", "value": "92%", "label": "Uptime", "delta": "+3", "deltaTrend": "up", "size": "large"}`))
     Assert.isDefined(options)
     Assert.equal(options!.value as string, "92%")
-    Assert.equal(options!.deltaTrend, "up")
-    Assert.equal(options!.size, "large")
+    Assert.equal(options.deltaTrend, "up")
+    Assert.equal(options.size, "large")
 }
 
 export function testStatRowParsesInlineStats(): void {
@@ -91,7 +91,7 @@ export function testStatRowParsesInlineStats(): void {
     ]}`))
     Assert.isDefined(options)
     Assert.equal(options!.stats.length, 2)
-    Assert.equal(options!.stats[1].label, "CI passing")
+    Assert.equal(options.stats[1].label, "CI passing")
 }
 
 export function testPanelParsesTitleAndChildren(): void {
@@ -110,16 +110,16 @@ export function testContainersParseStringAndNumericSizes(): void {
     const col = BillboardColumnOptions.fromJSON(parseElement(`{"id": "c1", "component": "Column", "gap": 0, "padding": 80, "width": "100%", "height": 270, "align": "center"}`))
     Assert.isDefined(col)
     Assert.equal(col!.widthSpec, "100%")
-    Assert.equal(col!.heightSpec, "270")
-    Assert.equal(col!.align, "center")
+    Assert.equal(col.heightSpec, "270")
+    Assert.equal(col.align, "center")
     const row = BillboardRowOptions.fromJSON(parseElement(`{"id": "r1", "component": "Row", "width": 1600, "height": "90"}`))
     Assert.isDefined(row)
     Assert.equal(row!.widthSpec, "1600")
-    Assert.equal(row!.heightSpec, "90")
+    Assert.equal(row.heightSpec, "90")
     const nested = BillboardColumnOptions.fromJSON(parseElement(`{"id": "c2", "component": "Column", "height": 360}`))
     Assert.isDefined(nested)
     Assert.equal(nested!.heightSpec, "360")
-    Assert.equal(nested!.widthSpec, "100%")
+    Assert.equal(nested.widthSpec, "100%")
 }
 
 export function testBackgroundParsesKind(): void {
@@ -132,8 +132,8 @@ export function testChartParsesSeries(): void {
     const options = BillboardChartOptions.fromJSON(parseElement(`{"id": "ch", "component": "Chart", "type": "bar", "series": [{"name": "Merged", "values": [1, 2, 3, 4]}]}`))
     Assert.isDefined(options)
     Assert.equal(options!.type, "bar")
-    Assert.equal(options!.series.length, 1)
-    Assert.equal(options!.series[0].values.length, 4)
+    Assert.equal(options.series.length, 1)
+    Assert.equal(options.series[0].values.length, 4)
 }
 
 export function testFlowsParseStepsQuoteSplit(): void {
@@ -152,21 +152,21 @@ export function testSignageParsesMarqueeClockRotator(): void {
     const marquee = BillboardMarqueeOptions.fromJSON(parseElement(`{"id": "m", "component": "Marquee", "content": "strip text", "speed": 80}`))
     Assert.isDefined(marquee)
     Assert.equal(marquee!.content as string, "strip text")
-    Assert.equal(marquee!.speed, 80.0)
+    Assert.equal(marquee.speed, 80.0)
     const clock = BillboardClockOptions.fromJSON(parseElement(`{"id": "ck", "component": "Clock", "format": "datetime"}`))
     Assert.isDefined(clock)
     Assert.equal(parseClockFormat(clock!.format), ClockFormat.DateTime)
     const rotator = BillboardRotatorOptions.fromJSON(parseElement(`{"id": "rot", "component": "Rotator", "children": ["a", "b"], "dwellMs": 5000, "crossfadeMs": 400}`))
     Assert.isDefined(rotator)
     Assert.equal(rotator!.children.length, 2)
-    Assert.equal(rotator!.dwellMs, 5000)
+    Assert.equal(rotator.dwellMs, 5000)
 }
 
 export function testSlideCanvasParsesDesignSize(): void {
     const options = BillboardSlideCanvasOptions.fromJSON(parseElement(`{"id": "cv", "component": "SlideCanvas", "width": 1280, "height": 720, "children": ["col"]}`))
     Assert.isDefined(options)
     Assert.equal(options!.width, 1280.0)
-    Assert.equal(options!.height, 720.0)
+    Assert.equal(options.height, 720.0)
 }
 
 export function testCalloutParsesContent(): void {
@@ -183,15 +183,15 @@ export function testTimelineParsesMilestones(): void {
     ]}`))
     Assert.isDefined(options)
     Assert.equal(options!.milestones.length, 3)
-    Assert.equal(options!.milestones[0].status, "done")
-    Assert.equal(options!.milestones[2].status, "planned")
+    Assert.equal(options.milestones[0].status, "done")
+    Assert.equal(options.milestones[2].status, "planned")
 }
 
 export function testScreenshotWallParsesUrls(): void {
     const options = BillboardScreenshotWallOptions.fromJSON(parseElement(`{"id": "wall", "component": "ScreenshotWall", "urls": ["https://example.com/a.png", "https://example.com/b.png"], "itemWidth": 300, "itemHeight": 400}`))
     Assert.isDefined(options)
     Assert.equal(options!.urls.length, 2)
-    Assert.equal(options!.itemWidth, 300)
+    Assert.equal(options.itemWidth, 300)
 }
 
 export function testFigureColumnsParsesColumns(): void {
@@ -201,15 +201,15 @@ export function testFigureColumnsParsesColumns(): void {
     ]}`))
     Assert.isDefined(options)
     Assert.equal(options!.columns.length, 2)
-    Assert.equal(options!.columns[0].chip, "v1")
-    Assert.equal(options!.columns[1].chip, "")
+    Assert.equal(options.columns[0].chip, "v1")
+    Assert.equal(options.columns[1].chip, "")
 }
 
 export function testTakeawayParsesLeadAndLines(): void {
     const options = BillboardTakeawayOptions.fromJSON(parseElement(`{"id": "tk", "component": "Takeaway", "lead": "1. Ready-to-use out of the box", "lines": ["zero setup", "no config"]}`))
     Assert.isDefined(options)
     Assert.equal(options!.lead, "1. Ready-to-use out of the box")
-    Assert.equal(options!.lines.length, 2)
+    Assert.equal(options.lines.length, 2)
 }
 
 export function testNumberedPointsParsesPointsAndColumns(): void {
@@ -219,27 +219,27 @@ export function testNumberedPointsParsesPointsAndColumns(): void {
     ], "columns": 2}`))
     Assert.isDefined(options)
     Assert.equal(options!.points.length, 2)
-    Assert.equal(options!.points[1].body, "")
-    Assert.equal(options!.columns, 2)
+    Assert.equal(options.points[1].body, "")
+    Assert.equal(options.columns, 2)
 }
 
 export function testBackgroundParsesImageKind(): void {
     const options = BillboardBackgroundOptions.fromJSON(parseElement(`{"id": "bg", "component": "Background", "background": "image", "image": "https://example.com/cover.png", "imageFit": "cover", "children": ["col"]}`))
     Assert.isDefined(options)
     Assert.equal(options!.background, "image")
-    Assert.equal(options!.image, "https://example.com/cover.png")
-    Assert.equal(options!.imageFit, "cover")
+    Assert.equal(options.image, "https://example.com/cover.png")
+    Assert.equal(options.imageFit, "cover")
 }
 
 export function testSceneParsesPresetAndSpec(): void {
     const compact = BillboardSceneOptions.fromJSON(parseElement(`{"id": "sc1", "component": "Scene", "preset": "turntable", "model": "Fox.glb", "material": "gold", "autoRotate": false, "width": 1280, "height": 720}`))
     Assert.isDefined(compact)
     Assert.equal(compact!.preset as string, "turntable")
-    Assert.equal(compact!.model as string, "Fox.glb")
-    Assert.equal(compact!.material as string, "gold")
-    Assert.isFalse(compact!.autoRotate)
-    Assert.equal(compact!.width, 1280)
-    Assert.equal(compact!.height, 720)
+    Assert.equal(compact.model as string, "Fox.glb")
+    Assert.equal(compact.material as string, "gold")
+    Assert.isFalse(compact.autoRotate)
+    Assert.equal(compact.width, 1280)
+    Assert.equal(compact.height, 720)
     const exact = BillboardSceneOptions.fromJSON(parseElement(`{"id": "sc2", "component": "Scene", "spec": {"nodes": [{"id": "a"}]}}`))
     Assert.isDefined(exact)
     Assert.isDefined(exact!.spec)
@@ -278,7 +278,7 @@ export function testSceneClampsDimensions(): void {
     const oversized = BillboardSceneOptions.fromJSON(parseElement(`{"id": "sc3", "component": "Scene", "preset": "turntable", "width": 999999, "height": -5}`))
     Assert.isDefined(oversized)
     Assert.equal(oversized!.width, 4096)
-    Assert.equal(oversized!.height, 540)
+    Assert.equal(oversized.height, 540)
 }
 
 export function main(): void {

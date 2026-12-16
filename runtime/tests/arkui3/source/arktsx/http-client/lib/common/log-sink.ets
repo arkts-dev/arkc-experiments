@@ -60,7 +60,7 @@ export class BatchHttpSink implements LogSink {
     try {
       let array = new jsonx.JsonElement()
       for (let i = 0; i < events.length; i++) {
-        array.setElement(i.toString(), events[i]!.toJson())
+        array.setElement(i.toString(), events[i].toJson())
       }
       this.send(this.url, JSON.stringifyJsonElement(array))
     } catch (e) {

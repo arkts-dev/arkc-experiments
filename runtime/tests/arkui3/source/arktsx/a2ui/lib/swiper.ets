@@ -253,7 +253,7 @@ export function Swiper(options: SwiperOptions): void {
         const ctrl = new SwipeController<string>(childIds, {
             initialIndex: initialIndex,
             fadeTo: options.transition === 1 ? 0.0 : undefined,
-            slide: options.transition === 1 ? undefined : options.vertical ? Orientation.Vertical : Orientation.Horizontal,
+            slide: options.transition === 1 ? undefined : options.vertical === true ? Orientation.Vertical : Orientation.Horizontal,
             duration: (options.duration !== undefined
                 ? options.duration
                 : options.transition === 1 ? DEFAULT_CROSSFADE_DURATION : DEFAULT_SWIPE_DURATION) as int,

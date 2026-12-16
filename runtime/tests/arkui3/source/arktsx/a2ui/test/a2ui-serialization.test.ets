@@ -37,13 +37,13 @@ export async function main(): Promise<void> {
         Assert.isDefined(createSurface)
         Assert.equal(createSurface!.jsonType, jsonx.JsonType.JsonObject)
 
-        const surfaceId = createSurface!.tryGetElement("surfaceId")?.tryAsString()
+        const surfaceId = createSurface.tryGetElement("surfaceId")?.tryAsString()
         Assert.equal(surfaceId, "surface-1")
 
-        const catalogId = createSurface!.tryGetElement("catalogId")?.tryAsString()
+        const catalogId = createSurface.tryGetElement("catalogId")?.tryAsString()
         Assert.equal(catalogId, "chat-catalog")
 
-        const sendDataModel = createSurface!.tryGetElement("sendDataModel")?.tryAsBoolean()
+        const sendDataModel = createSurface.tryGetElement("sendDataModel")?.tryAsBoolean()
         Assert.equal(sendDataModel, true)
     }
 
@@ -61,7 +61,7 @@ export async function main(): Promise<void> {
         Assert.isDefined(deleteSurface)
         Assert.equal(deleteSurface!.jsonType, jsonx.JsonType.JsonObject)
 
-        const surfaceId = deleteSurface!.tryGetElement("surfaceId")?.tryAsString()
+        const surfaceId = deleteSurface.tryGetElement("surfaceId")?.tryAsString()
         Assert.equal(surfaceId, "surface-2")
     }
 
@@ -89,7 +89,7 @@ export async function main(): Promise<void> {
         Assert.isDefined(subcommands)
         Assert.equal(subcommands!.jsonType, jsonx.JsonType.JsonArray)
 
-        const subcommandArray = subcommands!.asArray()
+        const subcommandArray = subcommands.asArray()
         Assert.equal(subcommandArray.length, 4)
     }
 
@@ -116,7 +116,7 @@ export async function main(): Promise<void> {
         Assert.isDefined(subcommands)
         Assert.equal(subcommands!.jsonType, jsonx.JsonType.JsonArray)
 
-        const subcommandArray = subcommands!.asArray()
+        const subcommandArray = subcommands.asArray()
         Assert.equal(subcommandArray.length, 2)
     }
 
@@ -222,7 +222,7 @@ export async function testCommandSerialization(): Promise<void> {
         Assert.isDefined(value)
         Assert.equal(value!.jsonType, jsonx.JsonType.JsonArray)
 
-        const array = value!.asArray()
+        const array = value.asArray()
         Assert.equal(array.length, 3)
 
         const first = array[0].tryAsString()

@@ -51,9 +51,11 @@ export interface LazyOptions {
     autoFitCapacity: boolean
 
     /** The items fixed size for better scrolling performance. */
+    // @SuppressWarnings("optional-interface-property")
     itemSize?: Size
 
     /** Specifies how to handle the {@link ItemsRangesEvent}. */
+    // @SuppressWarnings("optional-interface-property")
     onItemsRangesChange?: (event: ItemsRangesEvent) => void
 }
 
@@ -61,12 +63,19 @@ export interface LazyOptions {
  * Style-facing lazy options with all optional fields for use in component styles.
  */
 export interface LazyScrollableOptions {
+    // @SuppressWarnings("optional-interface-property")
     capacity?: long
+    // @SuppressWarnings("optional-interface-property")
     capacityUnits?: CapacityUnits
+    // @SuppressWarnings("optional-interface-property")
     loadThreshold?: number
+    // @SuppressWarnings("optional-interface-property")
     autoFitCapacity?: boolean
+    // @SuppressWarnings("optional-interface-property")
     itemSize?: Size
+    // @SuppressWarnings("optional-interface-property")
     onItemsRangesChange?: (event: ItemsRangesEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     adapter?: LazyScrollAdapter
 }
 

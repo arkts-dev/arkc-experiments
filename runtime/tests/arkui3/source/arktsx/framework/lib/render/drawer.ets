@@ -65,8 +65,11 @@ export enum DrawModifiers {
 }
 
 export interface Drawer {
+    // @SuppressWarnings("optional-interface-property")
     resource?: Finalizable
+    // @SuppressWarnings("optional-interface-property")
     canvas?: Canvas
+    // @SuppressWarnings("optional-interface-property")
     scope?: ControlledScope
     preDraw(canvas: Canvas, node: ComponentNode): void
     draw(canvas: Canvas, node: ComponentNode): void
@@ -173,7 +176,7 @@ export class ComponentDrawer implements Drawer {
             try {
                 this.scope?.enter()
                 if (node.style.color.alpha != 0) {
-                    if (node.style.shadow && node.style.shadow!.type != ShadowType.Inner) {
+                    if (node.style.shadow !== undefined && node.style.shadow!.type != ShadowType.Inner) {
                         DrawOperator.shadow(canvas, this, node.style.shadow)
                     }
                     DrawOperator.shape(canvas, this, node.style.color, node.style.gradient)
@@ -198,6 +201,7 @@ export class ComponentDrawer implements Drawer {
         let endTop = corners.endTop
         let endBottom = corners.endBottom
 
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (corners.type) {
             case ValueType.Pct:
                 let sizePerPct = Math.min(node.boxWidth, node.boxHeight) / 100
@@ -267,7 +271,7 @@ export class ComponentDrawer implements Drawer {
 
     clean(): void {
         const resource = this.resource
-        if (resource?.managed) {
+        if (resource?.managed === true) {
             resource?.close();
         } else if (resource instanceof Picture) {
             // An unmanaged Picture (the SeparateRaster/InnerRaster recordings) owns
@@ -277,7 +281,7 @@ export class ComponentDrawer implements Drawer {
             // dropped one whole picture per frame into Skia-side memory that the
             // ArkTS heap never accounted for. Replay takes its own reference
             // (whose recorded parent holds it), so returning ours here is safe.
-            Graphics.unrefPicture(resource as Picture)
+            Graphics.unrefPicture(resource)
         } else {
             resource?.release();
         }
@@ -385,6 +389,7 @@ export class DrawOperator {
         if (shadow.clip) {
             canvas.clipRRect(rect, ClipMode.DIFFERENCE, true)
         }
+        // @SuppressWarnings("implicit-truthiness")
         if (shadow.shadowGradient) {
             shadow.shadowGradient!.applyToPaint(paint, rect.toRect())
         }
@@ -401,15 +406,16 @@ export class DrawOperator {
             let rect = resources.rect!
             const paint = Paint.make()
             paint.color = shadow!.color.value
-            paint.maskFilter = MaskFilter.makeBlur(FilterBlurMode.NORMAL, shadow!.radius.toFloat(), true)
+            paint.maskFilter = MaskFilter.makeBlur(FilterBlurMode.NORMAL, shadow.radius.toFloat(), true)
 
             canvas.save()
             canvas.clipRRect(rect, ClipMode.INTERSECT, true)
-            if (shadow!.shadowGradient) {
-                shadow!.shadowGradient!.applyToPaint(paint, rect.toRect())
+            // @SuppressWarnings("implicit-truthiness")
+            if (shadow.shadowGradient) {
+                shadow.shadowGradient!.applyToPaint(paint, rect.toRect())
             }
 
-            const shadowRect = rect.inflate(shadow!.spread.toFloat()).offsetXY(shadow!.offset.x, shadow!.offset.y)
+            const shadowRect = rect.inflate(shadow.spread.toFloat()).offsetXY(shadow.offset.x, shadow.offset.y)
                 .withRadii(rect.radii)
 
             const extra = -Math.max(rect.width, rect.height).toFloat()
@@ -417,7 +423,7 @@ export class DrawOperator {
             canvas.drawDRRect(outerRect, shadowRect, paint)
             canvas.restore()
 
-            DrawOperator.drawShadowChildren(canvas, resources, shadow!)
+            DrawOperator.drawShadowChildren(canvas, resources, shadow)
         }
     }
 
@@ -438,9 +444,13 @@ export class DrawOperator {
         let indent = 0.5
         const area = rect ?? resources.rect!
         canvas.drawRect(
+            // @SuppressWarnings("union-property")
             (area.left + indent).toFloat(),
+            // @SuppressWarnings("union-property")
             (area.top + indent).toFloat(),
+            // @SuppressWarnings("union-property")
             (area.left + area.width - indent).toFloat(),
+            // @SuppressWarnings("union-property")
             (area.top + area.height - indent).toFloat(),
             strokePaint
         )
@@ -474,6 +484,7 @@ export class StrokeBorder {
         const shift = stroke.shift.toFloat()
         switch (stroke.position) {
         case StrokePosition.Inside:
+            // @SuppressWarnings("implicit-truthiness")
             outerRect = shift ? RoundedRectangle.cloneWithInsets(rect, -shift, -shift, -shift, -shift) : rect
             innerRect = RoundedRectangle.cloneWithInsets(rect,
                 (stroke.start - shift).toFloat(),
@@ -484,6 +495,7 @@ export class StrokeBorder {
             break
 
         case StrokePosition.Outside:
+            // @SuppressWarnings("implicit-truthiness")
             innerRect = shift ? RoundedRectangle.cloneWithInsets(rect, -shift, -shift, -shift, -shift) : rect
             outerRect = RoundedRectangle.cloneWithInsets(rect,
                 (-stroke.start - shift).toFloat(),
@@ -516,6 +528,7 @@ export class StrokeBorder {
         }
         this.cachedPaint!.mode = PaintMode.FILL
         this.cachedPaint!.isAntiAlias = true
+        // @SuppressWarnings("implicit-truthiness")
         if (stroke.gradient) {
             stroke.gradient!.applyToPaint(this.cachedPaint!, rect.toRect())
         }
@@ -537,6 +550,7 @@ export class StrokeBorder {
             canvas.save()
             canvas.clipRRect(clipRect, ClipMode.INTERSECT, true)
         }
+        // @SuppressWarnings("implicit-truthiness")
         if (stroke.gradient) {
             stroke.gradient!.applyToPaint(paint, rect.toRect())
         }
@@ -548,6 +562,7 @@ export class StrokeBorder {
     }
 
     private getPaint(stroke: StrokeOptions, width: float): Paint | undefined {
+        // @SuppressWarnings("implicit-truthiness")
         if (width > 0 && stroke.color.alpha) {
             if (this.cachedPaint) {
                 this.cachedPaint!.reset()
@@ -580,9 +595,10 @@ export class StrokeBorder {
     }
 
     private getPath(rect: RoundedRectangle, stroke: StrokeOptions, width: float): Path | undefined {
-        if (this.strokePath && this.strokePath!.position == stroke.position && this.strokePath!.start == width && (this.rect && this.rect!.equals(rect) == true)) return this.cachedPath
+        if (this.strokePath !== undefined && this.strokePath!.position == stroke.position && this.strokePath!.start == width && this.rect?.equals(rect) === true) return this.cachedPath
         this.rect = rect
         this.strokePath = stroke
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (stroke.position) {
             case StrokePosition.Inside:
                 rect = indentRRect(rect, -width / 2)
@@ -601,7 +617,7 @@ export class StrokeBorder {
     }
 
     private getPathEffect(stroke: StrokeOptions, width: float): PathEffect | undefined {
-        if (this.strokePathEffect && this.strokePathEffect!.style === stroke.style && this.strokePathEffect!.start === width) return this.cachedPathEffect
+        if (this.strokePathEffect !== undefined && this.strokePathEffect!.style === stroke.style && this.strokePathEffect!.start === width) return this.cachedPathEffect
         this.strokePathEffect = stroke
         switch (stroke.style) {
             case StrokeStyle.Solid:
@@ -645,7 +661,7 @@ export class CommonDrawer {
         if (node.discarded) return
 
         const matrix = node.transform()
-        if (matrix && matrix!.matrix33) {
+        if (matrix && matrix.matrix33) {
             // Transform clip rect to for testing to ensure that initially invisible components are visible when translated into view
             clipRect = CommonDrawer.applyInvertedTransformToClipRect(matrix.matrix33!, node, clipRect)
             // TODO coordinate space work becomes messy, refactor me
@@ -680,9 +696,9 @@ export class CommonDrawer {
         if (needLayer) {
             if (glass) {
                 canvas.save()
-                canvas.clipRRect(rect!, ClipMode.INTERSECT, true)
+                canvas.clipRRect(rect, ClipMode.INTERSECT, true)
                 savedState = canvas.saveLayerRect(
-                    rect!.toRect(),
+                    rect.toRect(),
                     item.style.filters!.compose()!,
                     SaveLayerFlagsSet.INIT_WITH_PREVIOUS
                 )
@@ -699,7 +715,7 @@ export class CommonDrawer {
 
         if (matrix?.matrix44) {
             canvas.translate(node.globalX.toFloat(), node.globalY.toFloat())
-            canvas.concat44(matrix!.matrix44!)
+            canvas.concat44(matrix.matrix44!)
             canvas.translate(-node.globalX.toFloat(), -node.globalY.toFloat())
         }
 
@@ -740,6 +756,7 @@ export class CommonDrawer {
                     let contentClipRect = rect
                     let stroke = item.style.stroke?.build()
                     if (stroke) {
+                        // @SuppressWarnings("non-exhaustive-switch")
                         switch (stroke.position) {// TODO try to avoid duplication of innerRect calculation, or remove this from clip rect
                         case StrokePosition.Inside:
                             contentClipRect = RoundedRectangle.cloneWithInsets(rect, stroke.start.toFloat(), stroke.top.toFloat(), stroke.end.toFloat(), stroke.bottom.toFloat())
@@ -857,7 +874,7 @@ export class CommonDrawer {
 
         // Handle transform if present
         const matrix = node.transform()
-        if (matrix && matrix!.matrix33) {
+        if (matrix && matrix.matrix33) {
             // Transform clip rect for testing
             clipRect = CommonDrawer.applyInvertedTransformToClipRect(matrix.matrix33!, node, clipRect)
         }

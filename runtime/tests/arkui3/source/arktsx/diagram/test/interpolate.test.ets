@@ -107,12 +107,11 @@ export function main(): void {
             const node = nodeById(interp.positioned, "A")
             if (node === undefined) {
                 Assert.fail("node A missing from interpolation")
-                return
             }
-            Assert.isTrue(Math.abs(node!.centerX - 10f).toDouble() < 0.001)
-            Assert.isTrue(Math.abs(node!.centerY - 5f).toDouble() < 0.001)
-            Assert.isTrue(Math.abs(node!.width - 15f).toDouble() < 0.001)
-            Assert.isTrue(Math.abs(node!.height - 15f).toDouble() < 0.001)
+            Assert.isTrue(Math.abs(node.centerX - 10f).toDouble() < 0.001)
+            Assert.isTrue(Math.abs(node.centerY - 5f).toDouble() < 0.001)
+            Assert.isTrue(Math.abs(node.width - 15f).toDouble() < 0.001)
+            Assert.isTrue(Math.abs(node.height - 15f).toDouble() < 0.001)
             Assert.isFalse(interp.progress.nodeProgress.has("A"))
         }
 
@@ -123,17 +122,15 @@ export function main(): void {
             const entering = nodeById(interp.positioned, "new")
             if (entering === undefined) {
                 Assert.fail("entering node missing")
-                return
             }
             // Entering node sits at its target geometry, scaled by progress.
-            Assert.isTrue(Math.abs(entering!.centerX - 100f).toDouble() < 0.001)
+            Assert.isTrue(Math.abs(entering.centerX - 100f).toDouble() < 0.001)
             Assert.isTrue(Math.abs(interp.progress.nodeProgress.get("new")! - 0.25f).toDouble() < 0.001)
             const exiting = nodeById(interp.positioned, "old")
             if (exiting === undefined) {
                 Assert.fail("exiting node missing")
-                return
             }
-            Assert.isTrue(Math.abs(exiting!.centerX).toDouble() < 0.001)
+            Assert.isTrue(Math.abs(exiting.centerX).toDouble() < 0.001)
             Assert.isTrue(Math.abs(interp.progress.nodeProgress.get("old")! - 0.75f).toDouble() < 0.001)
         }
 

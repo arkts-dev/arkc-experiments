@@ -37,7 +37,7 @@ function getPos(w: number, p: number) {
 // Animation helper for decorative background elements
 @memo
 function AnimationFromTimerValue(period: int): number {
-    return rememberAnimatedState(() => countAnimation(period), true).value * Math.PI / 180
+    return (rememberAnimatedState(() => countAnimation(period), true).value).toDouble() * Math.PI / 180
 }
 
 @memo

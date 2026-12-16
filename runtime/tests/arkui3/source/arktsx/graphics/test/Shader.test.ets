@@ -83,8 +83,8 @@ function draw(surface: Surface, drawFn: (canvas: CanvasBase) => void, pixelVerif
 
     if (pixelVerify !== undefined) {
         for (let i = 0; i < pixels!.info.height; i++) {
-            for (let j = 0; j < pixels!.info.width; j++) {
-                pixelVerify(pixels!, j, i)
+            for (let j = 0; j < pixels.info.width; j++) {
+                pixelVerify(pixels, j, i)
             }
         }
     }
@@ -171,12 +171,12 @@ export function main(): void {
             let style = new GradientStyle(FilterTileMode.CLAMP, false, identityMatrix33())
 
             // with undefined positions
-            let shader = Shader.makeLinearGradient(pStartX, pStartY, pEndX, pEndY, colors.buffer, undefined, style)
+            let shader = Shader.makeLinearGradient(pStartX.toFloat(), pStartY.toFloat(), pEndX.toFloat(), pEndY.toFloat(), colors.buffer, undefined, style)
             let surface = Surface.makeRaster(new ImageInfo(new ColorInfo(ColorType.GRAY_8, ColorAlphaType.OPAQUE, ColorSpace.makeSRGB()), width, height), width, undefined)
             drawAndCheckColors(shader, surface, checkGrayHorizontalLinearGradientColors)
 
             // with set positions
-            shader = Shader.makeLinearGradient(pStartX, pStartY, pEndX, pEndY, colors.buffer, pos.buffer, style)
+            shader = Shader.makeLinearGradient(pStartX.toFloat(), pStartY.toFloat(), pEndX.toFloat(), pEndY.toFloat(), colors.buffer, pos.buffer, style)
             surface = Surface.makeRaster(new ImageInfo(new ColorInfo(ColorType.GRAY_8, ColorAlphaType.OPAQUE, ColorSpace.makeSRGB()), width, height), width, undefined)
             drawAndCheckColors(shader, surface, checkGrayHorizontalLinearGradientColors)
         }
@@ -219,12 +219,12 @@ export function main(): void {
             let style = new GradientStyle(FilterTileMode.CLAMP, false, identityMatrix33())
 
             // with undefined positions and undefined ColorSpace
-            let shader = Shader.makeLinearGradientCS(pStartX, pStartY, pEndX, pEndY, colors, undefined, undefined, style)
+            let shader = Shader.makeLinearGradientCS(pStartX.toFloat(), pStartY.toFloat(), pEndX.toFloat(), pEndY.toFloat(), colors, undefined, undefined, style)
             let surface = Surface.makeRaster(new ImageInfo(new ColorInfo(ColorType.GRAY_8, ColorAlphaType.OPAQUE, ColorSpace.makeSRGB()), width, height), width, undefined)
             drawAndCheckColors(shader, surface, checkGrayVerticalLinearGradientColors)
 
             // with set positions and ColorSpace
-            shader = Shader.makeLinearGradientCS(pStartX, pStartY, pEndX, pEndY, colors, colorSpace, pos.buffer, style)
+            shader = Shader.makeLinearGradientCS(pStartX.toFloat(), pStartY.toFloat(), pEndX.toFloat(), pEndY.toFloat(), colors, colorSpace, pos.buffer, style)
             surface = Surface.makeRaster(new ImageInfo(new ColorInfo(ColorType.GRAY_8, ColorAlphaType.OPAQUE, ColorSpace.makeSRGB()), width, height), width, undefined)
             drawAndCheckColors(shader, surface, checkGrayVerticalLinearGradientColors)
         }
@@ -271,7 +271,7 @@ export function main(): void {
             let style = new GradientStyle(FilterTileMode.CLAMP, false, identityMatrix33())
 
             // with undefined positions
-            let shader = Shader.makeRadialGradient(centerX, centerY, radius, colors.buffer, undefined, style)
+            let shader = Shader.makeRadialGradient(centerX.toFloat(), centerY.toFloat(), radius.toFloat(), colors.buffer, undefined, style)
             let surface = Surface.makeRasterN32Premul(width, height)
             drawAndCheckColors(shader, surface, checkRadialGradientColors)
 
@@ -279,17 +279,17 @@ export function main(): void {
             centerX = 0
             centerY = 0
             radius = 20
-            shader = Shader.makeRadialGradient(centerX, centerY, radius, colors.buffer, pos.buffer, style)
+            shader = Shader.makeRadialGradient(centerX.toFloat(), centerY.toFloat(), radius.toFloat(), colors.buffer, pos.buffer, style)
             surface = Surface.makeRasterN32Premul(width, height)
             drawAndCheckColors(shader, surface, checkRadialGradientColors)
 
             // with undefined positions and undefined ColorSpace
-            shader = Shader.makeRadialGradientCS(centerX, centerY, radius, colors4F, undefined, undefined, style)
+            shader = Shader.makeRadialGradientCS(centerX.toFloat(), centerY.toFloat(), radius.toFloat(), colors4F, undefined, undefined, style)
             surface = Surface.makeRasterN32Premul(width, height)
             drawAndCheckColors(shader, surface, checkRadialGradientColors)
 
             // with set positions and ColorSpace
-            shader = Shader.makeRadialGradientCS(centerX, centerY, radius, colors4F, colorSpace, pos.buffer, style)
+            shader = Shader.makeRadialGradientCS(centerX.toFloat(), centerY.toFloat(), radius.toFloat(), colors4F, colorSpace, pos.buffer, style)
             surface = Surface.makeRasterN32Premul(width, height)
             drawAndCheckColors(shader, surface, checkRadialGradientColors)
         }

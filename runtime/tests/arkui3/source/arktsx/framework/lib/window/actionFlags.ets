@@ -38,6 +38,7 @@ export interface KeyboardShortcutOptions {
      * Should be pressed within a certain short delay after the {@link key} with the {@link modifiers}
      * have been pressed and released.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly secondKey?: Key
 
     /**
@@ -66,6 +67,7 @@ export interface KeyboardShortcutOptions {
      */
     action: KeyboardShortcutAction
 
+    // @SuppressWarnings("optional-interface-property")
     readonly description?: string
 }
 
@@ -93,6 +95,7 @@ export interface KeyboardShortcut extends KeyboardShortcutOptions {
 
     toString(): string
 
+    // @SuppressWarnings("optional-interface-property")
     readonly description?: string
 }
 
@@ -103,6 +106,7 @@ export interface ActionFlagOptions {
     /**
      * The flag state.
      */
+    // @SuppressWarnings("optional-interface-property")
     on?: boolean
 
     /**
@@ -110,11 +114,13 @@ export interface ActionFlagOptions {
      *
      * When not specified, defaults to a system flag id (see {@link ApplicationOptions.enableDebug}).
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly id?: string
 
     /**
      * Whether the flag is used internally and should not be visible to a user.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly internal?: boolean
 }
 
@@ -201,8 +207,8 @@ export class ActionFlagImpl implements ActionFlag {
         this.data = data
         this.persistent = persistent
         this.id = options?.id ?? systemFlagId(this.name)
-        this.internal = !!options?.internal
-        this._on = !!options?.on
+        this.internal = options?.internal ?? false
+        this._on = options?.on ?? false
         if (onSwitch) this.onSwitch(onSwitch)
     }
 
@@ -300,7 +306,7 @@ class KeyboardShortcutImpl implements KeyboardShortcut {
     public action: KeyboardShortcutAction
 
     matches(event: KeyboardEvent, secondKey?: boolean): boolean {
-        if (secondKey && this.secondKey == event.key)
+        if (secondKey === true && this.secondKey == event.key)
             return true
         return this.key == event.key && event.modifiers.value == this.modifiers.value
     }
@@ -362,6 +368,7 @@ export class ActionFlags {
 
         const stillWaiting: Pair<ActionFlag, number>[] = []
         for (let match of ActionFlags.doubleShortcutsCandidates) {
+            // @SuppressWarnings("mixed-numeric-comparison")
             if (match.second + DOUBLE_SHORTCUT_DELAY_MS > getTimestamp()) {
                 for (let shortcut of match.first.shortcuts) {
                     if (shortcut.secondKey == event.key) {
@@ -413,6 +420,7 @@ export class ActionFlags {
      */
     protected static register(flag: ActionFlag): ActionFlag {
         const f = ActionFlags.get(flag.name)
+        // @SuppressWarnings("implicit-truthiness")
         if (f) return f
 
         ActionFlags.FLAGS.set(flag.name, flag)
@@ -426,10 +434,12 @@ export class ActionFlags {
 
     static getWithData(name: string): ActionFlag | undefined {
         const flag = ActionFlags.FLAGS.get(name)
-        return flag?.data ? flag as ActionFlag : undefined
+        // @SuppressWarnings("implicit-truthiness")
+        return flag?.data ? flag : undefined
     }
 
     static withData(flag: ActionFlag): ActionFlag | undefined {
+        // @SuppressWarnings("implicit-truthiness")
         return flag.data ? flag : undefined
     }
 
@@ -449,7 +459,7 @@ export class ActionFlags {
 const SYSTEM_ID_PREFIX = "ohos.koala.flag"
 
 function systemFlagsEnabled(): boolean {
-    return !!ActionFlags.get("Koala System Flags")?.on
+    return ActionFlags.get("Koala System Flags")?.on ?? false
 }
 
 function systemFlagId(name: string): string {

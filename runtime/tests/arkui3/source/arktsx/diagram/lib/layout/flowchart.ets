@@ -553,9 +553,9 @@ function slideAlongEdge(
     const offX = edge.labelX - proj.x
     const offY = edge.labelY - proj.y
     const step: float = 12f
-    for (let d = 0; d <= LABEL_NUDGE_LIMIT; d += step) {
+    for (let d = 0; d.toFloat() <= LABEL_NUDGE_LIMIT; d = (d.toFloat() + step).toInt()) {
         for (let s = -1; s <= 1; s += 2) {
-            const t = anchor + d * s
+            const t = anchor + (d * s).toFloat()
             if (t < 0 || t > total) continue
             const pn = pointWithNormal(edge.points, t)
             if (pn === undefined) continue
@@ -568,8 +568,8 @@ function slideAlongEdge(
             for (let k = 1; k <= 4; k++) {
                 const kick = (kickBase + k.toFloat() * 10f).toFloat()
                 for (let nsign = -1; nsign <= 1; nsign += 2) {
-                    const kx = pn.x + pn.nx * kick * nsign
-                    const ky = pn.y + pn.ny * kick * nsign
+                    const kx = pn.x + pn.nx * kick * nsign.toFloat()
+                    const ky = pn.y + pn.ny * kick * nsign.toFloat()
                     if (!collides(rectAt(kx, ky, halfW, halfH), nodeRects, placed)) return { x: kx, y: ky }
                 }
             }
@@ -882,8 +882,8 @@ function alignRanks(
             for (let j = 0; j < ids.length; j++) {
                 const center = centers.get(ids[j])
                 if (center === undefined) continue
-                if (horizontal) center!.y += shift
-                else center!.x += shift
+                if (horizontal) center.y += shift
+                else center.x += shift
             }
         }
     }
@@ -1451,7 +1451,7 @@ function routeEdges(
         // routes outside the node bounds grows the canvas, exactly as a
         // back-edge lane does.
         if (grid !== undefined) {
-            const spanned = routeSpanEdge(edge, fromCenter, fromSize, toCenter, toSize, diagram.direction, horizontal, grid!, usedChannels, options)
+            const spanned = routeSpanEdge(edge, fromCenter, fromSize, toCenter, toSize, diagram.direction, horizontal, grid, usedChannels, options)
             if (spanned !== undefined) {
                 const joined = spanned
                 for (let j = 0; j < joined.points.length; j++) {

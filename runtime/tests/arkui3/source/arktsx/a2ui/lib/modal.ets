@@ -187,7 +187,7 @@ function renderCard(
                     padding: indents(20),
                 }) {
                     OnPointerDown((event: PointerEvent) => {
-                        if (!contentBounds.value.contains(event.x, event.y)) {
+                        if (!contentBounds.value.contains(event.x.toFloat(), event.y.toFloat())) {
                             triggered.value = false
                         }
                     })

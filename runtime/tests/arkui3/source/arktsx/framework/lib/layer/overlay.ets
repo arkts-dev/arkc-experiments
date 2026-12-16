@@ -53,17 +53,21 @@ export interface OverlayOptions {
     /**
      * If true, the overlay is modal — consumes events and doesn't pass them through to lower layers.
      */
+    // @SuppressWarnings("optional-interface-property")
     modal?: boolean
     /**
      * Called when the overlay should be dismissed (e.g. click outside, Escape key).
      */
+    // @SuppressWarnings("optional-interface-property")
     onClose?: () => void
     /**
      * Controls when the overlay is dismissed on pointer events.
      * See {@link DismissMode} for available strategies.
      */
+    // @SuppressWarnings("optional-interface-property")
     dismissMode?: DismissMode
     /** If set, only clicks with this mouse button trigger dismiss. */
+    // @SuppressWarnings("optional-interface-property")
     dismissButton?: MouseEventButton
     // TODO: animationDuration?: number — fade animation support
 }
@@ -90,14 +94,18 @@ export interface OverlayOptions {
 export interface PopupPositionParams {
     // --- Anchor-based positioning ---
     /** Bounds of the anchor element in global coordinates. */
+    // @SuppressWarnings("optional-interface-property")
     anchorBounds?: Rectangle
     /** Preferred placement relative to the anchor. Only used when alignment
      *  and position are both undefined. */
+    // @SuppressWarnings("optional-interface-property")
     placement?: Placement
     /** Minimum margin from screen edges. Default: 0. */
+    // @SuppressWarnings("optional-interface-property")
     margin?: float
     /** If true, automatically flip placement when insufficient space.
      *  Only applies to anchor-based positioning. Default: false. */
+    // @SuppressWarnings("optional-interface-property")
     flipEnabled?: boolean
 
     // --- Content size (required for clamping) ---
@@ -109,11 +117,13 @@ export interface PopupPositionParams {
     // --- Explicit positioning ---
     /** Explicit screen position. When set, anchor/placement are ignored.
      *  Clamped to screen edges with the given margin. */
+    // @SuppressWarnings("optional-interface-property")
     position?: Position
 
     // --- Alignment-based positioning ---
     /** When set, overrides ALL other positioning modes — the overlay is
      *  placed by BoxLayout alignment on the full-screen surface. */
+    // @SuppressWarnings("optional-interface-property")
     alignment?: Alignment
 }
 
@@ -220,7 +230,7 @@ function UseAnchorPosition(
 
     let actualAnchor = anchorBounds ?? Rectangle.makeXYWH(0, 0, screenWidth, screenHeight)
     let actualPlacement: Placement = placement
-    if (flipEnabled) {
+    if (flipEnabled === true) {
         switch (placement) {
             case Placement.BottomStart:
             case Placement.Bottom:
@@ -358,7 +368,7 @@ export function UseOverlayDismiss(
             if (mode == DismissMode.AnyClick) {
                 shouldDismiss = true
             } else {
-                const inside = contentBounds.value.contains(event.x, event.y)
+                const inside = contentBounds.value.contains(event.x.toFloat(), event.y.toFloat())
                 shouldDismiss = !inside
             }
             if (shouldDismiss) {

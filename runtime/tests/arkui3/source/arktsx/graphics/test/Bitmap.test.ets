@@ -103,12 +103,14 @@ function checkBitmapInfo(bitmap: Bitmap, i?: Info) {
     const imageInfo = bitmap.imageInfo
     Assert.equal(imageInfo.width, info.w)
     Assert.equal(imageInfo.height, info.h)
+    // @SuppressWarnings("redundant-non-null-assertion")
     Assert.equal(imageInfo.colorInfo!.colorType, info.ct)
+    // @SuppressWarnings("redundant-non-null-assertion")
     Assert.equal(imageInfo.colorInfo!.alphaType, info.cat)
     if (i?.row === undefined) {
         Assert.isTrue(bitmap.rowBytes >= imageInfo.minRowBytes())
     } else {
-        Assert.equal(bitmap.rowBytes, i!.row!)
+        Assert.equal(bitmap.rowBytes, i.row!)
     }
 }
 
@@ -201,6 +203,7 @@ export function main(): void {
         test("Can be created") {
             // make
             const bitmap = Bitmap.make()
+            // @SuppressWarnings("constant-condition")
             Assert.isTrue(bitmap instanceof Bitmap)
             const info = bitmap.imageInfo
             Assert.equal(info.width, 0)
@@ -222,6 +225,7 @@ export function main(): void {
             data.copyBytes(new Uint8Array([0xf1, 0xf2, 0xf3, 0xf4]).buffer, 0)
             // makeClone
             const clone = bitmap.makeClone()
+            // @SuppressWarnings("constant-condition")
             Assert.isTrue(clone instanceof Bitmap)
             info = clone.imageInfo
             Assert.equal(info.width, 256)
@@ -409,7 +413,6 @@ export function main(): void {
                 let pixels = bitmap.pixels
                 if (!pixels) {
                     Assert.fail("pixels is undefined")
-                    return
                 }
                 Assert.equal(pixels.size, bufferSize)
                 fill(pixels)
@@ -481,7 +484,6 @@ export function main(): void {
             const pixels = bitmap.pixels
             if (!pixels) {
                 Assert.fail("pixels is undefined")
-                return
             }
 
             data.copyBytes(samples.buffer, 0)
@@ -502,21 +504,20 @@ export function main(): void {
             const checkRef = (ref: PixelRef|undefined, w: int, h: int) => {
                 Assert.isDefined(ref)
                 Assert.equal(ref!.width, w)
-                Assert.equal(ref!.height, h)
-                Assert.isFalse(ref!.immutable)
+                Assert.equal(ref.height, h)
+                Assert.isFalse(ref.immutable)
             }
             let ref = bitmap.pixelRef
             checkRef(ref, 10, 5)
             ref!.setImmutable()
             Assert.isTrue(bitmap.immutable)
-            Assert.isTrue(ref!.immutable)
+            Assert.isTrue(ref.immutable)
             // setPixelRef
             const bitmapSrc = makeBitmap({w: 16, h: 8})
             const bitmapDst = makeBitmap({w: 4, h: 6})
             ref = bitmapSrc.pixelRef
             if (!ref) {
                 Assert.fail("ref is undefined")
-                return
             }
             bitmapDst.setPixelRef(ref, 2, 1)
             checkRef(bitmapDst.pixelRef, 16, 8)
@@ -538,7 +539,6 @@ export function main(): void {
             let pixmap = bitmapSrc.peekPixels()
             if (!pixmap) {
                 Assert.fail("pixmap is undefined")
-                return
             }
             Assert.equal(pixmap.info.width, 16)
             Assert.equal(pixmap.info.height, 8)
@@ -548,7 +548,6 @@ export function main(): void {
             pixmap = bitmapDst.peekPixels()
             if (!pixmap) {
                 Assert.fail("pixmap is undefined")
-                return
             }
             Assert.equal(pixmap.info.width, 4)
             Assert.equal(pixmap.info.height, 6)
@@ -628,9 +627,9 @@ export function main(): void {
             const pixmap = surface.makeImageSnapshot().peekPixels_()
             Assert.isDefined(pixmap)
             Assert.equal(toUnsigned(pixmap!.getColor(0, 0)), 0xffff0000.toInt())
-            Assert.equal(toUnsigned(pixmap!.getColor(3, 0)), 0xff00ff00.toInt())
-            Assert.equal(toUnsigned(pixmap!.getColor(0, 3)), 0xffff0000.toInt())
-            Assert.equal(toUnsigned(pixmap!.getColor(0, 5)), 0xff00ff00.toInt())
+            Assert.equal(toUnsigned(pixmap.getColor(3, 0)), 0xff00ff00.toInt())
+            Assert.equal(toUnsigned(pixmap.getColor(0, 3)), 0xffff0000.toInt())
+            Assert.equal(toUnsigned(pixmap.getColor(0, 5)), 0xff00ff00.toInt())
         }
 
         test("Image can be made") {
@@ -644,7 +643,6 @@ export function main(): void {
             const pixels = image.peekPixels_()
             if (!pixels) {
                 Assert.fail("pixels is undefined")
-                return
             }
             Assert.equal(toUnsigned(pixels.getColor(2, 1)), 0xff123456.toInt())
             Assert.equal(toUnsigned(pixels.getColor(2, 2)), 0xff000000.toInt())
@@ -658,7 +656,7 @@ export function main(): void {
             const offset = bitmap.extractAlpha(bitmapA, Paint.make())
             Assert.isDefined(offset)
             Assert.equal(offset!.x, 0)
-            Assert.equal(offset!.y, 0)
+            Assert.equal(offset.y, 0)
             Assert.isTrue(toUnsigned(bitmapA.getColor(0, 0)) > 0)
         }
 
@@ -668,7 +666,7 @@ export function main(): void {
             const pixmap = bitmap.peekPixels()
             Assert.isDefined(pixmap)
             Assert.equal(pixmap!.info.width, 10)
-            Assert.equal(pixmap!.info.height, 5)
+            Assert.equal(pixmap.info.height, 5)
         }
     }
 }

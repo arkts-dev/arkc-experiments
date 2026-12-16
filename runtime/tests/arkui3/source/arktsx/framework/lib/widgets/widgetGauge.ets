@@ -31,18 +31,25 @@ import { GAUGE_SIZE, GAUGE_STROKE, GAP_MICRO, FONT_BODY } from "./widgetConstant
 /** Style configuration for {@link CircularGauge}. */
 export interface CircularGaugeStyle {
     /** Gauge diameter in dp. Default 64. */
+    // @SuppressWarnings("optional-interface-property")
     indicatorSize?: number
     /** Stroke width in dp. Default 6. */
+    // @SuppressWarnings("optional-interface-property")
     strokeWidth?: number
     /** Color of the progress arc. Default White. */
+    // @SuppressWarnings("optional-interface-property")
     progressColor?: Color
     /** Color of the track circle. Default semi-transparent white. */
+    // @SuppressWarnings("optional-interface-property")
     trackColor?: Color
     /** Font size for the label. Default 14. */
+    // @SuppressWarnings("optional-interface-property")
     labelFontSize?: number
     /** Color for the label. Default White. */
+    // @SuppressWarnings("optional-interface-property")
     labelColor?: Color
     /** Gap between the gauge and label. Default 2. */
+    // @SuppressWarnings("optional-interface-property")
     gap?: number
 }
 
@@ -108,12 +115,16 @@ export function CircularGauge(
 /** Style configuration for {@link CircularGaugeCenter}. */
 export interface CircularGaugeCenterStyle {
     /** Gauge diameter in dp. Default 64. */
+    // @SuppressWarnings("optional-interface-property")
     indicatorSize?: number
     /** Stroke width in dp. Default 6. */
+    // @SuppressWarnings("optional-interface-property")
     strokeWidth?: number
     /** Color of the progress arc. Default White. */
+    // @SuppressWarnings("optional-interface-property")
     progressColor?: Color
     /** Color of the track circle. Default semi-transparent white. */
+    // @SuppressWarnings("optional-interface-property")
     trackColor?: Color
 }
 

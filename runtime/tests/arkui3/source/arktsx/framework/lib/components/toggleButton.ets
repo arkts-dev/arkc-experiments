@@ -28,12 +28,16 @@ import { ThemeStyle } from '../theme/theme'
  */
 export interface ToggleButtonStyle extends Style {
     /** Duration of the toggle marker transition from one state to another one. */
+    // @SuppressWarnings("optional-interface-property")
     duration?: int
     /** A way in which a toggle marker motion tween proceeds. */
+    // @SuppressWarnings("optional-interface-property")
     easing?: EasingCurve
     /** Color of the toggle track when unchecked (OFF state). Overrides theme. */
+    // @SuppressWarnings("optional-interface-property")
     uncheckedColor?: Color
     /** Color of the toggle marker/knob. Overrides theme. */
+    // @SuppressWarnings("optional-interface-property")
     markerColor?: Color
 }
 
@@ -58,6 +62,7 @@ export function ToggleButton(
             const easing = style?.easing ?? Easing.EaseInOut
             UseStyle(getMarkerStyle(easing(transition.value), size.value, ThemeStyle('ToggleButton').padding))
             if (style?.markerColor !== undefined) {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 UseStyle({ color: style!.markerColor })
             }
         }

@@ -306,6 +306,7 @@ export class VideoViewState {
                 height),
             data,
             width * 4)
+        // @SuppressWarnings("constant-condition")
         if (image === undefined) {
             data.close()
             return

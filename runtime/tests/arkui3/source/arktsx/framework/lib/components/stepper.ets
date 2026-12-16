@@ -68,26 +68,43 @@ export enum StepperButtonFill { Fill, None }
 
 // StepperIcons interface
 export interface StepperIcons {
+    // @SuppressWarnings("optional-interface-property")
     arrow?: string
+    // @SuppressWarnings("optional-interface-property")
     plus?: string
+    // @SuppressWarnings("optional-interface-property")
     minus?: string
 }
 
 // StepperStyle class
 export interface StepperStyle extends Style {
+    // @SuppressWarnings("optional-interface-property")
     orientation?: Orientation
+    // @SuppressWarnings("optional-interface-property")
     viewType?: StepperViewType
+    // @SuppressWarnings("optional-interface-property")
     counterViewType?: StepperCounterViewType
+    // @SuppressWarnings("optional-interface-property")
     buttonPosition?: StepperButtonPosition
+    // @SuppressWarnings("optional-interface-property")
     buttonIcon?: StepperButtonIcon
+    // @SuppressWarnings("optional-interface-property")
     buttonFill?: StepperButtonFill
+    // @SuppressWarnings("optional-interface-property")
     value?: int
+    // @SuppressWarnings("optional-interface-property")
     minValue?: int
+    // @SuppressWarnings("optional-interface-property")
     maxValue?: int
+    // @SuppressWarnings("optional-interface-property")
     step?: int
+    // @SuppressWarnings("optional-interface-property")
     state?: StepperState
+    // @SuppressWarnings("optional-interface-property")
     icons?: StepperIcons
+    // @SuppressWarnings("optional-interface-property")
     onDecrement?: (value: int) => void
+    // @SuppressWarnings("optional-interface-property")
     onIncrement?: (value: int) => void
 }
 
@@ -176,6 +193,7 @@ export function Stepper(
         UseComponentInfo({ name: "Stepper" })
         // Decrement button
         const minValue = style?.minValue
+        // @SuppressWarnings("redundant-non-null-assertion")
         const isDecrementDisabled = () => minValue !== undefined && state.value <= minValue!
         Column({
             width: 40,
@@ -212,6 +230,7 @@ export function Stepper(
 
         // Increment button
         const maxValue = style?.maxValue
+        // @SuppressWarnings("redundant-non-null-assertion")
         const isIncrementDisabled = () => maxValue !== undefined && state.value >= maxValue!
         Column({
             width: 40,

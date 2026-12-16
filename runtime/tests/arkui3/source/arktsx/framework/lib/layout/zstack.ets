@@ -33,6 +33,7 @@ export interface ZStackStyle extends Style {
     /**
      * The alignment of every child within this container. Defaults to [Alignment.Center].
      */
+    // @SuppressWarnings("optional-interface-property")
     alignment?: Alignment
 }
 

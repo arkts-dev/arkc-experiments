@@ -39,31 +39,44 @@ import { Style } from './style'
  */
 export interface MarkdownStyle extends Style {
     /** Vertical gap between blocks, in pixels. Default 6. */
+    // @SuppressWarnings("optional-interface-property")
     contentGap?: int
     /** Color of heading text. Defaults to the theme's primary foreground. */
+    // @SuppressWarnings("optional-interface-property")
     headingColor?: Color
     /** Color of inline code and fenced code text. Defaults to the theme's primary. */
+    // @SuppressWarnings("optional-interface-property")
     codeColor?: Color
     /** Background of fenced code blocks. Defaults to the theme's surface color. */
+    // @SuppressWarnings("optional-interface-property")
     codeBackgroundColor?: Color
     /** Font size of fenced code text, in pixels. Default 13. */
+    // @SuppressWarnings("optional-interface-property")
     codeFontSize?: int
     /** Color of TypeScript keywords in highlighted code blocks. */
+    // @SuppressWarnings("optional-interface-property")
     keywordColor?: Color
     /** Color of string literals in highlighted code blocks. */
+    // @SuppressWarnings("optional-interface-property")
     stringColor?: Color
     /** Color of comments in highlighted code blocks. */
+    // @SuppressWarnings("optional-interface-property")
     commentColor?: Color
     /** Color of numeric literals in highlighted code blocks. */
+    // @SuppressWarnings("optional-interface-property")
     numberColor?: Color
     /** Size of inline images, in pixels. Default 20. */
+    // @SuppressWarnings("optional-interface-property")
     imageSize?: int
     /** Maximum rendered width of a standalone (block) image. Unset fills the column width. */
+    // @SuppressWarnings("optional-interface-property")
     blockImageMaxWidth?: int
     /** Maximum rendered height of a standalone (block) image. */
+    // @SuppressWarnings("optional-interface-property")
     blockImageMaxHeight?: int
     /** Allow remote https:// images. Default false — markdown from an LLM is
         untrusted, and fetching a bare https:// URL is a tracking/SSRF vector. */
+    // @SuppressWarnings("optional-interface-property")
     allowRemoteImages?: boolean
 }
 

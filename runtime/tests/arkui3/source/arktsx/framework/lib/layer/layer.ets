@@ -47,7 +47,9 @@ export enum OrderType {
  * order - sets explicit order index for the layer. It's actual only for orderType equal to Fixed.
  */
 export interface LayerStyle extends Style, OverlayOptions {
+    // @SuppressWarnings("optional-interface-property")
     order?: int
+    // @SuppressWarnings("optional-interface-property")
     orderType?: OrderType
 }
 

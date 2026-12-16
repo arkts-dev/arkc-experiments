@@ -264,113 +264,195 @@ See also: [ButtonStyle], [TextStyle], [FlowStyle]
 */
 export interface Style {
     // Look
+    // @SuppressWarnings("optional-interface-property")
     backgroundColor?: Color
 
     // Geometry
+    // @SuppressWarnings("optional-interface-property")
     size?: Size
+    // @SuppressWarnings("optional-interface-property")
     width?: number
+    // @SuppressWarnings("optional-interface-property")
     height?: number
     /** Padding is border-box: it consumes space inside [width] / [height]
         rather than increasing the component's outer dimensions. For a
         50x50 button with padding 20 on each side, the content area is
         10x10. Use [Indents.dp] or the [indents] helper to construct. */
+    // @SuppressWarnings("optional-interface-property")
     padding?: Indents
     /** Space outside the component's border, pushing adjacent siblings away. */
+    // @SuppressWarnings("optional-interface-property")
     margin?: Indents
+    // @SuppressWarnings("optional-interface-property")
     minSize?: Size
+    // @SuppressWarnings("optional-interface-property")
     minWidth?: number
+    // @SuppressWarnings("optional-interface-property")
     minHeight?: number
+    // @SuppressWarnings("optional-interface-property")
     maxSize?: Size
+    // @SuppressWarnings("optional-interface-property")
     maxWidth?: number
+    // @SuppressWarnings("optional-interface-property")
     maxHeight?: number
+    // @SuppressWarnings("optional-interface-property")
     position?: Position
+    // @SuppressWarnings("optional-interface-property")
     x?: number
+    // @SuppressWarnings("optional-interface-property")
     y?: number
+    // @SuppressWarnings("optional-interface-property")
     widthSpec?: string
+    // @SuppressWarnings("optional-interface-property")
     heightSpec?: string
     /** Paint/hit-test z-order; higher renders on top. Alias of [zIndex]. */
+    // @SuppressWarnings("optional-interface-property")
     zOrder?: int
     /** Relative share of the free main-axis space for Flow/Row/Column children
         with [SizePolicy.Stretched]. Missing or <= 0 counts as 1 (equal share). */
+    // @SuppressWarnings("optional-interface-property")
     flowWeight?: number
 
     // Policy
+    // @SuppressWarnings("optional-interface-property")
     visible?: boolean
+    // @SuppressWarnings("optional-interface-property")
     alignment?: Alignment
+    // @SuppressWarnings("optional-interface-property")
     horizontalAlignment?: HorizontalAlignment
+    // @SuppressWarnings("optional-interface-property")
     verticalAlignment?: VerticalAlignment
+    // @SuppressWarnings("optional-interface-property")
     rtl?: boolean
+    // @SuppressWarnings("optional-interface-property")
     sizePolicy?: SizePolicy
+    // @SuppressWarnings("optional-interface-property")
     widthPolicy?: SizePolicy
+    // @SuppressWarnings("optional-interface-property")
     heightPolicy?: SizePolicy
 
     // Behavior
+    // @SuppressWarnings("optional-interface-property")
     focusable?: boolean
+    // @SuppressWarnings("optional-interface-property")
     hoverable?: boolean
+    // @SuppressWarnings("optional-interface-property")
     clippable?: boolean
+    // @SuppressWarnings("optional-interface-property")
     consumeEvents?: boolean
+    // @SuppressWarnings("optional-interface-property")
     responseArea?: ResponseArea
 
+    // @SuppressWarnings("optional-interface-property")
     cursor?: Cursor
     /** Haptic scene to fire on the component's primary action (click, toggle, etc.). */
+    // @SuppressWarnings("optional-interface-property")
     hapticFeedback?: HapticScene
 
     // ComponentNotifications
+    // @SuppressWarnings("optional-interface-property")
     onFocus?: (event: ComponentEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onAppear?: (event: ComponentEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onDispose?: (event: ComponentEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onMove?: (event: ComponentBoundsChangedEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onResize?: (event: ComponentBoundsChangedEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onBoundsChange?: (event: ComponentBoundsChangedEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onVisibleAreaChange?: (event: ComponentVisibleAreaChangedEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onKeyDown?: (event: KeyboardEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onKeyUp?: (event: KeyboardEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onTextInput?: (event: TextInputEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onPointerDown?: (event: PointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onPointerUp?: (event: PointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onPointerLongPress?: (event: PointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onClick?: (event: PointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onDoubleClick?: (event: PointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onPointerMove?: (event: PointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onPointerDrag?: (event: PointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onPointerEnter?: (event: PointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onPointerLeave?: (event: PointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onPointerScroll?: (event: PointerEvent) => void
 
+    // @SuppressWarnings("optional-interface-property")
     onDragEnter?: (event: PointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onDragLeave?: (event: PointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onDrop?: (event: PointerEvent, data: DropData<object> | undefined) => void
+    // @SuppressWarnings("optional-interface-property")
     dragData?: DropData<object>
+    // @SuppressWarnings("optional-interface-property")
     onMultiPointerMove?: (multiEvent: MultiPointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onMultiPointerDown?: (multiEvent: MultiPointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     onMultiPointerUp?: (multiEvent: MultiPointerEvent) => void
 
+    // @SuppressWarnings("optional-interface-property")
     onPinchGesture?: (event: PointerEventWithGesture<PinchGesture>) => void
+    // @SuppressWarnings("optional-interface-property")
     onRotateGesture?: (event: PointerEventWithGesture<RotateGesture>) => void
+    // @SuppressWarnings("optional-interface-property")
     onTranslateGesture?: (event: PointerEventWithGesture<TranslateGesture>) => void
+    // @SuppressWarnings("optional-interface-property")
     onSwipeGesture?: (event: PointerEventWithGesture<SwipeGesture>) => void
+    // @SuppressWarnings("optional-interface-property")
     onCustomGesture?: (event: PointerEvent) => void
+    // @SuppressWarnings("optional-interface-property")
     beforeAnyPointerEvents? : (triggeredEvent: PointerEvent, events: GestureOrEvent[]) => void
     // todo: add more listeners for style changes
+    // @SuppressWarnings("optional-interface-property")
     onStyleFocusableChanged?: (style: Style) => void
 
     // Own
+    // @SuppressWarnings("optional-interface-property")
     innerStyles?: Map<string, Style>
+    // @SuppressWarnings("optional-interface-property")
     color?: Color
+    // @SuppressWarnings("optional-interface-property")
     filters?: VisualFilters
+    // @SuppressWarnings("optional-interface-property")
     transforms?: VisualTransforms
+    // @SuppressWarnings("optional-interface-property")
     foreground?: Color
     /** Alias for foreground. Use this for text color — it's forward-compatible if the name ever changes. */
+    // @SuppressWarnings("optional-interface-property")
     textColor?: Color
+    // @SuppressWarnings("optional-interface-property")
     gradient?: Gradient
+    // @SuppressWarnings("optional-interface-property")
     corners?: RoundedCorners
+    // @SuppressWarnings("optional-interface-property")
     stroke?: Stroke
+    // @SuppressWarnings("optional-interface-property")
     shadow?: Shadow
     /** Opacity of the component, 0.0 (transparent) to 1.0 (opaque). Shorthand for filters().opacity(). */
+    // @SuppressWarnings("optional-interface-property")
     opacity?: number
     /** Paint/hit-test z-order; higher renders on top. Alias of [zOrder]. */
+    // @SuppressWarnings("optional-interface-property")
     zIndex?: int
+    // @SuppressWarnings("optional-interface-property")
     sticky?: boolean
+    // @SuppressWarnings("optional-interface-property")
     clipPath?: string
     //clipFactory?: ClipPathFactory
 }

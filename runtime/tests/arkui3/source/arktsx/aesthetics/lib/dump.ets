@@ -99,6 +99,7 @@ function dumpVisit(
     const label = readString(el, "text")
     const text = isText ? label : ""
     let contrast: double = 0
+    // @SuppressWarnings("constant-condition")
     if (isText && foreground !== undefined && background !== undefined) {
         contrast = foreground.contrastWith(background)
     }

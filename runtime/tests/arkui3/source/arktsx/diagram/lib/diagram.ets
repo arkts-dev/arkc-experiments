@@ -147,6 +147,7 @@ function DiagramImpl(model: DiagramModel, theme: DiagramTheme, scale: float, ani
         })
         return
     }
+    // @SuppressWarnings("redundant-non-null-assertion")
     const options = animation!
     const revealClock = remember((): RevealClock => new RevealClock(resolveRevealTiming(options)))
     revealClock.target = positioned
@@ -167,6 +168,7 @@ function DiagramImpl(model: DiagramModel, theme: DiagramTheme, scale: float, ani
         const elapsedSince = (elapsed - reveal.startedAt).toDouble()
         const target = reveal.target
         if (target === undefined) return elapsedSince
+        // @SuppressWarnings("redundant-non-null-assertion")
         const total = revealTotalMs(target!, reveal.timing)
         if (elapsedSince >= total) return total
         return elapsedSince
@@ -188,6 +190,7 @@ function DiagramImpl(model: DiagramModel, theme: DiagramTheme, scale: float, ani
 
 // scale must be a positive multiplier; anything else falls back to 1 (natural).
 function resolveScale(scale?: float): float {
+    // @SuppressWarnings("redundant-non-null-assertion")
     return scale !== undefined && scale > 0 ? scale! : 1
 }
 
@@ -197,6 +200,7 @@ export function Mermaid(source: string, theme?: DiagramTheme, scale?: float, ani
     // memoize (not remember): remember would freeze the first parse and render
     // stale content whenever `source` changes
     const model = memoize(() => parseMermaid(source))
+    // @SuppressWarnings("redundant-non-null-assertion")
     DiagramImpl(model, theme !== undefined ? theme! : defaultTheme(), resolveScale(scale), animation)
 }
 
@@ -215,6 +219,7 @@ export function Diagram(content: () => void, theme?: DiagramTheme, scale?: float
     } finally {
         builderStack.pop()
     }
+    // @SuppressWarnings("redundant-non-null-assertion")
     DiagramImpl(builder.model, theme !== undefined ? theme! : defaultTheme(), resolveScale(scale), animation)
 }
 
@@ -229,12 +234,14 @@ export function Flowchart(direction: Direction, content: () => void): void {
 /** Declare a diagram node. */
 export function DiagramNode(id: string, label?: string, shape?: NodeShape): void {
     const builder = currentBuilder()
+    // @SuppressWarnings("redundant-non-null-assertion")
     builder.addNode(id, label !== undefined ? label! : id, shape !== undefined ? shape! : NodeShape.Rectangle)
 }
 
 /** Declare a directed edge between two nodes. */
 export function DiagramEdge(from: string, to: string, label?: string, kind?: EdgeKind): void {
     const builder = currentBuilder()
+    // @SuppressWarnings("redundant-non-null-assertion")
     builder.addEdge(from, to, label !== undefined ? label! : "", kind !== undefined ? kind! : EdgeKind.SolidArrow)
 }
 

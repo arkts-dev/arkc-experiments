@@ -50,7 +50,6 @@ class SurfaceProxyDrawer extends ComponentDrawer {
             // then density-consistent, and only the node/surface fit ratio is
             // applied to the source content below.
             const proxyCanvas = this.begin(canvas)
-            if (!proxyCanvas) return
             const nodeWidth = node.boxWidth
             const nodeHeight = node.boxHeight
             const surfaceWidth = surface.boxWidth

@@ -45,7 +45,6 @@ export function motionWidth(property: MotionProperty): int {
         case MotionProperty.COLOR: return 3
         case MotionProperty.FOVY: return 1
     }
-    return 3
 }
 
 /**

@@ -177,6 +177,7 @@ function AvatarWidgetRender(props: ComponentCommonOptions, @memo content?: () =>
             const newExpr = surfaceState.resolveDynamicValueNonMemo(`${basePath}/expression`, DynamicType.StringType) as string | undefined
             if (newExpr !== undefined && newExpr !== currentExpr.value) {
                 currentExpr.value = newExpr
+                // @SuppressWarnings("redundant-non-null-assertion")
                 const parsed = parseExpressionWithIntensity(newExpr!)
                 avatar.express(parsed[0], parsed[1])
             }
@@ -193,10 +194,11 @@ function AvatarWidgetRender(props: ComponentCommonOptions, @memo content?: () =>
             const gaze = surfaceState.resolveDynamicValueNonMemo(`${basePath}/gaze`, DynamicType.StringType) as string | undefined
             if (gaze !== undefined && gaze !== currentGaze.value) {
                 currentGaze.value = gaze
+                // @SuppressWarnings("redundant-non-null-assertion")
                 applyGaze(avatar, gaze!)
             }
 
-            avatar.update((timeSeconds * 1000.0).toLong())
+            avatar.update((timeSeconds * 1000.0).toLong().toDouble())
         })
         OnClick(toggleEnlarge)
         OnPointerLongPress((_event: PointerEvent): void => {

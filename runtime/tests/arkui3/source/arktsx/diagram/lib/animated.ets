@@ -36,8 +36,10 @@ import { interpolateDiagrams } from './animation/interpolate'
 /** Timing of the morph between two consecutive scenes. */
 export interface SceneTransitionOptions {
     /** Transition duration in milliseconds (default 400). */
+    // @SuppressWarnings("optional-interface-property")
     duration?: int
     /** Blend easing (default `Easing.EaseInOut`). */
+    // @SuppressWarnings("optional-interface-property")
     easing?: EasingCurve
 }
 
@@ -83,17 +85,21 @@ export function AnimatedDiagram(
     scale?: float,
     transition?: SceneTransitionOptions
 ): void {
+    // @SuppressWarnings("redundant-non-null-assertion")
     const resolvedTheme = theme !== undefined ? theme! : defaultTheme()
     // Nested ifs, not && chains: the memo plugin rewrites parameters to unions
     // and a `> 0` read in the second conjunct loses narrowing.
     let resolvedScale: float = 1f
     if (scale !== undefined) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         if (scale! > 0) resolvedScale = scale!
     }
     let duration: int = 400
     let easing: EasingCurve = Easing.EaseInOut
     if (transition !== undefined) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         if (transition!.duration !== undefined) duration = transition!.duration!
+        // @SuppressWarnings("redundant-non-null-assertion")
         if (transition!.easing !== undefined) easing = transition!.easing!
     }
     const fontCollection = remember((): FontCollection => makeFontCollection())
@@ -127,6 +133,7 @@ export function AnimatedDiagram(
                 transitionState.value = new MorphTransition(next, next, 1, easing)
                 return
             }
+            // @SuppressWarnings("redundant-non-null-assertion")
             transitionState.value = new MorphTransition(previous!, next, duration, easing)
         })
 

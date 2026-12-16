@@ -63,12 +63,12 @@ export function TabFilters(): void {
                     filters: filters().blur(50).glass(),
                     // Fix transforms
                     onPointerDown: (event: PointerEvent) => {
-                        pointerPress.value = position(event.x, event.y)
+                        pointerPress.value = position(event.x.toFloat(), event.y.toFloat())
                     },
                     onPointerDrag: (event: PointerEvent) => {
-                        rotateYAxeAngle.value += (event.x - pointerPress.value.x) / 2
-                        rotateXAxeAngle.value -= (event.y - pointerPress.value.y) / 2
-                        pointerPress.value = position(event.x, event.y)
+                        rotateYAxeAngle.value += (event.x.toFloat() - pointerPress.value.x) / 2
+                        rotateXAxeAngle.value -= (event.y.toFloat() - pointerPress.value.y) / 2
+                        pointerPress.value = position(event.x.toFloat(), event.y.toFloat())
                         mat.value = mat44().translate({ x: 125, y: 125})
                             .concat(Mat44.perspective(1000))
                             .concat(mat44().rotate({ angle: rotateXAxeAngle.value, x : 1, y: 0, }))

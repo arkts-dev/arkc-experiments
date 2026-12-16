@@ -112,6 +112,7 @@ function parseColorString(colorStr: string): Color | undefined {
     } catch (e) {
         // Try to parse rgba(r, g, b, a) format
         const rgbaMatch = colorStr.match(new RegExp('^rgba\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d*\\.?\\d+)\\s*\\)$', 'i'))
+        // @SuppressWarnings("implicit-truthiness")
         if (rgbaMatch) {
             const r = parseInt(rgbaMatch[1]!)
             const g = parseInt(rgbaMatch[2]!)
@@ -124,6 +125,7 @@ function parseColorString(colorStr: string): Color | undefined {
         }
         // Try to parse rgb(r, g, b) format (alpha = 1.0)
         const rgbMatch = colorStr.match(new RegExp('^rgb\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)\\s*\\)$', 'i'))
+        // @SuppressWarnings("implicit-truthiness")
         if (rgbMatch) {
             const r = parseInt(rgbMatch[1]!)
             const g = parseInt(rgbMatch[2]!)

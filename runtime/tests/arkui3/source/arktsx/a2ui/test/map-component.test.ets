@@ -47,7 +47,7 @@ export async function main(): Promise<void> {
         console.log("[MapComponentTest] JSON parsed")
         Assert.isDefined(jsonElement)
 
-        const options = A2UIMapOptions.fromJSON(jsonElement!)
+        const options = A2UIMapOptions.fromJSON(jsonElement)
         console.log("[MapComponentTest] MapOptions parsed")
         Assert.isDefined(options, "MapOptions should parse successfully")
         console.log("[MapComponentTest] MapOptions defined")
@@ -94,14 +94,18 @@ export async function main(): Promise<void> {
             console.log("[MapComponentTest] pointLabels defined")
 
             // For static values, these should be string arrays
+            // @SuppressWarnings("unchecked-cast")
             const latitudes = options.pointLatitudes as string[]
+            // @SuppressWarnings("unchecked-cast")
             const longitudes = options.pointLongitudes as string[]
+            // @SuppressWarnings("unchecked-cast")
             const labels = options.pointLabels as string[]
 
             console.log("[MapComponentTest] latitudes = " + latitudes)
             console.log("[MapComponentTest] longitudes = " + longitudes)
             console.log("[MapComponentTest] labels = " + labels)
 
+            // @SuppressWarnings("implicit-truthiness")
             if (latitudes && longitudes && labels) {
                 console.log("[MapComponentTest] Inside if block")
                 // Check counts match
@@ -149,7 +153,7 @@ export async function main(): Promise<void> {
         console.log("[MapComponentTest] Parsing JSON for dynamic values")
         const jsonElement = JSON.parseJsonElement(jsonStr)
         console.log("[MapComponentTest] JSON parsed for dynamic values")
-        const options = A2UIMapOptions.fromJSON(jsonElement!)
+        const options = A2UIMapOptions.fromJSON(jsonElement)
         console.log("[MapComponentTest] MapOptions.fromJSON returned: " + options)
         Assert.isDefined(options, "Dynamic values should parse")
 

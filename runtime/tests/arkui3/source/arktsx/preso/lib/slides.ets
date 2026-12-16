@@ -651,6 +651,7 @@ export interface Step {
     label: string
     detail: string
     /** Optional SVG path rendered in the number chip. */
+    // @SuppressWarnings("optional-interface-property")
     icon?: string
 }
 
@@ -720,6 +721,7 @@ function StepItem(index: int, number: string, label: string, detail: string, ico
             alignment: Alignment.Center,
         }) {
             if ((icon ?? "") != "") {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 IconByPathSVG(30, icon!, { foreground: theme.onAccentAt(index) })
             } else {
                 Text(number, { fontSize: theme.subtitleSize, color: theme.onAccentAt(index), fontFamily: theme.fontFamily })

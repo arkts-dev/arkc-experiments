@@ -90,7 +90,7 @@ export class BenchLogger {
         }
         const modeStr: string = this.ctx.outputMode.valueOf()
         const providerStr: string = this.ctx.provider.valueOf()
-        const e2e: number = Date.now() - caseMetrics.t0
+        const e2e: number = Date.now().toDouble() - caseMetrics.t0
         const ts: string = caseMetrics.t0.toString()
         // Per-mode metrics.
         let compCount: int = 0

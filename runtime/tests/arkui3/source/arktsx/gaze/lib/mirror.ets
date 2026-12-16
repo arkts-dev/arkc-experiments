@@ -282,7 +282,7 @@ function MirrorApp(context: ApplicationContext): void {
     // the runtime glue points ARKUI3_ASSETS_DIR there. On desktop they are
     // read straight from the checkout.
     const assetsDir = Process.current().getEnv("ARKUI3_ASSETS_DIR")
-    const modelDir = assetsDir !== undefined && assetsDir.length > 0 ? assetsDir + "/models" : "../cv/models"
+    const modelDir = assetsDir.length > 0 ? assetsDir + "/models" : "../cv/models"
     const controller = remember(() => StartGaze(
         // frameStride 1: the worker's busy-flag self-throttles to the actual
         // inference rate (~60 ms/frame), which is twice the cadence the
@@ -419,7 +419,7 @@ function MirrorApp(context: ApplicationContext): void {
             heightPolicy: SizePolicy.Stretched,
             backgroundColor: Color.Black,
         }, (timeSeconds: number) => {
-            avatar.update((timeSeconds * 1000.0).toLong())
+            avatar.update((timeSeconds * 1000.0).toLong().toDouble())
         })
 
         MirrorStatusText(controller, cameraOk, drive)

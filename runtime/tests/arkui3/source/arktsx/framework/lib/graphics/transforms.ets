@@ -143,6 +143,7 @@ export function transforms(transforms?: VisualTransform[]): VisualTransforms {
  * Rotate transformation options.
  */
 export interface TransformRotateOptions extends RotateOptions {
+    // @SuppressWarnings("optional-interface-property")
     type?: ValueType,
 }
 
@@ -179,6 +180,7 @@ export function rotate(options: TransformRotateOptions): VisualTransforms {
  * Scale transformation options.
  */
 export interface TransformScaleOptions extends ScaleOptions {
+    // @SuppressWarnings("optional-interface-property")
     type?: ValueType,
 }
 

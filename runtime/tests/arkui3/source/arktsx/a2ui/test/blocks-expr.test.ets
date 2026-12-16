@@ -66,6 +66,7 @@ export function main(): void {
         for (let rr = 0; rr < 4; rr++) {
             for (let i = 0; i < 4; i++) {
                 const cell = rots[rr][i]
+                // @SuppressWarnings("constant-condition")
                 if (cell !== undefined && cell.length >= 2) {
                     kf[(p-1)*32 + rr*8 + i*2] = cell[0]
                     kf[(p-1)*32 + rr*8 + i*2+1] = cell[1]

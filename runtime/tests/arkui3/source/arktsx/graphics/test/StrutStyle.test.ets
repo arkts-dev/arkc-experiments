@@ -34,6 +34,7 @@ export function main(): void {
     suite("StrutStyle") {
         test("StrutStyle can be created") {
             const strutStyle = StrutStyle.make()
+            // @SuppressWarnings("constant-condition")
             Assert.isTrue(strutStyle instanceof StrutStyle)
             Assert.equal(strutStyle.fontFamilies.length, 0)
             Assert.equal(strutStyle.fontStyle.weight, defaultFontStyle().weight)

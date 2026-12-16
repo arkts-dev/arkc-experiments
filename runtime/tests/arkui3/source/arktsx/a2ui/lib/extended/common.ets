@@ -74,6 +74,7 @@ export class EventHandler {
  */
 export interface EventContext {
     componentId: string
+    // @SuppressWarnings("optional-interface-property")
     eventData?: Map<string, DynamicPrimitiveValue>
 }
 
@@ -234,13 +235,13 @@ function injectContextVars(expr: string, context: EventContext): string {
             const key = keyArr[i]
             const val = ed.get(key)
             if (val !== undefined) {
-                if (typeof val === "string") {
+                if (val instanceof string) {
                     // Escape single quotes in string values to prevent expression injection
-                    const escapedVal = (val as string).split("'").join("\\'")
+                    const escapedVal = val.split("'").join("\\'")
                     result = result.split("$context.eventData." + key).join("'" + escapedVal + "'")
-                } else if (typeof val === "number") {
+                } else if (val instanceof number) {
                     result = result.split("$context.eventData." + key).join(val.toString())
-                } else if (typeof val === "boolean") {
+                } else if (val instanceof boolean) {
                     result = result.split("$context.eventData." + key).join(val ? "true" : "false")
                 }
             }
@@ -265,11 +266,11 @@ export function getHexColor(obj: jsonx.JsonElement, key: string): Color | undefi
  * Margin is translated to padding because ArkUI doesn't support margin the same way.
  */
 function marginToPadding(m: PerSideLengths | number): Indents {
-    if (typeof m === "number") {
-        const val = m as number
+    if (m instanceof number) {
+        const val = m
         return Indents.dp(val, val, val, val)
     }
-    const sides = m as PerSideLengths
+    const sides = m
     return Indents.dp(sides.left, sides.top, sides.right, sides.bottom)
 }
 
@@ -342,7 +343,7 @@ export function ExtendedRegistryComponent(
 
     // Has margin but no backgroundImage - wrap with Container for padding
     Container({ sizePolicy: SizePolicy.Wrapped}) {
-        UseStyle({ padding: marginToPadding(margin as PerSideLengths | number) })
+        UseStyle({ padding: marginToPadding(margin) })
         renderContent()
     }
 }

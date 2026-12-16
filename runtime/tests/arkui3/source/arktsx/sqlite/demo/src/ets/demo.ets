@@ -42,6 +42,7 @@ function main() {
   // --- Query with get() ---
   const byEmail = db.prepare("SELECT id, name, email, age FROM users WHERE email = ?")
   const alice = byEmail.get("alice@example.com")
+  // @SuppressWarnings("implicit-truthiness")
   if (alice) {
     console.log("  Found Alice: name=" + alice.get("name") + ", age=" + alice.get("age"))
   }
@@ -71,6 +72,7 @@ function main() {
   console.log("  Bulk inserted 5 users in transaction")
 
   const count = db.prepare("SELECT COUNT(*) as cnt FROM users").get()
+  // @SuppressWarnings("implicit-truthiness")
   console.log("  Total users: " + (count ? count.get("cnt") : "?"))
 
   // --- Transaction rollback ---
@@ -84,6 +86,7 @@ function main() {
     console.log("  Transaction rolled back as expected")
   }
   const afterRollback = db.prepare("SELECT COUNT(*) as cnt FROM users").get()
+  // @SuppressWarnings("implicit-truthiness")
   console.log("  Users after rollback: " + (afterRollback ? afterRollback.get("cnt") : "?"))
 
   // --- Raw mode ---
@@ -91,6 +94,7 @@ function main() {
   const rawStmt = db.prepare("SELECT id, name, age FROM users WHERE age >= ?")
   rawStmt.raw(true)
   const rawRow = rawStmt.get("30")
+  // @SuppressWarnings("implicit-truthiness")
   if (rawRow) {
     console.log("  Raw row: [0]=" + rawRow.get("0") + " [1]=" + rawRow.get("1") + " [2]=" + rawRow.get("2"))
   }
@@ -144,6 +148,7 @@ function main() {
     )
     upsert.run("greeting", "Hello from arktsx.sqlite!")
     const val = fileDb.prepare("SELECT value FROM demo WHERE key = ?").pluck(true).get("greeting")
+    // @SuppressWarnings("implicit-truthiness")
     console.log("  Read back: " + (val ? val.get("value") : "null"))
     fileDb.close()
   } catch (_e) {

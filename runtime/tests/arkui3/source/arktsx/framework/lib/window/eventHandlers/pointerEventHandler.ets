@@ -78,11 +78,15 @@ export class PointerEventHandler {
         this.context = context
         this.data = data
         this.multiGestureDetector = new GestureDetector([
+            // @SuppressWarnings("unchecked-cast")
             new PinchGestureRecognizer() as GestureRecognizer<Gesture>,
+            // @SuppressWarnings("unchecked-cast")
             new RotateGestureRecognizer() as GestureRecognizer<Gesture>,
+            // @SuppressWarnings("unchecked-cast")
             new TranslateGestureRecognizer() as GestureRecognizer<Gesture>,
         ])
         this.singleGestureDetector =  new GestureDetector([
+            // @SuppressWarnings("unchecked-cast")
             new SwipeGestureRecognizer() as GestureRecognizer<Gesture>
         ])
     }
@@ -101,22 +105,10 @@ export class PointerEventHandler {
         }
         const data = this.data
 
-        if (!data.systemVariables) {
-            console.error("[PointerEventHandler] data.systemVariables is null!")
-            return
-        }
         this.idleMoveEvent.x = event.x
         this.idleMoveEvent.y = event.y
-        if (data.systemVariables.primaryPointerX) {
-            data.systemVariables.primaryPointerX.value = event.x
-        } else {
-            console.error("[PointerEventHandler] primaryPointerX is null!")
-        }
-        if (data.systemVariables.primaryPointerY) {
-            data.systemVariables.primaryPointerY.value = event.y
-        } else {
-            console.error("[PointerEventHandler] primaryPointerY is null!")
-        }
+        data.systemVariables.primaryPointerX.value = event.x
+        data.systemVariables.primaryPointerY.value = event.y
 
         let gesturesArray = this.singleGestureDetector.detect(event)
 
@@ -152,23 +144,19 @@ export class PointerEventHandler {
                     if (this.dropData !== undefined) break
                 }
             }
-            if (data.systemVariables && data.systemVariables.mousePressed) {
-                data.systemVariables.mousePressed.value = true
-            } else {
-                console.error("[PointerEventHandler] Down: systemVariables or mousePressed is null!")
-            }
+            data.systemVariables.mousePressed.value = true
         }
 
         if (event.type === PointerEventType.Up) {
             // click
-            if (this.pointerDownSaveSlot &&
+            if (this.pointerDownSaveSlot !== undefined &&
                 this.isPointerWithin(20, this.toPosition(this.pointerDownSaveSlot!), this.toPosition(event))
             ) {
                 let clickEvent = event.copy({ type: PointerEventType.Click })
                 this.triggerBubblingEvent(data.hoveredLayers, clickEvent, gestures)
             }
             // double click
-            if (this.pointerUpSaveSlot &&
+            if (this.pointerUpSaveSlot !== undefined &&
                 event.timestamp - this.pointerUpSaveSlot!.timestamp < PointerEventHandler.DOUBLE_CLICK_DELAY &&
                 this.isPointerWithin(20, this.toPosition(this.pointerUpSaveSlot!), this.toPosition(event))
             ) {
@@ -182,15 +170,7 @@ export class PointerEventHandler {
                 this.dropData = undefined
             }
             this.pointerUpSaveSlot = event.copy()
-            if (data.systemVariables) {
-                if (data.systemVariables.mousePressed) {
-                    data.systemVariables.mousePressed.value = false
-                } else {
-                    console.error("[PointerEventHandler] systemVariables.mousePressed is null!")
-                }
-            } else {
-                console.error("[PointerEventHandler] systemVariables is null!")
-            }
+            data.systemVariables.mousePressed.value = false
         }
 
         if (event.type === PointerEventType.Drag) {
@@ -366,7 +346,7 @@ export class PointerEventHandler {
     }
 
     private inheritHoverState(from: HoverableNode[] | undefined, to: HoverableNode[]): void {
-        if (from && from.length > 0 && to.length > 0) {
+        if (from !== undefined && from.length > 0 && to.length > 0) {
             let fromLayer = from.slice()
             let toLayer = to.slice()
             while (true) {
@@ -447,7 +427,7 @@ export class PointerEventHandler {
                 const positionY = y + child.globalY
                 const hitBoxResult = child.childrenHitBoxContains(positionX.toInt(), positionY.toInt(), item.globalX.toInt(), item.globalY.toInt())
                 if (hitBoxResult) {
-                    const responseAreaResult = style.visible && child.responseAreaContains(positionX.toInt(), positionY.toInt(), item.globalX.toInt(), item.globalY.toInt())
+                    const responseAreaResult = style.visible && child.responseAreaContains(positionX.toInt().toFloat(), positionY.toInt().toFloat(), item.globalX.toInt().toFloat(), item.globalY.toInt().toFloat())
                     if (responseAreaResult) {
                         data.topComponentForDebugging = child
                         if (style.hoverable && style.visible && !child.discarded) {
@@ -527,7 +507,8 @@ export class PointerEventHandler {
     handleSpecialEvents(timestamp: number): void {
         const data = this.data
         // long press pointer event
-        if (this.longPressEvent! && (timestamp - this.longPressEvent!.timestamp) > PointerEventHandler.LONG_CLICK_DELAY) {
+        // @SuppressWarnings("implicit-truthiness")
+        if (this.longPressEvent! && (timestamp - this.longPressEvent!.timestamp.toDouble()) > PointerEventHandler.LONG_CLICK_DELAY) {
             if (this.longPressEvent) {
                 const hoveredLayers = data.hoveredLayers.layers()
                 for (let layerIndex = 0; layerIndex < hoveredLayers.length; layerIndex++) {
@@ -577,11 +558,11 @@ export class PointerEventHandler {
     }
 
     private isPointerWithin(radius: int, p1: Position, p2: Position): boolean {
-        return sqr(p2.x - p1.x) + sqr(p2.y - p1.y) < sqr(radius)
+        return sqr(p2.x - p1.x) + sqr(p2.y - p1.y) < sqr(radius.toFloat())
     }
 
     private toPosition(event: PointerEvent): Position {
-        return position(event.x, event.y)
+        return position(event.x.toFloat(), event.y.toFloat())
     }
 
     private fromEvent(event: PointerEvent): GestureOrEvent {
@@ -611,6 +592,7 @@ export class PointerEventHandler {
         } else if (handledEvent.event !== undefined) {
             if (event.complexity == PointerComplexity.MultiPointers) {
                 let multiEvent = event as MultiPointerEvent
+                // @SuppressWarnings("non-exhaustive-switch")
                 switch (event.type) {
                     case PointerEventType.Down:
                         node.style.onMultiPointerDown?.(multiEvent)
@@ -624,6 +606,7 @@ export class PointerEventHandler {
                 }
             }
             if (event.complexity == PointerComplexity.SinglePointer) {
+                // @SuppressWarnings("non-exhaustive-switch")
                 switch (event.type) {
                     case PointerEventType.Down:
                         node.style.onPointerDown?.(event)

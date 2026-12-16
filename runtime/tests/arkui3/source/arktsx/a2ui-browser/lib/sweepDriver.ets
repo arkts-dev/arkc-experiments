@@ -179,7 +179,7 @@ class FileSetDriver {
         this.control = control
         this.dispatcher = dispatcher
         this.emptyThreshold = emptyThreshold
-        this.startMs = Date.now()
+        this.startMs = Date.now().toDouble()
     }
 
     start(): void {
@@ -305,7 +305,7 @@ class FileSetDriver {
             else if (r.status === "EMPTY") empty++
             else if (r.status === "PARSE_ERROR") parse++
         }
-        const dur = Date.now() - this.startMs
+        const dur = Date.now().toDouble() - this.startMs
         console.log(
             `[A2UI-SWEEP] SUMMARY total=${this.results.length} ok=${ok} empty=${empty}` +
             ` crash=${crash} parse_error=${parse} dur=${dur}ms`

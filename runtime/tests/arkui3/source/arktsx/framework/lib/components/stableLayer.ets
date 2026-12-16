@@ -113,6 +113,7 @@ export function StableLayer(
         UseComponentInfo({ name: "StableLayer" })
         UseStyle({ clippable: true })
         UseStyle(ThemeStyle("Container"))
+        // @SuppressWarnings("implicit-truthiness")
         if (style) UseStyle(style)
         content?.()
     })

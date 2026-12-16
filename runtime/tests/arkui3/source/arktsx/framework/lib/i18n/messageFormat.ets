@@ -78,11 +78,11 @@ export class MessageArgs {
     // Get numeric value, or 0 if not found.
     getNumber(key: string): number {
         const val: number | string | undefined = this.get(key)
-        if (typeof val === "number") {
-            return val as number
+        if (val instanceof number) {
+            return val
         }
-        if (typeof val === "string") {
-            const n: number = _parseFloat(val as string)
+        if (val instanceof string) {
+            const n: number = _parseFloat(val)
             if (!isNaN(n)) return n
         }
         return 0
@@ -277,6 +277,7 @@ function _interpolateSimple(pattern: string, args: MessageArgs): string {
         const key: string = _trim(pattern.substring(open + 1, close))
         const val: number | string | undefined = args.get(key)
         if (val !== undefined) {
+            // @SuppressWarnings("union-call")
             result = result + val.toString()
         } else {
             result = result + "{" + key + "}"

@@ -127,6 +127,7 @@ export function DropTarget(
         onDrop(event, data)
     })
 
+    // @SuppressWarnings("implicit-truthiness")
     if (isDragOver.value && highlightStyle) {
         UseStyle(highlightStyle)
     }

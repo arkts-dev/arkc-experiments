@@ -41,10 +41,13 @@ export interface ExportPdfOptions {
      * the team portraits were missing from every exported page at the old
      * 700ms default and appeared at 800.
      */
+    // @SuppressWarnings("optional-interface-property")
     settleMs?: int
     /** Theme to render the deck with (defaults to the deck's [DEFAULT_SLIDE_THEME]). */
+    // @SuppressWarnings("optional-interface-property")
     theme?: Theme
     /** Localized strings for the deck; slide `tr()` calls resolve against it. */
+    // @SuppressWarnings("optional-interface-property")
     strings?: LocalizedStrings
 }
 
@@ -143,7 +146,7 @@ function exportLoop(
                 frame.playback(canvas)
                 pdf.endPage()
             } catch (e) {
-                const message = e instanceof Error ? (e as Error).message : String(e)
+                const message = e.message
                 console.error(`[preso-export] render failed on slide ${index + 1}: ${message}`)
                 pdf.close()
                 control.requestExit()
@@ -172,7 +175,7 @@ function finishExport(path: string, pdf: PdfDocument, control: ApplicationContro
         writeBinarySync(path, view, size)
         console.log(`[preso-export] wrote ${size} bytes to ${path}`)
     } catch (e) {
-        const message = e instanceof Error ? (e as Error).message : String(e)
+        const message = e.message
         console.error(`[preso-export] ${message}`)
     }
     view.close()

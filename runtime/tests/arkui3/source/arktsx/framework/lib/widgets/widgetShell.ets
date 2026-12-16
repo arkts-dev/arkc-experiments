@@ -54,16 +54,22 @@ export enum WidgetSize {
  */
 export interface WidgetStyle {
     /** Widget grid size. Defaults to _2x2 (174×174 dp). */
+    // @SuppressWarnings("optional-interface-property")
     size?: WidgetSize
     /** Solid background color. Ignored if `gradient` is set. */
+    // @SuppressWarnings("optional-interface-property")
     backgroundColor?: Color
     /** Radial gradient background. Takes precedence over `backgroundColor`. */
+    // @SuppressWarnings("optional-interface-property")
     gradient?: RadialGradient
     /** Corner radius in dp. Defaults to 30. */
+    // @SuppressWarnings("optional-interface-property")
     corners?: number
     /** Internal padding in dp (uniform on all sides). Defaults to 14. */
+    // @SuppressWarnings("optional-interface-property")
     padding?: number
     /** Gap between child rows in dp. Defaults to 14. */
+    // @SuppressWarnings("optional-interface-property")
     contentGap?: number
 }
 
@@ -74,6 +80,7 @@ export interface WidgetStyle {
 /** Style for {@link WidgetContent}. */
 export interface WidgetContentStyle {
     /** Gap between child elements in dp. Defaults to 14. */
+    // @SuppressWarnings("optional-interface-property")
     gap?: number
 }
 

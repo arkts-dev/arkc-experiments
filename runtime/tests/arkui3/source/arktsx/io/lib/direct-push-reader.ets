@@ -74,7 +74,7 @@ export class DirectPushReader implements Reader<jsonx.JsonElement>, PushReader<j
         if (this.closed) return undefined
         // Drain buffer first
         if (this.readIndex < this.buffer.length) {
-            const el = this.buffer[this.readIndex]!
+            const el = this.buffer[this.readIndex]
             this.readIndex++
             return el
         }

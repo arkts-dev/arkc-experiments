@@ -215,7 +215,7 @@ export class TileLoader {
             this.mutex.unlock()
         }
 
-        if (keyToFetch) {
+        if (keyToFetch !== undefined && keyToFetch.length > 0) {
             this.fetchAndContinue(keyToFetch)
         }
 
@@ -290,7 +290,7 @@ export class TileLoader {
         } finally {
             this.mutex.unlock()
         }
-        if (key) {
+        if (key !== undefined && key.length > 0) {
             this.fetchAndContinue(key)
         }
     }
@@ -383,7 +383,7 @@ export class TileLoader {
 
     private parseTileKey(key: string): [number, number, number] {
         const parts = key.split('/')
-        return [parseInt(parts[0]!), parseInt(parts[1]!), parseInt(parts[2]!)]
+        return [parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2])]
     }
 
     private isValidTile(z: number, x: number, y: number): boolean {

@@ -39,12 +39,16 @@ import { ComponentBoundsChangedEvent } from './style'
  */
 export interface BlockquoteStyle {
     /** Width of the vertical accent bar, in device-independent pixels. Default 4. */
+    // @SuppressWarnings("optional-interface-property")
     barWidth?: number
     /** Color of the vertical accent bar. Default SteelBlue. */
+    // @SuppressWarnings("optional-interface-property")
     barColor?: Color
     /** Gap between the bar and the text, in pixels. Default 12. */
+    // @SuppressWarnings("optional-interface-property")
     contentGap?: number
     /** Optional text styling applied to the quote text. */
+    // @SuppressWarnings("optional-interface-property")
     textStyle?: TextStyle
 }
 

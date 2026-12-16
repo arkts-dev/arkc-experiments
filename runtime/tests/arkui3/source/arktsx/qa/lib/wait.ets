@@ -86,9 +86,12 @@ export function parseWaitState(value: string): WaitState {
 }
 
 export interface WaitOptions {
+    // @SuppressWarnings("optional-interface-property")
     state?: WaitState
+    // @SuppressWarnings("optional-interface-property")
     timeoutFrames?: int
     /** Label carried into the WaitRecord (step or expectation name). */
+    // @SuppressWarnings("optional-interface-property")
     step?: string
 }
 

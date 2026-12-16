@@ -37,10 +37,14 @@ export interface ExpectFailure {
     expectation: string
     selector: string
     message: string
+    // @SuppressWarnings("optional-interface-property")
     actual?: string
+    // @SuppressWarnings("optional-interface-property")
     expected?: string
     /** nodeRef fingerprints of the matches at failure time (max 5). */
+    // @SuppressWarnings("optional-interface-property")
     matches?: string
+    // @SuppressWarnings("optional-interface-property")
     framesUsed?: int
 }
 

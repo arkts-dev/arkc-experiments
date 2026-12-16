@@ -37,6 +37,7 @@ export function Surface(id: string, @memo placeholder?: () => void): void {
     let _ids = surfaceManager.surfaceIds.value
     // Look up per-surface state directly (non-reactive map, fine-grained per-surface reactivity via .value)
     let surfaceMutableState = surfaceManager.getSurfaceMutableState(id)
+    // @SuppressWarnings("implicit-truthiness")
     if (surfaceMutableState) {
         let surfaceState = surfaceMutableState.value
         if (debug) console.log(`[Surface] found surface "${id}", root: ${surfaceState.root ? "exists" : "null"}`)
@@ -66,6 +67,7 @@ export function SurfaceWithState(surfaceState: SurfaceState, @memo placeholder?:
         let root = surfaceState.root
         if (root) {
             if (debug) console.log(`[SurfaceWithState] rendering root component type ${root.type}`)
+            // @SuppressWarnings("implicit-truthiness")
             if (surfaceState.theme) {
                 // Apply the per-surface theme as a base layer over the whole surface.
                 // Composes with any nested ThemeContainer overrides via withJsonTheme's

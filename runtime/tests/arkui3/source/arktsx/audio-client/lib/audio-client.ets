@@ -130,8 +130,9 @@ export class AudioClient {
             }
             this.setState(AudioState.ERROR)
             const err = e instanceof AudioClientError
-                ? e as AudioClientError
+                ? e
                 : new AudioClientError(
+                    // @SuppressWarnings("constant-condition")
                     e instanceof Error ? (e as Error).message : String(e),
                     AudioClientErrorCode.DECODE_ERROR
                 )
@@ -236,6 +237,7 @@ export class AudioClient {
         try {
             while (this.player.buffered() > 0 && this.player.isPlaying()) {
                 if (this._cancelled) return
+                // @SuppressWarnings("unchecked-cast")
                 await (this.player.needData() as Promise<undefined>)
             }
             if (!this._cancelled) {
@@ -364,6 +366,7 @@ export class AudioClient {
                             this.player.play()
                             started = true
                         }
+                        // @SuppressWarnings("unchecked-cast")
                         while (this.player.available() < bytes) await (this.player.needData() as Promise<undefined>)
                         this.player.write(pcmBuf.address(), bytes)
                         break
@@ -382,6 +385,7 @@ export class AudioClient {
 
                 while (this.player.available() < bytes) {
                     if (this._cancelled) return
+                    // @SuppressWarnings("unchecked-cast")
                     await (this.player.needData() as Promise<undefined>)
                 }
                 this.player.write(pcmBuf.address(), bytes)
@@ -394,6 +398,7 @@ export class AudioClient {
                 if (!this.player.isPlaying()) this.player.play()
                 while (this.player.buffered() > 0 && this.player.isPlaying()) {
                     if (this._cancelled) return
+                    // @SuppressWarnings("unchecked-cast")
                     await (this.player.needData() as Promise<undefined>)
                     this._position = this.player.getPosition()
                     this.reportPosition()
@@ -446,6 +451,7 @@ export class AudioClient {
 
                 while (this.player.available() < bytesRead) {
                     if (this._cancelled) return
+                    // @SuppressWarnings("unchecked-cast")
                     await (this.player.needData() as Promise<undefined>)
                 }
                 this.player.write(readBuf.address(), bytesRead)
@@ -464,6 +470,7 @@ export class AudioClient {
                 if (!this.player.isPlaying()) this.player.play()
                 while (this.player.buffered() > 0 && this.player.isPlaying()) {
                     if (this._cancelled) return
+                    // @SuppressWarnings("unchecked-cast")
                     await (this.player.needData() as Promise<undefined>)
                     this._position = this.player.getPosition()
                     this.reportPosition()

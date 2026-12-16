@@ -325,14 +325,14 @@ export class ItemsRangesModel {
      * Whether the visible range is at the active range bound.
      */
     visibleRangeAtBound(bound: IntegerRangeBound): boolean {
-        return this.indexAtBound(this.visibleRange.bound(bound), bound, this.activeRange)
+        return this.indexAtBound(this.visibleRange.bound(bound).toDouble(), bound, this.activeRange)
     }
 
     /**
      * Whether the active range is at the entire range bound.
      */
     activeRangeAtBound(bound: IntegerRangeBound): boolean {
-        return this.indexAtBound(this.activeRange.bound(bound), bound)
+        return this.indexAtBound(this.activeRange.bound(bound).toDouble(), bound)
     }
 
     /**
@@ -364,13 +364,13 @@ export class ItemsRangesModel {
     flush(): ItemsRangesEventMask {
         let flags: ItemsRangesEventMask = 0
         if (this.flushRange(this.visibleRange, this.snapshot.visibleRange)) {
-            flags |= ItemsRangesEventFlags.VisibleRange
+            flags = (flags | ItemsRangesEventFlags.VisibleRange).toByte()
         }
         if (this.flushRange(this.activeRange, this.snapshot.activeRange)) {
-            flags |= ItemsRangesEventFlags.ActiveRange
+            flags = (flags | ItemsRangesEventFlags.ActiveRange).toByte()
         }
         if (this.flushRange(this.entireRange, this.snapshot.entireRange)) {
-            flags |= ItemsRangesEventFlags.EntireRange
+            flags = (flags | ItemsRangesEventFlags.EntireRange).toByte()
         }
         // todo: consider making it into the event as well
         this.flushSpan(this.activeSpan, this.snapshot.activeSpan)

@@ -482,6 +482,7 @@ function renderChildComponent(component: ComponentDefinition, wrap: CustomChildW
     if (wrap !== undefined) {
         // `wrap` is a @memo param: the guard does not narrow it for codegen,
         // so the `!` is load-bearing.
+        // @SuppressWarnings("redundant-non-null-assertion")
         wrap!(component.props, @memo (): void => {
             renderComponent(component.type, component.props, component.children)
         })
@@ -492,15 +493,12 @@ function renderChildComponent(component: ComponentDefinition, wrap: CustomChildW
 
 @memo
 function renderChildren(children: string[] | ChildrenTemplate, mode: CustomChildrenMode, wrapChild?: CustomChildWrapper): void {
-    if (children instanceof ChildrenTemplate) {
+    const childList = children
+    if (childList instanceof ChildrenTemplate) {
         if (mode === CustomChildrenMode.AllowTemplate) {
-            // `children` is a @memo param: instanceof does not narrow it for
-            // codegen, so the casts are load-bearing.
-            let template = children as ChildrenTemplate
-            renderChildrenFromTemplate(template.templateId, template.path, wrapChild)
+            renderChildrenFromTemplate(childList.templateId, childList.path, wrapChild)
         }
     } else {
-        const childList = children as string[]
         if (mode === CustomChildrenMode.OnlyFirst) {
             if (childList.length > 0) {
                 renderChild(childList[0])

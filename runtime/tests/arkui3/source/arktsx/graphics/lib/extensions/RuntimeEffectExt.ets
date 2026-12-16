@@ -29,9 +29,11 @@ function createPointerArrayBuffer(children: Array<Shader | ColorFilter | Blender
     const buffer = int32.buffer
 
     for (let i = 0; i < children.length; i++) {
+        // @SuppressWarnings("union-property")
         let ptr = children[i].ptr
-        int32[i * 2] = ptr & 0xFFFFFFFF;
-        int32[i * 2 + 1] = (ptr >>> 32) & 0xFFFFFFFF;
+        // Each masked 32-bit word is exact in the typed array setter's double input.
+        int32[i * 2] = (ptr & 0xFFFFFFFF).toDouble();
+        int32[i * 2 + 1] = ((ptr >>> 32) & 0xFFFFFFFF).toDouble();
     }
 
     return buffer

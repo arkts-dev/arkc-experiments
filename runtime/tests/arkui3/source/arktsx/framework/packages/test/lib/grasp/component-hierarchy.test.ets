@@ -249,7 +249,7 @@ export async function testComponentHierarchySchema() {
             const v = parsed.tryGetElement("schemaVersion")
             Assert.isTrue(v !== undefined, "schemaVersion should be present on root")
             if (v !== undefined) {
-                Assert.equal(Double.toInt(v!.asDouble()), DUMP_SCHEMA_VERSION)
+                Assert.equal(Double.toInt(v.asDouble()), DUMP_SCHEMA_VERSION)
             }
         })
 
@@ -265,7 +265,7 @@ export async function testComponentHierarchySchema() {
             const v = parsed.tryGetElement("schemaVersion")
             Assert.isTrue(v !== undefined, "schemaVersion should survive visibility filtering")
             if (v !== undefined) {
-                Assert.equal(Double.toInt(v!.asDouble()), DUMP_SCHEMA_VERSION)
+                Assert.equal(Double.toInt(v.asDouble()), DUMP_SCHEMA_VERSION)
             }
         })
 
@@ -280,7 +280,7 @@ export async function testComponentHierarchySchema() {
             const v = parsed.tryGetElement("schemaVersion")
             Assert.isTrue(v !== undefined, "schemaVersion should be present on semantics dump root")
             if (v !== undefined) {
-                Assert.equal(Double.toInt(v!.asDouble()), DUMP_SCHEMA_VERSION)
+                Assert.equal(Double.toInt(v.asDouble()), DUMP_SCHEMA_VERSION)
             }
         })
     })

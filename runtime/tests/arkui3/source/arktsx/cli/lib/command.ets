@@ -27,7 +27,7 @@ export class Command {
 
     constructor(name: string, description?: string) {
         this.name = name
-        this._description = description !== undefined ? description! : ""
+        this._description = description !== undefined ? description : ""
         this.options = []
         this.positionals = []
         this.subcommands = []
@@ -36,7 +36,7 @@ export class Command {
     }
 
     allowUnknownOptions(allow?: boolean): Command {
-        this._allowUnknownOptions = allow === undefined ? true : allow!
+        this._allowUnknownOptions = allow === undefined ? true : allow
         return this
     }
 
@@ -61,26 +61,26 @@ export class Command {
     stringOption(name: string, shortName: string, help: string, def?: string): Command {
         const hasDefault = def !== undefined
         this.options.push(new OptionDef(name, shortName, ArgType.STRING, help,
-            hasDefault ? def! : "", hasDefault, !hasDefault))
+            hasDefault ? def : "", hasDefault, !hasDefault))
         return this
     }
 
     intOption(name: string, shortName: string, help: string, def?: int): Command {
         const hasDefault = def !== undefined
-        const dv = hasDefault ? def!.toString() : ""
+        const dv = hasDefault ? def.toString() : ""
         this.options.push(new OptionDef(name, shortName, ArgType.INT, help, dv, hasDefault, !hasDefault))
         return this
     }
 
     floatOption(name: string, shortName: string, help: string, def?: float): Command {
         const hasDefault = def !== undefined
-        const dv = hasDefault ? def!.toString() : ""
+        const dv = hasDefault ? def.toString() : ""
         this.options.push(new OptionDef(name, shortName, ArgType.FLOAT, help, dv, hasDefault, !hasDefault))
         return this
     }
 
     argument(name: string, help: string, required?: boolean): Command {
-        const isRequired = required === undefined ? true : required!
+        const isRequired = required === undefined ? true : required
         this.positionals.push(new PositionalDef(name, help, isRequired))
         return this
     }

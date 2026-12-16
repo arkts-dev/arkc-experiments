@@ -200,7 +200,6 @@ export function dealCodeText(code: DealCode): string {
         case DealCode.E6005: return "E6005"
         case DealCode.E6006: return "E6006"
     }
-    throw new Error(`no text for diagnostic code ${code}`)
 }
 
 /**
@@ -258,7 +257,6 @@ export function dealCodeMessage(code: DealCode): string {
         case DealCode.E6005: return "Common semantic lowering failed"
         case DealCode.E6006: return "C FFI (@extern-c) is not supported by this backend"
     }
-    throw new Error(`no canonical message for diagnostic code ${code}`)
 }
 
 /**

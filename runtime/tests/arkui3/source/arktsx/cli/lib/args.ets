@@ -28,7 +28,7 @@ export class Args {
         this.values = values
         this.positionals = positionals
         this.positionalNames = positionalNames
-        this.unknown = unknown !== undefined ? unknown! : []
+        this.unknown = unknown !== undefined ? unknown : []
     }
 
     has(name: string): boolean {

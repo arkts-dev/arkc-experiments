@@ -72,6 +72,7 @@ export class NamedStateMap implements Disposable {
     get<Value>(name: string, supplier: (() => Value) | Value, serializer?: Serializer<Value>): Value {
         const content = this.storage?.findContent(name)
         if (content === undefined) { return resolve(supplier) }
+        // @SuppressWarnings("implicit-truthiness")
         if (!serializer) { serializer = JsonSerializer.resolve(resolve(supplier)) }
         return serializer.deserialize(content)
     }
@@ -90,7 +91,9 @@ export class NamedStateMap implements Disposable {
     getState<Value>(name: string, supplier: (() => Value) | Value, serializer?: Serializer<Value>): MutableState<Value> {
         const version = this.version.value // subscribe on access
         const old = this.map.get(name)
+        // @SuppressWarnings("implicit-truthiness")
         if (old) {
+            // @SuppressWarnings("unchecked-cast")
             if (!old.disposed) { return old as MutableState<Value> }
             this.version.value = version + 1 // mark as modified on replace
         }
@@ -98,10 +101,12 @@ export class NamedStateMap implements Disposable {
         const content = this.storage?.findContent(name)
         if (content === undefined) {
             value = resolve(supplier)
+            // @SuppressWarnings("implicit-truthiness")
             if (!serializer) {
                 serializer = JsonSerializer.resolve(value)
             }
         } else {
+            // @SuppressWarnings("implicit-truthiness")
             if (!serializer) {
                 serializer = JsonSerializer.resolve(resolve(supplier))
             }
@@ -168,7 +173,7 @@ export class NamedStateMap implements Disposable {
      */
     serialize(): void {
         const storageSync = this.storageSync
-        if (storageSync && this.serializationNeeded && !this.disposed && this.map.size > 0) {
+        if (storageSync !== undefined && this.serializationNeeded && !this.disposed && this.map.size > 0) {
             this.storage?.batch(storageSync)
             this.serializationNeeded = false
         }
@@ -177,6 +182,7 @@ export class NamedStateMap implements Disposable {
 
 function resolve<Value>(supplier: (() => Value) | Value): Value {
     return supplier instanceof Function
+        // @SuppressWarnings("unchecked-cast")
         ? (supplier as (() => Value))()
         : supplier
 }

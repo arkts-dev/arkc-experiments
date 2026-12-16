@@ -63,7 +63,9 @@ export enum Positioning {
 }
 
 export interface ContextMenuOptions {
+    // @SuppressWarnings("optional-interface-property")
     positioning?: Positioning
+    // @SuppressWarnings("optional-interface-property")
     onShow?: () => void
 }
 
@@ -73,16 +75,22 @@ export enum IconPosition {
 }
 
 export interface ContextMenuPopupStyle extends ContextMenuOptions, OverlayOptions, FlowStyle {
+    // @SuppressWarnings("optional-interface-property")
     iconPosition?: IconPosition
+    // @SuppressWarnings("optional-interface-property")
     placement?: Placement
 }
 
 export interface MenuItemDescriptor {
     text: string
+    // @SuppressWarnings("optional-interface-property")
     separatorLine?: boolean
     onClick: () => void
+    // @SuppressWarnings("optional-interface-property")
     icons?: string
+    // @SuppressWarnings("optional-interface-property")
     description?: string
+    // @SuppressWarnings("optional-interface-property")
     foreground?: Color
 }
 
@@ -211,7 +219,7 @@ export function ContextMenu(
         ownerPosition.value = position(event.globalX.toFloat(), event.globalY.toFloat())
     })
 
-    OnPointerDown((event: PointerEvent) => { clickPosition.value = position(event.x, event.y) })
+    OnPointerDown((event: PointerEvent) => { clickPosition.value = position(event.x.toFloat(), event.y.toFloat()) })
     const opacityAnimation = rememberNumberTransition(controller.shown, 200)
 
     if (controller.shown) {
@@ -252,7 +260,9 @@ export function ContextMenu(
                         anchorBounds: Rectangle.makeXYWH(
                             (style.positioning === Positioning.Component ? ownerPosition.value.x : clickPosition.value.x).toFloat(),
                             (style.positioning === Positioning.Component ? ownerPosition.value.y : clickPosition.value.y).toFloat(),
+                            // @SuppressWarnings("union-call")
                             (style.positioning === Positioning.Component ? ownerSize.value.width : 0).toFloat(),
+                            // @SuppressWarnings("union-call")
                             (style.positioning === Positioning.Component ? ownerSize.value.height : 0).toFloat()
                         ),
                         contentWidth: popupSize.value.width.toFloat(),

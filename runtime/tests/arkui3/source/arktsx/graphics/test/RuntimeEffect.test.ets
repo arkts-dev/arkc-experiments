@@ -62,10 +62,10 @@ function checkPixels(surface: Surface, samples: int[], painter: (p: Paint) => vo
     const image = surface.makeImageSnapshot()
     const pixmap = image.peekPixels_()
     Assert.isTrue(pixmap !== undefined)
-    Assert.equal(pixmap!.info.width * pixmap!.info.height, samples.length)
-    for (let x = 0; x < pixmap!.info.width; ++x) {
-        for (let y = 0; y < pixmap!.info.height; ++y) {
-            Assert.equal(toUnsigned(pixmap!.getColor(x, y)), samples[x * pixmap!.info.width + y], `x=${x} y=${y}`)
+    Assert.equal(pixmap!.info.width * pixmap.info.height, samples.length)
+    for (let x = 0; x < pixmap.info.width; ++x) {
+        for (let y = 0; y < pixmap.info.height; ++y) {
+            Assert.equal(toUnsigned(pixmap.getColor(x, y)), samples[x * pixmap.info.width + y], `x=${x} y=${y}`)
         }
     }
 }
@@ -111,10 +111,10 @@ export function main(): void {
                 }
             `
             let effect = RuntimeEffect.makeForShader(sksl1)
-            Assert.isTrue(effect !== undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
             // TODO: In TypeScript: assert.deepEqual(result.error, "")
             // ArkTS may not expose error field
-            let shader = effect!.makeShader(undefined, undefined, undefined)
+            let shader = effect.makeShader(undefined, undefined, undefined)
             Assert.isTrue(shader !== undefined)
         }
 
@@ -125,9 +125,9 @@ export function main(): void {
                 }
             `
             let effect = RuntimeEffect.makeForColorFilter(sksl1)
-            Assert.isTrue(effect !== undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
             // TODO: In TypeScript: assert.deepEqual(result.error, "")
-            let filter = effect!.makeColorFilter(undefined)
+            let filter = effect.makeColorFilter(undefined)
             Assert.isTrue(filter !== undefined)
             // In TypeScript: assert.instanceOf(filter, ColorFilter)
         }
@@ -139,9 +139,9 @@ export function main(): void {
                 }
             `
             let effect = RuntimeEffect.makeForBlender(sksl1)
-            Assert.isTrue(effect !== undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
             // TODO: In TypeScript: assert.deepEqual(result.error, "")
-            let blender = effect!.makeBlender(undefined)
+            let blender = effect.makeBlender(undefined)
             Assert.isTrue(blender !== undefined)
             // In TypeScript: assert.instanceOf(blender, Blender)
         }
@@ -169,23 +169,23 @@ export function main(): void {
                 uniform int sel;
             `
             const sharedRE = RuntimeEffect.makeForShader(shaderSksl)
-            Assert.isTrue(sharedRE !== undefined)
-            const shader = sharedRE!.makeShader(undefined, undefined, undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(sharedRE, undefined)
+            const shader = sharedRE.makeShader(undefined, undefined, undefined)
             Assert.isTrue(shader !== undefined)
             const filterRE = RuntimeEffect.makeForColorFilter(filterSksl)
-            Assert.isTrue(filterRE !== undefined)
-            const filter = filterRE!.makeColorFilter(undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(filterRE, undefined)
+            const filter = filterRE.makeColorFilter(undefined)
             Assert.isTrue(filter !== undefined)
             const blenderRE = RuntimeEffect.makeForBlender(blenderSksl)
-            Assert.isTrue(blenderRE !== undefined)
-            const blender = blenderRE!.makeBlender(undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(blenderRE, undefined)
+            const blender = blenderRE.makeBlender(undefined)
             Assert.isTrue(blender !== undefined)
             const children: Array<Shader | ColorFilter | Blender> = [shader!, filter!, blender!]
 
             // Make complex shader.
             const shaderRE2 = RuntimeEffect.makeForShader(commonSks + shaderSksl)
-            Assert.isTrue(shaderRE2 !== undefined)
-            const shader2 = shaderRE2!.makeShader(
+            Assert.notStrictEqual<RuntimeEffect | undefined>(shaderRE2, undefined)
+            const shader2 = shaderRE2.makeShader(
                 Data.makeFromBytes(new Uint8Array([1, 0, 0, 0]).buffer, 0, 4),
                 children, Mat33.makeTranslate(10, 0)
             )
@@ -193,16 +193,16 @@ export function main(): void {
 
             // Make complex color filter.
             const filterRE2 = RuntimeEffect.makeForColorFilter(commonSks + filterSksl)
-            Assert.isTrue(filterRE2 !== undefined)
-            const filter2 = filterRE2!.makeColorFilter(
+            Assert.notStrictEqual<RuntimeEffect | undefined>(filterRE2, undefined)
+            const filter2 = filterRE2.makeColorFilter(
                 Data.makeFromBytes(new Uint8Array([1, 0, 0, 0]).buffer, 0, 4), children
             )
             Assert.isTrue(filter2 !== undefined)
 
             // Make complex blender.
             const blenderRE2 = RuntimeEffect.makeForBlender(commonSks + blenderSksl)
-            Assert.isTrue(blenderRE2 !== undefined)
-            const blender2 = blenderRE2!.makeBlender(
+            Assert.notStrictEqual<RuntimeEffect | undefined>(blenderRE2, undefined)
+            const blender2 = blenderRE2.makeBlender(
                 Data.makeFromBytes(new Uint8Array([1, 0, 0, 0]).buffer, 0, 4), children
             )
             Assert.isTrue(blender2 !== undefined)
@@ -223,8 +223,8 @@ export function main(): void {
                 }
             `
             let effect = RuntimeEffect.makeForShader(sksl0)
-            Assert.isTrue(effect !== undefined)
-            let shader = effect!.makeShader(undefined, undefined, undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
+            let shader = effect.makeShader(undefined, undefined, undefined)
             checkShader(shader, surface2x2, [0xffff0000.toInt(), 0xff00ff00.toInt(), 0xff0000ff.toInt(), 0xffffffff.toInt()])
 
             // Shader with uniform.
@@ -240,15 +240,15 @@ export function main(): void {
                 }
             `
             effect = RuntimeEffect.makeForShader(sksl1)
-            Assert.isTrue(effect !== undefined)
-            shader = effect!.makeShader(undefined, undefined, undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
+            shader = effect.makeShader(undefined, undefined, undefined)
             Assert.isTrue(shader === undefined)
             const brightness1 = Data.makeFromBytes(new Uint8Array([1, 0, 0, 0]).buffer, 0, 4)
-            shader = effect!.makeShader(brightness1, undefined, undefined)
+            shader = effect.makeShader(brightness1, undefined, undefined)
             checkShader(shader, surface2x2, [0xff010000.toInt(), 0xff000100.toInt(), 0xff000001.toInt(), 0xff010101.toInt()])
 
             const brightness2 = Data.makeFromBytes(new Uint8Array([255, 0, 0, 0]).buffer, 0, 4)
-            shader = effect!.makeShader(brightness2, undefined, undefined)
+            shader = effect.makeShader(brightness2, undefined, undefined)
             checkShader(shader, surface2x2, [0xffff0000.toInt(), 0xff00ff00.toInt(), 0xff0000ff.toInt(), 0xffffffff.toInt()])
 
             // Shader with child.
@@ -259,16 +259,16 @@ export function main(): void {
                 }
             `
             effect = RuntimeEffect.makeForShader(sksl2)
-            Assert.isTrue(effect !== undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
             const child: Array<Shader | ColorFilter | Blender> = [shader!]
-            shader = effect!.makeShader(undefined, child, undefined)
+            shader = effect.makeShader(undefined, child, undefined)
             checkShader(shader, surface2x2, [0xffff0000.toInt(), 0xff00ff00.toInt(), 0xff0000ff.toInt(), 0xffffffff.toInt()])
 
             // Shader with matrix.
             effect = RuntimeEffect.makeForShader(sksl0)
-            Assert.isTrue(effect !== undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
             const rotate180 = Mat33.makeRotate(180, 1, 1)
-            shader = effect!.makeShader(undefined, undefined, rotate180)
+            shader = effect.makeShader(undefined, undefined, rotate180)
             checkShader(shader, surface3x3, [
                 0xffffffff.toInt(), 0xff0000ff.toInt(), 0xff0000ff.toInt(),
                 0xff00ff00.toInt(), 0xffff0000.toInt(), 0xffff0000.toInt(),
@@ -297,17 +297,17 @@ export function main(): void {
                 }
             `
             const filterEffect = RuntimeEffect.makeForColorFilter(filterSksl)
-            Assert.isTrue(filterEffect !== undefined)
-            const filter = filterEffect!.makeColorFilter(undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(filterEffect, undefined)
+            const filter = filterEffect.makeColorFilter(undefined)
             Assert.isTrue(filter !== undefined)
             const blenderEffect = RuntimeEffect.makeForBlender(blenderSksl)
-            Assert.isTrue(blenderEffect !== undefined)
-            const blender = blenderEffect!.makeBlender(undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(blenderEffect, undefined)
+            const blender = blenderEffect.makeBlender(undefined)
             Assert.isTrue(blender !== undefined)
             const children: Array<Shader | ColorFilter | Blender> = [shader!, filter!, blender!]
             effect = RuntimeEffect.makeForShader(complexSksl)
-            Assert.isTrue(effect !== undefined)
-            shader = effect!.makeShader(brightness1, children, rotate180)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
+            shader = effect.makeShader(brightness1, children, rotate180)
             const samples = [
                 0xffff8080.toInt(), 0xff018080.toInt(), 0xff018080.toInt(),
                 0xff018080.toInt(), 0xffff8080.toInt(), 0xffff8080.toInt(),
@@ -326,8 +326,8 @@ export function main(): void {
                 }
             `
             let effect = RuntimeEffect.makeForColorFilter(sksl1)
-            Assert.isTrue(effect !== undefined)
-            const filter = effect!.makeColorFilter(undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
+            const filter = effect.makeColorFilter(undefined)
             checkColorFilter(filter, surface, [0xffff8040.toInt(), 0xffff8040.toInt(), 0xffff8040.toInt(), 0xffff8040.toInt()])
 
             // Complex color filter.
@@ -337,16 +337,16 @@ export function main(): void {
                 }
             `
             effect = RuntimeEffect.makeForShader(shaderSksl)
-            Assert.isTrue(effect !== undefined)
-            const shader = effect!.makeShader(undefined, undefined, undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
+            const shader = effect.makeShader(undefined, undefined, undefined)
             const blenderSksl = `
                 vec4 main(vec4 color1, vec4 color2) {
                     return color1 + color2;
                 }
             `
             effect = RuntimeEffect.makeForBlender(blenderSksl)
-            Assert.isTrue(effect !== undefined)
-            const blender = effect!.makeBlender(undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
+            const blender = effect.makeBlender(undefined)
             const sksl2 = `
                 uniform int a;
                 uniform shader sh;
@@ -359,9 +359,9 @@ export function main(): void {
                 }
             `
             effect = RuntimeEffect.makeForColorFilter(sksl2)
-            Assert.isTrue(effect !== undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
             const data = Data.makeFromBytes(new Uint8Array([4, 0, 0, 0]).buffer, 0, 4)
-            const filter2 = effect!.makeColorFilter(data, [shader!, filter!, blender!])
+            const filter2 = effect.makeColorFilter(data, [shader!, filter!, blender!])
             checkColorFilter(filter2, surface, [0xffffffff.toInt(), 0xffffffff.toInt(), 0xffffffff.toInt(), 0xffffffff.toInt()])
         }
 
@@ -375,8 +375,8 @@ export function main(): void {
                 }
             `
             let effect = RuntimeEffect.makeForBlender(sksl1)
-            Assert.isTrue(effect !== undefined)
-            const blender = effect!.makeBlender(undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
+            const blender = effect.makeBlender(undefined)
             checkBlender(blender, surface, [0xffff0000.toInt(), 0xffff0000.toInt(), 0xffff0000.toInt(), 0xffff0000.toInt()])
 
             // Complex blender.
@@ -386,16 +386,16 @@ export function main(): void {
                 }
             `
             effect = RuntimeEffect.makeForShader(shaderSksl)
-            Assert.isTrue(effect !== undefined)
-            const shader = effect!.makeShader(undefined, undefined, undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
+            const shader = effect.makeShader(undefined, undefined, undefined)
             const filterSksl = `
                 vec4 main(vec4 color) {
                     return vec4(0, 0, 1, 1);
                 }
             `
             effect = RuntimeEffect.makeForColorFilter(filterSksl)
-            Assert.isTrue(effect !== undefined)
-            const filter = effect!.makeColorFilter(undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
+            const filter = effect.makeColorFilter(undefined)
             const sksl2 = `
                 uniform int div;
                 uniform shader sh;
@@ -407,9 +407,9 @@ export function main(): void {
                 }
             `
             effect = RuntimeEffect.makeForBlender(sksl2)
-            Assert.isTrue(effect !== undefined)
+            Assert.notStrictEqual<RuntimeEffect | undefined>(effect, undefined)
             const data = Data.makeFromBytes(new Uint8Array([2, 0, 0, 0]).buffer, 0, 4)
-            const blender2 = effect!.makeBlender(data, [shader!, filter!, blender!])
+            const blender2 = effect.makeBlender(data, [shader!, filter!, blender!])
             checkBlender(blender2, surface, [0xff808080.toInt(), 0xff808080.toInt(), 0xff808080.toInt(), 0xff808080.toInt()])
         }
     }

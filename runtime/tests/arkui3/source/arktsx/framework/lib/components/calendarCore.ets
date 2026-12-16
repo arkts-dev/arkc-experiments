@@ -57,6 +57,7 @@ export interface CalendarEntry {
     startTime: int; // minutes
     endTime: int; // minutes
     description: string;
+    // @SuppressWarnings("optional-interface-property")
     optional?: string;
 }
 
@@ -164,9 +165,11 @@ export class CalendarInfo {
         if (existing !== undefined) {
             const merged: CalendarEntry[] = []
             for (let i = 0; i < existing.entries.length; i++) {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 merged.push(existing.entries.at(i)!)
             }
             for (let i = 0; i < events.entries.length; i++) {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 merged.push(events.entries.at(i)!)
             }
             this.dayEvents.set(key, {

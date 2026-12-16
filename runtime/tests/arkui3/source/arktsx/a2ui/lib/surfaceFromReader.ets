@@ -105,6 +105,7 @@ export function connectReaderToSurfaceManager(reader: Reader<jsonx.JsonElement>,
     // Use push path when reader is a JsonAccumulatingReader (supports PushReader)
     if (reader instanceof JsonAccumulatingReader) {
         // instanceof does not narrow for codegen here; the cast is load-bearing.
+        // @SuppressWarnings("unchecked-cast")
         const pushSource: PushReader<jsonx.JsonElement> = reader as PushReader<jsonx.JsonElement>
         const commandReader = new SurfaceCommandReader(reader, pushSource, manager.customComponents)
         commandReader.setExtendedComponents(manager.extendedComponents)

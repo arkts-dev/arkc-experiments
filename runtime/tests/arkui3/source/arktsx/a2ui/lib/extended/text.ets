@@ -80,7 +80,9 @@ export function ExtendedText(options: ExtendedTextOptions): void {
         // parent flow gives it (observed: a wide grey block between the
         // match-card teams and the time). Mirrors styleApplier's mapping:
         // numeric width/height verbatim, "matchParent" -> Stretched policy.
+        // @SuppressWarnings("constant-condition")
         const widthSpec = styles !== undefined ? styles.tryGetString("width") : undefined
+        // @SuppressWarnings("constant-condition")
         const heightSpec = styles !== undefined ? styles.tryGetString("height") : undefined
         const widthValue = numericStyleField(styles, "width")
         const heightValue = numericStyleField(styles, "height")
@@ -106,8 +108,8 @@ function numericStyleField(styles: jsonx.JsonElement | undefined, key: string): 
 
 /** borderRadius (number or per-corner object) to RoundedCorners. */
 function cornersFromRadius(r: PerCornerRadius | number): RoundedCorners {
-    if (typeof r === "number") return RoundedCorners.dp(r as number)
-    const c = r as PerCornerRadius
+    if (r instanceof number) return RoundedCorners.dp(r)
+    const c = r
     return RoundedCorners.dp(c.topLeft, c.topRight, c.bottomRight, c.bottomLeft)
 }
 

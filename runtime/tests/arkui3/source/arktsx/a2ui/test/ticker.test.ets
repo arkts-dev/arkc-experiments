@@ -36,17 +36,17 @@ function testTickerOptionsParse(): void {
     const opts = ExtendedTickerOptions.fromJSON(elem)
     Assert.notEqual(opts, undefined)
     Assert.equal(opts!.id, "t1")
-    Assert.equal(opts!.intervalMs, 500)
-    Assert.equal(opts!.repeat, true)
-    Assert.notEqual(opts!.onTick, undefined)
+    Assert.equal(opts.intervalMs, 500)
+    Assert.equal(opts.repeat, true)
+    Assert.notEqual(opts.onTick, undefined)
 
     const raw2 = '{"id":"t2","component":"Ticker","intervalMs":200}'
     const elem2 = JSON.parseJsonElement(raw2)
     const opts2 = ExtendedTickerOptions.fromJSON(elem2)
     Assert.notEqual(opts2, undefined)
     Assert.equal(opts2!.intervalMs, 200)
-    Assert.equal(opts2!.repeat, undefined)
-    Assert.equal(opts2!.onTick, undefined)
+    Assert.equal(opts2.repeat, undefined)
+    Assert.equal(opts2.onTick, undefined)
 
     const raw3 = '{"id":"t3","component":"Ticker","intervalMs":1000,"repeat":false}'
     const elem3 = JSON.parseJsonElement(raw3)
@@ -118,6 +118,7 @@ function extractTickerOnTickFromJsonl(): EventHandlerChain {
         const arr = comps.asArray()
         for (let j = 0; j < arr.length; j++) {
             const c = arr[j]
+            // @SuppressWarnings("constant-condition")
             if (c === undefined) continue
             const comp = c.tryGetElement("component")
             if (comp !== undefined && comp.asString() === "Ticker") {
@@ -149,6 +150,7 @@ function testGameJsonlHasWiredTicker(): void {
         const arr = comps.asArray()
         for (let j = 0; j < arr.length; j++) {
             const c = arr[j]
+            // @SuppressWarnings("constant-condition")
             if (c === undefined) continue
             const idElem = c.tryGetElement("id")
             if (idElem === undefined) continue
@@ -160,6 +162,7 @@ function testGameJsonlHasWiredTicker(): void {
                     rootChildren = []
                     for (let k = 0; k < chArr.length; k++) {
                         const sv = chArr[k]
+                        // @SuppressWarnings("constant-condition")
                         if (sv !== undefined) rootChildren.push(sv.asString())
                     }
                 }
@@ -238,6 +241,7 @@ function extractDinoTickerOnTickFromJsonl(): EventHandlerChain {
         const arr = comps.asArray()
         for (let j = 0; j < arr.length; j++) {
             const c = arr[j]
+            // @SuppressWarnings("constant-condition")
             if (c === undefined) continue
             const idElem = c.tryGetElement("id")
             if (idElem === undefined || idElem.asString() !== "runTicker") continue

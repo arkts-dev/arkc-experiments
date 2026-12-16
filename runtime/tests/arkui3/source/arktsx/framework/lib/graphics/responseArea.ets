@@ -93,30 +93,42 @@ export function regionStretched(widthPct?: string, heightPct?: string, alignment
  */
 export interface RegionOptions {
     /** x coordinate */
+    // @SuppressWarnings("optional-interface-property")
     left?: float
     /** y coordinate */
+    // @SuppressWarnings("optional-interface-property")
     top?: float
+    // @SuppressWarnings("optional-interface-property")
     width?: float
+    // @SuppressWarnings("optional-interface-property")
     height?: float
     /** scale value for width */
+    // @SuppressWarnings("optional-interface-property")
     widthScale?: float
     /** scale value for height */
+    // @SuppressWarnings("optional-interface-property")
     heightScale?: float
+    // @SuppressWarnings("optional-interface-property")
     horizontalAlignment?: HorizontalAlignment
+    // @SuppressWarnings("optional-interface-property")
     verticalAlignment?: VerticalAlignment
     /** delta x to add after region alignment */
+    // @SuppressWarnings("optional-interface-property")
     xOffset?: float
     /** delta y to add after region alignment */
+    // @SuppressWarnings("optional-interface-property")
     yOffset?: float
     /** 
      * Offset computed as INITIAL component’s width multiplied by xOffsetScale
      * @internal
      */
+    // @SuppressWarnings("optional-interface-property")
     xOffsetScale?: float
     /** 
      * Offset computed as INITIAL component’s height multiplied by yOffsetScale
      * @internal
      */
+    // @SuppressWarnings("optional-interface-property")
     yOffsetScale?: float
 }
 
@@ -326,40 +338,41 @@ export class Region {
         // compute offset with scaled initial component size
         let xOffsetAdditional = 0
         if (options?.xOffsetScale !== undefined) {
-            xOffsetAdditional = ((right - left) * options!.xOffsetScale!).toInt()
+            xOffsetAdditional = ((right - left) * options.xOffsetScale!).toInt()
         }
 
         let yOffsetAdditional = 0
         if (options?.yOffsetScale !== undefined) {
-            yOffsetAdditional = ((bottom - top) * options!.yOffsetScale!).toInt()
+            yOffsetAdditional = ((bottom - top) * options.yOffsetScale!).toInt()
         }
 
         // size
         let hitBoxWidth = options?.width != undefined
-            ? options!.width!
+            ? options.width!
             : right - left
         let hitBoxHeight = options?.height != undefined
-            ? options!.height!
+            ? options.height!
             : bottom - top
 
         // scaling
         if (options?.widthScale !== undefined) {
-            hitBoxWidth = hitBoxWidth * options!.widthScale!
+            hitBoxWidth = hitBoxWidth * options.widthScale!
         }
 
         if (options?.heightScale !== undefined) {
-            hitBoxHeight = hitBoxHeight * options!.heightScale!
+            hitBoxHeight = hitBoxHeight * options.heightScale!
         }
 
         // alignment
         switch (options?.horizontalAlignment) {
             case undefined: {
                 if (options?.left !== undefined) {
-                    left = options!.left!
+                    left = options.left!
                 }
                 break
             }
             default: {
+                // @SuppressWarnings("non-exhaustive-switch")
                 switch (absoluteHorizontalAlignment(options?.horizontalAlignment!, false)) {
                     case HorizontalAlignment.Left: { break }
                     case HorizontalAlignment.Center: {
@@ -374,7 +387,7 @@ export class Region {
             }
         }
         if (options?.verticalAlignment !== undefined) {
-            switch (options!.verticalAlignment!) {
+            switch (options.verticalAlignment!) {
                 case VerticalAlignment.Top: { break }
                 case VerticalAlignment.Center: {
                     top = top + (bottom - top - hitBoxHeight) / 2
@@ -386,19 +399,19 @@ export class Region {
                 }
                 default: {
                     if (options?.top !== undefined) {
-                        top = options!.top!
+                        top = options.top!
                     }
                 }
             }
         } else {
             if (options?.top !== undefined) {
-                top = options!.top!
+                top = options.top!
             }
         }
 
         // translate
-        left += (options?.xOffset ?? 0) + xOffsetAdditional
-        top += (options?.yOffset ?? 0) + yOffsetAdditional
+        left += (options?.xOffset ?? 0) + xOffsetAdditional.toFloat()
+        top += (options?.yOffset ?? 0) + yOffsetAdditional.toFloat()
 
         // return region coordinates [left, top, right, bottom]
         return new Float32Array([left, top, left + hitBoxWidth, top + hitBoxHeight])

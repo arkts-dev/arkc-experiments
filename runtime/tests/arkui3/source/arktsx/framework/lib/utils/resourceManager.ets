@@ -36,9 +36,13 @@ export interface CacheStats {
  * Allows configuring cache sizes for different resource types.
  */
 export interface ResourceCacheConfig {
+    // @SuppressWarnings("optional-interface-property")
     dataCacheSize?: int
+    // @SuppressWarnings("optional-interface-property")
     fontLoaderCacheSize?: int
+    // @SuppressWarnings("optional-interface-property")
     fontRegisteredCacheSize?: int
+    // @SuppressWarnings("optional-interface-property")
     painterCacheSize?: int
 }
 
@@ -87,7 +91,7 @@ export class ResourceManager {
      */
     private async loadWithVariants<T>(id: string, loader: (url: string) => Promise<T>): Promise<Awaited<T>> {
         const variants = this.resourceVariantsMap.get(id)
-        if (variants && variants.length > 0) {
+        if (variants !== undefined && variants.length > 0) {
             // Try each variant in order
             let lastError: Error | undefined
             for (const url of variants) {
@@ -202,7 +206,7 @@ export class ResourceManager {
      */
     getResourceUrl(id: string): string {
         const url = this.resourceMap.get(id)
-        if (!url) {
+        if (url === undefined || url.length === 0) {
             throw new Error(`Resource not registered: ${id}`)
         }
         return url

@@ -29,7 +29,7 @@ import { AsrService, AsrRequest } from "arktsx.asr"
 
 function getOpenAiApiKey(): string | undefined {
     const key = Libc.getenv("OPENAI_API_KEY")
-    if (key && key.length > 0) {
+    if (key.length > 0) {
         return key.trim()
     }
     return undefined
@@ -45,7 +45,7 @@ function tryReadSampleWav(): DirectBuffer | undefined {
 
 function getYandexApiKey(): string | undefined {
     const key = Libc.getenv("YANDEX_API_KEY")
-    if (key && key.length > 0) {
+    if (key.length > 0) {
         return key.trim()
     }
     return undefined

@@ -24,7 +24,7 @@ function getArg(args: Map<string, DynamicValue>, name: string, pos: int): Dynami
 function getStringArg(args: Map<string, DynamicValue>, name: string, pos: int): string | undefined {
     const arg = getArg(args, name, pos)
     if (arg === undefined) return undefined
-    if (typeof arg === "string") return arg as string
+    if (arg instanceof string) return arg
     return undefined
 }
 
@@ -55,6 +55,7 @@ function setDataModelValueRecursive(resolver: DynamicValueResolver, basePath: st
     }
 
     if (Array.isArray(value)) {
+        // @SuppressWarnings("unchecked-cast")
         const arrayValue = value as DynamicValue[]
         // Empty arrays default to string array type
         if (arrayValue.length === 0) {
@@ -66,6 +67,7 @@ function setDataModelValueRecursive(resolver: DynamicValueResolver, basePath: st
         const firstElement = arrayValue[0]
         if (DynamicTypeChecker.isObject(firstElement)) {
             // Array of objects — recursively process each element
+            // @SuppressWarnings("unchecked-cast")
             const objArray = value as DynamicObjectValue[]
             for (let i = 0; i < objArray.length; i++) {
                 const elementPath = basePath + "/" + i.toString()
@@ -78,6 +80,7 @@ function setDataModelValueRecursive(resolver: DynamicValueResolver, basePath: st
     // Handle primitive values directly (string, number, boolean, array)
     // These are already resolved literals from the parser
     if (DynamicTypeChecker.isPrimitiveType(value)) {
+        // @SuppressWarnings("unchecked-cast")
         resolver.updateDynamicValue(new DataBinding(basePath), value as DynamicPrimitiveValue)
         return
     }
@@ -116,7 +119,7 @@ export class GetRadioValueFunction implements LocalFunction {
         if (group === undefined) return ""
         const val = resolver.resolveDynamicValueNonMemo(
             new DataBinding("/@component/radio/" + group), DynamicType.StringType)
-        return (typeof val === "string" ? val as string : "")
+        return (val instanceof string ? val : "")
     }
 }
 
@@ -126,7 +129,7 @@ export class GetSelectValueFunction implements LocalFunction {
         if (id === undefined) return ""
         const val = resolver.resolveDynamicValueNonMemo(
             new DataBinding("/@component/" + id + "/value"), DynamicType.StringType)
-        return (typeof val === "string" ? val as string : "")
+        return (val instanceof string ? val : "")
     }
 }
 
@@ -234,11 +237,11 @@ export class RequiredFunction implements LocalFunction {
     call(resolver: DynamicValueResolver, args: Map<string, DynamicValue>): DynamicPrimitiveValue | undefined {
         const arg = getArg(args, "value", 0)
         if (arg === undefined) return false
-        if (typeof arg === "string") return (arg as string).length > 0
-        if (typeof arg === "number") return true
-        if (typeof arg === "boolean") return true
+        if (arg instanceof string) return arg.length > 0
+        if (arg instanceof number) return true
+        if (arg instanceof boolean) return true
         const r = resolver.resolveDynamicValueNonMemo(arg, DynamicType.StringType)
-        if (typeof r === "string") return (r as string).length > 0
+        if (r instanceof string) return r.length > 0
         return true
     }
 }
@@ -248,12 +251,12 @@ export class LengthFunction implements LocalFunction {
         const arg = getArg(args, "value", 0)
         if (arg === undefined) return 0.0
         // If arg is already a number (e.g., array length), return it directly
-        if (typeof arg === "number") return arg as number
-        if (typeof arg === "string") return (arg as string).length.toDouble()
+        if (arg instanceof number) return arg
+        if (arg instanceof string) return arg.length.toDouble()
         const r = resolver.resolveDynamicValueNonMemo(arg, DynamicType.StringType)
-        if (typeof r === "string") return (r as string).length.toDouble()
+        if (r instanceof string) return r.length.toDouble()
         // If resolved to a number, return it
-        if (typeof r === "number") return r as number
+        if (r instanceof number) return r
         return 0.0
     }
 }

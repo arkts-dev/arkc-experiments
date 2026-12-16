@@ -139,7 +139,7 @@ async function runCase(
     outMetrics: CaseMetrics,
     onProgress?: (content: string) => void
 ): Promise<CaseMetrics> {
-    outMetrics.t0 = Date.now()
+    outMetrics.t0 = Date.now().toDouble()
     outMetrics.promptTokensApprox = prompt.length / 2
     let ftTime: long = 0
     let uiTime: long = 0
@@ -154,13 +154,13 @@ async function runCase(
         if (uiTime == 0 && hasUiMarker(accResp)) { uiTime = Date.now() }
         // Heartbeat: log every 100 chunks so we can tell LLM is alive.
         if (chunks % 100 == 0) {
-            const elapsed: number = Date.now() - outMetrics.t0
+            const elapsed: number = Date.now().toDouble() - outMetrics.t0
             console.log("[bench] streaming chunk " + chunks.toString() + " elapsed=" + elapsed.toString() + "ms chars=" + accResp.length.toString())
         }
         if (onProgress != undefined) { onProgress(content) }
     })
-    outMetrics.firstTokenMs = ftTime > 0 ? ftTime - outMetrics.t0 : 0
-    outMetrics.firstUiElementMs = uiTime > 0 ? uiTime - outMetrics.t0 : 0
+    outMetrics.firstTokenMs = ftTime > 0 ? ftTime.toDouble() - outMetrics.t0 : 0
+    outMetrics.firstUiElementMs = uiTime > 0 ? uiTime.toDouble() - outMetrics.t0 : 0
     outMetrics.chunkCount = chunks
     outMetrics.contentDeltaCount = deltas
     // Token estimates (same heuristic as promptTokensApprox — chars / 2).
@@ -219,7 +219,7 @@ export async function runAllCases(
             try {
                 if (suiteDef(suite).usesAgentLoop) {
                     // ─── Agent loop (GENERAL suite) + optional stub render ───
-                    caseMetrics.t0 = Date.now()
+                    caseMetrics.t0 = Date.now().toDouble()
                     caseMetrics.promptTokensApprox = (buildPrompt(mode, curBenchCase.prompt)).length / 2
                     const loopResult: AgentLoopResult = await runAgentLoop(llm, mode, curBenchCase.prompt)
                     caseMetrics.resp = loopResult.resp

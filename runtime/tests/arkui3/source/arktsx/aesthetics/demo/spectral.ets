@@ -46,8 +46,7 @@ import {
     SamplingMode,
     Surface,
     TextStyle,
-    CanvasBase,
-    FontCollection
+    CanvasBase
 } from "arktsx.graphics"
 import { ImageInfoExt } from "arktsx.graphics/extensions"
 import { CaseFiles, collectCases } from "./convergence"
@@ -916,7 +915,7 @@ function runGoldenCorpus(fonts: FontCollection): void {
         console.log(`  ${cases[c].id}: zones=${map.regions.length} [${verdictTally}] leafCoverage=${(meanCoverage * 100).toFixed(0)}%${centerOfMass}`)
         const worst = map.regions.length > 0 ? map.regions[0] : undefined
         if (worst !== undefined) {
-            console.log(`    worst: [${worst.minX.toFixed(0)},${worst.minY.toFixed(0)} ${worst.width.toFixed(0)}x${worst.height.toFixed(0)}] score=${worst.score.toFixed(2)} leak=${worst.leakEnergy.toFixed(0)} leafCov=${(leafCoverage(worst!, leaves) * 100).toFixed(0)}%`)
+            console.log(`    worst: [${worst.minX.toFixed(0)},${worst.minY.toFixed(0)} ${worst.width.toFixed(0)}x${worst.height.toFixed(0)}] score=${worst.score.toFixed(2)} leak=${worst.leakEnergy.toFixed(0)} leafCov=${(leafCoverage(worst, leaves) * 100).toFixed(0)}%`)
         }
         const overlay = renderBadEnergyOverlayPng(frame, map)
         if (overlay !== undefined) {

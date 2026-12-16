@@ -53,18 +53,24 @@ export function AdaptiveGrid(
 export interface AdaptiveGridStyle extends Style {
     /** Minimum cell width in pixels; required for vertical directions,
         drives how many columns fit. */
+    // @SuppressWarnings("optional-interface-property")
     minCellWidth?: number
     /** Minimum cell height in pixels; required for horizontal directions,
         drives how many rows fit. */
+    // @SuppressWarnings("optional-interface-property")
     minCellHeight?: number
     /** Horizontal gap between columns. Default: 0. */
+    // @SuppressWarnings("optional-interface-property")
     columnsGap?: number
     /** Vertical gap between rows. Default: 0. */
+    // @SuppressWarnings("optional-interface-property")
     rowsGap?: number
     /** Flow direction. Default: [GridDirection.Row] (a vertical grid). */
+    // @SuppressWarnings("optional-interface-property")
     direction?: GridDirection
     /** Optional scroll adapter: the grid turns into a scrollable viewport
         along its flow axis. */
+    // @SuppressWarnings("optional-interface-property")
     adapter?: ScrollAdapter
 }
 
@@ -90,6 +96,7 @@ export function UseAdaptiveGridLayout(style: AdaptiveGridStyle): void {
     ))
     UseAdaptiveGridSizePolicies(vertical, style.adapter !== undefined)
     const adapter = style.adapter
+    // @SuppressWarnings("implicit-truthiness")
     if (adapter) UseScrollAdapter(adapter, orientationFromGridDirection(direction))
 }
 
@@ -110,14 +117,16 @@ function UseAdaptiveGridSizePolicies(vertical: boolean, scrollable: boolean): vo
 @memo
 function getAdaptiveGridColumns(vertical: boolean, minCellWidth: number | undefined, columnsGap: number | undefined): Lengths {
     const columns = vertical ? Lengths.create(Length.dp(minCellWidth ?? MIN_CELL_SIZE)) : Lengths.create()
-    if (columnsGap) columns.gap = Length.dp(columnsGap ?? 0)
+    const gap = columnsGap
+    if (gap !== undefined && gap != 0.0 && !Double.isNaN(gap)) columns.gap = Length.dp(gap)
     return columns
 }
 
 @memo
 function getAdaptiveGridRows(vertical: boolean, minCellHeight: number | undefined, rowsGap: number | undefined): Lengths {
     const rows = !vertical ? Lengths.create(Length.dp(minCellHeight ?? MIN_CELL_SIZE)) : Lengths.create()
-    if (rowsGap) rows.gap = Length.dp(rowsGap ?? 0)
+    const gap = rowsGap
+    if (gap !== undefined && gap != 0.0 && !Double.isNaN(gap)) rows.gap = Length.dp(gap)
     return rows
 }
 

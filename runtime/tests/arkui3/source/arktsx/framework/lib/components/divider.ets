@@ -46,11 +46,13 @@ export interface DividerStyle extends Style {
      * Divider orientation axis controls
      * whether divider renders horizontally or vertically.
      */
+    // @SuppressWarnings("optional-interface-property")
     axis?: DividerAxis
     /**
      * Line thickness in device-independent pixels (1, by default).
      * It affects visual weight of the divider line.
      */
+    // @SuppressWarnings("optional-interface-property")
     lineWidth?: number
 }
 

@@ -44,13 +44,13 @@ export function main(): void {
             Assert.isFalse(RectExt.isEmpty(blob!.bounds))
 
             // check TextBlob glyphs
-            const allGlyphs = new Uint16Array(blob!.glyphs)
+            const allGlyphs = new Uint16Array(blob.glyphs)
             const expectedGlyphs = new Uint16Array(8)
             expectedGlyphs.set(glyphs)
             expectedGlyphs.set(glyphs2, 4)
             assertBuffersEqual(allGlyphs.buffer, expectedGlyphs.buffer)
 
-            const blobIter = TextBlobIter.create(blob!)
+            const blobIter = TextBlobIter.create(blob)
             Assert.equal(blobIter.glyphCount, 4)
             const retrievedGlyphs = new Uint16Array(blobIter.getGlyphs(4))
             assertBuffersEqual(glyphs.buffer, retrievedGlyphs.buffer)
@@ -88,7 +88,7 @@ export function main(): void {
             const blob = blobBuilder.build()
             Assert.isDefined(blob)
             Assert.equal(blob!.bounds.left, bounds.left)
-            Assert.equal(blob!.bounds.right, bounds.right)
+            Assert.equal(blob.bounds.right, bounds.right)
         }
 
         test('Create empty TextBlob') {
@@ -123,14 +123,14 @@ export function main(): void {
             Assert.isFalse(RectExt.isEmpty(blob!.bounds))
 
             // check TextBlob positions
-            const positions = new Float32Array(blob!.positions)
+            const positions = new Float32Array(blob.positions)
             const expectedPositions = new Float32Array(8)
             expectedPositions.set(xArr, 0)
             expectedPositions.set(xArr2, 4)
             assertBuffersEqual(positions.buffer, expectedPositions.buffer)
 
             // check TextBlob glyphs
-            const blobIter = TextBlobIter.create(blob!)
+            const blobIter = TextBlobIter.create(blob)
             Assert.equal(blobIter.glyphCount, 4)
             const retrievedGlyphs = new Uint16Array(blobIter.getGlyphs(4))
             assertBuffersEqual(glyphs.buffer, retrievedGlyphs.buffer)
@@ -168,21 +168,21 @@ export function main(): void {
             Assert.isFalse(RectExt.isEmpty(blob!.bounds))
 
             // check positions
-            const positions = new Float32Array(blob!.positions)
+            const positions = new Float32Array(blob.positions)
             const expectedPositions = new Float32Array(16)
             expectedPositions.set(posArr, 0)
             expectedPositions.set(posArr2, 8)
             assertBuffersEqual(positions.buffer, expectedPositions.buffer)
 
             // check glyphs
-            const allGlyphs = new Uint16Array(blob!.glyphs)
+            const allGlyphs = new Uint16Array(blob.glyphs)
             const expectedGlyphs = new Uint16Array(8)
             expectedGlyphs.set(glyphs)
             expectedGlyphs.set(glyphs2, 4)
             assertBuffersEqual(allGlyphs.buffer, expectedGlyphs.buffer)
 
             // check iterator
-            const blobIter = TextBlobIter.create(blob!)
+            const blobIter = TextBlobIter.create(blob)
             Assert.equal(blobIter.glyphCount, 4)
             const retrievedGlyphs = new Uint16Array(blobIter.getGlyphs(4))
             assertBuffersEqual(glyphs.buffer, retrievedGlyphs.buffer)
@@ -193,8 +193,8 @@ export function main(): void {
             Assert.isFalse(blobIter.hasNext())
 
             // check baseline
-            const firstBaseline = blob!.getFirstBaseline()
-            const lastBaseline = blob!.getLastBaseline()
+            const firstBaseline = blob.getFirstBaseline()
+            const lastBaseline = blob.getLastBaseline()
             Assert.isDefined(firstBaseline)
             Assert.isDefined(lastBaseline)
             Assert.notEqual(firstBaseline, lastBaseline)

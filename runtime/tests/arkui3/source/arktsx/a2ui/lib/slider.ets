@@ -106,8 +106,8 @@ export class SliderOptions extends CatalogComponentCommonOptions {
         }
 
         // Validate that min <= value <= max (only when all are numbers)
-        if (typeof min === "number" && typeof value === "number" && typeof max === "number") {
-            if ((min as number) > (max as number) || (value as number) < (min as number) || (value as number) > (max as number)) {
+        if (min instanceof number && value instanceof number && max instanceof number) {
+            if (min > max || value < min || value > max) {
                 return undefined
             }
         }
@@ -139,6 +139,7 @@ export function Slider(options: SliderOptions): void {
     let sliderValue = resolver.resolveDynamicNumber(options.value) ?? 0
     let sliderMin = resolver.resolveDynamicNumber(options.min) ?? 0
     let sliderMax = resolver.resolveDynamicNumber(options.max) ?? 100
+    // @SuppressWarnings("implicit-truthiness")
     let sliderLabel = options.label ? resolver.resolveDynamicString(options.label!) : undefined
     Component({}) {
         UseA2UIStyle(options)
@@ -159,7 +160,7 @@ export function Slider(options: SliderOptions): void {
                 }
                 // todo: current Slider TRACK backgroundColor is colors.backgroundVariant. It disappeared on DARK theme :(
             })
-            if (sliderLabel) {
+            if (sliderLabel !== undefined && sliderLabel.length > 0) {
                 ArkText(sliderLabel)
             }
         }

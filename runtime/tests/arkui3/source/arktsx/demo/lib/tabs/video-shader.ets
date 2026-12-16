@@ -139,6 +139,7 @@ export class VideoTabState {
 
     renderPlayerFrame(canvas: Canvas, x: number, y: number, w: number, h: number): void {
         const player = this.player
+        // @SuppressWarnings("implicit-truthiness")
         if (this.playerReady && player) {
             player.renderFrame(canvas, x, y, w, h)
         }

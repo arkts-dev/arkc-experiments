@@ -153,6 +153,7 @@ function isSaneBox(node: ComponentNode): boolean {
 function publishViolations(violations: Array<LayoutViolation>, nodes: Map<long, ComponentNode>): void {
     try {
         let state = findNamedState<Array<LayoutViolation>>(LAYOUT_VIOLATIONS)
+        // @SuppressWarnings("implicit-truthiness")
         if (!state) {
             // seeded empty: seeding with the current pass would make the
             // change detection below skip the very first publish

@@ -40,19 +40,19 @@ export function drawUtilityOverlay(message: string, canvas: Canvas): void {
     .addText(message)
     .popStyle()
     .build()
-    paragraph.layout(width - 40)
+    paragraph.layout((width - 40).toFloat())
 
     let cornerOffset = 20
     let height = paragraph.height + 40
     let corners = 10
     let rect = RoundedRectangle.makeXYWH(
-        cornerOffset, cornerOffset, width, height, [corners, corners, corners, corners]
+        cornerOffset.toFloat(), cornerOffset.toFloat(), width.toFloat(), height, [corners.toFloat(), corners.toFloat(), corners.toFloat(), corners.toFloat()]
     )
     let brush = Paint.make()
     brush.color = 0xaaffffff.toInt()
     canvas.drawRRect(rect, brush)
 
-    paragraph.paint(canvas, cornerOffset + 20, cornerOffset + 20)
+    paragraph.paint(canvas, (cornerOffset + 20).toFloat(), (cornerOffset + 20).toFloat())
 }
 
 export function maybeDrawStats(canvas: Canvas): void {

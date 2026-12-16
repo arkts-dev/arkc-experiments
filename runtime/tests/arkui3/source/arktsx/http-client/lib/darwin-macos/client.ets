@@ -306,7 +306,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
         const maxCopy = U.min(maxBytes, bufferAvailable)
 
         let totalCopied = 0
-        while (this.pendingChunksHead && totalCopied < maxCopy) {
+        while (this.pendingChunksHead !== undefined && totalCopied < maxCopy) {
             const chunk = this.pendingChunksHead!
             const bytesLeft = maxCopy - totalCopied
             // Calculate effective offset for this chunk
@@ -1988,7 +1988,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
             if (HttpClient.debug) console.log(`curl.perform failed: ${e.message}`)
             return WaitResult.DONE
         }
-        if (rc != CurlMCode.CURLM_OK) return WaitResult.DONE
+        if (rc !== CurlMCode.CURLM_OK) return WaitResult.DONE
 
         // Process completed transfers from perform
         if (!this.processMessages()) return WaitResult.DONE
@@ -2047,13 +2047,13 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
             extraFdsBuffer?.close()
             return WaitResult.DONE
         }
-        if (rc != CurlMCode.CURLM_OK) {
+        if (rc !== CurlMCode.CURLM_OK) {
             extraFdsBuffer?.close()
             return WaitResult.DONE
         }
 
         // Process raw socket events
-        if (extraFdsBuffer && rawSocketCount > 0) {
+        if (extraFdsBuffer !== undefined && rawSocketCount > 0) {
             const reventsMap = new Map<int, int>()
             let offset = 0
             for (let i = 0; i < rawSocketCount; i++) {

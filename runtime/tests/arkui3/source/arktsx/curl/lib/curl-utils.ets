@@ -36,7 +36,7 @@ export function createWriteCallback(
 ): int {
     const wrappedCallback = (args: long, length: int): int => {
         try {
-            if (!args || length <= 0) {
+            if (args == 0 || length <= 0) {
                 return 0
             }
 
@@ -73,7 +73,7 @@ export function createReadCallback(
     callback: (bufferPointer: pointer, totalSize: number) => int
 ): int {
     const wrappedCallback = (args: long, length: int): int => {
-        if (!args || length <= 0) {
+        if (args == 0 || length <= 0) {
             return 0
         }
 
@@ -105,7 +105,7 @@ export function createProgressCallback(
 ): int {
     const wrappedCallback = (args: long, length: int): int => {
 
-        if (!args || length <= 0) {
+        if (args == 0 || length <= 0) {
             return 0
         }
 
@@ -138,7 +138,7 @@ export function createHeaderCallback(
     callback: (header: string, totalSize: number) => int
 ): int {
     const wrappedCallback = (args: long, length: int): int => {
-        if (!args || length <= 0) {
+        if (args == 0 || length <= 0) {
             return 0
         }
 
@@ -152,7 +152,7 @@ export function createHeaderCallback(
         // Decode UTF-8 string from raw pointer
         let header = ""
         if (totalSize > 0 && rawData != 0) {
-            header = InteropNativeModule._Utf8ToString(rawData as KSerializerBuffer, 0, totalSize)
+            header = InteropNativeModule._Utf8ToString(rawData, 0, totalSize)
         }
 
         // Call the actual header callback with the decoded data
@@ -177,7 +177,7 @@ export function createDebugCallback(
     callback: (type: number, data: string, size: number) => int
 ): int {
     const wrappedCallback = (args: long, length: int): int => {
-        if (!args || length <= 0) {
+        if (args == 0 || length <= 0) {
             return 0
         }
 
@@ -195,11 +195,11 @@ export function createDebugCallback(
         // Decode UTF-8 string from raw pointer
         let data = ""
         if (size > 0 && rawData != 0) {
-            data = InteropNativeModule._Utf8ToString(rawData as KSerializerBuffer, 0, size.toInt())
+            data = InteropNativeModule._Utf8ToString(rawData, 0, size.toInt())
         }
 
         // Call the actual debug callback with the decoded data
-        return callback(type, data, size)
+        return callback(type, data, size.toDouble())
     }
 
     // Wrap with autoDisposable: false to prevent premature disposal

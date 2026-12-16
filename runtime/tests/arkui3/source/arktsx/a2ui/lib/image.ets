@@ -326,7 +326,6 @@ function animatedCodec(url: string, data: Data): Codec | undefined {
     if (isSvgUrl(url)) return undefined
     try {
         const codec = Codec.makeFromData(data)
-        if (codec === undefined) return undefined
         // 0 is what a decoder reports for "no frame table"; one frame is a still.
         // A still has no use for the codec, and leaving it to the GC would hide a
         // decoded container behind a finalizer that native bytes never trigger.
@@ -464,6 +463,7 @@ export function A2UIImage(options: ImageOptions): void {
             })
         }
     } else if (painter !== undefined) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         const resolvedData: Data = data!  // safe: painter only assigned when data !== undefined
         ArkImageCore(painter,
             withImageStyle(

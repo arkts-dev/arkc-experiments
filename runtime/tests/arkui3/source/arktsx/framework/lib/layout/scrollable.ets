@@ -37,10 +37,12 @@ export interface ScrollableFlowStyle extends OrientedFlowStyle {
      * The relative alignment of all content within this container.
      * It ranges from 0 to 1, where 0 is the content start and 1 is its end.
      */
+    // @SuppressWarnings("optional-interface-property")
     initialOffset?: float
     /**
      * It specifies whether to automatically scroll to the end of the content when it is resized.
      */
+    // @SuppressWarnings("optional-interface-property")
     autoScrollToEnd?: boolean
 }
 

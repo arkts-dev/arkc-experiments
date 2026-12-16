@@ -165,10 +165,10 @@ export function TabVideo(): void {
                 height: PANEL_HEIGHT,
                 backgroundColor: Color.Black,
             }, (timeSeconds: number) => {
-                avatarCtrl.setUniform("iHandsUp", state.getHandsUpAmount(avatarCtrl.timeMs))
+                avatarCtrl.setUniform("iHandsUp", state.getHandsUpAmount(avatarCtrl.timeMs.toDouble()))
             }) {
                 OnClick((event: PointerEvent) => {
-                    state.triggerHandsUp(avatarCtrl.timeMs)
+                    state.triggerHandsUp(avatarCtrl.timeMs.toDouble())
                 })
             }
         }

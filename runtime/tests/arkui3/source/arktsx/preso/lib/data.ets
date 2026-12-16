@@ -90,80 +90,119 @@ import { SlideTransitionKind } from "./transition"
 /** A slide in the data-driven schema. `kind` selects a scaffold; the rest are per-kind, all optional. */
 export interface SlideData {
     kind: string
+    // @SuppressWarnings("optional-interface-property")
     title?: string
+    // @SuppressWarnings("optional-interface-property")
     subtitle?: string
+    // @SuppressWarnings("optional-interface-property")
     kicker?: string
     /** `section` — the big number. */
+    // @SuppressWarnings("optional-interface-property")
     num?: string
     /** `section` — optional SVG path rendered above the number. */
+    // @SuppressWarnings("optional-interface-property")
     icon?: string
     /** `bullets` / `agenda` — the list items. */
+    // @SuppressWarnings("optional-interface-property")
     items?: Array<string>
     /** `stats` — value/label pairs. */
+    // @SuppressWarnings("optional-interface-property")
     stats?: Array<Stat>
     /** `steps` — label/detail pairs. */
+    // @SuppressWarnings("optional-interface-property")
     steps?: Array<Step>
     /** `code` — the source text. */
+    // @SuppressWarnings("optional-interface-property")
     code?: string
     /** `code` — the language label. */
+    // @SuppressWarnings("optional-interface-property")
     language?: string
     /** `diagram` — the mermaid source. */
+    // @SuppressWarnings("optional-interface-property")
     source?: string
     /** `quote` — the quote text. */
+    // @SuppressWarnings("optional-interface-property")
     quote?: string
     /** `quote` — the attribution. */
+    // @SuppressWarnings("optional-interface-property")
     attribution?: string
     /** `image` — the image URL. */
+    // @SuppressWarnings("optional-interface-property")
     src?: string
     /** `image` — the image width in design space. */
+    // @SuppressWarnings("optional-interface-property")
     width?: int
     /** `image` — the image height in design space. */
+    // @SuppressWarnings("optional-interface-property")
     height?: int
     /** `image` — the muted caption under the image. */
+    // @SuppressWarnings("optional-interface-property")
     caption?: string
     /** `matrix` — the four quadrants (label/title/body). */
+    // @SuppressWarnings("optional-interface-property")
     quadrants?: Array<Quadrant>
     /** `table` — the header cells. */
+    // @SuppressWarnings("optional-interface-property")
     headers?: Array<string>
     /** `table` — the body rows, each the same length as `headers`. */
+    // @SuppressWarnings("optional-interface-property")
     rows?: Array<Array<string>>
     /** `grid` — the text cells (title + body lines). */
+    // @SuppressWarnings("optional-interface-property")
     cells?: Array<TextGridCell>
     /** `grid` — column count (default 3, clamped to 1–12). */
+    // @SuppressWarnings("optional-interface-property")
     columns?: int
     /** `orgchart` — the root of the team tree. */
+    // @SuppressWarnings("optional-interface-property")
     org?: OrgNode
     /** `orgchart` — fixed card width in dp; unset fits the tree to the slide body. */
+    // @SuppressWarnings("optional-interface-property")
     orgCardWidth?: int
     /** `orgchart` — `true` uses the plain slide frame instead of the dense corporate banner. */
+    // @SuppressWarnings("optional-interface-property")
     orgPlain?: boolean
     /** `timeline` — the milestones (date, label, status name). */
+    // @SuppressWarnings("optional-interface-property")
     milestones?: Array<MilestoneData>
     /** Per-slide theme override, by name (`"midnight"` | `"light"` | `"aurora"` | `"dense-huawei"` | …). */
+    // @SuppressWarnings("optional-interface-property")
     theme?: string
     /** Per-slide backdrop, by name (`"none"` | `"gradient"` | `"aurora"` | `"fluid"` | `"image"`); applies to cover/section slides. */
+    // @SuppressWarnings("optional-interface-property")
     background?: string
     /** `background: "image"` — the backdrop asset URL (cover/section slides). */
+    // @SuppressWarnings("optional-interface-property")
     backgroundImage?: string
     /** `custom` — the generic primitive tree. */
+    // @SuppressWarnings("optional-interface-property")
     nodes?: Array<LayoutNode>
     /** Speaker notes. */
+    // @SuppressWarnings("optional-interface-property")
     notes?: string
     /** Reveal-step override; otherwise derived from the item count. */
+    // @SuppressWarnings("optional-interface-property")
     fragments?: int
     /** `chart` — the series. */
+    // @SuppressWarnings("optional-interface-property")
     series?: Array<ChartSeries>
     /** `chart` — `"line"` (default) or `"bar"`. */
+    // @SuppressWarnings("optional-interface-property")
     chartType?: string
     /** `chart` — category names for the x axis, one per point index. */
+    // @SuppressWarnings("optional-interface-property")
     labels?: Array<string>
     /** `chart` — draw a value pill above each bar (bar charts). */
+    // @SuppressWarnings("optional-interface-property")
     showValues?: boolean
     /** `chart` — x axis title, e.g. "Changed lines per PR". */
+    // @SuppressWarnings("optional-interface-property")
     xAxisName?: string
     /** `chart` — y axis title, e.g. "PRs merged". */
+    // @SuppressWarnings("optional-interface-property")
     yAxisName?: string
     /** Billboard dwell override in ms — how long the slide lingers in kiosk mode. */
+    // @SuppressWarnings("optional-interface-property")
     dwellMs?: int
 }
 
@@ -171,32 +210,46 @@ export interface SlideData {
 export interface LayoutNode {
     type: string
     /** `text` — the string. */
+    // @SuppressWarnings("optional-interface-property")
     value?: string
     /** `text` — size role: `"display" | "title" | "subtitle" | "body" | "caption"`. */
+    // @SuppressWarnings("optional-interface-property")
     size?: string
     /** `text` — color role: `"primary" | "secondary" | "muted" | "accent"`. */
+    // @SuppressWarnings("optional-interface-property")
     color?: string
     /** `image` — the image URL. */
+    // @SuppressWarnings("optional-interface-property")
     src?: string
     /** `image` — width in design space. */
+    // @SuppressWarnings("optional-interface-property")
     width?: int
     /** `image` / `space` / `diagram` — height in design space. */
+    // @SuppressWarnings("optional-interface-property")
     height?: int
     /** `image` — the caption under the image. */
+    // @SuppressWarnings("optional-interface-property")
     caption?: string
     /** `code` — the source text. */
+    // @SuppressWarnings("optional-interface-property")
     code?: string
     /** `code` — the language label. */
+    // @SuppressWarnings("optional-interface-property")
     language?: string
     /** `diagram` — the mermaid source. */
+    // @SuppressWarnings("optional-interface-property")
     source?: string
     /** `card` / `callout` — the lead-in title. */
+    // @SuppressWarnings("optional-interface-property")
     title?: string
     /** `callout` — the note text. */
+    // @SuppressWarnings("optional-interface-property")
     text?: string
     /** `column` / `row` — the sibling spacing. */
+    // @SuppressWarnings("optional-interface-property")
     gap?: int
     /** `column` / `row` / `card` — nested nodes. */
+    // @SuppressWarnings("optional-interface-property")
     children?: Array<LayoutNode>
 }
 
@@ -205,11 +258,15 @@ export interface DeckConfig {
     title: string
     slides: Array<SlideData>
     /** Corporate footer repeated on every slide (brand + optional label + page number). */
+    // @SuppressWarnings("optional-interface-property")
     footer?: PresoFooter
     /** Deck theme by name: `"midnight"` (default) | `"light"` | `"aurora"`. */
+    // @SuppressWarnings("optional-interface-property")
     theme?: string
     /** Transition by name: `"fade"` (default) | `"slide"` | `"slideUp"` | `"zoom"` | `"none"`. */
+    // @SuppressWarnings("optional-interface-property")
     transition?: string
+    // @SuppressWarnings("optional-interface-property")
     transitionDurationMs?: int
 }
 

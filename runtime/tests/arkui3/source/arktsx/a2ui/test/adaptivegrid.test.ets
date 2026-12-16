@@ -37,18 +37,18 @@ function testAdaptiveGridOptionsParse(): void {
         '{"id":"g1","component":"AdaptiveGrid","minCellWidth":140,"columnsGap":8,"rowsGap":12}'))
     Assert.notEqual(opts, undefined)
     Assert.equal(opts!.id, "g1")
-    Assert.equal(opts!.direction, AdaptiveGridDirection.Vertical)
-    Assert.equal(opts!.minCellWidth, 140)
-    Assert.equal(opts!.columnsGap, 8)
-    Assert.equal(opts!.rowsGap, 12)
-    Assert.equal(opts!.minCellHeight, undefined)
+    Assert.equal(opts.direction, AdaptiveGridDirection.Vertical)
+    Assert.equal(opts.minCellWidth, 140)
+    Assert.equal(opts.columnsGap, 8)
+    Assert.equal(opts.rowsGap, 12)
+    Assert.equal(opts.minCellHeight, undefined)
 
     const optsHorizontal = AdaptiveGridOptions.fromJSON(JSON.parseJsonElement(
         '{"id":"g2","component":"AdaptiveGrid","direction":"horizontal","minCellHeight":96}'))
     Assert.notEqual(optsHorizontal, undefined)
     Assert.equal(optsHorizontal!.direction, AdaptiveGridDirection.Horizontal)
-    Assert.equal(optsHorizontal!.minCellHeight, 96)
-    Assert.equal(optsHorizontal!.minCellWidth, undefined)
+    Assert.equal(optsHorizontal.minCellHeight, 96)
+    Assert.equal(optsHorizontal.minCellWidth, undefined)
 
     // Unknown direction string keeps the Vertical default
     const optsUnknownDirection = AdaptiveGridOptions.fromJSON(JSON.parseJsonElement(
@@ -61,15 +61,15 @@ function testAdaptiveGridOptionsParse(): void {
         '{"id":"g4","component":"AdaptiveGrid","minCellWidth":-5,"columnsGap":-1,"rowsGap":0.5}'))
     Assert.notEqual(optsInvalid, undefined)
     Assert.equal(optsInvalid!.minCellWidth, undefined)
-    Assert.equal(optsInvalid!.columnsGap, undefined)
-    Assert.equal(optsInvalid!.rowsGap, 0.5)
+    Assert.equal(optsInvalid.columnsGap, undefined)
+    Assert.equal(optsInvalid.rowsGap, 0.5)
 
     // Both min-cells are preserved; render picks the direction-appropriate one
     const optsBoth = AdaptiveGridOptions.fromJSON(JSON.parseJsonElement(
         '{"id":"g5","component":"AdaptiveGrid","minCellWidth":120,"minCellHeight":90}'))
     Assert.notEqual(optsBoth, undefined)
     Assert.equal(optsBoth!.minCellWidth, 120)
-    Assert.equal(optsBoth!.minCellHeight, 90)
+    Assert.equal(optsBoth.minCellHeight, 90)
 
     // Missing id fails the common-options contract
     const optsNoId = AdaptiveGridOptions.fromJSON(JSON.parseJsonElement(
@@ -85,21 +85,21 @@ function testAdaptiveGridCommonSpans(): void {
         '{"id":"c1","component":"Card","columnSpan":2,"rowSpan":3}'))
     Assert.notEqual(common, undefined)
     Assert.equal(common!.columnSpan, 2)
-    Assert.equal(common!.rowSpan, 3)
+    Assert.equal(common.rowSpan, 3)
 
     // Invalid spans are dropped: zero, negative, fractional
     const invalid = CatalogComponentCommonOptions.fromJSON(JSON.parseJsonElement(
         '{"id":"c2","component":"Card","columnSpan":0,"rowSpan":1.5}'))
     Assert.notEqual(invalid, undefined)
     Assert.equal(invalid!.columnSpan, undefined)
-    Assert.equal(invalid!.rowSpan, undefined)
+    Assert.equal(invalid.rowSpan, undefined)
 
     // Builtin options carry the common spans through their fromJSON copy
     const card = CardOptions.fromJSON(JSON.parseJsonElement(
         '{"id":"c3","component":"Card","columnSpan":2}'))
     Assert.notEqual(card, undefined)
     Assert.equal(card!.columnSpan, 2)
-    Assert.equal(card!.rowSpan, undefined)
+    Assert.equal(card.rowSpan, undefined)
 
     console.log("[TEST] testAdaptiveGridCommonSpans passed")
 }
@@ -127,7 +127,7 @@ function testAdaptiveGridWireParse(): void {
     let attachedCount = 0
     for (const sub of update.commands) {
         if (sub instanceof CreateComponentCommand && sub.props.id === "grid1") {
-            created = sub as CreateComponentCommand
+            created = sub
         }
         if (sub instanceof CreateComponentCommand && sub.props.id === "hero") {
             heroProps = sub.props as CardOptions
@@ -138,8 +138,8 @@ function testAdaptiveGridWireParse(): void {
     }
     Assert.notEqual(created, undefined)
     Assert.equal(created!.type, "AdaptiveGrid")
-    Assert.isTrue(created!.props instanceof AdaptiveGridOptions)
-    const props = created!.props as AdaptiveGridOptions
+    Assert.isTrue(created.props instanceof AdaptiveGridOptions)
+    const props = created.props as AdaptiveGridOptions
     Assert.equal(props.minCellWidth, 140)
     Assert.equal(props.columnsGap, 8)
     Assert.equal(props.direction, AdaptiveGridDirection.Vertical)
@@ -147,9 +147,10 @@ function testAdaptiveGridWireParse(): void {
 
     // The spanned child carries its common span through the wire parse
     Assert.notEqual(heroProps, undefined)
+    // @SuppressWarnings("constant-condition")
     Assert.isTrue(heroProps! instanceof CardOptions)
-    Assert.equal(heroProps!.columnSpan, 2)
-    Assert.equal(heroProps!.rowSpan, undefined)
+    Assert.equal(heroProps.columnSpan, 2)
+    Assert.equal(heroProps.rowSpan, undefined)
 
     console.log("[TEST] testAdaptiveGridWireParse passed")
 }

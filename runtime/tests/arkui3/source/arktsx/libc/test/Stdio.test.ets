@@ -92,7 +92,7 @@ export function main(): void {
             while (true) {
                 let read = stream.fread(buffer, 1, 1024)
                 if (read == 0) break
-                totalRead += read
+                totalRead = (totalRead.toLong() + read).toInt()
             }
             Assert.equal(stream.feof(), 1, "EOF should be set after reading entire file")
             stream.clearerr()

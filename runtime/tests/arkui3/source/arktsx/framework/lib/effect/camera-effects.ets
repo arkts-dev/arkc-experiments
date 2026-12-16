@@ -225,6 +225,7 @@ export function ShaderEffectOverlay(
     if (effect !== undefined) {
         // @memo params are re-read as `T | undefined` on every access, so the
         // guard above does not narrow `effect` — assert once into an alias.
+        // @SuppressWarnings("redundant-non-null-assertion")
         const active: ShaderEffect = effect!
         ShaderSurface(active) {
             content()

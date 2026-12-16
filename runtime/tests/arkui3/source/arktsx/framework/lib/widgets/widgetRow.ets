@@ -33,6 +33,7 @@ const DEFAULT_ROW_GAP: number = 14
 /** Common style configuration for widget row primitives. */
 export interface WidgetRowStyle {
     /** Gap between child elements in dp. Defaults to 14. */
+    // @SuppressWarnings("optional-interface-property")
     gap?: number
 }
 

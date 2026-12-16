@@ -85,7 +85,9 @@ export async function testAnimatedSvg(): Promise<void> {
 
 function testParser(): void {
     const root = parseXml(ANIMATED_SVG)
+    // @SuppressWarnings("constant-condition")
     Assert.isTrue(root !== undefined, "root element should parse")
+    // @SuppressWarnings("constant-condition")
     if (root === undefined) return
     Assert.equal(root.name, "svg", "root tag")
     Assert.equal(root.attribute("viewBox"), "0 0 100 100", "viewBox attribute")
@@ -109,9 +111,9 @@ function testAnimationShorthand(): void {
     const spec = parseAnimationShorthand("pulse 3s ease-in-out infinite")
     Assert.isTrue(spec !== undefined, "shorthand parsed")
     Assert.equal(spec!.name, "pulse", "animation name")
-    Assert.equal(spec!.durationMs, 3000f, "duration 3000ms")
-    Assert.equal(spec!.easing, EasingKind.EaseInOut, "easing")
-    Assert.equal(spec!.iterations, -1f, "infinite iterations")
+    Assert.equal(spec.durationMs, 3000f, "duration 3000ms")
+    Assert.equal(spec.easing, EasingKind.EaseInOut, "easing")
+    Assert.equal(spec.iterations, -1f, "infinite iterations")
 
     const delayed = parseAnimationShorthand("drift 4s ease-in-out 1s infinite")
     Assert.equal(delayed!.delayMs, 1000f, "delay 1000ms")
@@ -135,7 +137,9 @@ function testTransforms(): void {
 
 function testScene(): void {
     const root = parseXml(ANIMATED_SVG)
+    // @SuppressWarnings("constant-condition")
     Assert.isTrue(root !== undefined, "root parsed")
+    // @SuppressWarnings("constant-condition")
     if (root === undefined) return
     const doc = buildSvgDocument(root, parseCss(collectStyle(root)))
     Assert.isTrue(doc.root !== undefined, "document root")
@@ -165,10 +169,10 @@ function testSampling(): void {
     const grouped = parseCss("@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}").keyframes.get("pulse")
     Assert.isTrue(grouped !== undefined, "grouped keyframes found")
     Assert.equal(grouped!.stops[0].offset, 0f, "stops sorted ascending")
-    Assert.equal(grouped!.stops[1].offset, 0.5f, "middle stop in order")
-    Assert.equal(grouped!.stops[2].offset, 1f, "last stop in order")
+    Assert.equal(grouped.stops[1].offset, 0.5f, "middle stop in order")
+    Assert.equal(grouped.stops[2].offset, 1f, "last stop in order")
     const pulseSpec = parseAnimationShorthand("pulse 2000ms linear infinite")
-    const pulse = new PropertyAnimation(SvgAnimProperty.Opacity, grouped!, pulseSpec!)
+    const pulse = new PropertyAnimation(SvgAnimProperty.Opacity, grouped, pulseSpec!)
     // progress 0.25 sits between 0% (1.0) and 50% (0.3) => lerp 1->0.3 at t=0.5 = 0.65
     const mid = sampleOpacity(pulse, 500, 1)
     Assert.isTrue(mid > 0.64 && mid < 0.66, "grouped keyframe midpoint interpolates to ~0.65")
@@ -176,14 +180,16 @@ function testSampling(): void {
     // `animation-direction: reverse` plays keyframes backwards (100% → 0%).
     const reverseSpec = parseAnimationShorthand("fade 1000ms linear infinite reverse")
     Assert.isTrue(reverseSpec !== undefined, "reverse spec found")
-    const reverseAnim = new PropertyAnimation(SvgAnimProperty.Opacity, kf!, reverseSpec!)
+    const reverseAnim = new PropertyAnimation(SvgAnimProperty.Opacity, kf, reverseSpec!)
     Assert.equal(sampleOpacity(reverseAnim, 0, 1), 0f, "reverse starts at the 100% value")
     Assert.equal(sampleOpacity(reverseAnim, 250, 1), 0.25f, "reverse inverts the progress (t=250ms -> opacity 0.25)")
 }
 
 function testGeometryDrawOn(): void {
     const root = parseXml(GEOMETRY_DRAW_ON_SVG)
+    // @SuppressWarnings("constant-condition")
     Assert.isTrue(root !== undefined, "geometry root parses")
+    // @SuppressWarnings("constant-condition")
     if (root === undefined) return
     const doc = buildSvgDocument(root, parseCss(collectStyle(root)))
 

@@ -37,7 +37,9 @@ export class PinchGesture implements Gesture {
  *  of maximum and minimum zoom levels
  */
 export interface PinchInfo {
+    // @SuppressWarnings("optional-interface-property")
     minZoomValue?: number
+    // @SuppressWarnings("optional-interface-property")
     maxZoomValue?: number
 }
 
@@ -91,6 +93,7 @@ export class PinchGestureRecognizer implements GestureRecognizer<PinchGesture> {
 
         let result = false
 
+        // @SuppressWarnings("implicit-truthiness")
         if (multiEvent.count() == 2
         && multiEvent.type === PointerEventType.Move
         && this.pointerMoveSaveSlot

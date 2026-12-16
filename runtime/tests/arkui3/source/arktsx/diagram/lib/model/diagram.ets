@@ -86,8 +86,10 @@ export interface DiagramNodeSpec {
     dashed: boolean
     // Optional SVG path `d` string (an SvgIcons member value) drawn inside the
     // box, left of the label.
+    // @SuppressWarnings("optional-interface-property")
     icon?: string
     // Optional ARGB override for the icon glyph (else the theme's icon color).
+    // @SuppressWarnings("optional-interface-property")
     iconColor?: int
 }
 
@@ -106,7 +108,9 @@ export interface DiagramSubgraph {
 export interface SequenceParticipant {
     id: string
     label: string
+    // @SuppressWarnings("optional-interface-property")
     icon?: string
+    // @SuppressWarnings("optional-interface-property")
     iconColor?: int
 }
 
@@ -141,7 +145,9 @@ export interface ClassSpec {
     name: string
     members: string[]
     methods: string[]
+    // @SuppressWarnings("optional-interface-property")
     icon?: string
+    // @SuppressWarnings("optional-interface-property")
     iconColor?: int
 }
 
@@ -157,7 +163,9 @@ export interface ClassRelation {
 export interface ErEntity {
     name: string
     attributes: string[]
+    // @SuppressWarnings("optional-interface-property")
     icon?: string
+    // @SuppressWarnings("optional-interface-property")
     iconColor?: int
 }
 

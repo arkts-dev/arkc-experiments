@@ -139,10 +139,11 @@ export class ByteStreamUploadSource implements UploadSource {
 }
 
 export function createUploadSource(source: string | DataBuffer | ByteStream): UploadSource {
-    if (typeof source === 'string') {
-        return new StringUploadSource(source as string)
+    if (source instanceof string) {
+        return new StringUploadSource(source)
     } else if (source instanceof DataBuffer) {
         return new BufferUploadSource(source)
+    // @SuppressWarnings("constant-condition")
     } else if (source instanceof ByteStream) {
         return new ByteStreamUploadSource(source)
     } else {

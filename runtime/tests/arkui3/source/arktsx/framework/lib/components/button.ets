@@ -141,11 +141,14 @@ See also: [TextStyle], [Button], [ButtonStyle]
 */
 export interface ButtonOptions {
     /** If set, auto-creates a [Text] with this label inside the button. */
+    // @SuppressWarnings("optional-interface-property")
     text?: string
     /** Style applied to the auto-generated [Text]. Theme hover/press colors
         are still applied, but explicit values here take precedence. */
+    // @SuppressWarnings("optional-interface-property")
     textStyle?: TextStyle
     /** When true, the button is dimmed and ignores all pointer events. */
+    // @SuppressWarnings("optional-interface-property")
     disabled?: boolean
 }
 
@@ -164,18 +167,23 @@ See also: [Style], [ButtonOptions], [Button]
 export interface ButtonStyle extends Style, ButtonOptions {
     /** Visual variant: [ButtonViewType.Filled], [ButtonViewType.Outlined],
         or [ButtonViewType.Empty]. Defaults to [ButtonViewType.Filled]. */
+    // @SuppressWarnings("optional-interface-property")
     buttonView?: ButtonViewType
     /** Aspect ratio: [ButtonShapeType.Rectangle] or [ButtonShapeType.Equal].
         Defaults to [ButtonShapeType.Rectangle]. */
+    // @SuppressWarnings("optional-interface-property")
     buttonShape?: ButtonShapeType
     /** Corner rounding: [ButtonCornersType.Full] (pill) or
         [ButtonCornersType.Rounded]. Defaults to [ButtonCornersType.Full]. */
+    // @SuppressWarnings("optional-interface-property")
     buttonCorners?: ButtonCornersType
     /** Preset size: [ButtonSizeType.Small] or [ButtonSizeType.Large].
         Defaults to [ButtonSizeType.Small]. */
+    // @SuppressWarnings("optional-interface-property")
     buttonSize?: ButtonSizeType
     /** Action that repeats while the button is held down. First call after
         500ms delay, then every 50ms. Counter increments each call. */
+    // @SuppressWarnings("optional-interface-property")
     repeatableAction?: (count: long) => void
 }
 
@@ -300,7 +308,7 @@ export function Button(
         const view = style.buttonView ?? ButtonViewType.Filled
         if (view == ButtonViewType.Filled) {
             UseStyle(ThemeStyle('Button', 'Filled'))
-            if (!hoverableStyle.hoverable) {
+            if (hoverableStyle.hoverable !== true) {
                 UseStyle(ThemeStyle('Button', 'FilledDisabled'))
             } else {
                 const pressedFilter = ThemeStyle('Button', 'FilledPressed').filters
@@ -317,7 +325,7 @@ export function Button(
         }
         if (view === ButtonViewType.Outlined) {
             UseStyle(ThemeStyle('Button', 'Outlined'))
-            if (!hoverableStyle.hoverable) {
+            if (hoverableStyle.hoverable !== true) {
                 UseStyle(ThemeStyle('Button', 'OutlinedDisabled'))
             } else {
                 const pressedFilter = ThemeStyle('Button', 'OutlinedPressed').filters
@@ -335,7 +343,7 @@ export function Button(
         }
         if (view === ButtonViewType.Empty) {
             UseStyle(ThemeStyle('Button', 'Empty'))
-            if (!hoverableStyle.hoverable) {
+            if (hoverableStyle.hoverable !== true) {
                 UseStyle(ThemeStyle('Button', 'EmptyDisabled'))
             } else {
                 const pressedFilter = ThemeStyle('Button', 'EmptyPressed').filters
@@ -376,7 +384,7 @@ export function Button(
 
         // button text
         const text = style.text
-        if (text) {
+        if (text !== undefined && text.length > 0) {
             Text(text, ThemeStyle('Button', 'Text') as TextStyle) {
                 if (style.disabled ?? isContextDisabled()) {
                     if (view !== ButtonViewType.Filled) {
@@ -397,6 +405,7 @@ export function Button(
                     }
                 }
                 const textStyle = style.textStyle
+                // @SuppressWarnings("implicit-truthiness")
                 if (textStyle) {
                     UseStyle(textStyle)
                     UseTextOptions(textStyle)

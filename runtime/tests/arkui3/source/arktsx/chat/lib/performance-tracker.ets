@@ -61,7 +61,7 @@ export class PerformanceTracker {
 
     updateFromServiceMessage(data: jsonx.JsonElement): void {
         const tokens = data.tryGetElement('tokens')
-        if (tokens && tokens.jsonType === jsonx.JsonType.JsonObject) {
+        if (tokens !== undefined && tokens.jsonType === jsonx.JsonType.JsonObject) {
             const input = tokens.tryGetElement('input')
             const output = tokens.tryGetElement('output')
             const total = tokens.tryGetElement('total')
@@ -70,7 +70,7 @@ export class PerformanceTracker {
             if (total) this.tokenTotal.value = total.asDouble().toLong()
         }
         const traffic = data.tryGetElement('externalTraffic')
-        if (traffic && traffic.jsonType === jsonx.JsonType.JsonObject) {
+        if (traffic !== undefined && traffic.jsonType === jsonx.JsonType.JsonObject) {
             const bytesIn = traffic.tryGetElement('bytesIn')
             const bytesOut = traffic.tryGetElement('bytesOut')
             if (bytesIn) this.externalBytesIn.value = bytesIn.asDouble().toLong()

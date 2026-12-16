@@ -28,6 +28,7 @@ import { WaitState, waitFor } from "./wait"
 
 /** Optional per-call overrides for locator reads and interactions. */
 export interface LocatorOptions {
+    // @SuppressWarnings("optional-interface-property")
     timeoutFrames?: int
 }
 

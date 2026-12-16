@@ -58,7 +58,7 @@ export class DeepSeekClient extends ChatGPTCompatibleClient {
      */
     static create(apiKey: string, apiUrl: string, httpClient: HttpClientInterface, provider?: string): DeepSeekClient {
         const options = new DeepseekOptions(apiKey, apiUrl)
-        if (provider) {
+        if (provider !== undefined && provider.length > 0) {
             options.provider = provider
         }
         return new DeepSeekClient(httpClient, options)

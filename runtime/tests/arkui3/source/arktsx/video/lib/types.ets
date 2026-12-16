@@ -86,7 +86,6 @@ export function videoErrorToString(err: VideoError): string {
         case VideoError.NOT_IMPLEMENTED: return "NOT_IMPLEMENTED"
         case VideoError.INTERNAL: return "INTERNAL"
     }
-    return "UNKNOWN"
 }
 
 /**
@@ -130,7 +129,6 @@ export function mediaCodecToString(codec: MediaCodec): string {
         case MediaCodec.AAC: return "aac"
         case MediaCodec.UNSUPPORTED: return "unsupported"
     }
-    return "unknown"
 }
 
 /** Parse a codec name produced by mediaCodecToString. */

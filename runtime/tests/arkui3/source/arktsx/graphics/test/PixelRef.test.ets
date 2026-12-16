@@ -71,7 +71,7 @@ export function main(): void {
             Assert.equal(bitmap.generationId, id1)
 
             ref?.notifyPixelsChanged()
-            const id2: int = ref!.generationId
+            const id2: int = ref.generationId
             Assert.equal(bitmap.generationId, id2)
             Assert.notEqual(id1, id2)
         })
@@ -81,7 +81,7 @@ export function main(): void {
 const checkRef = (ref: PixelRef | null | undefined, w: int, h: int, rowBytes: int, immutable: boolean): void => {
     Assert.isDefined(ref)
     Assert.equal(ref!.width, w)
-    Assert.equal(ref!.height, h)
-    Assert.equal(ref!.rowBytes, rowBytes)
-    Assert.equal(ref!.immutable, immutable)
+    Assert.equal(ref.height, h)
+    Assert.equal(ref.rowBytes, rowBytes)
+    Assert.equal(ref.immutable, immutable)
 }

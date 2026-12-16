@@ -44,16 +44,19 @@ export interface AnimatedOptions {
      * If this option is not defined, the default duration is used.
      * If this option is set to `0`, the visibility will be switched immediately.
     */
+    // @SuppressWarnings("optional-interface-property")
     duration?: int
     /**
      * The delay for the transition animation.
      * The default delay is `0` ms if this option is not defined.
      */
+    // @SuppressWarnings("optional-interface-property")
     delay?: int
     /**
      * The easing function that specifies the rate of change over time.
      * By default, the linear function is used.
      */
+    // @SuppressWarnings("optional-interface-property")
     easing?: EasingCurve
     /**
      * The opacity that the animated content fades toward in its hidden state.
@@ -61,30 +64,36 @@ export interface AnimatedOptions {
      * A static `opacity` or `filters` in this style applies to the content wrapper for its whole
      * lifetime and does not animate — use this option for the transition opacity.
      */
+    // @SuppressWarnings("optional-interface-property")
     fadeTo?: number
     /**
      * The direction in which the animated content should move during the transition.
      * If this option is set to `Alignment.Center`, the animated content will not be moved.
      * Note that the `translate` option is ignored if this option is defined.
      */
+    // @SuppressWarnings("optional-interface-property")
     slide?: Alignment
     /**
      * The position to which the animated content should move during the transition.
      * Note that this option is ignored, if the `slide` option is defined.
      */
+    // @SuppressWarnings("optional-interface-property")
     translate?: TransformTranslateOptions
     /**
      * The rotation angle of animated content during the transition.
      */
+    // @SuppressWarnings("optional-interface-property")
     rotate?: TransformRotateOptions
     /**
      * The scaling factor that the animated content should use during the transition.
      */
+    // @SuppressWarnings("optional-interface-property")
     scale?: TransformScaleOptions
     /**
      * This callback is called during the transition with the normalized visibility progress.
      * Its input parameter ranges from 0 (hidden) to 1 (shown).
      */
+    // @SuppressWarnings("optional-interface-property")
     onProgress?: ProgressListener
 }
 
@@ -92,30 +101,36 @@ export interface AnimatedStyle extends AnimatedOptions, Style {
     /**
      * It overrides some options of transition from a hidden state to a visible state.
      */
+    // @SuppressWarnings("optional-interface-property")
     onShow?: AnimatedOptions
     /**
      * It overrides some options of transition from a visible state to a hidden state.
      */
+    // @SuppressWarnings("optional-interface-property")
     onHide?: AnimatedOptions
     /**
      * It specifies whether the content should be resized horizontally during transition or not.
      * The default value is false, if this option is not defined.
      */
+    // @SuppressWarnings("optional-interface-property")
     animateWidth?: boolean
     /**
      * It specifies whether the content should be resized vertically during transition or not.
      * The default value is false, if this option is not defined.
      */
+    // @SuppressWarnings("optional-interface-property")
     animateHeight?: boolean
     /**
      * It specifies whether the content should be visible or not when added to a composition.
      * If this option is not defined, the component visibility is automatically determined.
      */
+    // @SuppressWarnings("optional-interface-property")
     visibleOnAppear?: boolean
     /**
      * It specifies whether the content should be disposed when hidden or not.
      * The default value is false, if this option is not defined.
      */
+    // @SuppressWarnings("optional-interface-property")
     disposeOnHide?: boolean
 }
 
@@ -267,7 +282,9 @@ function getX(visible: boolean, style: AnimatedStyle, width: number): number {
     if (width > 0) {
         const options = visible ? style.onShow : style.onHide
         const translate = getTranslate(style, options)
+        // @SuppressWarnings("implicit-truthiness")
         if (translate) { return translate.x ?? 0 }
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (options?.slide ?? style.slide ?? Alignment.Center) {
             case Alignment.StartTop:
             case Alignment.StartCenter:
@@ -293,7 +310,9 @@ function getY(visible: boolean, style: AnimatedStyle, height: number): number {
     if (height > 0) {
         const options = visible ? style.onShow : style.onHide
         const translate = getTranslate(style, options)
+        // @SuppressWarnings("implicit-truthiness")
         if (translate) { return translate.y ?? 0 }
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (options?.slide ?? style.slide ?? Alignment.Center) {
             case Alignment.StartTop:
             case Alignment.CenterTop:

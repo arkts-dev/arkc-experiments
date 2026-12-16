@@ -28,7 +28,9 @@
 // source
 export interface ThemeJSON {
     name: string
+    // @SuppressWarnings("optional-interface-property")
     description?: string
+    // @SuppressWarnings("optional-interface-property")
     version?: string
     colors: ThemeColors
     typography: ThemeTypography
@@ -50,7 +52,9 @@ export interface ThemeJSON {
      * Wire names: `colorModel` is one of `tonal-spot`, `vibrant`, `expressive`,
      * `neutral`, `monochrome`; `brightness` is `light` or `dark`.
      */
+    // @SuppressWarnings("optional-interface-property")
     colorModel?: string
+    // @SuppressWarnings("optional-interface-property")
     brightness?: string
 }
 

@@ -41,7 +41,7 @@ export function main(): void {
         console.log(`Read ${bytesRead} bytes from demo file`)
         // Print first 50 characters
         let preview = ""
-        let limit = Math.min(bytesRead, 50)
+        const limit = bytesRead < 50 ? bytesRead.toInt() : 50
         for (let i = 0; i < limit; i++) {
             preview += String.fromCharCode(new Uint8Array(buffer)[i].toInt())
         }
@@ -65,6 +65,7 @@ export function main(): void {
 
     // Demonstrate stdio
     let stream = Stdio.fopen("demo/src/ets/demo.ets", "r")
+    // @SuppressWarnings("implicit-truthiness")
     if (stream) {
         let buffer = new ArrayBuffer(100)
         let items = stream.fread(buffer, 1, 100)
@@ -74,6 +75,7 @@ export function main(): void {
 
     // Demonstrate directory listing
     let dir = Dir.opendir(".")
+    // @SuppressWarnings("implicit-truthiness")
     if (dir) {
         console.log("Directory entries:")
         let count = 0

@@ -39,13 +39,14 @@ export function layoutGantt(diagram: DiagramModel, measurer: TextMeasurer, optio
     let maxDay: float = -Infinity.toFloat()
     for (let i = 0; i < tasks.length; i++) {
         const task = tasks[i]
-        if (task.startDay < minDay) minDay = task.startDay
-        const end = task.startDay + task.durationDays
+        // @SuppressWarnings("mixed-numeric-comparison")
+        if (task.startDay < minDay) minDay = task.startDay.toFloat()
+        const end = task.startDay.toFloat() + task.durationDays
         if (end > maxDay) maxDay = end
     }
     if (tasks.length === 0) {
         const emptyWidth = options.margin * 2 + LABEL_COLUMN_WIDTH + CHART_WIDTH
-        return { width: emptyWidth, height: options.margin * 2 + (diagram.ganttTitle.length > 0 ? 40 : 0), nodes: [], edges: [] }
+        return { width: emptyWidth, height: options.margin * 2 + (diagram.ganttTitle.length > 0 ? 40f : 0f), nodes: [], edges: [] }
     }
     const daySpan = Math.max(maxDay - minDay, 1f).toFloat()
     const pixelsPerDay = CHART_WIDTH / daySpan
@@ -106,7 +107,7 @@ export function layoutGantt(diagram: DiagramModel, measurer: TextMeasurer, optio
             strokeWidth: 1,
             dashed: false,
         })
-        const barX = options.margin + LABEL_COLUMN_WIDTH + (task.startDay - minDay) * pixelsPerDay
+        const barX = options.margin + LABEL_COLUMN_WIDTH + (task.startDay.toFloat() - minDay) * pixelsPerDay
         const barWidth = Math.max(task.durationDays * pixelsPerDay, 2f).toFloat()
         const barHeight = ROW_HEIGHT - 6f
         const colorIndex = (sectionIndex > 0 ? sectionIndex : 0) % SECTION_BAR_COLORS.length
@@ -134,7 +135,7 @@ export function layoutGantt(diagram: DiagramModel, measurer: TextMeasurer, optio
     // Date axis + vertical grid lines so the bars read as a timeline.
     const tickCount = 5
     for (let tick = 0; tick <= tickCount; tick++) {
-        const day = minDay + daySpan * tick / tickCount
+        const day = minDay + daySpan * tick.toFloat() / tickCount
         const x = chartLeft + (day - minDay) * pixelsPerDay
         edges.push({
             from: "__grid__" + tick,

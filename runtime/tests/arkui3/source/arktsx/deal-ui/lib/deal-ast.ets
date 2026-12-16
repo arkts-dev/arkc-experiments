@@ -702,7 +702,7 @@ export class DealParser {
             scan = DealTokens.of(source)
         } catch (error) {
             if (error instanceof DealDiagnostic) {
-                const only: DealDiagnostic[] = [(error as DealDiagnostic).inFile(moduleName)]
+                const only: DealDiagnostic[] = [error.inFile(moduleName)]
                 return new DealParseResult(new DealFile(), only)
             }
             throw error
@@ -922,7 +922,7 @@ export class DealParser {
                 }
                 this.fail(DealCode.E1049, `expected 'function', 'class' or 'import' at the top level, found '${this.describe(token)}'`)
             } catch (error) {
-                this.noteFault(error as Error, mark)
+                this.noteFault(error, mark)
             }
         }
         for (const found of this.diagnostics) {
@@ -1278,7 +1278,7 @@ export class DealParser {
         if (this.capped) {
             return
         }
-        this.diagnostics.push(error as DealDiagnostic)
+        this.diagnostics.push(error)
         if (this.diagnostics.length >= DealParser.MAX_DIAGNOSTICS) {
             // Out of budget. The parse *stops* rather than throwing: a caller that
             // asked for every fault is better served by twenty and a flag than by
@@ -1358,7 +1358,7 @@ export class DealParser {
             try {
                 statements.push(this.parseStatement())
             } catch (error) {
-                this.noteFault(error as Error, mark)
+                this.noteFault(error, mark)
             }
         }
         this.advance()

@@ -31,12 +31,15 @@ export interface SelectionMenuOptions {
     showCopy: boolean
     showCut: boolean
     showSelectAll: boolean
+    // @SuppressWarnings("optional-interface-property")
     hidden?: boolean
+    // @SuppressWarnings("optional-interface-property")
     onResize?: (event: ComponentBoundsChangedEvent) => void
     onPaste: () => void
     onCopy: () => void
     onCut: () => void
     onSelectAll: () => void
+    // @SuppressWarnings("optional-interface-property")
     onClose?: () => void
 }
 
@@ -80,6 +83,7 @@ export function SelectionMenu(
                 MenuButton("Cut", style.hidden ?? false, style.onCut)
             }
 
+            // @SuppressWarnings("implicit-truthiness")
             if (style.onSelectAll) {
                 MenuButton("Select All", style.hidden ?? false, style.onSelectAll)
             }

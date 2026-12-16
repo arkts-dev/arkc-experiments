@@ -36,8 +36,8 @@ import {
 const QR_MAX_INPUT_LENGTH: int = 2000
 
 function drawQrCode(qrcode: QrCode, canvas: Canvas, rect: RoundedRectangle, paint: Paint): void {
-    const tileW = rect.width / qrcode.size
-    const tileH = rect.height / qrcode.size
+    const tileW = rect.width / qrcode.size.toFloat()
+    const tileH = rect.height / qrcode.size.toFloat()
 
     for (let row = 0; row < qrcode.size; row++) {
         let colStart: int = -1
@@ -49,10 +49,10 @@ function drawQrCode(qrcode: QrCode, canvas: Canvas, rect: RoundedRectangle, pain
             } else {
                 if (colStart >= 0) {
                     canvas.drawRect(
-                        rect.left + Math.floor(colStart * tileW).toFloat(),
-                        rect.top + Math.floor(row * tileH).toFloat(),
-                        rect.left + Math.floor(column * tileW + 1).toFloat(),
-                        rect.top + Math.floor(row * tileH + tileH + 1).toFloat(),
+                        rect.left + Math.floor(colStart.toFloat() * tileW).toFloat(),
+                        rect.top + Math.floor(row.toFloat() * tileH).toFloat(),
+                        rect.left + Math.floor(column.toFloat() * tileW + 1).toFloat(),
+                        rect.top + Math.floor(row.toFloat() * tileH + tileH + 1).toFloat(),
                         paint)
                     colStart = -1
                 }
@@ -60,10 +60,10 @@ function drawQrCode(qrcode: QrCode, canvas: Canvas, rect: RoundedRectangle, pain
         }
         if (colStart >= 0) {
             canvas.drawRect(
-                rect.left + Math.floor(colStart * tileW).toFloat(),
-                rect.top + Math.floor(row * tileH).toFloat(),
-                rect.left + Math.floor(qrcode.size * tileW + 1).toFloat(),
-                rect.top + Math.floor(row * tileH + tileH + 1).toFloat(),
+                rect.left + Math.floor(colStart.toFloat() * tileW).toFloat(),
+                rect.top + Math.floor(row.toFloat() * tileH).toFloat(),
+                rect.left + Math.floor(qrcode.size.toFloat() * tileW + 1).toFloat(),
+                rect.top + Math.floor(row.toFloat() * tileH + tileH + 1).toFloat(),
                 paint)
         }
     }

@@ -92,9 +92,11 @@ function assertLastClick(control: ApplicationControl, expected: string): void {
     const node = findNodeByTestId(root, "last-click-label")
     Assert.isTrue(node !== undefined, "dump should contain last-click-label")
     if (node !== undefined) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         const textElem = node!.tryGetElement("text")
         Assert.isTrue(textElem !== undefined, "last-click-label should carry text")
         if (textElem !== undefined) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             Assert.equal(textElem!.asString(), expected, "last-click-label text")
         }
     }

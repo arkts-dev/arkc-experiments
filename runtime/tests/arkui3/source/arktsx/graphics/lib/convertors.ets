@@ -126,12 +126,13 @@ export class ModifierTracker {
         return new KeyboardEvent(
             key,
             toModifiers(result),
-            action ? KeyboardEventType.Down : KeyboardEventType.Up,
+            action != 0 ? KeyboardEventType.Down : KeyboardEventType.Up,
             getTimestamp()
         )
     }
 
     private updateModifiers(key: Key, isPress: boolean): boolean {
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (key) {
             case Key.LeftAlt:
             case Key.RightAlt:

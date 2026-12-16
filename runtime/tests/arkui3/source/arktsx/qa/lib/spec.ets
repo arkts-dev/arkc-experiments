@@ -185,11 +185,16 @@ export function parseSpecExpectKind(value: string): SpecExpectKind {
 export interface SpecSetup {
     kind: SpecSetupKind
     /** Registered ets-app factory name (ets-app). */
+    // @SuppressWarnings("optional-interface-property")
     app?: string
     /** Case payload file (a2ui-case). */
+    // @SuppressWarnings("optional-interface-property")
     caseFile?: string
+    // @SuppressWarnings("optional-interface-property")
     frameWidth?: int
+    // @SuppressWarnings("optional-interface-property")
     frameHeight?: int
+    // @SuppressWarnings("optional-interface-property")
     fontScale?: double
 }
 
@@ -200,40 +205,61 @@ export interface SpecStep {
     selector: SelectorFilter | undefined
     /** text to type / expected text / expected role. `type` replaces the
      * target's text (injectText is set-semantics, like Playwright fill) */
+    // @SuppressWarnings("optional-interface-property")
     value?: string
     /** key code for press */
+    // @SuppressWarnings("optional-interface-property")
     key?: int
+    // @SuppressWarnings("optional-interface-property")
     modifiers?: int
     /** click/scroll position; swipe start */
+    // @SuppressWarnings("optional-interface-property")
     x?: int
+    // @SuppressWarnings("optional-interface-property")
     y?: int
+    // @SuppressWarnings("optional-interface-property")
     deltaX?: int
+    // @SuppressWarnings("optional-interface-property")
     deltaY?: int
     /** swipe end */
+    // @SuppressWarnings("optional-interface-property")
     toX?: int
+    // @SuppressWarnings("optional-interface-property")
     toY?: int
+    // @SuppressWarnings("optional-interface-property")
     durationMs?: int
     /** expected count for toHaveCount */
+    // @SuppressWarnings("optional-interface-property")
     count?: int
     /** pixel tolerance for toHaveBounds */
+    // @SuppressWarnings("optional-interface-property")
     tolerance?: int
     /** per-step auto-wait budget (frames) */
+    // @SuppressWarnings("optional-interface-property")
     timeoutFrames?: int
     /** wait state for the wait action */
+    // @SuppressWarnings("optional-interface-property")
     waitState?: WaitState
+    // @SuppressWarnings("optional-interface-property")
     bounds?: SelectorRect
     /** golden name for toMatchGolden */
+    // @SuppressWarnings("optional-interface-property")
     golden?: string
     /** mask selectors for toMatchGolden: each match's bounds are excluded
      * from the pixel comparison (resolved against the current dump) */
+    // @SuppressWarnings("optional-interface-property")
     masks?: SelectorFilter[]
 }
 
 export interface SpecOptions {
     /** default auto-wait budget for all steps (frames) */
+    // @SuppressWarnings("optional-interface-property")
     timeoutFrames?: int
+    // @SuppressWarnings("optional-interface-property")
     goldenDir?: string
+    // @SuppressWarnings("optional-interface-property")
     platformKey?: string
+    // @SuppressWarnings("optional-interface-property")
     imageThreshold?: double
 }
 
@@ -315,6 +341,7 @@ function rejectUnknownKeys(path: string, where: string, el: jsonx.JsonElement, k
     // (destructuring in for-of is the documented ESY0186 trap).
     for (const entry of el) {
         const key = entry[0]
+        // @SuppressWarnings("constant-condition")
         if (key !== undefined && !allowed.has(key)) {
             throw new SpecParseError(
                 path,
@@ -340,7 +367,7 @@ function parseStep(path: string, el: jsonx.JsonElement, index: int): SpecStep {
         try {
             selector = parseSelector(selectorEl)
         } catch (e) {
-            throw new SpecParseError(path, `${where}: bad selector — ${(e as Error).message}`)
+            throw new SpecParseError(path, `${where}: bad selector — ${e.message}`)
         }
     }
 
@@ -350,14 +377,14 @@ function parseStep(path: string, el: jsonx.JsonElement, index: int): SpecStep {
         try {
             action = parseSpecActionKind(actionText)
         } catch (e) {
-            throw new SpecParseError(path, `${where}: ${(e as Error).message}`)
+            throw new SpecParseError(path, `${where}: ${e.message}`)
         }
         rejectUnknownKeys(path, where, el, `action '${actionText}'`, ACTION_KEYS.get(actionText) ?? NO_EXTRA_KEYS)
     } else {
         try {
             expect = parseSpecExpectKind(expectText)
         } catch (e) {
-            throw new SpecParseError(path, `${where}: ${(e as Error).message}`)
+            throw new SpecParseError(path, `${where}: ${e.message}`)
         }
         rejectUnknownKeys(path, where, el, `expect '${expectText}'`, EXPECT_KEYS.get(expectText) ?? NO_EXTRA_KEYS)
     }
@@ -377,7 +404,7 @@ function parseStep(path: string, el: jsonx.JsonElement, index: int): SpecStep {
             try {
                 parsed.push(parseSelector(maskArr[i]))
             } catch (e) {
-                throw new SpecParseError(path, `${where}: bad mask selector — ${(e as Error).message}`)
+                throw new SpecParseError(path, `${where}: bad mask selector — ${e.message}`)
             }
         }
         masks = parsed
@@ -412,7 +439,7 @@ function parseStep(path: string, el: jsonx.JsonElement, index: int): SpecStep {
         try {
             step.waitState = parseWaitState(waitStateText)
         } catch (e) {
-            throw new SpecParseError(path, `${where}: ${(e as Error).message}`)
+            throw new SpecParseError(path, `${where}: ${e.message}`)
         }
     }
     if (step.name.length === 0) {
@@ -493,7 +520,7 @@ export function parseSpec(text: string, path: string = "<spec>"): QaSpec {
     try {
         root = JSON.parseJsonElement(text)
     } catch (e) {
-        throw new SpecParseError(path, `invalid JSON — ${(e as Error).message}`)
+        throw new SpecParseError(path, `invalid JSON — ${e.message}`)
     }
     if (root.jsonType !== jsonx.JsonType.JsonObject) {
         throw new SpecParseError(path, "root must be an object")
@@ -513,7 +540,7 @@ export function parseSpec(text: string, path: string = "<spec>"): QaSpec {
     try {
         kind = parseSpecSetupKind(kindText)
     } catch (e) {
-        throw new SpecParseError(path, `setup: ${(e as Error).message}`)
+        throw new SpecParseError(path, `setup: ${e.message}`)
     }
     const app = readString(setupEl, "app")
     const caseFile = readString(setupEl, "caseFile")
@@ -571,7 +598,7 @@ export function parseSpecFile(path: string): QaSpec {
     try {
         text = readFileSync(path)
     } catch (e) {
-        throw new SpecParseError(path, `cannot read — ${(e as Error).message}`)
+        throw new SpecParseError(path, `cannot read — ${e.message}`)
     }
     return parseSpec(text, path)
 }

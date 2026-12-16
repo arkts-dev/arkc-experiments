@@ -93,7 +93,7 @@ export class A2UIParser extends Parser {
         for (let i = 0; i < components.length; i++) {
             const componentJson = components[i]
             const componentTypeStr = readComponentType(componentJson)
-            if (!componentTypeStr) {
+            if (componentTypeStr === undefined || componentTypeStr.length === 0) {
                 debugLog(`[A2UIParser] component ${i}: no type found, skipping`)
                 continue
             }
@@ -133,6 +133,7 @@ export class A2UIParser extends Parser {
                 } else if (childrenElem.jsonType === jsonx.JsonType.JsonObject) {
                     const templateId = childrenElem.tryGetString("componentId")
                     const path = childrenElem.tryGetString("path")
+                    // @SuppressWarnings("implicit-truthiness")
                     if (templateId && path) {
                         commands.push(new SetChildrenTemplateCommand(parsedOptions.id, templateId, path))
                     } else {
@@ -141,7 +142,7 @@ export class A2UIParser extends Parser {
                 }
             }
             const childElem = componentJson.tryGetElement("child")
-            if (childElem && childElem.jsonType === jsonx.JsonType.JsonString) {
+            if (childElem !== undefined && childElem.jsonType === jsonx.JsonType.JsonString) {
                 childIds.push(childElem.asString()); parentIds.push(parsedOptions.id)
             }
         }
@@ -247,7 +248,7 @@ export class A2UIParser extends Parser {
             const jsonElement = JSON.parseJsonElement(line)
             return this.processJsonElement(jsonElement)
         } catch (error) {
-            if (!streaming || !A2UIParser.isIncompleteJsonError(error)) {
+            if (streaming !== true || !A2UIParser.isIncompleteJsonError(error)) {
                 console.error("[A2UIParser] JSON parsing error:", error)
             }
             return false
@@ -281,7 +282,7 @@ export class A2UIParser extends Parser {
         const updateSurfaceThemeElem = jsonElement.tryGetElement("updateSurfaceTheme")
 
         debugLog(`[A2UIParser] processJsonElement: version=${version}, has createSurface=${!!createSurfaceElem} updateComponents=${!!updateComponentsElem} deleteSurface=${!!deleteSurfaceElem} updateDataModel=${!!updateDataModelElem}`)
-        if (createSurfaceElem && createSurfaceElem.jsonType === jsonx.JsonType.JsonObject) {
+        if (createSurfaceElem !== undefined && createSurfaceElem.jsonType === jsonx.JsonType.JsonObject) {
             const surfaceIdElem = createSurfaceElem.tryGetElement("surfaceId")
             const catalogIdElem = createSurfaceElem.tryGetElement("catalogId")
             if (!surfaceIdElem || surfaceIdElem.jsonType !== jsonx.JsonType.JsonString ||
@@ -314,7 +315,7 @@ export class A2UIParser extends Parser {
             this.surfaceCatalogTypes.set(surfaceIdElem.asString(), resolveCatalogType(catalogIdElem.asString()))
             this.commandsOutput.push(cmd)
             return true
-        } else if (updateComponentsElem && updateComponentsElem.jsonType === jsonx.JsonType.JsonObject) {
+        } else if (updateComponentsElem !== undefined && updateComponentsElem.jsonType === jsonx.JsonType.JsonObject) {
             const surfaceIdElem = updateComponentsElem.tryGetElement("surfaceId")
             const componentsElem = updateComponentsElem.tryGetElement("components")
             if (!surfaceIdElem || surfaceIdElem.jsonType !== jsonx.JsonType.JsonString ||
@@ -338,7 +339,7 @@ export class A2UIParser extends Parser {
             const cmd = new UpdateSurfaceCommand(surfaceId, commands)
             this.commandsOutput.push(cmd)
             return true
-        } else if (deleteSurfaceElem && deleteSurfaceElem.jsonType === jsonx.JsonType.JsonObject) {
+        } else if (deleteSurfaceElem !== undefined && deleteSurfaceElem.jsonType === jsonx.JsonType.JsonObject) {
             const surfaceIdElem = deleteSurfaceElem.tryGetElement("surfaceId")
             if (!surfaceIdElem || surfaceIdElem.jsonType !== jsonx.JsonType.JsonString) {
                 return false
@@ -348,7 +349,7 @@ export class A2UIParser extends Parser {
             this.surfaceCatalogTypes.delete(surfaceId)
             this.commandsOutput.push(cmd)
             return true
-        } else if (updateDataModelElem && updateDataModelElem.jsonType === jsonx.JsonType.JsonObject) {
+        } else if (updateDataModelElem !== undefined && updateDataModelElem.jsonType === jsonx.JsonType.JsonObject) {
             const surfaceIdElem = updateDataModelElem.tryGetElement("surfaceId")
             if (!surfaceIdElem || surfaceIdElem.jsonType !== jsonx.JsonType.JsonString) {
                 return false
@@ -374,7 +375,7 @@ export class A2UIParser extends Parser {
             const cmd = new UpdateSurfaceCommand(surfaceId, commands)
             this.commandsOutput.push(cmd)
             return true
-        } else if (updateSurfaceThemeElem && updateSurfaceThemeElem.jsonType === jsonx.JsonType.JsonObject) {
+        } else if (updateSurfaceThemeElem !== undefined && updateSurfaceThemeElem.jsonType === jsonx.JsonType.JsonObject) {
             const surfaceIdElem = updateSurfaceThemeElem.tryGetElement("surfaceId")
             if (!surfaceIdElem || surfaceIdElem.jsonType !== jsonx.JsonType.JsonString) {
                 return false

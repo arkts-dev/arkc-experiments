@@ -98,6 +98,7 @@ export class GridLayoutImpl extends BoxLayout {
         setNodeSize(node, width, height)
         node.recordLastConstraints(constraints)
 
+        // @SuppressWarnings("implicit-truthiness")
         if (this.adapter) {
             const adapter = this.adapter!
             adapter.viewSize = (!this.grid.vertical ? (node.boxWidth - padding.amountByX) : (node.boxHeight - padding.amountByY)).toFloat()
@@ -107,13 +108,14 @@ export class GridLayoutImpl extends BoxLayout {
 
     protected override layoutChildren(node: ComponentNode, children: readonly ComponentNode[], x: number, y: number, width: number, height: number): void {
         const adapter = this.adapter
+        // @SuppressWarnings("implicit-truthiness")
         if (adapter) {
             let yOffset: float = 0.0f
             let xOffset: float = 0.0f
             if (!(adapter instanceof LazyScrollAdapter) && adapter.navigationRequest !== undefined) {
                 let idx: long = adapter.navigationRequest!.index
-                idx = Math.max(idx, 0).toLong()
-                idx = Math.min(idx, (node.components.length - 1).toLong()).toLong()
+                if (idx < 0) idx = 0
+                if (idx >= node.components.length) idx = node.components.length - 1
                 adapter.navigationRequest!.index = idx
                 const component = node.components[idx.toInt()]
                 if (component.style.visible) {

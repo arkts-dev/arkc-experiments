@@ -38,9 +38,13 @@ const DEFAULT_TEMPLATE_GAP: number = 8
 
 /** Style configuration for {@link HeroMetric}. */
 export interface HeroMetricStyle {
+    // @SuppressWarnings("optional-interface-property")
     valueFontSize?: number
+    // @SuppressWarnings("optional-interface-property")
     valueColor?: Color
+    // @SuppressWarnings("optional-interface-property")
     labelFontSize?: number
+    // @SuppressWarnings("optional-interface-property")
     labelColor?: Color
 }
 
@@ -80,9 +84,13 @@ export function HeroMetric(
 
 /** Style configuration for {@link InfoAndIcon}. */
 export interface InfoAndIconStyle {
+    // @SuppressWarnings("optional-interface-property")
     valueFontSize?: number
+    // @SuppressWarnings("optional-interface-property")
     valueColor?: Color
+    // @SuppressWarnings("optional-interface-property")
     iconSize?: number
+    // @SuppressWarnings("optional-interface-property")
     iconColor?: Color
 }
 
@@ -159,16 +167,27 @@ export function HeaderPlusGauge(
 
 /** Style configuration for {@link TimelineEvent}. */
 export interface TimelineEventStyle {
+    // @SuppressWarnings("optional-interface-property")
     color?: Color
+    // @SuppressWarnings("optional-interface-property")
     barColor?: Color
+    // @SuppressWarnings("optional-interface-property")
     barWidth?: number
+    // @SuppressWarnings("optional-interface-property")
     contentGap?: number
+    // @SuppressWarnings("optional-interface-property")
     timeFontSize?: number
+    // @SuppressWarnings("optional-interface-property")
     timeColor?: Color
+    // @SuppressWarnings("optional-interface-property")
     titleFontSize?: number
+    // @SuppressWarnings("optional-interface-property")
     titleColor?: Color
+    // @SuppressWarnings("optional-interface-property")
     description?: string
+    // @SuppressWarnings("optional-interface-property")
     descFontSize?: number
+    // @SuppressWarnings("optional-interface-property")
     descColor?: Color
 }
 
@@ -232,10 +251,14 @@ export function TimelineEvent(
 
 /** Configuration for a single labeled row item. */
 export interface LabeledRowItem {
+    // @SuppressWarnings("optional-interface-property")
     icon?: string
+    // @SuppressWarnings("optional-interface-property")
     iconColor?: Color
     label: string
+    // @SuppressWarnings("optional-interface-property")
     subtitle?: string
+    // @SuppressWarnings("optional-interface-property")
     trailing?: string
 }
 
@@ -339,10 +362,13 @@ export function ListStack(
  */
 export interface IconLabelStyle {
     /** Gap between icon and text. Default 6. */
+    // @SuppressWarnings("optional-interface-property")
     gap?: number
     /** Font size for the label. Default 12. */
+    // @SuppressWarnings("optional-interface-property")
     fontSize?: number
     /** Font style for the label (e.g. FontStyle.BOLD). */
+    // @SuppressWarnings("optional-interface-property")
     fontStyle?: FontStyle
 }
 
@@ -378,10 +404,13 @@ export function IconLabel(
 /** Style configuration for {@link IconTile}. */
 export interface IconTileStyle {
     /** Gap between icon and text. Default 4. */
+    // @SuppressWarnings("optional-interface-property")
     gap?: number
     /** Font size for the label. Default 10. */
+    // @SuppressWarnings("optional-interface-property")
     fontSize?: number
     /** Font style for the label (e.g. FontStyle.BOLD). */
+    // @SuppressWarnings("optional-interface-property")
     fontStyle?: FontStyle
 }
 
@@ -435,6 +464,7 @@ export function IconTile(
 /** Style configuration for {@link RoundIconButton}. */
 export interface RoundIconButtonStyle {
     /** Button view type. Default {@link ButtonViewType.Filled}. */
+    // @SuppressWarnings("optional-interface-property")
     buttonView?: ButtonViewType
 }
 

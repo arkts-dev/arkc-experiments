@@ -50,7 +50,6 @@ function extractText(reader: ZipReader, name: string): string {
     const buf = reader.extractByName(name)
     if (buf === undefined) {
         Assert.fail(`missing pptx entry: ${name}`)
-        return ""
     }
     const text = decode(buf)
     buf.close()

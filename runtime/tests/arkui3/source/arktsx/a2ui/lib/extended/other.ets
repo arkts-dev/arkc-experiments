@@ -133,6 +133,7 @@ export function ExtendedTextInput(options: ExtendedTextInputOptions): void {
         minFontScale: minFontScale,
         maxFontScale: maxFontScale,
         onValueChanged: (newValue: string): void => {
+            // @SuppressWarnings("implicit-truthiness")
             if (!isEnabled) return  // spec: enabled=false disables interaction
             if (options.text !== undefined) {
                 resolver.updateDynamicString(options.text as DynamicString, newValue)
@@ -246,7 +247,7 @@ export function ExtendedToggle(options: ExtendedToggleOptions): void {
     // Use resolveDynamicValueNonMemo to avoid creating MutableState during render.
     const isOnInitial = isOnVal !== undefined
         ? resolver.resolveDynamicValueNonMemo(isOnVal, DynamicType.BooleanType) : undefined
-    const initial = (typeof isOnInitial === "boolean" ? isOnInitial as boolean : false)
+    const initial = (isOnInitial instanceof boolean ? isOnInitial : false)
     // Local reactive state so the toggle visually flips on click even when isOn is a
     // literal (no DataBinding to write back to). The .value is read into a top-level
     // local (classic reactive capture) so this memo re-runs on every change.
@@ -271,6 +272,7 @@ export function ExtendedToggle(options: ExtendedToggleOptions): void {
             uncheckedColor: unselectedColor,
             markerColor: switchPointColor,
             onClick: (_event: PointerEvent): void => {
+                // @SuppressWarnings("implicit-truthiness")
                 if (!isEnabled) return  // spec: enabled=false disables interaction
                 const newVal = !checkedState.value
                 checkedState.value = newVal
@@ -315,10 +317,10 @@ export class ExtendedProgressOptions extends ComponentCommonOptions {
         if (stylesObj !== undefined && stylesObj.jsonType === jsonx.JsonType.JsonObject) {
             if (options.type === undefined) {
                 const st = stylesObj.tryGetString("type")
-                if (st) options.type = st
+                if (st != "") options.type = st
             }
             const colorStr = stylesObj.tryGetString("color")
-            if (colorStr) options.fillColor = parseHexColor(colorStr)
+            if (colorStr != "") options.fillColor = parseHexColor(colorStr)
         }
         // Parse width/height from styles for sizing (defaults).
         if (stylesObj !== undefined) {
@@ -486,7 +488,7 @@ export function ExtendedCheckbox(options: ExtendedCheckboxOptions): void {
     // is only used for write-back on click, not for external reactive reads.
     const selInitial = selVal !== undefined
         ? resolver.resolveDynamicValueNonMemo(selVal, DynamicType.BooleanType) : undefined
-    const initial = (typeof selInitial === "boolean" ? selInitial as boolean : false)
+    const initial = (selInitial instanceof boolean ? selInitial : false)
     // Local reactive state so the checkbox toggles on click even with no `select` binding.
     const checkedState = rememberMutableState<boolean>(initial)
     // Resolve group (supports dynamic values)
@@ -502,6 +504,7 @@ export function ExtendedCheckbox(options: ExtendedCheckboxOptions): void {
         labelText = resolver.resolveDynamicString(lbl) ?? ""
     }
     // Resolve value (supports dynamic values) - used in click handler
+    // @SuppressWarnings("implicit-truthiness")
     const valueText: string = (options.value ? resolver.resolveDynamicString(options.value!) : undefined) ?? options.id
     // Read shape from styles per schema: Checkbox.shape ∈ {circle, rounded_square}.
     // Default to circle per spec.   
@@ -659,7 +662,7 @@ export function ExtendedCheckboxGroup(options: ExtendedCheckboxGroupOptions, @me
     // Resolve selectAll initial value (supports dynamic)
     const selAllInitial = selAllVal !== undefined
         ? resolver.resolveDynamicValueNonMemo(selAllVal, DynamicType.BooleanType) : undefined
-    const initialSelAll = (typeof selAllInitial === "boolean" ? selAllInitial as boolean : false)
+    const initialSelAll = (selAllInitial instanceof boolean ? selAllInitial : false)
     // Local reactive state for the group checkbox
     const groupCheckedState = rememberMutableState<boolean>(initialSelAll)
 
@@ -1163,7 +1166,7 @@ export function ExtendedTabs(options: ExtendedTabsOptions, @memo content?: () =>
     }
     const controller = remember(() => new TabController(descriptors, {
         initialIndex: initialIndex,
-        slide: options.vertical ? Orientation.Vertical : Orientation.Horizontal,
+        slide: options.vertical === true ? Orientation.Vertical : Orientation.Horizontal,
         onSelect: (idx: int): void => {
             currentIndex.value = idx
             surfaceState.setTabIndex(options.id, idx)
@@ -1192,12 +1195,12 @@ export function ExtendedTabs(options: ExtendedTabsOptions, @memo content?: () =>
         heightPolicy: SizePolicy.Wrapped,
     }) {
         if (options.barPosition === "bottom") {
-            if (options.scrollable) ScrollableBasicFlowTabs(controller, baseStyle)
+            if (options.scrollable === true) ScrollableBasicFlowTabs(controller, baseStyle)
             else BasicFlowTabs(controller, baseStyle)
             extTabHeaderBar(childIds, titles, iconSvgs, currentIndex, onHeaderClick)
         } else {
             extTabHeaderBar(childIds, titles, iconSvgs, currentIndex, onHeaderClick)
-            if (options.scrollable) ScrollableBasicFlowTabs(controller, baseStyle)
+            if (options.scrollable === true) ScrollableBasicFlowTabs(controller, baseStyle)
             else BasicFlowTabs(controller, baseStyle)
         }
     }

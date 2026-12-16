@@ -137,6 +137,7 @@ export class SResources {
     get appName(): string {
         const currentLocale = this.currentLocale.value
         const localeStrings = this.localeData[currentLocale]
+        // @SuppressWarnings("implicit-truthiness")
         return (localeStrings && localeStrings["appName"]) ? localeStrings["appName"]! : "Koala UI"
     }
 
@@ -144,6 +145,7 @@ export class SResources {
     get extra(): string {
         const currentLocale = this.currentLocale.value
         const localeStrings = this.localeData[currentLocale]
+        // @SuppressWarnings("implicit-truthiness")
         return (localeStrings && localeStrings["extra"]) ? localeStrings["extra"]! : "Extra parameter"
     }
 
@@ -151,6 +153,7 @@ export class SResources {
     get greeting(): string {
         const currentLocale = this.currentLocale.value
         const localeStrings = this.localeData[currentLocale]
+        // @SuppressWarnings("implicit-truthiness")
         return (localeStrings && localeStrings["greeting"]) ? localeStrings["greeting"]! : "Hello World!"
     }
 
@@ -216,6 +219,7 @@ export class CResources {
     get background(): Color {
         const currentTheme = this.currentTheme.value
         const themeColors = this.themeData[currentTheme]
+        // @SuppressWarnings("implicit-truthiness")
         const colorValue = (themeColors && themeColors["background"]) ? themeColors["background"]! : "#FFFFFF"
         return Color.parse(colorValue)
     }
@@ -224,6 +228,7 @@ export class CResources {
     get primary(): Color {
         const currentTheme = this.currentTheme.value
         const themeColors = this.themeData[currentTheme]
+        // @SuppressWarnings("implicit-truthiness")
         const colorValue = (themeColors && themeColors["primary"]) ? themeColors["primary"]! : "#FF6200"
         return Color.parse(colorValue)
     }
@@ -232,6 +237,7 @@ export class CResources {
     get secondary(): Color {
         const currentTheme = this.currentTheme.value
         const themeColors = this.themeData[currentTheme]
+        // @SuppressWarnings("implicit-truthiness")
         const colorValue = (themeColors && themeColors["secondary"]) ? themeColors["secondary"]! : "#0066FF"
         return Color.parse(colorValue)
     }
@@ -240,6 +246,7 @@ export class CResources {
     get surface(): Color {
         const currentTheme = this.currentTheme.value
         const themeColors = this.themeData[currentTheme]
+        // @SuppressWarnings("implicit-truthiness")
         const colorValue = (themeColors && themeColors["surface"]) ? themeColors["surface"]! : "#F5F5F5"
         return Color.parse(colorValue)
     }
@@ -248,6 +255,7 @@ export class CResources {
     get text(): Color {
         const currentTheme = this.currentTheme.value
         const themeColors = this.themeData[currentTheme]
+        // @SuppressWarnings("implicit-truthiness")
         const colorValue = (themeColors && themeColors["text"]) ? themeColors["text"]! : "#333333"
         return Color.parse(colorValue)
     }
@@ -256,6 +264,7 @@ export class CResources {
     get textSecondary(): Color {
         const currentTheme = this.currentTheme.value
         const themeColors = this.themeData[currentTheme]
+        // @SuppressWarnings("implicit-truthiness")
         const colorValue = (themeColors && themeColors["textSecondary"]) ? themeColors["textSecondary"]! : "#666666"
         return Color.parse(colorValue)
     }

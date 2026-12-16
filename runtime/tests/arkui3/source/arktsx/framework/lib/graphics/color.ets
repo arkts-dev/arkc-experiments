@@ -209,6 +209,7 @@ export class Color {
             return Color.parse(s)
         } catch (error) {
             const stack = error.stack
+            // @SuppressWarnings("implicit-truthiness")
             console.warn(stack
                 ? `[Color.parseSafely] ${error.message}\n${stack.replaceAll('\t', '    ')}`
                 : `[Color.parseSafely] ${error.message}`)

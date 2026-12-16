@@ -594,8 +594,8 @@ export class GazeTracker {
         if (!leftOpen || !rightOpen) return
         const idx = this.baselineIndex
         if (this.baselineCount >= EAR_BASELINE_WINDOW) {
-            this.baselineLeftSum -= this.baselineLeft[idx]
-            this.baselineRightSum -= this.baselineRight[idx]
+            this.baselineLeftSum = (this.baselineLeftSum - this.baselineLeft[idx]).toFloat()
+            this.baselineRightSum = (this.baselineRightSum - this.baselineRight[idx]).toFloat()
         } else {
             this.baselineCount++
         }
@@ -645,8 +645,8 @@ export class GazeTracker {
         this.headRejected = 0
         const idx = this.headBaselineIndex
         if (this.headBaselineCount >= HEAD_BASELINE_WINDOW) {
-            this.headPitchSum -= this.headPitchBaseline[idx]
-            this.headYawSum -= this.headYawBaseline[idx]
+            this.headPitchSum = (this.headPitchSum - this.headPitchBaseline[idx]).toFloat()
+            this.headYawSum = (this.headYawSum - this.headYawBaseline[idx]).toFloat()
         } else {
             this.headBaselineCount++
         }
@@ -828,7 +828,7 @@ export class GazeTracker {
     private pushSmileBaseline(ratio: float): void {
         const idx = this.smileBaselineIndex
         if (this.smileBaselineCount >= SMILE_BASELINE_WINDOW) {
-            this.smileBaselineSum -= this.smileBaseline[idx]
+            this.smileBaselineSum = (this.smileBaselineSum - this.smileBaseline[idx]).toFloat()
         } else {
             this.smileBaselineCount++
         }

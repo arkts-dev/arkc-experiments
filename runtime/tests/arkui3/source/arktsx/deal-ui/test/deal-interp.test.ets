@@ -53,10 +53,10 @@ function codeFromHost(interpreter: DealInterpreter, name: string): string {
         return "<no error>"
     } catch (error) {
         if (error instanceof DealRuntimeError) {
-            return (error as DealRuntimeError).errorCode
+            return error.errorCode
         }
         if (error instanceof DealThrown) {
-            return (error as DealThrown).thrownCode()
+            return error.thrownCode()
         }
         return `<not a DEAL error: ${error}>`
     }
@@ -69,10 +69,10 @@ function codeOf(source: string, name: string, args: Value[] = []): string {
         return "<no error>"
     } catch (error) {
         if (error instanceof DealRuntimeError) {
-            return (error as DealRuntimeError).errorCode
+            return error.errorCode
         }
         if (error instanceof DealThrown) {
-            return (error as DealThrown).thrownCode()
+            return error.thrownCode()
         }
         return `<not a DEAL error: ${error}>`
     }
@@ -650,12 +650,12 @@ export function escapes(): int {
                 run(source, "boom")
             } catch (error) {
                 if (error instanceof DealThrown) {
-                    caught = error as DealThrown
+                    caught = error
                 }
             }
             Assert.isTrue(caught !== undefined)
             Assert.equal(caught!.thrownCode(), "PINNED_THROW")
-            Assert.equal(caught!.thrownMessage(), "location")
+            Assert.equal(caught.thrownMessage(), "location")
         }
 
         test("control flow: for, for-of, break and continue, all the way through") {

@@ -39,7 +39,7 @@ class ImageData {
 function loadRgbaFromPng(path: string): ImageData {
     const fileData = Data.makeFromFileName(path)
     Assert.isNotNull(fileData, `Failed to load image: ${path}`)
-    const image = Image.makeFromEncoded(fileData!.bytes(0, fileData!.size))
+    const image = Image.makeFromEncoded(fileData!.bytes(0, fileData.size))
     Assert.isNotNull(image, `Failed to decode image: ${path}`)
 
     const raster = image.makeRasterImage()

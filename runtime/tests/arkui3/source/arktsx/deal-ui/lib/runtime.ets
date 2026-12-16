@@ -1313,7 +1313,7 @@ function resolvePath(path: string, env: Env): Value | undefined {
         if (current!.kind !== ValueKind.ObjectValue) {
             return undefined
         }
-        current = current!.get(segments[i])
+        current = current.get(segments[i])
         if (current === undefined) {
             return undefined
         }

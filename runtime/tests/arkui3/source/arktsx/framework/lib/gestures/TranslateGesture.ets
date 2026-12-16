@@ -36,6 +36,7 @@ export class TranslateGesture implements Gesture {
  *  not suitable gestures by settings boundries
  *  of maximum and minimum angles in degrees */
 export interface ShiftInfo {
+    // @SuppressWarnings("optional-interface-property")
     stepLength?: number
 }
 
@@ -102,6 +103,7 @@ export class TranslateGestureRecognizer implements GestureRecognizer<TranslateGe
 
         let result = false
 
+        // @SuppressWarnings("implicit-truthiness")
         if (multiEvent.count() == 2
         && multiEvent.type === PointerEventType.Move
         && this.pointerMoveSaveSlot
@@ -115,12 +117,12 @@ export class TranslateGestureRecognizer implements GestureRecognizer<TranslateGe
             let x0_prev = prevEvent.xValue(0)
             let x0 = multiEvent.xValue(0)
             let x1_prev = prevEvent.xValue(1)
-            shift[0] = (x1 - x0_prev + x0 - x1_prev) / 2
+            shift[0] = ((x1 - x0_prev + x0 - x1_prev) / 2).toFloat()
             let y1 = multiEvent.yValue(1)
             let y0_prev = prevEvent.yValue(0)
             let y0 = multiEvent.yValue(0)
             let y1_prev = prevEvent.yValue(1)
-            shift[1] = (y1 - y0_prev + y0 - y1_prev) / 2
+            shift[1] = ((y1 - y0_prev + y0 - y1_prev) / 2).toFloat()
 
             let delta = TranslateGestureRecognizer.shiftThreshold
             let shift0 = shift[0]

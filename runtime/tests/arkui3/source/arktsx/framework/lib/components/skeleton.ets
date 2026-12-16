@@ -32,6 +32,7 @@ import { roundedCorners } from '../graphics/corners'
  */
 export interface ShimmerStyle extends Style {
     /** Color of the shimmer highlight travelling across the placeholder */
+    // @SuppressWarnings("optional-interface-property")
     shimmerColor?: Color
 }
 
@@ -40,22 +41,31 @@ export interface ShimmerStyle extends Style {
  */
 export interface SkeletonStyle extends ShimmerStyle {
     /** Number of text lines to simulate (default 3) */
+    // @SuppressWarnings("optional-interface-property")
     lines?: int
     /** Height of each line in pixels (default 14) */
+    // @SuppressWarnings("optional-interface-property")
     lineHeight?: int
     /** Gap between lines in pixels (default 8) */
+    // @SuppressWarnings("optional-interface-property")
     lineSpacing?: int
     /** Percentage width of the last line (default 60, for realistic text) */
+    // @SuppressWarnings("optional-interface-property")
     lastLineWidth?: number
     /** Show a circular avatar placeholder */
+    // @SuppressWarnings("optional-interface-property")
     avatar?: boolean
     /** Avatar size in pixels (default 40) */
+    // @SuppressWarnings("optional-interface-property")
     avatarSize?: int
     /** Rectangular block placeholder */
+    // @SuppressWarnings("optional-interface-property")
     card?: boolean
     /** Card height in pixels (default 120) */
+    // @SuppressWarnings("optional-interface-property")
     cardHeight?: int
     /** Enable shimmer animation (default true) */
+    // @SuppressWarnings("optional-interface-property")
     animated?: boolean
 }
 
@@ -131,7 +141,7 @@ function drawSkeletonShapes(
         canvas.drawCircle((left + padF + halfSize).toFloat(), (top + padF + halfSize).toFloat(), halfSize, paint)
 
         const lineL = left + padF + avatarSize + avatarGapF
-        const lineW = (w - SKELETON_PAD - lineL + left).toFloat()
+        const lineW = (w - SKELETON_PAD.toFloat() - lineL + left).toFloat()
 
         let y = top + padF
         const radii = new ValueArray<float>(1)
@@ -316,8 +326,8 @@ function skeletonImpl(
             const sw = contentW * SHIMMER_GAP_RATIO
             const offset = (1.0 - sweep) * (contentW + sw) - sw
             const grad = LinearGradient.makeForTwoPoints(
-                rect.left + SKELETON_PAD + offset, rect.top,
-                rect.left + SKELETON_PAD + offset + sw, rect.bottom,
+                rect.left + SKELETON_PAD.toFloat() + offset, rect.top,
+                rect.left + SKELETON_PAD.toFloat() + offset + sw, rect.bottom,
                 [
                     Color.Transparent,
                     Color.White.withOpacity(0.25f),

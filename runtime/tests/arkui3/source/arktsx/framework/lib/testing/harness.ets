@@ -40,8 +40,11 @@ function reportFailure(app: ApplicationContext, msg: string): void {
 
 export interface HeadlessTestStep {
     name: string;
+    // @SuppressWarnings("optional-interface-property")
     action?: (control: ApplicationControl) => void;
+    // @SuppressWarnings("optional-interface-property")
     captureFrame?: boolean;
+    // @SuppressWarnings("optional-interface-property")
     captureSemantics?: boolean;
     /**
      * Advance the app loop WITHOUT requesting frame data from the platform.
@@ -49,6 +52,7 @@ export interface HeadlessTestStep {
      * capture path is never entered, so it lives in the app loop rather than in
      * frame capture/readback.
      */
+    // @SuppressWarnings("optional-interface-property")
     skipFrameRequest?: boolean;
 }
 
@@ -59,14 +63,23 @@ export enum HeadlessTestMode {
 
 export interface HeadlessTestOptions {
     testName: string;
+    // @SuppressWarnings("optional-interface-property")
     frameWidth?: int;
+    // @SuppressWarnings("optional-interface-property")
     frameHeight?: int;
+    // @SuppressWarnings("optional-interface-property")
     goldenDir?: string;
+    // @SuppressWarnings("optional-interface-property")
     mode?: HeadlessTestMode;
+    // @SuppressWarnings("optional-interface-property")
     maxIterations?: int;
+    // @SuppressWarnings("optional-interface-property")
     appTitle?: string;
+    // @SuppressWarnings("optional-interface-property")
     captureSemantics?: boolean;
+    // @SuppressWarnings("optional-interface-property")
     imageDiffThreshold?: number; // tolerated fraction of differing pixels, 0.1 = 10%
+    // @SuppressWarnings("optional-interface-property")
     fontScale?: number;
     /** Font files (cwd-relative TTF/OTF paths) registered before the app
         starts, making text rendering machine-independent: the faces shadow
@@ -74,6 +87,7 @@ export interface HeadlessTestOptions {
         font set render exactly what the dev machine rendered into the
         goldens. Each file is also aliased to the platform's default family,
         so default-styled text resolves to it. */
+    // @SuppressWarnings("optional-interface-property")
     fontFiles?: string[];
 }
 
@@ -131,7 +145,7 @@ class HeadlessTestRunner {
             action(this.control)
         }
 
-        const captureFrame = step.captureFrame != undefined ? step.captureFrame : true
+        const captureFrame = step.captureFrame ?? true
         const shouldCaptureSemantics = step.captureSemantics ?? this.options.captureSemantics ?? false
 
         if (step.skipFrameRequest === true) {
@@ -205,21 +219,17 @@ class HeadlessTestRunner {
                         let expectedBuffer: DirectBuffer | undefined = undefined
                         try {
                             expectedBuffer = readFileToBuffer(expectedPath)
-                            if (!expectedBuffer) {
-                                errors.push(`Failed to read golden image: ${expectedPath}`)
-                            } else {
-                                const threshold = this.options.imageDiffThreshold ?? 0.1
-                                const comparison = comparePNGBuffers(pngBuffer, expectedBuffer, threshold)
-                                if (!comparison.matches) {
-                                    await this.output.saveFailureImage(step.name, pngBuffer, expectedBuffer, comparison.diffBitmap)
-                                    const s = comparison.stats
-                                    errors.push(
-                                        `Image: ${s.diffPercentage.toFixed(2)}% pixels differ (${s.diffPixelCount}/${s.totalPixelCount}, tolerance ${(threshold * 100).toFixed(2)}%)\n` +
-                                        `    actual:   ${this.output.failureActualImagePath(step.name)}\n` +
-                                        `    expected: ${this.output.failureExpectedImagePath(step.name)}\n` +
-                                        `    diff:     ${this.output.failureDiffImagePath(step.name)}`
-                                    )
-                                }
+                            const threshold = this.options.imageDiffThreshold ?? 0.1
+                            const comparison = comparePNGBuffers(pngBuffer, expectedBuffer, threshold)
+                            if (!comparison.matches) {
+                                await this.output.saveFailureImage(step.name, pngBuffer, expectedBuffer, comparison.diffBitmap)
+                                const s = comparison.stats
+                                errors.push(
+                                    `Image: ${s.diffPercentage.toFixed(2)}% pixels differ (${s.diffPixelCount}/${s.totalPixelCount}, tolerance ${(threshold * 100).toFixed(2)}%)\n` +
+                                    `    actual:   ${this.output.failureActualImagePath(step.name)}\n` +
+                                    `    expected: ${this.output.failureExpectedImagePath(step.name)}\n` +
+                                    `    diff:     ${this.output.failureDiffImagePath(step.name)}`
+                                )
                             }
                         } finally {
                             if (expectedBuffer) expectedBuffer.close()

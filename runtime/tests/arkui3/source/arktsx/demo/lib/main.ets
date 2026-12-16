@@ -122,6 +122,7 @@ export function DraggableTitleBar(
         const window = AmbientWindow()
         OnPointerDown((event: PointerEvent) => {
             console.log(`[DraggableTitleBar] Pointer down at (${event.x}, ${event.y}) - starting window drag`)
+            // @SuppressWarnings("implicit-truthiness")
             if (window) {
                 window.startInteractiveMove()
             }
@@ -422,12 +423,13 @@ export function main(): void {
         graspUrl: (app: ApplicationContext): string | undefined => {
             const storage = app.getPersistentStorage()
             const stored = storage.get<string>("graspProxy", "")
+            // @SuppressWarnings("constant-condition")
             if (stored !== undefined && stored.length > 0) {
                 console.log(`[DEMO] Using stored grasp proxy: ${logSafeGraspProxy(stored)}`)
                 return stored
             }
             const envProxy = Process.current().getEnv("GRASP_PROXY")
-            if (envProxy !== undefined && envProxy.length > 0) {
+            if (envProxy.length > 0) {
                 console.log(`[DEMO] Using env GRASP_PROXY: ${logSafeGraspProxy(envProxy)}`)
                 return envProxy
             }

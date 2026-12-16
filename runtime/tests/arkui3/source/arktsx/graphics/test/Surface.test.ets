@@ -49,7 +49,6 @@ function checkPixels(surface: Surface, width: int, height: int, x: int[], y: int
     let pixels = surface.makeImageSnapshot().peekPixels_()
     if (!pixels) {
         Assert.fail("Failed to peek pixels")
-        return
     }
     Assert.equal(pixels.info.width, width)
     Assert.equal(pixels.info.height, height)
@@ -98,7 +97,6 @@ export function main(): void {
             surface.flush()
             if (!pixmap) {
                 Assert.fail("No pixmap")
-                return
             }
             Assert.equal(toUnsigned(pixmap.getColor(0, 0)), 0)
             Assert.equal(getByte(), 0)
@@ -203,7 +201,7 @@ export function main(): void {
                 let paint = Paint.make()
                 paint.mode = PaintMode.FILL
                 paint.color = 0x7faabbcc.toInt()
-                surface.canvas.drawRect(1, 1, w - 1, h - 1, paint)
+                surface.canvas.drawRect(1, 1, (w - 1).toFloat(), (h - 1).toFloat(), paint)
                 let diagonal: int[] = []
                 let minDim = Math.min(w, h)
                 for (let i = 0; i < minDim; i++) {
@@ -308,12 +306,11 @@ export function main(): void {
                 paint.mode = PaintMode.FILL
                 paint.color = frontColor
                 canvas.clear(backColor)
-                canvas.drawRect(1, 1, w - 1, h - 1, paint)
+                canvas.drawRect(1, 1, (w - 1).toFloat(), (h - 1).toFloat(), paint)
                 // makeImageSnapshot
                 let pixels = surface.makeImageSnapshot().peekPixels_()
                 if (!pixels) {
                     Assert.fail("No pixels")
-                    return
                 }
                 Assert.equal(pixels.info.width, w)
                 Assert.equal(pixels.info.height, h)
@@ -324,7 +321,6 @@ export function main(): void {
                 pixels = surface.makeImageSnapshotR(new IRect(1, 1, w - 1, h - 1)).peekPixels_()
                 if (!pixels) {
                     Assert.fail("No pixels from rect")
-                    return
                 }
                 Assert.equal(pixels.info.width, w - 2)
                 Assert.equal(pixels.info.height, h - 2)
@@ -376,7 +372,6 @@ export function main(): void {
                 let pixmap2 = surface.peekPixels()
                 if (!pixmap2) {
                     Assert.fail("No pixmap2")
-                    return
                 }
                 Assert.equal(toUnsigned(pixmap2.getColor(0, 0)), color2)
                 Assert.equal(toUnsigned(pixmap2.getColor(w - 1, h - 1)), color2)
@@ -431,8 +426,8 @@ export function main(): void {
             let pixmap = surface.peekPixels()
             Assert.isDefined(pixmap)
             Assert.equal(pixmap!.info.width, 10)
-            Assert.equal(pixmap!.info.height, 10)
-            Assert.equal(toUnsigned(pixmap!.getColor(0, 0)), 0xff123456.toInt())
+            Assert.equal(pixmap.info.height, 10)
+            Assert.equal(toUnsigned(pixmap.getColor(0, 0)), 0xff123456.toInt())
         }
     }
 }

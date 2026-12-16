@@ -31,10 +31,12 @@ export function main(): void {
 
             const strutStyle = style.strutStyle
             const defaultStrutStyle = StrutStyle.make()
+            // @SuppressWarnings("constant-condition")
             Assert.isTrue(strutStyle instanceof StrutStyle)
             Assert.isTrue(strutStyle.equals(defaultStrutStyle))
 
             const textStyle = style.textStyle
+            // @SuppressWarnings("constant-condition")
             Assert.isTrue(textStyle instanceof TextStyle)
             const defaultTextStyle = TextStyle.make()
             Assert.isTrue(textStyle.equals(defaultTextStyle))

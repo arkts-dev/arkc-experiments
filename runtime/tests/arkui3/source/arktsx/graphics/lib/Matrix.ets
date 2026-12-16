@@ -16,27 +16,43 @@
 import { Matrix33, Matrix44, Point3 } from "./generated"
 
 export interface RotateOptions {
+    // @SuppressWarnings("optional-interface-property")
     angle?: float
+    // @SuppressWarnings("optional-interface-property")
     x?: float
+    // @SuppressWarnings("optional-interface-property")
     y?: float
+    // @SuppressWarnings("optional-interface-property")
     z?: float
+    // @SuppressWarnings("optional-interface-property")
     pivotX?: float
+    // @SuppressWarnings("optional-interface-property")
     pivotY?: float
+    // @SuppressWarnings("optional-interface-property")
     pivotZ?: float
 }
 
 export interface ScaleOptions {
+    // @SuppressWarnings("optional-interface-property")
     x?: float
+    // @SuppressWarnings("optional-interface-property")
     y?: float
+    // @SuppressWarnings("optional-interface-property")
     z?: float
+    // @SuppressWarnings("optional-interface-property")
     pivotX?: float
+    // @SuppressWarnings("optional-interface-property")
     pivotY?: float
+    // @SuppressWarnings("optional-interface-property")
     pivotZ?: float
 }
 
 export interface TranslateOptions {
+    // @SuppressWarnings("optional-interface-property")
     x?: float
+    // @SuppressWarnings("optional-interface-property")
     y?: float
+    // @SuppressWarnings("optional-interface-property")
     z?: float
 }
 
@@ -315,18 +331,18 @@ export class Mat44 extends Matrix44 {
 
         let determinant = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06
         let invdet = 1.0 / determinant
-        b00 *= invdet
-        b01 *= invdet
-        b02 *= invdet
-        b03 *= invdet
-        b04 *= invdet
-        b05 *= invdet
-        b06 *= invdet
-        b07 *= invdet
-        b08 *= invdet
-        b09 *= invdet
-        b10 *= invdet
-        b11 *= invdet
+        b00 = (b00 * invdet).toFloat()
+        b01 = (b01 * invdet).toFloat()
+        b02 = (b02 * invdet).toFloat()
+        b03 = (b03 * invdet).toFloat()
+        b04 = (b04 * invdet).toFloat()
+        b05 = (b05 * invdet).toFloat()
+        b06 = (b06 * invdet).toFloat()
+        b07 = (b07 * invdet).toFloat()
+        b08 = (b08 * invdet).toFloat()
+        b09 = (b09 * invdet).toFloat()
+        b10 = (b10 * invdet).toFloat()
+        b11 = (b11 * invdet).toFloat()
 
         result[0]  = a11 * b11 - a12 * b10 + a13 * b09
         result[1]  = a02 * b10 - a01 * b11 - a03 * b09
@@ -349,7 +365,7 @@ export class Mat44 extends Matrix44 {
         // values is non-finite, return zero to indicate a non-invertible matrix.
         let prod = 0
         for (let i = 0; i < result.length; ++i) {
-            prod *= result[i]
+            prod = (prod.toFloat() * result[i]).toInt()
         }
         // At this point, prod will either be NaN or 0
         // if prod is NaN, this check will return false

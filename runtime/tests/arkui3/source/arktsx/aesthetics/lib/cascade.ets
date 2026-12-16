@@ -332,12 +332,12 @@ export class AestheticsCascade {
                     layers.set("l2", `${LAYER_SKIPPED}: no frame`)
                 } else {
                     if (!this.ensembleLoaded) {
-                        this.ensembleLoaded = ensemble!.load()
+                        this.ensembleLoaded = ensemble.load()
                     }
                     if (!this.ensembleLoaded) {
                         layers.set("l2", `${LAYER_SKIPPED}: weights unavailable`)
                     } else {
-                        const scores = ensemble!.score(frame)
+                        const scores = ensemble.score(frame)
                         if (scores === undefined) {
                             layers.set("l2", `${LAYER_FAILED}: inference`)
                         } else {
@@ -394,7 +394,7 @@ export class AestheticsCascade {
                 layers.set("l2", `${LAYER_SKIPPED}: no frame`)
             } else {
                 if (!this.scorerLoaded) {
-                    this.scorerLoaded = scorer!.load()
+                    this.scorerLoaded = scorer.load()
                 }
                 if (!this.scorerLoaded) {
                     layers.set("l2", `${LAYER_SKIPPED}: weights unavailable`)
@@ -704,11 +704,17 @@ function violationToJSON(entry: AestheticViolation | JudgeFinding): jsonx.JsonEl
     const componentId = entry instanceof AestheticViolation ? entry.componentId : entry.id
     const record = new jsonx.JsonElement()
     record.setElement("componentId", jsonx.JsonElement.createString(componentId))
+    // @SuppressWarnings("union-property")
     record.setElement("axis", jsonx.JsonElement.createString(axisName(entry.axis)))
+    // @SuppressWarnings("union-property")
     record.setElement("severity", jsonx.JsonElement.createString(severityName(entry.severity)))
+    // @SuppressWarnings("union-property")
     record.setElement("rule", jsonx.JsonElement.createString(entry.rule))
+    // @SuppressWarnings("union-property")
     record.setElement("observed", jsonx.JsonElement.createString(entry.observed))
+    // @SuppressWarnings("union-property")
     record.setElement("expected", jsonx.JsonElement.createString(entry.expected))
+    // @SuppressWarnings("union-property")
     record.setElement("directive", jsonx.JsonElement.createString(entry.directive))
     if (entry instanceof AestheticViolation) {
         record.setElement("source", jsonx.JsonElement.createString(entry.source))

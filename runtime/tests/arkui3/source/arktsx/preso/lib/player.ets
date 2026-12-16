@@ -316,27 +316,37 @@ function AutoplayDriver(deck: PresoDeck, state: PresoPlayerState): void {
 
 export interface DeckPlayerOptions {
     deck: PresoDeck
+    // @SuppressWarnings("optional-interface-property")
     transition?: SlideTransitionKind
     /** Transition duration in ms. Default: 300. */
+    // @SuppressWarnings("optional-interface-property")
     transitionDurationMs?: int
+    // @SuppressWarnings("optional-interface-property")
     fullscreen?: FullscreenMode
     /**
      * External player state. Pass the instance RunPresentation created so
      * app-global key handling (installed at the window level) and the player
      * share one cursor. When omitted the player owns its state.
      */
+    // @SuppressWarnings("optional-interface-property")
     state?: PresoPlayerState
     /** Click/tap anywhere advances. Disable for interactive slides. Default: true. */
+    // @SuppressWarnings("optional-interface-property")
     tapToAdvance?: boolean
     /** Bottom-right "n / total" footer. Default: true. */
+    // @SuppressWarnings("optional-interface-property")
     showSlideNumber?: boolean
     /** Letterbox bar color. Default: black. */
+    // @SuppressWarnings("optional-interface-property")
     backgroundColor?: Color
     /** Design tokens for the deck. Default: [DEFAULT_SLIDE_THEME]. */
+    // @SuppressWarnings("optional-interface-property")
     theme?: Theme
     /** Localized strings for the deck; when set, slide `tr()` calls resolve against it. */
+    // @SuppressWarnings("optional-interface-property")
     strings?: LocalizedStrings
     /** Show the windowed slide navigator rail (300px). Default: true; headless exports set false. External embedders that size their own window to `deck.design` must widen it by `NAVIGATOR_WIDTH` or the rail will shrink the slide. */
+    // @SuppressWarnings("optional-interface-property")
     showNavigator?: boolean
     /**
      * Offer the Quake-style command console (`~`). Default: true — a deck
@@ -344,14 +354,17 @@ export interface DeckPlayerOptions {
      * browser sets false: the console covers half the design space, and a
      * viewer who hits BackQuote in a web page has no obvious way to dismiss it.
      */
+    // @SuppressWarnings("optional-interface-property")
     showConsole?: boolean
     /** Language code for the presenter console's localized speaker notes (e.g. "zh", "en"). */
+    // @SuppressWarnings("optional-interface-property")
     language?: string
     /**
      * Let a slide's demo recordings take the screen when it is reached, playing
      * them in turn before the layout returns. Default true; an exporter passes
      * false, because it captures the layout the slide is built around.
      */
+    // @SuppressWarnings("optional-interface-property")
     videoAutoplay?: boolean
 }
 
@@ -672,6 +685,7 @@ class PlayerConsoleHost implements ConsoleHost {
 
     aestheticsOverlayVisible(): boolean {
         const overlay = this.state.aestheticsOverlay
+        // @SuppressWarnings("redundant-non-null-assertion")
         return overlay !== undefined ? overlay!.value : false
     }
 
@@ -680,6 +694,7 @@ class PlayerConsoleHost implements ConsoleHost {
         if (overlay === undefined) {
             return "aesthetics overlay: not available (run with --score-aesthetics)"
         }
+        // @SuppressWarnings("redundant-non-null-assertion")
         overlay!.value = on
         return on ? "aesthetics overlay on" : "aesthetics overlay off"
     }

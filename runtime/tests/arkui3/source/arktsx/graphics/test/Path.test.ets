@@ -150,11 +150,13 @@ export function main(): void {
             let p = Path.make()
             p.moveTo(1, 1).lineTo(2, 2).closePath()
             let pt0 = p.getPoint(0)
+            // @SuppressWarnings("implicit-truthiness")
             if (pt0) {
                 Assert.equal(pt0.x, 1)
                 Assert.equal(pt0.y, 1)
             }
             let pt1 = p.getPoint(1)
+            // @SuppressWarnings("implicit-truthiness")
             if (pt1) {
                 Assert.equal(pt1.x, 2)
                 Assert.equal(pt1.y, 2)
@@ -165,6 +167,7 @@ export function main(): void {
             let p = Path.make()
             p.moveTo(1, 1).lineTo(2, 2).closePath()
             let lastPt = p.lastPoint
+            // @SuppressWarnings("implicit-truthiness")
             if (lastPt) {
                 Assert.equal(lastPt.x, 2)
                 Assert.equal(lastPt.y, 2)
@@ -176,6 +179,7 @@ export function main(): void {
             p.moveTo(1, 1).lineTo(2, 2).closePath()
             const points = p.getPoints(2)
             Assert.isDefined(points)
+            // @SuppressWarnings("implicit-truthiness")
             if (points) {
                 Assert.equal(points.length, 2)
                 Assert.equal(points[0].x, 1)
@@ -190,6 +194,7 @@ export function main(): void {
             p.moveTo(1, 1).lineTo(2, 2).closePath()
             const verbs = p.getVerbs(2)
             Assert.isDefined(verbs)
+            // @SuppressWarnings("implicit-truthiness")
             if (verbs) {
                 const verbsArray = new Uint8Array(verbs)
                 Assert.equal(verbsArray.length, 2)
@@ -206,6 +211,7 @@ export function main(): void {
             p.addPath(q, true)
             const verbs = p.getVerbs(6)
             Assert.isDefined(verbs)
+            // @SuppressWarnings("implicit-truthiness")
             if (verbs) {
                 const verbsArray = new Uint8Array(verbs)
                 Assert.equal(verbsArray.length, 6)
@@ -277,6 +283,7 @@ export function main(): void {
             p.lineTo(4, 4)
             let points: Point[] = []
             Assert.isTrue(p.maybeGetAsLine(points))
+            // @SuppressWarnings("implicit-truthiness")
             if (points && points.length >= 2) {
                 Assert.equal(points[0].x, 0)
                 Assert.equal(points[0].y, 0)
@@ -297,8 +304,9 @@ export function main(): void {
             pmain.rMoveTo(1, 1)
 
             const data = pmain.serializeToBytes()
+            // @SuppressWarnings("implicit-truthiness")
             Assert.isDefined(data && data.byteLength > 0)
-            let pcopy = Path.makeFromBytes(data!)
+            let pcopy = Path.makeFromBytes(data)
             Assert.isTrue(Path.equals(pmain, pcopy))
         }
 
@@ -337,9 +345,9 @@ export function main(): void {
 
             const data = p.serializeToBytes()
             Assert.isDefined(data)
-            Assert.isTrue(data!.byteLength > 0)
+            Assert.isTrue(data.byteLength > 0)
 
-            let restored = Path.makeFromBytes(data!)
+            let restored = Path.makeFromBytes(data)
             Assert.isTrue(Path.equals(p, restored))
         }
     }

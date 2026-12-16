@@ -89,7 +89,7 @@ export class Cli {
     parse(argv?: string[]): ParseResult {
         let args: string[]
         if (argv !== undefined) {
-            args = argv!
+            args = argv
         } else {
             args = getArgv()
         }

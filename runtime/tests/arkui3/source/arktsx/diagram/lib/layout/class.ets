@@ -50,7 +50,7 @@ export function layoutClass(diagram: DiagramModel, measurer: TextMeasurer, optio
         const column = i % columns
         const row = Math.floor(i / columns).toInt()
         const centerX: float = (options.margin + cellWidth / 2f + column * cellWidth).toFloat()
-        const centerY: float = (options.margin + cellHeight / 2f + row * cellHeight).toFloat()
+        const centerY: float = (options.margin + cellHeight / 2f + row.toFloat() * cellHeight).toFloat()
         const center: Pt = { x: centerX, y: centerY }
         centers.set(spec.name, center)
         const bodyText = spec.members.concat(spec.methods).join("\n")
@@ -81,7 +81,7 @@ export function layoutClass(diagram: DiagramModel, measurer: TextMeasurer, optio
     const rows = Math.ceil(classes.length / columns).toInt()
     return {
         width: (options.margin * 2 + columns * cellWidth - options.nodeGap).toFloat(),
-        height: (options.margin * 2 + rows * cellHeight - options.rankGap).toFloat(),
+        height: (options.margin * 2 + rows.toFloat() * cellHeight - options.rankGap).toFloat(),
         nodes: nodes,
         edges: edges,
     }

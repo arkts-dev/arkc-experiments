@@ -89,7 +89,7 @@ export function layoutSequence(diagram: DiagramModel, measurer: TextMeasurer, op
     }
 
     // Y centre of message row i, shared by messages, frames and activations.
-    const messageRowY = (i: int): float => options.margin + headerHeight + options.rankGap + i * ROW_GAP
+    const messageRowY = (i: int): float => options.margin + headerHeight + options.rankGap + i.toFloat() * ROW_GAP
 
     const edges: PositionedEdge[] = []
     for (let i = 0; i < diagram.messages.length; i++) {

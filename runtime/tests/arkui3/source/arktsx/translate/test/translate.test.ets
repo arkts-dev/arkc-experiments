@@ -21,7 +21,7 @@ import { TranslateService, TranslateRequest, TranslateResult, TranslatedDate, la
 
 function getDeepseekApiKey(): string | undefined {
     const key = Libc.getenv("DEEPSEEK_API_KEY")
-    if (key && key.length > 0) {
+    if (key.length > 0) {
         return key.trim()
     }
     return undefined
@@ -29,7 +29,7 @@ function getDeepseekApiKey(): string | undefined {
 
 function getGlmApiKey(): string | undefined {
     const key = Libc.getenv("GLM_API_KEY")
-    if (key && key.length > 0) {
+    if (key.length > 0) {
         return key.trim()
     }
     return undefined

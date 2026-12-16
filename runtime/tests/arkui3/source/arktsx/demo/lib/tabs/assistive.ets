@@ -83,12 +83,13 @@ class Calculator extends StreamedApp {
 
         if (action.name === "buttonClick") {
             const valueContext = action.context.get("value")
-            if (valueContext !== undefined && typeof valueContext === "string") {
-                this.processButtonClick(valueContext as string)
+            if (valueContext !== undefined && valueContext instanceof string) {
+                this.processButtonClick(valueContext)
             } else if (valueContext instanceof DataBinding) {
                 // DataBinding - can't resolve here, ignore
                 throw new Error(`[Calculator] value is DataBinding, ignoring`)
-            } else if (typeof valueContext === "number") {
+            } else if (valueContext instanceof number) {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 this.processButtonClick(valueContext!.toString())
             } else {
                 console.log(`[Calculator] unknown value type: ${typeof valueContext}`)
@@ -118,6 +119,7 @@ class Calculator extends StreamedApp {
             this.leftOperand = 0
         } else if (value === "=") {
             // Equals - perform pending operation
+            // @SuppressWarnings("implicit-truthiness")
             if (this.pendingOperation && this.pendingOperation !== "=") {
                 const rightOperand = parseFloat(this.currentValue)
                 let result: number = 0
@@ -197,7 +199,7 @@ class RemoteCalculatorStream extends StreamedApp {
                 // Log more details for certain types
                 if (element.jsonType === jsonx.JsonType.JsonObject) {
                     const typeElem = element.tryGetElement('type')
-                    if (typeElem && typeElem.jsonType === jsonx.JsonType.JsonString) {
+                    if (typeElem !== undefined && typeElem.jsonType === jsonx.JsonType.JsonString) {
                         console.log(`[RemoteCalculatorStream]   message type: ${typeElem.asString()}`)
                     }
                 }

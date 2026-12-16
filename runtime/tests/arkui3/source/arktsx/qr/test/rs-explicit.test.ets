@@ -48,14 +48,14 @@ export function main(): void {
         test("gfMultiply is commutative") {
             for (let a: int = 0; a < 256; a++) {
                 for (let b: int = 0; b < 256; b++) {
-                    if (gfMultiply(a, b) != gfMultiply(b, a)) { Assert.fail("Not commutative"); return }
+                    if (gfMultiply(a, b) != gfMultiply(b, a)) { Assert.fail("Not commutative"); }
                 }
             }
         }
 
         test("gfInverse is correct") {
             for (let a: int = 1; a < 256; a++) {
-                if (gfMultiply(a, gfInverse(a)) != 1) { Assert.fail("Inv fail at " + a.toString()); return }
+                if (gfMultiply(a, gfInverse(a)) != 1) { Assert.fail("Inv fail at " + a.toString()); }
             }
         }
 
@@ -63,11 +63,11 @@ export function main(): void {
             const seen: boolean[] = []; for (let i: int = 0; i < 256; i++) seen.push(false)
             for (let i: int = 0; i < 255; i++) {
                 const v: int = gfPow(2, i)
-                if (v == 0) { Assert.fail("gfPow(2," + i.toString() + ")=0"); return }
-                if (seen[v]) { Assert.fail("Dupe at " + i.toString() + "=" + v.toString(16)); return }
+                if (v == 0) { Assert.fail("gfPow(2," + i.toString() + ")=0"); }
+                if (seen[v]) { Assert.fail("Dupe at " + i.toString() + "=" + v.toString(16)); }
                 seen[v] = true
             }
-            if (gfPow(2, 255) != 1) { Assert.fail("gfPow(2,255) != 1"); return }
+            if (gfPow(2, 255) != 1) { Assert.fail("gfPow(2,255) != 1"); }
         }
 
         // ---- Encoder → clean block → decoder tests ----
@@ -77,7 +77,7 @@ export function main(): void {
             const block: byte[] = makeTestBlock(data, 10)
             const syn: int[] = computeSyndromes(block, 10)
             for (let i: int = 0; i < syn.length; i++) {
-                if (syn[i] != 0) { Assert.fail("S[" + i.toString() + "]=" + syn[i].toString(16) + " != 0"); return }
+                if (syn[i] != 0) { Assert.fail("S[" + i.toString() + "]=" + syn[i].toString(16) + " != 0"); }
             }
         }
 
@@ -85,7 +85,7 @@ export function main(): void {
             const data: byte[] = makeByteArray([0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc, 0xde, 0xf0, 0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef])
             const block: byte[] = makeTestBlock(data, 10)
             const e: int = correctErrors(block, 10)
-            if (e != 0) { Assert.fail("Expected 0, got " + e.toString()); return }
+            if (e != 0) { Assert.fail("Expected 0, got " + e.toString()); }
         }
 
         test("1 corrupted byte corrected") {
@@ -94,9 +94,9 @@ export function main(): void {
             const saved: byte[] = cloneBytes(block)
             block[5] = ((block[5] & 0xFF) ^ 0xFF).toByte()
             const e: int = correctErrors(block, 10)
-            if (e < 1) { Assert.fail("Expected >= 1, got " + e.toString()); return }
+            if (e < 1) { Assert.fail("Expected >= 1, got " + e.toString()); }
             for (let i: int = 0; i < block.length; i++) {
-                if ((block[i] & 0xFF) != (saved[i] & 0xFF)) { Assert.fail("Byte " + i.toString() + " not restored"); return }
+                if ((block[i] & 0xFF) != (saved[i] & 0xFF)) { Assert.fail("Byte " + i.toString() + " not restored"); }
             }
         }
 
@@ -108,9 +108,9 @@ export function main(): void {
             block[5] = ((block[5] & 0xFF) ^ 0xAA).toByte()
             block[10] = ((block[10] & 0xFF) ^ 0x55).toByte()
             const e: int = correctErrors(block, 10)
-            if (e < 3) { Assert.fail("Expected >= 3, got " + e.toString()); return }
+            if (e < 3) { Assert.fail("Expected >= 3, got " + e.toString()); }
             for (let i: int = 0; i < block.length; i++) {
-                if ((block[i] & 0xFF) != (saved[i] & 0xFF)) { Assert.fail("Byte " + i.toString() + " not restored"); return }
+                if ((block[i] & 0xFF) != (saved[i] & 0xFF)) { Assert.fail("Byte " + i.toString() + " not restored"); }
             }
         }
 
@@ -124,9 +124,9 @@ export function main(): void {
             block[12] = ((block[12] & 0xFF) ^ 0xFF).toByte()
             block[18] = ((block[18] & 0xFF) ^ 0xFF).toByte()
             const e: int = correctErrors(block, 10)
-            if (e != 5) { Assert.fail("Expected 5, got " + e.toString()); return }
+            if (e != 5) { Assert.fail("Expected 5, got " + e.toString()); }
             for (let i: int = 0; i < block.length; i++) {
-                if ((block[i] & 0xFF) != (saved[i] & 0xFF)) { Assert.fail("Byte " + i.toString() + " not restored"); return }
+                if ((block[i] & 0xFF) != (saved[i] & 0xFF)) { Assert.fail("Byte " + i.toString() + " not restored"); }
             }
         }
 
@@ -136,7 +136,7 @@ export function main(): void {
             for (let i: int = 0; i < 6; i++) block[i] = ((block[i] & 0xFF) ^ 0xFF).toByte()
             try {
                 const e: int = correctErrors(block, 10)
-                if (e > 5) { Assert.fail("Corrected " + e.toString() + " but max is 5"); return }
+                if (e > 5) { Assert.fail("Corrected " + e.toString() + " but max is 5"); }
             } catch (_e) {
                 // Expected: EC can only correct floor(10/2)=5 errors
             }
@@ -150,7 +150,7 @@ export function main(): void {
             const e: int = correctErrors(block, 10)
             const syn: int[] = computeSyndromes(block, 10)
             for (let i: int = 0; i < syn.length; i++) {
-                if (syn[i] != 0) { Assert.fail("Post-corr S[" + i.toString() + "]=" + syn[i].toString(16) + " != 0"); return }
+                if (syn[i] != 0) { Assert.fail("Post-corr S[" + i.toString() + "]=" + syn[i].toString(16) + " != 0"); }
             }
         }
 
@@ -167,14 +167,14 @@ export function main(): void {
             const saved: byte[] = cloneBytes(block)
             // Verify clean decode works
             const e: int = correctErrors(block, 10)
-            if (e != 0) { Assert.fail("Clean block should have 0 errors"); return }
+            if (e != 0) { Assert.fail("Clean block should have 0 errors"); }
             // Now corrupt it beyond repair and verify the block state
             // (this simulates a scenario where RS fails)
             for (let i: int = 0; i < 7; i++) block[i] = ((block[i] & 0xFF) ^ 0xFF).toByte()
             try {
                 const e2: int = correctErrors(block, 10)
                 // If it doesn't throw, ensure we didn't get 0 as real result
-                if (e2 > 5) { Assert.fail("Shouldn't correct more than 5 with ecLen=10"); return }
+                if (e2 > 5) { Assert.fail("Shouldn't correct more than 5 with ecLen=10"); }
             } catch (_e) {
                 // Expected failure
             }

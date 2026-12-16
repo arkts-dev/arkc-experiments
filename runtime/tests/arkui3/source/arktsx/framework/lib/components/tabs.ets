@@ -60,6 +60,7 @@ export interface TabDescriptor {
     readonly header: () => void
     /** Content of the tab, shown when navigation happens. */
     @memo
+    // @SuppressWarnings("optional-interface-property")
     readonly content?: () => void
 }
 

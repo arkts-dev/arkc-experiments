@@ -44,8 +44,10 @@ export function main(): void {
                 new Point(7, 9)
             ]
             let flattened = flattenArray(pointArray)
+            // @SuppressWarnings("implicit-truthiness")
             if (flattened) {
                 let reconstructed = fromArray(flattened)
+                // @SuppressWarnings("implicit-truthiness")
                 if (reconstructed) {
                     Assert.equal(reconstructed.length, pointArray.length)
                     for (let i = 0; i < reconstructed.length; i++) {

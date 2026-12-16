@@ -28,14 +28,14 @@ export function main(): void {
         test("makeFromRuntimeEffect") {
             const effect = RuntimeEffect.makeForShader(sksl)
             Assert.isDefined(effect)
-            const builder = RuntimeShaderBuilder.makeFromRuntimeEffect(effect!)
+            const builder = RuntimeShaderBuilder.makeFromRuntimeEffect(effect)
             Assert.isDefined(builder)
         }
 
         test("uniformFloat") {
             const effect = RuntimeEffect.makeForShader(sksl)
             Assert.isDefined(effect)
-            const builder = RuntimeShaderBuilder.makeFromRuntimeEffect(effect!)
+            const builder = RuntimeShaderBuilder.makeFromRuntimeEffect(effect)
             builder.uniformFloat("gValue", 0.5f)
         }
 
@@ -48,7 +48,7 @@ export function main(): void {
             `
             const effect = RuntimeEffect.makeForShader(intSksl)
             Assert.isDefined(effect)
-            const builder = RuntimeShaderBuilder.makeFromRuntimeEffect(effect!)
+            const builder = RuntimeShaderBuilder.makeFromRuntimeEffect(effect)
             builder.uniformInt("gInt", 128)
         }
     }

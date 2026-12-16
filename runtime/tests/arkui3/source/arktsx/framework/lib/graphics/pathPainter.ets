@@ -124,6 +124,7 @@ class PathPainterImpl implements ImagePainter {
     }
 
     private translate(x: number, y: number) {
+        // @SuppressWarnings("implicit-truthiness")
         if (x || y) this.path.transform(
             makeTranslate(x.toFloat(), y.toFloat()),
             this.path,

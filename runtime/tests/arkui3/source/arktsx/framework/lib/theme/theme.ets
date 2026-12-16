@@ -444,6 +444,7 @@ export function withSystemTheme(
 @memo
 export function AmbientTheme(): Theme {
     let ambientTheme = contextLocalValue<Theme>(InternalNamedStates.THEME)
+    // @SuppressWarnings("constant-condition")
     if (ambientTheme === undefined) {
         throw new Error('[AmbientTheme] No Theme was created :(')
     }
@@ -458,11 +459,13 @@ export function AmbientThemeState(): ReadableState<Theme>|undefined {
 @memo
 export function ThemeStyle(component: string, subComponent?: string): Style {
     const style = AmbientTheme().styleOf(component)
+    // @SuppressWarnings("redundant-non-null-assertion")
     return subComponent === undefined ? style : Styles.innerStyleOf(style, subComponent!)
 }
 
 export function ThemeStyleFrom(theme: Theme, component: string, subComponent?: string): Style {
     const style = theme.styles.get(component)
+    // @SuppressWarnings("redundant-non-null-assertion")
     return subComponent === undefined ? style : Styles.innerStyleOf(style, subComponent!)
 }
 

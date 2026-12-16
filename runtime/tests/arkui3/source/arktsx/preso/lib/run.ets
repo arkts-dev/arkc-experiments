@@ -47,12 +47,15 @@ import { registerPresoFonts } from "./slides"
  */
 export interface BillboardOptions {
     /** Default dwell per slide in ms; a slide's own `dwellMs` overrides it. Default: 8000. */
+    // @SuppressWarnings("optional-interface-property")
     dwellMs?: int
 }
 
 export interface PresentationOptions {
     /** Kiosk signage loop — see [BillboardOptions]. Default: off. */
+    // @SuppressWarnings("optional-interface-property")
     billboard?: BillboardOptions
+    // @SuppressWarnings("optional-interface-property")
     fullscreen?: FullscreenMode
     /**
      * Screen the deck goes fullscreen on — a [WindowMonitor] value, or any
@@ -63,14 +66,18 @@ export interface PresentationOptions {
      * [WindowMonitor.Primary] or [WindowMonitor.Auto] to keep it on the
      * screen the operator is working on.
      */
+    // @SuppressWarnings("optional-interface-property")
     screen?: int
+    // @SuppressWarnings("optional-interface-property")
     transition?: SlideTransitionKind
     /** Transition duration in ms. Default: 300. */
+    // @SuppressWarnings("optional-interface-property")
     transitionDurationMs?: int
     /**
      * Grasp/MCP endpoint for remote control. Defaults to the GRASP_PROXY env
      * variable; a deck may pin its own device (e.g. "mydeck@localhost:4001").
      */
+    // @SuppressWarnings("optional-interface-property")
     graspUrl?: UrlProvider
     /**
      * STF (Smart Testing Framework) endpoint for remote viewing — the binary
@@ -79,8 +86,11 @@ export interface PresentationOptions {
      * `ApplicationControl.getServiceUrl()` resolves `stfUrl ?? graspUrl`, so a
      * deck that sets neither stays grasp-only.
      */
+    // @SuppressWarnings("optional-interface-property")
     stfUrl?: UrlProvider
+    // @SuppressWarnings("optional-interface-property")
     tapToAdvance?: boolean
+    // @SuppressWarnings("optional-interface-property")
     showSlideNumber?: boolean
     /**
      * Show the windowed slide navigator rail (300px). Default: true; a host
@@ -88,42 +98,57 @@ export interface PresentationOptions {
      * embedded view) sets false to get the bare design-space slide — the frame
      * is then `deck.design` exactly, with no rail to widen it for.
      */
+    // @SuppressWarnings("optional-interface-property")
     showNavigator?: boolean
     /**
      * Offer the Quake-style command console (`~`). Default: true. A host that
      * streams the deck to a browser sets false — the console covers half the
      * design space and a web viewer has no obvious way to dismiss it.
      */
+    // @SuppressWarnings("optional-interface-property")
     showConsole?: boolean
+    // @SuppressWarnings("optional-interface-property")
     backgroundColor?: Color
     /** Design tokens for the deck. Default: [DEFAULT_SLIDE_THEME]. */
+    // @SuppressWarnings("optional-interface-property")
     theme?: Theme
     /** Localized strings for the deck; slide `tr()` calls resolve against it. */
+    // @SuppressWarnings("optional-interface-property")
     strings?: LocalizedStrings
     /**
      * Face for all slide text, overriding the theme's typography face. A deck
      * that embeds a CJK font selects it here (or via `--font`); the default
      * leaves the theme (and system fallback) untouched, so no font is bundled.
      */
+    // @SuppressWarnings("optional-interface-property")
     fontFamily?: FontFamily
     /**
      * Narrate each slide's notes with edge-tts and play it aloud on slide
      * change. Default: [NarrationSource.None] (no narration).
      */
+    // @SuppressWarnings("optional-interface-property")
     narrate?: NarrationSource
     /** edge-tts voice name (default "en-US-AvaNeural"). */
+    // @SuppressWarnings("optional-interface-property")
     voice?: string
     /** Narration language (e.g. "zh", "en", "ru") — picks localized notes and a default voice. */
+    // @SuppressWarnings("optional-interface-property")
     language?: string
     /** edge-tts executable (default "edge-tts"). */
+    // @SuppressWarnings("optional-interface-property")
     narrationCommand?: string
     /** Directory for synthesized MP3s (default: /tmp/preso-narration-<pid>). */
+    // @SuppressWarnings("optional-interface-property")
     narrationWorkDir?: string
+    // @SuppressWarnings("optional-interface-property")
     headless?: boolean
+    // @SuppressWarnings("optional-interface-property")
     undecorated?: boolean
     /** Called once after app init, after the player state and fullscreen wiring are in place. */
+    // @SuppressWarnings("optional-interface-property")
     onInitApp?: (app: ApplicationContext, control: ApplicationControl) => void
     /** Called once just before the deck process exits. */
+    // @SuppressWarnings("optional-interface-property")
     onDeinitApp?: (app: ApplicationContext) => void
     /**
      * Hard-exit the process when the deck window closes (default true).
@@ -132,6 +157,7 @@ export interface PresentationOptions {
      * unwinds. Embedders running decks inside a larger process (tests,
      * multi-deck hosts) should set this to false.
      */
+    // @SuppressWarnings("optional-interface-property")
     exitProcess?: boolean
 }
 
@@ -181,6 +207,7 @@ function PresentationApplication(
         language: options.language,
     })
     if (narrator !== undefined) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         SlideNarration(state.cursor, narrator!)
     }
 }

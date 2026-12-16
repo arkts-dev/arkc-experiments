@@ -122,11 +122,11 @@ export function main(): void {
 
 function makeRectDrawable(color: int, width: int, height: int): Drawable {
     let recorder: PictureRecorder = PictureRecorder.make()
-    let canvas = recorder.beginRecording(0, 0, width, height)
+    let canvas = recorder.beginRecording(0, 0, width.toFloat(), height.toFloat())
 
     let paint: Paint = Paint.make()
     paint.color = color
-    canvas.drawRect(0, 0, width, height, paint)
+    canvas.drawRect(0, 0, width.toFloat(), height.toFloat(), paint)
 
     let drawable: Drawable = recorder.finishRecordingAsDrawable()
     return drawable

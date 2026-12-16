@@ -111,8 +111,8 @@ export async function main(): Promise<void> {
             const button = dump.first(byTestId("inc-button"))
             Assert.isTrue(button !== undefined)
             if (button !== undefined) {
-                Assert.equal(button!.text, "Inc")
-                Assert.isTrue(button!.clickable)
+                Assert.equal(button.text, "Inc")
+                Assert.isTrue(button.clickable)
             }
             Assert.isTrue(dump.first(byTestId("nope")) === undefined)
         })

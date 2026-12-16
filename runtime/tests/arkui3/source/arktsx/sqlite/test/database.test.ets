@@ -199,7 +199,7 @@ export function main(): void {
       const row = stmt.get()
       Assert.isTrue(row !== undefined)
       Assert.equal(row!.get("0"), "1")
-      Assert.equal(row!.get("1"), "X")
+      Assert.equal(row.get("1"), "X")
       db.close()
     }
 

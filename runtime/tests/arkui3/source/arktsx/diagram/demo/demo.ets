@@ -293,7 +293,7 @@ function MarkdownTab(): void {
 
 function defaultMarkdownPath(): string {
     const env = Process.current().getEnv("DIAGRAM_MD_PATH")
-    if (env !== undefined && env.length > 0) return env
+    if (env.length > 0) return env
     return "demo/sample.md"
 }
 

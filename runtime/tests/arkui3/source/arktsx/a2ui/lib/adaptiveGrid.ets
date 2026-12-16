@@ -169,14 +169,14 @@ export function AdaptiveGrid(options: AdaptiveGridOptions, @memo content?: () =>
     on non-integers and values < 1). */
 function childColumnSpan(childProps: ComponentCommonOptions): number {
     if (!(childProps instanceof CatalogComponentCommonOptions)) return 1
-    const value = (childProps as CatalogComponentCommonOptions).columnSpan
+    const value = childProps.columnSpan
     return value !== undefined && Number.isInteger(value) && value >= 1 ? value : 1
 }
 
 /** Row span counterpart of childColumnSpan. */
 function childRowSpan(childProps: ComponentCommonOptions): number {
     if (!(childProps instanceof CatalogComponentCommonOptions)) return 1
-    const value = (childProps as CatalogComponentCommonOptions).rowSpan
+    const value = childProps.rowSpan
     return value !== undefined && Number.isInteger(value) && value >= 1 ? value : 1
 }
 

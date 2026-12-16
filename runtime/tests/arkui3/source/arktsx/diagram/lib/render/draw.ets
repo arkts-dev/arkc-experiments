@@ -45,9 +45,11 @@ export interface DiagramTheme {
     fontSize: float
     strokeWidth: float
     // Default glyph color for node icons; falls back to [textColor] when unset.
+    // @SuppressWarnings("optional-interface-property")
     iconColor?: int
     // Edge-label font size as a fraction of [fontSize] — edge text should sit
     // below node text; one hardcode never satisfies every deck, so themes tune it.
+    // @SuppressWarnings("optional-interface-property")
     edgeLabelScale?: float
 }
 
@@ -179,7 +181,7 @@ export function drawDiagram(
             canvas.drawRect(rect.left, rect.top, rect.right, rect.bottom, painter.fillPaint)
         }
         const fit = Math.min(rect.width / positioned.width, rect.height / positioned.height).toFloat()
-        const scale = (fit * (zoom !== undefined && zoom > 0 ? zoom! : 1.0f)).toFloat()
+        const scale = (fit * (zoom !== undefined && zoom > 0 ? zoom : 1.0f)).toFloat()
         const offsetX = (rect.left + (rect.width - positioned.width * scale) / 2f).toFloat()
         const offsetY = (rect.top + (rect.height - positioned.height * scale) / 2f).toFloat()
         canvas.translate(offsetX, offsetY)
@@ -207,7 +209,7 @@ export function drawDiagram(
             const drawn = progress !== undefined ? (progress.edgeProgress.get(i) ?? 1f) : 1f
             if (drawn <= 0.005f) continue
             drawEdge(painter, canvas, positioned.edges[i], theme, fontCollection, nodeStrokes, drawn,
-                false, edgeTint !== undefined ? edgeTint!.get(i) : undefined)
+                false, edgeTint !== undefined ? edgeTint.get(i) : undefined)
         }
         for (let i = 0; i < positioned.nodes.length; i++) {
             const node = positioned.nodes[i]
@@ -226,11 +228,11 @@ export function drawDiagram(
                 canvas.translate(node.centerX * (1f - factor), node.centerY * (1f - factor))
                 canvas.scale(factor, factor)
                 drawNode(painter, canvas, node, theme, fontCollection,
-                    nodeTint !== undefined ? nodeTint!.get(node.id) : undefined)
+                    nodeTint !== undefined ? nodeTint.get(node.id) : undefined)
                 canvas.restore()
             } else {
                 drawNode(painter, canvas, node, theme, fontCollection,
-                    nodeTint !== undefined ? nodeTint!.get(node.id) : undefined)
+                    nodeTint !== undefined ? nodeTint.get(node.id) : undefined)
             }
         }
         for (let i = 0; i < positioned.edges.length; i++) {
@@ -256,8 +258,8 @@ function drawNode(
 ): void {
     const baseFill = node.fill !== 0 ? node.fill : shapeFill(node.shape, theme)
     const baseStroke = node.stroke !== 0 ? node.stroke : theme.nodeStroke
-    painter.fillPaint.color = restyle !== undefined ? restyle!.fill : baseFill
-    painter.strokePaint.color = restyle !== undefined ? restyle!.stroke : baseStroke
+    painter.fillPaint.color = restyle !== undefined ? restyle.fill : baseFill
+    painter.strokePaint.color = restyle !== undefined ? restyle.stroke : baseStroke
     painter.strokePaint.strokeWidth = node.strokeWidth > 0 ? node.strokeWidth : theme.strokeWidth
     painter.strokePaint.pathEffect = node.dashed ? painter.dashEffect : undefined
 
@@ -469,12 +471,12 @@ function drawEdge(
     // A caller-supplied override replaces this edge's colour and dash for this
     // edge alone — how an animated graph restyles the links a change has
     // reached without the draw code knowing anything about the animation.
-    paint.color = restyle !== undefined ? restyle!.color : theme.edgeColor
+    paint.color = restyle !== undefined ? restyle.color : theme.edgeColor
     const thick = edge.kind === EdgeKind.ThickArrow || edge.kind === EdgeKind.ThickLine
     const dotted = edge.kind === EdgeKind.DottedArrow || edge.kind === EdgeKind.DottedLine
     paint.strokeWidth = thick ? 2.5f : theme.strokeWidth
     paint.pathEffect = restyle !== undefined
-        ? (restyle!.solid ? undefined : painter.dashEffect)
+        ? (restyle.solid ? undefined : painter.dashEffect)
         : (dotted ? painter.dashEffect : undefined)
 
     const path = painter.path.rewind()
@@ -521,9 +523,9 @@ function drawEdge(
     // carry a 1px border while edges draw at theme width) so it tucks under
     // the border and the head meets the box at full opacity.
     const targetStroke = nodeStrokes !== undefined ? nodeStrokes.get(edge.to) : undefined
-    const tipOverhang = ((targetStroke !== undefined ? targetStroke! : theme.strokeWidth)) / 2f
+    const tipOverhang = (targetStroke ?? theme.strokeWidth) / 2f
     const sourceStroke = nodeStrokes !== undefined ? nodeStrokes.get(edge.from) : undefined
-    const tailOverhang = ((sourceStroke !== undefined ? sourceStroke! : theme.strokeWidth)) / 2f
+    const tailOverhang = (sourceStroke ?? theme.strokeWidth) / 2f
     if (isArrowKind(edge.kind)) {
         drawArrowhead(painter, canvas,
             (last.x + Math.cos(angle) * tipOverhang).toFloat(),

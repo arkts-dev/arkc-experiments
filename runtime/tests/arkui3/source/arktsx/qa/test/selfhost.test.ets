@@ -189,7 +189,7 @@ function verify(outcome: SelfhostOutcome, name: string, body: () => void): void 
     try {
         body()
     } catch (e) {
-        outcome.failures.push(`${name}: ${(e as Error).message}`)
+        outcome.failures.push(`${name}: ${e.message}`)
     }
 }
 

@@ -56,7 +56,7 @@ export class UIDrawer implements Drawer {
     }
     onDraw(canvas: Canvas): boolean {
         this.paint.color = Color.Lime.value
-        canvas.drawCircle(this.width / 2, this.height / 2, this.width / 4, this.paint)
+        canvas.drawCircle((this.width / 2).toFloat(), (this.height / 2).toFloat(), (this.width / 4).toFloat(), this.paint)
         return true
     }
     frameDamage(): DamageInfo | undefined {

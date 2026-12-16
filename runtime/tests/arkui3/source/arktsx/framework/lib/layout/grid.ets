@@ -52,15 +52,25 @@ export function Grid(
 }
 
 export interface GridOptions<T extends ScrollAdapter> {
+    // @SuppressWarnings("optional-interface-property")
     columns?: number
+    // @SuppressWarnings("optional-interface-property")
     columnsTemplate?: string
+    // @SuppressWarnings("optional-interface-property")
     columnsGap?: number
+    // @SuppressWarnings("optional-interface-property")
     rows?: number
+    // @SuppressWarnings("optional-interface-property")
     rowsTemplate?: string
+    // @SuppressWarnings("optional-interface-property")
     rowsGap?: number
+    // @SuppressWarnings("optional-interface-property")
     direction?: GridDirection
+    // @SuppressWarnings("optional-interface-property")
     adapter?: T
+    // @SuppressWarnings("optional-interface-property")
     columnsAdaptive?: AdaptiveMode
+    // @SuppressWarnings("optional-interface-property")
     rowsAdaptive?: AdaptiveMode
 }
 
@@ -76,6 +86,7 @@ export function UseGridLayout(style?: GridStyle): void {
     UseLayout(isAdaptive(style?.columnsAdaptive) || isAdaptive(style?.rowsAdaptive)
         ? AdaptiveGridLayout(direction, columns, rows, style?.columnsAdaptive ?? AdaptiveMode.Off, style?.rowsAdaptive ?? AdaptiveMode.Off, adapter)
         : GridLayout(direction, columns, rows, adapter))
+    // @SuppressWarnings("implicit-truthiness")
     if (adapter) UseScrollAdapter(adapter, orientationFromGridDirection(direction))
 }
 
@@ -84,13 +95,16 @@ export function getColumnLengths(options?: GridOptions<ScrollAdapter>): Lengths 
     const template = options?.columnsTemplate
     const count = options?.columns
     const gap = options?.columnsGap
-    if (template) {
+    if (template !== undefined && template.length > 0) {
         const lengths = Lengths.parse(template)
+        // @SuppressWarnings("implicit-truthiness")
         if (gap) lengths.gap = Length.dp(gap)
         return lengths
     }
+    // @SuppressWarnings("implicit-truthiness")
     if (count) {
         const lengths = Lengths.createEqual(count)
+        // @SuppressWarnings("implicit-truthiness")
         if (gap) lengths.gap = Length.dp(gap)
         return lengths
     }
@@ -102,13 +116,16 @@ export function getRowLengths(options?: GridOptions<ScrollAdapter>): Lengths {
     const template = options?.rowsTemplate
     const count = options?.rows
     const gap = options?.rowsGap
-    if (template) {
+    if (template !== undefined && template.length > 0) {
         const lengths = Lengths.parse(template)
+        // @SuppressWarnings("implicit-truthiness")
         if (gap) lengths.gap = Length.dp(gap)
         return lengths
     }
+    // @SuppressWarnings("implicit-truthiness")
     if (count) {
         const lengths = Lengths.createEqual(count)
+        // @SuppressWarnings("implicit-truthiness")
         if (gap) lengths.gap = Length.dp(gap)
         return lengths
     }

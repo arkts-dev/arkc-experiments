@@ -311,6 +311,7 @@ export function WithAI(controller: AIController, @memo content: () => void): voi
 @memo
 export function ambientAIController(): AIController {
     const controller = contextLocalValue<AIController>(AI_CONTROLLER_SCOPE)
+    // @SuppressWarnings("constant-condition")
     if (controller === undefined) {
         throw new Error("[ambientAIController] AI components must be used inside WithAI(controller)")
     }

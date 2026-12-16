@@ -95,7 +95,9 @@ export function ExtendedButton(options: ExtendedButtonOptions): void {
     const styleProps = styles !== undefined ? parseStyles(styles) : undefined
     ExtendedRegistryComponent(styles, () => {
         ArkButton({
+            // @SuppressWarnings("implicit-truthiness")
             text: (options.label ? resolver.resolveDynamicString(options.label!) : undefined) ?? "",
+            // @SuppressWarnings("implicit-truthiness")
             disabled: !((options.enabled ? resolver.resolveDynamicBoolean(options.enabled!) : undefined) ?? true),
             widthPolicy: SizePolicy.Wrapped,
             heightPolicy: SizePolicy.Wrapped,

@@ -206,13 +206,6 @@ export class ButtonOptions extends CatalogComponentCommonOptions {
 
         // Extra fields are ignored as per A2UI schema
         return options
-        const fill = jsonElement.tryGetElement("fill")
-        if (fill !== undefined) {
-            // Booleans arrive as one of two element types, not a single "boolean".
-            if (fill.jsonType === jsonx.JsonType.JsonTrue || fill.jsonType === jsonx.JsonType.JsonFalse) {
-                options.fill = fill.asBoolean()
-            }
-        }
     }
 }
 

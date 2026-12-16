@@ -146,7 +146,7 @@ export function TabAvatarInteractive(): void {
                 heightPolicy: SizePolicy.Stretched,
                 backgroundColor: Color.Black,
             }, (timeSeconds: number) => {
-                avatar.update((timeSeconds * 1000.0).toLong())
+                avatar.update((timeSeconds * 1000.0).toLong().toDouble())
             })
         }
 

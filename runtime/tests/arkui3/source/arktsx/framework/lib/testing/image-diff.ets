@@ -40,11 +40,8 @@ export function decodePNGToBitmap(pngBuffer: DirectBuffer): Bitmap | undefined {
     if (hdr1 !== PNG_SIG || hdr2 !== PNG_SIG2) return undefined
     const ab = pngBuffer.asArrayBuffer()
     const data = Data.makeFromBytes(ab, 0, pngBuffer.length())
-    if (!data) return undefined
     const codec = Codec.makeFromData(data)
-    if (!codec) return undefined
     const info = codec.imageInfo
-    if (!info) return undefined
     const bitmap = Bitmap.make()
     const rowBytes = info.width * 4
     bitmap.allocPixelsRowBytes(info, rowBytes)

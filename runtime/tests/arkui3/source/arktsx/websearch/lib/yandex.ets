@@ -171,8 +171,8 @@ export function buildYandexBody(options: YandexSearchOptions, request: SearchReq
     let l10n = options.l10n
     const localized = yandexLanguageMapping(request.language)
     if (localized !== undefined) {
-        searchType = localized!.searchType
-        l10n = localized!.l10n
+        searchType = localized.searchType
+        l10n = localized.l10n
     }
 
     const query = new jsonx.JsonElement()
@@ -208,7 +208,7 @@ export function parseYandexResponse(body: string): SearchResponse {
         xmlText = Base64.decodeToString(rawData)
     } catch (e) {
         // rawData is not valid Base64 — the envelope itself is malformed.
-        const decodeFailure = e as Error
+        const decodeFailure = e
         throw new WebSearchError("yandex", "Invalid Base64 in 'rawData'", undefined, undefined, decodeFailure.message)
     }
     let root: XmlElement

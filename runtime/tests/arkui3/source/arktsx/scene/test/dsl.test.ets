@@ -72,7 +72,7 @@ export function main(): void {
             const gold = materialFromName("gold")
             Assert.isDefined(gold)
             Assert.equal(gold!.metallic.toDouble(), 0.0)
-            Assert.isTrue(Math.abs(gold!.roughness.toDouble() - 0.4) < 0.001)
+            Assert.isTrue(Math.abs(gold.roughness.toDouble() - 0.4) < 0.001)
             Assert.isTrue(materialFromName("unknown") === undefined)
         }
 

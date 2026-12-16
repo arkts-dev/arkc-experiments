@@ -44,9 +44,9 @@ export class GazeDetector {
             // can fall back instead of throwing on the inference worker thread.
             return false
         }
-        if (this.detector.load(paramBuf!.address(), paramBuf!.length(), binBuf!.address(), binBuf!.length()) !== 0) {
-            paramBuf!.close()
-            binBuf!.close()
+        if (this.detector.load(paramBuf.address(), paramBuf.length(), binBuf.address(), binBuf.length()) !== 0) {
+            paramBuf.close()
+            binBuf.close()
             return false
         }
         this.paramBuf = paramBuf

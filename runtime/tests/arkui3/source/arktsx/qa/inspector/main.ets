@@ -459,6 +459,7 @@ function TreePane(model: InspectorModel): void {
                     // tree froze on the first dump and never refreshed.
                     const root = model.root.value
                     if (root !== undefined) {
+                        // @SuppressWarnings("redundant-non-null-assertion")
                         TreeNodeView(root!, model)
                     } else {
                         Text("no dump loaded", { fontSize: 12, textColor: COLOR_TEXT_DIM })

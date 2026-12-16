@@ -122,6 +122,7 @@ export interface MakeDirectoryOptions {
     /**
      * If directory creation to be recursive.
      */
+    // @SuppressWarnings("optional-interface-property")
     recursive?: boolean
 }
 

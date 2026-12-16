@@ -38,6 +38,7 @@ export interface STFConfig {
     name: string
     host: string
     port: number
+    // @SuppressWarnings("optional-interface-property")
     authKey?: string
 }
 

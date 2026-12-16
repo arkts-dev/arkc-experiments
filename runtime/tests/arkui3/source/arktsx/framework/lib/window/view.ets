@@ -390,10 +390,10 @@ export class View {
 
 function collectLayersRecursively(node: ComponentNode, collector: (node: LayeredPaneNode) => void): void {
     if (node.hasDescendantLayers) {
-        for (let child = node.firstChild; child != undefined; child = child!.nextSibling) {
-            if (child!.isKind(ComponentType.WindowNode)) continue
-            if (child!.isKind(ComponentType.LayeredPaneNode)) collector(child as LayeredPaneNode)
-            if (child!.isKind(ComponentType.ComponentNode)) {
+        for (let child = node.firstChild; child != undefined; child = child.nextSibling) {
+            if (child.isKind(ComponentType.WindowNode)) continue
+            if (child.isKind(ComponentType.LayeredPaneNode)) collector(child as LayeredPaneNode)
+            if (child.isKind(ComponentType.ComponentNode)) {
                 collectLayersRecursively(child as ComponentNode, collector)
             }
         }
@@ -430,8 +430,8 @@ function collectListenersRecursively(
     // Recurse to find descendant listeners. The listener flags aggregate
     // upward in incrementalUpdateDone, so a child without either flag has no
     // listeners anywhere in its subtree — walking it is wasted per-frame work.
-    for (let child = node.firstChild; child != undefined; child = child!.nextSibling) {
-        if (child!.isKind(ComponentType.ComponentNode)) {
+    for (let child = node.firstChild; child != undefined; child = child.nextSibling) {
+        if (child.isKind(ComponentType.ComponentNode)) {
             const componentChild = child as ComponentNode
             if (componentChild.hasBoundsListeners || componentChild.hasVisibleAreaListeners) {
                 collectListenersRecursively(componentChild, boundsNodes, visibleAreaNodes)

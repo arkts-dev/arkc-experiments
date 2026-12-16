@@ -206,8 +206,8 @@ export function testStyleLinearGradient(): void {
     const p = parseStylesJson('{"linearGradient": {"direction": "Right", "colors": [["#667EEA", 0], ["#764BA2", 1]]}}')
     Assert.isDefined(p)
     Assert.isDefined(p!.linearGradient)
-    Assert.isDefined(p!.linearGradient!.colors)
-    Assert.equal(p!.linearGradient!.colors.length, 2)
+    Assert.isDefined(p.linearGradient!.colors)
+    Assert.equal(p.linearGradient!.colors.length, 2)
 
     console.log("[TEST] Styles: linearGradient passed")
 }
@@ -232,13 +232,13 @@ export function testStyleComplexFixtures(): void {
     let p = parseStylesJson('{"width": "100%", "padding": 12, "backgroundColor": "#F8FAFC"}')
     Assert.isDefined(p)
     Assert.equal(p!.width, "100%")
-    Assert.equal(p!.padding, 12)
-    Assert.equal(p!.backgroundColor, "#F8FAFC")
+    Assert.equal(p.padding, 12)
+    Assert.equal(p.backgroundColor, "#F8FAFC")
 
     p = parseStylesJson('{"width": "100%", "height": "wrapContent", "padding": 16, "backgroundColor": "#FFFFFFFF"}')
     Assert.isDefined(p)
     Assert.equal(p!.height, "wrapContent")
-    Assert.equal(p!.backgroundColor, "#FFFFFFFF")
+    Assert.equal(p.backgroundColor, "#FFFFFFFF")
 
     p = parseStyles(undefined)
     Assert.isUndefined(p)

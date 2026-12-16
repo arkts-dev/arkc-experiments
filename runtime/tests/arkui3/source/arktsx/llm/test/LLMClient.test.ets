@@ -23,6 +23,7 @@ import { Libc } from "arktsx.libc"
 function getApiKey(): string | undefined {
     // First check environment variable
     const envKey = Libc.getenv("ANTHROPIC_AUTH_TOKEN")
+    // @SuppressWarnings("implicit-truthiness")
     if (envKey && envKey.length > 0 && !envKey.includes("NO API KEY HAS BEEN LOADED")) {
         return envKey.trim()
     }
@@ -74,6 +75,7 @@ export async function testDeepSeekClientCreation(): Promise<void> {
         const apiKey = getApiKey() as string
         const client = createTestClient(apiKey, httpClient)
 
+        // @SuppressWarnings("constant-condition")
         Assert.isTrue(client !== undefined, "Client should be created")
         Assert.isTrue(!client.isShutdown(), "Client should not be shutdown initially")
 
@@ -105,6 +107,7 @@ export async function testSendMessageNonStreaming(): Promise<void> {
         // Use minimal prompt to reduce token usage
         const response = await client.sendMessage("Say 'Test OK' only", false)
 
+        // @SuppressWarnings("constant-condition")
         Assert.isTrue(typeof response === "string", "Response should be a string")
         Assert.isTrue(response.length > 0, "Response should not be empty")
         console.log(`Response received (${response.length} chars): ${response.substring(0, 100)}...`)
@@ -141,6 +144,7 @@ export async function testSendMessageStreaming(): Promise<void> {
             console.log(`Progress callback: received ${content.length} chars total`)
         })
 
+        // @SuppressWarnings("constant-condition")
         Assert.isTrue(typeof response === "string", "Response should be a string")
         Assert.isTrue(response.length > 0, "Response should not be empty")
         Assert.isTrue(receivedChunks.length > 0, "Should have received at least one progress callback")

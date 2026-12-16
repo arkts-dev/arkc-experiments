@@ -84,6 +84,7 @@ export class ImageDrawer extends ComponentDrawer {
     painter?: ImagePainter
 
     get samplingMode(): SamplingMode {
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (this.imageSampling) {
             case ImageSampling.Linear: return samplingModeLinear
             case ImageSampling.Mitchell: return samplingModeMitchell
@@ -99,6 +100,7 @@ export class ImageDrawer extends ComponentDrawer {
                 DrawOperator.shadow(canvas, this, node.style.shadow)
             }
             DrawOperator.shape(canvas, this, node.style.color, node.style.gradient)
+            // @SuppressWarnings("implicit-truthiness")
             if (this.painter) {
                 const rect = this.rect!
                 if (node.style.clippable) {
@@ -214,6 +216,7 @@ export class ImageDrawer extends ComponentDrawer {
                 let x = 0.0f
                 let y = (shadow.elevation * this.defaultLightElevationOffset).toFloat()
                 let radius = (shadow.elevation * this.defaultLightElevationRadius).toFloat()
+                // @SuppressWarnings("non-exhaustive-switch")
                 switch (shadow.type) {
                     case ShadowType.Blur:
                     case ShadowType.Inner: {
@@ -376,17 +379,29 @@ export enum ImageSampling {
 
 
 export interface ImageOptions {
+    // @SuppressWarnings("optional-interface-property")
     imageAlignment?: Alignment
+    // @SuppressWarnings("optional-interface-property")
     imageFit?: ImageFit
+    // @SuppressWarnings("optional-interface-property")
     imageRepeat?: ImageRepeat
+    // @SuppressWarnings("optional-interface-property")
     imageRtl?: boolean
+    // @SuppressWarnings("optional-interface-property")
     imageSampling?: ImageSampling
+    // @SuppressWarnings("optional-interface-property")
     imageScaleFactor?: number
+    // @SuppressWarnings("optional-interface-property")
     imageShadow?: Shadow
+    // @SuppressWarnings("optional-interface-property")
     tileShiftX?: number
+    // @SuppressWarnings("optional-interface-property")
     tileShiftY?: number
+    // @SuppressWarnings("optional-interface-property")
     imageSize?: Size
+    // @SuppressWarnings("optional-interface-property")
     imageOffset?: Position
+    // @SuppressWarnings("optional-interface-property")
     overlay?: boolean
 }
 
@@ -396,6 +411,7 @@ export interface ImageStyle extends ImageOptions, Style {
      * You can specify `keepAspectRatio: false` to fill the whole display area with the image.
      * @see ImageFit.Fill
      */
+    // @SuppressWarnings("optional-interface-property")
     keepAspectRatio?: boolean
 
     /**
@@ -403,6 +419,7 @@ export interface ImageStyle extends ImageOptions, Style {
      * You can specify `tiling: true` to draw the image repeatedly within the whole display area.
      * @see ImageRepeat.Both
      */
+    // @SuppressWarnings("optional-interface-property")
     tiling?: boolean
 }
 
@@ -748,6 +765,7 @@ export function AnimatedImage(url: string, style?: ImageStyle,
     RunEffect(url, (url: string) => {
         DataLoader.load(url).then(data => {
             let codec = Codec.makeFromData(data)
+            // @SuppressWarnings("implicit-truthiness")
             if (codec)
                 codecState.value = codec
             else

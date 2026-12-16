@@ -117,7 +117,7 @@ export class RingBufferSink implements LogSink {
       let index = (start + i) % this.capacity
       let entry = this.buffer[index]
       if (entry != undefined) {
-        result.push(entry!)
+        result.push(entry)
       }
     }
     return result
@@ -130,7 +130,7 @@ export class RingBufferSink implements LogSink {
     let events = this.getEvents()
     let result: string[] = []
     for (let i = 0; i < events.length; i++) {
-      result.push(events[i]!.toString())
+      result.push(events[i].toString())
     }
     return result
   }

@@ -40,7 +40,7 @@ export async function testProxy(): Promise<void> {
                         if (chunk === undefined) {
                             break // EOF
                         }
-                        responseBody += chunk!
+                        responseBody += chunk
                     }
 
                     console.log(`Request succeeded via proxy, got ${responseBody.length} bytes`)
@@ -53,7 +53,7 @@ export async function testProxy(): Promise<void> {
                     console.log(`Proxy test caught error: ${error.message}`)
                     // If proxy server is not running, skip the test
                     if (error instanceof HttpClientError) {
-                        const errorCode = (error as HttpClientError).errorCode
+                        const errorCode = error.errorCode
                         console.log(`Proxy connection failed with error code ${errorCode}, test skipped`)
                         // Skip test if proxy is not available
                         return
@@ -86,7 +86,7 @@ export async function testProxy(): Promise<void> {
                         if (chunk === undefined) {
                             break // EOF
                         }
-                        responseBody += chunk!
+                        responseBody += chunk
                     }
 
                     // Request succeeded despite invalid proxy — curl may fall back to direct.
@@ -100,7 +100,7 @@ export async function testProxy(): Promise<void> {
 
                     // Check if this is an HttpClientError (request failed as expected)
                     if (error instanceof HttpClientError) {
-                        const errorCode = (error as HttpClientError).errorCode
+                        const errorCode = error.errorCode
                         Assert.isDefined(errorCode, "Error should have an errorCode property")
                         // Accept various error codes related to proxy/connection failures
                         Assert.isTrue(
@@ -141,7 +141,7 @@ export async function testProxy(): Promise<void> {
                         if (chunk === undefined) {
                             break // EOF
                         }
-                        responseBody += chunk!
+                        responseBody += chunk
                     }
 
                     console.log(`Request with proxy auth succeeded, got ${responseBody.length} bytes`)

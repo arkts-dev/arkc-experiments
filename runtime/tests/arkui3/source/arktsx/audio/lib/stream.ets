@@ -94,6 +94,7 @@ export async function playStream(stream: ByteStream, label: string): Promise<voi
                     player.play()
                     started = true
                 }
+                // @SuppressWarnings("unchecked-cast")
                 while (player.available() < bytes) await (player.needData() as Promise<undefined>)
                 player.write(pcmBuf.address(), bytes)
                 break
@@ -114,6 +115,7 @@ export async function playStream(stream: ByteStream, label: string): Promise<voi
 
         // Wait for ring buffer space — audio callback resolves when it needs more data
         while (player.available() < bytes) {
+            // @SuppressWarnings("unchecked-cast")
             await (player.needData() as Promise<undefined>)
         }
         player.write(pcmBuf.address(), bytes)
@@ -131,6 +133,7 @@ export async function playStream(stream: ByteStream, label: string): Promise<voi
         console.log(`  Decode complete (${totalFrames} frames). Draining...`)
         // Wait until audio callback has played everything
         while (player.buffered() > 0 && player.isPlaying()) {
+            // @SuppressWarnings("unchecked-cast")
             await (player.needData() as Promise<undefined>)
         }
         console.log(`  Finished at ${player.getPosition().toFixed(1)}s`)

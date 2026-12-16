@@ -64,9 +64,13 @@ export function main(): void {
             const sorted = sortedSuggestions(syntheticReport())
             Assert.equal(sorted.length, 4)
             // both record types carry .severity — no narrowing needed
+            // @SuppressWarnings("union-property")
             Assert.equal(sorted[0].severity, AestheticSeverity.GATE)
+            // @SuppressWarnings("union-property")
             Assert.equal(sorted[1].severity, AestheticSeverity.WARN)
+            // @SuppressWarnings("union-property")
             Assert.equal(sorted[2].severity, AestheticSeverity.WARN)
+            // @SuppressWarnings("union-property")
             Assert.equal(sorted[3].severity, AestheticSeverity.INFO)
         }
         test("verdict JSON carries the schema, the vector, the score block and the text dialect") {

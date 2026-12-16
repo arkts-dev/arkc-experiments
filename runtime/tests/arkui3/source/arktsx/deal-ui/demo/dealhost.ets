@@ -154,14 +154,14 @@ function interpret(source: string, sourcePath: string, moduleName: string, argv:
  */
 function reportDealError(error: Error, sourcePath: string): void {
     if (error instanceof DealRuntimeError) {
-        const runtime = error as DealRuntimeError
+        const runtime = error
         // The two lines the language's conformance harness reads, so an
         // interpreted run is comparable with the expectations beside a case.
         console.log(`DEAL_ERROR_CODE: ${runtime.errorCode}`)
         console.log(`DEAL_ERROR_SNAPSHOT: ${snapshotOf(runtime.errorCode, runtime.text, sourcePath, runtime.line, runtime.column)}`)
         console.log(`dealhost: ${error}`)
     } else if (error instanceof DealThrown) {
-        const thrown = error as DealThrown
+        const thrown = error
         console.log(`DEAL_ERROR_CODE: ${thrown.thrownCode()}`)
         console.log(`DEAL_ERROR_SNAPSHOT: ${snapshotOf(thrown.thrownCode(), thrown.thrownMessage(), sourcePath, 0, 0)}`)
         console.log(`dealhost: uncaught throw: ${thrown.thrownMessage()}`)
@@ -312,6 +312,7 @@ export function main(): void {
         return
     }
 
+    // @SuppressWarnings("constant-condition")
     if (callIndex < 0 && casesPath === undefined) {
         console.log("dealhost: loaded and ready — pass --call or --cases to run something")
     }

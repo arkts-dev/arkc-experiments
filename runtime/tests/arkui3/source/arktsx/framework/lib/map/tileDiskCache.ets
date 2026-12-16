@@ -177,17 +177,17 @@ export class TileDiskCache {
     private scanDirRecursive(path: string): void {
         try {
             const dir = Dir.opendir(path)
-            if (!dir) return
 
             try {
                 while (true) {
                     const entry = dir.readdir()
-                    if (!entry || entry.length === 0) break
+                    if (entry.length === 0) break
 
                     if (entry === '.' || entry === '..') continue
 
                     const entryPath = path + '/' + entry
                     const stat = Dir.stat(entryPath)
+                    // @SuppressWarnings("implicit-truthiness")
                     if (!stat || stat.ino === 0) continue
 
                     if (this.isDirectoryStat(stat)) {
@@ -281,6 +281,7 @@ export class TileDiskCache {
         const tilePath = this.getTilePath(tileId)
         const tempPath = tilePath + '.tmp'
         const oldStat = Dir.stat(tilePath)
+        // @SuppressWarnings("implicit-truthiness")
         const oldSize: long = oldStat && oldStat.ino !== 0 ? oldStat.size : 0
         const dataLength = data.length()
 
@@ -346,6 +347,7 @@ export class TileDiskCache {
         const tilePath = this.getTilePath(tileId)
         try {
             const stat = Dir.stat(tilePath)
+            // @SuppressWarnings("implicit-truthiness")
             if (!stat || stat.ino === 0) {
                 // File doesn't exist, clean up stale map entry
                 this.tileMap.delete(tileId)
@@ -405,7 +407,7 @@ export class TileDiskCache {
         if (TileDiskCache.debug) console.log(`[TileDiskCache] found ${entries.length} tiles in memory map, starting LRU eviction`)
 
         // Target size is 80% of maximum
-        const targetSize = (this.maxDiskSizeBytes * 0.8).toInt()
+        const targetSize = (this.maxDiskSizeBytes.toDouble() * 0.8).toInt()
 
         // Delete oldest tiles until we're at or under target size
         let deletedCount = 0
@@ -449,17 +451,17 @@ export class TileDiskCache {
     private deleteDirContents(path: string): void {
         try {
             const dir = Dir.opendir(path)
-            if (!dir) return
 
             try {
                 while (true) {
                     const entry = dir.readdir()
-                    if (!entry || entry.length === 0) break
+                    if (entry.length === 0) break
 
                     if (entry === '.' || entry === '..') continue
 
                     const entryPath = path + '/' + entry
                     const stat = Dir.stat(entryPath)
+                    // @SuppressWarnings("implicit-truthiness")
                     if (!stat || stat.ino === 0) continue
 
                     if (this.isDirectoryStat(stat)) {

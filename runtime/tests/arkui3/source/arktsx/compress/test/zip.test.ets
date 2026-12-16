@@ -50,7 +50,6 @@ function findCentralDirectory(archive: DirectBuffer): int {
         i += 1
     }
     Assert.fail("central directory not found in test archive")
-    return -1
 }
 
 function patchU16(buf: DirectBuffer, offset: int, value: int): void {
@@ -153,8 +152,11 @@ export function testCompress(): void {
             stored.close()
             deflated.close()
             archive.close()
+            // @SuppressWarnings("constant-condition")
             if (s !== undefined) s.close()
+            // @SuppressWarnings("constant-condition")
             if (d !== undefined) d.close()
+            // @SuppressWarnings("constant-condition")
             if (t !== undefined) t.close()
         }
 
@@ -175,6 +177,7 @@ export function testCompress(): void {
             Assert.isDefined(slide, "slide present")
             Assert.equal(decode(slide!), "<slide>hello</slide>", "slide content")
             raw.close()
+            // @SuppressWarnings("constant-condition")
             if (slide !== undefined) slide.close()
         }
 
@@ -309,19 +312,19 @@ export async function testZipStream(): Promise<void> {
             const first = await reader.read()
             Assert.isDefined(first, "first entry")
             Assert.equal(first!.name, "doc/stored.bin", "first name")
-            Assert.equal(decode(first!.data), "stored-bytes", "stored content")
+            Assert.equal(decode(first.data), "stored-bytes", "stored content")
 
             const second = await reader.read()
             Assert.isDefined(second, "second entry")
             Assert.equal(second!.name, "doc/deflated.bin", "second name")
-            Assert.equal(decode(second!.data), TEST_TEXT, "deflated content")
+            Assert.equal(decode(second.data), TEST_TEXT, "deflated content")
 
             const end = await reader.read()
             Assert.isUndefined(end, "end of entries after central directory")
             reader.close()
             await readStream.close()
-            first!.data.close()
-            second!.data.close()
+            first.data.close()
+            second.data.close()
         })
 
         await Async.test("stream output reads back through ZipReader", async () => {
@@ -341,6 +344,7 @@ export async function testZipStream(): Promise<void> {
             Assert.isDefined(x, "entry present")
             Assert.equal(decode(x!), TEST_TEXT, "content via central directory")
             raw.close()
+            // @SuppressWarnings("constant-condition")
             if (x !== undefined) x.close()
         })
 

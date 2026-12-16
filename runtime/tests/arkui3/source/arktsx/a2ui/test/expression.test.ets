@@ -43,9 +43,9 @@ class TestResolver implements VariableResolver {
     resolveVariable(name: string): Value | undefined {
         const raw = this.values.get(name)
         if (raw !== undefined) {
-            if (typeof raw === "number") return Value.num(raw as number)
-            if (typeof raw === "boolean") return Value.bool(raw as boolean)
-            return Value.str(raw as string)
+            if (raw instanceof number) return Value.num(raw)
+            if (raw instanceof boolean) return Value.bool(raw)
+            return Value.str(raw)
         }
         return undefined
     }
@@ -133,9 +133,9 @@ export function testExpressionParser(): void {
     let ast = p.parse("1 + 2 * 3")
     Assert.isDefined(ast)
     Assert.equal(ast!.kind, ExprKind.BINARY)
-    Assert.equal(ast!.op, "+")
-    Assert.equal(ast!.right!.kind, ExprKind.BINARY)
-    Assert.equal(ast!.right!.op, "*")
+    Assert.equal(ast.op, "+")
+    Assert.equal(ast.right!.kind, ExprKind.BINARY)
+    Assert.equal(ast.right!.op, "*")
 
     // String concatenation
     ast = p.parse("'Hello ' + 'World'")
@@ -156,14 +156,14 @@ export function testExpressionParser(): void {
     ast = p.parse("size($__dataModel.user)")
     Assert.isDefined(ast)
     Assert.equal(ast!.kind, ExprKind.FUNC_CALL)
-    Assert.isDefined(ast!.callee)
-    Assert.equal(ast!.callee!.name, "size")
+    Assert.isDefined(ast.callee)
+    Assert.equal(ast.callee!.name, "size")
 
     // Grouping
     ast = p.parse("(1 + 2) * 3")
     Assert.isDefined(ast)
     Assert.equal(ast!.kind, ExprKind.BINARY)
-    Assert.equal(ast!.op, "*")
+    Assert.equal(ast.op, "*")
 
     // Comparison
     ast = p.parse("10 > 5")

@@ -36,8 +36,10 @@ import { captureDeckSlides } from "./captureSlides"
 
 export interface ExportAestheticsOptions {
     /** Delay before capture — must outlast the 250ms Reveal animation (default 350). */
+    // @SuppressWarnings("optional-interface-property")
     settleMs?: int
     /** Design tokens for the deck. */
+    // @SuppressWarnings("optional-interface-property")
     theme?: Theme
 }
 

@@ -94,14 +94,14 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
                 throw new Error(`Failed to set URL: ${res}`)
             }
 
-            if (protocols && protocols.length > 0) {
+            if (protocols !== undefined && protocols.length > 0) {
                 const allHeaders: string[] = []
                 allHeaders.push(`Sec-WebSocket-Protocol: ${protocols.join(", ")}`)
                 if (headers) {
                     allHeaders.push(...headers)
                 }
                 this.curl.setopt_headers(allHeaders)
-            } else if (headers && headers.length > 0) {
+            } else if (headers !== undefined && headers.length > 0) {
                 this.curl.setopt_headers(headers)
             }
 
@@ -169,7 +169,7 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
         this.mutex.lock()
         let resolveFunc: ((value: void) => void) | undefined = undefined
         try {
-            if (result !== CurlCode.CURLE_OK) {
+            if (result !== CurlCode.CURLE_OK.valueOf()) {
                 const errMsg = error !== undefined ? error.message : `WebSocket connection failed: ${result}`
                 console.error(`[WebSocket] Connection failed: ${errMsg}`)
                 this.closed = true
@@ -192,7 +192,7 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
                     resolveFunc = this.connectResolve
                     this.connectResolve = undefined
                 } catch (e) {
-                    const msg = e instanceof Error ? (e as Error).message : String(e)
+                    const msg = e.message
                     console.error(`[WebSocket] Post-handshake error: ${msg}`)
                     this.closed = true
                     this.connectError = new Error(`WebSocket handshake error: ${msg}`)
@@ -205,7 +205,7 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
         }
         // Resolve outside mutex — connect() will check connectError
         if (resolveFunc !== undefined) {
-            resolveFunc!(undefined as void)
+            resolveFunc(undefined as void)
         }
     }
 
@@ -293,7 +293,7 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
 
             if (n < 0) {
                 const code = 0 - n
-                if (code === CurlCode.CURLE_RECV_ERROR) {
+                if (code === CurlCode.CURLE_RECV_ERROR.valueOf()) {
                     throw new Error("Connection closed")
                 }
                 throw new Error(`wsRecv failed: ${code} (${Curl.strerror(code)})`)
@@ -397,7 +397,7 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
 
             if (n < 0) {
                 const code = 0 - n
-                if (code === CurlCode.CURLE_AGAIN) {
+                if (code === CurlCode.CURLE_AGAIN.valueOf()) {
                     // Would block — yield and retry
                 } else {
                     throw new Error(`wsSend failed: ${code} (${Curl.strerror(code)})`)

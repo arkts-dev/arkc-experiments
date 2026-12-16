@@ -45,14 +45,11 @@ import {
 function getImageFromResource(relativePath: string): Image {
     const data = loadTestResource(relativePath)
     const image = Image.makeFromEncoded(data.bytes(0, data.size))
-    if (!image) {
-        throw new Error(`Failed to load image from resource: ${relativePath}`)
-    }
     return image
 }
 
 function assertImageInfoEqual(actual: ImageInfo, expected: ImageInfo, message?: string): void {
-    const prefix = message ? `${message}: ` : ""
+    const prefix = message !== undefined && message.length > 0 ? `${message}: ` : ""
     Assert.equal(actual.width, expected.width, `${prefix}width mismatch`)
     Assert.equal(actual.height, expected.height, `${prefix}height mismatch`)
     Assert.equal(actual.colorInfo.colorType, expected.colorInfo.colorType, `${prefix}colorType mismatch`)
@@ -72,7 +69,7 @@ export function main(): void {
                 getImageFromResource("Nonexistent.png")
                 Assert.fail("Should have thrown an error")
             } catch (err) {
-                error = err as Error
+                error = err
             }
 
             Assert.isDefined(error)
@@ -257,7 +254,7 @@ export function main(): void {
                 Assert.fail("Failed to encode image")
             }
 
-            let codec = Codec.makeFromData(data!)
+            let codec = Codec.makeFromData(data)
             let bitmap = Bitmap.make()
             bitmap.allocPixelsRowBytes(codec.imageInfo, codec.imageInfo.width * 4)
             codec.readPixels(bitmap, 0, 0)
@@ -311,7 +308,7 @@ export function main(): void {
                 let canvas = surface.canvas
                 canvas.clear(clearColor)
                 let paint = Paint.make()
-                canvas.drawImageRect(image, new Rect(0, 0, d, d), new Rect(0, 0, d, d), SamplingModeExt.linear(), paint, false)
+                canvas.drawImageRect(image, new Rect(0, 0, d.toFloat(), d.toFloat()), new Rect(0, 0, d.toFloat(), d.toFloat()), SamplingModeExt.linear(), paint, false)
 
                 let pixels = surface.makeImageSnapshot().peekPixels_()
                 if (pixels) {
@@ -334,7 +331,7 @@ export function main(): void {
                 let canvas = surface.canvas
                 canvas.clear(clearColor)
                 let paint = Paint.make()
-                canvas.drawImageRect(image, new Rect(0, 0, d, d), new Rect(0, 0, d, d), SamplingModeExt.linear(), paint, false)
+                canvas.drawImageRect(image, new Rect(0, 0, d.toFloat(), d.toFloat()), new Rect(0, 0, d.toFloat(), d.toFloat()), SamplingModeExt.linear(), paint, false)
 
                 let pixels = surface.makeImageSnapshot().peekPixels_()
                 if (pixels) {
@@ -357,7 +354,7 @@ export function main(): void {
                 let canvas = surface.canvas
                 canvas.clear(clearColor)
                 let paint = Paint.make()
-                canvas.drawImageRect(image, new Rect(0, 0, d, d), new Rect(0, 0, d, d), SamplingModeExt.linear(), paint, false)
+                canvas.drawImageRect(image, new Rect(0, 0, d.toFloat(), d.toFloat()), new Rect(0, 0, d.toFloat(), d.toFloat()), SamplingModeExt.linear(), paint, false)
 
                 let pixels = surface.makeImageSnapshot().peekPixels_()
                 if (pixels) {
@@ -387,7 +384,7 @@ export function main(): void {
                 let canvas = surface.canvas
                 canvas.clear(clearColor)
                 let paint = Paint.make()
-                canvas.drawImageRect(image, new Rect(0, 0, d, d), new Rect(0, 0, d, d), SamplingModeExt.linear(), paint, false)
+                canvas.drawImageRect(image, new Rect(0, 0, d.toFloat(), d.toFloat()), new Rect(0, 0, d.toFloat(), d.toFloat()), SamplingModeExt.linear(), paint, false)
 
                 let pixels = surface.makeImageSnapshot().peekPixels_()
                 if (pixels) {
@@ -458,7 +455,7 @@ function measureCompressed(description: string, data: Data, w: int, h: int, type
 
         // startTime = performance.now()
         let paint = Paint.make()
-        canvas.drawImageRect(image, new Rect(0, 0, w, h), new Rect(0, 0, w, h), SamplingModeExt.linear(), paint, false)
+        canvas.drawImageRect(image, new Rect(0, 0, w.toFloat(), h.toFloat()), new Rect(0, 0, w.toFloat(), h.toFloat()), SamplingModeExt.linear(), paint, false)
         // timeDraw = performance.now() - startTime
         avrDraw += timeDraw
     }
@@ -478,7 +475,7 @@ function drawAndCheckDummyImageColors(image: Image): void {
     if (!pixels) {
         Assert.fail("Failed to peek pixels")
     }
-    Assert.equal(0, pixels!.getColor(0, 0))
+    Assert.equal(0, pixels.getColor(0, 0))
 }
 
 function drawAndCheckImageColors(image: Image): void {
@@ -514,7 +511,7 @@ function drawAndCheckImageColors(image: Image): void {
         Assert.fail("Failed to peek pixels")
     }
     for (let x = 0; x < 16; x++) {
-        const actualColor = pixels!.getColor(x, x)
+        const actualColor = pixels.getColor(x, x)
         const actualUnsigned = actualColor
         const expectedUnsigned = diagonal[x]
 
@@ -556,7 +553,7 @@ function drawAndCheckModifiedImageColors(image: Image, bitmap: Bitmap): void {
         Assert.fail("Failed to peek pixels")
     }
     for (let x = 0; x < 16; x++) {
-        Assert.equal(pixels!.getColor(x, x), diagonal[x])
+        Assert.equal(pixels.getColor(x, x), diagonal[x])
     }
 }
 
@@ -590,7 +587,7 @@ function drawAndCheckPaintColors(paint: Paint): void {
         Assert.fail("Failed to peek pixels")
     }
     for (let x = 0; x < 16; x++) {
-        Assert.equal(pixels!.getColor(x, x), diagonal[x])
+        Assert.equal(pixels.getColor(x, x), diagonal[x])
     }
 }
 

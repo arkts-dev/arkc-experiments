@@ -64,35 +64,42 @@ export interface SliderOptions {
      * The slider orientation.
      * The horizontal (by default) slider changes from left to right, but vertical - from top to bottom.
      */
+    // @SuppressWarnings("optional-interface-property")
     orientation?: Orientation
     /**
      * The ability to change a direction of a slider component.
      */
+    // @SuppressWarnings("optional-interface-property")
     reversed?: boolean
     /**
      * The first value of a slider.
      * By default 0.
      */
+    // @SuppressWarnings("optional-interface-property")
     start?: number
     /**
      * The last value of a slider.
      * By default 100.
      */
+    // @SuppressWarnings("optional-interface-property")
     end?: number
     /**
      * The step of changing a slider.
      * By default 1.
      */
+    // @SuppressWarnings("optional-interface-property")
     step?: number
     /**
      * Whether to show the step on a slider.
      * By default false.
      */
+    // @SuppressWarnings("optional-interface-property")
     showSteps?: boolean
     /**
      * Whether to show a pop-up window with a percentage when the slider changes.
      * By default false.
      */
+    // @SuppressWarnings("optional-interface-property")
     showTips?: boolean
     /**
      * Whether the slider reacts to pointer scroll (mouse wheel / trackpad).
@@ -100,33 +107,40 @@ export interface SliderOptions {
      * scroll container (e.g. a ScrollableColumn) and the value only changes via
      * an explicit drag. Enabled by default to preserve existing behavior.
      */
+    // @SuppressWarnings("optional-interface-property")
     scrollEnabled?: boolean
     /**
      * The thickness of a slider track.
      * By default 4.
      */
+    // @SuppressWarnings("optional-interface-property")
     trackThickness?: number
     /**
      * The color of a slider track.
      */
+    // @SuppressWarnings("optional-interface-property")
     trackColor?: Color
     /**
      * The radius of a slider handle.
      * By default 8.
      */
+    // @SuppressWarnings("optional-interface-property")
     thumbRadius?: number
     /**
      * The color of a slider handle.
      */
+    // @SuppressWarnings("optional-interface-property")
     thumbColor?: Color
     /**
      * The color of a slider stroke (from the beginning to the handle).
      * Transparent by default.
      */
+    // @SuppressWarnings("optional-interface-property")
     progressColor?: Color
     /**
      * The observer for a slider value change.
      */
+    // @SuppressWarnings("optional-interface-property")
     onValueChanged?: (value: number) => void
 }
 
@@ -137,7 +151,7 @@ function updatePosition(state: SliderState, style: SliderStyle | undefined, size
     const start = style?.start ?? 0
     const end = style?.end ?? 100
     let position = size * getValueRatio(clamp(state.value, start.toDouble(), end.toDouble()), start.toDouble(), end.toDouble())
-    if (style?.reversed) {
+    if (style?.reversed === true) {
         position = size - position
     }
     position += offset
@@ -177,7 +191,7 @@ export function SliderControl(
 
         let newValue: number = clamp((pos - trackOffset.value) / trackSize.value, 0.0, 1.0)
         
-        if (style?.reversed) {
+        if (style?.reversed === true) {
             newValue = 1 - newValue
         }
 
@@ -206,7 +220,7 @@ export function SliderControl(
         let pos = isHorizontal ? e.x - e.componentGlobalX : e.y - e.componentGlobalY
 
         let newValue = clamp((pos - trackOffset.value) / trackSize.value, 0.0, 1.0)
-        if (style?.reversed) {
+        if (style?.reversed === true) {
             newValue = 1 - newValue
         }
         const newValueInt = clampToStep(newValue, start, realEnd, step)
@@ -229,7 +243,7 @@ export function SliderControl(
         const end = style?.end ?? 100
         const realEnd = (Math.floor((end - start) / step)) * step + start
         
-        let newValue = state.value + (Math.sign(e.deltaY * (style?.reversed ? -1 : 1))) * step
+        let newValue = state.value + (Math.sign(e.deltaY * (style?.reversed === true ? -1 : 1))) * step
         newValue = clamp(newValue, start, realEnd)
         
         if (newValue !== state.value) {
@@ -368,9 +382,12 @@ function SliderImpl(
                     UseStyle(
                         ThemeStyle("Slider", (style.orientation ?? Orientation.Horizontal) === Orientation.Horizontal ? "HorizontalMarker" : "VerticalMarker")
                     )
-                    if (thumbRadius) {
+                    const radius = thumbRadius
+                    if (radius !== undefined && radius != 0.0 && !Double.isNaN(radius)) {
                         UseStyle({
-                            size: size((thumbRadius ?? 0) * 2),
+                            // Read the memo parameter in the style callback so the size tracks changes to it.
+                            // @SuppressWarnings("nullish-coalescing-always-left")
+                            size: size((thumbRadius ?? 0.0) * 2),
                         })
                     }
                 }
@@ -441,7 +458,7 @@ function SliderImpl(
                     //     })
                     // }
                     // progress
-                    const progressSize = (): number => { return style.reversed
+                    const progressSize = (): number => { return style.reversed === true
                         ? position >= trackSize.value + trackOffset.value
                             ? 0 : trackSize.value + trackOffset.value + trackThickness - position
                         : position <= trackOffset.value
@@ -456,12 +473,12 @@ function SliderImpl(
                         if (style.orientation === Orientation.Vertical) {
                             UseStyle({
                                 height: progressSize(),
-                                alignment: style.reversed ? Alignment.StartBottom : Alignment.StartTop
+                                alignment: style.reversed === true ? Alignment.StartBottom : Alignment.StartTop
                             })
                         } else {
                             UseStyle({
                                 width: progressSize(),
-                                alignment: style.reversed ? Alignment.EndTop : Alignment.StartTop
+                                alignment: style.reversed === true ? Alignment.EndTop : Alignment.StartTop
                             })
                         }
                         if (style.progressColor) {
@@ -484,6 +501,7 @@ function getSliderThickness(style: SliderStyle): Style {
             return {
                 width: Math.max(
                     style.trackThickness ?? 0,
+                    // @SuppressWarnings("implicit-truthiness")
                     style.thumbRadius ? style.thumbRadius! * 2 : getDefaultThumbDiameter(Orientation.Vertical),
                     ThemeStyle("Slider", "Vertical").width ?? 0
                 )
@@ -492,6 +510,7 @@ function getSliderThickness(style: SliderStyle): Style {
             return {
                 height: Math.max(
                     style.trackThickness ?? 0,
+                    // @SuppressWarnings("implicit-truthiness")
                     style.thumbRadius ? style.thumbRadius! * 2 : getDefaultThumbDiameter(Orientation.Horizontal),
                     ThemeStyle("Slider", "Horizontal").height ?? 0
                 )

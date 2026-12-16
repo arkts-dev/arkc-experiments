@@ -49,7 +49,7 @@ export function layoutEr(diagram: DiagramModel, measurer: TextMeasurer, options:
         const column = i % columns
         const row = Math.floor(i / columns).toInt()
         const centerX: float = (options.margin + cellWidth / 2f + column * cellWidth).toFloat()
-        const centerY: float = (options.margin + cellHeight / 2f + row * cellHeight).toFloat()
+        const centerY: float = (options.margin + cellHeight / 2f + row.toFloat() * cellHeight).toFloat()
         const center: Pt = { x: centerX, y: centerY }
         centers.set(entity.name, center)
         nodes.push(makeBoxNode(entity.name, entity.name, entity.attributes.join("\n"), centerX, centerY, sizes.get(entity.name)!, entity.icon, iconSizeFor(options.fontSize), entity.iconColor))
@@ -81,7 +81,7 @@ export function layoutEr(diagram: DiagramModel, measurer: TextMeasurer, options:
     const rows = Math.ceil(entities.length / columns).toInt()
     return {
         width: (options.margin * 2 + columns * cellWidth - options.nodeGap).toFloat(),
-        height: (options.margin * 2 + rows * cellHeight - options.rankGap).toFloat(),
+        height: (options.margin * 2 + rows.toFloat() * cellHeight - options.rankGap).toFloat(),
         nodes: nodes,
         edges: edges,
     }

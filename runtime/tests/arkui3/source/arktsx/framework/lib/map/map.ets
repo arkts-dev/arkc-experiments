@@ -72,12 +72,12 @@ export function ArkUI3Map(
     @memo
     content?: () => void
 ): void {
-    if (style?.debugTiles) console.log(`[MapComponent] called, zoom=${state.zoom}, center=(${state.centerX},${state.centerY})`)
+    if (style?.debugTiles === true) console.log(`[MapComponent] called, zoom=${state.zoom}, center=(${state.centerX},${state.centerY})`)
     NodeAttach<MapCoreNode>(() => new MapCoreNode(), (node: MapCoreNode) => {
         // Create tile loader with disk cache support
         const tileLoader = rememberTileLoader(style?.tileServer, style?.cacheSizeMB, style?.diskCacheMB, style?.diskCacheDir)
 
-        if (style?.debugTiles) console.log(`[MapComponent] disk cache ${tileLoader.diskCacheEnabled ? 'enabled' : 'disabled'}`)
+        if (style?.debugTiles === true) console.log(`[MapComponent] disk cache ${tileLoader.diskCacheEnabled ? 'enabled' : 'disabled'}`)
 
         // Apply state and options to node
         node.apply(state, style, tileLoader)
@@ -101,7 +101,7 @@ export function ArkUI3Map(
         const viewportChangeSignal = rememberMutableState(0)
 
         OnBoundsChange((e: ComponentBoundsChangedEvent) => {
-            if (style?.debugTiles) console.log(`[MapComponent] OnBoundsChange: width=${e.width}, height=${e.height}`)
+            if (style?.debugTiles === true) console.log(`[MapComponent] OnBoundsChange: width=${e.width}, height=${e.height}`)
             viewportWidth.value = e.width
             viewportHeight.value = e.height
             viewportChangeSignal.value++
@@ -109,7 +109,7 @@ export function ArkUI3Map(
         })
 
         // Pan interaction
-        if (style?.panEnabled) {
+        if (style?.panEnabled === true) {
             OnPointerDown((e: PointerEvent) => {
                 e.consume()
                 isDragging.value = true
@@ -156,7 +156,7 @@ export function ArkUI3Map(
         }
 
         // Zoom interaction (mouse wheel)
-        if (style?.zoomEnabled) {
+        if (style?.zoomEnabled === true) {
             const minZoom = style?.minZoom ?? 0
             const maxZoom = style?.maxZoom ?? 19
             OnPointerScroll((e: PointerEvent) => {
@@ -190,14 +190,14 @@ export function ArkUI3Map(
                     )
                     state.centerX += pointerLatLng.lng - newPointerLatLng.lng
                     state.centerY += pointerLatLng.lat - newPointerLatLng.lat
-                    if (style?.debugTiles) console.log(`[MapComponent] zoom ${state.zoom}, center adjusted to (${state.centerX}, ${state.centerY})`)
+                    if (style?.debugTiles === true) console.log(`[MapComponent] zoom ${state.zoom}, center adjusted to (${state.centerX}, ${state.centerY})`)
                     style?.onZoomChanged?.(newZoom)
                 }
             })
         }
 
         // Pinch-to-zoom and rotation (multi-touch) gesture handling
-        if (style?.zoomEnabled || style?.rotationEnabled || style?.panEnabled) {
+        if (style?.zoomEnabled === true || style?.rotationEnabled === true || style?.panEnabled === true) {
             // Track previous gesture values for delta calculation
             const prevPinchZoom = rememberMutableState(1.0)
             const prevRotationAngle = rememberMutableState(0.0)
@@ -227,9 +227,9 @@ export function ArkUI3Map(
             })
 
             // Pinch gesture for zooming
-            if (style?.zoomEnabled) {
+            if (style?.zoomEnabled === true) {
                 OnPinch({}, (event: PointerEventWithGesture<PinchGesture>) => {
-                    if (style?.debugTiles) console.log(`[MapComponent] OnPinch gesture zoomValue=${event.gesture.zoomValue}`)
+                    if (style?.debugTiles === true) console.log(`[MapComponent] OnPinch gesture zoomValue=${event.gesture.zoomValue}`)
                     event.consume()
                     const gesture = event.gesture
                     const rawFactor = gesture.zoomValue
@@ -248,9 +248,9 @@ export function ArkUI3Map(
             }
 
             // Rotate gesture for map rotation
-            if (style?.rotationEnabled) {
+            if (style?.rotationEnabled === true) {
                 OnRotate({}, (event: PointerEventWithGesture<RotateGesture>) => {
-                    if (style?.debugTiles) console.log(`[MapComponent] OnRotate gesture angle=${event.gesture.angle}`)
+                    if (style?.debugTiles === true) console.log(`[MapComponent] OnRotate gesture angle=${event.gesture.angle}`)
                     event.consume()
                     const gesture = event.gesture
                     // gesture.angle is cumulative angle from start in degrees
@@ -263,9 +263,9 @@ export function ArkUI3Map(
             }
 
             // Translate gesture (two-finger pan)
-            if (style?.panEnabled) {
+            if (style?.panEnabled === true) {
                 OnTranslate({}, (event: PointerEventWithGesture<TranslateGesture>) => {
-                    if (style?.debugTiles) console.log(`[MapComponent] OnTranslate gesture xShift=${event.gesture.xShift} yShift=${event.gesture.yShift}`)
+                    if (style?.debugTiles === true) console.log(`[MapComponent] OnTranslate gesture xShift=${event.gesture.xShift} yShift=${event.gesture.yShift}`)
                     event.consume()
                     const gesture = event.gesture
                     const dx = gesture.xShift - prevTranslateX.value
@@ -297,13 +297,14 @@ export function ArkUI3Map(
             }
 
             // Swipe gesture for quick navigation
-            if (style?.panEnabled) {
+            if (style?.panEnabled === true) {
                 OnSwipe({}, (event: PointerEventWithGesture<SwipeGesture>) => {
                     event.consume()
                     const gesture = event.gesture
                     if (gesture.swipeStatus !== SwipeRecognitionStatus.Recognized) return
 
                     const swipeStep = 0.05 // degrees to pan per swipe
+                    // @SuppressWarnings("non-exhaustive-switch")
                     switch (gesture.direction) {
                         case SwipeDirection.UP:
                             state.centerY += swipeStep
@@ -336,7 +337,7 @@ export function ArkUI3Map(
 
             OnKeyDown((event: KeyboardEvent) => {
                 const panStep = style?.keyboardPanStep ?? 0.01
-                if (style?.debugTiles) console.log(`[MapComponent] keyboard arrow key: ${event.key}`)
+                if (style?.debugTiles === true) console.log(`[MapComponent] keyboard arrow key: ${event.key}`)
                 const control = event.modifiers.has(KeyboardModifiers.Control)
 
                 // Ctrl+Up/Down for zoom
@@ -369,6 +370,7 @@ export function ArkUI3Map(
 
                 // Arrow keys for panning (if Ctrl not pressed)
                 if (!control) {
+                    // @SuppressWarnings("non-exhaustive-switch")
                     switch (event.key) {
                         case Key.Up:
                             event.consume()

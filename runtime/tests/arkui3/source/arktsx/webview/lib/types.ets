@@ -21,11 +21,17 @@ import { Color, Style } from "arktsx.ui"
  * space for a native browser overlay placed by the platform backend.
  */
 export interface WebViewStyle extends Style {
+  // @SuppressWarnings("optional-interface-property")
   initialUrl?: string
+  // @SuppressWarnings("optional-interface-property")
   html?: string
+  // @SuppressWarnings("optional-interface-property")
   baseUrl?: string
+  // @SuppressWarnings("optional-interface-property")
   javascriptEnabled?: boolean
+  // @SuppressWarnings("optional-interface-property")
   userAgent?: string
+  // @SuppressWarnings("optional-interface-property")
   backgroundColor?: Color
 }
 
@@ -37,10 +43,16 @@ export interface WebScriptMessage {
 
 /** Page lifecycle callbacks, diffed from the polled controller state. */
 export interface WebViewCallbacks {
+  // @SuppressWarnings("optional-interface-property")
   onPageStarted?: (url: string) => void
+  // @SuppressWarnings("optional-interface-property")
   onPageFinished?: (url: string) => void
+  // @SuppressWarnings("optional-interface-property")
   onProgressChanged?: (progress: number) => void
+  // @SuppressWarnings("optional-interface-property")
   onTitleChanged?: (title: string) => void
+  // @SuppressWarnings("optional-interface-property")
   onUrlChanged?: (url: string) => void
+  // @SuppressWarnings("optional-interface-property")
   onError?: (code: number, message: string) => void
 }

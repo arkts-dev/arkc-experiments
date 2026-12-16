@@ -175,5 +175,6 @@ function copyAnimatedStyle(style: AnimatedStyle, visibleOnAppear: boolean, onPro
 interface Page {
     readonly id: int
     @memo
+    // @SuppressWarnings("optional-interface-property")
     content?: () => void
 }

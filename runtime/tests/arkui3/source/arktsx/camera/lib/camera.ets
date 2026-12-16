@@ -121,7 +121,7 @@ export class Camera {
         if (dispatcher !== undefined) {
             return new Promise<FrameData | undefined>((resolve) => {
                 // The ! is required: null-narrowing does not flow into closures.
-                dispatcher!.setTimeout(() => {
+                dispatcher.setTimeout(() => {
                     resolve(this.readStillInto(buf, bytes, rawWidth, rawHeight))
                 }, 0)
             })
@@ -144,11 +144,11 @@ export class Camera {
             const actualHeight = this.capture.getLastStillHeight()
             if (actualWidth > 0 && actualHeight > 0) {
                 return new FrameData(buf, this.rotated ? actualHeight : actualWidth,
-                    this.rotated ? actualWidth : actualHeight, Date.now())
+                    this.rotated ? actualWidth : actualHeight, Date.now().toDouble())
             }
-            return new FrameData(buf, this.width, this.height, Date.now())
+            return new FrameData(buf, this.width, this.height, Date.now().toDouble())
         }
-        return new FrameData(buf, this.rotated ? rawHeight : rawWidth, this.rotated ? rawWidth : rawHeight, Date.now())
+        return new FrameData(buf, this.rotated ? rawHeight : rawWidth, this.rotated ? rawWidth : rawHeight, Date.now().toDouble())
     }
 
     startStream(): int {
@@ -170,7 +170,7 @@ export class Camera {
         const buf = this.nextBuffer()
         const n = this.capture.readFrame(buf.address(), bytes)
         if (n > 0) {
-            return new FrameData(buf, this.width, this.height, Date.now())
+            return new FrameData(buf, this.width, this.height, Date.now().toDouble())
         }
         if (n < 0) this.restartStalledStream()
         return undefined
@@ -238,7 +238,7 @@ export class Camera {
         if (n > 0) {
             const cb = this.previewCallback
             if (cb !== undefined) {
-                cb(new FrameData(buf, this.width, this.height, Date.now()))
+                cb(new FrameData(buf, this.width, this.height, Date.now().toDouble()))
             }
         }
         if (this.previewing) {

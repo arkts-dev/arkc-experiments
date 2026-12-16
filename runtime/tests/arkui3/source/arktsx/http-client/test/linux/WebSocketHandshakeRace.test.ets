@@ -70,7 +70,7 @@ export async function testWebSocketHandshakeRace(): Promise<void> {
 
                 await ws.close()
             } catch (error) {
-                const msg = error instanceof Error ? error.message : String(error)
+                const msg = error.message
                 if (msg.includes("Connection failed") || msg.includes("7")) {
                     console.log("Echo server not running on port 8080, skipping")
                     skipped = true
@@ -109,7 +109,7 @@ export async function testWebSocketHandshakeRace(): Promise<void> {
                     console.log(`Connection ${i + 1}/5: OK`)
                 }
             } catch (error) {
-                const msg = error instanceof Error ? error.message : String(error)
+                const msg = error.message
                 if (msg.includes("Connection failed") || msg.includes("7")) {
                     console.log("Echo server not running on port 8080, skipping")
                     skipped = true

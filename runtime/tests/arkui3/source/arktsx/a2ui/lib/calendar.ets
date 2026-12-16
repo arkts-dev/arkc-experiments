@@ -101,10 +101,10 @@ export class CalendarOptions extends CatalogComponentCommonOptions {
                     continue
                 }
                 const dateVal: DynamicString | undefined = DynamicParser.parseDynamicString(dateElem)
-                if (dateVal === undefined || typeof dateVal !== "string") {
+                if (!(dateVal instanceof string)) {
                     continue
                 }
-                const date: Date | undefined = fromKeyToDate(dateVal as string)
+                const date: Date | undefined = fromKeyToDate(dateVal)
                 if (date === undefined) {
                     continue
                 }

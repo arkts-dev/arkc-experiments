@@ -18,8 +18,10 @@ import { Locale } from "./locale"
 // Options for number formatting.
 export interface NumberFormatOptions {
     // Minimum fraction digits (default: 0).
+    // @SuppressWarnings("optional-interface-property")
     minimumFractionDigits?: int
     // Maximum fraction digits (default: minimumFractionDigits or 3).
+    // @SuppressWarnings("optional-interface-property")
     maximumFractionDigits?: int
 }
 

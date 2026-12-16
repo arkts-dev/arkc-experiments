@@ -118,13 +118,13 @@ export function getStorageDirectory(appName: string): string {
         }
 
         const homePath = process.getEnv("CFFIXED_USER_HOME")
-        if (homePath && homePath.length > 0) {
+        if (homePath.length > 0) {
             baseDir = homePath + "/" + appName
             return baseDir
         }
 
         const altHome = process.getEnv("HOME")
-        if (altHome && altHome.length > 0) {
+        if (altHome.length > 0) {
             if (altHome.includes("/Containers/")) {
                 baseDir = altHome + "/Documents/" + appName
                 return baseDir

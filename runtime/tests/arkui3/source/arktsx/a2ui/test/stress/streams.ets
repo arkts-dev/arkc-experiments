@@ -136,12 +136,14 @@ export interface StreamScenarioConfig {
      * which is what the billboard server sends (`gen-<index>` ids), so a leak
      * that survives this setting is not component-map growth.
      */
+    // @SuppressWarnings("optional-interface-property")
     stableIds?: boolean
     /**
      * When set, each cycle's tree carries images with distinct urls under this
      * prefix (see buildImageTreeUpdateMessage) — the image-cache churn a photo
      * slide produces.
      */
+    // @SuppressWarnings("optional-interface-property")
     imageUrlPrefix?: string
 }
 

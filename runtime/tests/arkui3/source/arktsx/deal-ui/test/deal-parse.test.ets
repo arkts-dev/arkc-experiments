@@ -88,8 +88,9 @@ function render(expression: DealExpr | undefined): string {
 function firstBody(source: string): string {
     const file = parseDealFile(source, "t")
     const fn = file.functions[0]
+    // @SuppressWarnings("constant-condition")
     Assert.isTrue(fn !== undefined)
-    const statement: DealStmt = fn!.body[0]
+    const statement: DealStmt = fn.body[0]
     if (statement.kind === DealStmtKind.Let) return render(statement.value)
     if (statement.kind === DealStmtKind.Return) return render(statement.value)
     return render(statement.value)
@@ -117,7 +118,7 @@ function diagnosticOf(source: string): DealDiagnostic | undefined {
         parseDealFile(source, "t")
         return undefined
     } catch (error) {
-        return error instanceof DealDiagnostic ? error as DealDiagnostic : undefined
+        return error instanceof DealDiagnostic ? error : undefined
     }
 }
 

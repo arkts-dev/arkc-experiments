@@ -60,7 +60,7 @@ export class LinearGradient extends GradientBase {
         let positionsBuffer: ArrayBuffer | undefined
         const positions = this.positions
         if (positions !== undefined) {
-            positionsBuffer = positions!.buffer
+            positionsBuffer = positions.buffer
         }
         return Shader.makeLinearGradient(
             this.startX.toFloat(), this.startY.toFloat(),
@@ -205,14 +205,22 @@ export function linearGradientByDirection(angle: number, colors: Color[], colorS
 }
 
 export interface RadialGradientOptions {
+    // @SuppressWarnings("optional-interface-property")
     x?: number,
+    // @SuppressWarnings("optional-interface-property")
     xPct?: number,
+    // @SuppressWarnings("optional-interface-property")
     y?: number,
+    // @SuppressWarnings("optional-interface-property")
     yPct?: number,
+    // @SuppressWarnings("optional-interface-property")
     r?: number,
+    // @SuppressWarnings("optional-interface-property")
     rPct?: number,
     colors: Color[],
+    // @SuppressWarnings("optional-interface-property")
     colorStops?: number[],
+    // @SuppressWarnings("optional-interface-property")
     repeating?: boolean,
 }
 

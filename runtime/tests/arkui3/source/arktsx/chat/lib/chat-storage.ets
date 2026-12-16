@@ -336,7 +336,7 @@ export class ChatStorage {
                 const pending: PendingDownload[] = []
                 const urlIndex: int[] = [0]
                 for (let t = 0; t < traffic.length; t++) {
-                    collectArtifactUrls(traffic[t], msg.id, timestamp, urlIndex, pending)
+                    collectArtifactUrls(traffic[t], msg.id, timestamp.toDouble(), urlIndex, pending)
                 }
                 entry.inboundTraffic = trafficLines(traffic)
                 trafficLinks.push(new TrafficLink(entry, traffic))
@@ -386,7 +386,7 @@ export class ChatStorage {
             serializedMessages.push(entry)
         }
 
-        const chatFile = new ChatFileImpl(1, timestamp, serializedMessages)
+        const chatFile = new ChatFileImpl(1, timestamp.toDouble(), serializedMessages)
 
         const filename = `chat-${timestamp}.json`
         const filePath = this.chatsDir + "/" + filename

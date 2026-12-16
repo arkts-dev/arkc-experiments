@@ -27,7 +27,7 @@ async function connectCreative(client: HttpClient): Promise<WebSocketStream | un
         const ws = await client.WebSocket(CREATIVE_URL)
         return ws
     } catch (error) {
-        const errorMsg = error instanceof Error ? error.message : String(error)
+        const errorMsg = error.message
         console.log(`No creative WebSocket server running at ${CREATIVE_URL}: ${errorMsg}, test skipped`)
         return undefined
     }
@@ -198,7 +198,7 @@ export async function testWebSocketCreative(): Promise<void> {
                     console.log(`  After close: got "${echo4}" instead of error`)
                 } catch (e) {
                     gotCloseError = true
-                    const msg = e instanceof Error ? e.message : String(e)
+                    const msg = e.message
                     console.log(`  ✓ Got expected error after server close: ${msg}`)
                 }
                 Assert.isTrue(gotCloseError,
@@ -232,7 +232,7 @@ export async function testWebSocketCreative(): Promise<void> {
                         received += chunk
                     } catch (e) {
                         // Might get partial reads, that's OK
-                        const msg = e instanceof Error ? e.message : String(e)
+                        const msg = e.message
                         if (msg.includes("Close") || msg.includes("closed")) break
                     }
                     attempts++

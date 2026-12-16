@@ -77,7 +77,7 @@ function StfAnimation() {
         })
         Container({ width: 600, height: 340 }) {
             CanvasCore({ backgroundColor: Color.Black }, (canvas: Canvas, rect: RoundedRectangle) => {
-                const t = anim.value / 1000.0
+                const t = anim.value.toDouble() / 1000.0
                 const cx = (rect.right - rect.left) / 2 + rect.left
                 const cy = (rect.bottom - rect.top) / 2 + rect.top
 
@@ -163,7 +163,7 @@ function StfAnimation() {
             fontSize: 20,
             color: Color.rgb(0x4C, 0xAF, 0x50)
         })
-        Text("frame: " + (anim.value / 33.33).toInt(), {
+        Text("frame: " + (anim.value.toDouble() / 33.33).toInt(), {
             fontSize: 14,
             color: Color.Gray
         })

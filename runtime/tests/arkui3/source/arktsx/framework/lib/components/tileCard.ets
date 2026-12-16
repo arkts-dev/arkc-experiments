@@ -48,12 +48,16 @@ interface TileCardCellLayout {
 
 export interface TileCardStyle extends Style {
     /** Base cell width in pixels; required. Drives how many columns fit. */
+    // @SuppressWarnings("optional-interface-property")
     minCellWidth?: number
     /** Base cell (row) height in pixels. Defaults to [minCellWidth] (square cells). */
+    // @SuppressWarnings("optional-interface-property")
     cellHeight?: number
     /** Horizontal gap between columns. Default: 8. */
+    // @SuppressWarnings("optional-interface-property")
     columnsGap?: number
     /** Vertical gap between rows. Default: 8. */
+    // @SuppressWarnings("optional-interface-property")
     rowsGap?: number
 }
 
@@ -97,8 +101,10 @@ export function TileCard(
 
 export interface TileCardAreaOptions {
     /** Number of columns the area occupies. Default: 1. */
+    // @SuppressWarnings("optional-interface-property")
     columnSpan?: number
     /** Number of rows the area occupies. Default: 1. */
+    // @SuppressWarnings("optional-interface-property")
     rowSpan?: number
 }
 

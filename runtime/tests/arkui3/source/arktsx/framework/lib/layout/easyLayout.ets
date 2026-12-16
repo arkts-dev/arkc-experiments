@@ -159,6 +159,7 @@ export interface LayoutFns {
      * @param height Constraint height.
      * @param measurable Component as [Measurable], @see Measurable
      */
+    // @SuppressWarnings("optional-interface-property")
     measure?: (width: float, height: float, measurable: Measurable) => void,
     /**
      * Arrow function for layout.
@@ -166,6 +167,7 @@ export interface LayoutFns {
      * @param height Constraint height.
      * @param placeable List of placeable items, @see Placeable
      */
+    // @SuppressWarnings("optional-interface-property")
     place?: (width: float, height: float, placeable: ReadonlyArray<Placeable>) => void
 }
 

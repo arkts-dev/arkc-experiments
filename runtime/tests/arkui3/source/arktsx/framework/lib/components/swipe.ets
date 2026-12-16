@@ -64,6 +64,7 @@ export interface SwipeOptions {
      * Index of the view selected initially.
      * Wrapped into `[0, viewCount)`, counting from the end when negative. `0` by default.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly initialIndex?: int
     /**
      * The duration of the transition animation in milliseconds.
@@ -72,12 +73,14 @@ export interface SwipeOptions {
      * no animation runs, `onTransitionEnd` is never called,
      * and swipe gestures are disabled.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly duration?: int
     /**
      * The easing function that specifies the rate of change over time.
      * `Easing.EaseInOut` is used by default.
      * Settling a drag overrides it with `Easing.EaseOut`.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly easing?: EasingCurve
     /**
      * The opacity that the view content fades toward in its hidden state.
@@ -88,6 +91,7 @@ export interface SwipeOptions {
      * A static `opacity` or `filters` in this style applies to the view for its whole
      * lifetime and does not animate — use this option for the transition opacity.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly fadeTo?: number
     /**
      * The scale that the view content shrinks toward in its hidden state.
@@ -101,6 +105,7 @@ export interface SwipeOptions {
      * That pivot is what carries the direction: scaling from one edge and toward the other
      * moves the view content across the viewport on its own, without any slide.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly zoomTo?: number
     /**
      * The direction in which the view content moves out of the viewport during the transition.
@@ -112,23 +117,27 @@ export interface SwipeOptions {
      * Naming it also enables swipe gestures for a transition
      * that would otherwise be fade- or zoom-only.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly slide?: Orientation
     /**
      * Whether to allow swipe gestures to change pages.
      * Set to `false` to require explicit tab-header clicks for navigation.
      * Defaults to `true`.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly swipeEnabled?: boolean
     /**
      * This callback is called before the selection.
      * If it throws, the selection is rejected and the error is logged.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly onSelect?: (index: int) => void
     /**
      * Called once, when the transition animation reaches its target value.
      * Not called when the transition has no animation (duration 0),
      * nor when it is interrupted before reaching the target — by a new selection or by a drag.
      */
+    // @SuppressWarnings("optional-interface-property")
     readonly onTransitionEnd?: (index: int) => void
 }
 

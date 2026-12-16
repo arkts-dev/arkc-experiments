@@ -35,10 +35,10 @@ function expectXmlError(text: string, match: string): void {
     try {
         parseXml(text)
     } catch (e) {
-        caught = e as Error
+        caught = e
     }
     Assert.isTrue(caught !== undefined, `expected XmlSyntaxError containing '${match}'`)
-    Assert.isTrue(caught!.message.includes(match), `message '${caught!.message}' should contain '${match}'`)
+    Assert.isTrue(caught!.message.includes(match), `message '${caught.message}' should contain '${match}'`)
     Assert.isTrue(caught instanceof XmlSyntaxError, "should be XmlSyntaxError")
 }
 
@@ -205,7 +205,7 @@ export function main(): void {
         try {
             parseXml("<?xml version=\"1.0\"?>\n<!-- comment -->\n<a><b></a>")
         } catch (e) {
-            caught = e as Error
+            caught = e
         }
         Assert.isTrue(caught !== undefined, "expected a syntax error")
         const syntax = caught as XmlSyntaxError

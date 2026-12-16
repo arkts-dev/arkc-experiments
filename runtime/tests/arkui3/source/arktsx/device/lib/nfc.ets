@@ -167,6 +167,7 @@ export class NfcReader {
     if (!this.isReading) return
     if (this.tagCallbacks.length === 0 && this.tagWaiters.length === 0) return
     this.drainArmed = true
+    // @SuppressWarnings("unchecked-cast")
     const event = this.peer.waitForTag() as Promise<undefined>
     event.then(() => {
       this.drainArmed = false

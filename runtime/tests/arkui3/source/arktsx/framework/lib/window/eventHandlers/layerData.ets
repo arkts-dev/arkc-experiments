@@ -77,6 +77,7 @@ export class HoverableLayers {
         if (layer.length === 0) {
             throw new Error("Layer is empty.")
         }
+        // @SuppressWarnings("redundant-non-null-assertion")
         return this._layers.get(layer[layer.length - 1].node!)
     }
 
@@ -118,6 +119,7 @@ export class SystemVariables {
  */
 export class LayersDataStorage {
     public readonly systemVariables: SystemVariables
+    // @SuppressWarnings("late-initialization")
     private _view!: View
     get view(): View {
         return this._view

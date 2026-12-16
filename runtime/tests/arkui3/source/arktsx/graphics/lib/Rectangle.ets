@@ -216,6 +216,7 @@ export class RoundedRectangle extends RRect {
         }
     }
     intersects(other: RRect | Rect): boolean {
+        // @SuppressWarnings("union-property")
         return !(this.right <= other.left || other.right <= this.left || this.bottom <= other.top || other.bottom <= this.top)
     }
     contains(x: float, y: float): boolean {
@@ -267,34 +268,34 @@ export class RoundedRectangle extends RRect {
                 radii[7] += rs[0]
                 break
             case 2:
-                radii[0] += rs[0]!
-                radii[1] += rs[1]!
-                radii[2] += rs[0]!
-                radii[3] += rs[1]!
-                radii[4] += rs[0]!
-                radii[5] += rs[1]!
-                radii[6] += rs[0]!
-                radii[7] += rs[1]!
+                radii[0] += rs[0]
+                radii[1] += rs[1]
+                radii[2] += rs[0]
+                radii[3] += rs[1]
+                radii[4] += rs[0]
+                radii[5] += rs[1]
+                radii[6] += rs[0]
+                radii[7] += rs[1]
                 break
             case 4:
-                radii[0] += rs[0]!
-                radii[1] += rs[0]!
-                radii[2] += rs[1]!
-                radii[3] += rs[1]!
-                radii[4] += rs[2]!
-                radii[5] += rs[2]!
-                radii[6] += rs[3]!
-                radii[7] += rs[3]!
+                radii[0] += rs[0]
+                radii[1] += rs[0]
+                radii[2] += rs[1]
+                radii[3] += rs[1]
+                radii[4] += rs[2]
+                radii[5] += rs[2]
+                radii[6] += rs[3]
+                radii[7] += rs[3]
                 break
             case 8:
-                radii[0] += rs[0]!
-                radii[1] += rs[1]!
-                radii[2] += rs[2]!
-                radii[3] += rs[3]!
-                radii[4] += rs[4]!
-                radii[5] += rs[5]!
-                radii[6] += rs[6]!
-                radii[7] += rs[7]!
+                radii[0] += rs[0]
+                radii[1] += rs[1]
+                radii[2] += rs[2]
+                radii[3] += rs[3]
+                radii[4] += rs[4]
+                radii[5] += rs[5]
+                radii[6] += rs[6]
+                radii[7] += rs[7]
                 break
         }
 
@@ -332,34 +333,34 @@ export class RoundedRectangle extends RRect {
                 array[offset + 7] += radii[0]
                 break
             case 2:
-                array[offset + 0] += radii[0]!
-                array[offset + 1] += radii[1]!
-                array[offset + 2] += radii[0]!
-                array[offset + 3] += radii[1]!
-                array[offset + 4] += radii[0]!
-                array[offset + 5] += radii[1]!
-                array[offset + 6] += radii[0]!
-                array[offset + 7] += radii[1]!
+                array[offset + 0] += radii[0]
+                array[offset + 1] += radii[1]
+                array[offset + 2] += radii[0]
+                array[offset + 3] += radii[1]
+                array[offset + 4] += radii[0]
+                array[offset + 5] += radii[1]
+                array[offset + 6] += radii[0]
+                array[offset + 7] += radii[1]
                 break
             case 4:
-                array[offset + 0] += radii[0]!
-                array[offset + 1] += radii[0]!
-                array[offset + 2] += radii[1]!
-                array[offset + 3] += radii[1]!
-                array[offset + 4] += radii[2]!
-                array[offset + 5] += radii[2]!
-                array[offset + 6] += radii[3]!
-                array[offset + 7] += radii[3]!
+                array[offset + 0] += radii[0]
+                array[offset + 1] += radii[0]
+                array[offset + 2] += radii[1]
+                array[offset + 3] += radii[1]
+                array[offset + 4] += radii[2]
+                array[offset + 5] += radii[2]
+                array[offset + 6] += radii[3]
+                array[offset + 7] += radii[3]
                 break
             case 8:
-                array[offset + 0] += radii[0]!
-                array[offset + 1] += radii[1]!
-                array[offset + 2] += radii[2]!
-                array[offset + 3] += radii[3]!
-                array[offset + 4] += radii[4]!
-                array[offset + 5] += radii[5]!
-                array[offset + 6] += radii[6]!
-                array[offset + 7] += radii[7]!
+                array[offset + 0] += radii[0]
+                array[offset + 1] += radii[1]
+                array[offset + 2] += radii[2]
+                array[offset + 3] += radii[3]
+                array[offset + 4] += radii[4]
+                array[offset + 5] += radii[5]
+                array[offset + 6] += radii[6]
+                array[offset + 7] += radii[7]
                 break
         }
         return new RoundedRectangle(array, 0)

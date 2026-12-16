@@ -28,15 +28,20 @@ import { PerfSnapshot } from "arktsx.ui"
 /** Optional, per-context performance ceilings. Omitted fields are not checked. */
 export interface PerfBudget {
     /** Minimum trailing-window FPS. */
+    // @SuppressWarnings("optional-interface-property")
     minFps?: double
     /** Maximum p95 frame time, microseconds. */
+    // @SuppressWarnings("optional-interface-property")
     maxP95FrameUs?: long
     /** Maximum number of janked frames (frame time over the observer's budget). */
+    // @SuppressWarnings("optional-interface-property")
     maxJankCount?: long
     /** Maximum cold start (observer creation — framework init, not process
         start — to first frame), microseconds. */
+    // @SuppressWarnings("optional-interface-property")
     maxColdStartUs?: long
     /** Maximum resident set size, kilobytes. */
+    // @SuppressWarnings("optional-interface-property")
     maxRssKb?: long
 }
 

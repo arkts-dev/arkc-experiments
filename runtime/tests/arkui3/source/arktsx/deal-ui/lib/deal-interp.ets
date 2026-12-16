@@ -265,7 +265,7 @@ export class DealModuleHost {
             this.values.set(path, exports)
             return exports
         } catch (error) {
-            this.failures.set(path, error as Error)
+            this.failures.set(path, error)
             throw error
         } finally {
             this.loading.pop()
@@ -497,7 +497,7 @@ export class DealInterpreter {
                 return Value.ofString(encode(this.jsonShapeOfValue(args[0], klass, [])))
             } catch (error) {
                 if (error instanceof HostError) {
-                    const refusal = error as HostError
+                    const refusal = error
                     throw runtimeError(refusal.errorCode, refusal.text, 0, 0)
                 }
                 throw error
@@ -1493,7 +1493,7 @@ export class DealInterpreter {
             result = fn.body(args)
         } catch (error) {
             if (error instanceof HostError) {
-                const refusal = error as HostError
+                const refusal = error
                 throw runtimeError(refusal.errorCode, refusal.text, expression.line, expression.column)
             }
             throw error
@@ -1982,6 +1982,7 @@ export class DealInterpreter {
             return value
         }
         throw DealRuntimeError.boundary("E8001", what, type.text(), describe(value),
+            // @SuppressWarnings("union-property")
             site.line, site.column)
     }
 
@@ -2026,6 +2027,7 @@ export class DealInterpreter {
             const element = value.intAt(at)!
             if (elementType !== undefined && !this.fits(element, elementType)) {
                 throw DealRuntimeError.boundary("E8003", `array element ${at + 1} type mismatch`,
+                    // @SuppressWarnings("union-property")
                     elementType.text(), describe(element), site.line, site.column)
             }
             list.push(element)
@@ -2062,6 +2064,7 @@ export class DealInterpreter {
         if (declared > target) {
             throw runtimeError("E8010",
                 `${what}: function signature mismatch — the value takes ${declared} parameter(s), the type ${target}`,
+                // @SuppressWarnings("union-property")
                 site.line, site.column)
         }
         // Arity extension is allowed where a *value* is being given a wider type
@@ -2073,6 +2076,7 @@ export class DealInterpreter {
         if (strict) {
             throw new DealRuntimeError("E8010",
                 `${what}: function signature mismatch — the value is '${value.signature}', the type '${signatureText(type)}'`,
+                // @SuppressWarnings("union-property")
                 site.line, site.column, signatureText(type), value.signature)
         }
         const inner = value
@@ -2104,6 +2108,7 @@ export class DealInterpreter {
         if (carried !== expected) {
             throw new DealRuntimeError("E8010",
                 `${what}: function signature mismatch — the value is '${carried}', the type '${expected}'`,
+                // @SuppressWarnings("union-property")
                 site.line, site.column, expected, carried)
         }
     }

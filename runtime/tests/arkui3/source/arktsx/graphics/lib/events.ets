@@ -30,23 +30,38 @@ export class Consumable {
 
 // Explicit overrides avoid late Partial-class synthesis in the pinned frontend.
 export interface PointerEventOverrides {
+    // @SuppressWarnings("optional-interface-property")
     x?: int
+    // @SuppressWarnings("optional-interface-property")
     y?: int
+    // @SuppressWarnings("optional-interface-property")
     componentGlobalX?: int
+    // @SuppressWarnings("optional-interface-property")
     componentGlobalY?: int
+    // @SuppressWarnings("optional-interface-property")
     deltaX?: int
+    // @SuppressWarnings("optional-interface-property")
     deltaY?: int
+    // @SuppressWarnings("optional-interface-property")
     type?: PointerEventType
+    // @SuppressWarnings("optional-interface-property")
     button?: MouseEventButton
+    // @SuppressWarnings("optional-interface-property")
     timestamp?: long
+    // @SuppressWarnings("optional-interface-property")
     modifiers?: KeyboardModifiers
 }
 
 export interface MultiPointerEventOverrides extends PointerEventOverrides {
+    // @SuppressWarnings("optional-interface-property")
     xValues?: int[]
+    // @SuppressWarnings("optional-interface-property")
     yValues?: int[]
+    // @SuppressWarnings("optional-interface-property")
     deltaXValues?: int[]
+    // @SuppressWarnings("optional-interface-property")
     deltaYValues?: int[]
+    // @SuppressWarnings("optional-interface-property")
     targetPointer?: int
 }
 

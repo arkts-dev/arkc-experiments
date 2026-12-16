@@ -100,7 +100,7 @@ export class QaSpecServer {
         try {
             spec = parseSpec(JSON.stringifyJsonElement(specEl), "grasp")
         } catch (e) {
-            return errorReply(`spec parse failed: ${(e as Error).message}`)
+            return errorReply(`spec parse failed: ${e.message}`)
         }
         this.isRunning = true
         this.runningSpec = spec.name

@@ -62,6 +62,7 @@ export enum ImagePainterType {
  * A painter of the rectangular area within expected bounds.
  */
 export interface ImagePainter {
+    // @SuppressWarnings("optional-interface-property")
     readonly type?: ImagePainterType
     readonly width: number
     readonly height: number
@@ -361,6 +362,7 @@ export function imagePainterArrayState(
                 // the node is not waiting for, whose leases `begin` already
                 // released (see the single-url path).
                 if (!lease.awaiting(value)) return
+                // @SuppressWarnings("unchecked-cast")
                 state.value = painters as Array<ImagePainter>
                 lease.commit(value)
             })
@@ -406,6 +408,7 @@ export function loadPainterVariants(
                 .then(result => {
                     if (!resolved) {
                         resolved = true
+                        // @SuppressWarnings("implicit-truthiness")
                         if (result) onCompleteCallback?.(result)
                         resolve(result)
                     }
@@ -533,6 +536,7 @@ export function makeSkoalaImagePainter(image: Image): ImagePainter {
  */
 export function makeSVGDataPainter(svg?: Data): ImagePainter {
     return svg
+        // @SuppressWarnings("redundant-non-null-assertion")
         ? new VectorPainter(SVGDOM.makeFromData(svg!))
         : new EmptyPainter()
 }

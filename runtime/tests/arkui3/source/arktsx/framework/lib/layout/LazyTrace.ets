@@ -39,14 +39,14 @@ const TRACE = ActionFlags.add("Trace LazyScrollable", { internal: true })
 
 /** @internal */
 export function trace(msg?: string, traceStack?: boolean, forceTrace?: boolean): void {
-    if (!TRACE.on && !forceTrace) return
+    if (!TRACE.on && forceTrace !== true) return
     msg = `[lazy] ${msg}`
-    console.log(traceStack ? new Error(msg).stack : msg)
+    console.log(traceStack === true ? new Error(msg).stack : msg)
 }
 
 /** @internal */
 export function traceLazily(msg: () => string, traceStack?: boolean, forceTrace?: boolean): void {
-    if (!TRACE.on && !forceTrace) return
+    if (!TRACE.on && forceTrace !== true) return
     trace(msg(), traceStack, forceTrace)
 }
 

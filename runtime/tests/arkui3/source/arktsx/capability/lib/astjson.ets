@@ -55,7 +55,7 @@ export function moduleAstFromJson(text: string): ModuleAst {
     if (externs !== undefined) {
         const externArray = externs.tryAsArray()
         if (externArray === undefined) fail("root.externs", "expected an array")
-        const list = externArray!
+        const list = externArray
         for (let i = 0; i < list.length; i++) {
             module.externs.push(readExtern(list[i], `root.externs[${i}]`))
         }
@@ -114,39 +114,39 @@ function fail(where: string, message: string): never {
 function line(element: jsonx.JsonElement): int {
     const value = element.tryGetElement("line")
     if (value === undefined) return 0
-    const at = value!.tryAsInteger()
-    return at === undefined ? 0 : at!
+    const at = value.tryAsInteger()
+    return at === undefined ? 0 : at
 }
 
 function column(element: jsonx.JsonElement): int {
     const value = element.tryGetElement("column")
     if (value === undefined) return 0
-    const at = value!.tryAsInteger()
-    return at === undefined ? 0 : at!
+    const at = value.tryAsInteger()
+    return at === undefined ? 0 : at
 }
 
 function stringField(element: jsonx.JsonElement, key: string, where: string): string {
     const value = element.tryGetElement(key)
     if (value === undefined) fail(where, `missing '${key}'`)
-    const text = value!.tryAsString()
+    const text = value.tryAsString()
     if (text === undefined) fail(`${where}.${key}`, "expected a string")
-    return text!
+    return text
 }
 
 function intField(element: jsonx.JsonElement, key: string, where: string): int {
     const value = element.tryGetElement(key)
     if (value === undefined) fail(where, `missing '${key}'`)
-    const parsed = value!.tryAsInteger()
+    const parsed = value.tryAsInteger()
     if (parsed === undefined) fail(`${where}.${key}`, "expected an integer")
-    return parsed!
+    return parsed
 }
 
 function requiredArray(element: jsonx.JsonElement, key: string, where: string): Array<jsonx.JsonElement> {
     const value = element.tryGetElement(key)
     if (value === undefined) fail(where, `missing '${key}'`)
-    const array = value!.tryAsArray()
+    const array = value.tryAsArray()
     if (array === undefined) fail(`${where}.${key}`, "expected an array")
-    return array!
+    return array
 }
 
 function readType(element: jsonx.JsonElement, key: string, where: string): ValueType {
@@ -158,10 +158,10 @@ function readParams(element: jsonx.JsonElement, where: string): Param[] {
     const params: Param[] = []
     const value = element.tryGetElement("params")
     if (value === undefined) return params
-    const array = value!.tryAsArray()
+    const array = value.tryAsArray()
     if (array === undefined) fail(`${where}.params`, "expected an array")
-    for (let i = 0; i < array!.length; i++) {
-        const item = array![i]
+    for (let i = 0; i < array.length; i++) {
+        const item = array[i]
         params.push(new Param(stringField(item, "name", `${where}.params[${i}]`),
             readType(item, "type", `${where}.params[${i}]`)))
     }
@@ -216,9 +216,9 @@ function readStatement(element: jsonx.JsonElement, where: string): Stmt {
         statement.body = readStatements(requiredArray(element, "body", where), `${where}.body`)
         const otherwise = element.tryGetElement("else")
         if (otherwise !== undefined) {
-            const array = otherwise!.tryAsArray()
+            const array = otherwise.tryAsArray()
             if (array === undefined) fail(`${where}.else`, "expected an array")
-            statement.elseBody = readStatements(array!, `${where}.else`)
+            statement.elseBody = readStatements(array, `${where}.else`)
         }
         return statement
     }
@@ -232,7 +232,7 @@ function readStatement(element: jsonx.JsonElement, where: string): Stmt {
         statement.kind = StmtKind.Return
         const value = element.tryGetElement(VALUE)
         if (value !== undefined) {
-            statement.value = readExpression(value!, `${where}.value`)
+            statement.value = readExpression(value, `${where}.value`)
         }
         return statement
     }
@@ -258,14 +258,14 @@ function readExpression(element: jsonx.JsonElement, where: string): Expr {
         expression.kind = ExprKind.LongLiteral
         const value = required(element, VALUE, where).tryAsLong()
         if (value === undefined) fail(`${where}.value`, "expected an integer")
-        expression.longValue = value!
+        expression.longValue = value
         return expression
     }
     if (kind === "float") {
         expression.kind = ExprKind.FloatLiteral
         const value = required(element, VALUE, where).tryAsDouble()
         if (value === undefined) fail(`${where}.value`, "expected a number")
-        expression.floatValue = value!
+        expression.floatValue = value
         return expression
     }
     if (kind === "string") {
@@ -277,7 +277,7 @@ function readExpression(element: jsonx.JsonElement, where: string): Expr {
         expression.kind = ExprKind.BoolLiteral
         const value = required(element, VALUE, where).tryAsBoolean()
         if (value === undefined) fail(`${where}.value`, "expected true or false")
-        expression.boolValue = value!
+        expression.boolValue = value
         return expression
     }
     if (kind === "name") {
@@ -303,10 +303,10 @@ function readExpression(element: jsonx.JsonElement, where: string): Expr {
         expression.name = stringField(element, "name", where)
         const args = element.tryGetElement("args")
         if (args !== undefined) {
-            const array = args!.tryAsArray()
+            const array = args.tryAsArray()
             if (array === undefined) fail(`${where}.args`, "expected an array")
-            for (let i = 0; i < array!.length; i++) {
-                expression.args.push(readExpression(array![i], `${where}.args[${i}]`))
+            for (let i = 0; i < array.length; i++) {
+                expression.args.push(readExpression(array[i], `${where}.args[${i}]`))
             }
         }
         return expression
@@ -317,7 +317,7 @@ function readExpression(element: jsonx.JsonElement, where: string): Expr {
 function required(element: jsonx.JsonElement, key: string, where: string): jsonx.JsonElement {
     const value = element.tryGetElement(key)
     if (value === undefined) fail(where, `missing '${key}'`)
-    return value!
+    return value
 }
 
 // --- writing --------------------------------------------------------------

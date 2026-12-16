@@ -282,6 +282,7 @@ function MonthEntry(
                         OnClick((event: PointerEvent) => {
                             info.selectDate(day, monthIdx, year)
                             if (onDateClicked !== undefined) {
+                                // @SuppressWarnings("redundant-non-null-assertion")
                                 onDateClicked!(info.selectedDate)
                             }
                         })
@@ -514,6 +515,7 @@ function findFirstEventHour(info: CalendarInfo): float {
     }
     let earliest = 24
     for (let i = 0; i < dayEvents.entries.length; i++) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         const h: int = Double.toInt(Math.floor(dayEvents.entries.at(i)!.startTime / 60))
         if (h < earliest) {
             earliest = h
@@ -533,6 +535,7 @@ function getEventAtHour(info: CalendarInfo, hour: int): CalendarEntry | undefine
         return undefined
     }
     for (let i = 0; i < dayEvents.entries.length; i++) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         const entry: CalendarEntry = dayEvents.entries.at(i)!
         if (Double.toInt(Math.floor(entry.startTime / 60)) === hour) {
             return entry

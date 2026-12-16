@@ -39,10 +39,10 @@ function expectWebSearchError(action: () => void, match: string): void {
     try {
         action()
     } catch (e) {
-        caught = e as Error
+        caught = e
     }
     Assert.isTrue(caught !== undefined, `expected WebSearchError containing '${match}'`)
-    Assert.isTrue(caught!.message.includes(match), `message '${caught!.message}' should contain '${match}'`)
+    Assert.isTrue(caught!.message.includes(match), `message '${caught.message}' should contain '${match}'`)
     Assert.isTrue(caught instanceof WebSearchError, "should be WebSearchError")
 }
 

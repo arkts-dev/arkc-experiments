@@ -55,7 +55,9 @@ interface TimerEntry {
     callback: () => void
     expiration: long  // microseconds since epoch
     interval: long    // microseconds, 0 for one-shot
+    // @SuppressWarnings("optional-interface-property")
     resolve?: (value: undefined) => void
+    // @SuppressWarnings("optional-interface-property")
     reject?: (error: Error) => void
 }
 
@@ -128,6 +130,7 @@ export class Dispatcher {
         if (this.job === undefined) {
             return
         }
+        // @SuppressWarnings("await-sync")
         if (waitFinish) this.job!.awaitSync();
         this.job = undefined;
         if (waitFinish) this.worker.quit();
@@ -171,7 +174,7 @@ export class Dispatcher {
                 })
             } catch (e) {
                 if (Dispatcher.debug) console.error(`[DISPATCHER] sync timer callback error ${e}: ${e.stack}`)
-                this.owner?.onError(e as Error)
+                this.owner?.onError(e)
             }
         }
         return this.addTimer(wrapped, delay_ms, 0)
@@ -190,7 +193,7 @@ export class Dispatcher {
                 })
             } catch (e) {
                 if (Dispatcher.debug) console.error(`[DISPATCHER] sync timer callback error ${e}: ${e.stack}`)
-                this.owner?.onError(e as Error)
+                this.owner?.onError(e)
             }
         }
         return this.addTimer(wrapped, interval_ms, interval_ms)
@@ -205,6 +208,7 @@ export class Dispatcher {
         this.mutex.lock()
         try {
             timer = this.timers.get(id)
+            // @SuppressWarnings("implicit-truthiness")
             if (timer) {
                 if (Dispatcher.debug) console.log(`[DISPATCHER] clearTimeout id=${id}`)
                 this.timers.delete(id)
@@ -212,6 +216,7 @@ export class Dispatcher {
         } finally {
             this.mutex.unlock()
         }
+        // @SuppressWarnings("implicit-truthiness")
         if (timer && timer.reject !== undefined) {
             // If this is a delay timer with reject function, reject the promise
             timer.reject!(new Error("Timer cancelled"))
@@ -276,7 +281,7 @@ export class Dispatcher {
                     }
                 }
                 // A rescheduled interval also limits the next blocking wait.
-                const timeout = (Math.ceil((timer.expiration - now) / 1000)).toInt()
+                const timeout = ((timer.expiration - now + 999) / 1000).toInt()
                 if (this.nextTimeout === -1 || timeout < this.nextTimeout) {
                     this.nextTimeout = timeout
                 }
@@ -292,7 +297,7 @@ export class Dispatcher {
                     resolve(undefined)
                 } catch (e) {
                     if (Dispatcher.debug) console.error(`[DISPATCHER] timer resolve error ${e}: ${e.stack}`)
-                    this.owner?.onError(e as Error)
+                    this.owner?.onError(e)
                 }
             }
             for (const callback of expiredCallbacks) {
@@ -300,7 +305,7 @@ export class Dispatcher {
                     callback()
                 } catch (e) {
                     if (Dispatcher.debug) console.error(`[DISPATCHER] timer callback error ${e}: ${e.stack}`)
-                    this.owner?.onError(e as Error)
+                    this.owner?.onError(e)
                 }
             }
 
@@ -345,7 +350,7 @@ export class Dispatcher {
             }
         } catch (e) {
             if (Dispatcher.debug) console.error(`[DISPATCHER] error ${e}: ${e.stack}`)
-            this.owner?.onError(e as Error)
+            this.owner?.onError(e)
         }
     }
 }

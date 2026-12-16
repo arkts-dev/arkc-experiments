@@ -188,6 +188,7 @@ class TextBoxLayout extends BoxLayout {
 
         const components = node.components
         const textComponent = components[0] as TextFieldCoreNode
+        // @SuppressWarnings("unchecked-cast")
         const drawer = textComponent.drawer as TextDrawer
         const cursorComponent = components[1]
 
@@ -228,6 +229,7 @@ class TextBoxLayout extends BoxLayout {
 
         // Display selection stripes and knobs
         const layer = findFirstLayer(node)
+        // @SuppressWarnings("implicit-truthiness")
         if (components.length >= 4 && layer &&
             components[2].isKind(ComponentType.StripeNode) &&
             components[3].isKind(ComponentType.StripeNode)
@@ -250,15 +252,15 @@ class TextBoxLayout extends BoxLayout {
                     const height = leftStripe.selectionRect.bottom - leftStripe.selectionRect.top
                     const selectionTop = y + this.geometry.textPosition.y + Math.ceil(leftStripe.selectionRect.top)
                     let leftY = leftKnob.style.y - leftStripe.boxHeight - node.globalY
-                    leftY = leftY > selectionTop + height * LINE_THRESHOLD || leftY < selectionTop - height * LINE_THRESHOLD ?
+                    leftY = leftY > selectionTop + height * LINE_THRESHOLD.toFloat() || leftY < selectionTop - height * LINE_THRESHOLD.toFloat() ?
                         leftY : selectionTop
                     super.layoutChild(leftStripe, leftX, leftY)
 
-                    let horizontalScroll = node.globalX + SCROLL_TAP_WIDTH - (leftX + leftStripe.boxWidth)
+                    let horizontalScroll = node.globalX + SCROLL_TAP_WIDTH.toFloat() - (leftX + leftStripe.boxWidth)
                     if (horizontalScroll >= 0) {
                         horizontalScroll = Math.min(horizontalScroll, SCROLL_TAP_WIDTH)
                     } else {
-                        horizontalScroll = leftX + leftStripe.boxWidth - (node.globalX + node.boxWidth - SCROLL_TAP_WIDTH)
+                        horizontalScroll = leftX + leftStripe.boxWidth - (node.globalX + node.boxWidth - SCROLL_TAP_WIDTH.toFloat())
                         if (horizontalScroll >= 0) {
                             horizontalScroll = -Math.min(horizontalScroll, SCROLL_TAP_WIDTH)
                         } else {
@@ -315,15 +317,15 @@ class TextBoxLayout extends BoxLayout {
                     const height = rightStripe.selectionRect.bottom - rightStripe.selectionRect.top
                     const selectionTop = y + this.geometry.textPosition.y + Math.ceil(rightStripe.selectionRect.top)
                     let rightY = rightKnob.style.y - rightStripe.boxHeight - node.globalY
-                    rightY = rightY > selectionTop + height * LINE_THRESHOLD || rightY < selectionTop - height * LINE_THRESHOLD ?
+                    rightY = rightY > selectionTop + height * LINE_THRESHOLD.toFloat() || rightY < selectionTop - height * LINE_THRESHOLD.toFloat() ?
                         rightY : selectionTop
                     super.layoutChild(rightStripe, rightX, rightY)
 
-                    let horizontalScroll = rightX - (node.globalX + node.boxWidth - SCROLL_TAP_WIDTH)
+                    let horizontalScroll = rightX - (node.globalX + node.boxWidth - SCROLL_TAP_WIDTH.toFloat())
                     if (horizontalScroll >= 0) {
                         horizontalScroll = -Math.min(horizontalScroll, SCROLL_TAP_WIDTH)
                     } else {
-                        horizontalScroll = node.globalX + SCROLL_TAP_WIDTH - rightX
+                        horizontalScroll = node.globalX + SCROLL_TAP_WIDTH.toFloat() - rightX
                         if (horizontalScroll >= 0) {
                             horizontalScroll = Math.min(horizontalScroll, SCROLL_TAP_WIDTH)
                         } else {
@@ -366,7 +368,9 @@ class TextBoxLayout extends BoxLayout {
 
 function findFirstLayer(node: ComponentNode): ComponentNode | undefined {
     if (node.hasChildLayers) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         for (let child = node.firstChild; child; child = child!.nextSibling) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             if (child!.isKind(ComponentType.LayeredPaneNode)) return child as ComponentNode
         }
     }
@@ -393,6 +397,7 @@ function TextFieldCore(
         UseStyle({ gradient: textStyle?.textForegroundGradient })
         UseStyle(textStyle)
 
+        // @SuppressWarnings("redundant-non-null-assertion", "implicit-truthiness")
         if (textStyle) UseTextOptions(textStyle!)
 
         node.text = text
@@ -412,10 +417,11 @@ function ResolveText(text: string, focused: boolean, style?: TextFieldStyle): st
         return text
     }
 
-    if (focused && style?.placeholderCloseOnFocus) {
+    if (focused && style?.placeholderCloseOnFocus === true) {
         return text
     }
 
+    // @SuppressWarnings("implicit-truthiness")
     return (placeholderText && (placeholderText.length > 0)) ? placeholderText : text
 }
 
@@ -426,11 +432,11 @@ function ResolveForeground(text: string, focused: boolean, style?: TextFieldStyl
         return style?.foreground ?? ThemeStyle("TextField").foreground ?? Color.Black
     }
 
-    if (focused && style?.placeholderCloseOnFocus) {
+    if (focused && style?.placeholderCloseOnFocus === true) {
         return style?.foreground ?? ThemeStyle("TextField").foreground ?? Color.Black
     }
 
-    if (placeholderText && placeholderText.length > 0) {
+    if (placeholderText.length > 0) {
         return style?.placeholderTextStyle?.foreground ?? ThemeStyle("TextField", "Placeholder").foreground ?? Color.Gray
     }
 
@@ -442,8 +448,9 @@ function ResolveFontSize(text: string, focused: boolean, style?: TextFieldStyle)
     const placeholderText = style?.placeholderText
     if (text.length > 0 || style === undefined || placeholderText === undefined) {
         return style?.fontSize
-    } else if (focused && style?.placeholderCloseOnFocus) {
+    } else if (focused && style?.placeholderCloseOnFocus === true) {
         return style?.fontSize
+    // @SuppressWarnings("implicit-truthiness")
     } else if (placeholderText && placeholderText.length > 0) {
         return style?.placeholderTextStyle?.fontSize ?? style?.fontSize
     }
@@ -457,8 +464,9 @@ function ResolveFontStyle(text: string, focused: boolean, style?: TextFieldStyle
     const placeholderText = style?.placeholderText
     if (text.length > 0 || style === undefined || placeholderText === undefined) {
         return style?.fontStyle
-    } else if (focused && style?.placeholderCloseOnFocus) {
+    } else if (focused && style?.placeholderCloseOnFocus === true) {
         return style?.fontStyle
+    // @SuppressWarnings("implicit-truthiness")
     } else if (placeholderText && placeholderText.length > 0) {
         return style?.placeholderTextStyle?.fontStyle ?? style?.fontStyle
     }
@@ -470,8 +478,9 @@ function ResolveFontFamily(text: string, focused: boolean, style?: TextFieldStyl
     const placeholderText = style?.placeholderText
     if (text.length > 0 || style === undefined || placeholderText === undefined) {
         return style?.fontFamily
-    } else if (focused && style?.placeholderCloseOnFocus) {
+    } else if (focused && style?.placeholderCloseOnFocus === true) {
         return style?.fontFamily
+    // @SuppressWarnings("implicit-truthiness")
     } else if (placeholderText && placeholderText.length > 0) {
         return style?.placeholderTextStyle?.fontFamily ?? style?.fontFamily
     }
@@ -552,7 +561,7 @@ export function TextField(
         Component({
             focusable: false,
             widthPolicy: SizePolicy.Stretched,
-            heightPolicy: style?.multiline ? SizePolicy.Stretched : SizePolicy.Wrapped,
+            heightPolicy: style?.multiline === true ? SizePolicy.Stretched : SizePolicy.Wrapped,
             clippable: true
         }, () => {
             UseLayout(remember<Layout>(() => new TextBoxLayout(geometry)))
@@ -612,6 +621,7 @@ export function TextField(
                     }
                 }
             }
+            // @SuppressWarnings("implicit-truthiness")
             const mergedStyle: TextFieldStyle = style ? MergeTextFieldStyles(style, diffStyle) : diffStyle
             TextFieldCore(ResolveText(state.text, focused.value, style),
                 state.selection,
@@ -643,7 +653,8 @@ export function TextField(
                             )
 
                             const curParagraph = paragraph.value
-                            if (curParagraph && (leftKnobController.pressed || rightKnobController.pressed)) {
+                            if (curParagraph !== undefined && (leftKnobController.pressed || rightKnobController.pressed)) {
+                                // @SuppressWarnings("redundant-non-null-assertion")
                                 let left: int = curParagraph!.getGlyphPositionAtCoordinate(
                                     event.globalX.toFloat() + event.width.toFloat() - textBoxOrigin.value.x,
                                     event.globalY.toFloat() + event.height.toFloat() / 2.0f - textBoxOrigin.value.y
@@ -651,6 +662,7 @@ export function TextField(
                                 left = left < 0 ? -left - 1 : left
 
                                 const rightStripeBounds = rightKnobController.stripeBounds.value
+                                // @SuppressWarnings("redundant-non-null-assertion")
                                 let right: int = curParagraph!.getGlyphPositionAtCoordinate(
                                     rightStripeBounds.left - textBoxOrigin.value.x,
                                     rightStripeBounds.top + RectExt.height(rightStripeBounds) / 2.0f - textBoxOrigin.value.y
@@ -677,14 +689,16 @@ export function TextField(
                             )
 
                             const curParagraph = paragraph.value
-                            if (curParagraph && (leftKnobController.pressed || rightKnobController.pressed)) {
+                            if (curParagraph !== undefined && (leftKnobController.pressed || rightKnobController.pressed)) {
                                 const leftStripeBounds = leftKnobController.stripeBounds.value
+                                // @SuppressWarnings("redundant-non-null-assertion")
                                 let left: int = curParagraph!.getGlyphPositionAtCoordinate(
                                     leftStripeBounds.left + RectExt.width(leftStripeBounds) - textBoxOrigin.value.x,
                                     leftStripeBounds.top + RectExt.height(leftStripeBounds) / 2.0f - textBoxOrigin.value.y
                                 )
                                 left = left < 0 ? -left - 1 : left
 
+                                // @SuppressWarnings("redundant-non-null-assertion")
                                 let right: int = curParagraph!.getGlyphPositionAtCoordinate(
                                     (event.globalX.toFloat() - textBoxOrigin.value.x),
                                     (event.globalY.toFloat() + event.height.toFloat() / 2.0f - textBoxOrigin.value.y)
@@ -743,7 +757,7 @@ export function TextField(
             const control = event.modifiers.has(KeyboardModifiers.Control)
             const shift = event.modifiers.has(KeyboardModifiers.Shift)
             const alt = event.modifiers.has(KeyboardModifiers.Alt)
-            const selectMode = shift && (style?.copyable ?? true) && !style?.password
+            const selectMode = shift && (style?.copyable ?? true) && style?.password !== true
 
             controlPressed.value = control
             switch (event.key) {
@@ -772,7 +786,7 @@ export function TextField(
                     break
 
                 case Key.Down:
-                    if (style?.multiline) {
+                    if (style?.multiline === true) {
                         if (control) {
                             state.moveToLastLine(selectMode)
                         } else if (alt) {
@@ -786,7 +800,7 @@ export function TextField(
                     break
 
                 case Key.Up:
-                    if (style?.multiline) {
+                    if (style?.multiline === true) {
                         if (control) {
                             state.moveToBeginning(selectMode)
                         } else if (alt) {
@@ -800,7 +814,7 @@ export function TextField(
                     break
 
                 case Key.Home: {
-                    if (style?.multiline && control) {
+                    if (style?.multiline === true && control) {
                         state.moveToBeginning(selectMode)
                     } else {
                         state.moveToLineStart(selectMode)
@@ -809,7 +823,7 @@ export function TextField(
                     break
 
                 case Key.End:
-                    if (style?.multiline && control) {
+                    if (style?.multiline === true && control) {
                         state.moveToLastLine(selectMode)
                     } else {
                         state.moveToLineEnd(selectMode)
@@ -867,7 +881,7 @@ export function TextField(
                 case Key.Enter:
                 case Key.NumpadEnter:
                     if (control || shift) return
-                    if (style?.multiline) {
+                    if (style?.multiline === true) {
                         state.insert("\n", style?.onValueChanged)
                     } else {
                         style?.onValueCommitted?.(state.text, TextCommitReason.OnEnter)
@@ -896,6 +910,7 @@ export function TextField(
                     state.insert(textInput, style?.onValueChanged)
                 }
             } else {
+                // @SuppressWarnings("non-exhaustive-switch")
                 switch (event.type) {
                     case InputTextEventType.Compose:
                         if (composingText.value.length > 0) {
@@ -918,7 +933,7 @@ export function TextField(
 
         /************* Click/ Tap events ***************/
         OnDoubleClick((event: PointerEvent) => {
-            if ((style?.copyable ?? true) && !style?.password) {
+            if ((style?.copyable ?? true) && style?.password !== true) {
                 if (doubleClickSelectedWord.value) {
                     state.selectAll()
                     doubleClickSelectedWord.value = false
@@ -928,7 +943,7 @@ export function TextField(
                 if (Platform.isMobile()) {
                     selectionMode.value = doubleClickSelectedWord.value || !state.selection.isEmpty()
                     if (selectionMode.value) {
-                        menuController.position = new Position(event.x, event.y - geometry.cursorHeight/2)
+                        menuController.position = new Position(event.x.toFloat(), event.y.toFloat() - geometry.cursorHeight/2)
                         menuController.visible = true
                     }
                 }
@@ -937,16 +952,16 @@ export function TextField(
         })
 
         OnPointerDown((event: PointerEvent) => {
-            dragStartPosition.value = dragCurrentPosition.value = new Position(event.x, event.y)
+            dragStartPosition.value = dragCurrentPosition.value = new Position(event.x.toFloat(), event.y.toFloat())
 
             if (Platform.isDesktop() && event.button == MouseEventButton.ButtonRight) {
-                if ((style?.copyable ?? true) && !style?.password) {
+                if ((style?.copyable ?? true) && style?.password !== true) {
                     const curParagraph = paragraph.value
                     if (curParagraph) {
                         const start = geometry.wrapperBounds.left
                         const top = geometry.wrapperBounds.top
-                        const dx = event.x - event.componentGlobalX - start - geometry.textPosition.x
-                        const dy = event.y - event.componentGlobalY - top - geometry.textPosition.y
+                        const dx = (event.x - event.componentGlobalX).toFloat() - start - geometry.textPosition.x
+                        const dy = (event.y - event.componentGlobalY).toFloat() - top - geometry.textPosition.y
                         const position = curParagraph.getGlyphPositionAtCoordinate(dx, dy)
                         const glyphIndex = (position >= 0) ? position : -position - 1
                         state.resetSelection()
@@ -956,7 +971,7 @@ export function TextField(
                         }
                     }
                 }
-                menuController.position = new Position(event.x, event.y - geometry.cursorHeight/2)
+                menuController.position = new Position(event.x.toFloat(), event.y.toFloat() - geometry.cursorHeight/2)
                 menuController.visible = true
                 return
             }
@@ -965,16 +980,16 @@ export function TextField(
             if (curParagraph) {
                 const start = geometry.wrapperBounds.left
                 const top = geometry.wrapperBounds.top
-                const dx = event.x - event.componentGlobalX - start - geometry.textPosition.x
-                const dy = event.y - event.componentGlobalY - top - geometry.textPosition.y
+                const dx = (event.x - event.componentGlobalX).toFloat() - start - geometry.textPosition.x
+                const dy = (event.y - event.componentGlobalY).toFloat() - top - geometry.textPosition.y
                 const position = curParagraph.getGlyphPositionAtCoordinate(dx, dy)
                 const cursorPosition = new CursorIndex((position >= 0) ? position : -position - 1, position < 0)
                 // On mobile: if tapping inside an existing selection, show context menu
-                if (Platform.isMobile() && !state.selection.isEmpty() && (style?.copyable ?? true) && !style?.password) {
+                if (Platform.isMobile() && !state.selection.isEmpty() && (style?.copyable ?? true) && style?.password !== true) {
                     const glyphIndex = cursorPosition.glyphIndex
                     if (glyphIndex >= state.selection.from && glyphIndex <= state.selection.to) {
                         selectionMode.value = true
-                        menuController.position = new Position(event.x, event.y - geometry.cursorHeight/2)
+                        menuController.position = new Position(event.x.toFloat(), event.y.toFloat() - geometry.cursorHeight/2)
                         menuController.visible = true
                         return
                     }
@@ -996,27 +1011,27 @@ export function TextField(
 
         if (Platform.isMobile()) {
             OnPointerDrag((event: PointerEvent) => {
-                dragCurrentPosition.value = new Position(event.x, event.y)
+                dragCurrentPosition.value = new Position(event.x.toFloat(), event.y.toFloat())
                 event.consume()
             })
 
             OnPointerLongPress((event: PointerEvent) => {
-                if (!event.consumed && (style?.copyable ?? true) && !style?.password) {
+                if (!event.consumed && (style?.copyable ?? true) && style?.password !== true) {
                     const selected = state.selectWordAtCursor()
                     selectionMode.value = selected
-                    menuController.position = new Position(event.x, event.y - geometry.cursorHeight/2)
+                    menuController.position = new Position(event.x.toFloat(), event.y.toFloat() - geometry.cursorHeight/2)
                     menuController.visible = true
                 }
             })
         } else {
             OnPointerDrag((event: PointerEvent) => {
-                if ((style?.copyable ?? true) && !style?.password) {
+                if ((style?.copyable ?? true) && style?.password !== true) {
                     const start = geometry.wrapperBounds.left
                     const top = geometry.wrapperBounds.top
                     const curParagraph = paragraph.value
                     if (curParagraph) {
-                        const dx = event.x - event.componentGlobalX - start - geometry.textPosition.x
-                        const dy = event.y - event.componentGlobalY - top - geometry.textPosition.y
+                        const dx = (event.x - event.componentGlobalX).toFloat() - start - geometry.textPosition.x
+                        const dy = (event.y - event.componentGlobalY).toFloat() - top - geometry.textPosition.y
                         const position = curParagraph.getGlyphPositionAtCoordinate(dx, dy)
                         const cursorPosition = new CursorIndex((position >= 0) ? position : -position - 1, position < 0)
                         state.handleClick(cursorPosition, true)

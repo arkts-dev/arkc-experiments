@@ -137,7 +137,7 @@ export class PlaygroundVersions {
      */
     save(prompt: string, source: string, status: string): Checkpoint {
         const version = this.versionList.length + 1
-        const checkpoint = new Checkpoint(version, prompt, source, status, Date.now())
+        const checkpoint = new Checkpoint(version, prompt, source, status, Date.now().toDouble())
         this.versionList.push(checkpoint)
         this.persist(checkpoint)
         return checkpoint

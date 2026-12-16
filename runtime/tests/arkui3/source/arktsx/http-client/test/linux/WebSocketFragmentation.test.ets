@@ -45,7 +45,7 @@ export async function testWebSocketFragmentation(): Promise<void> {
                 try {
                     ws = await client.WebSocket(url)
                 } catch (error) {
-                    const errorMsg = error instanceof Error ? error.message : String(error)
+                    const errorMsg = error.message
                     // If no fragmentation server is running, skip the test
                     console.log(`No WebSocket fragmentation server running: ${errorMsg}, test skipped`)
                     return undefined // Skip test
@@ -56,8 +56,9 @@ export async function testWebSocketFragmentation(): Promise<void> {
                 console.log("Connected, waiting for welcome message...")
                 const welcome = await receiveString(ws)
                 console.log(`Received welcome: ${welcome}`)
+                // @SuppressWarnings("constant-condition")
                 Assert.isTrue(typeof welcome === 'string', "Welcome message should be a string")
-                Assert.isTrue((welcome as string).includes("Welcome"), "Should receive welcome message")
+                Assert.isTrue(welcome.includes("Welcome"), "Should receive welcome message")
 
                 // Send test message that triggers fragmented response
                 const testMessage = "FRAGMENT_TEST:HelloWorld"
@@ -74,10 +75,11 @@ export async function testWebSocketFragmentation(): Promise<void> {
                 while (response.length < expected.length) {
                     const chunk = await reader.read()
                     if (chunk === undefined) break
-                    response += chunk as string
+                    response += chunk
                 }
                 reader.close()
                 console.log(`Received response: ${response}`)
+                // @SuppressWarnings("constant-condition")
                 Assert.isTrue(typeof response === 'string', "Response should be a string")
                 Assert.isTrue(response === "HelloWorld", "Should receive reconstructed fragmented message")
 
@@ -85,7 +87,7 @@ export async function testWebSocketFragmentation(): Promise<void> {
                 await ws.close()
                 console.log("WebSocket connection closed")
             } catch (error) {
-                const msg = error instanceof Error ? error.message : String(error)
+                const msg = error.message
                 if (msg.includes("EOF") || msg.includes("Close") || msg.includes("Connection")) {
                     console.log(`Fragmentation server not available or wrong server: ${msg}, test skipped`)
                     return undefined
@@ -105,7 +107,7 @@ export async function testWebSocketFragmentation(): Promise<void> {
                 try {
                     ws = await client.WebSocket(url)
                 } catch (error) {
-                    const errorMsg = error instanceof Error ? error.message : String(error)
+                    const errorMsg = error.message
                     console.log(`No WebSocket fragmentation server running: ${errorMsg}, test skipped`)
                     return undefined // Skip test
                 }
@@ -131,11 +133,12 @@ export async function testWebSocketFragmentation(): Promise<void> {
                 while (response.length < 1000) {
                     const chunk = await reader.read()
                     if (chunk === undefined) break
-                    response += chunk as string
+                    response += chunk
                 }
                 reader.close()
                 const len = response.length
                 console.log(`Received response length: ${len}`)
+                // @SuppressWarnings("constant-condition")
                 Assert.isTrue(typeof response === 'string', "Response should be a string")
                 Assert.isTrue(len === 1000, `Should receive 1000 bytes, got ${len}`)
                 // Verify all characters are 'x'
@@ -150,7 +153,7 @@ export async function testWebSocketFragmentation(): Promise<void> {
                 await ws.close()
                 console.log("WebSocket connection closed")
             } catch (error) {
-                const msg = error instanceof Error ? error.message : String(error)
+                const msg = error.message
                 if (msg.includes("EOF") || msg.includes("Close") || msg.includes("Connection")) {
                     console.log(`Fragmentation server not available or wrong server: ${msg}, test skipped`)
                     return undefined
@@ -170,7 +173,7 @@ export async function testWebSocketFragmentation(): Promise<void> {
                 try {
                     ws = await client.WebSocket(url)
                 } catch (error) {
-                    const errorMsg = error instanceof Error ? error.message : String(error)
+                    const errorMsg = error.message
                     console.log(`No WebSocket fragmentation server running: ${errorMsg}, test skipped`)
                     return undefined // Skip test
                 }
@@ -188,15 +191,16 @@ export async function testWebSocketFragmentation(): Promise<void> {
                     await sendString(ws, msg)
                     const echo = await receiveString(ws)
                     console.log(`Received echo: ${echo}`)
+                    // @SuppressWarnings("constant-condition")
                     Assert.isTrue(typeof echo === 'string', "Echo should be a string")
-                    Assert.isTrue((echo as string) === msg, `Echo should be identical for message ${i}`)
+                    Assert.isTrue((echo) === msg, `Echo should be identical for message ${i}`)
                 }
 
                 // Close connection
                 await ws.close()
                 console.log("WebSocket connection closed")
             } catch (error) {
-                const msg = error instanceof Error ? error.message : String(error)
+                const msg = error.message
                 if (msg.includes("EOF") || msg.includes("Close") || msg.includes("Connection")) {
                     console.log(`Fragmentation server not available or wrong server: ${msg}, test skipped`)
                     return undefined

@@ -219,6 +219,7 @@ export class LocationService {
     if (!this.isUpdating) return
     if (this.fixCallbacks.length === 0 && this.fixWaiters.length === 0) return
     this.drainArmed = true
+    // @SuppressWarnings("unchecked-cast")
     const event = this.peer.waitForLocation() as Promise<undefined>
     event.then(() => {
       this.drainArmed = false

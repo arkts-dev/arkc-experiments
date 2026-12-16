@@ -56,6 +56,7 @@ function parseColorString(colorStr: string): Color | undefined {
     } catch (e) {
         // Try to parse rgba(r, g, b, a) format
         const rgbaMatch = colorStr.match(RGBA_REG_EXP)
+        // @SuppressWarnings("implicit-truthiness")
         if (rgbaMatch) {
             const r = parseInt(rgbaMatch[1]!)
             const g = parseInt(rgbaMatch[2]!)
@@ -68,6 +69,7 @@ function parseColorString(colorStr: string): Color | undefined {
         }
         // Try to parse rgb(r, g, b) format (alpha = 1.0)
         const rgbMatch = colorStr.match(new RegExp('^rgb\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)\\s*\\)$', 'i'))
+        // @SuppressWarnings("implicit-truthiness")
         if (rgbMatch) {
             const r = parseInt(rgbMatch[1]!)
             const g = parseInt(rgbMatch[2]!)
@@ -211,7 +213,7 @@ export class A2UIMapOptions extends CatalogComponentCommonOptions {
         }
 
         // Validate zoom range
-        if (typeof zoom === "number" && ((zoom as number) < 0 || (zoom as number) > 19)) {
+        if (zoom instanceof number && (zoom < 0 || zoom > 19)) {
             return undefined
         }
 
@@ -301,7 +303,7 @@ export class A2UIMapOptions extends CatalogComponentCommonOptions {
         }
 
         // If style is "grid", enable debug tiles by default (unless explicitly set)
-        if (options.style !== undefined && typeof options.style === "string" && options.style === "grid" && options.debugTiles === undefined) {
+        if (options.style !== undefined && options.style instanceof string && options.style === "grid" && options.debugTiles === undefined) {
             options.debugTiles = true
         }
 
@@ -536,6 +538,7 @@ function parseA2UIMapPoints(
         }
 
         // Add label if available and not empty (the && chain narrows the plain local).
+        // @SuppressWarnings("implicit-truthiness")
         if (labels && i < labels.length && labels[i] && labels[i].length > 0) {
             point.label = labels[i]
         }

@@ -70,12 +70,16 @@ export interface OrgNode {
     /** Card headline. */
     name: string
     /** Second line — the role, or the unit's counterpart name. */
+    // @SuppressWarnings("optional-interface-property")
     role?: string
     /** Muted third line — the unit's scope or responsibilities. */
+    // @SuppressWarnings("optional-interface-property")
     detail?: string
     /** Short tag in a chip above the name (a role abbreviation, e.g. `"SR"`). */
+    // @SuppressWarnings("optional-interface-property")
     abbr?: string
     /** Portrait for the card's name row, as an asset URL or path. Rendered square-cropped at [CARD_AVATAR_SIZE]. */
+    // @SuppressWarnings("optional-interface-property")
     photo?: string
     /**
      * Mark for a unit card's head: SVG path layers drawn by [MultiColorIcon]
@@ -84,8 +88,10 @@ export interface OrgNode {
      * carries both a [photo] and a `mark` shows the portrait — the two are
      * alternatives, not a pair.
      */
+    // @SuppressWarnings("optional-interface-property")
     mark?: Array<IconColorLayer>
     /** Figure pinned to the card's bottom edge, in the accent color (a headcount, a FY target). */
+    // @SuppressWarnings("optional-interface-property")
     metric?: string
     /**
      * Card treatment. `"unit"` (the default) shades by depth; `"lead"` forces
@@ -93,8 +99,10 @@ export interface OrgNode {
      * secondary hue, so a functional (支撑线) branch reads off the core
      * delivery line at a glance.
      */
+    // @SuppressWarnings("optional-interface-property")
     kind?: string
     /** Direct reports. */
+    // @SuppressWarnings("optional-interface-property")
     children?: Array<OrgNode>
 }
 
@@ -109,6 +117,7 @@ export interface OrgChartOptions {
      * the chart is then laid out at exactly this width and may run past the
      * slide. Unset (the default) fits the tree to [fitWidth] instead.
      */
+    // @SuppressWarnings("optional-interface-property")
     cardWidth?: int
     /**
      * Width the tree is fitted into, in dp (default 1200 — the body of a
@@ -116,18 +125,23 @@ export interface OrgChartOptions {
      * cards and narrows them only as far as the widest band requires; pass 0 to
      * lay the tree out at [maxCardWidth] regardless of width.
      */
+    // @SuppressWarnings("optional-interface-property")
     fitWidth?: int
     /** The card width the fitting pass prefers, capped by [fitWidth] (default 236, clamped to 96…480). */
+    // @SuppressWarnings("optional-interface-property")
     maxCardWidth?: int
     /** Clear gutter around a card, in dp — half of it on each side (default: the theme gap, clamped to 12…28). */
+    // @SuppressWarnings("optional-interface-property")
     cardGap?: int
     /** Vertical run of one connector elbow, in dp (default: the theme gap, clamped to 24…40). */
+    // @SuppressWarnings("optional-interface-property")
     connector?: int
     /**
      * Fragment step the chart reveals at; 0 (the default) renders it
      * immediately. The tree is revealed as one block, and the slide's
      * `fragmentCount` must cover this step.
      */
+    // @SuppressWarnings("optional-interface-property")
     revealFrom?: int
 }
 
@@ -460,6 +474,7 @@ export function resolveOrgLayout(theme: SlideTheme, root: OrgNode, options?: Org
     const ceiling = clampInt(o?.maxCardWidth ?? DEFAULT_CARD_WIDTH, CARD_MIN_WIDTH, CARD_MAX_WIDTH)
     const explicit = o?.cardWidth
     const cardWidth = explicit !== undefined
+        // @SuppressWarnings("redundant-non-null-assertion")
         ? clampInt(explicit!, CARD_MIN_WIDTH, CARD_MAX_WIDTH)
         : fitCardWidth(root, cardGap, o?.fitWidth ?? DEFAULT_FIT_WIDTH, ceiling)
     const type = orgTypeScale(theme)

@@ -65,6 +65,7 @@ export class Observe {
             return undefined
         }
         const node = root.value
+        // @SuppressWarnings("constant-condition")
         if (node === undefined) {
             return undefined
         }

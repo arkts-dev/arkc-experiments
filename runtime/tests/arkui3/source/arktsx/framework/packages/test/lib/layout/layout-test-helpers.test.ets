@@ -53,10 +53,15 @@ export function createTestNode(widthPolicy: SizePolicy, heightPolicy: SizePolicy
  * Container configuration options
  */
 export interface ContainerOptions {
+    // @SuppressWarnings("optional-interface-property")
     widthPolicy?: SizePolicy
+    // @SuppressWarnings("optional-interface-property")
     heightPolicy?: SizePolicy
+    // @SuppressWarnings("optional-interface-property")
     width?: number
+    // @SuppressWarnings("optional-interface-property")
     height?: number
+    // @SuppressWarnings("optional-interface-property")
     padding?: Indents
 }
 

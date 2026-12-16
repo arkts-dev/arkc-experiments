@@ -92,6 +92,7 @@ export function Chart(series: Array<ChartSeries>, type: ChartType = ChartType.Li
     const graphSeries = graphSeriesFor(series, theme.seriesColors)
     const barFloor: double = 0.0
     const resolvedYMin: double | undefined = yMin !== undefined ? yMin : (type == ChartType.Bar ? barFloor : undefined)
+    // @SuppressWarnings("redundant-non-null-assertion")
     const hasLabels = labels !== undefined && labels!.length > 0
     Container({
         widthPolicy: SizePolicy.Stretched,
@@ -116,6 +117,7 @@ export function Chart(series: Array<ChartSeries>, type: ChartType = ChartType.Li
             xAxisFormatter: hasLabels
                 ? (value: number): string => {
                     const index = value.toInt()
+                    // @SuppressWarnings("redundant-non-null-assertion")
                     return index >= 0 && index < labels!.length ? labels![index] : value.toInt().toString()
                 }
                 : (value: number): string => value.toInt().toString(),

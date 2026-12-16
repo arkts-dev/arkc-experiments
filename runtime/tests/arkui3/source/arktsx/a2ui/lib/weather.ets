@@ -78,9 +78,13 @@ interface WeatherDisplayData {
     forecastHours: Date[]
     forecastHoursTemps: string[]
     forecastHoursConditions: string[]
+    // @SuppressWarnings("optional-interface-property")
     showHours?: boolean
+    // @SuppressWarnings("optional-interface-property")
     sunrise?: Date
+    // @SuppressWarnings("optional-interface-property")
     sunset?: Date
+    // @SuppressWarnings("optional-interface-property")
     pm25?: number
 }
 
@@ -219,6 +223,7 @@ export function A2UIWeather(options: WeatherOptions): void {
     const showHours = (forecastHours.length > 0) && (forecastHoursTemps.length > 0)
 
     WeatherWidget(
+        // @SuppressWarnings("union-call")
         height.toString(),
         createWeatherData(
             temperature,
@@ -281,8 +286,8 @@ function createWeatherData(
     // @memo params: copy to plain locals so truthiness guards narrow without `!`.
     const sunriseStr = sunrise
     const sunsetStr = sunset
-    const sunriseDate: Date | undefined = sunriseStr ? createDate(sunriseStr) : undefined
-    const sunsetDate: Date | undefined = sunsetStr ? createDate(sunsetStr) : undefined
+    const sunriseDate = sunriseStr !== undefined && sunriseStr.length > 0 ? createDate(sunriseStr) : undefined
+    const sunsetDate = sunsetStr !== undefined && sunsetStr.length > 0 ? createDate(sunsetStr) : undefined
     let forecastHoursTempsArray: string[] = forecastHoursTemps
     let forecastHoursConditionsArray: string[] = forecastHoursConditions
 
@@ -353,9 +358,9 @@ function WeatherWidget(
             UseStyle(conditionStyle)
         }
 
-        const forecastTimes: Date[] = data.showHours ? data.forecastHours : data.forecastDays
-        const forecastTemperature: string[] = data.showHours ? data.forecastHoursTemps : data.forecastDaysTemps
-        const forecastConditions: string[] = data.showHours ? data.forecastHoursConditions : data.forecastDaysConditions
+        const forecastTimes: Date[] = data.showHours === true ? data.forecastHours : data.forecastDays
+        const forecastTemperature: string[] = data.showHours === true ? data.forecastHoursTemps : data.forecastDaysTemps
+        const forecastConditions: string[] = data.showHours === true ? data.forecastHoursConditions : data.forecastDaysConditions
 
         const count: int = Math.min(forecastTimes.length, forecastTemperature.length, forecastConditions.length).toInt()
         const temperatureArray: number[] = forecastTemperature.map((it: string) => { return parseInt(it) })
@@ -442,14 +447,14 @@ function forecastItem(
         Column({
             contentAlignment: FlowAlignment.Center,
         }) {
-            if (showHours) {
+            if (showHours === true) {
                 Text(
                     formatTimeFrame(forecastTime),
                     ThemeStyle("Weather", "TimeTitle") as TextStyle
                 )
             }
             Text(
-                `${showHours ? formatTime(forecastTime) : formatDate(forecastTime)}`,
+                `${showHours === true ? formatTime(forecastTime) : formatDate(forecastTime)}`,
                 ThemeStyle("Weather", "TimeTitle") as TextStyle
             )
 
@@ -738,7 +743,7 @@ function ConditionIcon(
 function formatLocation(location: string, compact: boolean = false): string {
     if (compact) {
         let compactLocation: string | undefined = location.split(',').map((it: string) => { return it.trim() }).pop()
-        if (compactLocation) location = compactLocation
+        if (compactLocation !== undefined && compactLocation.length > 0) location = compactLocation
     }
     return `${location}`
 }

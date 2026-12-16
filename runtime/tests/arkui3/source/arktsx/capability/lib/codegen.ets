@@ -498,12 +498,12 @@ class FunctionCompiler {
             returnType = local.returnType
             symbol = `${this.recordName}.${local.name}`
         } else {
-            const granted = this.host.check(external!)
-            for (const param of external!.params) paramTypes.push(param.type)
-            returnType = external!.returnType
+            const granted = this.host.check(external)
+            for (const param of external.params) paramTypes.push(param.type)
+            returnType = external.returnType
             symbol = granted.symbol()
-            if (!containsExtern(this.usedExterns, external!)) {
-                this.usedExterns.push(external!)
+            if (!containsExtern(this.usedExterns, external)) {
+                this.usedExterns.push(external)
             }
         }
 

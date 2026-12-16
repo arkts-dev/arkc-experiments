@@ -120,6 +120,7 @@ export function horizontalAlignment(alignment: Alignment): HorizontalAlignment {
 }
 
 export function absoluteHorizontalAlignment(horizontalAlignment: HorizontalAlignment, rtl: boolean): HorizontalAlignment {
+    // @SuppressWarnings("non-exhaustive-switch")
     switch (horizontalAlignment) {
         case HorizontalAlignment.Start: return rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left
         case HorizontalAlignment.End: return rtl ? HorizontalAlignment.Left : HorizontalAlignment.Right
@@ -157,6 +158,7 @@ export function absoluteAlignment(alignment: Alignment, rtl: boolean): Alignment
 }
 
 export function makeAlignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment): Alignment {
+    // @SuppressWarnings("non-exhaustive-switch")
     switch (horizontal) {
         case HorizontalAlignment.Left:
             switch (vertical) {
@@ -164,28 +166,24 @@ export function makeAlignment(horizontal: HorizontalAlignment, vertical: Vertica
                 case VerticalAlignment.Center: return Alignment.LeftCenter
                 case VerticalAlignment.Bottom: return Alignment.LeftBottom
             }
-            break
         case HorizontalAlignment.Right:
             switch (vertical) {
                 case VerticalAlignment.Top: return Alignment.RightTop
                 case VerticalAlignment.Center: return Alignment.RightCenter
                 case VerticalAlignment.Bottom: return Alignment.RightBottom
             }
-            break
         case HorizontalAlignment.Start:
             switch (vertical) {
                 case VerticalAlignment.Top: return Alignment.StartTop
                 case VerticalAlignment.Center: return Alignment.StartCenter
                 case VerticalAlignment.Bottom: return Alignment.StartBottom
             }
-            break
         case HorizontalAlignment.End:
             switch (vertical) {
                 case VerticalAlignment.Top: return Alignment.EndTop
                 case VerticalAlignment.Center: return Alignment.EndCenter
                 case VerticalAlignment.Bottom: return Alignment.EndBottom
             }
-            break
     }
     //case HorizontalAlignment.Center:
     return vertical === VerticalAlignment.Top

@@ -116,14 +116,14 @@ export class ShaderAvatarBuilder {
     addPart(part: AvatarPart): ShaderAvatarBuilder {
         this.parts.push(part)
         this.registerUniforms(part.requiredUniforms)
-        if (part.usesState) this.includeState = true
+        if (part.usesState === true) this.includeState = true
         return this
     }
 
     addEffect(effect: AvatarEffect): ShaderAvatarBuilder {
         this.effects.push(effect)
         this.registerUniforms(effect.requiredUniforms)
-        if (effect.usesState) this.includeState = true
+        if (effect.usesState === true) this.includeState = true
         return this
     }
 

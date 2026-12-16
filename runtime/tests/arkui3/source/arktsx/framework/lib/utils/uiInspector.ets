@@ -24,6 +24,7 @@ export function uiInspectorEnabled(): boolean {
 
 export function uiInspectorShow(enabled: boolean): void {
     const state = findNamedState<boolean>(UI_INSPECTOR)
+    // @SuppressWarnings("implicit-truthiness")
     if (state) {
         state.value = enabled
     } else {

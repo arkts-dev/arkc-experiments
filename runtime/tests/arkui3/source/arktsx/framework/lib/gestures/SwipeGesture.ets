@@ -47,6 +47,7 @@ export class SwipeGesture implements Gesture {
  *  not suitable gestures by settings direction
  *  of swipe */
 export interface SwipeInfo {
+    // @SuppressWarnings("optional-interface-property")
     direction?: SwipeDirection
 }
 

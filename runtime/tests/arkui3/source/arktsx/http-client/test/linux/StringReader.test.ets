@@ -80,6 +80,7 @@ export async function testStringReaderUtf8Boundary(): Promise<void> {
             const mockStream = new MockByteStream([buffer])
             const reader = new StringReader(mockStream)
 
+            // @SuppressWarnings("redundant-non-null-assertion")
             const result = await reader.read()!
             Assert.equal(result, "Hello", "Should read ASCII text correctly")
         })

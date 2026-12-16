@@ -86,21 +86,22 @@ export class MapDrawer extends ComponentDrawer {
         )
 
         // Try to find a typeface from platform default font families
+        // @SuppressWarnings("implicit-truthiness")
         if (Platform.defaultFontFamilies && Platform.defaultFontFamilies.length > 0) {
-            if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] Platform.defaultFontFamilies: ${Platform.defaultFontFamilies.join(', ')}`)
+            if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] Platform.defaultFontFamilies: ${Platform.defaultFontFamilies.join(', ')}`)
             for (let i = 0; i < Platform.defaultFontFamilies.length; i++) {
                 const familyName = Platform.defaultFontFamilies[i]
-                if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] Trying font family: ${familyName}`)
+                if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] Trying font family: ${familyName}`)
                 this.typeface = Typeface.makeFromName(familyName, this.defaultFontStyle!)
                 if (this.typeface) {
-                    if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] successfully created typeface for: ${familyName}`)
+                    if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] successfully created typeface for: ${familyName}`)
                     break
                 }
             }
         }
 
         if (!this.typeface) {
-            if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] no typeface from platform fonts, using default`)
+            if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] no typeface from platform fonts, using default`)
             this.typeface = Typeface.makeDefault()
         }
     }
@@ -128,28 +129,30 @@ export class MapDrawer extends ComponentDrawer {
     }
 
     drawComponent(canvas: Canvas, node: ComponentNode): void {
+        // @SuppressWarnings("implicit-truthiness")
         if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] draw called, mapState=${!!this.mapState}, tileLoader=${!!this.tileLoader}, mapOptions=${!!this.mapOptions}`)
+        // @SuppressWarnings("implicit-truthiness")
         if (!this.mapState || !this.tileLoader || !this.mapOptions) return
 
         const rect = this.updateRect(node, true)
         const viewport: Viewport = { width: rect.right - rect.left, height: rect.bottom - rect.top }
-        if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] rect: left=${rect.left}, top=${rect.top}, right=${rect.right}, bottom=${rect.bottom}, viewport=${viewport.width}x${viewport.height}`)
+        if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] rect: left=${rect.left}, top=${rect.top}, right=${rect.right}, bottom=${rect.bottom}, viewport=${viewport.width}x${viewport.height}`)
 
         // Debug: log rotation value
         const rotation = this.mapState!.rotation
-        if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] rotation=${rotation}, viewport=${viewport.width}x${viewport.height}`)
-        if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] rotation !== 0? ${rotation !== 0}`)
+        if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] rotation=${rotation}, viewport=${viewport.width}x${viewport.height}`)
+        if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] rotation !== 0? ${rotation !== 0}`)
 
         // Get visible tiles for current viewport
-        if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] mapState: zoom=${this.mapState!.zoom}, center=(${this.mapState!.centerX}, ${this.mapState!.centerY})`)
+        if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] mapState: zoom=${this.mapState!.zoom}, center=(${this.mapState!.centerX}, ${this.mapState!.centerY})`)
         const tiles = this.mapState!.getVisibleTiles(viewport.width, viewport.height)
-        if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] visible tiles count=${tiles.length}`)
+        if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] visible tiles count=${tiles.length}`)
 
         // Calculate tile destination rectangles
         const tileRects = this.calculateTileRects(tiles, viewport.width, viewport.height)
         let firstTileCenterX: number | undefined = undefined
         let firstTileCenterY: number | undefined = undefined
-        if (this.mapOptions?.debugTiles && tileRects.length > 0) {
+        if (this.mapOptions?.debugTiles === true && tileRects.length > 0) {
             console.log(`[MapDrawer] first tile rect: x=${tileRects[0].dstRect.left}, y=${tileRects[0].dstRect.top}, w=${tileRects[0].dstRect.right - tileRects[0].dstRect.left}`)
             // Compute tile center before rotation
             firstTileCenterX = tileRects[0].dstRect.left + (tileRects[0].dstRect.right - tileRects[0].dstRect.left) / 2
@@ -159,10 +162,10 @@ export class MapDrawer extends ComponentDrawer {
 
         // Debug: compute center lat/lng screen position using latLngToScreen
         const centerScreen = this.mapState!.latLngToScreen(this.mapState!.centerY, this.mapState!.centerX, viewport.width, viewport.height, this.mapState!.changeSignal.value)
-        if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] center lat/lng screen position: (${centerScreen.x}, ${centerScreen.y})`)
+        if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] center lat/lng screen position: (${centerScreen.x}, ${centerScreen.y})`)
 
         // Debug: draw cross at viewport center to verify rotation (no canvas rotation applied - using mathematical rotation)
-        if (this.mapOptions?.debugTiles) {
+        if (this.mapOptions?.debugTiles === true) {
             const centerX = viewport.width / 2
             const centerY = viewport.height / 2
             const crossSize = 20.0
@@ -179,7 +182,7 @@ export class MapDrawer extends ComponentDrawer {
 
         // Apply canvas rotation for tiles
         if (rotation !== 0) {
-            if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] applying canvas rotation: ${rotation}° around (${viewport.width / 2}, ${viewport.height / 2})`)
+            if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] applying canvas rotation: ${rotation}° around (${viewport.width / 2}, ${viewport.height / 2})`)
             canvas.save()
             canvas.rotatePivot(rotation.toFloat(), (viewport.width / 2).toFloat(), (viewport.height / 2).toFloat())
         }
@@ -195,26 +198,26 @@ export class MapDrawer extends ComponentDrawer {
             const tile = tileRect.tile
             const tileImage = this.tileLoader!.getTile(tile.z, tile.x, tile.y)
             if (tileImage) {
-                if (this.mapOptions?.debugTiles && tilesDrawn < 3) {
+                if (this.mapOptions?.debugTiles === true && tilesDrawn < 3) {
                     console.log(`[MapDrawer] drawing tile ${tile.z}/${tile.x}/${tile.y} at (${tileRect.dstRect.left}, ${tileRect.dstRect.top})`)
                 }
-                if (this.mapOptions?.debugTiles && tilesDrawn < 3) {
+                if (this.mapOptions?.debugTiles === true && tilesDrawn < 3) {
                     console.log(`[MapDrawer] tile ${tile.z}/${tile.x}/${tile.y} dstRect: left=${tileRect.dstRect.left}, top=${tileRect.dstRect.top}, right=${tileRect.dstRect.right}, bottom=${tileRect.dstRect.bottom}`)
                 }
                 canvas.drawImageRect(tileImage, tileRect.srcRect, tileRect.dstRect, samplingModeDefault, undefined, true)
                 tilesDrawn++
             } else {
                 // Draw placeholder while loading
-                if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] tile ${tile.z}/${tile.x}/${tile.y} not loaded, drawing placeholder`)
+                if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] tile ${tile.z}/${tile.x}/${tile.y} not loaded, drawing placeholder`)
                 canvas.drawRect(tileRect.dstRect.left, tileRect.dstRect.top, tileRect.dstRect.right, tileRect.dstRect.bottom, this.getPlaceholderPaint())
             }
         }
-        if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] total tiles drawn: ${tilesDrawn}`)
+        if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] total tiles drawn: ${tilesDrawn}`)
 
         // Restore canvas rotation if applied
         if (rotation !== 0) {
             canvas.restore()
-            if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] canvas rotation restored`)
+            if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] canvas rotation restored`)
         }
 
 
@@ -254,7 +257,7 @@ export class MapDrawer extends ComponentDrawer {
             const pixelY = (tileWorldY - centerWorldY) * scale * tileSize + viewportHeight / 2
 
             // Debug logging for first few tiles
-            if (this.mapOptions?.debugTiles && result.length < 2) {
+            if (this.mapOptions?.debugTiles === true && result.length < 2) {
                 console.log(`[MapDrawer.calculateTileRects] tile ${tile.z}/${tile.x}/${tile.y}:`)
                 console.log(`  zoom=${zoom}, scaleInt=${scaleInt}, scaleFrac=${scaleFrac}, scale=${scale}, scaledTileSize=${scaledTileSize}`)
                 console.log(`  tileWorld: (${tileWorldX}, ${tileWorldY})`)
@@ -279,9 +282,10 @@ export class MapDrawer extends ComponentDrawer {
         // console.log(`[MapDrawer] drawRoutes called, mapState=${!!this.mapState}, mapOptions=${!!this.mapOptions}, routes=${this.mapOptions?.routes?.length ?? 0}`)
         const mapState = this.mapState
         const mapOptions = this.mapOptions
+        // @SuppressWarnings("implicit-truthiness")
         if (!mapState || !mapOptions) return
         // Narrowing does not carry into the loops below; bind a non-optional alias.
-        const state: MapState = mapState!
+        const state: MapState = mapState
         const routes = mapOptions.routes
         if (!routes || routes.length === 0) return
 
@@ -322,12 +326,14 @@ export class MapDrawer extends ComponentDrawer {
      * Draw markers/points on the map as geo pin shapes.
      */
     private drawMarkers(canvas: Canvas, viewport: Viewport): void {
+        // @SuppressWarnings("implicit-truthiness")
         if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] drawMarkers called, mapState=${!!this.mapState}, mapOptions=${!!this.mapOptions}, points=${this.mapOptions?.points?.length ?? 0}`)
         const mapState = this.mapState
         const mapOptions = this.mapOptions
+        // @SuppressWarnings("implicit-truthiness")
         if (!mapState || !mapOptions) return
         // Narrowing does not carry into the loop below; bind a non-optional alias.
-        const state: MapState = mapState!
+        const state: MapState = mapState
         const points = mapOptions.points
         if (!points || points.length === 0) return
 
@@ -352,7 +358,7 @@ export class MapDrawer extends ComponentDrawer {
 
             if (firstPoint) {
                 firstPoint = false
-                if (this.mapOptions?.debugTiles) console.log(`[MapDrawer] first marker screen position: (${screenPos.x}, ${screenPos.y}) rotation=${mapState!.rotation}`)
+                if (this.mapOptions?.debugTiles === true) console.log(`[MapDrawer] first marker screen position: (${screenPos.x}, ${screenPos.y}) rotation=${mapState.rotation}`)
             }
 
             const markerColor = point.color ?? Color.rgb(234, 67, 53)
@@ -409,6 +415,7 @@ export class MapDrawer extends ComponentDrawer {
             tailPath.close()
 
             // Draw label if present
+            // @SuppressWarnings("implicit-truthiness")
             if (point.label) {
                 const fontSize = point.labelFontSize ?? 14.0
                 const labelBgColor = point.labelBackgroundColor ?? Color.Black.withAlpha(128)
@@ -567,11 +574,11 @@ export class MapCoreNode extends ComponentNode {
      */
     apply(state: MapState, options: MapOptions | undefined, tileLoader: TileLoader): void {
         if (this.mapDrawer.mapState != state) {
-            if (options?.debugTiles) console.log(`[MapCoreNode] marking dirty`)
+            if (options?.debugTiles === true) console.log(`[MapCoreNode] marking dirty`)
             this.refresh()
         }
         if (this.mapDrawer.mapOptions != options) {
-            if (options?.debugTiles) console.log(`[MapCoreNode] marking dirty`)
+            if (options?.debugTiles === true) console.log(`[MapCoreNode] marking dirty`)
             this.refresh()
         }
         this.mapDrawer.mapState = state

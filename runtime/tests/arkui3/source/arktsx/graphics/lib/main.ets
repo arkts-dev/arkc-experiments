@@ -74,10 +74,10 @@ class MyDrawer implements Drawer {
         if ((this.color & 0xff000000) != 0xff000000) {
             this.color = (0xffffffff).toInt()
         }
-        canvas.drawImageNine(this.image, IRect.create(0, 0, 602, 562), Rect.create(0, 0, this.width, this.height), FilterMode.NEAREST, this.paint);
-        canvas.drawCircle(this.width / 2, this.height / 2, this.width / 4, this.paint)
-        canvas.drawString(`Color is #${(this.color & ~0xff000000).toString(16)}`, this.width / 3, 30, this.font, this.paint)
-        canvas.drawString(`text=${this.text} mouse=(${this.lastX.toString()}, ${this.lastY.toString()})`, this.width / 7 * 2, this.height - 30, this.font, this.paint)
+        canvas.drawImageNine(this.image, IRect.create(0, 0, 602, 562), Rect.create(0, 0, this.width.toFloat(), this.height.toFloat()), FilterMode.NEAREST, this.paint);
+        canvas.drawCircle((this.width / 2).toFloat(), (this.height / 2).toFloat(), (this.width / 4).toFloat(), this.paint)
+        canvas.drawString(`Color is #${(this.color & ~0xff000000).toString(16)}`, (this.width / 3).toFloat(), 30, this.font, this.paint)
+        canvas.drawString(`text=${this.text} mouse=(${this.lastX.toString()}, ${this.lastY.toString()})`, (this.width / 7 * 2).toFloat(), (this.height - 30).toFloat(), this.font, this.paint)
         // To redraw with new color.
         this.redraw()
         return true

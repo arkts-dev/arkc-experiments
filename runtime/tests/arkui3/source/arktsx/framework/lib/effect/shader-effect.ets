@@ -157,6 +157,7 @@ export class ShaderEffect implements Effect {
     get enabled(): boolean { return this.state.enabled }
     set enabled(value: boolean) {
         this.state.enabled = value
+        // @SuppressWarnings("implicit-truthiness")
         if (this.state.animation) {
             this.state.animation!.paused = !value
         }
@@ -197,8 +198,9 @@ export class ShaderEffect implements Effect {
         const paint = providedPaint ?? this.state.reusablePaint()
         paint.reset()
         const re = this.state.runtimeEffect
+        // @SuppressWarnings("implicit-truthiness")
         if (this.state.enabled && re) {
-            const time = this.time / 1000.0
+            const time = this.time.toDouble() / 1000.0
             const w = this.width * scale
             const h = this.height * scale
             const builder = this.state.builderFor(re)

@@ -52,8 +52,8 @@ export async function testHttpClient(): Promise<void> {
                     if (chunk === undefined) {
                         break // EOF
                     }
-                    responseBody += chunk!
-                    totalBytes += chunk!.length
+                    responseBody += chunk
+                    totalBytes += chunk.length
                 }
 
                 Assert.isTrue(totalBytes > 0, "Should have read some data")
@@ -85,7 +85,7 @@ export async function testHttpClient(): Promise<void> {
                 const chunk = await reader.read()
                 Assert.isTrue(chunk!.length > 0, "Should have read some data from HTTPS URL")
 
-                console.log(`✓ HttpClient connected to ${url} and read ${chunk!.length} bytes`)
+                console.log(`✓ HttpClient connected to ${url} and read ${chunk.length} bytes`)
             } finally {
                 client.shutdown()
             }
@@ -134,7 +134,7 @@ export async function testHttpClient(): Promise<void> {
                     Assert.isDefined(reader, `StringReader should be returned for ${url}`)
                     const chunk = await reader.read()
                     Assert.isTrue(chunk!.length > 0, `Should have read data from ${url}`)
-                    console.log(`✓ Sequential request to ${url} read ${chunk!.length} bytes`)
+                    console.log(`✓ Sequential request to ${url} read ${chunk.length} bytes`)
                 }
             } finally {
                 client.shutdown()
@@ -165,7 +165,7 @@ export async function testHttpClient(): Promise<void> {
                 while (true) {
                     const chunk = await reader.read()
                     if (chunk === undefined) break // EOF
-                    responseBody += chunk!
+                    responseBody += chunk
                 }
 
                 const statusCode = await getStatusCode()
@@ -221,7 +221,7 @@ export async function testHttpClient(): Promise<void> {
                 while (true) {
                     const chunk = await reader.read()
                     if (chunk === undefined) break // EOF
-                    responseBody += chunk!
+                    responseBody += chunk
                 }
 
                 const statusCode = await getStatusCode()
@@ -283,7 +283,7 @@ export async function testHttpClient(): Promise<void> {
                 while (true) {
                     const chunk = await reader.read()
                     if (chunk === undefined) break // EOF
-                    responseBody += chunk!
+                    responseBody += chunk
                 }
 
                 const statusCode = await getStatusCode()
@@ -352,7 +352,7 @@ export async function testHttpClient(): Promise<void> {
                 while (true) {
                     const chunk = await reader.read()
                     if (chunk === undefined) break
-                    responseBody += chunk!
+                    responseBody += chunk
                 }
 
                 const statusCode = await getStatusCode()
@@ -406,7 +406,7 @@ export async function testHttpClient(): Promise<void> {
                 while (true) {
                     const chunk = await reader.read()
                     if (chunk === undefined) break
-                    responseBody += chunk!
+                    responseBody += chunk
                 }
 
                 const statusCode = await getStatusCode()

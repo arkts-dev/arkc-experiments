@@ -21,8 +21,11 @@ import { Libc } from "arktsx.libc"
 // TODO: import proper types from smarty? Not available in framework.
 // Define minimal LLMConfig and RequestOptions interfaces locally.
 export interface LLMParameters {
+    // @SuppressWarnings("optional-interface-property")
     temperature?: number
+    // @SuppressWarnings("optional-interface-property")
     max_tokens?: number
+    // @SuppressWarnings("optional-interface-property")
     top_p?: number
 }
 
@@ -30,7 +33,9 @@ export interface LLMConfig {
     endpoint: string
     key: string
     model: string       // fast model for routine tasks
+    // @SuppressWarnings("optional-interface-property")
     smartModel?: string  // smart model for complex tasks
+    // @SuppressWarnings("optional-interface-property")
     parameters?: LLMParameters
 }
 
@@ -40,12 +45,19 @@ export enum ResponseMode {
 }
 
 export interface RequestOptions {
+    // @SuppressWarnings("optional-interface-property")
     stream?: boolean
+    // @SuppressWarnings("optional-interface-property")
     tools?: string[]
+    // @SuppressWarnings("optional-interface-property")
     cache?: boolean
+    // @SuppressWarnings("optional-interface-property")
     cache_ttl?: number
+    // @SuppressWarnings("optional-interface-property")
     max_tokens?: number
+    // @SuppressWarnings("optional-interface-property")
     temperature?: number
+    // @SuppressWarnings("optional-interface-property")
     respond?: ResponseMode
 }
 
@@ -65,9 +77,13 @@ export interface UserData {
 export interface InitMessageData {
     llm: LLMConfig
     user: UserData
+    // @SuppressWarnings("optional-interface-property")
     options?: RequestOptions
+    // @SuppressWarnings("optional-interface-property")
     sessionId?: string
+    // @SuppressWarnings("optional-interface-property")
     visionKey?: string
+    // @SuppressWarnings("optional-interface-property")
     imageGenKey?: string
 }
 
@@ -80,14 +96,18 @@ export enum ClientMessageType {
 
 export interface ClientMessage {
     type: ClientMessageType
+    // @SuppressWarnings("optional-interface-property")
     sessionId?: string
     data: InitMessageData | object | undefined
 }
 
 export interface StatusMessageData {
     status: string
+    // @SuppressWarnings("optional-interface-property")
     message?: string
+    // @SuppressWarnings("optional-interface-property")
     smartySessionId?: string
+    // @SuppressWarnings("optional-interface-property")
     streamUrl?: string
 }
 
@@ -116,6 +136,7 @@ export enum ServerMessageType {
 
 export interface ServerMessage {
     type: ServerMessageType
+    // @SuppressWarnings("optional-interface-property")
     sessionId?: string
     data: StatusMessageData | jsonx.JsonElement | TextMessageData | ErrorMessageData | DoneMessageData
 }
@@ -269,6 +290,7 @@ export class SmartyInteractiveStream implements InteractiveStream {
         visionKey?: string,
         imageGenKey?: string
     ): Promise<void> {
+        // @SuppressWarnings("implicit-truthiness")
         if (this.ws && this.reconnectAttempts === 0) {
             throw new Error("Already connected")
         }
@@ -360,6 +382,7 @@ export class SmartyInteractiveStream implements InteractiveStream {
      */
     async sendQuery(query: string, surfaceId?: string, statusSurfaceId?: string): Promise<void> {
         let ws = this.ws
+        // @SuppressWarnings("implicit-truthiness")
         if (!ws || this.disposed) {
             if (this.llmConfig === undefined) {
                 throw new Error("Not connected")
@@ -421,6 +444,7 @@ export class SmartyInteractiveStream implements InteractiveStream {
      */
     async sendAction(actionName: string, context: Map<string, DynamicValue>): Promise<void> {
         let ws = this.ws
+        // @SuppressWarnings("implicit-truthiness")
         if (!ws || this.disposed) {
             if (this.llmConfig === undefined) {
                 throw new Error("Not connected")
@@ -608,19 +632,19 @@ export class SmartyInteractiveStream implements InteractiveStream {
         if (this.debug) console.log(`[SmartyInteractiveStream#${this.instanceId}] Raw message: ${JSON.stringifyJsonElement(element)}`)
         const data = element.tryGetElement('data')
         const sessionIdElem = element.tryGetElement('sessionId')
-        const sessionId = sessionIdElem && sessionIdElem.jsonType === jsonx.JsonType.JsonString ? sessionIdElem.asString() : undefined
+        const sessionId = sessionIdElem !== undefined && sessionIdElem.jsonType === jsonx.JsonType.JsonString ? sessionIdElem.asString() : undefined
 
         switch (type) {
             case 'status':
-                if (data && data.jsonType === jsonx.JsonType.JsonObject) {
+                if (data !== undefined && data.jsonType === jsonx.JsonType.JsonObject) {
                     const statusElem = data.tryGetElement('status')
-                    if (statusElem && statusElem.jsonType === jsonx.JsonType.JsonString) {
+                    if (statusElem !== undefined && statusElem.jsonType === jsonx.JsonType.JsonString) {
                         const status = statusElem.asString()
                         if (status === 'connected') {
                             this.sessionId = sessionId
                         } else if (status === 'session_created') {
                             const smartySessionIdElem = data.tryGetElement('smartySessionId')
-                            if (smartySessionIdElem && smartySessionIdElem.jsonType === jsonx.JsonType.JsonString) {
+                            if (smartySessionIdElem !== undefined && smartySessionIdElem.jsonType === jsonx.JsonType.JsonString) {
                                 this.smartySessionId = smartySessionIdElem.asString()
                                 if (this.debug) console.log(`[SmartyInteractiveStream#${this.instanceId}] SMARTY session created: ${this.smartySessionId}`)
                             }
@@ -633,26 +657,27 @@ export class SmartyInteractiveStream implements InteractiveStream {
             case 'ui_update':
                 // data should be A2UI JSON element
                 if (this.debug) console.log(`[SmartyInteractiveStream#${this.instanceId}] UI update: ${data ? JSON.stringifyJsonElement(data) : 'null'}`)
-                if (data && data.jsonType === jsonx.JsonType.JsonObject) {
+                if (data !== undefined && data.jsonType === jsonx.JsonType.JsonObject) {
                     const versionElem = data.tryGetElement('version')
-                    if (versionElem && versionElem.jsonType === jsonx.JsonType.JsonString) {
+                    if (versionElem !== undefined && versionElem.jsonType === jsonx.JsonType.JsonString) {
                     }
                     // Keep the raw A2UI commands per surface for observability
                     // consumers (see lastSurfaceJson) — only when a consumer
                     // opted in, so the default path never pays the stringify.
                     const updateElem = data.tryGetElement('updateComponents')
+                    // @SuppressWarnings("implicit-truthiness")
                     if (this.captureSurfaceJson && updateElem && updateElem.jsonType === jsonx.JsonType.JsonObject) {
                         const surfaceIdElem = updateElem.tryGetElement('surfaceId')
-                        if (surfaceIdElem && surfaceIdElem.jsonType === jsonx.JsonType.JsonString) {
+                        if (surfaceIdElem !== undefined && surfaceIdElem.jsonType === jsonx.JsonType.JsonString) {
                             this.lastSurfaceJson.set(surfaceIdElem.asString(), JSON.stringifyJsonElement(data))
                         }
                     }
                 }
                 return data
             case 'text':
-                if (data && data.jsonType === jsonx.JsonType.JsonObject) {
+                if (data !== undefined && data.jsonType === jsonx.JsonType.JsonObject) {
                     const textElem = data.tryGetElement('text')
-                    if (textElem && textElem.jsonType === jsonx.JsonType.JsonString) {
+                    if (textElem !== undefined && textElem.jsonType === jsonx.JsonType.JsonString) {
                         const text = textElem.asString()
                         if (this.debug) console.log(`[SmartyInteractiveStream#${this.instanceId}] Text: ${text}`)
                         // Read the callback out first, as the other callbacks do:
@@ -665,29 +690,29 @@ export class SmartyInteractiveStream implements InteractiveStream {
                 }
                 return undefined
             case 'error':
-                if (data && data.jsonType === jsonx.JsonType.JsonObject) {
+                if (data !== undefined && data.jsonType === jsonx.JsonType.JsonObject) {
                     let errorCode: string = 'unknown'
                     let errorMessage: string = 'Unknown error'
 
                     // Check for server format: data.error object with type and message
                     const errorElem = data.tryGetElement('error')
-                    if (errorElem && errorElem.jsonType === jsonx.JsonType.JsonObject) {
+                    if (errorElem !== undefined && errorElem.jsonType === jsonx.JsonType.JsonObject) {
                         const typeElem = errorElem.tryGetElement('type')
                         const messageElem = errorElem.tryGetElement('message')
-                        if (typeElem && typeElem.jsonType === jsonx.JsonType.JsonString) {
+                        if (typeElem !== undefined && typeElem.jsonType === jsonx.JsonType.JsonString) {
                             errorCode = typeElem.asString()
                         }
-                        if (messageElem && messageElem.jsonType === jsonx.JsonType.JsonString) {
+                        if (messageElem !== undefined && messageElem.jsonType === jsonx.JsonType.JsonString) {
                             errorMessage = messageElem.asString()
                         }
                     } else {
                         // Check for old format: data.code and data.message directly
                         const codeElem = data.tryGetElement('code')
                         const messageElem = data.tryGetElement('message')
-                        if (codeElem && codeElem.jsonType === jsonx.JsonType.JsonString) {
+                        if (codeElem !== undefined && codeElem.jsonType === jsonx.JsonType.JsonString) {
                             errorCode = codeElem.asString()
                         }
-                        if (messageElem && messageElem.jsonType === jsonx.JsonType.JsonString) {
+                        if (messageElem !== undefined && messageElem.jsonType === jsonx.JsonType.JsonString) {
                             errorMessage = messageElem.asString()
                         }
                     }
@@ -711,9 +736,9 @@ export class SmartyInteractiveStream implements InteractiveStream {
                 }
                 return undefined
             case 'done':
-                if (data && data.jsonType === jsonx.JsonType.JsonObject) {
+                if (data !== undefined && data.jsonType === jsonx.JsonType.JsonObject) {
                     const smartySessionIdElem = data.tryGetElement('smartySessionId')
-                    if (smartySessionIdElem && smartySessionIdElem.jsonType === jsonx.JsonType.JsonString) {
+                    if (smartySessionIdElem !== undefined && smartySessionIdElem.jsonType === jsonx.JsonType.JsonString) {
                         const smartySessionId = smartySessionIdElem.asString()
                         if (this.debug) console.log(`[SmartyInteractiveStream#${this.instanceId}] Done: SMARTY session ${smartySessionId}`)
                         // Note: done signals end of LLM response, but don't dispose - allow more queries
@@ -721,9 +746,9 @@ export class SmartyInteractiveStream implements InteractiveStream {
                 }
                 return undefined
             case 'submit_query':
-                if (data && data.jsonType === jsonx.JsonType.JsonObject) {
+                if (data !== undefined && data.jsonType === jsonx.JsonType.JsonObject) {
                     const textElem = data.tryGetElement('text')
-                    if (textElem && textElem.jsonType === jsonx.JsonType.JsonString) {
+                    if (textElem !== undefined && textElem.jsonType === jsonx.JsonType.JsonString) {
                         const text = textElem.asString()
                         if (this.debug) console.log(`[SmartyInteractiveStream#${this.instanceId}] Submit query from server: "${text}"`)
                         const cb = this.onSubmitQuery
@@ -734,7 +759,7 @@ export class SmartyInteractiveStream implements InteractiveStream {
                 }
                 return undefined
             case 'service':
-                if (data && data.jsonType === jsonx.JsonType.JsonObject) {
+                if (data !== undefined && data.jsonType === jsonx.JsonType.JsonObject) {
                     if (this.debug) console.log(`[SmartyInteractiveStream#${this.instanceId}] Service message: ${JSON.stringifyJsonElement(data)}`)
                     const cb = this.onServiceMessage
                     if (cb) {
@@ -743,9 +768,9 @@ export class SmartyInteractiveStream implements InteractiveStream {
                 }
                 return undefined
             case 'request_aesthetics':
-                if (data && data.jsonType === jsonx.JsonType.JsonObject) {
+                if (data !== undefined && data.jsonType === jsonx.JsonType.JsonObject) {
                     const surfaceElem = data.tryGetElement('surfaceId')
-                    if (surfaceElem && surfaceElem.jsonType === jsonx.JsonType.JsonString) {
+                    if (surfaceElem !== undefined && surfaceElem.jsonType === jsonx.JsonType.JsonString) {
                         if (this.debug) console.log(`[SmartyInteractiveStream#${this.instanceId}] Request aesthetics: ${surfaceElem.asString()}`)
                         const cb = this.onRequestAesthetics
                         if (cb) {
@@ -843,6 +868,7 @@ export class SmartyInteractiveStream implements InteractiveStream {
     // Writer interface implementation
     async write(element: jsonx.JsonElement): Promise<int> {
         let ws = this.ws
+        // @SuppressWarnings("implicit-truthiness")
         if (!ws || this.disposed) {
             if (this.llmConfig === undefined) {
                 throw new Error("Not connected")
@@ -921,6 +947,7 @@ export class SmartyInteractiveStream implements InteractiveStream {
         this.jsonReader?.close()
         this.jsonReader = undefined
         const ws = this.ws
+        // @SuppressWarnings("implicit-truthiness")
         if (ws) {
             try { ws.close() } catch (_) {}
             this.ws = undefined
@@ -969,7 +996,7 @@ export class SmartyInteractiveStream implements InteractiveStream {
         // whole backoff window — so delay() suspends instead.
         if (this.delayDispatcher === undefined) {
             const waiter = PipeWaiter.create()
-            this.delayDispatcher = waiter === undefined ? undefined : new Dispatcher(waiter!, undefined, undefined)
+            this.delayDispatcher = waiter === undefined ? undefined : new Dispatcher(waiter, undefined, undefined)
         }
         // Local binding: ArkTS does not smart-cast field access after the check.
         const delayDispatcher = this.delayDispatcher
@@ -1017,6 +1044,7 @@ export class SmartyInteractiveStream implements InteractiveStream {
         this.jsonReader?.close()
         this.jsonReader = undefined
         const ws = this.ws
+        // @SuppressWarnings("implicit-truthiness")
         if (ws) {
             ws.close()
             this.ws = undefined

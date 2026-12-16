@@ -160,16 +160,17 @@ class ChatStreamedApp extends StreamedApp {
 
         // Extract LLM config from client
         const clientOptions = llmClient.getOptions()
+        const apiUrl = clientOptions.apiUrl
         const llmConfig: LLMConfig = {
             // apiUrl may be empty for providers with a fixed endpoint (litellm)
-            endpoint: clientOptions.apiUrl || getLlmEndpointForProvider(clientOptions.provider),
+            endpoint: apiUrl.length > 0 ? apiUrl : getLlmEndpointForProvider(clientOptions.provider),
             key: clientOptions.apiKey,
             model: getLlmModelForProvider(clientOptions.provider, clientOptions.model),
             parameters: { temperature: 0 }
         }
         // Pass smart model if available (sent to smarty for complex task routing)
         const smartyOpts = clientOptions as SmartyOptions
-        if (smartyOpts.smartModel !== undefined && smartyOpts.smartModel.length > 0) {
+        if (smartyOpts.smartModel.length > 0) {
             llmConfig.smartModel = smartyOpts.smartModel
         }
 
@@ -509,7 +510,7 @@ function prepareDroppedContent(
         const path = content
         actualFilePath = path
         // Extract basename early so isAudioFileName can check the extension
-        if (!fileName) {
+        if (fileName === undefined || fileName.length === 0) {
             const lastSlash = path.lastIndexOf('/')
             actualFileName = lastSlash >= 0 ? path.substring(lastSlash + 1) : path
         }
@@ -596,13 +597,15 @@ function applyDroppedContent(
     messages: ArrayState<ChatMessage>,
     chatAppHolder: ChatAppHolder
 ): void {
+    const name = data.fileName
+    const fileName = name.length > 0 ? name : 'unknown'
     const displayText = data.actualContentType === 'file-too-large'
-        ? `[Dropped file too large: ${data.fileName || 'unknown'}]`
+        ? `[Dropped file too large: ${fileName}]`
         : data.actualContentType === 'file-error'
-            ? `[Dropped file error: ${data.fileName || 'unknown'}]`
+            ? `[Dropped file error: ${fileName}]`
             : data.actualContentType === 'file-empty'
-                ? `[Dropped empty file: ${data.fileName || 'unknown'}]`
-                : `[Dropped ${data.actualContentType}${data.fileName ? ': ' + data.fileName : ''}]`
+                ? `[Dropped empty file: ${fileName}]`
+                : `[Dropped ${data.actualContentType}${name.length > 0 ? ': ' + name : ''}]`
     const msg = ChatMessage.create(ChatMessageType.Request, displayText)
     // Show image preview for dropped image files using cached painter
     if (data.filePath.length > 0 && isImageFileName(data.fileName) && data.imageCacheKey.length > 0) {
@@ -743,7 +746,7 @@ export function TabChatStream(llmClient: LLMClient, storage: PersistentStorage, 
             try {
                 app.dispose()
             } catch (e) {
-                console.error('[TabChatStream] chatApp dispose failed on exit:', e instanceof Error ? e.message : String(e))
+                console.error('[TabChatStream] chatApp dispose failed on exit:', e.message)
             }
         }
     })
@@ -843,6 +846,7 @@ export function TabChatStream(llmClient: LLMClient, storage: PersistentStorage, 
             // Skip ChatStreamedApp to avoid a second WebSocket connection that would conflict.
             const stfProxy = Process.current().getEnv("STF_PROXY")
             const isPlayground = stfProxy.length > 0
+            // @SuppressWarnings("implicit-truthiness")
             if (useSmarty && isA2UI && serviceUrl && !isPlayground) {
                 const app = new ChatStreamedApp(serviceUrl, llmClient, storage, appContext.getHttpClient(), perfTracker)
                 chatAppHolder.chatApp = app
@@ -946,6 +950,7 @@ export function TabChatStream(llmClient: LLMClient, storage: PersistentStorage, 
             let msgs = messages.value
             for (let i = msgs.length - 1; i >= 0; i--) {
                 let message = msgs[i];
+                // @SuppressWarnings("implicit-truthiness")
                 if (message.ui && message.stream && (message.surfaceId === surface)) {
                     let delegated = createSurfaceActionCallbackFromWriter(message.stream!);
                     delegated(surface, event, mgr)
@@ -1015,6 +1020,7 @@ export function TabChatStream(llmClient: LLMClient, storage: PersistentStorage, 
                     const jpegSize = jpegBuf.length()
                     const deferred = SkiaImage.makeFromEncodedData(Data.makeWithoutCopy(jpegBuf.address(), jpegSize))
                     const cpuImage = deferred.makeRasterImage()
+                    // @SuppressWarnings("constant-condition")
                     if (cpuImage !== undefined) {
                         putImagePainter(imageId, makeSkoalaImagePainter(cpuImage))
                     }
@@ -1061,7 +1067,7 @@ export function TabChatStream(llmClient: LLMClient, storage: PersistentStorage, 
                             const amount = obj.tryGetElement("amount")?.asString()
                             const scanned = code ?? url ?? content ?? jsonStr
                             displayText = `QR code scanned\n${label}: ${scanned}`
-                            if (amount) displayText += `\nAmount: ¥${amount}`
+                            if (amount !== undefined && amount.length > 0) displayText += `\nAmount: ¥${amount}`
                         } catch (_e) {
                             displayText = "QR code scanned"
                         }

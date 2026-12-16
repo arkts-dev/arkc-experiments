@@ -20,6 +20,7 @@ import { splitCommaList } from "./lexer"
 export interface IconLine {
     ids: string[]
     spec: string
+    // @SuppressWarnings("optional-interface-property")
     color?: int
 }
 
@@ -28,6 +29,7 @@ export interface IconLine {
 export interface IconAssignment {
     ids: string[]
     icon: string
+    // @SuppressWarnings("optional-interface-property")
     color?: int
 }
 
@@ -40,7 +42,7 @@ export function applyNodeIcons(nodes: DiagramNodeSpec[], assignments: IconAssign
         const assignment = assignments[i]
         for (let j = 0; j < assignment.ids.length; j++) {
             const node = nodeMap.get(assignment.ids[j])
-            if (node !== undefined) applyIcon(node!, assignment)
+            if (node !== undefined) applyIcon(node, assignment)
         }
     }
 }
@@ -55,8 +57,8 @@ export function applyParticipantIcons(participants: SequenceParticipant[], assig
         for (let j = 0; j < assignment.ids.length; j++) {
             const participant = map.get(assignment.ids[j])
             if (participant !== undefined) {
-                participant!.icon = assignment.icon
-                if (assignment.color !== undefined) participant!.iconColor = assignment.color!
+                participant.icon = assignment.icon
+                if (assignment.color !== undefined) participant.iconColor = assignment.color!
             }
         }
     }
@@ -72,8 +74,8 @@ export function applyClassIcons(classes: ClassSpec[], assignments: IconAssignmen
         for (let j = 0; j < assignment.ids.length; j++) {
             const spec = map.get(assignment.ids[j])
             if (spec !== undefined) {
-                spec!.icon = assignment.icon
-                if (assignment.color !== undefined) spec!.iconColor = assignment.color!
+                spec.icon = assignment.icon
+                if (assignment.color !== undefined) spec.iconColor = assignment.color!
             }
         }
     }
@@ -89,8 +91,8 @@ export function applyErIcons(entities: ErEntity[], assignments: IconAssignment[]
         for (let j = 0; j < assignment.ids.length; j++) {
             const entity = map.get(assignment.ids[j])
             if (entity !== undefined) {
-                entity!.icon = assignment.icon
-                if (assignment.color !== undefined) entity!.iconColor = assignment.color!
+                entity.icon = assignment.icon
+                if (assignment.color !== undefined) entity.iconColor = assignment.color!
             }
         }
     }

@@ -106,14 +106,14 @@ export function testRegistryCheckbox(): void {
     args.set("group", "group1" as DynamicValue)
     const result = new GetCheckboxGroupValuesFunction().call(resolver, args)
     if (!(result instanceof Array)) throw new Error("checkbox group should be array")
-    const values = result as string[]
+    const values = result
     if (values.length !== 2) throw new Error("checkbox group should have 2")
     if (values.indexOf("cb1") < 0) throw new Error("cb1 should be in group")
 
     // Uncheck one
     resolver.updateDynamicStringList(new DataBinding("/@component/checkbox/group1"), ["cb2"])
     const result2 = new GetCheckboxGroupValuesFunction().call(resolver, args)
-    if (!(result2 instanceof Array) || (result2 as string[]).length !== 1) {
+    if (!(result2 instanceof Array) || result2.length !== 1) {
         throw new Error("should have 1 after uncheck")
     }
 
@@ -149,7 +149,7 @@ export function testRegistryGetFunctions(): void {
     args = new Map<string, DynamicValue>()
     args.set("group", "g" as DynamicValue)
     const gv = new GetCheckboxGroupValuesFunction().call(resolver, args)
-    if (!(gv instanceof Array) || (gv as string[]).length !== 2) throw new Error("checkbox group should have 2")
+    if (!(gv instanceof Array) || gv.length !== 2) throw new Error("checkbox group should have 2")
 
     console.log("[TEST] Registry: get* functions passed")
 }

@@ -41,6 +41,7 @@ export function ProvideDeckStrings(strings: LocalizedStrings | undefined, @memo 
         return
     }
     // A @memo param never narrows for codegen, so assert once into an alias.
+    // @SuppressWarnings("redundant-non-null-assertion")
     const resolved: LocalizedStrings = strings!
     withLocalizedStrings(resolved, content)
 }

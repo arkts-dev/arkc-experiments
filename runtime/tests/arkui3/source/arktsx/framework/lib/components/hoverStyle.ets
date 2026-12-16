@@ -47,10 +47,13 @@ import { ComponentEvent, ComponentEventType, Style } from './style'
 
 export interface InteractionStyles {
     /** Style applied while the pointer hovers over the component. */
+    // @SuppressWarnings("optional-interface-property")
     hover?: Style
     /** Style applied while the pointer is pressed on the component. */
+    // @SuppressWarnings("optional-interface-property")
     pressed?: Style
     /** Style applied when the component has keyboard focus. */
+    // @SuppressWarnings("optional-interface-property")
     focused?: Style
 }
 

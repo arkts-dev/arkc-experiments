@@ -23,8 +23,8 @@ import { DynamicString, currentDynamicValueResolver } from "arktsx.a2ui"
 
 @memo
 export function resolveStringField(value: DynamicString | undefined): string {
-    if (value === undefined) return ""
-    if (typeof value === "string") return value as string
-    const binding: DynamicString = value!
-    return currentDynamicValueResolver().resolveDynamicString(binding) ?? ""
+    const field = value
+    if (field === undefined) return ""
+    if (field instanceof string) return field
+    return currentDynamicValueResolver().resolveDynamicString(field) ?? ""
 }

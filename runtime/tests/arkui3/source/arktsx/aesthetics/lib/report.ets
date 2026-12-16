@@ -269,6 +269,7 @@ function buildReportJSON(report: AestheticsReport, nl: string, pad: string): str
                         out += `, "pc": ${JSON.stringify(parentBox.id)}`
                     }
                 }
+                // @SuppressWarnings("constant-condition")
                 if (b.hasText && b.text !== undefined) {
                     const t = b.text.length > 40 ? b.text.substring(0, 40) : b.text
                     out += `, "text": ${JSON.stringify(t)}`

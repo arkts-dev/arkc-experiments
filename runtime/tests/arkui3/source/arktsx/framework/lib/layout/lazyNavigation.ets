@@ -61,15 +61,18 @@ export interface NavigationResult {
     /**
      * The original requested index.
      */
+    // @SuppressWarnings("optional-interface-property")
     index?: long
     /**
      * The offset of the navigated item.
      */
+    // @SuppressWarnings("optional-interface-property")
     offset?: number;
     /**
      * Global bounds of the navigated item if the request succeeded,
      * or otherwise undefined. The bounds is an x/y/width/height rectangle.
      */
+    // @SuppressWarnings("optional-interface-property")
     bounds?: Rect | undefined
 }
 

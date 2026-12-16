@@ -43,10 +43,13 @@ export interface PresoFooter {
     /** Left mark — brand / company name (e.g. "Huawei Investment & Holding Co., Ltd."). */
     brand: string
     /** Right label — document or section title (e.g. "2023 Annual Report"). */
+    // @SuppressWarnings("optional-interface-property")
     label?: string
     /** Show the "n / total" page number on the right. Default: true. */
+    // @SuppressWarnings("optional-interface-property")
     showNumber?: boolean
     /** Theme the footer band renders in; absent → the deck's presentation theme. */
+    // @SuppressWarnings("optional-interface-property")
     theme?: Theme
 }
 

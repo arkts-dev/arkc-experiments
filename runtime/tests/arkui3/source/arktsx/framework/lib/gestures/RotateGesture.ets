@@ -35,7 +35,9 @@ export class RotateGesture implements Gesture {
  *  not suitable gestures by settings boundries
  *  of maximum and minimum angles in degrees */
 export interface RotateInfo {
+    // @SuppressWarnings("optional-interface-property")
     minAngle?: number
+    // @SuppressWarnings("optional-interface-property")
     maxAngle?: number
 }
 
@@ -89,6 +91,7 @@ export class RotateGestureRecognizer implements GestureRecognizer<RotateGesture>
 
         let result = false
 
+        // @SuppressWarnings("implicit-truthiness")
         if (multiEvent.count() == 2
         && multiEvent.type === PointerEventType.Move
         && this.pointerMoveSaveSlot
@@ -107,20 +110,20 @@ export class RotateGestureRecognizer implements GestureRecognizer<RotateGesture>
             let currY1 = multiEvent.yValue(1)
 
             let diameterPoint = new Float32Array(2)
-            diameterPoint[0] = prevX0
-            diameterPoint[1] = prevY0
+            diameterPoint[0] = prevX0.toFloat()
+            diameterPoint[1] = prevY0.toFloat()
 
             let diameterVector = new Float32Array(2)
-            diameterVector[0] = prevX1 - prevX0
-            diameterVector[1] = prevY1 - prevY0
+            diameterVector[0] = (prevX1 - prevX0).toFloat()
+            diameterVector[1] = (prevY1 - prevY0).toFloat()
 
             let newDiameterPoint = new Float32Array(2)
-            newDiameterPoint[0] = currX0
-            newDiameterPoint[1] = currY0
+            newDiameterPoint[0] = currX0.toFloat()
+            newDiameterPoint[1] = currY0.toFloat()
 
             let newDiameterVector = new Float32Array(2)
-            newDiameterVector[0] = currX1 - currX0
-            newDiameterVector[1] = currY1 - currY0
+            newDiameterVector[0] = (currX1 - currX0).toFloat()
+            newDiameterVector[1] = (currY1 - currY0).toFloat()
 
             let intersection = lineIntersection(
                 diameterPoint,

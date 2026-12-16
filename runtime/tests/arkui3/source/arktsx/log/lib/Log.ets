@@ -68,7 +68,7 @@ export class Log {
 
   static addSink(sink: LogSink): void {
     let copy: LogSink[] = []
-    for (let i = 0; i < Log.sinks.length; i++) { copy.push(Log.sinks[i]!) }
+    for (let i = 0; i < Log.sinks.length; i++) { copy.push(Log.sinks[i]) }
     copy.push(sink)
     Log.sinks = copy
   }
@@ -76,7 +76,7 @@ export class Log {
   static removeSink(sink: LogSink): void {
     let copy: LogSink[] = []
     for (let i = 0; i < Log.sinks.length; i++) {
-      if (Log.sinks[i] !== sink) { copy.push(Log.sinks[i]!) }
+      if (Log.sinks[i] !== sink) { copy.push(Log.sinks[i]) }
     }
     Log.sinks = copy
   }
@@ -100,14 +100,14 @@ export class Log {
     // Snapshot the current sinks array (atomic reference read).
     let currentSinks = Log.sinks
     for (let i = 0; i < currentSinks.length; i++) {
-      currentSinks[i]!.emit(event)
+      currentSinks[i].emit(event)
     }
   }
 
   static flushAll(): void {
     let currentSinks = Log.sinks
     for (let i = 0; i < currentSinks.length; i++) {
-      currentSinks[i]!.flush()
+      currentSinks[i].flush()
     }
   }
 }

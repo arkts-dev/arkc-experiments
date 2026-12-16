@@ -40,7 +40,9 @@ interface SpanProvider {
  * @internal
  */
 class LazyItemsLayoutSupport {
+    // @SuppressWarnings("late-initialization")
     private lazyNode!: LazyNode
+    // @SuppressWarnings("late-initialization")
     private spanProvider!: SpanProvider
     private gap: number = 0
 

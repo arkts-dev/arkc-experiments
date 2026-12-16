@@ -42,6 +42,7 @@ export function main(): void {
     suite("FontStyleSet") {
         test("Check empty FontStyleSet") {
             const styles = FontStyleSet.makeEmpty()
+            // @SuppressWarnings("constant-condition")
             Assert.isTrue(styles instanceof FontStyleSet)
             Assert.equal(styles.count, 0)
 
@@ -87,6 +88,7 @@ export function main(): void {
         test("Check default FontMgr") {
             const mgr = FontMgr.defaultMgr()
             Assert.isDefined(mgr)
+            // @SuppressWarnings("constant-condition")
             Assert.isTrue(mgr instanceof FontMgr)
             Assert.isTrue(mgr.familiesCount >= 0)
         }
@@ -107,8 +109,8 @@ export function main(): void {
                     continue
                 }
                 resolvedFamilies++
-                for (let styleIter = 0; styleIter < fontStyleSet!.count; ++styleIter) {
-                    Assert.isDefined(fontStyleSet!.getTypeface(styleIter))
+                for (let styleIter = 0; styleIter < fontStyleSet.count; ++styleIter) {
+                    Assert.isDefined(fontStyleSet.getTypeface(styleIter))
                 }
             }
             Assert.isTrue(resolvedFamilies > 0)
@@ -139,8 +141,8 @@ export function main(): void {
 
                 const familyStyleSet = mgr.matchFamily(name)
                 checkFontStyleSet(familyStyleSet, currStyleSet!)
-                for (let styleIter = 0; styleIter < currStyleSet!.count; ++styleIter) {
-                    const style = currStyleSet!.getStyle(styleIter)
+                for (let styleIter = 0; styleIter < currStyleSet.count; ++styleIter) {
+                    const style = currStyleSet.getStyle(styleIter)
                     const matched = mgr.matchFamilyStyle(name, style)
                     Assert.isDefined(matched)
                 }

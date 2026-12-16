@@ -19,7 +19,6 @@ import {
     ApplicationContext,
     ApplicationControl,
     SizePolicy,
-    Column as ArkColumn,
     withTheme,
     Button,
     Column,
@@ -95,7 +94,7 @@ function rssKb(): number {
 }
 
 function nowMs(): number {
-    return Date.now()
+    return Date.now().toDouble()
 }
 
 /** Post-warmup least-squares slope of RSS (KB) vs. batch index. KB per 1000 batches. */
@@ -308,7 +307,7 @@ function DirectRenderUi(_app: ApplicationContext): void {
     const manager = directManager!
     withTheme(A2UIThemeLight) {
         provideSurfaceManager(manager) {
-            ArkColumn({ sizePolicy: SizePolicy.Wrapped }) {
+            Column({ sizePolicy: SizePolicy.Wrapped }) {
                 RepeatByArray(manager.surfaceIds.value,
                     (id: string, index: int) => toCallsiteID(id),
                     (id: string, index: int) => { Surface(id) })

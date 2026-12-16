@@ -190,7 +190,7 @@ export class GuidelineEnsemble {
             }
             return new GuidelineScores(sum / contributed.toDouble(), perVendor, contributed)
         } catch (frameRejected) {
-            if (frameRejected instanceof Error && frameRejected.message.startsWith("FrameOps")) {
+            if (frameRejected.message.startsWith("FrameOps")) {
                 return undefined
             }
             throw frameRejected

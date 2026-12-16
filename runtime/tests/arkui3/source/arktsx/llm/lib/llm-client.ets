@@ -153,6 +153,7 @@ export class BaseClient {
     }
 
     protected safeCallProgress(onProgress?: (content: string) => void, content?: string): void {
+        // @SuppressWarnings("implicit-truthiness")
         if (!this.shutdownFlag && onProgress && content !== undefined) {
             onProgress(content)
         }

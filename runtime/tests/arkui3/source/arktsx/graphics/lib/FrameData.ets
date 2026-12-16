@@ -99,8 +99,8 @@ export class FrameData {
     private seed(picture: Picture, width: int, height: int, scale: float): void {
         this.picture = picture
         const matrix = Mat33.makeScale(scale, scale)
-        const physicalWidth = (width * scale).toInt()
-        const physicalHeight = (height * scale).toInt()
+        const physicalWidth = (width.toFloat() * scale).toInt()
+        const physicalHeight = (height.toFloat() * scale).toInt()
         const image = Image.makeFromPicture(picture, physicalWidth, physicalHeight, matrix)
         const jpegData = image.encodeToData(EncodedImageFormat.JPEG, 80)
         image.close()
@@ -157,8 +157,8 @@ export class FrameData {
         // hi-dpi stills without a hi-dpi window.
         const rasterScale = scale == undefined ? this.scale : scale
         const matrix = Mat33.makeScale(rasterScale, rasterScale)
-        const physicalWidth = (this.width * rasterScale).toInt()
-        const physicalHeight = (this.height * rasterScale).toInt()
+        const physicalWidth = (this.width.toFloat() * rasterScale).toInt()
+        const physicalHeight = (this.height.toFloat() * rasterScale).toInt()
         return Image.makeFromPicture(picture, physicalWidth, physicalHeight, matrix)
     }
 

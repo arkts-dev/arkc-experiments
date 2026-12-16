@@ -123,8 +123,8 @@ export class BoxLayout implements Layout {
 
     protected layoutChild(child: ComponentNode, x: number, y: number, width?: number, height?: number): void {
         const style = child.style
-        const realWidth = width === undefined ? 0.0 : alignX(style.horizontalAlignment, width!, child.boxWidth, this._rtl)
-        const realHeight = (height === undefined ? 0.0 : alignY(style.verticalAlignment, height!, child.boxHeight))
+        const realWidth = width === undefined ? 0.0 : alignX(style.horizontalAlignment, width, child.boxWidth, this._rtl)
+        const realHeight = (height === undefined ? 0.0 : alignY(style.verticalAlignment, height, child.boxHeight))
         child.layout.layout(child, x + realWidth, y + realHeight)
     }
 
@@ -204,6 +204,7 @@ export class ImageLayout extends BoxLayout {
         }
 
         const painter = image.drawer.painter
+        // @SuppressWarnings("implicit-truthiness")
         if (painter) {
             const widthWrapped = node.style.widthPolicy === SizePolicy.Wrapped
             const heightWrapped = node.style.heightPolicy === SizePolicy.Wrapped

@@ -34,6 +34,7 @@ export interface AccordionStyle extends CustomCollapsibleStyle {
     /**
      * It specifies the index at which contents of the `Accordion` component should initially be expanded.
      */
+    // @SuppressWarnings("optional-interface-property")
     initiallyExpanded?: int
 }
 
@@ -41,6 +42,7 @@ export interface MultiAccordionStyle extends CustomCollapsibleStyle {
     /**
      * It specifies indices at which contents of the `MultiAccordion` component should initially be expanded.
      */
+    // @SuppressWarnings("optional-interface-property")
     initiallyExpanded?: (index: int) => boolean
 }
 

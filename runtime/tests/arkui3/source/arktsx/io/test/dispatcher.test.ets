@@ -157,6 +157,7 @@ export function testDispatcher(): void {
             let owner = new TestDispatcherOwner()
             const waiter = new PausedWaiter()
             const dispatcher = new Dispatcher(waiter, owner, undefined)
+            // @SuppressWarnings("await-sync")
             waiter.entered.promise.awaitSync()
 
             let callbackCalled = false
@@ -383,6 +384,7 @@ class PausedWaiter extends TrackableWaiter {
         if (!this.first) return WaitResult.DONE
         this.first = false
         this.entered.resolve(undefined)
+        // @SuppressWarnings("await-sync")
         this.resume.promise.awaitSync()
         return WaitResult.TIMEOUT
     }
@@ -436,8 +438,10 @@ export function testWakeupHub(): void {
             const waiter1 = new PausedWaiter()
             const waiter2 = new PausedWaiter()
             const dispatcher1 = new Dispatcher(waiter1, new TestDispatcherOwner(), hub)
+            // @SuppressWarnings("await-sync")
             waiter1.entered.promise.awaitSync()
             const dispatcher2 = new Dispatcher(waiter2, new TestDispatcherOwner(), hub)
+            // @SuppressWarnings("await-sync")
             waiter2.entered.promise.awaitSync()
 
             hub.wakeupAll()

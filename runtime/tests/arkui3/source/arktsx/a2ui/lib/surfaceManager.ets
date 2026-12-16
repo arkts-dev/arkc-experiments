@@ -79,6 +79,7 @@ export class SurfaceManagerState {
 
     updateSurfaceTheme(surfaceId: string, theme?: ThemeJSON): void {
         const surfaceState = this.surfaceStates.get(surfaceId)
+        // @SuppressWarnings("implicit-truthiness")
         if (!surfaceState) {
             console.warn(`[A2UI] SurfaceManager: Attempted to set theme on undefined surface '${surfaceId}'`)
             return
@@ -93,6 +94,7 @@ export class SurfaceManagerState {
 
     updateSurface(surfaceId: string, commands: Command[]): void {
         const state = mapGetStringKey(this.surfaceStates, surfaceId)
+        // @SuppressWarnings("implicit-truthiness")
         if (!state) {
             const map = this.surfaceStates
             let keys = Array.from(map.keys())
@@ -121,12 +123,14 @@ export class SurfaceManagerState {
 
     getSurface(id: string): SurfaceState | undefined {
         const state = mapGetStringKey(this.surfaceStates, id)
+        // @SuppressWarnings("implicit-truthiness")
         return state ? state.value : undefined
     }
 
     deleteSurface(id: string): void {
         const map = this.surfaceStates
         const state = mapGetStringKey(map, id)
+        // @SuppressWarnings("implicit-truthiness")
         if (state) {
             state.value.dispose()
             state.dispose()

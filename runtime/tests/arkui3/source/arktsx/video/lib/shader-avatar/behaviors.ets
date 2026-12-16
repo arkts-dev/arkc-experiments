@@ -31,6 +31,7 @@ export interface AvatarBehavior {
     readonly leftArmCode: string
     /** SKSL code computing rightAngle */
     readonly rightArmCode: string
+    // @SuppressWarnings("optional-interface-property")
     readonly requiredUniforms?: ShaderUniformDecl[]
 }
 

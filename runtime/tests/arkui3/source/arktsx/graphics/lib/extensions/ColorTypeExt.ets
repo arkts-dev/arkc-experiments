@@ -17,6 +17,7 @@ import { ColorType } from "../generated/ColorType"
 
 export namespace ColorTypeExt {
     export function bytesPerPixel(value: ColorType): int {
+        // @SuppressWarnings("non-exhaustive-switch")
         switch (value) {
         case ColorType.UNKNOWN: return 0
         case ColorType.ALPHA_8: return 1

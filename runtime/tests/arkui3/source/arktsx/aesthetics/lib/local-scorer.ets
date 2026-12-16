@@ -82,14 +82,15 @@ export class LocalAestheticScorer {
             // mapFileSync throws when the file is absent/unreadable — L2 is
             // simply unavailable, never fatal to the cascade.
             if (paramBuf !== undefined) paramBuf.close()
+            // @SuppressWarnings("constant-condition")
             if (binBuf !== undefined) binBuf.close()
             this.session = undefined
             return false
         }
         // The try above returns on failure, so both mappings are non-null here;
         // assert once for the codegen (ArkTS loses narrowing across try/catch).
-        const mappedParam: DirectBuffer = paramBuf!
-        const mappedBin: DirectBuffer = binBuf!
+        const mappedParam: DirectBuffer = paramBuf
+        const mappedBin: DirectBuffer = binBuf
         const session = InferenceSession.create()
         // GPU first (the InferenceSession default): the MobileNet graph runs
         // on Vulkan, and ncnn falls back to CPU when no device is present.
@@ -144,7 +145,7 @@ export class LocalAestheticScorer {
             return interpretOutput(output, NIMA_OUTPUT_BINS)
         } catch (frameRejected) {
             // Frame shape vs model input mismatch (FrameOps sizing) — skip.
-            if (frameRejected instanceof Error && frameRejected.message.startsWith("FrameOps")) {
+            if (frameRejected.message.startsWith("FrameOps")) {
                 return undefined
             }
             throw frameRejected

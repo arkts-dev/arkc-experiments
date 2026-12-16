@@ -40,6 +40,7 @@ export namespace Palette {
         // tonal roles keep compiling unchanged; only a derived palette (via
         // `ThemePalette.toColors`) fills it in. Classic themes leave it undefined
         // and readers fall back to [surface].
+        // @SuppressWarnings("optional-interface-property")
         surfaceContainerHighest?: Color
     }
     export interface Foreground {

@@ -46,6 +46,7 @@ export type { AnimatedGraphOptions } from "arktsx.diagram"
 
 // scale must be a positive multiplier; anything else falls back to 1 (fit).
 function resolveScale(scale?: float): float {
+    // @SuppressWarnings("redundant-non-null-assertion")
     return scale !== undefined && scale > 0 ? scale! : 1
 }
 
@@ -106,6 +107,7 @@ export function DiagramFigure(source: string, theme?: DiagramTheme, scale?: floa
             heightPolicy: SizePolicy.Stretched,
         }, (canvas: Canvas, rect: RoundedRectangle): void => {
             try {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 drawDiagram(canvas, rect, positioned, theme !== undefined ? theme! : defaultTheme(), fontCollection, resolvedScale)
             } catch (e) {
                 // A draw exception escaping into the ANI callback would turn into a
@@ -115,8 +117,11 @@ export function DiagramFigure(source: string, theme?: DiagramTheme, scale?: floa
         })
         return
     }
+    // @SuppressWarnings("redundant-non-null-assertion")
     const loop = animation!.loop === true
+    // @SuppressWarnings("redundant-non-null-assertion")
     const holdMs = (animation!.holdMs ?? 1500).toDouble()
+    // @SuppressWarnings("redundant-non-null-assertion")
     const revealClock = remember((): FigureRevealClock => new FigureRevealClock(resolveRevealTiming(animation!)))
     revealClock.target = positioned
     // The clock is the runtime's `timeAnimation` (a custom generic
@@ -131,6 +136,7 @@ export function DiagramFigure(source: string, theme?: DiagramTheme, scale?: floa
         const elapsedSince = (elapsed - reveal.startedAt).toDouble()
         const target = reveal.target
         if (target === undefined) return elapsedSince
+        // @SuppressWarnings("redundant-non-null-assertion")
         const total = revealTotalMs(target!, reveal.timing)
         if (loop) {
             // A looping figure never settles: the clock wraps after the reveal
@@ -156,6 +162,7 @@ export function DiagramFigure(source: string, theme?: DiagramTheme, scale?: floa
     }, (canvas: Canvas, rect: RoundedRectangle): void => {
         try {
             const reveal = revealDiagram(positioned, clock.value, revealClock.timing)
+            // @SuppressWarnings("redundant-non-null-assertion")
             drawDiagram(canvas, rect, positioned, theme !== undefined ? theme! : defaultTheme(), fontCollection, resolvedScale, reveal.progress)
         } catch (e) {
             // A draw exception escaping into the ANI callback would turn into a
@@ -235,8 +242,11 @@ export function Diagram(source: string, theme?: DiagramTheme, animation?: Diagra
         })
         return
     }
+    // @SuppressWarnings("redundant-non-null-assertion")
     const loop = animation!.loop === true
+    // @SuppressWarnings("redundant-non-null-assertion")
     const holdMs = (animation!.holdMs ?? 1500).toDouble()
+    // @SuppressWarnings("redundant-non-null-assertion")
     const revealClock = remember((): FigureRevealClock => new FigureRevealClock(resolveRevealTiming(animation!)))
     revealClock.target = positioned
     const clock = rememberAnimatedState<double>(() => timeAnimation<double>((elapsed: long): double => {
@@ -248,6 +258,7 @@ export function Diagram(source: string, theme?: DiagramTheme, animation?: Diagra
         const elapsedSince = (elapsed - reveal.startedAt).toDouble()
         const target = reveal.target
         if (target === undefined) return elapsedSince
+        // @SuppressWarnings("redundant-non-null-assertion")
         const total = revealTotalMs(target!, reveal.timing)
         if (loop) {
             // A looping figure never settles: the clock wraps after the reveal
@@ -307,7 +318,9 @@ export function DiagramScenesFigure(
     let duration: int = 500
     let easing: EasingCurve = Easing.EaseInOut
     if (transition !== undefined) {
+        // @SuppressWarnings("redundant-non-null-assertion")
         if (transition!.duration !== undefined) duration = transition!.duration!
+        // @SuppressWarnings("redundant-non-null-assertion")
         if (transition!.easing !== undefined) easing = transition!.easing!
     }
     // Reading `sources` inside memoize: a sources change re-lays-out every
@@ -339,6 +352,7 @@ export function DiagramScenesFigure(
                 morphState.value = new FigureMorph(next, next, 1, easing)
                 return
             }
+            // @SuppressWarnings("redundant-non-null-assertion")
             morphState.value = new FigureMorph(previous!, next, duration, easing)
         })
 
@@ -367,8 +381,10 @@ export function DiagramScenesFigure(
             const blend = clock.value
             if (blend < 1.0) {
                 const interp = interpolateDiagrams(active.from, active.to, blend)
+                // @SuppressWarnings("redundant-non-null-assertion")
                 drawDiagram(canvas, rect, interp.positioned, theme !== undefined ? theme! : defaultTheme(), fontCollection, resolvedScale, interp.progress)
             } else {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 drawDiagram(canvas, rect, active.to, theme !== undefined ? theme! : defaultTheme(), fontCollection, resolvedScale)
             }
         } catch (e) {

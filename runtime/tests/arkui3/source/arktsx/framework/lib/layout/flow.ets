@@ -190,22 +190,29 @@ See also: [OrientedFlowStyle], [Row], [Column]
 */
 export interface FlowStyle extends Style {
     /** Combined horizontal+vertical alignment of all content within the container. */
+    // @SuppressWarnings("optional-interface-property")
     contentAlignment?: Alignment
     /** Horizontal alignment of content. Overrides [contentAlignment]'s horizontal part. */
+    // @SuppressWarnings("optional-interface-property")
     contentHorizontalAlignment?: HorizontalAlignment
     /** Vertical alignment of content. Overrides [contentAlignment]'s vertical part. */
+    // @SuppressWarnings("optional-interface-property")
     contentVerticalAlignment?: VerticalAlignment
     /** Minimum gap between children in device-independent pixels.
         Horizontal for [Row], vertical for [Column]. Must be >= 0. */
+    // @SuppressWarnings("optional-interface-property")
     contentGap?: number
     /** When true, gaps expand to fill available space.
         [SizePolicy.Stretched] children take priority over gap expansion. */
+    // @SuppressWarnings("optional-interface-property")
     contentGapStretched?: boolean
     /** When true, wrapped children share the width/height of the widest/tallest child. */
+    // @SuppressWarnings("optional-interface-property")
     contentStretched?: boolean
     /** When true, caches render resources from children into one to optimize draw calls
      * Attention: Experimental
     */
+    // @SuppressWarnings("optional-interface-property")
     cacheable?: boolean
 }
 
@@ -222,6 +229,7 @@ See also: [FlowStyle], [Row], [Column], [Flow]
 export interface OrientedFlowStyle extends FlowStyle {
     /** Layout direction. [Row] forces [Orientation.Horizontal],
         [Column] forces [Orientation.Vertical]. */
+    // @SuppressWarnings("optional-interface-property")
     orientation?: Orientation
 }
 
@@ -261,11 +269,14 @@ export function UseFlowLayout(style?: OrientedFlowStyle, adapter?: ScrollAdapter
             halign ?? (vertical ? HorizontalAlignment.Center : HorizontalAlignment.Start),
             valign ?? (vertical ? VerticalAlignment.Top : VerticalAlignment.Center))
     UseLayout(FlowLayout(orientation, alignment, style?.contentGap, style?.contentGapStretched, style?.contentStretched, adapter))
+    // @SuppressWarnings("implicit-truthiness")
     if (adapter) {
         // @memo param: the guard does not narrow it for codegen; assert once.
+        // @SuppressWarnings("redundant-non-null-assertion")
         const activeAdapter: ScrollAdapter = adapter!
         UseScrollAdapter(activeAdapter, orientation)
     }
+    // @SuppressWarnings("implicit-truthiness")
     if (style) UseStyle(style)
 }
 
@@ -472,6 +483,7 @@ export class FlowLayoutImpl extends BoxLayout {
         setNodeSize(node, finalWidth, finalHeight)
 
         // Update scroll adapter
+        // @SuppressWarnings("implicit-truthiness")
         if (this.adapter) {
             const newViewSize = isRow ? (node.boxWidth - paddingX) : (node.boxHeight - paddingY)
             this.adapter!.contentSize = mainContentSize.toFloat()
@@ -526,6 +538,7 @@ export class FlowLayoutImpl extends BoxLayout {
     }
 
     protected alignX(node: ComponentNode, availableWidth: number, contentWidth: number): number {
+        // @SuppressWarnings("implicit-truthiness")
         if (this.adapter && this.orientation == Orientation.Horizontal) {
             let offset = -this.adapter!.getAdjustedOffset((contentWidth - availableWidth).toFloat(), true)
             /*
@@ -549,6 +562,7 @@ export class FlowLayoutImpl extends BoxLayout {
 
     protected alignY(node: ComponentNode, availableHeight: number, contentHeight: number): number {
 
+        // @SuppressWarnings("implicit-truthiness")
         if (this.adapter && this.orientation == Orientation.Vertical) {
             let offset = -this.adapter!.getAdjustedOffset((contentHeight - availableHeight).toFloat(), true)
             /*
@@ -629,6 +643,7 @@ export class FlowLayoutImpl extends BoxLayout {
                 }
             }
         }
+        // @SuppressWarnings("implicit-truthiness")
         if (this.adapter) {
             // todo: use both topChildIndex and bottomChildIndex as visibleRange
             this.adapter!.contentIndex = Math.max(topChildIndex, 0).toLong()

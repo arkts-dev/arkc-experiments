@@ -447,7 +447,6 @@ export function paletteFactoryFor(model: PaletteModel = PaletteModel.M3TonalSpot
         case PaletteModel.Spectrum: return new SpectrumFactory(colorModel)
         case PaletteModel.MaterialKolor: return new MaterialKolorFactory(colorModel)
     }
-    return new M3TonalSpotFactory(colorModel)
 }
 
 // ============================================================================

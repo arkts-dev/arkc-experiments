@@ -305,6 +305,7 @@ export async function testPalette(): Promise<void> {
             for (let i = 0; i < 64; i++) {
                 const hex = randomSeedHex()
                 assert.isTrue(new RegExp('^#[0-9a-f]{6}$').test(hex), 'bad hex ' + hex)
+                // @SuppressWarnings("redundant-non-null-assertion")
                 assert.isTrue(isUsableSource(Color.parse(hex)!))
             }
         })

@@ -40,9 +40,9 @@ export function main(): void {
 
             const angles = gaze.estimate(rgb, FACE_W, FACE_H, 3, faces[0])
             Assert.isTrue(angles !== undefined, "expected gaze angles")
-            Assert.isTrue(angles!.pitch >= -180.0f && angles!.pitch <= 180.0f, "pitch out of range")
-            Assert.isTrue(angles!.yaw >= -180.0f && angles!.yaw <= 180.0f, "yaw out of range")
-            console.log("[GAZE-TEST] pitch=" + angles!.pitch + " yaw=" + angles!.yaw)
+            Assert.isTrue(angles!.pitch >= -180.0f && angles.pitch <= 180.0f, "pitch out of range")
+            Assert.isTrue(angles.yaw >= -180.0f && angles.yaw <= 180.0f, "yaw out of range")
+            console.log("[GAZE-TEST] pitch=" + angles.pitch + " yaw=" + angles.yaw)
 
             gaze.close()
             detector.close()

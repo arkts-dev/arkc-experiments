@@ -69,7 +69,7 @@ namespace path {
     export function basename(path: string, ext?: string): string {
         const lastSlash = path.lastIndexOf('/')
         let basename = lastSlash >= 0 ? path.substring(lastSlash + 1) : path
-        if (ext)
+        if (ext !== undefined && ext.length > 0)
             basename = basename.substring(0, basename.length - ext.length)
         return basename
     }
@@ -300,8 +300,8 @@ class JSONData {
 
     getNumber(key: string, defaultValue: number): number {
         const value = this.data.get(key)
-        if (value !== undefined && typeof value === 'number') {
-            return value as number
+        if (value !== undefined && value instanceof number) {
+            return value
         }
         return defaultValue
     }
@@ -322,6 +322,7 @@ class JSONData {
         // Array.isArray, not instanceof Array: the latter never matches ArkTS
         // arrays here, which made this method always return [].
         if (Array.isArray(value)) {
+            // @SuppressWarnings("unchecked-cast")
             return value as JSONValue[]
         }
         return []
@@ -1387,6 +1388,7 @@ export function ThemeContainer(
     @memo
     content?: () => void
 ): void {
+    // @SuppressWarnings("implicit-truthiness")
     if (options.theme) {
         withJsonTheme(options.theme!) { content?.() }
     } else {

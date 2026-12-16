@@ -1643,9 +1643,12 @@ export function main(): void {
     // a2ui-server renderer app.
     const installTickerScheduler = (appCtx: ApplicationContext): void => {
         const d = appCtx.getDispatcher()
+        // @SuppressWarnings("constant-condition")
         if (d != undefined) {
             const scheduler: TickerScheduler = {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 setInterval: (cb: () => void, intervalMs: int): int => d!.setInterval(cb, intervalMs),
+                // @SuppressWarnings("redundant-non-null-assertion")
                 clearInterval: (id: int): void => d!.clearInterval(id),
             }
             SurfaceState.scheduler = scheduler

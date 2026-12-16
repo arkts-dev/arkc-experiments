@@ -39,15 +39,23 @@ interface ComponentNodeObject {
     clickable: boolean
     focusable: boolean
     bounds: BoundsObject
+    // @SuppressWarnings("optional-interface-property")
     hint?: string
+    // @SuppressWarnings("optional-interface-property")
     text?: string
+    // @SuppressWarnings("optional-interface-property")
     testId?: string
+    // @SuppressWarnings("optional-interface-property")
     backgroundColor?: string
+    // @SuppressWarnings("optional-interface-property")
     foregroundColor?: string
     /** One-line layout validation summaries (bounds fit, text fit); omitted when empty. */
+    // @SuppressWarnings("optional-interface-property")
     layoutErrors?: string[]
+    // @SuppressWarnings("optional-interface-property")
     children?: ComponentNodeObject[]
     /** Set on the dump root object only — see DUMP_SCHEMA_VERSION. */
+    // @SuppressWarnings("optional-interface-property")
     schemaVersion?: int
 }
 
@@ -134,6 +142,7 @@ export class ComponentHierarchyDumper {
 
         // Type name: from semantic role if available, otherwise from component kind
         let typeName: string
+        // @SuppressWarnings("implicit-truthiness")
         if (semanticData && semanticData.role.length > 0) {
             typeName = semanticData.role
         } else {
@@ -175,7 +184,7 @@ export class ComponentHierarchyDumper {
         if (label.length > 0) {
             obj.text = label
         }
-        if (hint.length > 0 && !label) {
+        if (hint.length > 0 && (label == "")) {
             obj.text = hint
         }
 
@@ -186,6 +195,7 @@ export class ComponentHierarchyDumper {
         }
 
         // Disabled state
+        // @SuppressWarnings("implicit-truthiness")
         if (semanticData && !semanticData.isEnabled) {
             obj.type = obj.type + " (disabled)"
         }
@@ -223,7 +233,7 @@ export class ComponentHierarchyDumper {
         const hasSemanticChildren = semanticChildIds !== undefined && semanticChildIds.length > 0
         const children: ComponentNodeObject[] = []
         for (const child of allChildren) {
-            if (hasSemanticChildren && !semanticChildIds!.includes(child.id)) {
+            if (hasSemanticChildren && !semanticChildIds.includes(child.id)) {
                 continue  // child has no semantic entry (decorative)
             }
             const childObj = ComponentHierarchyDumper.semanticNodeToObject(
@@ -265,8 +275,9 @@ export class ComponentHierarchyDumper {
         let label = ""
         let hint: string = ""
         let testId: string = ""
-        for (let child = node.firstChild; child != undefined; child = child!.nextSibling) {
-            const info = DataNode.extract<ComponentInfo>(ComponentType.ComponentInfoNode, child!)
+        for (let child = node.firstChild; child != undefined; child = child.nextSibling) {
+            const info = DataNode.extract<ComponentInfo>(ComponentType.ComponentInfoNode, child)
+            // @SuppressWarnings("implicit-truthiness")
             if (info) {
                 // Several ComponentInfoNode children can be attached (widget
                 // info plus UseTestId with an empty name) — only named infos
@@ -280,6 +291,7 @@ export class ComponentHierarchyDumper {
                     testId = info.testId!
                 }
                 if (hint.length > 0) hint += ","
+                // @SuppressWarnings("implicit-truthiness")
                 if (info.hint)
                     hint += info.hint
             }
@@ -320,7 +332,7 @@ export class ComponentHierarchyDumper {
         if (text.length > 0) {
             obj.text = text
         }
-        if (hint) {
+        if (hint != "") {
             obj.text = hint
         }
         if (testId.length > 0) {
@@ -403,30 +415,30 @@ export class ComponentHierarchyDumper {
      */
     private static getComponentTypeName(kind: int): string {
         // Check against ComponentType values
-        if (kind === ComponentType.RootNode) return "Root"
-        if (kind === ComponentType.WindowNode) return "Window"
-        if (kind === ComponentType.CanvasNode) return "Canvas"
-        if (kind === ComponentType.TextCoreNode) return "Text"
-        if (kind === ComponentType.ImageCoreNode) return "Image"
-        if (kind === ComponentType.LazyNode) return "Lazy"
-        if (kind === ComponentType.LazyListNode) return "List"
-        if (kind === ComponentType.LazyGridNode) return "Grid"
-        if (kind === ComponentType.SurfaceNode) return "Surface"
-        if (kind === ComponentType.LayeredPaneNode) return "LayeredPane"
-        if (kind === ComponentType.GridItemNode) return "GridItem"
-        if (kind === ComponentType.ItemWrapperNode) return "ItemWrapper"
-        if (kind === ComponentType.NativeRendererNode) return "NativeRenderer"
-        if (kind === ComponentType.SurfaceProxyNode) return "SurfaceProxy"
-        if (kind === ComponentType.StripeNode) return "Stripe"
-        if (kind === ComponentType.KnobNode) return "Knob"
-        if (kind === ComponentType.TagNode) return "Tag"
-        if (kind === ComponentType.ComponentNode) return "Component"
-        if (kind === ComponentType.LayoutNode) return "Layout"
-        if (kind === ComponentType.PartialStyleNode) return "Style"
-        if (kind === ComponentType.CustomListenerNode) return "CustomListener"
-        if (kind === ComponentType.TextFragmentNode) return "TextFragment"
-        if (kind === ComponentType.ImageFragmentNode) return "ImageFragment"
-        if (kind === ComponentType.LazyItemsGroupNode) return "LazyItemsGroup"
+        if (kind === ComponentType.RootNode.valueOf()) return "Root"
+        if (kind === ComponentType.WindowNode.valueOf()) return "Window"
+        if (kind === ComponentType.CanvasNode.valueOf()) return "Canvas"
+        if (kind === ComponentType.TextCoreNode.valueOf()) return "Text"
+        if (kind === ComponentType.ImageCoreNode.valueOf()) return "Image"
+        if (kind === ComponentType.LazyNode.valueOf()) return "Lazy"
+        if (kind === ComponentType.LazyListNode.valueOf()) return "List"
+        if (kind === ComponentType.LazyGridNode.valueOf()) return "Grid"
+        if (kind === ComponentType.SurfaceNode.valueOf()) return "Surface"
+        if (kind === ComponentType.LayeredPaneNode.valueOf()) return "LayeredPane"
+        if (kind === ComponentType.GridItemNode.valueOf()) return "GridItem"
+        if (kind === ComponentType.ItemWrapperNode.valueOf()) return "ItemWrapper"
+        if (kind === ComponentType.NativeRendererNode.valueOf()) return "NativeRenderer"
+        if (kind === ComponentType.SurfaceProxyNode.valueOf()) return "SurfaceProxy"
+        if (kind === ComponentType.StripeNode.valueOf()) return "Stripe"
+        if (kind === ComponentType.KnobNode.valueOf()) return "Knob"
+        if (kind === ComponentType.TagNode.valueOf()) return "Tag"
+        if (kind === ComponentType.ComponentNode.valueOf()) return "Component"
+        if (kind === ComponentType.LayoutNode.valueOf()) return "Layout"
+        if (kind === ComponentType.PartialStyleNode.valueOf()) return "Style"
+        if (kind === ComponentType.CustomListenerNode.valueOf()) return "CustomListener"
+        if (kind === ComponentType.TextFragmentNode.valueOf()) return "TextFragment"
+        if (kind === ComponentType.ImageFragmentNode.valueOf()) return "ImageFragment"
+        if (kind === ComponentType.LazyItemsGroupNode.valueOf()) return "LazyItemsGroup"
 
         // For unknown types, return generic "Component"
         return "Component"
@@ -437,14 +449,14 @@ export class ComponentHierarchyDumper {
      */
     private static getComponentChildren(node: ComponentNode): ComponentNode[] {
         let children: ComponentNode[] = []
-        for (let child = node.firstChild; child != undefined; child = child!.nextSibling) {
+        for (let child = node.firstChild; child != undefined; child = child.nextSibling) {
             // Include only ComponentNode types (not LayoutNode, StyleNode, etc.)
-            if (child!.isKind(ComponentType.ComponentNode) ||
-                child!.isKind(ComponentType.RootNode) ||
-                child!.isKind(ComponentType.WindowNode) ||
-                child!.isKind(ComponentType.CanvasNode) ||
-                child!.isKind(ComponentType.TextCoreNode) ||
-                child!.isKind(ComponentType.ImageCoreNode)) {
+            if (child.isKind(ComponentType.ComponentNode) ||
+                child.isKind(ComponentType.RootNode) ||
+                child.isKind(ComponentType.WindowNode) ||
+                child.isKind(ComponentType.CanvasNode) ||
+                child.isKind(ComponentType.TextCoreNode) ||
+                child.isKind(ComponentType.ImageCoreNode)) {
                 children.push(child as ComponentNode)
             }
         }

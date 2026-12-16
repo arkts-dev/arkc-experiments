@@ -153,6 +153,7 @@ class TreeSerializer {
 
     /** Preallocated typed arrays for IEEE 754 float reinterpretation — avoids per-frame GC. */
     private f32: Float32Array = new Float32Array(1)
+    // @SuppressWarnings("receiver-in-field-initializer")
     private i32: Int32Array = new Int32Array(this.f32.buffer)
 
     /** Intern a string into the pool, return its byte offset within the pool. */

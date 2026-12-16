@@ -20,8 +20,8 @@ import { SamplingModeExt } from "./SamplingModeExt"
 export function drawImage(this: CanvasBase, image: Image, left: float, top: float, paint: Paint): void {
     this.drawImageRect(
         image,
-        RectExt.makeWH(image.imageInfo.width, image.imageInfo.height),
-        RectExt.makeXYWH(left, top, image.imageInfo.width, image.imageInfo.height),
+        RectExt.makeWH(image.imageInfo.width.toFloat(), image.imageInfo.height.toFloat()),
+        RectExt.makeXYWH(left, top, image.imageInfo.width.toFloat(), image.imageInfo.height.toFloat()),
         SamplingModeExt.linear(),
         paint,
         false

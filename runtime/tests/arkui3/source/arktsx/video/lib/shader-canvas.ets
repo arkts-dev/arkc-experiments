@@ -38,8 +38,9 @@ export function ShaderCanvas(
         heightPolicy: style.heightPolicy,
         backgroundColor: Color.Transparent,
     }, (canvas: Canvas, rect: RoundedRectangle) => {
-        const timeSeconds: number = anim.value / 1000.0
+        const timeSeconds: number = anim.value.toDouble() / 1000.0
         if (onUpdate) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             onUpdate!(timeSeconds)
         }
         controller.renderFrame(canvas, rect.left.toInt(), rect.top.toInt(), rect.width.toInt(), rect.height.toInt(), timeSeconds)

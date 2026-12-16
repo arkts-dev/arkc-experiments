@@ -138,10 +138,15 @@ export interface ScrollCondition {
 }
 
 export interface ScrollAdapterArkUI {
+    // @SuppressWarnings("optional-interface-property")
     onAnimationStart?: (deltaOffset: float) => void
+    // @SuppressWarnings("optional-interface-property")
     onAnimationEnds?: (offset: float) => void
+    // @SuppressWarnings("optional-interface-property")
     onOffsetChanged?: (scrollCondition: ScrollCondition) => void
+    // @SuppressWarnings("optional-interface-property")
     onLayout?: () => void
+    // @SuppressWarnings("optional-interface-property")
     _indexToScrollAsync?: long
     scrollToIndex(index: long): void
 }
@@ -346,6 +351,7 @@ export class ScrollAdapterBase implements ScrollAdapter {
             if (oldScrollAmount > 0) {
                 // preserve content offset
                 let preservedOffset = adjustedOffset
+                // @SuppressWarnings("implicit-truthiness")
                 if (this._requestedContentOffset) {
                     preservedOffset = this._requestedContentOffset!
                 }
@@ -452,11 +458,13 @@ export class ScrollAdapterBase implements ScrollAdapter {
         this._requestedContentOffset = contentOffset
 
         const updateState = () => {
+            // @SuppressWarnings("implicit-truthiness")
             if (this._requestedContentOffset) {
                 contentOffset = this._requestedContentOffset!
             }
             // set contentOffset
             let newStateValue = 0f
+            // @SuppressWarnings("implicit-truthiness")
             if (!this.scrollAmount) {
                 newStateValue = 0
                 contentOffset = 0
@@ -484,7 +492,7 @@ export class ScrollAdapterBase implements ScrollAdapter {
         const condition = this._scrollCondition
         condition.offset = contentOffset
         condition.contentSize = contentSize
-        condition.index = this._contentIndex.value
+        condition.index = this._contentIndex.value.toFloat()
         condition.viewSize = this.viewSize
         condition.direction = this.direction
         condition.animationState = this.dragAnimationState
@@ -729,11 +737,13 @@ export class ScrollAdapterBase implements ScrollAdapter {
         let newOffset = offsetAnimated
         // handle overscroll
         const behindBoundsOffset = this.computeBehindBoundsOffset(newOffset, maxOffset)
+        // @SuppressWarnings("implicit-truthiness")
         if (behindBoundsOffset) {
             const onOverDrag = (this.dragAnimationState == DragAnimationState.Drag || this.dragAnimationState == DragAnimationState.Restore) 
                 ? this.onOverDrag 
                 : undefined
             const overScrollDelta = onOverDrag?.(behindBoundsOffset, this.dragAnimationState)
+            // @SuppressWarnings("implicit-truthiness")
             if (overScrollDelta) {
                 newOffset = newOffset - behindBoundsOffset + overScrollDelta
             } else {
@@ -898,6 +908,7 @@ export class ScrollAdapterBase implements ScrollAdapter {
         this.dragAnimationState = DragAnimationState.Drag
         this.scrollTo(this._initialDragOffset + initial - position, 0)
 
+        // @SuppressWarnings("implicit-truthiness")
         const consume = !(!this._behindBoundsOffsetState.value && (this.offsetAnimated > this.scrollAmount || this.offsetAnimated < 0))
         return consume
     }
@@ -942,7 +953,7 @@ export class ScrollAdapterBase implements ScrollAdapter {
 }
 
 export function createScrollAdapter(initialOffset?: float, autoScrollToEnd?: boolean): ScrollAdapter {
-    if (initialOffset === undefined) initialOffset = autoScrollToEnd ? 1f: 0f
+    if (initialOffset === undefined) initialOffset = autoScrollToEnd === true ? 1f: 0f
     return new ScrollAdapterBase(createScrollState(initialOffset), autoScrollToEnd)
 }
 

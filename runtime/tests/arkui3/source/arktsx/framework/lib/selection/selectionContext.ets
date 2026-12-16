@@ -39,9 +39,13 @@ export enum SelectionPosition {
  * onSelectionFinished - selection finished at point defined in event argument.
  */
 export interface SelectionOptions {
+    // @SuppressWarnings("optional-interface-property")
     selectionBackground?: Color
+    // @SuppressWarnings("optional-interface-property")
     scrollAreaSize?: number
+    // @SuppressWarnings("optional-interface-property")
     onSelectionChanged?: (value: string) => void
+    // @SuppressWarnings("optional-interface-property")
     onSelectionFinished?: (event: PointerEvent) => void
 }
 

@@ -47,10 +47,13 @@ export class RevealLine {
 /** Per-line timings, in milliseconds. */
 export interface GenerativeRevealOptions {
     /** How long one line takes to resolve from placeholder to real. */
+    // @SuppressWarnings("optional-interface-property")
     duration?: int
     /** Delay between consecutive lines — the top-down stagger. */
+    // @SuppressWarnings("optional-interface-property")
     stagger?: int
     /** How long the finished panel is held before it starts over. */
+    // @SuppressWarnings("optional-interface-property")
     holdMs?: int
 }
 

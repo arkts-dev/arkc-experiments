@@ -85,7 +85,6 @@ export function bytesPerPixel(value: ColorType): int {
         case ColorType.SRGBA_8888: return 4
         case ColorType.R8_UNORM: return 1
     }
-    throw new Error(`unexpected ColorType: ${value}`)
 }
 
 export namespace ColorInfoExt {

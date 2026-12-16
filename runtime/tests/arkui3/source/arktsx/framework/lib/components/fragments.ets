@@ -147,7 +147,9 @@ export class TextFragmentNode extends IncrementalNode {
     }
 
     requestRedraw(): void {
+        // @SuppressWarnings("redundant-non-null-assertion")
         for (let node = this.parent; node; node = node!.parent) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             if (node!.isKind(ComponentType.TextCoreNode)) {
                 const container = node as TextCoreNode
                 container.requestRedraw()
@@ -194,6 +196,7 @@ export function TextFragment(
 ): void {
     NodeAttach(() => new TextFragmentNode(), () => {
         SetTextFragment(text)
+        // @SuppressWarnings("redundant-non-null-assertion")
         if (options) UseTextFragmentOptions(options!)
         content?.()
     })
@@ -252,7 +255,9 @@ export class ImageFragmentNode extends IncrementalNode {
     }
 
     requestRedraw(): void {
+        // @SuppressWarnings("redundant-non-null-assertion")
         for (let node = this.parent; node != undefined; node = node!.parent) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             if (node!.isKind(ComponentType.TextCoreNode)) {
                 const container = node as TextCoreNode
                 container.requestRedraw()
@@ -288,6 +293,7 @@ export function ImageFragment(
     NodeAttach(() => new ImageFragmentNode(), () => {
         SetImageFragment(painter.value)
         if (options) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             UseImageFragmentOptions(options!)
         }
     })

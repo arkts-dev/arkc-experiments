@@ -19,7 +19,7 @@ export class OutI8 {
         this.box = new ValueArray<byte>(1);
     }
     get(): byte {
-        return this.box[0]!
+        return this.box[0]
     }
     set(val:byte):void {
         this.box[0] = val
@@ -34,7 +34,7 @@ export class OutI16 {
         this.box = new ValueArray<short>(1);
     }
     get(): short {
-        return this.box[0]!
+        return this.box[0]
     }
     set(val:short):void {
         this.box[0] = val
@@ -49,7 +49,7 @@ export class OutI32 {
         this.box = new ValueArray<int>(1);
     }
     get(): int {
-        return this.box[0]!
+        return this.box[0]
     }
     set(val:int):void {
         this.box[0] = val
@@ -64,7 +64,7 @@ export class OutI64 {
         this.box = new ValueArray<long>(1);
     }
     get(): long {
-        return this.box[0]!
+        return this.box[0]
     }
     set(val:long):void {
         this.box[0] = val
@@ -79,7 +79,7 @@ export class OutF32 {
         this.box = new ValueArray<float>(1);
     }
     get(): float {
-        return this.box[0]!
+        return this.box[0]
     }
     set(val:float):void {
         this.box[0] = val
@@ -94,7 +94,7 @@ export class OutF64 {
         this.box = new ValueArray<double>(1);
     }
     get(): double {
-        return this.box[0]!
+        return this.box[0]
     }
     set(val:double):void {
         this.box[0] = val

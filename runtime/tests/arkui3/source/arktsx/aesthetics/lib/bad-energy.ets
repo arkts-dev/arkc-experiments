@@ -279,10 +279,10 @@ export function badEnergyMap(
     for (let i: int = 0; i < cellCount; i++) {
         expected.push(0.0)
     }
-    const hasTree = boxes !== undefined && boxes!.length > 0
+    const hasTree = boxes !== undefined && boxes.length > 0
     const treeBoxes: MeasuredBox[] = []
     if (hasTree) {
-        const supplied = boxes!
+        const supplied = boxes
         for (let i: int = 0; i < supplied.length; i++) {
             treeBoxes.push(supplied[i])
         }

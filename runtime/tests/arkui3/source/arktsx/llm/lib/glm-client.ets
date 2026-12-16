@@ -65,7 +65,7 @@ export class GLMClient extends ChatGPTCompatibleClient {
      */
     static create(apiKey: string, apiUrl: string, httpClient: HttpClientInterface, provider?: string): GLMClient {
         const options = new GLMOptions(apiKey, apiUrl)
-        if (provider) {
+        if (provider !== undefined && provider.length > 0) {
             options.provider = provider
         }
         return new GLMClient(httpClient, options)
@@ -87,7 +87,7 @@ export class GLMClient extends ChatGPTCompatibleClient {
         provider?: string
     ): GLMClient {
         const options = new GLMOptions(apiKey, openaiUrl, anthropicUrl)
-        if (provider) {
+        if (provider !== undefined && provider.length > 0) {
             options.provider = provider
         }
         return new GLMClient(httpClient, options)

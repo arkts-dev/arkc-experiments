@@ -209,8 +209,8 @@ export class IconOptions extends CatalogComponentCommonOptions {
         }
 
         // If it's a string, validate it's a valid icon name
-        if (typeof name === "string") {
-            const iconName = parseIconName(name as string)
+        if (name instanceof string) {
+            const iconName = parseIconName(name)
             if (iconName === undefined) {
                 return undefined
             }
@@ -231,8 +231,8 @@ export class IconOptions extends CatalogComponentCommonOptions {
 @memo
 export function Icon(options: IconOptions): void {
     let resolver = currentDynamicValueResolver()
-    let iconNameStr = resolver.resolveDynamicString(options.name)
-    let iconName = iconNameStr ? parseIconName(iconNameStr) : undefined
+    const iconNameStr = resolver.resolveDynamicString(options.name)
+    const iconName = iconNameStr !== undefined && iconNameStr.length > 0 ? parseIconName(iconNameStr) : undefined
     UseA2UIStyle(options)
     if (iconName) {
         // ImageByPathSVG have internal logic that inherits standard themed style for Icon

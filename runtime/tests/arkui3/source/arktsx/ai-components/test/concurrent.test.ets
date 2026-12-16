@@ -20,9 +20,7 @@ import { AIController } from "arktsx.ai-components"
 import { TranslateRequest, TranslateResult } from "arktsx.translate"
 
 function env(name: string): string {
-    const v = Libc.getenv(name)
-    if (v !== undefined && v.length > 0) return v.trim()
-    return ""
+    return Libc.getenv(name).trim()
 }
 
 export function main(): void {

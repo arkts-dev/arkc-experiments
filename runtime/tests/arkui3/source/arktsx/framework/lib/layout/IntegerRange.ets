@@ -141,8 +141,8 @@ export class IntegerRange {
         const intersection = IntegerRange.empty()
         if (!range.isEmpty()) {
             if (this._first <= range.last && this._last >= range.first) {
-                intersection._first = Math.max(this._first, range.first).toLong()
-                intersection._last = Math.min(this._last, range.last).toLong()
+                intersection._first = this._first > range.first ? this._first : range.first
+                intersection._last = this._last < range.last ? this._last : range.last
             }
         }
         this.set(intersection)
@@ -209,7 +209,7 @@ export class IntegerRange {
     }
 
     private assertInteger(value: long, message: string): void {
-        if (!Number.isInteger(value)) {
+        if (!Number.isInteger(value.toDouble())) {
             throw new Error(`${message}: value ${value} is not an integer`)
         }
     }

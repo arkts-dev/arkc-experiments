@@ -262,6 +262,7 @@ function StyledImage(
 ) {
     Column({}) {
         if (url !== undefined) {
+            // @SuppressWarnings("redundant-non-null-assertion")
             Image({ variant: variant, url: url! })
         } else {
             Image({ variant: variant })

@@ -40,10 +40,12 @@ export namespace ImageInfoExt {
 }
 
 export function minRowBytes(this: ImageInfo): int {
+    // @SuppressWarnings("redundant-non-null-assertion")
     return this.width * ColorTypeExt.bytesPerPixel(this.colorInfo!.colorType)
 }
 
 export function computeByteSize(this: ImageInfo, rowBytes: int): int {
     return ((this.height > 0) ? (this.height - 1) * rowBytes : 0) + 
+            // @SuppressWarnings("redundant-non-null-assertion")
             this.width * ColorTypeExt.bytesPerPixel(this.colorInfo!.colorType)
 }

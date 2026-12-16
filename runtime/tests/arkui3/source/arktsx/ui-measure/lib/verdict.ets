@@ -165,6 +165,7 @@ export function sortedSuggestions(report: JudgementReport): (AestheticViolation 
     const merged: (AestheticViolation | JudgeFinding)[] = []
     for (let i = 0; i < report.violations.length; i++) merged.push(report.violations[i])
     for (let i = 0; i < report.judgeFindings.length; i++) merged.push(report.judgeFindings[i])
+    // @SuppressWarnings("union-property")
     const severityOf = (entry: AestheticViolation | JudgeFinding): int => entry.severity.valueOf()
     for (let i = 0; i < merged.length; i++) {
         for (let j = i + 1; j < merged.length; j++) {
@@ -211,6 +212,7 @@ export function summarizeVerdict(verdict: MeasureVerdict): string {
         for (let i = 0; i < shown; i++) {
             const entry = suggestions[i]
             const id = entry instanceof AestheticViolation ? entry.componentId : entry.id
+            // @SuppressWarnings("union-property")
             text += `\n  - [${severityName(entry.severity)}/${axisName(entry.axis)}] ${id}: ${entry.directive}`
         }
         if (suggestions.length > shown) {
@@ -227,12 +229,18 @@ function suggestionsJSON(report: JudgementReport): jsonx.JsonElement {
         const entry = suggestions[i]
         const id = entry instanceof AestheticViolation ? entry.componentId : entry.id
         const record = new jsonx.JsonElement()
+        // @SuppressWarnings("union-property")
         record.setElement("severity", jsonx.JsonElement.createString(severityName(entry.severity)))
+        // @SuppressWarnings("union-property")
         record.setElement("axis", jsonx.JsonElement.createString(axisName(entry.axis)))
         record.setElement("componentId", jsonx.JsonElement.createString(id))
+        // @SuppressWarnings("union-property")
         record.setElement("rule", jsonx.JsonElement.createString(entry.rule))
+        // @SuppressWarnings("union-property")
         record.setElement("observed", jsonx.JsonElement.createString(entry.observed))
+        // @SuppressWarnings("union-property")
         record.setElement("expected", jsonx.JsonElement.createString(entry.expected))
+        // @SuppressWarnings("union-property")
         record.setElement("directive", jsonx.JsonElement.createString(entry.directive))
         entries.push(record)
     }

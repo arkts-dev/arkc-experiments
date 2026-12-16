@@ -347,7 +347,7 @@ export class WindowStateImpl implements WindowState {
     }
 
     get position(): Position {
-        return new Position(this.x, this.y)
+        return new Position(this.x.toFloat(), this.y.toFloat())
     }
 
     get mode(): WindowMode {
@@ -360,14 +360,17 @@ export interface WindowOptions {
      * Window identity — stable string identifier for lookups (frame capture, click injection).
      * If unset, window is addressable only by integer index.
      */
+    // @SuppressWarnings("optional-interface-property")
     id?: string
     /**
      * Window state.
      */
+    // @SuppressWarnings("optional-interface-property")
     state?: WindowState
     /**
      * Window title.
      */
+    // @SuppressWarnings("optional-interface-property")
     title?: string
     /**
      * Window size.
@@ -384,78 +387,95 @@ export interface WindowOptions {
     /**
      * Window mode. Could be minimized, maximized, float or in fullscreen.
      */
+    // @SuppressWarnings("optional-interface-property")
     mode?: WindowMode
     /**
      * Monitor a fullscreen [mode] targets — a [WindowMonitor] value. Applied to
      * this window's mode requests, so a later toggle back to fullscreen returns
      * to the same screen. Defaults to [WindowMonitor.Auto].
      */
+    // @SuppressWarnings("optional-interface-property")
     monitor?: int
     /**
      * Window position in screen space.
      */
+    // @SuppressWarnings("optional-interface-property")
     position?: Position
     /**
      * Window X coordinate.
      */
+    // @SuppressWarnings("optional-interface-property")
     x?: int
     /**
      * Window Y coordinate.
      */
+    // @SuppressWarnings("optional-interface-property")
     y?: int
     /**
      * Window alignment when it first appears or alignment is changed.
      */
+    // @SuppressWarnings("optional-interface-property")
     placement?: WindowPlacement
     /**
      * Window background color.
      */
+    // @SuppressWarnings("optional-interface-property")
     color?: Color
     /**
      * Window visibility.
      */
+    // @SuppressWarnings("optional-interface-property")
     visible?: boolean
     /**
      * Create Window undecorated - without system border.
      * Cannot be changed after window creation.
      */
+    // @SuppressWarnings("optional-interface-property")
     undecorated?: boolean
     /**
      * Create Window with the ability to be placed above other regular windows.
      * Cannot be changed after window creation.
      */
+    // @SuppressWarnings("optional-interface-property")
     alwaysOnTop?: boolean
     /**
      * Create Window focused or unfocused.
      */
+    // @SuppressWarnings("optional-interface-property")
     focused?: boolean
     /**
      * Create Window that can be resizable or not.
      * Cannot be changed after window creation.
      */
+    // @SuppressWarnings("optional-interface-property")
     resizable?: boolean
     /**
      * Allows to create Window with transparent framebuffer.
      * Cannot be changed after window creation.
      */
+    // @SuppressWarnings("optional-interface-property")
     transparent?: boolean
     /**
      * Callback for an event when Windows is closed.
      */
+    // @SuppressWarnings("optional-interface-property")
     onCloseRequest?: () => void
     /**
      * Callback for an event when Windows is gained focus.
      */
+    // @SuppressWarnings("optional-interface-property")
     onFocusGain?: () => void
     /**
      * Callback for an event when Windows is lost focus.
      */
+    // @SuppressWarnings("optional-interface-property")
     onFocusLost?: () => void
     /**
      * App-global key handler. The window node is the default focus target,
      * so this receives keyboard input regardless of inner focus — the natural
      * place for application-level shortcuts.
      */
+    // @SuppressWarnings("optional-interface-property")
     onKeyDown?: (event: KeyboardEvent) => void
 }
 
@@ -575,9 +595,10 @@ export class WindowStyle implements WindowOptions {
      * Window X coordinate.
      */
     public set x(value: int | undefined) {
+        // @SuppressWarnings("implicit-truthiness")
         if (value) {
             if (this._position === undefined) {
-                this._position = new MutablePosition(value, 0)
+                this._position = new MutablePosition(value.toFloat(), 0)
             } else {
                 if (value === this._position!.getX().toInt()) return
                 this._position!.setX(value.toFloat())
@@ -595,12 +616,14 @@ export class WindowStyle implements WindowOptions {
      * Window Y coordinate.
      */
     public set y(value: int | undefined) {
+        // @SuppressWarnings("implicit-truthiness")
         if (value) {
             if (this._position === undefined) {
-                this._position = new MutablePosition(0, value)
+                this._position = new MutablePosition(0, value.toFloat())
             } else {
+                // @SuppressWarnings("mixed-numeric-comparison")
                 if (value === this._position!.getY()) return
-                this._position!.setY(value)
+                this._position!.setY(value.toFloat())
             }
         }
     }
@@ -677,7 +700,7 @@ export function Window(
             UseComponentInfo({ name: "Window" })
             UseBoxLayout()
             UseStyle(ThemeStyle("Root"))
-            UseStyle({ color: style.transparent ? Color.Transparent : style.color })
+            UseStyle({ color: style.transparent === true ? Color.Transparent : style.color })
             OnFocus((event: ComponentEvent) => {
                 if (event.type == ComponentEventType.FocusGet) {
                     // todo: check if it works
@@ -691,10 +714,13 @@ export function Window(
 }
 
 export class WindowDrawer implements Drawer {
+    // @SuppressWarnings("late-initialization")
     redrawer!: Redrawer
     app: AppImpl
     window: WindowNode
+    // @SuppressWarnings("late-initialization")
     pointerHandler!: PointerEventHandler
+    // @SuppressWarnings("late-initialization")
     keyboardHandler!: KeyboardEventHandler
     private pointerDownCount: int = 0
     private modifierTracker: ModifierTracker = new ModifierTracker()
@@ -703,6 +729,7 @@ export class WindowDrawer implements Drawer {
     private longPressTimerId: int = -1
     private longPressDownX: int = 0
     private longPressDownY: int = 0
+    // @SuppressWarnings("late-initialization")
     private view!: View
     /** Global handler for external file drops (OS-level drag and drop) */
     globalDropHandler?: (paths: string[]) => void
@@ -948,7 +975,7 @@ export class WindowDrawer implements Drawer {
             // threw — makes render-loop failures visible on device.
             const paint = Paint.make()
             paint.color = (0xff1a1a24).toInt()
-            canvas.drawRect(0, 0, this.width, this.height, paint)
+            canvas.drawRect(0, 0, this.width.toFloat(), this.height.toFloat(), paint)
             const font = Font.makeDefault()
             font.size = 28
             paint.color = (0xffff5555).toInt()
@@ -958,7 +985,7 @@ export class WindowDrawer implements Drawer {
             return true
         }
         if (this.shouldDrawFrame()) {
-            RuntimeProfiler.instance?.frame(getTimestamp())
+            RuntimeProfiler.instance?.frame(getTimestamp().toDouble())
             this.view.layoutPhase(this.width, this.height)
             const drawn = this.view.drawPhase(canvas)
             this.maybeDrawComponentDebugInfo(
@@ -1006,20 +1033,23 @@ export class WindowDrawer implements Drawer {
         node: ComponentNode | undefined,
         itsChildren?: boolean
     ) {
-        if (node && uiInspectorEnabled()) {
+        if (node !== undefined && uiInspectorEnabled()) {
             const flag  = ActionFlags.getWithData("Show UI Inspector")
 
+            // @SuppressWarnings("implicit-truthiness")
             if (flag?.data && !itsChildren) {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 const drawLayerChildren = getOrCreateData<Ref<boolean>>("drawLayerChildren", flag!, () => Ref.create(false)).get()
                 if (drawLayerChildren) {
                     return
                 }
 
+                // @SuppressWarnings("redundant-non-null-assertion")
                 const flagData = getOrCreateData<ComponentFlagData>("component", flag!, () => new ComponentFlagData())
 
                 const topComponent = node
 
-                if (flagData.topComponent && flagData.topComponent !== topComponent) {
+                if (flagData.topComponent !== undefined && flagData.topComponent !== topComponent) {
                     flagData.reset()
                 }
                 if (!flagData.active) {
@@ -1029,9 +1059,11 @@ export class WindowDrawer implements Drawer {
                 node = flagData.currentComponent!
             }
 
-            this.drawComponent(node, canvas, Color.rgb(153, 255, 153), !itsChildren)
+            this.drawComponent(node, canvas, Color.rgb(153, 255, 153), itsChildren !== true)
 
+            // @SuppressWarnings("implicit-truthiness")
             if (flag?.data) {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 let useChildrenOption = getOrCreateData<Ref<boolean>>("drawChildren", flag!, () => Ref.create(false)).get()
                 if (useChildrenOption) {
                     for (const child of node.components) {
@@ -1089,6 +1121,7 @@ export class WindowDrawer implements Drawer {
                 ? ""
                 : ` ${node.style.heightPercent}%`
             let contentOffset: string = node.layout instanceof FlowLayoutImpl
+                    // @SuppressWarnings("implicit-truthiness")
                     ? (node.layout as FlowLayoutImpl).adapter
                         ? `\ncontentOffset: ${(node.layout as FlowLayoutImpl).adapter!.contentOffset}`
                         :''
@@ -1109,6 +1142,7 @@ export class WindowDrawer implements Drawer {
                 `\nlayout: ${className(node.layout)}` +
                 contentOffset +
                 `\ncolor: ${node.style.color.toString()}`
+                // @SuppressWarnings("implicit-truthiness")
                 + (node.style.zIndex ? `\nz-index: ${node.style.zIndex}` : "")
 
             const extraInfo = node.debugInfo()
@@ -1165,14 +1199,16 @@ export class WindowDrawer implements Drawer {
         )
         const screenWidth = this.width
         const screenHeight = this.height
+        // @SuppressWarnings("mixed-numeric-comparison")
         if (rect.bottom > screenHeight) {
-            rect = rect.offsetXY(0, screenHeight - rect.bottom)
+            rect = rect.offsetXY(0, screenHeight.toFloat() - rect.bottom)
         }
         if (rect.top < 0) {
             rect = rect.offsetXY(Math.abs(rect.top), 0)
         }
+        // @SuppressWarnings("mixed-numeric-comparison")
         if (rect.right > screenWidth) {
-            rect = rect.offsetXY(screenWidth - rect.right, 0)
+            rect = rect.offsetXY(screenWidth.toFloat() - rect.right, 0)
         }
         if (rect.left < 0) {
             rect = rect.offsetXY(Math.abs(rect.left), 0)
@@ -1187,13 +1223,13 @@ export class WindowDrawer implements Drawer {
         // activity, iOS app delegate) reaches the app through this channel, and
         // caches react by trimming (see MemoryPressure). No host sends them yet —
         // the desktop RSS watchdog is what currently drives MemoryPressure.
-        if (event == FrameEventKind.LowMemory) {
+        if (event == FrameEventKind.LowMemory.valueOf()) {
             MemoryPressure.notify(MemoryLevel.Low, "host event")
         }
-        if (event == FrameEventKind.CriticalMemory) {
+        if (event == FrameEventKind.CriticalMemory.valueOf()) {
             MemoryPressure.notify(MemoryLevel.Critical, "host event")
         }
-        if (event == FrameEventKind.Close) {
+        if (event == FrameEventKind.Close.valueOf()) {
             console.log("[WindowDrawer] on Close window")
             this.isDisposed = true
             this.window.options.onCloseRequest?.()
@@ -1201,23 +1237,23 @@ export class WindowDrawer implements Drawer {
             this.redrawer.closeFrame()
             this.app.removeWindow(this.window)
         }
-        if (event == FrameEventKind.Focus) {
+        if (event == FrameEventKind.Focus.valueOf()) {
             this.window.options.onFocusGain?.()
         }
-        if (event == FrameEventKind.Unfocus) {
+        if (event == FrameEventKind.Unfocus.valueOf()) {
             this.window.options.onFocusLost?.()
             this.window.invokeFocusLostObservers()
         }
-        if (event == FrameEventKind.Maximize) {
+        if (event == FrameEventKind.Maximize.valueOf()) {
             this.window.state.onModeChanged(WindowMode.Maximized)
         }
-        if (event == FrameEventKind.Minimize) {
+        if (event == FrameEventKind.Minimize.valueOf()) {
             this.window.state.onModeChanged(WindowMode.Minimized)
         }
-        if (event == FrameEventKind.Fullscreen) {
+        if (event == FrameEventKind.Fullscreen.valueOf()) {
             this.window.state.onModeChanged(WindowMode.Fullscreen)
         }
-        if (event == FrameEventKind.Restore) {
+        if (event == FrameEventKind.Restore.valueOf()) {
             this.window.state.onModeChanged(WindowMode.Floating)
         }
     }
@@ -1274,6 +1310,7 @@ export class WindowDrawer implements Drawer {
 }
 
 export class WindowFocusable extends ComponentNode implements FocusManager {
+    // @SuppressWarnings("late-initialization")
     componentHandler!: FocusEventHandler
     layersData: LayersDataStorage = new LayersDataStorage()
 
@@ -1316,6 +1353,7 @@ export class WindowNode extends WindowFocusable implements WindowContext {
     windowY: int = 0
 
     // redrawer!: Redrawer
+    // @SuppressWarnings("late-initialization")
     windowDrawer!: WindowDrawer
 
     get redrawer(): Redrawer {
@@ -1328,13 +1366,14 @@ export class WindowNode extends WindowFocusable implements WindowContext {
 
     constructor(title?: string) {
         super(ComponentType.WindowNode * ComponentType.ComponentNode)
-        if (title) {
+        if (title !== undefined && title.length > 0) {
             this.options.title = title
         }
     }
 
     override revalidateStyle(): void {
         super.revalidateStyle()
+        // @SuppressWarnings("implicit-truthiness")
         if (this.hierarchyDirty && this.layersData.view) {
             this.layersData.view.layersDirty = true
         }
@@ -1407,6 +1446,7 @@ export class WindowNode extends WindowFocusable implements WindowContext {
         else if (options.position !== undefined) this.options.x = options.position!.x.toInt()
         if (options.y !== undefined) this.options.y = options.y
         else if (options.position !== undefined) this.options.y = options.position!.y.toInt()
+        // @SuppressWarnings("implicit-truthiness")
         if (recordPosition !== this.options.position && this.options.position) {
             if (recordPosition) {
                 if (!recordPosition.equals(this.options.position!)) {
@@ -1481,17 +1521,18 @@ export class WindowNode extends WindowFocusable implements WindowContext {
      * Force execution of the next frame and return data as is.
      */
     nextFrameData(timeMillis: long): Promise<FrameData | undefined> {
-        return this.redrawer.nextFrameData(timeMillis)
+        return this.redrawer.nextFrameData(timeMillis.toDouble())
     }
 
     /**
      * Request frame data asynchronously.
      */
     requestFrame(): Promise<FrameData | undefined> {
-        return this.redrawer.nextFrameData(getTimestamp())
+        return this.redrawer.nextFrameData(getTimestamp().toDouble())
     }
 }
 
 function className(object?: Object): string {
+    // @SuppressWarnings("implicit-truthiness")
     return object ? Type.of(object).getName() : 'null'
 }
