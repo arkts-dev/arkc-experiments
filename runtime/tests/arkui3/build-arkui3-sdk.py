@@ -217,6 +217,18 @@ def validate_diagnostic_failure(sdk, build, name, source_text, diagnostic):
         raise RuntimeError('SDK diagnostic failure probe failed: ' + str(log) + '\n' + result.stdout[-4000:])
     return {'exit_code': result.returncode, 'diagnostic': diagnostic, 'log': str(log)}
 
+def adapt_platform_assets(sdk):
+    # Keep the bundled CLI in sync with platform-bundle.ts.
+    path = sdk / 'arktsx/sdk/cli/dist/arkui3.js'
+    text = path.read_text()
+    old = 'const assetPaths = config.assets ?? [];'
+    new = 'const assetPaths = config.assetsByPlatform?.[platform] ?? config.assets ?? [];'
+    if text.count(old) == 1:
+        path.write_text(text.replace(old, new))
+    elif text.count(new) != 1:
+        raise RuntimeError('Unexpected pinned SDK asset selection: ' + str(path))
+
+
 def adapt_test_runner(sdk):
     # Each entry has a known result type. Await handles both synchronous and
     # asynchronous tests without generating a constant instanceof condition.
@@ -369,6 +381,7 @@ def main():
     for rel in ['bin','arktsx/sdk/cli']:
         destination=SDK/rel
         if not destination.exists(): shutil.copytree(BOOT/rel,destination)
+    adapt_platform_assets(SDK)
     for rel in ['node_modules','packages','arktsx/tools','third-party','scripts']:
         if (BOOT/rel).exists(): link(BOOT/rel,SDK/rel)
     link(SDK/'node_modules',REPO/'node_modules')

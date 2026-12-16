@@ -11,6 +11,7 @@ export interface AppConfig {
   devDependencies?: Record<string, string>;
   targets?: Record<string, unknown>;
   assets?: string[];
+  assetsByPlatform?: Record<string, string[]>;
 }
 
 export function loadAppConfig(dir: string = process.cwd()): AppConfig {

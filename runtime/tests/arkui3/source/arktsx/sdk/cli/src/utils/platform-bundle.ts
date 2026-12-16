@@ -118,7 +118,7 @@ export async function bundlePlatformResources(options: PlatformBundleOptions): P
   const outputPath = path.join(outDir, "assets", "abc", "arkui3.abc");
   const sdkRoot = resolveSdkRoot();
   const config = loadAppConfig(projectDir);
-  const assetPaths = config.assets ?? [];
+  const assetPaths = config.assetsByPlatform?.[platform] ?? config.assets ?? [];
   // Reject entries escaping assets/ before the resource plugin walks them
   // into resources-manifest.txt (which ships inside the app package).
   for (const assetPath of assetPaths) {

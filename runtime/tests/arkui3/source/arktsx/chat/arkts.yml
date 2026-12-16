@@ -8,6 +8,10 @@ resolution: workspace
 # files/models and the camera view resolves it via ARKUI3_ASSETS_DIR.
 assets:
   - models
+# Desktop camera code reads the models directly from ../cv/models.
+assetsByPlatform:
+  linux: []
+  macos: []
 
 targets:
   lib: {}
