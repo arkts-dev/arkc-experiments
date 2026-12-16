@@ -65,7 +65,7 @@ export class AsyncConditionResolver<T> {
         checkResolveImmediately: boolean = false
     ): AsyncConditionResolver<T> {
         const resolver = new AsyncConditionResolver<T>(condition, onResolve)
-        if (checkResolveImmediately && resolver.condition?.()) resolver.resolve()
+        if (checkResolveImmediately && resolver.condition?.() === true) resolver.resolve()
         return resolver
     }
 
@@ -79,7 +79,7 @@ export class AsyncConditionResolver<T> {
         checkResolveImmediately: boolean = false
     ): AsyncConditionResolver<void> {
         const resolver = new AsyncConditionResolver<void>(condition, () => {})
-        if (checkResolveImmediately && condition?.()) resolver.resolve()
+        if (checkResolveImmediately && condition?.() === true) resolver.resolve()
         return resolver
     }
 
@@ -91,7 +91,7 @@ export class AsyncConditionResolver<T> {
         if (!prom) {
             this.resolvablePromise = prom = new ResolvablePromise<T>()
         }
-        if (this.condition?.()) {
+        if (this.condition?.() === true) {
             this.resolve()
         }
         return prom.promise
@@ -108,7 +108,9 @@ export class AsyncConditionResolver<T> {
             const resultFn = this.condition!
             if (!resultFn()) throw new Error("unsatisfied AsyncCondition on resolve")
         }
-        if (!result && !this.onResolve) throw new Error("no 'result', no 'onResolve' provided")   
+        if ((result === undefined || result === null) && this.onResolve === undefined) {
+            throw new Error("no 'result', no 'onResolve' provided")
+        }
         this.resolvablePromise?.resolve?.(result ?? this.onResolve!())
         this.resolvablePromise = undefined
         this._resolved = true

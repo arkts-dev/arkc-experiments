@@ -401,8 +401,10 @@ export function DenseFlow(steps: Array<string>, icons?: Array<string>, iconColor
                     // icon color rides with the flow, not the theme accent, so
                     // e.g. a data plane can read blue against a red control
                     // plane on the same slide.
-                    if (icons !== undefined && index < icons!.length && (icons![index] ?? "") != "") {
+                    // @SuppressWarnings("redundant-non-null-assertion")
+                    if (icons !== undefined && index < icons!.length && icons![index] != "") {
                         Row({ contentGap: 8, verticalAlignment: VerticalAlignment.Center, widthPolicy: SizePolicy.Wrapped, heightPolicy: SizePolicy.Wrapped }) {
+                            // @SuppressWarnings("redundant-non-null-assertion")
                             IconByPathSVG(16, icons![index]!, { foreground: iconColor ?? theme.accent })
                             FlowStepText(step, theme.bodySize)
                         }
@@ -442,6 +444,7 @@ export interface GridCell {
     title: string
     content: @memo()() => void
     /** Optional SVG path rendered before the title. */
+    // @SuppressWarnings("optional-interface-property")
     icon?: string
 }
 
@@ -490,6 +493,7 @@ function CellIcon(icon: string | undefined, iconLayers?: Array<IconColorLayer>):
             if (hasLayers) {
                 MultiColorIcon(26, layers!)
             } else {
+                // @SuppressWarnings("redundant-non-null-assertion")
                 IconByPathSVG(26, icon!, { foreground: theme.accent })
             }
         }
@@ -579,8 +583,10 @@ export interface TextGridCell {
     /** Body lines rendered at caption size. */
     items: Array<string>
     /** Optional SVG path rendered before the title (e.g. `SvgIcons.Clock`). */
+    // @SuppressWarnings("optional-interface-property")
     icon?: string
     /** Optional multi-color icon layers rendered before the title. */
+    // @SuppressWarnings("optional-interface-property")
     iconLayers?: Array<IconColorLayer>
 }
 
@@ -648,6 +654,7 @@ export interface Quadrant {
     title: string
     body: string
     /** Optional SVG path rendered before the corner label. */
+    // @SuppressWarnings("optional-interface-property")
     icon?: string
 }
 
@@ -678,7 +685,7 @@ function paddedQuadrants(quadrants: Array<Quadrant>): Array<Quadrant> {
     }
     const order: Array<Quadrant> = []
     for (let i: int = 0; i < 4; i++) {
-        order.push(quadrants[i] ?? EMPTY_QUADRANT)
+        order.push(i < quadrants.length ? quadrants[i] : EMPTY_QUADRANT)
     }
     return order
 }
@@ -836,6 +843,7 @@ export interface NumberedPoint {
      * Colourful mark for the step, drawn by [MultiColorIcon] on the title line.
      * Layers paint in array order, so a tile and its glyph stack in one box.
      */
+    // @SuppressWarnings("optional-interface-property")
     iconLayers?: Array<IconColorLayer>
 }
 

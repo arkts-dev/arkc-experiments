@@ -29,13 +29,19 @@ import { currentSlideTheme } from "./theme"
 
 export interface RichSegment {
     text: string
+    // @SuppressWarnings("optional-interface-property")
     bold?: boolean
+    // @SuppressWarnings("optional-interface-property")
     italic?: boolean
+    // @SuppressWarnings("optional-interface-property")
     code?: boolean
+    // @SuppressWarnings("optional-interface-property")
     underline?: boolean
     /** Explicit color for this run; overrides the line color and the code accent. */
+    // @SuppressWarnings("optional-interface-property")
     color?: Color
     /** Explicit size for this run; overrides the line size. */
+    // @SuppressWarnings("optional-interface-property")
     fontSize?: int
 }
 
@@ -106,12 +112,12 @@ export function parseRichText(text: string): Array<RichSegment> {
 function RichSegmentText(segment: RichSegment, fontSize: int, color: Color, fontFamily: FontFamily): void {
     const theme = currentSlideTheme()
     let fontStyle = FontStyle.NORMAL
-    if (segment.bold && segment.italic) fontStyle = FontStyle.BOLD_ITALIC
-    else if (segment.bold) fontStyle = FontStyle.BOLD
-    else if (segment.italic) fontStyle = FontStyle.ITALIC
+    if (segment.bold === true && segment.italic === true) fontStyle = FontStyle.BOLD_ITALIC
+    else if (segment.bold === true) fontStyle = FontStyle.BOLD
+    else if (segment.italic === true) fontStyle = FontStyle.ITALIC
     TextFragment(segment.text, {
         fontSize: segment.fontSize ?? fontSize,
-        color: segment.color ?? (segment.code ? theme.accentAlt : color),
+        color: segment.color ?? (segment.code === true ? theme.accentAlt : color),
         fontStyle: fontStyle,
         underline: segment.underline,
         fontFamily: fontFamily,
