@@ -43,8 +43,10 @@ async function out_of_coro_test() {
 
     blocker.resolve(undefined);
 
+    // Suspending here would require another job while the registry may still be full.
+    // Drain the already scheduled jobs before awaiting the thread joins.
     for (let j of jobs) {
-        await j;
+        waitForCompletion(() => j);
     }
 
     let join1 = first.join();
