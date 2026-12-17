@@ -15,10 +15,7 @@
 
 import { CoroutineExtras } from "arkruntime/debug";
 
-import {StdDebug} from "std/debug"
 import { launch } from "std/concurrency"
-
-type L = StdDebug.Logger
 
 let continue_execution: AtomicBoolean = new AtomicBoolean(false);
 
@@ -62,25 +59,22 @@ async function check_sync_id_nonmain(number_of_coros: int): Promise<int> {
 }
 
 async function check_default_policy(): Promise<int> {
-    L.log('Testing the DEFAULT affinity type');
-
     if (await check_async_id() != 0) {
-        L.logError('async function worker ID is different from launcher function worker ID');
+        console.println('ERROR: async function worker ID is different from launcher function worker ID');
         return 1;
     }
     return 0;
 }
 
 async function check_nonmain_policy(): Promise<int> {
-    L.log('Testing the NON_MAIN affinity type');
     CoroutineExtras.setSchedulingPolicy(CoroutineExtras.POLICY_NON_MAIN);
 
     if (await check_async_id() != 0) {
-        L.logError('async function worker ID is different from launcher function worker ID');
+        console.println('ERROR: async function worker ID is different from launcher function worker ID');
         return 1;
     }
     if (await check_sync_id_nonmain(15) != 0) {
-        L.logError('regular coroutine worker ID is the same as MAIN worker ID');
+        console.println('ERROR: regular coroutine worker ID is the same as MAIN worker ID');
         return 1;
     }
     return 0;
@@ -110,7 +104,6 @@ function testExclusiveLaunchFlag(): void {
      */
     // NOTE(konstanting): will be added later (see #14697)
 }
-
 
 async function main(): Promise<int> {
     // Call L's enableLogging method to enable logs.

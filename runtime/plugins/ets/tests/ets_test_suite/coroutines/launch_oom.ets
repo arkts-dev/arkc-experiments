@@ -15,8 +15,6 @@
 
 import { launch } from "std/concurrency"
 
-type L = StdDebug.Logger
-
 function body(): Object {
     return new Object();
 }
@@ -29,7 +27,6 @@ function testLaunchOOM(): void {
         }
     } catch (e) {
         if (e instanceof CoroutinesLimitExceedError) {
-            L.log('Successfully caught: ' + e);
             return;
         } else {
             arktest.assertTrue(false, 'Wrong error thrown: ' + e);

@@ -60,7 +60,6 @@
   "plugins/ets/sdk/CMakeLists.txt": {"bc-40001": "*"},
   "plugins/ets/snippet_verifier": "*",
   "plugins/ets/stdlib/std/containers/README.md": "*",
-  "plugins/ets/stdlib/std/debug/README.md": "*",
   "plugins/ets/subproject_sources.gn": "*",
   "plugins/ets/tests/ani/tests": "*",
   "plugins/ets/tests/arkts-cts-negative": "*",

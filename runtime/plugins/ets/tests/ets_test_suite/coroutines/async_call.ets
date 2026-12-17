@@ -18,22 +18,18 @@
 
 let called: boolean = false;
 
-type L = StdDebug.Logger
-
 function assert_eq(value1: int, value2: int): void {
     if (value1 == value2) {
         return;
     }
-    L.log('Values of type int are not equal: ' + value1 + ' != ' + value2);
-    throw new Error();
+    throw new Error('Values of type int are not equal: ' + value1 + ' != ' + value2);
 }
 
 function assert_eq(value1: double, value2: double): void {
     if (value1 == value2) {
         return;
     }
-    L.log('Values of type double are not equal: ' + value1 + ' != ' + value2);
-    throw new Error();
+    throw new Error('Values of type double are not equal: ' + value1 + ' != ' + value2);
 }
 
 function prepare(): void {

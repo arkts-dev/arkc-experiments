@@ -17,8 +17,6 @@ import { launch } from "std/concurrency"
 
 let counter = 0;
 
-type L = StdDebug.Logger
-
 function stackEater(): void {
     stackEater();
 }
@@ -37,11 +35,11 @@ async function launchStackOverflow(): Promise<boolean> {
 
     try {
         await launch(coroStackOverflow);
-        L.log('No errors thrown by coroStackOverflow() but should be!')
+        console.error('No errors thrown by coroStackOverflow() but should be!')
         overflow = false;
     } catch (e) {
         if (!(e instanceof StackOverflowError)) {
-            L.log('Expected StackOverflowError but another error has been thrown!');
+            console.error('Expected StackOverflowError but another error has been thrown!');
             overflow = false;
         } else {
             overflow = true;
@@ -56,11 +54,11 @@ async function launchError(): Promise<boolean> {
 
     try {
         await launch(coroError);
-        L.log('No errors thrown by coroError() but should be!')
+        console.error('No errors thrown by coroError() but should be!')
         hasError = false;
     } catch (e) {
         if (!(e instanceof Error)) {
-            L.log('Expected Error but another error has been thrown!');
+            console.error('Expected Error but another error has been thrown!');
             hasError = false;
         } else {
             hasError = true;

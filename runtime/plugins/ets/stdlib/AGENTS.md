@@ -12,7 +12,6 @@ This directory contains the ArkTS-Sta standard library within ArkCompiler Runtim
 | `std/concurrency/` | AsyncMutex, Atomics, scheduling and timers. Thread, Promise and blocking synchronization live in std/core/ | Yes | Concurrency primitives involve lock semantics, task scheduling, and memory ordering — high-risk area |
 | `std/containers/` | Data structures: HashMap, TreeMap (AVL tree), TreeSet, HashSet, Queue, LinkedList | Yes | TreeMap/TreeSet are generated from Jinja2 templates for generics |
 | `std/testing/` | ArkTest unit testing framework | Yes | |
-| `std/debug/` | Debugging tools, logging | Yes | |
 | `std/math/consts/` | Mathematical constants | **No** | Requires explicit import |
 | `arkruntime/` | ArkRuntime API | **No** | Requires explicit import |
 | `native/core/` | C++ native implementations: Intl (ICU4C), RegExp (PCRE2), Process | N/A | Connected to ETS layer via ANI |

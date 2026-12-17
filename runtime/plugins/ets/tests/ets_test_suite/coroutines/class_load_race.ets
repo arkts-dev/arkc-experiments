@@ -15,8 +15,6 @@
 
 import { launch } from "std/concurrency"
 
-type L = StdDebug.Logger
-
 class Racer {
     static x: int = Racer.f();
 
@@ -36,7 +34,7 @@ class Racer {
 
 function reader(): Int {
     if (Racer.x != 1) {
-        L.log('Data race in class initializer detected!');
+        console.error('Data race in class initializer detected!');
         exit(1);
     }
     return 0;

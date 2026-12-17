@@ -15,8 +15,6 @@
 
 import { launch } from "std/concurrency"
 
-type L = StdDebug.Logger
-
 function returnValue(i: int): String {
     return 'value ' + i;
 }
@@ -31,7 +29,7 @@ async function launchCoroutines(n_cor: int): Promise<int> {
     for (let i = 0; i < n_cor; ++i) {
         let val = await (p[i]!);
         if(val != returnValue(i)) {
-            L.log('p[' + i + '] = ' + val + ' instead of ' + returnValue(i));
+            console.error('p[' + i + '] = ' + val + ' instead of ' + returnValue(i));
             return 1;
         }
     }
@@ -52,12 +50,12 @@ async function launchCoroutinesWithError(n_cor: int): Promise<int> {
             await (p[i]!);
         } catch (e) {
             if (!(e instanceof Error)) {
-              L.log('Expected Error but another error has been thrown!: ' + e);
+              console.error('Expected Error but another error has been thrown!: ' + e);
               return 1;
             }
             continue;
         }
-        L.log('Was no error throwing');
+        console.error('Was no error throwing');
         return 1;
     }
     return 0;

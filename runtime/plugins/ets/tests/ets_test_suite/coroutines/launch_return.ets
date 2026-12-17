@@ -15,8 +15,6 @@
 
 const FLOAT_PI: float = 3.14f;
 
-type L = StdDebug.Logger
-
 async function byteFunc(): Promise<Object> {
     return -3 as byte as Object;
 }
@@ -55,8 +53,7 @@ function reset(): void {
 
 function check(test: String): void {
     if (!passed) {
-        L.log('Test ' + test + ' failed: ' + errorMessage);
-        throw new Error();
+        throw new Error('Test ' + test + ' failed: ' + errorMessage);
     }
 }
 
@@ -132,7 +129,6 @@ async function testLongFunc(): Promise<void> {
             passed = true;
         } else {
             errorMessage = 'Expected 777 but got ' + value;
-            L.log(errorMessage);
         }
         return value
     });
@@ -149,7 +145,6 @@ async function testFloatFunc(): Promise<void> {
             passed = true;
         } else {
             errorMessage = 'Expected ' + FLOAT_PI + ' but got ' + value;
-            L.log(errorMessage);
         }
         return value
     });

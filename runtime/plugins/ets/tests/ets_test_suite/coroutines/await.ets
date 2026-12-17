@@ -17,8 +17,6 @@ import {launch} from "std/concurrency";
 
 let flag = false;
 
-type L = StdDebug.Logger
-
 function getString(): String {
     flag = true;
     return 'Paragliding is awesome!!\n';
@@ -60,9 +58,7 @@ async function checkReturnType<T>(fn: () => T): Promise<void> {
         arktest.assertTrue(false, 'Flag is not set!');
         return;
     } else {
-        L.log('First await result: ' + result);
         let result2 = await p;
-        L.log('Second await result: ' + result2);
         if (!(result === result2)) {
             arktest.assertTrue(false, 'await results do not match!');
             return;

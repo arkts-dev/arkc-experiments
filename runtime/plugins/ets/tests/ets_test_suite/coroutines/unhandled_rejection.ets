@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-type L = StdDebug.Logger
-
 const kTotal = 7;
 const current = new AtomicInt(0);
 
@@ -27,7 +25,7 @@ function Failing(): string {
 }
 
 // Called before or on the program completion
-function PromiseHandler(reason: Error, obj: Object): void {
+function PromiseHandler(): void {
     if (current.fetchAdd(1) >= kTotal) {
         console.error('More rejections than expected');
         new StdProcess.ProcessManager().exit(1);
@@ -35,9 +33,9 @@ function PromiseHandler(reason: Error, obj: Object): void {
 }
 
 function testUnhandledRejection(): void {
-    StdProcess.on('unhandledPromiseRejection',  (reason: Error, obj: Object): void => {
+    StdProcess.on('unhandledPromiseRejection', (_, obj): void => {
         arktest.assertTrue(obj instanceof Promise, 'The object should be of type Promise');
-        PromiseHandler(reason, obj);
+        PromiseHandler();
     });
 
     let g = launch(Failing);
@@ -45,7 +43,7 @@ function testUnhandledRejection(): void {
     AsyncFailing();
     let p = Promise.reject(new Error('promise1'));
     let q = p.then(() => {
-        L.log('Test failed: Unreachable code');
+        console.error('Test failed: Unreachable code');
         let procManager = new StdProcess.ProcessManager();
         procManager.exit(1);
     })

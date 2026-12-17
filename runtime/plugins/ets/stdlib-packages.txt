@@ -3,7 +3,6 @@ std/math
 std/math/consts explicit
 std/containers
 std/time
-std/debug
 std/testing
 std/concurrency
 std/annotations

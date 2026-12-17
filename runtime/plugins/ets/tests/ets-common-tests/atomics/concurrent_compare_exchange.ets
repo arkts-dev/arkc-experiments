@@ -13,10 +13,7 @@
  * limitations under the License.
  */
 
-import { StdDebug } from 'std/debug'
 import { launch } from 'std/concurrency'
-
-type L = StdDebug.Logger
 
 let buf: ArrayBuffer = new ArrayBuffer(0);
 let buf_2: ArrayBuffer = new ArrayBuffer(0);
@@ -36,7 +33,6 @@ function testMain() {
     }
     while (Atomics.load(arr, 0) != 5) {
     }
-    L.log('Finished for Int8Array')
 
     for (let i = 0; i < 5; i++) {
         launch<Int>() {
@@ -45,7 +41,6 @@ function testMain() {
     }
     while (Atomics.load(arr_2, 0) != 5) {
     }
-    L.log('Finished for Int32Array')
 }
 
 function workerI8(i: byte): Int {

@@ -15,10 +15,8 @@
 
 import { CoroutineExtras } from "arkruntime/debug";
 
-import {StdDebug} from "std/debug"
 import { launch } from "std/concurrency"
 
-type L = StdDebug.Logger
 type NullableType = Object | null
 
 async function async_chain_element(caller_wid: int, counter: int): Promise<int> {
@@ -37,16 +35,8 @@ async function async_function_chain(caller_wid: int, chain_len: int): Promise<in
 }
 
 async function compare_worker_ids_async(chain_len: int): Promise<int> {
-    L.log('Testing async function chain');
-
-    let id_main: int = CoroutineExtras.getWorkerId();
-    let result = await async_function_chain(id_main, chain_len);
-    if (result == 0) {
-        L.log('Successfully ran the async function chain')
-    } else {
-        L.log('Failed to run the async function chain')
-    }
-    return result;
+    const id = CoroutineExtras.getWorkerId();
+    return await async_function_chain(id, chain_len);
 }
 
 function return_worker_id(): Int {
@@ -54,21 +44,17 @@ function return_worker_id(): Int {
 }
 
 function compare_worker_ids(): int {
-    L.log('Testing launch in a separate worker');
-
     let id_main: int = CoroutineExtras.getWorkerId();
     let id_coro: int = waitForCompletion(() => launch (return_worker_id));
     if (id_main != id_coro) {
-        L.log('Successfully ran coro in a separate worker. Main WID: ' + id_main + ', Coro WID: ' + id_coro);
         return 0;
     } else {
-        L.logError('Failed to run coro in a separate worker. Main WID: ' + id_main + ', Coro WID: ' + id_coro);
+        console.println('ERROR: Failed to run coro in a separate worker. Main WID: ' + id_main + ', Coro WID: ' + id_coro);
         return 1;
     }
 }
 
 function job(n: int): NullableType {
-    L.log('Job with ' + n + ' iterations in a loop started');
     for (let i = 0; i < n; ++i) {
         //
     }
@@ -76,7 +62,6 @@ function job(n: int): NullableType {
 }
 
 function run_batch_launch(batch_size: int, iters: int): int {
-    L.log('Testing batch launch of ' + batch_size + ' coroutines');
     for (let i = 0; i < batch_size; ++i) {
         launch<NullableType>() {
             return job(iters)
@@ -93,7 +78,6 @@ async function await_chain(n: int): Promise<NullableType> {
 }
 
 async function run_await_chain(len: int): Promise<int> {
-    L.log('Testing await chain of ' + len + ' items');
     launch<NullableType>(() => await_chain(len));
     return 0;
 }
@@ -103,7 +87,6 @@ function simple(): NullableType {
 }
 
 async function run_batch_await(batch_size: int): Promise<int> {
-    L.log('Testing batch await of ' + batch_size + ' coroutines');
     for (let i = 0; i < batch_size; ++i) {
         let j = launch(simple);
         await j;

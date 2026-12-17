@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-type L = StdDebug.Logger
-
 async function AsyncFailing(): Promise<string> {
     throw Error('AsyncFailing');
 }
@@ -28,7 +26,7 @@ function SingleRejectedJob(): null {
 }
 
 async function testAllhandledRejection(): Promise<void> {
-    StdProcess.on('unhandledPromiseRejection', (reason: Error, obj: Object): void => {
+    StdProcess.on('unhandledPromiseRejection', (_, obj): void => {
         arktest.assertTrue(obj instanceof Promise, 'The object should be of type Promise');
     });
 
@@ -39,15 +37,15 @@ async function testAllhandledRejection(): Promise<void> {
     } catch(e) {
     }
 
-    AsyncFailing().catch((e: Any) => {});
+    AsyncFailing().catch(() => {});
 
     let p = Promise.reject(new Error('promise1'));
     let q = p.then(() => {
-        L.log('Test failed: unreachable code');
+        console.error('Test failed: unreachable code');
         let procManager = new StdProcess.ProcessManager();
         procManager.exit(1);
     });
-    q.catch((e: Any) => {});
+    q.catch(() => {});
 
     let f = async (): Promise<void> => {
         try {
