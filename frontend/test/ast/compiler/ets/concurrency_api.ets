@@ -22,7 +22,7 @@ function schedule(callback: () => void): void {
 
 function locks(): void {
     new Mutex();
-    new concurrency.stackless.AsyncMutex();
+    new AsyncMutex();
     /* @@ named */AsyncLock.request("shared");
 }
 

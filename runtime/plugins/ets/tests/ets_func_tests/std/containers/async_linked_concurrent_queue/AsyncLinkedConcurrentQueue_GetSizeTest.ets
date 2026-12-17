@@ -25,14 +25,14 @@ class QueueValue {
 }
 
 function sizeTest001(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     arktest.assertEQ(queue.size, 0);
 }
 
 async function sizeTest002(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     for (let i = 0; i < elementsNum; i++) {
         queue.add(new QueueValue(i));
     }
@@ -44,8 +44,8 @@ async function sizeTest002(): Promise<void> {
 }
 
 async function getSizeStressTest003(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(stressNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(stressNum);
     for (let i = 0; i < stressNum; i++) {
         queue.add(new QueueValue(i));
     }

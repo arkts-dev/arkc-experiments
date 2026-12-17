@@ -3320,11 +3320,11 @@ export namespace taskpool {
         if (isGlobalTaskQueuesInitialized.get()) {
             return;
         }
-        globalTaskQueue = new Map<Priority, containers.stackless.LinkedConcurrentQueue<QueuedExecution>>();
-        globalTaskQueue.set(Priority.HIGH, new containers.stackless.LinkedConcurrentQueue<QueuedExecution>());
-        globalTaskQueue.set(Priority.MEDIUM, new containers.stackless.LinkedConcurrentQueue<QueuedExecution>());
-        globalTaskQueue.set(Priority.LOW, new containers.stackless.LinkedConcurrentQueue<QueuedExecution>());
-        globalTaskQueue.set(Priority.IDLE, new containers.stackless.LinkedConcurrentQueue<QueuedExecution>());
+        globalTaskQueue = new Map<Priority, containers.LinkedConcurrentQueue<QueuedExecution>>();
+        globalTaskQueue.set(Priority.HIGH, new containers.LinkedConcurrentQueue<QueuedExecution>());
+        globalTaskQueue.set(Priority.MEDIUM, new containers.LinkedConcurrentQueue<QueuedExecution>());
+        globalTaskQueue.set(Priority.LOW, new containers.LinkedConcurrentQueue<QueuedExecution>());
+        globalTaskQueue.set(Priority.IDLE, new containers.LinkedConcurrentQueue<QueuedExecution>());
 
         isGlobalTaskQueuesInitialized.set(true);
     }
@@ -3586,7 +3586,7 @@ export namespace taskpool {
     const taskQueuesMutex: Mutex = new Mutex();
     let isGlobalTaskQueuesInitialized: AtomicFlag = new AtomicFlag(false);
     let taskQueues: Map<Priority, Array<Task>>;
-    let globalTaskQueue: Map<Priority, containers.stackless.LinkedConcurrentQueue<QueuedExecution>>;
+    let globalTaskQueue: Map<Priority, containers.LinkedConcurrentQueue<QueuedExecution>>;
     let pendingDependencyTasks: Map<Task, QueuedExecution> = new Map<Task, QueuedExecution>();
 
     // New task queue management variables

@@ -24,8 +24,8 @@ class QueueValue {
     public value: int;
 }
 
-let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-    new containers.stackless.LinkedConcurrentQueue<QueueValue>(queueCapacity);
+let queue: containers.LinkedConcurrentQueue<QueueValue> =
+    new containers.LinkedConcurrentQueue<QueueValue>(queueCapacity);
 
 async function threadsAddStressTest001(): Promise<void> {
     while (!queue.isEmpty()) {

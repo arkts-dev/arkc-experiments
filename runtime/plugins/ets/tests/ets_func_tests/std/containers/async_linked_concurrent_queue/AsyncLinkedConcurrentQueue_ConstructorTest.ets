@@ -29,16 +29,16 @@ function expectRangeError(error: Error): boolean {
 }
 
 function constructorTest001(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     arktest.assertEQ(queue.isEmpty(), true);
     arktest.assertEQ(queue.size, 0);
     arktest.assertEQ(queue.capacity, Int.MAX_VALUE);
 }
 
 function constructorTest002(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(elementsNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(elementsNum);
     arktest.assertEQ(queue.isEmpty(), true);
     arktest.assertEQ(queue.size, 0);
     arktest.assertEQ(queue.capacity, elementsNum);
@@ -49,8 +49,8 @@ async function constructorTest003(): Promise<void> {
     for (let i = 0; i < values.length; i++) {
         array.push(new QueueValue(values[i]));
     }
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(array);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(array);
     for (let i = 0; i < values.length; i++) {
         arktest.assertEQ((await queue.pop()).value, values[i]);
     }
@@ -62,8 +62,8 @@ async function constructorTest004(): Promise<void> {
     for (let i = 0; i < values.length; i++) {
         array.push(new QueueValue(values[i]));
     }
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(elementsNum, array);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(elementsNum, array);
     for (let i = 0; i < values.length; i++) {
         arktest.assertEQ((await queue.pop()).value, values[i]);
     }
@@ -72,10 +72,10 @@ async function constructorTest004(): Promise<void> {
 
 function constructorTest005(): void {
     arktest.expectThrow(() => {
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(0);
+        new containers.LinkedConcurrentQueue<QueueValue>(0);
     }, expectRangeError);
     arktest.expectThrow(() => {
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(-1);
+        new containers.LinkedConcurrentQueue<QueueValue>(-1);
     }, expectRangeError);
 }
 
@@ -85,7 +85,7 @@ function constructorTest006(): void {
         array.push(new QueueValue(i));
     }
     arktest.expectThrow(() => {
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(elementsNum, array);
+        new containers.LinkedConcurrentQueue<QueueValue>(elementsNum, array);
     }, expectRangeError);
 }
 

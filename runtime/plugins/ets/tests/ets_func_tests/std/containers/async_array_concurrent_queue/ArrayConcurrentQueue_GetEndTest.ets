@@ -14,7 +14,7 @@
  */
 
 const elementsNum: int = 100;
-let queueInt: containers.stackless.ArrayConcurrentQueue<int> = new containers.stackless.ArrayConcurrentQueue<int>(200);
+let queueInt: containers.ArrayConcurrentQueue<int> = new containers.ArrayConcurrentQueue<int>(200);
 
 async function main(): Promise<int> {
     let arrayConcurrentQueueTestsuite = new arktest.ArkTestsuite('ArrayConcurrentQueueGetEndTest');

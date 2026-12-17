@@ -15,13 +15,10 @@
 
 package std.containers;
 
-/**
- * The containers.stackless module provides concurrent queue APIs for stackless coroutines.
- */
-export namespace containers.stackless {
+export namespace containers {
 
     /**
-    * Defines the concurrent queue contract for stackless coroutine containers.
+    * Defines the concurrent queue contract for asynchronous containers.
      */
     export interface ConcurrentQueue<T> {
         /**

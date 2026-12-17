@@ -24,14 +24,14 @@ class QueueValue {
 }
 
 function isEmptyTest001(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     arktest.assertEQ(queue.isEmpty(), true);
 }
 
 async function isEmptyTest002(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     queue.add(new QueueValue(1));
     arktest.assertEQ(queue.isEmpty(), false);
     await queue.pop();
@@ -39,8 +39,8 @@ async function isEmptyTest002(): Promise<void> {
 }
 
 async function isEmptyStressTest003(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(stressNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(stressNum);
     for (let i = 0; i < stressNum; i++) {
         queue.add(new QueueValue(i));
     }

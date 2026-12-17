@@ -25,15 +25,15 @@ class QueueValue {
     public value: int;
 }
 
-async function pushAndMark(queue: containers.stackless.LinkedConcurrentQueue<QueueValue>, value: int,
+async function pushAndMark(queue: containers.LinkedConcurrentQueue<QueueValue>, value: int,
     producerFinished: AtomicBoolean): Promise<void> {
     await queue.push(new QueueValue(value));
     producerFinished.store(true);
 }
 
 async function threadsPushStressTest001(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(stressNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(stressNum);
     let promises = Array.create<Promise<void>>(0, Promise.resolve());
     for (let i = 0; i < stressNum; i++) {
         promises.push(queue.push(new QueueValue(i)));
@@ -44,8 +44,8 @@ async function threadsPushStressTest001(): Promise<void> {
 }
 
 async function pushBlocksWhenFullTest002(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(1);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(1);
     let producerFinished = new AtomicBoolean(false);
 
     await queue.push(new QueueValue(0));

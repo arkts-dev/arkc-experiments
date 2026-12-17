@@ -18,8 +18,8 @@ async function main(): Promise<int> {
 
     arrayConcurrentQueueTestsuite.addAsyncTest('GetSizeTestInt003', async () => {
         const elementsNum: int = 100;
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(elementsNum * 2);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(elementsNum * 2);
         let promises: (Promise<void> | undefined)[] = Array.create<Promise<void> | undefined>(elementsNum, undefined);
         for (let i: int = 0; i < elementsNum; ++i) {
             promises[i] = queueInt.push(i);

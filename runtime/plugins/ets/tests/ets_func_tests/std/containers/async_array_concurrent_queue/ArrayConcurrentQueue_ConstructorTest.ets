@@ -20,8 +20,8 @@ async function main(): Promise<int> {
     let arrayConcurrentQueueTestsuite = new arktest.ArkTestsuite('ArrayConcurrentQueueConstructorTest');
 
     arrayConcurrentQueueTestsuite.addTest('ConstructorTestInt001', () => {
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(200);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(200);
         arktest.assertEQ(queueInt.isEmpty(), true);
         arktest.assertEQ(queueInt.size, 0);
     });
@@ -35,8 +35,8 @@ async function main(): Promise<int> {
             arktest.assertEQ(value, currentValue++);
         });
         let iterator = concurrentSet.keys();
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(200, iterator);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(200, iterator);
         for (let i = 0; i < 10; i++) {
             arktest.assertEQ(await queueInt.pop(), i);
         }

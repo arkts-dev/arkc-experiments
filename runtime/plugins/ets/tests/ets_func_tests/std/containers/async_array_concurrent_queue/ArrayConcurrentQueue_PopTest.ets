@@ -18,13 +18,13 @@ const elementsNum: int = 100;
 let testArrayInt: int[] = Array.create<int>(elementsNum, 0);
 let testArrayObj: Object[] = new Array<Object>(elementsNum, () => new Object());
 let testArrayStr: String[] = Array.create<String>(elementsNum, '');
-let queueInt: containers.stackless.ArrayConcurrentQueue<int> = new containers.stackless.ArrayConcurrentQueue<int>(200);
-let queueObj: containers.stackless.ArrayConcurrentQueue<Object> =
-    new containers.stackless.ArrayConcurrentQueue<Object>(200);
-let queueStr: containers.stackless.ArrayConcurrentQueue<String> =
-    new containers.stackless.ArrayConcurrentQueue<String>(200);
-let queueIntPopQueue: containers.stackless.ArrayConcurrentQueue<int> =
-    new containers.stackless.ArrayConcurrentQueue<int>(200);
+let queueInt: containers.ArrayConcurrentQueue<int> = new containers.ArrayConcurrentQueue<int>(200);
+let queueObj: containers.ArrayConcurrentQueue<Object> =
+    new containers.ArrayConcurrentQueue<Object>(200);
+let queueStr: containers.ArrayConcurrentQueue<String> =
+    new containers.ArrayConcurrentQueue<String>(200);
+let queueIntPopQueue: containers.ArrayConcurrentQueue<int> =
+    new containers.ArrayConcurrentQueue<int>(200);
 
 async function main(): Promise<int> {
     let arrayConcurrentQueueTestsuite = new arktest.ArkTestsuite('ArrayConcurrentQueuePopTest');
@@ -40,8 +40,8 @@ async function main(): Promise<int> {
     });
 
     arrayConcurrentQueueTestsuite.addAsyncTest('PopTestInt001', async () => {
-        let queueIntPop1: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(200);
+        let queueIntPop1: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(200);
         arktest.assertEQ(queueIntPop1.size, 0);
         for (let i: int = 0; i < elementsNum; ++i) {
             await queueIntPop1.push(i);
@@ -53,8 +53,8 @@ async function main(): Promise<int> {
     });
 
     arrayConcurrentQueueTestsuite.addAsyncTest('PopTestInt002', async () => {
-        let queueIntPop2: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(200);
+        let queueIntPop2: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(200);
         for (let i: int = 0; i < elementsNum; ++i) {
             await queueIntPop2.push(i);
         }
@@ -81,8 +81,8 @@ async function main(): Promise<int> {
     });
 
     arrayConcurrentQueueTestsuite.addAsyncTest('PopTestInt004', async () => {
-        let queueIntPop: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(200);
+        let queueIntPop: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(200);
         arktest.assertEQ(queueIntPop.size, 0);
         for (let i: int = 0; i < elementsNum; ++i) {
             let queueItem = (random() * 10000).toInt();
@@ -130,8 +130,8 @@ async function main(): Promise<int> {
 
     arrayConcurrentQueueTestsuite.addAsyncTest('ConcurrentPopPollInt', async () => {
         let queueSize = 20;
-        let queue: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(queueSize);
+        let queue: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(queueSize);
         let queueItem = 1;
         for (let i: int = 0; i < queueSize; ++i) {
             await queue.push(queueItem);
@@ -218,7 +218,7 @@ async function queueIntPopFrontData() {
     await queueInt.pop();
 }
 
-async function arrayConcurrentQueuePush(queueIntPop2: containers.stackless.ArrayConcurrentQueue<int>) {
+async function arrayConcurrentQueuePush(queueIntPop2: containers.ArrayConcurrentQueue<int>) {
     await queueIntPop2.push(10);
 }
 

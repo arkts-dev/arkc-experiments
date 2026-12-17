@@ -15,48 +15,50 @@
 
 package std.concurrency;
 
-/**
-* The concurrency.stackless module provides APIs for stackless coroutines.
- */
-export namespace concurrency.stackless {
+import { AsyncWaitQueue } from "arkruntime";
 
-/**
- * Coroutine mutex, that ensures that only one coroutine can access the critical section.
- */
-export class AsyncMutex {
-    constructor() {
-        this.waitersList_ = new WaitersList();
-        this.waiters_ = new AtomicInt(0);
+/** Non-reentrant mutex. Contended acquisitions suspend in FIFO order. */
+export final class AsyncMutex {
+    private readonly guard = new Mutex();
+    private readonly waiters = new AsyncWaitQueue();
+    private locked: boolean = false;
+
+    lock(): Promise<void> {
+        this.guard.lock();
+        try {
+            if (this.locked) {
+                return this.waiters.wait();
+            }
+            this.locked = true;
+        } finally {
+            this.guard.unlock();
+        }
+        return Promise.resolve();
     }
 
-    /**
-     * Acquires the mutex. Blocks if already locked by another coroutine.
-     *
-     * @returns { Promise<void> } A promise that resolves when the mutex is acquired
-     */
-    public async lock(): Promise<void> {
-        if (this.waiters_.fetchAdd(1) == 0) {
-            return;
+    unlock(): void {
+        let next: PromiseWithResolvers<void> | undefined;
+        this.guard.lock();
+        try {
+            if (!this.locked) {
+                throw new IllegalLockStateError();
+            }
+            next = this.waiters.take();
+            // Transfer ownership directly. A new caller must queue behind the
+            // selected waiter even if its continuation has not resumed yet.
+            this.locked = next !== undefined;
+        } finally {
+            this.guard.unlock();
         }
-        await this.waitersList_.suspend();
-        return;
+        next?.resolve(undefined);
     }
 
-    /**
-     * Releases the mutex, allowing other coroutines to acquire it.
-     */
-    public unlock(): void {
-        if (this.waiters_.load() == 0) {
-            throw new IllegalLockStateError();
+    async withLock<T>(action: () => T): Promise<Awaited<T>> {
+        await this.lock();
+        try {
+            return await action();
+        } finally {
+            this.unlock();
         }
-        if (this.waiters_.fetchSub(1) == 1) {
-            return;
-        }
-        this.waitersList_.resume();
     }
-
-    private waitersList_: WaitersList;
-    private waiters_: AtomicInt;
-}
-
 }

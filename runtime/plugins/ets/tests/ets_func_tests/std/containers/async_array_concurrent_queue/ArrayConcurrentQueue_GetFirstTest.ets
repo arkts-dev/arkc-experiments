@@ -18,14 +18,14 @@ const stressNum: int = 100;
 let firstValue1: int | undefined = 0;
 let firstValue2: int | undefined = 0;
 
-let queueInt: containers.stackless.ArrayConcurrentQueue<int> = new containers.stackless.ArrayConcurrentQueue<int>(200);
+let queueInt: containers.ArrayConcurrentQueue<int> = new containers.ArrayConcurrentQueue<int>(200);
 
 async function main(): Promise<int> {
     let arrayConcurrentQueueTestsuite = new arktest.ArkTestsuite('ArrayConcurrentQueueGetFirstTest');
 
     arrayConcurrentQueueTestsuite.addTest('GetFirstTest001', () => {
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(200);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(200);
         for (let i = 0; i < elementsNum; i++) {
             arktest.assertTrue(queueInt.add(i));
         }
@@ -36,8 +36,8 @@ async function main(): Promise<int> {
     });
 
     arrayConcurrentQueueTestsuite.addAsyncTest('GetFirstTest002', async () => {
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(200);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(200);
         for (let i = 0; i < elementsNum; i++) {
             arktest.assertTrue(queueInt.add(i));
         }
@@ -49,8 +49,8 @@ async function main(): Promise<int> {
     });
 
     arrayConcurrentQueueTestsuite.addAsyncTest('GetFirstAndSizeAndPopAndPollTest009', async () => {
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(200);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(200);
         for (let i = 0; i < 10; i++) {
             queueInt.add(i);
         }
@@ -72,8 +72,8 @@ async function main(): Promise<int> {
     });
 
     arrayConcurrentQueueTestsuite.addAsyncTest('GetFirstAndIsEmptyAndPopAndPollTest010', async () => {
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(200);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(200);
         for (let i = 0; i < 10; i++) {
             queueInt.add(i);
         }
@@ -94,8 +94,8 @@ async function main(): Promise<int> {
     });
 
     arrayConcurrentQueueTestsuite.addAsyncTest('GetFirstStressTest005', async () => {
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(stressNum);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(stressNum);
         for (let i = 0; i < stressNum; i++) {
             queueInt.add(i);
         }

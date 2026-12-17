@@ -27,14 +27,14 @@ function guardReleasesOnException(): void {
 
 async function asyncQueueWakeups(): Promise<void> {
     // Empty queue: pop must release the native mutex while awaiting a producer.
-    let arrayQueue = new containers.stackless.ArrayConcurrentQueue<int>(1);
+    let arrayQueue = new containers.ArrayConcurrentQueue<int>(1);
     let arrayPop = arrayQueue.pop();
     await arrayQueue.push(11);
     arktest.assertEQ(await arrayPop, 11);
     arktest.assertTrue(arrayQueue.isEmpty());
 
     // Full queue: push must release the mutex while awaiting a consumer.
-    let linkedQueue = new containers.stackless.LinkedConcurrentQueue<int>(1);
+    let linkedQueue = new containers.LinkedConcurrentQueue<int>(1);
     await linkedQueue.push(21);
     let linkedPush = linkedQueue.push(22);
     arktest.assertEQ(await linkedQueue.pop(), 21);

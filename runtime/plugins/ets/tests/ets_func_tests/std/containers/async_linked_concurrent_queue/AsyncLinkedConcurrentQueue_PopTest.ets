@@ -26,21 +26,21 @@ class QueueValue {
     public value: int;
 }
 
-async function popAndStore(queue: containers.stackless.LinkedConcurrentQueue<QueueValue>, results: int[], id: int,
+async function popAndStore(queue: containers.LinkedConcurrentQueue<QueueValue>, results: int[], id: int,
     completed: AtomicInt): Promise<void> {
     results[id] = (await queue.pop()).value;
     completed.fetchAdd(1);
 }
 
-async function popAndMark(queue: containers.stackless.LinkedConcurrentQueue<QueueValue>, poppedValue: AtomicInt,
+async function popAndMark(queue: containers.LinkedConcurrentQueue<QueueValue>, poppedValue: AtomicInt,
     popCompleted: AtomicBoolean): Promise<void> {
     poppedValue.store((await queue.pop()).value);
     popCompleted.store(true);
 }
 
 async function popTest001(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     for (let i = 0; i < elementsNum; i++) {
         queue.add(new QueueValue(i));
     }
@@ -52,8 +52,8 @@ async function popTest001(): Promise<void> {
 }
 
 async function popStressTest002(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(stressNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(stressNum);
     for (let i = 0; i < stressNum; i++) {
         queue.add(new QueueValue(i));
     }
@@ -64,8 +64,8 @@ async function popStressTest002(): Promise<void> {
 }
 
 async function popBlocksUntilPushTest003(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     let popCompleted = new AtomicBoolean(false);
     let poppedValue = new AtomicInt(-1);
 
@@ -84,8 +84,8 @@ async function popBlocksUntilPushTest003(): Promise<void> {
 }
 
 async function popWaitersResumeOneByOneTest004(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     const waiterCount: int = 2;
     let completed = new AtomicInt(0);
     let results = Array.create<int>(waiterCount, -1);

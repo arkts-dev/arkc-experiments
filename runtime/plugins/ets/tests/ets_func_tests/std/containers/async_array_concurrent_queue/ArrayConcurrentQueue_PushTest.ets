@@ -18,11 +18,11 @@ const elementsNum: int = 100;
 let testArrayInt: int[] = Array.create<int>(elementsNum, 0);
 let testArrayObj: Object[] = new Array<Object>(elementsNum, () => new Object());
 let testArrayStr: String[] = Array.create<String>(elementsNum, '');
-let queueInt: containers.stackless.ArrayConcurrentQueue<int> = new containers.stackless.ArrayConcurrentQueue<int>(200);
-let queueObj: containers.stackless.ArrayConcurrentQueue<Object> =
-    new containers.stackless.ArrayConcurrentQueue<Object>(200);
-let queueStr: containers.stackless.ArrayConcurrentQueue<String> =
-    new containers.stackless.ArrayConcurrentQueue<String>(200);
+let queueInt: containers.ArrayConcurrentQueue<int> = new containers.ArrayConcurrentQueue<int>(200);
+let queueObj: containers.ArrayConcurrentQueue<Object> =
+    new containers.ArrayConcurrentQueue<Object>(200);
+let queueStr: containers.ArrayConcurrentQueue<String> =
+    new containers.ArrayConcurrentQueue<String>(200);
 
 async function main(): Promise<int> {
     let arrayConcurrentQueueTestsuite = new arktest.ArkTestsuite('ArrayConcurrentQueuePushTest');
@@ -77,8 +77,8 @@ async function main(): Promise<int> {
 
     arrayConcurrentQueueTestsuite.addAsyncTest('ConcurrentPushAddTestInt', async () => {
         let queueSize = 20;
-        let queue: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(queueSize);
+        let queue: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(queueSize);
         let queueItem = 1;
         let promisesPush = Array.create<Promise<void> | undefined>(queueSize / 2, undefined);
         for (let i: int = 0; i < queueSize / 2; ++i) {
@@ -100,8 +100,8 @@ async function main(): Promise<int> {
 
     arrayConcurrentQueueTestsuite.addAsyncTest('ConcurrentPushPopTestInt', async () => {
         let queueSize = 20;
-        let queue: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(queueSize);
+        let queue: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(queueSize);
         let queueItem = 1;
         let promisesPush = Array.create<Promise<void> | undefined>(queueSize, undefined);
         for (let i: int = 0; i < queueSize; ++i) {

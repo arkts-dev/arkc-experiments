@@ -16,7 +16,7 @@
 import { Coroutine } from "arkruntime";
 
 async function asyncMutexStressTest() {
-    let mutex = new concurrency.stackless.AsyncMutex()
+    let mutex = new AsyncMutex()
     const tasks_counter = 5;
     const workload = 5;
 
@@ -42,13 +42,13 @@ async function asyncMutexStressTest() {
 }
 
 async function asyncMutexSimpleUnlockTest() {
-    let mutex = new concurrency.stackless.AsyncMutex();
+    let mutex = new AsyncMutex();
     let err = new Object();
     arktest.expectError(() => { mutex.unlock(); }, new IllegalLockStateError());
 }
 
 async function asyncMutexHardUnlockTest() {
-    let mutex = new concurrency.stackless.AsyncMutex()
+    let mutex = new AsyncMutex()
     const tasks_counter = 10;
 
     let jobs = Array.create<Promise<Promise<void>> | undefined>(tasks_counter, undefined);
@@ -68,7 +68,7 @@ async function asyncMutexHardUnlockTest() {
 }
 
 async function asyncMutexExclusiveAcquireTest() {
-    let mutex = new concurrency.stackless.AsyncMutex();
+    let mutex = new AsyncMutex();
 
     let flag = false;
 
@@ -92,6 +92,36 @@ async function asyncMutexExclusiveAcquireTest() {
     }
 }
 
+async function releaseAfterFailure(): Promise<void> {
+    const mutex = new AsyncMutex();
+    const error = new Error("failed");
+    const entered = new PromiseWithResolvers<void>();
+    const resume = new PromiseWithResolvers<void>();
+    const first = mutex.withLock(async (): Promise<void> => {
+        entered.resolve(undefined);
+        await resume.promise;
+        throw error;
+    });
+    await entered.promise;
+    const order: int[] = [];
+    const second = mutex.withLock((): int => order.push(2));
+    const third = mutex.withLock((): int => order.push(3));
+    arktest.assertEQ(order.length, 0);
+    resume.resolve(undefined);
+    let caught: Error | undefined;
+    try {
+        await first;
+    } catch (e) {
+        caught = e;
+    }
+    arktest.assertTrue(caught === error);
+    arktest.assertEQ(await second, 1);
+    arktest.assertEQ(await third, 2);
+    arktest.assertEQ(order[0], 2);
+    arktest.assertEQ(order[1], 3);
+    arktest.expectError(() => { mutex.unlock(); }, new IllegalLockStateError());
+}
+
 async function main(): Promise<int> {
     let asyncMutexTestsuite = new arktest.ArkTestsuite("asyncMutexTestsuite");
 
@@ -99,5 +129,6 @@ async function main(): Promise<int> {
     asyncMutexTestsuite.addAsyncTest('asyncMutexSimpleUnlockTest', asyncMutexSimpleUnlockTest);
     asyncMutexTestsuite.addAsyncTest('asyncMutexHardUnlockTest', asyncMutexHardUnlockTest);
     asyncMutexTestsuite.addAsyncTest('asyncMutexExclusiveAcquireTest', asyncMutexExclusiveAcquireTest);
+    asyncMutexTestsuite.addAsyncTest('releaseAfterFailure', releaseAfterFailure);
     return await asyncMutexTestsuite.runAsync();
 }

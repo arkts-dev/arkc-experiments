@@ -25,8 +25,8 @@ class QueueValue {
 }
 
 function remainingCapacityTest001(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(elementsNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(elementsNum);
     for (let i = 0; i < 5; i++) {
         arktest.assertEQ(queue.add(new QueueValue(i)), true);
     }
@@ -34,8 +34,8 @@ function remainingCapacityTest001(): void {
 }
 
 async function remainingCapacityTest002(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(stressNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(stressNum);
     for (let i = 0; i < 10; i++) {
         arktest.assertEQ(queue.remainingCapacity(), stressNum - i);
         queue.add(new QueueValue(i));
@@ -47,8 +47,8 @@ async function remainingCapacityTest002(): Promise<void> {
 }
 
 function remainingCapacityStressTest003(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(stressNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(stressNum);
     let remain = stressNum;
     for (let i = 0; i < stressNum; i++) {
         queue.add(new QueueValue(i));
@@ -59,8 +59,8 @@ function remainingCapacityStressTest003(): void {
 }
 
 async function remainingCapacityMixedOperationsTest004(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(elementsNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(elementsNum);
     arktest.assertEQ(queue.remainingCapacity(), elementsNum);
 
     arktest.assertEQ(queue.add(new QueueValue(0)), true);

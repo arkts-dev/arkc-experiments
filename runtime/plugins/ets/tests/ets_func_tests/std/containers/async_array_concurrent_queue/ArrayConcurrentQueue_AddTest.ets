@@ -15,16 +15,16 @@
 
 const elementsNum: int = 100;
 
-let queueInt: containers.stackless.ArrayConcurrentQueue<int> = new containers.stackless.ArrayConcurrentQueue<int>(200);
-let queueIntPopQueue: containers.stackless.ArrayConcurrentQueue<int> =
-    new containers.stackless.ArrayConcurrentQueue<int>(200);
+let queueInt: containers.ArrayConcurrentQueue<int> = new containers.ArrayConcurrentQueue<int>(200);
+let queueIntPopQueue: containers.ArrayConcurrentQueue<int> =
+    new containers.ArrayConcurrentQueue<int>(200);
 
 async function main(): Promise<int> {
     let arrayConcurrentQueueTestsuite = new arktest.ArkTestsuite('ArrayConcurrentQueueAddTest');
 
     arrayConcurrentQueueTestsuite.addTest('AddTestInt001', () => {
-        let queueIntAdd: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(200);
+        let queueIntAdd: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(200);
         for (let i: int = 0; i < elementsNum; ++i) {
             arktest.assertTrue(queueIntAdd.add(i));
         }
@@ -32,8 +32,8 @@ async function main(): Promise<int> {
     });
 
     arrayConcurrentQueueTestsuite.addTest('AddTestStr002', () => {
-        let queueStrAdd: containers.stackless.ArrayConcurrentQueue<String> =
-            new containers.stackless.ArrayConcurrentQueue<String>(200);
+        let queueStrAdd: containers.ArrayConcurrentQueue<String> =
+            new containers.ArrayConcurrentQueue<String>(200);
         for (let i: int = 0; i < elementsNum; ++i) {
             arktest.assertTrue(queueStrAdd.add('test'));
         }
@@ -79,8 +79,8 @@ async function main(): Promise<int> {
 
     arrayConcurrentQueueTestsuite.addTest('AddElementInFullQueueInt009', () => {
         let queueSize = 10;
-        let queue: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(queueSize);
+        let queue: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(queueSize);
         for (let i: int = 0; i < queueSize; ++i) {
             arktest.assertTrue(queue.add(i));
         }

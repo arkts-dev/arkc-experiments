@@ -27,8 +27,8 @@ class QueueValue {
 }
 
 function getFirstTest001(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     for (let i = 0; i < elementsNum; i++) {
         queue.add(new QueueValue(i));
     }
@@ -37,8 +37,8 @@ function getFirstTest001(): void {
 }
 
 async function getFirstTest002(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     for (let i = 0; i < elementsNum; i++) {
         queue.add(new QueueValue(i));
     }
@@ -48,8 +48,8 @@ async function getFirstTest002(): Promise<void> {
 }
 
 async function getFirstStressTest003(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(stressNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(stressNum);
     for (let i = 0; i < stressNum; i++) {
         queue.add(new QueueValue(i));
     }
@@ -61,8 +61,8 @@ async function getFirstStressTest003(): Promise<void> {
 }
 
 async function getFirstConcurrentTest004(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(stressNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(stressNum);
     let observedDecrease = new AtomicBoolean(false);
     let lastSeen = new AtomicInt(-1);
 

@@ -15,10 +15,9 @@
 
 package std.containers;
 
-/**
-* The containers.stackless module provides concurrent containers for stackless coroutines.
- */
-export namespace containers.stackless {
+import { AsyncWaitQueue } from "arkruntime";
+
+export namespace containers {
 
     /**
     * ArrayConcurrentQueue is a bounded, thread-safe concurrent queue backed by a fixed-size array;
@@ -268,8 +267,8 @@ export namespace containers.stackless {
         private curHeadIdx: int = 0;                           // Index of the first element in a ArrayConcurrentQueue
         private curTailIdx: int = 0;                           // Index of the last element in a ArrayConcurrentQueue
         private mutex: Mutex;                                 // push/pop Mutex
-        private readonly consumers = new WaitersList();
-        private readonly producers = new WaitersList();
+        private readonly consumers = new AsyncWaitQueue();
+        private readonly producers = new AsyncWaitQueue();
         private capacitySize: int = 0;
         private isQueueFull: boolean = false;
         private isQueueEmpty: boolean = true;

@@ -30,8 +30,8 @@ class QueueValue {
 }
 
 async function threadsPopStressTest001(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(stressNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(stressNum);
     for (let i = 0; i < stressNum; i++) {
         queue.add(new QueueValue(i));
     }
@@ -44,7 +44,7 @@ async function threadsPopStressTest001(): Promise<void> {
     arktest.assertEQ(queue.size, 0);
 }
 
-async function producer(queue: containers.stackless.LinkedConcurrentQueue<QueueValue>, start: int,
+async function producer(queue: containers.LinkedConcurrentQueue<QueueValue>, start: int,
     count: int, produced: AtomicInt): Promise<void> {
     for (let i = 0; i < count; i++) {
         await queue.push(new QueueValue(start + i));
@@ -53,7 +53,7 @@ async function producer(queue: containers.stackless.LinkedConcurrentQueue<QueueV
     }
 }
 
-async function consumer(queue: containers.stackless.LinkedConcurrentQueue<QueueValue>, count: int): Promise<FixedArray<int>> {
+async function consumer(queue: containers.LinkedConcurrentQueue<QueueValue>, count: int): Promise<FixedArray<int>> {
     let seen = new FixedArray<int>(totalValues, 0);
     for (let i = 0; i < count; i++) {
         let value = (await queue.pop()).value;
@@ -63,7 +63,7 @@ async function consumer(queue: containers.stackless.LinkedConcurrentQueue<QueueV
     return seen;
 }
 
-async function observeQueue(queue: containers.stackless.LinkedConcurrentQueue<QueueValue>, produced: AtomicInt,
+async function observeQueue(queue: containers.LinkedConcurrentQueue<QueueValue>, produced: AtomicInt,
     observerError: AtomicBoolean): Promise<void> {
     while (produced.load() < totalValues || !queue.isEmpty()) {
         let first = queue.getFirst();
@@ -85,8 +85,8 @@ async function observeQueue(queue: containers.stackless.LinkedConcurrentQueue<Qu
 }
 
 async function smallStableMPMCTest002(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(5);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(5);
     let produced = new AtomicInt(0);
     let observerError = new AtomicBoolean(false);
 

@@ -21,8 +21,8 @@ async function main(): Promise<int> {
     let arrayConcurrentQueueTestsuite = new arktest.ArkTestsuite('ArrayConcurrentQueueCapacityTest');
 
     arrayConcurrentQueueTestsuite.addTest('CapacityTest001', () => {
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(elementsNum);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(elementsNum);
         for (let i = 0; i < 5; i++) {
             arktest.assertEQ(queueInt.add(i), true);
         }
@@ -35,8 +35,8 @@ async function main(): Promise<int> {
     });
 
     arrayConcurrentQueueTestsuite.addAsyncTest('CapacityTest007', async () => {
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(stressNum);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(stressNum);
         for (let i = 0; i < 10; i++) {
             arktest.assertEQ(queueInt.capacity, stressNum);
             arktest.assertTrue(queueInt.add(i));
@@ -48,8 +48,8 @@ async function main(): Promise<int> {
     });
 
     arrayConcurrentQueueTestsuite.addTest('GetCapacityStressTest008', () => {
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(stressNum);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(stressNum);
         for (let i = 0; i < stressNum; i++) {
             arktest.assertTrue(queueInt.add(i));
             arktest.assertEQ(queueInt.capacity, stressNum);

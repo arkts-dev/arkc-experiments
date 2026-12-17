@@ -25,20 +25,20 @@ class QueueValue {
 }
 
 function capacityTest001(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(elementsNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(elementsNum);
     arktest.assertEQ(queue.capacity, elementsNum);
 }
 
 function capacityTest002(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     arktest.assertEQ(queue.capacity, Int.MAX_VALUE);
 }
 
 async function capacityTest003(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(elementsNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(elementsNum);
     for (let i = 0; i < elementsNum / 2; i++) {
         await queue.push(new QueueValue(i));
     }
@@ -46,8 +46,8 @@ async function capacityTest003(): Promise<void> {
 }
 
 function getCapacityStressTest004(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(stressNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(stressNum);
     arktest.assertEQ(queue.capacity, stressNum);
 }
 

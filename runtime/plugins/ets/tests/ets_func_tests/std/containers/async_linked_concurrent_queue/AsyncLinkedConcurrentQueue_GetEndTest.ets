@@ -25,8 +25,8 @@ class QueueValue {
 }
 
 function getEndTest001(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     for (let i = 0; i < elementsNum; i++) {
         queue.add(new QueueValue(i));
     }
@@ -35,8 +35,8 @@ function getEndTest001(): void {
 }
 
 async function getEndTest002(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     for (let i = 0; i < elementsNum; i++) {
         queue.add(new QueueValue(i));
     }
@@ -46,8 +46,8 @@ async function getEndTest002(): Promise<void> {
 }
 
 async function getEndConcurrentTest003(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(stressNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(stressNum);
     let observedDecrease = new AtomicBoolean(false);
     let lastSeen = new AtomicInt(-1);
 

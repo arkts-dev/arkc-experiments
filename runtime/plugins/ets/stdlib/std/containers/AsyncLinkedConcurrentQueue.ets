@@ -15,32 +15,12 @@
 
 package std.containers;
 
-/**
- * The containers.stackless module provides concurrent containers for stackless coroutines.
- */
-export namespace containers.stackless {
+import { AsyncWaitQueue } from "arkruntime";
 
-    final class ListNode<T> {
-        element: T | undefined = undefined;
-        next: ListNode<T> | undefined = undefined;
-
-        /**
-        * Constructs an empty list node.
-        */
-        public constructor() { }
-
-        /**
-        * Constructs a list node with provided element.
-        *
-        * @param { T } element the element stored in the node
-        */
-        public constructor(element: T) {
-            this.element = element;
-        }
-    }
+export namespace containers {
 
     /**
-     * Stores elements in a thread-safe linked queue for stackless coroutines.
+     * Stores elements in a thread-safe linked queue for suspending callers.
      * Supports both asynchronous blocking operations and immediate non-blocking operations.
      */
     export final class LinkedConcurrentQueue<T extends Object> implements ConcurrentQueue<T> {
@@ -509,8 +489,8 @@ export namespace containers.stackless {
 
         private pushMutex: Mutex = new Mutex();
         private popMutex: Mutex = new Mutex();
-        private readonly pushCondVar = new WaitersList();
-        private readonly popCondVar = new WaitersList();
+        private readonly pushCondVar = new AsyncWaitQueue();
+        private readonly popCondVar = new AsyncWaitQueue();
         private actualCapacity: int = Int.MAX_VALUE;
         private actualSize: AtomicInt = new AtomicInt(0);
         private head: ListNode<T>;

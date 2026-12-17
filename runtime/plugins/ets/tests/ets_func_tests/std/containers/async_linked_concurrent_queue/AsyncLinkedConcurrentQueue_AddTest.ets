@@ -25,8 +25,8 @@ class QueueValue {
 }
 
 function addTest001(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     for (let i = 0; i < elementsNum; i++) {
         arktest.assertEQ(queue.add(new QueueValue(i)), true);
     }
@@ -35,8 +35,8 @@ function addTest001(): void {
 }
 
 function addTest002(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(elementsNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(elementsNum);
     for (let i = 0; i < elementsNum; i++) {
         arktest.assertEQ(queue.add(new QueueValue(i)), true);
     }
@@ -45,8 +45,8 @@ function addTest002(): void {
 }
 
 async function addAndPushAndPollTest003(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     for (let i = 0; i < 10; i++) {
         queue.add(new QueueValue(i));
     }
@@ -60,8 +60,8 @@ async function addAndPushAndPollTest003(): Promise<void> {
 }
 
 async function addAndPushAndPopTest004(): Promise<void> {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     for (let i = 0; i < 10; i++) {
         queue.add(new QueueValue(i));
     }

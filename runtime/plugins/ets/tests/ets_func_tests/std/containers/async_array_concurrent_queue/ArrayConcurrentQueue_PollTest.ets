@@ -16,15 +16,15 @@
 const elementsNum: int = 10;
 const stressNum: int = 100;
 
-let sharedQueueInt: containers.stackless.ArrayConcurrentQueue<int> =
-    new containers.stackless.ArrayConcurrentQueue<int>(stressNum);
+let sharedQueueInt: containers.ArrayConcurrentQueue<int> =
+    new containers.ArrayConcurrentQueue<int>(stressNum);
 
 async function main(): Promise<int> {
     let arrayConcurrentQueueTestsuite = new arktest.ArkTestsuite('ArrayConcurrentQueuePollTest');
 
     arrayConcurrentQueueTestsuite.addTest('PollTest001', () => {
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(200);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(200);
         for (let i = 0; i < elementsNum; i++) {
             arktest.assertTrue(queueInt.add(i));
         }
@@ -41,8 +41,8 @@ async function main(): Promise<int> {
     });
 
     arrayConcurrentQueueTestsuite.addTest('PollStressTest004', () => {
-        let queueInt: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(stressNum);
+        let queueInt: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(stressNum);
         for (let i = 0; i < stressNum; i++) {
             queueInt.add(i);
         }
@@ -72,8 +72,8 @@ async function main(): Promise<int> {
 
     arrayConcurrentQueueTestsuite.addTest('AddElementInEmptyQueueInt004', () => {
         let queueSize = 10;
-        let queue: containers.stackless.ArrayConcurrentQueue<int> =
-            new containers.stackless.ArrayConcurrentQueue<int>(queueSize);
+        let queue: containers.ArrayConcurrentQueue<int> =
+            new containers.ArrayConcurrentQueue<int>(queueSize);
         arktest.assertEQ(queue.poll(), undefined);
     });
 

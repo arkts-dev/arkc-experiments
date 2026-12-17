@@ -25,8 +25,8 @@ class QueueValue {
 }
 
 function pollTest001(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     for (let i = 0; i < elementsNum; i++) {
         queue.add(new QueueValue(i));
     }
@@ -37,8 +37,8 @@ function pollTest001(): void {
 }
 
 function pollStressTest002(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(stressNum);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(stressNum);
     for (let i = 0; i < stressNum; i++) {
         queue.add(new QueueValue(i));
     }
@@ -49,8 +49,8 @@ function pollStressTest002(): void {
 }
 
 function pollEmptyTest003(): void {
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>();
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>();
     arktest.assertEQ(queue.poll(), undefined);
     arktest.assertEQ(queue.poll(), undefined);
     arktest.assertEQ(queue.poll(), undefined);
@@ -58,8 +58,8 @@ function pollEmptyTest003(): void {
 
 async function concurrentPopPollTest004(): Promise<void> {
     const queueSize: int = 20;
-    let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
-        new containers.stackless.LinkedConcurrentQueue<QueueValue>(queueSize);
+    let queue: containers.LinkedConcurrentQueue<QueueValue> =
+        new containers.LinkedConcurrentQueue<QueueValue>(queueSize);
     let popped = Array.create<Promise<QueueValue>>(0, Promise.resolve(new QueueValue(0)));
     let counts = new FixedArray<int>(queueSize, 0);
 
