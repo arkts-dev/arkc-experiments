@@ -46,7 +46,7 @@ let u8_tree_chars = new Array<char>(c'1',c'2',c'3',c'4',c'4',c'3',c'2',c'1',
                                     c'1',c'2',c'3',c'4',c'4',c'3',c'2',c'1',
                                     c'1',c'2',c'3',c'4',c'4',c'3',c'2',c'1')
 
-let u8_sliced: String = '123443211234432112344321'.substr(4, 16);
+let u8_sliced: String = '123443211234432112344321'.slice(4, 20);
 let u8_sliced_chars = new Array<char>(c'4',c'3',c'2',c'1',c'1',c'2',c'3',c'4',
                                       c'4',c'3',c'2',c'1',c'1',c'2',c'3',c'4');
 
@@ -171,7 +171,7 @@ let u16_tree: String = StringBuilder.concatStrings('零一二三四五六七八�
 let u16_tree_chars = new Array<char>(c'零', c'一', c'二', c'三', c'四', c'五', c'六', c'七', c'八', c'九',
                                      c'零', c'一', c'二', c'三', c'四', c'五', c'六', c'七', c'八', c'九');
 
-let u16_sliced: String = '零一二三四五六七八九音乐诗歌哲学物理'.substr(0, 10);
+let u16_sliced: String = '零一二三四五六七八九音乐诗歌哲学物理'.slice(0, 10);
 let u16_sliced_chars = new Array<char>(c'零', c'一', c'二', c'三', c'四', c'五', c'六', c'七', c'八', c'九');
 
 

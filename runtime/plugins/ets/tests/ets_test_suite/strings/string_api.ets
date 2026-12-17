@@ -83,9 +83,9 @@ function main(): void {
     arktest.assertTrue(str3.replaceChar(c'l', c't').equals("hetto" as Object), "Strings must be equal after replaceChar");
     arktest.assertTrue(str3.replaceChar(c'm', c'v').equals("hello" as Object), "Strings must be equal after replaceChar");
 
-    arktest.assertTrue(str3.contains("hel", 0), "String must contain 'hel'");
-    arktest.assertFalse(str3.contains("hel", 1), "String must not contain 'hel' from idx 1");
-    arktest.assertFalse(str3.contains("hal", 0), "String must not contain 'hal'");
+    arktest.assertTrue(str3.includes("hel"), "String must contain 'hel'");
+    arktest.assertFalse(str3.includes("hel", 1), "String must not contain 'hel' from idx 1");
+    arktest.assertFalse(str3.includes("hal"), "String must not contain 'hal'");
 
     str1 = String.join(["AbCd", "Xtt", "G"], ":", "|pRef|", "|SUF|");
     arktest.assertTrue(str1.equals("|pRef|AbCd|SUF|:|pRef|Xtt|SUF|:|pRef|G|SUF|" as Object), "Strings must be equal after join");
@@ -100,12 +100,12 @@ function main(): void {
             "Strings must be equal after toLocaleUpperCase");
 
     str1 = "Sky";
-    arktest.assertTrue(str1.padLeft(c'.', 0).equals("Sky" as Object), "String must be equal 'Sky'");
-    arktest.assertTrue(str1.padLeft(c'.', 3).equals("Sky" as Object), "String must be equal 'Sky'");
-    arktest.assertTrue(str1.padLeft(c'.', 4).equals(".Sky" as Object), "String must be equal '.Sky'");
-    arktest.assertTrue(str1.padLeft(c'.', 6).equals("...Sky" as Object), "String must be equal '...Sky'");
-    arktest.assertTrue(str1.padRight(c'-', 1).equals("Sky" as Object), "String must be equal 'Sky'");
-    arktest.assertTrue(str1.padRight(c'-', 5).equals("Sky--" as Object), "String must be equal 'Sky--'");
+    arktest.assertTrue(str1.padStart(0, c'.').equals("Sky" as Object), "String must be equal 'Sky'");
+    arktest.assertTrue(str1.padStart(3, c'.').equals("Sky" as Object), "String must be equal 'Sky'");
+    arktest.assertTrue(str1.padStart(4, c'.').equals(".Sky" as Object), "String must be equal '.Sky'");
+    arktest.assertTrue(str1.padStart(6, c'.').equals("...Sky" as Object), "String must be equal '...Sky'");
+    arktest.assertTrue(str1.padEnd(1, c'-').equals("Sky" as Object), "String must be equal 'Sky'");
+    arktest.assertTrue(str1.padEnd(5, c'-').equals("Sky--" as Object), "String must be equal 'Sky--'");
 
     str1 = "A"
     try {

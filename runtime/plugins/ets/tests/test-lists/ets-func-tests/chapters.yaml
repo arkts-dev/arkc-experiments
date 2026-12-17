@@ -60,7 +60,6 @@ chapters:
     - 'ets-func-tests-templates/std/core/test-ClassGetInstanceMethodByName-*.ets'
   - std-core1:
     - 'std/core/BadRadixTest*.ets'
-    - 'std/core/EscapeUnescapeTest*.ets'
     - 'std/core/EscapeUnescapeURITest*.ets'
     - 'std/core/GoodRadixTest*.ets'
     - 'std/core/SortInternalTestLong*.ets'

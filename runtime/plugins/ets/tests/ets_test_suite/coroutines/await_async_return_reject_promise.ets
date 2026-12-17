@@ -32,7 +32,7 @@ async function testRejectedPromise(): Promise<void> {
         await returnRejectedPromise();
         arktest.assertTrue(false, 'Awaited a reject Promise should throw the reason.');
     } catch (err) {
-        arktest.assertTrue(err.toString().contains('Reject', 0), 'Awaited value of rejected promise is different\
+        arktest.assertTrue(err.toString().includes('Reject'), 'Awaited value of rejected promise is different\
                                                           from the expected value. Actual value: ' + err);
     }
 }
@@ -42,7 +42,7 @@ async function testRejectingPromise(): Promise<void> {
         await returnRejectingPromise();
         arktest.assertTrue(false, 'Awaited a reject Promise should throw the reason.');
     } catch (err) {
-        arktest.assertTrue(err.toString().contains('Reject', 0), 'Awaited value of rejected promise is different\
+        arktest.assertTrue(err.toString().includes('Reject'), 'Awaited value of rejected promise is different\
                                                           from the expected value. Actual value: ' + err);
     }
 }

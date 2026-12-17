@@ -815,34 +815,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     }
 
     /**
-     * Checks if this String contains the specified string.
-     *     The search starts from specified index.
-     *
-     * @param { String } str string to search
-     * @param { int } fromIndex index to start search from
-     * @throws { NullPointerError } if str param is null
-     * @throws { StringIndexOutOfBoundsError } if fromIndex param is negative or >= length
-     * @returns { boolean } true if this String contains str and false otherwise
-     */
-    public contains(str: String, fromIndex: int): boolean {
-        return this.indexOf(str, fromIndex) != -1;
-    }
-
-    /**
-     * Checks if this String contains the specified string.
-     *     The search starts from specified index (negative fromIndex is equivalent to fromIndex = 0,
-     *     and fromIndex >= length implies no match).
-     *
-     * @param { String } str string to search
-     * @param { number } fromIndex index to start search from
-     * @throws { NullPointerError } if str param is null
-     * @returns { boolean } true if this String contains str and false otherwise
-     */
-    public contains(str: String, fromIndex: number): boolean {
-        return this.contains(str, fromIndex.toInt());
-    }
-
-    /**
      * Splits this String by a single char and returns an ordered array of substrings.
      * The order of the resulted array corresponds to the order of the passage of
      * this String from beginning to end. The pattern is excluded from substrings.
@@ -1032,14 +1004,14 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @returns { String } new left trimmed string
      */
-    public native trimLeft(): String;
+    private native trimLeft(): String;
 
     /**
      * Trims all whitespaces from the end of this String.
      *
      * @returns { String } new right trimmed string
      */
-    public native trimRight(): String;
+    private native trimRight(): String;
 
     /**
      * Checks whether the specified char is in the specified char array or not.
@@ -1139,34 +1111,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     }
 
     /**
-     * Creates a new string of a specified length in which
-     *     the beginning of this String is padded with a
-     *     specified character. `padStart` is an alias of this method,
-     *     except the parameter order.
-     *
-     * @param { char } pad to repeat
-     * @param { int } count of characters in the resulting string
-     * @returns { String } new string with padding at the beginning
-     */
-    public padLeft(pad: char, count: int): String {
-        return this.padStart(count, pad)
-    }
-
-    /**
-     * Creates a new string of a specified length in which
-     *     the end of this String is padded with a specified
-     *     character. `padEnd` is an alias of this method,
-     *     except the parameter order.
-     *
-     * @param { char } pad to repeat
-     * @param { int } count of characters in the resulting string
-     * @returns { String } new string with padding at the end
-     */
-    public padRight(pad: char, count: int): String {
-        return this.padEnd(count, pad)
-    }
-
-    /**
      * Repeats this string count times, i.e.
      *    a = 'A',
      *    a.repeat(2) == 'AA'
@@ -1204,125 +1148,6 @@ export final class String extends Object implements Comparable<String>, Iterable
             return undefined;
         }
         return new String(this.charAt(index).toString())
-    }
-
-    private CreateHTMLString(tag: String, param: String): String{
-        return '<' + tag + param + '>' + (this) + '</' + tag + '>'
-    }
-
-    /**
-     * The anchor() method creates a string that embeds a string in an <a> element with a name (<a name="...">str</a>)
-     *
-     * @returns { String }A string beginning with an <a name="name"> start tag (double quotes in name are
-     *     replaced with &quot;), then the text str, and then an </a> end tag.
-     */
-    public anchor(name: String): String {
-        return this.CreateHTMLString('a', ' name=\"' + name + '\"')
-    }
-
-    /**
-     * The big() method creates a string that embeds a string in a <big> element (<big>str</big>),
-     *     which causes a string to be displayed in a big font.
-     */
-    public big(): String{
-        return this.CreateHTMLString('big', '')
-    }
-
-
-    /**
-     * The small() method creates a string that embeds a string in a <small> element (<small>str</small>),
-     *     which causes a string to be displayed in a big font.
-     */
-    public small(): String{
-        return this.CreateHTMLString('small', '')
-    }
-
-    /**
-     * The blink() method creates a string that embeds a string in a <blink> element (<blink>str</blink>),
-     *     which causes a string to be displayed in a big font.
-     */
-    public blink(): String{
-        return this.CreateHTMLString('blink', '')
-    }
-
-    /**
-     * The bold() method creates a string that embeds a string in a <bold> element (<b>str</b>),
-     *     which causes a string to be displayed in a big font.
-     */
-    public bold(): String{
-        return this.CreateHTMLString('b', '')
-    }
-
-    /**
-     * The italics() method creates a string that embeds a string in a <i> element (<i>str</i>),
-     *     which causes a string to be displayed in a big font.
-     */
-    public italics(): String{
-        return this.CreateHTMLString('i', '')
-    }
-
-    /**
-     * The strike() method creates a string that embeds a string in a <strike> element (<strike>str</strike>),
-     *     which causes a string to be displayed in a big font.
-     */
-    public strike(): String{
-        return this.CreateHTMLString('strike', '')
-    }
-
-    /**
-     * The sub() method creates a string that embeds a string in a <sub> element (<sub>str</sub>),
-     *     which causes a string to be displayed in a big font.
-     */
-    public sub(): String{
-        return this.CreateHTMLString('sub', '')
-    }
-
-    /**
-     * The sup() method creates a string that embeds a string in a <sup> element (<sup>str</sup>),
-     *     which causes a string to be displayed in a big font.
-     */
-    public sup(): String{
-        return this.CreateHTMLString('sup', '')
-    }
-
-    /**
-     * The fixed() method creates a string that embeds a string in a <tt> element (<tt>str</tt>),
-     *     which causes a string to be displayed in a big font.
-     */
-    public fixed(): String{
-        return this.CreateHTMLString('tt', '')
-    }
-
-    /**
-     * The fontcolor() method creates a string that embeds a string in a <font> element (<font color="...">str</font>),
-     *     which causes a string to be displayed in the specified font color.
-     */
-    public fontcolor(color: String): String{
-        return this.CreateHTMLString('font', ' color=\"' + color + '\"')
-    }
-
-    /**
-     * The fontsize() method creates a string that embeds a string in a <font> element (<font size="...">str</font>),
-     *     which causes a string to be displayed in the specified font size.
-     */
-    public fontsize(size: int): String{
-        return this.CreateHTMLString('font', ' size=\"' + size + '\"')
-    }
-
-    /**
-     * The fontsize() method creates a string that embeds a string in a <font> element (<font size="...">str</font>),
-     *     which causes a string to be displayed in the specified font size.
-     */
-    public fontsize(size: String): String {
-        return this.CreateHTMLString('font', ' size=\"' + size.replaceAll('\"', '&quot;') + '\"')
-    }
-
-    /**
-     * The link() method creates a string that embeds a string in an <a> element (<a href="...">str</a>), to be
-     *     used as a hypertext link to another URL.
-     */
-    public link(link: String): String{
-        return this.CreateHTMLString('a', ' href=\"' + link + '\"')
     }
 
     /**
@@ -1498,30 +1323,8 @@ export final class String extends Object implements Comparable<String>, Iterable
     }
 
     /**
-     * The substr() method returns a portion of the string, starting at the specified
-     *     index and extending for a given number of characters afterwards.
-     *
-     * @param { int } begin is index of the first character to include in the returned substring
-     * @param { int } [length] is number of characters to extract
-     * @returns { String } new string containing the specified part of the given string
-     */
-    public substr(begin: int, length?: int): String {
-        begin = normalizeIndex(begin, this.getLength());
-        length = length ?? this.getLength()
-        let end = begin + length
-        if (length > this.getLength() - begin) {
-            end = this.getLength()
-        }
-        if (end <= begin) {
-            return '';
-        }
-        return this.substring(begin, end);
-    }
-
-
-    /**
      * The trimEnd() method removes whitespace from the end of a string and returns a new string,
-     *     without modifying the original string. trimRight() is an alias of this method.
+     *     without modifying the original string.
      */
     public trimEnd(): String {
         return this.trimRight()
@@ -1529,7 +1332,7 @@ export final class String extends Object implements Comparable<String>, Iterable
 
     /**
      * The trimStart() method removes whitespace from the beginning of a string and returns a new string,
-     *     without modifying the original string. trimLeft() is an alias of this method.
+     *     without modifying the original string.
      */
     public trimStart(): String {
         return this.trimLeft()

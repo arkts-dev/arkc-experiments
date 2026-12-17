@@ -28,7 +28,6 @@ set(intrinsics_tests
     string_concat
     string_endswith
     string_equals
-    string_from_char_code_escape
     string_from_char_code
     string_from_chars
     string_from_string

@@ -22,7 +22,7 @@ function Test(expects:Array<string>) {
     let index:int = 0;
     for (let cls: Type|undefined = Type.of(a); cls !== undefined; cls = cls!.getSuper()) {
         if (cls !== undefined) {
-            arktest.assertTrue(cls.getName().contains(expects[index], 0));
+            arktest.assertTrue(cls.getName().includes(expects[index]));
             index += 1;
         }
     }

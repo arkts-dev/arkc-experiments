@@ -42,12 +42,6 @@ sub:
         - |
           ""
     sub:
-      - method: anchor
-        params:
-          - paramOf "a".inspect, "bcd".inspect
-      - method: big
-      - method: blink
-      - method: bold
       - method: codePointAt
         params:
           - paramOf(*inds)
@@ -58,13 +52,6 @@ sub:
         params:
           - paramOf(*search)
           - paramOf(*inds)
-      - method: fixed
-      - method: fontcolor
-        params:
-          - paramOf("red".inspect, "#ffffff".inspect)
-      - method: fontsize
-        params:
-          - paramOf(1, 14, "123".inspect, '"<\'\'>"'.inspect)
       - method: includes
         params:
           - paramOf(*search)
@@ -75,15 +62,11 @@ sub:
           - paramOf(*search)
           - paramOf(*inds)
         mandatory: 1
-      - method: italics
       - method: lastIndexOf
         params:
           - paramOf(*search)
           - paramOf(*inds)
         mandatory: 1
-      - method: link
-        params:
-          - paramOf("https://wikipedia.org".inspect)
       - method: padEnd
         params:
           - paramOf(0, 11, 5)
@@ -101,22 +84,9 @@ sub:
           - paramOf(*inds)
           - paramOf(*inds)
         mandatory: 0
-      - method: small
       - method: startsWith
         params:
           - paramOf(*search)
-          - paramOf(*inds)
-        mandatory: 1
-      - method: strike
-      - method: sub
-      - method: substr
-        params:
-          - paramOf(*inds)
-          - paramOf(*inds)
-        mandatory: 1
-      - method: substr
-        params:
-          - paramOf(*inds)
           - paramOf(*inds)
         mandatory: 1
       - method: substring
@@ -124,15 +94,12 @@ sub:
           - paramOf(*inds)
           - paramOf(*inds)
         mandatory: 1
-      - method: sup
       - method: toLowerCase
       - method: toString
       - method: toUpperCase
       - method: trim
       - method: trimEnd
       - method: trimStart
-      - method: trimLeft
-      - method: trimRight
       - method: valueOf
       - method: at
         params:

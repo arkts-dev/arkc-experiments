@@ -1018,7 +1018,7 @@ function largeDeepNestedStr(): void {
 
     arktest.assertTrue(str.startsWith('"'))
     arktest.assertTrue(str.endsWith('"'))
-    arktest.assertTrue(str.contains('\\"', 0))
+    arktest.assertTrue(str.includes('\\"'))
     arktest.assertTrue(str.length > treeString.length)
 }
 

@@ -174,12 +174,12 @@ function undefinedUnionTypeTest() {
     let obj = new UndefinedUnionTypeTestClass();
     let ct = Type.from<UndefinedUnionTypeTestClass>();
     for (const method of ct.getInstanceMethods()) {
-        if (method.getName().contains('Undefined', 0)) {
+        if (method.getName().includes('Undefined')) {
             arktest.assertEQ(method.invoke(obj, [undefined]), 1);
         }
     }
     for (const method of ct.getStaticMethods()) {
-        if (method.getName().contains('Undefined', 0)) {
+        if (method.getName().includes('Undefined')) {
             arktest.assertEQ(method.invoke([undefined]), 1);
         }
     }
@@ -295,7 +295,7 @@ function referenceTypeTest() {
     let obj = new ReferenceTypeTestClass();
     let ct = Type.from<ReferenceTypeTestClass>();
     for (const method of ct.getInstanceMethods()) {
-        if (method.getName().contains('Undefined', 0)) {
+        if (method.getName().includes('Undefined')) {
             arktest.assertEQ(method.invoke(obj, [undefined]), 1);
         }
 
@@ -304,7 +304,7 @@ function referenceTypeTest() {
         }
     }
     for (const method of ct.getStaticMethods()) {
-        if (method.getName().contains('Undefined', 0)) {
+        if (method.getName().includes('Undefined')) {
             arktest.assertEQ(method.invoke([undefined]), 1);
         }
         if (method.getName() == 'restTest') {

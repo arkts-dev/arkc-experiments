@@ -16,9 +16,6 @@
 
 package std.core
 
-// initialized in _initializerBlock_.ets
-const hexChars: char[];
-
 // Pre-computed percent-encoded strings for all byte values (0-255)
 const percentEncoded: FixedArray<string>;
 
@@ -87,7 +84,7 @@ const uriArrayComponent: boolean[];
  * @param { string } uri - The URI string that needs to be decoded
  */
 export function decodeURI(uri: string): string {
-    return unescapeImpl(
+    return decodeURIImpl(
         uri,
         (str: string, i: int, ret: StringBuilder, unit: int): void => {
             if (unit < 128 && uriSpecialChars[unit]) {
@@ -119,19 +116,6 @@ function encodeCharAsHexUtf8(ret: StringBuilder, c: int): void {
         putByteAsHex(ret, (c >> 12) & 0x3f | 0x80)
         putByteAsHex(ret, (c >> 6) & 0x3f | 0x80)
         putByteAsHex(ret, (c >> 0) & 0x3f | 0x80)
-    }
-}
-
-function encodeCharAsHex(ret: StringBuilder, c: int): void {
-    if (c < 256) {
-        ret.append(c'%')
-        ret.append(hexChars[c / 16])
-        ret.append(hexChars[c % 16])
-    } else {
-        ret.append('%u')
-        for (let j = 3; j >= 0; j--) {
-            ret.append(hexChars[(c >> (4 * j)) & 0xf])
-        }
     }
 }
 
@@ -227,7 +211,7 @@ export function encodeURI(uri: string): string {
  * @returns { string } - The encoded result
  */
 export function decodeURIComponent(uriComponent: string): string {
-    return unescapeImpl(
+    return decodeURIImpl(
         uriComponent,
         (str: string, i: int, ret: StringBuilder, unit: int): void => {
             ret.append(unit.toChar())
@@ -258,39 +242,6 @@ export function encodeURIComponent(uriComponent: String | Number | Boolean): str
     }
 }
 
-/**
- * This feature is no longer recommended. Though some
- * browsers might still support it, it may have already been removed
- * from the relevant web standards, may be in the process of being
- * dropped, or may only be kept for compatibility purposes. Avoid
- * using it, and update existing code if possible; see the
- * compatibility table at the bottom of this page to guide your
- * decision. Be aware that this feature may cease to work at any time.
- * escape() is a non-standard function implemented by browsers
- * and was only standardized for cross-engine compatibility. It is not
- * required to be implemented by all JavaScript engines and may not
- * work everywhere. Use encodeURIComponent() or encodeURI() if
- * possible.
- *
- * @param { string } str - a string to be encoded
- * @returns { string } - a new string in which certain characters have been replaced by hexadecimal escape sequences.
- * @deprecated since 24
- * @useinstead { encodeURIComponent, encodeURI }
- */
-export function escape(str: string): string {
-    let ret = new StringBuilder()
-    for (let i = 0; i < str.getLength(); i++) {
-        const d = str.charAt(i)
-        const c = d.toInt() & 0xffff
-        if (c >= Char.toInt(c'a') && c <= Char.toInt(c'z') || c >= Char.toInt(c'A') && c <= Char.toInt(c'Z') || c >= Char.toInt(c'0') && c <= Char.toInt(c'9') || c >= 42 && c <= 47 && c != 44 || c == Char.toInt(c'_') || c == Char.toInt(c'@')) {
-            ret.append(c.toChar())
-        } else {
-            encodeCharAsHex(ret, c)
-        }
-    }
-    return ret.toString();
-}
-
 function unhex(c: char): int {
     if (c >= c'0' && c <= c'9') {
         return c.toInt() - c'0'.toInt()
@@ -315,7 +266,7 @@ function encodedURIHexAt(str: string, i: int): int {
     }
 }
 
-function unescapeImpl(str: string, push: (str: string, i: int, ret: StringBuilder, unit: int) => void): string {
+function decodeURIImpl(str: string, push: (str: string, i: int, ret: StringBuilder, unit: int) => void): string {
     let ret = new StringBuilder();
     for (let i = 0; i < str.getLength(); i++) {
         const d = str.charAt(i)
@@ -361,62 +312,6 @@ function unescapeImpl(str: string, push: (str: string, i: int, ret: StringBuilde
             ret.append(Char.getHighSurrogate(chr0))
             ret.append(Char.getLowSurrogate(chr0))
         }
-    }
-    return ret.toString();
-}
-
-/**
- * This feature is no longer recommended. Though some
- * browsers might still support it, it may have already been removed
- * from the relevant web standards, may be in the process of being
- * dropped, or may only be kept for compatibility purposes. Avoid
- * using it, and update existing code if possible; see the
- * compatibility table at the bottom of this page to guide your
- * decision. Be aware that this feature may cease to work at any time.
- * unescape() is a non-standard function implemented by browsers
- * and was only standardized for cross-engine compatibility. It is not
- * required to be implemented by all JavaScript engines and may not
- * work everywhere. Use decodeURIComponent() or decodeURI() if
- * possible.
- *
- * @param { string } str - a string to be decoded
- * @returns { string } - a new string in which hexadecimal escape sequences are replaced with
- *     the characters that they represent.
- * @deprecated since 24
- * @useinstead { decodeURIComponent, decodeURI }
- */
-export function unescape(str: string): string {
-    let ret = new StringBuilder();
-    for (let i = 0; i < str.getLength(); i++) {
-        const d = str.charAt(i)
-        if (d != c'%') {
-            ret.append(d)
-            continue
-        }
-        let unit: int = 0
-        if (i + 5 < str.getLength() && str.charAt(i + 1) == c'u') {
-            try {
-                unit = unhex(str.charAt(i + 2)) << 12 | unhex(str.charAt(i + 3)) << 8 | unhex(str.charAt(i + 4)) << 4 | unhex(str.charAt(i + 5))
-            } catch (e) {
-                ret.append(d)
-                continue
-            }
-            ret.append(unit.toChar())
-            i += 5
-            continue
-        }
-        if (i + 2 < str.getLength()) {
-            try {
-                unit = unhex(str.charAt(i + 1)) << 4 | unhex(str.charAt(i + 2))
-            } catch (e) {
-                ret.append(d)
-                continue
-            }
-            ret.append(unit.toChar())
-            i += 2
-            continue
-        }
-        ret.append(d)
     }
     return ret.toString();
 }

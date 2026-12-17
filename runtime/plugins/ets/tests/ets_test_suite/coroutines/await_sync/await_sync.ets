@@ -43,7 +43,7 @@ function testAwaitSyncRejection(): void {
       p.awaitSync();
       arktest.assertTrue(false, "awaitSync on rejected promise should throw");
   } catch (err) {
-      arktest.assertTrue(err.toString().contains("rejected", 0),
+      arktest.assertTrue(err.toString().includes("rejected"),
           "awaitSync rejection error should contain 'rejected'");
   }
 }

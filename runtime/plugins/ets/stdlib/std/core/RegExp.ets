@@ -999,7 +999,7 @@ export class RegExp extends Object {
         re.matchFlags_ = RegExp.buildMatchFlags(re)
         re.extraCompileFlags_ = RegExp.PCRE2_EXTRA_ALT_BSUX
         re.globalOrSticky_ = re.isGlobal || re.isSticky
-        re.requiresUtf16Execution_ = re.isUnicode || re.isUnicodeSets || pattern.contains("\\u", 0)
+        re.requiresUtf16Execution_ = re.isUnicode || re.isUnicodeSets || pattern.includes("\\u")
         RegExp.parse(pattern, re.flags_)
     }
 

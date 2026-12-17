@@ -119,38 +119,38 @@ function testStringTrim() {
     arktest.assertEQ(RusChars.trim(), RusChars);
     arktest.assertEQ(WstreestringWs.trim(), treestring);
     arktest.assertEQ(WsslicedstringWs.trim(), slicedstring);
-    // trimLeft
-    arktest.assertEQ(Ws.trimLeft(), Empty);
-    arktest.assertEQ(Wss.trimLeft(), Empty);
-    arktest.assertEQ(WsAbcWs.trimLeft(), AbcWs);
-    arktest.assertEQ(AwsBwsC.trimLeft(), AwsBwsC);
-    arktest.assertEQ(WssAbcWss.trimLeft(), AbcWss);
-    arktest.assertEQ(X.trimLeft(), X);
-    arktest.assertEQ(WsX.trimLeft(), X);
-    arktest.assertEQ(XWs.trimLeft(), XWs);
-    arktest.assertEQ(Z.trimLeft(), Z);
-    arktest.assertEQ(WsZ.trimLeft(), Z);
-    arktest.assertEQ(ZWs.trimLeft(), ZWs);
-    arktest.assertEQ(Esc.trimLeft(), Empty);
-    arktest.assertEQ(RusChars.trimLeft(), RusChars);
-    arktest.assertEQ(WstreestringWs.trimLeft(), treestringWs);
-    arktest.assertEQ(WsslicedstringWs.trimLeft(), slicedstringWs);
-    // trimRight
-    arktest.assertEQ(Ws.trimRight(), Empty);
-    arktest.assertEQ(Wss.trimRight(), Empty);
-    arktest.assertEQ(WsAbcWs.trimRight(), WsAbc);
-    arktest.assertEQ(AwsBwsC.trimRight(), AwsBwsC);
-    arktest.assertEQ(WssAbcWss.trimRight(), WssAbc);
-    arktest.assertEQ(X.trimRight(), X);
-    arktest.assertEQ(WsX.trimRight(), WsX);
-    arktest.assertEQ(XWs.trimRight(), X);
-    arktest.assertEQ(Z.trimRight(), Z);
-    arktest.assertEQ(WsZ.trimRight(), WsZ);
-    arktest.assertEQ(ZWs.trimRight(), Z);
-    arktest.assertEQ(Esc.trimRight(), Empty);
-    arktest.assertEQ(RusChars.trimRight(), RusChars);
-    arktest.assertEQ(WstreestringWs.trimRight(), Wstreestring);
-    arktest.assertEQ(WsslicedstringWs.trimRight(), Wsslicedstring);
+    // trimStart
+    arktest.assertEQ(Ws.trimStart(), Empty);
+    arktest.assertEQ(Wss.trimStart(), Empty);
+    arktest.assertEQ(WsAbcWs.trimStart(), AbcWs);
+    arktest.assertEQ(AwsBwsC.trimStart(), AwsBwsC);
+    arktest.assertEQ(WssAbcWss.trimStart(), AbcWss);
+    arktest.assertEQ(X.trimStart(), X);
+    arktest.assertEQ(WsX.trimStart(), X);
+    arktest.assertEQ(XWs.trimStart(), XWs);
+    arktest.assertEQ(Z.trimStart(), Z);
+    arktest.assertEQ(WsZ.trimStart(), Z);
+    arktest.assertEQ(ZWs.trimStart(), ZWs);
+    arktest.assertEQ(Esc.trimStart(), Empty);
+    arktest.assertEQ(RusChars.trimStart(), RusChars);
+    arktest.assertEQ(WstreestringWs.trimStart(), treestringWs);
+    arktest.assertEQ(WsslicedstringWs.trimStart(), slicedstringWs);
+    // trimEnd
+    arktest.assertEQ(Ws.trimEnd(), Empty);
+    arktest.assertEQ(Wss.trimEnd(), Empty);
+    arktest.assertEQ(WsAbcWs.trimEnd(), WsAbc);
+    arktest.assertEQ(AwsBwsC.trimEnd(), AwsBwsC);
+    arktest.assertEQ(WssAbcWss.trimEnd(), WssAbc);
+    arktest.assertEQ(X.trimEnd(), X);
+    arktest.assertEQ(WsX.trimEnd(), WsX);
+    arktest.assertEQ(XWs.trimEnd(), X);
+    arktest.assertEQ(Z.trimEnd(), Z);
+    arktest.assertEQ(WsZ.trimEnd(), WsZ);
+    arktest.assertEQ(ZWs.trimEnd(), Z);
+    arktest.assertEQ(Esc.trimEnd(), Empty);
+    arktest.assertEQ(RusChars.trimEnd(), RusChars);
+    arktest.assertEQ(WstreestringWs.trimEnd(), Wstreestring);
+    arktest.assertEQ(WsslicedstringWs.trimEnd(), Wsslicedstring);
 }
 
 function main(): int {

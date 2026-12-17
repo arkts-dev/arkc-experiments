@@ -233,6 +233,11 @@ function stringFromCompositeSymbolTest() {
     arktest.assertEQ(string.fromCharCode(0xd842, 0xdfb7), '𠮷');
 }
 
+function mixedCodeUnitsTest() {
+    const text = String.fromCharCode(0x41, 0x20, 0x42, 0x1234, 0, 0x20, 0x43);
+    arktest.assertEQ(text, "A B\u1234\u0000 C");
+}
+
 function main(): int {
     let fromCharCodeTestsuite = new arktest.ArkTestsuite('intrinsics.string_from_char_code');
     fromCharCodeTestsuite.addTest('EmptyString', emptyStringTest);
@@ -253,5 +258,6 @@ function main(): int {
     fromCharCodeTestsuite.addTest('StringFromCharVar', stringFromCharVarTest);
     fromCharCodeTestsuite.addTest('StringFromSingleCharVar', stringFromSingleCharVarTest);
     fromCharCodeTestsuite.addTest('StringFromCompositeSymbol', stringFromCompositeSymbolTest);
+    fromCharCodeTestsuite.addTest('MixedCodeUnits', mixedCodeUnitsTest);
     return fromCharCodeTestsuite.run();
 }

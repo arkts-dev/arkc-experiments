@@ -63,46 +63,6 @@ Functions
 ------
 
 
-.. rst-class:: doc-code-block
-
-  :kw:`export`
-  escape(str\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`)\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`
-
-| **DEPRECATED\:** This feature is no longer recommended. Though some browsers might still support it, it may have already been removed from the relevant web standards, may be in the process of being dropped, or may only be kept for compatibility purposes. Avoid using it, and update existing code if possible; see the compatibility table at the bottom of this page to guide your decision. Be aware that this feature may cease to work at any time.
-|
-| **Returns\:** string with hexadecimal escape sequences
-|
-| **Arguments\:**
-
- - str\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`
-
-| **Note\:** escape() is a non-standard function implemented by browsers and was only standardized for cross-engine compatibility. It is not required to be implemented by all JavaScript engines and may not work everywhere. Use encodeURIComponent() or encodeURI() if possible.
-| The escape() function computes a new string in which certain characters have been replaced by hexadecimal escape sequences.
-|
-
-------
-
-
-.. rst-class:: doc-code-block
-
-  :kw:`export`
-  unescape(str\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`)\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`
-
-| **DEPRECATED\:** This feature is no longer recommended. Though some browsers might still support it, it may have already been removed from the relevant web standards, may be in the process of being dropped, or may only be kept for compatibility purposes. Avoid using it, and update existing code if possible; see the compatibility table at the bottom of this page to guide your decision. Be aware that this feature may cease to work at any time.
-|
-| **Returns\:** unexcaped string
-|
-| **Arguments\:**
-
- - str\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`
-
-| **Note\:** unescape() is a non-standard function implemented by browsers and was only standardized for cross-engine compatibility. It is not required to be implemented by all JavaScript engines and may not work everywhere. Use decodeURIComponent() or decodeURI() if possible.
-| The unescape() function computes a new string in which hexadecimal escape sequences are replaced with the characters that they represent. The escape sequences might be introduced by a function like escape().
-|
-
-------
-
-
 Classes
 *******
 
@@ -17132,28 +17092,6 @@ Methods
 
  - pattern\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>` ---  string to split by
  - limit\: :kw:`number` ---  max length of the returned array. If it's negative then there is no limit.  throws NullPointerException if pattern param is null
-
-------
-
-
-.. rst-class:: doc-code-block
-
-  :kw:`public`
-  substr(begin\: :kw:`number`)\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`
-
-| The substr() method returns a portion of the string, starting at the specified index and extending for a given number of characters afterwards.
-|
-
-------
-
-
-.. rst-class:: doc-code-block
-
-  :kw:`public`
-  substr(begin\: :kw:`number`, length\: :kw:`number`)\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`
-
-| The substr() method returns a portion of the string, starting at the specified index and extending for a given number of characters afterwards.
-|
 
 ------
 

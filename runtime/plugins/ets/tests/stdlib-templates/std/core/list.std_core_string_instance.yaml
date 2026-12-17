@@ -86,36 +86,6 @@
     verify_test_result_function: compareStringTrivial
   }
 - {
-    method_name: trimLeft,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_type: String,
-    init_object_type_nature: object,
-    param_init_data_types: {},
-    param_types: {},
-    param_list: {},
-    method_return_type: String,
-    init_object_data: '["", "abcd",  " abcd ", "abcd  ", "  abcd"]',
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["", "abcd",  "abcd ", "abcd  ", "abcd"]',
-    verify_test_result_function: compareStringTrivial
-  }
-- {
-    method_name: trimRight,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_type: String,
-    init_object_type_nature: object,
-    param_init_data_types: {},
-    param_types: {},
-    param_list: {},
-    method_return_type: String,
-    init_object_data: '["", "abcd",  "  abcd ", "abcd  ", "  abcd"]',
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["", "abcd",  "  abcd", "abcd", "  abcd"]',
-    verify_test_result_function: compareStringTrivial
-  }
-- {
     method_name: getChars,
     object_type: String,
     init_object_data_type: "FixedArray<String>",
@@ -541,16 +511,16 @@
 
   # Creates a new string of a specified length in which the beginning of this String is padded with a specified character.
 - {
-    method_name: padLeft,
+    method_name: padStart,
     object_type: String,
     init_object_data_type: "FixedArray<String>",
     init_object_data: '["abcdefgh", "abcdefgh", "abcdefgh"]',
 
-    param_init_data_types: {"param1": "FixedArray<char>", "param2": "FixedArray<int>"},
-    param_types: {"param1": char, "param2": int},
+    param_init_data_types: {"param1": "FixedArray<int>", "param2": "FixedArray<char>"},
+    param_types: {"param1": int, "param2": char},
     param_nature: {"param1": primitive, "param2": primitive},
 
-    param_list: {"param1": "[c'x', c'y', c'z']", "param2": "[0 , 1 , 13]"},
+    param_list: {"param1": "[0 , 1 , 13]", "param2": "[c'x', c'y', c'z']"},
 
     method_return_type: String,
 
@@ -561,16 +531,16 @@
 
   #  Creates a new string of a specified length in which the end of this String is padded with a specified character.
 - {
-    method_name: padRight,
+    method_name: padEnd,
     object_type: String,
     init_object_data_type: "FixedArray<String>",
     init_object_data: '["abcdefgh", "abcdefgh", "abcdefgh"]',
 
-    param_init_data_types: {"param1": "FixedArray<char>", "param2": "FixedArray<int>"},
-    param_types: {"param1": char, "param2": int},
+    param_init_data_types: {"param1": "FixedArray<int>", "param2": "FixedArray<char>"},
+    param_types: {"param1": int, "param2": char},
     param_nature: {"param1": primitive, "param2": primitive},
 
-    param_list: {"param1": "[c'x', c'y', c'z']", "param2": "[0 , 1 , 13]"},
+    param_list: {"param1": "[0 , 1 , 13]", "param2": "[c'x', c'y', c'z']"},
 
     method_return_type: String,
 
@@ -658,7 +628,7 @@
 
   # Checks if this String contains the specified string. The search starts from specified index.
 - {
-    method_name: contains,
+    method_name: includes,
     object_type: String,
     init_object_data_type: "FixedArray<String>",
     init_object_data: '["abcdefhgijkabcdefghijk", "abcdefhgijkabcdefghijk", "abcdefhgijkabcdefghijk", "abcdefhgijkabcdefghijk",
@@ -677,7 +647,7 @@
 }
 
 - {
-    method_name: contains,
+    method_name: includes,
     object_type: String,
     init_object_data_type: "FixedArray<String>",
     init_object_data: '["abcdefhgijkabcdefghijk", "abcdefhgijkabcdefghijk", "abcdefhgijkabcdefghijk", "abcdefhgijkabcdefghijk",
@@ -878,258 +848,6 @@
     expected_data_type: "FixedArray<FixedArray<char>>",
     expected_test_data: "[[c'a', c'b', c'c'], [c'a', c'b', c'c', c'd', c'e'], [c'a', c'b', c'c', c'd', c'e', c'f', c'g'], [c'b', c'c'], [c'b', c'c', c'd', c'e'], [c'b', c'c', c'd', c'e', c'f', c'g'], [c'c'], [c'c', c'd', c'e'], [c'c', c'd', c'e', c'f', c'g']]",
     verify_test_result_function: comparePrimitiveArray
-  }
-
-- {
-    method_name: big,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["", "Click me"]',
-
-    param_types: {},
-    param_nature: {},
-    param_init_data_types: {},
-    param_list: {},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<big></big>", "<big>Click me</big>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: small,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["", "Click me"]',
-
-    param_types: {},
-    param_nature: {},
-    param_init_data_types: {},
-    param_list: {},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<small></small>", "<small>Click me</small>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: blink,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["", "Click me"]',
-
-    param_types: {},
-    param_nature: {},
-    param_init_data_types: {},
-    param_list: {},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<blink></blink>", "<blink>Click me</blink>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: bold,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["", "Click me"]',
-
-    param_types: {},
-    param_nature: {},
-    param_init_data_types: {},
-    param_list: {},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<b></b>", "<b>Click me</b>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: italics,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["", "Click me"]',
-
-    param_types: {},
-    param_nature: {},
-    param_init_data_types: {},
-    param_list: {},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<i></i>", "<i>Click me</i>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: strike,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["", "Click me"]',
-
-    param_types: {},
-    param_nature: {},
-    param_init_data_types: {},
-    param_list: {},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<strike></strike>", "<strike>Click me</strike>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: sub,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["", "Click me"]',
-
-    param_types: {},
-    param_nature: {},
-    param_init_data_types: {},
-    param_list: {},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<sub></sub>", "<sub>Click me</sub>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: sup,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["", "Click me"]',
-
-    param_types: {},
-    param_nature: {},
-    param_init_data_types: {},
-    param_list: {},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<sup></sup>", "<sup>Click me</sup>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: fixed,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["", "Click me"]',
-
-    param_types: {},
-    param_nature: {},
-    param_init_data_types: {},
-    param_list: {},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<tt></tt>", "<tt>Click me</tt>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: anchor,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["Click me", "Click me", ""]',
-
-    param_types: {nameParam: String},
-    param_nature: {nameParam: primitive},
-    param_init_data_types: {nameParam: "FixedArray<String>"},
-    param_list: {nameParam: "['', 'name', '']"},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<a name=\"\">Click me</a>", "<a name=\"name\">Click me</a>", "<a name=\"\"></a>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: link,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["Click me", "Click me", ""]',
-
-    param_types: {nameParam: String},
-    param_nature: {nameParam: primitive},
-    param_init_data_types: {nameParam: "FixedArray<String>"},
-    param_list: {nameParam: "['', 'http://click.me', '']"},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<a href=\"\">Click me</a>", "<a href=\"http://click.me\">Click me</a>", "<a href=\"\"></a>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: fontcolor,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["Click me", "Click me", ""]',
-
-    param_types: {nameParam: String},
-    param_nature: {nameParam: primitive},
-    param_init_data_types: {nameParam: "FixedArray<String>"},
-    param_list: {nameParam: "['', 'red', '']"},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<font color=\"\">Click me</font>", "<font color=\"red\">Click me</font>", "<font color=\"\"></font>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: fontsize,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["Click me", "Click me", ""]',
-
-    param_types: {nameParam: int},
-    param_nature: {nameParam: primitive},
-    param_init_data_types: {nameParam: "FixedArray<int>"},
-    param_list: {nameParam: "[0, 1, 2]"},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<font size=\"0\">Click me</font>", "<font size=\"1\">Click me</font>", "<font size=\"2\"></font>"]',
-    verify_test_result_function: compareStringTrivial
-  }
-
-- {
-    method_name: fontsize,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["Click me", "Click me", ""]',
-
-    param_types: {nameParam: int},
-    param_nature: {nameParam: primitive},
-    param_init_data_types: {nameParam: "FixedArray<int>"},
-    param_list: {nameParam: "[0, 1, 2]"},
-
-    method_return_type: String,
-    expected_test_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["<font size=\"0\">Click me</font>", "<font size=\"1\">Click me</font>", "<font size=\"2\"></font>"]',
-    verify_test_result_function: compareStringTrivial
   }
 
 - {
@@ -1429,86 +1147,6 @@
 
   }
 
-
-- {
-    method_name: substr,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_type: String,
-    init_object_data: '["abcdefhghijk", "abcdefhghijk", "abcdefhghijk", "abcdefhghijk"]',
-
-    param_init_data_types: {"begin": "FixedArray<int>"},
-    param_types: {"begin": int},
-    param_nature: {"begin": primitive},
-    param_list: {"begin": "[0, 1, 10, 11]"},
-    method_return_type: String,
-    expected_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-
-
-    expected_test_data:  '["abcdefhghijk", "bcdefhghijk", "jk", "k"]',
-    verify_test_result_function: compareStringTrivial,
-  }
-
-- {
-    method_name: substr,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_type: String,
-    init_object_data: '["abcdefhghijk", "abcdefhghijk", "abcdefhghijk", "abcdefhghijk"]',
-
-    param_init_data_types: {"begin": "FixedArray<int>"},
-    param_types: {"begin": int},
-    param_nature: {"begin": primitive},
-    param_list: {"begin": "[0, 1, 10, 11]"},
-    method_return_type: String,
-    expected_data_item_type: String,
-    expected_data_type: "FixedArray<String>",
-
-
-    expected_test_data:  '["abcdefhghijk", "bcdefhghijk", "jk", "k"]',
-    verify_test_result_function: compareStringTrivial,
-  }
-
-
-  # Selects a substring of this String, starting at a specified index and ending at index before another specified index.
-- {
-    method_name: substr,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["abcdefhgijkabcdefghijk", "abcdefhgijkabcdefghijk", "abcdefhgijkabcdefghijk"]',
-
-    param_init_data_types: {"begin": "FixedArray<int>", "length": "FixedArray<int>"},
-    param_types: {"begin": int, "length": int},
-    param_nature: {"begin": primitive, "length": primitive},
-    param_list: {"begin": "[0, 1, 2]", "length": "[3, 3, 3]"},
-
-    method_return_type: String,
-
-
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["abc", "bcd", "cde"]',
-    verify_test_result_function: compareStringTrivial
- }
-
-- {
-    method_name: substr,
-    object_type: String,
-    init_object_data_type: "FixedArray<String>",
-    init_object_data: '["abcdefhgijkabcdefghijk", "abcdefhgijkabcdefghijk", "abcdefhgijkabcdefghijk"]',
-
-    param_init_data_types: {"begin": "FixedArray<int>", "length": "FixedArray<int>"},
-    param_types: {"begin": int, "length": int},
-    param_nature: {"begin": primitive, "length": primitive},
-    param_list: {"begin": "[0, 1, 2]", "length": "[3, 3, 3]"},
-
-    method_return_type: String,
-
-
-    expected_data_type: "FixedArray<String>",
-    expected_test_data: '["abc", "bcd", "cde"]',
-    verify_test_result_function: compareStringTrivial
- }
 
 - {
     method_name: trimEnd,

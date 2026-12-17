@@ -343,6 +343,6 @@ function escapeSequence(): void {
 
 function specialCharsString(): void {
     const result: string = JSON.stringify('!!""##$$%%&&\'\'(())**++,,--..//::;;<<==>>??@@[[^^__``{{||}}~~')
-    arktest.assertTrue(result.contains('\\"', 0))
+    arktest.assertTrue(result.includes('\\"'))
     arktest.assertTrue(result.length > 61)
 }

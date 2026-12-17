@@ -20,7 +20,7 @@ async function testAwaitStandalonePromise(): Promise<void> {
     try {
         await Promise.reject(new Error('Panda'));
     } catch (err) {
-        arktest.assertTrue(err.toString().contains('Panda', 0), 'Awaited value of rejected promise is different\
+        arktest.assertTrue(err.toString().includes('Panda'), 'Awaited value of rejected promise is different\
                                                           from the expected value. Actual value: ' + err);
     }
 }
