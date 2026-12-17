@@ -27,11 +27,11 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/base/spreadElement.h"
 #include "ir/brokenTypeNode.h"
+#include "ir/ets/functionType.h"
 #include "ir/ets/module.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
-#include "ir/ets/functionType.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
@@ -40,6 +40,8 @@
 #include "ir/expressions/identifier.h"
 #include "ir/statement.h"
 #include "ir/statements/classDeclaration.h"
+#include "ir/ts/tsEnumDeclaration.h"
+#include "ir/ts/tsEnumMember.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
@@ -279,7 +281,20 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefini
 
 ir::TypeNode *MetadataDeserializationPhase::CreateBuiltinType(const Metadata::BuiltinTypeKind kind) const
 {
-    return Context()->AllocNode<ir::PrimitiveType>(BUILTIN_PRIMITIVE_TYPES.at(kind), Context()->Allocator());
+    auto *allocator = Context()->Allocator();
+    if (kind == Metadata::BuiltinTypeKind_string_) {
+        auto *id = Context()->AllocNode<ir::Identifier>("string", allocator);
+        return Context()->AllocNode<ir::TypeReference>(Context()->AllocNode<ir::TypeReferencePart>(id, allocator),
+                                                       allocator);
+    }
+    auto it = BUILTIN_PRIMITIVE_TYPES.find(kind);
+    if (it == BUILTIN_PRIMITIVE_TYPES.end()) {
+        auto *program = Context()->parserProgram->Binder()->Program();
+        Context()->GetChecker()->LogError(diagnostic::INVALID_BINARY_METADATA, {program->SourceFilePath()},
+                                          lexer::SourcePosition {program});
+        return Context()->AllocNode<ir::BrokenTypeNode>(allocator);
+    }
+    return Context()->AllocNode<ir::PrimitiveType>(it->second, allocator);
 }
 
 ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, Metadata::Type kind,
@@ -295,15 +310,6 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, Metadat
                 return ctx->AllocNode<ir::UndefinedType>(allocator);
             }
 
-            if (builtinTypeKind == Metadata::BuiltinTypeKind::BuiltinTypeKind_void_) {
-                return CreateBuiltinType(Metadata::BuiltinTypeKind::BuiltinTypeKind_void_);
-            }
-
-            if (builtinTypeKind == Metadata::BuiltinTypeKind::BuiltinTypeKind_string_) {
-                auto id = ctx->AllocNode<ir::Identifier>("string", allocator);
-                return ctx->AllocNode<ir::TypeReference>(ctx->AllocNode<ir::TypeReferencePart>(id, allocator),
-                                                         allocator);
-            }
             util::StringView name;
             switch (builtinTypeKind) {
                 case Metadata::BuiltinTypeKind_any:
@@ -396,6 +402,31 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, Metadat
     return ctx->AllocNode<ir::BrokenTypeNode>(allocator);
 }
 
+void MetadataDeserializationPhase::CreateEnum(parser::Program *program, const Metadata::EnumDecl &decl) const
+{
+    auto *ctx = Context();
+    auto *allocator = ctx->Allocator();
+    auto identifier = [ctx, allocator](const flatbuffers::String *name) {
+        return ctx->AllocNode<ir::Identifier>(name->string_view(), allocator);
+    };
+    // Only the defining module evaluates initializers. The ordinary enum lowering
+    // needs the declared type and member order to produce the imported API.
+    ArenaVector<ir::AstNode *> members(allocator->Adapter());
+    for (const auto *name : *decl.entries()) {
+        auto *key = identifier(name);
+        auto *member = ctx->AllocNode<ir::TSEnumMember>(key, nullptr, false);
+        key->SetParent(member);
+        members.push_back(member);
+    }
+    auto *type = CreateBuiltinType(decl.payload()->kind());
+    auto *node = ctx->AllocNode<ir::TSEnumDeclaration>(allocator, identifier(decl.name()), std::move(members),
+                                                      ir::TSEnumDeclaration::ConstructorFlags {false, false, true}, type);
+    node->Iterate([node](auto *child) { child->SetParent(node); });
+    node->AddModifiers(ir::ModifierFlags::EXPORT);
+    node->SetParent(program->Ast());
+    program->Ast()->AddStatement(node);
+}
+
 bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)
 {
     const auto metadata = program->GetImportInfo().DataFor<parser::CacheType::METADATA>();
@@ -411,6 +442,11 @@ bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)
     program->SetAst(CreateModule(program));
     SetupGlobalClass(program);
 
+    if (root->enums() != nullptr) {
+        for (const auto *decl : *root->enums()) {
+            CreateEnum(program, *decl);
+        }
+    }
     for (const auto classDecl : *root->classes()) {
         const auto isGlobalClass = classDecl->is_module();
         const auto classDef =

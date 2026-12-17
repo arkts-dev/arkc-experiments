@@ -135,8 +135,8 @@ std::vector<Phase *> GetPhaseList()
         new ConstantExpressionLowering,
         new ArrayConversionLowering,
         new StringConstantsLowering,
-        new EnumLoweringPhase,  // NOTE(dkofanov): #32419 should be a PhaseForSourcePrograms.
         new MetadataDeserializationPhase,
+        new EnumLoweringPhase,
         new ResolveIdentifiers,
         new PluginPhase {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind},
         new SetJumpTargetPhase,

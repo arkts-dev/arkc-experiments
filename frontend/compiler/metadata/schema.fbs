@@ -69,7 +69,8 @@ table InterfaceDecl {
 
 table EnumDecl {
     name:string (required);
-    entries:[string];
+    entries:[string] (required);
+    payload:BuiltinType (required);
 }
 
 table AnnotationDecl {

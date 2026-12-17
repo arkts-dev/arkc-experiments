@@ -21,4 +21,4 @@ enum Test: MyType{
     A = a
 };
 
-/* @@? 21:9 Error Syntax error ESY0327: Unsupported enum type annotation. Supported enum types are: integral types, floating point types and string. */
+/* @@? 20:12 Error Syntax error ESY0327: Unsupported enum type annotation. Supported enum types are: integral types, floating point types and string. */

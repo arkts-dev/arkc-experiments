@@ -33,3 +33,7 @@ export class MyClass {
     empty(...xs: []): int { return xs.length; }
     optional(value?: int): int { return value ?? 42; }
 }
+
+export enum Label { First = "first", Last = "last" }
+export enum Offset: long { Start = 1234567890123 }
+export function selectLabel(): Label { return Label.Last; }

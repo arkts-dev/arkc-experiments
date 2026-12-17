@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { MyClass, render } from "lib"
+import { Label, MyClass, Offset, render, selectLabel } from "lib"
 
 let result: int = render();
 
@@ -32,3 +32,15 @@ let second: string = service.read([2, "text"]);
 let pair: [int, int] = service.collect(3, 4);
 let length: int = service.empty();
 let defaultValue: int = service.optional();
+
+let label: Label = selectLabel();
+let text: string = Label.valueOf("First").valueOf();
+let offset: long = Offset.Start.valueOf();
+let order: int = Label.values()[0].compareTo(label);
+
+function describe(value: Label): string {
+    switch (value) {
+        case Label.First: return value.valueOf();
+        case Label.Last: return value.name;
+    }
+}

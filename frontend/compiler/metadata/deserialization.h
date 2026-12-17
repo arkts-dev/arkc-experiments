@@ -35,6 +35,7 @@ public:
 private:
     void SetupGlobalClassStaticBlock(ir::ClassStaticBlock *staticBlock) const;
     void SetupGlobalClass(parser::Program *program) const;
+    void CreateEnum(parser::Program *program, const Metadata::EnumDecl &decl) const;
     ir::Module *CreateModule(parser::Program *program) const;
     ValueParamsInfo CreateValueParams(
         const flatbuffers::Vector<flatbuffers::Offset<Metadata::ValueParamDecl>> *fbValueParams,

@@ -15,6 +15,7 @@
 
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/enumType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeParameter.h"
@@ -335,17 +336,17 @@ void MetadataSerializationPhase::ProcessStatement(FlatBufferBuilder &builder, co
         return;
     }
 
-    const auto *enumDecl = stmt.IsTSEnumDeclaration() ? stmt.AsTSEnumDeclaration() : nullptr;
     if (stmt.IsClassDeclaration() && stmt.AsClassDeclaration()->Definition()->IsEnumTransformed()) {
-        enumDecl = stmt.AsClassDeclaration()->Definition()->OrigEnumDecl();
-    }
-    if (enumDecl != nullptr) {
+        const auto *definition = stmt.AsClassDeclaration()->Definition();
+        const auto *enumDecl = definition->OrigEnumDecl();
+        const auto kind = GetBuiltinTypeKind(definition->TsType()->AsEnumType()->Underlying());
+        const auto payload = Metadata::CreateBuiltinType(builder, kind);
         const auto enumName = builder.CreateSharedString(enumDecl->Key()->ToString());
         std::vector<Offset<flatbuffers::String>> entries;
         for (const auto *member : enumDecl->Members()) {
             entries.emplace_back(builder.CreateSharedString(member->AsTSEnumMember()->Key()->ToString()));
         }
-        enums.emplace_back(Metadata::CreateEnumDecl(builder, enumName, builder.CreateVector(entries)));
+        enums.emplace_back(Metadata::CreateEnumDecl(builder, enumName, builder.CreateVector(entries), payload));
     } else if (stmt.IsAnnotationDeclaration()) {
         annotations.emplace_back(BuildAnnotationDecl(builder, stmt.AsAnnotationDeclaration()));
     } else if (stmt.IsClassDeclaration()) {

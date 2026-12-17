@@ -154,7 +154,6 @@ ir::TSEnumDeclaration *Parser::ParseEnumMembers(ir::Identifier *const key, const
         Lexer()->NextToken();  // eat ':'
         TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
         typeAnnotation = ParseTypeAnnotation(&options);
-        typeAnnotation->SetRange({Lexer()->GetToken().Start(), Lexer()->GetToken().End()});
     }
 
     Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat '{'
@@ -163,23 +162,9 @@ ir::TSEnumDeclaration *Parser::ParseEnumMembers(ir::Identifier *const key, const
 
     lexer::SourcePosition enumEnd = ParseEnumMember(members);
 
-    ir::TSEnumDeclaration *enumDeclaration;
-
-    if (typeAnnotation == nullptr) {
-        enumDeclaration = AllocNode<ir::TSEnumDeclaration>(
-            Allocator(), key, std::move(members),
-            ir::TSEnumDeclaration::ConstructorFlags {isConst, isStatic, InAmbientContext()});
-    } else {
-        enumDeclaration = AllocNode<ir::TSEnumDeclaration>(
-            Allocator(), key, std::move(members),
-            ir::TSEnumDeclaration::ConstructorFlags {isConst, isStatic, InAmbientContext()}, typeAnnotation);
-    }
-
-    ES2PANDA_ASSERT(enumDeclaration != nullptr);
-
-    if (InAmbientContext()) {
-        enumDeclaration->AddModifiers(ir::ModifierFlags::DECLARE);
-    }
+    auto *enumDeclaration = AllocNode<ir::TSEnumDeclaration>(
+        Allocator(), key, std::move(members),
+        ir::TSEnumDeclaration::ConstructorFlags {isConst, isStatic, InAmbientContext()}, typeAnnotation);
     enumDeclaration->SetRange({enumStart, enumEnd});
 
     return enumDeclaration;
