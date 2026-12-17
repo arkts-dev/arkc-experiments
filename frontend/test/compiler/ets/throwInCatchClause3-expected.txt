@@ -620,4 +620,3 @@
     }
   }
 }
-[throwInCatchClause3.ets:21:19] Warning W816719: This cast has no effect.

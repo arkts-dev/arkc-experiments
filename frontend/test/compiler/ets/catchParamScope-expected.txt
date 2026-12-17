@@ -81,7 +81,7 @@
                           "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
-                            "name": "Error",
+                            "name": "Throwable",
                             "loc": {
                               "start": {
                                 "line": 16,
@@ -90,7 +90,7 @@
                               },
                               "end": {
                                 "line": 16,
-                                "column": 29,
+                                "column": 33,
                                 "program": "catchParamScope.ets"
                               }
                             }
@@ -103,7 +103,7 @@
                             },
                             "end": {
                               "line": 16,
-                              "column": 29,
+                              "column": 33,
                               "program": "catchParamScope.ets"
                             }
                           }
@@ -116,7 +116,7 @@
                           },
                           "end": {
                             "line": 16,
-                            "column": 29,
+                            "column": 33,
                             "program": "catchParamScope.ets"
                           }
                         }
@@ -129,7 +129,7 @@
                         },
                         "end": {
                           "line": 16,
-                          "column": 29,
+                          "column": 33,
                           "program": "catchParamScope.ets"
                         }
                       }
@@ -142,7 +142,7 @@
                       },
                       "end": {
                         "line": 16,
-                        "column": 29,
+                        "column": 33,
                         "program": "catchParamScope.ets"
                       }
                     }
@@ -153,12 +153,12 @@
                   "loc": {
                     "start": {
                       "line": 16,
-                      "column": 32,
+                      "column": 36,
                       "program": "catchParamScope.ets"
                     },
                     "end": {
                       "line": 16,
-                      "column": 36,
+                      "column": 40,
                       "program": "catchParamScope.ets"
                     }
                   }
@@ -169,7 +169,7 @@
                   "loc": {
                     "start": {
                       "line": 16,
-                      "column": 37,
+                      "column": 41,
                       "program": "catchParamScope.ets"
                     },
                     "end": {

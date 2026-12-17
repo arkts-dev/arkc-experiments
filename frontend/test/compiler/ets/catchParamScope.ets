@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-function reject(error: Error): void {
+function reject(error: Throwable): void {
 }
 
 function main(): void {

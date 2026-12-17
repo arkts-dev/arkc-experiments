@@ -1648,7 +1648,7 @@
                                         "type": "TypeReferencePart",
                                         "name": {
                                           "type": "Identifier",
-                                          "name": "Object",
+                                          "name": "Awaited",
                                           "loc": {
                                             "start": {
                                               "line": 40,
@@ -1657,7 +1657,70 @@
                                             },
                                             "end": {
                                               "line": 40,
-                                              "column": 24,
+                                              "column": 25,
+                                              "program": "launch.ets"
+                                            }
+                                          }
+                                        },
+                                        "typeParams": {
+                                          "type": "TSTypeParameterInstantiation",
+                                          "params": [
+                                            {
+                                              "type": "TypeReference",
+                                              "part": {
+                                                "type": "TypeReferencePart",
+                                                "name": {
+                                                  "type": "Identifier",
+                                                  "name": "Object",
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 40,
+                                                      "column": 26,
+                                                      "program": "launch.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 40,
+                                                      "column": 32,
+                                                      "program": "launch.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 40,
+                                                    "column": 26,
+                                                    "program": "launch.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 40,
+                                                    "column": 32,
+                                                    "program": "launch.ets"
+                                                  }
+                                                }
+                                              },
+                                              "loc": {
+                                                "start": {
+                                                  "line": 40,
+                                                  "column": 26,
+                                                  "program": "launch.ets"
+                                                },
+                                                "end": {
+                                                  "line": 40,
+                                                  "column": 32,
+                                                  "program": "launch.ets"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "loc": {
+                                            "start": {
+                                              "line": 40,
+                                              "column": 25,
+                                              "program": "launch.ets"
+                                            },
+                                            "end": {
+                                              "line": 40,
+                                              "column": 34,
                                               "program": "launch.ets"
                                             }
                                           }
@@ -1670,7 +1733,7 @@
                                           },
                                           "end": {
                                             "line": 40,
-                                            "column": 24,
+                                            "column": 34,
                                             "program": "launch.ets"
                                           }
                                         }
@@ -1683,7 +1746,7 @@
                                         },
                                         "end": {
                                           "line": 40,
-                                          "column": 24,
+                                          "column": 34,
                                           "program": "launch.ets"
                                         }
                                       }
@@ -1697,7 +1760,7 @@
                                     },
                                     "end": {
                                       "line": 40,
-                                      "column": 25,
+                                      "column": 34,
                                       "program": "launch.ets"
                                     }
                                   }
@@ -1710,7 +1773,7 @@
                                   },
                                   "end": {
                                     "line": 40,
-                                    "column": 25,
+                                    "column": 34,
                                     "program": "launch.ets"
                                   }
                                 }
@@ -1723,7 +1786,7 @@
                                 },
                                 "end": {
                                   "line": 40,
-                                  "column": 25,
+                                  "column": 34,
                                   "program": "launch.ets"
                                 }
                               }
@@ -1765,7 +1828,7 @@
                         },
                         "end": {
                           "line": 40,
-                          "column": 26,
+                          "column": 35,
                           "program": "launch.ets"
                         }
                       }

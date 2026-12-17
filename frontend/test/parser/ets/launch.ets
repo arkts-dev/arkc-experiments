@@ -37,7 +37,7 @@ function foo(x: int): Object {
 }
 
 function main(): void {
-  let p: Promise<Object>;
+  let p: Promise<Awaited<Object>>;
   p = launch<Object>() {
     return foo(11)
   };
