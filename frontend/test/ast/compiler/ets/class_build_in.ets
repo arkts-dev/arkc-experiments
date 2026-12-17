@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-module sample.ETSGLOBAL;
-
 class ETSGLOBAL {
     x = 1;
 }

@@ -13,8 +13,16 @@
  * limitations under the License.
  */
 
-module my.component;
-import {render} from "./module_button";
-class Button {}
-function invoke(): int { return render(); }
-/* @@? 18:7 Error Semantic error ESE0369: Identifier 'my.component.Button' has already been declared. */
+class Button {
+    static main(value: int): int { return value; }
+    static main(): string { return "button"; }
+}
+
+function render(): string {
+    return Button.main();
+}
+
+function main(): void {
+    arktest.assertEQ(render(), "button");
+    arktest.assertEQ(Button.main(12), 12);
+}

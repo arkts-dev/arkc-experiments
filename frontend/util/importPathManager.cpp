@@ -847,8 +847,7 @@ public:
             // NOTE(dkofanov): Fix properly after a decision on index-files. The hack relies on the fact that
             // index-files doesn't contain runtime-entities.
             auto arkuiIndexFileClashException = util::Helpers::EndsWith(mname, ".index");
-            if (arkuiIndexFileClashException && !program->HasModuleDeclaration() &&
-                !modulePrograms.implProg->HasModuleDeclaration()) {
+            if (arkuiIndexFileClashException) {
                 return;
             }
             auto absPath1 = program->GetImportInfo().TextSource();
@@ -1001,7 +1000,7 @@ void ImportPathManager::RegisterProgram(parser::Program *program)
     }
 
     // Resolve imports by path immediately, including cycles. The binary name is
-    // known only after the parser consumes the module or package header.
+    // known only after the parser consumes the package header.
     resolvedSources_.RegisterPath(program);
 
     // Packages are "synthetic" programs (w/o text), so they can't be parsed.

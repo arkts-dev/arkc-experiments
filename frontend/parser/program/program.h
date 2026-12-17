@@ -333,17 +333,6 @@ public:
         lineIndex_.reset();
     }
 
-    void SetDeclaredModuleName(std::string_view name)
-    {
-        importInfo_.moduleName_ = name;
-        hasModuleDeclaration_ = true;
-    }
-
-    bool HasModuleDeclaration() const
-    {
-        return hasModuleDeclaration_;
-    }
-
     void JoinPackage(std::string_view name)
     {
         importInfo_.moduleName_ = name;
@@ -417,9 +406,8 @@ public:
     bool IsStdLib() const
     {
         // NOTE (hurton): temporary solution, needs rework when std sources are renamed
-        return !HasModuleDeclaration() &&
-               (ModuleName().rfind("std.", 0) == 0 || ModuleName().rfind("escompat", 0) == 0 ||
-                ModuleName().rfind("arkruntime", 0) == 0 || FileName().Is("etsstdlib"));
+        return ModuleName().rfind("std.", 0) == 0 || ModuleName().rfind("escompat", 0) == 0 ||
+               ModuleName().rfind("arkruntime", 0) == 0 || FileName().Is("etsstdlib");
     }
 
     bool IsBuiltSimultaneously() const;
@@ -504,7 +492,6 @@ private:
     bool isBuiltSimultaneously_ {false};
 
     NolintsCollectionMap etsnolintCollection_;
-    bool hasModuleDeclaration_ {false};
     bool isPackageFraction_ {false};
     lexer::SourcePosition packageStartPosition_ {};
 

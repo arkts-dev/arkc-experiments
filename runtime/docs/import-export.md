@@ -68,25 +68,11 @@ Which paths included in this list are stored in a vector that can be retrieved v
 
 ### 3.1. Module identity
 
-A source file can declare a binary name before its imports. The same header is
-valid in a declaration file.
-
-```typescript
-module my.component;
-
-export class Button {}
-export function render(): Button { return new Button(); }
-function main(): void { render(); }
-```
-
-The module record has descriptor `Lmy/component;`. It owns the static method
-`render` and the entry point `my.component::main`. The class has descriptor
-`Lmy/component/Button;`. Neither the source location nor the ABC filename
-participates in these names. An import still locates source by its path.
-Two implementations in the same compilation cannot declare the same module.
-
-A file without this header uses the configured module name or the file stem.
+A source file uses the configured module name or the file stem.
 A package declaration groups its source files and supplies their shared name.
+For a module named `my.component`, the record `Lmy/component;` owns the static
+top-level functions and the entry point `my.component::main`. Its class
+`Button` has the descriptor `Lmy/component/Button;`.
 
 The ABC export index lists the non-foreign records marked `ACC_MODULE`
 (`ets.module` in assembly). A namespace nested in a module has its own record

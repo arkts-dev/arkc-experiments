@@ -23,8 +23,7 @@ and execution commands will be the same and look like this:
 ```
 
 For a file named `x.ets` the default entry point is `x::main` when no package or path
-mapping applies. A header such as `module my.component;` changes the entry point
-to `my.component::main`. Renaming the output ABC has no effect on that name.
+mapping applies. Renaming the output ABC has no effect on that name.
 The module class initializes top-level variables and runs top-level statements
 before `main`. The compiler supplies an empty `main` when the source omits it.
 

@@ -176,8 +176,7 @@ ir::Module *Parser::ParseGlobalScript(lexer::SourcePosition startLoc, ArenaVecto
 
     etsnolintParser.ApplyNolintsToStatements(statements);
 
-    auto name = GetProgram()->HasModuleDeclaration() ? GetProgram()->ModuleName() : compiler::Signatures::GLOBAL_CLASS;
-    auto ident = AllocNode<ir::Identifier>(util::StringView(name), Allocator());
+    auto ident = AllocNode<ir::Identifier>(compiler::Signatures::GLOBAL_CLASS, Allocator());
     auto *etsModule = AllocNode<ir::Module>(Allocator(), std::move(statements), ident,
                                             ir::ModuleFlag::SCRIPT_CLASS_NAME, GetProgram());
     ES2PANDA_ASSERT(etsModule != nullptr);
@@ -264,25 +263,6 @@ void Parser::ParseNotParsed(util::ImportPathManager::ParseInfo *notParsedElement
     ParseSource(notParsedElement->program);
 }
 
-void Parser::ParseModuleHeader()
-{
-    if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT || !Lexer()->GetToken().Ident().Is("module")) {
-        return;
-    }
-    const auto start = Lexer()->Save();
-    Lexer()->NextToken();
-    if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        Lexer()->Rewind(start);
-        return;
-    }
-
-    auto name = ParseQualifiedName()->ToString();
-    ExpectToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
-    if (!name.empty()) {
-        GetProgram()->SetDeclaredModuleName(name);
-    }
-}
-
 void Parser::ParseSource(parser::Program *program)
 {
     auto esp = ExternalSourceParser(this, program);
@@ -296,7 +276,6 @@ void Parser::ParseSource(parser::Program *program)
     ir::Statement *header = ParseFileHeaderFlag();
     ir::Statement *packageDecl = ParsePackageDeclaration();
     if (packageDecl == nullptr && !program->IsPackageFraction()) {
-        ParseModuleHeader();
         GetImportPathManager()->RegisterModule(program);
     }
     for (auto st : {header, packageDecl}) {

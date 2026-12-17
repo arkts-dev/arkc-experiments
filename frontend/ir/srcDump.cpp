@@ -30,7 +30,6 @@
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/typeNode.h"
-#include "parser/program/program.h"
 #include "public/public.h"
 #include "srcDump.h"
 #include "util/helpers.h"
@@ -307,12 +306,9 @@ static std::string DumpImplicitImportsOfSpecifier(Declgen *dg, ImportSpecifier *
     return res;
 }
 
-std::string Declgen::Header(const parser::Program &program) const
+std::string Declgen::Header() const
 {
     std::string res = "'use static'\n\n";
-    if (program.HasModuleDeclaration()) {
-        res.append("module ").append(program.ModuleName()).append(";\n");
-    }
     if (!imports_.empty()) {
         res += '\n';
         for (auto const *import : imports_) {

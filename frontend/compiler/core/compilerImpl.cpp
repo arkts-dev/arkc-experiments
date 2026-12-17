@@ -119,7 +119,7 @@ void HandleGenerateDecl(public_lib::Context *context, const parser::Program *pro
     dumper.GetDeclgen()->Run();
     dumper.DumpExports();
 
-    auto res = dg.Header(*program) + dumper.Str();
+    auto res = dg.Header() + dumper.Str();
 
     std::string_view textToWrite;
     if (context->config->options->IsStoreDeclarationCacheDirectlyInMemory()) {
@@ -170,7 +170,7 @@ static void GenDeclsForStdlib(public_lib::Context *context)
             path = parentDir.append("/").append(path);
         }
 
-        auto res = dg.Header(*extProgram) + dumper.Str();
+        auto res = dg.Header() + dumper.Str();
 
         WriteStringToFile(context, path, std::move(res));
     });

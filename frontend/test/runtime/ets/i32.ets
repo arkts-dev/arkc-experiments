@@ -13,18 +13,8 @@
  * limitations under the License.
  */
 
-module my.component;
-
-class Button {
-    static main(value: int): int { return value; }
-    static main(): string { return "button"; }
-}
-
-function render(): string {
-    return Button.main();
-}
+function identity(x: int): int { return x; }
 
 function main(): void {
-    arktest.assertEQ(render(), "button");
-    arktest.assertEQ(Button.main(12), 12);
+    arktest.assertEQ(identity(42), 42);
 }
