@@ -26,11 +26,10 @@ function launchAttachImpl() {
 async function main() {
     loadLibrary('ets_debug_session_attach_lib')
 
-    const params: LaunchParams = {workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.GENERAL)}
     const attachLock = new RWLock()
     const startEvent = new PromiseWithResolvers<void>()
 
-    const jobAttach = launch(params, () => {
+    const jobAttach = launch(() => {
         const writeLock = attachLock.writeLock()
         writeLock.lock()
         try {
@@ -40,7 +39,7 @@ async function main() {
             writeLock.unlock()
         }
     })
-    const job = launch(params, async () => {
+    const job = launch(async () => {
         await startEvent.promise
 
         const readLock = attachLock.readLock()

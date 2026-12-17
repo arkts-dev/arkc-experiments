@@ -59,7 +59,6 @@ set(ETS_RUNTIME_SOURCES
     ${ETS_EXT_SOURCES}/intrinsics/std_core_TypedArrays.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_Date.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_JSON.cpp
-    ${ETS_EXT_SOURCES}/intrinsics/std_concurrency_taskpool.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_Reflect.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_Map.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_containers_WeakMap.cpp
@@ -80,7 +79,7 @@ set(ETS_RUNTIME_SOURCES
     ${ETS_EXT_SOURCES}/intrinsics/std_core_Double.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_Float.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_SyncPrimitives.cpp
-    ${ETS_EXT_SOURCES}/intrinsics/std_core_ExclusiveLauncher.cpp
+    ${ETS_EXT_SOURCES}/intrinsics/std_core_Thread.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_Job.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_String.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_StringBuilder.cpp

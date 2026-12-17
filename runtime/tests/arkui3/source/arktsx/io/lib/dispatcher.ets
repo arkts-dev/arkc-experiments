@@ -63,9 +63,8 @@ interface TimerEntry {
 
 export class Dispatcher {
     static readonly debug: boolean = false
-    private worker: EAWorker
-    private job: Promise<void> | undefined = undefined
-    private stop = false
+    private readonly thread: Thread
+    private readonly stop = new AtomicBoolean(false)
     private waiter: DispatcherWaiter
     private pending = new Set<int>()
     private owner: DispatcherOwner | undefined = undefined
@@ -79,66 +78,48 @@ export class Dispatcher {
         this.waiter = waiter
         this.owner = owner
         this.hub = hub
-        this.worker = new EAWorker("Dispatcher")
-        this.worker.start()
-        this.job = this.worker.run<void>(() => this.run())
+        this.thread = new Thread(() => this.run(), "Dispatcher")
+        this.thread.start()
     }
 
     wakeup(): void {
         this.waiter.wakeup()
     }
 
+    /** May be called from a callback on the dispatcher itself. */
     shutdown(): void {
-        if (Dispatcher.debug) {
-            console.error(`[DISPATCHER] shutdown() called, stop=${this.stop}, pending=${this.pending.size}`)
-        }
-        let alreadyStopped = false
-        let pendingIds: int[] = []
-        let timers: TimerEntry[] = []
+        if (!this.stop.exchange(true)) this.waiter.wakeup()
+    }
+
+    /** Wait before releasing resources accessed by wait() or a callback. */
+    join(): void {
+        // @SuppressWarnings("await-sync")
+        this.thread.join().awaitSync()
+    }
+
+    private finish(): void {
+        this.stop.store(true)
+        let pending: int[]
+        let timers: TimerEntry[]
         this.mutex.lock()
         try {
-            if (this.stop) {
-                alreadyStopped = true
-            } else {
-                this.stop = true
-                this.waiter.wakeup()
-                pendingIds = Array.from(this.pending)
-                this.pending.clear()
-                timers = Array.from(this.timers.values())
-                this.timers.clear()
-            }
+            pending = Array.from(this.pending)
+            this.pending.clear()
+            timers = Array.from(this.timers.values())
+            this.timers.clear()
         } finally {
             this.mutex.unlock()
         }
-        if (alreadyStopped) {
-            this.join(false)
-            return
-        }
-        for (const id of pendingIds) {
-            disposeCallback(id)
-        }
+        for (const id of pending) disposeCallback(id)
         for (const timer of timers) {
-            if (timer.reject !== undefined) {
-                timer.reject!(new Error("Dispatcher shutdown"))
-            }
+            timer.reject?.(new Error("Dispatcher shutdown"))
         }
-        this.join(false)
-        // TODO: this.worker.terminate()
-    }
-
-    join(waitFinish: boolean = true): void {
-        if (this.job === undefined) {
-            return
-        }
-        // @SuppressWarnings("await-sync")
-        if (waitFinish) this.job!.awaitSync();
-        this.job = undefined;
-        if (waitFinish) this.worker.quit();
     }
 
     register(callback: CallbackType): int {
         this.mutex.lock()
         try {
+            if (this.stop.load()) throw new Error("Dispatcher shutdown")
             const result = wrapCallback(callback, false)
             this.pending.add(result)
             return result
@@ -238,6 +219,7 @@ export class Dispatcher {
     ): int {
         this.mutex.lock()
         try {
+            if (this.stop.load()) throw new Error("Dispatcher shutdown")
             const id = ++this.nextTimerId
             const now = Libc.gettimeofday_us()
             const delay = delay_ms.toLong() * 1000
@@ -317,11 +299,10 @@ export class Dispatcher {
         }
     }
 
-    run(): void {
+    private run(): void {
         if (Dispatcher.debug) console.log(`[DISPATCHER] starting on worker ${CoroutineExtras.getWorkerId()}`)
         try {
-            let iterCount = 0
-            while (!this.stop) {
+            while (!this.stop.load()) {
                 const timersFired = this.processTimers()
                 const nextTs = this.nextTimeout
                 // Yield before blocking: a delay() timer resolved above made its
@@ -330,12 +311,17 @@ export class Dispatcher {
                 // straight into waiter.wait(-1) → poll(1000), stalling delay()
                 // resumes by a full second — observed as ~1 frame/s playback.
                 Coroutine.Schedule()
-                this.hub?.registerSleeping(this.waiter)
+                if (this.stop.load()) break
                 if (timersFired) {
                     if (Dispatcher.debug) console.error(`[DISPATCHER] firing ${timersFired} timer callbacks, now=${nextTs}`)
                 }
-                const waitResult = this.waiter.wait(this.nextTimeout >= 0 ? this.nextTimeout : -1)
-                this.hub?.unregisterSleeping(this.waiter)
+                this.hub?.registerSleeping(this.waiter)
+                let waitResult: WaitResult
+                try {
+                    waitResult = this.waiter.wait(this.nextTimeout)
+                } finally {
+                    this.hub?.unregisterSleeping(this.waiter)
+                }
                 const wasHubWoken = this.waiter.isWoken()
                 this.waiter.markWoken(false)
                 Coroutine.Schedule()
@@ -345,12 +331,14 @@ export class Dispatcher {
                 if (timersFired || (!wasHubWoken && waitResult !== WaitResult.TIMEOUT)) {
                     this.hub?.wakeupAll()
                 }
-                this.stop |= waitResult === WaitResult.DONE
-                iterCount++
+                if (waitResult === WaitResult.DONE) break
             }
         } catch (e) {
             if (Dispatcher.debug) console.error(`[DISPATCHER] error ${e}: ${e.stack}`)
-            this.owner?.onError(e)
+            if (this.owner === undefined) throw e
+            this.owner!.onError(e)
+        } finally {
+            this.finish()
         }
     }
 }

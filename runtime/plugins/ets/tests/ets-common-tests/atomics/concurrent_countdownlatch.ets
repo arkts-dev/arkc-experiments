@@ -34,12 +34,10 @@ function testMain() {
     arr_2 = new BigInt64Array(buf_2, 0, 1)
     bytearr_i8 = new Int8Array(buf_1, 0, 4)
     bytearr_i64 = new BigInt64Array(buf_2, 0, 1)
-    let w = new EAWorker();
-    w.start();
-
-    for (let i = 0; i < N; i++) {
-        w.run<Int>(task1);
-    }
+    const first = new Thread(() => {
+        for (let i = 0; i < N; i++) task1();
+    });
+    first.start();
     let cur: byte = Atomics.load(bytearr_i8, 0).toByte()
     while (cur != N) {
         L.log('waiting, finished tasks: ' + cur)
@@ -47,9 +45,11 @@ function testMain() {
         cur = Atomics.load(bytearr_i8, 0).toByte()
     }
 
-    for (let i = 0; i < N; i++) {
-        w.run<Int>(task2);
-    }
+    waitForCompletion(() => first.join());
+    const second = new Thread(() => {
+        for (let i = 0; i < N; i++) task2();
+    });
+    second.start();
     let cur_64: long = Atomics.load(bytearr_i64, 0).getLong()
     while (cur_64 != N) {
         L.log('waiting, finished tasks: ' + cur_64)
@@ -57,7 +57,7 @@ function testMain() {
         cur_64 = Atomics.load(bytearr_i64, 0).getLong()
     }
     L.log('all tasks have finished')
-    w.quit();
+    waitForCompletion(() => second.join());
 }
 
 function task1(): Int {

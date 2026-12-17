@@ -15,7 +15,6 @@
 
 import { Coroutine } from "arkruntime";
 
-import { launch } from "std/concurrency"
 
 let counter = 0;
 
@@ -25,8 +24,7 @@ function add(a: int): String {
 }
 
 function testLaunchYield(): void {
-    const here: LaunchParams = { workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.MAIN) };
-    launch<String>(here) {
+    postToMain<String>() {
         return add(5)
     };
     Coroutine.Schedule();

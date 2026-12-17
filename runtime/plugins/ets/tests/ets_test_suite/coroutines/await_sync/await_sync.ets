@@ -60,12 +60,8 @@ function testAwaitSyncOtherThread(): void {
   let p = new Promise<Any>((resolve) => {
         resolver = resolve;
     });
-  let lParams: LaunchParams = {
-      workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.GENERAL),
-      abortFlag: false
-  };
   let jobId = Job.getId();
-  launch(lParams) {
+  launch() {
     while (!isBlocked(jobId)) {
         syncSleep(1);
     };

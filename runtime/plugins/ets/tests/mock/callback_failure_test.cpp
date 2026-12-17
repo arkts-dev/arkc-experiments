@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-#include <gtest/gtest.h>
-
 #include "runtime/include/runtime.h"
+
+#include <gtest/gtest.h>
 
 namespace ark::ets::test {
 
-class AbortFlagLaunchTest : public testing::Test {
+class CallbackFailureTest : public testing::Test {
 protected:
     void SetUp() override
     {
@@ -34,7 +34,7 @@ protected:
             std::cerr << "PANDA_STD_LIB env variable should be set and point to mock_stdlib.abc" << std::endl;
             std::abort();
         }
-        options.SetBootPandaFiles({stdlib, "AbortFlagLaunchTest.abc"});
+        options.SetBootPandaFiles({stdlib, "CallbackFailureTest.abc"});
 
         Runtime::Create(options);
         if (Runtime::GetCurrent() == nullptr) {
@@ -45,36 +45,27 @@ protected:
 
     void RunTest(const std::string &type)
     {
-        const std::string mainFunc = "AbortFlagLaunchTest.ETSGLOBAL::main";
+        const std::string mainFunc = "CallbackFailureTest.ETSGLOBAL::main";
         Runtime::GetCurrent()->ExecutePandaFile(abcFile_.c_str(), mainFunc.c_str(), {type});
         Runtime::Destroy();
     }
 
     // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
-    const std::string abcFile_ = "AbortFlagLaunchTest.abc";
+    const std::string abcFile_ = "CallbackFailureTest.abc";
 };
 
-using AbortFlagLaunchDeathTest = AbortFlagLaunchTest;
+using CallbackFailureDeathTest = CallbackFailureTest;
 
 /// Death test. Throws an error from SetTimeout callback.
-TEST_F(AbortFlagLaunchDeathTest, SetTimeoutDeath)
+TEST_F(CallbackFailureDeathTest, SetTimeoutDeath)
 {
     EXPECT_EXIT(RunTest("SetTimeout"), testing::ExitedWithCode(1), ".*");
 }
 
-/// Death test. Throws an error from a Launch callback with `abortFlag = true`.
-TEST_F(AbortFlagLaunchDeathTest, AbortDeath)
+/// Submission delivers the callback failure to its promise.
+TEST_F(CallbackFailureTest, Rejection)
 {
-    EXPECT_EXIT(RunTest("Abort"), testing::ExitedWithCode(1), ".*");
-}
-
-/**
- * Throws an error from a Launch callback without `abortFlag = false`.
- * Awaiting such job should throw a catchable error.
- */
-TEST_F(AbortFlagLaunchTest, NoAbort)
-{
-    RunTest("NoAbort");
+    RunTest("Rejection");
 }
 
 }  // namespace ark::ets::test

@@ -4,7 +4,6 @@ std/math/consts explicit
 std/containers
 std/time
 std/debug
-std/debug/concurrency
 std/testing
 std/concurrency
 std/annotations

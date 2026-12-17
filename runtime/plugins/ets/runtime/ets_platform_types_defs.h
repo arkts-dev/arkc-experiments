@@ -42,6 +42,8 @@
     /* Builtin language support */                                                                                    \
     TP("Lstd/core/BigInt;", coreBigInt)                                                                               \
     TP("Lstd/core/Error;", coreError)                                                                                 \
+    TP("Larkruntime/Function0;", function0)                                                                           \
+    IM("Larkruntime/Function0;", "invoke", ":LY;", function0Invoke)                                                   \
     TP("Lstd/core/Function;", coreFunction)                                                                           \
     IM("Lstd/core/Function;", "unsafeCall", "[LY;:LY;", coreFunctionUnsafeCall)                                       \
     TP("Lstd/core/Tuple;", coreTuple)                                                                                 \
@@ -117,6 +119,7 @@
     /* Concurrency */                                                                                                 \
     TP("Larkruntime/AsyncContext;", arkruntimeAsyncContext)                                                          \
     TP("Lstd/core/Promise;", corePromise)                                                                             \
+    TP("Lstd/core/PromiseLike;", corePromiseLike)                                                                      \
     IM("Lstd/core/Promise;", "subscribeOnAnotherPromise", "Lstd/core/PromiseLike;:V",                                 \
        corePromiseSubscribeOnAnotherPromise)                                                                          \
     TP("Lstd/core/PromiseRef;", corePromiseRef)                                                                       \
@@ -126,16 +129,6 @@
     TP("Larkruntime/SyncCondVar;", coreCondVar)                                                                         \
     TP("Larkruntime/SyncQueueSpinlock;", coreQueueSpinlock)                                                             \
     TP("Lstd/core/RWLock;", coreRWLock)                                                                               \
-    /* Taskpool */                                                                                                    \
-    TP("Lstd/concurrency/taskpool;", stdConcurrencyTaskpool)                                                          \
-    SM("Lstd/concurrency/taskpool;", "setTaskPoolBlockedWorkerThreshold", "I:V",                                      \
-       stdConcurrencyTaskpoolSetTaskPoolBlockedWorkerThreshold)                                                       \
-    SM("Lstd/concurrency/taskpool;", "setTaskPoolBlockedWorkerMonitorInterval", "I:V",                                \
-       stdConcurrencyTaskpoolSetTaskPoolBlockedWorkerMonitorInterval)                                                 \
-    SM("Lstd/concurrency/taskpool;", "getTaskPoolWorkersLimit", ":I", stdConcurrencyTaskpoolGetTaskPoolWorkersLimit)  \
-    SM("Lstd/concurrency/taskpool;", "retriggerTaskPoolBlockedExpandMonitor", ":V",                                   \
-       stdConcurrencyTaskpoolRetriggerTaskPoolBlockedExpandMonitor)                                                   \
-    TP("Lstd/core/EAWorker;", coreEAWorker)                                                                           \
     /* Finalization */                                                                                                \
     TP("Lstd/core/BaseWeakRef;", coreBaseWeakRef)                                                                     \
     TP("Lstd/core/FinalizableWeakRef;", coreFinalizableWeakRef)                                                       \

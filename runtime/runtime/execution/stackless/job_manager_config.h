@@ -26,8 +26,6 @@ struct JobManagerConfig {
     const uint32_t workersCount_ = WORKERS_COUNT_AUTO;
     /// Limit on the number of exclusive job worker threads
     const uint32_t exclusiveWorkersLimit_ = 0;
-    /// Number of exclusive workers created for runtime needs
-    const uint32_t preallocatedExclusiveWorkersCount_ = 0;
 };
 
 }  // namespace ark

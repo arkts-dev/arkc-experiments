@@ -12,8 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { CoroutineExtras } from "arkruntime/debug";
-
 class Payload {
     value: int = 42;
     missing: string | null = null;
@@ -36,33 +34,27 @@ function samePayload(value: Payload, delta: int): Payload {
 }
 
 async function checkWorker(): Promise<void> {
-    const worker = new EAWorker("static-worker");
     const payload = new Payload();
-    worker.start();
-    try {
-        const result = await worker.run<Payload>(samePayload, payload, 1);
-        arktest.assertTrue(result === payload);
-        arktest.assertEQ(payload.value, 43);
-    } finally {
-        await worker.join();
-    }
+    const thread = new Thread(() => {
+        checkJson();
+        arktest.assertTrue(samePayload(payload, 1) === payload);
+    }, "static-worker");
+    thread.start();
+    await thread.join();
+    arktest.assertEQ(payload.value, 43);
 }
 
-async function checkTaskpool(): Promise<void> {
+async function checkLaunch(): Promise<void> {
     const payload = new Payload();
-    try {
-        const result = await taskpool.execute(samePayload, payload, 2);
-        arktest.assertTrue(result === payload);
-        arktest.assertEQ(payload.value, 44);
-    } finally {
-        CoroutineExtras.stopTaskpool();
-    }
+    const result = await launch(() => samePayload(payload, 2));
+    arktest.assertTrue(result === payload);
+    arktest.assertEQ(payload.value, 44);
 }
 
 async function main(): Promise<int> {
     const suite = new arktest.ArkTestsuite("static JSON and workers");
     suite.addTest("JSON managed and fast paths", checkJson);
-    suite.addAsyncTest("worker arguments and join", checkWorker);
-    suite.addAsyncTest("taskpool arguments", checkTaskpool);
+    suite.addAsyncTest("thread capture and join", checkWorker);
+    suite.addAsyncTest("shared worker capture", checkLaunch);
     return await suite.runAsync();
 }

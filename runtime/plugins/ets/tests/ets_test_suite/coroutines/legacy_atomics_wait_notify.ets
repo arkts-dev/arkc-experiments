@@ -63,16 +63,13 @@ function testOSMutex() {
             m.Unlock();
         }
     }
-    let workers = Array.create<EAWorker | undefined>(NUM_WORKERS, undefined);
+    let workers = Array.create<Thread | undefined>(NUM_WORKERS, undefined);
     for (let i = 0; i < NUM_WORKERS; i++) {
-        workers[i] = new EAWorker();
+        workers[i] = new Thread(work);
         workers[i]!.start();
     }
     for (let i = 0; i < NUM_WORKERS; i++) {
-        workers[i]!.run<void>(work);
-    }
-    for (let i = 0; i < NUM_WORKERS; i++) {
-        workers[i]!.quit();
+        waitForCompletion(() => workers[i]!.join());
     }
     arktest.assertEQ(counter, NUM * NUM_WORKERS, counter.toString());
 }
@@ -92,19 +89,19 @@ function testMainDoesntBlock(index: int) {
 
 async function testSyncTimedWaitNotifyRace(index: int) {
     CoroutineExtras.setSchedulingPolicy(CoroutineExtras.POLICY_NON_MAIN);
-    let w = new EAWorker();
-    w.start();
 
     for (let i = 0; i < NUM_MS; i++) {
-        let jb = w.run<string>((): string => {
+        let s = "";
+        const thread = new Thread(() => {
             let str: string;
             if (i % 2 == 0) {
                 str = Atomics.wait(int32array, index, i, NUM_MS / 2);
             } else {
                 str = Atomics.wait(int32array, index, i);
             }
-            return str;
+            s = str;
         });
+        thread.start();
 
         let event = new PromiseWithResolvers<void>();
         let k = i;
@@ -117,12 +114,11 @@ async function testSyncTimedWaitNotifyRace(index: int) {
             }
         }, i);
 
-        let s = await jb;
+        await thread.join();
         await event.promise;
         arktest.assertTrue(s == 'timed-out' || s == 'ok' || s == 'not-equal', s);
     }
 
-    await w.join();
     CoroutineExtras.setSchedulingPolicy(CoroutineExtras.POLICY_ANY);
 }
 

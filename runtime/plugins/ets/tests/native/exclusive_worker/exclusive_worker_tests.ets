@@ -16,8 +16,6 @@
 import { Coroutine } from "arkruntime";
 import { CoroutineExtras } from "arkruntime/debug";
 
-import { launch } from "std/concurrency"
-
 let workerId = -1;
 let counter = 0;
 
@@ -46,158 +44,72 @@ function asyncCall(): boolean {
 
 // LaunchCallMethod
 function launchCall(): boolean {
-    return waitForCompletion<boolean>(async (): Promise<boolean> => {
-        let p = launch(call);
-        return await p;
-    });
+    const shared = waitForCompletion(() => launch(() => !checkWorkerId()));
+    return shared && checkWorkerId();
 }
 
 // ConcurrentWorkerAndRuntimeDestroy
-class Event {
-    constructor() {
-        this.promise = new Promise<Number>((resolve: (val: Number) => void) => {
-            this.resolveFn = resolve;
-        })
-    }
+const mainEvent = new PromiseWithResolvers<void>();
+const attachedEvent = new PromiseWithResolvers<void>();
 
-    public wait(): Promise<Number> {
-        return this.promise;
-    }
-
-    public fire() {
-        this.resolveFn!(0);
-    }
-
-    private promise: Promise<Number>;
-    private resolveFn: ((val: Number) => void) | null = null;
-}
-
-let mainEvent = new Event();
-let eWorkerAsyncEvent = new Event();
-let eWorkerLaunchEvent = new Event();
-
-function mainRoutine() {
-    CoroutineExtras.setSchedulingPolicy(CoroutineExtras.POLICY_NON_MAIN);
-    let l = async () => {
-        await eWorkerLaunchEvent.wait();
-        mainEvent.fire();
-    }
-    launch(l);
+function mainRoutine(): void {
+    launch(async () => {
+        await attachedEvent.promise;
+        mainEvent.resolve(undefined);
+    });
 }
 
 function eWorkerRoutine(): boolean {
-    async () => {
-        await eWorkerAsyncEvent.wait();
-    }();
-
-    let l = async () => {
-        eWorkerLaunchEvent.fire();
-        await mainEvent.wait();
-        eWorkerAsyncEvent.fire();
-    }
-    launch(l);
-    return true;
-}
-
-function add(a: int) {
-    counter += a;
-}
-
-function clearCounter() {
-    counter = 0;
+    attachedEvent.resolve(undefined);
+    waitForCompletion(() => mainEvent.promise);
+    return checkWorkerId();
 }
 
 function scheduleACoroutine(): boolean {
-    clearCounter();
-    launch() {
-        add(5);
-    };
+    counter = 0;
+    setTimeout(() => { counter += 5; }, 0);
     Coroutine.Schedule();
     return counter == 5 && call();
 }
 
-async function asyncAdd(a: int) {
-    launch() {
-        add(6);
-    };
-    counter += a;
+async function asyncAdd(a: int): Promise<void> {
+    counter += await Promise.resolve(a);
 }
 
 function scheduleAJCoroutine(): boolean {
-    clearCounter();
+    counter = 0;
     asyncAdd(6);
     Coroutine.Schedule();
-    return counter == 12 && call();
+    return counter == 6 && call();
 }
 
-function launchCallWithoutAwait(): Promise<boolean> {
-    return launch(call) as Promise<boolean>;
-}
-
-// recursive launch
 function recursiveLaunch(): boolean {
-    return waitForCompletion<boolean>(async (): Promise<boolean> => {
-        let res : Promise<Promise<boolean>> = launch(launchCallWithoutAwait) as Promise<Promise<boolean>>;
-        return await (await res);
-    });
+    const shared = waitForCompletion(() => launch(() => launch(() => !checkWorkerId())));
+    return shared && checkWorkerId();
 }
 
 async function callAsync(): Promise<boolean> {
-    return checkWorkerId();
+    return await Promise.resolve(checkWorkerId());
 }
 
-async function asyncCallWithoutAwait(): Promise<Promise<boolean>> {
-    return callAsync();
-}
-
-// recursive async functions
 function recursiveAsync(): boolean {
-    let res : Promise<Promise<boolean>> = asyncCallWithoutAwait();
-    return waitForCompletion(async (): Promise<boolean> => await res);
+    return waitForCompletion(async () => await callAsync());
 }
 
-function launchAsyncFunctions(): Promise<boolean> {
-    return callAsync();
-}
-
-function ACoroutineCallAsyncFunctions(): boolean {
-    let res : Promise<Promise<boolean>> = launch(launchAsyncFunctions) as Promise<Promise<boolean>>
-    return waitForCompletion(async (): Promise<boolean> => await (await res));
-
-}
-function asyncFunctionLaunchCall(): Promise<boolean> {
-    return launch(call) as Promise<boolean>;
-}
-
-function asyncFunctionLaunchACoroutine(): boolean {
-    let res : Promise<boolean> = asyncFunctionLaunchCall();
-    return waitForCompletion(() => res);
-}
-
-// oom
-function body(): Object {
-    return new Object();
-}
-
-function testOOM(): boolean {
+function testJobLimit(): boolean {
+    // Hold each submitted job until the configured limit is reached, even on a busy pool.
+    const gate = new PromiseWithResolvers<void>();
     try {
-        const veryBigNumberOfCoroutines: int = 500000000;
-        for (let i = 0; i < veryBigNumberOfCoroutines; ++i) {
-            launch(body);
+        for (let i = 0; i < 257; i++) {
+            launch(() => { gate.promise.awaitSync(); });
         }
+        return false;
     } catch (e) {
-        if (e instanceof CoroutinesLimitExceedError) {
-            StdDebug.Logger.log("Successfully caught: " + e);
-            return true;
-        } else {
-            StdDebug.Logger.log("Wrong exception thrown: " + e);
-            return false;
-        }
+        return e instanceof CoroutinesLimitExceedError;
+    } finally {
+        gate.resolve(undefined);
     }
-    StdDebug.Logger.log("No exception thrown but should be!");
-    return false;
 }
-
 
 function test_stack_overflow(): boolean {
     return waitForCompletion<boolean>(async (): Promise<boolean> => {
@@ -260,10 +172,7 @@ let e2m: containers.LinkedBlockingQueue<boolean> = new containers.LinkedBlocking
 let m2e: containers.LinkedBlockingQueue<boolean> = new containers.LinkedBlockingQueue<boolean>();
 
 function EACoroutineSendToMain(): boolean {
-    launch() {
-        e2m.push(true);
-    };
-    Coroutine.Schedule();
+    e2m.push(true);
     return m2e.pop();
 }
 

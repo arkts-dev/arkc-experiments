@@ -15,10 +15,6 @@
 
 type CHMap = containers.ConcurrentHashMap<int, int>;
 
-function addLaunch<T> (arr: Array<Promise<T>>, func: ()=>T): void {
-	arr.push(launch(func));
-}
-
 async function awaitAll <T> (arr: Array<Promise<T>>): Promise<Array<T>> {
 	let res: T[] = [];
 	for (let i = 0; i < arr.length; ++ i)
@@ -51,7 +47,7 @@ async function testConcurrentRemove(): Promise<void> {
 	for (let i = 0; i < SET_COUNT * JOB_COUNT; ++ i)
 		map.set(i, i);
 	for (let i = 0; i < JOB_COUNT; ++ i)
-		addLaunch(removeJobs, makeRemoveF(i * SET_COUNT, (i + 1) * SET_COUNT));
+		removeJobs.push(launch(makeRemoveF(i * SET_COUNT, (i + 1) * SET_COUNT)));
 	await awaitAll(removeJobs);
 	for (let i = 0; i < SET_COUNT * JOB_COUNT; ++ i)
 		arktest.assertFalse(map.has(i));
@@ -78,7 +74,7 @@ async function testConcurrentRemove2(): Promise<void> {
 	for (let i = 0; i < SET_COUNT; ++ i)
 		map.set(i, i);
 	for (let i = 0; i < JOB_COUNT; ++ i)
-		addLaunch(removeJobs, removeF);
+		removeJobs.push(launch(removeF));
 
 	let arrs = await awaitAll(removeJobs);
 	let accum = arrs[0];
@@ -107,8 +103,8 @@ async function testConcurrentRemoveAndSet(): Promise<void> {
 	let setJobs: Promise<void>[] = [];
 	let removeJobs: Promise<void>[] = [];
 	for (let i = 0; i < JOB_COUNT; ++ i) {
-		addLaunch(setJobs, setF);
-		addLaunch(removeJobs, removeF);
+		setJobs.push(launch(setF));
+		removeJobs.push(launch(removeF));
 	}
 	await awaitAll(setJobs);
 	await awaitAll(removeJobs);

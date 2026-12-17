@@ -1,6 +1,6 @@
 /**
  * Copyright (c) 2026 Huawei Device Co., Ltd.
- * Licensed under the Apache License, Version 2.0 (the "License"
+ * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
@@ -14,9 +14,8 @@
  */
 
 #include "ani_gtest.h"
+#include "async_event.h"
 #include "libani_helpers/concurrency_helpers.h"
-#include "include/thread_scopes.h"
-#include "runtime/execution/coroutines/coroutine_manager.h"
 
 namespace ark::ets::ani_helpers::testing {
 
@@ -38,25 +37,6 @@ class MainWorkerAsyncWorkTest : public ark::ets::ani::testing::AniTest {
     {
         return {ani_option {"--ext:coroutine-workers-count=1", nullptr}};
     }
-};
-
-class AsyncWorkEvent {
-public:
-    AsyncWorkEvent() : event_(JobExecutionContext::GetCurrent()->GetManager()) {}
-
-    void Wait()
-    {
-        event_.Lock();
-        JobExecutionContext::GetCurrent()->GetManager()->Await(&event_);
-    }
-
-    void Fire()
-    {
-        event_.Happen();
-    }
-
-private:
-    GenericEvent event_;
 };
 
 ani_env *GetCurrentEnv()
@@ -146,9 +126,9 @@ TEST_F(AsyncWorkTest, DeleteAsyncWorkInvalidArgs)
 
 TEST_F(AsyncWorkTest, QueueAsyncWorkTwiceError)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
-    using TestData = std::tuple<AsyncWorkEvent &, AsyncWork **>;
+    using TestData = std::tuple<AsyncEvent &, AsyncWork **>;
     auto testData = TestData {event, &work};
     auto status = CreateAsyncWork(
         env_, [](ani_env *env, [[maybe_unused]] void *data) { ASSERT_EQ(env, GetCurrentEnv()); },
@@ -171,10 +151,10 @@ TEST_F(AsyncWorkTest, QueueAsyncWorkTwiceError)
 
 TEST_F(AsyncWorkTest, QueueAsyncWork)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     int testCounter = 0;
     AsyncWork *work = nullptr;
-    using TestData = std::tuple<AsyncWorkEvent &, AsyncWork **, int *>;
+    using TestData = std::tuple<AsyncEvent &, AsyncWork **, int *>;
     auto testData = TestData {event, &work, &testCounter};
     auto status = CreateAsyncWork(
         env_,
@@ -233,9 +213,9 @@ TEST_F(AsyncWorkTest, CancelAsyncWorkBeforeQueued)
 // This test is launched with single main worker to cancel work after it was queued, but before it was started
 TEST_F(MainWorkerAsyncWorkTest, CancelAsyncAfterQueued)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
-    using TestData = std::tuple<AsyncWorkEvent &, AsyncWork **>;
+    using TestData = std::tuple<AsyncEvent &, AsyncWork **>;
     auto testData = TestData {event, &work};
     auto status = CreateAsyncWork(
         env_, [](ani_env *env, [[maybe_unused]] void *data) { ASSERT_EQ(env, GetCurrentEnv()); },
@@ -258,10 +238,10 @@ TEST_F(MainWorkerAsyncWorkTest, CancelAsyncAfterQueued)
 
 TEST_F(AsyncWorkTest, CancelAsyncAfterRunning)
 {
-    auto eventRun = AsyncWorkEvent();
-    auto eventCompleted = AsyncWorkEvent();
+    auto eventRun = AsyncEvent();
+    auto eventCompleted = AsyncEvent();
     AsyncWork *work = nullptr;
-    using TestData = std::tuple<AsyncWorkEvent &, AsyncWorkEvent &, AsyncWork **>;
+    using TestData = std::tuple<AsyncEvent &, AsyncEvent &, AsyncWork **>;
     auto testData = TestData {eventRun, eventCompleted, &work};
     auto status = CreateAsyncWork(
         env_,
@@ -423,10 +403,10 @@ TEST_F(AsyncWorkTest, AsyncWorkWithAddonData)
 
 TEST_F(AsyncWorkTest, AsyncWorkWithStringData)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
     std::string testStr = "Hello";
-    using TestData = std::tuple<AsyncWorkEvent *, std::string *>;
+    using TestData = std::tuple<AsyncEvent *, std::string *>;
     auto testData = TestData {&event, &testStr};
 
     auto status = CreateAsyncWork(
@@ -454,10 +434,10 @@ TEST_F(AsyncWorkTest, AsyncWorkWithStringData)
 
 TEST_F(AsyncWorkTest, AsyncWorkWithVectorData)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
     std::vector<int> testVec = {1, 2, 3};
-    using TestData = std::tuple<AsyncWorkEvent *, std::vector<int> *>;
+    using TestData = std::tuple<AsyncEvent *, std::vector<int> *>;
     auto testData = TestData {&event, &testVec};
 
     auto status = CreateAsyncWork(
@@ -494,11 +474,11 @@ TEST_F(AsyncWorkTest, AsyncWorkWithConditionData)
         int result;
     };
 
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
     // NOLINTNEXTLINE(readability-magic-numbers)
     ConditionData conditionData {42, true, 0};
-    using TestData = std::tuple<AsyncWorkEvent *, ConditionData *>;
+    using TestData = std::tuple<AsyncEvent *, ConditionData *>;
     auto testData = TestData {&event, &conditionData};
 
     static constexpr int EXPECTED = 84;
@@ -529,10 +509,10 @@ TEST_F(AsyncWorkTest, AsyncWorkWithConditionData)
 
 TEST_F(AsyncWorkTest, AsyncWorkCallbackCalledCheck)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
     bool callbackCalled = false;
-    using TestData = std::tuple<AsyncWorkEvent *, bool *>;
+    using TestData = std::tuple<AsyncEvent *, bool *>;
     auto testData = TestData {&event, &callbackCalled};
 
     auto status = CreateAsyncWork(
@@ -562,10 +542,10 @@ TEST_F(AsyncWorkTest, AsyncWorkWithSharedState)
         bool completed;
     };
 
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
     SharedState sharedState {0, false};
-    using TestData = std::tuple<AsyncWorkEvent *, SharedState *>;
+    using TestData = std::tuple<AsyncEvent *, SharedState *>;
     auto testData = TestData {&event, &sharedState};
 
     static constexpr int EXPECTED = 100;
@@ -593,9 +573,9 @@ TEST_F(AsyncWorkTest, AsyncWorkWithSharedState)
 
 TEST_F(AsyncWorkTest, AsyncWorkWithNullData)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
-    using TestData = std::tuple<AsyncWorkEvent *, void *>;
+    using TestData = std::tuple<AsyncEvent *, void *>;
     auto testData = TestData {&event, nullptr};
 
     auto status = CreateAsyncWork(
@@ -630,11 +610,11 @@ TEST_F(AsyncWorkTest, AsyncWorkWithNestedStructData)
         } details;
     };
 
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
     // NOLINTNEXTLINE(readability-magic-numbers)
     Employee employee {"John Doe", 123, {50000.0F, "Engineering"}};
-    using TestData = std::tuple<AsyncWorkEvent *, Employee *>;
+    using TestData = std::tuple<AsyncEvent *, Employee *>;
     auto testData = TestData {&event, &employee};
 
     auto status = CreateAsyncWork(
@@ -672,10 +652,10 @@ TEST_F(AsyncWorkTest, MultipleAsyncWorksInLoop)
 
     static constexpr int LOOP_COUNT = 3;
     for (int i = 0; i < LOOP_COUNT; i++) {
-        auto event = AsyncWorkEvent();
+        auto event = AsyncEvent();
         AsyncWork *work = nullptr;
         std::vector<int> index(i);
-        using TestData = std::tuple<AsyncWorkEvent *, int *>;
+        using TestData = std::tuple<AsyncEvent *, int *>;
         auto testData = TestData {&event, index.data()};
 
         auto status = CreateAsyncWork(
@@ -701,10 +681,10 @@ TEST_F(AsyncWorkTest, MultipleAsyncWorksInLoop)
 
 TEST_F(AsyncWorkTest, AsyncWorkWithStaticWorkPointer)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     static AsyncWork *work = nullptr;
     int testCounter = 0;
-    using TestData = std::tuple<AsyncWorkEvent *, int *>;
+    using TestData = std::tuple<AsyncEvent *, int *>;
     auto testData = TestData {&event, &testCounter};
 
     auto status = CreateAsyncWork(
@@ -733,10 +713,10 @@ TEST_F(AsyncWorkTest, AsyncWorkWithStaticWorkPointer)
 
 TEST_F(AsyncWorkTest, AsyncWorkWithLambdaFunctions)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
     bool callbackExecuted = false;
-    using TestData = std::tuple<AsyncWorkEvent *, bool *>;
+    using TestData = std::tuple<AsyncEvent *, bool *>;
     auto testData = TestData {&event, &callbackExecuted};
 
     auto createWorkFunc = [this, &testData](AsyncWork **result) {
@@ -764,11 +744,11 @@ TEST_F(AsyncWorkTest, AsyncWorkWithLambdaFunctions)
 
 TEST_F(AsyncWorkTest, AsyncWorkWithArrayData)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
     static constexpr int ARR_SIZE = 5;
     std::array<int, ARR_SIZE> numbers = {1, 2, 3, 4, 5};
-    using TestData = std::tuple<AsyncWorkEvent *, int *>;
+    using TestData = std::tuple<AsyncEvent *, int *>;
     auto testData = TestData {&event, numbers.data()};
 
     auto status = CreateAsyncWork(
@@ -805,10 +785,10 @@ TEST_F(AsyncWorkTest, AsyncWorkWithStringTransform)
         std::string processed;
     };
 
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
     TextData textData {"hello world", ""};
-    using TestData = std::tuple<AsyncWorkEvent *, TextData *>;
+    using TestData = std::tuple<AsyncEvent *, TextData *>;
     auto testData = TestData {&event, &textData};
 
     auto status = CreateAsyncWork(
@@ -840,10 +820,10 @@ TEST_F(AsyncWorkTest, MultipleAsyncWorksWithMap)
 
     static constexpr int LOOP_COUNT = 5;
     for (int i = 0; i < LOOP_COUNT; i++) {
-        auto event = AsyncWorkEvent();
+        auto event = AsyncEvent();
         AsyncWork *work = nullptr;
         std::vector<int> workId(i);
-        using TestData = std::tuple<AsyncWorkEvent *, int *>;
+        using TestData = std::tuple<AsyncEvent *, int *>;
         auto testData = TestData {&event, workId.data()};
 
         auto status = CreateAsyncWork(
@@ -869,13 +849,13 @@ TEST_F(AsyncWorkTest, MultipleAsyncWorksWithMap)
 
 TEST_F(AsyncWorkTest, AsyncWorkCreateNewWorkInCallback)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
 
     auto status = CreateAsyncWork(
         env_, []([[maybe_unused]] ani_env *env, [[maybe_unused]] void *data) {},
         [](ani_env *env, WorkStatus s, void *data) {
-            auto &e = *reinterpret_cast<AsyncWorkEvent *>(data);
+            auto &e = *reinterpret_cast<AsyncEvent *>(data);
             ASSERT_EQ(s, WorkStatus::OK);
             AsyncWork *newWork = nullptr;
             auto newStatus = CreateAsyncWork(env, OnExecStub, OnCompleteStub, nullptr, &newWork);
@@ -902,9 +882,9 @@ TEST_F(AsyncWorkTest, AsyncWorkLifecycleTracking)
         int step;
     };
 
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     LifecycleData lifecycleData {nullptr, "created", 0};
-    using TestData = std::tuple<AsyncWorkEvent *, LifecycleData *>;
+    using TestData = std::tuple<AsyncEvent *, LifecycleData *>;
     auto testData = TestData {&event, &lifecycleData};
 
     static constexpr int EXPECTED = 2;
@@ -942,10 +922,10 @@ TEST_F(AsyncWorkTest, AsyncWorkWithNullPointerCheck)
         bool errorOccurred;
     };
 
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
     ErrorData errorData {nullptr, false};
-    using TestData = std::tuple<AsyncWorkEvent *, ErrorData *>;
+    using TestData = std::tuple<AsyncEvent *, ErrorData *>;
     auto testData = TestData {&event, &errorData};
 
     auto status = CreateAsyncWork(
@@ -974,10 +954,10 @@ TEST_F(AsyncWorkTest, MultipleAsyncWorksSharedCounter)
 {
     struct SharedData {
         std::atomic<int> counter;
-        AsyncWorkEvent *event;
+        AsyncEvent *event;
     };
 
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work1 = nullptr;
     AsyncWork *work2 = nullptr;
     SharedData sharedData {0, &event};
@@ -1068,9 +1048,9 @@ TEST_F(AsyncWorkTest, CancelAsyncWorkBeforeQueuedError)
 
 TEST_F(AsyncWorkTest, CancelAsyncWorkAfterCompletedError)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
-    using TestData = std::tuple<AsyncWorkEvent *, AsyncWork **>;
+    using TestData = std::tuple<AsyncEvent *, AsyncWork **>;
     auto testData = TestData {&event, &work};
     auto status = CreateAsyncWork(
         env_, []([[maybe_unused]] ani_env *env, [[maybe_unused]] void *data) {},
@@ -1108,14 +1088,14 @@ TEST_F(AsyncWorkTest, CreateMultipleWorksDifferentPointers)
 
 TEST_F(AsyncWorkTest, DeleteMultipleWorksInCallback)
 {
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work1 = nullptr;
     AsyncWork *work2 = nullptr;
 
     ASSERT_EQ(CreateAsyncWork(env_, OnExecStub, OnCompleteStub, nullptr, &work1), WorkStatus::OK);
     ASSERT_NE(work1, nullptr);
 
-    using TestData = std::tuple<AsyncWorkEvent *, AsyncWork *, AsyncWork *>;
+    using TestData = std::tuple<AsyncEvent *, AsyncWork *, AsyncWork *>;
     auto testData = TestData {&event, work1, work2};
 
     auto status = CreateAsyncWork(
@@ -1162,15 +1142,15 @@ TEST_F(AsyncWorkTest, CancelAsyncWorkPreventsExecution)
 
 TEST_F(AsyncWorkTest, AsyncWorksExecutionOrder)
 {
-    auto event1 = AsyncWorkEvent();
-    auto event2 = AsyncWorkEvent();
+    auto event1 = AsyncEvent();
+    auto event2 = AsyncEvent();
 
     AsyncWork *work1 = nullptr;
     AsyncWork *work2 = nullptr;
 
     int executionOrder = 0;
 
-    using TestData = std::tuple<AsyncWorkEvent *, int *>;
+    using TestData = std::tuple<AsyncEvent *, int *>;
     auto testData = TestData {&event1, &executionOrder};
     auto status1 = CreateAsyncWork(
         env_,
@@ -1187,7 +1167,7 @@ TEST_F(AsyncWorkTest, AsyncWorksExecutionOrder)
 
     struct DependencyData {
         int *order;
-        AsyncWorkEvent *event;
+        AsyncEvent *event;
     };
 
     DependencyData depData {&executionOrder, &event2};
@@ -1234,12 +1214,12 @@ TEST_F(AsyncWorkTest, AsyncWorkWithFunctionPointer)
         int result;
     };
 
-    auto event = AsyncWorkEvent();
+    auto event = AsyncEvent();
     AsyncWork *work = nullptr;
     auto doubleValue = [](int x) -> int { return x * 2; };
     // NOLINTNEXTLINE(readability-magic-numbers)
     FunctionData functionData {doubleValue, 21, 42, 0};
-    using TestData = std::tuple<AsyncWorkEvent *, FunctionData *>;
+    using TestData = std::tuple<AsyncEvent *, FunctionData *>;
     auto testData = TestData {&event, &functionData};
 
     static constexpr int EXPECTED = 42;
@@ -1267,10 +1247,10 @@ TEST_F(AsyncWorkTest, AsyncWorkWithFunctionPointer)
 
 TEST_F(AsyncWorkTest, QueueAsyncWorkInCompleteCB)
 {
-    auto outerEvent = AsyncWorkEvent();
+    auto outerEvent = AsyncEvent();
     AsyncWork *outerWork = nullptr;
     static int testCounter = 0;
-    using TestData = std::tuple<AsyncWorkEvent &, AsyncWork **, int *>;
+    using TestData = std::tuple<AsyncEvent &, AsyncWork **, int *>;
     auto outerTestData = TestData {outerEvent, &outerWork, &testCounter};
     auto outerStatus = CreateAsyncWork(
         env_,
@@ -1283,7 +1263,7 @@ TEST_F(AsyncWorkTest, QueueAsyncWorkInCompleteCB)
             ASSERT_EQ(outerS, WorkStatus::OK);
             (*outerCounter)++;
 
-            auto innerEvent = AsyncWorkEvent();
+            auto innerEvent = AsyncEvent();
             AsyncWork *innerWork = nullptr;
             auto innerTestData = TestData {innerEvent, &innerWork, &testCounter};
             auto innerStatus = CreateAsyncWork(
@@ -1320,14 +1300,14 @@ TEST_F(AsyncWorkTest, QueueAsyncWorkInCompleteCB)
 
 TEST_F(AsyncWorkTest, QueueAsyncWorkAfterCompleted)
 {
-    auto firstDone = AsyncWorkEvent();
-    auto secondDone = AsyncWorkEvent();
+    auto firstDone = AsyncEvent();
+    auto secondDone = AsyncEvent();
     static constexpr int EXPECTED_EXECUTIONS = 2;
 
     AsyncWork *work = nullptr;
     struct TestData {
-        AsyncWorkEvent *first = nullptr;
-        AsyncWorkEvent *second = nullptr;
+        AsyncEvent *first = nullptr;
+        AsyncEvent *second = nullptr;
         int executed {0};
         int completed {0};
     };
@@ -1366,12 +1346,12 @@ TEST_F(AsyncWorkTest, QueueAsyncWorkAfterCompleted)
 
 TEST_F(AsyncWorkTest, QueueAsyncWorkInComplete)
 {
-    auto done = AsyncWorkEvent();
+    auto done = AsyncEvent();
     AsyncWork *work = nullptr;
     static constexpr int EXPECTED_EXECUTIONS = 2;
 
     struct TestData {
-        AsyncWorkEvent *done = nullptr;
+        AsyncEvent *done = nullptr;
         AsyncWork **workPtr = nullptr;
         int executed {0};
         int completed {0};

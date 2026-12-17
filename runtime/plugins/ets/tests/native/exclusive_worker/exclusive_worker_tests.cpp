@@ -15,7 +15,6 @@
 
 #include <atomic>
 #include "plugins/ets/tests/ani/ani_gtest/ani_gtest.h"
-#include "plugins/ets/runtime/types/ets_taskpool.h"
 #include "runtime/execution/affinity_mask.h"
 #include "runtime/execution/job_execution_context.h"
 #include "runtime/include/runtime.h"
@@ -85,7 +84,7 @@ public:
     {
         return {
             ani_option {"--ext:gc-type=g1-gc", nullptr},
-            ani_option {"--ext:compiler-enable-jit", nullptr},
+            ani_option {"--ext:coroutines-user-limit=256", nullptr},
             // Note: here set the coroutine-e-workers-limit to 2 to save system resources
             ani_option {"--ext:coroutine-e-workers-limit=2", nullptr},
         };
@@ -152,7 +151,7 @@ public:
 
             ani_boolean res {};
             res = CallStaticBooleanMethod(workerEnv, routineName, routineSignature, std::forward<Args>(args)...);
-            ASSERT_EQ(res, true);
+            EXPECT_TRUE(res);
 
             status = vm_->DetachCurrentThread();
             ASSERT(status == ANI_OK);
@@ -167,16 +166,7 @@ private:
     {
         const auto &options = Runtime::GetOptions();
         const auto lang = plugins::LangToRuntimeType(panda_file::SourceLang::ETS);
-        const size_t configuredEworkersLimit =
-            std::min(AffinityMask::MAX_WORKERS_COUNT - 1, static_cast<size_t>(options.GetCoroutineEWorkersLimit(lang)));
-        const auto &taskPoolMode = options.GetTaskpoolMode(lang);
-        if (taskPoolMode != ets::intrinsics::taskpool::TASKPOOL_EAWORKER_MODE) {
-            return configuredEworkersLimit;
-        }
-
-        return configuredEworkersLimit + ets::intrinsics::taskpool::GetDefaultTaskPoolEWorkersLimit(options) +
-               ets::intrinsics::taskpool::TASKPOOL_MANAGER_EWORKERS_COUNT +
-               ets::intrinsics::taskpool::MAIN_EWORKER_RESERVED_COUNT;
+        return std::min(AffinityMask::MAX_WORKERS_COUNT - 1, static_cast<size_t>(options.GetCoroutineEWorkersLimit(lang)));
     }
 
     void WaitUntilReachLimit(Event &event, std::atomic_size_t &count)
@@ -212,7 +202,7 @@ private:
 
         ani_boolean res {};
         res = CallStaticBooleanMethod(workerEnv, routineName, routineSignature, std::forward<Args>(args)...);
-        ASSERT_EQ(res, true);
+        EXPECT_TRUE(res);
 
         status = vm_->DetachCurrentThread();
         ASSERT(status == ANI_OK);
@@ -282,9 +272,9 @@ TEST_F(EtsNativeExclusiveWorkerTest, RecursiveLaunch)
     RunRoutineInExclusiveWorker("recursiveLaunch", ":z");
 }
 
-TEST_F(EtsNativeExclusiveWorkerTest, TestOOMinEACoroutine)
+TEST_F(EtsNativeExclusiveWorkerTest, JobLimitOnAttachedThread)
 {
-    RunRoutineInExclusiveWorker("testOOM", ":z");
+    RunRoutineInExclusiveWorker("testJobLimit", ":z");
 }
 
 TEST_F(EtsNativeExclusiveWorkerTest, TestExceptionsInEACoroutine)

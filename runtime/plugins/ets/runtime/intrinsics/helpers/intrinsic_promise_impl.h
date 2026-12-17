@@ -25,9 +25,11 @@ EtsObject *EtsAwaitPromiseImpl(EtsPromise *promise, int32_t refCount = -1, int32
 
 EtsObject *WaitForPromise(EtsPromise *promise, EtsEventWithDependencies::WaitMode mode);
 
-void EtsPromiseResolveImpl(EtsExecutionContext *executionCtx, EtsPromise *promise, EtsObject *value);
+void EtsPromiseResolveImpl(EtsExecutionContext *executionCtx, EtsPromise *promise, EtsObject *value,
+                           bool wasLinked = false);
 
-void EtsPromiseRejectImpl(EtsExecutionContext *executionCtx, EtsPromise *promise, EtsObject *error);
+void EtsPromiseRejectImpl(EtsExecutionContext *executionCtx, EtsPromise *promise, EtsObject *error,
+                          bool wasLinked = false);
 
 }  // namespace ark::ets::intrinsics::helpers
 

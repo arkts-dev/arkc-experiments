@@ -28,10 +28,18 @@ async function checkWorker(id: int): Promise<void> {
 
 async function main(): Promise<void> {
     // A stackless continuation must resume on the worker that owns its local references.
-    const first: LaunchParams = { workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.EXACT_ID, [1]) };
-    const second: LaunchParams = { workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.EXACT_ID, [2]) };
-    const a = launch(first, () => checkWorker(1));
-    const b = launch(second, () => checkWorker(2));
-    await a;
-    await b;
+    const start = (): Thread => {
+        const thread = new Thread(() => {
+            const id = CoroutineExtras.getWorkerId();
+            arktest.assertFalse(CoroutineExtras.isMainWorker());
+            waitForCompletion(() => checkWorker(id));
+        });
+        thread.start();
+        return thread;
+    };
+    const first = start();
+    const second = start();
+    await first.join();
+    await second.join();
+    await launch(() => checkWorker(CoroutineExtras.getWorkerId()));
 }

@@ -85,7 +85,7 @@ async function testConcurrentSameTagCacheHits(): Promise<void> {
     let promises: Promise<Any>[] = [];
 
     for (let i = 0; i < WORKER_COUNT; i++) {
-        promises.push(taskpool.execute(sameTagWorker, startFlag));
+        promises.push(launch(() => sameTagWorker(startFlag)));
     }
 
     Atomics.store(startFlag, 0, 1);
@@ -121,6 +121,5 @@ async function main(): Promise<int> {
     suite.addTest('locale options override cached data', testLocaleOptionsStillOverrideCachedData);
 
     let result = await suite.runAsync();
-    CoroutineExtras.stopTaskpool();
     return result;
 }

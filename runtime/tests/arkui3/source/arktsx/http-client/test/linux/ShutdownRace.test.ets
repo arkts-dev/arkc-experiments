@@ -23,13 +23,6 @@ const STRESS_ITERATIONS = 50
 /**
  * Stress tests targeting the shutdown race condition where curl_multi_remove_handle
  * (main thread in shutdown()) races with curl_multi_perform (dispatcher worker thread).
- *
- * The original bug: Dispatcher.shutdown() calls join(false) which nullifies the
- * internal job handle without waiting.  The subsequent dispatcher.join() in
- * HttpClient.shutdown() then returns immediately, allowing the main thread to
- * mutate the curl multi handle while the worker is still inside multiPoll().
- * This corrupts libcurl's internal easy-handle linked list and causes a SIGSEGV
- * at a near-null offset inside curl_multi_perform.
  */
 
 /**

@@ -84,18 +84,17 @@ function concurrentLoadStoreTest() {
     let atomicLong = new AtomicLong(1);
     let count : long = 0;
 
-    let worker = new EAWorker;     
-    worker.start();
-    worker.run<void>(() => {
+    const worker = new Thread(() => {
         count = 1;
         atomicLong.store(2);
     });
+    worker.start();
 
     while(atomicLong.load() == 1) {
         // wait here
     }
     arktest.assertEQ(count, 1);
-    worker.quit();
+    waitForCompletion(() => worker.join());
 }
 
 // Checks correctness of visibility
@@ -103,16 +102,13 @@ function concurrentExchangeTest() {
     let atomicLong = new AtomicLong(1);
     let count : long = 0;
 
-    let worker1 = new EAWorker;
-    worker1.start();
-    worker1.run<void>(() => {
+    const worker1 = new Thread(() => {
         count = 1;
         atomicLong.store(2);
     });
+    worker1.start();
 
-    let worker2 = new EAWorker;
-    worker2.start();
-    worker2.run<void>(() => {
+    const worker2 = new Thread(() => {
         while(atomicLong.load() == 1) {
             // wait here
         }
@@ -120,148 +116,137 @@ function concurrentExchangeTest() {
         count = 2;
         atomicLong.exchange(3);
     });
+    worker2.start();
 
     while(atomicLong.load() != 3) {
         // wait here
     }
     arktest.assertEQ(count, 2);
-    worker1.quit();
-    worker2.quit();
+    waitForCompletion(() => worker1.join());
+    waitForCompletion(() => worker2.join());
 }
 
 function concurrentCompareAndSwapTest() {
     let atomicLong = new AtomicLong(1);
 
-    let worker1 = new EAWorker;     
     let w1 = false;
-    let worker2 = new EAWorker;
     let w2 = false;
     
-    worker1.start();
-    worker2.start();
-    worker1.run<void>(() => {
+    const worker1 = new Thread(() => {
         if (atomicLong.compareAndSwap(1, 2) == 1) {
             w1 = true;
         } else {
             arktest.assertEQ(atomicLong.load(), 3);
         }
     });
-    worker2.run<void>(() => {
+    worker1.start();
+    const worker2 = new Thread(() => {
         if (atomicLong.compareAndSwap(1, 3) == 1) {
             w2 = true;
         } else {
             arktest.assertEQ(atomicLong.load(), 2);
         }
     });
+    worker2.start();
 
-    worker1.quit();
-    worker2.quit();
+    waitForCompletion(() => worker1.join());
+    waitForCompletion(() => worker2.join());
     
     arktest.assertTrue((w1 && !w2) || (!w1 && w2));
 }
 
 function concurrentFetchAdd() {
     let atomicLong = new AtomicLong(0);
-    let worker1 = new EAWorker;     
-    let worker2 = new EAWorker;
     let workerBody = () => {
         for (let i: long = 0; i < 10000; i++) {
             atomicLong.fetchAdd(1);
         }
     }
+
+    const worker1 = new Thread(workerBody);
     worker1.start();
+    const worker2 = new Thread(workerBody);
     worker2.start();
 
-    worker1.run<void>(workerBody);
-    worker2.run<void>(workerBody);
-
-    worker1.quit();
-    worker2.quit();
+    waitForCompletion(() => worker1.join());
+    waitForCompletion(() => worker2.join());
     
     arktest.assertEQ(atomicLong.load(), 20000);
 }
 
 function concurrentFetchSub() {
     let atomicLong = new AtomicLong(20000);
-    let worker1 = new EAWorker;     
-    let worker2 = new EAWorker;
     let workerBody = () => {
         for (let i: long = 0; i < 10000; i++) {
             atomicLong.fetchSub(1);
         }
     }
+
+    const worker1 = new Thread(workerBody);
     worker1.start();
+    const worker2 = new Thread(workerBody);
     worker2.start();
 
-    worker1.run<void>(workerBody);
-    worker2.run<void>(workerBody);
-
-    worker1.quit();
-    worker2.quit();
+    waitForCompletion(() => worker1.join());
+    waitForCompletion(() => worker2.join());
     
     arktest.assertEQ(atomicLong.load(), 0);
 }
 
 function concurrentFetchAnd() {
         let atomicLong = new AtomicLong(3);
-        let worker1 = new EAWorker;     
-        let worker2 = new EAWorker;
-        worker1.start();
-        worker2.start();
 
-        worker1.run<void>(() => {
+        const worker1 = new Thread(() => {
             atomicLong.fetchAnd(1);
         });
-        worker2.run<void>(() => {
+        worker1.start();
+        const worker2 = new Thread(() => {
             atomicLong.fetchAnd(2);
         });
+        worker2.start();
 
-        worker1.quit();
-        worker2.quit();
+        waitForCompletion(() => worker1.join());
+        waitForCompletion(() => worker2.join());
 
         arktest.assertEQ(atomicLong.load(), 0);
 }
 
 function concurrentFetchOr() {
         let atomicLong = new AtomicLong(0);
-        let worker1 = new EAWorker;     
-        let worker2 = new EAWorker;
         
-        worker1.start();
-        worker2.start();
 
-        worker1.run<void>(() => {
+        const worker1 = new Thread(() => {
             atomicLong.fetchOr(1);
         });
-        worker2.run<void>(() => {
+        worker1.start();
+        const worker2 = new Thread(() => {
             atomicLong.fetchOr(2);
         });
+        worker2.start();
 
-        worker1.quit();
-        worker2.quit();
+        waitForCompletion(() => worker1.join());
+        waitForCompletion(() => worker2.join());
 
         arktest.assertEQ(atomicLong.load(), 3);
 }
 
 function concurrentFetchXor() {
         let atomicLong = new AtomicLong(1);
-        let worker1 = new EAWorker;     
-        let worker2 = new EAWorker;
         let workerBody = (val: long) => {
             atomicLong.fetchXor(val);
         }
-        worker1.start();
-        worker2.start();
 
-        worker1.run<void>(() => {
+        const worker1 = new Thread(() => {
             atomicLong.fetchXor(1);
         });
-        worker2.run<void>(() => {
+        worker1.start();
+        const worker2 = new Thread(() => {
             atomicLong.fetchXor(2);
         });
+        worker2.start();
 
-        worker1.quit();
-        worker2.quit();
+        waitForCompletion(() => worker1.join());
+        waitForCompletion(() => worker2.join());
 
         arktest.assertEQ(atomicLong.load(), 2);
 }

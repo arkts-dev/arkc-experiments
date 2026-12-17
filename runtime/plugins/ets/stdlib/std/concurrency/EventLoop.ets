@@ -24,10 +24,10 @@ type Callback = () => void;
 /**
  * @internal
  */
-native function launchSameWorker(callback: Object): void;
+native function launchSameWorker(callback: Callback): void;
 
 class EventLoop {
-    constructor(workerId: WorkerId) {
+    constructor(workerId: int) {
         this.workerId = workerId;
         this.initEvent = new SyncEvent();
         this.timerQueue = new Array<Timer>();
@@ -46,7 +46,7 @@ class EventLoop {
     }
 
     public init() {
-        launchSameWorker(() => { this.pollLoop(); } as Object);
+        launchSameWorker(() => this.pollLoop());
     }
 
     public registerTimer(timer: Timer) {
@@ -88,7 +88,7 @@ class EventLoop {
         });
     }
 
-    private workerId: WorkerId;
+    private workerId: int;
     private initEvent: SyncEvent;
     private timerQueue: Array<Timer>;
     private static registry = new Registry();
@@ -97,7 +97,7 @@ class EventLoop {
 
 class Registry {
     constructor() {
-        this.eventLoops = new Map<WorkerId, EventLoop>();
+        this.eventLoops = new Map<int, EventLoop>();
         this.registryLock = new SyncQueueSpinlock();
     }
 
@@ -119,13 +119,13 @@ class Registry {
         return eLoop!;
     }
 
-    public removeEventLoop(workerId: WorkerId) {
+    public removeEventLoop(workerId: int) {
         this.registryLock.guard(() => {
             this.eventLoops.delete(workerId);
         });
     }
 
-    private eventLoops: Map<WorkerId, EventLoop>;
+    private eventLoops: Map<int, EventLoop>;
     private registryLock: SyncQueueSpinlock;
 };
 
@@ -149,7 +149,7 @@ class Timer {
     }
 
     public invoke() {
-        launchSameWorker(this.callback as Object);
+        launchSameWorker(this.callback);
     }
 
     public getId(): TimerId {

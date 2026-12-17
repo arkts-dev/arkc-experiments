@@ -17,10 +17,6 @@ import { Coroutine } from "arkruntime";
 
 type CHMap = containers.ConcurrentHashMap<int, int>;
 
-function addLaunch<T> (arr: Array<Promise<T>>, func: ()=>T): void {
-	arr.push(launch(func));
-}
-
 async function awaitAll <T> (arr: Array<Promise<T>>): Promise<Array<T>> {
 	let res: T[] = [];
 	for (let i = 0; i < arr.length; ++ i)
@@ -49,19 +45,19 @@ async function testConcurrentHas(): Promise<void> {
 	}
 
 	for (let i = 0; i < JOB_COUNT; ++ i)
-		addLaunch(hasJob, makeHasF(i * SET_COUNT, (i + 1) * SET_COUNT, false));
+		hasJob.push(launch(makeHasF(i * SET_COUNT, (i + 1) * SET_COUNT, false)));
 	await awaitAll(hasJob);
 
 	hasJob = [];
 	for (let i = 0; i < JOB_COUNT; ++ i)
-		addLaunch(hasJob, makeHasF(i * SET_COUNT, (i + 1) * SET_COUNT, true));
+		hasJob.push(launch(makeHasF(i * SET_COUNT, (i + 1) * SET_COUNT, true)));
 	for (let i = 0; i < JOB_COUNT * SET_COUNT; ++ i)
 		map.set(i, i);
 	await awaitAll(hasJob);
 
 	hasJob = [];
 	for (let i = 0; i < JOB_COUNT; ++ i)
-		addLaunch(hasJob, makeHasF(i * SET_COUNT, (i + 1) * SET_COUNT, false));
+		hasJob.push(launch(makeHasF(i * SET_COUNT, (i + 1) * SET_COUNT, false)));
 	for (let i = 0; i < JOB_COUNT * SET_COUNT; ++ i)
 		map.delete(i);
 	await awaitAll(hasJob);

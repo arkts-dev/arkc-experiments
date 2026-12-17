@@ -26,15 +26,10 @@ function workerAttachImpl() {
 async function main() {
     loadLibrary('ets_debug_session_attach_lib')
 
-    const workerAttach = new EAWorker()
-    const worker = new EAWorker()
-    workerAttach.start()
-    worker.start()
-
     const attachLock = new RWLock()
     const startEvent = new PromiseWithResolvers<void>()
 
-    const jobAttach = workerAttach.run<undefined>(() => {
+    const workerAttach = new Thread(() => {
         const writeLock = attachLock.writeLock()
         writeLock.lock()
         try {
@@ -44,8 +39,8 @@ async function main() {
             writeLock.unlock()
         }
     })
-    const job = worker.run<undefined>(async () => {
-        await startEvent.promise
+    const worker = new Thread(() => {
+        startEvent.promise.awaitSync()
 
         const readLock = attachLock.readLock()
         readLock.lock()
@@ -53,14 +48,14 @@ async function main() {
         readLock.unlock()
     })
 
+    workerAttach.start()
+    worker.start()
     await startEvent.promise
     const readLock = attachLock.readLock()
     readLock.lock()
     fns.sum(2, 1)
     readLock.unlock()
 
-    await jobAttach
-    await job
     await workerAttach.join()
     await worker.join()
 

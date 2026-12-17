@@ -44,8 +44,4 @@ export function main(): void {
         await testWebSocketCreative() // /creative
         console.log("[TEST] All tests completed successfully")
     })
-    // HttpClient's Dispatcher keeps its EAWorker threads alive after shutdown (quitting them
-    // would hang on a blocked I/O coroutine), and the runtime no longer exits while user
-    // workers live, so terminate explicitly once the suite finishes.
-    new StdProcess.ProcessManager().exit(0)
 }

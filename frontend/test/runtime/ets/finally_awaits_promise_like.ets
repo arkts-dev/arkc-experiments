@@ -35,6 +35,14 @@ async function main(): Promise<void> {
     arktest.assertEQ(cleanup.calls, 1);
     arktest.assertTrue(failure === cleanup.failure);
 
+    const submitted: Promise<int> = launch(() => cleanup);
+    const recoveredCleanup = await submitted.catch((error: Error): int => {
+        arktest.assertTrue(error === cleanup.failure);
+        return 42;
+    });
+    arktest.assertEQ(recoveredCleanup, 42);
+    arktest.assertEQ(cleanup.calls, 2);
+
     const original = new Error("original");
     const kept = Promise.reject<int>(original).finally(() => Promise.resolve(42));
     const recovered = kept.catch((e: Error): int => {

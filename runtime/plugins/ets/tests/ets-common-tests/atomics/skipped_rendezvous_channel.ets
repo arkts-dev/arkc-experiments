@@ -19,16 +19,11 @@ let s = new ArrayBuffer(4);
 let arr = new Int32Array(s, 0, 1);
 
 async function testMain() {
-    let consumerWorker = new EAWorker();
-    let producerWorker = new EAWorker();
+    const consumerWorker = new Thread(() => { consumer(); });
+    const producerWorker = new Thread(() => { producer(); });
     consumerWorker.start();
+    heavyComputation();
     producerWorker.start();
-    let consumerJob = consumerWorker.run<Int>(consumer)
-    heavyComputation()
-    let producerJob = producerWorker.run<Int>(producer)
-
-    await producerJob;
-    await consumerJob;
     await consumerWorker.join();
     await producerWorker.join();
 }

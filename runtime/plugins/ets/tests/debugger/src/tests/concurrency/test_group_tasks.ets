@@ -29,19 +29,11 @@ function max(a: int, b: int): int {
     return (a > b) ? a : b;
 }
 
-function main(): int {
-    let g2 = new taskpool.TaskGroup("g2");
-    let t1 = new taskpool.Task(returnAbc);
-    let t2 = new taskpool.Task(returnDef);
-    let t3 = new taskpool.Task(sum, 10, 20);
-    let t4 = new taskpool.Task(max, 80, 30);
-    g2.addTask(t1);
-    g2.addTask(t2);
-    g2.addTask(t3);
-    g2.addTask(t4);
-    let res2 = await taskpool.execute(g2);
-    // Run group without tasks
-    let g0 = new taskpool.TaskGroup("g0");
-    let res0 = await taskpool.execute(g0);
+async function main(): Promise<int> {
+    const tasks: Promise<Any>[] = [launch(returnAbc), launch(returnDef)];
+    tasks.push(launch(() => sum(10, 20)));
+    tasks.push(launch(() => max(80, 30)));
+    let res2 = await Promise.all<Any>(tasks);
+    let res0 = await Promise.all<Any>([]);
     return 0;   // #BP
 }

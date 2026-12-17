@@ -20,7 +20,6 @@ function main(): int {
 
     BlockingQueueTestsuite.addAsyncTest("addAndPoll", addAndPoll)
     let res = BlockingQueueTestsuite.run()
-    CoroutineExtras.stopTaskpool()
     return res
 }
 
@@ -46,10 +45,12 @@ async function addAndPoll() {
     let addAndPollStressTest = async (testBQ: containers.BlockingQueue<number>) => {
         let arrPromise = Array.create<Promise<Any> | undefined>(20, undefined)
         for (let i = 0; i < 10; i++) {
-            arrPromise[i] = taskpool.execute(addSome, testBQ, i * 1000)
+            const start = i * 1000
+            arrPromise[i] = launch(() => addSome(testBQ, start))
         }
         for (let i = 10; i < 20; i++) {
-            arrPromise[i] = taskpool.execute(pollSome, testBQ, i * 1000)
+            const start = i * 1000
+            arrPromise[i] = launch(() => pollSome(testBQ, start))
         }
         for (let i = 0; i < 20; i++) {
             await arrPromise[i]!

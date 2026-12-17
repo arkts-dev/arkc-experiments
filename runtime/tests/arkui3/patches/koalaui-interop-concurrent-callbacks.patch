@@ -1,0 +1,19 @@
+--- a/src/arkts/callback.ts
++++ b/src/arkts/callback.ts
+@@ -34,2 +34,2 @@
+-    private callbacks = new Map<int, CallbackRecord>();
+-    private id = 1024;
++    private readonly callbacks = new containers.ConcurrentHashMap<int, CallbackRecord>();
++    private readonly id = new AtomicInt(1024);
+@@ -48 +48 @@
+-        const id = this.id++;
++        const id = this.id.fetchAdd(1);
+@@ -60,2 +60,2 @@
+-        if (!record) {
+-            console.log(`Callback ${id} is not known`);
++        // A one-shot callback must be claimed before running user code.
++        if (record === undefined || (record.autoDisposable && !this.callbacks.delete(id))) {
+@@ -63,3 +62,0 @@
+-        }
+-        if (record.autoDisposable) {
+-            this.dispose(id);

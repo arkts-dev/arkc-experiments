@@ -42,12 +42,8 @@ function returnDef(): string {
     return (() => "de")() + (() => "f")();
 }
 
-function main(): int {
-    let g2 = new taskpool.TaskGroup("g2");
-    let t1 = new taskpool.Task(returnAbc);
-    let t2 = new taskpool.Task(returnDef);
-    g2.addTask(t1);
-    g2.addTask(t2);
-    let res2 = await taskpool.execute(g2);
+async function main(): Promise<int> {
+    const tasks: Promise<Any>[] = [launch(returnAbc), launch(returnDef)];
+    let res2 = await Promise.all<Any>(tasks);
     return 0;   // #BP{2}
 }

@@ -1,6 +1,6 @@
 /**
  * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
- * Licensed under the Apache License, Version 2.0 (the "License"
+ * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
@@ -13,12 +13,12 @@
  * limitations under the License.
  */
 
-#include <gtest/gtest.h>
 #include "ani.h"
 #include "ani_gtest.h"
+#include "async_event.h"
 #include "libani_helpers/concurrency_helpers.h"
-#include "include/thread_scopes.h"
-#include "runtime/execution/coroutines/coroutine_manager.h"
+
+#include <gtest/gtest.h>
 
 namespace ark::ets::ani_helpers::testing {
 
@@ -31,25 +31,6 @@ namespace {
 void OnExecStub([[maybe_unused]] void *data) {}
 
 class SendEventTest : public ark::ets::ani::testing::AniTest {};
-
-class AsyncEvent {
-public:
-    AsyncEvent() : event_(JobExecutionContext::GetCurrent()->GetManager()) {}
-
-    void Wait()
-    {
-        event_.Lock();
-        JobExecutionContext::GetCurrent()->GetManager()->Await(&event_);
-    }
-
-    void Fire()
-    {
-        event_.Happen();
-    }
-
-private:
-    GenericEvent event_;
-};
 
 }  // namespace
 

@@ -15,20 +15,19 @@
 
 import { Coroutine } from "arkruntime";
 
-import {AtomicFlag} from "std/debug/concurrency"
 import { launch } from "std/concurrency"
 class Event {
     public Wait() {
-        while (this.flag.get() != true) {
+        while (this.flag.load() != true) {
             Coroutine.Schedule();
         }
     }
 
     public Fire() {
-        this.flag.set(true);
+        this.flag.store(true);
     }
 
-    private flag = new AtomicFlag(false);
+    private flag = new AtomicBoolean(false);
 };
 
 let event = new Event();

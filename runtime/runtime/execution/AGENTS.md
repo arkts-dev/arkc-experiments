@@ -58,7 +58,7 @@ Foundation Layer (../fibers)
 
 ../../plugins/ets/stdlib/                  # Standard library (ArkTS/TypeScript)
 ../../plugins/ets/stdlib/std/core/          # Core constructs (Coroutine, Job, Promise, SyncPrimitives)
-../../plugins/ets/stdlib/std/concurrency/   # High-level APIs (launch, Atomics, AsyncMutex, taskpool)
+../../plugins/ets/stdlib/std/concurrency/   # High-level APIs (launch, postToMain, Atomics, AsyncMutex)
 ../../plugins/ets/stdlib/std/containers/    # Concurrent collections (ConcurrentHashMap, BlockingQueue)
 
 ../../docs/coroutines/                     # Runtime-level technical documentation
@@ -83,11 +83,11 @@ Key components:
 User-mode context switching library providing fiber primitives. Cross-platform support for ARM32, ARM64, and AMD64 architectures. Zero system call design for maximum efficiency. Used by stackful coroutines as the foundation for context switching.
 
 ### `../../plugins/ets/runtime` - ETS Runtime
-ETS (Ark TypeScript) runtime implementation. Extends base coroutine functionality with ETS-specific features including synchronization primitives (Mutex, Event, RWLock, CondVar), atomic operations (AtomicFlag, AtomicInt), Promise and Job implementations.
+ETS (Ark TypeScript) runtime implementation. Extends base coroutine functionality with ETS-specific features including synchronization primitives (Mutex, Event, RWLock, CondVar), atomic operations (AtomicBoolean, AtomicInt), Promise and Job implementations.
 
 ### `../../plugins/ets/stdlib` - Standard Library
 User-facing APIs for ArkTS applications. Written in ArkTS (TypeScript variant). Provides:
-- High-level concurrency APIs (launch, taskpool, WorkerGroup)
+- High-level concurrency APIs (Thread, launch, postToMain)
 - Synchronization primitives (AsyncMutex, Mutex, Event, RWLock)
 - ES2023-compliant Atomics namespace
 - Concurrent collections (ConcurrentHashMap, BlockingQueue variants)
@@ -99,7 +99,7 @@ User-facing APIs for ArkTS applications. Written in ArkTS (TypeScript variant). 
 - **Language docs** (../../plugins/ets/doc/concurrency): User-facing API specifications for developers
 
 ### Test Suites (../../plugins/ets/tests)
-Comprehensive validation including atomic operations tests, coroutine tests, container tests, taskpool tests, and performance benchmarks.
+Comprehensive validation including atomic operations tests, coroutine tests, container tests, dedicated thread tests, and performance benchmarks.
 
 ## Execution Model
 

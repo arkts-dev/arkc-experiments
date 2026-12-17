@@ -24,27 +24,16 @@ function SetTimeoutTest(): void {
     Coroutine.Schedule();
 }
 
-function AbortTest(): void {
-    const params: LaunchParams = {abortFlag: true,  workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.MAIN)};
-    launch(params, Failing);
-    Coroutine.Schedule();
-}
-
-function NoAbortTest(): void {
-    const params: LaunchParams = {abortFlag: false,  workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.MAIN)};
-    let p = launch(params, Failing).catch((_e: Error) => {});
-    Coroutine.Schedule();
-    p.awaitSync();
+function RejectionTest(): void {
+    waitForCompletion(() => postToMain(Failing).catch((_e: Error) => {}));
 }
 
 export function main(args: FixedArray<string>): int {
     let type: string = args[0];
     if (type == 'SetTimeout') {
         SetTimeoutTest();
-    } else if (type == 'Abort') {
-        AbortTest();
-    } else if (type == 'NoAbort') {
-        NoAbortTest();
+    } else if (type == 'Rejection') {
+        RejectionTest();
     } else {
         let procManager = new StdProcess.ProcessManager();
         procManager.exit(2);

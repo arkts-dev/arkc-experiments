@@ -24,7 +24,6 @@ namespace ark::ets {
 PANDA_PUBLIC_API void ETSAni::Prefork(ani_env *env, [[maybe_unused]] void *napienv)
 {
     PandaEtsVM *vm = PandaAniEnv::FromAniEnv(env)->GetEtsVM();
-    ProcessTaskpoolWorker(true);
     vm->PreZygoteFork();
 }
 
@@ -63,7 +62,6 @@ PANDA_PUBLIC_API void ETSAni::Postfork(ani_env *env, const std::vector<ani_optio
 
     if (postZygoteFork) {
         vm->PostZygoteFork();
-        ProcessTaskpoolWorker(false);
     }
 }
 
@@ -105,69 +103,6 @@ void ETSAni::TryLoadAotFileForBoot()
             }
         }
     }
-}
-
-void ETSAni::ProcessTaskpoolWorker(bool preFork)
-{
-    auto &taskpoolMode =
-        Runtime::GetCurrent()->GetOptions().GetTaskpoolMode(plugins::LangToRuntimeType(panda_file::SourceLang::ETS));
-
-    const char *taskpoolEAWorkerMode = "eaworker";
-    if (taskpoolMode != taskpoolEAWorkerMode) {
-        return;
-    }
-
-    if (preFork) {
-        bool res = DestroyExclusiveWorkerForTaskpoolIfExists();
-        LOG(INFO, COROUTINES) << "DestroyExclusiveWorkerForTaskpoolIfExists done: " << res;
-    } else {
-        bool res = PreCreateExclusiveWorkerForTaskpool();
-        LOG(INFO, COROUTINES) << "PreCreateExclusiveWorkerForTaskpool done: " << res;
-    }
-}
-
-bool ETSAni::PreCreateExclusiveWorkerForTaskpool()
-{
-    auto *runtime = Runtime::GetCurrent();
-    auto *classLinker = runtime->GetClassLinker();
-    ClassLinkerExtension *ext = classLinker->GetExtension(SourceLanguage::ETS);
-    auto mutf8Name = reinterpret_cast<const uint8_t *>("Lstd/concurrency/taskpool;");
-    auto *klass = ext->GetClass(mutf8Name);
-    if (klass == nullptr) {
-        LOG(ERROR, COROUTINES) << "Load taskpool failed in post zygote fork";
-        return false;
-    }
-    auto method = ets::EtsClass::FromRuntimeClass(klass)->GetStaticMethod("initWorkerPool", ":V");
-    if (method == nullptr) {
-        LOG(ERROR, COROUTINES) << "Load taskpool initWorkerPool failed in post zygote fork";
-        return false;
-    }
-    auto *mThread = ManagedThread::GetCurrent();
-    ScopedManagedCodeThread managedScope(mThread);
-    method->GetPandaMethod()->Invoke(mThread, nullptr);
-    return true;
-}
-
-bool ETSAni::DestroyExclusiveWorkerForTaskpoolIfExists()
-{
-    auto *runtime = Runtime::GetCurrent();
-    auto *classLinker = runtime->GetClassLinker();
-    ClassLinkerExtension *ext = classLinker->GetExtension(SourceLanguage::ETS);
-    auto mutf8Name = reinterpret_cast<const uint8_t *>("Lstd/concurrency/taskpool;");
-    auto *klass = ext->GetClass(mutf8Name);
-    if (klass == nullptr) {
-        LOG(ERROR, COROUTINES) << "Load taskpool failed in pre zygote fork";
-        return false;
-    }
-    auto method = ets::EtsClass::FromRuntimeClass(klass)->GetStaticMethod("stopAllWorkers", ":V");
-    if (method == nullptr) {
-        LOG(ERROR, COROUTINES) << "Load taskpool::stopAllWorkers failed in pre zygote fork";
-        return false;
-    }
-    auto *mThread = ManagedThread::GetCurrent();
-    ScopedManagedCodeThread managedScope(mThread);
-    method->GetPandaMethod()->Invoke(mThread, nullptr);
-    return true;
 }
 
 PANDA_PUBLIC_API void ETSAni::RegisterETSUncaughtExceptionHandler(ETSUncaughtExceptionCallback callback)

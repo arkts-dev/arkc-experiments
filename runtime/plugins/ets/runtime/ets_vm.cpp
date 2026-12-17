@@ -39,7 +39,6 @@
 #include "plugins/ets/runtime/types/ets_promise.h"
 #include "plugins/ets/runtime/types/ets_string.h"
 #include "plugins/ets/runtime/types/ets_array.h"
-#include "plugins/ets/runtime/types/ets_taskpool.h"
 #include "runtime/compiler.h"
 #include "runtime/include/runtime.h"
 #include "runtime/include/runtime_notification.h"
@@ -92,16 +91,6 @@ static mem::MemoryManager *CreateMM(Runtime *runtime, const RuntimeOptions &opti
     return mem::MemoryManager::Create(ctx, allocator, gcType, gcSettings, gcTriggerConfig, heapOptions);
 }
 
-static uint32_t TaskpoolWorkerReservation(const RuntimeOptions &options)
-{
-    using namespace ets::intrinsics::taskpool;
-    if (options.GetTaskpoolMode(plugins::LangToRuntimeType(panda_file::SourceLang::ETS)) != TASKPOOL_EAWORKER_MODE) {
-        return 0;
-    }
-    // A user can exhaust the EAWorker quota before the pool starts or expands.
-    return GetDefaultTaskPoolEWorkersLimit(options) + TASKPOOL_MANAGER_EWORKERS_COUNT + MAIN_EWORKER_RESERVED_COUNT;
-}
-
 static CoroutineManagerConfig CreateCoroutineManagerConfig(const RuntimeOptions &options)
 {
     CoroutineManagerConfig cfg {
@@ -118,17 +107,14 @@ static CoroutineManagerConfig CreateCoroutineManagerConfig(const RuntimeOptions 
         // enable perf stats
         options.IsCoroutineDumpStats(plugins::LangToRuntimeType(panda_file::SourceLang::ETS)),
         // enable external timer implementation
-        options.IsCoroutineEnableFeaturesEnableExternalTimer(plugins::LangToRuntimeType(panda_file::SourceLang::ETS)),
-        // number of reserved workers for taskpool
-        TaskpoolWorkerReservation(options)};
+        options.IsCoroutineEnableFeaturesEnableExternalTimer(plugins::LangToRuntimeType(panda_file::SourceLang::ETS))};
     return cfg;
 }
 
 static JobManagerConfig CreateJobManagerConfig(const RuntimeOptions &options)
 {
     const auto lang = plugins::LangToRuntimeType(panda_file::SourceLang::ETS);
-    return {options.GetCoroutineWorkersCount(lang), options.GetCoroutineEWorkersLimit(lang),
-            TaskpoolWorkerReservation(options)};
+    return {options.GetCoroutineWorkersCount(lang), options.GetCoroutineEWorkersLimit(lang)};
 }
 
 /* static */

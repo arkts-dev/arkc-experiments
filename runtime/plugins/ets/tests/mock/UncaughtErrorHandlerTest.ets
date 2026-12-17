@@ -86,23 +86,16 @@ function SimpleConcurrentTest(): void {
         procManager.exit(2);
     });
 
-    const contender: LaunchParams = {
-        abortFlag: true, workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.EXACT_ID, [1])
-    };
-    const timer: LaunchParams = {
-        abortFlag: true, workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.EXACT_ID, [2])
-    };
-    launch(contender) {
+    const contender = new Thread(() => {
         first_event.Wait();
         // Replacing a listener blocks until the first callback returns. Signal it from another worker.
-        launch(timer) {
-            setTimeout(() => second_event.Fire(), 500);
-        };
+        new Thread(() => { setTimeout(() => second_event.Fire(), 500); }).start();
         StdProcess.on('uncaughtError', (err: Object): void => {
             procManager.exit(1);
         });
         throw new Error('second error');
-    };
+    });
+    contender.start();
 
     throw new Error('first error');
 }

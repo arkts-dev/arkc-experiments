@@ -21,8 +21,6 @@ static {
     FROM_BUFFER = new FromBuffer()
     BigIntType = Type.from<BigInt>();
     console = Console.getInstance();
-    // Register the main worker during std.core initialization, before user code runs.
-    EAWorker.main();
     NaN = Double.NaN;
     Infinity = Double.POSITIVE_INFINITY;
 

@@ -15,13 +15,12 @@
 
 import { CoroutineExtras } from "arkruntime/debug";
 
-import { AtomicFlag} from "std/debug/concurrency";
 import {StdDebug} from "std/debug"
 import { launch } from "std/concurrency"
 
 type L = StdDebug.Logger
 
-let continue_execution: AtomicFlag = new AtomicFlag(false);
+let continue_execution: AtomicBoolean = new AtomicBoolean(false);
 
 async function async_coro(): Promise<Int> {
     return CoroutineExtras.getWorkerId();
@@ -39,7 +38,7 @@ async function check_async_id(): Promise<int> {
 
 function checker(id_main: int): Int {
     let id_current: int = CoroutineExtras.getWorkerId();
-    while (continue_execution.get() != true) {
+    while (continue_execution.load() != true) {
         // spin
     }
     return (id_main != id_current) ? 0 : 1;
@@ -54,7 +53,7 @@ async function check_sync_id_nonmain(number_of_coros: int): Promise<int> {
             return checker(id_current)
         }
     }
-    continue_execution.set(true);
+    continue_execution.store(true);
     let result: int = 0;
     for (let i = 0; i < number_of_coros; ++i) {
         result += await (promises[i]!);

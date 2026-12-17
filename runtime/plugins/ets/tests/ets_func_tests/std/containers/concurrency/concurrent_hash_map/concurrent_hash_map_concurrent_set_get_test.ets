@@ -17,10 +17,6 @@ import { Coroutine } from "arkruntime";
 
 type CHMap = containers.ConcurrentHashMap<int, int>;
 
-function addLaunch<T> (arr: Array<Promise<T>>, func: ()=>T): void {
-	arr.push(launch(func));
-}
-
 async function awaitAll <T> (arr: Array<Promise<T>>): Promise<Array<T>> {
 	let res: T[] = [];
 	for (let i = 0; i < arr.length; ++ i)
@@ -63,8 +59,8 @@ async function testConcurrentGetAndSet(): Promise<void> {
 	let setJobs: Promise<void>[] = [];
 	let getJobs: Promise<void>[] = [];
 	for (let i = 0; i < JOB_COUNT; ++ i) {
-		addLaunch(getJobs, getF);
-		addLaunch(setJobs, makeSetF(i));
+		getJobs.push(launch(getF));
+		setJobs.push(launch(makeSetF(i)));
 	}
 	await awaitAll(setJobs);
 	await awaitAll(getJobs);
@@ -92,7 +88,7 @@ async function testConcurrentGetAndSet2(): Promise<void> {
 	}
 	let getJobs: Promise<void>[] = [];
 	for (let i = 0; i < JOB_COUNT; ++ i) {
-		addLaunch(getJobs, getF);
+		getJobs.push(launch(getF));
 	}
 	await launch(setF);
 	await awaitAll(getJobs);

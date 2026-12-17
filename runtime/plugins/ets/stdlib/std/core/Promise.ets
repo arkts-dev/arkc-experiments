@@ -115,7 +115,7 @@ export final class Promise<out T> implements PromiseLike<T> {
             reject: (error: Error) => void) => void) {
         try {
             callback((value: PromiseLike<T>|T): void => {
-                this.doResolve<T>(value);
+                this.resolveImpl(value, false);
             }, (error: Error): void => {
                 this.rejectImpl(error, false);
             });
@@ -165,14 +165,14 @@ export final class Promise<out T> implements PromiseLike<T> {
     then<U = T, E = never>(onFulfilled: (value: T) => PromiseLike<U>|U,
             onRejected?: (error: Error) => PromiseLike<E>|E): Promise<Awaited<U|E>> {
         let promise = new Promise<Awaited<U|E>>();
-        let fn: () => void = (): void => {
+        const fn = (): void => {
             try {
                 if (this.state == Promise.STATE_RESOLVED) {
                     // @SuppressWarnings("unchecked-cast")
-                    promise.doResolve<U>(onFulfilled(this.value as T));
+                    promise.resolveImpl(onFulfilled(this.value as T), false);
                 } else {
                     if (onRejected) {
-                        promise.doResolve<E>(onRejected(this.value as Error));
+                        promise.resolveImpl(onRejected(this.value as Error), false);
                     } else {
                         promise.rejectImpl(this.value as Error, false);
                     }
@@ -181,7 +181,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                 promise.rejectImpl(e, false);
             }
         }
-        this.submitCallback(fn as Object);
+        this.submitCallback(fn);
         return promise;
     }
 
@@ -269,7 +269,7 @@ export final class Promise<out T> implements PromiseLike<T> {
             return value as Promise<Awaited<U>>;
         }
         let p = new Promise<Awaited<U>>();
-        p.doResolve(value);
+        p.resolveImpl(value, false);
         return p;
     }
 
@@ -309,9 +309,6 @@ export final class Promise<out T> implements PromiseLike<T> {
 
     private static allArray<U>(promises: PromiseInputs<U>): Promise<Array<Awaited<U>>> {
         return new Promise<Array<Awaited<U>>>((resolve: (value: Array<Awaited<U>>) => void, reject: (error: Error) => void): void => {
-            let resolvedCnt = new Int32Array(new ArrayBuffer(4));
-            Atomics.store(resolvedCnt, 0, 0);
-
             // @SuppressWarnings("union-property")
             if (promises.length === 0) {
                 resolve(new Array<Awaited<U>>());
@@ -320,15 +317,14 @@ export final class Promise<out T> implements PromiseLike<T> {
             // @SuppressWarnings("unchecked-cast", "union-property")
             const values: Array<Awaited<U>> = Array.create<Awaited<U>>(promises.length, new Object() as Awaited<U>);
 
+            const remaining = new AtomicInt(values.length);
             let index = 0;
             for (const promise of promises) {
                 const idx = index++;
                 Promise.resolve<U>(promise).then<void, void>(
                     (value: Awaited<U>): void => {
                         values[idx] = value;
-                        const oldValue = Atomics.add(resolvedCnt, 0, 1);
-                        // @SuppressWarnings("union-property")
-                        if (oldValue + 1 === promises.length) {
+                        if (remaining.fetchSub(1) === 1) {
                             resolve(values);
                         }
                     },
@@ -368,7 +364,6 @@ export final class Promise<out T> implements PromiseLike<T> {
     private static allSettledArray<U>(promises: PromiseInputs<U>): Promise<PromiseSettledResult<Awaited<U>>[]> {
         return new Promise<PromiseSettledResult<Awaited<U>>[]>(
             (resolve: (value: PromiseSettledResult<Awaited<U>>[]) => void, _reject: (error: Error) => void): void => {
-                let settledCnt = 0;
                 // @SuppressWarnings("union-property")
                 const results = new Array<PromiseSettledResult<Awaited<U>> | undefined>(promises.length, () => undefined);
 
@@ -384,22 +379,13 @@ export final class Promise<out T> implements PromiseLike<T> {
                     return;
                 }
 
-                const settle = (): void => {
-                    ++settledCnt;
-                    // @SuppressWarnings("union-property")
-                    if (settledCnt === promises.length) {
+                // Reactions may run concurrently. Publish each slot before counting it.
+                const remaining = new AtomicInt(results.length);
+                const settle = (idx: int, result: PromiseSettledResult<Awaited<U>>): void => {
+                    results[idx] = result;
+                    if (remaining.fetchSub(1) === 1) {
                         resolve(getResults());
                     }
-                };
-
-                const fulfill = (value: Awaited<U>, idx: int): void => {
-                    results[idx] = new PromiseFulfilledResult<Awaited<U>>(value);
-                    settle();
-                };
-
-                const rejectOne = (error: Error, idx: int): void => {
-                    results[idx] = new PromiseRejectedResult(error);
-                    settle();
                 };
 
                 let index = 0;
@@ -408,14 +394,14 @@ export final class Promise<out T> implements PromiseLike<T> {
                     try {
                         Promise.resolve<U>(promise).then<void, void>(
                             (value: Awaited<U>): void => {
-                                fulfill(value, idx);
+                                settle(idx, new PromiseFulfilledResult<Awaited<U>>(value));
                             },
                             (error: Error): void => {
-                                rejectOne(error, idx);
+                                settle(idx, new PromiseRejectedResult(error));
                             }
                         );
                     } catch (e) {
-                        rejectOne(e, idx);
+                        settle(idx, new PromiseRejectedResult(e));
                     }
                 }
             }
@@ -449,8 +435,6 @@ export final class Promise<out T> implements PromiseLike<T> {
 
     private static anyArray<U>(promises: PromiseInputs<U>): Promise<Awaited<U>> {
         return new Promise<Awaited<U>>((resolve: (value: Awaited<U>) => void, reject: (error: Error) => void): void => {
-            let resolvedCnt = 0;
-            let rejectedCnt = 0;
             // @SuppressWarnings("union-property")
             const errors: Error[] = new Error[promises.length](new Error());
 
@@ -460,10 +444,10 @@ export final class Promise<out T> implements PromiseLike<T> {
                 return;
             }
 
+            const remaining = new AtomicInt(errors.length);
             const rejectImpl = (error: Error, idx: int): void => {
-                ++rejectedCnt;
                 errors[idx] = error;
-                if (rejectedCnt === errors.length) {
+                if (remaining.fetchSub(1) === 1) {
                     reject(new AggregateError(errors, "All promises are rejected"));
                 }
             };
@@ -473,12 +457,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                 const idx = index++;
                 try {
                     Promise.resolve<U>(promise).then<void, void>(
-                        (value: Awaited<U>): void => {
-                            ++resolvedCnt;
-                            if (resolvedCnt === 1) {
-                                resolve(value);
-                            }
-                        },
+                        resolve,
                         (error: Error): void => {
                             rejectImpl(error, idx);
                         }
@@ -517,22 +496,8 @@ export final class Promise<out T> implements PromiseLike<T> {
 
     private static raceArray<U>(promises: PromiseInputs<U>): Promise<Awaited<U>> {
         return new Promise<Awaited<U>>((resolve: (value: Awaited<U>) => void, reject: (error: Error) => void): void => {
-            let settled = false;
             for (const promise of promises) {
-                Promise.resolve<U>(promise).then<void, void>(
-                    (value: Awaited<U>): void => {
-                        if (!settled) {
-                            resolve(value);
-                            settled = true;
-                        }
-                    },
-                    (error: Error): void => {
-                        if (!settled) {
-                            reject(error);
-                            settled = true;
-                        }
-                    }
-                );
+                Promise.resolve<U>(promise).then<void, void>(resolve, reject);
             }
         });
     }
@@ -551,48 +516,37 @@ export final class Promise<out T> implements PromiseLike<T> {
         }
     }
 
-    private subscribeOnAnotherPromise<U>(internalPromise: PromiseLike<U>): void {
-        this.mutex.lock();
-        if(this.state != Promise.STATE_PENDING) {
-            this.mutex.unlock();
+    // LEGACY: An Array<int> subclass can implement PromiseLike<null>. Resolving a
+    // Promise<Array<int>> with it adopts null. The erased test cannot establish which
+    // type the thenable fulfills with. The contract for such subclasses is open.
+    private subscribeOnAnotherPromise<U>(source: PromiseLike<U>): void {
+        if (source === this) {
+            this.rejectImpl(new TypeError("Cannot resolve the promise by itself"), true);
             return;
         }
-        this.state = Promise.STATE_LINKED;
-        this.mutex.unlock();
-        let thisPromise = this;
-        let fn: () => void = ():void => {
-            try{
-                internalPromise.then<void, void>((value: U): void => {
-                    thisPromise.resolveImpl(value, true);
-                }, (error: Error): void => {
-                    thisPromise.rejectImpl(error, true);
-                });
-            } catch(error) {
-                thisPromise.rejectImpl(error, true);
-            }
+        if (source instanceof Promise) {
+            source.then<void, void>(
+                (value: U): void => this.resolveImpl(value, true),
+                (error: Error): void => this.rejectImpl(error, true)
+            );
+            return;
         }
-        if(internalPromise instanceof Promise) {
-            fn();
-        } else {
-            // To guarantee that the then method of a thenable executes asynchronously.
-            Promise.resolve().then(fn);
-        }
-    }
 
-    private doResolve<U>(value: PromiseLike<U>|U): void {
-        if (value instanceof PromiseLike) {
-            if (value === this) {
-                this.rejectImpl(new TypeError("Cannot resolve the promise by itself"), false);
-                return;
+        // A foreign thenable may call both handlers or throw after resolving to another
+        // pending promise. Only its first call owns the result, even during adoption.
+        Promise.resolve().then((): void => {
+            const called = new AtomicBoolean(false);
+            const reject = (error: Error): void => {
+                if (!called.exchange(true)) this.rejectImpl(error, true);
+            };
+            try {
+                source.then<void, void>((value: U): void => {
+                    if (!called.exchange(true)) this.resolveImpl(value, true);
+                }, reject);
+            } catch (error) {
+                reject(error);
             }
-            // LEGACY: An Array<int> subclass can implement PromiseLike<null>. Resolving a
-            // Promise<Array<int>> with it adopts null. The erased test cannot establish which
-            // type the thenable fulfills with. The contract for such subclasses is open.
-            // @SuppressWarnings("unchecked-cast")
-            this.subscribeOnAnotherPromise<U>(value as PromiseLike<U>);
-        } else {
-            this.resolveImpl(value, false);
-        }
+        });
     }
 
     /**
@@ -620,13 +574,10 @@ export final class Promise<out T> implements PromiseLike<T> {
 
     private native resolveImpl<U>(value: U, wasLinked: boolean): void;
     private native rejectImpl(error: Object, wasLinked: boolean): void;
-    private native submitCallback(callback: Object): void;
+    private native submitCallback(callback: () => void): void;
 
     private static STATE_PENDING = 0;
-    private static STATE_LINKED = 1;
     private static STATE_RESOLVED = 2;
-    private static STATE_REJECTED = 3;
-    private static EMPTY_QUEUE = new Object[0](new Object());
 
     // Order of fields should be the following
     // 1. Reference fields

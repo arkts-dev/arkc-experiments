@@ -219,10 +219,11 @@ public:
         return mutex->IsHeld();
     }
 
-    bool TryChangeStateFromLinkedToPending()
+    void Link()
     {
-        uint32_t linkedState = STATE_LINKED;
-        return state_.compare_exchange_strong(linkedState, STATE_PENDING);
+        ASSERT(IsLocked());
+        ASSERT(IsPending() || IsLinked());
+        state_ = STATE_LINKED;
     }
 
     // launch promise then/catch callback: void()

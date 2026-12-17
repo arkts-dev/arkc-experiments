@@ -16,11 +16,8 @@
 import { memo, memo_skip } from 'arkui.incremental.runtime.annotations'
 import {
     getCurrentStateManager,
-    remember,
     rememberDisposable,
     rememberMutableState,
-    scheduleCallback,
-    setCurrentStateManager,
 } from "arkui.incremental.runtime"
 import { Reader, PushReader, PushSink } from "arktsx.io"
 
@@ -31,78 +28,46 @@ import { Reader, PushReader, PushSink } from "arktsx.io"
 export function rememberReaderLaunch<T>(
     @memo_skip sourceGetter: () => Reader<T>,
     @memo_skip onNext: (element: Awaited<T> | undefined) => void): void {
-    let stop = rememberMutableState(false)
-    rememberDisposable<Promise<void>>(
-        () => new Promise<void>((resolve) => {
-            const source = sourceGetter()
-            // TODO: launch in ambient dispatcher, when available.
-            launch(async () => {
-                try {
-                    while (!stop.value) {
-                        let value = await source.read()
-                        scheduleCallback(() => onNext(value))
-                        if (value == undefined) break
-                    }
-                } catch (e) {
-                    scheduleCallback(() => onNext(undefined))
-                } finally {
-                    resolve(undefined)
-                }
-            })
-        }),
-        (job?: Promise<void>): void => {
-            stop.value = true
-            //TODO: job?.Await()
-        }
-    )
-}
-
-/** Cooperative stop flag for the reader loop. Plain field, NOT MutableState:
- *  the loop runs on a launch() worker where no StateManager exists, so state
- *  reads would throw; dispose flips this from the main context. */
-class ReaderStopFlag {
-    stopped: boolean = false
+    rememberReadLoop<T>(sourceGetter, onNext, false)
 }
 
 @memo
 export function rememberReader<T>(
     @memo_skip sourceGetter: () => Reader<T>,
     @memo_skip onNext: (element: Awaited<T> | undefined) => void): void {
-    const stop = remember((): ReaderStopFlag => new ReaderStopFlag())
-    rememberDisposable<Promise<void>>(
-        () => new Promise<void>((resolve) => {
-            const source = sourceGetter()
-            // Same scheduling discipline as rememberReaderLaunch above: the
-            // read loop runs via launch() on a dispatcher worker (a bare
-            // async loop on the main context starves in the headless test
-            // loop, which never yields the JS thread to microtasks), and
-            // every delivery hops back through scheduleCallback — state
-            // writes in onNext must land on the main context, in order.
-            // The worker must be seeded with the app's StateManager first
-            // (same pattern GazeController uses for its inference worker):
-            // scheduleCallback from an unseeded worker throws.
-            const manager = getCurrentStateManager()
-            launch(async () => {
-                setCurrentStateManager(manager)
-                try {
-                    while (!stop.stopped) {
-                        const value = await source.read()
-                        scheduleCallback(() => onNext(value))
-                        if (value == undefined) break
-                    }
-                    source.close()
-                } catch (e) {
-                    console.error(`[rememberReader] error: ${e}`)
-                    scheduleCallback(() => onNext(undefined))
-                } finally {
-                    resolve(undefined)
-                }
+    rememberReadLoop<T>(sourceGetter, onNext, true)
+}
+
+@memo
+function rememberReadLoop<T>(
+    @memo_skip sourceGetter: () => Reader<T>,
+    @memo_skip onNext: (element: Awaited<T> | undefined) => void,
+    closeOnExit: boolean): void {
+    rememberDisposable<AtomicBoolean>(() => {
+        const source = sourceGetter()
+        const manager = getCurrentStateManager()
+        const stopped = new AtomicBoolean(false)
+        const deliver = (item: Awaited<T> | undefined): void => {
+            manager.scheduleCallback(() => {
+                if (!stopped.load()) onNext(item)
             })
-        }),
-        (result?: Promise<void>): void => {
-            stop.stopped = true
         }
-    )
+        launch(async () => {
+            try {
+                while (!stopped.load()) {
+                    const value = await source.read()
+                    deliver(value)
+                    if (value === undefined) break
+                }
+            } catch (e) {
+                console.error(`[rememberReader] error: ${e}`)
+                deliver(undefined)
+            } finally {
+                if (closeOnExit) source.close()
+            }
+        })
+        return stopped
+    }, (stopped?: AtomicBoolean): void => { stopped?.store(true) })
 }
 
 class CallbackPushSink<T> implements PushSink<T> {

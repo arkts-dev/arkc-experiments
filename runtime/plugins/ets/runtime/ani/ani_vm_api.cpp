@@ -173,7 +173,7 @@ static ani_status AttachCurrentThread(ani_vm *vm, [[maybe_unused]] const ani_opt
     auto *jobMan = etsVM->GetJobManager();
     auto *exclusiveCoro = jobMan->AttachExclusiveWorker(runtime, etsVM);
     if (exclusiveCoro == nullptr) {
-        LOG(ERROR, ANI) << "Cannot attach current thread, reached the limit of EAWorkers";
+        LOG(ERROR, ANI) << "Cannot attach current thread: dedicated thread limit reached";
         return ANI_ERROR;
     }
 

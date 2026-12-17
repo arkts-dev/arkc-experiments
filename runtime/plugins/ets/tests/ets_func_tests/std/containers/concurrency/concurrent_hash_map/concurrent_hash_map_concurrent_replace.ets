@@ -17,10 +17,6 @@ import { Coroutine } from "arkruntime";
 
 type CHMap = containers.ConcurrentHashMap<int, int>;
 
-function addLaunch<T> (arr: Array<Promise<T>>, func: ()=>T): void {
-	arr.push(launch(func));
-}
-
 async function awaitAll <T> (arr: Array<Promise<T>>): Promise<Array<T>> {
 	let res: T[] = [];
 	for (let i = 0; i < arr.length; ++ i)
@@ -55,7 +51,7 @@ async function testConcurrentReplace(): Promise<void> {
 	let replaceJobs: Promise<void>[] = [];
 	for (let i = 0; i < JOB_COUNT; ++ i) {
 		let start = i * SET_COUNT;
-		addLaunch(replaceJobs, makeReplaceF(start, start + SET_COUNT));
+		replaceJobs.push(launch(makeReplaceF(start, start + SET_COUNT)));
 	}
 	await awaitAll(replaceJobs);
 	for (let i = 0; i < JOB_COUNT * SET_COUNT; ++ i)
@@ -76,7 +72,7 @@ async function testConcurrentReplace2(): Promise<void> {
 
 	let replaceJobs: Promise<void>[] = [];
 	for (let i = 0; i < JOB_COUNT; ++ i) {
-		addLaunch(replaceJobs, makeReplaceF(i));
+		replaceJobs.push(launch(makeReplaceF(i)));
 	}
 	await awaitAll(replaceJobs);
 	for (let i = 0; i < SET_COUNT; ++ i)
@@ -111,8 +107,8 @@ async function testConcurrentReplaceAndGet(): Promise<void> {
 	let getJobs: Promise<void>[] = [];
 	let replaceJobs: Promise<void>[] = [];
 	for (let i = 0; i < JOB_COUNT; ++ i) {
-		addLaunch(getJobs, getF);
-		addLaunch(replaceJobs, makeReplaceF(i));
+		getJobs.push(launch(getF));
+		replaceJobs.push(launch(makeReplaceF(i)));
 	}
 	await awaitAll(getJobs);
 	await awaitAll(replaceJobs);

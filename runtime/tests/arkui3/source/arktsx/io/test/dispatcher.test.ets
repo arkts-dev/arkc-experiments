@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+import { callCallback, nullptr } from "@koalaui/interop"
 import { Assert, suite, test } from "@koalaui/harness"
 import { Dispatcher, DispatcherOwner, DispatcherWaiter, WakeupHub, PipeWaiter, WaitResult } from "arktsx.io"
 import { Libc } from "arktsx.libc"
@@ -54,16 +55,6 @@ class MockWaiter implements DispatcherWaiter {
     cleanup(): void {
         // No-op for mock
     }
-}
-
-class SimpleWaiter implements DispatcherWaiter {
-    wait(timeout_ms: int): WaitResult {
-        return WaitResult.DONE
-    }
-    wakeup(): void {}
-    markWoken(value: boolean): void {}
-    isWoken(): boolean { return false }
-    cleanup(): void {}
 }
 
 class TimerTestWaiter implements DispatcherWaiter {
@@ -137,10 +128,48 @@ class IterationWaiter implements DispatcherWaiter {
 
 export function testDispatcher(): void {
     suite("Dispatcher") {
+        test("dispatchers register and release native callbacks concurrently") {
+            const dispatchers: Dispatcher[] = []
+            const completed = new AtomicInt(0)
+            for (let i = 0; i < 4; i++) {
+                const dispatcher = new Dispatcher(new MockWaiter(true), new TestDispatcherOwner(), undefined)
+                dispatchers.push(dispatcher)
+                const owner = i
+                dispatcher.setTimeout(() => {
+                    try {
+                        for (let j = 0; j < 256; j++) {
+                            const id = dispatcher.register((_data, _size) => owner)
+                            if (callCallback(id, nullptr, 0) !== owner) return
+                            dispatcher.unregister(id)
+                        }
+                        completed.fetchAdd(1)
+                    } finally {
+                        dispatcher.shutdown()
+                    }
+                }, 0)
+            }
+            for (const dispatcher of dispatchers) dispatcher.join()
+            Assert.equal(completed.load(), dispatchers.length, "Each callback must reach its owner")
+        }
+
+        test("shutdown keeps the thread joinable and rejects outstanding delays") {
+            const waiter = new PausedWaiter()
+            const dispatcher = new Dispatcher(waiter, undefined, undefined)
+            // @SuppressWarnings("await-sync")
+            waiter.entered.promise.awaitSync()
+            const cancelled = dispatcher.delay(60000).then(() => false, () => true)
+            dispatcher.shutdown()
+            dispatcher.shutdown()
+            waiter.resume.resolve(undefined)
+            dispatcher.join()
+            dispatcher.join()
+            Assert.isTrue(waitForCompletion(() => cancelled), "Pending delay should reject")
+        }
+
         test("setTimeout returns unique ID") {
             let owner = new TestDispatcherOwner()
             let callCount = 0
-            let waiter = new SimpleWaiter()
+            let waiter = new MockWaiter(true)
             let dispatcher = new Dispatcher(waiter, owner, undefined)
 
             let id1 = dispatcher.setTimeout(() => {}, 100)
@@ -172,7 +201,7 @@ export function testDispatcher(): void {
 
         test("setInterval returns ID and can be cleared") {
             let owner = new TestDispatcherOwner()
-            let waiter = new MockWaiter(false)
+            let waiter = new MockWaiter(true)
             let dispatcher = new Dispatcher(waiter, owner, undefined)
 
             let callbackCount = 0

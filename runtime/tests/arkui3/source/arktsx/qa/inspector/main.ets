@@ -132,13 +132,7 @@ export function main(): void {
         // GRASP_PROXY target (qa query / qa_run / screenshot then see it).
         graspUrl: inspectorSelfGraspUrl(),
     })
-    // The close button tears down cleanly (window removed → requestExit →
-    // dispose → appLoop returns) but non-daemon worker threads (Dispatcher
-    // EAWorker, the viewer-WS reader) keep the process alive as a zombie
-    // afterwards — reproduced 2026-08-30: "event loop done" logged, process
-    // still running. The inspector is a tool with nothing to flush, so exit
-    // hard once the UI is done (ProcessManager().exit is the qa CLI's proven
-    // exit path; Libc has no exit binding).
+    // The viewer socket reader can outlive the window.
     new StdProcess.ProcessManager().exit(0)
 }
 
@@ -851,7 +845,7 @@ function HighlightBox(x: double, y: double, w: double, h: double): void {
 @memo
 function SelectionArrow(x: double, y: double, icon: string, dx: double, dy: double): void {
     // Animation driver: the runtime animation timer via periodicAnimation —
-    // Dispatcher timers run on the EAWorker thread and never reach the memo
+    // Dispatcher timers run on the dispatcher thread and never reach the memo
     // system (Coding Standards). The state OBJECT lives in this scope;
     // .value is read inside the content closure so every tick re-evaluates
     // it. startNow=true is load-bearing: rememberAnimatedState defaults it

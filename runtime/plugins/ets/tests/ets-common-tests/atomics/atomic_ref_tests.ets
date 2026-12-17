@@ -61,18 +61,17 @@ function concurrentLoadStoreTest() {
     let atomicRef = new AtomicReference<Container>(start);
     let count : int = 0;
 
-    let worker = new EAWorker;     
-    worker.start();
-    worker.run<void>(() => {
+    const worker = new Thread(() => {
         count = 1;
         atomicRef.store(new Container());
     });
+    worker.start();
 
     while(atomicRef.load() == start) {
         // wait here
     }
     arktest.assertEQ(count, 1);
-    worker.quit();
+    waitForCompletion(() => worker.join());
 }
 
 // Checks correctness of visibility
@@ -82,16 +81,13 @@ function concurrentExchangeTest() {
     let atomicRef = new AtomicReference<Container>(start);
     let count : int = 0;
 
-    let worker1 = new EAWorker;
-    worker1.start();
-    worker1.run<void>(() => {
+    const worker1 = new Thread(() => {
         count = 1;
         atomicRef.store(new Container());
     });
+    worker1.start();
 
-    let worker2 = new EAWorker;
-    worker2.start();
-    worker2.run<void>(() => {
+    const worker2 = new Thread(() => {
         while(atomicRef.load() == start) {
             // wait here
         }
@@ -99,39 +95,38 @@ function concurrentExchangeTest() {
         count = 2;
         atomicRef.exchange(toStore);
     });
+    worker2.start();
 
     while(atomicRef.load() != toStore) {
         // wait here
     }
     arktest.assertEQ(count, 2);
-    worker1.quit();
-    worker2.quit();
+    waitForCompletion(() => worker1.join());
+    waitForCompletion(() => worker2.join());
 }
 
 function concurrentCompareAndSwapTest() {
     let start = new Container();
     let atomicRef = new AtomicReference<Container>(start);
 
-    let worker1 = new EAWorker;     
     let w1 = false;
-    let worker2 = new EAWorker;
     let w2 = false;
     
-    worker1.start();
-    worker2.start();
-    worker1.run<void>(() => {
+    const worker1 = new Thread(() => {
         if (atomicRef.compareAndSwap(start, new Container()) == start) {
             w1 = true;
         }
     });
-    worker2.run<void>(() => {
+    worker1.start();
+    const worker2 = new Thread(() => {
         if (atomicRef.compareAndSwap(start, new Container()) == start) {
             w2 = true;
         }
     });
+    worker2.start();
 
-    worker1.quit();
-    worker2.quit();
+    waitForCompletion(() => worker1.join());
+    waitForCompletion(() => worker2.join());
     
     arktest.assertTrue((w1 && !w2) || (!w1 && w2));
 }

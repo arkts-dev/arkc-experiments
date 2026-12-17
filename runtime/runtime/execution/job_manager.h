@@ -166,7 +166,9 @@ public:
 
     virtual JobExecutionContext *AttachExclusiveWorker(Runtime *runtime, PandaVM *vm) = 0;
 
-    virtual bool DetachExclusiveWorker() = 0;
+    // Publish completion after draining thread-affine work, while the managed context is
+    // still valid. No new attachment can observe the old worker count after publication.
+    virtual bool DetachExclusiveWorker(const std::function<void()> &onExit = {}) = 0;
 
     virtual bool IsExclusiveWorkersLimitReached() const = 0;
 

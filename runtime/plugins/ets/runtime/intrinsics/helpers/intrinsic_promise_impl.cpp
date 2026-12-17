@@ -193,7 +193,7 @@ EtsObject *WaitForPromise(EtsPromise *promise, EtsEventWithDependencies::WaitMod
     return HandleSettledPromise(etsCtx, promiseHandle);
 }
 
-static void SubscribePromiseOnResultObject(EtsPromise *outsidePromise, EtsPromise *internalPromise)
+static void SubscribePromiseOnResultObject(EtsPromise *outsidePromise, EtsObject *internalPromise)
 {
     PandaVector<Value> args {Value(outsidePromise->GetCoreType()), Value(internalPromise->GetCoreType())};
 
@@ -201,7 +201,7 @@ static void SubscribePromiseOnResultObject(EtsPromise *outsidePromise, EtsPromis
                                                                                     args.data());
 }
 
-void EtsPromiseResolveImpl(EtsExecutionContext *executionCtx, EtsPromise *promise, EtsObject *value)
+void EtsPromiseResolveImpl(EtsExecutionContext *executionCtx, EtsPromise *promise, EtsObject *value, bool wasLinked)
 {
     ASSERT(executionCtx != nullptr);
     ASSERT(promise != nullptr);
@@ -211,15 +211,17 @@ void EtsPromiseResolveImpl(EtsExecutionContext *executionCtx, EtsPromise *promis
     EtsHandle<EtsObject> hvalue(executionCtx, value);
     hpromise->Lock();
 
-    if (!hpromise->IsPending()) {
+    if (wasLinked ? !hpromise->IsLinked() : !hpromise->IsPending()) {
         hpromise->Unlock();
         return;
     }
 
-    if (hvalue.GetPtr() != nullptr && hvalue->IsInstanceOf(PlatformTypes(executionCtx)->corePromise)) {
+    if (hvalue.GetPtr() != nullptr && hvalue->IsInstanceOf(PlatformTypes(executionCtx)->corePromiseLike)) {
+        // Claim resolution before calling user code. The original resolver cannot
+        // settle the promise while it follows another promise or thenable.
+        hpromise->Link();
         hpromise->Unlock();
-        auto internalPromise = EtsPromise::FromEtsObject(hvalue.GetPtr());
-        SubscribePromiseOnResultObject(hpromise.GetPtr(), internalPromise);
+        SubscribePromiseOnResultObject(hpromise.GetPtr(), hvalue.GetPtr());
         return;
     }
 
@@ -227,7 +229,7 @@ void EtsPromiseResolveImpl(EtsExecutionContext *executionCtx, EtsPromise *promis
     hpromise->Unlock();
 }
 
-void EtsPromiseRejectImpl(EtsExecutionContext *executionCtx, EtsPromise *promise, EtsObject *error)
+void EtsPromiseRejectImpl(EtsExecutionContext *executionCtx, EtsPromise *promise, EtsObject *error, bool wasLinked)
 {
     ASSERT(executionCtx != nullptr);
     ASSERT(promise != nullptr);
@@ -237,7 +239,7 @@ void EtsPromiseRejectImpl(EtsExecutionContext *executionCtx, EtsPromise *promise
     EtsHandle<EtsObject> herror(executionCtx, error);
     EtsMutex::LockHolder lh(hpromise);
 
-    if (!hpromise->IsPending()) {
+    if (wasLinked ? !hpromise->IsLinked() : !hpromise->IsPending()) {
         return;
     }
 

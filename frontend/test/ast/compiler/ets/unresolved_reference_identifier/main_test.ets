@@ -18,4 +18,4 @@
 ---*/
 
 import {atomicTask} from "./file1"
-const task = new taskpool.Task(atomicTask);
+const task = launch(atomicTask);

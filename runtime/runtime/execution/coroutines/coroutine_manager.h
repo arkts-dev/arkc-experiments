@@ -48,8 +48,6 @@ struct CoroutineManagerConfig {
     const bool enablePerfStats = false;
     /// Enable external timer implementation
     const bool enableExternalTimer = false;
-    /// Number of exclusive workers created for runtime needs
-    const uint32_t preallocatedExclusiveWorkersCount = 0;
 
     CoroutineManagerConfig() = delete;
 };

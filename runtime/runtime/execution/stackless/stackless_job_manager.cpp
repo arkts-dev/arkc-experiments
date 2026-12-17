@@ -230,7 +230,7 @@ JobExecutionContext *StacklessJobManager::AttachExclusiveWorker(Runtime *runtime
     return CreateExclusiveExecutionContext(runtime, vm, "[e-worker] ");
 }
 
-bool StacklessJobManager::DetachExclusiveWorker()
+bool StacklessJobManager::DetachExclusiveWorker(const std::function<void()> &onExit)
 {
     auto *eWorker = GetCurrentWorker();
     if (!eWorker->InExclusiveMode()) {
@@ -246,6 +246,13 @@ bool StacklessJobManager::DetachExclusiveWorker()
     eWorker->DestroyCallbackPoster();
     eWorker->CompleteAllAffinedJobs();
 
+    // Draining may execute arbitrary code, including starting another thread. Only
+    // serialize publication and slot release with the admission check in Attach.
+    eWorkerCreationLock_.Lock();
+    if (onExit) {
+        onExit();
+    }
+
     eWorker->Deactivate();
 
     eWorker->DestroyLocalStorage();
@@ -253,9 +260,15 @@ bool StacklessJobManager::DetachExclusiveWorker()
     auto *eaExecCtx = eWorker->GetSchedulerExecutionCtx();
     DestroyExecutionContext(eaExecCtx);
 
+    // Once the last exclusive worker disappears the main thread may destroy
+    // this manager. Publish its removal and signal completion under the same
+    // lock that the main thread uses to decide whether it can exit.
+    os::memory::LockHolder completion(programCompletionLock_);
     OnWorkerShutdown(eWorker);
-
-    CheckProgramCompletion();
+    eWorkerCreationLock_.Unlock();
+    if (AllJobsAreExecuted()) {
+        programCompletionEvent_.Happen();
+    }
     return true;
 }
 
@@ -468,9 +481,6 @@ void StacklessJobManager::CalculateWorkerLimits()
     size_t eWorkersLimit =
         std::min(AffinityMask::MAX_WORKERS_COUNT - 1, static_cast<size_t>(GetConfig().exclusiveWorkersLimit_));
 
-    // add preallocated exclusive workers count
-    eWorkersLimit += GetConfig().preallocatedExclusiveWorkersCount_;
-
     // create and activate workers
     size_t numberOfAvailableCores = std::max(std::thread::hardware_concurrency() / 4ULL, 2ULL);
 
@@ -547,11 +557,14 @@ StacklessJobWorkerThread *StacklessJobManager::CreateWorker(Runtime *runtime, Pa
 std::pair<StacklessJobWorkerThread *, AffinityMask> StacklessJobManager::ChooseWorkerForJob(const LaunchParams &params)
 {
     auto *currentW = GetCurrentWorker();
-    if (params.groupId == JobWorkerThreadGroup::AnyId() && currentW->InExclusiveMode()) {
-        return {currentW, AffinityMask::FromGroupId(JobWorkerThreadGroup::GenerateExactWorkerId(currentW->GetId()))};
+    auto group = params.groupId;
+    if (group == JobWorkerThreadGroup::AnyId()) {
+        // A dedicated thread may be blocked in user code. Dispatching an
+        // unrelated job there can strand the very callback that unblocks it.
+        group = JobWorkerThreadGroup::ExtendGroup(GenerateWorkerGroupId(JobWorkerThreadDomain::GENERAL, {}),
+                                                  MAIN_WORKER_ID);
     }
-
-    auto mask = CalcAffinityMask(params.groupId);
+    auto mask = CalcAffinityMask(group);
     StacklessJobWorkerThread *selected = nullptr;
     for (auto *worker : workers_) {
         if (!mask.IsWorkerAllowed(worker->GetId()) || (worker != currentW && worker->IsDisabledForCrossWorkersLaunch())) {

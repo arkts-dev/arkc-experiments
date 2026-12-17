@@ -109,6 +109,18 @@ def sdk_cache_error(package, message):
 def prepare_sdk_source_compatibility(env,out):
     version = '1.5.0-dev.78036-10034'
     patches = [
+        ('compat', 'src/arkts/utils.ts', [
+            # The cache can already contain runtime imports and line suppressions.
+            ('koalaui-compat-launch.patch',
+             '9ac1c0659bc91860229e0fd2ae157f0e28a2a2b2093c5f32e4798e10185afbec',
+             'fb0387925fb1b0aebf4bcde4154892fead8ed791d3107847baa5b7d2f00178ee'),
+            ('koalaui-compat-launch.patch',
+             '7218213d52d04a9476820843245a993fa0992cd712e26b414db5dc89da655d98',
+             '4813149e8f1b4ae71212defae9802523d6f9f7ebcb69e629cb9ea584e0561655'),
+            ('koalaui-compat-launch.patch',
+             'ef00d46857ef8d9b1c5f03ed9c3a7411790efe93fdc498eeead2e054f2a40a5f',
+             '939cbf5cb565ae10d0fa3ec40aae00d9b3ed8546d00ebd2bf156fb1352e465ce'),
+        ]),
         ('compat', 'src/arkts/observable.ts', [
             ('koalaui-compat-wildcard-array.patch',
              '470c4ba0aebb5d1c6b5c4667b5f8cbb4a160aa0efc06647dfd66c30313e6294a',
@@ -116,6 +128,11 @@ def prepare_sdk_source_compatibility(env,out):
             ('koalaui-compat-collect-result.patch',
              '238eb5f9c3552e5cad37fd644ff472af285adf330a27703f60fbc26efd01b60c',
              '54fb8f2cb899f2316212337ee593b9b63c17a3e4743c1dc9d0f636b2b6bc0545'),
+        ]),
+        ('interop', 'src/arkts/callback.ts', [
+            ('koalaui-interop-concurrent-callbacks.patch',
+             '087525a74a26e9b9980257dd25595274d9f53b126158d629a8e1638640d390e2',
+             '428a20a3fabcc0cc79a4d69157a2764beae8424b3da13d5c9d2a341fa4a30358'),
         ]),
         ('interop', 'src/arkts/SerializerBase.ts', [
             ('koalaui-interop-serializer-array.patch',
@@ -178,8 +195,8 @@ def prepare_sdk_source_compatibility(env,out):
              '15360e5151318b58c6887a8cd7c57c1a16510220278360578e8fdcce7a0db19e',
              'b2329123eb4a90aa4ce7948d9080f762ac02bee9bdd364cbc2b1a120d1b60009'),
             ('src/arkts/utils.ts',
-             'ef00d46857ef8d9b1c5f03ed9c3a7411790efe93fdc498eeead2e054f2a40a5f',
-             '9ac1c0659bc91860229e0fd2ae157f0e28a2a2b2093c5f32e4798e10185afbec'),
+             '939cbf5cb565ae10d0fa3ec40aae00d9b3ed8546d00ebd2bf156fb1352e465ce',
+             'fb0387925fb1b0aebf4bcde4154892fead8ed791d3107847baa5b7d2f00178ee'),
         ]),
         ('interop', 'koalaui-interop-arkruntime.patch', [
             ('src/arkts/DeserializerBase.ts',

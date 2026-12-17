@@ -1,6 +1,6 @@
 /**
  * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
- * Licensed under the Apache License, Version 2.0 (the "License"
+ * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-#include <gtest/gtest.h>
-#include <utility>
 #include "ani.h"
 #include "ani_gtest.h"
+#include "async_event.h"
 #include "libani_helpers/concurrency_helpers.h"
-#include "include/thread_scopes.h"
-#include "runtime/execution/coroutines/coroutine_manager.h"
+
+#include <gtest/gtest.h>
+#include <utility>
 
 namespace ark::ets::ani_helpers::testing {
 
@@ -30,25 +30,6 @@ using arkts::concurrency_helpers::WorkStatus;
 namespace {
 
 class SendEventManagedTest : public ark::ets::ani::testing::AniTest {};
-
-class AsyncEvent {
-public:
-    AsyncEvent() : event_(JobExecutionContext::GetCurrent()->GetManager()) {}
-
-    void Wait()
-    {
-        event_.Lock();
-        JobExecutionContext::GetCurrent()->GetManager()->Await(&event_);
-    }
-
-    void Fire()
-    {
-        event_.Happen();
-    }
-
-private:
-    GenericEvent event_;
-};
 
 }  // namespace
 
@@ -84,7 +65,6 @@ static void NativeCall(ani_env *env, ani_int id)
     event->Wait();
 }
 
-// NOTE(dslynko, #27940): enable this test after fixing flaky failures
 TEST_F(SendEventManagedTest, SendEvent)
 {
     ani_module module = nullptr;
@@ -99,6 +79,7 @@ TEST_F(SendEventManagedTest, SendEvent)
     ani_int res = -1;
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
     ASSERT_EQ(env_->Function_Call_Int(foo, &res), ANI_OK);
+    EXPECT_EQ(res, 0);
 }
 
 }  // namespace ark::ets::ani_helpers::testing

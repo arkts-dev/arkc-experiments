@@ -21,15 +21,11 @@ type BlockingQueue = containers.LinkedBlockingQueue<int> | containers.ArrayBlock
 
 // A producer and a consumer on the same worker can block each other.
 async function onWorker<T>(task: () => T): Promise<T> {
-    const worker = new EAWorker();
-    worker.start();
-    try {
-        const result = worker.run<T>(task);
-        await result;
-        return result;
-    } finally {
-        await worker.join();
-    }
+    const result = new PromiseWithResolvers<T>();
+    const thread = new Thread(() => { result.resolve(task()); });
+    thread.start();
+    await thread.join();
+    return result.promise;
 }
 
 async function awaitAll <T> (arr: Array<Promise<T>>): Promise<Array<T>> {

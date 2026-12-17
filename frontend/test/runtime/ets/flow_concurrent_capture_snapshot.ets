@@ -20,22 +20,21 @@ async function main(): Promise<void> {
     let value: Item | undefined = new Item();
     const checked = new containers.LinkedBlockingQueue<int>(1);
     const resume = new containers.LinkedBlockingQueue<int>(1);
-    const worker = new EAWorker();
-    worker.start();
-    const work = worker.run<int>((): int => {
+    let result = 0;
+    const thread = new Thread(() => {
         const current = value;
         if (current !== undefined) {
             checked.push(1);
             resume.pop();
-            return current.value;
+            result = current.value;
+        } else {
+            checked.push(0);
         }
-        checked.push(0);
-        return 0;
     });
-    checked.pop();
+    thread.start();
+    arktest.assertEQ(checked.pop(), 1);
     value = undefined;
     resume.push(1);
-    const result = await work;
-    await worker.join();
+    await thread.join();
     arktest.assertEQ(result, 7);
 }

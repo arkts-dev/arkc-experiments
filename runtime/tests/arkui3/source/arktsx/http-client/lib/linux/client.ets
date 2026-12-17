@@ -532,13 +532,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
 
         // Set progress callback if provided
         if (progressCallback !== undefined) {
-            HttpClient.callbackMutex.lock()
-            let progressCallbackId = -1
-            try {
-                progressCallbackId = createProgressCallback(progressCallback)
-            } finally {
-                HttpClient.callbackMutex.unlock()
-            }
+            const progressCallbackId = createProgressCallback(progressCallback)
             let progressCallbackSetupFailed = false
 
             // Enable progress meter
@@ -565,12 +559,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
 
             if (progressCallbackSetupFailed) {
                 // Clean up callback since setup failed
-                HttpClient.callbackMutex.lock()
-                try {
-                    disposeCallback(progressCallbackId)
-                } finally {
-                    HttpClient.callbackMutex.unlock()
-                }
+                disposeCallback(progressCallbackId)
                 // this.progressCallbackId remains -1 (no callback)
             } else {
                 // All succeeded, store the ID
@@ -587,24 +576,13 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
         this.curl.set_write_function_data(this.callbackId)
 
         // Set up header callback to capture HTTP status code
-        HttpClient.callbackMutex.lock()
-        let headerCallbackId = -1
-        try {
-            headerCallbackId = createHeaderCallback(
-                (header: string, totalSize: number): int => this.onHeaderCallback(header, totalSize)
-            )
-        } finally {
-            HttpClient.callbackMutex.unlock()
-        }
+        const headerCallbackId = createHeaderCallback(
+            (header: string, totalSize: number): int => this.onHeaderCallback(header, totalSize)
+        )
         const setHeaderResult = this.curl.setopt_callback(CurlOption.HEADERFUNCTION, headerCallbackId)
         if (setHeaderResult !== CurlCode.CURLE_OK) {
             if (HttpClient.debug) console.error(`Failed to set header callback: ${Curl.strerror(setHeaderResult)} (${setHeaderResult})`)
-            HttpClient.callbackMutex.lock()
-            try {
-                disposeCallback(headerCallbackId)
-            } finally {
-                HttpClient.callbackMutex.unlock()
-            }
+            disposeCallback(headerCallbackId)
         } else {
             this.headerCallbackId = headerCallbackId
         }
@@ -655,12 +633,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
             }
             return bytesRead
         }
-        HttpClient.callbackMutex.lock()
-        try {
-            this.readCallbackId = createReadCallback(readCallback)
-        } finally {
-            HttpClient.callbackMutex.unlock()
-        }
+        this.readCallbackId = createReadCallback(readCallback)
         this.curl.setopt_callback(CurlOption.READFUNCTION, this.readCallbackId)
     }
 
@@ -675,18 +648,15 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
         }
         const oldPtr = this.curl.ptr
         if (this.progressCallbackId !== -1) {
-            HttpClient.callbackMutex.lock()
-            try { disposeCallback(this.progressCallbackId) } finally { HttpClient.callbackMutex.unlock() }
+            disposeCallback(this.progressCallbackId)
             this.progressCallbackId = -1
         }
         if (this.readCallbackId !== -1) {
-            HttpClient.callbackMutex.lock()
-            try { disposeCallback(this.readCallbackId) } finally { HttpClient.callbackMutex.unlock() }
+            disposeCallback(this.readCallbackId)
             this.readCallbackId = -1
         }
         if (this.headerCallbackId !== -1) {
-            HttpClient.callbackMutex.lock()
-            try { disposeCallback(this.headerCallbackId) } finally { HttpClient.callbackMutex.unlock() }
+            disposeCallback(this.headerCallbackId)
             this.headerCallbackId = -1
         }
         this.client.removeStream(oldPtr)
@@ -908,36 +878,21 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
         // Dispose callbacks (write callback already disposed via unregisterWriteCallback)
         if (progressCallbackId !== -1) {
             try {
-                HttpClient.callbackMutex.lock()
-                try {
-                    disposeCallback(progressCallbackId)
-                } finally {
-                    HttpClient.callbackMutex.unlock()
-                }
+                disposeCallback(progressCallbackId)
             } catch (e) {
                 if (HttpClient.debug) console.error(`Failed to dispose progress callback: ${e}`)
             }
         }
         if (readCallbackId !== -1) {
             try {
-                HttpClient.callbackMutex.lock()
-                try {
-                    disposeCallback(readCallbackId)
-                } finally {
-                    HttpClient.callbackMutex.unlock()
-                }
+                disposeCallback(readCallbackId)
             } catch (e) {
                 if (HttpClient.debug) console.error(`Failed to dispose read callback: ${e}`)
             }
         }
         if (headerCallbackId !== -1) {
             try {
-                HttpClient.callbackMutex.lock()
-                try {
-                    disposeCallback(headerCallbackId)
-                } finally {
-                    HttpClient.callbackMutex.unlock()
-                }
+                disposeCallback(headerCallbackId)
             } catch (e) {
                 if (HttpClient.debug) console.error(`Failed to dispose header callback: ${e}`)
             }
@@ -1319,48 +1274,28 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
         // Dispose callbacks
         if (writeCallbackId !== -1 && !needUnregisterWriteCallback) {
             try {
-                HttpClient.callbackMutex.lock()
-                try {
-                    disposeCallback(writeCallbackId)
-                } finally {
-                    HttpClient.callbackMutex.unlock()
-                }
+                disposeCallback(writeCallbackId)
             } catch (e) {
                 if (HttpClient.debug) console.error(`Failed to dispose write callback: ${e}`)
             }
         }
         if (progressCallbackId !== -1) {
             try {
-                HttpClient.callbackMutex.lock()
-                try {
-                    disposeCallback(progressCallbackId)
-                } finally {
-                    HttpClient.callbackMutex.unlock()
-                }
+                disposeCallback(progressCallbackId)
             } catch (e) {
                 if (HttpClient.debug) console.error(`Failed to dispose progress callback: ${e}`)
             }
         }
         if (readCallbackId !== -1) {
             try {
-                HttpClient.callbackMutex.lock()
-                try {
-                    disposeCallback(readCallbackId)
-                } finally {
-                    HttpClient.callbackMutex.unlock()
-                }
+                disposeCallback(readCallbackId)
             } catch (e) {
                 if (HttpClient.debug) console.error(`Failed to dispose read callback: ${e}`)
             }
         }
         if (headerCallbackId !== -1) {
             try {
-                HttpClient.callbackMutex.lock()
-                try {
-                    disposeCallback(headerCallbackId)
-                } finally {
-                    HttpClient.callbackMutex.unlock()
-                }
+                disposeCallback(headerCallbackId)
             } catch (e) {
                 if (HttpClient.debug) console.error(`Failed to dispose header callback: ${e}`)
             }
@@ -1416,7 +1351,6 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
     }
 
     public static readonly debug: boolean = false
-    public static readonly callbackMutex: Mutex = new Mutex()
 
     private dispatcher: Dispatcher
     curl: CurlMulti
@@ -1447,39 +1381,11 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
 
     // Public interface for HttpStream to use without exposing internal fields
     registerWriteCallback(callback: (data: KSerializerBuffer, length: int) => int): int {
-        HttpClient.callbackMutex.lock()
-        try {
-            return this.dispatcher.register(callback)
-        } finally {
-            HttpClient.callbackMutex.unlock()
-        }
+        return this.dispatcher.register(callback)
     }
 
     unregisterWriteCallback(callbackId: int): void {
-        HttpClient.callbackMutex.lock()
-        try {
-            this.dispatcher.unregister(callbackId)
-        } finally {
-            HttpClient.callbackMutex.unlock()
-        }
-    }
-
-    registerReadCallback(callback: (data: KSerializerBuffer, length: int) => int): int {
-        HttpClient.callbackMutex.lock()
-        try {
-            return this.dispatcher.register(callback)
-        } finally {
-            HttpClient.callbackMutex.unlock()
-        }
-    }
-
-    unregisterReadCallback(callbackId: int): void {
-        HttpClient.callbackMutex.lock()
-        try {
-            this.dispatcher.unregister(callbackId)
-        } finally {
-            HttpClient.callbackMutex.unlock()
-        }
+        this.dispatcher.unregister(callbackId)
     }
 
     addCurlHandle(curl: CurlEasy): CurlMCode {
@@ -1684,27 +1590,9 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
             this.mutex.unlock()
         }
 
-        // Wake up the dispatcher worker if it is blocked inside curl_multi_poll,
-        // so it can observe `cancelled` and exit its event loop promptly.
-        this.wakeup()
-
-        // Wait for the dispatcher worker to fully exit multiPoll() BEFORE calling
-        // dispatcher.shutdown().  This ordering is critical: multiPoll() checks
-        // isCancelled() at entry and returns WaitResult.DONE, which causes
-        // Dispatcher.run() to exit its event loop naturally.  Calling join() here
-        // blocks until the worker observes cancellation and the run() Promise
-        // resolves.
-        //
-        // dispatcher.shutdown() must come AFTER join() because shutdown() calls
-        // join(false) internally, which nullifies the internal job handle without
-        // waiting.  If shutdown() runs first, the subsequent dispatcher.join()
-        // sees job === undefined and returns immediately — the worker may still
-        // be inside curl_multi_perform, and the concurrent curl_multi_remove_handle
-        // below corrupts the multi's easy-handle list, producing a SIGSEGV on a
-        // near-null offset inside curl_multi_perform (the "shutdown should
-        // interrupt pending requests" failure).
-        this.dispatcher.join()
+        // The multi handle remains in use until the polling thread has returned.
         this.dispatcher.shutdown()
+        this.dispatcher.join()
 
         // Worker is now stopped -- no thread is inside curl_multi_perform, so it
         // is safe to mutate the multi handle.

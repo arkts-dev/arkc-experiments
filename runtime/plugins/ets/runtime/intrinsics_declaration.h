@@ -18,7 +18,6 @@
 
 #include "plugins/ets/runtime/types/ets_abc_file.h"
 #include "plugins/ets/runtime/types/ets_array.h"
-#include "plugins/ets/runtime/types/ets_atomic_flag.h"
 #include "plugins/ets/runtime/types/atomics/ets_atomic_ref.h"
 #include "plugins/ets/runtime/types/atomics/ets_atomic_primitives.h"
 #include "plugins/ets/runtime/types/ets_std_core_array.h"
@@ -32,6 +31,5 @@
 #include "plugins/ets/runtime/types/ets_typed_unsigned_arrays.h"
 #include "plugins/ets/runtime/types/ets_map.h"
 #include "plugins/ets/runtime/types/ets_set.h"
-#include "plugins/ets/runtime/types/ets_taskpool.h"
 
 #endif  // !PANDA_PLUGINS_ETS_RUNTIME_INTRINSICS_DECLARATION_H_

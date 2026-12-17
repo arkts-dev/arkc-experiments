@@ -13,16 +13,15 @@
  * limitations under the License.
  */
 
-#include "runtime/execution/job_execution_context.h"
-#include "plugins/ets/runtime/ets_execution_context.h"
-#include "runtime/execution/job_events.h"
-#include "plugins/ets/runtime/types/ets_promise.h"
 #include "plugins/ets/runtime/ets_coroutine.h"
+#include "plugins/ets/runtime/ets_execution_context.h"
 #include "plugins/ets/runtime/ets_platform_types.h"
 #include "plugins/ets/runtime/ets_vm.h"
 #include "plugins/ets/runtime/types/ets_method.h"
 #include "plugins/ets/runtime/types/ets_object.h"
-#include "plugins/ets/runtime/ets_exceptions.h"
+#include "plugins/ets/runtime/types/ets_promise.h"
+#include "runtime/execution/job_events.h"
+#include "runtime/execution/job_execution_context.h"
 
 namespace ark::ets {
 
@@ -88,25 +87,11 @@ void EtsPromise::OnPromiseCompletion(EtsExecutionContext *executionCtx, EtsPromi
 void EtsPromise::LaunchCallback(EtsExecutionContext *executionCtx, EtsHandle<EtsObject> &handledCb,
                                 const JobWorkerThreadGroup::Id &groupId)
 {
-    // Launch callback in its own coroutine
-    if (!handledCb->GetClass()->IsFunction()) {
-        ThrowEtsException(executionCtx, PlatformTypes(executionCtx)->coreTypeError,
-                          "Method have to be instance of function");
-    }
-
-    EtsMethod *etsmethod = PlatformTypes(executionCtx)->coreFunctionUnsafeCall;
-    auto *method = EtsMethod::ToRuntimeMethod(handledCb->GetClass()->ResolveVirtualMethod(etsmethod));
-
-    auto argArray = EtsObjectArray::Create(PlatformTypes(executionCtx)->coreObject, 0U);
-    if (UNLIKELY(argArray == nullptr)) {
-        ASSERT(executionCtx->GetMT()->HasPendingException());
-        return;
-    }
-
+    auto *invoke = handledCb->GetClass()->ResolveVirtualMethod(PlatformTypes(executionCtx)->function0Invoke);
+    auto *method = invoke->GetPandaMethod();
     auto *jobMan = JobExecutionContext::CastFromMutator(executionCtx->GetMT())->GetManager();
     auto *event = Runtime::GetCurrent()->GetInternalAllocator()->New<CompletionEvent>(nullptr, jobMan);
-    auto args = PandaVector<Value> {Value(handledCb->GetCoreType()), Value(argArray->GetCoreType())};
-    auto epInfo = Job::ManagedEntrypointInfo {event, method, std::move(args)};
+    auto epInfo = Job::ManagedEntrypointInfo {event, method, {Value(handledCb->GetCoreType())}};
     auto job = jobMan->CreateJob(method->GetFullName(), std::move(epInfo), EtsCoroutine::PROMISE_CALLBACK);
     auto launchResult = jobMan->Launch(job, LaunchParams {job->GetPriority(), groupId});
     if (UNLIKELY(launchResult == LaunchResult::RESOURCE_LIMIT_EXCEED)) {

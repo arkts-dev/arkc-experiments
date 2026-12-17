@@ -71,10 +71,7 @@ void EtsPromiseResolve(EtsPromise *promise, EtsObject *value, EtsBoolean wasLink
         ThrowNullPointerException(ctx, executionCtx->GetMT());
         return;
     }
-    if (wasLinked == 1 && !promise->TryChangeStateFromLinkedToPending()) {
-        return;
-    }
-    helpers::EtsPromiseResolveImpl(executionCtx, promise, value);
+    helpers::EtsPromiseResolveImpl(executionCtx, promise, value, wasLinked);
 }
 
 void EtsPromiseReject(EtsPromise *promise, EtsObject *error, EtsBoolean wasLinked)
@@ -85,13 +82,10 @@ void EtsPromiseReject(EtsPromise *promise, EtsObject *error, EtsBoolean wasLinke
         ThrowNullPointerException(ctx, executionCtx->GetMT());
         return;
     }
-    if (wasLinked == 1 && !promise->TryChangeStateFromLinkedToPending()) {
-        return;
-    }
-    helpers::EtsPromiseRejectImpl(executionCtx, promise, error);
+    helpers::EtsPromiseRejectImpl(executionCtx, promise, error, wasLinked);
 }
 
-void EtsPromiseSubmitCallback(EtsPromise *promise, EtsObject *callback)
+void EtsPromiseSubmitCallback(EtsPromise *promise, ObjectHeader *callback)
 {
     auto *executionCtx = EtsExecutionContext::GetCurrent();
     ASSERT(executionCtx != nullptr);
@@ -101,7 +95,7 @@ void EtsPromiseSubmitCallback(EtsPromise *promise, EtsObject *callback)
         jobExecCtx->GetWorker()->IsMainWorker() ? JobWorkerThreadDomain::MAIN : JobWorkerThreadDomain::GENERAL;
     [[maybe_unused]] EtsHandleScope scope(executionCtx);
     EtsHandle<EtsPromise> hpromise(executionCtx, promise);
-    EtsHandle<EtsObject> hcallback(executionCtx, callback);
+    EtsHandle<EtsObject> hcallback(executionCtx, EtsObject::FromCoreType(callback));
     EtsMutex::LockHolder lh(hpromise);
     if (hpromise->IsPending() || hpromise->IsLinked()) {
         EnsureCapacity(executionCtx, hpromise);

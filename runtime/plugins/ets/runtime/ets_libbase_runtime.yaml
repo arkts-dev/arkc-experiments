@@ -58,9 +58,6 @@ coretypes:
 - managed_class: arkruntime.reflect.Constructor
   mirror_class: ark::ets::EtsReflectMethod
 
-- managed_class: std.debug.concurrency.AtomicFlag
-  mirror_class: ark::ets::EtsAtomicFlag
-
 - managed_class: std.containers.AtomicInt
   mirror_class: ark::ets::EtsAtomicInt
 
@@ -4454,159 +4451,6 @@ intrinsics:
       args: [f64]
     impl: ark::ets::intrinsics::EtsStdCoreUint8ClampedArrayToUint8Clamped
 
-########################
-# std.concurrency.taskpool #
-########################
-  - name: TaskpoolGenerateId
-    space: ets
-    class_name: std.concurrency.taskpool.Task
-    method_name: generateId
-    static: true
-    signature:
-      ret: i32
-      args: []
-    impl: ark::ets::intrinsics::taskpool::GenerateTaskId
-
-  - name: TaskpoolGetTaskId
-    space: ets
-    class_name: std.concurrency.taskpool
-    method_name: getTaskId
-    static: true
-    signature:
-      ret: i32
-      args: []
-    impl: ark::ets::intrinsics::taskpool::GetTaskId
-
-  - name: TaskpoolSetTaskId
-    space: ets
-    class_name: std.concurrency.taskpool
-    method_name: setTaskId
-    static: true
-    signature:
-      ret: void
-      args: [ i32 ]
-    impl: ark::ets::intrinsics::taskpool::SetTaskId
-
-  - name: TaskpoolGetSubmissionId
-    space: ets
-    class_name: std.concurrency.taskpool
-    method_name: getSubmissionId
-    static: true
-    signature:
-      ret: i32
-      args: []
-    impl: ark::ets::intrinsics::taskpool::GetSubmissionId
-
-  - name: TaskpoolSetSubmissionId
-    space: ets
-    class_name: std.concurrency.taskpool
-    method_name: setSubmissionId
-    static: true
-    signature:
-      ret: void
-      args: [ i32 ]
-    impl: ark::ets::intrinsics::taskpool::SetSubmissionId
-
-  - name: TaskpoolGenerateGroupId
-    space: ets
-    class_name: std.concurrency.taskpool.GroupState
-    method_name: generateGroupId
-    static: true
-    signature:
-      ret: i32
-      args: []
-    impl: ark::ets::intrinsics::taskpool::GenerateGroupId
-
-  - name: TaskpoolIsUsingLaunch
-    space: ets
-    class_name: std.concurrency.taskpool
-    method_name: isUsingLaunch
-    static: true
-    signature:
-      ret: u1
-      args: []
-    impl: ark::ets::intrinsics::taskpool::IsUsingLaunchMode
-
-  - name: TaskpoolGenerateSequenceRunnerId
-    space: ets
-    class_name: std.concurrency.taskpool.SequenceRunner
-    method_name: generateSeqRunnerId
-    static: true
-    signature:
-      ret: i32
-      args: []
-    impl: ark::ets::intrinsics::taskpool::GenerateSeqRunnerId
-
-  - name: TaskpoolGenerateAsyncRunnerId
-    space: ets
-    class_name: std.concurrency.taskpool.AsyncRunner
-    method_name: generateAsyncRunnerId
-    static: true
-    signature:
-      ret: i32
-      args: []
-    impl: ark::ets::intrinsics::taskpool::GenerateAsyncRunnerId
-
-  - name: TaskpoolGetDefaultTaskPoolWorkersLimit
-    space: ets
-    class_name: std.concurrency.taskpool
-    method_name: getDefaultTaskPoolWorkersLimit
-    static: true
-    signature:
-      ret: i32
-      args: []
-    impl: ark::ets::intrinsics::taskpool::GetDefaultTaskPoolWorkersLimit
-
-  - name: TaskpoolCurrentWorkerHasPendingLocalJobs
-    space: ets
-    class_name: std.concurrency.taskpool
-    method_name: currentWorkerHasPendingLocalJobs
-    static: true
-    signature:
-      ret: u1
-      args: []
-    impl: ark::ets::intrinsics::taskpool::CurrentWorkerHasPendingLocalJobs
-
-  - name: TaskpoolSetCurrentWorkerPriority
-    space: ets
-    class_name: std.concurrency.taskpool
-    method_name: setCurrentTaskpoolWorkerPriority
-    static: true
-    signature:
-      ret: void
-      args: [ i32 ]
-    impl: ark::ets::intrinsics::taskpool::SetCurrentTaskpoolWorkerPriority
-
-  - name: TaskpoolCollectAsyncStack
-    space: ets
-    class_name: std.concurrency.taskpool
-    method_name: collectAsyncStack
-    static: true
-    signature:
-      ret: i64
-      args: []
-    impl: ark::ets::intrinsics::taskpool::CollectAsyncStack
-
-  - name: TaskpoolGetSubmitterStackId
-    space: ets
-    class_name: std.concurrency.taskpool
-    method_name: getSubmitterStackId
-    static: true
-    signature:
-      ret: i64
-      args: []
-    impl: ark::ets::intrinsics::taskpool::GetSubmitterStackId
-
-  - name: TaskpoolSetSubmitterStackId
-    space: ets
-    class_name: std.concurrency.taskpool
-    method_name: setSubmitterStackId
-    static: true
-    signature:
-      ret: void
-      args: [ i64 ]
-    impl: ark::ets::intrinsics::taskpool::SetSubmitterStackId
-
 ###################
 # std.time.Chrono #
 ###################
@@ -5915,7 +5759,7 @@ intrinsics:
     static: false
     signature:
       ret: void
-      args: [std.core.Object]
+      args: [arkruntime.Function0]
     impl: ark::ets::intrinsics::EtsPromiseSubmitCallback
 
   - name: StdPromiseAwait
@@ -6689,16 +6533,6 @@ intrinsics:
       args: []
     impl: ark::intrinsics::SystemCoroutineGetWorkerId
 
-  - name: StdTaskPoolIsUsingLaunchMode
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: isTaskpoolUsingLaunchMode
-    static: true
-    signature:
-      ret: u1
-      args: []
-    impl: ark::ets::intrinsics::taskpool::IsUsingLaunchMode
-
   - name: StdCoroutineSetSchedulingPolicy
     space: ets
     class_name: arkruntime.debug.CoroutineExtras
@@ -6749,136 +6583,6 @@ intrinsics:
       args: [i32]
     impl: ark::ets::intrinsics::StdSystemScaleWorkersPool
 
-  - name: StdCoroutineStopTaskpool
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: stopTaskpool
-    static: true
-    signature:
-      ret: void
-      args: []
-    impl: ark::ets::intrinsics::StdSystemStopTaskpool
-
-  - name: StdCoroutineIncreaseTaskpoolWorkersToN
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: increaseTaskpoolWorkersToN
-    static: true
-    signature:
-      ret: void
-      args: [i32]
-    impl: ark::ets::intrinsics::StdSystemIncreaseTaskpoolWorkersToN
-
-  - name: StdCoroutineSetTaskPoolTriggerShrinkInterval
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: setTaskPoolTriggerShrinkInterval
-    static: true
-    signature:
-      ret: void
-      args: [i32]
-    impl: ark::ets::intrinsics::StdSystemSetTaskPoolTriggerShrinkInterval
-
-  - name: StdCoroutineSetTaskPoolIdleThreshold
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: setTaskPoolIdleThreshold
-    static: true
-    signature:
-      ret: void
-      args: [i32]
-    impl: ark::ets::intrinsics::StdSystemSetTaskPoolIdleThreshold
-
-  - name: StdCoroutineSetTaskPoolBlockedWorkerThreshold
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: setTaskPoolBlockedWorkerThresholdDebug
-    static: true
-    signature:
-      ret: void
-      args: [i32]
-    impl: ark::ets::intrinsics::StdSystemSetTaskPoolBlockedWorkerThreshold
-
-  - name: StdCoroutineSetTaskPoolBlockedWorkerMonitorInterval
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: setTaskPoolBlockedWorkerMonitorIntervalDebug
-    static: true
-    signature:
-      ret: void
-      args: [i32]
-    impl: ark::ets::intrinsics::StdSystemSetTaskPoolBlockedWorkerMonitorInterval
-
-  - name: StdCoroutineGetTaskPoolWorkersNum
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: getTaskPoolWorkersNum
-    static: true
-    signature:
-      ret: i32
-      args: []
-    impl: ark::ets::intrinsics::StdSystemGetTaskPoolWorkersNum
-
-  - name: StdCoroutineSetTaskPoolWorkersLimit
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: setTaskPoolWorkersLimit
-    static: true
-    signature:
-      ret: void
-      args: [i32]
-    impl: ark::ets::intrinsics::StdSystemSetTaskPoolWorkersLimit
-
-  - name: StdCoroutineRetriggerTaskPoolShrink
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: retriggerTaskPoolShrink
-    static: true
-    signature:
-      ret: void
-      args: []
-    impl: ark::ets::intrinsics::StdSystemRetriggerTaskPoolShrink
-
-  - name: StdCoroutineRetriggerTaskPoolBlockedExpandMonitor
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: retriggerTaskPoolBlockedExpandMonitorDebug
-    static: true
-    signature:
-      ret: void
-      args: []
-    impl: ark::ets::intrinsics::StdSystemRetriggerTaskPoolBlockedExpandMonitor
-
-  - name: StdCoroutineGetTaskPoolWorkersLimit
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: getTaskPoolWorkersLimit
-    static: true
-    signature:
-      ret: i32
-      args: []
-    impl: ark::ets::intrinsics::StdSystemGetTaskPoolWorkersLimit
-
-  - name: StdCoroutineGetHardwareTaskPoolWorkersLimit
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: getHardwareTaskPoolWorkersLimit
-    static: true
-    signature:
-      ret: i32
-      args: []
-    impl: ark::ets::intrinsics::taskpool::GetHardwareTaskPoolWorkersLimit
-
-  - name: StdCoroutineGetExclusiveWorkersLimit
-    space: ets
-    class_name: arkruntime.debug.CoroutineExtras
-    method_name: getExclusiveWorkersLimit
-    static: true
-    signature:
-      ret: i32
-      args: []
-    impl: ark::ets::intrinsics::StdCoroutineGetExclusiveWorkersLimit
-
   - name: StdCoroutineIsExternalTimerEnabled
     space: ets
     class_name: arkruntime.debug.CoroutineExtras
@@ -6898,30 +6602,6 @@ intrinsics:
       ret: i64
       args: []
     impl: ark::ets::intrinsics::GetCoroutineCount
-
-####################################
-# std.debug.concurrency.AtomicFlag #
-####################################
-
-  - name: StdAtomicFlagSet
-    space: ets
-    class_name: std.debug.concurrency.AtomicFlag
-    method_name: set
-    static: false
-    signature:
-      ret: void
-      args: [u1]
-    impl: ark::ets::intrinsics::StdSystemAtomicFlagSet
-
-  - name: StdAtomicFlagGet
-    space: ets
-    class_name: std.debug.concurrency.AtomicFlag
-    method_name: get
-    static: false
-    signature:
-      ret: u1
-      args: []
-    impl: ark::ets::intrinsics::StdSystemAtomicFlagGet
 
 ####################
 # arkruntime.Runtime #
@@ -8372,22 +8052,6 @@ intrinsics:
     impl: ark::ets::intrinsics::EventNativeInvoke
 
 ######################################
-# std.concurrency.WorkerGroup        #
-######################################
-
-  - name: StdConcurrencyWorkerGroupGenerateGroupIdImpl
-    space: ets
-    class_name: std.concurrency.WorkerGroup
-    method_name: generateGroupIdImpl
-    static: true
-    signature:
-      ret: i64[]
-      args:
-        - i32
-        - std.core.Array
-    impl: ark::ets::intrinsics::WorkerGroupGenerateGroupIdImpl
-
-######################################
 # std.concurrency.Atomics            #
 ######################################
 
@@ -8451,33 +8115,29 @@ intrinsics:
       args: [std.core.ArrayBuffer, i32, i32]
     impl: ark::ets::intrinsics::AtomicsNotifyImplInt64
 
-###############################
-# std.core.ExclusiveLauncher #
-###############################
-
-  - name: StdExclusiveLauncherLaunch
-    space: ets
-    class_name: std.core.ExclusiveLauncher
-    method_name: elaunch
-    static: true
-    signature:
-      ret: i32
-      args: [std.core.Object, std.core.Promise, std.core.String]
-    impl: ark::ets::intrinsics::ExclusiveLaunch
-
 ###################
-# std.core.EAWorker #
+# std.core.Thread #
 ###################
 
-  - name: EtsEAWorkerSetPriority
+  - name: StdThreadStart
     space: ets
-    class_name: std.core.InternalWorker
-    method_name: setCurrentWorkerPriority
+    class_name: std.core.Thread
+    method_name: startNative
     static: true
     signature:
-      ret: void
-      args: [i32]
-    impl: ark::ets::intrinsics::SetCurrentWorkerPriority
+      ret: std.core.Promise
+      args: [arkruntime.Function0, std.core.String]
+    impl: ark::ets::intrinsics::StdThreadStart
+
+  - name: StdThreadIsCurrent
+    space: ets
+    class_name: std.core.Thread
+    method_name: isCurrent
+    static: true
+    signature:
+      ret: u1
+      args: [std.core.Promise]
+    impl: ark::ets::intrinsics::StdThreadIsCurrent
 
 ###################
 # std.concurrency #
@@ -8490,10 +8150,7 @@ intrinsics:
     static: true
     signature:
       ret: std.core.Promise
-      args:
-        - arkruntime.Function0
-        - u1
-        - i64[]
+      args: [arkruntime.Function0, i32]
     impl: ark::ets::intrinsics::EtsLaunchInternalPromiseNative
 
   - name: EtsLaunchOnTheSameWorker
@@ -8503,8 +8160,7 @@ intrinsics:
     static: true
     signature:
       ret: void
-      args:
-        - std.core.Object
+      args: [arkruntime.Function0]
     impl: ark::ets::intrinsics::EtsLaunchSameWorker
 
 ################

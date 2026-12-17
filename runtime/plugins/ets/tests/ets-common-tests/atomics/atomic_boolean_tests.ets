@@ -43,18 +43,17 @@ function concurrentLoadStoreTest() {
     let atomicBoolean = new AtomicBoolean(false);
     let count : int = 0;
 
-    let worker = new EAWorker;     
-    worker.start();
-    worker.run<void>(() => {
+    const worker = new Thread(() => {
         count = 1;
         atomicBoolean.store(true);
     });
+    worker.start();
 
     while(!atomicBoolean.load()) {
         // wait here
     }
     arktest.assertEQ(count, 1);
-    worker.quit();
+    waitForCompletion(() => worker.join());
 }
 
 // Checks correctness of visibility
@@ -62,43 +61,40 @@ function concurrentExchangeTest() {
     let atomicBoolean = new AtomicBoolean(false);
     let count : int = 0;
 
-    let worker1 = new EAWorker;
-    worker1.start();
-    worker1.run<void>(() => {
+    const worker1 = new Thread(() => {
         count = 1;
         atomicBoolean.exchange(true);
     });
+    worker1.start();
 
     while(!atomicBoolean.load()) {
         // wait here
     }
     arktest.assertEQ(count, 1);
-    worker1.quit();
+    waitForCompletion(() => worker1.join());
 }
 
 function concurrentCompareAndSwapTest() {
     let atomicBoolean = new AtomicBoolean(false);
 
-    let worker1 = new EAWorker;   
     let w1 = false;
-    let worker2 = new EAWorker;
     let w2 = false;
     
-    worker1.start();
-    worker2.start();
-    worker1.run<void>(() => {
+    const worker1 = new Thread(() => {
         if (!atomicBoolean.compareAndSwap(false, true)) {
             w1 = true;
         } 
     });
-    worker2.run<void>(() => {
+    worker1.start();
+    const worker2 = new Thread(() => {
         if (!atomicBoolean.compareAndSwap(false, true)) {
             w2 = true;
         }
     });
+    worker2.start();
 
-    worker1.quit();
-    worker2.quit();
+    waitForCompletion(() => worker1.join());
+    waitForCompletion(() => worker2.join());
     
     arktest.assertTrue((w1 && !w2) || (!w1 && w2));
 }

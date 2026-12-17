@@ -14,23 +14,20 @@
  */
 
 import { Coroutine } from "arkruntime";
-import { CoroutineExtras } from "arkruntime/debug";
-
-import { AtomicFlag } from "std/debug/concurrency";
 
 let gSet: containers.ConcurrentSet<number> | undefined = undefined;
 let gValue: number = 0;
-let gGo: AtomicFlag = new AtomicFlag(false);
-let gReady1: AtomicFlag = new AtomicFlag(false);
-let gReady2: AtomicFlag = new AtomicFlag(false);
+let gGo: AtomicBoolean = new AtomicBoolean(false);
+let gReady1: AtomicBoolean = new AtomicBoolean(false);
+let gReady2: AtomicBoolean = new AtomicBoolean(false);
 
 function addWorker(id: int): void {
     if (id == 1) {
-        gReady1.set(true);
+        gReady1.store(true);
     } else {
-        gReady2.set(true);
+        gReady2.store(true);
     }
-    while (!gGo.get()) {
+    while (!gGo.load()) {
         Coroutine.Schedule();
     }
     gSet!.add(gValue);
@@ -39,20 +36,20 @@ function addWorker(id: int): void {
 async function twoTaskBarrierAdd(set: containers.ConcurrentSet<number>, v: number): Promise<void> {
     gSet = set;
     gValue = v;
-    gGo.set(false);
-    gReady1.set(false);
-    gReady2.set(false);
+    gGo.store(false);
+    gReady1.store(false);
+    gReady2.store(false);
 
-    const group: taskpool.TaskGroup = new taskpool.TaskGroup();
-    group.addTask(new taskpool.Task(addWorker, 1));
-    group.addTask(new taskpool.Task(addWorker, 2));
-
-    const p = taskpool.execute(group);
-    while (!(gReady1.get() && gReady2.get())) {
+    const first = new Thread(() => addWorker(1));
+    const second = new Thread(() => addWorker(2));
+    first.start();
+    second.start();
+    while (!(gReady1.load() && gReady2.load())) {
         Coroutine.Schedule();
     }
-    gGo.set(true);
-    await p;
+    gGo.store(true);
+    await first.join();
+    await second.join();
 }
 
 async function concurrentSetSameValueIdempotentAdd(): Promise<void> {
@@ -67,11 +64,8 @@ async function concurrentSetSameValueIdempotentAdd(): Promise<void> {
 }
 
 async function main(): Promise<int> {
-    const suite = new arktest.ArkTestsuite('taskpool.concurrent.container.set');
-    const suiteDisabled = new arktest.ArkTestsuite('taskpool.concurrent.container.set.DISABLED');
-    // #33350: Test is incorrect and flaky fails
-    suiteDisabled.addAsyncTest('ConcurrentSetSameValueIdempotentAdd', concurrentSetSameValueIdempotentAdd);
+    const suite = new arktest.ArkTestsuite('ConcurrentSet');
+    suite.addAsyncTest('ConcurrentSetSameValueIdempotentAdd', concurrentSetSameValueIdempotentAdd);
     const res = await suite.runAsync();
-    CoroutineExtras.stopTaskpool();
     return res;
 }

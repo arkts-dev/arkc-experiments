@@ -22,34 +22,29 @@ async function main() {
 
     const attachLock = new RWLock()
 
-    const worker1 = new EAWorker()
-    const worker2 = new EAWorker()
-    worker1.start()
-    worker2.start()
-
     const writeLock = attachLock.writeLock()
     writeLock.lock()
 
-    const job1 = worker1.run<undefined>(() => {
+    const worker1 = new Thread(() => {
         const readLock = attachLock.readLock()
         readLock.lock()
         fns.sum(1, 2)
         readLock.unlock()
     })
-    const job2 = worker2.run<undefined>(() => {
+    const worker2 = new Thread(() => {
         const readLock = attachLock.readLock()
         readLock.lock()
         fns.sub(2, 1)
         readLock.unlock()
     })
 
+    worker1.start()
+    worker2.start()
     const s = attach.attachDebugSession()
     arktest.assertEQ(s, attach.DebugSessionAttachErrorCode.OK.valueOf())
     writeLock.unlock()
     fns.mul(2, 3)
 
-    await job1
-    await job2
     await worker1.join()
     await worker2.join()
 

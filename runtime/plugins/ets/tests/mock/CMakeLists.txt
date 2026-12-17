@@ -52,8 +52,8 @@ if (NOT ENABLE_UNIT_TESTS_FULL_COVERAGE)
         ETS_SOURCE coroswitch_in_cctor.ets
     )
     panda_ets_native_add_gtest(
-        NAME abort_flag_launch
-        CPP_SOURCE abort_flag_launch_test.cpp
-        ETS_SOURCE AbortFlagLaunchTest.ets
+        NAME callback_failure
+        CPP_SOURCE callback_failure_test.cpp
+        ETS_SOURCE CallbackFailureTest.ets
     )
 endif()

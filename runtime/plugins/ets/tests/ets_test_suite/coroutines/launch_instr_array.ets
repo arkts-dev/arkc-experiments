@@ -21,9 +21,9 @@ import { launch } from "std/concurrency"
 
 class TestCoroutine {
     public static threadsCount: int = 2;
-    public static jArray: (Promise<Object> | null)[] = [null, null];
+    public static jArray: (Promise<Awaited<Object>> | null)[] = [null, null];
 
-    public jCor(): Promise<Object> {
+    public jCor(): Promise<Awaited<Object>> {
         const factory = () => {return new Object();}
         return launch(factory);
     }

@@ -13,192 +13,63 @@
  * limitations under the License.
  */
 
-#include "runtime/execution/job_execution_context.h"
-#include "runtime/execution/job_priority.h"
-#include "runtime/execution/job_worker_group.h"
+#include "intrinsics.h"
 #include "plugins/ets/runtime/ets_coroutine.h"
 #include "plugins/ets/runtime/ets_exceptions.h"
 #include "plugins/ets/runtime/ets_platform_types.h"
 #include "plugins/ets/runtime/ets_utils.h"
+#include "plugins/ets/runtime/types/ets_method.h"
+#include "plugins/ets/runtime/types/ets_promise.h"
+#include "runtime/execution/job_worker_group.h"
 #include "runtime/include/runtime.h"
-#include <libarkfile/include/source_lang_enum.h>
-#include "types/ets_array.h"
-#include "types/ets_class.h"
-#include "types/ets_field.h"
-#include "types/ets_method.h"
-#include "types/ets_primitives.h"
-#include "types/ets_type.h"
-#include "types/ets_promise.h"
-#include "types/ets_type_comptime_traits.h"
-#include "mem/vm_handle.h"
-
-#include <type_traits>
 
 namespace ark::ets::intrinsics {
 
-static EtsMethod *ResolveInvokeMethod(EtsExecutionContext *executionCtx, VMHandle<EtsObject> func)
+static void Schedule(EtsExecutionContext *ctx, EtsObject *callback, JobWorkerThreadGroup::Id group, EtsPromise *result)
 {
-    if (func.GetPtr() == nullptr) {
-        LanguageContext ctx = Runtime::GetCurrent()->GetLanguageContext(panda_file::SourceLang::ETS);
-        ThrowNullPointerException(ctx, executionCtx->GetMT());
-        return nullptr;
-    }
-    if (!func->GetClass()->IsFunction()) {
-        ThrowEtsException(executionCtx, PlatformTypes()->coreTypeError,
-                          "Method have to be instance of std.core.Function");
-    }
-    auto *method = func->GetClass()->ResolveVirtualMethod(PlatformTypes(executionCtx)->coreFunctionUnsafeCall);
-    ASSERT(method != nullptr);
-
-    return method;
-}
-
-template <typename CoroResult>
-// CC-OFFNXT(huge_method) solid logic
-CoroResult *Launch(EtsObject *func, bool abortFlag, JobWorkerThreadGroup::Id groupId = JobWorkerThreadGroup::AnyId(),
-                   bool postToMain = false)
-{
-    static_assert(std::is_same_v<CoroResult, EtsPromise>);
-
-    EtsExecutionContext *executionCtx = EtsExecutionContext::GetCurrent();
-    LanguageContext ctx = Runtime::GetCurrent()->GetLanguageContext(panda_file::SourceLang::ETS);
-    ASSERT(executionCtx != nullptr);
-    if (func == nullptr) {
-        ThrowNullPointerException(ctx, executionCtx->GetMT());
-        return nullptr;
-    }
-
-    auto *jobMan = JobExecutionContext::CastFromMutator(executionCtx->GetMT())->GetManager();
-    if (jobMan->IsJobSwitchDisabled()) {
-        ThrowEtsException(executionCtx, PlatformTypes(executionCtx)->coreInvalidJobOperationError,
-                          "Cannot launch coroutines in the current context!");
-        return nullptr;
-    }
-    if (groupId == JobWorkerThreadGroup::InvalidId()) {
-        ThrowRuntimeException("Cannot launch with invalid group id!");
-        return nullptr;
-    }
-    [[maybe_unused]] EtsHandleScope scope(executionCtx);
-    VMHandle<EtsObject> function(executionCtx->GetMT(), func->GetCoreType());
-    EtsMethod *method = ResolveInvokeMethod(executionCtx, function);
-    if (method == nullptr) {
-        return nullptr;
-    }
-
-    // create the coro and put it to the ready queue
-    EtsHandle<CoroResult> coroResultHandle(executionCtx, CoroResult::Create(executionCtx));
-    if (UNLIKELY(coroResultHandle.GetPtr() == nullptr)) {
-        return nullptr;
-    }
-
-    auto *storage = executionCtx->GetPandaVM()->GetGlobalObjectStorage();
-    auto *ref = storage->Add(coroResultHandle.GetPtr()->GetCoreType(), mem::Reference::ObjectType::GLOBAL);
-    auto *evt = Runtime::GetCurrent()->GetInternalAllocator()->New<CompletionEvent>(ref, jobMan);
-
-    // since transferring arguments from frame registers (which are local roots for GC) to a C++ vector
-    // introduces the potential risk of pointer invalidation in case GC moves the referenced objects,
-    // we would like to do this transfer below all potential GC invocation points
-    auto argArray = EtsObjectArray::Create(PlatformTypes(executionCtx)->coreObject, 0U);
-    if (UNLIKELY(argArray == nullptr)) {
-        ThrowNullPointerException(ctx, executionCtx->GetMT());
-        return nullptr;
-    }
-
-    auto realArgs = PandaVector<Value> {Value(function->GetCoreType()), Value(argArray->GetCoreType())};
-    groupId = postToMain ? JobWorkerThreadGroup::FromDomain(jobMan, JobWorkerThreadDomain::MAIN) : groupId;
-
-    auto epInfo = Job::ManagedEntrypointInfo {evt, method->GetPandaMethod(), std::move(realArgs)};
-    auto *job = jobMan->CreateJob(method->GetFullName(), std::move(epInfo), EtsCoroutine::LAUNCH, Job::Type::MUTATOR,
-                                  abortFlag);
-    auto launchResult = jobMan->Launch(job, LaunchParams {job->GetPriority(), groupId});
-    if (UNLIKELY(launchResult != LaunchResult::OK)) {
-        // Launch failed. The exception in the current coro should be already set by Launch(),
-        // just return null as the result and clean up the allocated resources.
-        ASSERT(executionCtx->GetMT()->HasPendingException());
-        if (launchResult == LaunchResult::RESOURCE_LIMIT_EXCEED) {
-            jobMan->DestroyJob(job);
-        }
-        storage->Remove(ref);
-        return nullptr;
-    }
-
-    return coroResultHandle.GetPtr();
-}
-
-extern "C" {
-EtsPromise *EtsLaunchInternalPromiseNative(EtsObject *func, EtsBoolean abortFlag, EtsLongArray *groupId)
-{
-    ASSERT(groupId->GetLength() == 2U);
-    return Launch<EtsPromise>(func, abortFlag != 0U,
-                              JobWorkerThreadGroup::FromTuple({groupId->Get(0), groupId->Get(1)}));
-}
-
-void EtsLaunchSameWorker(EtsObject *callback)
-{
-    auto *executionCtx = EtsExecutionContext::GetCurrent();
-    EtsHandleScope scope(executionCtx);
-
-    VMHandle<EtsObject> hCallback(executionCtx->GetMT(), callback->GetCoreType());
-    ASSERT(hCallback.GetPtr() != nullptr);
-
-    auto *method = ResolveInvokeMethod(executionCtx, hCallback);
-    auto argArray = EtsObjectArray::Create(PlatformTypes(executionCtx)->coreObject, 0U);
-    if (UNLIKELY(argArray == nullptr)) {
-        ASSERT(executionCtx->GetMT()->HasPendingException());
+    auto *manager = JobExecutionContext::GetCurrent()->GetManager();
+    if (manager->IsJobSwitchDisabled()) {
+        ThrowEtsException(ctx, PlatformTypes(ctx)->coreInvalidJobOperationError,
+                          "Cannot schedule work in the current context");
         return;
     }
-    auto args = PandaVector<Value> {Value(hCallback->GetCoreType()), Value(argArray->GetCoreType())};
-    auto *jobExecCtx = JobExecutionContext::CastFromMutator(executionCtx->GetMT());
-    auto *jobMan = jobExecCtx->GetManager();
-    auto *evt = Runtime::GetCurrent()->GetInternalAllocator()->New<CompletionEvent>(nullptr, jobMan);
-    auto epInfo = Job::ManagedEntrypointInfo {evt, method->GetPandaMethod(), std::move(args)};
-    auto groupId = JobWorkerThreadGroup::GenerateExactWorkerId(jobExecCtx->GetWorker()->GetId());
-    auto *job = jobMan->CreateJob(method->GetFullName(), std::move(epInfo), EtsCoroutine::TIMER_CALLBACK,
-                                  Job::Type::MUTATOR, true);
-    auto launchResult = jobMan->Launch(job, LaunchParams {job->GetPriority(), groupId});
-    if (UNLIKELY(launchResult == LaunchResult::RESOURCE_LIMIT_EXCEED)) {
-        ASSERT(executionCtx->GetMT()->HasPendingException());
-        jobMan->DestroyJob(job);
+    auto *storage = ctx->GetPandaVM()->GetGlobalObjectStorage();
+    auto *ref = result == nullptr ? nullptr : storage->Add(result->GetCoreType(), mem::Reference::ObjectType::GLOBAL);
+    auto *event = Runtime::GetCurrent()->GetInternalAllocator()->New<CompletionEvent>(ref, manager);
+    auto *method = callback->GetClass()->ResolveVirtualMethod(PlatformTypes(ctx)->function0Invoke);
+    auto entry = Job::ManagedEntrypointInfo {event, method->GetPandaMethod(), {Value(callback->GetCoreType())}};
+    bool timer = result == nullptr;
+    auto *job =
+        manager->CreateJob(method->GetFullName(), std::move(entry),
+                           timer ? EtsCoroutine::TIMER_CALLBACK : EtsCoroutine::LAUNCH, Job::Type::MUTATOR, timer);
+    auto status = manager->Launch(job, LaunchParams {job->GetPriority(), group});
+    if (status != LaunchResult::OK) {
+        ASSERT(ctx->GetMT()->HasPendingException());
+        if (status == LaunchResult::RESOURCE_LIMIT_EXCEED) {
+            manager->DestroyJob(job);
+        }
+        if (ref != nullptr) {
+            storage->Remove(ref);
+        }
     }
 }
 
-static PandaVector<JobWorkerThread::Id> ConvertEtsHintToNativeHint(EtsObject *compatArray)
+extern "C" EtsPromise *EtsLaunchInternalPromiseNative(ObjectHeader *func, EtsInt worker)
 {
-    auto *executionCtx = EtsExecutionContext::GetCurrent();
-    [[maybe_unused]] EtsHandleScope scope(executionCtx);
-    EtsHandle<EtsObject> hCompatArray(executionCtx, compatArray);
-
-    EtsField *actualLengthField = hCompatArray->GetClass()->GetFieldIDByName("actualLength", nullptr);
-    ASSERT(actualLengthField != nullptr);
-    auto actualLength = hCompatArray->GetFieldPrimitive<int32_t>(actualLengthField);
-
-    EtsField *bufferField = hCompatArray->GetClass()->GetFieldIDByName("buffer", nullptr);
-    ASSERT(bufferField != nullptr);
-    EtsObjectArray *etsBuffer = EtsObjectArray::FromEtsObject(hCompatArray->GetFieldObject(bufferField));
-    ASSERT(etsBuffer != nullptr);
-    EtsHandle<EtsObjectArray> hEtsBuffer(executionCtx, etsBuffer);
-    ASSERT(static_cast<size_t>(actualLength) <= hEtsBuffer->GetLength());
-
-    PandaVector<JobWorkerThread::Id> hint;
-    hint.reserve(actualLength);
-    for (int i = 0; i < actualLength; i++) {
-        hint.emplace_back(GetUnboxedValue(executionCtx, hEtsBuffer->Get(i)).GetAs<int32_t>());
-    }
-    return hint;
+    auto *ctx = EtsExecutionContext::GetCurrent();
+    EtsHandleScope scope(ctx);
+    EtsHandle<EtsObject> callback(ctx, EtsObject::FromCoreType(func));
+    EtsHandle<EtsPromise> result(ctx, EtsPromise::Create(ctx));
+    auto group = worker == -1 ? JobWorkerThreadGroup::AnyId() : JobWorkerThreadGroup::GenerateExactWorkerId(worker);
+    Schedule(ctx, callback.GetPtr(), group, result.GetPtr());
+    return result.GetPtr();
 }
 
-EtsLongArray *WorkerGroupGenerateGroupIdImpl(EtsInt domain, EtsObject *etsHint)
+extern "C" void EtsLaunchSameWorker(ObjectHeader *callback)
 {
-    auto domainId = static_cast<JobWorkerThreadDomain>(domain);
-    auto hint = ConvertEtsHintToNativeHint(etsHint);
-    auto groupId = JobWorkerThreadGroup::FromDomain(JobExecutionContext::GetCurrent()->GetManager(), domainId, hint);
-    const auto [lower, upper] = JobWorkerThreadGroup::ToTuple(groupId);
-    auto *array = EtsPrimitiveArray<EtsLong, EtsClassRoot::LONG_ARRAY>::Create(2U);
-    array->Set(0, lower);
-    array->Set(1, upper);
-    return array;
+    auto id = JobExecutionContext::GetCurrent()->GetWorker()->GetId();
+    Schedule(EtsExecutionContext::GetCurrent(), EtsObject::FromCoreType(callback),
+             JobWorkerThreadGroup::GenerateExactWorkerId(id), nullptr);
 }
-
-}  // extern "C"
 
 }  // namespace ark::ets::intrinsics

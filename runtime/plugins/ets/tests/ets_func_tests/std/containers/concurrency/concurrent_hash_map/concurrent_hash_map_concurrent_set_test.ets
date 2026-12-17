@@ -15,10 +15,6 @@
 
 type CHMap = containers.ConcurrentHashMap<int, int>;
 
-function addLaunch<T> (arr: Array<Promise<T>>, func: ()=>T): void {
-	arr.push(launch(func));
-}
-
 async function awaitAll <T> (arr: Array<Promise<T>>): Promise<Array<T>> {
 	let res: T[] = [];
 	for (let i = 0; i < arr.length; ++ i)
@@ -50,7 +46,7 @@ async function testConcurrentSet(): Promise<void> {
 	let setJobs: Promise<void>[] = [];
 	for (let i = 0; i < JOB_COUNT; ++ i) {
 		let start = SET_COUNT * i;
-		addLaunch(setJobs, makeSetF(start, start + SET_COUNT));
+		setJobs.push(launch(makeSetF(start, start + SET_COUNT)));
 	}
 	await awaitAll(setJobs);
 	for (let i = 0; i < JOB_COUNT * SET_COUNT; ++ i) {
@@ -69,7 +65,7 @@ async function testConcurrentSet2(): Promise<void> {
 	}
 	let setJobs: Promise<void>[] = [];
 	for (let i = 0; i < JOB_COUNT; ++ i) {
-		addLaunch(setJobs, makeSetF(i));
+		setJobs.push(launch(makeSetF(i)));
 	}
 	await awaitAll(setJobs);
 	for (let i = 0; i < SET_COUNT; ++ i) {

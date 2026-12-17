@@ -31,3 +31,21 @@ function locks(): void {
 /* @@@ interval Error Semantic error ESE0127: No matching call signature for setInterval(String, Int) */
 /* @@@ intervalArg Error Semantic error ESE0046: Type 'String' is not compatible with type 'Function' at index 1 */
 /* @@@ named Error Semantic error ESE0143: Unresolved reference AsyncLock */
+
+function checkSubmission(): void {
+    const value = (): int => 1;
+    launch<string>(value);
+    postToMain<string>(value);
+    new Thread(value);
+    const asyncAction = async (): Promise<void> => {};
+    new Thread(asyncAction);
+}
+
+/* @@? 37:5 Error Semantic error ESE0127: No matching call signature for launch((() => Int)) */
+/* @@? 37:20 Error Semantic error ESE0046: Type '(() => Int)' is not compatible with type '(() => PromiseLike<String>|String)' at index 1 */
+/* @@? 38:5 Error Semantic error ESE0127: No matching call signature for postToMain((() => Int)) */
+/* @@? 38:24 Error Semantic error ESE0046: Type '(() => Int)' is not compatible with type '(() => PromiseLike<String>|String)' at index 1 */
+/* @@? 39:5 Error Semantic error ESE0127: No matching construct signature for std.core.Thread((() => Int)) */
+/* @@? 39:16 Error Semantic error ESE0046: Type '(() => Int)' is not compatible with type '(() => undefined)' at index 1 */
+/* @@? 41:5 Error Semantic error ESE0127: No matching construct signature for std.core.Thread((() => Promise<undefined>)) */
+/* @@? 41:16 Error Semantic error ESE0046: Type '(() => Promise<undefined>)' is not compatible with type '(() => undefined)' at index 1 */

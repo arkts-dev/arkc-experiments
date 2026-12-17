@@ -18,11 +18,46 @@ import { CoroutineExtras } from "arkruntime/debug";
 
 let mainFinReg: FinalizationRegistry<undefined>|undefined = undefined;
 let workerFinReg: FinalizationRegistry<undefined>|undefined = undefined;
-let eaFinReg: FinalizationRegistry<undefined>|undefined = undefined;
-let eaFinReg2: FinalizationRegistry<undefined>|undefined = undefined;
+let threadRegistry: FinalizationRegistry<undefined>|undefined = undefined;
+let threadRegistry2: FinalizationRegistry<undefined>|undefined = undefined;
 
-let eaWorker1: EAWorker = new EAWorker();
-let eaWorker2: EAWorker = new EAWorker();
+// A registry must stay on the same thread across collections. Keep the two
+// test threads alive until all their registrations have been checked.
+class RegistryThread {
+    private readonly commands = new containers.LinkedBlockingQueue<(() => void) | undefined>(1);
+    private readonly thread = new Thread(() => {
+        while (true) {
+            const command = this.commands.pop();
+            if (command === undefined) return;
+            command();
+        }
+    });
+
+    start(): void {
+        this.thread.start();
+    }
+
+    run(action: () => void): Promise<void> {
+        return new Promise<void>((resolve, reject) => {
+            this.commands.push(() => {
+                try {
+                    action();
+                    resolve(undefined);
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        });
+    }
+
+    close(): void {
+        this.commands.push(undefined);
+        waitForCompletion(() => this.thread.join());
+    }
+}
+
+const first = new RegistryThread();
+const second = new RegistryThread();
 
 function startGCWithCleanup(cause: GC.Cause) {
     GC.startGC(cause, true);
@@ -37,8 +72,8 @@ class FinRegTestSuite extends arktest.ArkTestsuite {
     public before() {
         mainFinReg = undefined;
         workerFinReg = undefined;
-        eaFinReg = undefined;
-        eaFinReg2 = undefined;
+        threadRegistry = undefined;
+        threadRegistry2 = undefined;
         startGCWithCleanup(GC.Cause.FULL);
     }
 }
@@ -48,10 +83,8 @@ function register(finreg: FinalizationRegistry<undefined>) {
 }
 
 function doInWorker(func: () => void): Promise<void> {
-    let params = new LaunchParams();
-    params.workerGroupId = WorkerGroup.generateGroupId(WorkerDomain.GENERAL);
     CoroutineExtras.setSchedulingPolicy(CoroutineExtras.POLICY_NON_MAIN);
-    let promise = launch(params) {
+    let promise = launch() {
         func();
     };
     CoroutineExtras.setSchedulingPolicy(CoroutineExtras.POLICY_ANY);
@@ -63,9 +96,9 @@ function doInWorker(func: () => void): Promise<void> {
  * GC in the main coro must finalize FinRegs in the main and worker domains.
  */
 async function cleanupInMainTest(): Promise<void> {
-    let cleanupInMainHappened = new AtomicFlag(false);
-    let cleanupInWorkerHappened = new AtomicFlag(false);
-    let cleanupInEAWorkerHappened = new AtomicFlag(false);
+    let cleanupInMainHappened = new AtomicBoolean(false);
+    let cleanupInWorkerHappened = new AtomicBoolean(false);
+    let cleanupInThreadHappened = new AtomicBoolean(false);
     let cleanupCount = 0;
     let cleanupFinishedResolve: (() => void) | undefined;
     let cleanupFinished = new Promise<void>((resolve) => {
@@ -78,28 +111,28 @@ async function cleanupInMainTest(): Promise<void> {
         }
     };
     mainFinReg = new FinalizationRegistry<undefined>(() => {
-        cleanupInMainHappened.set(true);
+        cleanupInMainHappened.store(true);
         onCleanup();
     });
     await doInWorker(() => {
         workerFinReg = new FinalizationRegistry<undefined>(() => {
-            cleanupInWorkerHappened.set(true);
+            cleanupInWorkerHappened.store(true);
             onCleanup();
         });
     });
-    await eaWorker1.run<void>((): void => {
-        eaFinReg = new FinalizationRegistry<undefined>(() => {
-            cleanupInEAWorkerHappened.set(true);
+    await first.run((): void => {
+        threadRegistry = new FinalizationRegistry<undefined>(() => {
+            cleanupInThreadHappened.store(true);
         });
     });
     register(mainFinReg!);
     register(workerFinReg!);
-    register(eaFinReg!);
+    register(threadRegistry!);
     startGCWithCleanup(GC.Cause.YOUNG);
     await cleanupFinished;
-    arktest.assertEQ(cleanupInMainHappened.get(), true);
-    arktest.assertEQ(cleanupInWorkerHappened.get(), true);
-    arktest.assertEQ(cleanupInEAWorkerHappened.get(), false);
+    arktest.assertEQ(cleanupInMainHappened.load(), true);
+    arktest.assertEQ(cleanupInWorkerHappened.load(), true);
+    arktest.assertEQ(cleanupInThreadHappened.load(), false);
 }
 
 /**
@@ -107,11 +140,11 @@ async function cleanupInMainTest(): Promise<void> {
  * GC in the worker coro must finalize the FinReg in the worker domain.
  */
 async function cleanupInWorkerTest(): Promise<void> {
-    let cleanupInMainHappened = new AtomicFlag(false);
-    let cleanupInWorkerHappened = new AtomicFlag(false);
-    let cleanupInEAWorkerHappened = new AtomicFlag(false);
+    let cleanupInMainHappened = new AtomicBoolean(false);
+    let cleanupInWorkerHappened = new AtomicBoolean(false);
+    let cleanupInThreadHappened = new AtomicBoolean(false);
     mainFinReg = new FinalizationRegistry<undefined>(() => {
-        cleanupInMainHappened.set(true);
+        cleanupInMainHappened.store(true);
     });
     let cleanupFinishedResolve: (() => void) | undefined;
     let cleanupFinished = new Promise<void>((resolve) => {
@@ -119,99 +152,96 @@ async function cleanupInWorkerTest(): Promise<void> {
     });
     await doInWorker(() => {
         workerFinReg = new FinalizationRegistry<undefined>(() => {
-            cleanupInWorkerHappened.set(true);
+            cleanupInWorkerHappened.store(true);
             cleanupFinishedResolve!();
         });
     });
-    await eaWorker1.run<void>((): void => {
-        eaFinReg = new FinalizationRegistry<undefined>(() => {
-            cleanupInEAWorkerHappened.set(true);
+    await first.run((): void => {
+        threadRegistry = new FinalizationRegistry<undefined>(() => {
+            cleanupInThreadHappened.store(true);
         });
     });
     register(mainFinReg!);
     register(workerFinReg!);
-    register(eaFinReg!);
+    register(threadRegistry!);
     await doInWorker(() => {
         startGCWithCleanup(GC.Cause.YOUNG);
     });
     await cleanupFinished;
-    arktest.assertEQ(cleanupInMainHappened.get(), false);
-    arktest.assertEQ(cleanupInWorkerHappened.get(), true);
-    arktest.assertEQ(cleanupInEAWorkerHappened.get(), false);
+    arktest.assertEQ(cleanupInMainHappened.load(), false);
+    arktest.assertEQ(cleanupInWorkerHappened.load(), true);
+    arktest.assertEQ(cleanupInThreadHappened.load(), false);
 }
 
 /**
- * The test creates FinRegs in different domains, triggers GC in a EA coro.
- * GC in the EA coro must finalize the FinReg in the same EA worker.
+ * A collection on a dedicated thread must run cleanup for its own registry.
  */
-async function cleanupInEAWorkerTest(): Promise<void> {
-    let cleanupInMainHappened = new AtomicFlag(false);
-    let cleanupInWorkerHappened = new AtomicFlag(false);
-    let cleanupInEAWorkerHappened = new AtomicFlag(false);
+async function cleanupInThreadTest(): Promise<void> {
+    let cleanupInMainHappened = new AtomicBoolean(false);
+    let cleanupInWorkerHappened = new AtomicBoolean(false);
+    let cleanupInThreadHappened = new AtomicBoolean(false);
     mainFinReg = new FinalizationRegistry<undefined>(() => {
-        cleanupInMainHappened.set(true);
+        cleanupInMainHappened.store(true);
     });
     await doInWorker(() => {
         workerFinReg = new FinalizationRegistry<undefined>(() => {
-            cleanupInWorkerHappened.set(true);
+            cleanupInWorkerHappened.store(true);
         });
     });
     let cleanupFinishedResolve: (() => void) | undefined;
     let cleanupFinished = new Promise<void>((resolve) => {
         cleanupFinishedResolve = () => { resolve(undefined); };
     });
-    await eaWorker1.run<void>((): void => {
-        eaFinReg = new FinalizationRegistry<undefined>(() => {
-            cleanupInEAWorkerHappened.set(true);
+    await first.run((): void => {
+        threadRegistry = new FinalizationRegistry<undefined>(() => {
+            cleanupInThreadHappened.store(true);
             cleanupFinishedResolve!();
         });
     });
     register(mainFinReg!);
     register(workerFinReg!);
-    register(eaFinReg!);
-    await eaWorker1.run<void>((): void => {
+    register(threadRegistry!);
+    await first.run((): void => {
         startGCWithCleanup(GC.Cause.YOUNG);
     });
     await cleanupFinished;
-    arktest.assertEQ(cleanupInMainHappened.get(), false);
-    arktest.assertEQ(cleanupInWorkerHappened.get(), false);
-    arktest.assertEQ(cleanupInEAWorkerHappened.get(), true);
+    arktest.assertEQ(cleanupInMainHappened.load(), false);
+    arktest.assertEQ(cleanupInWorkerHappened.load(), false);
+    arktest.assertEQ(cleanupInThreadHappened.load(), true);
 }
 
 /**
- * The test creates FinRegs in different EA coros, triggers GC in the first EA coro.
- * GC in the first EA coro must finalize the FinReg in the same EA worker and
- * don't touch the FinReg in another EA coro.
+ * A collection on one dedicated thread must leave the other thread's registry alone.
  */
-async function cleanupInSameEAWorkerTest(): Promise<void> {
-    let cleanup1Happened = new AtomicFlag(false);
-    let cleanup2Happened = new AtomicFlag(false);
+async function cleanupInSameThreadTest(): Promise<void> {
+    let cleanup1Happened = new AtomicBoolean(false);
+    let cleanup2Happened = new AtomicBoolean(false);
     let cleanupFinishedResolve: (() => void) | undefined;
     let cleanupFinished = new Promise<void>((resolve) => {
         cleanupFinishedResolve = () => { resolve(undefined); };
     });
-    await eaWorker1.run<void>((): void => {
-        eaFinReg = new FinalizationRegistry<undefined>(() => {
-            cleanup1Happened.set(true);
+    await first.run((): void => {
+        threadRegistry = new FinalizationRegistry<undefined>(() => {
+            cleanup1Happened.store(true);
             cleanupFinishedResolve!();
         });
     });
-    await eaWorker2.run<void>((): void => {
-        eaFinReg2 = new FinalizationRegistry<undefined>(() => {
-            cleanup2Happened.set(true);
+    await second.run((): void => {
+        threadRegistry2 = new FinalizationRegistry<undefined>(() => {
+            cleanup2Happened.store(true);
         });
     });
-    register(eaFinReg!);
-    register(eaFinReg2!);
-    await eaWorker1.run<void>((): void => {
+    register(threadRegistry!);
+    register(threadRegistry2!);
+    await first.run((): void => {
         startGCWithCleanup(GC.Cause.YOUNG);
     });
-    await eaWorker2.run<void>((): void => {
+    await second.run((): void => {
         Coroutine.Schedule();
     });
     await cleanupFinished;
-    arktest.assertEQ(cleanup1Happened.get(), true);
-    arktest.assertEQ(cleanup2Happened.get(), false);
+    arktest.assertEQ(cleanup1Happened.load(), true);
+    arktest.assertEQ(cleanup2Happened.load(), false);
 }
 
 async function surviveGCTest(): Promise<void> {
@@ -219,36 +249,36 @@ async function surviveGCTest(): Promise<void> {
     let cleanupFinished = new Promise<void>((resolve) => {
         cleanupFinishedResolve = () => { resolve(undefined); };
     });
-    await eaWorker1.run<void>((): void => {
-        eaFinReg = new FinalizationRegistry<undefined>(() => {
+    await first.run((): void => {
+        threadRegistry = new FinalizationRegistry<undefined>(() => {
             cleanupFinishedResolve!();
         });
     });
-    register(eaFinReg!);
+    register(threadRegistry!);
     // This GC must enqueue FinRegNode and don't clean up it.
     startGCWithCleanup(GC.Cause.YOUNG);
     // This GC must not collect FinRegNode.
     startGCWithCleanup(GC.Cause.FULL);
     // This GC should cleanup FinRegNode
-    await eaWorker1.run<void>((): void => {
+    await first.run((): void => {
         startGCWithCleanup(GC.Cause.FULL);
     });
     await cleanupFinished;
 }
 
 function main() {
-    eaWorker1.start();
-    eaWorker2.start();
+    first.start();
+    second.start();
     try {
         let testsuite = new FinRegTestSuite();
         testsuite.addAsyncTest('cleanupInMainTest', cleanupInMainTest);
         testsuite.addAsyncTest('cleanupInWorkerTest', cleanupInWorkerTest);
-        testsuite.addAsyncTest('cleanupInEAWorkerTest', cleanupInEAWorkerTest);
-        testsuite.addAsyncTest('cleanupInSameEAWorkerTest', cleanupInSameEAWorkerTest);
+        testsuite.addAsyncTest('cleanupInThreadTest', cleanupInThreadTest);
+        testsuite.addAsyncTest('cleanupInSameThreadTest', cleanupInSameThreadTest);
         testsuite.addAsyncTest('surviveGCTest', surviveGCTest);
         return testsuite.run();
     } finally {
-        eaWorker1.quit();
-        eaWorker2.quit();
+        first.close();
+        second.close();
     }
 }

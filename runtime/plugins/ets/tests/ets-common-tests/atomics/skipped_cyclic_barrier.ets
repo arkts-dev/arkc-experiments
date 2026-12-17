@@ -21,7 +21,7 @@ let arr = new Int32Array(s, 0, 1);
 let N = 5
 
 async function testMain(): Promise<void> {
-    let corArrayTmp = new Array<Promise<Promise<Int>>>();
+    let corArrayTmp = new Array<Promise<Int>>();
     setUpBarrier(N)
     for (let i = 0; i < N; i++) {
         let job = launch(task)

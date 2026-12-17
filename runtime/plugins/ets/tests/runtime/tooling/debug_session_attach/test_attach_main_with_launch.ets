@@ -21,18 +21,17 @@ async function main() {
     loadLibrary('ets_debug_session_attach_lib')
 
     const attachLock = new RWLock()
-    const params: LaunchParams = {workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.GENERAL)}
 
     const writeLock = attachLock.writeLock()
     writeLock.lock()
 
-    const job1 = launch(params, () => {
+    const job1 = launch(() => {
         const readLock = attachLock.readLock()
         readLock.lock()
         fns.sum(1, 2)
         readLock.unlock()
     })
-    const job2 = launch(params, () => {
+    const job2 = launch(() => {
         const readLock = attachLock.readLock()
         readLock.lock()
         fns.sub(2, 1)

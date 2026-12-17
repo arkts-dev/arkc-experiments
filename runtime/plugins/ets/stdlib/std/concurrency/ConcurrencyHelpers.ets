@@ -15,46 +15,28 @@
 
 package std.concurrency;
 
-import { launch } from "std/concurrency"
-
 class NativeAsyncWorkHelper {
     static queue(executeCb: long, completeCb: long, data: long): void {
         NativeAsyncWorkHelper.queueInternal(executeCb, completeCb, data);
     }
-    static async queueInternal(executeCb: long, completeCb: long, data: long) {
-        let p = launch() {
-           NativeAsyncWorkHelper.asyncWorkNativeInvoke(executeCb, data, true);
-        }
-        await p;
-        NativeAsyncWorkHelper.asyncWorkNativeInvokeInternal(completeCb, data, true);
-    }
-    static native asyncWorkNativeInvoke(nativeCb: long, data: long, needNativeScope: boolean): void;
-    static asyncWorkNativeInvokeInternal(nativeCb: long, data: long, needNativeScope: boolean) {
-        NativeAsyncWorkHelper.asyncWorkNativeInvoke(nativeCb, data, needNativeScope);
+
+    // Completion must resume on the worker that queued the native operation.
+    private static async queueInternal(executeCb: long, completeCb: long, data: long): Promise<void> {
+        await launch(() => NativeAsyncWorkHelper.asyncWorkNativeInvoke(executeCb, data, true));
+        NativeAsyncWorkHelper.asyncWorkNativeInvoke(completeCb, data, true);
     }
 
     static sendEvent(workerId: int, executeCb: long, data: long, timeout: long): void {
-        NativeAsyncWorkHelper.sendEventInternal(workerId, executeCb, data, timeout);
-    }
-    static async sendEventInternal(workerId: int, executeCb: long, data: long, timeout: long) {
-        let launchParams: LaunchParams = {
-            abortFlag: false,
-            workerGroupId: WorkerGroup.generateGroupId(WorkerDomain.EXACT_ID, [workerId])
+        const submit = (): void => {
+            launchInternalPromiseNative(() => NativeAsyncWorkHelper.eventNativeInvoke(executeCb, data, true), workerId);
         };
         if (timeout > 0) {
-            setTimeout(() => {
-                launch(launchParams) {
-                    NativeAsyncWorkHelper.eventNativeInvoke(executeCb, data, true);
-                };
-            }, timeout.toInt());
+            setTimeout(submit, timeout.toInt());
         } else {
-            launch(launchParams) {
-                NativeAsyncWorkHelper.eventNativeInvoke(executeCb, data, true);
-            };
+            submit();
         }
     }
-    static eventNativeInvokeInternal(nativeCb: long, data: long, needNativeScope: boolean) {
-        NativeAsyncWorkHelper.eventNativeInvoke(nativeCb, data, needNativeScope);
-    }
-    static native eventNativeInvoke(nativeCb: long, data: long, needNativeScope: boolean): void;
+
+    private static native asyncWorkNativeInvoke(nativeCb: long, data: long, needNativeScope: boolean): void;
+    private static native eventNativeInvoke(nativeCb: long, data: long, needNativeScope: boolean): void;
 }

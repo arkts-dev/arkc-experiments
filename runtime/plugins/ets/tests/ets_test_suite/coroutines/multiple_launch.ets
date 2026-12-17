@@ -43,7 +43,7 @@ function throwError(): Object {
 }
 
 async function launchCoroutinesWithError(n_cor: int): Promise<int> {
-    let p: (Promise<Object> | undefined)[] = new (Promise<Object> | undefined)[n_cor](undefined);
+    let p: (Promise<Awaited<Object>> | undefined)[] = new (Promise<Awaited<Object>> | undefined)[n_cor](undefined);
     for (let i = 0; i < n_cor; ++i) {
         p[i] = launch(throwError);
     }

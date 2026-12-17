@@ -175,7 +175,7 @@ void StackfulCoroutineManager::OnWorkerShutdown(JobWorkerThread *worker)
     workers_.erase(workerIt);
     // We may have a problem related to the coroutine affinity mask aliasing (The ABA Problem) #23715:
     // 1. Finalizing worker was available for the coroutine (the coroutine had a bit set in the affinity mask)
-    // 2. New specific worker (e.g. EAWorker) was created with the same Id
+    // 2. A new dedicated thread was assigned the same worker ID
     // 3. This worker becomes available for the coroutine, but it was not initially expected
     ReleaseWorkerId(worker->GetId());
     --activeWorkersCount_;
@@ -927,7 +927,7 @@ JobExecutionContext *StackfulCoroutineManager::AttachExclusiveWorker(Runtime *ru
     return eCoro;
 }
 
-bool StackfulCoroutineManager::DetachExclusiveWorker()
+bool StackfulCoroutineManager::DetachExclusiveWorker(const std::function<void()> &onExit)
 {
     auto *eWorker = GetCurrentWorker();
     if (!eWorker->InExclusiveMode()) {
@@ -943,6 +943,13 @@ bool StackfulCoroutineManager::DetachExclusiveWorker()
     eWorker->DestroyCallbackPoster();
     eWorker->CompleteAllAffinedCoroutines();
 
+    // Draining may execute arbitrary code, including starting another thread. Only
+    // serialize publication and slot release with the admission check in Attach.
+    eWorkerCreationLock_.Lock();
+    if (onExit) {
+        onExit();
+    }
+
     eWorker->SetActive(false);
     eWorker->FinalizeFiberScheduleLoop();
 
@@ -956,6 +963,7 @@ bool StackfulCoroutineManager::DetachExclusiveWorker()
     Coroutine::SetCurrent(nullptr);
 
     OnWorkerShutdown(eWorker);
+    eWorkerCreationLock_.Unlock();
     programCompletionLock_.Unlock();
     return true;
 }
@@ -1112,9 +1120,6 @@ void StackfulCoroutineManager::CalculateWorkerLimits(size_t &exclusiveWorkersLim
     // 1 is for MAIN
     size_t eWorkersLimit =
         std::min(AffinityMask::MAX_WORKERS_COUNT - 1, static_cast<size_t>(GetConfig().exclusiveWorkersLimit));
-
-    // add preallocated exclusive workers count
-    eWorkersLimit += GetConfig().preallocatedExclusiveWorkersCount;
 
     // create and activate workers
     size_t numberOfAvailableCores = std::max(static_cast<size_t>(std::thread::hardware_concurrency() / 4ULL),

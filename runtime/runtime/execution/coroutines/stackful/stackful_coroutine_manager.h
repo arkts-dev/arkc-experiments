@@ -59,7 +59,7 @@ public:
     void UnblockWaiters(JobEvent *blocker) override;
 
     JobExecutionContext *AttachExclusiveWorker(Runtime *runtime, PandaVM *vm) override;
-    bool DetachExclusiveWorker() override;
+    bool DetachExclusiveWorker(const std::function<void()> &onExit = {}) override;
     bool IsExclusiveWorkersLimitReached() const override;
     bool IsUserCoroutineLimitReached() const override;
 

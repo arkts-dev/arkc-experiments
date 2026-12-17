@@ -24,12 +24,24 @@ function callback(): int {
 
 native function NativeCall(id: int): void;
 
-export async function TestMain(): Promise<int> {
+export function TestMain(): int {
+    return waitForCompletion(sendEvents);
+}
+
+async function sendEvents(): Promise<int> {
     mainWorkerId = CoroutineExtras.getWorkerId();
-    let ea = new EAWorker();
-    ea.start();
-    let id = await ea.run<int>(callback);
-    NativeCall(id);
-    ea.quit();
+    const started = new PromiseWithResolvers<int>();
+    const sent = new PromiseWithResolvers<void>();
+    const thread = new Thread(() => {
+        started.resolve(callback());
+        waitForCompletion(() => sent.promise);
+    });
+    thread.start();
+    try {
+        NativeCall(await started.promise);
+    } finally {
+        sent.resolve(undefined);
+        await thread.join();
+    }
     return 0;
 }

@@ -37,39 +37,10 @@ export final class CoroutineExtras {
      */
     public static native scaleWorkersPool(scaler: int): void;
 
-    // taskpool api
-    // stop taskpool all workers after executes all taskpool tasks, for testSuite
-    public static native stopTaskpool(): void;
-    // increase taskpool workers
-    public static native increaseTaskpoolWorkersToN(workersNum: int): void;
     // checks if worker has external scheduler
     public static native workerHasExternalScheduler(): boolean;
     // is external timer enabled
     public static native isExternalTimerEnabled(): boolean;
-    // is taskpool using launch mode
-    public static native isTaskpoolUsingLaunchMode(): boolean;
-    // set taskpool shrink interval
-    public static native setTaskPoolTriggerShrinkInterval(interval: int): void;
-    // set taskpool idle threshold
-    public static native setTaskPoolIdleThreshold(threshold: int): void;
-    // set taskpool blocked worker threshold
-    public static native setTaskPoolBlockedWorkerThresholdDebug(thresholdMs: int): void;
-    // set taskpool blocked worker monitor interval
-    public static native setTaskPoolBlockedWorkerMonitorIntervalDebug(intervalMs: int): void;
-    // get taskpool workers num
-    public static native getTaskPoolWorkersNum(): int;
-    // set taskpool workers limit
-    public static native setTaskPoolWorkersLimit(limit: int): void;
-    // retrigger taskpool shrink
-    public static native retriggerTaskPoolShrink(): void;
-    // (re)start blocked-worker expansion monitor
-    public static native retriggerTaskPoolBlockedExpandMonitorDebug(): void;
-    // get current taskpool workers limit
-    public static native getTaskPoolWorkersLimit(): int;
-    // get taskpool workers limit based on the device
-    public static native getHardwareTaskPoolWorkersLimit(): int;
-    // get configured user EAWorker limit
-    public static native getExclusiveWorkersLimit(): int;
     //get the  current state of the coroutine usage counter 
     public static native getCoroutineCount() : long;
 }

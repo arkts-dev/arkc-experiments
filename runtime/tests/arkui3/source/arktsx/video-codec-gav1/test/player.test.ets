@@ -162,7 +162,10 @@ async function testPlayerPauseSeekResume(dispatcher: Dispatcher): Promise<void> 
         // target, decodes forward, and presents the frame at/after it.
         const target = duration / 2
         player.seekTo(target)
-        await settle(dispatcher)
+        // Seeking may yield between decodes. Wait for the landed frame without advancing playback.
+        for (let i = 0; i < EXPECTED_FRAMES && log.count() === pausedCount; i++) {
+            await dispatcher.delay(0)
+        }
         Assert.equal(player.playbackState(), PlaybackState.PAUSED, "seek while paused keeps PAUSED")
         Assert.equal(player.positionUs(), target, "seek anchors position at the requested target")
         Assert.isTrue(log.count() > pausedCount, "seek must present the landed frame")

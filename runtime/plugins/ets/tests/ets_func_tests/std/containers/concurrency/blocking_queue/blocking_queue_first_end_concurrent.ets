@@ -17,10 +17,6 @@ type BlockingQueueI = containers.BlockingQueue<int>;
 type BQConstructorI = (capacity: int)=>BlockingQueueI;
 type TestFunction = (constr: BQConstructorI) => Promise<void>;
 
-function addLaunch<T> (arr: Array<Promise<T>>, func: ()=>T): void {
-	arr.push(launch(func));
-}
-
 async function awaitAll <T> (arr: Array<Promise<T>>): Promise<Array<T>> {
 	let res: T[] = [];
 	for (let i = 0; i < arr.length; ++ i)
@@ -69,8 +65,8 @@ async function testGetFirstConcurent(constr: BQConstructorI): Promise<void> {
 	let setJobs = new Array<Promise<void>>();
 	let getJobs = new Array<Promise<void>>();
 	for (let i = 0; i < JOB_COUNT; ++ i) {
-		addLaunch(setJobs, pushAndPopF);
-		addLaunch(getJobs, getF);
+		setJobs.push(launch(pushAndPopF));
+		getJobs.push(launch(getF));
 	}
 	await awaitAll(setJobs);
 	await awaitAll(getJobs);
@@ -97,8 +93,8 @@ async function testGetEndConcurent(queue: BlockingQueueI, getEnd: () => int | un
 	let setJobs = new Array<Promise<void>>();
 	let getJobs = new Array<Promise<void>>();
 	for (let i = 0; i < JOB_COUNT; ++ i) {
-		addLaunch(setJobs, pushAndPopF);
-		addLaunch(getJobs, getF);
+		setJobs.push(launch(pushAndPopF));
+		getJobs.push(launch(getF));
 	}
 	await awaitAll(setJobs);
 	await awaitAll(getJobs);

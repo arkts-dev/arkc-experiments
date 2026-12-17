@@ -20,12 +20,10 @@ async function out_of_coro_test() {
     let jobs = new Array<Promise<void>>();
     let errorCaught = false;
 
-    let eaw1 = new EAWorker();
-    eaw1.start();
-
-    let eaw2 = new EAWorker();
-    eaw2.start();
-    await eaw2.run<void>(() => {});
+    const first = new Thread(() => { blocker.promise.awaitSync(); });
+    const second = new Thread(() => { blocker.promise.awaitSync(); });
+    first.start();
+    second.start();
 
     let awaitIt = (): void => { blocker.promise.awaitSync(); }
 
@@ -49,14 +47,14 @@ async function out_of_coro_test() {
         await j;
     }
 
-    let join1 = eaw1.join();
-    let join2 = eaw2.join();
+    let join1 = first.join();
+    let join2 = second.join();
     await join1;
     await join2;
 }
 
 async function main(): Promise<int> {
-    let testsuite = new arktest.ArkTestsuite("EAWorker");
+    let testsuite = new arktest.ArkTestsuite("Thread");
     testsuite.addAsyncTest("out_of_coro_test", out_of_coro_test)
     return await testsuite.runAsync();
 }

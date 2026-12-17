@@ -2,9 +2,20 @@
 
 The source roots are `runtime/` (extracted from `arkcompiler_runtime_core/static_core`) and `frontend/` (extracted from `arkcompiler_ets_frontend/ets2panda`). No original sibling checkout is required. Upstream revisions are in `SOURCE.json`.
 
-The dynamic-runtime repository root, dynamic `es2panda`, ArkGuard, old repository history and build products are omitted. CTS 6.0, deprecated templates, JS-interop tests and unaccepted runner entry points are omitted. CTS 7.0 and the retained native/frontend/functional/common/compiler test profiles remain. ArkUI3 workload sources and tooling are under `runtime/tests/arkui3/`. Native APIs used by those apps are retained. The project no longer ships bundled JS interop packages, the hybrid runtime, or their build options. `EAWorker` constructors no longer accept an interop flag. Recompile bytecode that calls the old worker constructors against the static library. The bundled SDK supplies only `@arkts.collections` and `@arkts.math.Decimal`. Device `@ohos.*` imports require an external platform SDK. The two retained modules preserve error names, codes and messages on `Error` without the former `@ohos.base.BusinessError` class.
+The dynamic-runtime repository root, dynamic `es2panda`, ArkGuard, old repository history and build products are omitted. CTS 6.0, deprecated templates, JS-interop tests and unaccepted runner entry points are omitted. CTS 7.0 and the retained native/frontend/functional/common/compiler test profiles remain. ArkUI3 workload sources and tooling are under `runtime/tests/arkui3/`. Native APIs used by those apps are retained. The project no longer ships bundled JS interop packages, the hybrid runtime, or their build options. The bundled SDK supplies only `@arkts.collections` and `@arkts.math.Decimal`. Device `@ohos.*` imports require an external platform SDK. The two retained modules preserve error names, codes and messages on `Error` without the former `@ohos.base.BusinessError` class.
 
 Four shared libpandabase headers required outside the original static_core subtree are now local under `runtime/libarkbase/compat/`; the three wrapper includes were redirected there without changing their definitions.
+
+## Concurrency
+
+Use `async` and `await` for operations that can suspend. An awaited continuation resumes on its owning worker. A `Promise<T>` represents a result or a failure. Resolving with another promise or thenable adopts its outcome.
+
+- `launch(() => work())` schedules a closure on the shared workers, which can include the main thread. `postToMain(() => update())` targets the main thread. Both return a promise that follows the callback result.
+- `new Thread(action, name)` creates a dedicated thread for a synchronous action. Call `start()` once and `await thread.join()` to observe completion or failure. The action owns its shutdown protocol. A blocking loop needs a way to wake when asked to stop.
+- `waitForCompletion(asyncCallback)` lets a synchronous host run queued jobs until completion. Other callbacks can run during the wait. `promise.awaitSync()` blocks the thread and can deadlock if that thread must settle the promise.
+- Use `Mutex` for blocking acquisition and `await mutex.withLock(action)` on an `AsyncMutex` for suspending acquisition. The latter releases the lock after an asynchronous action finishes, including on failure.
+
+Recompile applications with the matching standard library and VM. The worker and task-pool APIs, worker-group selectors and `AtomicFlag` have been removed. Use `AtomicBoolean` for a shared flag. The asynchronous mutex and concurrent queues no longer require a backend-specific namespace.
 
 ## Default FastVerify build
 
