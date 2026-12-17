@@ -98,7 +98,7 @@ function primitive_reference_test(): void {
   let Int_ = int_ as Int;
   arktest.assertTrue(Int_ instanceof Int)
   arktest.assertEQ(Int_.toInt(), 42)
-  arktest.assertEQ(Int_.add(1) as int, 43)
+  arktest.assertEQ(Int_ + 1, 43)
 }
 
 function main(): void {

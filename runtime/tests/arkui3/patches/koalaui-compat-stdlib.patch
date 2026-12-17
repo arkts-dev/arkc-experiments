@@ -1,0 +1,19 @@
+--- a/src/arkts/observable.ts
++++ b/src/arkts/observable.ts
+@@ -878,5 +877,0 @@
+-    override setUTCDay(value: int): long {
+-        this.handler?.onModify()
+-        return super.setUTCDay(value)
+-    }
+-
+@@ -913,10 +907,0 @@
+-    override getYear(): int {
+-        this.handler?.onAccess()
+-        return super.getYear()
+-    }
+-
+-    override setYear(value: int) {
+-        super.setYear(value)
+-        this.handler?.onModify()
+-    }
+-

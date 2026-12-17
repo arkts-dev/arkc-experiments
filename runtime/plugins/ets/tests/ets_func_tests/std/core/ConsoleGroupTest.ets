@@ -57,7 +57,7 @@ class ConsoleLogger {
     }
 
     static logDebugInfo(): void {
-        console.groupCollapsed("Debug Information");
+        console.group("Debug Information");
         console.log("Debug Level: Verbose");
         console.log("Stack Trace: Enabled");
         console.log("Logging: Enabled");
@@ -68,12 +68,12 @@ class ConsoleLogger {
         console.group("API Calls");
         console.log("GET /users");
 
-        console.groupCollapsed("Request Details");
+        console.group("Request Details");
         const headers = new RequestHeaders("Bearer token");
         console.log("Headers:", headers);
         console.groupEnd();
 
-        console.groupCollapsed("Response");
+        console.group("Response");
         console.log("Status: 200");
         console.log("Data:", [new User(1, "John")] as FixedArray<User>);
         console.groupEnd();
@@ -88,14 +88,12 @@ function main() {
     // Nested groups
     ConsoleLogger.logApplicationInfo();
 
-    // Collapsed group
     ConsoleLogger.logDebugInfo();
 
-    // Mix of normal and collapsed groups
     ConsoleLogger.logApiCalls();
 
     // Group
-    console.log("outter");
+    console.log("outer");
     console.group();
     console.log("level 1");
     console.group("in level 1");
@@ -105,22 +103,11 @@ function main() {
     console.groupEnd()
     console.groupEnd()
 
-    // Collapsed
-    console.log("outter Collapsed");
-    console.groupCollapsed();
-    console.log("level 1 Collapsed");
-    console.groupCollapsed("in level 1 Collapsed");
-    console.log("level 2 Collapsed");
-
-    // Reset for next test
-    console.groupEnd()
-    console.groupEnd()
-
     let num = 1
     let str = "str"
-    console.groupCollapsed(num, str)
-    console.groupCollapsed(str)
-    console.groupCollapsed('count %d')
-    console.groupCollapsed()
-    console.groupCollapsed(num, str, "sdsf")
+    console.group(num, str)
+    console.group(str)
+    console.group('count %d')
+    console.group()
+    console.group(num, str, "sdsf")
 }

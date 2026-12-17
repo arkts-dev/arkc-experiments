@@ -34,14 +34,10 @@ API Calls
   Response
     Status: 200
     Data: [ConsoleGroupTest.User {id: 1, name: John}]
-outter
+outer
   level 1
   in level 1
     level 2
-outter Collapsed
-  level 1 Collapsed
-  in level 1 Collapsed
-    level 2 Collapsed
 1,str
   str
     count %d

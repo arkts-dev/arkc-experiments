@@ -122,19 +122,6 @@
     verify_test_result_function: comparePrimitiveValue,
   }
 - {
-    method_name: compare,
-    object_type: Char,
-    param_init_data_types: { "param1": "FixedArray<char>", "param2": "FixedArray<char>" },
-    param_types: { "param1": char, "param2": char },
-    param_nature: { "param1": primitive, "param2": primitive },
-    method_return_type: boolean,
-    expected_data_item_type: boolean,
-    expected_data_type: "FixedArray<boolean>",
-    param_list: { "param1": "[c'a', c'b', c'd']", "param2": "[c'a', c'c', c'c']" },
-    expected_test_data: "[true, false, false]",
-    verify_test_result_function: comparePrimitiveValue,
-  }
-- {
     method_name: isBinDigit,
     object_type: Char,
     param_init_data_types: { "param1": "FixedArray<char>" },

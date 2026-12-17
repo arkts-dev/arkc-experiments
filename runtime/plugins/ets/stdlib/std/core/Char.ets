@@ -84,16 +84,6 @@ export final class Char extends Object implements Comparable<Char> {
     }
 
     /**
-     * compare(Char, Char) compares two Chars by their underlying chars.
-     *
-     * @param { Char } lhs the first Char to compare.
-     * @param { Char } rhs the second Char to compare.
-     */
-    public static compare(lhs: Char, rhs: Char): boolean {
-        return (lhs == rhs);
-    }
-
-    /**
      * Compares this instance to other Char object The result is less than 0 if this instance lesser than provided
      * object 0 if they are equal and greater than 0 otherwise.
      *

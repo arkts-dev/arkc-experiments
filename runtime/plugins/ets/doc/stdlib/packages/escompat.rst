@@ -7564,23 +7564,6 @@ Methods
 .. rst-class:: doc-code-block
 
   :kw:`public`
-  getYear()\: :kw:`number`
-
-| Returns the year of the specified date according to local time.
-|
-| **Returns\:** year
-|
-| **See\:** ECMA-262, 21.4.4.4 deprecated
-|
-| **Note\:** This function is an alias to ``getFullYear`` and left for compatibility with ECMA-262.
-|
-
-------
-
-
-.. rst-class:: doc-code-block
-
-  :kw:`public`
   isDateValid()\: :kw:`boolean`
 
 | The \`isDateValid()\` method checks if constructed date is maximum of ±100,000,000 (one hundred million) days relative to January 1, 1970 UTC (that is, April 20, 271821 BCE ~ September 13, 275760 CE) can be represented by the standard Date object (equivalent to ±8,640,000,000,000,000 milliseconds).
@@ -7751,20 +7734,6 @@ Methods
 .. rst-class:: doc-code-block
 
   :kw:`public`
-  setUTCDay(value\: :kw:`number`)\: :kw:`void`
-
-| Changes the day of the month of a given Date instance, based on UTC time.
-|
-| **Arguments\:**
-
- - value\: :kw:`number`  new day.
-
-------
-
-
-.. rst-class:: doc-code-block
-
-  :kw:`public`
   setUTCFullYear(value\: :kw:`number`)\: :kw:`void`
 
 | Sets the full year for a specified date according to universal time.
@@ -7842,20 +7811,6 @@ Methods
 | **Arguments\:**
 
  - value\: :kw:`number`  new seconds
-
-------
-
-
-.. rst-class:: doc-code-block
-
-  :kw:`public`
-  setYear(value\: :kw:`number`)\: :kw:`void`
-
-| This function is an alias to ``setFullYear`` and left for compatibility with ECMA-262.
-|
-| **Arguments\:**
-
- - value\: :kw:`number`  new year
 
 ------
 

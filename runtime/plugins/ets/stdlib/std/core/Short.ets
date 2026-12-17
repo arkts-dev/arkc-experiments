@@ -259,46 +259,6 @@ export final class Short extends Integral implements Comparable<Short> {
     }
 
     /**
-     * Checks if this instance value is less than value of provided instance
-     *
-     * @param { Short } other Right hand side of the comparison
-     * @returns { boolean } true if this value is less than provided, false otherwise
-     */
-    public isLessThan(other: Short): boolean {
-        return this.value < other.toShort();
-    }
-
-    /**
-     * Checks if this instance value is less than or equal to value of provided instance
-     *
-     * @param { Short } other Right hand side of the comparison
-     * @returns { boolean } true if this value is less than or equal to provided, false otherwise
-     */
-    public isLessEqualThan(other: Short): boolean {
-        return this.value <= other.toShort();
-    }
-
-    /**
-     * Checks if this instance value is greater than value of provided instance
-     *
-     * @param { Short } other Right hand side of the comparison
-     * @returns { boolean } true if this value is greater than provided, false otherwise
-     */
-    public isGreaterThan(other: Short): boolean {
-        return this.value > other.toShort();
-    }
-
-    /**
-     * Checks if this instance value is greater than or equal to value of provided instance
-     *
-     * @param { Short } other Right hand side of the comparison
-     * @returns { boolean } true if this value is greater than or equal to provided, false otherwise
-     */
-    public isGreaterEqualThan(other: Short): boolean {
-        return this.value >= other.toShort();
-    }
-
-    /**
      * parseInt(String, int) parses from String an integer of specified radix
      *
      * @param { String } s the string to convert

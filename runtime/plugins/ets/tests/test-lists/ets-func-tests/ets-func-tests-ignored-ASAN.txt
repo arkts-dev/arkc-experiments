@@ -192,7 +192,6 @@ stdlib-templates/std/core/std_core_array_sort_boolean_array.ets
 stdlib-templates/std/core/std_core_array_sort_byte_array.ets
 stdlib-templates/std/core/std_core_array_sort_int_array_int_int.ets
 stdlib-templates/std/core/std_core_array_upperBoundSearch_int_array_int.ets
-stdlib-templates/std/core/std_core_byte_instance_Byte_isGreaterThan.ets
 stdlib-templates/std/core/std_core_byte_instance_Byte_toByte.ets
 stdlib-templates/std/core/std_core_byte_instance_Byte_toLong.ets
 stdlib-templates/std/core/std_core_char_instance_Char_compareTo.ets
@@ -201,13 +200,9 @@ stdlib-templates/std/core/std_core_char_static_Char_isHexDigit.ets
 stdlib-templates/std/core/std_core_char_static_Char_isInBasicMultilingualPlane_002.ets
 stdlib-templates/std/core/std_core_char_static_Char_isPartOfSurrogatePair.ets
 stdlib-templates/std/core/std_core_char_static_Char_isWhiteSpace.ets
-stdlib-templates/std/core/std_core_double_instance_Double_isLessEqualThan.ets
 stdlib-templates/std/core/std_core_double_static_Double_isInteger.ets
 stdlib-templates/std/core/std_core_double_static_Double_isNaN.ets
-stdlib-templates/std/core/std_core_float_instance_Float_isLessThan.ets
 stdlib-templates/std/core/std_core_int_instance_Int_compareTo.ets
-stdlib-templates/std/core/std_core_long_instance_Long_isLessEqualThan.ets
-stdlib-templates/std/core/std_core_long_instance_Long_isGreaterThan.ets
 stdlib-templates/std/core/std_core_long_instance_Long_toInt.ets
 stdlib-templates/std/core/std_core_long_instance_Long_toString.ets
 stdlib-templates/std/core/std_core_Math_Math.asinh_double.ets

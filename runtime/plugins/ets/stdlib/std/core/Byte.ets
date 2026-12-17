@@ -218,42 +218,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
     }
 
     /**
-     * Checks if this instance value is less than value of provided instance
-     *
-     * @param { Byte } other Right hand side of the comparison
-     */
-    public isLessThan(other: Byte): boolean {
-        return this.value < other.toByte();
-    }
-
-    /**
-     * Checks if this instance value is less than or equal to value of provided instance
-     *
-     * @param { Byte } other Right hand side of the comparison
-     */
-    public isLessEqualThan(other: Byte): boolean {
-        return this.value <= other.toByte();
-    }
-
-    /**
-     * Checks if this instance value is greater than value of provided instance
-     *
-     * @param { Byte } other Right hand side of the comparison
-     */
-    public isGreaterThan(other: Byte): boolean {
-        return this.value > other.toByte();
-    }
-
-    /**
-     * Checks if this instance value is greater than or equal to value of provided instance
-     *
-     * @param { Byte } other Right hand side of the comparison
-     */
-    public isGreaterEqualThan(other: Byte): boolean {
-        return this.value >= other.toByte();
-    }
-
-    /**
      * Parses a string to a byte value.
      *
      * @param { String } s The string to parse.

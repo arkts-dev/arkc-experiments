@@ -453,16 +453,6 @@ export final class Console {
     }
 
     /**
-    * Prints an XML representation of an object to stdout
-    * Currently outputs the object as-is
-    * @param {Any} obj - The object to display as XML
-    */
-    public dirxml(...obj: Any[]): void {
-        this.log(...obj)
-    }
-
-
-    /**
      * @section Console.group* API
      */
 
@@ -487,16 +477,6 @@ export final class Console {
         if (this.indentationLevel > 0) {
             this.indentationLevel--
         }
-    }
-
-    /**
-    * Alias for group() method
-    * Creates a collapsed group in environments that support it
-    * @param {string} [objs] - Data to be printed without additional indent
-    * @see group
-    */
-    public groupCollapsed(...objs: Any[]): void {
-        this.group(...objs);
     }
 
     /**

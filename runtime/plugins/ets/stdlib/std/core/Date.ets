@@ -486,7 +486,7 @@ export class Date {
         if (parseResult.month > 0) {
             date.setUTCMonth(parseResult.month - 1)
         }
-        date.setUTCDay(parseResult.day)
+        date.setUTCDate(parseResult.day)
         date.setUTCHours(parseResult.hour)
         date.setUTCMinutes(parseResult.minute)
         date.setUTCSeconds(parseResult.second)
@@ -533,15 +533,6 @@ export class Date {
             ecmaMakeTime(hours ?? 0, minutes ?? 0, seconds ?? 0, ms ?? 0)
         );
         this.ms += this.TZOffset * msPerMinute
-    }
-
-    /**
-     * Creates a new instance of a Date as a string
-     *
-     * @returns { string } A new Date instance as a string
-     */
-    static $_invoke(): string {
-        return new Date().toString();
     }
 
     /**
@@ -812,17 +803,6 @@ export class Date {
     }
 
     /**
-     * Changes the day of the month of a given Date instance, based on UTC time.
-     *
-     * @param { int } value new day.
-     * @returns { long } set UTCDay
-     */
-    public setUTCDay(value: int): long {
-        this.setUTCDate(value);
-        return this.ms;
-    }
-
-    /**
      * Returns the day of the week for the specified date according to local time,
      * where 0 represents Sunday. For the day of the month, see @link{getDayOfMonth}.
      *
@@ -843,15 +823,6 @@ export class Date {
 
     /**
      * Returns the year of the specified date according to local time.
-     *
-     * @returns { int } get year
-     */
-    public getYear(): int {
-        return this.getFullYear();
-    }
-
-    /**
-     * Returns the year of the specified date according to local time.
      * For dates between the years 1000 and 9999, `getUTCFullYear()` returns a four-digit number,
      * for example, 1995. Use this function to make sure a year is compliant with years after 2000.
      * @returns { int } get the UTCYear
@@ -864,7 +835,7 @@ export class Date {
      * Returns the year of the specified date according to local time.
      * For dates between the years 1000 and 9999, `getFullYear()` returns a four-digit number,
      * for example, 1995. Use this function to make sure a year is compliant with years after 2000.
-     * ```ets const today = new Date(); const year = today.getYearFull();
+     * ```ets const today = new Date(); const year = today.getFullYear();
      *
      * @returns { int } get fullyear
      */
@@ -913,15 +884,6 @@ export class Date {
         this.setUTCMonth(month);
         this.setUTCDate(date);
         return this.ms;
-    }
-
-    /**
-     * This function is an alias to @link{setFullYear} and left for compatibility with ECMA-262.
-     *
-     * @param { int } value new year
-     */
-    public setYear(value: int): void {
-        this.setFullYear(value);
     }
 
     /**
