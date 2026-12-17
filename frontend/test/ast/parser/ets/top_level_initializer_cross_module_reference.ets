@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
-import { x } from "./top_level_initializer_cross_module_reference_export.ets"
+import { x, N, C } from "./top_level_initializer_cross_module_reference_export.ets"
 
 const y = x
+
+const a = (x = 2)
+const b = (N.value = 3)
+const c = (C.value = 4)

@@ -14,3 +14,11 @@
  */
 
 export let x: number = 1
+
+export namespace N {
+    export let value: int = 0
+}
+
+export class C {
+    static value: int = 0
+}
