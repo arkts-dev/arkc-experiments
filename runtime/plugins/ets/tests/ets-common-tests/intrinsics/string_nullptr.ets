@@ -22,7 +22,7 @@ class NullPtrTrick {
 
 let npeCount: int = 0;
 
-function countNPE(error: Error) {
+function countNPE(error: Throwable) {
     if (error instanceof NullPointerError) {
         ++npeCount;
     } else {

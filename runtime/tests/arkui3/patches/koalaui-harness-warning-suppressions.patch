@@ -4,14 +4,23 @@
 +        // @SuppressWarnings("constant-condition")
 @@ -282,0 +284 @@
 +        // @SuppressWarnings("constant-condition")
-@@ -641 +643 @@
+@@ -637 +638,0 @@
+-        let expected: Error | undefined = undefined
+@@ -641 +642 @@
 -            expected = error as Error
-+            expected = error
++            return
+@@ -643 +643,0 @@
+-        if (expected) return
 --- a/src/arkts/shared.ts
 +++ b/src/arkts/shared.ts
 @@ -45,0 +46 @@
 +    // @SuppressWarnings("implicit-truthiness")
-@@ -97,0 +99 @@
+@@ -93,3 +94 @@
+-    const result = new Promise<void>((
+-            resolve: (value: undefined) => void,
+-            reject: (reason: Error) => void) => {
++    const result = new Promise<void>((resolve) => {
+@@ -97,0 +97 @@
 +    // @SuppressWarnings("implicit-truthiness")
-@@ -112,0 +115 @@
+@@ -112,0 +113 @@
 +        // @SuppressWarnings("implicit-truthiness")

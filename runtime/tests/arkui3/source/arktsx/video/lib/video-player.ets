@@ -386,7 +386,7 @@ export class VideoPlayer {
                     .then((ok: boolean): void => {
                         resolve(ok)
                     })
-                    .catch((e: Error): void => {
+                    .catch((e): void => {
                         this.fail(VideoError.INTERNAL, `load: ${e}`)
                         resolve(false)
                     })

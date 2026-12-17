@@ -132,8 +132,7 @@ export class AudioClient {
             const err = e instanceof AudioClientError
                 ? e
                 : new AudioClientError(
-                    // @SuppressWarnings("constant-condition")
-                    e instanceof Error ? (e as Error).message : String(e),
+                    e.message,
                     AudioClientErrorCode.DECODE_ERROR
                 )
             const handler = this.onError

@@ -14,13 +14,13 @@
  */
 
 let error = new Error();
-let p = new Promise<string>((resolve: (value: string) => void, reject: (error: Error) => void) => {
+let p = new Promise<string>((resolve, reject) => {
     throw error;
 });
 
 p.then<void, void>((value: string): void => {
     console.log("Test failed. The promise should not be fulfilled.");
-}, (err: Error): void => {
+}, (err): void => {
     if (err !== error) {
         return;
     }

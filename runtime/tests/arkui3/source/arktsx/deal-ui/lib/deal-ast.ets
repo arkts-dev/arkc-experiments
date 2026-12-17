@@ -1269,7 +1269,7 @@ export class DealParser {
      * bury them under follow-on noise. What a fault cascades into is suppressed by
      * construction, because the rest of its own unit is never parsed.
      */
-    private noteFault(error: Error, mark: int): void {
+    private noteFault(error: Throwable, mark: int): void {
         if (!(error instanceof DealDiagnostic)) {
             throw error
         }

@@ -34,7 +34,7 @@ export function AIMarkdown(prompt: string, length: int = 256, language: string =
             state.start()
             controller.generateMarkdown(prompt, language, length, (partial: string) => scheduleCallback(() => state.throttledUpdate(partial))).then(
                 (result: string) => scheduleCallback(() => state.ready(result)),
-                (error: Error) => scheduleCallback(() => state.failed(error.message))
+                (error) => scheduleCallback(() => state.failed(error.message))
             )
         }
     }) {

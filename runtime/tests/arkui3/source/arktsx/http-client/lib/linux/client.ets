@@ -233,7 +233,7 @@ class IOChunk {
 
 interface ReadResolution {
     resolve: ((value: int) => void) | undefined
-    reject: ((error: Error) => void) | undefined
+    reject: ((error: Throwable) => void) | undefined
 }
 
 interface ConsumeResult {
@@ -243,7 +243,7 @@ interface ConsumeResult {
     // @SuppressWarnings("optional-interface-property")
     resolutionValue?: int
     // @SuppressWarnings("optional-interface-property")
-    resolutionError?: Error
+    resolutionError?: Throwable
 }
 
 export class HttpStream implements ByteStream, HttpStreamInterface {
@@ -251,7 +251,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
     private method: string
     private curl: CurlEasy
     private resolve: ((read: int) => void) | undefined = undefined
-    private reject: ((error: Error) => void) | undefined = undefined
+    private reject: ((error: Throwable) => void) | undefined = undefined
     private buffer: DataBuffer | undefined = undefined
     private offset: int = 0
     private initialOffset: int = 0
@@ -267,7 +267,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
     private eof: boolean = false
     private statusCode: int = 0
     private statusCodeResolve: ((code: int) => void) | undefined = undefined
-    private statusCodeReject: ((error: Error) => void) | undefined = undefined
+    private statusCodeReject: ((error: Throwable) => void) | undefined = undefined
     private statusCodePromise: Promise<int> | undefined = undefined
     private closing: boolean = false
     private cancelled: boolean = false
@@ -684,7 +684,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
         this.mutex.lock()
         let readResolution: ReadResolution | undefined = undefined
         let resolutionValue: int | undefined = undefined
-        let resolutionError: Error | undefined = undefined
+        let resolutionError: Throwable | undefined = undefined
         try {
             // Try to get HTTP status code if not already set
             if (this.statusCode === 0) {
@@ -946,7 +946,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
         this.mutex.lock()
         let readResolution: ReadResolution | undefined = undefined
         let resolutionValue: int | undefined = undefined
-        let resolutionError: Error | undefined = undefined
+        let resolutionError: Throwable | undefined = undefined
         try {
             if (this.reject || this.resolve) {
                 throw new Error("Already in read")
@@ -1010,7 +1010,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
         this.mutex.lock()
         let readResolution: ReadResolution | undefined = undefined
         let resolutionValue: int | undefined = undefined
-        let resolutionError: Error | undefined = undefined
+        let resolutionError: Throwable | undefined = undefined
         try {
             // Transfer is complete, mark EOF
             this.eof = true
@@ -1138,7 +1138,7 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
         }
     }
 
-    private rejectStatusCodeUnlocked(error: Error): void {
+    private rejectStatusCodeUnlocked(error: Throwable): void {
         if (this.statusCodeReject) {
                 // Reject existing promise
                 this.statusCodeReject!(error)
@@ -1554,7 +1554,7 @@ export class HttpClient implements DispatcherOwner, HttpClientInterface {
         }
     }
 
-    onError(error: Error): void {
+    onError(error: Throwable): void {
         if (HttpClient.debug) console.log(`HttpClient dispatcher error: ${error.message} ${error.stack}`)
         // Optionally shutdown the dispatcher to prevent further errors
         this.shutdown()

@@ -585,7 +585,7 @@ export class TextFieldState {
                 onPaste?.(newText)
                 this.insert(newText, onValueChanged)
             })
-            .catch((reason: Error) => { console.error(`TextFieldState: paste failed — ${reason}`) })
+            .catch((reason) => { console.error(`TextFieldState: paste failed — ${reason}`) })
     }
 
     /**

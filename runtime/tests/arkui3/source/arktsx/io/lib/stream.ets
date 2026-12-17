@@ -512,7 +512,7 @@ export interface Reader<T> {
 export interface PushSink<T> {
     onNext(item: T): void
     onDone(): void
-    onError(e: Error): void
+    onError(e: Throwable): void
 }
 
 export interface PushReader<T> {

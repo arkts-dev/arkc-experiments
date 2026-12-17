@@ -37,7 +37,7 @@ export function AILayout(prompt: string, @memo content: () => void): void {
             state.start()
             controller.generateLayout(prompt).then(
                 (result: string) => scheduleCallback(() => state.ready(result)),
-                (error: Error) => scheduleCallback(() => state.failed(error.message))
+                (error) => scheduleCallback(() => state.failed(error.message))
             )
         }
     }) {

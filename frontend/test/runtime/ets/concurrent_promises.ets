@@ -51,7 +51,7 @@ class Thenable implements PromiseLike<Promise<int>> {
     readonly pending = new PromiseWithResolvers<int>();
 
     then<U = Promise<int>, E = never>(ok: (value: Promise<int>) => PromiseLike<U> | U,
-        fail?: (e: Error) => PromiseLike<E> | E): PromiseLike<Awaited<U | E>> {
+        fail?: (e: Throwable) => PromiseLike<E> | E): PromiseLike<Awaited<U | E>> {
         ok(this.pending.promise);
         ok(Promise.resolve(2));
         this.pending.resolve(1);
@@ -69,7 +69,7 @@ async function main(): Promise<void> {
     arktest.assertEQ(await adopted.promise, 7);
     const cycle = new PromiseWithResolvers<int>();
     cycle.resolve(cycle.promise);
-    const recovered = await cycle.promise.catch((error: Error) => {
+    const recovered = await cycle.promise.catch((error) => {
         arktest.assertTrue(error instanceof TypeError);
         return 9;
     });

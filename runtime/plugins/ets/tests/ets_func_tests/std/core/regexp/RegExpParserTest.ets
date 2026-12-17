@@ -338,7 +338,7 @@ function testRegExpParserCase13() {
             ': numbers out of order in {} quantifier';
         arktest.expectThrow(
             () => { new RegExp('a{5,2}', flags); },
-            (e: Error): boolean => e instanceof SyntaxError && e.message == expectedMessage
+            (e): boolean => e instanceof SyntaxError && e.message == expectedMessage
         )
     };
 
@@ -385,6 +385,6 @@ function main(): int {
 }
 
 // helper
-const expectedSyntaxError = (e: Error): boolean => {
+const expectedSyntaxError = (e: Throwable): boolean => {
     return (e instanceof SyntaxError)
 }

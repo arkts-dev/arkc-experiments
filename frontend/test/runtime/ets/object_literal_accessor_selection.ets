@@ -14,7 +14,7 @@
  */
 
 function main(): void {
-    let cause = new Object();
+    let cause = new Exception();
     let options: ErrorOptions = { cause: cause };
     arktest.assertEQ(options.cause, cause);
 }

@@ -23,7 +23,7 @@ function testModifyErrorCode() {
 
 function testConstructor01() {
     let message = 'message'
-    let cause = 'cause'
+    const cause = new Exception('cause')
     try {
         throw new Error();
     } catch (err) {
@@ -52,7 +52,7 @@ function testConstructor01() {
 function testConstructor02() {
     let code: int = 10
     let message = 'message'
-    let cause = 'cause'
+    const cause = new Exception('cause')
     try {
         throw new Error(code);
     } catch (err) {
@@ -80,7 +80,7 @@ function testConstructor02() {
 
 function testConstructor03() {
     let message = 'message'
-    let cause = 'cause'
+    const cause = new Exception('cause')
     try {
         throw new Error('name', undefined, undefined);
     } catch (err) {
@@ -117,7 +117,7 @@ function testConstructor03() {
 function testConstructor04() {
     let code: int = 10
     let message = 'message'
-    let cause = 'cause'
+    const cause = new Exception('cause')
     try {
         throw new Error('name', code, undefined, undefined);
     } catch (err) {

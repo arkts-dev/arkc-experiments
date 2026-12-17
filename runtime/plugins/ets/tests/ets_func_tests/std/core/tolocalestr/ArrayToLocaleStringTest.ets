@@ -86,7 +86,7 @@ function test2(): void {
     arktest.assertEQ(arr.toLocaleString(locale, undefined), expected3)
     arktest.assertEQ(arr.toLocaleString(locale, bigintOptions), expected4)
     arktest.assertEQ(arr.toLocaleString(locale, dateOptions), expected5)
-    arktest.expectThrow(() => { arr.toLocaleString("") }, (e: Error) => e instanceof RangeError)
+    arktest.expectThrow(() => { arr.toLocaleString("") }, (e) => e instanceof RangeError)
     arktest.assertEQ(arr.toLocaleString(undefined), expected6)
     arktest.assertEQ(arr.toLocaleString(undefined, undefined), expected6)
 }

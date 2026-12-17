@@ -82,12 +82,12 @@ void EtsLanguageContext::ThrowStackOverflowException(ManagedThread *thread) cons
     EtsHandleScope scope(executionCtx);
     EtsHandle<EtsObject> exc(executionCtx, EtsObject::Create(cls));
 
-    auto *error = EtsError::FromEtsObject(exc.GetPtr());
+    auto *error = EtsThrowable::FromEtsObject(exc.GetPtr());
     if (UNLIKELY(error == nullptr)) {
         ASSERT(executionCtx->GetMT()->HasPendingException());
         return;
     }
-    EtsHandle<EtsError> errHandle(executionCtx, error);
+    EtsHandle<EtsThrowable> errHandle(executionCtx, error);
 
     auto *name = cls->GetName();
     if (UNLIKELY(name == nullptr)) {

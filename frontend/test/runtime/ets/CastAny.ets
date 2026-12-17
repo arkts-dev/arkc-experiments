@@ -50,7 +50,7 @@ function main() {
   arktest.expectThrow(() => {
     // Instruction 'checkcast.nonnull' is generated and it throws an exception here.
     anyAsString(undefined);
-  }, (e: Error) => {
+  }, (e) => {
     return e instanceof ClassCastError;
   });
 
@@ -68,21 +68,21 @@ function main() {
   arktest.expectThrow(() => {
     // Instruction 'checkcast.nonnull' is generated and it throws an exception here.
     anyAsNumber(undefined);
-  }, (e: Error) => {
+  }, (e) => {
     return e instanceof ClassCastError;
   });
 
   arktest.expectThrow(() => {
     // Instruction 'checkcast.nonnull' is generated and it throws an exception here.
     anyAsNull(undefined);
-  }, (e: Error) => {
+  }, (e) => {
     return e instanceof ClassCastError;
   });
 
   arktest.expectThrow(() => {
     // Instruction 'checkcast.nonnull' is generated and it throws an exception here.
     anyAsObject(undefined);
-  }, (e: Error) => {
+  }, (e) => {
     return e instanceof ClassCastError;
   });
 }

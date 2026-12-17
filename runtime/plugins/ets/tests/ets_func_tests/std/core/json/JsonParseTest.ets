@@ -274,7 +274,7 @@ class TestObject {
     public h: FixedArray<Test> = [new Test()]
 }
 
-function checkSyntaxError(e: Error): string | boolean {
+function checkSyntaxError(e: Throwable): string | boolean {
     return e instanceof SyntaxError
 }
 
@@ -501,19 +501,19 @@ function jsonParseClass(): void {
 function jsonParseInvalid(): void {
     arktest.expectThrow(
         (): void => {JSON.parse<String>('{key name: 1}', Type.of(new String()))},
-        (e: Error): boolean => {
+        (e): boolean => {
             return (e instanceof SyntaxError) && (e.message == 'Unterminated string at 13 at 2..13')
         }
     )
     arktest.expectThrow(
         (): void => {JSON.parse<String>('{"num": a123}', Type.of(new String()))},
-        (e: Error): boolean => {
+        (e): boolean => {
             return (e instanceof SyntaxError) && (e.message == 'Unexpected character \'a\' at 8 at 8..8')
         }
     )
     arktest.expectThrow(
         (): void => {JSON.parse<String>('{"valid": TRUE}', Type.of(new String()))},
-        (e: Error): boolean => {
+        (e): boolean => {
             return (e instanceof SyntaxError) && (e.message == 'Unexpected character \'T\' at 10 at 10..10')
         }
     )

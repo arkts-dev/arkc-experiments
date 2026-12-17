@@ -26,7 +26,7 @@ import { SyncEvent } from "arkruntime";
 export class PromiseWithResolvers<T> {
     public constructor() {
         let resolveLocal: ((value: T | PromiseLike<T>) => void) | undefined = undefined;
-        let rejectLocal: ((error: Error) => void) | undefined = undefined;
+        let rejectLocal: ((error: Throwable) => void) | undefined = undefined;
         let p = new Promise<T>((res, rej) => {
             resolveLocal = res;
             rejectLocal = rej;
@@ -41,7 +41,7 @@ export class PromiseWithResolvers<T> {
 
     public readonly promise: Promise<T>
     public readonly resolve: (value: T | PromiseLike<T>) => void;
-    public readonly reject: (error: Error) => void;
+    public readonly reject: (error: Throwable) => void;
 }
 
 /**
@@ -49,7 +49,7 @@ export class PromiseWithResolvers<T> {
  */
 export interface PromiseLike<out T> {
     then<U = T, E = never>(onFulfilled: (value: T) => PromiseLike<U>|U,
-            onRejected?: (error: Error) => PromiseLike<E>|E): PromiseLike<Awaited<U|E>>;
+            onRejected?: (error: Throwable) => PromiseLike<E>|E): PromiseLike<Awaited<U|E>>;
 }
 
 /**
@@ -83,13 +83,13 @@ export class PromiseRejectedResult {
         this.reason =  new Error();
     }
 
-    constructor(reason: Error) {
+    constructor(reason: Throwable) {
         this.status = PromiseStatus.rejected;
         this.reason = reason;
     }
 
     status: string = "";
-    reason: Error;
+    reason: Throwable;
 }
 
 export type PromiseSettledResult<T> = PromiseFulfilledResult<T>|PromiseRejectedResult
@@ -112,11 +112,11 @@ export final class Promise<out T> implements PromiseLike<T> {
      *     to `T`, even when the argument is passed through a base type.
      */
     constructor(callback: (resolve: (value: PromiseLike<T>|T) => void,
-            reject: (error: Error) => void) => void) {
+            reject: (error: Throwable) => void) => void) {
         try {
             callback((value: PromiseLike<T>|T): void => {
                 this.resolveImpl(value, false);
-            }, (error: Error): void => {
+            }, (error): void => {
                 this.rejectImpl(error, false);
             });
         } catch (error) {
@@ -125,7 +125,7 @@ export final class Promise<out T> implements PromiseLike<T> {
     }
 
     constructor(callback: (resolve: (value: PromiseLike<T>|T) => void) => void) {
-        this((resolve: (value: PromiseLike<T>|T) => void, reject: (error: Error) => void): void => {
+        this((resolve, reject): void => {
             callback(resolve);
         });
     }
@@ -163,7 +163,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      *     or rejected in the callback finished with an exception
      */
     then<U = T, E = never>(onFulfilled: (value: T) => PromiseLike<U>|U,
-            onRejected?: (error: Error) => PromiseLike<E>|E): Promise<Awaited<U|E>> {
+            onRejected?: (error: Throwable) => PromiseLike<E>|E): Promise<Awaited<U|E>> {
         let promise = new Promise<Awaited<U|E>>();
         const fn = (): void => {
             try {
@@ -172,9 +172,9 @@ export final class Promise<out T> implements PromiseLike<T> {
                     promise.resolveImpl(onFulfilled(this.value as T), false);
                 } else {
                     if (onRejected) {
-                        promise.resolveImpl(onRejected(this.value as Error), false);
+                        promise.resolveImpl(onRejected(this.value as Throwable), false);
                     } else {
-                        promise.rejectImpl(this.value as Error, false);
+                        promise.rejectImpl(this.value as Throwable, false);
                     }
                 }
             } catch (e) {
@@ -186,7 +186,7 @@ export final class Promise<out T> implements PromiseLike<T> {
     }
 
     then<U = T, E = never>(onFulfilled: () => PromiseLike<U>|U,
-            onRejected: (error: Error) => PromiseLike<E>|E): Promise<Awaited<U|E>> {
+            onRejected: (error: Throwable) => PromiseLike<E>|E): Promise<Awaited<U|E>> {
         return this.then<U, E>((value: T) => onFulfilled(), onRejected);
     }
 
@@ -199,7 +199,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      *     or rejected if current promise is rejected or the callback finished with an exception
      */
     catch<U = never>(onRejected: () => PromiseLike<U>|U): Promise<Awaited<T|U>> {
-        return this.then<T, U>((value: T) => value, (error: Error) => onRejected());
+        return this.then<T, U>((value: T) => value, (_) => onRejected());
     }
 
     /**
@@ -209,7 +209,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      * @returns { Promise } new promise that will be resolved after the execution of the callback
      *     or rejected or the callback finished with an exception
      */
-    catch<U = never>(onRejected?: (error: Error) => PromiseLike<U>|U): Promise<Awaited<T|U>> {
+    catch<U = never>(onRejected?: (error: Throwable) => PromiseLike<U>|U): Promise<Awaited<T|U>> {
         return this.then<T, U>((value: T) => value, onRejected);
     }
 
@@ -230,12 +230,12 @@ export final class Promise<out T> implements PromiseLike<T> {
             if (this.state == Promise.STATE_RESOLVED) {
                 result.resolveImpl(this.value, false);
             } else {
-                result.rejectImpl(this.value as Error, false);
+                result.rejectImpl(this.value as Throwable, false);
             }
         };
         this.submitCallback((): void => {
             try {
-                Promise.resolve<U>(cleanup()).then(forward, (error: Error): void => {
+                Promise.resolve<U>(cleanup()).then(forward, (error): void => {
                     result.rejectImpl(error, false);
                 });
             } catch (error) {
@@ -287,10 +287,10 @@ export final class Promise<out T> implements PromiseLike<T> {
     /**
      * Create a rejected promise
      *
-     * @param { Error } value value to reject promise with
+     * @param { Throwable } error value to reject promise with
      * @returns { Promise } rejected promise
      */
-    static reject<U = never>(error: Error): Promise<Awaited<U>> {
+    static reject<U = never>(error: Throwable): Promise<Awaited<U>> {
         let p = new Promise<Awaited<U>>();
         p.rejectImpl(error, false);
         return p;
@@ -308,7 +308,7 @@ export final class Promise<out T> implements PromiseLike<T> {
     }
 
     private static allArray<U>(promises: PromiseInputs<U>): Promise<Array<Awaited<U>>> {
-        return new Promise<Array<Awaited<U>>>((resolve: (value: Array<Awaited<U>>) => void, reject: (error: Error) => void): void => {
+        return new Promise<Array<Awaited<U>>>((resolve, reject): void => {
             // @SuppressWarnings("union-property")
             if (promises.length === 0) {
                 resolve(new Array<Awaited<U>>());
@@ -328,9 +328,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                             resolve(values);
                         }
                     },
-                    (error: Error): void => {
-                        reject(error);
-                    }
+                    reject
                 );
             }
         });
@@ -363,7 +361,7 @@ export final class Promise<out T> implements PromiseLike<T> {
 
     private static allSettledArray<U>(promises: PromiseInputs<U>): Promise<PromiseSettledResult<Awaited<U>>[]> {
         return new Promise<PromiseSettledResult<Awaited<U>>[]>(
-            (resolve: (value: PromiseSettledResult<Awaited<U>>[]) => void, _reject: (error: Error) => void): void => {
+            (resolve, _reject): void => {
                 // @SuppressWarnings("union-property")
                 const results = new Array<PromiseSettledResult<Awaited<U>> | undefined>(promises.length, () => undefined);
 
@@ -396,7 +394,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                             (value: Awaited<U>): void => {
                                 settle(idx, new PromiseFulfilledResult<Awaited<U>>(value));
                             },
-                            (error: Error): void => {
+                            (error): void => {
                                 settle(idx, new PromiseRejectedResult(error));
                             }
                         );
@@ -434,9 +432,9 @@ export final class Promise<out T> implements PromiseLike<T> {
     }
 
     private static anyArray<U>(promises: PromiseInputs<U>): Promise<Awaited<U>> {
-        return new Promise<Awaited<U>>((resolve: (value: Awaited<U>) => void, reject: (error: Error) => void): void => {
+        return new Promise<Awaited<U>>((resolve, reject): void => {
             // @SuppressWarnings("union-property")
-            const errors: Error[] = new Error[promises.length](new Error());
+            const errors: Throwable[] = new Throwable[promises.length](new Error());
 
             // @SuppressWarnings("union-property")
             if (promises.length === 0) {
@@ -445,7 +443,7 @@ export final class Promise<out T> implements PromiseLike<T> {
             }
 
             const remaining = new AtomicInt(errors.length);
-            const rejectImpl = (error: Error, idx: int): void => {
+            const rejectImpl = (error: Throwable, idx: int): void => {
                 errors[idx] = error;
                 if (remaining.fetchSub(1) === 1) {
                     reject(new AggregateError(errors, "All promises are rejected"));
@@ -458,7 +456,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                 try {
                     Promise.resolve<U>(promise).then<void, void>(
                         resolve,
-                        (error: Error): void => {
+                        (error): void => {
                             rejectImpl(error, idx);
                         }
                     );
@@ -495,7 +493,7 @@ export final class Promise<out T> implements PromiseLike<T> {
     }
 
     private static raceArray<U>(promises: PromiseInputs<U>): Promise<Awaited<U>> {
-        return new Promise<Awaited<U>>((resolve: (value: Awaited<U>) => void, reject: (error: Error) => void): void => {
+        return new Promise<Awaited<U>>((resolve, reject): void => {
             for (const promise of promises) {
                 Promise.resolve<U>(promise).then<void, void>(resolve, reject);
             }
@@ -527,7 +525,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         if (source instanceof Promise) {
             source.then<void, void>(
                 (value: U): void => this.resolveImpl(value, true),
-                (error: Error): void => this.rejectImpl(error, true)
+                (error): void => this.rejectImpl(error, true)
             );
             return;
         }
@@ -536,7 +534,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         // pending promise. Only its first call owns the result, even during adoption.
         Promise.resolve().then((): void => {
             const called = new AtomicBoolean(false);
-            const reject = (error: Error): void => {
+            const reject = (error: Throwable): void => {
                 if (!called.exchange(true)) this.rejectImpl(error, true);
             };
             try {

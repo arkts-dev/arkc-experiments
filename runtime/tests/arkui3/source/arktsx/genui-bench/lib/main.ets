@@ -310,7 +310,7 @@ function BenchmarkApp(context: ApplicationContext) {
                             })
                         }
                         chain.then((s: string) => { status.value = s })
-                            .catch((e: Error) => {
+                            .catch((e) => {
                                 status.value = "error: " + e.message
                                 console.log("[bench] RUN FAILED provider=" + prov + " error=" + e.message)
                             })

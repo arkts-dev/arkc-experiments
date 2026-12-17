@@ -31,7 +31,7 @@ const yandexResultsXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
     "   </grouping>\n  </results>\n </response>\n</yandexsearch>"
 
 function expectXmlError(text: string, match: string): void {
-    let caught: Error | undefined = undefined
+    let caught: Throwable | undefined = undefined
     try {
         parseXml(text)
     } catch (e) {
@@ -201,7 +201,7 @@ export function main(): void {
     })
 
     test("error carries line number", () => {
-        let caught: Error | undefined = undefined
+        let caught: Throwable | undefined = undefined
         try {
             parseXml("<?xml version=\"1.0\"?>\n<!-- comment -->\n<a><b></a>")
         } catch (e) {

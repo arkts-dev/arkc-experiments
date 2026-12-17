@@ -43,7 +43,7 @@ function testWeakMapRejectsBooleanKey(): void {
 
     arktest.expectThrow(
         () => { map.set(new Boolean(true), "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 }
 
@@ -53,19 +53,19 @@ function testWeakMapRejectsNumberKeys(): void {
     // Test Int key rejection
     arktest.expectThrow(
         () => { map.set(new Int(42), "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     // Test Long key rejection
     arktest.expectThrow(
         () => { map.set(new Long(100), "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     // Test Double key rejection
     arktest.expectThrow(
         () => { map.set(new Double(3.14), "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 }
 
@@ -74,7 +74,7 @@ function testWeakMapRejectsStringKey(): void {
 
     arktest.expectThrow(
         () => { map.set(new String("key"), "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 }
 
@@ -84,25 +84,25 @@ function testWeakMapRejectsMoreBoxedTypes(): void {
     // Test Byte key rejection
     arktest.expectThrow(
         () => { map.set(new Byte(1), "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     // Test Short key rejection
     arktest.expectThrow(
         () => { map.set(new Short(100), "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     // Test Float key rejection
     arktest.expectThrow(
         () => { map.set(new Float(2.5), "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     // Test Char key rejection
     arktest.expectThrow(
         () => { map.set(new Char(c'A'), "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 }
 
@@ -112,7 +112,7 @@ function testWeakMapRejectsBigInt(): void {
     // BigInt should also be rejected as it's a value type
     arktest.expectThrow(
         () => { map.set(new BigInt(12345), "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 }
 
@@ -139,17 +139,17 @@ function testWeakMapRejectsLiteralIntegerKey(): void {
     // Note: In ETS, literals are auto-boxed when used as Object type
     arktest.expectThrow(
         () => { map.set(1234, "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     arktest.expectThrow(
         () => { map.set(0, "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     arktest.expectThrow(
         () => { map.set(-999, "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 }
 
@@ -159,17 +159,17 @@ function testWeakMapRejectsLiteralDoubleKey(): void {
     // Test literal double/float as key - should be rejected
     arktest.expectThrow(
         () => { map.set(1.2, "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     arktest.expectThrow(
         () => { map.set(3.14159, "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     arktest.expectThrow(
         () => { map.set(-0.5, "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 }
 
@@ -179,17 +179,17 @@ function testWeakMapRejectsLiteralStringKey(): void {
     // Test literal string as key - should be rejected
     arktest.expectThrow(
         () => { map.set("abc", "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     arktest.expectThrow(
         () => { map.set("test string", "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     arktest.expectThrow(
         () => { map.set("", "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 }
 
@@ -199,12 +199,12 @@ function testWeakMapRejectsLiteralBooleanKey(): void {
     // Test literal boolean as key - should be rejected
     arktest.expectThrow(
         () => { map.set(true, "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     arktest.expectThrow(
         () => { map.set(false, "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 }
 
@@ -214,12 +214,12 @@ function testWeakMapRejectsLiteralCharKey(): void {
     // Test literal char as key - should be rejected
     arktest.expectThrow(
         () => { map.set(c'A', "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 
     arktest.expectThrow(
         () => { map.set(c'Z', "value"); },
-        (e: Error) => e instanceof TypeError
+        (e) => e instanceof TypeError
     );
 }
 
@@ -240,7 +240,7 @@ function testWeakMapRejectsAllLiteralPrimitives(): void {
     for (let i = 0; i < literalValues.length; i++) {
         arktest.expectThrow(
             () => { map.set(literalValues[i], "value"); },
-            (e: Error) => e instanceof TypeError
+            (e) => e instanceof TypeError
         );
     }
 }

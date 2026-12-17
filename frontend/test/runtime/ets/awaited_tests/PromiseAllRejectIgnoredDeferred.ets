@@ -14,7 +14,7 @@
  */
 class Fulfill implements PromiseLike<string> {
     then<U, E>(onFulfill: (value: string) => U | PromiseLike<U>, _?:
-            (error: Error) => E | PromiseLike<E>): PromiseLike<Awaited<U | E>> {
+            (error: Throwable) => E | PromiseLike<E>): PromiseLike<Awaited<U | E>> {
         return Promise.resolve().then<U>((): U | PromiseLike<U> => {
             return onFulfill('abc');
         });
@@ -23,7 +23,7 @@ class Fulfill implements PromiseLike<string> {
 
 class Reject implements PromiseLike<string> {
     then<U, E>(onFulfilled: (value: string) => U | PromiseLike<U>, onRejected?:
-            (error: Error) => E | PromiseLike<E>): PromiseLike<Awaited<U| E>> {
+            (error: Throwable) => E | PromiseLike<E>): PromiseLike<Awaited<U| E>> {
         return Promise.resolve().then<E>((): E | PromiseLike<E> => {
             onFulfilled('def');
             return onRejected!(new Error('xyz'));
@@ -42,6 +42,6 @@ Promise.all<string>(thenable).then<void, void>((values): void => {
         return;
     }
     console.log('Test passed.');
-}, (error: Error): void => {
+}, (error): void => {
     console.log('Test failed. The promise should not be rejected.');
 });

@@ -243,7 +243,7 @@ export class STFAdaptor {
             this.reconnectTimer = undefined
             if (this.canReconnect()) {
                 console.log("[STF] Attempting reconnection #" + this.reconnectAttempts + "...")
-                this.connect().catch((e: Error) => {
+                this.connect().catch((e) => {
                     console.log("[STF] Reconnection failed: " + e.message)
                 })
             }
@@ -358,7 +358,7 @@ export class STFAdaptor {
                 this.transitionTo(STFState.Closed, "message loop ended")
                 this.cleanupResources()
                 this.scheduleReconnection()
-            }).catch((e: Error) => {
+            }).catch((e) => {
                 this.transitionTo(STFState.Error, "message loop error: " + e.message)
                 this.cleanupResources()
                 this.scheduleReconnection()

@@ -221,7 +221,7 @@ export class FontLoader {
                         this._fontCollection.clearCaches()
                         return typeface
                     })
-                    .catch((e: Error) => {
+                    .catch((e) => {
                         console.error("[FontLoader] failed to load " + url + ": " + e.message)
                         return undefined
                     })

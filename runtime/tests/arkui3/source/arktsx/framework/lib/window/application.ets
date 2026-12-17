@@ -739,7 +739,7 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
         this.dispose()
     }
 
-    onError(error: Error): void {
+    onError(error: Throwable): void {
         console.log(`DISPATCHER ERROR: ${error}. ${error.stack}`)
     }
 
@@ -830,7 +830,7 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
                 DataLoader.setBaseUrl(`http://${graspConfig.host}:${graspConfig.port}`)
             }
 
-            this.graspAdaptor?.connect().catch((e: Error) => {
+            this.graspAdaptor?.connect().catch((e) => {
                 console.log("[APP] grasp connection failed: " + e.message)
             })
         }
@@ -839,7 +839,7 @@ export class AppImpl implements ApplicationContext, GraspCommandHandler, STFComm
         const stfUrl = resolveUrl(options?.stfUrl, this)
         if (stfUrl !== undefined) {
             this.stfAdaptor = new STFAdaptor(this, stfUrl, AppImpl.getSharedHttpClient())
-            this.stfAdaptor?.connect().catch((e: Error) => {
+            this.stfAdaptor?.connect().catch((e) => {
                 console.log("[APP] STF connection failed: " + e.message)
             })
         }
@@ -1902,7 +1902,7 @@ function resolveAppName(options?: ApplicationOptions): string {
  * @param error - the error to format for log output
  * @returns the formatted error string with optional stack trace
  */
-function errorAsString(error: Error): string {
+function errorAsString(error: Throwable): string {
     const stack = error.stack
     // @SuppressWarnings("implicit-truthiness")
     return stack

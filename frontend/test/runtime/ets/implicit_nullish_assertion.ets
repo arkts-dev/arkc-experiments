@@ -20,5 +20,5 @@ function unwrap(value: string | null): string {
 function main(): void {
     arktest.assertEQ(unwrap("present"), "present");
     // Do not name the exception class in source: the assertion must supply the constructor dependency.
-    arktest.expectThrow(() => { unwrap(null); }, (error: Error) => error.name == "NullPointerError");
+    arktest.expectThrow(() => { unwrap(null); }, (error) => error.name == "NullPointerError");
 }

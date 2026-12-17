@@ -298,7 +298,7 @@ class ChatStreamedApp extends StreamedApp {
     sendClearContext(): void {
         this.smartyStream.sendClearContext().then(() => {
             console.log('[ChatStreamedApp] clearContext sent')
-        }).catch((err: Error) => {
+        }).catch((err) => {
             console.error('[ChatStreamedApp] Failed to send clearContext:', err.message)
         })
     }
@@ -321,7 +321,7 @@ class ChatStreamedApp extends StreamedApp {
         context.set('mimeType', mimeType)
         this.smartyStream.sendAction('contentDropped', context).then(() => {
             console.log(`[ChatStreamedApp] contentDropped sent OK: ${fileName}`)
-        }).catch((err: Error) => {
+        }).catch((err) => {
             console.error('[ChatStreamedApp] contentDropped failed:', err.message)
         })
     }

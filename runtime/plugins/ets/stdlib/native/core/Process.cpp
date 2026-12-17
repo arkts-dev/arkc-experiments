@@ -13,14 +13,6 @@
  * limitations under the License.
  */
 
-#include <algorithm>
-#include <cmath>
-#include <thread>
-#include <set>
-#include <cstdlib>
-#include <csignal>
-#include <ctime>
-
 #include "libarkbase/macros.h"
 #include "libarkbase/os/exec.h"
 #include "libarkbase/os/filesystem.h"
@@ -28,9 +20,17 @@
 #include "libarkbase/os/pipe.h"
 #include "libarkbase/os/system_environment.h"
 #include "libarkbase/os/time.h"
+#include "plugins/ets/runtime/integrate/ets_ani_expo.h"
 #include "plugins/ets/stdlib/native/core/Process.h"
 #include "plugins/ets/stdlib/native/core/stdlib_ani_helpers.h"
-#include "plugins/ets/runtime/integrate/ets_ani_expo.h"
+
+#include <algorithm>
+#include <cmath>
+#include <csignal>
+#include <cstdlib>
+#include <ctime>
+#include <set>
+#include <thread>
 
 namespace ark::ets::stdlib {
 
@@ -592,7 +592,7 @@ void RegisterProcessNativeMethods(ani_env *env)
         ani_native_function {"uptime", ":l", reinterpret_cast<void *>(GetSystemUptime)},
         ani_native_function {"isIsolatedProcess", ":z", reinterpret_cast<void *>(IsIsolatedProcImpl)},
         ani_native_function {"reportUncaughtError",
-                             "C{std.core.Error}:", reinterpret_cast<void *>(ReportUncaughtErrorImpl)},
+                             "C{std.core.Throwable}:", reinterpret_cast<void *>(ReportUncaughtErrorImpl)},
     };
 
     ani_class childProcessKlass;

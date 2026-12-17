@@ -24,7 +24,7 @@ function main(): void {
     let bound = new AssertionBound<Int>();
     arktest.assertEQ(castBound(bound), bound);
     arktest.expectThrow(() => { castBound(new AssertionReadonlyPayload()); },
-                       (error: Error) => error instanceof ClassCastError);
+                       (error) => error instanceof ClassCastError);
     let values: FixedArray<AssertionRecursiveValue> = [];
     arktest.assertEQ(castRecursiveValue(values), values);
     let payload = new AssertionReadonlyPayload();

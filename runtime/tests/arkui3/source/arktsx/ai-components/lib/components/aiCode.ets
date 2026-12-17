@@ -55,7 +55,7 @@ export function AICode(prompt: string, language: string = "typescript"): void {
             state.start()
             controller.generateCode(prompt, language, (partial: string) => scheduleCallback(() => state.throttledUpdate(partial))).then(
                 (result: string) => scheduleCallback(() => state.ready(result)),
-                (error: Error) => scheduleCallback(() => state.failed(error.message))
+                (error) => scheduleCallback(() => state.failed(error.message))
             )
         }
     }) {

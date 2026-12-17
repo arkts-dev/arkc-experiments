@@ -24,4 +24,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0034: Default catch clause should be the last in the try statement */
+/* @@@ label Error Semantic error ESE0034: A try statement can have only one catch clause. */

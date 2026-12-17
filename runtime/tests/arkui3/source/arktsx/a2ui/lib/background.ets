@@ -245,7 +245,7 @@ export function Background(options: BackgroundOptions, @memo content?: () => voi
         }
         dominantHueFromUrl(url).then((hue: double): void => {
             imageHue.value = hue
-        }).catch((err: Error): void => {
+        }).catch((err): void => {
             console.error(`[Background] dominant hue failed for ${url}: ${err}`)
             imageHue.value = undefined
         })

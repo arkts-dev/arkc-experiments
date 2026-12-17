@@ -658,14 +658,14 @@ function EditorPanel(
                     Text("DEAL UI source", { fontSize: 20, fontStyle: FontStyle.BOLD, color: COLOR_TEXT })
                     HorizontalGlue()
                     EditorIcon(SvgIcons.Copy, "Copy source", (): void => {
-                        context.copyToClipboard(editorState.text).catch((e: Error): void => {
+                        context.copyToClipboard(editorState.text).catch((e): void => {
                             console.error("[deal-ui] copy failed: " + e.message)
                         })
                     })
                     EditorIcon(SvgIcons.Paste, "Paste source", (): void => {
                         context.getClipboardText().then((text: string): void => {
                             editorState.text = text
-                        }).catch((e: Error): void => {
+                        }).catch((e): void => {
                             console.error("[deal-ui] paste failed: " + e.message)
                         })
                     })

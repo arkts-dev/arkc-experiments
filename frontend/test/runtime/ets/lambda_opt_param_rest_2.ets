@@ -21,7 +21,7 @@ function test() {
     const f: Function = (a: string, b?: string) => {};
     // The second position receives a packed rest array, which is not a string.
     arktest.expectThrow(() => { foo(f as (a1: string, ...args: string[]) => void); },
-                        (error: Error) => error instanceof ClassCastError);
+                        (error) => error instanceof ClassCastError);
 }
 
 test()

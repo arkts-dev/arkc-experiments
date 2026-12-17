@@ -41,6 +41,7 @@
     TP("Lstd/core/Double;", coreDouble)                                                                               \
     /* Builtin language support */                                                                                    \
     TP("Lstd/core/BigInt;", coreBigInt)                                                                               \
+    TP("Lstd/core/Throwable;", coreThrowable)                                                                         \
     TP("Lstd/core/Error;", coreError)                                                                                 \
     TP("Larkruntime/Function0;", function0)                                                                           \
     IM("Larkruntime/Function0;", "invoke", ":LY;", function0Invoke)                                                   \

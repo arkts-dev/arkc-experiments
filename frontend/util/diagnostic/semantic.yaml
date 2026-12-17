@@ -306,14 +306,6 @@ semantic:
   id: 336
   message: "this cast should never fail"
 
-- name: CATCH_DEFAULT_NOT_LAST
-  id: 34
-  message: "Default catch clause should be the last in the try statement"
-
-- name: CATCH_OR_THROW_OF_INVALID_TYPE
-  id: 205
-  message: "Argument must be an instance of '{}' or '{}'"
-
 - name: CHAR_TO_STR_CONVERSION
   id: 4201
   message: "Implicit 'char->string' conversion disallowed."
@@ -447,6 +439,10 @@ semantic:
   id: 219
   message: "Duplicate accessor definition"
 
+- name: DUPLICATE_CATCH
+  id: 34
+  message: "A try statement can have only one catch clause."
+
 - name: DUPLICATE_SUPER_OR_THIS_CALL
   id: 611
   message: "Duplicate super()/this() call in constructor"
@@ -492,10 +488,6 @@ semantic:
 - name: ERROR_ARKTS_SPREAD_ONLY_WITH_REST
   id: 44192
   message: "The function or method being called needs a rest parameter to accept arguments passed via the spread operator."
-
-- name: EXCEPTION_REDECLARATION
-  id: 13
-  message: "Redeclaration of exception type"
 
 - name: EXPECTED_TYPE_ARGUMENTS
   id: 274
@@ -858,6 +850,10 @@ semantic:
 - name: INVALID_STANDARD_ANNOTATION
   id: 1122645
   message: "Annotation '@{}' can only be applied to annotation declarations."
+
+- name: INVALID_THROW_TYPE
+  id: 205
+  message: "Cannot throw a value of type '{}'. Expected 'Throwable'."
 
 - name: INVALID_TYPE_AS_VALUE
   id: 134683
@@ -1601,6 +1597,7 @@ semantic:
 graveyard:
 - 8
 - 9
+- 13
 - 15
 - 16
 - 21

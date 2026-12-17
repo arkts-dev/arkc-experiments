@@ -42,7 +42,7 @@ export function AIVideo(prompt: string, size: Size, length: int = 10): void {
                         state.failed("Video generation unavailable for this provider")
                     }
                 }),
-                (error: Error) => scheduleCallback(() => state.failed(error.message))
+                (error) => scheduleCallback(() => state.failed(error.message))
             )
         }
     }) {

@@ -260,7 +260,7 @@ VReg CodeGen::StoreError(const ir::AstNode *node)
     VReg error = AllocReg();
     Ra().Emit<StaObj>(node, error);
 
-    SetAccumulatorType(Checker()->GlobalBuiltinErrorType());
+    SetAccumulatorType(Checker()->GlobalBuiltinThrowableType());
     SetVRegType(error, GetAccumulatorType());
     return error;
 }

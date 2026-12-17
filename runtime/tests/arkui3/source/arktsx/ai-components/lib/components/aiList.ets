@@ -35,7 +35,7 @@ export function AIList(prompt: string, language: string = "English", count: int 
             state.start()
             controller.generateText(`List ${count} items about ${prompt}, one item per line`, language, count * 8, (partial: string) => scheduleCallback(() => state.throttledUpdate(partial))).then(
                 (result: string) => scheduleCallback(() => state.ready(result)),
-                (error: Error) => scheduleCallback(() => state.failed(error.message))
+                (error) => scheduleCallback(() => state.failed(error.message))
             )
         }
     }) {

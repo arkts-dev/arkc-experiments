@@ -450,7 +450,7 @@ function testParseErrorHandling(): void {
     // Test invalid JSON strings 2 case from xts
     arktest.expectThrow(
         (): void => {JSON.parseJsonElement("[{\"a\":1}")}, 
-        (e: Error): boolean =>
+        (e): boolean =>
             (e instanceof SyntaxError) && (e.message == 'Expected \',\' or \']\' at 8 at 8..8')
     );
 

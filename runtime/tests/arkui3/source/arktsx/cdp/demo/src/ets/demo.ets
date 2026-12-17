@@ -112,7 +112,7 @@ export function main(): void {
     // workers keep the runtime alive — exit explicitly once run() settles.
     run().then(() => {
         Libc.exit(0)
-    }).catch((failure: Error): void => {
+    }).catch((failure): void => {
         console.error(`demo failed: ${failure.message}`)
         Libc.exit(1)
     })

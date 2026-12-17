@@ -34,7 +34,7 @@ export function AIText(prompt: string, language: string = "English", length: int
             state.start()
             controller.generateText(prompt, language, length, (partial: string) => scheduleCallback(() => state.throttledUpdate(partial))).then(
                 (result: string) => scheduleCallback(() => state.ready(result)),
-                (error: Error) => scheduleCallback(() => state.failed(error.message))
+                (error) => scheduleCallback(() => state.failed(error.message))
             )
         }
     }) {

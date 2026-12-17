@@ -22,7 +22,7 @@ function castPayload(value: CastEnum | CastPayload): string | CastPayload {
 }
 
 function main() {
-    arktest.expectThrow(() => { castPayload(CastEnum.A); }, (error: Error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { castPayload(CastEnum.A); }, (error) => error instanceof ClassCastError);
     let payload = new CastPayload();
     let result = castPayload(payload);
     arktest.assertTrue(result instanceof CastPayload);

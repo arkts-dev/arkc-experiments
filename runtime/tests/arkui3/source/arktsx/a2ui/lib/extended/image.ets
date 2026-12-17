@@ -153,7 +153,7 @@ export function ExtendedImage(options: ExtendedImageOptions): void {
         RunEffect(src, (url: string) => {
             DataLoader.load(url).then((data: Data): void => {
                 imageData.value = data
-            }).catch((err: Error): void => {
+            }).catch((err): void => {
                 console.error(`[ExtendedImage] load error for ${url}: ${err}`)
             })
         })

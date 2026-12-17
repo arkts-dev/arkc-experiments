@@ -239,7 +239,7 @@ export function ImageMap(options: ImageMapOptions): void {
     RunEffect(url, (urlValue: string): void => {
         DataLoader.load(urlValue).then((dataValue: Data): void => {
             imageData.value = dataValue
-        }).catch((err: Error): void => {
+        }).catch((err): void => {
             console.error(`[ImageMap] load error for ${url}: ${err}`)
         })
     })

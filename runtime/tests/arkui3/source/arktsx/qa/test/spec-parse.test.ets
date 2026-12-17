@@ -43,7 +43,7 @@ function parseShouldFail(text: string, path: string, needle: string): void {
         if (e instanceof SpecParseError) {
             caught = e.message
         } else {
-            caught = `WRONG ERROR TYPE: ${(e as Error).message}`
+            caught = `WRONG ERROR TYPE: ${e.message}`
         }
     }
     Assert.isTrue(caught.length > 0, `spec should be rejected: ${needle}`)

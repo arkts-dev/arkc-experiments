@@ -147,7 +147,7 @@ export class NfcReader {
    * active or stops before a tag arrives. Read `lastTag` after it resolves.
    */
   waitForTag(): Promise<undefined> {
-    return new Promise<undefined>((resolve: (value: undefined) => void, reject: (error: Error) => void) => {
+    return new Promise<undefined>((resolve, reject) => {
       if (!this.isReading) {
         reject(new Error("NFC reader mode is not active"))
         return

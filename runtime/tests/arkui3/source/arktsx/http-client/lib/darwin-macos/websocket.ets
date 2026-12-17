@@ -192,7 +192,7 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
                     resolveFunc = this.connectResolve
                     this.connectResolve = undefined
                 } catch (e) {
-                    const msg = e instanceof Error ? (e as Error).message : String(e)
+                    const msg = e.message
                     console.error(`[WebSocket] Post-handshake error: ${msg}`)
                     this.closed = true
                     this.connectError = new Error(`WebSocket handshake error: ${msg}`)

@@ -265,18 +265,7 @@ export namespace Intl {
                 Collator.checkOptions(options)
             }
             let lookup = (options != undefined) ? options.localeMatcher == 'lookup' : false
-            try {
-                return lookup ? intlLookUpLocales(locales) : intlBestFitLocales(locales)
-            }
-            catch(e) {
-                // @SuppressWarnings("constant-condition")
-                if (e instanceof Error) {
-                    throw e
-                }
-                else {
-                    throw new RangeError('Incorrect locales ' + locales)
-                }
-            }
+            return lookup ? intlLookUpLocales(locales) : intlBestFitLocales(locales)
         }
 
 

@@ -21,7 +21,7 @@ function reduceEmptyTest() {
     let data: int[] = [];
     arktest.expectThrow(() => {
         data.reduce(func);
-    }, (e: Error) => e instanceof TypeError);
+    }, (e) => e instanceof TypeError);
 
     data = [];
     let res = data.reduce(func, 100);

@@ -152,7 +152,7 @@ function interpret(source: string, sourcePath: string, moduleName: string, argv:
  * A fault, as a host reports it: the language's code on its own line, because that
  * is what a caller (or a test harness) matches on, then the message.
  */
-function reportDealError(error: Error, sourcePath: string): void {
+function reportDealError(error: Throwable, sourcePath: string): void {
     if (error instanceof DealRuntimeError) {
         const runtime = error
         // The two lines the language's conformance harness reads, so an

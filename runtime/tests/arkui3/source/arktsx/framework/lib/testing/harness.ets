@@ -192,7 +192,7 @@ class HeadlessTestRunner {
 
             self.dispatcher.setTimeoutAsync(async () => {
                 await self.processCapture(step, pngBuffer, semanticsJson)
-                    .catch((e: Error) => {
+                    .catch((e) => {
                         console.error(`[HEADLESS TEST ${self.options.testName}] Step "${step.name}" uncaught: ${e}\n${e.stack}`)
                         self.failed = true
                         scheduleCallback(() => { self.runNext() })

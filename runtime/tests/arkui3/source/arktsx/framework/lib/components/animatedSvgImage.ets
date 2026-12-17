@@ -175,7 +175,7 @@ export function AnimatedSVGFromUrl(
             painterState.value = svg.length > 0
                 ? new AnimatedSvgPainter(svg, sliceFromFit(asked))
                 : undefined
-        }).catch((err: Error): void => {
+        }).catch((err): void => {
             if (gen !== generation.value) return
             // Strip query params to avoid leaking access tokens in logs.
             const safeUrl = url.indexOf('?') >= 0 ? url.substring(0, url.indexOf('?')) : url

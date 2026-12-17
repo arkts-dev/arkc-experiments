@@ -389,9 +389,9 @@ ObjectType *Checker::GlobalBuiltinBigIntType() const
     return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalBigIntBuiltinType);
 }
 
-ObjectType *Checker::GlobalBuiltinErrorType() const
+ObjectType *Checker::GlobalBuiltinThrowableType() const
 {
-    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalErrorBuiltinType);
+    return GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalThrowableBuiltinType);
 }
 
 ObjectType *Checker::GlobalStringBuilderBuiltinType() const

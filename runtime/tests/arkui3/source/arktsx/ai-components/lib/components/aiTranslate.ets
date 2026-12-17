@@ -45,7 +45,7 @@ export function AITranslate(text: string, from: string = "auto", to: string = "e
             request.from = from
             controller.translateStream(request).then(
                 (stream: Reader<string>) => { pumpTranslation(stream, state) },
-                (error: Error) => scheduleCallback(() => state.failed(error.message))
+                (error) => scheduleCallback(() => state.failed(error.message))
             )
         }
     }) {

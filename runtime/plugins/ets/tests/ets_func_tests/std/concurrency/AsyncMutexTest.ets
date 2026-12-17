@@ -108,7 +108,7 @@ async function releaseAfterFailure(): Promise<void> {
     const third = mutex.withLock((): int => order.push(3));
     arktest.assertEQ(order.length, 0);
     resume.resolve(undefined);
-    let caught: Error | undefined;
+    let caught: Throwable | undefined;
     try {
         await first;
     } catch (e) {

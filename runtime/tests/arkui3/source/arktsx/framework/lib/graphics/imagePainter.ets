@@ -282,7 +282,7 @@ class PainterListLease {
 export function imagePainterState(
     url: string,
     @memo_skip()
-    onError?: (error: Error) => ImagePainter | undefined
+    onError?: (error: Throwable) => ImagePainter | undefined
 ): MutableState<ImagePainter | undefined> {
     const state = rememberMutableState<ImagePainter | undefined>(undefined)
     const lease = rememberDisposable<PainterLease>(() => new PainterLease(), (value: PainterLease | undefined) => {
@@ -324,7 +324,7 @@ export function imagePainterState(
                         previous.close()
                     }
                 })
-                .catch((error: Error) => {
+                .catch((error) => {
                     // A failure that the url change superseded says nothing about
                     // the url the node is waiting for — and releasing here would
                     // drop that load's lease while it is still in flight.
@@ -348,7 +348,7 @@ export function imagePainterState(
 export function imagePainterArrayState(
     urls: ReadonlyArray<string>,
     @memo_skip()
-    onError?: (error: Error) => Array<ImagePainter> | undefined
+    onError?: (error: Throwable) => Array<ImagePainter> | undefined
 ): MutableState<Array<ImagePainter>> {
     const state = rememberMutableState<Array<ImagePainter>>([])
     const lease = rememberDisposable<PainterListLease>(() => new PainterListLease(), (value: PainterListLease | undefined) => value?.dispose())
@@ -366,7 +366,7 @@ export function imagePainterArrayState(
                 state.value = painters as Array<ImagePainter>
                 lease.commit(value)
             })
-            .catch((error: Error) => {
+            .catch((error) => {
                 if (!onError) console.log(error)
                 state.value = onError?.(error) ?? []
                 lease.releaseHeld()

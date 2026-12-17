@@ -15,14 +15,14 @@
 
 type PromiseFunction = (value: string) => void;
 
-let result: Error;
+let result: Throwable;
 let reject: PromiseFunction;
 
 let promise1 = new Promise<string>((_reject: PromiseFunction): void => {
     reject = _reject;
 });
 
-let promise2 = promise1.catch((value: Error): string => {
+let promise2 = promise1.catch((value): string => {
     result = value;
     arktest.assertEQ(result, "hello");
     return "bye";

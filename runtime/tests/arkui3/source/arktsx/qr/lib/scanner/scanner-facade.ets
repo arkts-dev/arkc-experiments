@@ -2079,7 +2079,7 @@ function tryDecodeWithBitMatrix(matrix: BitMatrix, maxTriples: int): QrDecoderRe
     }
 
     const triples: PixelFinderPattern[][] = getCandidateTriples(patterns, maxTriples)
-    let lastError: Error = new Error("no triples")
+    let lastError: Throwable = new Error("no triples")
     for (let ti: int = 0; ti < triples.length; ti++) {
         try {
             return tryDecodeTripleFromBitMatrix(matrix, triples[ti])
@@ -2115,7 +2115,7 @@ function tryDecodeTripleFromBitMatrix(matrix: BitMatrix, triple: PixelFinderPatt
         ") BL=(" + bottomLeft.x.toFixed(1) + "," + bottomLeft.y.toFixed(1) +
         ") ms=" + msDetected.toFixed(2) + " candidates=V" + candidates.join(",V"))
 
-    let lastError: Error = new Error("no candidates")
+    let lastError: Throwable = new Error("no candidates")
     for (let ci: int = 0; ci < candidates.length; ci++) {
         const version: int = candidates[ci]
         const dimension: int = version * 4 + 17
@@ -2298,7 +2298,7 @@ function tryDecodeWithTriple(buffer: DirectBuffer, width: int, height: int, stri
     const threshOffsets: int[] = [0, 20, -20]
 
     let cachedHybridMatrix: BitMatrix | null = null
-    let lastError: Error = new Error("no candidates")
+    let lastError: Throwable = new Error("no candidates")
     for (let ci: int = 0; ci < candidates.length; ci++) {
         if (shouldStop(interrupter)) throw new Error("interrupted")
         const version: int = candidates[ci]
@@ -2458,7 +2458,7 @@ function tryDecodeWithThreshold(buffer: DirectBuffer, width: int, height: int, s
 
     // Try strict-only triples first
     const triples: PixelFinderPattern[][] = getCandidateTriples(patterns, maxTriples)
-    let lastError: Error = new Error("no triples")
+    let lastError: Throwable = new Error("no triples")
     for (let ti: int = 0; ti < triples.length; ti++) {
         try {
             return tryDecodeWithTriple(buffer, width, height, stride, thresh, triples[ti], interrupter)
@@ -2676,7 +2676,7 @@ function scanFromGrayscale(buffer: DirectBuffer, width: int, height: int, thresh
         if (t > 0 && t < 255 && t !== thresh) thresholds.push(t)
     }
 
-    let lastError: Error = new Error("no threshold succeeded")
+    let lastError: Throwable = new Error("no threshold succeeded")
     const scanStart = Date.now()
 
     // Strategy 1: Try each threshold with normal (non-inverted) image.
@@ -2941,7 +2941,7 @@ function scanFromGrayscale(buffer: DirectBuffer, width: int, height: int, thresh
 // Simplified grayscale scan that tries a given set of thresholds (no rotation/inversion recursion).
 function scanFromGrayscaleSimple(buffer: DirectBuffer, width: int, height: int, baseThresh: int,
     stride: int, thresholds: int[], maxTriples: int, interrupter: Interrupter | undefined): QrDecoderResult {
-    let lastError: Error = new Error("no threshold succeeded")
+    let lastError: Throwable = new Error("no threshold succeeded")
     for (let ti: int = 0; ti < thresholds.length; ti++) {
         if (shouldStop(interrupter)) throw new Error("interrupted")
         try {
@@ -2957,7 +2957,7 @@ function scanFromGrayscaleSimple(buffer: DirectBuffer, width: int, height: int, 
 // Used for rotated images where small module sizes still need upscaling.
 function scanFromGrayscaleWithUpscale(buffer: DirectBuffer, width: int, height: int, baseThresh: int,
     stride: int, thresholds: int[], maxTriples: int, interrupter: Interrupter | undefined): QrDecoderResult {
-    let lastError: Error = new Error("no threshold succeeded")
+    let lastError: Throwable = new Error("no threshold succeeded")
     let fpFound: boolean = false
     for (let ti: int = 0; ti < thresholds.length; ti++) {
         if (shouldStop(interrupter)) throw new Error("interrupted")
@@ -3099,7 +3099,7 @@ export function scanFromBinaryGrid(grid: boolean[][]): QrDecoderResult {
     if (estimatedVersion < 1) estimatedVersion = 1
     if (estimatedVersion > 40) estimatedVersion = 40
 
-    let lastError: Error = new Error("no version candidate succeeded")
+    let lastError: Throwable = new Error("no version candidate succeeded")
     for (let vTry: int = Math.max(1, estimatedVersion - 2).toInt(); vTry <= Math.min(40, estimatedVersion + 2).toInt(); vTry++) {
         const dimension: int = vTry * 4 + 17
         const ms: double = moduleSize

@@ -1608,7 +1608,7 @@ export function UseTextOptions(textStyle: TextStyle): void {
         RunEffect(textStyle.fontFamily!, (value: FontFamily) => {
             FontLoader.load(value)
                 .then((font: Typeface | undefined) => { typeface.value = font })
-                .catch((error: Error) => {})
+                .catch((error) => {})
         })
         */
         contextNode<TextCoreNode>(ComponentType.TextCoreNode, "SetLoadingStatus")

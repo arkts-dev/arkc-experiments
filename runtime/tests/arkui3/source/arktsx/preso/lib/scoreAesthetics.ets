@@ -255,7 +255,7 @@ function ScoreAestheticsApp(
         const idx = playerState.cursor.value.slideIndex
         if (idx < 0 || idx >= deck.slideCount) return
         disp.setTimeout((): void => {
-            scoreSlideAsync(deck, ctl, cascadeRef, scores, idx).catch((e: Error): void => {
+            scoreSlideAsync(deck, ctl, cascadeRef, scores, idx).catch((e): void => {
                 console.error(`[preso-aesthetics] slide ${idx} re-score failed: ${e.message}`)
             })
         }, 0)
@@ -265,7 +265,7 @@ function ScoreAestheticsApp(
         const idx = playerState.cursor.value.slideIndex
         if (idx < 0 || idx >= deck.slideCount) return
         disp.setTimeout((): void => {
-            scoreSlideLlm(deck, ctl, judgeRef, scores, idx).catch((e: Error): void => {
+            scoreSlideLlm(deck, ctl, judgeRef, scores, idx).catch((e): void => {
                 console.error(`[preso-aesthetics] slide ${idx} LLM score failed: ${e.message}`)
             })
         }, 0)
@@ -297,7 +297,7 @@ function ScoreAestheticsApp(
         // Score lazily on the dispatcher; the score write hops back to the
         // render thread via scheduleCallback so the overlay re-renders.
         disp.setTimeout((): void => {
-            scoreSlideAsync(deck, ctl, cascadeRef, scores, index).catch((e: Error): void => {
+            scoreSlideAsync(deck, ctl, cascadeRef, scores, index).catch((e): void => {
                 console.error(`[preso-aesthetics] slide ${index} scoring failed: ${e.message}`)
             })
         }, 0)

@@ -132,7 +132,7 @@ export class AssetBundle {
         for (const path of paths) {
             const url = this.assetUrl(path)
             // Trigger async loading in background — don't await
-            DataLoader.load(url).catch((error: Error) => {
+            DataLoader.load(url).catch((error) => {
                 console.log(`[AssetBundle] Prefetch failed for ${path}: ${error.message}`)
             })
         }

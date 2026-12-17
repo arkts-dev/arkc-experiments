@@ -217,7 +217,7 @@ export class DealModuleHost {
     private readonly reader: DealSourceReader
     private readonly host: DealHost
     private readonly values: Map<string, Value> = new Map<string, Value>()
-    private readonly failures: Map<string, Error> = new Map<string, Error>()
+    private readonly failures: Map<string, Throwable> = new Map<string, Throwable>()
     /** The modules currently being initialized, innermost last — the cycle check. */
     private readonly loading: string[] = []
 

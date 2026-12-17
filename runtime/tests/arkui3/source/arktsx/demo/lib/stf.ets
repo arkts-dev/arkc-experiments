@@ -366,7 +366,7 @@ export function main(): void {
                 const stfAdaptor = new STFAdaptor(stfHandler, stfUrl, app.getHttpClient())
                 stfAdaptor.connect().then(() => {
                     console.log("[STF] Connected to server")
-                }).catch((e: Error) => {
+                }).catch((e) => {
                     console.error("[STF] Connection failed: " + e.message)
                 })
             }, 100)

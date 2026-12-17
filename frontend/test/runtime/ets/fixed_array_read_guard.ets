@@ -40,11 +40,11 @@ function main(): void {
     const ints = slots as FixedArray<Int>;
     optional(slots);
     arktest.assertEQ(first(slots), undefined);
-    arktest.expectThrow(() => { drop(ints); }, (e: Error) => e instanceof NullPointerError);
-    arktest.expectThrow(() => { read(ints); }, (e: Error) => e instanceof NullPointerError);
-    arktest.expectThrow(() => { throughBound(ints); }, (e: Error) => e instanceof NullPointerError);
-    arktest.expectThrow(() => { dropElement(ints); }, (e: Error) => e instanceof NullPointerError);
-    arktest.expectThrow(() => { iterate(ints); }, (e: Error) => e instanceof NullPointerError);
+    arktest.expectThrow(() => { drop(ints); }, (e) => e instanceof NullPointerError);
+    arktest.expectThrow(() => { read(ints); }, (e) => e instanceof NullPointerError);
+    arktest.expectThrow(() => { throughBound(ints); }, (e) => e instanceof NullPointerError);
+    arktest.expectThrow(() => { dropElement(ints); }, (e) => e instanceof NullPointerError);
+    arktest.expectThrow(() => { iterate(ints); }, (e) => e instanceof NullPointerError);
     slots[0] = 4;
     drop(ints);
     arktest.assertEQ(read(ints), 4);

@@ -1414,14 +1414,4 @@ Type const *Checker::MaybeUnboxType(Type const *type) const
     return MaybeUnboxTypeImpl(this, type);
 }
 
-void Checker::CheckExceptionClauseType(const std::vector<checker::ObjectType *> &exceptions,
-                                       ir::CatchClause *catchClause, checker::Type *clauseType)
-{
-    for (auto *exception : exceptions) {
-        if (Relation()->IsIdenticalTo(clauseType, exception)) {
-            LogError(diagnostic::EXCEPTION_REDECLARATION, {}, catchClause->Start());
-        }
-    }
-}
-
 }  // namespace ark::es2panda::checker

@@ -67,8 +67,8 @@ coretypes:
 - managed_class: arkruntime.StackTraceElement
   mirror_class: ark::ets::EtsStackTraceElement
 
-- managed_class: std.core.Error
-  mirror_class: ark::ets::EtsError
+- managed_class: std.core.Throwable
+  mirror_class: ark::ets::EtsThrowable
 
 - managed_class: std.core.ErrorOptions
   mirror_class: ark::ets::EtsErrorOptions

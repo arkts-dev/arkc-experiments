@@ -93,7 +93,7 @@ export class ResourceManager {
         const variants = this.resourceVariantsMap.get(id)
         if (variants !== undefined && variants.length > 0) {
             // Try each variant in order
-            let lastError: Error | undefined
+            let lastError: Throwable | undefined
             for (const url of variants) {
                 try {
                     return await loader(url)

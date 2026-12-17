@@ -18,10 +18,10 @@
 
 let sequence = new Array<number>();
 
-let reject: ((err:Error) => void);
+let reject: (err: Throwable) => void;
 
-let p2 =new Promise<number>((_: (v:number) => void, _reject: (error: Error) => void) => {
-    reject =_reject;
+let p2 = new Promise<number>((_, _reject) => {
+    reject = _reject;
 });
 
 p2.catch<void>(():void => {

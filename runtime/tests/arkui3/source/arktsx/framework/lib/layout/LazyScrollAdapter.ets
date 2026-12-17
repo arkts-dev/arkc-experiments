@@ -225,7 +225,7 @@ export class LazyScrollAdapter extends ScrollAdapterBase {
                 // computes a garbage local target
                 navigation.then((_result: NavigationResult): void => {
                     scheduleCallback(() => this.pollLongScroll(token, offset, tail, animation, 0))
-                }).catch((_error: Error): void => { })
+                }).catch((_error): void => { })
                 return
             }
         }

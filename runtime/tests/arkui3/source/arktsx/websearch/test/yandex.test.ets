@@ -52,7 +52,7 @@ function envelopeOf(xml: string): string {
 }
 
 function expectWebSearchError(action: () => void, match: string): void {
-    let caught: Error | undefined = undefined
+    let caught: Throwable | undefined = undefined
     try {
         action()
     } catch (e) {

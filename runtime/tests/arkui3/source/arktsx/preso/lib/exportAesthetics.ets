@@ -108,7 +108,7 @@ export function exportDeckToAesthetics(deck: PresoDeck, dir: string, options?: E
                         console.log(`[preso-aesthetics] wrote ${deck.slideCount} slides to ${dir}`)
                         control.requestExit()
                     })
-                    .catch((e: Error): void => {
+                    .catch((e): void => {
                         console.error(`[preso-aesthetics] ${e.message}`)
                         exitCode = 1
                         control.requestExit()

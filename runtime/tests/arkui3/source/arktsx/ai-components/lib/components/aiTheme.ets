@@ -53,7 +53,7 @@ export function AITheme(prompt: string, @memo content: () => void): void {
             state.start()
             controller.complete(themePrompt(prompt)).then(
                 (result: string) => scheduleCallback(() => state.ready(result)),
-                (error: Error) => scheduleCallback(() => state.failed(error.message))
+                (error) => scheduleCallback(() => state.failed(error.message))
             )
         }
     }) {

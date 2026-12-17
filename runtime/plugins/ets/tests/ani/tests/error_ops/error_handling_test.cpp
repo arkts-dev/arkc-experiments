@@ -489,7 +489,7 @@ TEST_F(ErrorHandlingTest, manual_create_and_throw_error_test)
     std::string errorDescription {};
     GetErrorDescription(env_, errorDescription);
     CheckErrorDescription(errorDescription, std::string(MESSAGE_FROM_THROW_ERROR),
-                          {"at std.core.Error.<ctor>", "at std.core.Error.<ctor>"});
+                          {"at std.core.Throwable.<ctor>", "at std.core.Error.<ctor>"});
 
     ASSERT_EQ(env_->ResetError(), ANI_OK);
     ASSERT_EQ(env_->ExistUnhandledError(&hasError), ANI_OK);

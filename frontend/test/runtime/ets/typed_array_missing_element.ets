@@ -14,7 +14,7 @@
  */
 
 function expectMissing(read: () => void): void {
-    arktest.expectThrow(read, (error: Error) => error instanceof NullPointerError);
+    arktest.expectThrow(read, (error) => error instanceof NullPointerError);
 }
 
 function main(): void {

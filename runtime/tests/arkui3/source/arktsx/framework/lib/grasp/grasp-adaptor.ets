@@ -207,7 +207,7 @@ export class GraspAdaptor {
             this.reconnectTimer = undefined
             if (this.canReconnect()) {
                 console.log("[Grasp] Attempting reconnection #" + this.reconnectAttempts + "...")
-                this.connect().catch((e: Error) => {
+                this.connect().catch((e) => {
                     console.log("[Grasp] Reconnection failed: " + e.message)
                 })
             }
@@ -441,7 +441,7 @@ export class GraspAdaptor {
                 this.transitionTo(GraspState.Closed, "message loop ended")
                 this.cleanupResources()
                 this.scheduleReconnection()
-            }).catch((e: Error) => {
+            }).catch((e) => {
                 this.transitionTo(GraspState.Error, `message loop error: ${e.message}`)
                 this.cleanupResources()
                 this.scheduleReconnection()

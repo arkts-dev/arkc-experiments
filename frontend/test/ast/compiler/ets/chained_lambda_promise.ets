@@ -24,7 +24,7 @@ function main() {
         .then((result: number): number => {
             return result + 1;
         })
-        .catch((error: Error) => {
+        .catch((error) => {
             throw error;
         })
         .then((result: number): number => {

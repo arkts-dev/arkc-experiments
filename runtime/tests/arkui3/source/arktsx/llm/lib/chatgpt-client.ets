@@ -155,8 +155,6 @@ export abstract class ChatGPTCompatibleClient extends LLMClient {
             if (this.cancellationRequested) {
                 throw new Error("Request cancelled")
             }
-            // Catch parameter is statically Error (nothing else is thrown in
-            // this stack), so no instanceof check is needed.
             // Check if it's already an API error
             if (error.message.startsWith("Error: HTTP")) {
                 throw error
@@ -250,8 +248,6 @@ export abstract class ChatGPTCompatibleClient extends LLMClient {
             if (this.cancellationRequested) {
                 throw new Error("Request cancelled")
             }
-            // Catch parameter is statically Error (nothing else is thrown in
-            // this stack), so no instanceof check is needed.
             // Check if it's already an API error
             if (error.message.startsWith("Error: HTTP")) {
                 throw error
@@ -326,49 +322,44 @@ export abstract class ChatGPTCompatibleClient extends LLMClient {
         fullContent: string,
         responseBody: string
     ): string {
-        try {
-            if (stream) {
-                // Content already extracted via SSEReader
-                if (fullContent.length === 0) {
-                    throw new Error("Error: No content extracted from streaming response")
-                }
-                return fullContent
-            } else {
-                // Parse single JSON response
-                const rootElement = JSON.parseJsonElement(responseBody)
-                // Navigate to choices[0].message.content
-                const choicesElem = rootElement.tryGetElement("choices")
-                if (choicesElem === undefined || choicesElem.jsonType !== jsonx.JsonType.JsonArray) {
-                    throw new Error("Error: Unexpected response format from API")
-                }
-                const choicesArray = choicesElem.asArray()
-                if (choicesArray.length === 0) {
-                    throw new Error("Error: No choices in API response")
-                }
-                const firstChoice = choicesArray[0]
-                if (firstChoice.jsonType !== jsonx.JsonType.JsonObject) {
-                    throw new Error("Error: Invalid choice format")
-                }
-                const messageElem = firstChoice.tryGetElement("message")
-                if (messageElem === undefined || messageElem.jsonType !== jsonx.JsonType.JsonObject) {
-                    throw new Error("Error: Missing message in choice")
-                }
-                const contentElem = messageElem.tryGetElement("content")
-                if (contentElem === undefined || contentElem.jsonType !== jsonx.JsonType.JsonString) {
-                    throw new Error("Error: Missing content in message")
-                }
-                return contentElem.asString()
+        if (stream) {
+            // Content already extracted via SSEReader
+            if (fullContent.length === 0) {
+                throw new Error("Error: No content extracted from streaming response")
             }
-        } catch (e) {
-            // Catch parameter is statically Error; rethrow as-is.
-            throw e
+            return fullContent
+        } else {
+            // Parse single JSON response
+            const rootElement = JSON.parseJsonElement(responseBody)
+            // Navigate to choices[0].message.content
+            const choicesElem = rootElement.tryGetElement("choices")
+            if (choicesElem === undefined || choicesElem.jsonType !== jsonx.JsonType.JsonArray) {
+                throw new Error("Error: Unexpected response format from API")
+            }
+            const choicesArray = choicesElem.asArray()
+            if (choicesArray.length === 0) {
+                throw new Error("Error: No choices in API response")
+            }
+            const firstChoice = choicesArray[0]
+            if (firstChoice.jsonType !== jsonx.JsonType.JsonObject) {
+                throw new Error("Error: Invalid choice format")
+            }
+            const messageElem = firstChoice.tryGetElement("message")
+            if (messageElem === undefined || messageElem.jsonType !== jsonx.JsonType.JsonObject) {
+                throw new Error("Error: Missing message in choice")
+            }
+            const contentElem = messageElem.tryGetElement("content")
+            if (contentElem === undefined || contentElem.jsonType !== jsonx.JsonType.JsonString) {
+                throw new Error("Error: Missing content in message")
+            }
+            return contentElem.asString()
         }
     }
 
     /**
      * Handle network/connection errors.
      */
-    private handleNetworkError(error: Error): Error {
+    private handleNetworkError(error: Throwable): Throwable {
         const message = error.message
         let errorMsg = message.length != 0 ? message : "Unknown error occurred"
         // If error is cancellation, return original error

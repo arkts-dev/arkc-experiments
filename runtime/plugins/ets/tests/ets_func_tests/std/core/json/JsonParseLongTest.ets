@@ -77,13 +77,13 @@ function testParseLongNegativeBeyondSafeInteger(): void {
 function testParseLongRejectsFloat(): void {
     arktest.expectThrow(() => {
         JSON.parse<LongHolder>('{"value":3.14}', longHolderClass)
-    }, (e: Error): boolean => {
+    }, (e): boolean => {
         return e instanceof JSONTypeError
     })
 
     arktest.expectThrow(() => {
         JSON.parse<long>('3.14', longClass)
-    }, (e: Error): boolean => {
+    }, (e): boolean => {
         return e instanceof JSONTypeError
     })
 }
@@ -101,13 +101,13 @@ function testParseLongRejectsOverflowScientific(): void {
     // 1e20 = 100000000000000000000, exceeds Long.MAX_VALUE (9223372036854775807)
     arktest.expectThrow(() => {
         JSON.parse<LongHolder>('{"value":1e20}', longHolderClass)
-    }, (e: Error): boolean => {
+    }, (e): boolean => {
         return e instanceof JSONTypeError
     })
 
     arktest.expectThrow(() => {
         JSON.parse<long>('1e20', longClass)
-    }, (e: Error): boolean => {
+    }, (e): boolean => {
         return e instanceof JSONTypeError
     })
 }
@@ -116,13 +116,13 @@ function testParseLongRejectsOverflowByOne(): void {
     // 9223372036854775808 = Long.MAX_VALUE + 1, just beyond Long range
     arktest.expectThrow(() => {
         JSON.parse<LongHolder>('{"value":9223372036854775808}', longHolderClass)
-    }, (e: Error): boolean => {
+    }, (e): boolean => {
         return e instanceof JSONTypeError
     })
 
     arktest.expectThrow(() => {
         JSON.parse<long>('9223372036854775808', longClass)
-    }, (e: Error): boolean => {
+    }, (e): boolean => {
         return e instanceof JSONTypeError
     })
 }
@@ -131,13 +131,13 @@ function testParseLongRejectsUnderflowByOne(): void {
     // -9223372036854775809 = Long.MIN_VALUE - 1, just below Long range
     arktest.expectThrow(() => {
         JSON.parse<LongHolder>('{"value":-9223372036854775809}', longHolderClass)
-    }, (e: Error): boolean => {
+    }, (e): boolean => {
         return e instanceof JSONTypeError
     })
 
     arktest.expectThrow(() => {
         JSON.parse<long>('-9223372036854775809', longClass)
-    }, (e: Error): boolean => {
+    }, (e): boolean => {
         return e instanceof JSONTypeError
     })
 }

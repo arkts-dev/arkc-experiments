@@ -24,7 +24,7 @@ class QueueValue {
     public value: int;
 }
 
-function expectRangeError(error: Error): boolean {
+function expectRangeError(error: Throwable): boolean {
     return error instanceof RangeError;
 }
 

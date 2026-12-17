@@ -19,9 +19,9 @@ import { Dispatcher, DispatcherOwner, DispatcherWaiter, WakeupHub, PipeWaiter, W
 import { Libc } from "arktsx.libc"
 
 class TestDispatcherOwner implements DispatcherOwner {
-    errors: Error[] = []
+    errors: Throwable[] = []
 
-    onError(error: Error): void {
+    onError(error: Throwable): void {
         console.error(`[TEST] Dispatcher error: ${error}`)
         this.errors.push(error)
     }

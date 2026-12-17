@@ -22,9 +22,9 @@ function sameString(value: string): string { return value as string; }
 function strictNullish(left: null, right: undefined): boolean { return left === right; }
 function unrelatedEquality(value: number | string, other: AssertionLeft): boolean { return value === other; }
 function main(): void {
-    arktest.expectThrow(() => { impossibleLiteral(); }, (error: Error) => error instanceof ClassCastError);
-    arktest.expectThrow(() => { impossibleClass(new AssertionLeft()); }, (error: Error) => error instanceof ClassCastError);
-    arktest.expectThrow(() => { impossibleUnion(1); }, (error: Error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { impossibleLiteral(); }, (error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { impossibleClass(new AssertionLeft()); }, (error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { impossibleUnion(1); }, (error) => error instanceof ClassCastError);
     arktest.assertEQ(sameString("a"), "a");
     arktest.assertFalse("a" == "b");
     arktest.assertFalse(unrelatedEquality("5 px", new AssertionLeft()));

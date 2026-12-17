@@ -78,6 +78,26 @@ TEST_F(ThrowErrorTest, success)
     ASSERT_EQ(env_->ResetError(), ANI_OK);
 }
 
+TEST_F(ThrowErrorTest, throw_exception)
+{
+    ani_class cls {};
+    ASSERT_EQ(env_->FindClass("std.core.Exception", &cls), ANI_OK);
+    ani_method ctor {};
+    ASSERT_EQ(env_->Class_FindMethod(cls, "<ctor>", "C{std.core.String}C{std.core.ErrorOptions}:", &ctor), ANI_OK);
+    ani_ref undef {};
+    ASSERT_EQ(env_->GetUndefined(&undef), ANI_OK);
+    ani_object exception {};
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
+    ASSERT_EQ(env_->Object_New(cls, ctor, &exception, undef, undef), ANI_OK);
+    ASSERT_EQ(env_->ThrowError(static_cast<ani_error>(exception)), ANI_OK);
+    ani_error pending {};
+    ASSERT_EQ(env_->GetUnhandledError(&pending), ANI_OK);
+    ASSERT_EQ(env_->ResetError(), ANI_OK);
+    ani_boolean same = ANI_FALSE;
+    ASSERT_EQ(env_->Reference_StrictEquals(exception, pending, &same), ANI_OK);
+    ASSERT_EQ(same, ANI_TRUE);
+}
+
 TEST_F(ThrowErrorTest, throw_error)
 {
     ani_ref undef {};

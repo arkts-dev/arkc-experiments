@@ -43,7 +43,7 @@ export final class ArgumentOutOfRangeError extends Error {
 /**
  * Represents error that is thrown when a method has been invoked at an illegal or inappropriate time.
  */
-export class IllegalStateError extends Error {
+export class IllegalStateError extends RuntimeError {
     /**
      * Constructs an IllegalStateError instance.
      * @param { String } [ message ] The error message.
@@ -58,7 +58,7 @@ export class IllegalStateError extends Error {
 /**
  * Represents error that is thrown when the requested operation is not supported.
  */
-export final class UnsupportedOperationError extends Error {
+export class UnsupportedOperationError extends RuntimeError {
     /**
      * Constructs an UnsupportedOperationError instance.
      * @param { String } [ message ] The error message.
@@ -73,7 +73,7 @@ export final class UnsupportedOperationError extends Error {
 /**
  * Represents an error thrown when a method is passed an illegal argument.
  */
-export final class IllegalArgumentError extends Error {
+export class IllegalArgumentError extends RuntimeError {
     /**
      * Constructs an IllegalArgumentError instance.
      * @param { String } [ message ] The error message.
@@ -88,7 +88,7 @@ export final class IllegalArgumentError extends Error {
 /**
  * Represents an error that occurs during runtime.
  */
-export final class RuntimeError extends Error {
+export class RuntimeError extends Exception {
     /**
      * Constructs a RuntimeError instance.
      * @param { String } [ message ] The error message.
@@ -97,5 +97,39 @@ export final class RuntimeError extends Error {
      */
     constructor(message?: String, options?: ErrorOptions) {
         super("RuntimeError", message, options)
+    }
+
+    protected constructor(name: String, message: String | undefined, options: ErrorOptions | undefined) {
+        super(name, message, options)
+    }
+}
+
+/** Base class for recoverable exceptions. */
+export class Exception extends Throwable {
+    constructor(message?: String, options?: ErrorOptions) {
+        super("Exception", 0, message, options?.cause)
+    }
+
+    protected constructor(name: String, message: String | undefined, options: ErrorOptions | undefined) {
+        super(name, 0, message, options?.cause)
+    }
+}
+
+export class NumberFormatError extends IllegalArgumentError {
+    constructor(message?: String, options?: ErrorOptions) {
+        super(message, options)
+        this.name = "NumberFormatError"
+    }
+}
+
+export class ConcurrentModificationError extends RuntimeError {
+    constructor(message?: String, options?: ErrorOptions) {
+        super("ConcurrentModificationError", message, options)
+    }
+}
+
+export class NoSuchElementError extends RuntimeError {
+    constructor(message?: String, options?: ErrorOptions) {
+        super("NoSuchElementError", message, options)
     }
 }

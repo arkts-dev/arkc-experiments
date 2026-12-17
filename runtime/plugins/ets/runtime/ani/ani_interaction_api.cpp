@@ -13,14 +13,6 @@
  * limitations under the License.
  */
 
-#include <cstddef>
-#include <iostream>
-#include <limits>
-#include <optional>
-#include <ostream>
-#include <string_view>
-#include <regex>
-
 #include "ani.h"
 #include "include/object_header.h"
 #include "libarkbase/macros.h"
@@ -39,9 +31,18 @@
 #include "plugins/ets/runtime/ets_stubs-inl.h"
 #include "plugins/ets/runtime/types/ets_array.h"
 #include "plugins/ets/runtime/types/ets_box_primitive-inl.h"
-#include "plugins/ets/runtime/types/ets_std_core_array.h"
+#include "plugins/ets/runtime/types/ets_error.h"
 #include "plugins/ets/runtime/types/ets_object.h"
+#include "plugins/ets/runtime/types/ets_std_core_array.h"
 #include "runtime/execution/job_execution_context_scopes.h"
+
+#include <cstddef>
+#include <iostream>
+#include <limits>
+#include <optional>
+#include <ostream>
+#include <regex>
+#include <string_view>
 
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 
@@ -3221,7 +3222,7 @@ NO_UB_SANITIZE static ani_status ThrowError(ani_env *env, ani_error err)
     CHECK_PTR_ARG(err);
 
     ScopedManagedCodeFix s(env);
-    EtsThrowable *exception = s.ToInternalType(err);
+    auto *exception = EtsThrowable::FromEtsObject(s.ToInternalType(err));
     ANI_CHECK_RETURN_IF_EQ(exception, nullptr, ANI_ERROR);
     PandaAniEnv::FromAniEnv(env)->SetException(exception);
     return ANI_OK;
@@ -3270,16 +3271,10 @@ static ani_status GetErrorDescriptionLines(ani_env *env, ani_error error, ani_st
 {
     const StdlibCache *cache = PandaAniEnv::FromAniEnv(env)->GetEtsVM()->GetStdlibCache();
 
-    LocalRef<ani_type> errorType(env);
-    auto status = env->Object_GetType(error, &errorType.GetRef());
-    ASSERT(status == ANI_OK);
-
-    // Get error message
     ani_ref errorMessage = nullptr;
-
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
-    status = env->Object_CallMethod_Ref(error, cache->std_core_String_Builder_toString, &errorMessage);
-    ASSERT(status == ANI_OK);
+    auto status = env->Object_CallMethodByName_Ref(error, "toString", ":C{std.core.String}", &errorMessage);
+    ANI_CHECK_RETURN_IF_NE(status, ANI_OK, status);
 
     // Add newline between error message and stack trace
     LocalRef<ani_string> newlineString(env);
@@ -3289,16 +3284,9 @@ static ani_status GetErrorDescriptionLines(ani_env *env, ani_error error, ani_st
     status = env->String_NewUTF8(newline.data(), newline.size(), &newlineString.GetRef());
     ANI_CHECK_RETURN_IF_NE(status, ANI_OK, status);
 
-    // Get stack trace
-    ani_method getterMethod = nullptr;
-    status = env->Class_FindGetter(static_cast<ani_class>(errorType.GetRef()), "stack", &getterMethod);
-    ASSERT(status == ANI_OK);
-
     ani_ref stackTrace = nullptr;
-
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
-    status = env->Object_CallMethod_Ref(error, getterMethod, &stackTrace);
-    ASSERT(status == ANI_OK);
+    status = env->Object_GetPropertyByName_Ref(error, "stack", &stackTrace);
+    ANI_CHECK_RETURN_IF_NE(status, ANI_OK, status);
 
     ani_boolean isUndefined = ANI_FALSE;
     status = env->Reference_IsUndefined(stackTrace, &isUndefined);

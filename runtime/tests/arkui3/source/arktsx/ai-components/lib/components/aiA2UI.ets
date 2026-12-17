@@ -60,7 +60,7 @@ export function A2UI(prompt: string): void {
                     scheduleCallback(() => state.throttledUpdate(accumulated))
                 }).then(
                     () => { source.addChunk(undefined); scheduleCallback(() => state.markDone()) },
-                    (error: Error) => { source.addChunk(undefined); scheduleCallback(() => state.failed(error.message)) }
+                    (error) => { source.addChunk(undefined); scheduleCallback(() => state.failed(error.message)) }
                 )
             }
         }) {

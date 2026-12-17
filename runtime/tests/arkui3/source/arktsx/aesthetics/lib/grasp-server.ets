@@ -239,7 +239,7 @@ export function startAestheticsServer(appContext: ApplicationContext): Aesthetic
                 .then((report: JudgementReport): void => {
                     s.completeRun(report)
                 })
-                .catch((e: Error): void => {
+                .catch((e): void => {
                     console.error(`[AESTHETICS GRASP] assessment crashed: ${e.message}`)
                     s.failRun(e.message)
                 })

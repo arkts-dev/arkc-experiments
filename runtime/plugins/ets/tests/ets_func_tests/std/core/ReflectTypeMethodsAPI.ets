@@ -169,7 +169,7 @@ function singleClassSuite() {
     let aKlass = Type.from<A>()
 
     let errorMsg = getErrorMsgAmbiguousMethod("foo")
-    const expectedErrors = (e: Error): boolean => {
+    const expectedErrors = (e: Throwable): boolean => {
         return e.message == errorMsg
     }
     arktest.expectThrow(()=>{ aKlass.getInstanceMethod("foo")}, expectedErrors)
@@ -219,7 +219,7 @@ function classImplementSingleIfaceSuite() {
     let cKlass = Type.from<C>()
 
     let errorMsg = getErrorMsgAmbiguousMethod("foo")
-    const expectedErrors = (e: Error): boolean => {
+    const expectedErrors = (e: Throwable): boolean => {
         return e.message == errorMsg
     }
     arktest.expectThrow(()=>{ cKlass.getInstanceMethod("foo")}, expectedErrors)
@@ -239,7 +239,7 @@ function classInheritMultipleIfaceSuite() {
     let dKlass = Type.from<D>()
 
     let errorMsg = getErrorMsgAmbiguousMethod("foo")
-    const expectedErrors = (e: Error): boolean => {
+    const expectedErrors = (e: Throwable): boolean => {
         return e.message == errorMsg
     }
     arktest.expectThrow(()=>{ dKlass.getInstanceMethod("foo")}, expectedErrors)
@@ -265,7 +265,7 @@ function classInheritClassAndImplementIfaceSuite() {
     let fKlass = Type.from<F>()
 
     let errorMsg = getErrorMsgAmbiguousMethod("dfboo")
-    const expectedErrors = (e: Error): boolean => {
+    const expectedErrors = (e: Throwable): boolean => {
         return e.message == errorMsg
     }
     arktest.expectThrow(()=>{ fKlass.getInstanceMethod("dfboo")}, expectedErrors)
@@ -287,7 +287,7 @@ function singleInterfaceSuite() {
     let if1Klass = Type.from<If1>()
 
     let errorMsg = getErrorMsgAmbiguousMethod("foo")
-    const expectedErrors = (e: Error): boolean => {
+    const expectedErrors = (e: Throwable): boolean => {
         return e.message == errorMsg
     }
     arktest.expectThrow(()=>{ if1Klass.getInstanceMethod("foo")}, expectedErrors)
@@ -315,7 +315,7 @@ function interfaceExtendsSuite() {
     let if2Klass = Type.from<If2>()
 
     let errorMsg = getErrorMsgAmbiguousMethod("foo")
-    const expectedErrors = (e: Error): boolean => {
+    const expectedErrors = (e: Throwable): boolean => {
         return e.message == errorMsg
     }
     arktest.expectThrow(()=>{ if2Klass.getInstanceMethod("foo")}, expectedErrors)

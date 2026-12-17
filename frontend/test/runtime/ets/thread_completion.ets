@@ -47,7 +47,7 @@ async function main(): Promise<void> {
     const failing = new Thread((): void => { throw failure; });
     failing.start();
     for (let i = 0; i < 2; ++i) {
-        let seen: Error | undefined;
+        let seen: Throwable | undefined;
         try {
             await failing.join();
         } catch (e) {

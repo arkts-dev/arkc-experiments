@@ -88,7 +88,7 @@ export function AISpeech(prompt: string, length: int = 30, language: string = "e
                         state.failed("Speech generation unavailable for this provider")
                     }
                 }),
-                (error: Error) => scheduleCallback(() => state.failed(error.message))
+                (error) => scheduleCallback(() => state.failed(error.message))
             )
         }
     }) {

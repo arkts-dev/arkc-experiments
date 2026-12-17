@@ -165,7 +165,7 @@ export class Narrator {
         const clip = this.clips[index]
         if (clip !== undefined && clip !== "") {
             this.client.stop()
-            this.client.play(clip).catch((e: Error): void => {
+            this.client.play(clip).catch((e): void => {
                 console.error(`[preso-narration] failed to play "${clip}": ${e.message}`)
             })
         }

@@ -17,7 +17,7 @@ function fullTestName(arrName: string): string {
 	return arrName + '.set(empty array, offset)'
 }
 
-function expectRangeError(err: Error): boolean {
+function expectRangeError(err: Throwable): boolean {
 	return err instanceof RangeError
 }
 

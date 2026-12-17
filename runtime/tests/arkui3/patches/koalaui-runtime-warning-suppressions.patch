@@ -40,6 +40,27 @@
 +        // @SuppressWarnings("unchecked-cast", "implicit-truthiness")
 --- a/src/common/Logger.ets
 +++ b/src/common/Logger.ets
+@@ -83 +83 @@
+-    error(message: string | Error, trace: boolean = false): void {
++    error(message: string | Throwable, trace: boolean = false): void {
+@@ -93 +93 @@
+-    warning(message: string | Error, trace: boolean = false): void {
++    warning(message: string | Throwable, trace: boolean = false): void {
+@@ -103 +103 @@
+-    info(message: string | Error, trace: boolean = false): void {
++    info(message: string | Throwable, trace: boolean = false): void {
+@@ -113 +113 @@
+-    debug(message: string | Error, trace: boolean = false): void {
++    debug(message: string | Throwable, trace: boolean = false): void {
+@@ -124 +124 @@
+-    log(level: int, prefix: string, message: string | Error, trace: boolean = false): void {
++    log(level: int, prefix: string, message: string | Throwable, trace: boolean = false): void {
+@@ -127 +127 @@
+-            logger(prefix, message instanceof Error ? stack(message, 0) : trace ? stack(new Error(message), 3) : message)
++            logger(prefix, message instanceof Throwable ? stack(message, 0) : trace ? stack(new Error(message), 3) : message)
+@@ -143 +143 @@
+-function stack(error: Error, skip: int): string {
++function stack(error: Throwable, skip: int): string {
 @@ -144,0 +145 @@
 +    // @SuppressWarnings("implicit-truthiness")
 --- a/src/common/RuntimeProfiler.ets
@@ -156,6 +177,9 @@
 +        // @SuppressWarnings("unchecked-cast")
 @@ -845,0 +867 @@
 +        // @SuppressWarnings("unchecked-cast")
+@@ -865 +887 @@
+-    private myError: Error | undefined = undefined
++    private myError: Throwable | undefined = undefined
 @@ -917,0 +940 @@
 +        // @SuppressWarnings("implicit-truthiness")
 @@ -965,0 +989 @@
@@ -216,6 +240,9 @@
 -        const recycled = key && node && !node.disposed && node.recycle(key, child, child.id)
 -        if (recycled) {
 +        if (key !== undefined && key.length != 0 && node !== undefined && !node.disposed && node.recycle(key, child, child.id)) {
+@@ -1237 +1281 @@
+-        let error: Error | undefined = undefined
++        let error: Throwable | undefined = undefined
 @@ -1252 +1296 @@
 -            error = cause as Error
 +            error = cause
@@ -249,6 +276,18 @@
 +++ b/src/memo/remember.ets
 @@ -140,0 +141 @@
 +                // @SuppressWarnings("unchecked-cast")
+@@ -163 +164 @@
+-function applyPromiseToState<Value>(promise: Promise<Value>, state: MutableState<Value | undefined>, onError?: (error: Error) => void): void {
++function applyPromiseToState<Value>(promise: Promise<Value>, state: MutableState<Value | undefined>, onError?: (error: Throwable) => void): void {
+@@ -169 +170 @@
+-        .catch<void>((error: Error): void => {
++        .catch<void>((error): void => {
+@@ -189 +190 @@
+-    @memo_skip() onError?: (error: Error) => void
++    @memo_skip() onError?: (error: Throwable) => void
+@@ -211 +212 @@
+-    @memo_skip() onError?: (error: Error) => void
++    @memo_skip() onError?: (error: Throwable) => void
 --- a/src/tree/ReadonlyTreeNode.ets
 +++ b/src/tree/ReadonlyTreeNode.ets
 @@ -58,0 +59 @@

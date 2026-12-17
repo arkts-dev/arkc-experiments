@@ -46,10 +46,10 @@ function main(): void {
     arktest.assertEQ(readField(field, value) as int, 2);
     writeField(field, value, 4);
     arktest.assertEQ(field.getValue(value) as int, 4);
-    arktest.expectThrow(() => { field.getValue(undefined); }, (e: Error) => e instanceof NullPointerError);
-    arktest.expectThrow(() => { field.setValue(undefined, 3); }, (e: Error) => e instanceof TypeError);
-    arktest.expectThrow(() => { readField(field, undefined); }, (e: Error) => e instanceof NullPointerError);
-    arktest.expectThrow(() => { writeField(field, undefined, 3); }, (e: Error) => e instanceof TypeError);
+    arktest.expectThrow(() => { field.getValue(undefined); }, (e) => e instanceof NullPointerError);
+    arktest.expectThrow(() => { field.setValue(undefined, 3); }, (e) => e instanceof TypeError);
+    arktest.expectThrow(() => { readField(field, undefined); }, (e) => e instanceof NullPointerError);
+    arktest.expectThrow(() => { writeField(field, undefined, 3); }, (e) => e instanceof TypeError);
     const method = Type.from<Reflected>().getInstanceMethod("read")!;
     arktest.assertEQ(method.invoke(value) as int, 4);
     const staticMethod = Type.from<Reflected>().getStaticMethod("readStatic")!;

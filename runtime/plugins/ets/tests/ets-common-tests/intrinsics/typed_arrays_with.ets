@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-const expectedRangeErrors = (e: Error): boolean => {
+const expectedRangeErrors = (e: Throwable): boolean => {
     return (e instanceof RangeError) || (e instanceof IndexOutOfBoundsError)
 }
 

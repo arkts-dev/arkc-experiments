@@ -319,7 +319,7 @@ export class SensorService {
    * active or stops before the next sample arrives.
    */
   waitForSample(type: SensorType): Promise<SensorSample> {
-    return new Promise<SensorSample>((resolve: (value: SensorSample) => void, reject: (error: Error) => void) => {
+    return new Promise<SensorSample>((resolve, reject) => {
       const id = type.valueOf()
       if (id <= 0 || id >= SENSOR_TYPE_COUNT || !this.isTypeActive(type)) {
         reject(new Error("sensor stream is not active"))

@@ -33,5 +33,5 @@ let f: Function = foo
 
 arktest.assertEQ(f.unsafeCall(new A), 1)
 arktest.assertEQ(f.unsafeCall(new B), 2)
-arktest.expectThrow(() => { f.unsafeCall(new C) }, (e: Error) => { return e instanceof ClassCastError })
-arktest.expectThrow(() => { f.unsafeCall(new D) }, (e: Error) => { return e instanceof ClassCastError })
+arktest.expectThrow(() => { f.unsafeCall(new C) }, (e) => { return e instanceof ClassCastError })
+arktest.expectThrow(() => { f.unsafeCall(new D) }, (e) => { return e instanceof ClassCastError })

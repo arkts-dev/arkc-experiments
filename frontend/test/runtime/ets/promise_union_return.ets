@@ -16,7 +16,7 @@
 
 async function foo(): Promise<void> {
     let testvar = await (new Promise<Int>(
-        (res: (v: Int) => void, _: (e: Error) => void): void => {
+        (res): void => {
             res(2)
         })).then((): Object | undefined => {
             return new Int(2)

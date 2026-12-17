@@ -304,7 +304,7 @@ export class AestheticsCascade {
                 this.mergeViolations(violations, assessment.violations, gates)
                 layers.set("l1", LAYER_RAN)
             } catch (brokenFrame) {
-                layers.set("l1", `${LAYER_FAILED}: ${errorText(brokenFrame)}`)
+                layers.set("l1", `${LAYER_FAILED}: ${brokenFrame.message}`)
             }
         } else {
             layers.set("l1", `${LAYER_SKIPPED}: no frame`)
@@ -488,7 +488,7 @@ export class AestheticsCascade {
                         discarded = verdict.discardedFindings
                         layers.set("l3", LAYER_RAN)
                     } catch (judgeError) {
-                        layers.set("l3", `${LAYER_FAILED}: ${errorText(judgeError)}`)
+                        layers.set("l3", `${LAYER_FAILED}: ${judgeError.message}`)
                     }
                 }
             }
@@ -603,13 +603,6 @@ export class AestheticsCascade {
             }
         }
     }
-}
-
-function errorText(error: Object): string {
-    if (error instanceof Error) {
-        return error.message
-    }
-    return error.toString()
 }
 
 /** Machine-dialect serialization (jsonx-built; Maps do not survive stringify). */

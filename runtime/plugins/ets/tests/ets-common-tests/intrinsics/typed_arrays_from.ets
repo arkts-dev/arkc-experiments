@@ -597,7 +597,7 @@ function testIU64FromArrayLikeNumber() {
 }
 
 function checkException<Arr extends Object>(creator: () => Arr, empty: Arr): void {
-    arktest.expectThrow(() => {creator();}, (e: Error) => {
+    arktest.expectThrow(() => {creator();}, (e) => {
         const arrayClassName: string = Type.of(empty).getName().substring('std.core.'.length);
         return e.message == arrayClassName + '.from: not implemented';
     });
@@ -606,7 +606,7 @@ function checkException<Arr extends Object>(creator: () => Arr, empty: Arr): voi
 function __noinline__Int8ArrayFromCheckException(obj: Object, factType: string): void
 {
     let arr: Array<int> = obj as Array<int>;
-    arktest.expectThrow(() => { Int8Array.from(arr); }, (e: Error) => {
+    arktest.expectThrow(() => { Int8Array.from(arr); }, (e) => {
         return e instanceof ClassCastError && e.message == factType + ' cannot be cast to std.core.Int';
     });
 }
@@ -614,7 +614,7 @@ function __noinline__Int8ArrayFromCheckException(obj: Object, factType: string):
 function __noinline__Float32ArrayFromCheckException(obj: Object, factType: string): void
 {
     let arr: Array<number> = obj as Array<number>;
-    arktest.expectThrow(() => { Float32Array.from(arr); }, (e: Error) => {
+    arktest.expectThrow(() => { Float32Array.from(arr); }, (e) => {
         return e instanceof ClassCastError && e.message == factType + ' cannot be cast to std.core.Double';
     });
 }
@@ -622,14 +622,14 @@ function __noinline__Float32ArrayFromCheckException(obj: Object, factType: strin
 function __noinline__BigInt64ArrayFromArrayCheckException(obj: Object, factType: string): void
 {
     let arr: Array<bigint> = obj as Array<bigint>;
-    arktest.expectThrow(() => { BigInt64Array.from(arr); }, (e: Error) => {
+    arktest.expectThrow(() => { BigInt64Array.from(arr); }, (e) => {
         return e instanceof ClassCastError && e.message == factType + ' cannot be cast to std.core.BigInt';
     });
 }
 
 function __noinline__BigInt64ArrayFromFixedArrayCheckException(obj: Object, factType: string): void
 {
-    arktest.expectThrow(() => { let arr: FixedArray<bigint> = obj as FixedArray<bigint> }, (e: Error) => {
+    arktest.expectThrow(() => { let arr: FixedArray<bigint> = obj as FixedArray<bigint> }, (e) => {
         return e instanceof ClassCastError && e.message == factType + ' cannot be cast to std.core.BigInt[]';
     });
 }

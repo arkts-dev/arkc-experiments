@@ -18,8 +18,8 @@ function assertionEffect(): void { assertionEffects++; }
 function voidAsBoolean(): boolean { return assertionEffect() as boolean; }
 function voidAsString(): string { return assertionEffect() as string; }
 function main(): void {
-    arktest.expectThrow(() => { voidAsBoolean(); }, (error: Error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { voidAsBoolean(); }, (error) => error instanceof ClassCastError);
     arktest.assertEQ(assertionEffects, 1);
-    arktest.expectThrow(() => { voidAsString(); }, (error: Error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { voidAsString(); }, (error) => error instanceof ClassCastError);
     arktest.assertEQ(assertionEffects, 2);
 }

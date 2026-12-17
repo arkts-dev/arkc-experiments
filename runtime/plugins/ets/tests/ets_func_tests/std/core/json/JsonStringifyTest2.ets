@@ -180,11 +180,11 @@ function stringifyObjectLiteralCornerCases(): void {
 
     // Check cyclic dependencies are detected
     objLit.a = objLit;
-    arktest.expectThrow(() => { JSON.stringify(objLit) }, (e: Error) => e instanceof TypeError)
+    arktest.expectThrow(() => { JSON.stringify(objLit) }, (e) => e instanceof TypeError)
     let array: TestInterface[] = [objLit]
-    arktest.expectThrow(() => { JSON.stringify(array) }, (e: Error) => e instanceof TypeError)
+    arktest.expectThrow(() => { JSON.stringify(array) }, (e) => e instanceof TypeError)
     let fixedArray: FixedArray<TestInterface> = [objLit]
-    arktest.expectThrow(() => { JSON.stringify(fixedArray) }, (e: Error) => e instanceof TypeError)
+    arktest.expectThrow(() => { JSON.stringify(fixedArray) }, (e) => e instanceof TypeError)
     objLit.a = testObj
 
 }
@@ -502,7 +502,7 @@ function testStringifyRegExp(): void {
 function testStringifyArrayCircularSelf(): void {
     const arr: Object[] = Array.create<Object>(1, new Object())
     arr[0] = arr
-    arktest.expectThrow(() => { JSON.stringify(arr) }, (e: Error) => e instanceof TypeError)
+    arktest.expectThrow(() => { JSON.stringify(arr) }, (e) => e instanceof TypeError)
 }
 
 function testStringifyArrayCircularEachOther(): void {
@@ -510,13 +510,13 @@ function testStringifyArrayCircularEachOther(): void {
     const arr2: Object[] = Array.create<Object>(1, new Object())
     arr1[0] = arr2
     arr2[0] = arr1
-    arktest.expectThrow(() => { JSON.stringify(arr1) }, (e: Error) => e instanceof TypeError)
+    arktest.expectThrow(() => { JSON.stringify(arr1) }, (e) => e instanceof TypeError)
 }
 
 function testStringifyObjectCircularSelf(): void {
     const obj = new Link()
     obj.next = obj
-    arktest.expectThrow(() => { JSON.stringify(obj) }, (e: Error) => e instanceof TypeError)
+    arktest.expectThrow(() => { JSON.stringify(obj) }, (e) => e instanceof TypeError)
 }
 
 function testStringifyObjectCircularEachOther(): void {
@@ -524,7 +524,7 @@ function testStringifyObjectCircularEachOther(): void {
     const obj2 = new Link()
     obj1.next = obj2
     obj2.next = obj1
-    arktest.expectThrow(() => { JSON.stringify(obj1) }, (e: Error) => e instanceof TypeError)
+    arktest.expectThrow(() => { JSON.stringify(obj1) }, (e) => e instanceof TypeError)
 }
 
 function testStringifyDeeplyNestedCircular(): void {
@@ -534,5 +534,5 @@ function testStringifyDeeplyNestedCircular(): void {
     level1.next = level2
     level2.next = level3
     level3.next = level2
-    arktest.expectThrow(() => { JSON.stringify(level1) }, (e: Error) => e instanceof TypeError)
+    arktest.expectThrow(() => { JSON.stringify(level1) }, (e) => e instanceof TypeError)
 }

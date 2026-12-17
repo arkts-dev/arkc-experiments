@@ -23,13 +23,13 @@ function numericUnion(value: AssertionNumeric | Int): int { return value as int;
 function textUnion(value: AssertionText | string): string { return value as string; }
 function enumUnion(value: AssertionNumeric | Int): AssertionNumeric { return value as AssertionNumeric; }
 function main(): void {
-    arktest.expectThrow(() => { numericValue(AssertionNumeric.One); }, (error: Error) => error instanceof ClassCastError);
-    arktest.expectThrow(() => { numericEnum(1); }, (error: Error) => error instanceof ClassCastError);
-    arktest.expectThrow(() => { textValue(AssertionText.One); }, (error: Error) => error instanceof ClassCastError);
-    arktest.expectThrow(() => { textEnum("one"); }, (error: Error) => error instanceof ClassCastError);
-    arktest.expectThrow(() => { numericUnion(AssertionNumeric.One); }, (error: Error) => error instanceof ClassCastError);
-    arktest.expectThrow(() => { textUnion(AssertionText.One); }, (error: Error) => error instanceof ClassCastError);
-    arktest.expectThrow(() => { enumUnion(1); }, (error: Error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { numericValue(AssertionNumeric.One); }, (error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { numericEnum(1); }, (error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { textValue(AssertionText.One); }, (error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { textEnum("one"); }, (error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { numericUnion(AssertionNumeric.One); }, (error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { textUnion(AssertionText.One); }, (error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { enumUnion(1); }, (error) => error instanceof ClassCastError);
     arktest.assertEQ(numericUnion(1), 1);
     arktest.assertEQ(textUnion("one"), "one");
     arktest.assertTrue(enumUnion(AssertionNumeric.One) === AssertionNumeric.One);

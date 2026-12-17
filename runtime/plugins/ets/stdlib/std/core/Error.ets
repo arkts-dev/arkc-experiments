@@ -15,19 +15,10 @@
 
 package std.core;
 
-import { StackTrace, StackTraceElement } from "arkruntime"
-
 /**
  * Defines Error class
  */
-export class Error {
-    private name_: string
-    private message_: string
-    private stackLines: FixedArray<StackTraceElement> = []
-    private stack_?: String
-    private cause_?: Object
-    private code_: int
-
+export class Error extends Throwable {
     /**
      * Constructs a new error instance with provided code, message and cause
      *
@@ -36,7 +27,7 @@ export class Error {
      * @param { ErrorOptions } [options] - Error options
      */
     constructor(code: int, message?: String, options?: ErrorOptions) {
-        this("Error", code, message, options)
+        super("Error", code, message, options?.cause)
     }
 
     /**
@@ -46,7 +37,7 @@ export class Error {
      * @param { ErrorOptions } [options] - Error options
      */
     constructor(message?: String, options?: ErrorOptions) {
-        this("Error", 0, message, options)
+        super("Error", 0, message, options?.cause)
     }
 
     /**
@@ -58,11 +49,7 @@ export class Error {
      * @param { ErrorOptions } [options] - Error options
      */
     constructor(name: String, code: int, message?: String, options?: ErrorOptions) {
-        this.code_ = code
-        this.message_ = (message == undefined) ? "" : message
-        this.cause_ = (options == undefined) ? undefined : options.cause
-        this.name_ = name
-        this.stackLines = StackTrace.provisionStackTrace()
+        super(name, code, message, options?.cause)
     }
 
     /**
@@ -73,79 +60,7 @@ export class Error {
      * @param { ErrorOptions } [options] - Error options
      */
     constructor(name: String, message: String | undefined, options?: ErrorOptions) {
-        this(name, 0, message, options)
-    }
-
-    /**
-     * Gets the name of the error.
-     *
-     * @returns { string } - Current error name
-     */
-    get name(): string {
-        return this.name_
-    }
-
-    /**
-     * Sets the name of the error.
-     *
-     * @param { string } val - New name for the Error
-     */
-    set name(val: string) {
-        this.name_ = val
-    }
-
-    /**
-     * Gets the code of the error.
-     *
-     * @returns { int } - Current error code
-     */
-    get code(): int {
-        return this.code_
-    }
-
-    /**
-     * Sets the code of the error.
-     *
-     * @param { int } val - New code for the Error
-     */
-    set code(val: int) {
-        this.code_ = val
-    }
-
-    /**
-     * Gets the message of the error.
-     *
-     * @returns { string } - Current error message
-     */
-    get message(): string {
-        return this.message_
-    }
-
-    /**
-     * Sets the message of the error.
-     *
-     * @param { string } val - New message for the Error
-     */
-    set message(val: string) {
-        this.message_ = val
-    }
-
-    /**
-     * Gets the cause of the error.
-     *
-     * @returns { Object | undefined } - Current error cause
-     */
-    get cause(): Object | undefined {
-        return this.cause_
-    }
-
-    /**
-     * Sets the cause of the error.
-     *
-     * @param { Object | undefined } val - New cause for the Error
-     */
-    set cause(val: Object | undefined) {
-        this.cause_ = val
+        super(name, 0, message, options?.cause)
     }
 
     /**
@@ -158,55 +73,4 @@ export class Error {
     static $_invoke(message?: String, options?: ErrorOptions): Error {
         return new Error(message, options)
     }
-
-    /**
-     * Converts this error to a string
-     *
-     * @returns { String } - String representation of the Error
-     */
-    override toString(): String {
-        // @SuppressWarnings("implicit-truthiness")
-        return this.name + ((this.name !== "" && this.message) ? ": " + this.message : this.message);
-    }
-
-    /**
-     * Forms stack and returns it
-     *
-     * @returns { String | undefined } - Current error stacktrace
-     */
-    get stack(): String | undefined {
-        this.formStack()
-        return this.stack_
-    }
-
-    /**
-     * Does stack replacement and clears previously collected stack info
-     *
-     * @param { String | undefined } newStack - New stacktrace for the error
-     */
-    set stack(newStack: String | undefined) {
-        this.stack_ = newStack
-        this.stackLines = []
-    }
-
-    private formStack() {
-        if (this.stack_ != undefined) {
-            return
-        }
-        if (this.stackLines.length == 0) {
-            return
-        }
-        let builder = new StringBuilder("")
-
-        // NOTE(kparshukov): find a better way to erase Error's ctors lines
-        const provisionStackTraceLevel = 2
-        const realStackStart = (this.stackLines.length > provisionStackTraceLevel ? provisionStackTraceLevel : 0)
-        for (let i: int = realStackStart; i < this.stackLines.length; i++) {
-            builder.append(this.stackLines[i].toString() + '\n')
-        }
-
-        this.stack_ = builder.toString()
-        this.stackLines = []
-    }
 }
-

@@ -139,7 +139,7 @@ export function runSpecHeadless(spec: QaSpec, runOptions?: SpecRunOptions): int 
                         backendState.setResult(result)
                         exitCode = result.passed ? 0 : 1
                     })
-                    .catch((e: Error): void => {
+                    .catch((e): void => {
                         console.error(`[QA SPEC ${spec.name}] runner crashed: ${e.message}`)
                         exitCode = 1
                     })

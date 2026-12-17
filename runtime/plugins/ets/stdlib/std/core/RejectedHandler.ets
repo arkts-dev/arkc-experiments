@@ -70,7 +70,7 @@ export class RejectedHandler {
      * @param reason rejection result of an object
      * @param obj the object itself
      */
-    public apply(reason: Error, obj: Object): void {
+    public apply(reason: Throwable, obj: Object): void {
         for (const handler of this.handlers) {
             // Keep the registered listener itself for off(). A unary listener
             // takes only the reason, a binary one also receives the promise.

@@ -20,7 +20,7 @@ import { wrapCallback, disposeCallback, CallbackType } from "@koalaui/interop"
 import { Libc } from "arktsx.libc"
 
 export interface DispatcherOwner {
-    onError(error: Error): void
+    onError(error: Throwable): void
 }
 
 export enum WaitResult {
@@ -58,7 +58,7 @@ interface TimerEntry {
     // @SuppressWarnings("optional-interface-property")
     resolve?: (value: undefined) => void
     // @SuppressWarnings("optional-interface-property")
-    reject?: (error: Error) => void
+    reject?: (error: Throwable) => void
 }
 
 export class Dispatcher {
@@ -149,7 +149,7 @@ export class Dispatcher {
     setTimeoutAsync(callback: () => Promise<void>, delay_ms: int): int {
         const wrapped = () => {
             try {
-                callback().catch((e: Error) => {
+                callback().catch((e) => {
                     if (Dispatcher.debug) console.error(`[DISPATCHER] async timer callback error ${e}: ${e.stack}`)
                     this.owner?.onError(e)
                 })
@@ -168,7 +168,7 @@ export class Dispatcher {
     setIntervalAsync(callback: () => Promise<void>, interval_ms: int): int {
         const wrapped = () => {
             try {
-                callback().catch((e: Error) => {
+                callback().catch((e) => {
                     if (Dispatcher.debug) console.error(`[DISPATCHER] async timer callback error ${e}: ${e.stack}`)
                     this.owner?.onError(e)
                 })
@@ -215,7 +215,7 @@ export class Dispatcher {
         delay_ms: int,
         interval_ms: int = 0,
         resolve?: (value: undefined) => void,
-        reject?: (error: Error) => void
+        reject?: (error: Throwable) => void
     ): int {
         this.mutex.lock()
         try {

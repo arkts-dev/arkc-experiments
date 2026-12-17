@@ -82,10 +82,10 @@ function checkShiftsAndConversion(): void {
 
 function checkParsing(): void {
     for (const bad of ["1e", "1e+", "1e-", "0b1e2", "1__0"]) {
-        arktest.expectThrow(() => { new BigInt(bad); }, (error: Error) => error.message.includes("is invalid"));
+        arktest.expectThrow(() => { new BigInt(bad); }, (error) => error.message.includes("is invalid"));
     }
     arktest.expectThrow(() => { new BigInt("1e4294967296"); },
-        (error: Error) => error.message.includes("too many digits"));
+        (error) => error.message.includes("too many digits"));
     arktest.assertTrue(new BigInt(" 1_000.0e-2 ") === 10n);
     arktest.assertTrue(new BigInt("1.23E+2") === 123n);
     arktest.assertTrue(new BigInt("0e-99999999999999999999") === 0n);

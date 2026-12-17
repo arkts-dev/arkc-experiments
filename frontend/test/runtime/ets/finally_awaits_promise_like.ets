@@ -18,7 +18,7 @@ class Cleanup implements PromiseLike<int> {
     failure: Error = new Error("cleanup");
 
     then<U = int, E = never>(ok: (value: int) => PromiseLike<U> | U,
-        fail?: (e: Error) => PromiseLike<E> | E): PromiseLike<Awaited<U | E>> {
+        fail?: (e: Throwable) => PromiseLike<E> | E): PromiseLike<Awaited<U | E>> {
         this.calls++;
         return Promise.reject<int>(this.failure).then<U, E>(ok, fail);
     }
@@ -26,7 +26,7 @@ class Cleanup implements PromiseLike<int> {
 
 async function main(): Promise<void> {
     const cleanup = new Cleanup();
-    let failure: Error | undefined;
+    let failure: Throwable | undefined;
     try {
         await Promise.resolve<int>(7).finally<int>(() => cleanup);
     } catch (error) {
@@ -36,7 +36,7 @@ async function main(): Promise<void> {
     arktest.assertTrue(failure === cleanup.failure);
 
     const submitted: Promise<int> = launch(() => cleanup);
-    const recoveredCleanup = await submitted.catch((error: Error): int => {
+    const recoveredCleanup = await submitted.catch((error): int => {
         arktest.assertTrue(error === cleanup.failure);
         return 42;
     });
@@ -45,7 +45,7 @@ async function main(): Promise<void> {
 
     const original = new Error("original");
     const kept = Promise.reject<int>(original).finally(() => Promise.resolve(42));
-    const recovered = kept.catch((e: Error): int => {
+    const recovered = kept.catch((e): int => {
         arktest.assertTrue(e === original);
         return 12;
     });

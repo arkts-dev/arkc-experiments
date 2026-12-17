@@ -232,7 +232,7 @@ export class InspectorChannel {
             this.requestScreen()
             this.requestScreenshot()
             this.requestPerf()
-        }).catch((e: Error): void => {
+        }).catch((e): void => {
             // Named, not swallowed: the switch failed — surface why (the
             // status line shows the stale connection if the UI misses this).
             console.log(`[QA-INSPECTOR] device switch to '${name}' failed: ${e.message}`)
@@ -276,7 +276,7 @@ export class InspectorChannel {
         const url = `ws://${this.host}:${this.port}/view/${this.targetName}/ws`
         return this.client.WebSocket(url).then((stream: WebSocketStreamInterface): void => {
             if (this.closed) {
-                stream.close().catch((e: Error): void => {
+                stream.close().catch((e): void => {
                     console.log(`[QA-INSPECTOR] close-after-connect failed: ${e.message}`)
                 })
                 return
@@ -289,10 +289,10 @@ export class InspectorChannel {
             this.startPerfPolling()
             this.receiveLoop(stream).then((): void => {
                 this.handleReceiveEnded(stream, "receive loop ended")
-            }).catch((e: Error): void => {
+            }).catch((e): void => {
                 this.handleReceiveEnded(stream, `receive loop failed: ${e.message}`)
             })
-        }).catch((e: Error): void => {
+        }).catch((e): void => {
             this.model.connection.value = InspectorConnection.Failed
             this.model.statusText.value = `connect failed: ${e.message}`
             throw e
@@ -335,7 +335,7 @@ export class InspectorChannel {
         const stream = this.stream
         this.stream = undefined
         if (stream !== undefined) {
-            stream.close().catch((e: Error): void => {
+            stream.close().catch((e): void => {
                 console.log(`[QA-INSPECTOR] stream close failed during teardown: ${e.message}`)
             })
         }
@@ -360,7 +360,7 @@ export class InspectorChannel {
                 `[QA-INSPECTOR] dump applied: ${this.model.nodeCount.value} nodes ` +
                 `(schema v${this.model.schemaVersion.value}, ${dumpJson.length} chars)`
             )
-        }).catch((e: Error): void => {
+        }).catch((e): void => {
             this.model.statusText.value = `get_screen failed: ${e.message}`
             console.log(`[QA-INSPECTOR] get_screen failed: ${e.message}`)
         })
@@ -393,7 +393,7 @@ export class InspectorChannel {
             }
             this.model.screenshotFrame.value = frame
             console.log(`[QA-INSPECTOR] screenshot applied (${text.length} chars of reply)`)
-        }).catch((e: Error): void => {
+        }).catch((e): void => {
             this.model.statusText.value = `screenshot failed: ${e.message}`
             console.log(`[QA-INSPECTOR] screenshot failed: ${e.message}`)
         })
@@ -413,7 +413,7 @@ export class InspectorChannel {
         return this.request("get_perf", params).then((text: string): void => {
             this.model.applyPerf(text)
             console.log(`[QA-INSPECTOR] perf applied (${text.length} chars of reply)`)
-        }).catch((e: Error): void => {
+        }).catch((e): void => {
             this.model.statusText.value = `get_perf failed: ${e.message}`
             console.log(`[QA-INSPECTOR] get_perf failed: ${e.message}`)
         })
@@ -459,7 +459,7 @@ export class InspectorChannel {
             this.model.applyAesthetics(report)
             this.model.statusText.value = "aesthetics report applied"
             console.log("[QA-INSPECTOR] aesthetics report applied")
-        }).catch((e: Error): void => {
+        }).catch((e): void => {
             this.model.statusText.value = `assess_aesthetics failed: ${e.message}`
             console.log(`[QA-INSPECTOR] assess_aesthetics failed: ${e.message}`)
         })
@@ -508,7 +508,7 @@ export class InspectorChannel {
                 this.requestScreenshot()
                 this.requestPerf()
             }, CLICK_REFRESH_DELAY_MS)
-        }).catch((e: Error): void => {
+        }).catch((e): void => {
             this.model.lastClickStatus.value = `click failed: ${e.message}`
             console.log(`[QA-INSPECTOR] click (${x}, ${y}) failed: ${e.message}`)
         })
@@ -589,7 +589,7 @@ export class InspectorChannel {
             message.setElement("params", next.params!)
         }
         const writer = this.writer!
-        writer.write(JSON.stringifyJsonElement(message)).catch((e: Error): void => {
+        writer.write(JSON.stringifyJsonElement(message)).catch((e): void => {
             this.resolvePendingWithError(`send "${next.action}" failed: ${e.message}`)
         })
         this.timeoutHandle = this.dispatcher.setTimeout((): void => {

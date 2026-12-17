@@ -170,7 +170,7 @@ export class QrDecoder {
     private static tryAllCombinations(grid: boolean[][], version: int,
         primaryEcl: Ecc, primaryMask: int, isFunction: boolean[][]): QrDecoderResult {
         const eclLevels: Ecc[] = [Ecc.LOW, Ecc.MEDIUM, Ecc.QUARTILE, Ecc.HIGH]
-        let lastError: Error = new Error("all ECL×mask combinations failed")
+        let lastError: Throwable = new Error("all ECL×mask combinations failed")
         for (let ei: int = 0; ei < eclLevels.length; ei++) {
             const ecl: Ecc = eclLevels[ei]
             for (let mask: int = 0; mask < 8; mask++) {
@@ -198,7 +198,7 @@ export class QrDecoder {
     // Try all mask patterns (except the original) as fallback when the primary decode fails.
     private static tryAlternateMasks(grid: boolean[][], version: int, ecl: Ecc,
         originalMask: int, isFunction: boolean[][]): QrDecoderResult {
-        let lastError: Error = new Error("all alternate masks failed")
+        let lastError: Throwable = new Error("all alternate masks failed")
         for (let mask: int = 0; mask < 8; mask++) {
             if (mask == originalMask) continue
             unmaskGrid(grid, mask, isFunction)

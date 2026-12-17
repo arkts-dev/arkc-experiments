@@ -131,7 +131,7 @@ class WebViewHost {
                 })
             }
             chromium.start(initialUrl ?? "about:blank", width, height, reportError)
-                .catch((error: Error) => reportError(error.message))
+                .catch((error) => reportError(error.message))
         }
     }
 

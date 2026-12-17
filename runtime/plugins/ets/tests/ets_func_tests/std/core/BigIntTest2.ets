@@ -56,7 +56,7 @@ function testBigIntConstructor1() {
     let n = BigInt(0x0102030405060708)
     arktest.assertEQ(n, BigInt('72623859790382856'))
 
-    const errorcheck = (e: Error) => { 
+    const errorcheck = (e: Throwable) => {
         return (e instanceof RangeError) && e.message === 'the Double value 72623859.79038285 cannot be converted ' +
             'to a BigInt because it is not an integer'
         }
@@ -93,7 +93,7 @@ function testBigIntFromDoubleFraction(): void {
     let x = 1.2;
     arktest.expectThrow(
         (): void => { new BigInt(x); },
-        (e: Error) => e instanceof RangeError
+        (e) => e instanceof RangeError
     );
 }
 
@@ -101,7 +101,7 @@ function testBigIntFromDoublePosInf(): void {
     let x = Double.POSITIVE_INFINITY;
     arktest.expectThrow(
         (): void => { new BigInt(x); },
-        (e: Error) => e instanceof RangeError
+        (e) => e instanceof RangeError
     );
 }
 
@@ -109,7 +109,7 @@ function testBigIntFromDoubleNegInf(): void {
     let x = Double.NEGATIVE_INFINITY;
     arktest.expectThrow(
         (): void => { new BigInt(x); },
-        (e: Error) => e instanceof RangeError
+        (e) => e instanceof RangeError
     );
 }
 
@@ -117,7 +117,7 @@ function testBigIntFromDoubleNaN(): void {
     let x = Double.NaN;
     arktest.expectThrow(
         (): void => { new BigInt(x); },
-        (e: Error) => e instanceof RangeError
+        (e) => e instanceof RangeError
     );
 }
 

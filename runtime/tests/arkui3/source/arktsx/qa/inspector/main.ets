@@ -219,7 +219,7 @@ function createInspectorChannel(model: InspectorModel, context: ApplicationConte
 function startInspector(channel: InspectorChannel): void {
     // startup() is a no-op on the unconfigured offline channel, so the status
     // line keeps its hint until the user presses Connect.
-    channel.startup().catch((e: Error): void => {
+    channel.startup().catch((e): void => {
         console.log(`[QA-INSPECTOR] initial connect failed: ${e.message}`)
     })
 }
@@ -270,7 +270,7 @@ function Toolbar(model: InspectorModel, channel: InspectorChannel, initialUrl: s
                         channel.requestScreen()
                         channel.requestScreenshot()
                         channel.requestPerf()
-                    }).catch((e: Error): void => {
+                    }).catch((e): void => {
                         // The status line keeps showing the old connection —
                         // log the cause so the failure is diagnosable.
                         console.log(`[QA-INSPECTOR] reconnect failed: ${e.message}`)

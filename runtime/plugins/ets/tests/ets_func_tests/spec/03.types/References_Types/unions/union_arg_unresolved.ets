@@ -47,5 +47,5 @@ function foo() {
     classWithNoImplField.bar(1)
 }
 function main() {
-    arktest.expectThrow(() => { foo() }, (e: Error) => e instanceof LinkerVerificationError)
+    arktest.expectThrow(() => { foo() }, (e) => e instanceof LinkerVerificationError)
 }

@@ -66,7 +66,7 @@ function testFromCharCodeWithArrayDerived() {
     arktest.assertEQ(staticMethod!.invoke([emptyArray]), "")
 
     let negativeLengthArray = new ArrayWithNegativeLength<number>([1, 2, 4]);
-    const errorcheck = (e: Error) => {
+    const errorcheck = (e: Throwable) => {
         return (e instanceof NegativeArraySizeError) && e.message === "The value must be non negative"
     }
     arktest.expectThrow((): void => { staticMethod!.invoke([negativeLengthArray]) }, errorcheck)

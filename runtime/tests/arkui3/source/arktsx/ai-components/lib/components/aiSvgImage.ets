@@ -73,7 +73,7 @@ export function AISVGImage(prompt: string, size: Size): void {
                         state.failed("SVG generation returned no SVG")
                     }
                 }),
-                (error: Error) => scheduleCallback(() => state.failed(error.message))
+                (error) => scheduleCallback(() => state.failed(error.message))
             )
         }
     }) {

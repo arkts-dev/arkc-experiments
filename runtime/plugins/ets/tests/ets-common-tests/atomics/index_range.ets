@@ -36,7 +36,7 @@ let typeArrayList = [
     uint16array,
     uint32array
 ]
-const expectedAtomicsRangeError = (e: Error): boolean => {
+const expectedAtomicsRangeError = (e: Throwable): boolean => {
     return e instanceof RangeError &&
         e.message == "Index out of bounds"
 }

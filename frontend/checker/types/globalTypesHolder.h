@@ -48,6 +48,7 @@ enum class GlobalTypeId : std::size_t {
     NUMERIC_BUILTIN,
     MAP_BUILTIN,
     ERROR_BUILTIN,
+    THROWABLE_BUILTIN,
     SHORT_BUILTIN,
     NULL_POINTER_ERROR_BUILTIN,
     STRING_BUILTIN,
@@ -143,7 +144,7 @@ public:
     Type *GlobalIntegralBuiltinType();
     Type *GlobalLongBuiltinType();
     Type *GlobalNumericBuiltinType();
-    Type *GlobalErrorBuiltinType();
+    Type *GlobalThrowableBuiltinType();
     Type *GlobalShortBuiltinType();
     Type *GlobalStringBuiltinType();
     Type *GlobalBigIntBuiltinType();

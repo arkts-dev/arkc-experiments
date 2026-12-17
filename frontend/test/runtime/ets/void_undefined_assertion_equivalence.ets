@@ -21,11 +21,11 @@ function sourceUndefined(): int { return undefinedValue() as int; }
 function targetVoid(value: Any): void { return value as void; }
 function targetUndefined(value: Any): undefined { return value as undefined; }
 function main(): void {
-    arktest.expectThrow(() => { sourceVoid(); }, (error: Error) => error instanceof ClassCastError);
-    arktest.expectThrow(() => { sourceUndefined(); }, (error: Error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { sourceVoid(); }, (error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { sourceUndefined(); }, (error) => error instanceof ClassCastError);
     arktest.assertEQ(effects, 2);
-    arktest.expectThrow(() => { targetVoid(1); }, (error: Error) => error instanceof ClassCastError);
-    arktest.expectThrow(() => { targetUndefined(1); }, (error: Error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { targetVoid(1); }, (error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { targetUndefined(1); }, (error) => error instanceof ClassCastError);
     targetVoid(undefined);
     targetUndefined(undefined);
 }

@@ -460,34 +460,19 @@ static void CheckExportForTypeAlias(checker::Checker *checker, const ir::AstNode
     }
 }
 
-//  from base folder
 static Type *CheckCatchParameter(Checker *checker, ir::CatchClause *st)
 {
     if (st->TsType() != nullptr) {
         return st->TsType();
     }
-    checker::Type *exceptionType = checker->GlobalTypeError();
-
-    if (st->Param() != nullptr) {
-        ES2PANDA_ASSERT(st->Param()->IsIdentifier());
-
-        ir::Identifier *paramIdent = st->Param()->AsIdentifier();
-        if (!paramIdent->IsErrorPlaceHolder()) {
-            if (paramIdent->TypeAnnotation() != nullptr) {
-                checker::Type *catchParamAnnotationType =
-                    checker::TypeResolver(checker).Resolve(paramIdent->TypeAnnotation());
-                exceptionType = checker->CheckExceptionOrErrorType(catchParamAnnotationType, st->Param()->Start());
-            } else {
-                exceptionType = checker->GlobalBuiltinErrorType();
-            }
-            paramIdent->Variable()->SetTsType(exceptionType);
-        }
-        paramIdent->SetTsType(exceptionType);
-    } else {
-        ES2PANDA_ASSERT(checker->IsAnyError());
+    auto *param = st->Param();
+    if (param == nullptr || param->AsIdentifier()->IsErrorPlaceHolder()) {
+        return st->SetTsType(checker->GlobalTypeError());
     }
-
-    return st->SetTsType(exceptionType);
+    auto *type = checker->GlobalBuiltinThrowableType();
+    param->AsIdentifier()->Variable()->SetTsType(type);
+    param->SetTsType(type);
+    return st->SetTsType(type);
 }
 
 checker::Type *NodeChecker::Check(ir::CatchClause *st)
@@ -6179,8 +6164,8 @@ checker::Type *NodeChecker::Check(ir::ThrowStatement *st)
 {
     Checker *checker = GetChecker();
     Type *argType = checker->Analyzer().CheckNode(st->argument_);
-    if (!argType->IsTypeError()) {
-        checker->CheckExceptionOrErrorType(argType, st->Start());
+    if (!argType->IsTypeError() && !checker->Relation()->IsSubtypeOf(argType, checker->GlobalBuiltinThrowableType())) {
+        checker->LogError(diagnostic::INVALID_THROW_TYPE, {argType}, st->Start());
     }
 
     checker->Analyzer().State().EndPath();
@@ -6207,37 +6192,27 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
 {
     auto *checker = GetChecker();
     auto &state = checker->Analyzer().State();
-    std::vector<checker::ObjectType *> exceptions {};
     auto entry = state.Facts();
     auto *scope = ir::EnclosingScope(st);
 
     // A catch may observe any completed prefix of the try, not its normal exit.
     // Conversely the continuation must include the normal try exit itself.
     checker->Analyzer().CheckNode(st->Block());
-    auto catchEntry = FlowFacts::Unreachable();
-    if (!st->CatchClauses().empty()) {
-        catchEntry = TransferStatement(checker, st, st->Block(), st, FlowOperation::CATCH_DISPATCH, entry);
-        KeepHandlerScope(scope, catchEntry);
+    if (st->CatchClauses().size() > 1) {
+        checker->LogError(diagnostic::DUPLICATE_CATCH, {}, st->CatchClauses()[1]->Start());
+        return checker->GlobalTypeError();
     }
-    bool defaultCatchFound = false;
-    for (auto *catchClause : st->CatchClauses()) {
-        if (defaultCatchFound) {
-            checker->LogError(diagnostic::CATCH_DEFAULT_NOT_LAST, {}, catchClause->Start());
-            return checker->GlobalTypeError();
+    if (!st->CatchClauses().empty()) {
+        auto *clause = st->CatchClauses().front();
+        auto catchEntry = TransferStatement(checker, st, st->Block(), st, FlowOperation::CATCH_DISPATCH, entry);
+        KeepHandlerScope(scope, catchEntry);
+        CheckCatchParameter(checker, clause);
+        if (catchEntry.reachable) {
+            state.RestoreFlowFacts(std::move(catchEntry));
+            checker->Analyzer().CheckNode(clause);
+        } else {
+            checker->Analyzer().CheckUnreachable(clause);
         }
-        auto *exceptionType = CheckCatchParameter(checker, catchClause);
-        if (!exceptionType->IsTypeError()) {
-            auto *clauseType = exceptionType->AsObjectType();
-            checker->CheckExceptionClauseType(exceptions, catchClause, clauseType);
-            exceptions.emplace_back(clauseType);
-        }
-        defaultCatchFound = catchClause->IsDefaultCatchClause();
-        if (!catchEntry.reachable) {
-            checker->Analyzer().CheckUnreachable(catchClause);
-            continue;
-        }
-        state.RestoreFlowFacts(catchEntry);
-        checker->Analyzer().CheckNode(catchClause);
     }
 
     if (st->HasFinalizer()) {
@@ -6749,13 +6724,13 @@ checker::Type *NodeChecker::Check(ir::GenericInstantiatedNode *expr)
     if (callSig->TypeParams().empty()) {
         checker->LogError(diagnostic::TYPE_ARGS_FOR_NON_GENERIC_SIGNATURE, {callSig, std::to_string(expr->TypeParams()->Params().size())},
                           expr->Start());
-        return checker->GlobalBuiltinErrorType();
+        return checker->InvalidateType(expr);
     }
 
     const auto newSub = checker->CheckTypeParamsAndBuildSubstitutionIfValid(callSig, expr->TypeParams()->Params(),
                                                                             expr->TypeParams()->Start());
     if (!newSub.has_value()) {
-        return checker->GlobalBuiltinErrorType();
+        return checker->InvalidateType(expr);
     }
 
     auto *applied = callSig->ApplyTypeArguments(checker->Relation(), &newSub.value());

@@ -38,7 +38,7 @@ export class ProcessErrorHandler {
      * @param { Object } error - The uncaught error object that occurred.
      */
     public handleUncaughtError(error: Object): void {
-        if (!(error instanceof Error)) {
+        if (!(error instanceof Throwable)) {
             console.error('Error type is not recognized:', error);
             let procManager = new StdProcess.ProcessManager();
             procManager.exit(1);

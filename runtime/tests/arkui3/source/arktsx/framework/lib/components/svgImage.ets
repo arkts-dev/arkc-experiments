@@ -88,7 +88,7 @@ export function SVGImageFromUrl(
             if (gen === generation.value) {
                 painterState.value = svgPainterFromData(data, colors)
             }
-        }).catch((err: Error) => {
+        }).catch((err) => {
             if (gen === generation.value) {
                 // Strip query params to avoid leaking access tokens in logs.
                 const safeUrl = url.indexOf('?') >= 0 ? url.substring(0, url.indexOf('?')) : url

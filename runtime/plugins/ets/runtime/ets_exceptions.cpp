@@ -15,7 +15,6 @@
 
 #include "plugins/ets/runtime/ets_exceptions.h"
 
-#include "runtime/include/managed_thread.h"
 #include "plugins/ets/runtime/ets_class_linker_extension.h"
 #include "plugins/ets/runtime/ets_execution_context.h"
 #include "plugins/ets/runtime/ets_handle.h"
@@ -24,14 +23,15 @@
 #include "plugins/ets/runtime/ets_platform_types.h"
 #include "plugins/ets/runtime/ets_vm.h"
 #include "plugins/ets/runtime/types/ets_class.h"
+#include "plugins/ets/runtime/types/ets_error_options.h"
 #include "plugins/ets/runtime/types/ets_method.h"
 #include "plugins/ets/runtime/types/ets_string.h"
-#include "plugins/ets/runtime/types/ets_error_options.h"
+#include "runtime/include/managed_thread.h"
 
 namespace ark::ets {
 
 static EtsObject *CreateErrorInstance(EtsExecutionContext *executionCtx, EtsClass *cls, EtsHandle<EtsString> msg,
-                                      EtsHandle<EtsObject> pending)
+                                      EtsHandle<EtsThrowable> pending)
 {
     EtsHandle<EtsErrorOptions> errOptions(executionCtx, EtsErrorOptions::Create(executionCtx));
     if (UNLIKELY(errOptions.GetPtr() == nullptr)) {
@@ -68,10 +68,11 @@ static EtsObject *CreateErrorInstance(EtsExecutionContext *executionCtx, EtsClas
 
 EtsObject *SetupEtsException(EtsExecutionContext *executionCtx, EtsClass *cls, const char *msg)
 {
-    ASSERT(PlatformTypes(executionCtx)->coreError->IsAssignableFrom(cls));
+    ASSERT(PlatformTypes(executionCtx)->coreThrowable->IsAssignableFrom(cls));
 
     [[maybe_unused]] EtsHandleScope scope(executionCtx);
-    EtsHandle<EtsObject> pending(executionCtx, EtsObject::FromCoreType(executionCtx->GetMT()->GetException()));
+    EtsHandle<EtsThrowable> pending(
+        executionCtx, EtsThrowable::FromEtsObject(EtsObject::FromCoreType(executionCtx->GetMT()->GetException())));
     executionCtx->GetMT()->ClearException();
 
     EtsHandle<EtsString> etsMsg(executionCtx,

@@ -32,7 +32,7 @@ function main(): void {
   try {
     throw new NullPointerError();
   } catch (e) {
-    if (e instanceof Error) {
+    if (e instanceof Exception) {
       catchCode = 2;
     } else if (e instanceof NullPointerError) {
       arktest.assertTrue(false)

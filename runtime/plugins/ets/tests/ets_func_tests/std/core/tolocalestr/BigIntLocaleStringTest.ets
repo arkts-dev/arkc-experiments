@@ -35,7 +35,7 @@ function testUnitDisplay(): void {
     }
     for (const display of ["invalid", ""]) {
         const options: BigIntToLocaleStringOptions = { style: "unit", unit: "meter", unitDisplay: display }
-        arktest.expectThrow(() => { 1n.toLocaleString("en-US", options) }, (e: Error) => e instanceof RangeError)
+        arktest.expectThrow(() => { 1n.toLocaleString("en-US", options) }, (e) => e instanceof RangeError)
     }
 }
 

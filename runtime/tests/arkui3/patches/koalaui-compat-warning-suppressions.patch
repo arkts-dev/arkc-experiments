@@ -76,6 +76,9 @@
 +    // @SuppressWarnings("implicit-truthiness")
 --- a/src/arkts/utils.ts
 +++ b/src/arkts/utils.ts
+@@ -19 +19 @@
+-    if (error instanceof Error) {
++    if (error instanceof Throwable) {
 @@ -20,0 +21 @@
 +        // @SuppressWarnings("implicit-truthiness")
 @@ -26,0 +28 @@

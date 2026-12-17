@@ -356,14 +356,14 @@ function testInconsistentInput() {
     let handler = new Handler(obj)
 
     let interfaces1: FixedArray<Type> = [ Type.from<AIface | BIface>() ]
-    const errorcheck1 = (e: Error) => {
+    const errorcheck1 = (e: Throwable) => {
         arktest.assertTrue(e instanceof TypeError)
         return e.message === "All given to Proxy classes must be an interface. But given class '{UProxyBasicTests.AIface,ProxyBasicTests.BIface} is not an interface"
     }
     arktest.expectThrow((): void => { let proxyInstance = reflect.Proxy.create(linker, interfaces1, handler) }, errorcheck1)
 
     let interfaces2: FixedArray<Type> = [ Type.from<BIface>(), Type.from<string>(), Type.from<AIface>() ]
-    const errorcheck2 = (e: Error) => {
+    const errorcheck2 = (e: Throwable) => {
         arktest.assertTrue(e instanceof TypeError)
         return e.message === "All given to Proxy classes must be an interface. But given class 'std.core.String is not an interface"
     }
@@ -689,7 +689,7 @@ function testTwoInterfacesDifferentReturnTypes() {
 
     testInvokeNIface(proxyInstance as NIface)
 
-    const errorcheck = (e: Error) => {
+    const errorcheck = (e: Throwable) => {
         return e.message === "Object type [ProxyBasicTests.N] is not compatible with method owner type [ProxyBasicTests.OIface]"
     }
     arktest.expectThrow((): void => { testInvokeOIface(proxyInstance as OIface) }, errorcheck)
@@ -701,7 +701,7 @@ function testTwoInterfacesDifferentReturnTypes() {
     let methods = proxyClass.getInstanceMethods()
     arktest.assertEQ(methods.length, 3)
 
-    const errorcheck2 = (e: Error) => {
+    const errorcheck2 = (e: Throwable) => {
         return e.message === "Found two methods with the same name 'foo'. Please specify signature."
     }
     arktest.expectThrow((): void => { proxyClass.getInstanceMethod("foo") }, errorcheck2)
@@ -738,7 +738,7 @@ function testTwoInterfacesDefaultDifferentReturnTypes() {
 
     testInvokePIface(proxyInstance as PIface)
 
-    const errorcheck = (e: Error) => {
+    const errorcheck = (e: Throwable) => {
         return e.message === "Object type [ProxyBasicTests.P] is not compatible with method owner type [ProxyBasicTests.QIface]"
     }
     arktest.expectThrow((): void => { testInvokeQIface(proxyInstance as QIface) }, errorcheck)

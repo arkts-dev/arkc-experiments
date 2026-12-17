@@ -73,12 +73,12 @@ function rememberReadLoop<T>(
 class CallbackPushSink<T> implements PushSink<T> {
     private handleNext: (item: T) => void
     private handleDone: () => void
-    private handleError: (e: Error) => void
+    private handleError: (e: Throwable) => void
 
     constructor(
         onNext: (item: T) => void,
         onDone: () => void,
-        onError: (e: Error) => void
+        onError: (e: Throwable) => void
     ) {
         this.handleNext = onNext
         this.handleDone = onDone
@@ -93,7 +93,7 @@ class CallbackPushSink<T> implements PushSink<T> {
         this.handleDone()
     }
 
-    onError(e: Error): void {
+    onError(e: Throwable): void {
         this.handleError(e)
     }
 }
@@ -118,7 +118,7 @@ export function rememberPushReader<T>(
                             onNext(undefined)
                         }
                     },
-                    (e: Error) => {
+                    (e) => {
                         console.error(`[rememberPushReader] error: ${e}`)
                         if (!stop.value) {
                             onNext(undefined)

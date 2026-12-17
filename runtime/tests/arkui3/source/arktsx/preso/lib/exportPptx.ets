@@ -178,11 +178,11 @@ export function exportDeckToPptx(deck: PresoDeck, path: string, options?: Export
                     console.log(`[preso-export] wrote ${deck.slideCount} slides to ${path}`)
                     control.requestExit()
                 }
-                const failExport = (e: Error): void => {
+                const failExport = (e: Throwable): void => {
                     console.error(`[preso-export] ${e.message}`)
                     exitCode = 1
                     closeMedia()
-                    stream.close().catch((closeError: Error): void => {
+                    stream.close().catch((closeError): void => {
                         console.error(`[preso-export] ${closeError.message}`)
                     })
                     control.requestExit()

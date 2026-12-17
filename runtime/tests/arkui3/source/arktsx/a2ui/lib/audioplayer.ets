@@ -294,7 +294,7 @@ function playFile(
         })
     }
 
-    client.play(audioUrl).catch((_e: Error): void => {
+    client.play(audioUrl).catch((_e): void => {
         scheduleCallback(() => {
             const cur = mgr.activeAudio
             if (cur !== undefined && cur.id === componentId) {

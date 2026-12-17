@@ -48,7 +48,7 @@ class CommandPushSink implements PushSink<jsonx.JsonElement> {
         this.downstream.onDone()
     }
 
-    onError(e: Error): void {
+    onError(e: Throwable): void {
         this.reader.pushRunning = false
         this.downstream.onError(e)
     }

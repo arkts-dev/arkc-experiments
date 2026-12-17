@@ -288,7 +288,7 @@ class LiveDriver {
                     })
                 })
             }, 500)
-        }).catch((e: Error) => {
+        }).catch((e) => {
             console.log("[LIVE] sendAction failed: " + e)
             self.finish()
         })
@@ -335,7 +335,7 @@ class LiveDriver {
                     self.pressLoop("")
                 })
             })
-        }).catch((e: Error) => {
+        }).catch((e) => {
             console.log("[LIVE] connect/query failed: " + e)
             self.finish()
         })

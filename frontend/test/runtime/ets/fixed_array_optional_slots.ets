@@ -49,7 +49,7 @@ function checkConcatDoesNotPublishUnfilledArray(): void {
     const source: FixedArray<int> = [7];
     const shrinking: ConcatArray<int> = new ShrinkingConcatArray();
     arktest.expectThrow(() => { concat(source, shrinking); },
-        (error: Error) => error instanceof RangeError && error.message === "ConcatArray length changed during concat");
+        (error) => error instanceof RangeError && error.message === "ConcatArray length changed during concat");
     const stable: ConcatArray<int> = new Array<int>(8, 9);
     const result = concat(source, stable);
     arktest.assertEQ(Type.of(result), Type.of(source));
@@ -108,7 +108,7 @@ function main(): void {
     // @SuppressWarnings("W369037")
     const signature = parameters as FixedArray<Type>;
     arktest.expectThrow(() => { owner.getInstanceMethod("method", signature); },
-                       (error: Error) => error instanceof NullPointerError);
+                       (error) => error instanceof NullPointerError);
     parameters[0] = Type.PRIMITIVE_INT;
     arktest.assertTrue(owner.getInstanceMethod("method", signature) !== undefined);
 }

@@ -61,7 +61,7 @@ export function qaCliMain(): boolean {
         if (e instanceof SpecParseError) {
             console.error(`[QA CLI] spec parse failed: ${e.message}`)
         } else {
-            console.error(`[QA CLI] spec load failed: ${(e as Error).message}`)
+            console.error(`[QA CLI] spec load failed: ${e.message}`)
         }
         new StdProcess.ProcessManager().exit(2)
         return true

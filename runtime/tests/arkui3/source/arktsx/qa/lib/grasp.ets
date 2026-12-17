@@ -179,7 +179,7 @@ export function startQaSpecServer(appContext: ApplicationContext): QaSpecServer 
                 .then((result: SpecResult): void => {
                     s.completeRun(result)
                 })
-                .catch((e: Error): void => {
+                .catch((e): void => {
                     console.error(`[QA GRASP] runSpec crashed: ${e.message}`)
                     s.failRun(e.message)
                 })

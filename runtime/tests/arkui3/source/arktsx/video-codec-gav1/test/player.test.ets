@@ -302,7 +302,7 @@ export async function main(): Promise<void> {
     Assert.isNotNull(pipeWaiter, "PipeWaiter.create() must succeed")
     const dispatcher = new Dispatcher(pipeWaiter!, undefined, undefined)
     try {
-        const done = new Promise<void>((resolve: (value: undefined) => void, reject: (e: Error) => void): void => {
+        const done = new Promise<void>((resolve, reject): void => {
             dispatcher.setTimeout((): void => {
                 testPlayerLoadAndComplete(dispatcher)
                     .then((): Promise<void> => testPlayerPauseSeekResume(dispatcher))
@@ -318,7 +318,7 @@ export async function main(): Promise<void> {
                         return chain
                     })
                     .then((): void => resolve(undefined))
-                    .catch((e: Error): void => reject(e))
+                    .catch((e): void => reject(e))
             }, 0)
         })
         await done

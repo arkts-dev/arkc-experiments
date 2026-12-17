@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-function checkRangeError(e: Error): boolean {
+function checkRangeError(e: Throwable): boolean {
     return e instanceof RangeError;
 }
 

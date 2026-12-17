@@ -17,7 +17,7 @@ function fail(value: string): never { throw new Error(value); }
 async function main(): Promise<void> {
     let caught = 0;
     const inferred = Promise.resolve<string>("test").then(fail);
-    const inferredVoid: Promise<void> = inferred.catch((error: Error): void => {
+    const inferredVoid: Promise<void> = inferred.catch((error): void => {
         arktest.assertEQ(error.message, "test");
         caught++;
     });
@@ -25,7 +25,7 @@ async function main(): Promise<void> {
     arktest.assertEQ(caught, 1);
     const inline: Promise<void> = Promise.resolve<string>("inline").then((value: string) => {
         throw new Error(value);
-    }).catch((error: Error): void => {
+    }).catch((error): void => {
         arktest.assertEQ(error.message, "inline");
         caught++;
     });

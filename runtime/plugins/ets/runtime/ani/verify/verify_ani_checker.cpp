@@ -13,34 +13,33 @@
  * limitations under the License.
  */
 
-#include "plugins/ets/runtime/ani/verify/verify_ani_checker.h"
-
-#include <cstdint>
-#include <cstring>
-#include <limits>
-#include <optional>
-#include <string>
-
 #include "libarkbase/utils/span.h"
 #include "libarkfile/file_items.h"
 #include "libarkfile/helpers.h"
-#include "plugins/ets/runtime/ets_execution_context.h"
 #include "plugins/ets/runtime/ani/ani_converters.h"
 #include "plugins/ets/runtime/ani/ani_interaction_api.h"
 #include "plugins/ets/runtime/ani/ani_mangle.h"
-#include "plugins/ets/runtime/ets_class_linker_extension.h"
+#include "plugins/ets/runtime/ani/scoped_objects_fix.h"
 #include "plugins/ets/runtime/ani/verify/types/internal_ref.h"
 #include "plugins/ets/runtime/ani/verify/types/venv.h"
 #include "plugins/ets/runtime/ani/verify/types/vref.h"
-#include "plugins/ets/runtime/ani/verify/types/vwref.h"
 #include "plugins/ets/runtime/ani/verify/types/vvm.h"
+#include "plugins/ets/runtime/ani/verify/types/vwref.h"
+#include "plugins/ets/runtime/ani/verify/verify_ani_checker.h"
+#include "plugins/ets/runtime/ets_class_linker_extension.h"
+#include "plugins/ets/runtime/ets_execution_context.h"
 #include "plugins/ets/runtime/ets_vm.h"
 #include "plugins/ets/runtime/types/ets_array.h"
 #include "plugins/ets/runtime/types/ets_box_primitive.h"
 #include "plugins/ets/runtime/types/ets_field.h"
 #include "plugins/ets/runtime/types/ets_method.h"
 #include "plugins/ets/runtime/types/ets_object.h"
-#include "plugins/ets/runtime/ani/scoped_objects_fix.h"
+
+#include <cstdint>
+#include <cstring>
+#include <limits>
+#include <optional>
+#include <string>
 
 namespace ark::ets::ani::verify {
 
@@ -88,9 +87,7 @@ public:
             return false;
         }
         EtsClass *klass = s.ToInternalType(ref)->GetClass();
-        EtsClass *errorKlass = PlatformTypes()->coreError;
-
-        return errorKlass->IsAssignableFrom(klass);
+        return PlatformTypes()->coreThrowable->IsAssignableFrom(klass);
     }
 
     static bool IsString(ScopedManagedCodeFix &s, ani_ref ref)

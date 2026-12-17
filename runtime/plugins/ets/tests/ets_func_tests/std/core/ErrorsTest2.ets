@@ -37,8 +37,8 @@ function main(): int {
 }
 
 function checkMessageAndName(
-    err: Error,
-    errSc: Error,
+    err: Throwable,
+    errSc: Throwable,
     expectedMessage: string,
     expectedName: string
 ): boolean {
@@ -51,8 +51,8 @@ function checkMessageAndName(
 }
 
 function testErrorHelper(
-    factoryUsingConstructor: (x?: string) => Error,
-    factoryUsingStaticInvoke: (x?: string) => Error,
+    factoryUsingConstructor: (x?: string) => Throwable,
+    factoryUsingStaticInvoke: (x?: string) => Throwable,
     name: string,
     message: string
 ) {
@@ -77,12 +77,13 @@ function testErrorHelper(
 
 function testCreateError() {
     testErrorHelper(
-        (x?: string): Error => new Error(x),
-        (x?: string): Error => Error(x),
+        (x?: string) => new Error(x),
+        (x?: string) => Error(x),
         'Error',
         'Test Error'
     )
-    arktest.assertEQ(Error('Test Error', {cause: 'Cause' as Object} as ErrorOptions).cause, 'Cause')
+    const cause = new Exception('Cause')
+    arktest.assertEQ(Error('Test Error', {cause: cause}).cause, cause)
 }
 
 function testThrowError() {
@@ -103,7 +104,7 @@ function testErrorMessage() {
 }
 
 function testErrorWithCause() {
-    const options = {cause: 'Test cause' as Object} as ErrorOptions
+    const options: ErrorOptions = {cause: new Exception('Test cause')}
     const err = new Error('Test error with cause', options)
     const errSc = Error('Test error with cause', options)
     arktest.assertEQ(errSc.cause, err.cause)
@@ -127,67 +128,67 @@ function testCreateAggregateError() {
     // create AggregateError with args: Error
     aggErr = new AggregateError(errInArr)
     arktest.assertEQ(aggErr.errors.length,  1, assertMsg)
-    arktest.assertEQ<Error, Error>(errInArr[0], aggErr.errors[0])
+    arktest.assertEQ(errInArr[0], aggErr.errors[0])
 
     // create AggregateError with args: Error, undefined
     aggErr = new AggregateError(errInArr, undefined)
     arktest.assertEQ(aggErr.errors.length,  1, assertMsg)
-    arktest.assertEQ<Error, Error>(errInArr[0], aggErr.errors[0])
+    arktest.assertEQ(errInArr[0], aggErr.errors[0])
     arktest.assertEQ<string, object | undefined>(emptyStr, aggErr.message)
 
     // create AggregateError with args: Error, undefined, undefined
     aggErr = new AggregateError(errInArr, undefined)
     arktest.assertEQ(aggErr.errors.length,  1, assertMsg)
-    arktest.assertEQ<Error, Error>(errInArr[0], aggErr.errors[0])
+    arktest.assertEQ(errInArr[0], aggErr.errors[0])
     arktest.assertEQ<string, object | undefined>(emptyStr, aggErr.message)
-    arktest.assertEQ<undefined, object | undefined>(undefined, aggErr.cause)
+    arktest.assertEQ(undefined, aggErr.cause)
 
     // create AggregateError with args: Error, ''
     aggErr = new AggregateError(errInArr, emptyStr)
     arktest.assertEQ(aggErr.errors.length,  1, assertMsg)
-    arktest.assertEQ<Error, Error>(errInArr[0], aggErr.errors[0])
+    arktest.assertEQ(errInArr[0], aggErr.errors[0])
     arktest.assertEQ<string, string>(emptyStr, aggErr.message)
 
     // create AggregateError with args: Error, 'text'
     aggErr = new AggregateError(errInArr, nonEmptyStr)
     arktest.assertEQ(aggErr.errors.length,  1, assertMsg)
-    arktest.assertEQ<Error, Error>(errInArr[0], aggErr.errors[0])
+    arktest.assertEQ(errInArr[0], aggErr.errors[0])
     arktest.assertEQ<string, string>(nonEmptyStr, aggErr.message)
 
     // create AggregateError with args: Error, '', undefined
     aggErr = new AggregateError(errInArr, emptyStr)
     arktest.assertEQ(aggErr.errors.length,  1, assertMsg)
-    arktest.assertEQ<Error, Error>(errInArr[0], aggErr.errors[0])
+    arktest.assertEQ(errInArr[0], aggErr.errors[0])
     arktest.assertEQ<string, string>(emptyStr, aggErr.message)
-    arktest.assertEQ<undefined, object | undefined>(undefined, aggErr.cause)
+    arktest.assertEQ(undefined, aggErr.cause)
 
     // create AggregateError with args: Error, 'text', undefined
     aggErr = new AggregateError(errInArr, nonEmptyStr, undefined)
     arktest.assertEQ(aggErr.errors.length,  1, assertMsg)
-    arktest.assertEQ<Error, Error>(errInArr[0], aggErr.errors[0])
+    arktest.assertEQ(errInArr[0], aggErr.errors[0])
     arktest.assertEQ<string, string>(nonEmptyStr, aggErr.message)
-    arktest.assertEQ<undefined, object | undefined>(undefined, aggErr.cause)
+    arktest.assertEQ(undefined, aggErr.cause)
 
     // create AggregateError with args: Error, undefined, ErrorOptions
     aggErr = new AggregateError(errInArr, undefined, errOpts)
     arktest.assertEQ(aggErr.errors.length,  1, assertMsg)
-    arktest.assertEQ<Error, Error>(errInArr[0], aggErr.errors[0])
+    arktest.assertEQ(errInArr[0], aggErr.errors[0])
     arktest.assertEQ<string, object | undefined>(emptyStr, aggErr.message)
-    arktest.assertEQ<object | undefined, object | undefined>(errOpts.cause, aggErr.cause)
+    arktest.assertEQ(errOpts.cause, aggErr.cause)
 
     // create AggregateError with args: Error, '', ErrorOptions
     aggErr = new AggregateError(errInArr, emptyStr, errOpts)
     arktest.assertEQ(aggErr.errors.length,  1, assertMsg)
-    arktest.assertEQ<Error, Error>(errInArr[0], aggErr.errors[0])
+    arktest.assertEQ(errInArr[0], aggErr.errors[0])
     arktest.assertEQ<string, string>(emptyStr, aggErr.message)
-    arktest.assertEQ<object | undefined, object | undefined>(errOpts.cause, aggErr.cause)
+    arktest.assertEQ(errOpts.cause, aggErr.cause)
 
     // create AggregateError with args: Error, 'text', ErrorOptions
     aggErr = new AggregateError(errInArr, nonEmptyStr, errOpts)
     arktest.assertEQ(aggErr.errors.length,  1, assertMsg)
-    arktest.assertEQ<Error, Error>(errInArr[0], aggErr.errors[0])
+    arktest.assertEQ(errInArr[0], aggErr.errors[0])
     arktest.assertEQ<string, string>(nonEmptyStr, aggErr.message)
-    arktest.assertEQ<object | undefined, object | undefined>(errOpts.cause, aggErr.cause)
+    arktest.assertEQ(errOpts.cause, aggErr.cause)
 }
 
 function testCreateAggregateErrorFromArray() {
@@ -210,78 +211,66 @@ function testAggregateErrorMessage() {
 
 function testEvalError() {
     testErrorHelper(
-        (x?: string): Error => new EvalError(x),
-        (x?: string): Error => EvalError(x),
+        (x?: string) => new EvalError(x),
+        (x?: string) => EvalError(x),
         'EvalError',
         'Test EvalError'
     )
-    arktest.assertEQ(
-        EvalError('Test EvalError', {cause: 'Test cause' as Object} as ErrorOptions).cause,
-        'Test cause'
-    )
+    const cause = new Exception('Test cause')
+    arktest.assertEQ(EvalError('Test EvalError', {cause: cause}).cause, cause)
 }
 
 function testRangeError() {
     testErrorHelper(
-        (x?: string): Error => new RangeError(x),
-        (x?: string): Error => RangeError(x),
+        (x?: string) => new RangeError(x),
+        (x?: string) => RangeError(x),
         'RangeError',
         'Test RangeError'
     )
-    arktest.assertEQ(
-        RangeError('Test RangeError', {cause: 'Test cause' as Object} as ErrorOptions).cause,
-        'Test cause'
-    )
+    const cause = new Exception('Test cause')
+    arktest.assertEQ(RangeError('Test RangeError', {cause: cause}).cause, cause)
 }
 
 function testReferenceError() {
     testErrorHelper(
-        (x?: string): Error => new ReferenceError(x),
-        (x?: string): Error => ReferenceError(x),
+        (x?: string) => new ReferenceError(x),
+        (x?: string) => ReferenceError(x),
         'ReferenceError',
         'Test ReferenceError'
     )
-    arktest.assertEQ(
-        ReferenceError('Test ReferenceError', {cause: 'Test cause' as Object} as ErrorOptions).cause,
-        'Test cause'
-    )
+    const cause = new Exception('Test cause')
+    arktest.assertEQ(ReferenceError('Test ReferenceError', {cause: cause}).cause, cause)
 }
 
 function testSyntaxError() {
     testErrorHelper(
-        (x?: string): Error => new SyntaxError(x),
-        (x?: string): Error => SyntaxError(x),
+        (x?: string) => new SyntaxError(x),
+        (x?: string) => SyntaxError(x),
         'SyntaxError',
         'Test SyntaxError'
     )
-    arktest.assertEQ(
-        SyntaxError('Test SyntaxError', {cause: 'Test cause' as Object} as ErrorOptions).cause,
-        'Test cause'
-    )
+    const cause = new Exception('Test cause')
+    arktest.assertEQ(SyntaxError('Test SyntaxError', {cause: cause}).cause, cause)
 }
 
 function testTypeError() {
     testErrorHelper(
-        (x?: string): Error => new TypeError(x),
-        (x?: string): Error => TypeError(x),
+        (x?: string) => new TypeError(x),
+        (x?: string) => TypeError(x),
         'TypeError',
         'Test TypeError'
     )
-    arktest.assertEQ(
-        TypeError('Test TypeError', {cause: 'Test cause' as Object} as ErrorOptions).cause,
-        'Test cause'
-    )
+    const cause = new Exception('Test cause')
+    arktest.assertEQ(TypeError('Test TypeError', {cause: cause}).cause, cause)
 }
 
 function testURIError() {
     testErrorHelper(
-        (x?: string): Error => new URIError(x),
-        (x?: string): Error => URIError(x),
+        (x?: string) => new URIError(x),
+        (x?: string) => URIError(x),
         'URIError',
         'Test URIError'
     )
-    arktest.assertEQ(
-        URIError('Test URIError', {cause: 'Test cause' as Object} as ErrorOptions).cause,
-        'Test cause'
-    )
+    const cause = new Exception('Test cause')
+    arktest.assertEQ(URIError('Test URIError', {cause: cause}).cause, cause)
 }

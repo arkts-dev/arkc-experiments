@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-function isOutOfBounds(error: Error): boolean {
+function isOutOfBounds(error: Throwable): boolean {
     return error instanceof ArrayIndexOutOfBoundsError;
 }
 

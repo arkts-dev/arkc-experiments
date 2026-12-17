@@ -17,10 +17,10 @@
 #define PANDA_PLUGINS_ETS_ERROR_H
 
 #include "plugins/ets/runtime/ets_platform_types.h"
-#include "plugins/ets/runtime/types/ets_object.h"
-#include "plugins/ets/runtime/types/ets_string.h"
 #include "plugins/ets/runtime/types/ets_array.h"
+#include "plugins/ets/runtime/types/ets_object.h"
 #include "plugins/ets/runtime/types/ets_stacktrace_element.h"
+#include "plugins/ets/runtime/types/ets_string.h"
 
 namespace ark::ets {
 
@@ -28,25 +28,23 @@ namespace test {
 class EtsErrorTest;
 }  // namespace test
 
-// class Error is mirror class for std.core.Error
-// Currently, there is no necessity to declare this class as mirror in yaml files,
-// this this class is auxiliary for describing std.core error classes as mirror classes.
-class EtsError : public EtsObject {
+// Native layout shared by all std.core.Throwable subclasses.
+class EtsThrowable : public EtsObject {
 public:
-    NO_COPY_SEMANTIC(EtsError);
-    NO_MOVE_SEMANTIC(EtsError);
+    NO_COPY_SEMANTIC(EtsThrowable);
+    NO_MOVE_SEMANTIC(EtsThrowable);
 
-    EtsError() = delete;
-    ~EtsError() = delete;
+    EtsThrowable() = delete;
+    ~EtsThrowable() = delete;
 
-    static EtsError *Create(EtsExecutionContext *executionCtx, EtsClass *klass)
+    static EtsThrowable *Create(EtsExecutionContext *executionCtx, EtsClass *klass)
     {
         return FromEtsObject(EtsObject::Create(executionCtx, klass));
     }
 
-    static EtsError *FromEtsObject(EtsObject *object)
+    static EtsThrowable *FromEtsObject(EtsObject *object)
     {
-        return static_cast<EtsError *>(object);
+        return static_cast<EtsThrowable *>(object);
     }
 
     EtsObject *AsObject()
@@ -62,25 +60,25 @@ public:
     void SetName(EtsExecutionContext *executionCtx, EtsString *name)
     {
         ASSERT(name != nullptr);
-        ObjectAccessor::SetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsError, name_), name->GetCoreType());
+        ObjectAccessor::SetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsThrowable, name_), name->GetCoreType());
     }
 
     void SetMessage(EtsExecutionContext *executionCtx, EtsString *msg)
     {
         ASSERT(msg != nullptr);
-        ObjectAccessor::SetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsError, message_), msg->GetCoreType());
+        ObjectAccessor::SetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsThrowable, message_), msg->GetCoreType());
     }
 
     void SetStack(EtsExecutionContext *executionCtx, EtsString *stack)
     {
         ASSERT(stack != nullptr);
-        ObjectAccessor::SetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsError, stack_), stack->GetCoreType());
+        ObjectAccessor::SetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsThrowable, stack_), stack->GetCoreType());
     }
 
     void SetStackLines(EtsExecutionContext *executionCtx, EtsTypedObjectArray<EtsStackTraceElement> *stackLines)
     {
         ASSERT(stackLines != nullptr);
-        ObjectAccessor::SetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsError, stackLines_),
+        ObjectAccessor::SetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsThrowable, stackLines_),
                                   stackLines->GetCoreType());
     }
 
@@ -88,16 +86,16 @@ private:
     ObjectPointer<EtsString> name_;
     ObjectPointer<EtsString> message_;
     ObjectPointer<EtsTypedObjectArray<EtsStackTraceElement>> stackLines_;
-    ObjectPointer<EtsString> stack_;  // non-mandatory field in `class Error`
-    ObjectPointer<EtsObject> cause_;  // non-mandatory field in `class Error`
-    FIELD_UNUSED ObjectPointer<EtsInt> code_;
+    ObjectPointer<EtsString> stack_;
+    ObjectPointer<EtsThrowable> cause_;
+    FIELD_UNUSED EtsInt code_;
 
     friend class test::EtsErrorTest;
 };
 
 // Purpose of this class is to have preallocated OOM object in runtime, that can be useful in situation
 // when all heap is filled and we don't have space to allocate stdlib OOM error.
-class EtsOutOfMemoryError final : public EtsError {
+class EtsOutOfMemoryError final : public EtsThrowable {
 public:
     static constexpr std::string_view OOM_ERROR_NAME = "OutOfMemoryError";
     // Default message should be empty string to avoid allocations in .toString()
@@ -117,7 +115,7 @@ public:
         [[maybe_unused]] EtsHandleScope scope(executionCtx);
 
         auto oomH = EtsHandle<EtsOutOfMemoryError>(
-            executionCtx, FromError(EtsError::Create(executionCtx, PlatformTypes(executionCtx)->coreOutOfMemoryError)));
+            executionCtx, FromError(EtsThrowable::Create(executionCtx, PlatformTypes(executionCtx)->coreOutOfMemoryError)));
 
         ASSERT(oomH.GetPtr() != nullptr);
         auto *name = EtsString::CreateFromMUtf8(OOM_ERROR_NAME.data());
@@ -136,7 +134,7 @@ public:
         return oomH.GetPtr();
     }
 
-    static EtsOutOfMemoryError *FromError(EtsError *error)
+    static EtsOutOfMemoryError *FromError(EtsThrowable *error)
     {
         ASSERT(error->GetClass() == PlatformTypes()->coreOutOfMemoryError);
         return static_cast<EtsOutOfMemoryError *>(error);

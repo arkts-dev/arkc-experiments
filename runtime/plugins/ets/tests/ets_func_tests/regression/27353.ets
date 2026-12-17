@@ -46,7 +46,7 @@ function main(): void {
   epollSim.sendData("N");
 
   arktest.expectThrow(() => { onEpollRead<string>(epollSim); },
-                     (error: Error) => error instanceof ClassCastError);
+                     (error) => error instanceof ClassCastError);
 }
 
 // Run the test

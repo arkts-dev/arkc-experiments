@@ -270,7 +270,7 @@ function testGetStaticMethod() {
     let methodD2 = infoD.getStaticMethod("stbar2");
     arktest.assertEQ(methodD2, undefined) // protected in D
 
-    const expectedErrors = (e: Error): boolean => {
+    const expectedErrors = (e: Throwable): boolean => {
         return e.message == "Found two methods with the same name 'stboo3'. Please specify signature."
     }
     arktest.expectThrow(()=>{infoD.getStaticMethod("stboo3")}, expectedErrors)

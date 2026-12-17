@@ -242,7 +242,7 @@ public:
     ObjectType *GlobalBuiltinResizableArrayType() const;
     ObjectType *GlobalBuiltinStringType() const;
     ObjectType *GlobalBuiltinBigIntType() const;
-    ObjectType *GlobalBuiltinErrorType() const;
+    ObjectType *GlobalBuiltinThrowableType() const;
     ObjectType *GlobalStringBuilderBuiltinType() const;
     ObjectType *GlobalBuiltinPromiseType() const;
     ObjectType *GlobalBuiltinFunctionType() const;
@@ -461,8 +461,6 @@ public:
 
     bool CheckNumberOfTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                     const lexer::SourcePosition &pos);
-    void CheckExceptionClauseType(const std::vector<checker::ObjectType *> &exceptions, ir::CatchClause *catchClause,
-                                  checker::Type *clauseType);
 
     static ObjectType *GetOriginalBaseType(Type *object);
     void SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpression *expr, Type *annotationType);
@@ -486,13 +484,6 @@ public:
     Type *HandleReturnTypeUtilityType(Type *baseType);
 
     void ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type *const type);
-
-    // Smart cast support
-
-    // Exception
-    ObjectType *CheckExceptionOrErrorType(checker::Type *type, lexer::SourcePosition pos);
-
-    // Extension function
 
     // Static invoke
     void CheckInvokeMethodsLegitimacy(ObjectType *classType);

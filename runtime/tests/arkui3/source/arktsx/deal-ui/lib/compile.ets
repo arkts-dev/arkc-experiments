@@ -637,7 +637,7 @@ export function lowerDealExpression(expression: DealExpr, context: LoweringConte
 }
 
 /** The refusal, given a place. One already positioned keeps the place it has. */
-function positioned(error: Error, expression: DealExpr): Error {
+function positioned(error: Throwable, expression: DealExpr): Throwable {
     const message = `${error}`
     if (message.includes("(line ")) {
         return error

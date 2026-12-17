@@ -132,7 +132,7 @@ export class VideoTabState {
             } else {
                 this.playerInfo = "Failed: " + player.error
             }
-        }).catch((e: Error) => {
+        }).catch((e) => {
             this.playerInfo = "Error: " + e.message
         })
     }

@@ -15,14 +15,14 @@
 
 class Fulfill implements PromiseLike<string> {
     then<U, E>(onFulfill: (value: string) => U | PromiseLike<U>, _?:
-            (error: Error) => E | PromiseLike<E>): PromiseLike<Awaited<U|E>> {
+            (error: Throwable) => E | PromiseLike<E>): PromiseLike<Awaited<U|E>> {
         return Promise.resolve<U>(onFulfill('abc'));
     }
 }
 
 class Reject implements PromiseLike<string> {
     then<U, E>(onFulfilled: (value: string) => U | PromiseLike<U>, onRejected?:
-            (error: Error) => E | PromiseLike<E>): PromiseLike<Awaited<U|E>> {
+            (error: Throwable) => E | PromiseLike<E>): PromiseLike<Awaited<U|E>> {
         onFulfilled('def');
         return Promise.reject<E>(onRejected!(new Error('xyz')) as Error);
     }
@@ -49,9 +49,9 @@ Promise.allSettled(thenable).then<void, void>((values: PromiseSettledResult<stri
         return;
     }
     console.log('Test passed.');
-}, (error: Error): void => {
+}, (error): void => {
     console.log('Test failed. The promise should not be rejected.');
-}).catch((e: Error): void => {
+}).catch((e): void => {
     console.log('Test failed: ' + e);
 });
 /* @@? 37:9 Warning Warning W73227: Narrow the union receiver before accessing this property. */

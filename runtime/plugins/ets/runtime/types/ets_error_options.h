@@ -17,9 +17,8 @@
 #define PANDA_PLUGINS_ETS_ERROR_OPTIONS_H
 
 #include "plugins/ets/runtime/ets_platform_types.h"
+#include "plugins/ets/runtime/types/ets_error.h"
 #include "plugins/ets/runtime/types/ets_object.h"
-#include "plugins/ets/runtime/types/ets_string.h"
-#include "types/ets_primitives.h"
 
 namespace ark::ets {
 
@@ -50,7 +49,7 @@ public:
         return reinterpret_cast<EtsErrorOptions *>(field);
     }
 
-    inline void SetCause(EtsObject *cause)
+    inline void SetCause(EtsThrowable *cause)
     {
         if (cause != nullptr) {
             ObjectAccessor::SetObject(this, MEMBER_OFFSET(EtsErrorOptions, cause_), cause->GetCoreType());
@@ -67,7 +66,7 @@ public:
     }
 
 private:
-    ObjectPointer<EtsObject> cause_;
+    ObjectPointer<EtsThrowable> cause_;
 
     friend class test::EtsErrorOptionsTest;
 };

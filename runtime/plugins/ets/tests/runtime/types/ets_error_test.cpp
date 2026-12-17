@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-#include "plugins/ets/runtime/ets_vm.h"
-#include <gtest/gtest.h>
-
 #include "plugins/ets/runtime/ets_exceptions.h"
+#include "plugins/ets/runtime/ets_vm.h"
+#include "plugins/ets/tests/runtime/types/ets_test_mirror_classes.h"
 #include "runtime/include/thread_scopes.h"
 #include "types/ets_error.h"
-#include "plugins/ets/tests/runtime/types/ets_test_mirror_classes.h"
+
+#include <gtest/gtest.h>
 
 namespace ark::ets::test {
 
@@ -56,30 +56,27 @@ public:
     static std::vector<MirrorFieldInfo> GetErrorMembers()
     {
         return std::vector<MirrorFieldInfo> {
-            MIRROR_FIELD_INFO(EtsError, name_, "name_"),
-            MIRROR_FIELD_INFO(EtsError, message_, "message_"),
-            MIRROR_FIELD_INFO(EtsError, stackLines_, "stackLines"),
-            MIRROR_FIELD_INFO(EtsError, stack_, "stack_"),
-            MIRROR_FIELD_INFO(EtsError, cause_, "cause_"),
-            MIRROR_FIELD_INFO(EtsError, code_, "code_"),
+            MIRROR_FIELD_INFO(EtsThrowable, name_, "name_"),
+            MIRROR_FIELD_INFO(EtsThrowable, message_, "message_"),
+            MIRROR_FIELD_INFO(EtsThrowable, stackLines_, "stackLines"),
+            MIRROR_FIELD_INFO(EtsThrowable, stack_, "stack_"),
+            MIRROR_FIELD_INFO(EtsThrowable, cause_, "cause_"),
+            MIRROR_FIELD_INFO(EtsThrowable, code_, "code_"),
         };
     }
 
     static ObjectHeader *GetCause(EtsObject *error)
     {
-        return ObjectAccessor::GetObject(error, MEMBER_OFFSET(EtsError, cause_));
+        return ObjectAccessor::GetObject(error, MEMBER_OFFSET(EtsThrowable, cause_));
     }
 
 protected:
     PandaEtsVM *vm_ = nullptr;  // NOLINT(misc-non-private-member-variables-in-classes)
 };
 
-// Check both EtsErrorTest and ark::Class<std.core.Error> has the same number of fields
-// and at the same offsets
-TEST_F(EtsErrorTest, StdCoreErrorMemoryLayout)
+TEST_F(EtsErrorTest, StdCoreThrowableMemoryLayout)
 {
-    EtsClass *errorClass = PlatformTypes(vm_)->coreError;
-    MirrorFieldInfo::CompareMemberOffsets(errorClass, GetErrorMembers());
+    MirrorFieldInfo::CompareMemberOffsets(PlatformTypes(vm_)->coreThrowable, GetErrorMembers());
 }
 
 TEST_F(EtsErrorTest, NativeExceptionPreservesCause)
@@ -92,7 +89,7 @@ TEST_F(EtsErrorTest, NativeExceptionPreservesCause)
     EtsHandle<EtsObject> cause(executionCtx, SetupEtsException(executionCtx, klass, "original"));
     ASSERT_NE(cause.GetPtr(), nullptr);
     thread->SetException(cause.GetPtr()->GetCoreType());
-    auto *error = SetupEtsException(executionCtx, klass, "replacement");
+    auto *error = SetupEtsException(executionCtx, PlatformTypes(executionCtx)->coreIllegalStateError, "replacement");
     ASSERT_NE(error, nullptr);
     EXPECT_FALSE(thread->HasPendingException());
     EXPECT_EQ(GetCause(error), cause.GetPtr()->GetCoreType());

@@ -180,7 +180,7 @@ export function extractRawfileAssets(context: common.UIAbilityContext): Promise<
             fs.closeSync(f)
             Log.info(`assets extracted to ${outDir}`)
             if (Log.debugEnabled()) debugListDir(outDir, "")
-        }).catch((err: Error) => {
+        }).catch((err) => {
             Log.info(`Failed to extract ${ASSETS_ZIP}: ${err.message}`)
         })
     } catch (_e) {

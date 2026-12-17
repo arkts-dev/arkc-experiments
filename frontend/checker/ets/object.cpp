@@ -2475,19 +2475,6 @@ static void CheckCyclicConstructorCall(Checker *checker, Signature const *signat
     }
 }
 
-ObjectType *Checker::CheckExceptionOrErrorType(checker::Type *type, const lexer::SourcePosition pos)
-{
-    ES2PANDA_ASSERT(type != nullptr);
-
-    if (!Relation()->IsSubtypeOf(type, GlobalBuiltinErrorType())) {
-        LogError(diagnostic::CATCH_OR_THROW_OF_INVALID_TYPE,
-                 {compiler::Signatures::BUILTIN_EXCEPTION_CLASS, compiler::Signatures::BUILTIN_ERROR_CLASS}, pos);
-        return GlobalBuiltinErrorType();
-    }
-
-    return type->IsObjectType() ? type->AsObjectType() : GlobalBuiltinErrorType();
-}
-
 namespace {
 
 static const ir::AstNode *FindEnclosingGetterOrSetterMethod(const ir::AstNode *node)

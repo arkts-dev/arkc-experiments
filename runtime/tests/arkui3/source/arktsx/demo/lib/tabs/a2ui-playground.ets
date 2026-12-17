@@ -353,7 +353,7 @@ export function TabA2UIPlayground(): void {
                 onClick: () => {
                     const text = jsonlInput.text
                     if (text.length > 0) {
-                        context.copyToClipboard(text).catch((e: Error) => {
+                        context.copyToClipboard(text).catch((e) => {
                             console.error("[TabA2UIPlayground] Failed to copy to clipboard:", e)
                             errorMessage.value = `Copy failed: ${e.message}`
                         })
@@ -372,7 +372,7 @@ export function TabA2UIPlayground(): void {
                 onClick: () => {
                     context.getClipboardText().then((text: string) => {
                         jsonlInput.text = text
-                    }).catch((e: Error) => {
+                    }).catch((e) => {
                         console.error("[TabA2UIPlayground] Failed to paste from clipboard:", e)
                         errorMessage.value = `Paste failed: ${e.message}`
                     })

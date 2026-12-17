@@ -541,7 +541,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             if (e instanceof OutOfMemoryError) {
                 this.slow_default_sort()
             } else {
-                throw e as Error
+                throw e
             }
         }
     }

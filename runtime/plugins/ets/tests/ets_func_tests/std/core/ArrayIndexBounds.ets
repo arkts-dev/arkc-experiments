@@ -16,7 +16,7 @@
 function ArrayIndexBounds(): void {
     let arr: Array<number> = [1, 2, 3]
     arktest.assertEQ(arr[1], 2)
-    arktest.expectThrow(() => { arr.at(4) }, (e: Error) => e instanceof RangeError)
+    arktest.expectThrow(() => { arr.at(4) }, (e) => e instanceof RangeError)
 }
 
 function TypedArrayIndexBounds(): void {

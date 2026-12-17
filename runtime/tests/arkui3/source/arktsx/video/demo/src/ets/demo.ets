@@ -58,7 +58,7 @@ export function main(): void {
         // Dispatcher workers outlive shutdown (io precedent); exit explicitly
         // so the demo process does not deadlock once the async load resolves.
         new StdProcess.ProcessManager().exit(gateOk ? 0 : 1)
-    }).catch((e: Error): void => {
+    }).catch((e): void => {
         console.error("  unexpected throw: " + e.message)
         player.close()
         new StdProcess.ProcessManager().exit(1)

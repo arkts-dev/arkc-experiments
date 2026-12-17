@@ -33,6 +33,6 @@ function main(): void {
     let wider = (...args: [string, int, boolean]): string => { entered++; return args[0]; };
     // A wider required domain cannot supply the narrower call. The carrier
     // assertion or its argument adapter must reject it before the source body.
-    arktest.expectThrow(() => { castTuple(wider)("value", 1); }, (error: Error) => error instanceof Error);
+    arktest.expectThrow(() => { castTuple(wider)("value", 1); }, (error) => error instanceof ClassCastError);
     arktest.assertEQ(entered, 0);
 }

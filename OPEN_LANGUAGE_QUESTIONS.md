@@ -542,12 +542,12 @@ supplied `null` survives capture.
 ## 27. Which callbacks can a process event accept?
 
 ```ets
-StdProcess.on("uncaughtError", (error: Error, source: Object): void => {});
+StdProcess.on("uncaughtError", (error: Throwable, source: Object): void => {});
 ```
 
 Registration throws `ClassCastError`. This callback needs two arguments. The
 uncaught-error handler receives one `Object`. The unhandled-promise-rejection
-handler receives an `Error` and an `Object`.
+handler receives a `Throwable` and an `Object`.
 
 **Decision.** Deferred. A contract tying each event to its handler would
 reject this call during compilation. It must also account for callers
@@ -1708,3 +1708,24 @@ return `"new"`. The reference through `A` selects the bridge returning
 `string`. Both `==` and `===` return false.
 
 **Implementation.** Bound references use the entries selected by the VM.
+
+## 82. What can be thrown, caught or used as a cause?
+
+```ets
+try {
+    throw new NullPointerError();
+} catch (e) {
+    console.log(e instanceof Exception); // true
+    console.log(e instanceof Error);     // false
+    throw new Error("failed", {cause: e});
+}
+```
+
+**Decision.** `Error` and `Exception` are separate subclasses of `Throwable`.
+A catch parameter has type `Throwable`. A cause must be a `Throwable` or
+`undefined`. A string cannot be a cause.
+
+**Implementation.** The checker requires a subtype of `Throwable` at
+`throw`. A single untyped catch handles both branches. Promise rejection
+handlers receive the original throwable. The VM uses the same base class
+for native exceptions and their causes.

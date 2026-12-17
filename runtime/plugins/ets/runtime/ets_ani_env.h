@@ -16,16 +16,16 @@
 #ifndef PANDA_PLUGINS_ETS_RUNTIME_ETS_ANI_ENV_H
 #define PANDA_PLUGINS_ETS_RUNTIME_ETS_ANI_ENV_H
 
-#include "runtime/include/managed_thread.h"
 #include "plugins/ets/runtime/ani/ani.h"
 #include "plugins/ets/runtime/ani/verify/env_ani_verifier.h"
 #include "plugins/ets/runtime/mem/ets_reference.h"
+#include "runtime/include/managed_thread.h"
 
 namespace ark::ets {
 
 class EtsExecutionContext;
 class PandaEtsVM;
-using EtsThrowable = EtsObject;
+class EtsThrowable;
 
 class PandaAniEnv : public ani_env {
 public:

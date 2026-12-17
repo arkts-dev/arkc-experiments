@@ -323,7 +323,7 @@ export class SmartyClient extends ChatGPTCompatibleClient {
         streamUrl: string,
         onProgress: ((content: string) => void) | undefined,
         resolve: (content: string) => void,
-        reject: (error: Error) => void
+        reject: (error: Throwable) => void
     ): Promise<void> {
         try {
             console.error(`[SMARTY Client] Connecting to stream URL: ${streamUrl} ${this.options.timeout} ${this.options.connectTimeout}`)

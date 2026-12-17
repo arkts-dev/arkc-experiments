@@ -28,9 +28,9 @@ function main(): void {
     arktest.assertEQ(castNestedAwaitedArray<Promise<string>>(nested)[0][0], "array");
     let wrong: FixedArray<int> = [1];
     arktest.expectThrow(() => { castAwaitedArray<Promise<string>>(wrong); },
-                       (error: Error) => error instanceof ClassCastError);
+                       (error) => error instanceof ClassCastError);
     // Awaited<T> describes the resolved value, not the Promise carrier in T's bound.
     arktest.assertEQ(castAwaited<Promise<string>>("ok"), "ok");
     arktest.assertEQ(castNestedAwaited<Promise<Promise<string>>>("nested"), "nested");
-    arktest.expectThrow(() => { castAwaited<Promise<string>>(1); }, (error: Error) => error instanceof ClassCastError);
+    arktest.expectThrow(() => { castAwaited<Promise<string>>(1); }, (error) => error instanceof ClassCastError);
 }

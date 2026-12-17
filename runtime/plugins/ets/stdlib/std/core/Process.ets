@@ -261,7 +261,7 @@ export namespace StdProcess {
         native kill(signal: int, pid: int): boolean;
     }
 
-    export type RejectedObjectListener = (reason: Error, obj: Object) => void;
+    export type RejectedObjectListener = (reason: Throwable, obj: Object) => void;
     export type UncaughtErrorListener = (error: Object) => void;
 
     export type EventListener = RejectedObjectListener | UncaughtErrorListener;
@@ -487,39 +487,31 @@ export namespace StdProcess {
         errorHandler.reset(listener);
     }
 
-    const THROW_PROMISE_HANDLER_CALLBACK: (reason: Error, promise: Object) => void = (reason: Error, promise: Object) => {
+    const THROW_PROMISE_HANDLER_CALLBACK: RejectedObjectListener = (reason, promise) => {
         throw reason;
     }
-    const WARN_PROMISE_HANDLER_CALLBACK: (reason: Error, promise: Object) => void = (reason: Error, promise: Object) => {
+    const WARN_PROMISE_HANDLER_CALLBACK: RejectedObjectListener = (reason, promise) => {
         console.error("Unhandled Promise fail:", reason);
     }
-    const NONE_PROMISE_HANDLER_CALLBACK: (reason: Error, promise: Object) => void = (reason: Error, promise: Object) => {}
+    const NONE_PROMISE_HANDLER_CALLBACK: RejectedObjectListener = (reason, promise) => {}
 
-    const DEFAULT_ERROR_HANDLER_CALLBACK: (error: Object) => void = (error: Object): void => {
+    const DEFAULT_ERROR_HANDLER_CALLBACK: UncaughtErrorListener = (value) => {
+        const error = value as Throwable;
         console.error('Unhandled exception:', Type.of(error).getName());
-        error = error as Error;
         reportUncaughtError(error);
-        let out = new String();
-        let toStr = new String();
-        let stack = new String();
-        // @SuppressWarnings("constant-condition")
-        if (error instanceof Error) {
-            try {
-                toStr = error.toString();
-            } catch (e) {
-                toStr = 'invoke toString failed';
-            }
-            out += toStr;
-            try {
-                stack = error.stack as string;
-            } catch (e) {
-                stack = 'exception dump failed';
-            }
-            out += '\n' + stack;
-        } else {
-            throw new Error('Process:: Unknown error type');
+        let text: string;
+        let stack: string;
+        try {
+            text = error.toString();
+        } catch (e) {
+            text = 'invoke toString failed';
         }
-        console.error(out);
+        try {
+            stack = error.stack ?? "";
+        } catch (e) {
+            stack = 'exception dump failed';
+        }
+        console.error(text + '\n' + stack);
         let procManager = new StdProcess.ProcessManager();
         procManager.exit(1);
     }
@@ -530,7 +522,7 @@ export namespace StdProcess {
         None
     }
 
-    function getDefaultPromiseHandler(defaultHandlerMode: int): (reason: Error, promise: Object) => void
+    function getDefaultPromiseHandler(defaultHandlerMode: int): RejectedObjectListener
     {
         if (defaultHandlerMode == DefaultHandlerMode.Throw.valueOf()) {
             return THROW_PROMISE_HANDLER_CALLBACK;
@@ -543,7 +535,7 @@ export namespace StdProcess {
 
     function callPromiseHandler(objAndReason: Object[], defaultHandlerMode: int): void
     {
-        let reason = objAndReason[0] as Error;
+        let reason = objAndReason[0] as Throwable;
         let obj = objAndReason[1];
         if (rejectedPromiseHandler.size == 0) {
             let promiseHandler = getDefaultPromiseHandler(defaultHandlerMode);
@@ -579,9 +571,9 @@ export namespace StdProcess {
      * This is a function with no return value
      * Report the uncaught error to vm and use DFX's ability to handle it
      *
-     * @param { Error } error Uncaught error
+     * @param { Throwable } error Uncaught error
      */
-    native function reportUncaughtError(error: Error): void;
+    native function reportUncaughtError(error: Throwable): void;
 
     let rejectedPromiseHandler: RejectedHandler = new RejectedHandler();
     let errorHandler: ProcessErrorHandler = new ProcessErrorHandler(DEFAULT_ERROR_HANDLER_CALLBACK);

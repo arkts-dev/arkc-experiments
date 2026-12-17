@@ -112,7 +112,7 @@ class SelfhostDriver {
             .then((): void => {
                 this.outcome.finished = true
             })
-            .catch((e: Error): void => {
+            .catch((e): void => {
                 this.outcome.error = e.stack ?? e.message
                 this.outcome.finished = true
             })

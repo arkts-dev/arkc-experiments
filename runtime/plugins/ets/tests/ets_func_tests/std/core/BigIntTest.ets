@@ -40,7 +40,7 @@ function testBigIntPow() {
     let tmp: BigInt;
     let result: BigInt;
 
-    const expectedRangeError = (e: Error): boolean => {
+    const expectedRangeError = (e: Throwable): boolean => {
         return (e instanceof RangeError)
     }
 

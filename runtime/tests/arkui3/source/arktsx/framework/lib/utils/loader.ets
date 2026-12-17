@@ -108,7 +108,7 @@ export class Loader<ValueType> {
             // later load() replays that failure without touching the network, so
             // no retry can ever succeed. Concurrent callers share this one
             // attempt and still see the rejection; this handler only evicts.
-            promise.catch((_error: Object): void => {
+            promise.catch((): void => {
                 if (this.cache.get(url) === promise) {
                     this.cache.delete(url)
                 }
@@ -128,7 +128,7 @@ export class Loader<ValueType> {
                     this.sizes.set(url, size)
                     this.totalBytes += size
                     this.enforceBudget()
-                }).catch((_error: Error) => {
+                }).catch((_error) => {
                     // Nothing to account for: the failure handler above already
                     // evicted the rejected entry, and the caller sees the error.
                 })
@@ -305,7 +305,7 @@ export class Loader<ValueType> {
         } else {
             this.closesSincePrune++
         }
-        promise.then((value: ValueType) => closeValue(value)).catch((_error: Error) => {
+        promise.then((value: ValueType) => closeValue(value)).catch((_error) => {
             // A rejected load carries no value to release; `load` already evicted
             // the entry and reported the failure to its caller.
         })

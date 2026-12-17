@@ -274,7 +274,7 @@ function test_double(): void {
         try {
             let b = new BigInt(x);
         } catch (e) {
-            return e instanceof Error;
+            return e instanceof RangeError;
         }
         return false
     };

@@ -40,15 +40,15 @@ function testInstanceUnresolvedField() {
 
     arktest.expectThrow(() => {
         const tp = fld!.getType()
-    }, (e: Error) => { return e instanceof LinkerUnresolvedClassError; });
+    }, (e) => { return e instanceof LinkerUnresolvedClassError; });
 
     arktest.expectThrow(() => {
         staticFld!.getValue()
-    }, (e: Error) => { return e instanceof LinkerUnresolvedClassError; });
+    }, (e) => { return e instanceof LinkerUnresolvedClassError; });
 
     arktest.expectThrow(() => {
         staticFld!.setValue(1)
-    }, (e: Error) => { return e instanceof LinkerUnresolvedClassError; });
+    }, (e) => { return e instanceof LinkerUnresolvedClassError; });
 }
 
 function testInitialization() {
@@ -57,7 +57,7 @@ function testInitialization() {
 
     arktest.expectThrow(() => {
         staticFld!.getValue()
-    }, (e: Error) => { return e.message == 'Class initialization;'; });
+    }, (e) => { return e.message == 'Class initialization;'; });
 }
 
 function testGeneralBehaviorField() {

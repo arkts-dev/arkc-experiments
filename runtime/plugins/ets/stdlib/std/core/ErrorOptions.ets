@@ -25,22 +25,22 @@ export interface ErrorOptions {
      * @default undefined
      */
     // @SuppressWarnings("optional-interface-property")
-    cause?: Object
+    cause?: Throwable
 }
 
 class ErrorOptionsImpl implements ErrorOptions {
 
-    private cause_?: Object
+    private cause_?: Throwable
 
-    override get cause(): Object | undefined {
+    override get cause(): Throwable | undefined {
         return this.cause_
     }
 
-    set cause(cause: Object | undefined) {
+    set cause(cause: Throwable | undefined) {
         this.cause_ = cause
     }
 
-    constructor(cause?: Object) {
+    constructor(cause?: Throwable) {
         this.cause_ = cause
     }
 }

@@ -142,7 +142,7 @@ export function AutoVideo(path: string, width: int, height: int, loop: boolean =
                 if (ok) {
                     state.play()
                 }
-            }).catch((e: Error): void => {
+            }).catch((e): void => {
                 console.error(`[preso] AutoVideo failed to load "${path}": ${e.message}`)
             })
         })
@@ -168,7 +168,7 @@ export function AutoAudio(path: string, autoplay: boolean = true): void {
         if (current != slideIndex) {
             client.stop()
         } else if (autoplay) {
-            client.play(resolveMediaPath(path)).catch((e: Error): void => {
+            client.play(resolveMediaPath(path)).catch((e): void => {
                 console.error(`[preso] AutoAudio failed to play "${path}": ${e.message}`)
             })
         }
@@ -237,7 +237,7 @@ export function AudioPlayer(path: string, options?: AudioPlayerOptions): void {
                     // clip finishes, so waiting on its promise would keep the button
                     // on "Play" for the whole playback.
                     playing.value = true
-                    client.play(resolveMediaPath(path)).catch((e: Error): void => {
+                    client.play(resolveMediaPath(path)).catch((e): void => {
                         playing.value = false
                         console.error(`[preso] AudioPlayer failed to play "${path}": ${e.message}`)
                     })
@@ -325,7 +325,7 @@ export function VideoPlayer(path: string, width: int, height: int, options?: Vid
                         if (!ok) {
                             console.error(`[preso] VideoPlayer failed to load "${path}"`)
                         }
-                    }).catch((e: Error): void => {
+                    }).catch((e): void => {
                         console.error(`[preso] VideoPlayer failed to load "${path}": ${e.message}`)
                     })
                 }

@@ -36,7 +36,7 @@ function testStaticUnresolvedReturnTypeMethod() {
     const bar = klass.getInstanceMethod("bar")
     arktest.expectThrow(() => {
         bar!.getReturnType()
-    }, (e: Error) => { return e instanceof LinkerClassNotFoundError; });
+    }, (e) => { return e instanceof LinkerClassNotFoundError; });
 }
 
 function testStaticUnresolvedArgumentMethodGetArgument() {
@@ -44,11 +44,11 @@ function testStaticUnresolvedArgumentMethodGetArgument() {
     const foo = klass.getStaticMethod("foo")
     arktest.expectThrow(() => {
         foo!.getParameterType(0)
-    }, (e: Error) => { return e instanceof LinkerClassNotFoundError; });
+    }, (e) => { return e instanceof LinkerClassNotFoundError; });
 
     arktest.expectThrow(() => {
         foo!.getParameterTypes()
-    }, (e: Error) => { return e instanceof LinkerClassNotFoundError; });
+    }, (e) => { return e instanceof LinkerClassNotFoundError; });
 }
 
 function testStaticUnresolvedArgumentMethodInvoke() {
@@ -56,7 +56,7 @@ function testStaticUnresolvedArgumentMethodInvoke() {
     const foo = klass.getStaticMethod("foo")
     arktest.expectThrow(() => {
         foo!.invoke([42])
-    }, (e: Error) => { return e instanceof LinkerClassNotFoundError; });
+    }, (e) => { return e instanceof LinkerClassNotFoundError; });
 }
 
 function testGeneralBehaviorMethod() {

@@ -38,6 +38,7 @@ end %>::<%= name %>)0U;
     switch(e2pFlags)
     {
 % enum.flags&.each do |flag|
+% next if name == 'GlobalTypeId' && !SourceNames::ENUM_FLAGS.fetch(name).key?(flag)
     case Es2panda<%= SourceNames.public_name(name) %>::<%= enum.name_to_upper_snake %>_<%= SourceNames.public_flag(name, flag) %>:
         return <%= enum.namespace %><%= if enum.parent_class_name then "::" + enum.parent_class_name
 end %>::<%= name %>::<%= flag %>;
@@ -71,6 +72,7 @@ enum.namespace %><%= if enum.parent_class_name then
     switch(irFlags)
     {
 % enum.flags&.each do |flag|
+% next if name == 'GlobalTypeId' && !SourceNames::ENUM_FLAGS.fetch(name).key?(flag)
     case <%= enum.namespace %><%= if enum.parent_class_name then "::" + enum.parent_class_name
 end %>::<%= name %>::<%= flag %>:
         return Es2panda<%= SourceNames.public_name(name) %>::<%= enum.name_to_upper_snake %>_<%= SourceNames.public_flag(name, flag) %>;

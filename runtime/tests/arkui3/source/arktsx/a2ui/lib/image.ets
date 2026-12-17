@@ -412,7 +412,7 @@ export function A2UIImage(options: ImageOptions): void {
                 imageData.value = data
                 codec.value = animatedCodec(url, data)
                 animator.parameter = false // stop spinner — async event, safe to write state
-            }).catch((err: Error): void => {
+            }).catch((err): void => {
                 console.error(`[A2UIImage] load failed for ${url}: ${err}`)
                 animator.parameter = false
                 loadFailed.value = true

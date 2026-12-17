@@ -193,7 +193,7 @@ export class LocationService {
    * active or stops before the next fix arrives.
    */
   waitForFix(): Promise<undefined> {
-    return new Promise<undefined>((resolve: (value: undefined) => void, reject: (error: Error) => void) => {
+    return new Promise<undefined>((resolve, reject) => {
       if (!this.isUpdating) {
         reject(new Error("location updates are not active"))
         return
@@ -263,7 +263,7 @@ export class LocationService {
     // of surfacing as exceptions, per this facade's fallback contract.
     const fixWait = this.waitForFix().then(
       (): boolean => false,
-      (error: Error): boolean => false,
+      (): boolean => false,
     )
     const deadline = this.getDeadlineDispatcher().delay(timeoutMs.toInt()).then(
       (): boolean => true,

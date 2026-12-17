@@ -23,7 +23,7 @@ function main(): void {
   } catch (p) {
     if (p instanceof DivideByZeroError) {
       catchCode = 1;
-    } else if (p instanceof Error) {
+    } else if (p instanceof Exception) {
       arktest.assertTrue(false)
     }
   }
@@ -32,7 +32,7 @@ function main(): void {
   try {
     throw new DivideByZeroError();
   } catch (p) {
-    if (p instanceof Error) {
+    if (p instanceof Exception) {
       catchCode = 2;
     } else if (p instanceof DivideByZeroError) {
       arktest.assertTrue(false)

@@ -3367,7 +3367,7 @@ function createBooleanFromJSONValue(json: JSONValue): Boolean {
     } else if (json instanceof JSONTrue) {
         return Boolean.TRUE
     }
-    throw new JSONTypeError('Cannot create Boolean from JSON', {cause: json as Object} as ErrorOptions)
+    throw new JSONTypeError('Cannot create Boolean from JSON')
 }
 
 /**
@@ -3384,7 +3384,7 @@ function createByteFromJSONValue(json: JSONValue): Byte {
             return num.toByte()
         }
     }
-    throw new JSONTypeError('Cannot create Byte from JSON', {cause: json as Object} as ErrorOptions)
+    throw new JSONTypeError('Cannot create Byte from JSON')
 }
 
 /**
@@ -3401,7 +3401,7 @@ function createCharFromJSONValue(json: JSONValue): Char {
             return new Char(str.charAt(0))
         }
     }
-    throw new JSONTypeError('Cannot create Char from JSON', {cause: json as Object} as ErrorOptions)
+    throw new JSONTypeError('Cannot create Char from JSON')
 }
 
 /**
@@ -3418,7 +3418,7 @@ function createShortFromJSONValue(json: JSONValue): Short {
             return num.toShort()
         }
     }
-    throw new JSONTypeError('Cannot create Short from JSON', {cause: json as Object} as ErrorOptions)
+    throw new JSONTypeError('Cannot create Short from JSON')
 }
 
 /**
@@ -3435,7 +3435,7 @@ function createIntFromJSONValue(json: JSONValue): Int {
             return new Int(Double.toInt(num))
         }
     }
-    throw new JSONTypeError('Cannot create Int from JSON', {cause: json as Object} as ErrorOptions)
+    throw new JSONTypeError('Cannot create Int from JSON')
 }
 
 /**
@@ -3453,7 +3453,7 @@ function createLongFromJSONValue(json: JSONValue): Long {
             return value.getLong()
         }
     }
-    throw new JSONTypeError('Cannot create Long from JSON', {cause: json as Object} as ErrorOptions)
+    throw new JSONTypeError('Cannot create Long from JSON')
 }
 
 /**
@@ -3470,7 +3470,7 @@ function createFloatFromJSONValue(json: JSONValue): Float {
             return val.toFloat()
         }
     }
-    throw new JSONTypeError('Cannot create Double from JSON', {cause: json as Object} as ErrorOptions)
+    throw new JSONTypeError('Cannot create Double from JSON')
 }
 
 /**
@@ -3486,7 +3486,7 @@ function createDoubleFromJSONValue(json: JSONValue): Double {
     if (json instanceof JSONNumber) {
         return new Double(json.value)
     }
-    throw new JSONTypeError('Cannot create Double from JSON', {cause: json as Object} as ErrorOptions)
+    throw new JSONTypeError('Cannot create Double from JSON')
 }
 
 /**
@@ -3500,6 +3500,6 @@ function createStringFromJSONValue(json: JSONValue): String {
     if (json instanceof JSONString) {
         return json.value
     }
-    throw new JSONTypeError('Cannot create String from JSON', {cause: json as Object} as ErrorOptions)
+    throw new JSONTypeError('Cannot create String from JSON')
 }
 

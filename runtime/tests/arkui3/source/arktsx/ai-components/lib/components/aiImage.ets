@@ -81,7 +81,7 @@ export function AIImage(prompt: string, size: Size, generationSize: string = "10
                         state.failed("Image generation unavailable for this provider")
                     }
                 }),
-                (error: Error) => scheduleCallback(() => state.failed(error.message))
+                (error) => scheduleCallback(() => state.failed(error.message))
             )
         }
     }) {

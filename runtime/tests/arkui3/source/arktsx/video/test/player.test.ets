@@ -98,13 +98,13 @@ export async function main(): Promise<void> {
     Assert.isNotNull(pipeWaiter, "PipeWaiter.create() must succeed")
     const dispatcher = new Dispatcher(pipeWaiter!, undefined, undefined)
     try {
-        const done = new Promise<void>((resolve: (value: undefined) => void, reject: (e: Error) => void) => {
+        const done = new Promise<void>((resolve, reject) => {
             dispatcher.setTimeout((): void => {
                 testPlayerControlsBeforeLoad(dispatcher)
                     .then((): Promise<void> => testPlayerNoDecoderBackend(dispatcher))
                     .then((): Promise<void> => testPlayerMissingFile(dispatcher))
                     .then((): void => resolve(undefined))
-                    .catch((e: Error): void => reject(e))
+                    .catch((e): void => reject(e))
             }, 0)
         })
         await done

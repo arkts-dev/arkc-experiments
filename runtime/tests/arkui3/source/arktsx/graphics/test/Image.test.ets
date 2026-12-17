@@ -64,7 +64,7 @@ export function main(): void {
         }
 
         test("Nonexisting Image fails gracefully") {
-            let error: Error | undefined
+            let error: Throwable | undefined
             try {
                 getImageFromResource("Nonexistent.png")
                 Assert.fail("Should have thrown an error")

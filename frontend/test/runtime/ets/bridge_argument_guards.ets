@@ -31,7 +31,7 @@ function general(value: Any): Base<Object> {
 
 function rejects(value: Base<Object>, input: Object): void {
     arktest.expectThrow(() => { value.process(input); },
-                       (error: Error) => error instanceof ClassCastError);
+                       (error) => error instanceof ClassCastError);
 }
 
 function main(): void {

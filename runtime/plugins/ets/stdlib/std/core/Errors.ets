@@ -29,16 +29,17 @@ export class AssertionError extends Error {
 /**
  * Represents an error that occurs when division by zero is performed.
  */
-export class DivideByZeroError extends Error {
+export class DivideByZeroError extends ArithmeticError {
     constructor(message?: String, options?: ErrorOptions) {
-        super("DivideByZeroError", message, options)
+        super(message, options)
+        this.name = "DivideByZeroError"
     }
 }
 
 /**
  * Represents an error that occurs when null pointer is dereferenced.
  */
-export class NullPointerError extends Error {
+export class NullPointerError extends RuntimeError {
     constructor(message?: String, options?: ErrorOptions) {
         super("NullPointerError", message, options)
     }
@@ -78,7 +79,7 @@ export class JSONTypeError extends Error {
 /**
  * Represents an error that occurs when provided collection index is out of range
  */
-export class RangeError extends Error {
+export class RangeError extends RuntimeError {
     constructor(message?: String, options?: ErrorOptions) {
         super("RangeError", message, options)
     }
@@ -99,9 +100,9 @@ export final class NegativeArraySizeError extends RangeError {
 }
 
 /**
- * Represents an error that occurs when array is oging to be indexed out of its bounds
+ * Represents an error that occurs when an array index is out of bounds
  */
-export final class ArrayIndexOutOfBoundsError extends RangeError {
+export final class ArrayIndexOutOfBoundsError extends IndexOutOfBoundsError {
     constructor(message?: String, options?: ErrorOptions) {
         super(message, options)
         this.name = "ArrayIndexOutOfBoundsError"
@@ -111,7 +112,7 @@ export final class ArrayIndexOutOfBoundsError extends RangeError {
 /**
  * Represents error that is thrown when illegal arithmetic operation has occurred (e.g. division by zero)
  */
-export final class ArithmeticError extends Error {
+export class ArithmeticError extends RuntimeError {
     constructor(message?: String, options?: ErrorOptions) {
         super("ArithmeticError", message, options)
     }
@@ -166,7 +167,7 @@ export class IndexOutOfBoundsError extends RangeError {
 /**
  * Represents error that is thrown when provided string index is out of bounds
  */
-export final class StringIndexOutOfBoundsError extends RangeError {
+export final class StringIndexOutOfBoundsError extends IndexOutOfBoundsError {
     constructor(message?: String, options?: ErrorOptions) {
         super(message, options)
         this.name = "StringIndexOutOfBoundsError"
@@ -176,7 +177,7 @@ export final class StringIndexOutOfBoundsError extends RangeError {
 /**
  * Represents error that is thrown in case of illegal class casting
  */
-export final class ClassCastError extends Error {
+export class ClassCastError extends RuntimeError {
     constructor(message?: String, options?: ErrorOptions) {
         super("ClassCastError", message, options)
     }
@@ -197,7 +198,7 @@ export final class NeverError extends Error {
 /**
  * Represents error that is thrown when attempting to store an object of different type in array of type-erased objects
  */
-export final class ArrayStoreError extends Error {
+export final class ArrayStoreError extends RuntimeError {
     constructor(message?: String, options?: ErrorOptions) {
         super("ArrayStoreError", message, options)
     }
@@ -398,55 +399,55 @@ export class AggregateError extends Error {
     /**
      * Defines an array with aggregated errors
      */
-    errors: Array<Error>
+    errors: Array<Throwable>
 
     /**
      * Constructs a new AggregateError instance with provided errors, message and error specific information
      *
-     * @param { Iterable<Error> } errors - Errors to be aggregated
+     * @param { Iterable<Throwable> } errors - Errors to be aggregated
      * @param { String } [message] - Error text
      * @param { ErrorOptions } [options] - Error options
      */
-    constructor(errors: Iterable<Error>, message?: String, options?: ErrorOptions) {
+    constructor(errors: Iterable<Throwable>, message?: String, options?: ErrorOptions) {
         super("AggregateError", message, options)
-        this.errors = Array.from<Error>(errors)
+        this.errors = Array.from<Throwable>(errors)
     }
 
     /**
      * Constructs a new AggregateError instance with provided errors, message and error specific information
      *
-     * @param { Error[] } errors - Errors to be aggregated
+     * @param { Throwable[] } errors - Errors to be aggregated
      * @param { String } [message] - Error text
      * @param { ErrorOptions } [options] - Error options
      */
     // @SuppressWarnings("unreachable-overload")
-    constructor(errors: Error[], message?: String, options?: ErrorOptions) {
+    constructor(errors: Throwable[], message?: String, options?: ErrorOptions) {
         super("AggregateError", message, options)
-        this.errors = Array.from<Error>(errors)
+        this.errors = Array.from<Throwable>(errors)
     }
 
     /**
      * Constructs a new AggregateError instance with provided message and error specific information
      *
-     * @param { Iterable<Error> } errors - Errors to be aggregated
+     * @param { Iterable<Throwable> } errors - Errors to be aggregated
      * @param { String } [message] - Error text
      * @param { ErrorOptions } [options] - Error options
      * @returns { AggregateError } - Newly created AggregateError instance
      */
-    static $_invoke(errors: Iterable<Error>, message?: String, options?: ErrorOptions): AggregateError {
+    static $_invoke(errors: Iterable<Throwable>, message?: String, options?: ErrorOptions): AggregateError {
         return new AggregateError(errors, message, options)
     }
 
     /**
      * Constructs a new AggregateError instance with provided message and error specific information
      *
-     * @param { Error[] } errors - Errors to be aggregated
+     * @param { Throwable[] } errors - Errors to be aggregated
      * @param { String } [message] - Error text
      * @param { ErrorOptions } [options] - Error options
      * @returns { AggregateError } - Newly created AggregateError instance
      */
     // @SuppressWarnings("unreachable-overload")
-    static $_invoke(errors: Error[], message?: String, options?: ErrorOptions): AggregateError {
+    static $_invoke(errors: Throwable[], message?: String, options?: ErrorOptions): AggregateError {
         return new AggregateError(errors, message, options)
     }
 

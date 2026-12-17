@@ -247,13 +247,10 @@ export namespace arktest {
     */
     export function expectThrow(
         cb: () => void,
-        test?: (v: Error) => boolean | string): void{
+        test?: (v: Throwable) => boolean | string): void{
         try {
             cb()
         } catch (e) {
-            // @SuppressWarnings("constant-condition")
-            e = (e instanceof Error) ? e
-                : failingAssertion("An arbitrary object instance was caught!")
             let res = test?.(e)
             if (res != undefined && res != true) {
                 failingAssertion((res instanceof string) ? res : ("Unexpected value thrown: " + e))
@@ -263,7 +260,7 @@ export namespace arktest {
         failingAssertion("Callback expected to throw");
     }
 
-    function matchError(actual: Error, expected?: string | Error): boolean | string {
+    function matchError(actual: Throwable, expected?: string | Throwable): boolean | string {
         if (expected === undefined) {
             return true
         }
@@ -282,13 +279,13 @@ export namespace arktest {
     }
 
     /**
-    * Executes the callback function and checks whether an Error occurs. If an expected value is provided, 
+    * Executes the callback function and checks whether it throws. If an expected value is provided,
     * also checks whether the thrown error matches the expected value.
     * @param {Function} fn The callback function to be executed.
-    * @param {Function} [expect] An optional string message or Error instance used to test the thrown value.
+    * @param {string | Throwable} [expect] An optional message or throwable used to test the thrown value.
     * @throws {AssertionError} Thrown when no error occurs or when the thrown error does not match the expected error.
     */
-    export function expectError(fn: () => void, expect?: string | Error): void {
+    export function expectError(fn: () => void, expect?: string | Throwable): void {
         expectThrow(fn, e => matchError(e, expect))
     }
 
@@ -315,13 +312,10 @@ export namespace arktest {
     */
     export async function expectThrowAsync(
         cb: () => Promise<void>,
-        test?: (v: Error) => boolean | string): Promise<void> {
+        test?: (v: Throwable) => boolean | string): Promise<void> {
         try {
             await cb()
         } catch (e) {
-            // @SuppressWarnings("constant-condition")
-            e = (e instanceof Error) ? e
-                : failingAssertion("An arbitrary object instance was caught!")
             let res = test?.(e)
             if (res != undefined && res != true) {
                 failingAssertion((res instanceof string) ? res : ("Unexpected value thrown: " + e))
@@ -332,13 +326,13 @@ export namespace arktest {
     }
 
     /**
-    * Executes the async callback function and checks whether an Error occurs. If an expected value is provided,
+    * Executes the async callback function and checks whether it throws. If an expected value is provided,
     * also checks whether the thrown error matches the expected value.
     * @param {Function} fn The async callback function to be executed.
-    * @param {Function} [expect] An optional string message or Error instance used to test the thrown value.
+    * @param {string | Throwable} [expect] An optional message or throwable used to test the thrown value.
     * @throws {AssertionError} Thrown when no error occurs or when the thrown error does not match the expected error.
     */
-    export async function expectErrorAsync(fn: () => Promise<void>, expect?: string | Error): Promise<void> {
+    export async function expectErrorAsync(fn: () => Promise<void>, expect?: string | Throwable): Promise<void> {
         await expectThrowAsync(fn, e => matchError(e, expect))
     }
 
@@ -428,7 +422,7 @@ export namespace arktest {
             this.suite = suite;
         }
 
-        protected handleTestError(testcaseName: string, startMs: long, e: Error): void {
+        protected handleTestError(testcaseName: string, startMs: long, e: Throwable): void {
             const failedMsg = this.addTermColor(TermColor.RED, "FAILED")
             const msgFail = "[ " + failedMsg + " ] " + testcaseName + " (" + (Date.now() - startMs) + " ms)";
             if (!(e instanceof AssertionError)) {
@@ -438,12 +432,9 @@ export namespace arktest {
                 // so set message to empty to avoid double printing
                 e.message = "";
             }
-            // @SuppressWarnings("constant-condition")
-            if (e instanceof Error) {
-                // @SuppressWarnings("implicit-truthiness")
-                if (e.stack) {
-                    console.error(e.stack);
-                }
+            const stack = e.stack;
+            if (stack !== undefined) {
+                console.error(stack);
             }
             console.log(msgFail);
         }
@@ -476,10 +467,7 @@ export namespace arktest {
             try {
                 this.callback();
             } catch (e) {
-                // @SuppressWarnings("constant-condition")
-                if (e instanceof Error) {
-                    this.handleTestError(testcaseName, startMs, e);
-                }
+                this.handleTestError(testcaseName, startMs, e);
                 return false;
             }
             const passedMsg = this.addTermColor(TermColor.GREEN, "PASSED")
@@ -511,10 +499,7 @@ export namespace arktest {
                 let res = this.callback();
                 await res;
             } catch (e) {
-                // @SuppressWarnings("constant-condition")
-                if (e instanceof Error) {
-                    this.handleTestError(testcaseName, startMs, e);
-                }
+                this.handleTestError(testcaseName, startMs, e);
                 return false;
             }
             const passedMsg = this.addTermColor(TermColor.GREEN, "PASSED")
@@ -666,7 +651,7 @@ export namespace arktest {
         private failedTests: int = 0;
     }
 
-    export function crashProgram(e: Error): void {
+    export function crashProgram(e: Throwable): void {
         console.error(e);
         let procManager = new StdProcess.ProcessManager();
         procManager.exit(1);
