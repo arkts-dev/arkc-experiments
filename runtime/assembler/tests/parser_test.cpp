@@ -43,6 +43,38 @@ TEST(parsertests, RejectRetiredInstructions)
     }
 }
 
+TEST(parsertests, ReturnTypeOverloads)
+{
+    Parser parser;
+    auto program = parser.Parse(R"(
+        .record Example {}
+        .record std.core.Object <external>
+        .record std.core.String <external>
+        .function void run(Example a0) {
+            call.virt.short Example.get:(Example):std.core.Object, a0
+            call.virt.short Example.get:(Example):std.core.String, a0
+            return.void
+        }
+        .function std.core.Object Example.get(Example a0) <external>
+        .function std.core.String Example.get(Example a0) <external>
+    )");
+    ASSERT_TRUE(program.HasValue());
+    const auto &calls = program.Value().functionStaticTable.at("run:(Example):void").ins;
+    EXPECT_EQ(calls.at(0).GetID(0), "Example.get:(Example):std.core.Object");
+    EXPECT_EQ(calls.at(1).GetID(0), "Example.get:(Example):std.core.String");
+}
+
+TEST(parsertests, RejectUnresolvedReturnType)
+{
+    for (const auto *ref : {"get", "get:(i32)", "get:(i32):f32", "get:(i32):"}) {
+        SCOPED_TRACE(ref);
+        Parser parser;
+        auto program = parser.Parse(std::string(".function i32 get(i32 a0) {}\n.function void run() {\ncall.short ") +
+                                    ref + ", v0\n}\n.function i64 get(i32 a0) {}");
+        EXPECT_FALSE(program.HasValue());
+    }
+}
+
 TEST(parsertests, test1)
 {
     std::vector<std::vector<ark::pandasm::Token>> v;
@@ -52,7 +84,7 @@ TEST(parsertests, test1)
     v.push_back(l.TokenizeString("mov v1, v2}").first);
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].opcode, Opcode::MOV);
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].GetReg(0), 1) << "1 expected";
@@ -69,7 +101,7 @@ TEST(parsertests, test2)
     v.push_back(l.TokenizeString("label:}").first);
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].Label(), "label") << "label expected";
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].HasLabel(), true) << "true expected";
@@ -108,7 +140,7 @@ TEST(parsertests, test5)
     v.push_back(l.TokenizeString("addi 1}").first);
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].opcode, Opcode::ADDI) << "IMM expected";
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].GetImm(0U), Ins::IType(int64_t(1))) << "1 expected";
@@ -124,7 +156,7 @@ TEST(parsertests, test6)
     v.push_back(l.TokenizeString("addi 12345}").first);
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].opcode, Opcode::ADDI) << "IMM expected";
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].GetImm(0U), Ins::IType(int64_t(12345)))
@@ -164,7 +196,7 @@ TEST(parsertests, test9)
     v.push_back(l.TokenizeString("movi v10, 1001}").first);
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].opcode, Opcode::LDA) << "V expected";
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].GetReg(0), 1) << "1 expected";
@@ -185,8 +217,8 @@ TEST(parsertests, test10)
     v.push_back(l.TokenizeString(".function u1 nain(){}").first);
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
-    const auto sigNain = GetFunctionSignatureFromName("nain", {});
+    const auto sigMain = "main:():u1";
+    const auto sigNain = "nain:():u1";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].opcode, Opcode::CALL_SHORT) << "V_V_ID expected";
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].GetID(0), sigNain) << "nain expected";
@@ -204,7 +236,7 @@ TEST(parsertests, test11)
     v.push_back(l.TokenizeString("i64tof64}").first);
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].opcode, Opcode::I64TOF64) << "NONE expected";
     ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE) << "ERR_NONE expected";
@@ -230,7 +262,7 @@ TEST(parsertests, test13)
     v.push_back(l.TokenizeString("l123: jmp l123}").first);
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].opcode, Opcode::JMP) << "ID expected";
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].GetID(0), "l123") << "l123 expected";
@@ -268,7 +300,7 @@ TEST(parsertests, test17)
     v.push_back(l.TokenizeString("ldarr.8 v120}").first);
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].opcode, Opcode::LDARR_8) << "V expected";
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].GetReg(0), 120) << "120 expected";
@@ -284,7 +316,7 @@ TEST(parsertests, test18)
     v.push_back(l.TokenizeString("return}").first);
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].opcode, Opcode::RETURN) << "NONE expected";
     ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE) << "ERR_NONE expected";
@@ -332,7 +364,7 @@ TEST(parsertests, test22)
     v.push_back(l.TokenizeString("ashr2.64 v12}").first);
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].opcode, Opcode::ASHR2_64) << "V expected";
     ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE) << "ERR_NONE expected";
@@ -361,12 +393,12 @@ TEST(parsertests, test23)
 
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<Function::Parameter> params;
     ark::panda_file::SourceLang language {ark::panda_file::SourceLang::PANDA_ASSEMBLY};
     params.emplace_back(Type {"u1", 0}, language);
     params.emplace_back(Type {"f32", 0}, language);
-    const auto sigM123 = GetFunctionSignatureFromName("m123", params);
+    const auto sigM123 = GetFunctionSignatureFromName("m123", params) + ":f64";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).name, sigMain);
     ASSERT_EQ(item.Value().functionStaticTable.at(sigM123).name, sigM123);
@@ -441,8 +473,8 @@ TEST(parsertests, test24_functions)
 
     auto item = p.Parse(v);
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
-    const auto sigNiam = GetFunctionSignatureFromName("niam", {});
+    const auto sigMain = "main:():void";
+    const auto sigNiam = "niam:():u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).returnType.GetId(), ark::panda_file::Type::TypeId::VOID);
     ASSERT_EQ(item.Value().functionStaticTable.at(sigMain).ins[0].GetImm(0U), Ins::IType(int64_t(256)))
@@ -553,7 +585,7 @@ TEST(parsertests, test27_record_and_function)
 
     auto item = p.Parse(v);
 
-    const auto sigNiam = GetFunctionSignatureFromName("niam", {});
+    const auto sigNiam = "niam:():u8";
 
     ASSERT_EQ(item.Value().recordTable.at("Asm1").name, "Asm1");
     ASSERT_EQ(item.Value().recordTable.at("Asm1").fieldList[0].name, "asm1");
@@ -604,9 +636,9 @@ TEST(parsertests, test28_records_and_functions)
 
     auto item = p.Parse(v);
 
-    const auto sigNiam1 = GetFunctionSignatureFromName("niam1", {});
-    const auto sigNiam2 = GetFunctionSignatureFromName("niam2", {});
-    const auto sigNiam3 = GetFunctionSignatureFromName("niam3", {});
+    const auto sigNiam1 = "niam1:():u8";
+    const auto sigNiam2 = "niam2:():u8";
+    const auto sigNiam3 = "niam3:():u8";
 
     ASSERT_EQ(item.Value().recordTable.at("Asm1").name, "Asm1");
     ASSERT_EQ(item.Value().recordTable.at("Asm1").fieldList[0].name, "asm1");
@@ -668,11 +700,11 @@ TEST(parsertests, test29_instructions_def_lines)
 
     auto item = p.Parse(v);
 
-    const auto sigNiam1 = GetFunctionSignatureFromName("niam1", {});
-    const auto sigNiam2 = GetFunctionSignatureFromName("niam2", {});
-    const auto sigNiam3 = GetFunctionSignatureFromName("niam3", {});
-    const auto sigNiam4 = GetFunctionSignatureFromName("niam4", {});
-    const auto sigNiam5 = GetFunctionSignatureFromName("niam5", {});
+    const auto sigNiam1 = "niam1:():u8";
+    const auto sigNiam2 = "niam2:():u8";
+    const auto sigNiam3 = "niam3:():u8";
+    const auto sigNiam4 = "niam4:():u8";
+    const auto sigNiam5 = "niam5:():u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigNiam1).ins[0].insDebug.LineNumber(), 2U) << "2 expected";
     ASSERT_EQ(item.Value().functionStaticTable.at(sigNiam2).ins[0].insDebug.LineNumber(), 5U) << "5 expected";
@@ -789,13 +821,13 @@ TEST(parsertests, test33_params_number)
 
     auto item = p.Parse(v);
 
-    const auto sigNiam1 = GetFunctionSignatureFromName("niam1", {});
+    const auto sigNiam1 = "niam1:():u8";
     std::vector<Function::Parameter> params;
     ark::panda_file::SourceLang language {ark::panda_file::SourceLang::PANDA_ASSEMBLY};
     params.emplace_back(Type {"u1", 0}, language);
     params.emplace_back(Type {"i64", 0}, language);
     params.emplace_back(Type {"i32", 0}, language);
-    const auto sigNiam2 = GetFunctionSignatureFromName("niam2", params);
+    const auto sigNiam2 = GetFunctionSignatureFromName("niam2", params) + ":u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigNiam1).GetParamsNum(), 0U);
     ASSERT_EQ(item.Value().functionStaticTable.at(sigNiam1).valueOfFirstParam + 1, 0);
@@ -820,13 +852,13 @@ TEST(parsertests, test34_vregs_number)
 
     auto item = p.Parse(v);
 
-    const auto sigNiam1 = GetFunctionSignatureFromName("niam1", {});
+    const auto sigNiam1 = "niam1:():u8";
     std::vector<Function::Parameter> params;
     ark::panda_file::SourceLang language {ark::panda_file::SourceLang::PANDA_ASSEMBLY};
     params.emplace_back(Type {"u1", 0}, language);
     params.emplace_back(Type {"i64", 0}, language);
     params.emplace_back(Type {"i32", 0}, language);
-    const auto sigNiam2 = GetFunctionSignatureFromName("niam2", params);
+    const auto sigNiam2 = GetFunctionSignatureFromName("niam2", params) + ":u8";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigNiam1).regsNum, 0U);
 
@@ -884,18 +916,18 @@ TEST(parsertests, test35_functions_bracket)
     std::vector<Function::Parameter> params;
     ark::panda_file::SourceLang language {ark::panda_file::SourceLang::PANDA_ASSEMBLY};
     params.emplace_back(Type {"i64", 0}, language);
-    const auto sigNain1 = GetFunctionSignatureFromName("nain1", params);
-    const auto sigNain2 = GetFunctionSignatureFromName("nain2", params);
-    const auto sigNain3 = GetFunctionSignatureFromName("nain3", params);
-    const auto sigNain4 = GetFunctionSignatureFromName("nain4", params);
-    const auto sigNain5 = GetFunctionSignatureFromName("nain5", params);
-    const auto sigNain6 = GetFunctionSignatureFromName("nain6", params);
-    const auto sigNain7 = GetFunctionSignatureFromName("nain7", params);
-    const auto sigNain8 = GetFunctionSignatureFromName("nain8", params);
-    const auto sigNain9 = GetFunctionSignatureFromName("nain9", params);
-    const auto sigNain10 = GetFunctionSignatureFromName("nain10", params);
-    const auto sigNain11 = GetFunctionSignatureFromName("nain11", params);
-    const auto sigNain12 = GetFunctionSignatureFromName("nain12", params);
+    const auto sigNain1 = GetFunctionSignatureFromName("nain1", params) + ":u1";
+    const auto sigNain2 = GetFunctionSignatureFromName("nain2", params) + ":u1";
+    const auto sigNain3 = GetFunctionSignatureFromName("nain3", params) + ":u1";
+    const auto sigNain4 = GetFunctionSignatureFromName("nain4", params) + ":u1";
+    const auto sigNain5 = GetFunctionSignatureFromName("nain5", params) + ":u1";
+    const auto sigNain6 = GetFunctionSignatureFromName("nain6", params) + ":u1";
+    const auto sigNain7 = GetFunctionSignatureFromName("nain7", params) + ":u1";
+    const auto sigNain8 = GetFunctionSignatureFromName("nain8", params) + ":u1";
+    const auto sigNain9 = GetFunctionSignatureFromName("nain9", params) + ":u1";
+    const auto sigNain10 = GetFunctionSignatureFromName("nain10", params) + ":u1";
+    const auto sigNain11 = GetFunctionSignatureFromName("nain11", params) + ":u1";
+    const auto sigNain12 = GetFunctionSignatureFromName("nain12", params) + ":u1";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigNain1).name, sigNain1);
     ASSERT_EQ(item.Value().functionStaticTable.at(sigNain12).name, sigNain12);
@@ -983,7 +1015,7 @@ TEST(parsertests, test37_operand_type_print)
     std::vector<Function::Parameter> params;
     ark::panda_file::SourceLang language {ark::panda_file::SourceLang::PANDA_ASSEMBLY};
     params.emplace_back(Type {"i64", 0}, language);
-    const auto sigNain1 = GetFunctionSignatureFromName("nain1", params);
+    const auto sigNain1 = GetFunctionSignatureFromName("nain1", params) + ":u1";
 
     ASSERT_EQ(OperandTypePrint(item.Value().functionStaticTable.at(sigNain1).ins[0].opcode), "reg_reg");
     ASSERT_EQ(OperandTypePrint(item.Value().functionStaticTable.at(sigNain1).ins[1].opcode), "reg_imm");
@@ -1290,7 +1322,7 @@ TEST(parsertests, test43_call_short)
 
         auto item = p.Parse(v);
 
-        const auto sigF = GetFunctionSignatureFromName("f", {});
+        const auto sigF = "f:():void";
 
         ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
         ASSERT_TRUE(item.HasValue());
@@ -1312,7 +1344,7 @@ TEST(parsertests, test43_call_short)
 
         auto item = p.Parse(v);
 
-        const auto sigF = GetFunctionSignatureFromName("f", {});
+        const auto sigF = "f:():void";
 
         ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
         ASSERT_TRUE(item.HasValue());
@@ -1335,7 +1367,7 @@ TEST(parsertests, test43_call_short)
 
         auto item = p.Parse(v);
 
-        const auto sigF = GetFunctionSignatureFromName("f", {});
+        const auto sigF = "f:():void";
 
         ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
         ASSERT_TRUE(item.HasValue());
@@ -1389,7 +1421,7 @@ TEST(parsertests, test44_call)
 
         auto item = p.Parse(v);
 
-        const auto sigF = GetFunctionSignatureFromName("f", {});
+        const auto sigF = "f:():void";
 
         ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
         ASSERT_TRUE(item.HasValue());
@@ -1411,7 +1443,7 @@ TEST(parsertests, test44_call)
 
         auto item = p.Parse(v);
 
-        const auto sigF = GetFunctionSignatureFromName("f", {});
+        const auto sigF = "f:():void";
 
         ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
         ASSERT_TRUE(item.HasValue());
@@ -1434,7 +1466,7 @@ TEST(parsertests, test44_call)
 
         auto item = p.Parse(v);
 
-        const auto sigF = GetFunctionSignatureFromName("f", {});
+        const auto sigF = "f:():void";
 
         ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
         ASSERT_TRUE(item.HasValue());
@@ -1459,7 +1491,7 @@ TEST(parsertests, test44_call)
 
         auto item = p.Parse(v);
 
-        const auto sigF = GetFunctionSignatureFromName("f", {});
+        const auto sigF = "f:():void";
 
         ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
         ASSERT_TRUE(item.HasValue());
@@ -1486,7 +1518,7 @@ TEST(parsertests, test44_call)
 
         auto item = p.Parse(v);
 
-        const auto sigF = GetFunctionSignatureFromName("f", {});
+        const auto sigF = "f:():void";
 
         ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
         ASSERT_TRUE(item.HasValue());
@@ -2040,7 +2072,7 @@ TEST(parsertests, array_type)
         std::vector<Function::Parameter> params;
         ark::panda_file::SourceLang language {ark::panda_file::SourceLang::PANDA_ASSEMBLY};
         params.emplace_back(Type {"i8", 1}, language);
-        const auto sigF = GetFunctionSignatureFromName("f", params);
+        const auto sigF = GetFunctionSignatureFromName("f", params) + ":R[]";
 
         ASSERT_TRUE(item.HasValue());
 
@@ -2442,7 +2474,7 @@ TEST(parsertests, Num_vregs)
         std::vector<Function::Parameter> params;
         ark::panda_file::SourceLang language {ark::panda_file::SourceLang::PANDA_ASSEMBLY};
         params.emplace_back(Type {"u1", 0}, language);
-        const auto sigMain = GetFunctionSignatureFromName("main", params);
+        const auto sigMain = GetFunctionSignatureFromName("main", params) + ":u1";
 
         auto itFunc = program.functionStaticTable.find(sigMain);
 
@@ -2472,7 +2504,7 @@ TEST(parsertests, Num_vregs)
         std::vector<Function::Parameter> params;
         ark::panda_file::SourceLang language {ark::panda_file::SourceLang::PANDA_ASSEMBLY};
         params.emplace_back(Type {"u1", 0}, language);
-        const auto sigMain = GetFunctionSignatureFromName("main", params);
+        const auto sigMain = GetFunctionSignatureFromName("main", params) + ":u1";
 
         auto &program = res.Value();
         auto itFunc = program.functionStaticTable.find(sigMain);
@@ -2499,7 +2531,7 @@ TEST(parsertests, Num_vregs)
 
         ASSERT_EQ(e.err, Error::ErrorType::ERR_NONE);
 
-        const auto sigMain = GetFunctionSignatureFromName("main", {});
+        const auto sigMain = "main:():u1";
 
         auto &program = res.Value();
         auto itFunc = program.functionStaticTable.find(sigMain);
@@ -2530,7 +2562,7 @@ TEST(parsertests, Num_vregs)
 
         ASSERT_EQ(e.err, Error::ErrorType::ERR_NONE);
 
-        const auto sigMain = GetFunctionSignatureFromName("main", {});
+        const auto sigMain = "main:():u1";
 
         auto &program = res.Value();
         auto itFunc = program.functionStaticTable.find(sigMain);
@@ -2765,7 +2797,7 @@ TEST(parsertests, parse_catch_directive_8)
 
     Error e = p.ShowError();
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():void";
 
     ASSERT_EQ(e.err, Error::ErrorType::ERR_NONE);
 
@@ -2801,7 +2833,7 @@ TEST(parsertests, parse_catch_directive_9)
 
     Error e = p.ShowError();
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():void";
 
     ASSERT_EQ(e.err, Error::ErrorType::ERR_NONE);
 
@@ -3011,7 +3043,7 @@ TEST(parsertests, parse_catchall_directive7)
 
     Error e = p.ShowError();
 
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():void";
 
     ASSERT_EQ(e.err, Error::ErrorType::ERR_NONE);
 
@@ -3027,7 +3059,7 @@ TEST(parsertests, parse_catchall_directive7)
 
 TEST(parsertests, parse_numbers0)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3041,7 +3073,7 @@ TEST(parsertests, parse_numbers0)
 
 TEST(parsertests, parse_numbers1)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3055,7 +3087,7 @@ TEST(parsertests, parse_numbers1)
 
 TEST(parsertests, parse_numbers2)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3069,7 +3101,7 @@ TEST(parsertests, parse_numbers2)
 
 TEST(parsertests, parse_numbers3)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3083,7 +3115,7 @@ TEST(parsertests, parse_numbers3)
 
 TEST(parsertests, parse_numbers4)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3097,7 +3129,7 @@ TEST(parsertests, parse_numbers4)
 
 TEST(parsertests, parse_numbers5)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3111,7 +3143,7 @@ TEST(parsertests, parse_numbers5)
 
 TEST(parsertests, parse_numbers6)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3125,7 +3157,7 @@ TEST(parsertests, parse_numbers6)
 
 TEST(parsertests, parse_numbers7)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3139,7 +3171,7 @@ TEST(parsertests, parse_numbers7)
 
 TEST(parsertests, parse_numbers8)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3152,7 +3184,7 @@ TEST(parsertests, parse_numbers8)
 
 TEST(parsertests, parse_numbers9)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3165,7 +3197,7 @@ TEST(parsertests, parse_numbers9)
 
 TEST(parsertests, parse_numbers10)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3178,7 +3210,7 @@ TEST(parsertests, parse_numbers10)
 
 TEST(parsertests, parse_numbers11)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3191,7 +3223,7 @@ TEST(parsertests, parse_numbers11)
 
 TEST(parsertests, parse_numbers12)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3204,7 +3236,7 @@ TEST(parsertests, parse_numbers12)
 
 TEST(parsertests, parse_numbers13)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3217,7 +3249,7 @@ TEST(parsertests, parse_numbers13)
 
 TEST(parsertests, parse_numbers14)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3230,7 +3262,7 @@ TEST(parsertests, parse_numbers14)
 
 TEST(parsertests, parse_numbers15)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3244,7 +3276,7 @@ TEST(parsertests, parse_numbers15)
 
 TEST(parsertests, parse_numbers16)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3257,7 +3289,7 @@ TEST(parsertests, parse_numbers16)
 
 TEST(parsertests, parse_numbers17)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3270,7 +3302,7 @@ TEST(parsertests, parse_numbers17)
 
 TEST(parsertests, parse_numbers18)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3283,7 +3315,7 @@ TEST(parsertests, parse_numbers18)
 
 TEST(parsertests, parse_numbers19)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3296,7 +3328,7 @@ TEST(parsertests, parse_numbers19)
 
 TEST(parsertests, parse_numbers20)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3309,7 +3341,7 @@ TEST(parsertests, parse_numbers20)
 
 TEST(parsertests, parse_numbers21)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3322,7 +3354,7 @@ TEST(parsertests, parse_numbers21)
 
 TEST(parsertests, parse_numbers22)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3335,7 +3367,7 @@ TEST(parsertests, parse_numbers22)
 
 TEST(parsertests, parse_numbers23)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3348,7 +3380,7 @@ TEST(parsertests, parse_numbers23)
 
 TEST(parsertests, parse_numbers24)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3361,7 +3393,7 @@ TEST(parsertests, parse_numbers24)
 
 TEST(parsertests, parse_numbers25)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3374,7 +3406,7 @@ TEST(parsertests, parse_numbers25)
 
 TEST(parsertests, parse_numbers26)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3388,7 +3420,7 @@ TEST(parsertests, parse_numbers26)
 
 TEST(parsertests, parse_numbers27)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3402,7 +3434,7 @@ TEST(parsertests, parse_numbers27)
 
 TEST(parsertests, parse_numbers28)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3416,7 +3448,7 @@ TEST(parsertests, parse_numbers28)
 
 TEST(parsertests, parse_numbers29)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3429,7 +3461,7 @@ TEST(parsertests, parse_numbers29)
 
 TEST(parsertests, parse_numbers30)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -3443,7 +3475,7 @@ TEST(parsertests, parse_numbers30)
 
 TEST(parsertests, parse_numbers31)
 {
-    const auto sigMain = GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u8";
     std::vector<std::vector<ark::pandasm::Token>> v;
     Lexer l;
     Parser p;
@@ -4393,7 +4425,7 @@ TEST(parsertests, test_array_string_use)
 
     auto item = p.Parse(v);
 
-    const auto sigF = GetFunctionSignatureFromName("f", {});
+    const auto sigF = "f:():void";
 
     ASSERT_EQ(item.Value().functionStaticTable.at(sigF).ins[0].opcode, Opcode::LDA_CONST);
     ASSERT_EQ(item.Value().functionStaticTable.at(sigF).ins[0].GetID(0), "array");
@@ -4419,8 +4451,8 @@ TEST(parsertests, test_function_overloading_1)
     std::vector<Function::Parameter> params;
     ark::panda_file::SourceLang language {ark::panda_file::SourceLang::PANDA_ASSEMBLY};
     params.emplace_back(Type {"i8", 0}, language);
-    const auto sigF = GetFunctionSignatureFromName("f", {});
-    const auto sigFi8 = GetFunctionSignatureFromName("f", params);
+    const auto sigF = "f:():u1";
+    const auto sigFi8 = GetFunctionSignatureFromName("f", params) + ":u1";
 
     ASSERT_TRUE(program.functionStaticTable.find(sigF) != program.functionStaticTable.end());
     ASSERT_TRUE(program.functionStaticTable.find(sigFi8) != program.functionStaticTable.end());
@@ -4436,7 +4468,8 @@ TEST(parsertests, test_function_overloading_2)
 
     auto res = p.Parse(source);
 
-    ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_BAD_ID_FUNCTION);
+    ASSERT_TRUE(res.HasValue());
+    EXPECT_EQ(res.Value().functionStaticTable.size(), 2U);
 }
 
 TEST(parsertests, test_function_overloading_3)
@@ -4493,8 +4526,8 @@ TEST(parsertests, test_function_overloading_5)
     std::vector<Function::Parameter> params;
     ark::panda_file::SourceLang language {ark::panda_file::SourceLang::PANDA_ASSEMBLY};
     params.emplace_back(Type {"u1", 0}, language);
-    const auto sigF = GetFunctionSignatureFromName("f", {});
-    const auto sigMain = GetFunctionSignatureFromName("main", params);
+    const auto sigF = "f:():u1";
+    const auto sigMain = GetFunctionSignatureFromName("main", params) + ":void";
 
     ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
     ASSERT_EQ(res.Value().functionStaticTable.at(sigMain).ins[1].GetID(0), sigF);
@@ -4573,8 +4606,8 @@ TEST(parsertests, test_function_overloading_9)
     paramsMain.emplace_back(Type {"u1", 0}, language);
     std::vector<Function::Parameter> paramsF;
     paramsF.emplace_back(Type {"i8", 0}, language);
-    const auto sigF = GetFunctionSignatureFromName("f", paramsF);
-    const auto sigMain = GetFunctionSignatureFromName("main", paramsMain);
+    const auto sigF = GetFunctionSignatureFromName("f", paramsF) + ":u1";
+    const auto sigMain = GetFunctionSignatureFromName("main", paramsMain) + ":void";
 
     ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
     ASSERT_EQ(res.Value().functionStaticTable.at(sigMain).ins[1].GetID(0), sigF);
@@ -4670,11 +4703,11 @@ TEST(parsertests, test_function_overloading_13)
     std::vector<Function::Parameter> paramsFi8u8;
     paramsFi8u8.emplace_back(Type {"i8", 0}, language);
     paramsFi8u8.emplace_back(Type {"u8", 0}, language);
-    const auto sigF = GetFunctionSignatureFromName("f", {});
-    const auto sigFi8 = GetFunctionSignatureFromName("f", paramsFi8);
-    const auto sigFu8 = GetFunctionSignatureFromName("f", paramsFu8);
-    const auto sigFi8u8 = GetFunctionSignatureFromName("f", paramsFi8u8);
-    const auto sigMain = GetFunctionSignatureFromName("main", paramsMain);
+    const auto sigF = "f:():u1";
+    const auto sigFi8 = GetFunctionSignatureFromName("f", paramsFi8) + ":u1";
+    const auto sigFu8 = GetFunctionSignatureFromName("f", paramsFu8) + ":u1";
+    const auto sigFi8u8 = GetFunctionSignatureFromName("f", paramsFi8u8) + ":u1";
+    const auto sigMain = GetFunctionSignatureFromName("main", paramsMain) + ":void";
 
     ASSERT_TRUE(program.functionStaticTable.find(sigMain) != program.functionStaticTable.end());
     ASSERT_TRUE(program.functionStaticTable.find(sigF) != program.functionStaticTable.end());
@@ -5009,7 +5042,7 @@ TEST(parsertests, test_collect_strings_from_function_insns)
         auto item = p.Parse(source);
         ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
         ASSERT_TRUE(item.HasValue());
-        const auto sigMain = GetFunctionSignatureFromName("main", {});
+        const auto sigMain = "main:():void";
         const auto &func = item.Value().functionStaticTable.at(sigMain);
         auto collectedStrings = func.CollectStringsFromFunctionInsns();
 
@@ -5031,7 +5064,7 @@ TEST(parsertests, test_collect_strings_from_function_insns)
         ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
         ASSERT_TRUE(item.HasValue());
 
-        const auto sigMain = GetFunctionSignatureFromName("main", {});
+        const auto sigMain = "main:():void";
         const auto &func = item.Value().functionStaticTable.at(sigMain);
         auto collectedStrings = func.CollectStringsFromFunctionInsns();
 
@@ -5057,7 +5090,7 @@ TEST(parsertests, test_collect_strings_from_function_insns)
         ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
         ASSERT_TRUE(item.HasValue());
 
-        const auto sigMain = GetFunctionSignatureFromName("main", {});
+        const auto sigMain = "main:():void";
         const auto &func = item.Value().functionStaticTable.at(sigMain);
         auto collectedStrings = func.CollectStringsFromFunctionInsns();
 
@@ -5078,7 +5111,7 @@ TEST(parsertests, test_collect_strings_from_function_insns)
         ASSERT_EQ(p.ShowError().err, Error::ErrorType::ERR_NONE);
         ASSERT_TRUE(item.HasValue());
 
-        const auto sigMain = GetFunctionSignatureFromName("main", {});
+        const auto sigMain = "main:():void";
         const auto &func = item.Value().functionStaticTable.at(sigMain);
         auto collectedStrings = func.CollectStringsFromFunctionInsns();
 
@@ -5097,7 +5130,7 @@ TEST(parsertests, test_collect_strings_from_function_insns)
 
         auto item = p.Parse(source);
 
-        const auto sig = GetFunctionSignatureFromName("calc", {});
+        const auto sig = "calc:():void";
         auto collectedStrings = item.Value().functionStaticTable.at(sig).CollectStringsFromFunctionInsns();
 
         ASSERT_TRUE(collectedStrings.empty()) << "Function with no string_id or method_id should collect no strings";

@@ -77,11 +77,6 @@ inline std::string GetFunctionNameFromSignature(const std::string &sig)
     return DeMangleName(sig);
 }
 
-inline bool IsSignatureOrMangled(const std::string &str)
-{
-    return str.find(SIGNATURE_BEGIN) != std::string::npos;
-}
-
 }  // namespace ark::pandasm
 
 #endif  // PANDA_ASSEMBLER_MANGLING_H

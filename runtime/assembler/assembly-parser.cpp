@@ -747,25 +747,24 @@ void Parser::ParseInsFromFuncTable(ark::pandasm::Function &func)
         size_t diff = isInitobj ? 0 : 1;
         auto const &funcName = insn.GetID(0U);
 
-        if (!IsSignatureOrMangled(funcName)) {
-            const auto itSynonym = program_.functionSynonyms.find(funcName);
-            if (itSynonym == program_.functionSynonyms.end()) {
-                continue;
-            }
-
-            if (itSynonym->second.size() > 1) {
-                const auto &debug = insn.insDebug;
-                context_.err = Error("Unable to resolve ambiguous function call", debug.LineNumber(),
+        // Resolve short references only after all overloads, including forward declarations, are known.
+        auto aliases = program_.functionSynonyms.find(funcName);
+        if (aliases != program_.functionSynonyms.end()) {
+            if (aliases->second.size() != 1) {
+                context_.err = Error("Unable to resolve ambiguous function call", insn.insDebug.LineNumber(),
                                      Error::ErrorType::ERR_FUNCTION_MULTIPLE_ALTERNATIVES, "", 0, 0, "");
                 SetError();
                 break;
             }
-
-            insn.SetID(0U, program_.functionSynonyms.at(funcName)[0U]);
+            insn.SetID(0U, aliases->second.front());
         }
-
         auto foundFunc = ambiguousFunctionTable_.find({insn.GetID(0U), false});
-        ASSERT(foundFunc != ambiguousFunctionTable_.end());
+        if (foundFunc == ambiguousFunctionTable_.end()) {
+            context_.err = Error("This function does not exist.", insn.insDebug.LineNumber(),
+                                 Error::ErrorType::ERR_BAD_ID_FUNCTION, "", 0, 0, "");
+            SetError();
+            break;
+        }
         if (insn.OperandListLength() - diff < foundFunc->second.GetParamsNum()) {
             if (insn.IsCallRange() && (static_cast<int>(insn.RegSize()) - static_cast<int>(diff) >= 0)) {
                 continue;
@@ -816,12 +815,7 @@ void Parser::ParseResetFunctionTable()
 {
     for (auto &[unusedKey, func] : ambiguousFunctionTable_) {
         (void)unusedKey;
-        if (!func.fileLocation.isDefined) {
-            context_.err = Error("This function does not exist.", func.fileLocation.lineNumber,
-                                 Error::ErrorType::ERR_BAD_ID_FUNCTION, "", func.fileLocation.boundLeft,
-                                 func.fileLocation.boundRight, func.fileLocation.WholeLine());
-            SetError();
-        } else if (func.HasImplementation() != func.bodyPresence) {
+        if (func.HasImplementation() != func.bodyPresence) {
             context_.err =
                 Error("Inconsistency of the definition of the function and its metadata.", func.fileLocation.lineNumber,
                       Error::ErrorType::ERR_BAD_DEFINITION_FUNCTION, "", func.fileLocation.boundLeft,
@@ -1467,32 +1461,7 @@ bool Parser::ParseOperandCall()
 
     ++context_;
 
-    std::string funcSignature {};
-
-    if (!ParseOperandSignature(&funcSignature)) {
-        return false;
-    }
-
-    if (funcSignature.empty()) {
-        const auto itSynonym = program_.functionSynonyms.find(currIns_->BackID());
-        if (itSynonym == program_.functionSynonyms.end()) {
-            [[maybe_unused]] auto it = ambiguousFunctionTable_.find({currIns_->BackID(), false});
-            ASSERT(it == ambiguousFunctionTable_.end() || !it->second.fileLocation.isDefined);
-            AddObjectInTable(false, ambiguousFunctionTable_, currIns_->BackID());
-            return true;
-        }
-
-        if (itSynonym->second.size() > 1) {
-            context_.err = GetError("Unable to resolve ambiguous function call",
-                                    Error::ErrorType::ERR_FUNCTION_MULTIPLE_ALTERNATIVES);
-            return false;
-        }
-    } else {
-        currIns_->BackID() += funcSignature;
-        AddObjectInTable(false, ambiguousFunctionTable_, currIns_->BackID());
-    }
-
-    return true;
+    return ParseOperandSignature(&currIns_->BackID());
 }
 
 bool Parser::ParseOperandSignature(std::string *sign)
@@ -1523,9 +1492,19 @@ bool Parser::ParseOperandSignature(std::string *sign)
     }
 
     *sign += ")";
-
     ++context_;
-
+    if (*context_ == Token::Type::DEL_COLON) {
+        ++context_;
+        if (context_.Mask() || !TypeValidName()) {
+            context_.err = GetError("Expected return type.", Error::ErrorType::ERR_BAD_SIGNATURE);
+            return false;
+        }
+        Type result;
+        if (!ParseType(&result)) {
+            return false;
+        }
+        *sign += ":" + result.GetPandasmName();
+    }
     return true;
 }
 
@@ -1566,7 +1545,7 @@ bool Parser::ParseOperandSignatureTypesList(std::string *sign)
             return false;
         }
 
-        *sign += type.GetName();
+        *sign += type.GetPandasmName();
     }
 
     return true;
@@ -2084,34 +2063,20 @@ bool Parser::ParseFunctionFullSign()
 
 bool Parser::UpdateFunctionName()
 {
-    auto signature = GetFunctionSignatureFromName(currFunc_->name, currFunc_->params);
-    auto iter = ambiguousFunctionTable_.find({signature, false});
-    if (iter == ambiguousFunctionTable_.end()) {
-        program_.functionSynonyms[currFunc_->name].push_back(signature);
-
-        auto nodeHandle = ambiguousFunctionTable_.extract({currFunc_->name, false});
-        nodeHandle.key() = {signature, false};
-        ambiguousFunctionTable_.insert(std::move(nodeHandle));
-    } else if (!iter->second.fileLocation.isDefined) {
-        program_.functionSynonyms[currFunc_->name].push_back(signature);
-
-        ambiguousFunctionTable_.erase({signature, false});
-        auto nodeHandle = ambiguousFunctionTable_.extract({currFunc_->name, false});
-        nodeHandle.key() = {signature, false};
-        ambiguousFunctionTable_.insert(std::move(nodeHandle));
-    } else {
-        iter = ambiguousFunctionTable_.find({signature, true});
-        if (iter == ambiguousFunctionTable_.end()) {
-            auto nodeHandle = ambiguousFunctionTable_.extract({currFunc_->name, false});
-            nodeHandle.key() = {signature, true};
-            ambiguousFunctionTable_.insert(std::move(nodeHandle));
-        } else {
-            ASSERT(iter->second.fileLocation.isDefined);
-            context_.err = GetError("This function already exists.", Error::ErrorType::ERR_BAD_ID_FUNCTION);
-            return false;
-        }
+    auto params = GetFunctionSignatureFromName(currFunc_->name, currFunc_->params);
+    auto signature = params + ":" + currFunc_->returnType.GetPandasmName();
+    bool homonym = ambiguousFunctionTable_.count({signature, false}) != 0;
+    if (homonym && ambiguousFunctionTable_.count({signature, true}) != 0) {
+        context_.err = GetError("This function already exists.", Error::ErrorType::ERR_BAD_ID_FUNCTION);
+        return false;
     }
-
+    if (!homonym) {
+        program_.functionSynonyms[currFunc_->name].push_back(signature);
+        program_.functionSynonyms[params].push_back(signature);
+    }
+    auto node = ambiguousFunctionTable_.extract({currFunc_->name, false});
+    node.key() = {signature, homonym};
+    ambiguousFunctionTable_.insert(std::move(node));
     currFunc_->name = signature;
     context_.maxValueOfReg = &(currFunc_->valueOfFirstParam);
     context_.functionArgumentsList = &(context_.functionArgumentsLists[currFunc_->name]);
@@ -2703,12 +2668,6 @@ bool Parser::ParseFunctionInstruction()
     return context_.Mask();
 }
 
-static std::string GetFuncNameWithoutArgs(const std::string &fullName)
-{
-    auto pos = fullName.find(':');
-    return fullName.substr(0, pos);
-}
-
 bool Parser::ParseOperandInitobj()
 {
     if (context_.err.err != Error::ErrorType::ERR_NONE) {
@@ -2745,18 +2704,8 @@ bool Parser::ParseOperandInitobj()
     if (context_.GiveToken() == ".ctor") {
         cid += ".ctor";
         currIns_->EmplaceID(cid);
-        bool findFuncInTable = false;
-        for (const auto &[key, func] : ambiguousFunctionTable_) {
-            if (GetFuncNameWithoutArgs(key.first) == cid) {
-                findFuncInTable = true;
-                break;
-            }
-        }
-        if (!findFuncInTable) {
-            AddObjectInTable(false, ambiguousFunctionTable_, cid);
-        }
         context_++;
-        return true;
+        return ParseOperandSignature(&currIns_->BackID());
     }
     return false;
 }

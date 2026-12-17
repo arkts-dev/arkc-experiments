@@ -70,7 +70,7 @@ TEST(FunctionsTest, DifferentReturnTypes)
     // Assembly syntax distinguishes overloads by parameters. The bytecode
     // producer can also emit a bridge differing only in its result.
     auto &methods = program.Value().functionStaticTable;
-    auto method = methods.extract("other:()");
+    auto method = methods.extract("other:():i64");
     ASSERT_FALSE(method.empty());
     method.mapped().name = "read";
     method.key() = "read:i64;";
@@ -115,11 +115,11 @@ TEST(FunctionsTest, OverloadingTest)
     std::string line;
     std::stringstream main {bodyMain};
     std::getline(main, line);
-    EXPECT_EQ("\tcall.short <static> f:()", line);
+    EXPECT_EQ("\tcall.short f:():void", line);
     std::getline(main, line);
-    EXPECT_EQ("\tcall.short <static> f:(u1), v1", line);
+    EXPECT_EQ("\tcall.short f:(u1):void, v1", line);
     std::getline(main, line);
-    EXPECT_EQ("\tcall.short <static> f:(u1,i8), v1, v1", line);
+    EXPECT_EQ("\tcall.short f:(u1,i8):void, v1, v1", line);
 
     EXPECT_TRUE(ss.str().find(".function void f() <static> {") != std::string::npos);
     EXPECT_TRUE(ss.str().find(".function void f(u1 a0) <static> {") != std::string::npos);

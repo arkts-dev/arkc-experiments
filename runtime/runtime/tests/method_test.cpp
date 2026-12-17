@@ -78,7 +78,7 @@ public:
         const std::vector<int> offsets {0x0, 0x3, 0x5, 0x7, 0x9, 0xb, 0xd, 0xf, 0x11, 0x13, 0x15, 0x16, 0x18, 0x20};
         auto res = p.Parse(source);
         auto &prog = res.Value();
-        const std::string name = pandasm::GetFunctionSignatureFromName("foo", {});
+        const std::string name = "foo:():i32";
         ASSERT_NE(prog.functionStaticTable.find(name), prog.functionStaticTable.end());
         auto &insVec = prog.functionStaticTable.find(name)->second.ins;
         const int insNum = insVec.size();
@@ -345,7 +345,7 @@ TEST_F(MethodTest, GetLineNumFromBytecodeOffset10)
 
     auto res = p.Parse(source);
     auto &prog = res.Value();
-    auto &function = prog.functionStaticTable.at(pandasm::GetFunctionSignatureFromName("foo", {}));
+    auto &function = prog.functionStaticTable.at("foo:():void");
 
     pandasm::debuginfo::LocalVariable lv;
     lv.name = "a";

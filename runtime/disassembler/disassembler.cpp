@@ -1262,8 +1262,7 @@ std::string Disassembler::GetMethodSignature(const panda_file::File::EntityId &m
     GetParams(&method, methodAccessor.GetProtoId());
     GetMetaData(&method, methodId);
 
-    auto res = pandasm::GetFunctionSignatureFromName(method.name, method.params);
-    return method.IsStatic() ? "<static> " + res : res;
+    return pandasm::GetFunctionSignatureFromName(method.name, method.params) + ":" + method.returnType.GetPandasmName();
 }
 
 std::string Disassembler::GetFullRecordName(const panda_file::File::EntityId &classId) const

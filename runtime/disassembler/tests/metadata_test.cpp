@@ -83,11 +83,11 @@ TEST(MetadataTest, test1)
 
     std::string line;
     std::getline(aEee, line);
-    EXPECT_EQ("\tcall.short <static> DDD:(u1), v0", line);
+    EXPECT_EQ("\tcall.short DDD:(u1):u1, v0", line);
     std::getline(aEee, line);
-    EXPECT_EQ("\tinitobj.short <static> A._ctor_:(u1), v0", line);
+    EXPECT_EQ("\tinitobj.short A._ctor_:(u1):u1, v0", line);
     std::getline(aEee, line);
-    EXPECT_EQ("\tinitobj.short <static> A._cctor_:(u1), v1", line);
+    EXPECT_EQ("\tinitobj.short A._cctor_:(u1):u1, v1", line);
 }
 
 TEST(MetadataTest, ExternalFieldTest)

@@ -97,7 +97,7 @@ TEST_F(BytecodeOptPeepholes, TryBlock)
 
     // Check if there is initobj instruction in the bytecode
     bool containsInitobj = false;
-    const auto sigTryCatch = pandasm::GetFunctionSignatureFromName("try_catch", {});
+    const auto sigTryCatch = "try_catch:():u64";
     for (const auto &inst : program.functionStaticTable.at(sigTryCatch).ins) {
         if (inst.opcode == pandasm::Opcode::INITOBJ) {
             containsInitobj = true;

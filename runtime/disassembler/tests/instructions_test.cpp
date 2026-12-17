@@ -158,47 +158,47 @@ TEST(InstructionsTest, TestLanguagePandaAssembly)
 static void CheckTestCalls(std::stringstream &g, std::string &line)
 {
     std::getline(g, line);
-    EXPECT_EQ("\tcall.virt.range B.Bhandler_range:(B,i8,i16,i32,i8,i16,i32), v4", line);
+    EXPECT_EQ("\tcall.virt.range B.Bhandler_range:(B,i8,i16,i32,i8,i16,i32):u16, v4", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.short <static> handler_unspec:()", line);
+    EXPECT_EQ("\tcall.short handler_unspec:():u8", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.short <static> handler_short:(u1), v1", line);
+    EXPECT_EQ("\tcall.short handler_short:(u1):u8, v1", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.short <static> handler_short2:(u1,i64), v1, v2", line);
+    EXPECT_EQ("\tcall.short handler_short2:(u1,i64):u8, v1, v2", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall <static> handler_long:(i8,i16,i32), v0, v1, v2", line);
+    EXPECT_EQ("\tcall handler_long:(i8,i16,i32):u16, v0, v1, v2", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall <static> handler_long2:(i8,i16,i32,f64), v0, v1, v2, v3", line);
+    EXPECT_EQ("\tcall handler_long2:(i8,i16,i32,f64):u16, v0, v1, v2, v3", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.range <static> handler_range:(i8,i16,i32,i8,i16,i32), v0", line);
+    EXPECT_EQ("\tcall.range handler_range:(i8,i16,i32,i8,i16,i32):u16, v0", line);
     std::getline(g, line);
-    EXPECT_EQ("\tinitobj.short B.Bhandler_unspec:(B)", line);
+    EXPECT_EQ("\tinitobj.short B.Bhandler_unspec:(B):u8", line);
     std::getline(g, line);
-    EXPECT_EQ("\tinitobj.short B.Bhandler_short:(B,u1), v1", line);
+    EXPECT_EQ("\tinitobj.short B.Bhandler_short:(B,u1):u8, v1", line);
     std::getline(g, line);
-    EXPECT_EQ("\tinitobj.short B.Bhandler_short2:(B,u1[],i64), v1, v2", line);
+    EXPECT_EQ("\tinitobj.short B.Bhandler_short2:(B,u1[],i64):u8, v1, v2", line);
     std::getline(g, line);
-    EXPECT_EQ("\tinitobj B.Bhandler_long:(B,i8,i16,i32), v0, v1, v2", line);
+    EXPECT_EQ("\tinitobj B.Bhandler_long:(B,i8,i16,i32):u16, v0, v1, v2", line);
     std::getline(g, line);
-    EXPECT_EQ("\tinitobj B.Bhandler_long2:(B,i8,i16,i32,i64), v0, v1, v2, v3", line);
+    EXPECT_EQ("\tinitobj B.Bhandler_long2:(B,i8,i16,i32,i64):u16, v0, v1, v2, v3", line);
     std::getline(g, line);
-    EXPECT_EQ("\tinitobj.range B.Bhandler_range:(B,i8,i16,i32,i8,i16,i32), v0", line);
+    EXPECT_EQ("\tinitobj.range B.Bhandler_range:(B,i8,i16,i32,i8,i16,i32):u16, v0", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.short <static> handler_unspec_ext:()", line);
+    EXPECT_EQ("\tcall.short handler_unspec_ext:():u8", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.short <static> handler_short_ext:(u1), v1", line);
+    EXPECT_EQ("\tcall.short handler_short_ext:(u1):u8, v1", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.short <static> handler_short2_ext:(u1,i64), v1, v2", line);
+    EXPECT_EQ("\tcall.short handler_short2_ext:(u1,i64):u8, v1, v2", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall <static> handler_long_ext:(i8,i16,i32), v0, v1, v2", line);
+    EXPECT_EQ("\tcall handler_long_ext:(i8,i16,i32):u16, v0, v1, v2", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall <static> handler_long2_ext:(i8,i16,i32,f64), v0, v1, v2, v3", line);
+    EXPECT_EQ("\tcall handler_long2_ext:(i8,i16,i32,f64):u16, v0, v1, v2, v3", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.range <static> handler_range_ext:(i8,i16,i32,i8,i16,i32), v0", line);
+    EXPECT_EQ("\tcall.range handler_range_ext:(i8,i16,i32,i8,i16,i32):u16, v0", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.acc.short <static> handler_short:(u1), v0, 0x0", line);
+    EXPECT_EQ("\tcall.acc.short handler_short:(u1):u8, v0, 0x0", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.acc.short <static> handler_short2:(u1,i64), a0, 0x1", line);
+    EXPECT_EQ("\tcall.acc.short handler_short2:(u1,i64):u8, a0, 0x1", line);
 }
 
 TEST(InstructionsTest, TestCalls)
@@ -224,13 +224,13 @@ TEST(InstructionsTest, TestCalls)
     std::stringstream g {bodyG};
 
     std::getline(g, line);
-    EXPECT_EQ("\tcall.virt.short B.Bhandler_unspec:(B), v4", line);
+    EXPECT_EQ("\tcall.virt.short B.Bhandler_unspec:(B):u8, v4", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.virt.short B.Bhandler_short:(B,u1), v4, v1", line);
+    EXPECT_EQ("\tcall.virt.short B.Bhandler_short:(B,u1):u8, v4, v1", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.virt B.Bhandler_short2:(B,u1[],i64), v4, v1, v2", line);
+    EXPECT_EQ("\tcall.virt B.Bhandler_short2:(B,u1[],i64):u8, v4, v1, v2", line);
     std::getline(g, line);
-    EXPECT_EQ("\tcall.virt B.Bhandler_long:(B,i8,i16,i32), v4, v0, v1, v2", line);
+    EXPECT_EQ("\tcall.virt B.Bhandler_long:(B,i8,i16,i32):u16, v4, v0, v1, v2", line);
 
     CheckTestCalls(g, line);
 }
@@ -293,7 +293,7 @@ TEST(InstructionsTest, TestCorrectReg)
 
     ASSERT(program);
     ark::pandasm::Program *prog = &(program.Value());
-    auto mainFunc = prog->functionStaticTable.find("main:()");
+    auto mainFunc = prog->functionStaticTable.find("main:():panda.String");
     mainFunc->second.regsNum = 0U;
 
     auto pf = ark::pandasm::AsmEmitter::Emit(*prog);
@@ -312,7 +312,7 @@ TEST(InstructionsTest, TestCorrectReg)
     std::getline(main, line);
     EXPECT_EQ("\tlda.str \"string\"", line);
     std::getline(main, line);
-    EXPECT_EQ("\tcall.acc.short <static> handler:(panda.String), v0, 0x0", line);
+    EXPECT_EQ("\tcall.acc.short handler:(panda.String):panda.String, v0, 0x0", line);
     std::getline(main, line);
     EXPECT_EQ("\treturn.obj", line);
 }

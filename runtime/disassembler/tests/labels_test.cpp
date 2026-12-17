@@ -235,7 +235,7 @@ TEST(LabelTest, TestExceptions)
     std::getline(main, line);
     EXPECT_EQ("handler_begin_label_0_0:", line);
     std::getline(main, line);
-    EXPECT_EQ("\tcall.virt.short A_exception.getMessage:(A_exception), v0", line);
+    EXPECT_EQ("\tcall.virt.short A_exception.getMessage:(A_exception):A, v0", line);
     std::getline(main, line);
     EXPECT_EQ("\treturn", line);
     std::getline(main, line);

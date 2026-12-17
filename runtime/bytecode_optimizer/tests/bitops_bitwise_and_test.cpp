@@ -121,7 +121,7 @@ TEST_F(AsmTest, BitopsBitwiseAnd)
     // NOLINTEND(readability-magic-numbers)
     EXPECT_TRUE(GraphComparator().Compare(GetGraph(), expected));
 
-    const auto sigMain = pandasm::GetFunctionSignatureFromName("main", {});
+    const auto sigMain = "main:():u1";
 
     auto &function = program.functionStaticTable.at(sigMain);
     EXPECT_TRUE(GetGraph()->RunPass<BytecodeGen>(&function, GetIrInterface()));

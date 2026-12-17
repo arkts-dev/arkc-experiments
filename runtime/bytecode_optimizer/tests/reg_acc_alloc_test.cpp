@@ -1103,7 +1103,7 @@ TEST_F(RegAccAllocTest, Ldai_Exist)
     EXPECT_TRUE(OptimizeBytecode(&program, &maps, fileName, false, true));
     ark::bytecodeopt::g_options = oldOptions;
     bool fldaiExists = false;
-    for (const auto &inst : program.functionStaticTable.find("main:()")->second.ins) {
+    for (const auto &inst : program.functionStaticTable.find("main:():i32")->second.ins) {
         if (inst.opcode == ark::pandasm::Opcode::FLDAI) {
             fldaiExists = true;
             break;
@@ -1143,7 +1143,7 @@ TEST_F(RegAccAllocTest, Lda_Extra1)
     EXPECT_TRUE(OptimizeBytecode(&program, &maps, fileName, false, true));
     ark::bytecodeopt::g_options = oldOptions;
     bool ldaExists = false;
-    for (const auto &inst : program.functionStaticTable.find("main:()")->second.ins) {
+    for (const auto &inst : program.functionStaticTable.find("main:():u1")->second.ins) {
         if (inst.opcode == ark::pandasm::Opcode::LDA) {
             ldaExists = true;
             break;
@@ -1194,7 +1194,7 @@ TEST_F(RegAccAllocTest, Lda_Extra2)
     EXPECT_TRUE(OptimizeBytecode(&program, &maps, fileName, false, true));
     ark::bytecodeopt::g_options = oldOptions;
     int ldaAmount = 0;
-    for (const auto &inst : program.functionStaticTable.find("main:(i32)")->second.ins) {
+    for (const auto &inst : program.functionStaticTable.find("main:(i32):i32[]")->second.ins) {
         if (inst.opcode == ark::pandasm::Opcode::LDA) {
             ldaAmount += 1;
         }

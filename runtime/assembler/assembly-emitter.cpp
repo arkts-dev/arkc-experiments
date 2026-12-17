@@ -178,13 +178,11 @@ bool AsmEmitter::CheckValueType(Value::Type valueType, const Type &type, const P
 /* static */
 std::string AsmEmitter::GetMethodSignatureFromProgram(const std::string &name, const Program &program)
 {
-    if (IsSignatureOrMangled(name)) {
+    const auto itSynonym = program.functionSynonyms.find(name);
+    if (itSynonym == program.functionSynonyms.end()) {
         return name;
     }
-
-    const auto itSynonym = program.functionSynonyms.find(name);
-    const bool isMethodKnown = (itSynonym != program.functionSynonyms.end());
-    const bool isSingleSynonym = (isMethodKnown && (itSynonym->second.size() == 1));
+    const bool isSingleSynonym = itSynonym->second.size() == 1;
     if (isSingleSynonym) {
         return itSynonym->second[0];
     }

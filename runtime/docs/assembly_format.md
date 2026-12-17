@@ -243,7 +243,7 @@ Platform support arrays of primitive and aggregate data types. Array of type `T`
 Functions are defined as follows:
 
 ```
-.function FunctionName(ArgumentType0 a0, ... ArgumentTypeN argN) optional_annotation
+.function ReturnType FunctionName(ArgumentType0 a0, ... ArgumentTypeN argN) optional_annotation
 {
     # code
 }
@@ -253,7 +253,24 @@ Following constraints apply:
 
 * `FunctionName`, `ArgumentType0`, ... `ArgumentTypeN`, `a0`, ... `aN` are valid identifiers.
 * All `a0`, ... `aN` are unique within the argument list of the function.
-* `FunctionName` is unique across all source code files.
+* Methods with the same name and parameters may differ in return type.
+
+A complete method reference specifies the parameter types and return type.
+For an instance method the first parameter is the receiver.
+
+```
+.function std.core.Object Example.get(Example a0) <external>
+.function std.core.String Example.get(Example a0) <external>
+
+.function void use(Example a0) {
+    call.virt.short Example.get:(Example):std.core.Object, a0
+    call.virt.short Example.get:(Example):std.core.String, a0
+    return.void
+}
+```
+
+The return type or the entire prototype may be omitted only when the remaining
+reference identifies a single prototype among all declarations in the file.
 
 ### Function Arguments and Local Variables
 
