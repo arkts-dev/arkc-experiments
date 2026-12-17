@@ -17,8 +17,8 @@
 //! RUN_FRONTEND            options: "--ets-strings-concat=false"
 
 //! CHECKER JIT IR Builder inlining String.getLength()
-//! RUN     force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_string_length.ETSGLOBAL::main"
-//! METHOD  "ets_string_length.ETSGLOBAL::main"
+//! RUN     force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_string_length::main"
+//! METHOD  "ets_string_length::main"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic/
 //! INST       /LenArray/
@@ -33,7 +33,7 @@
 //! CHECKER AOT IR Builder inlining String.getLength()
 //! SKIP_IF    @architecture == "arm32"
 //! RUN_PAOC   options: "--compiler-regex='.*main.*'"
-//! METHOD  "ets_string_length.ETSGLOBAL::main"
+//! METHOD  "ets_string_length::main"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic/
 //! INST       /LenArray/
@@ -44,12 +44,12 @@
 //! INST       /LenArray/
 //! INST_NEXT  /ShrI/
 //! INST_NEXT  /IfImm EQ i32/
-//! RUN        entry: "ets_string_length.ETSGLOBAL::main"
+//! RUN        entry: "ets_string_length::main"
 
 //! CHECKER String.length() with LLVMAOT
 //! SKIP_IF    @architecture == "arm32"
 //! RUN_LLVM   options: "--compiler-regex='.*main.*'"
-//! RUN        entry: "ets_string_length.ETSGLOBAL::main"
+//! RUN        entry: "ets_string_length::main"
 
 function newString(): String {
     return 'abcde';

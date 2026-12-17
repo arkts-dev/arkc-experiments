@@ -27,7 +27,7 @@ files:
 
 //! CHECKER      Preserve ...a.ets filename in module name
 //! RUN_FRONTEND options: "--dump-assembly --gen-stdlib=false --stdlib=#{File.expand_path('plugins/ets/stdlib', ENV.fetch('ARKCOMPILER_RUNTIME_CORE_PATH'))} --arktsconfig=#{File.expand_path('arktsconfig.json', File.dirname(@options.source))}", output: "reserve_triple_dot_prefixed_filename.frontend.abc"
-//! BC_METHOD    "reserve_triple_dot_prefixed_filename.ETSGLOBAL.main"
+//! BC_METHOD    "reserve_triple_dot_prefixed_filename.main"
 //! INST         "initobj.short entry.test....a.A.<ctor>:void;"
 //! INST_NOT     "initobj.short entry.test.a.A.<ctor>:void;"
 //! INST_NOT     "initobj.short entry.test...a.A.<ctor>:void;"

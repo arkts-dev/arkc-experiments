@@ -11,4 +11,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-E/bytecode_optimizer: Optimizing blocking_queue_first_end_concurrent.ETSGLOBAL.lambda_invoke-3:{Ustd.containers.containers.ArrayBlockingQueue,std.containers.containers.LinkedBlockingQueue};void;: IR builder failed!
+E/bytecode_optimizer: Optimizing blocking_queue_first_end_concurrent.lambda_invoke-3:{Ustd.containers.containers.ArrayBlockingQueue,std.containers.containers.LinkedBlockingQueue};void;: IR builder failed!

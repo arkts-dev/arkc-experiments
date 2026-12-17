@@ -72,41 +72,7 @@ TEST_F(AnyObjectAsmTest, AnyInstanceOfObject)
         }
     )");
 
-    // previous bytecode (param is "std.core.Object"!)
-    // ---------------------------
-    // .function u1 test.GLOBAL_CLASS_NAME.f(std.core.Object a0) {
-    //     movi v0, 0x0
-    //	   movi v1, 0x1
-    // 	   ets.movnullvalue v2
-    //	   lda.obj v2
-    //	   jeq.obj a0, jump_label_0
-    //	   lda.obj a0
-    //	   jeqz.obj jump_label_0
-    //	   mov v0, v1
-    // jump_label_0:
-    //	   lda v0
-    //	   return
-    // }
-    // ----------------------------
-    // current bytecode (param is "Y"!)
-    // ----------------------------
-    // .function u1 test.GLOBAL_CLASS_NAME.f(Y a0) {
-    //     movi v0, 0x0
-    //     movi v1, 0x1
-    //     ets.movnullvalue v2
-    //     lda.obj v2
-    //     jeq.obj a0, jump_label_0
-    //     lda.obj a0
-    //     isinstance std.core.Object
-    //     jeqz jump_label_0
-    //     mov v0, v1
-    // jump_label_0:
-    //     lda v0
-    //     return
-    // }
-    // ----------------------------
-
-    CheckInsInFunction("dummy.ETSGLOBAL.f:Y;u1;", "isinstance std.core.Object", true);
+    CheckInsInFunction("dummy.f:Y;u1;", "isinstance std.core.Object", true);
 }
 
 TEST_F(AnyObjectAsmTest, ObjectNullInstanceOfObject)
@@ -117,42 +83,9 @@ TEST_F(AnyObjectAsmTest, ObjectNullInstanceOfObject)
         }
     )");
 
-    // previous bytecode
-    // ---------------------------
-    // .function u1 test.GLOBAL_CLASS_NAME.f({Ustd.core.Null,std.core.Object} a0) {
-    //     movi v0, 0x0
-    //     movi v1, 0x1
-    //     ets.movnullvalue v2
-    //     lda.obj v2
-    //     jeq.obj a0, jump_label_0
-    //     lda.obj a0
-    //     jeqz.obj jump_label_0
-    //     mov v0, v1
-    // jump_label_0:
-    //     lda v0
-    //     return
-    // }
-    // ----------------------------
-    // current bytecode
-    // ----------------------------
-    // .function u1 test.GLOBAL_CLASS_NAME.f({Ustd.core.Null,std.core.Object} a0) {
-    //     movi v0, 0x0
-    //     movi v1, 0x1
-    //     ets.movnullvalue v2
-    //     lda.obj v2
-    //     jeq.obj a0, jump_label_0
-    //     lda.obj a0
-    //     isinstance std.core.Object
-    //     jeqz jump_label_0
-    //     mov v0, v1
-    // jump_label_0:
-    //     lda v0
-    //     return
-    // }
-    // ----------------------------
-
-    CheckInsInFunction("dummy.ETSGLOBAL.f:{Ustd.core.Null,std.core.Object};u1;", "isinstance std.core.Object", true);
+    CheckInsInFunction("dummy.f:{Ustd.core.Null,std.core.Object};u1;", "isinstance std.core.Object", true);
 }
+
 TEST_F(AnyObjectAsmTest, ObjectUndefinedInstanceOfObject)
 {
     SetCurrentProgram(R"(
@@ -161,32 +94,7 @@ TEST_F(AnyObjectAsmTest, ObjectUndefinedInstanceOfObject)
         }
     )");
 
-    // previous bytecode
-    // ---------------------------
-    // .function u1 test.GLOBAL_CLASS_NAME.f(std.core.Object a0) {
-    //     movi v0, 0x0
-    //     movi v1, 0x1
-    //     ets.movnullvalue v2
-    //     lda.obj v2
-    //     jeq.obj a0, jump_label_0
-    //     lda.obj a0
-    //     jeqz.obj jump_label_0
-    //     mov v0, v1
-    // jump_label_0:
-    //     lda v0
-    //     return
-    // }
-    // ----------------------------
-    // current bytecode
-    // ----------------------------
-    // .function u1 test.GLOBAL_CLASS_NAME.f(std.core.Object a0) {
-    //    lda.obj a0
-    //    isinstance std.core.Object
-    //    return
-    // }
-    // ----------------------------
-
-    CheckInsInFunction("dummy.ETSGLOBAL.f:std.core.Object;u1;", "isinstance std.core.Object", true);
+    CheckInsInFunction("dummy.f:std.core.Object;u1;", "isinstance std.core.Object", true);
 }
 
 TEST_F(AnyObjectAsmTest, AnyInstanceOfObjectUndefined)
@@ -197,49 +105,7 @@ TEST_F(AnyObjectAsmTest, AnyInstanceOfObjectUndefined)
         }
     )");
 
-    // previous bytecode (param is "std.core.Object"!)
-    // ---------------------------
-    // .function u1 test.GLOBAL_CLASS_NAME.f(std.core.Object a0) {
-    //     movi v0, 0x1
-    //     movi v1, 0x0
-    //     lda.obj a0
-    //     jeqz.obj jump_label_0
-    //     ets.movnullvalue v2
-    //     lda.obj v2
-    //     jeq.obj a0, jump_label_1
-    //     mov v1, v0
-    //     jmp jump_label_1
-    // jump_label_0:
-    //     mov v1, v0
-    // jump_label_1:
-    //     lda v1
-    //     return
-    // }
-    // ----------------------------
-    // current bytecode (param is "Y"!)
-    // ----------------------------
-    // .function u1 test.GLOBAL_CLASS_NAME.f(Y a0) {
-    //     movi v0, 0x1
-    //     movi v1, 0x0
-    //     lda.obj a0
-    //     jeqz.obj jump_label_0
-    //     ets.movnullvalue v2
-    //     lda.obj v2
-    //     jeq.obj a0, jump_label_1
-    //     lda.obj a0
-    //     isinstance std.core.Object
-    //     jeqz jump_label_1
-    //     mov v1, v0
-    //     jmp jump_label_1
-    // jump_label_0:
-    //     mov v1, v0
-    // jump_label_1:
-    //     lda v1
-    //     return
-    // }
-    // ----------------------------
-
-    CheckInsInFunction("dummy.ETSGLOBAL.f:Y;u1;", "isinstance std.core.Object", true);
+    CheckInsInFunction("dummy.f:Y;u1;", "isinstance std.core.Object", true);
 }
 
 }  // namespace ark::es2panda::compiler::test

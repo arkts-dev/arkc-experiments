@@ -20,9 +20,9 @@
 //! SKIP_IF     @architecture == "arm32"
 //! RUN_PAOC    options: "--compiler-regex='.*stringCalculation02' --compiler-optimize-string-concat=true \
 //!                       --compiler-inlining=false --compiler-check-final=false",
-//!             entry: "ets_stringbuilder_length_part2.ETSGLOBAL::main", result: 0
+//!             entry: "ets_stringbuilder_length_part2::main", result: 0
 //!
-//! METHOD      "ets_stringbuilder_length_part2.ETSGLOBAL::stringCalculation02"
+//! METHOD      "ets_stringbuilder_length_part2::stringCalculation02"
 //! PASS_AFTER  "OptimizeStringConcat"
 //! INST_COUNT  /StringBuilder::<ctor>/,2
 //! INST_COUNT  /Intrinsic.StdCoreSbToString/,2
@@ -35,11 +35,11 @@
 //! INST_NOT    /LoadObject \d+ std.core.StringBuilder.length/
 //!
 //! RUN         options: "--compiler-regex='.*stringCalculation02'",
-//!             entry: "ets_stringbuilder_length_part2.ETSGLOBAL::main", result: 0
+//!             entry: "ets_stringbuilder_length_part2::main", result: 0
 
 //! CHECKER     INTERP-CPP, StringBuilder length field access
 //! RUN         options: "--compiler-enable-jit=false  --interpreter-type=cpp",
-//!             entry: "ets_stringbuilder_length_part2.ETSGLOBAL::main"
+//!             entry: "ets_stringbuilder_length_part2::main"
 
 function generateFakeRandomInteger(): Int32Array {
   let resource: Int32Array = new Int32Array([12, 43, 56, 76, 89, 54, 45, 32, 35, 47, 46, 44, 21, 37, 84]);

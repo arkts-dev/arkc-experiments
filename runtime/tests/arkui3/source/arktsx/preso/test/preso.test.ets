@@ -51,7 +51,7 @@ function syntheticManifest(): PresoManifest {
         contract: PRESO_CONTRACT_VERSION,
         title: "synthetic",
         abc: "deck.abc",
-        entryClass: "arktsx.preso.synthetic.main.ETSGLOBAL",
+        entryClass: "arktsx.preso.synthetic.main",
         entryMethod: PRESO_ENTRY_METHOD,
         assets: ["fonts/noto.ttf"],
     }
@@ -163,7 +163,7 @@ export function main(): void {
                 contract: PRESO_CONTRACT_VERSION,
                 title: "arktsx.preso",
                 abc: "deck.abc",
-                entryClass: "arktsx.preso.demo.main.ETSGLOBAL",
+                entryClass: "arktsx.preso.demo.main",
                 entryMethod: PRESO_ENTRY_METHOD,
             }
             writePreso(outPath, manifest, demoAbc)

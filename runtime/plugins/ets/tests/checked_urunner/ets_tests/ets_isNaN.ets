@@ -16,8 +16,8 @@
 //! CHECKER      IR Builder inlining double
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*checkIsnanF64.*'",
-//!              entry: "ets_isNaN.ETSGLOBAL::checkIsnanF64"
-//! METHOD       "ets_isNaN.ETSGLOBAL::checkIsnanF64"
+//!              entry: "ets_isNaN::checkIsnanF64"
+//! METHOD       "ets_isNaN::checkIsnanF64"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Compare/
 //! INST_NEXT_NOT /Intrinsic/
@@ -25,17 +25,17 @@
 //! CHECKER       AOT IR Builder inlining double 
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*checkIsnanF64.*'"
-//! METHOD        "ets_isNaN.ETSGLOBAL::checkIsnanF64"
+//! METHOD        "ets_isNaN::checkIsnanF64"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Compare/
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN           entry: "ets_isNaN.ETSGLOBAL::checkIsnanF64"
+//! RUN           entry: "ets_isNaN::checkIsnanF64"
 
 //! CHECKER      IR Builder inlining float
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*checkIsnanF32.*'",
-//!              entry: "ets_isNaN.ETSGLOBAL::checkIsnanF32"
-//! METHOD       "ets_isNaN.ETSGLOBAL::checkIsnanF32"
+//!              entry: "ets_isNaN::checkIsnanF32"
+//! METHOD       "ets_isNaN::checkIsnanF32"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Compare/
 //! INST_NEXT_NOT /Intrinsic/
@@ -43,11 +43,11 @@
 //! CHECKER       AOT IR Builder inlining float
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*checkIsnanF32.*'"
-//! METHOD        "ets_isNaN.ETSGLOBAL::checkIsnanF32"
+//! METHOD        "ets_isNaN::checkIsnanF32"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Compare/
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN           entry: "ets_isNaN.ETSGLOBAL::checkIsnanF32"
+//! RUN           entry: "ets_isNaN::checkIsnanF32"
 
 
 function checkIsnanF64() : int {

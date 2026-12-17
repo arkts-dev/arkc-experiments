@@ -12,4 +12,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-E/bytecode_optimizer: Optimizing union_method_dummy_interface.ETSGLOBAL.test:{Uunion_method_dummy_interface.A1,union_method_dummy_interface.Dummy};union_method_dummy_interface.I3;std.core.String;: IR builder failed!
+E/bytecode_optimizer: Optimizing union_method_dummy_interface.test:{Uunion_method_dummy_interface.A1,union_method_dummy_interface.Dummy};union_method_dummy_interface.I3;std.core.String;: IR builder failed!

@@ -41,31 +41,31 @@ public:
 
     void CheckRecordAnnotations(pandasm::Program *program)
     {
-        const std::string recordName1 = "A";
+        const std::string recordName1 = "dummy.A";
         AnnotationEmitTest::CheckRecordWithoutAnnotations(program, recordName1);
-        const std::string recordName2 = "NS";
+        const std::string recordName2 = "dummy.NS";
         AnnotationEmitTest::CheckRecordWithoutAnnotations(program, recordName2, true);
     }
 
     void CheckFunctionAnnotations(pandasm::Program *program)
     {
-        const std::string foo1 = "ETSGLOBAL.foo:f64;void;";
-        const std::string foo2 = "A.foo:std.core.String;void;";
+        const std::string foo1 = "dummy.foo:f64;void;";
+        const std::string foo2 = "dummy.A.foo:std.core.String;void;";
         AnnotationEmitTest::CheckFunctionWithoutAnnotations(program, foo1, true);
         AnnotationEmitTest::CheckFunctionWithoutAnnotations(program, foo2, false);
     }
 
     void CheckClasspropertyAnnotations(pandasm::Program *program)
     {
-        const std::string recordName = "A";
+        const std::string recordName = "dummy.A";
         const std::string fieldName = "a";
         AnnotationEmitTest::CheckClassFieldWithoutAnnotations(program, recordName, fieldName);
     }
 
     void CheckFunctionParameterAnnotations(pandasm::Program *program)
     {
-        const std::string foo1 = "ETSGLOBAL.foo:f64;void;";
-        const std::string foo2 = "A.foo:std.core.String;void;";
+        const std::string foo1 = "dummy.foo:f64;void;";
+        const std::string foo2 = "dummy.A.foo:std.core.String;void;";
         AnnotationEmitTest::CheckFunctionParameterWithoutAnnotations(program, foo1, true, 0);
         AnnotationEmitTest::CheckFunctionParameterWithoutAnnotations(program, foo2, false, 0);
     }

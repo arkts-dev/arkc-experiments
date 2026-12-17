@@ -15,7 +15,7 @@
 
 //! CHECKER      The consumer defines the object literal class for an ambient interface
 //! RUN_FRONTEND options: "--dump-assembly --gen-stdlib=false --stdlib=#{File.expand_path('plugins/ets/stdlib', ENV.fetch('ARKCOMPILER_RUNTIME_CORE_PATH'))} --arktsconfig=#{File.expand_path('arktsconfig.json', File.dirname(@options.source))}", output: "interface_obj_literal_external.frontend.abc"
-//! BC_METHOD    "interface._obj_literal_external.ETSGLOBAL.main"
+//! BC_METHOD    "interface._obj_literal_external.main"
 //! INST         "interface._obj_literal_external.interface$MyNamespace$Data$ObjectLiteral"
 //! READ_FILE    "console.out"
 //! INST         /\.function void .*ObjectLiteral--ctor--/

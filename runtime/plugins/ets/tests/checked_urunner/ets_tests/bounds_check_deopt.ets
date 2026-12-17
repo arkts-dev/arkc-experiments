@@ -16,13 +16,13 @@
 //! CHECKER      Do not deoptimize for a branch-local upper bounds check
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*branchLocalUpperNoDeopt.*' --compiler-inlining=false",
-//!              entry: "bounds_check_deopt.ETSGLOBAL::testBranchLocalUpperNoDeopt", result: 39
-//! METHOD       "bounds_check_deopt.ETSGLOBAL::__noinline__branchLocalUpperNoDeopt"
+//!              entry: "bounds_check_deopt::testBranchLocalUpperNoDeopt", result: 39
+//! METHOD       "bounds_check_deopt::__noinline__branchLocalUpperNoDeopt"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST_COUNT   "BoundsCheck", 1
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     "DeoptimizeIf"
-//! EVENT        /Compilation,bounds_check_deopt.ETSGLOBAL::__noinline__branchLocalUpperNoDeopt,.*,COMPILED/
+//! EVENT        /Compilation,bounds_check_deopt::__noinline__branchLocalUpperNoDeopt,.*,COMPILED/
 //! EVENT_NOT    /Deoptimization.*/
 function __noinline__branchLocalUpperNoDeopt(arr: ValueArray<int>): int {
     let sum: int = 0;
@@ -41,7 +41,7 @@ function testBranchLocalUpperNoDeopt(): int {
 
 //! CHECKER      Merge branch-local bounds checks in one block
 //! RUN_PAOC     options: "--compiler-regex='.*branchLocalBlockMerge.*' --compiler-inlining=false"
-//! METHOD       "bounds_check_deopt.ETSGLOBAL::__noinline__branchLocalBlockMerge"
+//! METHOD       "bounds_check_deopt::__noinline__branchLocalBlockMerge"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST_COUNT   "BoundsCheck", 2
 //! PASS_AFTER   "ChecksElimination"
@@ -61,8 +61,8 @@ function __noinline__branchLocalBlockMerge(arr: ValueArray<int>, size: int, take
 //! CHECKER      Do not deoptimize for merged branch-local bounds checks in bounds
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*branchLocalBlockMerge.*' --compiler-inlining=false",
-//!              entry: "bounds_check_deopt.ETSGLOBAL::testBranchLocalBlockMergeInBounds", result: 9
-//! EVENT        /Compilation,bounds_check_deopt.ETSGLOBAL::__noinline__branchLocalBlockMerge,.*,COMPILED/
+//!              entry: "bounds_check_deopt::testBranchLocalBlockMergeInBounds", result: 9
+//! EVENT        /Compilation,bounds_check_deopt::__noinline__branchLocalBlockMerge,.*,COMPILED/
 //! EVENT_NOT    /Deoptimization.*/
 function testBranchLocalBlockMergeInBounds(): int {
     let arr: ValueArray<int> = [0, 1, 2, 3];
@@ -72,9 +72,9 @@ function testBranchLocalBlockMergeInBounds(): int {
 //! CHECKER      Deoptimize for merged branch-local bounds checks out of bounds
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*branchLocalBlockMerge.*' --compiler-inlining=false",
-//!              entry: "bounds_check_deopt.ETSGLOBAL::testBranchLocalBlockMergeOutOfBounds", result: 0
-//! EVENT        /Compilation,bounds_check_deopt.ETSGLOBAL::__noinline__branchLocalBlockMerge,.*,COMPILED/
-//! EVENT        /DeoptimizationReason,bounds_check_deopt.ETSGLOBAL::__noinline__branchLocalBlockMerge,BOUNDS_CHECK/
+//!              entry: "bounds_check_deopt::testBranchLocalBlockMergeOutOfBounds", result: 0
+//! EVENT        /Compilation,bounds_check_deopt::__noinline__branchLocalBlockMerge,.*,COMPILED/
+//! EVENT        /DeoptimizationReason,bounds_check_deopt::__noinline__branchLocalBlockMerge,BOUNDS_CHECK/
 function testBranchLocalBlockMergeOutOfBounds(): int {
     let arr: ValueArray<int> = [0, 1, 2, 3];
     try {
@@ -89,7 +89,7 @@ function testBranchLocalBlockMergeOutOfBounds(): int {
 
 //! CHECKER      Root-level BoundsCheck stays local when graph has no end block
 //! RUN_PAOC     options: "--compiler-regex='.*rootNoEndBlock.*' --compiler-inlining=false"
-//! METHOD       "bounds_check_deopt.ETSGLOBAL::__noinline__rootNoEndBlock"
+//! METHOD       "bounds_check_deopt::__noinline__rootNoEndBlock"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST_COUNT   "BoundsCheck", 1
 //! PASS_AFTER   "ChecksElimination"

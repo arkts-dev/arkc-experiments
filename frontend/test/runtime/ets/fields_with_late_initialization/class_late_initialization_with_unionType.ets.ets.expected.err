@@ -12,4 +12,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-E/bytecode_optimizer: Optimizing class_late_initialization_with_unionType.ets.ETSGLOBAL.main:void;: IR builder failed!
+E/bytecode_optimizer: Optimizing class_late_initialization_with_unionType.ets.main:void;: IR builder failed!

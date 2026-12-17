@@ -20,7 +20,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*toString[0-9]+.*' --compiler-inlining=false"
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString0"
+//! METHOD        "ets_stringbuilder::toString0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -30,7 +30,7 @@
 //! INST_NOT      /StringBuilder::<ctor>/
 //! INST_NOT      /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString1"
+//! METHOD        "ets_stringbuilder::toString1"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -40,7 +40,7 @@
 //! INST_NOT      /StringBuilder::<ctor>/
 //! INST_NOT      /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString2"
+//! METHOD        "ets_stringbuilder::toString2"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -61,7 +61,7 @@
 //! INST_NEXT_NOT /NullCheck/
 //! INST_NEXT_NOT /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString3"
+//! METHOD        "ets_stringbuilder::toString3"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -75,7 +75,7 @@
 //! INST_NEXT     /SaveState/
 //! INST_NEXT_NOT /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString4"
+//! METHOD        "ets_stringbuilder::toString4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -92,7 +92,7 @@
 //! INST_NEXT_NOT /NullCheck/
 //! INST_NEXT_NOT /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString5"
+//! METHOD        "ets_stringbuilder::toString5"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -108,7 +108,7 @@
 //! INST_NEXT_NOT /SaveState/
 //! INST_NEXT_NOT /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString6"
+//! METHOD        "ets_stringbuilder::toString6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -124,7 +124,7 @@
 //! INST_NEXT_NOT /SaveState/
 //! INST_NEXT_NOT /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString7"
+//! METHOD        "ets_stringbuilder::toString7"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -141,7 +141,7 @@
 //! INST_NEXT     /NullCheck/
 //! INST_NEXT     /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString8"
+//! METHOD        "ets_stringbuilder::toString8"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -154,7 +154,7 @@
 //! INST_NEXT     /SaveState/
 //! INST_NEXT     /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString10"
+//! METHOD        "ets_stringbuilder::toString10"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,3
@@ -162,15 +162,15 @@
 //! INST          /StringBuilder::<ctor>/
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! RUN           entry: "ets_stringbuilder.ETSGLOBAL::main"
+//! RUN           entry: "ets_stringbuilder::main"
 
 //! CHECKER       JIT IR Builder, check StringBuilder::toString replacement
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*toString[0-9]+.*' --compiler-inlining=false",
-//!               entry: "ets_stringbuilder.ETSGLOBAL::main"
+//!               entry: "ets_stringbuilder::main"
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString0"
+//! METHOD        "ets_stringbuilder::toString0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -180,7 +180,7 @@
 //! INST_NOT      /StringBuilder::<ctor>/
 //! INST_NOT      /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString1"
+//! METHOD        "ets_stringbuilder::toString1"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -190,7 +190,7 @@
 //! INST_NOT      /StringBuilder::<ctor>/
 //! INST_NOT      /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString2"
+//! METHOD        "ets_stringbuilder::toString2"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -211,7 +211,7 @@
 //! INST_NEXT_NOT /NullCheck/
 //! INST_NEXT_NOT /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString3"
+//! METHOD        "ets_stringbuilder::toString3"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -225,7 +225,7 @@
 //! INST_NEXT     /SaveState/
 //! INST_NEXT_NOT /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString4"
+//! METHOD        "ets_stringbuilder::toString4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -242,7 +242,7 @@
 //! INST_NEXT_NOT /NullCheck/
 //! INST_NEXT_NOT /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString5"
+//! METHOD        "ets_stringbuilder::toString5"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -258,7 +258,7 @@
 //! INST_NEXT_NOT /SaveState/
 //! INST_NEXT_NOT /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString6"
+//! METHOD        "ets_stringbuilder::toString6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -274,7 +274,7 @@
 //! INST_NEXT_NOT /SaveState/
 //! INST_NEXT_NOT /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString7"
+//! METHOD        "ets_stringbuilder::toString7"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -291,7 +291,7 @@
 //! INST_NEXT     /NullCheck/
 //! INST_NEXT     /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString8"
+//! METHOD        "ets_stringbuilder::toString8"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -304,7 +304,7 @@
 //! INST_NEXT     /SaveState/
 //! INST_NEXT     /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString9"
+//! METHOD        "ets_stringbuilder::toString9"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,6
@@ -312,7 +312,7 @@
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,2
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString10"
+//! METHOD        "ets_stringbuilder::toString10"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,3
@@ -320,7 +320,7 @@
 //! INST          /StringBuilder::<ctor>/
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString11"
+//! METHOD        "ets_stringbuilder::toString11"
 //! PASS_BEFORE   "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,2
@@ -495,7 +495,7 @@ function encodePercentEncoding(str: string) {
 //! CHECKER       BCO, check StringBuilder::toString replacement
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString0"
+//! METHOD        "ets_stringbuilder::toString0"
 //! PASS_AFTER    "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -504,7 +504,7 @@ function encodePercentEncoding(str: string) {
 //! INST_NOT      /StringBuilder::<ctor>/
 //! INST_NOT      /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString1"
+//! METHOD        "ets_stringbuilder::toString1"
 //! PASS_AFTER    "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -513,7 +513,7 @@ function encodePercentEncoding(str: string) {
 //! INST_NOT      /StringBuilder::<ctor>/
 //! INST_NOT      /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString2"
+//! METHOD        "ets_stringbuilder::toString2"
 //! PASS_AFTER    "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -529,7 +529,7 @@ function encodePercentEncoding(str: string) {
 //! INST_NEXT_NOT /SaveState/
 //! INST_NEXT_NOT /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString3"
+//! METHOD        "ets_stringbuilder::toString3"
 //! PASS_AFTER    "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -540,7 +540,7 @@ function encodePercentEncoding(str: string) {
 //! INST_NOT      /StringBuilder::<ctor>/
 //! INST_NOT /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString4"
+//! METHOD        "ets_stringbuilder::toString4"
 //! PASS_AFTER    "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -554,7 +554,7 @@ function encodePercentEncoding(str: string) {
 //! INST_NEXT_NOT /SaveState/
 //! INST_NEXT_NOT /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString5"
+//! METHOD        "ets_stringbuilder::toString5"
 //! PASS_AFTER    "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -568,7 +568,7 @@ function encodePercentEncoding(str: string) {
 //! INST_NEXT_NOT /SaveState/
 //! INST_NEXT_NOT /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString6"
+//! METHOD        "ets_stringbuilder::toString6"
 //! PASS_AFTER    "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -582,7 +582,7 @@ function encodePercentEncoding(str: string) {
 //! INST_NEXT_NOT /SaveState/
 //! INST_NEXT_NOT /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString7"
+//! METHOD        "ets_stringbuilder::toString7"
 //! PASS_AFTER    "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -596,7 +596,7 @@ function encodePercentEncoding(str: string) {
 //! INST_NEXT     /SaveState/
 //! INST_NEXT     /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString8"
+//! METHOD        "ets_stringbuilder::toString8"
 //! PASS_AFTER    "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_NEXT     /SaveState/
@@ -608,7 +608,7 @@ function encodePercentEncoding(str: string) {
 //! INST_NEXT     /SaveState/
 //! INST_NEXT     /StringBuilder::toString/
 //!
-//! METHOD        "ets_stringbuilder.ETSGLOBAL::toString10"
+//! METHOD        "ets_stringbuilder::toString10"
 //! PASS_AFTER    "BranchElimination"
 //! INST          /StringBuilder::<ctor>/
 //! INST_COUNT    /StringBuilder::toString/,3
@@ -620,10 +620,10 @@ function encodePercentEncoding(str: string) {
 //! SKIP_IF       @architecture == "arm32"
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //! RUN           options: "--compiler-enable-jit=false --interpreter-type=irtoc", compiler_enable_events: true,
-//!               entry: "ets_stringbuilder.ETSGLOBAL::main"
+//!               entry: "ets_stringbuilder::main"
 
 //! CHECKER       INTERP-CPP, check StringBuilder::toString replacement
 //! SKIP_IF       @architecture == "arm32"
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //! RUN           options: "--compiler-enable-jit=false --interpreter-type=cpp", compiler_enable_events: true,
-//!               entry: "ets_stringbuilder.ETSGLOBAL::main"
+//!               entry: "ets_stringbuilder::main"

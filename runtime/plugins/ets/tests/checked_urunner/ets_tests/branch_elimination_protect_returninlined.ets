@@ -16,7 +16,7 @@
 //! CHECKER          Block with ReturnInlined inst with an infinite loop is preserved
 //! SKIP_IF          @architecture == "arm32"
 //! RUN_PAOC         options: "--compiler-inline-external-methods-aot=true --compiler-regex=.*test1InfLoop"
-//! METHOD           "branch_elimination_protect_returninlined.ETSGLOBAL::test1InfLoop"
+//! METHOD           "branch_elimination_protect_returninlined::test1InfLoop"
 //! PASS_AFTER       "Inline"
 //! INST             /Call.*Inlined.*infLoop/
 //! INST             "ReturnInlined"
@@ -63,7 +63,7 @@ function test1InfLoop(): void {
 //! CHECKER          Block with ReturnInlined inst with some processing after infinite loop
 //! SKIP_IF          @architecture == "arm32"
 //! RUN_PAOC         options: "--compiler-regex=.*test2ProcessingAfterInfCall"
-//! METHOD           "branch_elimination_protect_returninlined.ETSGLOBAL::test2ProcessingAfterInfCall"
+//! METHOD           "branch_elimination_protect_returninlined::test2ProcessingAfterInfCall"
 //! PASS_AFTER       "Inline"
 //! INST             /Call.*Inlined.*infLoop/
 //! INST             "ReturnInlined"
@@ -96,7 +96,7 @@ function test2ProcessingAfterInfCall(): int {
 //! CHECKER          Block with ReturnInlined inst with an complex infinite loop is preserved
 //! SKIP_IF          @architecture == "arm32"
 //! RUN_PAOC         options: "--compiler-regex=.*test3InfLoop"
-//! METHOD           "branch_elimination_protect_returninlined.ETSGLOBAL::test3InfLoop"
+//! METHOD           "branch_elimination_protect_returninlined::test3InfLoop"
 //! PASS_AFTER       "Inline"
 //! INST             /Call.*Inlined.*complexInfLoop/
 //! INST             "ReturnInlined"
@@ -164,7 +164,7 @@ function test3InfLoop(): int {
 //! CHECKER          Check proper elimination of block with Throw and ReturnInlined instructions
 //! SKIP_IF          @architecture == "arm32"
 //! RUN_PAOC         options: "--compiler-inline-external-methods-aot=true --compiler-regex=.*test4EliminateThrow"
-//! METHOD           "branch_elimination_protect_returninlined.ETSGLOBAL::test4EliminateThrow"
+//! METHOD           "branch_elimination_protect_returninlined::test4EliminateThrow"
 //! PASS_AFTER       "Inline"
 //! INST             /Call.*Inlined.*eliminateThrow/
 //! INST_COUNT       "CallStatic.Inlined", 1

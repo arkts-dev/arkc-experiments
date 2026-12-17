@@ -17,7 +17,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-inlining=true --compiler-regex=.*main.*"
 //!
-//! METHOD        "ets_string_builder_inline.ETSGLOBAL::main"
+//! METHOD        "ets_string_builder_inline::main"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! INST_COUNT    /std.core.StringBuilder::%%get-stringLength/,1
@@ -34,7 +34,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-inlining=false --compiler-regex=.*main.*"
 //!
-//! METHOD        "ets_string_builder_inline.ETSGLOBAL::main"
+//! METHOD        "ets_string_builder_inline::main"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! INST_COUNT    /std.core.StringBuilder::%%get-stringLength/,1
@@ -48,7 +48,7 @@
 //!                        "std.core.StringBuilder::%%get-stringLength'" +
 //!                        " --compiler-regex=.*main.*"
 //!
-//! METHOD        "ets_string_builder_inline.ETSGLOBAL::main"
+//! METHOD        "ets_string_builder_inline::main"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! INST_COUNT    /std.core.StringBuilder::%%get-stringLength/,1
@@ -60,7 +60,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-simplify-string-builder=false --compiler-regex=.*main.*"
 //!
-//! METHOD        "ets_string_builder_inline.ETSGLOBAL::main"
+//! METHOD        "ets_string_builder_inline::main"
 //! PASS_BEFORE   "Inline"
 //! INST_COUNT    /CallStatic \d+ std.core.StringBuilder::<ctor>/,1
 //! INST_COUNT    /CallStatic \d+ std.core.StringBuilder::%%get-stringLength/,1
@@ -72,9 +72,9 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-inlining=true --compiler-regex=.*main.*",
-//!               entry: "ets_string_builder_inline.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_inline::main"
 //!
-//! METHOD        "ets_string_builder_inline.ETSGLOBAL::main"
+//! METHOD        "ets_string_builder_inline::main"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! INST_COUNT    /std.core.StringBuilder::%%get-stringLength/,1
@@ -91,9 +91,9 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-inlining=false --compiler-regex=.*main.*",
-//!               entry: "ets_string_builder_inline.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_inline::main"
 //!
-//! METHOD        "ets_string_builder_inline.ETSGLOBAL::main"
+//! METHOD        "ets_string_builder_inline::main"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! INST_COUNT    /std.core.StringBuilder::%%get-stringLength/,1
@@ -106,9 +106,9 @@
 //! RUN           force_jit: true,
 //!               options: "--compiler-inlining-blacklist='std.core.StringBuilder::<ctor>," +
 //!                        "std.core.StringBuilder::%%get-stringLength'",
-//!               entry: "ets_string_builder_inline.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_inline::main"
 //!
-//! METHOD        "ets_string_builder_inline.ETSGLOBAL::main"
+//! METHOD        "ets_string_builder_inline::main"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! INST_COUNT    /std.core.StringBuilder::%%get-stringLength/,1
@@ -120,9 +120,9 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-simplify-string-builder=false --compiler-regex=.*main.*",
-//!               entry: "ets_string_builder_inline.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_inline::main"
 //!
-//! METHOD        "ets_string_builder_inline.ETSGLOBAL::main"
+//! METHOD        "ets_string_builder_inline::main"
 //! PASS_BEFORE   "Inline"
 //! INST_COUNT    /CallStatic \d+ std.core.StringBuilder::<ctor>/,1
 //! INST_COUNT    /CallStatic \d+ std.core.StringBuilder::%%get-stringLength/,1

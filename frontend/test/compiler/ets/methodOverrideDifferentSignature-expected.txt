@@ -1385,7 +1385,7 @@
       "definition": {
         "id": {
           "type": "Identifier",
-          "name": "ETSGLOBAL",
+          "name": "#module",
           "loc": {
             "start": {
               "line": 1,

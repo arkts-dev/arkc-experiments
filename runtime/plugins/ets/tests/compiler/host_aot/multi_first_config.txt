@@ -12,4 +12,4 @@
 # limitations under the License.
 
 /system/framework/multi_first.abc
-i32 multi_first.ETSGLOBAL::firstKeep(i32)
+i32 multi_first::firstKeep(i32)

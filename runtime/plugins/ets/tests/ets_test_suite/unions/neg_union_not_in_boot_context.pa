@@ -18,7 +18,7 @@
 .record ColorModifier <ets.extends=ModifierWithKey, access.record=public> {
 }
 
-.record ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_271695, ets.annotation.element.name=exported, ets.annotation.element.type=string, ets.annotation.element.value=""> {
+.record neg_union_not_in_boot_context <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_271695, ets.annotation.element.name=exported, ets.annotation.element.type=string, ets.annotation.element.value=""> {
 }
 
 .record ModifierWithKey <ets.extends=std.core.Object, access.record=public> {
@@ -26,21 +26,21 @@
 
 .record {Uresource.Resource,std.core.Double,std.core.String} <external>
 
-.function void ETSGLOBAL._$init$_() <static, access.function=public> {
+.function void neg_union_not_in_boot_context._$init$_() <static, access.function=public> {
 	return.void
 }
 
-.function void ETSGLOBAL._cctor_() <cctor, static> {
+.function void neg_union_not_in_boot_context._cctor_() <cctor, static> {
 	return.void
 }
 
-.function void ETSGLOBAL.color({Uresource.Resource,std.core.Double,std.core.String} a0) <static, access.function=public> {
+.function void neg_union_not_in_boot_context.color({Uresource.Resource,std.core.Double,std.core.String} a0) <static, access.function=public> {
 	initobj.short ColorModifier._ctor_:(ColorModifier)
 	call.virt.acc.short ColorModifier.factory:(ColorModifier,{Uresource.Resource,std.core.Double,std.core.String}), a0, 0x0
 	return.void
 }
 
-.function void ETSGLOBAL.main() <static, access.function=public> {
+.function void neg_union_not_in_boot_context.main() <static, access.function=public> {
 	return.void
 }
 

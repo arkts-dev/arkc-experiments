@@ -15,7 +15,7 @@
 
 //! CHECKER       JIT: copyWithin()
 //! RUN           force_jit: true,  options: "--compiler-regex=std.core.*Array::copyWithin",
-//!               entry: "ets_std_core_typed_arrays_copy_within.ETSGLOBAL::main"
+//!               entry: "ets_std_core_typed_arrays_copy_within::main"
 //! METHOD        "std.core.Int8Array::copyWithin"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Intrinsic.Int8ArrayCopyWithinImpl/
@@ -55,7 +55,7 @@
 //! CHECKER       AOT: copyWithin()
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex=.*::test.*array.*",
-//!               entry: "ets_std_core_typed_arrays_copy_within.ETSGLOBAL::main"
+//!               entry: "ets_std_core_typed_arrays_copy_within::main"
 //! METHOD        "testInt8arrayCopyWithin"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.Int8Array::copyWithin/

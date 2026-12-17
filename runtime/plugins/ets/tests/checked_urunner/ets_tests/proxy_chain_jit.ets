@@ -15,7 +15,7 @@
 
 //! CHECKER      JIT must not inline a proxy method at the head of a delegating chain
 //! SKIP_IF      @architecture == "arm32"
-//! RUN          entry: "proxy_chain_jit.ETSGLOBAL::main", \
+//! RUN          entry: "proxy_chain_jit::main", \
 //!              options: "--compiler-enable-jit=true --no-async-jit=true \
 //!                 --compiler-regex='.*__noinline__callAdd' \
 //!                 --compiler-hotness-threshold=2000 --compiler-profiling-threshold=0"

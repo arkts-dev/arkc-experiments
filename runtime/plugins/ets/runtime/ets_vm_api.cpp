@@ -133,7 +133,7 @@ std::pair<bool, int> ExecuteModule(std::string_view name)
     auto runtime = ark::Runtime::GetCurrent();
     auto pfPath = runtime->GetPandaFiles()[0];
     LOG(INFO, RUNTIME) << "ExecuteEtsModule: '" << pfPath << "'";
-    std::string moduleEp = (name.empty() ? "ETSGLOBAL::main" : std::string(name) + ".ETSGLOBAL::main");
+    std::string moduleEp = std::string(name) + "::main";
     auto res = ark::Runtime::GetCurrent()->ExecutePandaFile(pfPath, moduleEp, {});
     LOG(INFO, RUNTIME) << "ExecuteEtsModule: result = " << (res ? std::to_string(res.Value()) : "failed");
     return res ? std::make_pair(true, res.Value()) : std::make_pair(false, 1);

@@ -16,11 +16,11 @@
 //! CHECKER      IrBuilder try-cache is used only for try/catch path (JIT)
 //! SKIP_IF      @architecture == "arm32"
 //! RUN          force_jit: true,
-//!              options: "--compiler-regex='ir_builder_try_cache_events\\.ETSGLOBAL::(main|withTry|withoutTry)'",
-//!              entry: "ir_builder_try_cache_events.ETSGLOBAL::main"
-//! EVENT        /IrBuilderTryCache,ir_builder_try_cache_events\.ETSGLOBAL::withTry,PUT/
-//! EVENT_NEXT   /IrBuilderTryCache,ir_builder_try_cache_events\.ETSGLOBAL::withTry,GET/
-//! EVENT_NOT    /IrBuilderTryCache,ir_builder_try_cache_events\.ETSGLOBAL::withoutTry,/
+//!              options: "--compiler-regex='ir_builder_try_cache_events\::(main|withTry|withoutTry)'",
+//!              entry: "ir_builder_try_cache_events::main"
+//! EVENT        /IrBuilderTryCache,ir_builder_try_cache_events::withTry,PUT/
+//! EVENT_NEXT   /IrBuilderTryCache,ir_builder_try_cache_events::withTry,GET/
+//! EVENT_NOT    /IrBuilderTryCache,ir_builder_try_cache_events::withoutTry,/
 
 function withTry(arr: int[], idx: int): int {
     try {

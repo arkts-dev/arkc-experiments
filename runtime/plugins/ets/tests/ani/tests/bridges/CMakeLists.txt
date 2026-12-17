@@ -102,7 +102,7 @@ function(add_tests pref suff)
         TEST_NAME ${suff}
         MODE "INT" "JIT" "AOT" "LLVMAOT" "JITOSR"
         ENTRYPOINT "${test_name}"
-        OPTIONS ${RT_OPTION} ${IGNORE_FAILURES} "--compiler-regex='.*ETSGLOBAL::.*'"
+        OPTIONS ${RT_OPTION} ${IGNORE_FAILURES} "--compiler-regex='.*${test_name}::.*'"
         TEST_PATH ${CMAKE_CURRENT_BINARY_DIR}/tests/${test_name}/${test_name}.ets
     )
 

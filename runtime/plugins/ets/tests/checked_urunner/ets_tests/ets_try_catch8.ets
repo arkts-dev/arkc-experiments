@@ -18,10 +18,10 @@
 //!              options: "--compiler-regex='.*(multipleCatch|wrapper|main)' --compiler-hotness-threshold=5 \
 //!                        --compiler-profiling-threshold=0 --compiler-inlining-max-insts=160 \
 //!                        --compiler-enable-osr=false",
-//!              entry: "ets_try_catch8.ETSGLOBAL::main"
+//!              entry: "ets_try_catch8::main"
 //! EVENT        /Compilation,ets_try_catch8.MultipleCatch::multipleCatch,.*,COMPILED/
 //! EVENT        /Compilation,ets_try_catch8.MultipleCatch::wrapper,.*,COMPILED/
-//! EVENT        /Inline,ets_try_catch8.ETSGLOBAL::main,ets_try_catch8.MultipleCatch::wrapper,.*,SUCCESS/
+//! EVENT        /Inline,ets_try_catch8::main,ets_try_catch8.MultipleCatch::wrapper,.*,SUCCESS/
 //! EVENT_NOT    /Inline,ets_try_catch8.MultipleCatch::wrapper,ets_try_catch8.MultipleCatch::multipleCatch,.*,SUCCESS/
 //! METHOD       "ets_try_catch8.MultipleCatch::multipleCatch"
 //! PASS_AFTER   "Inline"
@@ -40,7 +40,7 @@
 
 //! CHECKER      Try Catch Resolving AOT+PGO optimize with nested catches
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PGO_PROF entry: "ets_try_catch8.ETSGLOBAL::main"
+//! RUN_PGO_PROF entry: "ets_try_catch8::main"
 //! RUN_PGO_PAOC options: "--compiler-regex=ets_try_catch8.MultipleCatch::multipleCatch"
 //! METHOD       "ets_try_catch8.MultipleCatch::multipleCatch"
 //! PASS_AFTER   "Inline"

@@ -25,14 +25,14 @@
 //! RUN   force_jit: true,
 //!       options:"--panda-files=../ets_string_builder_merge_uber_part4_ets_string_builder_merge_uber_export.ets.abc \
 //!                --compiler-regex='.*ChainConcat[0-9]+.*' --compiler-inlining=false",
-//!       entry: "ets_string_builder_merge_uber_part4.ETSGLOBAL::main"
+//!       entry: "ets_string_builder_merge_uber_part4::main"
 
 //! CHECKER       JIT IR Builder, check String Builders merging (w/o optimizations)
 //! SKIP_IF       @architecture == "arm32"
 //! RUN   force_jit: true,
 //!       options:"--panda-files=../ets_string_builder_merge_uber_part4_ets_string_builder_merge_uber_export.ets.abc \
 //!                --compiler-inlining=false --compiler-simplify-string-builder=false",
-//!       entry: "ets_string_builder_merge_uber_part4.ETSGLOBAL::main"
+//!       entry: "ets_string_builder_merge_uber_part4::main"
 
 import { uberChainConcat4 } from './ets_string_builder_merge_uber_export.ets'
 

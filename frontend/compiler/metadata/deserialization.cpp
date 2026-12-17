@@ -66,8 +66,7 @@ ir::Module *MetadataDeserializationPhase::CreateModule(parser::Program *program)
 {
     const auto ctx = Context();
     const auto allocator = ctx->Allocator();
-    const auto moduleInfo = program->ModuleInfo();
-    const auto moduleId = ctx->AllocNode<ir::Identifier>(util::StringView {moduleInfo.moduleName}, allocator);
+    const auto moduleId = ctx->AllocNode<ir::Identifier>(util::StringView {program->ModuleName()}, allocator);
     const auto module = ctx->AllocNode<ir::Module>(allocator, ArenaVector<ir::Statement *> {allocator->Adapter()},
                                                    moduleId, ir::ModuleFlag::SCRIPT_CLASS_NAME, program);
     module->SetScope(ArenaAllocator::New<varbinder::ModuleScope>(allocator));
@@ -413,7 +412,7 @@ bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)
     SetupGlobalClass(program);
 
     for (const auto classDecl : *root->classes()) {
-        const auto isGlobalClass = classDecl->name()->string_view() == "ETSGLOBAL";
+        const auto isGlobalClass = classDecl->is_module();
         const auto classDef =
             isGlobalClass ? program->GlobalClass() : CreateClass(program, classDecl->name()->string_view());
 

@@ -33,7 +33,7 @@ function main() {
     arktest.assertEQ(ownLinker.findLoadedClass("mock_runtime_linker.MockAbcRuntimeLinker"), undefined)
 
     const linker = new AbcLinker(undefined, paths)
-    const cls = linker.loadClass("app.ETSGLOBAL")
+    const cls = linker.loadClass("app")
     const result = cls.getStaticMethod("app")!.invoke()
     arktest.assertEQ(result, "original type")
 }

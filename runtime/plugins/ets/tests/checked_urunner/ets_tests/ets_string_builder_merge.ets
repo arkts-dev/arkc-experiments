@@ -20,7 +20,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*[Cc]hainConcat[0-9]*' --compiler-inlining=false"
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::chainConcat0"
+//! METHOD        "ets_string_builder_merge::chainConcat0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",5
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",5
@@ -32,7 +32,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::chainConcat1"
+//! METHOD        "ets_string_builder_merge::chainConcat1"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",7
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",7
@@ -44,7 +44,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::chainConcat2"
+//! METHOD        "ets_string_builder_merge::chainConcat2"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",9
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",9
@@ -56,7 +56,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::chainConcat3"
+//! METHOD        "ets_string_builder_merge::chainConcat3"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",14
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",14
@@ -68,7 +68,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::supportedChainConcat5"
+//! METHOD        "ets_string_builder_merge::supportedChainConcat5"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
@@ -83,7 +83,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::supportedChainConcat6"
+//! METHOD        "ets_string_builder_merge::supportedChainConcat6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",37
@@ -104,49 +104,49 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedAppendChainConcat7"
+//! METHOD        "ets_string_builder_merge::unsupportedAppendChainConcat7"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedConstructorChainConcat8"
+//! METHOD        "ets_string_builder_merge::unsupportedConstructorChainConcat8"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedUsageChainConcat9"
+//! METHOD        "ets_string_builder_merge::unsupportedUsageChainConcat9"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedChainConcat10"
+//! METHOD        "ets_string_builder_merge::unsupportedChainConcat10"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedChainConcat11"
+//! METHOD        "ets_string_builder_merge::unsupportedChainConcat11"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedChainConcat12"
+//! METHOD        "ets_string_builder_merge::unsupportedChainConcat12"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedChainConcat13"
+//! METHOD        "ets_string_builder_merge::unsupportedChainConcat13"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::partiallySupportedChainConcat14"
+//! METHOD        "ets_string_builder_merge::partiallySupportedChainConcat14"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString",3
@@ -159,7 +159,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::supportedChainConcat15"
+//! METHOD        "ets_string_builder_merge::supportedChainConcat15"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString",3
@@ -172,7 +172,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::partiallySupportedChainConcat16"
+//! METHOD        "ets_string_builder_merge::partiallySupportedChainConcat16"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString",3
@@ -185,7 +185,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedUsageChainConcat17"
+//! METHOD        "ets_string_builder_merge::unsupportedUsageChainConcat17"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",2
@@ -195,7 +195,7 @@
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",2
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedUsageChainConcat18"
+//! METHOD        "ets_string_builder_merge::unsupportedUsageChainConcat18"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",2
@@ -205,15 +205,15 @@
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",2
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! RUN           entry: "ets_string_builder_merge.ETSGLOBAL::main"
+//! RUN           entry: "ets_string_builder_merge::main"
 
 //! CHECKER       JIT IR Builder, check String Builders merging
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*[Cc]hainConcat[0-9]+.*' --compiler-inlining=false",
-//!               entry: "ets_string_builder_merge.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_merge::main"
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::chainConcat0"
+//! METHOD        "ets_string_builder_merge::chainConcat0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",5
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",5
@@ -225,7 +225,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::chainConcat1"
+//! METHOD        "ets_string_builder_merge::chainConcat1"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",7
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",7
@@ -237,7 +237,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::chainConcat2"
+//! METHOD        "ets_string_builder_merge::chainConcat2"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",9
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",9
@@ -249,7 +249,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::chainConcat3"
+//! METHOD        "ets_string_builder_merge::chainConcat3"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",14
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",14
@@ -261,7 +261,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::supportedChainConcat5"
+//! METHOD        "ets_string_builder_merge::supportedChainConcat5"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
@@ -276,7 +276,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::supportedChainConcat6"
+//! METHOD        "ets_string_builder_merge::supportedChainConcat6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",37
@@ -297,49 +297,49 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedAppendChainConcat7"
+//! METHOD        "ets_string_builder_merge::unsupportedAppendChainConcat7"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedConstructorChainConcat8"
+//! METHOD        "ets_string_builder_merge::unsupportedConstructorChainConcat8"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedUsageChainConcat9"
+//! METHOD        "ets_string_builder_merge::unsupportedUsageChainConcat9"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedChainConcat10"
+//! METHOD        "ets_string_builder_merge::unsupportedChainConcat10"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedChainConcat11"
+//! METHOD        "ets_string_builder_merge::unsupportedChainConcat11"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedChainConcat12"
+//! METHOD        "ets_string_builder_merge::unsupportedChainConcat12"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedChainConcat13"
+//! METHOD        "ets_string_builder_merge::unsupportedChainConcat13"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::partiallySupportedChainConcat14"
+//! METHOD        "ets_string_builder_merge::partiallySupportedChainConcat14"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString",3
@@ -352,7 +352,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::supportedChainConcat15"
+//! METHOD        "ets_string_builder_merge::supportedChainConcat15"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString",3
@@ -365,7 +365,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::partiallySupportedChainConcat16"
+//! METHOD        "ets_string_builder_merge::partiallySupportedChainConcat16"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString",3
@@ -378,7 +378,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedUsageChainConcat17"
+//! METHOD        "ets_string_builder_merge::unsupportedUsageChainConcat17"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",2
@@ -388,7 +388,7 @@
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",2
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedUsageChainConcat18"
+//! METHOD        "ets_string_builder_merge::unsupportedUsageChainConcat18"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",2
@@ -698,7 +698,7 @@ function unsupportedUsageChainConcat18(a: String): String {
 //! CHECKER       AOT IR Builder, check String Builders merging (chainConcat19 only, with --compiler-inlining=true)
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*chainConcat19' --compiler-inlining=true"
-//! RUN           entry: "ets_string_builder_merge.ETSGLOBAL::main"
+//! RUN           entry: "ets_string_builder_merge::main"
 
 function chainConcat19(): void {
     const _ = '_';
@@ -785,13 +785,13 @@ function main() {
 //! CHECKER       Unsupported concat pattern AOT (IBLDF4/22718)
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*bugfixChainConcat20' --compiler-inlining=true"
-//! RUN           entry: "ets_string_builder_merge.ETSGLOBAL::main"
+//! RUN           entry: "ets_string_builder_merge::main"
 
 //! CHECKER       Unsupported concat pattern JIT (IBLDF4/22718)
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*bugfixChainConcat20'",
-//!               entry: "ets_string_builder_merge.ETSGLOBAL::bugfixChainConcat20"
+//!               entry: "ets_string_builder_merge::bugfixChainConcat20"
 
 function bugfixChainConcat20(): void {
     let a = 'a';
@@ -811,7 +811,7 @@ function bugfixChainConcat20(): void {
 //! CHECKER       BCO, check String Builders merging
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::chainConcat0"
+//! METHOD        "ets_string_builder_merge::chainConcat0"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",5
 //! INST_COUNT    /StringBuilder::append/,5
@@ -860,7 +860,7 @@ function bugfixChainConcat20(): void {
 //! INST_COUNT    /StringBuilder::append/,1
 //! INST_NOT      /StringBuilder::toString/
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::chainConcat1"
+//! METHOD        "ets_string_builder_merge::chainConcat1"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",7
 //! INST_COUNT    /StringBuilder::append/,7
@@ -871,7 +871,7 @@ function bugfixChainConcat20(): void {
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::chainConcat2"
+//! METHOD        "ets_string_builder_merge::chainConcat2"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",9
 //! INST_COUNT    /StringBuilder::append/,9
@@ -881,7 +881,7 @@ function bugfixChainConcat20(): void {
 //! INST_COUNT    /StringBuilder::append/,9
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::chainConcat3"
+//! METHOD        "ets_string_builder_merge::chainConcat3"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",14
 //! INST_COUNT    /StringBuilder::append/,14
@@ -891,7 +891,7 @@ function bugfixChainConcat20(): void {
 //! INST_COUNT    /StringBuilder::append/,14
 //! INST_COUNT    /StringBuilder::toString/,2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::supportedChainConcat5"
+//! METHOD        "ets_string_builder_merge::supportedChainConcat5"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! INST_COUNT    /StringBuilder::append/,8
@@ -901,7 +901,7 @@ function bugfixChainConcat20(): void {
 //! INST_COUNT    /StringBuilder::append/,7
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::supportedChainConcat6"
+//! METHOD        "ets_string_builder_merge::supportedChainConcat6"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! INST_COUNT    /StringBuilder::append/,61
@@ -911,69 +911,49 @@ function bugfixChainConcat20(): void {
 //! INST_COUNT    /StringBuilder::append/,60
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedAppendChainConcat7"
+//! METHOD        "ets_string_builder_merge::unsupportedAppendChainConcat7"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedConstructorChainConcat8"
+//! METHOD        "ets_string_builder_merge::unsupportedConstructorChainConcat8"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedUsageChainConcat9"
+//! METHOD        "ets_string_builder_merge::unsupportedUsageChainConcat9"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedChainConcat10"
+//! METHOD        "ets_string_builder_merge::unsupportedChainConcat10"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedChainConcat11"
+//! METHOD        "ets_string_builder_merge::unsupportedChainConcat11"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedChainConcat12"
+//! METHOD        "ets_string_builder_merge::unsupportedChainConcat12"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedChainConcat13"
+//! METHOD        "ets_string_builder_merge::unsupportedChainConcat13"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::partiallySupportedChainConcat14"
-//! PASS_AFTER    "BranchElimination"
-//! INST_COUNT    "StringBuilder::<ctor>",3
-//! INST_COUNT    /StringBuilder::append/,3
-//! INST_COUNT    /StringBuilder::toString/,3
-//! PASS_AFTER    "SimplifyStringBuilder"
-//! INST_COUNT    "StringBuilder::<ctor>",2
-//! INST_COUNT    /StringBuilder::append/,3
-//! INST_COUNT    /StringBuilder::toString/,2
-//!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::supportedChainConcat15"
-//! PASS_AFTER    "BranchElimination"
-//! INST_COUNT    "StringBuilder::<ctor>",3
-//! INST_COUNT    /StringBuilder::append/,3
-//! INST_COUNT    /StringBuilder::toString/,3
-//! PASS_AFTER    "SimplifyStringBuilder"
-//! INST_COUNT    "StringBuilder::<ctor>",1
-//! INST_COUNT    /StringBuilder::append/,3
-//! INST_COUNT    /StringBuilder::toString/,1
-//!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::partiallySupportedChainConcat16"
+//! METHOD        "ets_string_builder_merge::partiallySupportedChainConcat14"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",3
 //! INST_COUNT    /StringBuilder::append/,3
@@ -983,7 +963,27 @@ function bugfixChainConcat20(): void {
 //! INST_COUNT    /StringBuilder::append/,3
 //! INST_COUNT    /StringBuilder::toString/,2
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedUsageChainConcat17"
+//! METHOD        "ets_string_builder_merge::supportedChainConcat15"
+//! PASS_AFTER    "BranchElimination"
+//! INST_COUNT    "StringBuilder::<ctor>",3
+//! INST_COUNT    /StringBuilder::append/,3
+//! INST_COUNT    /StringBuilder::toString/,3
+//! PASS_AFTER    "SimplifyStringBuilder"
+//! INST_COUNT    "StringBuilder::<ctor>",1
+//! INST_COUNT    /StringBuilder::append/,3
+//! INST_COUNT    /StringBuilder::toString/,1
+//!
+//! METHOD        "ets_string_builder_merge::partiallySupportedChainConcat16"
+//! PASS_AFTER    "BranchElimination"
+//! INST_COUNT    "StringBuilder::<ctor>",3
+//! INST_COUNT    /StringBuilder::append/,3
+//! INST_COUNT    /StringBuilder::toString/,3
+//! PASS_AFTER    "SimplifyStringBuilder"
+//! INST_COUNT    "StringBuilder::<ctor>",2
+//! INST_COUNT    /StringBuilder::append/,3
+//! INST_COUNT    /StringBuilder::toString/,2
+//!
+//! METHOD        "ets_string_builder_merge::unsupportedUsageChainConcat17"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! INST_COUNT    /StringBuilder::append/,2
@@ -993,7 +993,7 @@ function bugfixChainConcat20(): void {
 //! INST_COUNT    /StringBuilder::append/,2
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_builder_merge.ETSGLOBAL::unsupportedUsageChainConcat18"
+//! METHOD        "ets_string_builder_merge::unsupportedUsageChainConcat18"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",1
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1006,13 +1006,13 @@ function bugfixChainConcat20(): void {
 //! CHECKER       INTERP-IRTOC, check String Builders merging
 //! SKIP_IF       @architecture == "arm32"
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
-//! RUN           options: "--compiler-regex='ets_string_builder_merge.ETSGLOBAL::main' \
+//! RUN           options: "--compiler-regex='ets_string_builder_merge::main' \
 //!                         --compiler-enable-jit=false --interpreter-type=irtoc", compiler_enable_events: true,
-//!               entry: "ets_string_builder_merge.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_merge::main"
 
 //! CHECKER       INTERP-CPP, check String Builders merging
 //! SKIP_IF       @architecture == "arm32"
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
-//! RUN           options: "--compiler-regex='ets_string_builder_merge.ETSGLOBAL::main' \
+//! RUN           options: "--compiler-regex='ets_string_builder_merge::main' \
 //!                         --compiler-enable-jit=false --interpreter-type=cpp", compiler_enable_events: true,
-//!               entry: "ets_string_builder_merge.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_merge::main"

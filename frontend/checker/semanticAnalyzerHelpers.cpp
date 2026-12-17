@@ -638,8 +638,7 @@ checker::Type *GetIteratorType(Checker *checker, checker::Type *elemType, ir::As
 void CheckMainFunctionReturnType(Type *type, Checker *checker, ir::ScriptFunction *function,
                                  lexer::SourcePosition const &position)
 {
-    const auto name = function->Scope()->InternalName().Mutf8();
-    if (name.find(compiler::Signatures::MAIN_WITH_MANGLE_BEGIN) == std::string::npos) {
+    if (!function->IsEntryPoint()) {
         return;
     }
 

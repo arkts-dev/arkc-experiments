@@ -14,57 +14,57 @@
  */
 
 //! CHECKER      Test creation string from primitive
-//! RUN          force_jit: true, options: "--compiler-regex=.*noinline.*test.*", entry: "string_from_primitive.ETSGLOBAL::main"
-//! METHOD       "string_from_primitive.ETSGLOBAL::__noinline__testStringFromBoolean"
+//! RUN          force_jit: true, options: "--compiler-regex=.*noinline.*test.*", entry: "string_from_primitive::main"
+//! METHOD       "string_from_primitive::__noinline__testStringFromBoolean"
 //! PASS_AFTER   "IrBuilder"
 //! INST_NOT     "NewObject"
 //! INST_NOT     /CallStatic.*std.*core.*Boolean.*ctor/
 //! INST_COUNT   /CallStatic.*std.*core.*Boolean::toString/, 2
 //! INST_COUNT   /CallStatic.*std.*core.*String::.*invoke/, 2
 //!
-//! METHOD       "string_from_primitive.ETSGLOBAL::__noinline__testStringFromByte"
+//! METHOD       "string_from_primitive::__noinline__testStringFromByte"
 //! PASS_AFTER   "IrBuilder"
 //! INST_NOT     "NewObject"
 //! INST_NOT     /CallStatic.*std.*core.*Byte.*ctor/
 //! INST_COUNT   /CallStatic.*std.*core.*Byte::toString/, 4
 //! INST_COUNT   /CallStatic.*std.*core.*String::.*invoke/, 4
 //!
-//! METHOD       "string_from_primitive.ETSGLOBAL::__noinline__testStringFromChar"
+//! METHOD       "string_from_primitive::__noinline__testStringFromChar"
 //! PASS_AFTER   "IrBuilder"
 //! INST_NOT     "NewObject"
 //! INST_NOT     /CallStatic.*std.*core.*Char.*ctor/
 //! INST_COUNT   /CallStatic.*std.core.Char::toString/, 4
 //! INST_COUNT   /CallStatic.*std.*core.*String::.*invoke/, 4
 //!
-//! METHOD       "string_from_primitive.ETSGLOBAL::__noinline__testStringFromShort"
+//! METHOD       "string_from_primitive::__noinline__testStringFromShort"
 //! PASS_AFTER   "IrBuilder"
 //! INST_NOT     "NewObject"
 //! INST_NOT     /CallStatic.*std.*core.*Short.*ctor/
 //! INST_COUNT   /CallStatic.*std.*core.*Short::toString/, 4
 //! INST_COUNT   /CallStatic.*std.*core.*String::.*invoke/, 4
 //!
-//! METHOD       "string_from_primitive.ETSGLOBAL::__noinline__testStringFromInt"
+//! METHOD       "string_from_primitive::__noinline__testStringFromInt"
 //! PASS_AFTER   "IrBuilder"
 //! INST_NOT     "NewObject"
 //! INST_NOT     /CallStatic.*std.*core.*Int.*ctor/
 //! INST_COUNT   /CallStatic.*std.*core.*Int::toString/, 4
 //! INST_COUNT   /CallStatic.*std.*core.*String::.*invoke/, 4
 //!
-//! METHOD       "string_from_primitive.ETSGLOBAL::__noinline__testStringFromLong"
+//! METHOD       "string_from_primitive::__noinline__testStringFromLong"
 //! PASS_AFTER   "IrBuilder"
 //! INST_NOT     "NewObject"
 //! INST_NOT     /CallStatic.*std.*core.*Long.*ctor/
 //! INST_COUNT   /CallStatic.*std.*core.*Long::toString/, 4
 //! INST_COUNT   /CallStatic.*std.*core.*String::.*invoke/, 4
 //!
-//! METHOD       "string_from_primitive.ETSGLOBAL::__noinline__testStringFromFloat"
+//! METHOD       "string_from_primitive::__noinline__testStringFromFloat"
 //! PASS_AFTER   "IrBuilder"
 //! INST_NOT     "NewObject"
 //! INST_NOT     /CallStatic.*std.*core.*Float.*ctor/
 //! INST_COUNT   /CallStatic.*std.*core.*Float::toString/, 7
 //! INST_COUNT   /CallStatic.*std.*core.*String::.*invoke/, 7
 //!
-//! METHOD       "string_from_primitive.ETSGLOBAL::__noinline__testStringFromDouble"
+//! METHOD       "string_from_primitive::__noinline__testStringFromDouble"
 //! PASS_AFTER   "IrBuilder"
 //! INST_NOT     "NewObject"
 //! INST_NOT     /CallStatic.*std.*core.*Double.*ctor/

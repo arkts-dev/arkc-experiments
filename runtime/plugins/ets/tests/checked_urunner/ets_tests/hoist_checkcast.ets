@@ -14,11 +14,11 @@
  */
 
 //! CHECKER      Hoist loop invariant CheckCast and replace by deopt, JIT
-//! RUN          force_jit: true, options: "--compiler-regex='.*test.*'", entry: "hoist_checkcast.ETSGLOBAL::main"
-//! EVENT        /Inline,hoist_checkcast.ETSGLOBAL::test,hoist_checkcast.ETSGLOBAL::set,.*,STATIC,SUCCESS/
-//! EVENT        /Compilation,hoist_checkcast.ETSGLOBAL::test,.*,COMPILED/
-//! EVENT        /DeoptimizationReason,hoist_checkcast.ETSGLOBAL::test,CHECK_CAST/
-//! METHOD       "hoist_checkcast.ETSGLOBAL::test"
+//! RUN          force_jit: true, options: "--compiler-regex='.*test.*'", entry: "hoist_checkcast::main"
+//! EVENT        /Inline,hoist_checkcast::test,hoist_checkcast::set,.*,STATIC,SUCCESS/
+//! EVENT        /Compilation,hoist_checkcast::test,.*,COMPILED/
+//! EVENT        /DeoptimizationReason,hoist_checkcast::test,CHECK_CAST/
+//! METHOD       "hoist_checkcast::test"
 //! PASS_AFTER   "Inline"
 //! INST_COUNT   "CheckCast", 1
 //! INST_COUNT   "RefTypeCheck", 1
@@ -33,7 +33,7 @@
 //! CHECKER      Hoist loop invariant CheckCast and replace by deopt, AOT
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_AOT      options: "--compiler-regex='.*test.*'"
-//! RUN          entry: "hoist_checkcast.ETSGLOBAL::main"
+//! RUN          entry: "hoist_checkcast::main"
 
 class A {}
 class B {}
@@ -70,10 +70,10 @@ function main(): int {
 }
 
 //! CHECKER      Hoist loop invariant RefTypeCheck and replace by deopt, JIT
-//! RUN          force_jit: true, options: "--compiler-regex='.*test2.*'", entry: "hoist_checkcast.ETSGLOBAL::main2"
-//! EVENT        /Compilation,hoist_checkcast.ETSGLOBAL::test2,.*,COMPILED/
-//! EVENT        /DeoptimizationReason,hoist_checkcast.ETSGLOBAL::test2,CHECK_CAST/
-//! METHOD       "hoist_checkcast.ETSGLOBAL::test2"
+//! RUN          force_jit: true, options: "--compiler-regex='.*test2.*'", entry: "hoist_checkcast::main2"
+//! EVENT        /Compilation,hoist_checkcast::test2,.*,COMPILED/
+//! EVENT        /DeoptimizationReason,hoist_checkcast::test2,CHECK_CAST/
+//! METHOD       "hoist_checkcast::test2"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   "RefTypeCheck", 1
 //! PASS_AFTER   "LICM"
@@ -86,20 +86,20 @@ function main(): int {
 //! CHECKER      Hoist loop invariant RefTypeCheck and replace by deopt, AOT
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_AOT      options: "--compiler-regex='.*test2.*'"
-//! RUN          entry: "hoist_checkcast.ETSGLOBAL::main2"
+//! RUN          entry: "hoist_checkcast::main2"
 
 //! CHECKER      Hoist loop invariant RefTypeCheck and replace by deopt, JIT with CPP interpreter
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*test2.*' --interpreter-type=cpp",
-//!              entry: "hoist_checkcast.ETSGLOBAL::main2"
+//!              entry: "hoist_checkcast::main2"
 
 //! CHECKER      Check stacktrace for starr_obj with wrong type, CPP interpreter
 //! RUN          options: "--compiler-enable-jit=false --interpreter-type=cpp",
-//!              entry: "hoist_checkcast.ETSGLOBAL::main2"
+//!              entry: "hoist_checkcast::main2"
 
 //! CHECKER      Check stacktrace for starr_obj with wrong type, irtoc interpreter
 //! RUN          options: "--compiler-enable-jit=false --interpreter-type=irtoc",
-//!              entry: "hoist_checkcast.ETSGLOBAL::main2"
+//!              entry: "hoist_checkcast::main2"
 
 function test2(arr: FixedArray<Object>, value: A | B) : int {
     let iters = 0;

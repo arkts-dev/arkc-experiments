@@ -443,7 +443,7 @@ static ani_status ClassSetStaticFieldByName(ani_env *env, ani_class cls, const c
 }
 
 // Descriptor should conform to rules of runtime internal descriptors
-template <bool IS_MODULE, typename T>
+template <typename T>
 static ani_status DoFind(PandaAniEnv *pandaEnv, const char *descriptor, ScopedManagedCodeFix &s, T *result)
 {
     ASSERT(pandaEnv != nullptr);
@@ -462,18 +462,27 @@ static ani_status DoFind(PandaAniEnv *pandaEnv, const char *descriptor, ScopedMa
         return ANI_PENDING_ERROR;
     }
     ANI_CHECK_RETURN_IF_EQ(klass, nullptr, ANI_NOT_FOUND);
-    ANI_CHECK_RETURN_IF_NE(klass->IsModule(), IS_MODULE, ANI_NOT_FOUND);
+    if constexpr (std::is_same_v<T, ani_module>) {
+        ANI_CHECK_RETURN_IF_EQ(klass->GetRuntimeClass()->GetAccessFlags() & ACC_MODULE, 0U, ANI_NOT_FOUND);
+    } else if constexpr (std::is_same_v<T, ani_namespace>) {
+        ANI_CHECK_RETURN_IF_EQ(klass->IsModule(), false, ANI_NOT_FOUND);
+        ANI_CHECK_RETURN_IF_NE(klass->GetRuntimeClass()->GetAccessFlags() & ACC_MODULE, 0U, ANI_NOT_FOUND);
+    } else if constexpr (std::is_same_v<T, ani_enum>) {
+        ANI_CHECK_RETURN_IF_EQ(klass->IsEnum(), false, ANI_NOT_FOUND);
+    } else {
+        ANI_CHECK_RETURN_IF_EQ(klass->IsModule(), true, ANI_NOT_FOUND);
+    }
 
     ASSERT_MANAGED_CODE();
     return s.AddLocalRef(reinterpret_cast<EtsObject *>(klass), reinterpret_cast<ani_ref *>(result));
 }
 
-template <bool IS_MODULE, typename T>
+template <typename T>
 static ani_status DoFind(ani_env *env, const char *descriptor, T *result)
 {
     auto *pandaEnv = PandaAniEnv::FromAniEnv(env);
     ScopedManagedCodeFix s(pandaEnv);
-    return DoFind<IS_MODULE>(pandaEnv, descriptor, s, result);
+    return DoFind(pandaEnv, descriptor, s, result);
 }
 
 template <bool IS_STATIC>
@@ -755,25 +764,10 @@ NO_UB_SANITIZE static ani_status FindModule(ani_env *env, const char *moduleDesc
     CHECK_PTR_ARG(moduleDescriptor);
     CHECK_PTR_ARG(result);
 
-    // NOTE(dslynko, #20951): Remove this prefix when ETSGLOBAL will be removed from FE
-    static constexpr std::string_view ETSGLOBAL_NAME = "/ETSGLOBAL;";
-
     std::optional<PandaString> desc = Mangle::ConvertDescriptor(moduleDescriptor);
     ANI_CHECK_RETURN_IF_EQ(desc.has_value(), false, ANI_INVALID_DESCRIPTOR);
 
-    auto &convertedDescriptor = desc.value();
-    // `convertedDescriptor` contains redundant trailing `;`, hence need to substract 1
-    PandaString descriptor(convertedDescriptor.size() + ETSGLOBAL_NAME.size() - 1, 0);
-    [[maybe_unused]] auto copiedChars = convertedDescriptor.copy(descriptor.data(), convertedDescriptor.size() - 1);
-    ASSERT(copiedChars == convertedDescriptor.size() - 1);
-
-    // // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    size_t res = ETSGLOBAL_NAME.copy(descriptor.data() + copiedChars, ETSGLOBAL_NAME.size());
-    copiedChars += res;
-    ASSERT(copiedChars == descriptor.size());
-
-    // NOTE: Check that results is namespace, #22400
-    return DoFind<true>(env, descriptor.c_str(), result);
+    return DoFind(env, desc.value().c_str(), result);
 }
 
 NO_UB_SANITIZE static ani_status FindNamespace(ani_env *env, const char *namespaceDescriptor, ani_namespace *result)
@@ -786,8 +780,7 @@ NO_UB_SANITIZE static ani_status FindNamespace(ani_env *env, const char *namespa
     std::optional<PandaString> desc = Mangle::ConvertDescriptor(namespaceDescriptor);
     ANI_CHECK_RETURN_IF_EQ(desc.has_value(), false, ANI_INVALID_DESCRIPTOR);
 
-    // NOTE: Check that results is namespace, #22400
-    return DoFind<true>(env, desc.value().c_str(), result);
+    return DoFind(env, desc.value().c_str(), result);
 }
 
 NO_UB_SANITIZE static ani_status FindClass(ani_env *env, const char *classDescriptor, ani_class *result)
@@ -800,7 +793,7 @@ NO_UB_SANITIZE static ani_status FindClass(ani_env *env, const char *classDescri
     ANI_CHECK_RETURN_IF_EQ(desc.has_value(), false, ANI_INVALID_DESCRIPTOR);
 
     // NOTE: Check that results is class, #22400
-    return DoFind<false>(env, desc.value().c_str(), result);
+    return DoFind(env, desc.value().c_str(), result);
 }
 
 // NOLINTNEXTLINE(readability-identifier-naming)
@@ -5788,8 +5781,7 @@ NO_UB_SANITIZE static ani_status FindEnum(ani_env *env, const char *enumDescript
     std::optional<PandaString> enumDesc = Mangle::ConvertDescriptor(enumDescriptor);
     ANI_CHECK_RETURN_IF_EQ(enumDesc.has_value(), false, ANI_INVALID_DESCRIPTOR);
 
-    // NOTE: Check that result is enum, #22400
-    return DoFind<false>(env, enumDesc.value().c_str(), result);
+    return DoFind(env, enumDesc.value().c_str(), result);
 }
 
 static ani_status GetArrayFromEnum(ScopedManagedCodeFix &s, ani_enum enm, EtsObjectArray **result)

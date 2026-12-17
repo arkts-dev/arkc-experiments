@@ -83,8 +83,8 @@ TEST_F(SourceFilePathSeparatorTest, CheckFunctionSourceFilePathSeparatorsWithBac
         }
     )";
 
-    const char *args[] = {ES2PANDA_BIN_PATH, "--ets-unnamed"};
-    auto program = GetProgram(ark::Span<const char *const>(args, 2), "path\\to\\test.ets", src);
+    const char *args[] = {ES2PANDA_BIN_PATH};
+    auto program = GetProgram(ark::Span<const char *const>(args, std::size(args)), "path\\to\\test.ets", src);
     ASSERT_NE(program, nullptr);
 
     CheckAllFunctionsSourceFile(program);
@@ -99,8 +99,8 @@ TEST_F(SourceFilePathSeparatorTest, CheckClassRecordSourceFilePathSeparatorsWith
         }
     )";
 
-    const char *args[] = {ES2PANDA_BIN_PATH, "--ets-unnamed"};
-    auto program = GetProgram(ark::Span<const char *const>(args, 2), "src\\classes\\MyClass.ets", src);
+    const char *args[] = {ES2PANDA_BIN_PATH};
+    auto program = GetProgram(ark::Span<const char *const>(args, std::size(args)), "src\\classes\\MyClass.ets", src);
     ASSERT_NE(program, nullptr);
 
     for (const auto &[recordName, record] : program->recordTable) {
@@ -119,8 +119,8 @@ TEST_F(SourceFilePathSeparatorTest, CheckInterfaceRecordSourceFilePathSeparators
         }
     )";
 
-    const char *args[] = {ES2PANDA_BIN_PATH, "--ets-unnamed"};
-    auto program = GetProgram(ark::Span<const char *const>(args, 2), "src\\interfaces\\MyInterface.ets", src);
+    const char *args[] = {ES2PANDA_BIN_PATH};
+    auto program = GetProgram(ark::Span<const char *const>(args, std::size(args)), "src\\interfaces\\MyInterface.ets", src);
     ASSERT_NE(program, nullptr);
 
     for (const auto &[recordName, record] : program->recordTable) {
@@ -138,8 +138,8 @@ TEST_F(SourceFilePathSeparatorTest, CheckAnnotationRecordSourceFilePathSeparator
         }
     )";
 
-    const char *args[] = {ES2PANDA_BIN_PATH, "--ets-unnamed"};
-    auto program = GetProgram(ark::Span<const char *const>(args, 2), "src\\annotations\\MyAnnotation.ets", src);
+    const char *args[] = {ES2PANDA_BIN_PATH};
+    auto program = GetProgram(ark::Span<const char *const>(args, std::size(args)), "src\\annotations\\MyAnnotation.ets", src);
     ASSERT_NE(program, nullptr);
 
     for (const auto &[recordName, record] : program->recordTable) {
@@ -160,7 +160,7 @@ TEST_F(SourceFilePathSeparatorTest, FunctionSourceFileContainsRelativePathUnderR
     std::string realPath = CreateFileInCwd("src/module/Test.ets", src);
 
     const char *args[] = {ES2PANDA_BIN_PATH};
-    auto program = GetProgram(ark::Span<const char *const>(args, 1), realPath.c_str(), src);
+    auto program = GetProgram(ark::Span<const char *const>(args, std::size(args)), realPath.c_str(), src);
     ASSERT_NE(program, nullptr);
 
     for (const auto &[funcName, func] : program->functionStaticTable) {
@@ -191,7 +191,7 @@ TEST_F(SourceFilePathSeparatorTest, SourceFileFallbackToFilenameOutsideRootDir)
     std::string realPath = CreateTempFile("src/module/Test.ets", src);
 
     const char *args[] = {ES2PANDA_BIN_PATH};
-    auto program = GetProgram(ark::Span<const char *const>(args, 1), realPath.c_str(), src);
+    auto program = GetProgram(ark::Span<const char *const>(args, std::size(args)), realPath.c_str(), src);
     ASSERT_NE(program, nullptr);
 
     for (const auto &[funcName, func] : program->functionStaticTable) {
@@ -234,7 +234,7 @@ TEST_F(SourceFilePathSeparatorTest, ManyFunctionsProduceConsistentSourceFile)
     }
     std::string realPath = CreateFileInCwd("src/module/MultiFunc.ets", src);
     const char *args[] = {ES2PANDA_BIN_PATH, "--thread=4"};
-    auto program = GetProgram(ark::Span<const char *const>(args, 2), realPath.c_str(), src);
+    auto program = GetProgram(ark::Span<const char *const>(args, std::size(args)), realPath.c_str(), src);
     ASSERT_NE(program, nullptr);
 
     constexpr size_t kMinUserFuncCount = EXTRA_FUNCTIONS + 4;

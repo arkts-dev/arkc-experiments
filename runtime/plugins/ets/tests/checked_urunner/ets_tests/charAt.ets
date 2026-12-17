@@ -17,8 +17,8 @@
 //! RUN_FRONTEND            options: "--ets-strings-concat=false"
 
 //! CHECKER      Test charAt intrinsic
-//! RUN          force_jit: true, options: "--compiler-regex=charAt.*", entry: "charAt.ETSGLOBAL::main"
-//! METHOD       "charAt.ETSGLOBAL::main"
+//! RUN          force_jit: true, options: "--compiler-regex=charAt.*", entry: "charAt::main"
+//! METHOD       "charAt::main"
 //! PASS_AFTER   "IrBuilder"
 //! INST_NOT     "Call.*std.core.String::charAt"
 //! INST         "Intrinsic.StdCoreStringCharAt"
@@ -33,8 +33,8 @@ function main(): void {
 
 //! CHECKER      Test charAt intrinsic with tree string
 //! RUN          force_jit: true, options: "--use-all-strings=true --compiler-regex=charAt.*",
-//!              entry: "charAt.ETSGLOBAL::testTreeStringCharAt"
-//! METHOD       "charAt.ETSGLOBAL::testTreeStringCharAt"
+//!              entry: "charAt::testTreeStringCharAt"
+//! METHOD       "charAt::testTreeStringCharAt"
 //! PASS_AFTER   "IrBuilder"
 //! INST_NOT     "Call.*std.core.String::charAt"
 //! INST_COUNT   "Intrinsic.StdCoreStringCharAt", 4
@@ -54,8 +54,8 @@ function createTreeString(s1: string, s2: string): string {
 
 //! CHECKER      Test charAt intrinsic with sliced string
 //! RUN          force_jit: true, options: "--use-all-strings=true --compiler-regex=charAt.*",
-//!              entry: "charAt.ETSGLOBAL::testSlicedStringCharAt"
-//! METHOD       "charAt.ETSGLOBAL::testSlicedStringCharAt"
+//!              entry: "charAt::testSlicedStringCharAt"
+//! METHOD       "charAt::testSlicedStringCharAt"
 //! PASS_AFTER   "IrBuilder"
 //! INST_NOT     "Call.*std.core.String::charAt"
 //! INST_COUNT   "Intrinsic.StdCoreStringCharAt", 2

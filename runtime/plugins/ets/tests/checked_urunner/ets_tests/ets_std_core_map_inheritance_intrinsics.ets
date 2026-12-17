@@ -63,49 +63,49 @@ class MyMap<K, V> extends Map<K, V> {
 //! CHECKER       AOT: MyMap<boolean, double> overrided intrinsics
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*(testMap|mapHas|mapGet|mapDelete).*'",
-//!               entry: "ets_std_core_map_inheritance_intrinsics.ETSGLOBAL::testMapBoolDoubleOverrided2"
-//! METHOD        "ets_std_core_map_inheritance_intrinsics.ETSGLOBAL::__noinline__mapHasBoolDouble"
+//!               entry: "ets_std_core_map_inheritance_intrinsics::testMapBoolDoubleOverrided2"
+//! METHOD        "ets_std_core_map_inheritance_intrinsics::__noinline__mapHasBoolDouble"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      "Intrinsic.mapHas"
 //! INST          /CallVirtual.*std\.core\.Map::has/
-//! METHOD        "ets_std_core_map_inheritance_intrinsics.ETSGLOBAL::__noinline__mapGetBoolDouble"
+//! METHOD        "ets_std_core_map_inheritance_intrinsics::__noinline__mapGetBoolDouble"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      "Intrinsic.mapGet"
 //! INST          /CallVirtual.*std\.core\.Map::get/
-//! METHOD        "ets_std_core_map_inheritance_intrinsics.ETSGLOBAL::__noinline__mapDeleteBoolDouble"
+//! METHOD        "ets_std_core_map_inheritance_intrinsics::__noinline__mapDeleteBoolDouble"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      "Intrinsic.mapDelete"
 //! INST          /CallVirtual.*std\.core\.Map::delete/
 
 //! CHECKER       AOT PGO: MyMap<boolean, double> overrided intrinsics
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PGO_PROF entry: "ets_std_core_map_inheritance_intrinsics.ETSGLOBAL::testMapBoolDoubleOverrided2"
+//! RUN_PGO_PROF entry: "ets_std_core_map_inheritance_intrinsics::testMapBoolDoubleOverrided2"
 //! RUN_PGO_PAOC options: "--compiler-regex='.*(testMap|mapHas|mapGet|mapDelete).*'"
-//! METHOD        "ets_std_core_map_inheritance_intrinsics.ETSGLOBAL::__noinline__mapHasBoolDouble"
+//! METHOD        "ets_std_core_map_inheritance_intrinsics::__noinline__mapHasBoolDouble"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      "Intrinsic.mapHas"
 //! INST          /CallVirtual.*ets_std_core_map_inheritance_intrinsics\.MyMap::has/
-//! METHOD        "ets_std_core_map_inheritance_intrinsics.ETSGLOBAL::__noinline__mapGetBoolDouble"
+//! METHOD        "ets_std_core_map_inheritance_intrinsics::__noinline__mapGetBoolDouble"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      "Intrinsic.mapGet"
 //! INST          /CallVirtual.*ets_std_core_map_inheritance_intrinsics\.MyMap::get/
-//! METHOD        "ets_std_core_map_inheritance_intrinsics.ETSGLOBAL::__noinline__mapDeleteBoolDouble"
+//! METHOD        "ets_std_core_map_inheritance_intrinsics::__noinline__mapDeleteBoolDouble"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      "Intrinsic.mapDelete"
 //! INST          /CallVirtual.*ets_std_core_map_inheritance_intrinsics\.MyMap::delete/
 
 //! CHECKER       JIT: MyMap<boolean, double> overrided intrinsics
 //! RUN           force_jit: true, options: "--compiler-regex='.*(testMap|mapHas|mapGet|mapDelete).*'",
-//!               entry: "ets_std_core_map_inheritance_intrinsics.ETSGLOBAL::testMapBoolDoubleOverrided2"
-//! METHOD        "ets_std_core_map_inheritance_intrinsics.ETSGLOBAL::__noinline__mapHasBoolDouble"
+//!               entry: "ets_std_core_map_inheritance_intrinsics::testMapBoolDoubleOverrided2"
+//! METHOD        "ets_std_core_map_inheritance_intrinsics::__noinline__mapHasBoolDouble"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      "Intrinsic.mapHas"
 //! INST          /CallVirtual.*std\.core\.Map::has/
-//! METHOD        "ets_std_core_map_inheritance_intrinsics.ETSGLOBAL::__noinline__mapGetBoolDouble"
+//! METHOD        "ets_std_core_map_inheritance_intrinsics::__noinline__mapGetBoolDouble"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      "Intrinsic.mapGet"
 //! INST          /CallVirtual.*std\.core\.Map::get/
-//! METHOD        "ets_std_core_map_inheritance_intrinsics.ETSGLOBAL::__noinline__mapDeleteBoolDouble"
+//! METHOD        "ets_std_core_map_inheritance_intrinsics::__noinline__mapDeleteBoolDouble"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      "Intrinsic.mapDelete"
 //! INST          /CallVirtual.*std\.core\.Map::delete/

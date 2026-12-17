@@ -20,49 +20,49 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*Reserve[0-9]*' --compiler-inlining=true"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::tryCatchReserve30"
+//! METHOD        "ets_string_builder_reserve_part30-44::tryCatchReserve30"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=1)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::tryFinallyReserve31"
+//! METHOD        "ets_string_builder_reserve_part30-44::tryFinallyReserve31"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=2)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::outReserve32"
+//! METHOD        "ets_string_builder_reserve_part30-44::outReserve32"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::inReserve33"
+//! METHOD        "ets_string_builder_reserve_part30-44::inReserve33"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::globalReserve34"
+//! METHOD        "ets_string_builder_reserve_part30-44::globalReserve34"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::chainReserve35"
+//! METHOD        "ets_string_builder_reserve_part30-44::chainReserve35"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=2)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::moreTypesReserve36"
+//! METHOD        "ets_string_builder_reserve_part30-44::moreTypesReserve36"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=20)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=20)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::nestedLoopReserve37"
+//! METHOD        "ets_string_builder_reserve_part30-44::nestedLoopReserve37"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=12)"
 //! INST_NOT      "NewArray (size=9)"
@@ -70,37 +70,37 @@
 //! INST          "NewArray (size=12)"
 //! INST          "NewArray (size=9)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::storeReserve39"
+//! METHOD        "ets_string_builder_reserve_part30-44::storeReserve39"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::chainReserve40"
-//! PASS_BEFORE   "ReserveStringBuilderBuffer"
-//! INST_NOT      "NewArray (size=3)"
-//! PASS_AFTER    "ReserveStringBuilderBuffer"
-//! INST          "NewArray (size=3)"
-//!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::chainReserve41"
+//! METHOD        "ets_string_builder_reserve_part30-44::chainReserve40"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::argReserve42"
+//! METHOD        "ets_string_builder_reserve_part30-44::chainReserve41"
+//! PASS_BEFORE   "ReserveStringBuilderBuffer"
+//! INST_NOT      "NewArray (size=3)"
+//! PASS_AFTER    "ReserveStringBuilderBuffer"
+//! INST          "NewArray (size=3)"
+//!
+//! METHOD        "ets_string_builder_reserve_part30-44::argReserve42"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::storeReserve43"
+//! METHOD        "ets_string_builder_reserve_part30-44::storeReserve43"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::storeReserve44"
+//! METHOD        "ets_string_builder_reserve_part30-44::storeReserve44"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
@@ -110,51 +110,51 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*Reserve[0-9]*' --compiler-inlining=true",
-//!               entry: "ets_string_builder_reserve_part30-44.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_reserve_part30-44::main"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::tryCatchReserve30"
+//! METHOD        "ets_string_builder_reserve_part30-44::tryCatchReserve30"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=1)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::tryFinallyReserve31"
+//! METHOD        "ets_string_builder_reserve_part30-44::tryFinallyReserve31"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=2)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::outReserve32"
+//! METHOD        "ets_string_builder_reserve_part30-44::outReserve32"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::inReserve33"
+//! METHOD        "ets_string_builder_reserve_part30-44::inReserve33"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::globalReserve34"
+//! METHOD        "ets_string_builder_reserve_part30-44::globalReserve34"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=1)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::chainReserve35"
+//! METHOD        "ets_string_builder_reserve_part30-44::chainReserve35"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=2)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::moreTypesReserve36"
+//! METHOD        "ets_string_builder_reserve_part30-44::moreTypesReserve36"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=20)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=20)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::nestedLoopReserve37"
+//! METHOD        "ets_string_builder_reserve_part30-44::nestedLoopReserve37"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=12)"
 //! INST_NOT      "NewArray (size=9)"
@@ -162,37 +162,37 @@
 //! INST          "NewArray (size=12)"
 //! INST          "NewArray (size=9)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::storeReserve39"
+//! METHOD        "ets_string_builder_reserve_part30-44::storeReserve39"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::chainReserve40"
-//! PASS_BEFORE   "ReserveStringBuilderBuffer"
-//! INST_NOT      "NewArray (size=3)"
-//! PASS_AFTER    "ReserveStringBuilderBuffer"
-//! INST          "NewArray (size=3)"
-//!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::chainReserve41"
+//! METHOD        "ets_string_builder_reserve_part30-44::chainReserve40"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::argReserve42"
+//! METHOD        "ets_string_builder_reserve_part30-44::chainReserve41"
+//! PASS_BEFORE   "ReserveStringBuilderBuffer"
+//! INST_NOT      "NewArray (size=3)"
+//! PASS_AFTER    "ReserveStringBuilderBuffer"
+//! INST          "NewArray (size=3)"
+//!
+//! METHOD        "ets_string_builder_reserve_part30-44::argReserve42"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::storeReserve43"
+//! METHOD        "ets_string_builder_reserve_part30-44::storeReserve43"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //!
-//! METHOD        "ets_string_builder_reserve_part30-44.ETSGLOBAL::storeReserve44"
+//! METHOD        "ets_string_builder_reserve_part30-44::storeReserve44"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=2)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
@@ -203,7 +203,7 @@
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*main.*' --compiler-reserve-string-builder-buffer=false \
 //!                         --compiler-inlining=true --compiler-inlining-max-insts=2000",
-//!               entry: "ets_string_builder_reserve_part30-44.ETSGLOBAL::mainEventsCheck"
+//!               entry: "ets_string_builder_reserve_part30-44::mainEventsCheck"
 //! EVENT         "SbBufferRealloc"
 
 //! CHECKER       JIT IR Builder, check StringBuilder internal buffer reallocation events not occured
@@ -211,7 +211,7 @@
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*main.*' --compiler-reserve-string-builder-buffer=true \
 //!                         --compiler-inlining=true --compiler-inlining-max-insts=2000",
-//!               entry: "ets_string_builder_reserve_part30-44.ETSGLOBAL::mainEventsCheck"
+//!               entry: "ets_string_builder_reserve_part30-44::mainEventsCheck"
 //! EVENT_NOT     "SbBufferRealloc"
 
 function tryCatchReserve30(doThrow: boolean) : string {

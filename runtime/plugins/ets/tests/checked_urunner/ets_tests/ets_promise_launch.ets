@@ -18,8 +18,8 @@
 //! RUN          force_jit: true,
 //!              options: "--compiler-hotness-threshold=20 --compiler-profiling-threshold=0 \
 //!                        --compiler-enable-osr=false",
-//!              entry: "ets_promise_launch.ETSGLOBAL::main"
-//! EVENT        /Compilation,ets_promise_launch.ETSGLOBAL::main,.*,COMPILED/
+//!              entry: "ets_promise_launch::main"
+//! EVENT        /Compilation,ets_promise_launch::main,.*,COMPILED/
 
 //! CHECKER       AOT Check for method->isStatic assert
 //! SKIP_IF       @architecture == "arm32"

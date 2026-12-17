@@ -18,41 +18,41 @@
 //! CHECKER      AOT IR Builder, check string equality and intrinsic optimizations
 //! RUN_PAOC     options: "--compiler-regex='.*(eliminate|equalsStr|Equals).*'"
 //!
-//! METHOD       "ets_string_equals.ETSGLOBAL::equalsStrStr"
+//! METHOD       "ets_string_equals::equalsStrStr"
 //! PASS_AFTER   "IrBuilder"
 //! INST_NOT     /Intrinsic.CompilerEtsEquals/
 //! INST         /Intrinsic.StdCoreStringEquals/
 //!
-//! METHOD       "ets_string_equals.ETSGLOBAL::equalsStrNull"
+//! METHOD       "ets_string_equals::equalsStrNull"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.StdCoreStringEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     /Intrinsic/
 //!
-//! METHOD       "ets_string_equals.ETSGLOBAL::notEqualsNullStr"
+//! METHOD       "ets_string_equals::notEqualsNullStr"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.StdCoreStringEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     /Intrinsic/
 //!
-//! METHOD       "ets_string_equals.ETSGLOBAL::notEqualsStrNull"
+//! METHOD       "ets_string_equals::notEqualsStrNull"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.StdCoreStringEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     /Intrinsic/
 //!
-//! METHOD       "ets_string_equals.ETSGLOBAL::eliminate"
+//! METHOD       "ets_string_equals::eliminate"
 //! PASS_BEFORE_NTH  "GVN", 1
 //! INST_COUNT       /Intrinsic.StdCoreStringEquals/, 2
 //! PASS_AFTER_NTH   "GVN", 1
 //! PASS_AFTER_NEXT  "Cleanup"
 //! INST_COUNT       /Intrinsic.StdCoreStringEquals/, 2
 //!
-//! METHOD       "ets_string_equals.ETSGLOBAL::genericEqualsObjObj"
+//! METHOD       "ets_string_equals::genericEqualsObjObj"
 //! PASS_AFTER      "IrBuilder"
 //! INST_COUNT      /Intrinsic.CompilerEtsEquals/, 1
 //!
-//! METHOD       "ets_string_equals.ETSGLOBAL::genericEqualsStringCaller"
+//! METHOD       "ets_string_equals::genericEqualsStringCaller"
 //! PASS_AFTER      "IrBuilder"
 //! INST_COUNT      /Call.*genericEqualsObjObj/, 1
 //! PASS_AFTER      "Inline"
@@ -60,7 +60,7 @@
 //! INST_NOT        /Intrinsic.CompilerEtsEquals/
 //! INST_COUNT      /Intrinsic.StdCoreStringEquals/, 1
 //!
-//! METHOD       "ets_string_equals.ETSGLOBAL::genericEqualsUndefinedCaller"
+//! METHOD       "ets_string_equals::genericEqualsUndefinedCaller"
 //! PASS_AFTER      "IrBuilder"
 //! INST_COUNT      /Call.*genericEqualsObjObj/, 1
 //! PASS_AFTER      "Inline"
@@ -68,7 +68,7 @@
 //! INST_NOT        /Intrinsic.CompilerEtsEquals/
 //! INST_COUNT      /Intrinsic.StdCoreStringEquals/, 1
 //!
-//! METHOD       "ets_string_equals.ETSGLOBAL::genericEqualsUndefinedStringCaller"
+//! METHOD       "ets_string_equals::genericEqualsUndefinedStringCaller"
 //! PASS_AFTER      "IrBuilder"
 //! INST_COUNT      /Call.*genericEqualsObjObj/, 1
 //! PASS_AFTER      "Inline"
@@ -76,7 +76,7 @@
 //! INST_NOT        /Intrinsic.CompilerEtsEquals/
 //! INST_COUNT      /Intrinsic.StdCoreStringEquals/, 1
 //!
-//! METHOD       "ets_string_equals.ETSGLOBAL::genericEqualsStringUndefinedCaller"
+//! METHOD       "ets_string_equals::genericEqualsStringUndefinedCaller"
 //! PASS_AFTER      "IrBuilder"
 //! INST_COUNT      /Call.*genericEqualsObjObj/, 1
 //! PASS_AFTER      "Inline"
@@ -84,7 +84,7 @@
 //! INST_NOT        /Intrinsic.CompilerEtsEquals/
 //! INST_COUNT      /Intrinsic.StdCoreStringEquals/, 1
 //!
-//! METHOD       "ets_string_equals.ETSGLOBAL::genericEqualsObjCaller"
+//! METHOD       "ets_string_equals::genericEqualsObjCaller"
 //! PASS_AFTER      "IrBuilder"
 //! INST_COUNT      /Call.*genericEqualsObjObj/, 1
 //! PASS_AFTER      "Inline"
@@ -92,7 +92,7 @@
 //! INST_NOT        /Intrinsic.StdCoreStringEquals/
 //! INST_COUNT      /Intrinsic.CompilerEtsEquals/, 1
 //!
-//! RUN          entry: "ets_string_equals.ETSGLOBAL::main"
+//! RUN          entry: "ets_string_equals::main"
 
 // Prevents comparison elimination by frontend type inference
 function getnull(): String | null {

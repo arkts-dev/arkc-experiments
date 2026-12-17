@@ -58,6 +58,22 @@ public:
     }
 };
 
+TEST_F(NameManglingAsmTest, ExplicitModuleName)
+{
+    SetCurrentProgram(R"(
+        module my.component;
+        export function render(): int { return 1; }
+        export class Button {}
+    )");
+
+    auto *module = GetRecord("my.component", program_);
+    ASSERT_NE(module, nullptr);
+    EXPECT_NE(module->metadata->GetAccessFlags() & ark::ACC_MODULE, 0U);
+    EXPECT_NE(GetRecord("my.component.Button", program_), nullptr);
+    EXPECT_NE(GetFunction("my.component.render:i32;", program_->functionStaticTable), nullptr);
+    EXPECT_EQ(GetRecord("dummy", program_), nullptr);
+}
+
 TEST_F(NameManglingAsmTest, asyncFunctionNameGen)
 {
     std::string_view input = R"(
@@ -68,17 +84,17 @@ TEST_F(NameManglingAsmTest, asyncFunctionNameGen)
 
     SetCurrentProgram(input);
 
-    auto result0 = GetFunction("dummy.ETSGLOBAL.TestFunc0:std.core.Promise;", program_->functionStaticTable);
+    auto result0 = GetFunction("dummy.TestFunc0:std.core.Promise;", program_->functionStaticTable);
     ASSERT_NE(result0, nullptr);
     EXPECT_TRUE(std::any_of(result0->ins.begin(), result0->ins.end(), [](auto const &ins) {
         return ins.opcode == ark::pandasm::Opcode::ETS_ASYNC_AWAIT;
     }));
 
     auto result1 =
-        GetFunction("dummy.ETSGLOBAL.TestFunc1:std.core.Int;std.core.Promise;", program_->functionStaticTable);
+        GetFunction("dummy.TestFunc1:std.core.Int;std.core.Promise;", program_->functionStaticTable);
     ASSERT_NE(result1, nullptr);
 
-    auto result2 = GetFunction("dummy.ETSGLOBAL.TestFunc2:std.core.Int;std.core.Double;std.core.Promise;",
+    auto result2 = GetFunction("dummy.TestFunc2:std.core.Int;std.core.Double;std.core.Promise;",
                                program_->functionStaticTable);
     ASSERT_NE(result2, nullptr);
 }
@@ -220,7 +236,7 @@ TEST_F(NameManglingAsmTest, unionCallsReferenceRealDeclarations)
     ASSERT_NE(GetFunction("dummy.TestClassA.propMethod:void;", program_->functionInstanceTable), nullptr);
     ASSERT_NE(GetFunction("dummy.TestClassB.propMethod:void;", program_->functionInstanceTable), nullptr);
     auto caller = std::find_if(program_->functionStaticTable.begin(), program_->functionStaticTable.end(),
-                               [](auto const &entry) { return entry.first.find("dummy.ETSGLOBAL.foo:") == 0; });
+                               [](auto const &entry) { return entry.first.find("dummy.foo:") == 0; });
     ASSERT_NE(caller, program_->functionStaticTable.end());
     EXPECT_TRUE(ReferencesMember(caller->second, "dummy.TestClassA.propMethod:void;"));
     EXPECT_TRUE(ReferencesMember(caller->second, "dummy.TestClassB.propMethod:void;"));
@@ -257,7 +273,7 @@ TEST_F(NameManglingAsmTest, unionPropertiesReferenceRealDeclarations)
     CheckPropertyUsingRecordTable(input, "dummy.TestClassB", "dummy.TestClassB.prop");
     ASSERT_EQ(GetRecord("dummy.%%union_prop-TestClassA|TestClassB", program_), nullptr);
     auto caller = std::find_if(program_->functionStaticTable.begin(), program_->functionStaticTable.end(),
-                               [](auto const &entry) { return entry.first.find("dummy.ETSGLOBAL.foo:") == 0; });
+                               [](auto const &entry) { return entry.first.find("dummy.foo:") == 0; });
     ASSERT_NE(caller, program_->functionStaticTable.end());
     EXPECT_TRUE(ReferencesMember(caller->second, "dummy.TestClassA.prop"));
     EXPECT_TRUE(ReferencesMember(caller->second, "dummy.TestClassB.prop"));

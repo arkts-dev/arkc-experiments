@@ -15,10 +15,10 @@
 
 //! CHECKER       AOT PGO: EscapeAnalysis should not fold GetInstanceClass with external inlining
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PGO_PROF  entry: "ext_inlining_inline_ic_escape.ETSGLOBAL::main"
+//! RUN_PGO_PROF  entry: "ext_inlining_inline_ic_escape::main"
 //! RUN_PGO_PAOC  options: "--compiler-inline-external-methods-aot=true --compiler-peepholes=false \
 //!                         --compiler-regex='.*__noinline__sumIter.*'"
-//! METHOD        "ext_inlining_inline_ic_escape.ETSGLOBAL::__noinline__sumIter"
+//! METHOD        "ext_inlining_inline_ic_escape::__noinline__sumIter"
 //! PASS_AFTER    "Inline"
 //! INST          /DeoptimizeIf INLINE_IC/
 //! INST          /GetInstanceClass/
@@ -28,7 +28,7 @@
 //! PASS_AFTER    "EscapeAnalysis"
 //! INST          /GetInstanceClass/
 //! INST_NOT      /LoadImmediate\(class: std\.core\.ArrayValuesIterator_T\)/
-//! RUN           entry: "ext_inlining_inline_ic_escape.ETSGLOBAL::main", options: "--compiler-regex='.*main.*'"
+//! RUN           entry: "ext_inlining_inline_ic_escape::main", options: "--compiler-regex='.*main.*'"
 //! EVENT_NOT     /DeoptimizationReason,.*,INLINE_IC/
 
 function __noinline__sumIter(arr: int[]): int {

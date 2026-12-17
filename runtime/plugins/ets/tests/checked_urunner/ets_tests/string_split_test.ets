@@ -16,15 +16,15 @@
 //! CHECKER      AOT test check no deoptimization occurs in String.split
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: "--compiler-inlining=true"
-//! EVENT_NOT    /Deoptimization,string_split_test.ETSGLOBAL::main,BOUNDS_CHECK/
-//! METHOD       "string_split_test.ETSGLOBAL::main"
+//! EVENT_NOT    /Deoptimization,string_split_test::main,BOUNDS_CHECK/
+//! METHOD       "string_split_test::main"
 
 //! CHECKER      JIT test check no deoptimization occurs in String.split
-//! RUN          force_jit: true, entry: "string_split_test.ETSGLOBAL::main",
-//!              options: "--compiler-regex='.*ETSGLOBAL::main' --compiler-inlining=false"
+//! RUN          force_jit: true, entry: "string_split_test::main",
+//!              options: "--compiler-regex='.*string_split_test::main' --compiler-inlining=false"
 //!
-//! EVENT_NOT    /Deoptimization,string_split_test.ETSGLOBAL::main,BOUNDS_CHECK/
-//! METHOD       "string_split_test.ETSGLOBAL::main"
+//! EVENT_NOT    /Deoptimization,string_split_test::main,BOUNDS_CHECK/
+//! METHOD       "string_split_test::main"
 
 function main(): void {
     let str = 'It can\'t be - there must be a gap in between!';

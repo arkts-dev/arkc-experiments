@@ -145,7 +145,7 @@ and compile it
 Now run things out:
 
 ```
-./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets x.abc ETSGLOBAL::main
+./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets x.abc x::main
 ```
 It should not fail.
 

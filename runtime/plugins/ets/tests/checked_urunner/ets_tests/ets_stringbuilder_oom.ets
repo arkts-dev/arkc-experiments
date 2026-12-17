@@ -18,9 +18,9 @@
 
 //! CHECKER      OOM error for StringBuilder
 //! RUN          force_jit: true,
-//!              options: "--compiler-enable-osr=false --compiler-regex='ETSGLOBAL::main'",
-//!              entry: "ets_stringbuilder_oom.ETSGLOBAL::main"
-//! EVENT        /Error,ets_stringbuilder_oom.ETSGLOBAL::main.*NATIVE/
+//!              options: "--compiler-enable-osr=false --compiler-regex='ets_stringbuilder_oom::main'",
+//!              entry: "ets_stringbuilder_oom::main"
+//! EVENT        /Error,ets_stringbuilder_oom::main.*NATIVE/
 function foo(n: int): int {
  return (n * 17 + 7) % 141;
 }

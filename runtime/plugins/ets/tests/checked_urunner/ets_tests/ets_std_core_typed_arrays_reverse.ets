@@ -15,7 +15,7 @@
 
 //! CHECKER       JIT: reverse() and toReversed()
 //! RUN           force_jit: true,  options: "--compiler-regex=.*::test.*Array",
-//!               entry: "ets_std_core_typed_arrays_reverse.ETSGLOBAL::main"
+//!               entry: "ets_std_core_typed_arrays_reverse::main"
 //!
 //! METHOD        "testIu8Array"
 //! PASS_AFTER    "IrBuilder"
@@ -59,7 +59,7 @@
 //! CHECKER       AOT: reverse() and toReversed()
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex=.*::test.*Array",
-//!               entry: "ets_std_core_typed_arrays_reverse.ETSGLOBAL::main"
+//!               entry: "ets_std_core_typed_arrays_reverse::main"
 //!
 //! METHOD        "testIu8Array"
 //! PASS_AFTER    "IrBuilder"

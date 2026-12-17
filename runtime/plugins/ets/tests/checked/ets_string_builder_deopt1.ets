@@ -17,12 +17,12 @@
 //! RUN_FRONTEND            options: "--ets-strings-concat=false"
 
 //! CHECKER      JIT optimize string builder instance, don't insert deoptimization
-//! RUN          entry: "ets_string_builder_deopt1.ETSGLOBAL::main",
+//! RUN          entry: "ets_string_builder_deopt1::main",
 //!              env: "LD_LIBRARY_PATH=../../../../../../lib",
-//!              options: "--compiler-regex='.*ETSGLOBAL::(__noinline__caller|throws)'\
+//!              options: "--compiler-regex='.*ets_string_builder_deopt1::(__noinline__caller|throws)'\
 //!                 --compiler-hotness-threshold=50 --compiler-profiling-threshold=0"
 //!
-//! EVENT        /Inline,ets_string_builder_deopt1.ETSGLOBAL::__noinline__caller,ets_string_builder_deopt1.ETSGLOBAL::throws,.*,STATIC,SUCCESS/
+//! EVENT        /Inline,ets_string_builder_deopt1::__noinline__caller,ets_string_builder_deopt1::throws,.*,STATIC,SUCCESS/
 //! METHOD       "throws"
 //! PASS_BEFORE  "BranchElimination"
 //! INST_COUNT   "NewObject", 3
@@ -35,7 +35,7 @@
 //! CHECKER      AOT optimize string builder instance, don't insert deoptimization
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: ""
-//! EVENT        /Inline,ets_string_builder_deopt1.ETSGLOBAL::__noinline__caller,ets_string_builder_deopt1.ETSGLOBAL::throws,.*,STATIC,SUCCESS/
+//! EVENT        /Inline,ets_string_builder_deopt1::__noinline__caller,ets_string_builder_deopt1::throws,.*,STATIC,SUCCESS/
 //! METHOD       "throws"
 //! PASS_BEFORE  "BranchElimination"
 //! INST_COUNT   "NewObject", 3
@@ -44,13 +44,13 @@
 //! METHOD       "__noinline__caller"
 //! PASS_AFTER   "TryCatchResolving"
 //! INST_NOT     "DeoptimizeIf"
-//! RUN          entry: "ets_string_builder_deopt1.ETSGLOBAL::main", env: "LD_LIBRARY_PATH=../../../../../../lib"
+//! RUN          entry: "ets_string_builder_deopt1::main", env: "LD_LIBRARY_PATH=../../../../../../lib"
 
 //! CHECKER      AOT PGO optimize string builder instance, can insert deoptimization
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PGO_PROF entry: "ets_string_builder_deopt1.ETSGLOBAL::main -- x", env: "LD_LIBRARY_PATH=../../../../../../lib"
+//! RUN_PGO_PROF entry: "ets_string_builder_deopt1::main -- x", env: "LD_LIBRARY_PATH=../../../../../../lib"
 //! RUN_PGO_PAOC options: ""
-//! EVENT        /Inline,ets_string_builder_deopt1.ETSGLOBAL::__noinline__caller,ets_string_builder_deopt1.ETSGLOBAL::throws,.*,STATIC,SUCCESS/
+//! EVENT        /Inline,ets_string_builder_deopt1::__noinline__caller,ets_string_builder_deopt1::throws,.*,STATIC,SUCCESS/
 //! METHOD       "throws"
 //! PASS_BEFORE  "BranchElimination"
 //! INST_COUNT   "NewObject", 3
@@ -60,7 +60,7 @@
 //! PASS_AFTER   "TryCatchResolving"
 //! # Here, used SaveState of `LoadAndInitClass 'std.core.StringBuilder'` to deoptimize, which doesn't need the instance
 //! INST         "DeoptimizeIf"
-//! RUN          entry: "ets_string_builder_deopt1.ETSGLOBAL::main", env: "LD_LIBRARY_PATH=../../../../../../lib"
+//! RUN          entry: "ets_string_builder_deopt1::main", env: "LD_LIBRARY_PATH=../../../../../../lib"
 
 import { loadLibrary } from "arkruntime";
 
@@ -91,7 +91,7 @@ native function compileMethod(str: String) : int;
 
 function main(args: FixedArray<string>): void {
   loadLibrary("jitinterface");
-  compileMethod("ets_string_builder_deopt1.ETSGLOBAL::throws");
+  compileMethod("ets_string_builder_deopt1::throws");
 
   // check that concatenation succeeded and NPE didn't occur
   if (args.length > 0 && args[0] == 'x') {

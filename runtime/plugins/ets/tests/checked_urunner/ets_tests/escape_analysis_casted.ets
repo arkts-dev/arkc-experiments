@@ -17,9 +17,9 @@
 //! SKIP_IF      @architecture == "arm32"
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex=.*mainChar.*",
-//!              entry: "escape_analysis_casted.ETSGLOBAL::mainChar"
-//! EVENT        /Compilation,escape_analysis_casted.ETSGLOBAL::mainChar,.*,COMPILED/
-//! METHOD       "escape_analysis_casted.ETSGLOBAL::mainChar"
+//!              entry: "escape_analysis_casted::mainChar"
+//! EVENT        /Compilation,escape_analysis_casted::mainChar,.*,COMPILED/
+//! METHOD       "escape_analysis_casted::mainChar"
 //! PASS_BEFORE  "EscapeAnalysis"
 //! INST_COUNT   "Cast", 12
 //! PASS_AFTER   "EscapeAnalysis"
@@ -30,9 +30,9 @@
 //! SKIP_IF      @architecture != "arm32"
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex=.*mainChar.*",
-//!              entry: "escape_analysis_casted.ETSGLOBAL::mainChar"
-//! EVENT        /Compilation,escape_analysis_casted.ETSGLOBAL::mainChar,.*,COMPILED/
-//! METHOD       "escape_analysis_casted.ETSGLOBAL::mainChar"
+//!              entry: "escape_analysis_casted::mainChar"
+//! EVENT        /Compilation,escape_analysis_casted::mainChar,.*,COMPILED/
+//! METHOD       "escape_analysis_casted::mainChar"
 //! PASS_BEFORE  "EscapeAnalysis"
 //! INST_COUNT   "Cast", 12
 //! PASS_AFTER   "EscapeAnalysis"
@@ -63,9 +63,9 @@ function mainChar(): int {
 //! SKIP_IF      @architecture == "arm32"
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex=.*mainLong.*",
-//!              entry: "escape_analysis_casted.ETSGLOBAL::mainLong"
-//! EVENT        /Compilation,escape_analysis_casted.ETSGLOBAL::mainLong,.*,COMPILED/
-//! METHOD       "escape_analysis_casted.ETSGLOBAL::mainLong"
+//!              entry: "escape_analysis_casted::mainLong"
+//! EVENT        /Compilation,escape_analysis_casted::mainLong,.*,COMPILED/
+//! METHOD       "escape_analysis_casted::mainLong"
 //! PASS_BEFORE  "EscapeAnalysis"
 //! INST_COUNT   "Cast", 13
 //! INST_COUNT   ".u16  Cast i8", 0
@@ -77,9 +77,9 @@ function mainChar(): int {
 //! SKIP_IF      @architecture != "arm32"
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex=.*mainLong.*",
-//!              entry: "escape_analysis_casted.ETSGLOBAL::mainLong"
-//! EVENT        /Compilation,escape_analysis_casted.ETSGLOBAL::mainLong,.*,COMPILED/
-//! METHOD       "escape_analysis_casted.ETSGLOBAL::mainLong"
+//!              entry: "escape_analysis_casted::mainLong"
+//! EVENT        /Compilation,escape_analysis_casted::mainLong,.*,COMPILED/
+//! METHOD       "escape_analysis_casted::mainLong"
 //! PASS_BEFORE  "EscapeAnalysis"
 //! INST_COUNT   "Cast", 13
 //! INST_COUNT   ".u16  Cast i8", 0

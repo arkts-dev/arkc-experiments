@@ -52,6 +52,12 @@ attributes:
   applicable_to:
     - record
 
+- name: module
+  type: bool
+  flags: [ACC_MODULE]
+  applicable_to:
+    - record
+
 - name: enum
   type: bool
   flags: [ACC_ENUM]

@@ -87,73 +87,21 @@ BoundContext::~BoundContext()
     recordTable_->boundCtx_ = prev_;
 }
 
-static constexpr std::array<std::string_view, 1> SPECIAL_MODULE_NAMES = {
-    compiler::Signatures::SIMULT_MODULE_NAME,
-};
-
-static void GetFileName(util::UString &name, RecordTable *recordTable)
-{
-    auto const *const ctx = recordTable->Program()->Binder()->GetContext();
-    if (ctx->sourceFileNames.empty()) {
-        return;
-    }
-
-    std::string_view fileName = *ctx->sourceFileNames.begin();
-    auto pos = fileName.rfind('/');
-    if (pos == std::string_view::npos) {
-        pos = fileName.rfind('\\');
-    }
-
-    if (pos != std::string_view::npos) {
-        fileName = fileName.substr(pos + 1U);
-    }
-
-    pos = fileName.find('.');
-    if (pos != std::string_view::npos) {
-        fileName = fileName.substr(0U, pos);
-    }
-
-    if (!fileName.empty()) {
-        std::string modulePrefix {fileName};
-        modulePrefix.append("$.");
-        const_cast<util::ModuleInfo &>(recordTable->Program()->ModuleInfo()).modulePrefix = modulePrefix;
-        name.Append(recordTable->Program()->ModulePrefix());
-    }
-}
-
 util::StringView BoundContext::FormRecordName() const
 {
-    //  Special processing for building in simultaneous mode when module prefix, as well as current file name
-    //  are not available. Use the first file from the list instead.
-    auto const getFileName = [this](util::UString &name) -> void { GetFileName(name, recordTable_); };
+    auto *program = recordTable_->Program();
+    if (const auto *cls = std::get_if<ir::ClassDefinition *>(&currentRecord_); cls != nullptr && (*cls)->IsGlobal()) {
+        return util::StringView(program->ModuleName());
+    }
 
-    auto const checkForSpecialModuleName = [](const std::string_view &moduleName) -> bool {
-        for (const auto &specialName : SPECIAL_MODULE_NAMES) {
-            if (moduleName == specialName) {
-                return true;
-            }
-        }
-        return false;
-    };
-
+    util::UString recordName(program->Allocator());
     if (prev_ == nullptr) {
-        util::UString recordName(recordTable_->program_->Allocator());
-        if (checkForSpecialModuleName(recordTable_->program_->ModuleName())) {
-            getFileName(recordName);
-            recordName.Append(recordIdent_->Name());
-            return recordName.View();
-        }
-
-        recordName.Append(recordTable_->program_->ModulePrefix());
-        if (recordName.Empty()) {
-            getFileName(recordName);
-        }
-
+        recordName.Append(program->ModuleName());
+        recordName.Append(compiler::Signatures::METHOD_SEPARATOR);
         recordName.Append(recordIdent_->Name());
         return recordName.View();
     }
 
-    util::UString recordName(recordTable_->program_->Allocator());
     recordName.Append(prev_->FormRecordName());
     recordName.Append(compiler::Signatures::METHOD_SEPARATOR);
     if (std::holds_alternative<ir::ClassDefinition *>(currentRecord_)) {

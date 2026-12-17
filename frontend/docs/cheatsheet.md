@@ -19,30 +19,14 @@ and execution commands will be the same and look like this:
 ./bin/es2panda --extension=ets --output=out.abc --opt-level=2 x.ets
 ./bin/es2panda --extension=ets --output=etsstdlib.abc --opt-level=2 --gen-stdlib=true
 # execution command
-./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets out.abc ETSGLOBAL::main
+./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets out.abc x::main
 ```
 
-More details about separate modules, conceptually:
-- A separate module can have an entry point (be a program) or be a module with no entry point
-which can be imported and used as a kind of library
-- If a module has an entry point then
-
-```
-Entry_point := ArkTS_main | ArkTS_top-level-statements | ArkTS_top-level-statements ArkTS_main - 3 options
-Thus, Runtime_main () {
-  if (ArkTS_top_level_statements_in_place) call ArkTS_top-level-statements  // 1st step
-  if (ArkTS_main_in_place) call ArkTS_main                                  // 2nd step
-} // Case, when both are missed, should never happen - guaranteed by front-end and code generation
-```
-
-In practice:
-For the 1st step all top-level statements (see spec 13.8 point) will be placed inside
-*ETSGLOBAL._$init$_()* function which is called inside *ETSGLOBAL._cctor_()*.
-For the 2nd step we just always generate *ETSGLOBAL.main()* function and call after
-constructor for ETSGLOBAL. But also *ETSGLOBAL._$init$_()* can be called as a consequence of `main` call.
-
-*Note1:* `main` entrypoint method is possibly synthetic and always exists actually.
-*Note2:* Package modules are not fully supported, see #16267 internal issue.
+For a file named `x.ets` the default entry point is `x::main` when no package or path
+mapping applies. A header such as `module my.component;` changes the entry point
+to `my.component::main`. Renaming the output ABC has no effect on that name.
+The module class initializes top-level variables and runs top-level statements
+before `main`. The compiler supplies an empty `main` when the source omits it.
 
 ### How to execute a module
 
@@ -52,17 +36,17 @@ To execute compiled module *out.abc* we have several options:
 ```bash
 # Interpreter
 ./bin/ark --compiler-enable-jit=false --boot-panda-files=etsstdlib.abc \
---load-runtimes=ets out.abc ETSGLOBAL::main
+--load-runtimes=ets out.abc x::main
 
 # JIT
 ./bin/ark --compiler-enable-jit=true --boot-panda-files=etsstdlib.abc \
- --load-runtimes=ets out.abc ETSGLOBAL::main
+ --load-runtimes=ets out.abc x::main
 
 # AOT - 2 steps
 ./bin/ark_aot --boot-panda-files=etsstdlib.abc --load-runtimes=ets \
 --paoc-panda-files out.abc --paoc-output out.aot
 ./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets \
---aot-files=out.aot out.abc ETSGLOBAL::main
+--aot-files=out.aot out.abc x::main
 ```
 
 Some additional options that can be helpful:
@@ -111,7 +95,7 @@ package P1
 function foo() {}
 ```
 
-The foo name in the bytecode will be *P1.ETSGLOBAL.foo*.
+The foo name in the bytecode will be *P1.foo*.
 *Note:* For now we have some problems with generating names for packages
 
 ### About —global-module-prefix option
@@ -221,11 +205,11 @@ export function foo(): int {return 54}
 
 ```bash
 # compilation of separate module
-./bin/es2panda --extension=ets --output=b.abc --opt-level=2  --ets-module y.ets
+./bin/es2panda --extension=ets --output=b.abc --opt-level=2  y.ets
 ./bin/es2panda --extension=ets --output=a.abc --opt-level=2  x.ets
 # linkage of binary files
 ./bin/ark_link --output out.abc -- a.abc b.abc
 
 # execution command
-./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets  out.abc ETSGLOBAL::main
+./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets  out.abc x::main
 ```

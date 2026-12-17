@@ -20,7 +20,7 @@
 //! SKIP_IF     @architecture == "arm32"
 //! RUN_PAOC    options: "--compiler-regex='.*willHoist[0-9]+'"
 //!
-//! METHOD      "ets_string_builder_hoist.ETSGLOBAL::willHoist1"
+//! METHOD      "ets_string_builder_hoist::willHoist1"
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! IN_BLOCK    "prehead"
 //! INST        /Load.*std\.core\.StringBuilder/
@@ -34,9 +34,9 @@
 
 //! CHECKER     JIT: Verify StringBuilder hoisting optimization for string concatenation in loop
 //! RUN         force_jit: true, options: "--compiler-regex='.*willHoist[0-9]+'",
-//!             entry: "ets_string_builder_hoist.ETSGLOBAL::main"
+//!             entry: "ets_string_builder_hoist::main"
 //!
-//! METHOD      "ets_string_builder_hoist.ETSGLOBAL::willHoist1"
+//! METHOD      "ets_string_builder_hoist::willHoist1"
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! IN_BLOCK    "prehead"
 //! INST        /LoadImmediate/
@@ -60,12 +60,12 @@ function willHoist1() {
 //! SKIP_IF     @architecture == "arm32"
 //! RUN_PAOC    options: "--compiler-regex='.*willNotHoist[0-9]+'"
 //!
-//! METHOD      "ets_string_builder_hoist.ETSGLOBAL::willNotHoist1"
+//! METHOD      "ets_string_builder_hoist::willNotHoist1"
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! IN_BLOCK    "prehead"
 //! INST_NOT    /LoadAndInitClass 'std\.core\.StringBuilder'/
 //!
-//! METHOD      "ets_string_builder_hoist.ETSGLOBAL::willNotHoist2"
+//! METHOD      "ets_string_builder_hoist::willNotHoist2"
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! IN_BLOCK    "prehead"
 //! INST_NOT    /LoadAndInitClass 'std\.core\.StringBuilder'/
@@ -74,14 +74,14 @@ function willHoist1() {
 //! CHECKER     JIT: Verify StringBuilder hoisting is not performed in some case
 //! RUN         force_jit: true,
 //!             options: "--compiler-regex='.*willNotHoist[0-9]+'",
-//!             entry: "ets_string_builder_hoist.ETSGLOBAL::main"
+//!             entry: "ets_string_builder_hoist::main"
 //!
-//! METHOD      "ets_string_builder_hoist.ETSGLOBAL::willNotHoist1"
+//! METHOD      "ets_string_builder_hoist::willNotHoist1"
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! IN_BLOCK    "prehead"
 //! INST_NOT    /LoadAndInitClass 'std\.core\.StringBuilder'/
 //!
-//! METHOD      "ets_string_builder_hoist.ETSGLOBAL::willNotHoist2"
+//! METHOD      "ets_string_builder_hoist::willNotHoist2"
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! IN_BLOCK    "prehead"
 //! INST_NOT    /LoadAndInitClass 'std\.core\.StringBuilder'/
@@ -113,7 +113,7 @@ function main() {
 //! CHECKER     BCO: Verify StringBuilder hoisting optimizations
 //! RUN_BCO     options: "--ets-strings-concat=false --bco-compiler --compiler-simplify-string-builder=true"
 //!
-//! METHOD      "ets_string_builder_hoist.ETSGLOBAL::willHoist1"
+//! METHOD      "ets_string_builder_hoist::willHoist1"
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! IN_BLOCK    "prehead"
 //! INST        /Load.*std\.core\.StringBuilder/
@@ -121,12 +121,12 @@ function main() {
 //! INST_NEXT   /CallStatic \d+ std\.core\.StringBuilder::<ctor>/
 //! INST_NOT   /StringBuilder::append/
 //!
-//! METHOD      "ets_string_builder_hoist.ETSGLOBAL::willNotHoist1"
+//! METHOD      "ets_string_builder_hoist::willNotHoist1"
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! IN_BLOCK    "prehead"
 //! INST_NOT    /LoadAndInitClass 'std\.core\.StringBuilder'/
 //!
-//! METHOD      "ets_string_builder_hoist.ETSGLOBAL::willNotHoist2"
+//! METHOD      "ets_string_builder_hoist::willNotHoist2"
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! IN_BLOCK    "prehead"
 //! INST_NOT    /LoadAndInitClass 'std\.core\.StringBuilder'/

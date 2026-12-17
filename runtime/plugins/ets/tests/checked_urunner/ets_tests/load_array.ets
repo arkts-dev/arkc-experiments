@@ -16,8 +16,8 @@
 //! CHECKER         Load with negative index is correct with 32 bit offset
 //! RUN             force_jit: true,
 //!                 options: "--compiler-regex='.*func.*'",
-//!                 entry: "load_array.ETSGLOBAL::main", return: 0
-//! METHOD          "load_array.ETSGLOBAL::func"
+//!                 entry: "load_array::main", return: 0
+//! METHOD          "load_array::func"
 //! PASS_BEFORE     "AdjustRefs"
 //! INST            "LoadArrayI"
 //! INST_NEXT       "AddI"
@@ -29,7 +29,7 @@
 //! INST_NEXT       is_managed_ptr_64_bit_config? ? /AddI.*0x218/ : /AddI.*0x210/
 //! INST_NEXT       "Load 8"
 //!
-//! ASM_METHOD      "load_array.ETSGLOBAL::func"
+//! ASM_METHOD      "load_array::func"
 //! ASM_INST        "Load 8"
 //! ASM             arm64: /ldr w.., \[x.., w.., sxtw #2\]/, amd64: /movsxd .*movsxdl (.*)/
 

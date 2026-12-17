@@ -15,42 +15,42 @@
 
 //! CHECKER         If Conversion with SelectTransform JIT
 //! SKIP_IF         @architecture != "arm64"
-//! RUN             force_jit: true, options: "--compiler-loop-unroll=false", entry: "if_conversion_2.ETSGLOBAL::main"
-//! EVENT           /Compilation,if_conversion_2.ETSGLOBAL::main,.*,COMPILED/
-//! EVENT           /Compilation,if_conversion_2.ETSGLOBAL::__noinline__foo1,.*,COMPILED/
-//! EVENT           /Compilation,if_conversion_2.ETSGLOBAL::__noinline__foo2,.*,COMPILED/
-//! EVENT           /Compilation,if_conversion_2.ETSGLOBAL::__noinline__foo3,.*,COMPILED/
-//! EVENT           /Compilation,if_conversion_2.ETSGLOBAL::__noinline__foo4,.*,COMPILED/
-//! EVENT           /Compilation,if_conversion_2.ETSGLOBAL::__noinline__foo5,.*,COMPILED/
-//! EVENT           /Compilation,if_conversion_2.ETSGLOBAL::__noinline__foo6,.*,COMPILED/
-//! METHOD          "if_conversion_2.ETSGLOBAL::__noinline__foo1"
+//! RUN             force_jit: true, options: "--compiler-loop-unroll=false", entry: "if_conversion_2::main"
+//! EVENT           /Compilation,if_conversion_2::main,.*,COMPILED/
+//! EVENT           /Compilation,if_conversion_2::__noinline__foo1,.*,COMPILED/
+//! EVENT           /Compilation,if_conversion_2::__noinline__foo2,.*,COMPILED/
+//! EVENT           /Compilation,if_conversion_2::__noinline__foo3,.*,COMPILED/
+//! EVENT           /Compilation,if_conversion_2::__noinline__foo4,.*,COMPILED/
+//! EVENT           /Compilation,if_conversion_2::__noinline__foo5,.*,COMPILED/
+//! EVENT           /Compilation,if_conversion_2::__noinline__foo6,.*,COMPILED/
+//! METHOD          "if_conversion_2::__noinline__foo1"
 //! PASS_AFTER      "IfConversion"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT      /SelectImmTransform GT i64 INC/, 1
 //! INST_COUNT      /SelectImmTransform LE i64 INC/, 1
-//! METHOD          "if_conversion_2.ETSGLOBAL::__noinline__foo2"
+//! METHOD          "if_conversion_2::__noinline__foo2"
 //! PASS_AFTER      "IfConversion"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT      /SelectTransform (GT|GE) i32 NEG/, 1
 //! INST_COUNT      /SelectTransform (LT|LE) i32 NEG/, 1
-//! METHOD          "if_conversion_2.ETSGLOBAL::__noinline__foo3"
+//! METHOD          "if_conversion_2::__noinline__foo3"
 //! PASS_AFTER      "IfConversion"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT      /SelectImmTransform GT i32 INV/, 1
 //! INST_COUNT      /SelectImmTransform LE i32 INV/, 1
-//! METHOD          "if_conversion_2.ETSGLOBAL::__noinline__foo4"
+//! METHOD          "if_conversion_2::__noinline__foo4"
 //! PASS_AFTER      "IfConversion"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT      /SelectTransform (GT|GE) i64 INC/, 1
 //! INST_COUNT      /SelectTransform (LT|LE) i64 INC/, 1
 //! INST_COUNT      "SubI", 1
-//! METHOD          "if_conversion_2.ETSGLOBAL::__noinline__foo5"
+//! METHOD          "if_conversion_2::__noinline__foo5"
 //! PASS_AFTER      "IfConversion"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT      /SelectImmTransform GT i64 INC/, 1
 //! INST_COUNT      /SelectImmTransform LE i64 INC/, 1
 //! INST_COUNT      "SubI", 1
-//! METHOD          "if_conversion_2.ETSGLOBAL::__noinline__foo6"
+//! METHOD          "if_conversion_2::__noinline__foo6"
 //! PASS_AFTER      "IfConversion"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT      "SelectImm", 3

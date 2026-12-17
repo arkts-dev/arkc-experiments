@@ -15,7 +15,7 @@
 
 //! CHECKER      Async bytecodes + ldai present with --opt-level=0 (no DCE)
 //! RUN_FRONTEND options: "--opt-level=0 --stackless-coros=true --dump-assembly"
-//! BC_METHOD    "ETSGLOBAL.foo"
+//! BC_METHOD    "ets_async_bco.foo"
 //! INST         /ets\.async\.dispatch/
 //! INST         /ets\.async\.await/
 //! INST         /ets\.async\.unpack/
@@ -27,7 +27,7 @@
 
 //! CHECKER      Async bytecodes survive --opt-level=2, ldai eliminated by DCE
 //! RUN_FRONTEND options: "--stackless-coros=true --dump-assembly"
-//! BC_METHOD    "ETSGLOBAL.foo"
+//! BC_METHOD    "ets_async_bco.foo"
 //! INST         /ets\.async\.dispatch/
 //! INST         /ets\.async\.await/
 //! INST         /ets\.async\.unpack/

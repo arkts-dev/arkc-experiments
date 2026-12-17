@@ -37,5 +37,5 @@ if(PANDA_COMPILER_ENABLE)
 endif()
 add_ets_project_test(ets_proxy_complex_tests
     "${CMAKE_CURRENT_SOURCE_DIR}/ProxyComplexTests" "${CMAKE_CURRENT_BINARY_DIR}/ProxyComplexTests"
-    "@entry.ProxyComplexTests.ETSGLOBAL::main" caller
+    "@entry.ProxyComplexTests::main" caller
     RUNTIME_PROJECTS contracts implementation OPT_LEVEL 2 MODES ${proxy_complex_modes})

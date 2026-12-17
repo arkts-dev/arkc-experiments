@@ -61,7 +61,7 @@
 //! INST          /Intrinsic.CompilerEtsNullcheck v\d+\(acc\), v\d+/
 //! INST_NEXT     /Return.*v\d+\(acc\)/
 //!
-//! RUN          options: "--compiler-enable-jit=false", entry: "ets_nullcheck_opt.ETSGLOBAL::main"
+//! RUN          options: "--compiler-enable-jit=false", entry: "ets_nullcheck_opt::main"
 
 // The test below is negative: not optimized when the intrinsic EtsEquals is present. acc is only
 // assigned to the Return command

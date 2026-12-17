@@ -20,8 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-// 1. Generate declaration for checked AST
-// 2. Store declaration to annotation to GLOBAL_CLASS_NAME class
+// Store the generated declaration in an annotation on the module class.
 class DeclGenPhase final : public Phase {
 public:
     std::string_view Name() const override

@@ -49,10 +49,10 @@ TEST_F(ModuleAnnotations, module_annotation)
     )";
 
     auto test = [this](pandasm::Program *program) {
-        AnnotationEmitTest::CheckModuleAnnotation(program, "ETSGLOBAL", true,
-                                                  {"ExportedClass", "ExportedNamespace"});
-        AnnotationEmitTest::CheckModuleAnnotation(program, "ExportedClass", false);
-        AnnotationEmitTest::CheckModuleAnnotation(program, "ExportedNamespace", true, {});
+        AnnotationEmitTest::CheckModuleAnnotation(program, "dummy", true,
+                                                  {"dummy.ExportedClass", "dummy.ExportedNamespace"});
+        AnnotationEmitTest::CheckModuleAnnotation(program, "dummy.ExportedClass", false);
+        AnnotationEmitTest::CheckModuleAnnotation(program, "dummy.ExportedNamespace", true, {});
     };
     RunAnnotationEmitTest(text, test);
 }
@@ -71,10 +71,10 @@ TEST_F(ModuleAnnotations, module_annotation_nested)
     )";
 
     auto test = [this](pandasm::Program *program) {
-        AnnotationEmitTest::CheckModuleAnnotation(program, "ETSGLOBAL", true, {"ExportedNamespace"});
-        AnnotationEmitTest::CheckModuleAnnotation(program, "ExportedNamespace", true,
-                                                  {"ExportedNamespace.B", "ExportedNamespace.D"});
-        AnnotationEmitTest::CheckModuleAnnotation(program, "ExportedNamespace.D", true, {"ExportedNamespace.D.A"});
+        AnnotationEmitTest::CheckModuleAnnotation(program, "dummy", true, {"dummy.ExportedNamespace"});
+        AnnotationEmitTest::CheckModuleAnnotation(program, "dummy.ExportedNamespace", true,
+                                                  {"dummy.ExportedNamespace.B", "dummy.ExportedNamespace.D"});
+        AnnotationEmitTest::CheckModuleAnnotation(program, "dummy.ExportedNamespace.D", true, {"dummy.ExportedNamespace.D.A"});
     };
     RunAnnotationEmitTest(text, test);
 }

@@ -49,7 +49,7 @@ function __noinline__getLength(flag: boolean): int {
 //! CHECKER       AOT Escape eliminate phi with objects
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-inline-external-methods-aot=true --compiler-regex='.*test.*'"
-//! METHOD        "ETSGLOBAL::testSimplePhi1"
+//! METHOD        "escape_phi::testSimplePhi1"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -59,7 +59,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_NOT      /StoreObject/
 //! INST_NOT      /LoadObject/
 //!
-//! METHOD        "ETSGLOBAL::testSimplePhi2"
+//! METHOD        "escape_phi::testSimplePhi2"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -69,7 +69,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /StoreObject/, 1
 //! INST_COUNT    /LoadObject/, 1
 //!
-//! METHOD        "ETSGLOBAL::testWithSlowpath"
+//! METHOD        "escape_phi::testWithSlowpath"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -79,7 +79,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /StoreObject/, 1
 //! INST_COUNT    /LoadObject/, 1
 //!
-//! METHOD        "ETSGLOBAL::testDifferentClasses"
+//! METHOD        "escape_phi::testDifferentClasses"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 3
@@ -89,7 +89,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /StoreObject/, 3
 //! INST_COUNT    /LoadObject/, 1
 //!
-//! METHOD        "ETSGLOBAL::testLoop"
+//! METHOD        "escape_phi::testLoop"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 7
 //! INST_COUNT    /StoreObject/, 7
@@ -103,7 +103,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /ref.*Phi/, 0
 //! INST_COUNT    /i32.*Phi/, 3
 //!
-//! METHOD        "ETSGLOBAL::testDominateObjects"
+//! METHOD        "escape_phi::testDominateObjects"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -117,7 +117,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /ref.*Phi/, 1
 //! INST_NOT      /i32.*Phi/
 //!
-//! METHOD        "ETSGLOBAL::testDominateObjectsMaterialize"
+//! METHOD        "escape_phi::testDominateObjectsMaterialize"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -131,7 +131,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /ref.*Phi/, 1
 //! INST_NOT      /i32.*Phi/
 //!
-//! METHOD        "ETSGLOBAL::testDominateObjectsMaterializeInSlowpath"
+//! METHOD        "escape_phi::testDominateObjectsMaterializeInSlowpath"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -145,7 +145,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /ref.*Phi/, 1
 //! INST_NOT      /i32.*Phi/
 //!
-//! METHOD        "ETSGLOBAL::testDominateObjectsSeparateObjUsage"
+//! METHOD        "escape_phi::testDominateObjectsSeparateObjUsage"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -159,7 +159,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /ref.*Phi/, 1
 //! INST_NOT      /i32.*Phi/
 //!
-//! METHOD        "ETSGLOBAL::testTempArrays"
+//! METHOD        "escape_phi::testTempArrays"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewArray/, 4
 //! INST_COUNT    /StoreArray/, 6
@@ -171,7 +171,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /LoadArray/, 2
 //! INST_COUNT    /ref.*Phi/, 1
 //!
-//! METHOD        "ETSGLOBAL::testTempArraysDiffLength1"
+//! METHOD        "escape_phi::testTempArraysDiffLength1"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewArray/, 4
 //! INST_COUNT    /StoreArray/, 7
@@ -183,7 +183,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /LoadArray/, 2
 //! INST_COUNT    /ref.*Phi/, 1
 //!
-//! METHOD        "ETSGLOBAL::testTempArraysDiffLength2"
+//! METHOD        "escape_phi::testTempArraysDiffLength2"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewArray/, 2
 //! INST_COUNT    /StoreArray/, 0
@@ -195,7 +195,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /LoadArray/, 0
 //! INST_COUNT    /ref.*Phi/, 1
 //!
-//! METHOD        "ETSGLOBAL::testArraysMaterialize"
+//! METHOD        "escape_phi::testArraysMaterialize"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewArray/, 4
 //! INST_COUNT    /StoreArray/, 6
@@ -207,7 +207,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /LoadArray/, 2
 //! INST_COUNT    /ref.*Phi/, 1
 //!
-//! METHOD        "ETSGLOBAL::testArraysMaterializeInSlowpath"
+//! METHOD        "escape_phi::testArraysMaterializeInSlowpath"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewArray/, 4
 //! INST_COUNT    /StoreArray/, 6
@@ -220,8 +220,8 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /ref.*Phi/, 1
 
 //! CHECKER       JIT Escape eliminate phi with objects
-//! RUN           force_jit: true, options: "--compiler-regex='.*test.*'", entry: "escape_phi.ETSGLOBAL::main"
-//! METHOD        "ETSGLOBAL::testSimplePhi1"
+//! RUN           force_jit: true, options: "--compiler-regex='.*test.*'", entry: "escape_phi::main"
+//! METHOD        "escape_phi::testSimplePhi1"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -231,7 +231,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_NOT      /StoreObject/
 //! INST_NOT      /LoadObject/
 //!
-//! METHOD        "ETSGLOBAL::testSimplePhi2"
+//! METHOD        "escape_phi::testSimplePhi2"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -241,7 +241,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /StoreObject/, 1
 //! INST_COUNT    /LoadObject/, 1
 //!
-//! METHOD        "ETSGLOBAL::testWithSlowpath"
+//! METHOD        "escape_phi::testWithSlowpath"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -251,7 +251,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /StoreObject/, 1
 //! INST_COUNT    /LoadObject/, 1
 //!
-//! METHOD        "ETSGLOBAL::testDifferentClasses"
+//! METHOD        "escape_phi::testDifferentClasses"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 3
@@ -261,7 +261,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /StoreObject/, 3
 //! INST_COUNT    /LoadObject/, 1
 //!
-//! METHOD        "ETSGLOBAL::testLoop"
+//! METHOD        "escape_phi::testLoop"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 7
 //! INST_COUNT    /StoreObject/, 7
@@ -275,7 +275,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /ref.*Phi/, 0
 //! INST_COUNT    /i32.*Phi/, 3
 //!
-//! METHOD        "ETSGLOBAL::testDominateObjects"
+//! METHOD        "escape_phi::testDominateObjects"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -289,7 +289,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /ref.*Phi/, 1
 //! INST_NOT      /i32.*Phi/
 //!
-//! METHOD        "ETSGLOBAL::testDominateObjectsMaterialize"
+//! METHOD        "escape_phi::testDominateObjectsMaterialize"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -303,7 +303,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /ref.*Phi/, 1
 //! INST_NOT      /i32.*Phi/
 //!
-//! METHOD        "ETSGLOBAL::testDominateObjectsMaterializeInSlowpath"
+//! METHOD        "escape_phi::testDominateObjectsMaterializeInSlowpath"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -317,7 +317,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /ref.*Phi/, 1
 //! INST_NOT      /i32.*Phi/
 //!
-//! METHOD        "ETSGLOBAL::testDominateObjectsSeparateObjUsage"
+//! METHOD        "escape_phi::testDominateObjectsSeparateObjUsage"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewObject/, 2
 //! INST_COUNT    /StoreObject/, 2
@@ -331,7 +331,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /ref.*Phi/, 1
 //! INST_NOT      /i32.*Phi/
 //!
-//! METHOD        "ETSGLOBAL::testTempArrays"
+//! METHOD        "escape_phi::testTempArrays"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewArray/, 4
 //! INST_COUNT    /StoreArray/, 10
@@ -345,7 +345,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /ref.*Phi/, 1
 //! INST_COUNT    /i32.*Phi/, 0
 //!
-//! METHOD        "ETSGLOBAL::testTempArraysDiffLength1"
+//! METHOD        "escape_phi::testTempArraysDiffLength1"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewArray/, 4
 //! INST_COUNT    /StoreArray/, 12
@@ -357,7 +357,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /LoadArray/, 5
 //! INST_COUNT    /ref.*Phi/, 1
 //!
-//! METHOD        "ETSGLOBAL::testTempArraysDiffLength2"
+//! METHOD        "escape_phi::testTempArraysDiffLength2"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewArray/, 2
 //! INST_COUNT    /StoreArray/, 18
@@ -369,7 +369,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /LoadArray/, 0
 //! INST_COUNT    /ref.*Phi/, 5
 //!
-//! METHOD        "ETSGLOBAL::testArraysMaterialize"
+//! METHOD        "escape_phi::testArraysMaterialize"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewArray/, 4
 //! INST_COUNT    /StoreArray/, 10
@@ -381,7 +381,7 @@ function __noinline__getLength(flag: boolean): int {
 //! INST_COUNT    /LoadArray/, 4
 //! INST_COUNT    /ref.*Phi/, 1
 //!
-//! METHOD        "ETSGLOBAL::testArraysMaterializeInSlowpath"
+//! METHOD        "escape_phi::testArraysMaterializeInSlowpath"
 //! PASS_BEFORE   "Escape"
 //! INST_COUNT    /NewArray/, 4
 //! INST_COUNT    /StoreArray/, 10

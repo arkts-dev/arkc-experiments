@@ -63,7 +63,7 @@ IR before transformation:
 
 (Save state and null check instructions are skipped for simplicity)
 ```
-Method: std.core.String ETSGLOBAL::nums()
+Method: std.core.String example::nums()
 
 BB 4
 prop: start
@@ -87,7 +87,7 @@ Notice, NewArray instruction second argument is StringBuilder.INITIAL_BUF_SIZE
 
 IR after transformation:
 ```
-Method: std.core.String ETSGLOBAL::nums()
+Method: std.core.String example::nums()
 
 BB 4
 prop: start, bc

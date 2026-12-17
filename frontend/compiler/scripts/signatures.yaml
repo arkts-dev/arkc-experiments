@@ -16,7 +16,7 @@ defines:
     ref: CTOR
   - name: <cctor>
     ref: CCTOR
-  - name: ETSGLOBAL
+  - name: "#module"
     ref: GLOBAL_CLASS
   - name: "#simult"
     ref: SIMULT_MODULE_NAME
@@ -36,8 +36,6 @@ defines:
     ref: ITERATOR_METHOD
   - name: 'ambient_indexer'
     ref: AMBIENT_INDEXER
-  - name: 'ETSGLOBAL.main:'
-    ref: MAIN_WITH_MANGLE_BEGIN
   - name: 'main'
     ref: MAIN
   - name: ':'

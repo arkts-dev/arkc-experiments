@@ -46,7 +46,7 @@ function simple(): int {
 //! RUN_LLVM       options: "--llvm-options=--print-after=runtime-calls-lowering --compiler-regex='.*willThrow.*'"
 //! READ_FILE      "console.out"
 //! LLVM_METHOD    /.*willThrow.*/
-//! RUN            entry: "llvm_infer_flags.ETSGLOBAL::willThrow"
+//! RUN            entry: "llvm_infer_flags::willThrow"
 
 function willThrow(): int {
     let i0 = 1
@@ -67,7 +67,7 @@ function willThrow(): int {
 //! RUN_LLVM       options: "--llvm-options=--print-after=infer-flags --compiler-regex='.*overflows.*'"
 //! READ_FILE      "console.out"
 //! LLVM_METHOD    /.*overflows.*/
-//! RUN            entry: "llvm_infer_flags.ETSGLOBAL::overflows"
+//! RUN            entry: "llvm_infer_flags::overflows"
 function overflows(): int {
     try {
         let i0: int = 2147483647

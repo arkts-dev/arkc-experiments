@@ -27,25 +27,6 @@
 
 namespace ark::ets {
 
-bool IsEtsGlobalClassName(const std::string &descriptor)
-{
-    ASSERT(descriptor.length() >= 2U);  // L...;
-    ASSERT(descriptor[0] == 'L');
-    ASSERT(descriptor[descriptor.size() - 1] == ';');
-
-    constexpr size_t ETSGLOBAL_SEMICOLON_LENGTH = sizeof(ETSGLOBAL_CLASS_NAME);
-
-    const auto etsGlobalSubstringPos = descriptor.rfind(ETSGLOBAL_CLASS_NAME);
-    if (etsGlobalSubstringPos == std::string::npos) {
-        return false;
-    }
-    const bool etsGlobalClass = (etsGlobalSubstringPos == 1) && descriptor.length() == 1 + ETSGLOBAL_SEMICOLON_LENGTH;
-    const bool endsWithETSGLOBAL = descriptor.length() - ETSGLOBAL_SEMICOLON_LENGTH == etsGlobalSubstringPos;
-    const bool etsGlobalClassInPackage = endsWithETSGLOBAL && descriptor[etsGlobalSubstringPos - 1] == '/';
-
-    return etsGlobalClass || etsGlobalClassInPackage;
-}
-
 EtsObject *GetBoxedValue(EtsExecutionContext *executionCtx, Value value, EtsType type)
 {
     switch (type) {
@@ -152,11 +133,11 @@ static void ExtractClassDescriptorsFromArray(const panda_file::File *pfile, cons
 }
 
 // NOLINT(clang-analyzer-core) // false positive: this is a function, not a global var
-bool GetExportedClassDescriptorsFromModule(ark::ets::EtsClass *etsGlobalClass, std::vector<std::string> &outDescriptors)
+bool GetExportedClassDescriptorsFromModule(ark::ets::EtsClass *moduleClass, std::vector<std::string> &outDescriptors)
 {
-    ASSERT(etsGlobalClass != nullptr);
+    ASSERT(moduleClass != nullptr);
 
-    const auto *runtimeClass = etsGlobalClass->GetRuntimeClass();
+    const auto *runtimeClass = moduleClass->GetRuntimeClass();
     const panda_file::File *pfile = runtimeClass->GetPandaFile();
     panda_file::ClassDataAccessor cda(*pfile, runtimeClass->GetFileId());
 

@@ -14,9 +14,9 @@
  */
 
 //! CHECKER       Checking VN, LICM optimization for LoadObject for boxed types.
-//! RUN           options: "--compiler-regex='.*test.*' ", entry: "optimize_load_object_boxed.ETSGLOBAL::main"
+//! RUN           options: "--compiler-regex='.*test.*' ", entry: "optimize_load_object_boxed::main"
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testByte"
+//! METHOD        "optimize_load_object_boxed::testByte"
 //! PASS_BEFORE   "LICM"
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Byte/, 0
@@ -24,7 +24,7 @@
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Byte/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testChar"
+//! METHOD        "optimize_load_object_boxed::testChar"
 //! PASS_BEFORE   "LICM"
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Char/, 0
@@ -32,7 +32,7 @@
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Char/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testShort"
+//! METHOD        "optimize_load_object_boxed::testShort"
 //! PASS_BEFORE   "LICM"
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Short/, 0
@@ -40,7 +40,7 @@
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Short/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testInt"
+//! METHOD        "optimize_load_object_boxed::testInt"
 //! PASS_BEFORE   "LICM"
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Int/, 0
@@ -48,7 +48,7 @@
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Int/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testLong"
+//! METHOD        "optimize_load_object_boxed::testLong"
 //! PASS_BEFORE   "LICM"
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Long/, 0
@@ -56,7 +56,7 @@
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Long/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testFloat"
+//! METHOD        "optimize_load_object_boxed::testFloat"
 //! PASS_BEFORE   "LICM"
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Float/, 0
@@ -64,7 +64,7 @@
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Float/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testNumber"
+//! METHOD        "optimize_load_object_boxed::testNumber"
 //! PASS_BEFORE   "LICM"
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Double/, 0
@@ -72,43 +72,43 @@
 //! IN_BLOCK      /prehead/
 //! INST_COUNT    /LoadObject.*Double/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testByteVN"
+//! METHOD        "optimize_load_object_boxed::testByteVN"
 //! PASS_BEFORE   "LSE"
 //! INST_COUNT    /LoadObject.*Byte/, 0
 //! PASS_AFTER    "LSE"
 //! INST_COUNT    /LoadObject.*Byte/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testCharVN"
+//! METHOD        "optimize_load_object_boxed::testCharVN"
 //! PASS_BEFORE   "LSE"
 //! INST_COUNT    /LoadObject.*Char/, 0
 //! PASS_AFTER    "LSE"
 //! INST_COUNT    /LoadObject.*Char/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testShortVN"
+//! METHOD        "optimize_load_object_boxed::testShortVN"
 //! PASS_BEFORE   "LSE"
 //! INST_COUNT    /LoadObject.*Short/, 0
 //! PASS_AFTER    "LSE"
 //! INST_COUNT    /LoadObject.*Short/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testIntVN"
+//! METHOD        "optimize_load_object_boxed::testIntVN"
 //! PASS_BEFORE   "LSE"
 //! INST_COUNT    /LoadObject.*Int/, 0
 //! PASS_AFTER    "LSE"
 //! INST_COUNT    /LoadObject.*Int/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testLongVN"
+//! METHOD        "optimize_load_object_boxed::testLongVN"
 //! PASS_BEFORE   "LSE"
 //! INST_COUNT    /LoadObject.*Long/, 0
 //! PASS_AFTER    "LSE"
 //! INST_COUNT    /LoadObject.*Long/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testFloatVN"
+//! METHOD        "optimize_load_object_boxed::testFloatVN"
 //! PASS_BEFORE   "LSE"
 //! INST_COUNT    /LoadObject.*Float/, 0
 //! PASS_AFTER    "LSE"
 //! INST_COUNT    /LoadObject.*Float/, 0
 //!
-//! METHOD        "optimize_load_object_boxed.ETSGLOBAL::testNumberVN"
+//! METHOD        "optimize_load_object_boxed::testNumberVN"
 //! PASS_BEFORE   "LSE"
 //! INST_COUNT    /LoadObject.*Double/, 0
 //! PASS_AFTER    "LSE"

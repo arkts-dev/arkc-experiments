@@ -17,18 +17,18 @@
 //! RUN_PAOC      options: "--compiler-regex='.*from.*CharCode.*' --compiler-inlining=true \
 //!                         --compiler-inline-external-methods-aot=true"
 //!
-//! METHOD        "ets_string_from_char_code.ETSGLOBAL::fromCharCodes"
+//! METHOD        "ets_string_from_char_code::fromCharCodes"
 //! PASS_AFTER    "Peephole"
 //! INST          /CallStatic .*std.core.String::fromCharCode/
 //! PASS_AFTER    "Inline"
 //! INST          /Intrinsic.StdCoreStringFromCharCode/
 //! INST_NOT      /Intrinsic.CompilerEtsStringFromCharCodeSingleNoCache/
 //!
-//! METHOD         "ets_string_from_char_code.ETSGLOBAL::fromLargeCharCode"
+//! METHOD         "ets_string_from_char_code::fromLargeCharCode"
 //! PASS_AFTER     "IrBuilder"
 //! INST           /Intrinsic.StdCoreStringFromCharCodeSingle/
 //! INST_NOT       /Intrinsic.CompilerEtsStringFromCharCodeSingleNoCache/
-//! ASM_METHOD     "ets_string_from_char_code.ETSGLOBAL::fromLargeCharCode"
+//! ASM_METHOD     "ets_string_from_char_code::fromLargeCharCode"
 //! ASM_INST       "Intrinsic.StdCoreStringFromCharCodeSingle"
 //! ASM_INST       "CallEntrypoint: CreateStringFromCharCodeSingleTlab"
 
@@ -36,38 +36,38 @@
 //! RUN_PAOC      options: "--compiler-regex='.*from.*CharCode.*' --compiler-inlining=true \
 //!                         --compiler-inline-external-methods-aot=true --use-string-caches=false"
 //!
-//! METHOD        "ets_string_from_char_code.ETSGLOBAL::fromCharCodes"
+//! METHOD        "ets_string_from_char_code::fromCharCodes"
 //! PASS_AFTER    "Peephole"
 //! INST          /CallStatic .*std.core.String::fromCharCode/
 //! PASS_AFTER    "Inline"
 //! INST          /Intrinsic.StdCoreStringFromCharCode/
 //! INST_NOT      /Intrinsic.CompilerEtsStringFromCharCodeSingleNoCache/
 //!
-//! METHOD         "ets_string_from_char_code.ETSGLOBAL::fromLargeCharCode"
+//! METHOD         "ets_string_from_char_code::fromLargeCharCode"
 //! PASS_AFTER     "IrBuilder"
 //! INST           /Intrinsic.StdCoreStringFromCharCodeSingle/
 //! INST_NOT       /Intrinsic.CompilerEtsStringFromCharCodeSingleNoCache/
-//! ASM_METHOD     "ets_string_from_char_code.ETSGLOBAL::fromLargeCharCode"
+//! ASM_METHOD     "ets_string_from_char_code::fromLargeCharCode"
 //! ASM_INST       "Intrinsic.StdCoreStringFromCharCodeSingle"
 //! ASM_INST       "CallEntrypoint: CreateStringFromCharCodeSingleNoCacheTlab"
 
 //! CHECKER       JIT IR Builder, check String creation from a single and numerous char code(s)
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*from.*CharCode.*' --compiler-inlining=true",
-//!               entry: "ets_string_from_char_code.ETSGLOBAL::main"
+//!               entry: "ets_string_from_char_code::main"
 //!
-//! METHOD        "ets_string_from_char_code.ETSGLOBAL::fromCharCodes"
+//! METHOD        "ets_string_from_char_code::fromCharCodes"
 //! PASS_AFTER    "Peephole"
 //! INST          /CallStatic .*std.core.String::fromCharCode/
 //! PASS_AFTER    "Inline"
 //! INST          /Intrinsic.StdCoreStringFromCharCode/
 //! INST_NOT      /Intrinsic.CompilerEtsStringFromCharCodeSingleNoCache/
 //!
-//! METHOD         "ets_string_from_char_code.ETSGLOBAL::fromLargeCharCode"
+//! METHOD         "ets_string_from_char_code::fromLargeCharCode"
 //! PASS_AFTER     "IrBuilder"
 //! INST           /Intrinsic.StdCoreStringFromCharCodeSingle/
 //! INST_NOT       /Intrinsic.CompilerEtsStringFromCharCodeSingleNoCache/
-//! ASM_METHOD     "ets_string_from_char_code.ETSGLOBAL::fromLargeCharCode"
+//! ASM_METHOD     "ets_string_from_char_code::fromLargeCharCode"
 //! ASM_INST       "Intrinsic.StdCoreStringFromCharCodeSingle"
 //! ASM_INST       "CallEntrypoint: CreateStringFromCharCodeSingleTlab"
 

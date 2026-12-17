@@ -14,14 +14,14 @@
  */
 
 //! CHECKER     Test StringGet inlining in compiler
-//! RUN         force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_string_get.ETSGLOBAL::main"
-//! METHOD      "ets_string_get.ETSGLOBAL::main"
+//! RUN         force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_string_get::main"
+//! METHOD      "ets_string_get::main"
 //! PASS_AFTER  "IrBuilder"
 //! INST        "Intrinsic.StdCoreStringGet"
 
 //! CHECKER     AOT IR Builder StringGet get inlining.
 //! RUN_PAOC    options: "--compiler-regex='.*main.*'"
-//! METHOD      "ets_string_get.ETSGLOBAL::main"
+//! METHOD      "ets_string_get::main"
 //! PASS_AFTER  "IrBuilder"
 //! INST        /Intrinsic.StdCoreStringGet/
 

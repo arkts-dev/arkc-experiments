@@ -60,7 +60,7 @@ namespace {
 struct DumpTestEntities {
     uint32_t classAdder {0};
     uint32_t classDoubler {0};
-    uint32_t classEtsglobal {0};
+    uint32_t moduleClass {0};
     uint32_t classWorker {0};
     uint32_t methodFoo {0};
     uint32_t methodMain {0};
@@ -471,7 +471,7 @@ DumpTestArtifacts CreateDumpTestAbc(const fs::path &abcPath)
     EXPECT_NE(artifacts.entities.classAdder, 0U) << "Class dump_test/Adder not found in abc";
     EXPECT_NE(artifacts.entities.classDoubler, 0U) << "Class dump_test/Doubler not found in abc";
     EXPECT_NE(artifacts.entities.classWorker, 0U) << "Class dump_test/Worker not found in abc";
-    EXPECT_NE(artifacts.entities.classEtsglobal, 0U) << "Class dump_test/ETSGLOBAL not found in abc";
+    EXPECT_NE(artifacts.entities.moduleClass, 0U) << "Class dump_test not found in abc";
     EXPECT_NE(artifacts.entities.methodFoo, 0U) << "Method foo not found in abc";
     EXPECT_NE(artifacts.entities.methodMain, 0U) << "Method main not found in abc";
     EXPECT_NE(artifacts.entities.methodNoisyBranch, 0U) << "Method noisyBranch not found in abc";
@@ -506,10 +506,10 @@ DumpTestEntities ResolveDumpTestEntities(const panda_file::File &file)
     if (workerId.has_value()) {
         entities.classWorker = workerId->GetOffset();
     }
-    auto etsGlobalId = getClassId("dump_test/ETSGLOBAL");
-    if (etsGlobalId.has_value()) {
-        entities.classEtsglobal = etsGlobalId->GetOffset();
-        panda_file::ClassDataAccessor cda(file, *etsGlobalId);
+    auto moduleId = getClassId("dump_test");
+    if (moduleId.has_value()) {
+        entities.moduleClass = moduleId->GetOffset();
+        panda_file::ClassDataAccessor cda(file, *moduleId);
         cda.EnumerateMethods([&](panda_file::MethodDataAccessor &mda) {
             auto name = utf::Mutf8AsCString(file.GetStringData(mda.GetNameId()).data);
             auto methodIdx = mda.GetMethodId().GetOffset();
@@ -575,7 +575,7 @@ ark::pgo::AotProfilingData::AotMethodProfilingData BuildFooMethod(const DumpTest
     PandaVector<ThrowData> throws(1);  // NOLINT
     throws[0] = MakeThrow(0x1A, 0);
     // NOLINT
-    return ark::pgo::AotProfilingData::AotMethodProfilingData(entities.methodFoo, entities.classEtsglobal,  // NOLINT
+    return ark::pgo::AotProfilingData::AotMethodProfilingData(entities.methodFoo, entities.moduleClass,  // NOLINT
                                                               std::move(inlineCaches), std::move(branches),
                                                               std::move(throws));
 }
@@ -593,7 +593,7 @@ ark::pgo::AotProfilingData::AotMethodProfilingData BuildMainMethod(const DumpTes
     branches[mainLastBranchIdx] = MakeBranch(0x45, 0, 0);
 
     PandaVector<ThrowData> throws {};  // NOLINT
-    return ark::pgo::AotProfilingData::AotMethodProfilingData(entities.methodMain, entities.classEtsglobal,
+    return ark::pgo::AotProfilingData::AotMethodProfilingData(entities.methodMain, entities.moduleClass,
                                                               std::move(inlineCaches), std::move(branches),
                                                               std::move(throws));  // NOLINT
 }
@@ -625,7 +625,7 @@ ark::pgo::AotProfilingData::AotMethodProfilingData BuildNoisyBranchMethod(const 
     PandaVector<ThrowData> throws(1);
     throws[0] = MakeThrow(0x36, throwTaken);
     return ark::pgo::AotProfilingData::AotMethodProfilingData(
-        entities.methodNoisyBranch, entities.classEtsglobal,  // NOLINT
+        entities.methodNoisyBranch, entities.moduleClass,  // NOLINT
         std::move(inlineCaches), std::move(branches), std::move(throws));
 }  // NOLINT
 
@@ -649,7 +649,7 @@ ark::pgo::AotProfilingData::AotMethodProfilingData BuildRunPolymorphicMethod(con
     PandaVector<ThrowData> throws(1);
     throws[0] = MakeThrow(0x4B, 0);
     return ark::pgo::AotProfilingData::AotMethodProfilingData(
-        entities.methodRunPolymorphic, entities.classEtsglobal,  // NOLINT
+        entities.methodRunPolymorphic, entities.moduleClass,  // NOLINT
         std::move(inlineCaches), std::move(branches), std::move(throws));
 }
 
@@ -755,7 +755,7 @@ TEST_F(AptoolDumpTest, DumpsStoredEtsProfile)
         << "Missing runPolymorphic method";
 
     // Verify class descriptor
-    EXPECT_NE(yaml.find("class_descriptor: \"Ldump_test/ETSGLOBAL;\""), std::string::npos) << "Missing ETSGLOBAL class";
+    EXPECT_NE(yaml.find("class_descriptor: \"Ldump_test;\""), std::string::npos) << "Missing module class";
     EXPECT_NE(yaml.find("class_descriptor: \"Ldump_test/Adder;\""), std::string::npos) << "Missing Adder class";
 
     // Verify inline caches and branch data are present
@@ -770,7 +770,7 @@ TEST_F(AptoolDumpTest, FiltersClassAndMethodNames)
     auto ctx = SetupCliContext("filters");
     ASSERT_FALSE(ctx.workspace.empty());
     int ret = RunAptoolCli(
-        ctx, {"--abc-path", ctx.abcPath, "--keep-class-name", "Ldump_test/ETSGLOBAL;", "--keep-method-name", "noisy"});
+        ctx, {"--abc-path", ctx.abcPath, "--keep-class-name", "Ldump_test;", "--keep-method-name", "noisy"});
     ASSERT_EQ(ret, 0) << "aptool dump invocation failed";
     auto yaml = ReadFile(ctx.outputPath);
     EXPECT_NE(yaml.find("noisyBranch:(f64)"), std::string::npos);
@@ -815,7 +815,7 @@ TEST_F(AptoolDumpTest, RejectsClassFilterWithoutAbcMetadata)
     APTOOL_SKIP_IF_NO_ETS();
     auto ctx = SetupCliContext("no_abc_filter");
     ASSERT_FALSE(ctx.workspace.empty());
-    int ret = RunAptoolCli(ctx, {"--keep-class-name", "Ldump_test/ETSGLOBAL;"});
+    int ret = RunAptoolCli(ctx, {"--keep-class-name", "Ldump_test;"});
     ASSERT_NE(ret, 0) << "Expected aptool dump to fail without abc metadata";
 }
 
@@ -1085,7 +1085,7 @@ TEST_F(AptoolDumpTest, IntegrationTestFullPgoWorkflow)
         auto res =
             os::exec::Exec(ctx.arkPath.c_str(), "--load-runtimes=ets", bootArg.c_str(), "--compiler-enable-jit=true",
                            "--compiler-profiling-threshold=0", "--profilesaver-enabled=true", profileOutputArg.c_str(),
-                           "--profile-branches=true", abcPath.string().c_str(), "integration_test.ETSGLOBAL::main");
+                           "--profile-branches=true", abcPath.string().c_str(), "integration_test::main");
         ASSERT_TRUE(res) << "ark exec failed: " << res.Error().ToString();
         ASSERT_EQ(res.Value(), 0) << "Failed to run ark with profiling";
         ASSERT_TRUE(fs::exists(apPath)) << "AP profile file was not created";
@@ -1168,7 +1168,7 @@ TEST_F(AptoolDumpTest, IntegrationTestPandaFileFiltering)
         auto res =
             os::exec::Exec(ctx.arkPath.c_str(), "--load-runtimes=ets", bootArg.c_str(), "--compiler-enable-jit=true",
                            "--compiler-profiling-threshold=0", "--profilesaver-enabled=true", profileOutputArg.c_str(),
-                           abcPath.string().c_str(), "integration_test.ETSGLOBAL::main");
+                           abcPath.string().c_str(), "integration_test::main");
         ASSERT_TRUE(res) << "ark exec failed: " << res.Error().ToString();
         ASSERT_EQ(res.Value(), 0) << "Failed to run ark";
     }

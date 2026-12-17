@@ -65,7 +65,7 @@ static void CallDeclgen(public_lib::Context *ctx, parser::Program *prog)
     }
     dumper.GetDeclgen()->Run();
 
-    auto res = dg.Header() + dumper.Str();
+    auto res = dg.Header(*prog) + dumper.Str();
     GenerateAnnotation(ctx, prog->GlobalClass(), res);
 }
 

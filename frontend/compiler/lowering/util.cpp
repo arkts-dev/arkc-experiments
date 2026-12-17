@@ -106,7 +106,7 @@ varbinder::Scope *NearestScope(const ir::AstNode *ast)
     return ast == nullptr ? nullptr : ast->Scope();
 }
 
-// Returns ArenaVector of ClassScopes from `findFrom` scope to common one with `base` scope, except GLOBAL_CLASS_NAME
+// Returns ArenaVector of ClassScopes from `findFrom` scope to common one with `base` scope, excluding the module scope
 std::vector<varbinder::ClassScope *> DiffClassScopes(varbinder::Scope *base, varbinder::Scope *findFrom)
 {
     ES2PANDA_ASSERT(base != nullptr && findFrom != nullptr);

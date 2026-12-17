@@ -149,8 +149,8 @@ def scenario_single_abc(args):
         ],
         expected_only_methods={
             "/system/framework/single_case.abc": [
-                "i32 single_case.ETSGLOBAL::keepAlpha()",
-                "i32 single_case.ETSGLOBAL::keepBeta(i32)",
+                "i32 single_case::keepAlpha()",
+                "i32 single_case::keepBeta(i32)",
             ]
         },
         expected_worker_count=1,
@@ -166,10 +166,10 @@ def scenario_multi_abc(args):
         ],
         expected_only_methods={
             "/system/framework/multi_first.abc": [
-                "i32 multi_first.ETSGLOBAL::firstKeep(i32)",
+                "i32 multi_first::firstKeep(i32)",
             ],
             "/system/framework/multi_second.abc": [
-                "i32 multi_second.ETSGLOBAL::secondKeep()",
+                "i32 multi_second::secondKeep()",
             ],
         },
         expected_worker_count=2,
@@ -184,8 +184,8 @@ def scenario_overload(args):
         ],
         expected_only_methods={
             "/system/framework/overload_case.abc": [
-                "i32 overload_case.ETSGLOBAL::chooser()",
-                "i32 overload_case.ETSGLOBAL::chooser(i32)",
+                "i32 overload_case::chooser()",
+                "i32 overload_case::chooser(i32)",
             ]
         },
         expected_worker_count=1,

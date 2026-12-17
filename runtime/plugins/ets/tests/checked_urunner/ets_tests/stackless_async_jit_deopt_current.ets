@@ -18,11 +18,11 @@
 
 //! CHECKER      Stackless coro resume with interpreter async context in newly JITted code
 //! SKIP_IF      @architecture == "arm32"
-//! RUN          entry: "stackless_async_jit_deopt_current.ETSGLOBAL::mainCompileWhileSuspended",
+//! RUN          entry: "stackless_async_jit_deopt_current::mainCompileWhileSuspended",
 //!              options: "--no-async-jit --compiler-profiling-threshold=0 --compiler-hotness-threshold=1 \
-//!                        --compiler-regex='stackless_async_jit_deopt_current.ETSGLOBAL::compileWhileSuspended' \
+//!                        --compiler-regex='stackless_async_jit_deopt_current::compileWhileSuspended' \
 //!                        --coroutine-impl=stackless --interpreter-type=cpp"
-//! METHOD       "stackless_async_jit_deopt_current.ETSGLOBAL::compileWhileSuspended"
+//! METHOD       "stackless_async_jit_deopt_current::compileWhileSuspended"
 //! # callee is compiled
 //! EVENT        /Compilation,.*compileWhileSuspended,.*,COMPILED/
 //! # caller is resumed in JITted code with interpreter async context (callee suspended and resumed in JITted code)
@@ -33,11 +33,11 @@
 
 //! CHECKER      Stackless coro resume with interpreter async context in newly JITted code (irtoc int)
 //! SKIP_IF      @architecture == "arm32"
-//! RUN          entry: "stackless_async_jit_deopt_current.ETSGLOBAL::mainCompileWhileSuspended",
+//! RUN          entry: "stackless_async_jit_deopt_current::mainCompileWhileSuspended",
 //!              options: "--no-async-jit --compiler-profiling-threshold=0 --compiler-hotness-threshold=1 \
-//!                        --compiler-regex='stackless_async_jit_deopt_current.ETSGLOBAL::compileWhileSuspended' \
+//!                        --compiler-regex='stackless_async_jit_deopt_current::compileWhileSuspended' \
 //!                        --coroutine-impl=stackless --interpreter-type=irtoc"
-//! METHOD       "stackless_async_jit_deopt_current.ETSGLOBAL::compileWhileSuspended"
+//! METHOD       "stackless_async_jit_deopt_current::compileWhileSuspended"
 //! # callee is compiled
 //! EVENT        /Compilation,.*compileWhileSuspended,.*,COMPILED/
 //! # caller is resumed in JITted code with interpreter async context (callee suspended and resumed in JITted code)
@@ -86,11 +86,11 @@ class Child extends Base {
 
 //! CHECKER      Stackless coro resume with mismatched compiled async context in JIT
 //! SKIP_IF      @architecture == "arm32"
-//! RUN          entry: "stackless_async_jit_deopt_current.ETSGLOBAL::mainDestroyedAndRecompiled",
+//! RUN          entry: "stackless_async_jit_deopt_current::mainDestroyedAndRecompiled",
 //!              options: "--no-async-jit --compiler-profiling-threshold=0 --compiler-hotness-threshold=1 \
-//!                        --compiler-regex='stackless_async_jit_deopt_current.ETSGLOBAL::recompileWhileSuspended' \
+//!                        --compiler-regex='stackless_async_jit_deopt_current::recompileWhileSuspended' \
 //!                        --coroutine-impl=stackless --interpreter-type=cpp"
-//! METHOD       "stackless_async_jit_deopt_current.ETSGLOBAL::recompileWhileSuspended"
+//! METHOD       "stackless_async_jit_deopt_current::recompileWhileSuspended"
 //! # interpreted recompileWhileSuspended-0 calls recompileWhileSuspended-1(Base)
 //! # recompileWhileSuspended-1 is async-JIT-compiled (JIT1)
 //! EVENT        /Compilation,.*recompileWhileSuspended,.*,COMPILED/
@@ -118,11 +118,11 @@ class Child extends Base {
 
 //! CHECKER      Stackless coro resume with mismatched compiled async context in JIT (irtoc int)
 //! SKIP_IF      @architecture == "arm32"
-//! RUN          entry: "stackless_async_jit_deopt_current.ETSGLOBAL::mainDestroyedAndRecompiled",
+//! RUN          entry: "stackless_async_jit_deopt_current::mainDestroyedAndRecompiled",
 //!              options: "--no-async-jit --compiler-profiling-threshold=0 --compiler-hotness-threshold=1 \
-//!                        --compiler-regex='stackless_async_jit_deopt_current.ETSGLOBAL::recompileWhileSuspended' \
+//!                        --compiler-regex='stackless_async_jit_deopt_current::recompileWhileSuspended' \
 //!                        --coroutine-impl=stackless --interpreter-type=irtoc"
-//! METHOD       "stackless_async_jit_deopt_current.ETSGLOBAL::recompileWhileSuspended"
+//! METHOD       "stackless_async_jit_deopt_current::recompileWhileSuspended"
 //! # interpreted recompileWhileSuspended-0 calls recompileWhileSuspended-1(Base)
 //! # recompileWhileSuspended-1 is async-JIT-compiled (JIT1)
 //! EVENT        /Compilation,.*recompileWhileSuspended,.*,COMPILED/

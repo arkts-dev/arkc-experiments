@@ -21,30 +21,30 @@
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='stackless_async_compiled_bridge.*(Check|start)' " +
 //!                       "--compiler-ignore-failures=false --coroutine-impl=stackless",
-//!              entry: "stackless_async_compiled_bridge.ETSGLOBAL::main"
-//! METHOD       "stackless_async_compiled_bridge.ETSGLOBAL::resumeCheck"
+//!              entry: "stackless_async_compiled_bridge::main"
+//! METHOD       "stackless_async_compiled_bridge::resumeCheck"
 //! PASS_AFTER   "IrBuilder"
 //! INST         "Dispatch"
 //! INST         "SaveStateSuspend"
-//! METHOD       "stackless_async_compiled_bridge.ETSGLOBAL::rejectCheck"
+//! METHOD       "stackless_async_compiled_bridge::rejectCheck"
 //! PASS_AFTER   "IrBuilder"
 //! INST         "Dispatch"
 //! INST         "SaveStateSuspend"
-//! METHOD       "stackless_async_compiled_bridge.ETSGLOBAL::floatResumeCheck"
+//! METHOD       "stackless_async_compiled_bridge::floatResumeCheck"
 //! PASS_AFTER   "IrBuilder"
 //! INST         "Dispatch"
 //! INST         "SaveStateSuspend"
-//! METHOD       "stackless_async_compiled_bridge.ETSGLOBAL::loopResumeCheck"
+//! METHOD       "stackless_async_compiled_bridge::loopResumeCheck"
 //! PASS_AFTER   "IrBuilder"
 //! INST         "Dispatch"
 //! INST         "SaveStateSuspend"
-//! METHOD       "stackless_async_compiled_bridge.ETSGLOBAL::start"
+//! METHOD       "stackless_async_compiled_bridge::start"
 //! PASS_AFTER   "Inline"
 //! INST_NOT     /Call.*Inlined.*resumeCheck/
 //! INST_NOT     /Call.*Inlined.*rejectCheck/
 //! INST_NOT     /Call.*Inlined.*floatResumeCheck/
 //! INST_NOT     /Call.*Inlined.*loopResumeCheck/
-//! ASM_METHOD   "stackless_async_compiled_bridge.ETSGLOBAL::start"
+//! ASM_METHOD   "stackless_async_compiled_bridge::start"
 //! ASM_INST     "Intrinsic.CompilerEtsAwaitResolution"
 //! ASM_INST     "CallEntrypoint: EtsCompilerAwaitResolution"
 
@@ -52,33 +52,33 @@
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: "--compiler-regex='stackless_async_compiled_bridge.*(Check|start)' " +
 //!                       "--compiler-ignore-failures=false"
-//! METHOD       "stackless_async_compiled_bridge.ETSGLOBAL::resumeCheck"
+//! METHOD       "stackless_async_compiled_bridge::resumeCheck"
 //! PASS_AFTER   "IrBuilder"
 //! INST         "Dispatch"
 //! INST         "SaveStateSuspend"
-//! METHOD       "stackless_async_compiled_bridge.ETSGLOBAL::rejectCheck"
+//! METHOD       "stackless_async_compiled_bridge::rejectCheck"
 //! PASS_AFTER   "IrBuilder"
 //! INST         "Dispatch"
 //! INST         "SaveStateSuspend"
-//! METHOD       "stackless_async_compiled_bridge.ETSGLOBAL::floatResumeCheck"
+//! METHOD       "stackless_async_compiled_bridge::floatResumeCheck"
 //! PASS_AFTER   "IrBuilder"
 //! INST         "Dispatch"
 //! INST         "SaveStateSuspend"
-//! METHOD       "stackless_async_compiled_bridge.ETSGLOBAL::loopResumeCheck"
+//! METHOD       "stackless_async_compiled_bridge::loopResumeCheck"
 //! PASS_AFTER   "IrBuilder"
 //! INST         "Dispatch"
 //! INST         "SaveStateSuspend"
-//! METHOD       "stackless_async_compiled_bridge.ETSGLOBAL::start"
+//! METHOD       "stackless_async_compiled_bridge::start"
 //! PASS_AFTER   "Inline"
 //! INST_NOT     /Call.*Inlined.*resumeCheck/
 //! INST_NOT     /Call.*Inlined.*rejectCheck/
 //! INST_NOT     /Call.*Inlined.*floatResumeCheck/
 //! INST_NOT     /Call.*Inlined.*loopResumeCheck/
-//! ASM_METHOD   "stackless_async_compiled_bridge.ETSGLOBAL::start"
+//! ASM_METHOD   "stackless_async_compiled_bridge::start"
 //! ASM_INST     "Intrinsic.CompilerEtsAwaitResolution"
 //! ASM_INST     "CallEntrypoint: EtsCompilerAwaitResolution"
 //! RUN          options: "--compiler-enable-jit=false --coroutine-impl=stackless",
-//!              entry: "stackless_async_compiled_bridge.ETSGLOBAL::main"
+//!              entry: "stackless_async_compiled_bridge::main"
 
 class Dummy {
     value: int

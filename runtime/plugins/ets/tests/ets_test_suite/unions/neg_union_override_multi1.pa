@@ -25,7 +25,7 @@
 .record {UA,C} <external>
 .record {UAA,BB} <external>
 .record {UB,C} <external>
-.record ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public> {}
+.record neg_union_override_multi1 <ets.abstract, ets.extends=std.core.Object, access.record=public> {}
 
 .function void BB._ctor_(BB a0) <ctor, access.function=public> {
 	return.void

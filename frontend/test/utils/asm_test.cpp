@@ -392,18 +392,14 @@ void AsmTest::CheckClassFieldWithoutAnnotations(ark::pandasm::Program *program, 
 
 void AsmTest::SetCurrentProgram(std::string_view src)
 {
-    static constexpr std::string_view FILE_NAME = "dummy.ets";
-
-    std::array args = {ES2PANDA_BIN_PATH};
-    program_ = GetProgram({args.data(), args.size()}, FILE_NAME, src);
-
+    program_ = GetCurrentProgram(src);
     ASSERT_NE(program_.get(), nullptr);
 }
 
 std::unique_ptr<ark::pandasm::Program> AsmTest::GetCurrentProgram(std::string_view src)
 {
     static constexpr std::string_view FILE_NAME = "dummy.ets";
-    std::array args = {ES2PANDA_BIN_PATH, "--ets-unnamed"};
+    std::array args = {ES2PANDA_BIN_PATH};
 
     auto program = GetProgram({args.data(), args.size()}, FILE_NAME, src);
     return program;

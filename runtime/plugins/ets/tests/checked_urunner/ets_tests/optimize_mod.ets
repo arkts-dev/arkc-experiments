@@ -17,8 +17,8 @@
 //! SKIP_IF           @architecture == "arm32"
 //! RUN               force_jit: true,
 //!                   options: "--compiler-regex='.*func[0-9]+.*' --compiler-inlining=false",
-//!                   entry: "optimize_mod.ETSGLOBAL::main"
-//! METHOD            "optimize_mod.ETSGLOBAL::func1"
+//!                   entry: "optimize_mod::main"
+//! METHOD            "optimize_mod::func1"
 //! PASS_BEFORE       "Lowering"
 //! INST_COUNT        /Mod /, 12
 //! PASS_AFTER        "Lowering"
@@ -27,7 +27,7 @@
 //! INST_COUNT        /Mod /, 0
 //! INST_COUNT        /SelectImm GE/, 9
 //!
-//! METHOD            "optimize_mod.ETSGLOBAL::func2"
+//! METHOD            "optimize_mod::func2"
 //! PASS_BEFORE       "Lowering"
 //! INST_COUNT        /Mod /, 6
 //! PASS_AFTER        "Lowering"
@@ -40,8 +40,8 @@
 //! SKIP_IF           @architecture == "arm32"
 //! RUN               force_jit: true,
 //!                   options: "--compiler-regex='.*func[0-9]+.*' --compiler-inlining=false",
-//!                   entry: "optimize_mod.ETSGLOBAL::main"
-//! METHOD            "optimize_mod.ETSGLOBAL::func3"
+//!                   entry: "optimize_mod::main"
+//! METHOD            "optimize_mod::func3"
 //! PASS_BEFORE       "Lowering"
 //! INST_COUNT        /Mod /, 12
 //! PASS_AFTER        "Lowering"
@@ -50,7 +50,7 @@
 //! INST_COUNT        /Mod /, 6
 //! INST_COUNT        /SelectImm GE/, 5
 //!
-//! METHOD            "optimize_mod.ETSGLOBAL::func4"
+//! METHOD            "optimize_mod::func4"
 //! PASS_BEFORE       "Lowering"
 //! INST_COUNT        /Mod /, 12
 //! PASS_AFTER        "Lowering"
@@ -59,7 +59,7 @@
 //! INST_COUNT        /Mod /, 0
 //! INST_COUNT        /SelectImm GE/, 0
 //!
-//! METHOD            "optimize_mod.ETSGLOBAL::func5"
+//! METHOD            "optimize_mod::func5"
 //! PASS_BEFORE       "Lowering"
 //! INST_COUNT        /Mod /, 4
 //! PASS_AFTER        "Lowering"
@@ -68,7 +68,7 @@
 //! INST_COUNT        /Mod /, 0
 //! INST_COUNT        /SelectImm GE/, 1
 //!
-//! METHOD            "optimize_mod.ETSGLOBAL::func6"
+//! METHOD            "optimize_mod::func6"
 //! PASS_BEFORE       "Lowering"
 //! INST_COUNT        /Mod /, 4
 //! PASS_AFTER        "Lowering"

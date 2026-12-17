@@ -20,7 +20,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*[Cc]oncatLoop[0-9]*' --compiler-inlining=false"
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop0"
+//! METHOD        "ets_string_concat_loop::concatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST          /StringBuilder::<ctor>/
@@ -37,7 +37,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop1"
+//! METHOD        "ets_string_concat_loop::concatLoop1"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST          /StringBuilder::<ctor>/
@@ -54,7 +54,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop2"
+//! METHOD        "ets_string_concat_loop::concatLoop2"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /head, loop/
 //! INST          /StringBuilder::<ctor>/
@@ -71,7 +71,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop3"
+//! METHOD        "ets_string_concat_loop::concatLoop3"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST          /StringBuilder::<ctor>/
@@ -88,7 +88,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop4"
+//! METHOD        "ets_string_concat_loop::concatLoop4"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST          /StringBuilder::<ctor>/
@@ -105,7 +105,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop5"
+//! METHOD        "ets_string_concat_loop::concatLoop5"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST_COUNT    /StringBuilder::<ctor>/,2
@@ -122,7 +122,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop7"
+//! METHOD        "ets_string_concat_loop::concatLoop7"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST_COUNT    /StringBuilder::<ctor>/,2
@@ -139,7 +139,7 @@
 //! PASS_AFTER    "ChecksElimination"
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::equivalentConcatLoop7"
+//! METHOD        "ets_string_concat_loop::equivalentConcatLoop7"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST_COUNT    /StringBuilder::<ctor>/,2
@@ -156,7 +156,7 @@
 //! PASS_AFTER    "ChecksElimination"
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop8"
+//! METHOD        "ets_string_concat_loop::concatLoop8"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST_COUNT    /StringBuilder::<ctor>/,6
@@ -175,7 +175,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,2
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::nestedConcatLoop0"
+//! METHOD        "ets_string_concat_loop::nestedConcatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop 3/
 //! INST          /StringBuilder::<ctor>/
@@ -198,7 +198,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop0"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,6
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,8
@@ -211,7 +211,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreStringConcat2/,3
 //! INST_COUNT    /Intrinsic.StdCoreStringConcat4/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop1"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop1"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -223,7 +223,7 @@
 //! INST_NOT      /Intrinsic.StdCoreSbToString/
 //! INST_COUNT    /Intrinsic.StdCoreStringConcat2/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop2"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop2"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,3
@@ -235,7 +235,7 @@
 //! INST_NOT      /Intrinsic.StdCoreSbAppendInt/
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop3"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop3"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -247,7 +247,7 @@
 //! INST_NOT      /Intrinsic.StdCoreSbToString/
 //! INST_COUNT    /Intrinsic.StdCoreStringConcat2/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop4"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -259,7 +259,7 @@
 //! INST_NOT      /Intrinsic.StdCoreSbToString/
 //! INST_COUNT    /Intrinsic.StdCoreStringConcat2/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop5"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop5"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,5
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,5
@@ -270,7 +270,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString /,2
 //! INST_COUNT    /Intrinsic.StdCoreStringConcat2/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop0"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,4
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -282,7 +282,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop1"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop1"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -294,7 +294,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop2"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop2"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -306,7 +306,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop3"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop3"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -318,7 +318,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop4"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -330,7 +330,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop5"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop5"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -342,7 +342,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop6"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -354,7 +354,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop7"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop7"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,0
@@ -366,7 +366,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop8"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop8"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -378,7 +378,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop9"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop9"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -390,7 +390,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop10"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop10"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop 1, depth 1, bc: 0x00000017/
 //! INST_COUNT    /StringBuilder::<ctor>/,1
@@ -405,7 +405,7 @@
 //! IN_BLOCK      /loop 1, depth 1, bc: 0x00000017/
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop11"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop11"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop 1, depth 1, bc: 0x00000017/
 //! INST_COUNT    /StringBuilder::<ctor>/,1
@@ -420,7 +420,7 @@
 //! IN_BLOCK      /loop 1, depth 1, bc: 0x00000017/
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::switchConcatLoop0"
+//! METHOD        "ets_string_concat_loop::switchConcatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,6
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -432,7 +432,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,4
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::switchConcatLoop1"
+//! METHOD        "ets_string_concat_loop::switchConcatLoop1"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,6
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -444,7 +444,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,4
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop0"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -455,7 +455,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString /,0
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop1"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop1"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -467,7 +467,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop2"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop2"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -479,7 +479,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop3"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop3"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -487,7 +487,7 @@
 //! PASS_AFTER    "ChecksElimination"
 //! INST_NOT      /StringBuilder::<ctor>/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop4"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -500,7 +500,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,2
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop5"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop5"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -513,7 +513,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,2
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::argsConcatLoop0"
+//! METHOD        "ets_string_concat_loop::argsConcatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,0
@@ -532,15 +532,15 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
 //! RUN           options: "--compiler-regex='.*[Cc]oncatLoop[0-9]*'",
-//!               entry: "ets_string_concat_loop.ETSGLOBAL::main"
+//!               entry: "ets_string_concat_loop::main"
 
 //! CHECKER       JIT IR Builder, check String concatenation loop
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*[Cc]oncatLoop[0-9]+.*' --compiler-inlining=false",
-//!               entry: "ets_string_concat_loop.ETSGLOBAL::main"
+//!               entry: "ets_string_concat_loop::main"
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop0"
+//! METHOD        "ets_string_concat_loop::concatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST          /StringBuilder::<ctor>/
@@ -557,7 +557,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop1"
+//! METHOD        "ets_string_concat_loop::concatLoop1"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST          /StringBuilder::<ctor>/
@@ -574,7 +574,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop2"
+//! METHOD        "ets_string_concat_loop::concatLoop2"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /head, loop/
 //! INST          /StringBuilder::<ctor>/
@@ -591,7 +591,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop3"
+//! METHOD        "ets_string_concat_loop::concatLoop3"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST          /StringBuilder::<ctor>/
@@ -608,7 +608,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop4"
+//! METHOD        "ets_string_concat_loop::concatLoop4"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST          /StringBuilder::<ctor>/
@@ -625,7 +625,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop5"
+//! METHOD        "ets_string_concat_loop::concatLoop5"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST_COUNT    /StringBuilder::<ctor>/,2
@@ -642,7 +642,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop7"
+//! METHOD        "ets_string_concat_loop::concatLoop7"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST_COUNT    /StringBuilder::<ctor>/,2
@@ -659,7 +659,7 @@
 //! PASS_AFTER    "ChecksElimination"
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::equivalentConcatLoop7"
+//! METHOD        "ets_string_concat_loop::equivalentConcatLoop7"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST_COUNT    /StringBuilder::<ctor>/,2
@@ -676,7 +676,7 @@
 //! PASS_AFTER    "ChecksElimination"
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop8"
+//! METHOD        "ets_string_concat_loop::concatLoop8"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST_COUNT    /StringBuilder::<ctor>/,6
@@ -695,7 +695,7 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,2
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::nestedConcatLoop0"
+//! METHOD        "ets_string_concat_loop::nestedConcatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop 3/
 //! INST          /StringBuilder::<ctor>/
@@ -718,7 +718,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /Intrinsic.StdCoreSbToString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop0"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,6
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,8
@@ -731,7 +731,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreStringConcat2/,3
 //! INST_COUNT    /Intrinsic.StdCoreStringConcat4/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop1"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop1"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -743,7 +743,7 @@
 //! INST_NOT      /Intrinsic.StdCoreSbToString/
 //! INST_COUNT    /Intrinsic.StdCoreStringConcat2/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop2"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop2"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,3
@@ -755,7 +755,7 @@
 //! INST_NOT      /Intrinsic.StdCoreSbAppendInt/
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop3"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop3"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -767,7 +767,7 @@
 //! INST_NOT      /Intrinsic.StdCoreSbToString/
 //! INST_COUNT    /Intrinsic.StdCoreStringConcat2/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop4"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -779,7 +779,7 @@
 //! INST_NOT      /Intrinsic.StdCoreSbToString/
 //! INST_COUNT    /Intrinsic.StdCoreStringConcat2/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop5"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop5"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,5
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,5
@@ -790,7 +790,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString /,2
 //! INST_COUNT    /Intrinsic.StdCoreStringConcat2/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop0"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,4
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -802,7 +802,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop1"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop1"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -814,7 +814,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop2"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop2"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -826,7 +826,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop3"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop3"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -838,7 +838,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop4"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -850,7 +850,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop5"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop5"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -862,7 +862,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop6"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -874,7 +874,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop7"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop7"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,0
@@ -886,7 +886,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop8"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop8"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -898,7 +898,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop9"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop9"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -910,7 +910,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop10"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop10"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop 1, depth 1, bc: 0x00000017/
 //! INST_COUNT    /StringBuilder::<ctor>/,1
@@ -925,7 +925,7 @@
 //! IN_BLOCK      /loop 1, depth 1, bc: 0x00000017/
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop11"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop11"
 //! PASS_BEFORE   "BranchElimination"
 //! IN_BLOCK      /loop 1, depth 1, bc: 0x00000017/
 //! INST_COUNT    /StringBuilder::<ctor>/,1
@@ -940,7 +940,7 @@
 //! IN_BLOCK      /loop 1, depth 1, bc: 0x00000017/
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::switchConcatLoop0"
+//! METHOD        "ets_string_concat_loop::switchConcatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,6
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -952,7 +952,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,4
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::switchConcatLoop1"
+//! METHOD        "ets_string_concat_loop::switchConcatLoop1"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,6
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -964,7 +964,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,4
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop0"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -975,7 +975,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString /,0
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop1"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop1"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -987,7 +987,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop2"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop2"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -999,7 +999,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop3"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop3"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,2
@@ -1007,7 +1007,7 @@
 //! PASS_AFTER    "ChecksElimination"
 //! INST_NOT      /StringBuilder::<ctor>/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop4"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -1020,7 +1020,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,2
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop5"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop5"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,1
@@ -1033,7 +1033,7 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendInt/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,2
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::argsConcatLoop0"
+//! METHOD        "ets_string_concat_loop::argsConcatLoop0"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendString/,0
@@ -1057,7 +1057,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true, log_file: true,
 //!               options: "--compiler-inlining=false --compiler-regex='.*bugfixConcatLoop1' --log-level=debug --log-components=compiler --compiler-log=simplify-sb",
-//!               entry: "ets_string_concat_loop.ETSGLOBAL::main"
+//!               entry: "ets_string_concat_loop::main"
 //!
 //! METHOD        "bugfixConcatLoop1"
 //! PASS_BEFORE   "BranchElimination"
@@ -1077,7 +1077,7 @@
 //! INST_COUNT    /NewObject/,2
 //! LOG_COMPILER  /Hoist instruction id=\d+ \(CallStatic\) from loop block id=\d+ to preheader block id=\d+/
 //!
-//! RUN           options: "--compiler-regex='.*bugfixConcatLoop1'", entry: "ets_string_concat_loop.ETSGLOBAL::main"
+//! RUN           options: "--compiler-regex='.*bugfixConcatLoop1'", entry: "ets_string_concat_loop::main"
 
 
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
@@ -1086,7 +1086,7 @@
 //! CHECKER       BCO, check String concatenation loop
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop0"
+//! METHOD        "ets_string_concat_loop::concatLoop0"
 //! PASS_AFTER    "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST          /StringBuilder::<ctor>/
@@ -1103,7 +1103,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /StringBuilder::toString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop1"
+//! METHOD        "ets_string_concat_loop::concatLoop1"
 //! PASS_AFTER    "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST          /StringBuilder::<ctor>/
@@ -1120,7 +1120,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /StringBuilder::toString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop2"
+//! METHOD        "ets_string_concat_loop::concatLoop2"
 //! PASS_AFTER    "BranchElimination"
 //! IN_BLOCK      /head, loop/
 //! INST          /StringBuilder::<ctor>/
@@ -1137,7 +1137,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /StringBuilder::toString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop3"
+//! METHOD        "ets_string_concat_loop::concatLoop3"
 //! PASS_AFTER    "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST          /StringBuilder::<ctor>/
@@ -1154,7 +1154,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /StringBuilder::toString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop4"
+//! METHOD        "ets_string_concat_loop::concatLoop4"
 //! PASS_AFTER    "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST          /StringBuilder::<ctor>/
@@ -1171,7 +1171,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /StringBuilder::toString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop5"
+//! METHOD        "ets_string_concat_loop::concatLoop5"
 //! PASS_AFTER    "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST_COUNT    /StringBuilder::<ctor>/,2
@@ -1188,7 +1188,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /StringBuilder::toString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop7"
+//! METHOD        "ets_string_concat_loop::concatLoop7"
 //! PASS_AFTER    "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST_COUNT    /StringBuilder::<ctor>/,2
@@ -1205,7 +1205,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::equivalentConcatLoop7"
+//! METHOD        "ets_string_concat_loop::equivalentConcatLoop7"
 //! PASS_AFTER    "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST_COUNT    /StringBuilder::<ctor>/,2
@@ -1222,7 +1222,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::concatLoop8"
+//! METHOD        "ets_string_concat_loop::concatLoop8"
 //! PASS_AFTER    "BranchElimination"
 //! IN_BLOCK      /loop/
 //! INST_COUNT    /StringBuilder::<ctor>/,6
@@ -1239,7 +1239,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    /StringBuilder::toString/,2
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::nestedConcatLoop0"
+//! METHOD        "ets_string_concat_loop::nestedConcatLoop0"
 //! PASS_AFTER    "BranchElimination"
 //! IN_BLOCK      /loop 3/
 //! INST          /StringBuilder::<ctor>/
@@ -1262,7 +1262,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST          /StringBuilder::toString/
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop0"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop0"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,6
 //! INST_COUNT    /StringBuilder::append/,8
@@ -1272,7 +1272,7 @@
 //! INST_COUNT    /StringBuilder::append/,8
 //! INST_COUNT    /StringBuilder::toString/,6
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop1"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop1"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1282,7 +1282,7 @@
 //! INST_COUNT    /StringBuilder::append/,2
 //! INST_COUNT    /StringBuilder::toString/,2
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop2"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop2"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /StringBuilder::append/,3
@@ -1292,7 +1292,7 @@
 //! INST_COUNT    /StringBuilder::append/,3
 //! INST_COUNT    /StringBuilder::toString/,2
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop3"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop3"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1302,7 +1302,7 @@
 //! INST_COUNT    /StringBuilder::append/,2
 //! INST_COUNT    /StringBuilder::toString/,2
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop4"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop4"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,1
 //! INST_COUNT    /StringBuilder::append/,1
@@ -1312,7 +1312,7 @@
 //! INST_COUNT    /StringBuilder::append/,1
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::tryCatchConcatLoop5"
+//! METHOD        "ets_string_concat_loop::tryCatchConcatLoop5"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,5
 //! INST_COUNT    /StringBuilder::append/,5
@@ -1322,7 +1322,7 @@
 //! INST_COUNT    /StringBuilder::append/,5
 //! INST_COUNT    /StringBuilder::toString/,5
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop0"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop0"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,4
 //! INST_COUNT    /StringBuilder::append/,4
@@ -1332,7 +1332,7 @@
 //! INST_COUNT    /StringBuilder::append/,4
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop1"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop1"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /StringBuilder::append/,3
@@ -1342,7 +1342,7 @@
 //! INST_COUNT    /StringBuilder::append/,3
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop2"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop2"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /StringBuilder::append/,3
@@ -1352,7 +1352,7 @@
 //! INST_COUNT    /StringBuilder::append/,3
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop3"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop3"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /StringBuilder::append/,3
@@ -1362,7 +1362,7 @@
 //! INST_COUNT    /StringBuilder::append/,3
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop4"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop4"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,3
 //! INST_COUNT    /StringBuilder::append/,3
@@ -1372,7 +1372,7 @@
 //! INST_COUNT    /StringBuilder::append/,3
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop5"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop5"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1382,7 +1382,7 @@
 //! INST_COUNT    /StringBuilder::append/,2
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop6"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop6"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1392,7 +1392,7 @@
 //! INST_COUNT    /StringBuilder::append/,2
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop7"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop7"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1402,7 +1402,7 @@
 //! INST_COUNT    /StringBuilder::append/,2
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop8"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop8"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1412,7 +1412,7 @@
 //! INST_COUNT    /StringBuilder::append/,2
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop9"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop9"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1422,7 +1422,7 @@
 //! INST_COUNT    /StringBuilder::append/,2
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop10"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop10"
 //! PASS_AFTER    "BranchElimination"
 //! IN_BLOCK      /loop 1, depth 1/,2
 //! INST_COUNT    /StringBuilder::<ctor>/,1
@@ -1436,7 +1436,7 @@
 //! IN_BLOCK      /loop 1, depth 1/,2
 //! INST_COUNT    /StringBuilder::append/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::ifConcatLoop11"
+//! METHOD        "ets_string_concat_loop::ifConcatLoop11"
 //! PASS_AFTER    "BranchElimination"
 //! IN_BLOCK      /loop 1, depth 1/,2
 //! INST_COUNT    /StringBuilder::<ctor>/,1
@@ -1450,7 +1450,7 @@
 //! IN_BLOCK      /loop 1, depth 1/,2
 //! INST_COUNT    /StringBuilder::append/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::switchConcatLoop0"
+//! METHOD        "ets_string_concat_loop::switchConcatLoop0"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,6
 //! INST_COUNT    /StringBuilder::append/,6
@@ -1460,7 +1460,7 @@
 //! INST_COUNT    /StringBuilder::append/,6
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::switchConcatLoop1"
+//! METHOD        "ets_string_concat_loop::switchConcatLoop1"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,6
 //! INST_COUNT    /StringBuilder::append/,6
@@ -1470,7 +1470,7 @@
 //! INST_COUNT    /StringBuilder::append/,6
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop0"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop0"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1480,7 +1480,7 @@
 //! INST_COUNT    /StringBuilder::append/,2
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop1"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop1"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1490,7 +1490,7 @@
 //! INST_COUNT    /StringBuilder::append/,2
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop2"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop2"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1500,7 +1500,7 @@
 //! INST_COUNT    /StringBuilder::append/,2
 //! INST_COUNT    /StringBuilder::toString/,1
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop3"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop3"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1508,17 +1508,7 @@
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop4"
-//! PASS_AFTER    "BranchElimination"
-//! INST_COUNT    /StringBuilder::<ctor>/,2
-//! INST_COUNT    /StringBuilder::append/,2
-//! INST_COUNT    /StringBuilder::toString/,2
-//! PASS_AFTER    "SimplifyStringBuilder"
-//! INST_COUNT    /StringBuilder::<ctor>/,1
-//! INST_COUNT    /StringBuilder::append/,2
-//! INST_COUNT    /StringBuilder::toString/,2
-//!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::reuseConcatLoop5"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop4"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,2
@@ -1528,7 +1518,17 @@
 //! INST_COUNT    /StringBuilder::append/,2
 //! INST_COUNT    /StringBuilder::toString/,2
 //!
-//! METHOD        "ets_string_concat_loop.ETSGLOBAL::argsConcatLoop0"
+//! METHOD        "ets_string_concat_loop::reuseConcatLoop5"
+//! PASS_AFTER    "BranchElimination"
+//! INST_COUNT    /StringBuilder::<ctor>/,2
+//! INST_COUNT    /StringBuilder::append/,2
+//! INST_COUNT    /StringBuilder::toString/,2
+//! PASS_AFTER    "SimplifyStringBuilder"
+//! INST_COUNT    /StringBuilder::<ctor>/,1
+//! INST_COUNT    /StringBuilder::append/,2
+//! INST_COUNT    /StringBuilder::toString/,2
+//!
+//! METHOD        "ets_string_concat_loop::argsConcatLoop0"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    /StringBuilder::<ctor>/,2
 //! INST_COUNT    /StringBuilder::append/,4
@@ -1543,14 +1543,14 @@
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //! RUN           options: "--compiler-regex='.*[Cc]oncatLoop[0-9]*' --compiler-enable-jit=false \
 //!                         --interpreter-type=irtoc", compiler_enable_events: true,
-//!               entry: "ets_string_concat_loop.ETSGLOBAL::main"
+//!               entry: "ets_string_concat_loop::main"
 
 //! CHECKER       INTERP-CPP, check String concatenation loop
 //! SKIP_IF       @architecture == "arm32"
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //! RUN           options: "--compiler-regex='.*[Cc]oncatLoop[0-9]*' --compiler-enable-jit=false \
 //!                         --interpreter-type=cpp", compiler_enable_events: true,
-//!               entry: "ets_string_concat_loop.ETSGLOBAL::main"
+//!               entry: "ets_string_concat_loop::main"
 
 function concatLoop0(a: String, n: int): String {
     let str: String = "";

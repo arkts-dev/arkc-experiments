@@ -19,9 +19,9 @@
 .record std.core.StringBuilder <external>
 
 .function void std.core.Object._ctor_(std.core.Object a0) <ctor, external, access.function=public>
-.record ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_457> {
+.record correct_access_private_field <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_457> {
 }
-.function void ETSGLOBAL._cctor_() <cctor, static> {
+.function void correct_access_private_field._cctor_() <cctor, static> {
 	return.void
 }
 
@@ -36,7 +36,7 @@
     return.void
 }
 
-.function void ETSGLOBAL.main() <static, access.function=public> {
+.function void correct_access_private_field.main() <static, access.function=public> {
     initobj.short A._ctor_:(A)
     sta.obj v0
     ldobj v0, A.num

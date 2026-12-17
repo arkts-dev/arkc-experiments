@@ -18,13 +18,13 @@
 
 //! CHECKER           Stackless coro destroying deopt before suspend in AOT-PGO
 //! SKIP_IF           @architecture == "arm32"
-//! RUN_PGO_PROF      entry: "stackless_async_deopt_destroy_current.ETSGLOBAL::mainProfileABefore",
+//! RUN_PGO_PROF      entry: "stackless_async_deopt_destroy_current::mainProfileABefore",
 //!                   options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=cpp"
 //! RUN_PGO_PAOC      options: ""
-//! METHOD            "stackless_async_deopt_destroy_current.ETSGLOBAL::currentDestroyedBeforeSuspend"
+//! METHOD            "stackless_async_deopt_destroy_current::currentDestroyedBeforeSuspend"
 //! PASS_AFTER        "Inline"
 //! INST              /DeoptimizeIf INLINE_IC/
-//! RUN               entry: "stackless_async_deopt_destroy_current.ETSGLOBAL::mainRunBBefore",
+//! RUN               entry: "stackless_async_deopt_destroy_current::mainRunBBefore",
 //!                   options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=cpp"
 //! # deoptimize by inline caches
 //! EVENT             /DeoptimizationReason,.*currentDestroyedBeforeSuspend,INLINE_IC/
@@ -35,13 +35,13 @@
 
 //! CHECKER           Stackless coro destroying deopt before suspend in AOT-PGO (irtoc int)
 //! SKIP_IF           @architecture == "arm32"
-//! RUN_PGO_PROF      entry: "stackless_async_deopt_destroy_current.ETSGLOBAL::mainProfileABefore",
+//! RUN_PGO_PROF      entry: "stackless_async_deopt_destroy_current::mainProfileABefore",
 //!                   options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=irtoc"
 //! RUN_PGO_PAOC      options: ""
-//! METHOD            "stackless_async_deopt_destroy_current.ETSGLOBAL::currentDestroyedBeforeSuspend"
+//! METHOD            "stackless_async_deopt_destroy_current::currentDestroyedBeforeSuspend"
 //! PASS_AFTER        "Inline"
 //! INST              /DeoptimizeIf INLINE_IC/
-//! RUN               entry: "stackless_async_deopt_destroy_current.ETSGLOBAL::mainRunBBefore",
+//! RUN               entry: "stackless_async_deopt_destroy_current::mainRunBBefore",
 //!                   options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=irtoc"
 //! # deoptimize by inline caches
 //! EVENT             /DeoptimizationReason,.*currentDestroyedBeforeSuspend,INLINE_IC/
@@ -91,36 +91,36 @@ async function currentDestroyedBeforeSuspend(x: int, a: A, expected: int): Promi
 
 //! CHECKER           Stackless coro destroying deopt after suspend in AOT-PGO
 //! SKIP_IF           @architecture == "arm32"
-//! RUN_PGO_PROF      entry: "stackless_async_deopt_destroy_current.ETSGLOBAL::mainProfileAAfter",
+//! RUN_PGO_PROF      entry: "stackless_async_deopt_destroy_current::mainProfileAAfter",
 //!                   options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=cpp"
 //! RUN_PGO_PAOC      options: ""
-//! METHOD            "stackless_async_deopt_destroy_current.ETSGLOBAL::currentDestroyedAfterSuspend"
+//! METHOD            "stackless_async_deopt_destroy_current::currentDestroyedAfterSuspend"
 //! PASS_AFTER        "Inline"
 //! INST              /DeoptimizeIf INLINE_IC/
-//! RUN               entry: "stackless_async_deopt_destroy_current.ETSGLOBAL::mainRunBAfter",
+//! RUN               entry: "stackless_async_deopt_destroy_current::mainRunBAfter",
 //!                   options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=cpp"
 //! # deoptimize by inline caches
 //! EVENT             /DeoptimizationReason,.*currentDestroyedAfterSuspend,INLINE_IC/
 //! # no further deoptimization as we don't come back to destroyed compiled code
 //! EVENT_NOT         /DeoptimizationReason,.*currentDestroyedAfterSuspend,ASYNC_CTX_MISMATCH/
-//! EVENT_NOT         /ConvertAsyncCtx,stackless_async_deopt_destroy_current.ETSGLOBAL::currentDestroyedAfterSuspend/
+//! EVENT_NOT         /ConvertAsyncCtx,stackless_async_deopt_destroy_current::currentDestroyedAfterSuspend/
 //! TRUE              EVENT_COUNT(/DeoptimizationReason,.*currentDestroyedAfterSuspend,INLINE_IC/) == 1
 
 //! CHECKER           Stackless coro destroying deopt after suspend in AOT-PGO (irtoc int)
 //! SKIP_IF           @architecture == "arm32"
-//! RUN_PGO_PROF      entry: "stackless_async_deopt_destroy_current.ETSGLOBAL::mainProfileAAfter",
+//! RUN_PGO_PROF      entry: "stackless_async_deopt_destroy_current::mainProfileAAfter",
 //!                   options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=irtoc"
 //! RUN_PGO_PAOC      options: ""
-//! METHOD            "stackless_async_deopt_destroy_current.ETSGLOBAL::currentDestroyedAfterSuspend"
+//! METHOD            "stackless_async_deopt_destroy_current::currentDestroyedAfterSuspend"
 //! PASS_AFTER        "Inline"
 //! INST              /DeoptimizeIf INLINE_IC/
-//! RUN               entry: "stackless_async_deopt_destroy_current.ETSGLOBAL::mainRunBAfter",
+//! RUN               entry: "stackless_async_deopt_destroy_current::mainRunBAfter",
 //!                   options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=irtoc"
 //! # deoptimize by inline caches
 //! EVENT             /DeoptimizationReason,.*currentDestroyedAfterSuspend,INLINE_IC/
 //! # no further deoptimization as we don't come back to destroyed compiled code
 //! EVENT_NOT         /DeoptimizationReason,.*currentDestroyedAfterSuspend,ASYNC_CTX_MISMATCH/
-//! EVENT_NOT         /ConvertAsyncCtx,stackless_async_deopt_destroy_current.ETSGLOBAL::currentDestroyedAfterSuspend/
+//! EVENT_NOT         /ConvertAsyncCtx,stackless_async_deopt_destroy_current::currentDestroyedAfterSuspend/
 //! TRUE              EVENT_COUNT(/DeoptimizationReason,.*currentDestroyedAfterSuspend,INLINE_IC/) == 1
 
 async function currentDestroyedAfterSuspend(x: int, a: A, expected: int): Promise<int> {

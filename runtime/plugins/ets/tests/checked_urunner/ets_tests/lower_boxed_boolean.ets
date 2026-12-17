@@ -14,27 +14,27 @@
  */
 
 //! CHECKER       (JIT) Check LowerBoxedBoolean pass
-//! RUN           force_jit: true, options: "--compiler-regex='.*lower_boxed_boolean.*test.*' ", entry: "lower_boxed_boolean.ETSGLOBAL::main"
+//! RUN           force_jit: true, options: "--compiler-regex='.*lower_boxed_boolean.*test.*' ", entry: "lower_boxed_boolean::main"
 //!
-//! METHOD        "lower_boxed_boolean.ETSGLOBAL::test1"
+//! METHOD        "lower_boxed_boolean::test1"
 //! PASS_AFTER    "Codegen"
 //! INST_NOT      /LoadStatic.*std.core.Boolean.TRUE/
 //! INST_NOT      /LoadStatic.*std.core.Boolean.FALSE/
 //! INST_NOT      /.*ref.*Phi.*/
 //!
-//! METHOD        "lower_boxed_boolean.ETSGLOBAL::test2"
+//! METHOD        "lower_boxed_boolean::test2"
 //! PASS_AFTER    "Codegen"
 //! INST_NOT      /LoadStatic.*std.core.Boolean.TRUE/
 //! INST_NOT      /LoadStatic.*std.core.Boolean.FALSE/
 //! INST_NOT      /.*ref.*Phi.*/
 //!
-//! METHOD        "lower_boxed_boolean.ETSGLOBAL::test3"
+//! METHOD        "lower_boxed_boolean::test3"
 //! PASS_AFTER    "Codegen"
 //! INST_NOT      /LoadStatic.*std.core.Boolean.TRUE/
 //! INST_NOT      /LoadStatic.*std.core.Boolean.FALSE/
 //! INST_NOT      /.*ref.*Phi.*v.*v.*v.*/
 //!
-//! METHOD        "lower_boxed_boolean.ETSGLOBAL::test4"
+//! METHOD        "lower_boxed_boolean::test4"
 //! PASS_BEFORE   "LowerBoxedBoolean"
 //! INST          /LoadStatic.*CustomBoolean.TRUE/
 //! INST          /LoadStatic.*CustomBoolean.FALSE/
@@ -50,17 +50,17 @@
 //! INST_NOT      /Constant.*0x0/
 //! INST_NOT      /.*b.*Phi.*/
 //!
-//! METHOD        "lower_boxed_boolean.ETSGLOBAL::test5"
+//! METHOD        "lower_boxed_boolean::test5"
 //! INST          /.*ref.*Phi.*/
 //! INST_NOT      /.*b.*Phi.*/
 //!
-//! METHOD        "lower_boxed_boolean.ETSGLOBAL::test6"
+//! METHOD        "lower_boxed_boolean::test6"
 //! PASS_BEFORE   "LowerBoxedBoolean"
 //! INST_NOT      /.*b.*Phi.*/
 //! PASS_AFTER    "LowerBoxedBoolean"
 //! INST_NOT      /.*b.*Phi.*/
 //!
-//! METHOD        "lower_boxed_boolean.ETSGLOBAL::test7"
+//! METHOD        "lower_boxed_boolean::test7"
 //! PASS_BEFORE   "LowerBoxedBoolean"
 //! INST_NOT      /.*ref.*Phi.*/
 //! PASS_AFTER    "LowerBoxedBoolean"
@@ -69,9 +69,9 @@
 
 //! CHECKER       (AOT) Check LowerBoxedBoolean pass
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_AOT       options: "--compiler-regex='.*lower_boxed_boolean.*test.*' --compiler-simplify-string-builder=false", entry: "lower_boxed_boolean.ETSGLOBAL::main"
+//! RUN_AOT       options: "--compiler-regex='.*lower_boxed_boolean.*test.*' --compiler-simplify-string-builder=false", entry: "lower_boxed_boolean::main"
 //!
-//! METHOD        "lower_boxed_boolean.ETSGLOBAL::test8"
+//! METHOD        "lower_boxed_boolean::test8"
 
 // Check LowerBoxedBoolean optimization on Phi with two inputs.
 function test1(input: boolean): boolean {

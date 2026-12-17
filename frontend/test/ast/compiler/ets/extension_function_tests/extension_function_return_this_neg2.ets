@@ -22,4 +22,4 @@ function f1(this : B): /* @@ label*/this[] {
 
 
 /* @@@ label Error Syntax error ESY0044: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
-/* @@? 20:12 Error Semantic error ESE0091: Type 'B' is not compatible with the enclosing method's return type 'Array<ETSGLOBAL>' */
+/* @@? 20:12 Error Semantic error ESE0091: Type 'B' is not compatible with the enclosing method's return type 'Array<extension_function_return_this_neg2>' */

@@ -64,38 +64,38 @@ class MySet<K> extends Set<K> {
 //! CHECKER       AOT: MySet<boolean> overrided intrinsics
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*(testSet|setHas|setDelete).*'",
-//!               entry: "std_core_set_inlining_inheritance.ETSGLOBAL::testSetBoolOverrided"
-//! METHOD        "std_core_set_inlining_inheritance.ETSGLOBAL::__noinline__setHasBool"
+//!               entry: "std_core_set_inlining_inheritance::testSetBoolOverrided"
+//! METHOD        "std_core_set_inlining_inheritance::__noinline__setHasBool"
 //! PASS_AFTER    "Inline"
 //! INST          /CallVirtual.*std\.core\.Set::has/
-//! METHOD        "std_core_set_inlining_inheritance.ETSGLOBAL::__noinline__setDeleteBool"
+//! METHOD        "std_core_set_inlining_inheritance::__noinline__setDeleteBool"
 //! PASS_AFTER    "Inline"
 //! INST          /CallVirtual.*std\.core\.Set::delete/
 //!
-//! RUN           entry: "std_core_set_inlining_inheritance.ETSGLOBAL::testSetBoolOverrided"
+//! RUN           entry: "std_core_set_inlining_inheritance::testSetBoolOverrided"
 
 //! CHECKER       AOT PGO: MySet<boolean> overrided intrinsics
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PGO_PROF  entry: "std_core_set_inlining_inheritance.ETSGLOBAL::testSetBoolOverrided"
+//! RUN_PGO_PROF  entry: "std_core_set_inlining_inheritance::testSetBoolOverrided"
 //! RUN_PGO_PAOC  options: "--compiler-regex='.*(testSet|setHas|setDelete).*'"
-//! METHOD        "std_core_set_inlining_inheritance.ETSGLOBAL::__noinline__setHasBool"
+//! METHOD        "std_core_set_inlining_inheritance::__noinline__setHasBool"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      /Call.*std\.core\.Map::has/
 //! INST          /Call.*std_core_set_inlining_inheritance\.MySet::has/
-//! METHOD        "std_core_set_inlining_inheritance.ETSGLOBAL::__noinline__setDeleteBool"
+//! METHOD        "std_core_set_inlining_inheritance::__noinline__setDeleteBool"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      /Call.*std\.core\.Map::delete/
 //! INST          /Call.*std_core_set_inlining_inheritance\.MySet::delete/
 //!
-//! RUN           entry: "std_core_set_inlining_inheritance.ETSGLOBAL::testSetBoolOverrided"
+//! RUN           entry: "std_core_set_inlining_inheritance::testSetBoolOverrided"
 
 //! CHECKER       JIT: MySet<boolean> overrided intrinsics
 //! RUN           force_jit: true, options: "--compiler-regex='.*(testSet|setHas|setDelete).*'",
-//!               entry: "std_core_set_inlining_inheritance.ETSGLOBAL::testSetBoolOverrided"
-//! METHOD        "std_core_set_inlining_inheritance.ETSGLOBAL::__noinline__setHasBool"
+//!               entry: "std_core_set_inlining_inheritance::testSetBoolOverrided"
+//! METHOD        "std_core_set_inlining_inheritance::__noinline__setHasBool"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      /Call.*std\.core\.Map::has/
-//! METHOD        "std_core_set_inlining_inheritance.ETSGLOBAL::__noinline__setDeleteBool"
+//! METHOD        "std_core_set_inlining_inheritance::__noinline__setDeleteBool"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      /Call.*std\.core\.Map::delete/
 

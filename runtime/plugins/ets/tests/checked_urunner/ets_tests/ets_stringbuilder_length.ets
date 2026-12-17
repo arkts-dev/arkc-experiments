@@ -23,7 +23,7 @@
 //!                       --compiler-inlining=false --compiler-check-final=false \
 //!                       --compiler-simplify-string-builder=false"
 //!
-//! METHOD      "ets_stringbuilder_length.ETSGLOBAL::stringCalculation00"
+//! METHOD      "ets_stringbuilder_length::stringCalculation00"
 //! PASS_AFTER  "OptimizeStringConcat"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT  /StringBuilder::<ctor>/,3
@@ -31,14 +31,14 @@
 //! INST_COUNT  /LenArray/,4
 //! INST_NOT    /LoadObject \d+ std.core.StringBuilder.length/
 //!
-//! RUN         entry: "ets_stringbuilder_length.ETSGLOBAL::main", result: 0
+//! RUN         entry: "ets_stringbuilder_length::main", result: 0
 
 //! CHECKER     StringBuilder length field access AOT optimized
 //! SKIP_IF     @architecture == "arm32"
 //! RUN_PAOC    options: "--compiler-regex='.*stringCalculation0[0-1]' --compiler-optimize-string-concat=true \
 //!                       --compiler-inlining=false --compiler-check-final=false"
 //!
-//! METHOD      "ets_stringbuilder_length.ETSGLOBAL::stringCalculation00"
+//! METHOD      "ets_stringbuilder_length::stringCalculation00"
 //! PASS_AFTER  "OptimizeStringConcat"
 //! INST_COUNT  /StringBuilder::<ctor>/,3
 //! INST_COUNT  /Intrinsic.StdCoreSbToString/,3
@@ -50,7 +50,7 @@
 //! INST_COUNT  /LenArray/,2
 //! INST        /LoadObject \d+ std.core.StringBuilder.length/
 //!
-//! METHOD      "ets_stringbuilder_length.ETSGLOBAL::stringCalculation01"
+//! METHOD      "ets_stringbuilder_length::stringCalculation01"
 //! PASS_AFTER  "OptimizeStringConcat"
 //! INST_COUNT  /StringBuilder::<ctor>/,3
 //! INST_COUNT  /Intrinsic.StdCoreSbToString/,3
@@ -58,7 +58,7 @@
 //! INST_COUNT  /StringBuilder::<ctor>/,1
 //! INST_COUNT  /Intrinsic.StdCoreSbToString/,1
 //!
-//! RUN         entry: "ets_stringbuilder_length.ETSGLOBAL::main", result: 0
+//! RUN         entry: "ets_stringbuilder_length::main", result: 0
 
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //! RUN_BCO     options: "--ets-strings-concat=false --bco-compiler --compiler-simplify-string-builder=true \
@@ -67,7 +67,7 @@
 //! CHECKER     BCO, StringBuilder length field access BCO optimized
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //!
-//! METHOD      "ets_stringbuilder_length.ETSGLOBAL::stringCalculation00"
+//! METHOD      "ets_stringbuilder_length::stringCalculation00"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /StringBuilder::<ctor>/,3
 //! INST_COUNT  /StringBuilder::append/,3
@@ -95,14 +95,14 @@
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //! RUN           options: "--compiler-regex='.*stringCalculation0[0-1]' --compiler-enable-jit=false \
 //!                         --interpreter-type=irtoc", compiler_enable_events: true,
-//!               entry: "ets_stringbuilder_length.ETSGLOBAL::main", result: 0
+//!               entry: "ets_stringbuilder_length::main", result: 0
 
 //! CHECKER       INTERP-CPP, StringBuilder length field access BCO optimized
 //! SKIP_IF       @architecture == "arm32"
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //! RUN           options: "--compiler-regex='.*stringCalculation0[0-1]' --compiler-enable-jit=false \
 //!                         --interpreter-type=cpp ", compiler_enable_events: true,
-//!               entry: "ets_stringbuilder_length.ETSGLOBAL::main", result: 0
+//!               entry: "ets_stringbuilder_length::main", result: 0
 
 function generateFakeRandomInteger(): Int32Array {
   let resource: Int32Array = new Int32Array([12, 43, 56, 76, 89, 54, 45, 32, 35, 47, 46, 44, 21, 37, 84]);

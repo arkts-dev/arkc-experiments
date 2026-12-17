@@ -20,69 +20,69 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-dump:final --compiler-regex='.*::testArray.*IndexOf'",
-//!               entry: "std_core_array_indexof.ETSGLOBAL::main"
+//!               entry: "std_core_array_indexof::main"
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayIntIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayIntIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::indexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayNumberIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayNumberIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::indexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayShortIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayShortIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::indexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayLongIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayLongIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::indexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayFloatIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayFloatIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::indexOf /, 4
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayCharIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayCharIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::indexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayBooleanIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayBooleanIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::indexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayStringIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayStringIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::indexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayIntLastIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayIntLastIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::lastIndexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayNumberLastIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayNumberLastIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::lastIndexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayShortLastIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayShortLastIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::lastIndexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayLongLastIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayLongLastIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::lastIndexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayFloatLastIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayFloatLastIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::lastIndexOf /, 4
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayCharLastIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayCharLastIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::lastIndexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayBooleanLastIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayBooleanLastIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::lastIndexOf /, 5
 //!
-//! METHOD        "std_core_array_indexof.ETSGLOBAL::testArrayStringLastIndexOf"
+//! METHOD        "std_core_array_indexof::testArrayStringLastIndexOf"
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    /Call(Virtual|Static).*std.core.Array::lastIndexOf /, 5
 

@@ -15,7 +15,7 @@
 
 //! CHECKER       JIT Test cpp intrinsics
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, entry: "ets_std_core_typed_arrays_set_get_part3.ETSGLOBAL::main",
+//! RUN           force_jit: true, entry: "ets_std_core_typed_arrays_set_get_part3::main",
 //!               options: "--compiler-encode-intrinsics=false --compiler-regex='.*test.*ArrayGetUnsafe'"
 //!
 //! METHOD        "testInt8ArrayGetUnsafe"
@@ -49,7 +49,7 @@
 //! INST_NOT      /Call.*Array::getUnsafe/
 
 //! CHECKER       JIT Test IR intrinsics
-//! RUN           force_jit: true, entry: "ets_std_core_typed_arrays_set_get_part3.ETSGLOBAL::main",
+//! RUN           force_jit: true, entry: "ets_std_core_typed_arrays_set_get_part3::main",
 //!               options: "--compiler-regex='(.*test.*ArrayGetUnsafe)|(std\.core\.*Array::at)'"
 //!
 //! METHOD        "testInt8ArrayGetUnsafe"

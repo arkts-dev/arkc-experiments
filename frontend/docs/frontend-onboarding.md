@@ -14,7 +14,7 @@ Run from a build directory that contains `./bin`:
 ```bash
 ./bin/es2panda --extension=ets --opt-level=0 --output=out.abc fault.ets
 ./bin/verifier --boot-panda-files=./plugins/ets/etsstdlib.abc --load-runtimes=ets out.abc
-./bin/ark --boot-panda-files=./plugins/ets/etsstdlib.abc --load-runtimes=ets --panda-files=out.abc out.abc fault.ETSGLOBAL::main
+./bin/ark --boot-panda-files=./plugins/ets/etsstdlib.abc --load-runtimes=ets --panda-files=out.abc out.abc fault::main
 ```
 
 Run tests-u-runner suites from `static_core`:

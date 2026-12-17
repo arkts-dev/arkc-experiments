@@ -39,7 +39,7 @@ TEST_F(SourceFileMsgTest, source_file_msg_test)
 
     auto program = GetCurrentProgram(text);
     const auto &recordTable = program->recordTable;
-    auto sourceFile = recordTable.find("ETSGLOBAL");
+    auto sourceFile = recordTable.find("dummy");
     ASSERT_EQ(sourceFile->second.sourceFile, "dummy.ets");
 }
 

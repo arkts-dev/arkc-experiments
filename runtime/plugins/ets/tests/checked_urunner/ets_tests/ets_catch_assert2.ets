@@ -18,8 +18,8 @@
 //! RUN          options: "--compiler-enable-jit=true --compiler-check-final=true --gc-type=g1-gc \
 //!                        --heap-verifier=fail_on_verification:pre:into:before_g1_concurrent:post \
 //!                        --compiler-hotness-threshold=0 --no-async-jit=true --full-gc-bombing-frequency=0",
-//!              entry: "ets_catch_assert2.ETSGLOBAL::main"
-//! EVENT        /Compilation,ets_catch_assert2.ETSGLOBAL::main,.*,COMPILED/
+//!              entry: "ets_catch_assert2::main"
+//! EVENT        /Compilation,ets_catch_assert2::main,.*,COMPILED/
 
 let a = 12;
 let b = 11;

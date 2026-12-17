@@ -12,6 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-E/bytecode_optimizer: Optimizing union_method_short_long_range.ETSGLOBAL.test1:{Uunion_method_short_long_range.A,union_method_short_long_range.B};std.core.String;: IR builder failed!
-E/bytecode_optimizer: Optimizing union_method_short_long_range.ETSGLOBAL.test2:{Uunion_method_short_long_range.A,union_method_short_long_range.B};std.core.String;: IR builder failed!
-E/bytecode_optimizer: Optimizing union_method_short_long_range.ETSGLOBAL.test3:{Uunion_method_short_long_range.A,union_method_short_long_range.B};std.core.String;: IR builder failed!
+E/bytecode_optimizer: Optimizing union_method_short_long_range.test1:{Uunion_method_short_long_range.A,union_method_short_long_range.B};std.core.String;: IR builder failed!
+E/bytecode_optimizer: Optimizing union_method_short_long_range.test2:{Uunion_method_short_long_range.A,union_method_short_long_range.B};std.core.String;: IR builder failed!
+E/bytecode_optimizer: Optimizing union_method_short_long_range.test3:{Uunion_method_short_long_range.A,union_method_short_long_range.B};std.core.String;: IR builder failed!

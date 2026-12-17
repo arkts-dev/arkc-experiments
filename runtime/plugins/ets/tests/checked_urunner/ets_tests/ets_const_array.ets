@@ -14,7 +14,7 @@
  */
 
 //! CHECKER         Test ConstArrayResolver for array of std.core.String
-//! RUN_BCO         method: "ets_const_array.ETSGLOBAL.constArrayStr"
+//! RUN_BCO         method: "ets_const_array.constArrayStr"
 //! METHOD          "constArrayStr"
 //! PASS_AFTER      "IrBuilder"
 //! INST            "NewArray"
@@ -26,10 +26,10 @@
 //! INST_NOT        "NewArray"
 //! INST_NOT        "LoadString"
 //! INST_NOT        "StoreArray"
-//! BC_METHOD       "ets_const_array.ETSGLOBAL.constArrayStr"
+//! BC_METHOD       "ets_const_array.constArrayStr"
 //! INST            "lda.const"
 //! INST_NOT        "newarr"
-//! RUN             entry: "ets_const_array.ETSGLOBAL::testConstArrayStr"
+//! RUN             entry: "ets_const_array::testConstArrayStr"
 
 function constArrayStr(idx: int): String {
     let a: FixedArray<String> = ['ab', 'cd', 'ef'];
@@ -49,7 +49,7 @@ function testConstArrayStr(): int {
 }
 
 //! CHECKER         Test ConstArrayResolver for ArkTS int array
-//! RUN_BCO         method: "ets_const_array.ETSGLOBAL.constArrayInt"
+//! RUN_BCO         method: "ets_const_array.constArrayInt"
 //! METHOD          "constArrayInt"
 //! PASS_AFTER      "IrBuilder"
 //! INST            "NewArray"
@@ -58,10 +58,10 @@ function testConstArrayStr(): int {
 //! INST            "LoadConstArray"
 //! INST_NOT        "NewArray"
 //! INST_NOT        "StoreArray"
-//! BC_METHOD       "ets_const_array.ETSGLOBAL.constArrayInt"
+//! BC_METHOD       "ets_const_array.constArrayInt"
 //! INST            "lda.const"
 //! INST_NOT        "newarr"
-//! RUN             entry: "ets_const_array.ETSGLOBAL::testConstArrayInt"
+//! RUN             entry: "ets_const_array::testConstArrayInt"
 
 function constArrayInt(idx: int): int {
     let a: ValueArray<int> = [5, 8, 13];

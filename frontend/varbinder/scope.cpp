@@ -21,7 +21,9 @@
 #include "ir/module/importDeclaration.h"
 #include "scope.h"
 #include "generated/signatures.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/classElement.h"
+#include "ir/statements/classDeclaration.h"
 #include "ir/base/classProperty.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
@@ -611,12 +613,10 @@ Scope::InsertResult GlobalScope::InsertImpl(const util::StringView &name, Variab
     bool isAssign = (flags & InsertBindingFlags::ASSIGN) != 0;
     bool isForeign = (flags & InsertBindingFlags::FOREIGN) != 0;
 
-    if (isForeign && !var->Declaration()->Name().Is(compiler::Signatures::GLOBAL_CLASS)) {
-        ES2PANDA_ASSERT(var->Declaration()->Name().Utf8().find(compiler::Signatures::GLOBAL_CLASS) ==
-                        std::string::npos);
-        const auto *const node = var->Declaration()->Node();
-
-        if (!(ir::IsExported(node) || ir::IsDefaultExported(node) || ir::HasExportAlias(node))) {
+    if (isForeign) {
+        const auto *node = var->Declaration()->Node();
+        bool module = node->IsClassDeclaration() && node->AsClassDeclaration()->Definition()->IsGlobal();
+        if (!module && !(ir::IsExported(node) || ir::IsDefaultExported(node) || ir::HasExportAlias(node))) {
             return Scope::InsertResult {Bindings().end(), false};
         }
     }

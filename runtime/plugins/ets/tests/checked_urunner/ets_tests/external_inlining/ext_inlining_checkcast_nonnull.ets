@@ -27,17 +27,17 @@ import { castBox } from './ext_checkcast_nonnull_helper.ets'
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_checkcast_nonnull_ext_checkcast_nonnull_helper.ets.abc " +
 //!                     "--paoc-use-cha=true --compiler-inline-external-methods-aot=true " +
 //!                     "--compiler-regex='.*__noinline__typedExternalChain.*'",
-//!            entry: "ext_inlining_checkcast_nonnull.ETSGLOBAL::main"
+//!            entry: "ext_inlining_checkcast_nonnull::main"
 //! EVENT      /Inline,.*::__noinline__typedExternalChain,.*::castBox,.*,STATIC,SUCCESS/
-//! METHOD     "ext_inlining_checkcast_nonnull.ETSGLOBAL::__noinline__typedExternalChain"
+//! METHOD     "ext_inlining_checkcast_nonnull::__noinline__typedExternalChain"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_checkcast_nonnull_helper\.ETSGLOBAL::castBox.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_checkcast_nonnull_helper::castBox.*\[file=\d+\]/
 //! PASS_AFTER "ChecksElimination"
 //! INST_COUNT "NullCheck", 1
 //! INST_COUNT "CheckCast", 1
 //! INST       /NullCheck [0-9]+/
 //! RUN        options: "--panda-files=../ext_inlining_checkcast_nonnull_ext_checkcast_nonnull_helper.ets.abc",
-//!            entry: "ext_inlining_checkcast_nonnull.ETSGLOBAL::main"
+//!            entry: "ext_inlining_checkcast_nonnull::main"
 
 function __noinline__consumeBox(_: TestBox): int {
     return 1

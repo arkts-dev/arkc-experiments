@@ -20,7 +20,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*Reserve[0-9]*' --compiler-inlining=true"
 //!
-//! METHOD        "ets_string_builder_reserve_uber.ETSGLOBAL::uberReserve38"
+//! METHOD        "ets_string_builder_reserve_uber::uberReserve38"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=78)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
@@ -30,9 +30,9 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*Reserve[0-9]*' --compiler-inlining=true",
-//!               entry: "ets_string_builder_reserve_uber.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_reserve_uber::main"
 //!
-//! METHOD        "ets_string_builder_reserve_uber.ETSGLOBAL::uberReserve38"
+//! METHOD        "ets_string_builder_reserve_uber::uberReserve38"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=78)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
@@ -43,7 +43,7 @@
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*Reserve[0-9]*' --compiler-reserve-string-builder-buffer=false \
 //!                         --compiler-inlining=true",
-//!               entry: "ets_string_builder_reserve_uber.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_reserve_uber::main"
 //! EVENT_NEXT    /SbBufferRealloc,\d+,0x[0-9a-fA-F]+,32.*/
 //! EVENT_NEXT    /SbBufferRealloc,\d+,0x[0-9a-fA-F]+,64.*/
 
@@ -52,7 +52,7 @@
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*Reserve[0-9]*' --compiler-reserve-string-builder-buffer=true \
 //!                         --compiler-inlining=true",
-//!               entry: "ets_string_builder_reserve_uber.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_reserve_uber::main"
 //! EVENT_NOT     "SbBufferRealloc"
 
 function uberReserve38(cond: boolean) : string {

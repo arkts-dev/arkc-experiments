@@ -189,6 +189,23 @@ static std::unique_ptr<const File> GetPandaFile(std::vector<uint8_t> &data)
     return File::OpenFromMemory(std::move(ptr));
 }
 
+TEST(ItemContainer, ModuleExportsWithMetadata)
+{
+    ItemContainer container;
+    auto *module = container.GetOrCreateClassItem("Lmy/component;");
+    module->SetAccessFlags(ACC_PUBLIC | ACC_MODULE);
+    container.GetOrCreateClassItem("Lmy/component/ETSGLOBAL;");
+    container.CreateMetadataItem({1, 2, 3, 4});
+
+    MemoryWriter writer;
+    ASSERT_TRUE(container.Write(&writer));
+    auto data = writer.GetData();
+    auto file = GetPandaFile(data);
+    ASSERT_NE(file, nullptr);
+    EXPECT_THAT(file->GetExported(), ::testing::ElementsAre(module->GetOffset()));
+    EXPECT_THAT(file->GetMetadata(), ::testing::ElementsAre(1, 2, 3, 4));
+}
+
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 TEST(ItemContainer, TestClasses)
 {

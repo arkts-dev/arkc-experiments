@@ -25,7 +25,7 @@
 //! RUN_PAOC     options: "--panda-files=../inline_external_test_external_file_1.ets.abc:" +
 //!                       "../inline_external_test_external_file_2.ets.abc:" +
 //!                       "../inline_external_test_external_file_3.ets.abc --paoc-use-cha=true"
-//! METHOD       "inline_external_test.ETSGLOBAL::main"
+//! METHOD       "inline_external_test::main"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /CallStatic.*B::array_test/
 //! INST         /CallStatic.*C::array_test/
@@ -35,7 +35,7 @@
 //! RUN          options: "--panda-files=../inline_external_test_external_file_1.ets.abc:" +
 //!                       "../inline_external_test_external_file_2.ets.abc:" +
 //!                       "../inline_external_test_external_file_3.ets.abc",
-//!              entry: "inline_external_test.ETSGLOBAL::main"
+//!              entry: "inline_external_test::main"
 //! READ_FILE    "console.out"
 //! INST         "RangeError: Out of bounds"
 

@@ -12,4 +12,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-E/bytecode_optimizer: Optimizing union_method_common.ETSGLOBAL.main:void;: IR builder failed!
+E/bytecode_optimizer: Optimizing union_method_common.main:void;: IR builder failed!

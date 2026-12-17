@@ -13,8 +13,12 @@
  * limitations under the License.
  */
 
- class ETSGLOBAL {
-    x = 1;
- }
+module sample.ETSGLOBAL;
 
- /* @@? 16:8 Error Semantic error ESE121810: Declaration name conflicts with built-in global identifier 'ETSGLOBAL'. */
+class ETSGLOBAL {
+    x = 1;
+}
+
+function read(): int {
+    return new ETSGLOBAL().x;
+}

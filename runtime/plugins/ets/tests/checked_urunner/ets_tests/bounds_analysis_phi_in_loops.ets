@@ -15,63 +15,63 @@
 
 //! CHECKER      Check BoundsAnalysis work with phi functions in loop in AOT mode
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_AOT      options: "--compiler-inlining=false", entry: "bounds_analysis_phi_in_loops.ETSGLOBAL::main"
+//! RUN_AOT      options: "--compiler-inlining=false", entry: "bounds_analysis_phi_in_loops::main"
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::switchCaseLoop"
+//! METHOD       "bounds_analysis_phi_in_loops::switchCaseLoop"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST         "ZeroCheck"
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     "ZeroCheck"
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::simpleLoop"
+//! METHOD       "bounds_analysis_phi_in_loops::simpleLoop"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST         "ZeroCheck"
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     "ZeroCheck"
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::twoVarsLoop"
+//! METHOD       "bounds_analysis_phi_in_loops::twoVarsLoop"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST         "ZeroCheck"
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     "ZeroCheck"
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::nestedLoops"
+//! METHOD       "bounds_analysis_phi_in_loops::nestedLoops"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST         "ZeroCheck"
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     "ZeroCheck"
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::tripleNestedLoops"
+//! METHOD       "bounds_analysis_phi_in_loops::tripleNestedLoops"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST         "ZeroCheck"
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     "ZeroCheck"
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::loopInitWithoutUpdate"
+//! METHOD       "bounds_analysis_phi_in_loops::loopInitWithoutUpdate"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST         "BoundsCheck"
 //! PASS_AFTER   "ChecksElimination"
 //! INST_COUNT   "BoundsCheck", 1
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::differentOperations"
+//! METHOD       "bounds_analysis_phi_in_loops::differentOperations"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 2
 //! PASS_AFTER   "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 1
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::operationsChain"
+//! METHOD       "bounds_analysis_phi_in_loops::operationsChain"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 2
 //! PASS_AFTER   "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 1
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::linkedVars"
+//! METHOD       "bounds_analysis_phi_in_loops::linkedVars"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 3
 //! PASS_AFTER   "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 1
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::notCountableNestedLoop"
+//! METHOD       "bounds_analysis_phi_in_loops::notCountableNestedLoop"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 1
 //! PASS_AFTER   "ChecksElimination"
@@ -81,63 +81,63 @@
 //! CHECKER      Check BoundsAnalysis work with phi functions in loop in JIT mode
 //! SKIP_IF      @architecture == "arm32"
 //! RUN          force_jit: true, options: "--compiler-inlining=false",
-//!              entry: "bounds_analysis_phi_in_loops.ETSGLOBAL::main"
+//!              entry: "bounds_analysis_phi_in_loops::main"
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::switchCaseLoop"
+//! METHOD       "bounds_analysis_phi_in_loops::switchCaseLoop"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST         "ZeroCheck"
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     "ZeroCheck"
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::simpleLoop"
+//! METHOD       "bounds_analysis_phi_in_loops::simpleLoop"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST         "ZeroCheck"
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     "ZeroCheck"
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::twoVarsLoop"
+//! METHOD       "bounds_analysis_phi_in_loops::twoVarsLoop"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST         "ZeroCheck"
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     "ZeroCheck"
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::nestedLoops"
+//! METHOD       "bounds_analysis_phi_in_loops::nestedLoops"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST         "ZeroCheck"
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     "ZeroCheck"
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::tripleNestedLoops"
+//! METHOD       "bounds_analysis_phi_in_loops::tripleNestedLoops"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST         "ZeroCheck"
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     "ZeroCheck"
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::loopInitWithoutUpdate"
+//! METHOD       "bounds_analysis_phi_in_loops::loopInitWithoutUpdate"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST         "BoundsCheck"
 //! PASS_AFTER   "ChecksElimination"
 //! INST_COUNT   "BoundsCheck", 1
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::differentOperations"
+//! METHOD       "bounds_analysis_phi_in_loops::differentOperations"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 2
 //! PASS_AFTER   "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 1
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::operationsChain"
+//! METHOD       "bounds_analysis_phi_in_loops::operationsChain"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 2
 //! PASS_AFTER   "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 1
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::linkedVars"
+//! METHOD       "bounds_analysis_phi_in_loops::linkedVars"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 3
 //! PASS_AFTER   "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 1
 //!
-//! METHOD       "bounds_analysis_phi_in_loops.ETSGLOBAL::notCountableNestedLoop"
+//! METHOD       "bounds_analysis_phi_in_loops::notCountableNestedLoop"
 //! PASS_BEFORE  "ChecksElimination"
 //! INST_COUNT   "ZeroCheck", 1
 //! PASS_AFTER   "ChecksElimination"

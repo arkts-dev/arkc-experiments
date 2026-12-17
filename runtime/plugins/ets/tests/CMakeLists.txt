@@ -159,7 +159,7 @@ function(run_ets_code_impl TARGET WORK_DIR ETS_SOURCES)
         --verification-mode=${VERIFICATION_MODE}
         ${ARG_RUNTIME_EXTRA_OPTIONS}
         ${ENTRY_ABC}
-        "${ARG_ENTRYPOINT}.ETSGLOBAL::main"
+        "${ARG_ENTRYPOINT}::main"
     )
 
     string(FIND "${RUNTIME_ARGUMENTS}" "--gc-type" GC_TYPE_SET)
@@ -359,7 +359,7 @@ function(run_aot_ets_code_impl PAOC_MODE WORK_DIR TARGET)
         --aot-file=${OUTPUT_AN}
         ${ARG_RUNTIME_EXTRA_OPTIONS}
         ${OUTPUT_ABC}
-        "${ARG_ENTRYPOINT}.ETSGLOBAL::main"
+        "${ARG_ENTRYPOINT}::main"
     )
 
     if(ARG_ENABLE_AN_FORCE)

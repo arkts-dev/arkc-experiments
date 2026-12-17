@@ -27,7 +27,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*[Cc]oncatLoop[0-9]+.*' --compiler-inlining=false",
-//!               entry: "ets_string_builder_zero_opt_level.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_zero_opt_level::main"
 
 function reuseConcatLoop1(a: String, n: int): String {
     let str: String = "";

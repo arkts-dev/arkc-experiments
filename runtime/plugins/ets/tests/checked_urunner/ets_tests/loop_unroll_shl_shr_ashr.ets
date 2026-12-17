@@ -15,46 +15,46 @@
 
 //! CHECKER       Check loopunroll optimize correctly for shl shr ashr
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PAOC      options: "--compiler-regex=.*::test.*", entry: "loop_unroll_shl_shr_ashr.ETSGLOBAL::main"
-//! RUN           entry: "loop_unroll_shl_shr_ashr.ETSGLOBAL::main"
+//! RUN_PAOC      options: "--compiler-regex=.*::test.*", entry: "loop_unroll_shl_shr_ashr::main"
+//! RUN           entry: "loop_unroll_shl_shr_ashr::main"
 //!
-//! METHOD       "loop_unroll_shl_shr_ashr.ETSGLOBAL::testShlNeg"
+//! METHOD       "loop_unroll_shl_shr_ashr::testShlNeg"
 //! PASS_BEFORE  "LoopUnroll"
 //! INST_COUNT   "Shl", 1
 //! PASS_AFTER   "LoopUnroll"
 //! INST_COUNT   "Shl", 6
 //!
-//! METHOD       "loop_unroll_shl_shr_ashr.ETSGLOBAL::testShlOverflow"
+//! METHOD       "loop_unroll_shl_shr_ashr::testShlOverflow"
 //! PASS_BEFORE  "LoopUnroll"
 //! INST_COUNT   "Shl", 1
 //! PASS_AFTER   "LoopUnroll"
 //! INST_COUNT   "Shl", 6
 //!
-//! METHOD       "loop_unroll_shl_shr_ashr.ETSGLOBAL::testShlNotOne"
+//! METHOD       "loop_unroll_shl_shr_ashr::testShlNotOne"
 //! PASS_BEFORE  "LoopUnroll"
 //! INST_COUNT   "Shl", 1
 //! PASS_AFTER   "LoopUnroll"
 //! INST_COUNT   "Shl", 6
 //!
-//! METHOD       "loop_unroll_shl_shr_ashr.ETSGLOBAL::testShlNotOverflow"
+//! METHOD       "loop_unroll_shl_shr_ashr::testShlNotOverflow"
 //! PASS_BEFORE  "LoopUnroll"
 //! INST_COUNT   "Shl", 1
 //! PASS_AFTER   "LoopUnroll"
 //! INST_COUNT   "Shl", 8
 //!
-//! METHOD       "loop_unroll_shl_shr_ashr.ETSGLOBAL::testShr"
+//! METHOD       "loop_unroll_shl_shr_ashr::testShr"
 //! PASS_BEFORE  "LoopUnroll"
 //! INST_COUNT   "Shr", 1
 //! PASS_AFTER   "LoopUnroll"
 //! INST_COUNT   "Shr", 8
 //!
-//! METHOD       "loop_unroll_shl_shr_ashr.ETSGLOBAL::testAshr"
+//! METHOD       "loop_unroll_shl_shr_ashr::testAshr"
 //! PASS_BEFORE  "LoopUnroll"
 //! INST_COUNT   "AShr", 1
 //! PASS_AFTER   "LoopUnroll"
 //! INST_COUNT   "AShr", 8
 //!
-//! METHOD       "loop_unroll_shl_shr_ashr.ETSGLOBAL::testLoopUncounted"
+//! METHOD       "loop_unroll_shl_shr_ashr::testLoopUncounted"
 //! PASS_BEFORE  "LoopUnroll"
 //! INST_COUNT   "Shl", 1
 //! PASS_AFTER   "LoopUnroll"

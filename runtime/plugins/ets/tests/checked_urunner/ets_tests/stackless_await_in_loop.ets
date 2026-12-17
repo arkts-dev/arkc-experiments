@@ -19,7 +19,7 @@
 //! CHECKER       Reproduce AOT endless await loop
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*awaitInsideLoop.*'"
-//! METHOD        "stackless_await_in_loop.ETSGLOBAL::awaitInsideLoop"
+//! METHOD        "stackless_await_in_loop::awaitInsideLoop"
 //! PASS_AFTER    "IrBuilder"
 //! INST          "Intrinsic.CompilerEtsAsyncContextCurrent"
 //! INST          "Intrinsic.CompilerEtsAwaitResolution"
@@ -27,7 +27,7 @@
 //! INST          "Intrinsic.CompilerEtsAsyncResolve"
 //! INST          "Dispatch"
 //! INST_COUNT    "Dispatch", 1
-//! ASM_METHOD    "stackless_await_in_loop.ETSGLOBAL::awaitInsideLoop"
+//! ASM_METHOD    "stackless_await_in_loop::awaitInsideLoop"
 //! ASM_INST      "Intrinsic.CompilerEtsAsyncContextCurrent"
 //! ASM_INST      "CallEntrypoint: EtsAsyncContextGetCurrent"
 //! ASM_INST      "CallEntrypoint: EtsCompilerAwaitResolution"

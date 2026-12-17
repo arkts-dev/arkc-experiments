@@ -292,7 +292,7 @@ static bool InitExports()
     ark::ScopedManagedCodeThread sj(thread);
 
     for (const auto &[name, impl] : G_IMPLS) {
-        if (!ark::ets::BindNative("Lbouncing_peas_unit_native/ETSGLOBAL;", name.data(), impl)) {
+        if (!ark::ets::BindNative("Lbouncing_peas_unit_native;", name.data(), impl)) {
             return false;
         }
     }

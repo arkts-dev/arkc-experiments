@@ -17,25 +17,25 @@
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options: "--compiler-regex='.*checkElimination.*'"
 //!
-//! METHOD          "union_type_isinstance_elimination.ETSGLOBAL::checkElimination"
+//! METHOD          "union_type_isinstance_elimination::checkElimination"
 //! PASS_AFTER      "IrBuilder"
 //! INST_COUNT      "IsInstance", 2
 //! PASS_AFTER      "Codegen"
 //! INST_NOT        "IsInstance"
 //!
-//! METHOD          "union_type_isinstance_elimination.ETSGLOBAL::checkEliminationForBaseType"
+//! METHOD          "union_type_isinstance_elimination::checkEliminationForBaseType"
 //! PASS_BEFORE     "Peepholes"
 //! INST            "IsInstance"
 //! PASS_AFTER      "Codegen"
 //! INST_NOT        "IsInstance"
 //!
-//! METHOD          "union_type_isinstance_elimination.ETSGLOBAL::checkEliminationForEnumArrayTemplateTypes"
+//! METHOD          "union_type_isinstance_elimination::checkEliminationForEnumArrayTemplateTypes"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      "IsInstance", 3
 //! PASS_AFTER      "Codegen"
 //! INST_NOT        "IsInstance"
 //!
-//! METHOD          "union_type_isinstance_elimination.ETSGLOBAL::checkEliminationForNonnullUnionType"
+//! METHOD          "union_type_isinstance_elimination::checkEliminationForNonnullUnionType"
 //! PASS_AFTER      "IrBuilder"
 //! INST            "NullCheck"
 //! PASS_BEFORE     "Peepholes"
@@ -43,14 +43,14 @@
 //! PASS_AFTER      "Codegen"
 //! INST_NOT        "IsInstance"
 //!
-//! METHOD          "union_type_isinstance_elimination.ETSGLOBAL::checkEliminationForInterfaces"
+//! METHOD          "union_type_isinstance_elimination::checkEliminationForInterfaces"
 //! PASS_BEFORE     "Peepholes"
 //! INST            "IsInstance"
 //! PASS_AFTER      "Peepholes"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT        "IsInstance"
 //! RUN             options: "--compiler-enable-jit=false",
-//!                 entry: "union_type_isinstance_elimination.ETSGLOBAL::main"
+//!                 entry: "union_type_isinstance_elimination::main"
 
 enum Color {Red = 1, Green = 2, Blue = 3}
 

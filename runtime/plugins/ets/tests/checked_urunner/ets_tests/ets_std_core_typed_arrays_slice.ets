@@ -18,49 +18,49 @@ const endMinus : int = 1
 
 //! CHECKER       JIT TypedArray slice intrinsic
 //! RUN           force_jit: true,  options: "--compiler-regex=.*::testSlice.*array",
-//!               entry: "ets_std_core_typed_arrays_slice.ETSGLOBAL::main"
+//!               entry: "ets_std_core_typed_arrays_slice::main"
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceInt8array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceInt8array"
 //! PASS_AFTER    "Inline"
 //! INST          /Call.* std.core.*Array::slice/
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceInt16array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceInt16array"
 //! PASS_AFTER    "Inline"
 //! INST          /Call.* std.core.*Array::slice/
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceInt32array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceInt32array"
 //! PASS_AFTER    "Inline"
 //! INST          /Call.* std.core.*Array::slice/
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceBigint64array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceBigint64array"
 //! PASS_AFTER    "Inline"
 //! INST          /Call.* std.core.*Array::slice/
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceFloat32array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceFloat32array"
 //! PASS_AFTER    "Inline"
 //! INST          /Call.* std.core.*Array::slice/
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceFloat64array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceFloat64array"
 //! PASS_AFTER    "Inline"
 //! INST          /Call.* std.core.*Array::slice/
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceUint8array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceUint8array"
 //! PASS_AFTER    "Inline"
 //! INST          /Call.* std.core.*Array::slice/
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceUint16array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceUint16array"
 //! PASS_AFTER    "Inline"
 //! INST          /Call.* std.core.*Array::slice/
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceUint32array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceUint32array"
 //! PASS_AFTER    "Inline"
 //! INST          /Call.* std.core.*Array::slice/
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceBiguint64array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceBiguint64array"
 //! PASS_AFTER    "Inline"
 //! INST          /Call.* std.core.*Array::slice/
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceUint8clampedarray"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceUint8clampedarray"
 //! PASS_AFTER    "Inline"
 //! INST          /Call.* std.core.*Array::slice/
 
@@ -68,39 +68,39 @@ const endMinus : int = 1
 //! CHECKER       AOT TypedArray slice intrinsic
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex=.*::testSlice.*array",
-//!               entry: "ets_std_core_typed_arrays_slice.ETSGLOBAL::main"
+//!               entry: "ets_std_core_typed_arrays_slice::main"
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceInt8array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceInt8array"
 //! PASS_AFTER    "IrBuilder"
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceInt16array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceInt16array"
 //! PASS_AFTER    "IrBuilder"
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceInt32array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceInt32array"
 //! PASS_AFTER    "IrBuilder"
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceBigint64array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceBigint64array"
 //! PASS_AFTER    "IrBuilder"
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceFloat32array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceFloat32array"
 //! PASS_AFTER    "IrBuilder"
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceFloat64array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceFloat64array"
 //! PASS_AFTER    "IrBuilder"
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceUint8array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceUint8array"
 //! PASS_AFTER    "IrBuilder"
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceUint16array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceUint16array"
 //! PASS_AFTER    "IrBuilder"
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceUint32array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceUint32array"
 //! PASS_AFTER    "IrBuilder"
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceBiguint64array"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceBiguint64array"
 //! PASS_AFTER    "IrBuilder"
 //!
-//! METHOD        "ets_std_core_typed_arrays_slice.ETSGLOBAL::testSliceUint8clampedarray"
+//! METHOD        "ets_std_core_typed_arrays_slice::testSliceUint8clampedarray"
 //! PASS_AFTER    "IrBuilder"
 
 function testSliceInt8array() {

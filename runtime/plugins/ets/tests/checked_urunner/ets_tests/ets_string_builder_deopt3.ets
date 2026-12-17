@@ -17,8 +17,8 @@
 //! RUN_FRONTEND            options: "--ets-strings-concat=false"
 
 //! CHECKER      JIT leave string builder instance for proper inlining deoptimization
-//! RUN          entry: "ets_string_builder_deopt3.ETSGLOBAL::main",
-//!              options: "--compiler-regex='.*ETSGLOBAL::__noinline__caller' --no-async-jit=true \
+//! RUN          entry: "ets_string_builder_deopt3::main",
+//!              options: "--compiler-regex='.*ets_string_builder_deopt3::__noinline__caller' --no-async-jit=true \
 //!                 --compiler-hotness-threshold=50 --compiler-profiling-threshold=0"
 //!
 //! METHOD       "__noinline__caller"
@@ -27,7 +27,7 @@
 //! PASS_AFTER   "SimplifyStringBuilder"
 //! INST_COUNT   "NewObject", 0
 //! INST_COUNT   "Intrinsic.StdCoreStringConcat2", 1
-//! EVENT        /Inline,ets_string_builder_deopt3.ETSGLOBAL::__noinline__caller,ets_string_builder_deopt3.B::f,.*,SUCCESS/
+//! EVENT        /Inline,ets_string_builder_deopt3::__noinline__caller,ets_string_builder_deopt3.B::f,.*,SUCCESS/
 //! PASS_AFTER   "Inline"
 //! INST         "DeoptimizeIf"
 
@@ -40,14 +40,14 @@
 //! PASS_AFTER   "SimplifyStringBuilder"
 //! INST_COUNT   "NewObject", 0
 //! INST_COUNT   "Intrinsic.StdCoreStringConcat2", 1
-//! EVENT_NOT    /Inline,ets_string_builder_deopt3.ETSGLOBAL::__noinline__caller,ets_string_builder_deopt3.B::f,.*,SUCCESS/
+//! EVENT_NOT    /Inline,ets_string_builder_deopt3::__noinline__caller,ets_string_builder_deopt3.B::f,.*,SUCCESS/
 //! PASS_AFTER   "Inline"
 //! INST_NOT     "DeoptimizeIf"
-//! RUN          entry: "ets_string_builder_deopt3.ETSGLOBAL::main"
+//! RUN          entry: "ets_string_builder_deopt3::main"
 
 //! CHECKER      AOT PGO leave string builder instance for proper inlining deoptimization
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PGO_PROF entry: "ets_string_builder_deopt3.ETSGLOBAL::main"
+//! RUN_PGO_PROF entry: "ets_string_builder_deopt3::main"
 //! RUN_PGO_PAOC options: ""
 //! METHOD       "__noinline__caller"
 //! PASS_BEFORE  "BranchElimination"
@@ -55,10 +55,10 @@
 //! PASS_AFTER   "SimplifyStringBuilder"
 //! INST_COUNT   "NewObject", 0
 //! INST_COUNT   "Intrinsic.StdCoreStringConcat2", 1
-//! EVENT        /Inline,ets_string_builder_deopt3.ETSGLOBAL::__noinline__caller,ets_string_builder_deopt3.B::f,.*,SUCCESS/
+//! EVENT        /Inline,ets_string_builder_deopt3::__noinline__caller,ets_string_builder_deopt3.B::f,.*,SUCCESS/
 //! PASS_AFTER   "Inline"
 //! INST         "DeoptimizeIf"
-//! RUN          entry: "ets_string_builder_deopt3.ETSGLOBAL::main"
+//! RUN          entry: "ets_string_builder_deopt3::main"
 
 class A {
   f(): string {

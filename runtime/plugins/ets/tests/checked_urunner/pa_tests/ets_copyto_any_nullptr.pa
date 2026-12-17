@@ -24,7 +24,7 @@
 .record std.core.String <external>
 .record std.core.Error <external>
 .record std.core.NullPointerError <external>
-.record std.core.ETSGLOBAL <external>
+.record std.core <external>
 
 .function i32 testCopyToByteNullFirst() <static, access.function=public> {
 try_begin_label_0:
@@ -34,7 +34,7 @@ try_begin_label_0:
         movi v4, 0
         movi v5, 0
         movi v6, 1
-        call.range std.core.ETSGLOBAL.copyTo:(std.core.Byte[],std.core.Byte[],i32,i32,i32), v2
+        call.range std.core.copyTo:(std.core.Byte[],std.core.Byte[],i32,i32,i32), v2
         ldai 0x1
         return
 try_end_label_0:
@@ -59,7 +59,7 @@ try_begin_label_0:
         movi v4, 0
         movi v5, 0
         movi v6, 1
-        call.range std.core.ETSGLOBAL.copyTo:(std.core.Short[],std.core.Short[],i32,i32,i32), v2
+        call.range std.core.copyTo:(std.core.Short[],std.core.Short[],i32,i32,i32), v2
         ldai 0x1
         return
 try_end_label_0:
@@ -84,7 +84,7 @@ try_begin_label_0:
         movi v4, 0
         movi v5, 0
         movi v6, 1
-        call.range std.core.ETSGLOBAL.copyTo:(std.core.Int[],std.core.Int[],i32,i32,i32), v2
+        call.range std.core.copyTo:(std.core.Int[],std.core.Int[],i32,i32,i32), v2
         ldai 0x1
         return
 try_end_label_0:
@@ -109,7 +109,7 @@ try_begin_label_0:
         movi v4, 0
         movi v5, 0
         movi v6, 1
-        call.range std.core.ETSGLOBAL.copyTo:(std.core.Long[],std.core.Long[],i32,i32,i32), v2
+        call.range std.core.copyTo:(std.core.Long[],std.core.Long[],i32,i32,i32), v2
         ldai 0x1
         return
 try_end_label_0:
@@ -134,7 +134,7 @@ try_begin_label_0:
         movi v4, 0
         movi v5, 0
         movi v6, 1
-        call.range std.core.ETSGLOBAL.copyTo:(std.core.Byte[],std.core.Byte[],i32,i32,i32), v2
+        call.range std.core.copyTo:(std.core.Byte[],std.core.Byte[],i32,i32,i32), v2
         ldai 0x1
         return
 try_end_label_0:
@@ -159,7 +159,7 @@ try_begin_label_0:
         movi v4, 0
         movi v5, 0
         movi v6, 1
-        call.range std.core.ETSGLOBAL.copyTo:(std.core.Short[],std.core.Short[],i32,i32,i32), v2
+        call.range std.core.copyTo:(std.core.Short[],std.core.Short[],i32,i32,i32), v2
         ldai 0x1
         return
 try_end_label_0:
@@ -185,7 +185,7 @@ try_begin_label_0:
         movi v4, 0
         movi v5, 0
         movi v6, 1
-        call.range std.core.ETSGLOBAL.copyTo:(std.core.Int[],std.core.Int[],i32,i32,i32), v2
+        call.range std.core.copyTo:(std.core.Int[],std.core.Int[],i32,i32,i32), v2
         ldai 0x1
         return
 try_end_label_0:
@@ -211,7 +211,7 @@ try_begin_label_0:
         movi v4, 0
         movi v5, 0
         movi v6, 1
-        call.range std.core.ETSGLOBAL.copyTo:(std.core.Long[],std.core.Long[],i32,i32,i32), v2
+        call.range std.core.copyTo:(std.core.Long[],std.core.Long[],i32,i32,i32), v2
         ldai 0x1
         return
 try_end_label_0:
@@ -255,7 +255,7 @@ jump_label_2:
     return
 }
 
-.function void std.core.ETSGLOBAL.copyTo(std.core.Byte[] a0, std.core.Byte[] a1, i32 a2, i32 a3, i32 a4) <external, static, access.function=public>
-.function void std.core.ETSGLOBAL.copyTo(std.core.Short[] a0, std.core.Short[] a1, i32 a2, i32 a3, i32 a4) <external, static, access.function=public>
-.function void std.core.ETSGLOBAL.copyTo(std.core.Int[] a0, std.core.Int[] a1, i32 a2, i32 a3, i32 a4) <external, static, access.function=public>
-.function void std.core.ETSGLOBAL.copyTo(std.core.Long[] a0, std.core.Long[] a1, i32 a2, i32 a3, i32 a4) <external, static, access.function=public>
+.function void std.core.copyTo(std.core.Byte[] a0, std.core.Byte[] a1, i32 a2, i32 a3, i32 a4) <external, static, access.function=public>
+.function void std.core.copyTo(std.core.Short[] a0, std.core.Short[] a1, i32 a2, i32 a3, i32 a4) <external, static, access.function=public>
+.function void std.core.copyTo(std.core.Int[] a0, std.core.Int[] a1, i32 a2, i32 a3, i32 a4) <external, static, access.function=public>
+.function void std.core.copyTo(std.core.Long[] a0, std.core.Long[] a1, i32 a2, i32 a3, i32 a4) <external, static, access.function=public>

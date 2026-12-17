@@ -56,6 +56,7 @@ table ClassDecl {
     extended_class:Type;
     implemented_interfaces:[Type];
     internal_name:string (required);
+    is_module:bool;
 }
 
 table InterfaceDecl {

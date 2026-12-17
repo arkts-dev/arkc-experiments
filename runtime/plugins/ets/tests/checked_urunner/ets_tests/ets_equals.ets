@@ -37,65 +37,65 @@ function getobj(): Any {
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: "--compiler-regex='.*(equals).*'"
 //!
-//! METHOD       "ets_equals.ETSGLOBAL::equalsDce"
+//! METHOD       "ets_equals::equalsDce"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     /Intrinsic.CompilerEtsEquals/
 //!
-//! METHOD       "ets_equals.ETSGLOBAL::equalsCse"
+//! METHOD       "ets_equals::equalsCse"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   /Intrinsic.CompilerEtsEquals/, 2
 //! PASS_AFTER   "ChecksElimination"
 //! INST_COUNT   /Intrinsic.CompilerEtsEquals/, 1
 //!
-//! METHOD       "ets_equals.ETSGLOBAL::equalsSameInputs"
+//! METHOD       "ets_equals::equalsSameInputs"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST         /Intrinsic.CompilerEtsEquals/
 //!
-//! METHOD       "ets_equals.ETSGLOBAL::equalsNull"
-//! PASS_AFTER   "IrBuilder"
-//! INST         /Intrinsic.CompilerEtsEquals/
-//! PASS_AFTER   "ChecksElimination"
-//! INST_NOT     /Intrinsic.CompilerEtsEquals/
-//! INST         /Compare/
-//!
-//! METHOD       "ets_equals.ETSGLOBAL::equalsUndefined"
+//! METHOD       "ets_equals::equalsNull"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     /Intrinsic.CompilerEtsEquals/
 //! INST         /Compare/
 //!
-//! METHOD       "ets_equals.ETSGLOBAL::equalsNullUndefined"
+//! METHOD       "ets_equals::equalsUndefined"
+//! PASS_AFTER   "IrBuilder"
+//! INST         /Intrinsic.CompilerEtsEquals/
+//! PASS_AFTER   "ChecksElimination"
+//! INST_NOT     /Intrinsic.CompilerEtsEquals/
+//! INST         /Compare/
+//!
+//! METHOD       "ets_equals::equalsNullUndefined"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     /Intrinsic.CompilerEtsEquals/
 //! INST_NOT     /Compare/
 //!
-//! METHOD       "ets_equals.ETSGLOBAL::equalsReftypedInput"
+//! METHOD       "ets_equals::equalsReftypedInput"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     /Intrinsic.CompilerEtsEquals/
 //! INST_NOT     /Compare/
 //!
-//! METHOD       "ets_equals.ETSGLOBAL::equalsUnionInput"
+//! METHOD       "ets_equals::equalsUnionInput"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST         /Intrinsic.CompilerEtsEquals/
 //!
-//! METHOD       "ets_equals.ETSGLOBAL::equalsObjectInput"
+//! METHOD       "ets_equals::equalsObjectInput"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST         /Intrinsic.CompilerEtsEquals/
 //!
-//! RUN          entry: "ets_equals.ETSGLOBAL::main"
+//! RUN          entry: "ets_equals::main"
 
 function equalsDce(x: Any, y: Any) {
     return getfalse() && x == y;

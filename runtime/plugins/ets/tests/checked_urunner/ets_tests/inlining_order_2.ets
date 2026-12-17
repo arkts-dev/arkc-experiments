@@ -15,52 +15,52 @@
 
 //! CHECKER      Check inlining sequence without profiling
 //! SKIP_IF      @architecture == "arm32"
-//! RUN          entry: "inlining_order_2.ETSGLOBAL::main",
-//!              options: "--compiler-regex='.*ETSGLOBAL::.*' --compiler-profiling-threshold=100 \
+//! RUN          entry: "inlining_order_2::main",
+//!              options: "--compiler-regex='.*inlining_order_2::.*' --compiler-profiling-threshold=100 \
 //!               --compiler-hotness-threshold=30 --log-level=debug --log-components=compiler \
 //!               --compiler-log=inlining --no-async-jit"
 //!
-//! EVENT        /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::cold,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::if4th,.*,STATIC,SUCCESS/
+//! EVENT        /Inline,inlining_order_2::testLoops,inlining_order_2::cold,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_2::testLoops,inlining_order_2::if4th,.*,STATIC,SUCCESS/
 //! EVENT_NEXT   \
-//!    /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::ifNot4th,.*,STATIC,SUCCESS/
+//!    /Inline,inlining_order_2::testLoops,inlining_order_2::ifNot4th,.*,STATIC,SUCCESS/
 //! EVENT_NEXT   \
-//!    /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::if2nd,.*,STATIC,SUCCESS/
+//!    /Inline,inlining_order_2::testLoops,inlining_order_2::if2nd,.*,STATIC,SUCCESS/
 //!#
 //!# EVENT_NEXT  \
-//!#   /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::hotCatch,.*,STATIC,SUCCESS/
+//!#   /Inline,inlining_order_2::testLoops,inlining_order_2::hotCatch,.*,STATIC,SUCCESS/
 //!#   (Inlining in catch blocks is not supported)
-//! EVENT_NEXT   /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::hot,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_2::testLoops,inlining_order_2::hot,.*,STATIC,SUCCESS/
 
 //! CHECKER      Check inlining sequence with profiling
 //! SKIP_IF      @architecture == "arm32"
-//! RUN          entry: "inlining_order_2.ETSGLOBAL::main", options: "--compiler-regex='.*ETSGLOBAL::.*' \
+//! RUN          entry: "inlining_order_2::main", options: "--compiler-regex='.*inlining_order_2::.*' \
 //!               --compiler-profiling-threshold=0 --compiler-hotness-threshold=30 --log-level=debug \
 //!               --log-components=compiler --compiler-log=inlining --no-async-jit"
 //!
-//! EVENT        /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::hot,.*,STATIC,SUCCESS/
+//! EVENT        /Inline,inlining_order_2::testLoops,inlining_order_2::hot,.*,STATIC,SUCCESS/
 //! EVENT_NEXT   \
-//!   /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::ifNot4th,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::if2nd,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::if4th,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::cold,.*,STATIC,SUCCESS/
+//!   /Inline,inlining_order_2::testLoops,inlining_order_2::ifNot4th,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_2::testLoops,inlining_order_2::if2nd,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_2::testLoops,inlining_order_2::if4th,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_2::testLoops,inlining_order_2::cold,.*,STATIC,SUCCESS/
 //!#
 //!# EVENT_NEXT  \
-//!#   /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::hotCatch,.*,STATIC,SUCCESS/
+//!#   /Inline,inlining_order_2::testLoops,inlining_order_2::hotCatch,.*,STATIC,SUCCESS/
 //!#   (Inlining in catch blocks is not supported)
 
 //! CHECKER      Check inlining sequence with profiling (AOT)
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: ""
-//! EVENT_NEXT   /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::if4th,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_2::testLoops,inlining_order_2::if4th,.*,STATIC,SUCCESS/
 //! EVENT        \
-//!     /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::ifNot4th,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::if2nd,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::hot,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::cold,.*,STATIC,SUCCESS/
+//!     /Inline,inlining_order_2::testLoops,inlining_order_2::ifNot4th,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_2::testLoops,inlining_order_2::if2nd,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_2::testLoops,inlining_order_2::hot,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_2::testLoops,inlining_order_2::cold,.*,STATIC,SUCCESS/
 //!#
 //!# EVENT_NEXT   \
-//!#    /Inline,inlining_order_2.ETSGLOBAL::testLoops,inlining_order_2.ETSGLOBAL::hotCatch,.*,STATIC,SUCCESS/
+//!#    /Inline,inlining_order_2::testLoops,inlining_order_2::hotCatch,.*,STATIC,SUCCESS/
 //!#    (Inlining in catch blocks is not supported)
 
 function cold(): int {

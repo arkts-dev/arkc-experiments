@@ -15,20 +15,20 @@
 
 //! CHECKER                 ets.istrue JIT
 //! RUN                     force_jit: true, options: "--compiler-regex='.*checkIstrue.*'",
-//!                         entry: "ets_istrue.ETSGLOBAL::main"
+//!                         entry: "ets_istrue::main"
 //! CHECK_GROUP             CheckGroup1
 
 //! CHECKER                 ets.istrue AOT
 //! RUN_PAOC                options: "--compiler-regex='.*checkIstrue.*'"
 //! CHECK_GROUP             CheckGroup1
-//! RUN                     entry: "ets_istrue.ETSGLOBAL::main"
+//! RUN                     entry: "ets_istrue::main"
 
 //! DISABLED_CHECKER        ets.istrue LLVM AOT
 //! RUN_LLVM                options: "--compiler-regex='.*checkIstrue.*'"
-//! RUN                     entry: "ets_istrue.ETSGLOBAL::main"
+//! RUN                     entry: "ets_istrue::main"
 
 //! CHECK_GROUP             CheckGroup1
-//! METHOD                  "ets_istrue.ETSGLOBAL::checkIstrue"
+//! METHOD                  "ets_istrue::checkIstrue"
 //! PASS_AFTER              "Codegen"
 //! INST_COUNT              /Intrinsic.CompilerEtsIstrue/, 1
 

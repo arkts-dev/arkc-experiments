@@ -18,10 +18,10 @@
 
 //! CHECKER           AOT: Checking IsTrue optimization
 //! SKIP_IF           @architecture == "arm32"
-//! RUN_PAOC          options: "--compiler-regex='.*test.*'", entry: "optimize_istrue.ETSGLOBAL::main"
+//! RUN_PAOC          options: "--compiler-regex='.*test.*'", entry: "optimize_istrue::main"
 //!
 //! # testByte
-//! METHOD            "optimize_istrue.ETSGLOBAL::testByteFalse"
+//! METHOD            "optimize_istrue::testByteFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Byte\.value/
 //! INST_NOT          "Compare NE i8"
@@ -35,7 +35,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testByteTrue"
+//! METHOD            "optimize_istrue::testByteTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Byte\.value/
 //! INST_NOT          "Compare NE i8"
@@ -50,7 +50,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testChar
-//! METHOD            "optimize_istrue.ETSGLOBAL::testCharFalse"
+//! METHOD            "optimize_istrue::testCharFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Char\.value/
 //! INST_NOT          "Compare NE u16"
@@ -64,7 +64,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testCharTrue"
+//! METHOD            "optimize_istrue::testCharTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Char\.value/
 //! INST_NOT          "Compare NE u16"
@@ -79,7 +79,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testShort
-//! METHOD            "optimize_istrue.ETSGLOBAL::testShortFalse"
+//! METHOD            "optimize_istrue::testShortFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Short\.value/
 //! INST_NOT          "Compare NE i16"
@@ -93,7 +93,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testShortTrue"
+//! METHOD            "optimize_istrue::testShortTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Short\.value/
 //! INST_NOT          "Compare NE i16"
@@ -108,7 +108,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testInt
-//! METHOD            "optimize_istrue.ETSGLOBAL::testIntFalse"
+//! METHOD            "optimize_istrue::testIntFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Int\.value/
 //! INST_NOT          "Compare NE i32"
@@ -122,7 +122,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testIntTrue"
+//! METHOD            "optimize_istrue::testIntTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Int\.value/
 //! INST_NOT          "Compare NE i32"
@@ -137,7 +137,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testLong
-//! METHOD            "optimize_istrue.ETSGLOBAL::testLongFalse"
+//! METHOD            "optimize_istrue::testLongFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Long\.value/
 //! INST_NOT          "Compare NE i64"
@@ -151,7 +151,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testLongTrue"
+//! METHOD            "optimize_istrue::testLongTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Long\.value/
 //! INST_NOT          "Compare NE i64"
@@ -166,7 +166,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testFloat
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFloatPositiveInfinity"
+//! METHOD            "optimize_istrue::testFloatPositiveInfinity"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Float\.value/
 //! INST_NOT          "Compare EQ f32"
@@ -184,7 +184,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFloatNegativeInfinity"
+//! METHOD            "optimize_istrue::testFloatNegativeInfinity"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Float\.value/
 //! INST_NOT          "Compare EQ f32"
@@ -202,7 +202,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFloatNaN"
+//! METHOD            "optimize_istrue::testFloatNaN"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Float\.value/
 //! INST_NOT          "Compare EQ f32"
@@ -220,7 +220,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testSignedFloatNaN"
+//! METHOD            "optimize_istrue::testSignedFloatNaN"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Float\.value/
 //! INST_NOT          "Compare EQ f32"
@@ -238,7 +238,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFloatFalse"
+//! METHOD            "optimize_istrue::testFloatFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Float\.value/
 //! INST_NOT          "Compare EQ f32"
@@ -256,7 +256,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFloatTrue"
+//! METHOD            "optimize_istrue::testFloatTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Float\.value/
 //! INST_NOT          "Compare EQ f32"
@@ -275,7 +275,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testDouble
-//! METHOD            "optimize_istrue.ETSGLOBAL::testDoublePositiveInfinity"
+//! METHOD            "optimize_istrue::testDoublePositiveInfinity"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -293,7 +293,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testDoubleNegativeInfinity"
+//! METHOD            "optimize_istrue::testDoubleNegativeInfinity"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -311,7 +311,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testDoubleNaN"
+//! METHOD            "optimize_istrue::testDoubleNaN"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -329,7 +329,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testSignedDoubleNaN"
+//! METHOD            "optimize_istrue::testSignedDoubleNaN"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -347,7 +347,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testDoubleFalse"
+//! METHOD            "optimize_istrue::testDoubleFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -365,7 +365,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testDoubleTrue"
+//! METHOD            "optimize_istrue::testDoubleTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -384,7 +384,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testString
-//! METHOD            "optimize_istrue.ETSGLOBAL::testStringFalse"
+//! METHOD            "optimize_istrue::testStringFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          "LenArray"
 //! INST_NOT          "Compare NE i32"
@@ -396,7 +396,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testStringTrue"
+//! METHOD            "optimize_istrue::testStringTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          "LenArray"
 //! INST_NOT          "Compare NE i32"
@@ -409,7 +409,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testBoolean
-//! METHOD            "optimize_istrue.ETSGLOBAL::testBooleanFalse"
+//! METHOD            "optimize_istrue::testBooleanFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Boolean\.value/
 //! INST_NOT          "Compare NE b"
@@ -423,7 +423,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testBooleanTrue"
+//! METHOD            "optimize_istrue::testBooleanTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Boolean\.value/
 //! INST_NOT          "Compare NE b"
@@ -438,7 +438,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testNull
-//! METHOD            "optimize_istrue.ETSGLOBAL::__noinline__testNull"
+//! METHOD            "optimize_istrue::__noinline__testNull"
 //! PASS_AFTER        "Inline"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
 //! PASS_AFTER        "Inline"
@@ -447,7 +447,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testUndefined
-//! METHOD            "optimize_istrue.ETSGLOBAL::__noinline__testUndefined"
+//! METHOD            "optimize_istrue::__noinline__testUndefined"
 //! PASS_AFTER        "Inline"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
 //! PASS_AFTER        "Inline"
@@ -456,7 +456,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testNaN
-//! METHOD            "optimize_istrue.ETSGLOBAL::testNaN"
+//! METHOD            "optimize_istrue::testNaN"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -474,7 +474,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testSignedNaN"
+//! METHOD            "optimize_istrue::testSignedNaN"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -493,7 +493,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testBigInt
-//! METHOD            "optimize_istrue.ETSGLOBAL::testBigIntFalse"
+//! METHOD            "optimize_istrue::testBigIntFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.BigInt\.sign/
 //! INST_NOT          "Compare NE i32"
@@ -505,7 +505,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testBigIntTrue"
+//! METHOD            "optimize_istrue::testBigIntTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.BigInt\.sign/
 //! INST_NOT          "Compare NE i32"
@@ -517,7 +517,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::__noinline__testBigIntTrue2"
+//! METHOD            "optimize_istrue::__noinline__testBigIntTrue2"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.BigInt\.sign/
 //! INST_COUNT        "Compare NE i32", 0
@@ -531,7 +531,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testFoo
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFooTrue"
+//! METHOD            "optimize_istrue::testFooTrue"
 //! PASS_AFTER        "IfMerging"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
 //! PASS_AFTER        "IfMerging"
@@ -539,7 +539,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFooFalse"
+//! METHOD            "optimize_istrue::testFooFalse"
 //! PASS_AFTER        "IfMerging"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
 //! PASS_AFTER        "IfMerging"
@@ -548,55 +548,55 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testEnum
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumZero"
+//! METHOD            "optimize_istrue::testEnumZero"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumTrue1"
+//! METHOD            "optimize_istrue::testEnumTrue1"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumTrue2"
+//! METHOD            "optimize_istrue::testEnumTrue2"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumTrue3"
+//! METHOD            "optimize_istrue::testEnumTrue3"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64Zero"
+//! METHOD            "optimize_istrue::testEnum64Zero"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64True1"
+//! METHOD            "optimize_istrue::testEnum64True1"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64True2"
+//! METHOD            "optimize_istrue::testEnum64True2"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64True3"
+//! METHOD            "optimize_istrue::testEnum64True3"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumStringEmpty"
+//! METHOD            "optimize_istrue::testEnumStringEmpty"
 //! PASS_BEFORE       "Peepholes"
 //! INST              /LoadStatic.*ColorString.Red/
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
@@ -607,7 +607,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumStringTrue"
+//! METHOD            "optimize_istrue::testEnumStringTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST              /LoadStatic.*ColorString.Green/
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
@@ -618,7 +618,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testNonConstString"
+//! METHOD            "optimize_istrue::testNonConstString"
 //! PASS_BEFORE       "Peepholes"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //! PASS_AFTER        "Peepholes"
@@ -626,7 +626,7 @@
 //! PASS_AFTER        "Codegen"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testObject"
+//! METHOD            "optimize_istrue::testObject"
 //! PASS_BEFORE       "Peepholes"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //! PASS_AFTER        "Peepholes"
@@ -634,7 +634,7 @@
 //! PASS_AFTER        "Codegen"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testMap"
+//! METHOD            "optimize_istrue::testMap"
 //! PASS_BEFORE       "Peepholes"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //! PASS_AFTER        "Peepholes"
@@ -642,7 +642,7 @@
 //! PASS_AFTER        "Codegen"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testCheck"
+//! METHOD            "optimize_istrue::testCheck"
 //! PASS_BEFORE       "Peepholes"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //! PASS_AFTER        "Peepholes"
@@ -652,10 +652,10 @@
 //!
 
 //! CHECKER           JIT: Checking IsTrue optimization
-//! RUN               force_jit: true, options: "--compiler-regex='.*test.*'", entry: "optimize_istrue.ETSGLOBAL::main"
+//! RUN               force_jit: true, options: "--compiler-regex='.*test.*'", entry: "optimize_istrue::main"
 //!
 //! # testByte
-//! METHOD            "optimize_istrue.ETSGLOBAL::testByteFalse"
+//! METHOD            "optimize_istrue::testByteFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Byte\.value/
 //! INST_NOT          "Compare NE i8"
@@ -669,7 +669,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testByteTrue"
+//! METHOD            "optimize_istrue::testByteTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Byte\.value/
 //! INST_NOT          "Compare NE i8"
@@ -684,7 +684,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testChar
-//! METHOD            "optimize_istrue.ETSGLOBAL::testCharFalse"
+//! METHOD            "optimize_istrue::testCharFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Char\.value/
 //! INST_NOT          "Compare NE u16"
@@ -698,7 +698,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testCharTrue"
+//! METHOD            "optimize_istrue::testCharTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Char\.value/
 //! INST_NOT          "Compare NE u16"
@@ -713,7 +713,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testShort
-//! METHOD            "optimize_istrue.ETSGLOBAL::testShortFalse"
+//! METHOD            "optimize_istrue::testShortFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Short\.value/
 //! INST_NOT          "Compare NE i16"
@@ -727,7 +727,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testShortTrue"
+//! METHOD            "optimize_istrue::testShortTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Short\.value/
 //! INST_NOT          "Compare NE i16"
@@ -742,7 +742,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testInt
-//! METHOD            "optimize_istrue.ETSGLOBAL::testIntFalse"
+//! METHOD            "optimize_istrue::testIntFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Int\.value/
 //! INST_NOT          "Compare NE i32"
@@ -756,7 +756,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testIntTrue"
+//! METHOD            "optimize_istrue::testIntTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Int\.value/
 //! INST_NOT          "Compare NE i32"
@@ -771,7 +771,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testLong
-//! METHOD            "optimize_istrue.ETSGLOBAL::testLongFalse"
+//! METHOD            "optimize_istrue::testLongFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Long\.value/
 //! INST_NOT          "Compare NE i64"
@@ -785,7 +785,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testLongTrue"
+//! METHOD            "optimize_istrue::testLongTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Long\.value/
 //! INST_NOT          "Compare NE i64"
@@ -800,7 +800,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testFloat
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFloatPositiveInfinity"
+//! METHOD            "optimize_istrue::testFloatPositiveInfinity"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Float\.value/
 //! INST_NOT          "Compare EQ f32"
@@ -818,7 +818,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFloatNegativeInfinity"
+//! METHOD            "optimize_istrue::testFloatNegativeInfinity"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Float\.value/
 //! INST_NOT          "Compare EQ f32"
@@ -836,7 +836,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFloatNaN"
+//! METHOD            "optimize_istrue::testFloatNaN"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Float\.value/
 //! INST_NOT          "Compare EQ f32"
@@ -854,7 +854,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testSignedFloatNaN"
+//! METHOD            "optimize_istrue::testSignedFloatNaN"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Float\.value/
 //! INST_NOT          "Compare EQ f32"
@@ -872,7 +872,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFloatFalse"
+//! METHOD            "optimize_istrue::testFloatFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Float\.value/
 //! INST_NOT          "Compare EQ f32"
@@ -890,7 +890,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFloatTrue"
+//! METHOD            "optimize_istrue::testFloatTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Float\.value/
 //! INST_NOT          "Compare EQ f32"
@@ -909,7 +909,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testDouble
-//! METHOD            "optimize_istrue.ETSGLOBAL::testDoublePositiveInfinity"
+//! METHOD            "optimize_istrue::testDoublePositiveInfinity"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -927,7 +927,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testDoubleNegativeInfinity"
+//! METHOD            "optimize_istrue::testDoubleNegativeInfinity"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -945,7 +945,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testDoubleNaN"
+//! METHOD            "optimize_istrue::testDoubleNaN"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -963,7 +963,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testSignedDoubleNaN"
+//! METHOD            "optimize_istrue::testSignedDoubleNaN"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -981,7 +981,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testDoubleFalse"
+//! METHOD            "optimize_istrue::testDoubleFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -999,7 +999,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testDoubleTrue"
+//! METHOD            "optimize_istrue::testDoubleTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -1018,7 +1018,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testString
-//! METHOD            "optimize_istrue.ETSGLOBAL::testStringFalse"
+//! METHOD            "optimize_istrue::testStringFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          "LenArray"
 //! INST_NOT          "Compare NE i32"
@@ -1030,7 +1030,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testStringTrue"
+//! METHOD            "optimize_istrue::testStringTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          "LenArray"
 //! INST_NOT          "Compare NE i32"
@@ -1043,7 +1043,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testBoolean
-//! METHOD            "optimize_istrue.ETSGLOBAL::testBooleanFalse"
+//! METHOD            "optimize_istrue::testBooleanFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Boolean\.value/
 //! INST_NOT          "Compare NE b"
@@ -1057,7 +1057,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testBooleanTrue"
+//! METHOD            "optimize_istrue::testBooleanTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Boolean\.value/
 //! INST_NOT          "Compare NE b"
@@ -1072,7 +1072,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testNull
-//! METHOD            "optimize_istrue.ETSGLOBAL::__noinline__testNull"
+//! METHOD            "optimize_istrue::__noinline__testNull"
 //! PASS_AFTER        "Inline"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
 //! PASS_AFTER        "Inline"
@@ -1081,7 +1081,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testUndefined
-//! METHOD            "optimize_istrue.ETSGLOBAL::__noinline__testUndefined"
+//! METHOD            "optimize_istrue::__noinline__testUndefined"
 //! PASS_AFTER        "Inline"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
 //! PASS_AFTER        "Inline"
@@ -1090,7 +1090,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testNaN
-//! METHOD            "optimize_istrue.ETSGLOBAL::testNaN"
+//! METHOD            "optimize_istrue::testNaN"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -1108,7 +1108,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testSignedNaN"
+//! METHOD            "optimize_istrue::testSignedNaN"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.Double\.value/
 //! INST_NOT          "Compare EQ f64"
@@ -1127,7 +1127,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testBigInt
-//! METHOD            "optimize_istrue.ETSGLOBAL::testBigIntFalse"
+//! METHOD            "optimize_istrue::testBigIntFalse"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.BigInt\.sign/
 //! INST_NOT          "Compare NE i32"
@@ -1139,7 +1139,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testBigIntTrue"
+//! METHOD            "optimize_istrue::testBigIntTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.BigInt\.sign/
 //! INST_NOT          "Compare NE i32"
@@ -1151,7 +1151,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::__noinline__testBigIntTrue2"
+//! METHOD            "optimize_istrue::__noinline__testBigIntTrue2"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*std\.core\.BigInt\.sign/
 //! INST_COUNT        "Compare NE i32", 0
@@ -1165,7 +1165,7 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testFoo
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFooTrue"
+//! METHOD            "optimize_istrue::testFooTrue"
 //! PASS_AFTER        "IfMerging"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
 //! PASS_AFTER        "IfMerging"
@@ -1173,7 +1173,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testFooFalse"
+//! METHOD            "optimize_istrue::testFooFalse"
 //! PASS_AFTER        "IfMerging"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
 //! PASS_AFTER        "IfMerging"
@@ -1182,55 +1182,55 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testEnum
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumZero"
+//! METHOD            "optimize_istrue::testEnumZero"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumTrue1"
+//! METHOD            "optimize_istrue::testEnumTrue1"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumTrue2"
+//! METHOD            "optimize_istrue::testEnumTrue2"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumTrue3"
+//! METHOD            "optimize_istrue::testEnumTrue3"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64Zero"
+//! METHOD            "optimize_istrue::testEnum64Zero"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64True1"
+//! METHOD            "optimize_istrue::testEnum64True1"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64True2"
+//! METHOD            "optimize_istrue::testEnum64True2"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64True3"
+//! METHOD            "optimize_istrue::testEnum64True3"
 //! PASS_BEFORE       "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
 //! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumStringEmpty"
+//! METHOD            "optimize_istrue::testEnumStringEmpty"
 //! PASS_BEFORE       "Peepholes"
 //! INST              /LoadStatic.*ColorString.Red/
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
@@ -1241,7 +1241,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumStringTrue"
+//! METHOD            "optimize_istrue::testEnumStringTrue"
 //! PASS_BEFORE       "Peepholes"
 //! INST              /LoadStatic.*ColorString.Green/
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
@@ -1252,7 +1252,7 @@
 //! PASS_AFTER_NEXT   "Cleanup"
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testNonConstString"
+//! METHOD            "optimize_istrue::testNonConstString"
 //! PASS_BEFORE       "Peepholes"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //! PASS_AFTER        "Peepholes"
@@ -1260,7 +1260,7 @@
 //! PASS_AFTER        "Codegen"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testObject"
+//! METHOD            "optimize_istrue::testObject"
 //! PASS_BEFORE       "Peepholes"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //! PASS_AFTER        "Peepholes"
@@ -1268,7 +1268,7 @@
 //! PASS_AFTER        "Codegen"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testMap"
+//! METHOD            "optimize_istrue::testMap"
 //! PASS_BEFORE       "Peepholes"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //! PASS_AFTER        "Peepholes"
@@ -1276,7 +1276,7 @@
 //! PASS_AFTER        "Codegen"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testCheck"
+//! METHOD            "optimize_istrue::testCheck"
 //! PASS_BEFORE       "Peepholes"
 //! INST              "Intrinsic.CompilerEtsIstrue"
 //! PASS_AFTER        "Peepholes"

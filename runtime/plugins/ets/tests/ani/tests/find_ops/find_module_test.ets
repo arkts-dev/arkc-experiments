@@ -17,6 +17,10 @@
   arktsconfig: arktsconfig.json
 ---*/
 
+export namespace Geometry {
+    export function area(side: int): int { return side * side; }
+}
+
 function sum(a0: int, a1: int): int
 {
     return a0 + a1;

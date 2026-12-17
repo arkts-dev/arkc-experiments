@@ -12,4 +12,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-E/bytecode_optimizer: Optimizing finallyExecutedAbruptly.ETSGLOBAL.main:void;: Graph has irreducible loop!
+E/bytecode_optimizer: Optimizing finallyExecutedAbruptly.main:void;: Graph has irreducible loop!

@@ -19,58 +19,58 @@ const expectedRangeErrors = (e: Error): boolean => {
 
 //! CHECKER       AOT: TypedArray.with()
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PAOC      options: "--compiler-regex=.*::test.*", entry: "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::main"
-//! RUN           entry: "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::main"
+//! RUN_PAOC      options: "--compiler-regex=.*::test.*", entry: "ets_std_core_typed_arrays_with_part2::main"
+//! RUN           entry: "ets_std_core_typed_arrays_with_part2::main"
 //!
-//! METHOD        "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::testI32Array"
+//! METHOD        "ets_std_core_typed_arrays_with_part2::testI32Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::testU32Array"
+//! METHOD        "ets_std_core_typed_arrays_with_part2::testU32Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::testI64Array"
+//! METHOD        "ets_std_core_typed_arrays_with_part2::testI64Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::testU64Array"
+//! METHOD        "ets_std_core_typed_arrays_with_part2::testU64Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::testF32Array"
+//! METHOD        "ets_std_core_typed_arrays_with_part2::testF32Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::testF64Array"
+//! METHOD        "ets_std_core_typed_arrays_with_part2::testF64Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
 
 //! CHECKER       JIT: TypedArray.with()
-//! RUN           force_jit: true, options: "--compiler-regex=.*::test.*", entry: "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::main"
+//! RUN           force_jit: true, options: "--compiler-regex=.*::test.*", entry: "ets_std_core_typed_arrays_with_part2::main"
 //!
-//! METHOD        "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::testI32Array"
+//! METHOD        "ets_std_core_typed_arrays_with_part2::testI32Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::testU32Array"
+//! METHOD        "ets_std_core_typed_arrays_with_part2::testU32Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::testI64Array"
+//! METHOD        "ets_std_core_typed_arrays_with_part2::testI64Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::testU64Array"
+//! METHOD        "ets_std_core_typed_arrays_with_part2::testU64Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::testF32Array"
+//! METHOD        "ets_std_core_typed_arrays_with_part2::testF32Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with_part2.ETSGLOBAL::testF64Array"
+//! METHOD        "ets_std_core_typed_arrays_with_part2::testF64Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 

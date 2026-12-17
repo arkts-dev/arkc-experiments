@@ -17,8 +17,8 @@
 //! CHECKER      Check StringFlatCheck is inserted and SaveState was not broken
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex=string_flat_check.* --use-all-strings=true",
-//!              entry: "string_flat_check.ETSGLOBAL::saveStateNotBroken"
-//! METHOD       "string_flat_check.ETSGLOBAL::saveStateNotBroken"
+//!              entry: "string_flat_check::saveStateNotBroken"
+//! METHOD       "string_flat_check::saveStateNotBroken"
 //! PASS_BEFORE  "StringFlatCheck"
 //! INST_NOT     "StringFlatCheck"
 //! PASS_AFTER   "StringFlatCheck"
@@ -40,8 +40,8 @@ function saveStateNotBroken(): void {
 //! CHECKER      Check StringFlatCheck OOM does not break interpreter
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex=string_flat_check.* --use-all-strings=true",
-//!              entry: "string_flat_check.ETSGLOBAL::testOutOfMemory"
-//! METHOD       "string_flat_check.ETSGLOBAL::compare"
+//!              entry: "string_flat_check::testOutOfMemory"
+//! METHOD       "string_flat_check::compare"
 //! PASS_AFTER   "StringFlatCheck"
 //! INST         "StringFlatCheck"
 function testOutOfMemory(): void {
@@ -85,8 +85,8 @@ function compare(s1: string, s2: string): int {
 //! CHECKER      Check StringFlatCheck is not inserted if tree string is disabled
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex=string_flat_check.* --use-all-strings=false",
-//!              entry: "string_flat_check.ETSGLOBAL::stringFlatCheckDisabled"
-//! METHOD       "string_flat_check.ETSGLOBAL::stringFlatCheckDisabled"
+//!              entry: "string_flat_check::stringFlatCheckDisabled"
+//! METHOD       "string_flat_check::stringFlatCheckDisabled"
 //! PASS_AFTER   "Codegen"
 //! INST_NOT     "StringFlatCheck"
 //! INST         "Intrinsic.StdCoreStringRepeat"
@@ -100,8 +100,8 @@ function stringFlatCheckDisabled(): void {
 //! CHECKER      Check StringFlatCheck is not inserted for instruction which returns flat string
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex=string_flat_check.* --use-all-strings=true",
-//!              entry: "string_flat_check.ETSGLOBAL::stringFlatCheckForLoadString"
-//! METHOD       "string_flat_check.ETSGLOBAL::stringFlatCheckForLoadString"
+//!              entry: "string_flat_check::stringFlatCheckForLoadString"
+//! METHOD       "string_flat_check::stringFlatCheckForLoadString"
 //! PASS_AFTER   "Codegen"
 //! INST_NOT     "StringFlatCheck"
 //! INST         "Intrinsic.StdCoreStringRepeat"
@@ -114,11 +114,11 @@ function stringFlatCheckForLoadString(): void {
 //! SKIP_IF      @architecture != "arm64"
 //! RUN          options: "--compiler-regex=string_flat_check.* --use-all-strings=true --no-async-jit \
 //!                        --compiler-hotness-threshold=1 --compiler-enable-osr=true --compiler-ignore-failures=true",
-//!              entry: "string_flat_check.ETSGLOBAL::main"
-//! METHOD       "string_flat_check.ETSGLOBAL::testOsr_OSR"
+//!              entry: "string_flat_check::main"
+//! METHOD       "string_flat_check::testOsr_OSR"
 //! PASS_AFTER   "StringFlatCheck"
 //! INST_COUNT   "StringFlatCheck", 4
-//! EVENT        /Compilation,string_flat_check.ETSGLOBAL::testOsr,0.*,COMPILED/
+//! EVENT        /Compilation,string_flat_check::testOsr,0.*,COMPILED/
 function testOsr(s1: string, s2: string): int {
     let s0 = s1 + s2 // should create TreeString
     let s = s1
@@ -142,12 +142,12 @@ function main(): void {
 //! CHECKER      Keep flattened strings rooted across a call sharing the null check's state
 //! RUN_PAOC     options: "--compiler-regex=string_flat_check.*splitLabel " +
 //!                       "--compiler-inlining-blacklist=std.core.String::indexOf --compiler-ignore-failures=false"
-//! METHOD       "string_flat_check.ETSGLOBAL::splitLabel"
+//! METHOD       "string_flat_check::splitLabel"
 //! PASS_AFTER   "StringFlatCheck"
 //! INST         /CallStatic.*String::indexOf/
 //! INST         "StringFlatCheck"
 //! RUN          options: "--compiler-enable-jit=false",
-//!              entry: "string_flat_check.ETSGLOBAL::testSplitLabel"
+//!              entry: "string_flat_check::testSplitLabel"
 function splitLabel(line: string): string {
     const body = line.trim();
     const colon = body.indexOf(":");

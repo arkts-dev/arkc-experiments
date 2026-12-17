@@ -14,18 +14,18 @@
  */
 
 //! CHECKER       Math.mod JIT
-//! RUN           force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_mod.ETSGLOBAL::main"
-//! METHOD        "ets_mod.ETSGLOBAL::main"
+//! RUN           force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_mod::main"
+//! METHOD        "ets_mod::main"
 //! PASS_AFTER    "IrBuilder"
 //! INST_NOT      /Intrinsic/
 
 //! CHECKER       Math.mod AOT
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*main.*'"
-//! METHOD        "ets_mod.ETSGLOBAL::main"
+//! METHOD        "ets_mod::main"
 //! PASS_AFTER    "IrBuilder"
 //! INST_NOT      /Intrinsic/
-//! RUN           entry: "ets_mod.ETSGLOBAL::main"
+//! RUN           entry: "ets_mod::main"
 
 function main(): int {
     if (mod(2.0, 1.0) != 0.0) {

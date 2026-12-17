@@ -800,7 +800,8 @@ void ScopesInitPhase::MaybeAddOverload(ir::MethodDefinition *method, ir::Identif
             overload->SetParent(var->Declaration()->Node());
         }
     } else {
-        if (methodName->Name().Is(compiler::Signatures::MAIN) && clsScope->Parent()->IsGlobalScope()) {
+        if (methodName->Name().Is(compiler::Signatures::MAIN) && method->Parent()->IsClassDefinition() &&
+            method->Parent()->AsClassDefinition()->IsGlobal()) {
             LogDiagnostic(diagnostic::OVERLOADED_MAIN, methodName->Start());
         }
         ES2PANDA_ASSERT(method->Function() != nullptr &&
@@ -1142,7 +1143,8 @@ void ScopesInitPhase::AddGlobalDeclaration(ir::AstNode *node)
         Binder()->TopScope()->InsertBinding(ident->Name(), ident->Variable());
         if (isBuiltin) {
             // RecordTable assigns this same qualified name during identifier resolution.
-            std::string name(Program()->ModulePrefix());
+            std::string name(Program()->ModuleName());
+            name.append(compiler::Signatures::METHOD_SEPARATOR);
             name.append(ident->Name().Utf8());
             if (Context()->GetChecker()->GetGlobalTypesHolder()->NameToId(util::StringView(name)).has_value()) {
                 ident->Variable()->AddFlag(varbinder::VariableFlags::BUILTIN_TYPE);

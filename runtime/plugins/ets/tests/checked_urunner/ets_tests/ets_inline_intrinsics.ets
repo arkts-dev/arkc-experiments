@@ -17,8 +17,8 @@
 //! SKIP_IF      @architecture == "arm32"
 //! RUN          options: "--no-async-jit=true  --compiler-hotness-threshold=4 --compiler-profiling-threshold=2 \
 //!                        --compiler-regex='.*equalsObjObj.*'",
-//!              entry: "ets_inline_intrinsics.ETSGLOBAL::main"
-//! METHOD       "ets_inline_intrinsics.ETSGLOBAL::equalsObjObj"
+//!              entry: "ets_inline_intrinsics::main"
+//! METHOD       "ets_inline_intrinsics::equalsObjObj"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /CallVirtual/
 //! INST_NOT     /Intrinsic/
@@ -34,8 +34,8 @@
 //! SKIP_IF      @architecture != "arm32"
 //! RUN          options: "--no-async-jit=true  --compiler-hotness-threshold=4 --compiler-profiling-threshold=2 \
 //!                        --compiler-regex='.*equalsObjObj.*'",
-//!               entry: "ets_inline_intrinsics.ETSGLOBAL::main"
-//! METHOD       "ets_inline_intrinsics.ETSGLOBAL::equalsObjObj"
+//!               entry: "ets_inline_intrinsics::main"
+//! METHOD       "ets_inline_intrinsics::equalsObjObj"
 //! PASS_AFTER   "Inline"
 //! INST         /CallVirtual/
 //! INST_NOT     /Intrinsic/

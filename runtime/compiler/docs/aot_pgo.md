@@ -119,7 +119,7 @@ Example shape:
   --boot-panda-files=./out/plugins/ets/etsstdlib.abc \
   --profile-output=workload.ap \
   --profilesaver-enabled=true \
-  app.abc app.ETSGLOBAL::main
+  app.abc app::main
 
 ./out/bin/ark_aptool dump --ap-path workload.ap --output workload.yaml --abc-path app.abc
 

@@ -17,10 +17,10 @@
 //! RUN          force_jit: true,
 //!              options: "--compiler-hotness-threshold=5 --compiler-profiling-threshold=0 \
 //!                        --compiler-enable-osr=false \
-//!                        --compiler-regex=ets_try_catch15.ETSGLOBAL::__noinline__test",
-//!              entry: "ets_try_catch15.ETSGLOBAL::main"
-//! EVENT        /Compilation,ets_try_catch15.ETSGLOBAL::__noinline__test,.*,COMPILED/
-//! METHOD       "ets_try_catch15.ETSGLOBAL::__noinline__test"
+//!                        --compiler-regex=ets_try_catch15::__noinline__test",
+//!              entry: "ets_try_catch15::main"
+//! EVENT        /Compilation,ets_try_catch15::__noinline__test,.*,COMPILED/
+//! METHOD       "ets_try_catch15::__noinline__test"
 //! PASS_AFTER   "Inline"
 //! INST_COUNT   "Throw", 2
 //! PASS_AFTER   "TryCatchResolving"
@@ -29,8 +29,8 @@
 
 //! CHECKER      Try Catch Resolving AOT IfImm is not replaced by DeoptimizeIf
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PAOC     options: "--compiler-regex=ets_try_catch15.ETSGLOBAL::__noinline__test"
-//! METHOD       "ets_try_catch15.ETSGLOBAL::__noinline__test"
+//! RUN_PAOC     options: "--compiler-regex=ets_try_catch15::__noinline__test"
+//! METHOD       "ets_try_catch15::__noinline__test"
 //! PASS_AFTER   "Inline"
 //! INST         "Throw"
 //! PASS_AFTER   "TryCatchResolving"
@@ -41,9 +41,9 @@
 //!#              because first stmt in try-block is SaveState (SaveState+LoadAndInitClass
 //!#              is not optimized into LoadImmediate)
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PGO_PROF entry: "ets_try_catch15.ETSGLOBAL::main"
-//! RUN_PGO_PAOC options: "--compiler-regex=ets_try_catch15.ETSGLOBAL::__noinline__test"
-//! METHOD       "ets_try_catch15.ETSGLOBAL::__noinline__test"
+//! RUN_PGO_PROF entry: "ets_try_catch15::main"
+//! RUN_PGO_PAOC options: "--compiler-regex=ets_try_catch15::__noinline__test"
+//! METHOD       "ets_try_catch15::__noinline__test"
 //! PASS_AFTER   "Inline"
 //! INST_COUNT   "Throw", 2
 //! PASS_AFTER   "TryCatchResolving"

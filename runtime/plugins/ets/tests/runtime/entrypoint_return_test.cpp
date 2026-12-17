@@ -35,7 +35,7 @@ TEST_F(EntrypointTest, EntrypointReturnTest)
     auto pandafile = std::getenv("ANI_GTEST_ABC_PATH");
     ASSERT_NE(pandafile, nullptr);
 
-    auto result = runtime->ExecutePandaFile(pandafile, "entrypoint_return_test.ETSGLOBAL::main", {});
+    auto result = runtime->ExecutePandaFile(pandafile, "entrypoint_return_test::main", {});
     ASSERT_FALSE(result);
     auto returnError = result.Error();
     ASSERT_EQ(returnError, Runtime::Error::INVALID_ENTRY_POINT);

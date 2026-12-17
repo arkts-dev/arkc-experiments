@@ -102,7 +102,7 @@ function(add_corert_test test_name test_file)
     list(APPEND panda_file_list ${test_abcs})
     string(REPLACE ";" ":" panda_files "${panda_file_list}")
 
-    set(runtime_entrypoint "@entry.${entry_name}.ETSGLOBAL::main")
+    set(runtime_entrypoint "@entry.${entry_name}::main")
 
     add_custom_target(${test_target}
         COMMAND ${PANDA_RUN_PREFIX} $<TARGET_FILE:ark>
@@ -122,7 +122,7 @@ endfunction()
 function(add_corert_project_test TEST_NAME TEST_DIR ENTRY_PROJECT)
     set(target "ets_test_suite_core_${TEST_NAME}")
     add_ets_project_test(${target} "${CMAKE_CURRENT_SOURCE_DIR}/${TEST_DIR}"
-        "${CMAKE_CURRENT_BINARY_DIR}/${TEST_NAME}" "@entry.entry.ETSGLOBAL::main" ${ENTRY_PROJECT}
+        "${CMAKE_CURRENT_BINARY_DIR}/${TEST_NAME}" "@entry.entry::main" ${ENTRY_PROJECT}
         RUNTIME_PROJECTS ${ARGN})
     add_dependencies(ets_test_suite_core ${target})
 endfunction()

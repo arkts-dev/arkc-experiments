@@ -15,9 +15,9 @@
 
 //! CHECKER         Test check optimize bool Negation
 //! RUN             force_jit: true, options: "--compiler-regex='.*func.*' --compiler-inlining=false",
-//!                 entry: "optimize_negation.ETSGLOBAL::main"
-//! EVENT           /Compilation,optimize_negation.ETSGLOBAL::func,.*,COMPILED/
-//! METHOD          "optimize_negation.ETSGLOBAL::func"
+//!                 entry: "optimize_negation::main"
+//! EVENT           /Compilation,optimize_negation::func,.*,COMPILED/
+//! METHOD          "optimize_negation::func"
 //!
 //! PASS_BEFORE     "Peepholes"
 //! INST            "Xor "

@@ -19,8 +19,8 @@
 let original: String = 'abcde';
 
 //! CHECKER       Equal Substring JIT
-//! RUN           force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_string_substring.ETSGLOBAL::main"
-//! METHOD        "ets_string_substring.ETSGLOBAL::main"
+//! RUN           force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_string_substring::main"
+//! METHOD        "ets_string_substring::main"
 //! PASS_AFTER    "IrBuilder"
 //! INST          "Intrinsic.StdCoreStringSubstring"
 //! PASS_AFTER    "Codegen"
@@ -30,15 +30,15 @@ let original: String = 'abcde';
 //! CHECKER       Equal Substring  AOT
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*main.*'"
-//! METHOD        "ets_string_substring.ETSGLOBAL::main"
+//! METHOD        "ets_string_substring::main"
 //! PASS_AFTER    "IrBuilder"
 //! INST          "Intrinsic.StdCoreStringSubstring"
 //! PASS_AFTER    "Codegen"
 //! INST_NOT      "Intrinsic.StdCoreStringSubstring"
-//! RUN           entry: "ets_string_substring.ETSGLOBAL::main"
+//! RUN           entry: "ets_string_substring::main"
 
 //! CHECKER       Equal Substring INT
-//! RUN           options: "--compiler-enable-jit=false", entry: "ets_string_substring.ETSGLOBAL::main"
+//! RUN           options: "--compiler-enable-jit=false", entry: "ets_string_substring::main"
 
 
 function __noinline__subString(str: String, begin: int, end: int): String {

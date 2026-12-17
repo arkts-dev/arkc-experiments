@@ -15,75 +15,75 @@
 
 //! CHECKER         Peepholes with Bitfield Extration JIT for AArch64
 //! SKIP_IF         @architecture != "arm64"
-//! RUN             force_jit: true, entry: "lowering_bitfield_extraction.ETSGLOBAL::main",
+//! RUN             force_jit: true, entry: "lowering_bitfield_extraction::main",
 //!                 options: "--compiler-loop-unroll=false"
 //!
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::main,.*,COMPILED/
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo1,.*,COMPILED/
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo2,.*,COMPILED/
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo3,.*,COMPILED/
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo4,.*,COMPILED/
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo5,.*,COMPILED/
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo6,.*,COMPILED/
-//! METHOD          "lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo1"
+//! EVENT           /Compilation,lowering_bitfield_extraction::main,.*,COMPILED/
+//! EVENT           /Compilation,lowering_bitfield_extraction::__noinline__foo1,.*,COMPILED/
+//! EVENT           /Compilation,lowering_bitfield_extraction::__noinline__foo2,.*,COMPILED/
+//! EVENT           /Compilation,lowering_bitfield_extraction::__noinline__foo3,.*,COMPILED/
+//! EVENT           /Compilation,lowering_bitfield_extraction::__noinline__foo4,.*,COMPILED/
+//! EVENT           /Compilation,lowering_bitfield_extraction::__noinline__foo5,.*,COMPILED/
+//! EVENT           /Compilation,lowering_bitfield_extraction::__noinline__foo6,.*,COMPILED/
+//! METHOD          "lowering_bitfield_extraction::__noinline__foo1"
 //! PASS_AFTER      "Lowering"
 //! INST_COUNT      "ExtractBitfield", 4
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT        "Shr"
 //! INST_NOT        "AShr"
 //! INST_NOT        "And"
-//! METHOD          "lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo2"
+//! METHOD          "lowering_bitfield_extraction::__noinline__foo2"
 //! PASS_AFTER      "Lowering"
 //! INST_NOT        "ExtractBitfield"
-//! METHOD          "lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo3"
+//! METHOD          "lowering_bitfield_extraction::__noinline__foo3"
 //! PASS_AFTER      "Lowering"
 //! INST_COUNT      "ExtractBitfield", 4
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT        "Shl"
 //! INST_NOT        "Shr"
 //! INST_NOT        "AShr"
-//! METHOD          "lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo4"
+//! METHOD          "lowering_bitfield_extraction::__noinline__foo4"
 //! PASS_AFTER      "Lowering"
 //! INST_NOT        "ExtractBitfield"
-//! METHOD          "lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo5"
+//! METHOD          "lowering_bitfield_extraction::__noinline__foo5"
 //! PASS_AFTER      "Lowering"
 //! INST_COUNT      "ExtractBitfield", 6
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT        "And"
 //! INST_NOT        "Shr"
 //! INST_NOT        "AShr"
-//! METHOD          "lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo6"
+//! METHOD          "lowering_bitfield_extraction::__noinline__foo6"
 //! PASS_AFTER      "Lowering"
 //! INST_NOT        "ExtractBitfield"
 
 //! CHECKER         Peepholes with Bitfield Extration JIT for Arm32 (bfx only supported for 32-bit integers)
 //! SKIP_IF         true
-//! RUN             force_jit: true, entry: "lowering_bitfield_extraction.ETSGLOBAL::main",
-//!                 options: "--compiler-regex='.*ETSGLOBAL::.*' --compiler-loop-unroll=false"
+//! RUN             force_jit: true, entry: "lowering_bitfield_extraction::main",
+//!                 options: "--compiler-regex='.*lowering_bitfield_extraction::.*' --compiler-loop-unroll=false"
 //!
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::main,.*,COMPILED/
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo1,.*,COMPILED/
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo2,.*,COMPILED/
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo3,.*,COMPILED/
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo4,.*,COMPILED/
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo5,.*,COMPILED/
-//! EVENT           /Compilation,lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo6,.*,COMPILED/
-//! METHOD          "lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo1"
+//! EVENT           /Compilation,lowering_bitfield_extraction::main,.*,COMPILED/
+//! EVENT           /Compilation,lowering_bitfield_extraction::__noinline__foo1,.*,COMPILED/
+//! EVENT           /Compilation,lowering_bitfield_extraction::__noinline__foo2,.*,COMPILED/
+//! EVENT           /Compilation,lowering_bitfield_extraction::__noinline__foo3,.*,COMPILED/
+//! EVENT           /Compilation,lowering_bitfield_extraction::__noinline__foo4,.*,COMPILED/
+//! EVENT           /Compilation,lowering_bitfield_extraction::__noinline__foo5,.*,COMPILED/
+//! EVENT           /Compilation,lowering_bitfield_extraction::__noinline__foo6,.*,COMPILED/
+//! METHOD          "lowering_bitfield_extraction::__noinline__foo1"
 //! PASS_AFTER      "Lowering"
 //! INST_COUNT      "ExtractBitfield", 2
-//! METHOD          "lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo2"
+//! METHOD          "lowering_bitfield_extraction::__noinline__foo2"
 //! PASS_AFTER      "Lowering"
 //! INST_NOT        "ExtractBitfield"
-//! METHOD          "lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo3"
+//! METHOD          "lowering_bitfield_extraction::__noinline__foo3"
 //! PASS_AFTER      "Lowering"
 //! INST_COUNT      "ExtractBitfield", 2
-//! METHOD          "lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo4"
+//! METHOD          "lowering_bitfield_extraction::__noinline__foo4"
 //! PASS_AFTER      "Lowering"
 //! INST_NOT        "ExtractBitfield"
-//! METHOD          "lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo5"
+//! METHOD          "lowering_bitfield_extraction::__noinline__foo5"
 //! PASS_AFTER      "Lowering"
 //! INST_COUNT      "ExtractBitfield", 3
-//! METHOD          "lowering_bitfield_extraction.ETSGLOBAL::__noinline__foo6"
+//! METHOD          "lowering_bitfield_extraction::__noinline__foo6"
 //! PASS_AFTER      "Lowering"
 //! INST_NOT        "ExtractBitfield"
 

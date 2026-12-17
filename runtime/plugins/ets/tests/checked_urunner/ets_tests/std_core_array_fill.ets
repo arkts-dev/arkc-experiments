@@ -15,18 +15,18 @@
 
 //! CHECKER       std.core Array fill intrinsic
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, entry: "std_core_array_fill.ETSGLOBAL::main",
+//! RUN           force_jit: true, entry: "std_core_array_fill::main",
 //!                options: "--heap-size-limit=#{is_managed_ptr_64_bit_config? ? 20000000 : 12345678} \
-//!                  --compiler-hotness-threshold=0 --compiler-regex='.*ETSGLOBAL::testArray.*'"
+//!                  --compiler-hotness-threshold=0 --compiler-regex='.*std_core_array_fill::testArray.*'"
 //!
-//! METHOD        "std_core_array_fill.ETSGLOBAL::testArrayFill"
+//! METHOD        "std_core_array_fill::testArrayFill"
 //! PASS_AFTER    "Codegen"
 //! INST          /CallVirtual.*std.core.Array::fill/
 //! INST_COUNT    /CallVirtual.*std.core.Array::fill/, 8
 //! INST          /CallStatic.*std.core.Array::fill/
 //! INST_COUNT    /CallStatic.*std.core.Array::fill/, 5
 //!
-//! METHOD        "std_core_array_fill.ETSGLOBAL::testArrayCallVirtualFill"
+//! METHOD        "std_core_array_fill::testArrayCallVirtualFill"
 //! PASS_AFTER    "Codegen"
 //! INST          /std_core_array_fill.MyArray::fill/
 //! INST_COUNT    /std_core_array_fill.MyArray::fill/, 8

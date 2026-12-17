@@ -59,15 +59,15 @@ function getNotReadonlyX(): int {
 }
 
 //! CHECKER      LoadStatic for readonly field, GVN not applied, compare with interpreter
-//! RUN          options: "--compiler-enable-jit=false", entry: "optimize_load_readonly_static.ETSGLOBAL::checkGetBaseX"
+//! RUN          options: "--compiler-enable-jit=false", entry: "optimize_load_readonly_static::checkGetBaseX"
 
 //! CHECKER      LoadStatic for readonly field, GVN not applied, JIT
 //! RUN          force_jit: true,
-//!              options: "--compiler-regex='(optimize_load_readonly_static.ETSGLOBAL::getBaseX|Base::<cctor>)'",
-//!              entry: "optimize_load_readonly_static.ETSGLOBAL::checkGetBaseX"
-//! EVENT        "Compilation,optimize_load_readonly_static.ETSGLOBAL::getBaseX"
+//!              options: "--compiler-regex='(optimize_load_readonly_static::getBaseX|Base::<cctor>)'",
+//!              entry: "optimize_load_readonly_static::checkGetBaseX"
+//! EVENT        "Compilation,optimize_load_readonly_static::getBaseX"
 //! EVENT_NEXT   "Compilation,Base::<cctor>"
-//! METHOD       "optimize_load_readonly_static.ETSGLOBAL::getBaseX"
+//! METHOD       "optimize_load_readonly_static::getBaseX"
 //! PASS_AFTER   "Codegen"
 //! INST         /LoadStatic.*Base.x/
 //! METHOD       "Base::<cctor>"
@@ -79,8 +79,8 @@ function getNotReadonlyX(): int {
 //! INST_COUNT   "LoadStatic", 2
 
 //! CHECKER      LoadStatic for readonly field, GVN not applied, AOT
-//! RUN_PAOC     options: "--compiler-regex='(optimize_load_readonly_static.ETSGLOBAL::getBaseX|Base::<cctor>)'"
-//! METHOD       "optimize_load_readonly_static.ETSGLOBAL::getBaseX"
+//! RUN_PAOC     options: "--compiler-regex='(optimize_load_readonly_static::getBaseX|Base::<cctor>)'"
+//! METHOD       "optimize_load_readonly_static::getBaseX"
 //! PASS_AFTER   "Codegen"
 //! INST         /LoadStatic.*Base.x/
 //! METHOD       "Base::<cctor>"
@@ -90,12 +90,12 @@ function getNotReadonlyX(): int {
 //! INST_COUNT   "LoadStatic", 2
 //! PASS_AFTER   "Codegen"
 //! INST_COUNT   "LoadStatic", 2
-//! RUN          options: "--compiler-enable-jit=false", entry: "optimize_load_readonly_static.ETSGLOBAL::checkGetBaseX"
+//! RUN          options: "--compiler-enable-jit=false", entry: "optimize_load_readonly_static::checkGetBaseX"
 
 //! CHECKER      Replace LoadStatic for readonly field with constant in JIT when class is initialized
-//! RUN          options: "--compiler-regex='ETSGLOBAL::getBaseX' --no-async-jit=true --compiler-hotness-threshold=3",
-//!              entry: "optimize_load_readonly_static.ETSGLOBAL::checkGetBaseX"
-//! METHOD       "optimize_load_readonly_static.ETSGLOBAL::getBaseX"
+//! RUN          options: "--compiler-regex='optimize_load_readonly_static::getBaseX' --no-async-jit=true --compiler-hotness-threshold=3",
+//!              entry: "optimize_load_readonly_static::checkGetBaseX"
+//! METHOD       "optimize_load_readonly_static::getBaseX"
 //! PASS_AFTER   "IrBuilder"
 //! INST         "LoadStatic"
 //! PASS_AFTER   "Codegen"
@@ -110,16 +110,16 @@ function checkGetBaseX(): int {
 
 //! CHECKER      LoadStatic for NOT readonly field, GVN not applied, compare with interpreter
 //! RUN          options: "--compiler-enable-jit=false",
-//!              entry: "optimize_load_readonly_static.ETSGLOBAL::checkGetNotReadonlyX"
+//!              entry: "optimize_load_readonly_static::checkGetNotReadonlyX"
 
 //! CHECKER      LoadStatic for NOT readonly field, GVN not applied, JIT
 //! RUN          force_jit: true,
 //!              options:
-//!              "--compiler-regex='(optimize_load_readonly_static.ETSGLOBAL::getNotReadonlyX|NotReadonly::<cctor>)'",
-//!              entry: "optimize_load_readonly_static.ETSGLOBAL::checkGetNotReadonlyX"
-//! EVENT        "Compilation,optimize_load_readonly_static.ETSGLOBAL::getNotReadonlyX"
+//!              "--compiler-regex='(optimize_load_readonly_static::getNotReadonlyX|NotReadonly::<cctor>)'",
+//!              entry: "optimize_load_readonly_static::checkGetNotReadonlyX"
+//! EVENT        "Compilation,optimize_load_readonly_static::getNotReadonlyX"
 //! EVENT_NEXT   "Compilation,NotReadonly::<cctor>"
-//! METHOD       "optimize_load_readonly_static.ETSGLOBAL::getNotReadonlyX"
+//! METHOD       "optimize_load_readonly_static::getNotReadonlyX"
 //! PASS_AFTER   "Codegen"
 //! INST         /LoadStatic.*NotReadonly.x/
 //! METHOD       "NotReadonly::<cctor>"
@@ -132,8 +132,8 @@ function checkGetBaseX(): int {
 
 //! CHECKER      LoadStatic for NOT readonly field, GVN not applied, AOT
 //! RUN_PAOC     options:
-//!              "--compiler-regex='(optimize_load_readonly_static.ETSGLOBAL::getNotReadonlyX|NotReadonly::<cctor>)'"
-//! METHOD       "optimize_load_readonly_static.ETSGLOBAL::getNotReadonlyX"
+//!              "--compiler-regex='(optimize_load_readonly_static::getNotReadonlyX|NotReadonly::<cctor>)'"
+//! METHOD       "optimize_load_readonly_static::getNotReadonlyX"
 //! PASS_AFTER   "Codegen"
 //! INST         /LoadStatic.*NotReadonly.x/
 //! METHOD       "NotReadonly::<cctor>"
@@ -144,13 +144,13 @@ function checkGetBaseX(): int {
 //! PASS_AFTER   "Codegen"
 //! INST_COUNT   "LoadStatic", 3
 //! RUN          options:
-//!              "--compiler-enable-jit=false", entry: "optimize_load_readonly_static.ETSGLOBAL::checkGetNotReadonlyX"
+//!              "--compiler-enable-jit=false", entry: "optimize_load_readonly_static::checkGetNotReadonlyX"
 
 //! CHECKER      Do NOT replace LoadStatic for NOT readonly field with constant in JIT when class is initialized
 //! RUN          options:
-//!              "--compiler-regex='ETSGLOBAL::getNotReadonlyX' --no-async-jit=true --compiler-hotness-threshold=3",
-//!              entry: "optimize_load_readonly_static.ETSGLOBAL::checkGetNotReadonlyX"
-//! METHOD       "optimize_load_readonly_static.ETSGLOBAL::getNotReadonlyX"
+//!              "--compiler-regex='optimize_load_readonly_static::getNotReadonlyX' --no-async-jit=true --compiler-hotness-threshold=3",
+//!              entry: "optimize_load_readonly_static::checkGetNotReadonlyX"
+//! METHOD       "optimize_load_readonly_static::getNotReadonlyX"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   "LoadStatic", 1
 //! PASS_AFTER   "Codegen"
@@ -165,15 +165,15 @@ function checkGetNotReadonlyX(): int {
 }
 
 //! CHECKER      LoadStatic for readonly field, GVN applied, compare with interpreter
-//! RUN          options: "--compiler-enable-jit=false", entry: "optimize_load_readonly_static.ETSGLOBAL::checkBaseX"
+//! RUN          options: "--compiler-enable-jit=false", entry: "optimize_load_readonly_static::checkBaseX"
 
 //! CHECKER      LoadStatic for readonly field, GVN applied, JIT
 //! RUN          force_jit: true,
-//!              options: "--compiler-regex='(optimize_load_readonly_static.ETSGLOBAL::checkBaseX|Base::<cctor>)'",
-//!              entry: "optimize_load_readonly_static.ETSGLOBAL::checkBaseX"
-//! EVENT        "Compilation,optimize_load_readonly_static.ETSGLOBAL::checkBaseX"
+//!              options: "--compiler-regex='(optimize_load_readonly_static::checkBaseX|Base::<cctor>)'",
+//!              entry: "optimize_load_readonly_static::checkBaseX"
+//! EVENT        "Compilation,optimize_load_readonly_static::checkBaseX"
 //! EVENT_NEXT   "Compilation,Base::<cctor>"
-//! METHOD       "optimize_load_readonly_static.ETSGLOBAL::checkBaseX"
+//! METHOD       "optimize_load_readonly_static::checkBaseX"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   /LoadStatic.*Base.x/, 2
 //! INST_COUNT   /LoadStatic.*Base.y/, 1
@@ -186,8 +186,8 @@ function checkGetNotReadonlyX(): int {
 //! INST_COUNT   /LoadStatic.*Base.y/, 1
 
 //! CHECKER      LoadStatic for readonly field, GVN applied, AOT
-//! RUN_PAOC     options: "--compiler-regex='(optimize_load_readonly_static.ETSGLOBAL::checkBaseX|Base::<cctor>)'"
-//! METHOD       "optimize_load_readonly_static.ETSGLOBAL::checkBaseX"
+//! RUN_PAOC     options: "--compiler-regex='(optimize_load_readonly_static::checkBaseX|Base::<cctor>)'"
+//! METHOD       "optimize_load_readonly_static::checkBaseX"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   /LoadStatic.*Base.x/, 2
 //! INST_COUNT   /LoadStatic.*Base.y/, 1
@@ -198,7 +198,7 @@ function checkGetNotReadonlyX(): int {
 //! PASS_AFTER   "Codegen"
 //! INST_COUNT   /LoadStatic.*Base.x/, 1
 //! INST_COUNT   /LoadStatic.*Base.y/, 1
-//! RUN          options: "--compiler-enable-jit=false", entry: "optimize_load_readonly_static.ETSGLOBAL::checkBaseX"
+//! RUN          options: "--compiler-enable-jit=false", entry: "optimize_load_readonly_static::checkBaseX"
 
 function checkBaseX(): int {
     arktest.assertEQ(Base.x, 4)
@@ -210,16 +210,16 @@ function checkBaseX(): int {
 
 //! CHECKER      GVN not applied for LoadStatic because field is not readonly, compare with interpreter
 //! RUN          options: "--compiler-enable-jit=false",
-//!              entry: "optimize_load_readonly_static.ETSGLOBAL::checkNotReadonlyX"
+//!              entry: "optimize_load_readonly_static::checkNotReadonlyX"
 
 //! CHECKER      GVN not applied for LoadStatic because field is not readonly, JIT
 //! RUN          force_jit: true,
 //!              options:
-//!              "--compiler-regex='(optimize_load_readonly_static.ETSGLOBAL::checkNotReadonlyX|NotReadonly::<cctor>)'",
-//!              entry: "optimize_load_readonly_static.ETSGLOBAL::checkNotReadonlyX"
-//! EVENT        "Compilation,optimize_load_readonly_static.ETSGLOBAL::checkNotReadonlyX"
+//!              "--compiler-regex='(optimize_load_readonly_static::checkNotReadonlyX|NotReadonly::<cctor>)'",
+//!              entry: "optimize_load_readonly_static::checkNotReadonlyX"
+//! EVENT        "Compilation,optimize_load_readonly_static::checkNotReadonlyX"
 //! EVENT_NEXT   "Compilation,NotReadonly::<cctor>"
-//! METHOD       "optimize_load_readonly_static.ETSGLOBAL::checkNotReadonlyX"
+//! METHOD       "optimize_load_readonly_static::checkNotReadonlyX"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   /LoadStatic.*NotReadonly.x/, 2
 //! PASS_AFTER   "Codegen"
@@ -227,14 +227,14 @@ function checkBaseX(): int {
 
 //! CHECKER      GVN not applied for LoadStatic because field is not readonly, AOT
 //! RUN_PAOC     options:
-//!              "--compiler-regex='(optimize_load_readonly_static.ETSGLOBAL::checkNotReadonlyX|NotReadonly::<cctor>)'"
-//! METHOD       "optimize_load_readonly_static.ETSGLOBAL::checkNotReadonlyX"
+//!              "--compiler-regex='(optimize_load_readonly_static::checkNotReadonlyX|NotReadonly::<cctor>)'"
+//! METHOD       "optimize_load_readonly_static::checkNotReadonlyX"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   /LoadStatic.*NotReadonly.x/, 2
 //! PASS_AFTER   "Codegen"
 //! INST_COUNT   /LoadStatic.*NotReadonly.x/, 2
 //! RUN          options:
-//!              "--compiler-enable-jit=false", entry: "optimize_load_readonly_static.ETSGLOBAL::checkNotReadonlyX"
+//!              "--compiler-enable-jit=false", entry: "optimize_load_readonly_static::checkNotReadonlyX"
 
 function checkNotReadonlyX(): int {
     arktest.assertEQ(NotReadonly.x, 4)

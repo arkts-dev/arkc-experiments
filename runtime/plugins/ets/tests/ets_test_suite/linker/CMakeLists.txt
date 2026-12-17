@@ -109,7 +109,7 @@ if(PANDA_TARGET_ARM64)
 endif()
 add_ets_project_test(ets_test_suite_linker_itf_resolution
     "${CMAKE_CURRENT_SOURCE_DIR}/itf_resolution" "${CMAKE_CURRENT_BINARY_DIR}/itf_resolution"
-    "@fixture.itf_resolution.ETSGLOBAL::main" caller
+    "@fixture.itf_resolution::main" caller
     RUNTIME_PROJECTS contracts implementation MODES ${itf_resolution_modes})
 add_dependencies(ets_test_suite_linker ets_test_suite_linker_itf_resolution)
 
@@ -152,8 +152,7 @@ function(test_runtime_linker_extensions test)
         set(compilation_target ${test}-${src_filename}-ets-es2panda)
         list(APPEND compilations_targets_list ${compilation_target})
         compile_ets_code(${ets_source} ${output_abc} ${compilation_target}
-            OPT_LEVEL ${ARG_OPT_LEVEL}
-            COMPILER_EXTRA_OPTIONS "--ets-module")
+            OPT_LEVEL ${ARG_OPT_LEVEL})
     endforeach()
     if (NOT additional_hap_source_abc)
         message(FATAL_ERROR "additional1.ets is required to build runtime linker HAP test package")
@@ -229,7 +228,7 @@ function(test_app_linker_context_exception TARGET WORK_DIR)
             --boot-panda-files=${BOOT_PANDA_FILES}
             --non-existing-abc=${NON_EXISTING_ABC_FILE}
             --entry-abc=${EXISTING_ABC}
-            --entrypoint=additional1.ETSGLOBAL::main
+            --entrypoint=additional1::main
         DEPENDS ark etsstdlib ${ABC_TARGET}
     )
     add_dependencies(ets_test_suite_linker ${TARGET})
@@ -296,7 +295,7 @@ function(test_proxy_with_linker TARGET WORK_DIR)
         set(ADDITIONAL_ABC "${WORK_DIR}/${TARGET}-external-${src_name}.abc")
         set(ADDITIONAL_ABC_TARGET ${TARGET}-external-abc-${src_name})
         message(${ADDITIONAL_ABC})
-        compile_ets_code(${src} ${ADDITIONAL_ABC} ${ADDITIONAL_ABC_TARGET} COMPILER_EXTRA_OPTIONS "--ets-module")
+        compile_ets_code(${src} ${ADDITIONAL_ABC} ${ADDITIONAL_ABC_TARGET})
         add_dependencies(${ADDITIONAL_FILES_COMPILE_TARGET} ${ADDITIONAL_ABC_TARGET})
 
         list(APPEND ADDITIONAL_ABC_FILES ${ADDITIONAL_ABC})
@@ -314,7 +313,7 @@ function(test_proxy_with_linker TARGET WORK_DIR)
             --load-runtimes=ets
             --gc-type=g1-gc
             ${MAIN_ABC}
-            main.ETSGLOBAL::main
+            main::main
         DEPENDS ark etsstdlib ${MAIN_ABC_TARGET} ${ADDITIONAL_FILES_COMPILE_TARGET}
     )
     add_dependencies(ets_test_suite_linker ${TARGET})

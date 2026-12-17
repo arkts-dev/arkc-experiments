@@ -33,7 +33,6 @@ def es2panda_command(es2panda_path, stdlib_path, arktsconfig_path, target_path):
         '--extension=ets',
         '--stdlib', stdlib_path,
         '--arktsconfig', arktsconfig_path,
-        '--ets-unnamed',
         target_path
     ]
 

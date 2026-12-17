@@ -12,5 +12,5 @@
 # limitations under the License.
 
 /system/framework/single_case.abc
-i32 single_case.ETSGLOBAL::keepAlpha()
-i32 single_case.ETSGLOBAL::keepBeta(i32)
+i32 single_case::keepAlpha()
+i32 single_case::keepBeta(i32)

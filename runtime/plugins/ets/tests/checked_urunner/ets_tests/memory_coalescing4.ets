@@ -15,8 +15,8 @@
 
 //! CHECKER      Memory Coalescing checking may alias objects
 //! SKIP_IF      @architecture != "arm64"
-//! RUN          force_jit: true, options: "--compiler-loop-unroll=false", entry: "memory_coalescing4.ETSGLOBAL::main"
-//! EVENT        /Compilation,memory_coalescing4.ETSGLOBAL::main,.*,COMPILED/
+//! RUN          force_jit: true, options: "--compiler-loop-unroll=false", entry: "memory_coalescing4::main"
+//! EVENT        /Compilation,memory_coalescing4::main,.*,COMPILED/
 //! EVENT        /Compilation,memory_coalescing4.Test::__noinline__fnSum,.*,COMPILED/
 //! METHOD        "memory_coalescing4.Test::__noinline__fnSum"
 //! PASS_BEFORE  "MemoryCoalescing"

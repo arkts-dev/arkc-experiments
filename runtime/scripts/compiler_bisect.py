@@ -41,7 +41,7 @@ Example usage:
     cd $ARK_BUILD
     $ARK_ROOT/scripts/compiler_bisect.py bin/ark --boot-panda-files=plugins/ets/etsstdlib.abc --load-runtimes=ets \
     --compiler-enable-jit=true --no-async-jit=true --compiler-hotness-threshold=0 --compiler-ignore-failures=false \
-    \$GEN_OPTIONS test.abc ETSGLOBAL::main
+    \$GEN_OPTIONS test.abc test::main
 
   Or put command in `run.sh` and do `./compiler_bisect.py ./run.sh`
 

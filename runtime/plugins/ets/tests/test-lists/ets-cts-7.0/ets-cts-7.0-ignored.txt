@@ -5558,3 +5558,17 @@
 13.modules_and_namespaces/04.import_directives/02.default_import_binding/default_import_enum.ets
 17.experimental_features/08.statements/01.for-of_type_annotation/for_of_10.ets
 17.experimental_features/08.statements/01.for-of_type_annotation/for_of_25.ets
+
+# These diagnostics and stack traces expect an ETSGLOBAL class inside each module.
+08.statements/14.throw_statements/throw_n2.ets
+09.classes/04.class_members/class_initializer/abstract_class_initializer_declaration_try_neg_1.ets
+09.classes/04.class_members/class_initializer/abstract_class_initializer_declaration_try_neg_2.ets
+09.classes/04.class_members/class_initializer/class_initializer_declaration_try_neg_1.ets
+09.classes/04.class_members/class_initializer/class_initializer_declaration_try_neg_2.ets
+12.error_handling/01.errors/error_call_n.ets
+13.modules_and_namespaces/11.program_entry_point/multiple_entrypoints_n_4.ets
+13.modules_and_namespaces/11.program_entry_point/top-level_n_0.ets
+15.semantic_rules/02.subtyping/supertyping/supertyping_among_array_types/cast_to_class_n_0.ets
+15.semantic_rules/02.subtyping/supertyping/supertyping_among_array_types/cast_to_class_n_1.ets
+15.semantic_rules/02.subtyping/supertyping/supertyping_among_array_types/cast_to_class_n_2.ets
+20.implementation_details/04.ensuring_module_initialization/rte_n.ets

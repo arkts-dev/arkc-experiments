@@ -24,11 +24,11 @@ args = parser.parse_args()
 file_name = args.file
 
 trace_list = [
-    "LSamplerAniTest/ETSGLOBAL::CallNativeSlowFunction; LSamplerAniTest/ETSGLOBAL::NativeSlowFunction;",
-    "LSamplerAniTest/ETSGLOBAL::CallNativeFastFunction; LSamplerAniTest/ETSGLOBAL::NativeFastFunction;",
-    "LSamplerAniTest/ETSGLOBAL::CallNativeANIFastFunction; LSamplerAniTest/ETSGLOBAL::NativeANIFastFunction;",
-    "LSamplerAniTest/ETSGLOBAL::CallNativeANISlowFunction; LSamplerAniTest/ETSGLOBAL::NativeANISlowFunction; "
-    "LSamplerAniTest/ETSGLOBAL::SlowETSFunction;",
+    "LSamplerAniTest::CallNativeSlowFunction; LSamplerAniTest::NativeSlowFunction;",
+    "LSamplerAniTest::CallNativeFastFunction; LSamplerAniTest::NativeFastFunction;",
+    "LSamplerAniTest::CallNativeANIFastFunction; LSamplerAniTest::NativeANIFastFunction;",
+    "LSamplerAniTest::CallNativeANISlowFunction; LSamplerAniTest::NativeANISlowFunction; "
+    "LSamplerAniTest::SlowETSFunction;",
 ]
 
 ALL_TRACES_FOUND = True

@@ -12,4 +12,4 @@
 # limitations under the License.
 
 /system/framework/multi_second.abc
-i32 multi_second.ETSGLOBAL::secondKeep()
+i32 multi_second::secondKeep()

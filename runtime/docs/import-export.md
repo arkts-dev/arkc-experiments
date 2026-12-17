@@ -66,87 +66,32 @@ Which paths included in this list are stored in a vector that can be retrieved v
 }
 ```
 
-### 3.1. Minor changes in the compiling process of a module
+### 3.1. Module identity
 
-The fact that the given program is now a separate module or package module is revealed during the parsing process of the package directive and is set with the module name, which is either the package name or the name of the given file. The way the modules are managed now may need some minor changes:
-    - The declaration module is not handled now, which is a special kind of compilation units that contains ambient declarations and type alias declaration only.
-    - Currently external separate modules are specified via the --ets-module compiler option. If it is not specified, the module name will not be stored in the record table. The naming ot this option should be renamed accordingly with the related code parts (like --ets-module to --external or something similar, omitModuleName in ModuleInfo to isExternal, etc.)
+A source file can declare a binary name before its imports. The same header is
+valid in a declaration file.
 
-The following examples are showing what these cases looks like in the assembly code:
+```typescript
+module my.component;
 
-```
-    // test.ets
-    let a: Int = 2;
-
-function foo() {}
-
+export class Button {}
+export function render(): Button { return new Button(); }
+function main(): void { render(); }
 ```
 
-If the --ets-module option is not used:
+The module record has descriptor `Lmy/component;`. It owns the static method
+`render` and the entry point `my.component::main`. The class has descriptor
+`Lmy/component/Button;`. Neither the source location nor the ABC filename
+participates in these names. An import still locates source by its path.
+Two implementations in the same compilation cannot declare the same module.
 
-```
-.function void ETSGLOBAL._$init$_() <static, access.function=public> {
-        ldai 0x2
-        call.acc.short std.core.Int.valueOf:(i32), v0, 0x0
-        ststatic.obj ETSGLOBAL.a
-        return.void
-}
+A file without this header uses the configured module name or the file stem.
+A package declaration groups its source files and supplies their shared name.
 
-.function void ETSGLOBAL._cctor_() <cctor, static> {
-        call.short ETSGLOBAL._$init$_:()
-        return.void
-}
-
-.function void ETSGLOBAL.foo() <static, access.function=public> {
-        return.void
-}
-
-.function void ETSGLOBAL.main() <static, access.function=public> {
-        return.void
-}
-```
-
-With '--ets-module' compiler option:
-
-```
-record test.ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public> {
-        std.core.Int a <static, access.field=public>
-}
-
-.function std.core.Int std.core.Int.valueOf(i32 a0) <external, static, access.function=public>
-
-.function void test.ETSGLOBAL._cctor_() <cctor, static> {
-        ldai 0x2
-        call.acc.short std.core.Int.valueOf:(i32), v0, 0x0
-        ststatic.obj test.ETSGLOBAL.a
-        return.void
-}
-
-.function void test.ETSGLOBAL.foo() <static, access.function=public> {
-        return.void
-}
-```
-
-In case of package directive:
-
-```
-.record bar.ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public> {
-        std.core.Int a <static, access.field=public>
-}
-
-.function void bar.ETSGLOBAL._cctor_() <cctor, static> {
-        ldai 0x2
-        call.acc.short std.core.Int.valueOf:(i32), v0, 0x0
-        ststatic.obj bar.ETSGLOBAL.a
-        return.void
-}
-
-.function void bar.ETSGLOBAL.foo() <static, access.function=public> {
-        return.void
-}
-
-.function std.core.Int std.core.Int.valueOf(i32 a0) <external, static, access.function=public>
-```
+The ABC export index lists the non-foreign records marked `ACC_MODULE`
+(`ets.module` in assembly). A namespace nested in a module has its own record
+and can export members without becoming an entry in this index. The
+`ModuleDeclaration` annotation carries generated declaration text when requested.
 
 ### 3.2. Package level scope
 

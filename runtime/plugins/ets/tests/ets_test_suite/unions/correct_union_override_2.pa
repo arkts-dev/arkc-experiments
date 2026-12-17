@@ -38,10 +38,10 @@
 	return.void
 }
 
-.record ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public> {
+.record correct_union_override_2 <ets.abstract, ets.extends=std.core.Object, access.record=public> {
 }
 
-.function i32 ETSGLOBAL.main() <static, access.function=public> {
+.function i32 correct_union_override_2.main() <static, access.function=public> {
 	initobj.short E._ctor_:(E)
 	sta.obj v0
 	initobj.short C._ctor_:(C)

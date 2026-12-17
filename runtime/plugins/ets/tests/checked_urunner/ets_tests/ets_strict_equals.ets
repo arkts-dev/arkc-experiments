@@ -36,65 +36,65 @@ function getobj(): SomeRef {
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: "--compiler-regex='.*(equals).*'"
 //!
-//! METHOD       "ets_strict_equals.ETSGLOBAL::strictEqualsDce"
+//! METHOD       "ets_strict_equals::strictEqualsDce"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsStrictEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     /Intrinsic.CompilerEtsStrictEquals/
 //!
-//! METHOD       "ets_strict_equals.ETSGLOBAL::strictEqualsCse"
+//! METHOD       "ets_strict_equals::strictEqualsCse"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   /Intrinsic.CompilerEtsStrictEquals/, 2
 //! PASS_AFTER   "ChecksElimination"
 //! INST_COUNT   /Intrinsic.CompilerEtsStrictEquals/, 1
 //!
-//! METHOD       "ets_strict_equals.ETSGLOBAL::strictEqualsSameInputs"
+//! METHOD       "ets_strict_equals::strictEqualsSameInputs"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsStrictEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST         /Intrinsic.CompilerEtsStrictEquals/
 //!
-//! METHOD       "ets_strict_equals.ETSGLOBAL::strictEqualsNull"
-//! PASS_AFTER   "IrBuilder"
-//! INST         /Intrinsic.CompilerEtsStrictEquals/
-//! PASS_AFTER   "ChecksElimination"
-//! INST_NOT     /Intrinsic.CompilerEtsStrictEquals/
-//! INST         /Compare/
-//!
-//! METHOD       "ets_strict_equals.ETSGLOBAL::strictEqualsUndefined"
+//! METHOD       "ets_strict_equals::strictEqualsNull"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsStrictEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     /Intrinsic.CompilerEtsStrictEquals/
 //! INST         /Compare/
 //!
-//! METHOD       "ets_strict_equals.ETSGLOBAL::strictEqualsNullUndefined"
+//! METHOD       "ets_strict_equals::strictEqualsUndefined"
+//! PASS_AFTER   "IrBuilder"
+//! INST         /Intrinsic.CompilerEtsStrictEquals/
+//! PASS_AFTER   "ChecksElimination"
+//! INST_NOT     /Intrinsic.CompilerEtsStrictEquals/
+//! INST         /Compare/
+//!
+//! METHOD       "ets_strict_equals::strictEqualsNullUndefined"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsStrictEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     /Intrinsic.CompilerEtsStrictEquals/
 //! INST_NOT     /Compare/
 //!
-//! METHOD       "ets_strict_equals.ETSGLOBAL::strictEqualsReftypedInput"
+//! METHOD       "ets_strict_equals::strictEqualsReftypedInput"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsStrictEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST_NOT     /Intrinsic.CompilerEtsStrictEquals/
 //! INST_NOT     /Compare/
 //!
-//! METHOD       "ets_strict_equals.ETSGLOBAL::strictEqualsUnionInput"
+//! METHOD       "ets_strict_equals::strictEqualsUnionInput"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsStrictEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST         /Intrinsic.CompilerEtsStrictEquals/
 //!
-//! METHOD       "ets_strict_equals.ETSGLOBAL::strictEqualsObjectInput"
+//! METHOD       "ets_strict_equals::strictEqualsObjectInput"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Intrinsic.CompilerEtsStrictEquals/
 //! PASS_AFTER   "ChecksElimination"
 //! INST         /Intrinsic.CompilerEtsStrictEquals/
 //!
-//! RUN          entry: "ets_strict_equals.ETSGLOBAL::main"
+//! RUN          entry: "ets_strict_equals::main"
 
 function strictEqualsDce(x: SomeRef, y: SomeRef) {
     return getfalse() && x === y;

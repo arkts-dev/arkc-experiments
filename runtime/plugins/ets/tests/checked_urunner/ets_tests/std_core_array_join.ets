@@ -16,7 +16,7 @@
 //! CHECKER       Array.join
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true , options: "--compiler-dump:final --compiler-regex=.*::test.*Array.*",
-//!               entry: "std_core_array_join.ETSGLOBAL::main"
+//!               entry: "std_core_array_join::main"
 //!
 //! METHOD        "testArrayIntJoin"
 //! PASS_AFTER    "Codegen"
@@ -47,8 +47,8 @@
 //! SKIP_IF      @architecture == "arm32"
 //! RUN          force_jit: true,
 //!              options: "--heap-size-limit=12345678 --compiler-hotness-threshold=0 \
-//!                        --compiler-regex='ETSGLOBAL::testOom'",
-//!              entry: "std_core_array_join.ETSGLOBAL::testOom"
+//!                        --compiler-regex='std_core_array_join::testOom'",
+//!              entry: "std_core_array_join::testOom"
 //! EVENT        /Exception,std.core.Array::join.*NATIVE/
 
 const arrayIntStrRes = '1,3,5,7,9';

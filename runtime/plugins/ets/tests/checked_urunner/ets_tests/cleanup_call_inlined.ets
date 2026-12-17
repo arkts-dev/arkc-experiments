@@ -15,9 +15,9 @@
 
 //! CHECKER       Remove redundant Call.Inlined and ReturnInlined
 //! RUN           force_jit: true,
-//!               options: "--compiler-regex='cleanup_call_inlined.ETSGLOBAL::test.*'",
-//!               entry: "cleanup_call_inlined.ETSGLOBAL::main"
-//! METHOD        "cleanup_call_inlined.ETSGLOBAL::testAfterChecksElim"
+//!               options: "--compiler-regex='cleanup_call_inlined::test.*'",
+//!               entry: "cleanup_call_inlined::main"
+//! METHOD        "cleanup_call_inlined::testAfterChecksElim"
 //! PASS_AFTER    "Inline"
 //! INST_COUNT    /Call.*Inlined/, 1
 //! INST_COUNT    /ReturnInlined/, 1
@@ -25,7 +25,7 @@
 //! PASS_AFTER_NEXT "Cleanup" # skip cleanup in light mode
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT      /Inlined/
-//! METHOD        "cleanup_call_inlined.ETSGLOBAL::testAfterEscape"
+//! METHOD        "cleanup_call_inlined::testAfterEscape"
 //! PASS_AFTER    "Inline"
 //! INST_COUNT    /Call.*Inlined/, 9
 //! INST_COUNT    /ReturnInlined/, 9

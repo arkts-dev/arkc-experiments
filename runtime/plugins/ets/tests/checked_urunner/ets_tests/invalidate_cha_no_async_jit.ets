@@ -35,11 +35,11 @@ function __noinline__test() {
 //! SKIP_IF      @architecture == "arm32"
 //! # use verification-mode=disabled so that verifier doesn't load the class in advance
 //! RUN      force_jit: true,
-//!          options: "--compiler-regex='.*ETSGLOBAL::.*' --verification-mode=disabled",
-//!          entry: "invalidate_cha_no_async_jit.ETSGLOBAL::main"
-//! EVENT    /Inline,invalidate_.*_jit.ETSGLOBAL::__noinline__foo,invalidate_.*_jit.Base::foo,.*,VIRTUAL_CHA,SUCCESS/
+//!          options: "--compiler-regex='.*invalidate_cha_no_async_jit::.*' --verification-mode=disabled",
+//!          entry: "invalidate_cha_no_async_jit::main"
+//! EVENT    /Inline,invalidate_.*_jit::__noinline__foo,invalidate_.*_jit.Base::foo,.*,VIRTUAL_CHA,SUCCESS/
 //! EVENT    /ChaInvalidate,invalidate_cha_no_async_jit.Base::foo,invalidate_cha_no_async_jit.Child/
-//! EVENT    /ChaDeoptimize,invalidate_cha_no_async_jit.ETSGLOBAL::__noinline__foo/
+//! EVENT    /ChaDeoptimize,invalidate_cha_no_async_jit::__noinline__foo/
 
 function main(): int {
     __noinline__foo(new Base())

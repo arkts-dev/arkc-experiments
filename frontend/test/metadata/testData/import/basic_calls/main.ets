@@ -13,7 +13,9 @@
  * limitations under the License.
  */
 
-import { MyClass } from "lib"
+import { MyClass, render } from "lib"
+
+let result: int = render();
 
 export class MyClass2 {
     x: MyClass = new MyClass()

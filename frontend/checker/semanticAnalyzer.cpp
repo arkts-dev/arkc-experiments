@@ -3295,7 +3295,7 @@ static checker::Type *HandleSubstitution(Checker *checker, ir::AssignmentExpress
     if (expr->Right()->IsArrayExpression() && possibleInferredTypeOfArray) {
         auto *arrayExpr = expr->Right()->AsArrayExpression();
         // NOTE(likaizheng): Temporary narrow workaround for SPEC issue 838.
-        // Top-level unannotated immediate-init declarations are lowered into GLOBAL_CLASS_NAME::cctor assignments.
+        // The module initializer assigns top-level variables with inferred types.
         // Reapplying contextual typing on the lowered assignment may trigger ambiguity that does not appear for
         // function-local unannotated declarations. Keep this guard narrow and remove it after top-level and
         // function-body declaration checking paths are aligned.

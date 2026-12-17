@@ -291,9 +291,11 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, Signatur
 
     func->SetSignature(signature);
 
-    if (funcName.Is(compiler::Signatures::MAIN) &&
-        func->Scope()->Name().Utf8().find(compiler::Signatures::GLOBAL_CLASS) != std::string::npos) {
-        func->AddFlag(ir::ScriptFunctionFlags::ENTRY_POINT);
+    if (funcName.Is(compiler::Signatures::MAIN)) {
+        const auto *owner = util::Helpers::GetContainingClassDefinition(func);
+        if (owner != nullptr && owner->IsGlobal()) {
+            func->AddFlag(ir::ScriptFunctionFlags::ENTRY_POINT);
+        }
     }
     if (func->IsEntryPoint()) {
         ValidateMainSignature(checker, func);

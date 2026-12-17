@@ -45,7 +45,6 @@ struct Record {
 #endif
 
     bool bodyPresence = false;
-    bool conflict = false; /* Name is conflict with panda primitive types. Need special handle. */
     ark::panda_file::SourceLang language;
 
     explicit Record(std::string s, ark::panda_file::SourceLang lang, FileLocation &&fLoc)

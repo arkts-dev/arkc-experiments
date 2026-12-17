@@ -55,7 +55,7 @@ TEST_F(SymbolExtractorTest, SymbolExtractorTestCase)
     options.SetPandaFiles({pandafile});
     bool success = Runtime::Create(options);
     ASSERT_TRUE(success) << "Cannot create Runtime";
-    auto result = Runtime::GetCurrent()->ExecutePandaFile(pandafile, "call_symbol_extractor.ETSGLOBAL::main", {});
+    auto result = Runtime::GetCurrent()->ExecutePandaFile(pandafile, "call_symbol_extractor::main", {});
     EXPECT_TRUE(result);
 }
 

@@ -24,14 +24,14 @@ import { getElement } from './ext_funcs_1.ets';
 
 //! CHECKER    Check external inlining with depth 1 and two panda files
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_2_ext_funcs.ets.abc:../ext_inlining_2_ext_funcs_1.ets.abc",
-//!            entry: "ext_inlining_2.ETSGLOBAL::main"
-//! EVENT      /Inline,ext_funcs_1.ETSGLOBAL::getElement,ext_funcs.ETSGLOBAL::add,.*,STATIC,SUCCESS/
-//! EVENT_NEXT /Inline,ext_inlining_2.ETSGLOBAL::main,ext_funcs_1.ETSGLOBAL::getElement,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_2::main"
+//! EVENT      /Inline,ext_funcs_1::getElement,ext_funcs::add,.*,STATIC,SUCCESS/
+//! EVENT_NEXT /Inline,ext_inlining_2::main,ext_funcs_1::getElement,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_2_ext_funcs.ets.abc:../ext_inlining_2_ext_funcs_1.ets.abc",
-//!            entry: "ext_inlining_2.ETSGLOBAL::main"
-//! METHOD     "ext_inlining_2.ETSGLOBAL::main"
+//!            entry: "ext_inlining_2::main"
+//! METHOD     "ext_inlining_2::main"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_1\.ETSGLOBAL::getElement.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_1::getElement.*\[file=\d+\]/
 
 function main(): int {
     let arr: int[] = [1, 2, 3, 4];

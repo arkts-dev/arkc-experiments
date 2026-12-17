@@ -321,10 +321,10 @@ TEST_F(ModuleFindVariableTest, check_initialization)
     ani_module module {};
     ASSERT_EQ(env_->FindModule("@abcModule.module_find_variable_test", &module), ANI_OK);
 
-    ASSERT_FALSE(IsRuntimeClassInitialized("@abcModule.module_find_variable_test", false));
+    ASSERT_FALSE(IsRuntimeClassInitialized("@abcModule.module_find_variable_test"));
     ani_variable variable {};
     ASSERT_EQ(env_->Module_FindVariable(module, "moduleXS", &variable), ANI_OK);
-    ASSERT_FALSE(IsRuntimeClassInitialized("@abcModule.module_find_variable_test", false));
+    ASSERT_FALSE(IsRuntimeClassInitialized("@abcModule.module_find_variable_test"));
 }
 
 }  // namespace ark::ets::ani::testing

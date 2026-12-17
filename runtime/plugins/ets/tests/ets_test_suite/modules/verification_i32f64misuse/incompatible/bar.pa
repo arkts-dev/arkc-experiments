@@ -14,9 +14,9 @@
 .language eTS
 
 .record std.core.Object <external>
-.record @verification_mode.bar.ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class> {
+.record @verification_mode.bar <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class> {
 }
-.function f64 @verification_mode.bar.ETSGLOBAL.bar() <static, access.function=public> {
+.function f64 @verification_mode.bar.bar() <static, access.function=public> {
 	fldai.64 0x3ff1f972474538ef
 	sta.64 v0
 	ldai 0x4d2

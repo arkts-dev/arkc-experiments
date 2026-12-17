@@ -113,11 +113,11 @@ function mainMultipleOverrideBase1() {
 
 // NOTE(dslynko, #33090): re-enable or remove
 // function mainVerificationModeOnTheFly() {
-//     abilityExpectVerificationError("@verification_mode.bar.ETSGLOBAL::bar");
+//     abilityExpectVerificationError("@verification_mode.bar::bar");
 // }
 
 function mainVerificationModeAheadOfTime() {
-    abilityExpectVerificationError("L@verification_mode/bar/ETSGLOBAL;");
+    abilityExpectVerificationError("L@verification_mode/bar;");
 }
 
 function mainMultipleImplement() {

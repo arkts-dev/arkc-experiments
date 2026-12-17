@@ -15,7 +15,7 @@
 
 import { Type } from "arkruntime";
 
-const globalClassName = "class_test.ETSGLOBAL"
+const globalClassName = "class_test"
 
 namespace Outer {
     export namespace Inner {

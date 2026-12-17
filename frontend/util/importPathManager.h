@@ -91,16 +91,6 @@ inline bool IsAbsolute(const std::string &path)
 #endif  // ARKTSCONFIG_USE_FILESYSTEM
 }
 
-struct ModuleInfo final {
-    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    ArenaString moduleName {};
-    ArenaString modulePrefix {};
-    ModuleKind kind {};
-    // NOTE(dkofanov): Should be refactored and aligned with 'ModuleKind' and
-    // 'Program::MaybeTransformToDeclarationModule'.
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
-};
-
 class ImportPathManager;
 
 class ImportInfo final : public parser::CacheReference<> {
@@ -191,7 +181,7 @@ private:
             *this, textSource, std::move(contents)));
     }
 
-    void LinkFractionInfoToPackage(const parser::PackageProgram &package);
+    friend parser::Program;
 
     bool ResolvedPathIsVirtual() const
     {
@@ -246,7 +236,6 @@ public:
     };
 
     using FileDependenciesMap = ArenaUnorderedMap<ArenaString, ArenaUnorderedSet<ArenaString>>;
-    using FileOutputMatching = ArenaUnorderedMap<ArenaString, ArenaString>;
 
     explicit ImportPathManager(public_lib::Context *context);
 
@@ -264,6 +253,8 @@ public:
     {
         return parseQueue_;
     }
+
+    void RegisterModule(parser::Program *program);
 
     void ClearParseList()
     {
@@ -286,7 +277,6 @@ public:
     parser::Program *IntroduceStdlibImportProgram(std::string &&contents);
 
     parser::Program *SearchResolved(const ImportInfo &importInfo) const;
-    void RemoveProgramFromResolvedSources(ArenaString filename);
 
     template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES = true>
     parser::Program *FindOrIntroduceProgram(std::string_view absolutePath);
@@ -319,16 +309,6 @@ public:
     void AddFileDependencies(std::string_view file, std::string_view depFile)
     {
         fileDependencies_[ArenaString {file}].emplace(depFile);
-    }
-
-    const auto &GetOutputMatching() const
-    {
-        return outputMatching_;
-    }
-
-    void AddOutputMatching(std::string_view file, std::string_view outPath)
-    {
-        outputMatching_[ArenaString {file}] = outPath;
     }
 
 private:
@@ -390,7 +370,6 @@ private:
     std::unordered_set<std::string> processedAbcFiles_;
 
     FileDependenciesMap fileDependencies_;
-    FileOutputMatching outputMatching_;
 };
 
 }  // namespace ark::es2panda::util

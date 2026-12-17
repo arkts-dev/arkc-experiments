@@ -15,13 +15,13 @@
 
 //! CHECKER       AOT + external inlining: inline Map methods inside Set
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PAOC      options: "--compiler-regex='.*testSet.*' --compiler-inline-external-methods-aot=true", entry: "std_core_set_inlining.ETSGLOBAL::main"
+//! RUN_PAOC      options: "--compiler-regex='.*testSet.*' --compiler-inline-external-methods-aot=true", entry: "std_core_set_inlining::main"
 //!
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetBool,std\.core\.Set::has,.*,STATIC,SUCCESS/
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetBool,std\.core\.Set::delete,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetBool,std\.core\.Set::has,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetBool,std\.core\.Set::delete,.*,STATIC,SUCCESS/
 //! EVENT         /Inline,std\.core\.Set::has,std\.core\.Map::has,.*,(SUCCESS|DEVIRTUALIZED)/
 //! EVENT         /Inline,std\.core\.Set::delete,std\.core\.Map::delete,.*,(SUCCESS|DEVIRTUALIZED)/
-//! METHOD        "std_core_set_inlining.ETSGLOBAL::testSetBool"
+//! METHOD        "std_core_set_inlining::testSetBool"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /CallStatic.*std\.core\.Set::has/
 //! INST          /CallStatic.*std\.core\.Set::delete/
@@ -31,11 +31,11 @@
 //! INST          /Call.*std\.core\.Set::delete/
 //! INST          /Call.*std\.core\.Map::delete/
 //!
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetChar,std\.core\.Set::has,.*,STATIC,SUCCESS/
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetChar,std\.core\.Set::delete,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetChar,std\.core\.Set::has,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetChar,std\.core\.Set::delete,.*,STATIC,SUCCESS/
 //! EVENT         /Inline,std\.core\.Set::has,std\.core\.Map::has,.*,(SUCCESS|DEVIRTUALIZED)/
 //! EVENT         /Inline,std\.core\.Set::delete,std\.core\.Map::delete,.*,(SUCCESS|DEVIRTUALIZED)/
-//! METHOD        "std_core_set_inlining.ETSGLOBAL::testSetChar"
+//! METHOD        "std_core_set_inlining::testSetChar"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /CallStatic.*std\.core\.Set::has/
 //! INST          /CallStatic.*std\.core\.Set::delete/
@@ -45,11 +45,11 @@
 //! INST          /Call.*std\.core\.Set::delete/
 //! INST          /Call.*std\.core\.Map::delete/
 //!
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetByte,std\.core\.Set::has,.*,STATIC,SUCCESS/
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetByte,std\.core\.Set::delete,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetByte,std\.core\.Set::has,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetByte,std\.core\.Set::delete,.*,STATIC,SUCCESS/
 //! EVENT         /Inline,std\.core\.Set::has,std\.core\.Map::has,.*,(SUCCESS|DEVIRTUALIZED)/
 //! EVENT         /Inline,std\.core\.Set::delete,std\.core\.Map::delete,.*,(SUCCESS|DEVIRTUALIZED)/
-//! METHOD        "std_core_set_inlining.ETSGLOBAL::testSetByte"
+//! METHOD        "std_core_set_inlining::testSetByte"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /CallStatic.*std\.core\.Set::has/
 //! INST          /CallStatic.*std\.core\.Set::delete/
@@ -59,11 +59,11 @@
 //! INST          /Call.*std\.core\.Set::delete/
 //! INST          /Call.*std\.core\.Map::delete/
 //!
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetShort,std\.core\.Set::has,.*,STATIC,SUCCESS/
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetShort,std\.core\.Set::delete,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetShort,std\.core\.Set::has,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetShort,std\.core\.Set::delete,.*,STATIC,SUCCESS/
 //! EVENT         /Inline,std\.core\.Set::has,std\.core\.Map::has,.*,(SUCCESS|DEVIRTUALIZED)/
 //! EVENT         /Inline,std\.core\.Set::delete,std\.core\.Map::delete,.*,(SUCCESS|DEVIRTUALIZED)/
-//! METHOD        "std_core_set_inlining.ETSGLOBAL::testSetShort"
+//! METHOD        "std_core_set_inlining::testSetShort"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /CallStatic.*std\.core\.Set::has/
 //! INST          /CallStatic.*std\.core\.Set::delete/
@@ -73,11 +73,11 @@
 //! INST          /Call.*std\.core\.Set::delete/
 //! INST          /Call.*std\.core\.Map::delete/
 //!
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetInt,std\.core\.Set::has,.*,STATIC,SUCCESS/
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetInt,std\.core\.Set::delete,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetInt,std\.core\.Set::has,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetInt,std\.core\.Set::delete,.*,STATIC,SUCCESS/
 //! EVENT         /Inline,std\.core\.Set::has,std\.core\.Map::has,.*,(SUCCESS|DEVIRTUALIZED)/
 //! EVENT         /Inline,std\.core\.Set::delete,std\.core\.Map::delete,.*,(SUCCESS|DEVIRTUALIZED)/
-//! METHOD        "std_core_set_inlining.ETSGLOBAL::testSetInt"
+//! METHOD        "std_core_set_inlining::testSetInt"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /CallStatic.*std\.core\.Set::has/
 //! INST          /CallStatic.*std\.core\.Set::delete/
@@ -87,16 +87,16 @@
 //! INST          /Call.*std\.core\.Set::delete/
 //! INST          /Call.*std\.core\.Map::delete/
 //!
-//! RUN           entry: "std_core_set_inlining.ETSGLOBAL::main"
+//! RUN           entry: "std_core_set_inlining::main"
 
 //! CHECKER       JIT: inline Map methods inside Set
-//! RUN           force_jit: true, options: "--compiler-regex='.*testSet.*'", entry: "std_core_set_inlining.ETSGLOBAL::main"
+//! RUN           force_jit: true, options: "--compiler-regex='.*testSet.*'", entry: "std_core_set_inlining::main"
 //!
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetBool,std\.core\.Set::has,.*,STATIC,SUCCESS/
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetBool,std\.core\.Set::delete,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetBool,std\.core\.Set::has,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetBool,std\.core\.Set::delete,.*,STATIC,SUCCESS/
 //! EVENT         /Inline,std\.core\.Set::has,std\.core\.Map::has,.*,(SUCCESS|DEVIRTUALIZED)/
 //! EVENT         /Inline,std\.core\.Set::delete,std\.core\.Map::delete,.*,(SUCCESS|DEVIRTUALIZED)/
-//! METHOD        "std_core_set_inlining.ETSGLOBAL::testSetBool"
+//! METHOD        "std_core_set_inlining::testSetBool"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /CallStatic.*std\.core\.Set::has/
 //! INST          /CallStatic.*std\.core\.Set::delete/
@@ -106,11 +106,11 @@
 //! INST          /Call.*std\.core\.Set::delete/
 //! INST          /Call.*std\.core\.Map::delete/
 //!
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetChar,std\.core\.Set::has,.*,STATIC,SUCCESS/
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetChar,std\.core\.Set::delete,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetChar,std\.core\.Set::has,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetChar,std\.core\.Set::delete,.*,STATIC,SUCCESS/
 //! EVENT         /Inline,std\.core\.Set::has,std\.core\.Map::has,.*,(SUCCESS|DEVIRTUALIZED)/
 //! EVENT         /Inline,std\.core\.Set::delete,std\.core\.Map::delete,.*,(SUCCESS|DEVIRTUALIZED)/
-//! METHOD        "std_core_set_inlining.ETSGLOBAL::testSetChar"
+//! METHOD        "std_core_set_inlining::testSetChar"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /CallStatic.*std\.core\.Set::has/
 //! INST          /CallStatic.*std\.core\.Set::delete/
@@ -120,11 +120,11 @@
 //! INST          /Call.*std\.core\.Set::delete/
 //! INST          /Call.*std\.core\.Map::delete/
 //!
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetByte,std\.core\.Set::has,.*,STATIC,SUCCESS/
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetByte,std\.core\.Set::delete,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetByte,std\.core\.Set::has,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetByte,std\.core\.Set::delete,.*,STATIC,SUCCESS/
 //! EVENT         /Inline,std\.core\.Set::has,std\.core\.Map::has,.*,(SUCCESS|DEVIRTUALIZED)/
 //! EVENT         /Inline,std\.core\.Set::delete,std\.core\.Map::delete,.*,(SUCCESS|DEVIRTUALIZED)/
-//! METHOD        "std_core_set_inlining.ETSGLOBAL::testSetByte"
+//! METHOD        "std_core_set_inlining::testSetByte"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /CallStatic.*std\.core\.Set::has/
 //! INST          /CallStatic.*std\.core\.Set::delete/
@@ -134,11 +134,11 @@
 //! INST          /Call.*std\.core\.Set::delete/
 //! INST          /Call.*std\.core\.Map::delete/
 //!
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetShort,std\.core\.Set::has,.*,STATIC,SUCCESS/
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetShort,std\.core\.Set::delete,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetShort,std\.core\.Set::has,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetShort,std\.core\.Set::delete,.*,STATIC,SUCCESS/
 //! EVENT         /Inline,std\.core\.Set::has,std\.core\.Map::has,.*,(SUCCESS|DEVIRTUALIZED)/
 //! EVENT         /Inline,std\.core\.Set::delete,std\.core\.Map::delete,.*,(SUCCESS|DEVIRTUALIZED)/
-//! METHOD        "std_core_set_inlining.ETSGLOBAL::testSetShort"
+//! METHOD        "std_core_set_inlining::testSetShort"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /CallStatic.*std\.core\.Set::has/
 //! INST          /CallStatic.*std\.core\.Set::delete/
@@ -148,11 +148,11 @@
 //! INST          /Call.*std\.core\.Set::delete/
 //! INST          /Call.*std\.core\.Map::delete/
 //!
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetInt,std\.core\.Set::has,.*,STATIC,SUCCESS/
-//! EVENT         /Inline,std_core_set_inlining\.ETSGLOBAL::testSetInt,std\.core\.Set::delete,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetInt,std\.core\.Set::has,.*,STATIC,SUCCESS/
+//! EVENT         /Inline,std_core_set_inlining::testSetInt,std\.core\.Set::delete,.*,STATIC,SUCCESS/
 //! EVENT         /Inline,std\.core\.Set::has,std\.core\.Map::has,.*,(SUCCESS|DEVIRTUALIZED)/
 //! EVENT         /Inline,std\.core\.Set::delete,std\.core\.Map::delete,.*,(SUCCESS|DEVIRTUALIZED)/
-//! METHOD        "std_core_set_inlining.ETSGLOBAL::testSetInt"
+//! METHOD        "std_core_set_inlining::testSetInt"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /CallStatic.*std\.core\.Set::has/
 //! INST          /CallStatic.*std\.core\.Set::delete/

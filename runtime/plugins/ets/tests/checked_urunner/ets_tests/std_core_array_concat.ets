@@ -18,7 +18,7 @@
 
 //! CHECKER       Check Array.concat uses intrinsics
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, options: "--compiler-regex=std.core.Array::concat", entry: "std_core_array_concat.ETSGLOBAL::testConcatForArray"
+//! RUN           force_jit: true, options: "--compiler-regex=std.core.Array::concat", entry: "std_core_array_concat::testConcatForArray"
 //! METHOD        "std.core.Array::concat"
 //! PASS_AFTER    "IrBuilder"
 //! INST          "Intrinsic.StdCoreArrayIsPlatformArray"

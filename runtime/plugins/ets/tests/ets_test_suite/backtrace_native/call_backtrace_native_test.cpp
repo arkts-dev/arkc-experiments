@@ -55,7 +55,7 @@ TEST_F(BackTraceNativeTest, BackTraceNativeTestCase)
     options.SetPandaFiles({pandafile});
     bool success = Runtime::Create(options);
     ASSERT_TRUE(success) << "Cannot create Runtime";
-    auto result = Runtime::GetCurrent()->ExecutePandaFile(pandafile, "call_backtrace_native.ETSGLOBAL::main", {});
+    auto result = Runtime::GetCurrent()->ExecutePandaFile(pandafile, "call_backtrace_native::main", {});
     EXPECT_TRUE(result);
 }
 

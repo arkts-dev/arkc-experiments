@@ -15,11 +15,11 @@
 
 //! CHECKER      Check inlining of nested lambda calls
 //! RUN          force_jit: true, options: "--compiler-regex='.*test.*'",
-//!              entry: "inlining_nested_lambdas.ETSGLOBAL::main"
-//! EVENT        /Inline,inlin.*lambdas.ETSGLOBAL::test,inlin.*lambdas.%%lambda.*invoke-0::<ctor>,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlin.*lambdas.ETSGLOBAL::test,inlin.*lambdas.%%lambda.*invoke-1::<ctor>,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlin.*lambdas.ETSGLOBAL::test,inlin.*lambdas.%%lambda.*invoke-1::invoke,.*,VIRTUAL,SUCCESS/
-//! METHOD       "inlining_nested_lambdas.ETSGLOBAL::test"
+//!              entry: "inlining_nested_lambdas::main"
+//! EVENT        /Inline,inlin.*lambdas::test,inlin.*lambdas.%%lambda.*invoke-0::<ctor>,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlin.*lambdas::test,inlin.*lambdas.%%lambda.*invoke-1::<ctor>,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlin.*lambdas::test,inlin.*lambdas.%%lambda.*invoke-1::invoke,.*,VIRTUAL,SUCCESS/
+//! METHOD       "inlining_nested_lambdas::test"
 //! PASS_AFTER   "Inline"
 //! INST         /CallResolvedVirtual.Inlined .* inlining_nested_lambdas.%%lambda-lambda_invoke-1::invoke/
 //! INST_NEXT    /CallResolvedVirtual .* arkruntime.Function1::invoke/
@@ -29,14 +29,14 @@
 //! CHECKER      Check inlining of nested lambda calls (AOT)
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: "--compiler-regex='.*test.*'"
-//! EVENT        /Inline,inlin.*lambdas.ETSGLOBAL::test,inlin.*lambdas.%%lambda.*invoke-0::<ctor>,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlin.*lambdas.ETSGLOBAL::test,inlin.*lambdas.%%lambda.*invoke-1::<ctor>,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlin.*lambdas.ETSGLOBAL::test,inlin.*lambdas.%%lambda.*invoke-1::invoke,.*,VIRTUAL,SUCCESS/
-//! METHOD       "inlining_nested_lambdas.ETSGLOBAL::test"
+//! EVENT        /Inline,inlin.*lambdas::test,inlin.*lambdas.%%lambda.*invoke-0::<ctor>,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlin.*lambdas::test,inlin.*lambdas.%%lambda.*invoke-1::<ctor>,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlin.*lambdas::test,inlin.*lambdas.%%lambda.*invoke-1::invoke,.*,VIRTUAL,SUCCESS/
+//! METHOD       "inlining_nested_lambdas::test"
 //! PASS_AFTER   "Inline"
 //! INST         /CallResolvedVirtual.Inlined .* inlining_nested_lambdas.%%lambda-lambda_invoke-1::invoke/
 //! INST_NEXT    /CallResolvedVirtual .* arkruntime.Function1::invoke/
-//! RUN          options: "", entry: "inlining_nested_lambdas.ETSGLOBAL::main"
+//! RUN          options: "", entry: "inlining_nested_lambdas::main"
 
 function test(y: int): int {
     let F1 = (x: int) => {

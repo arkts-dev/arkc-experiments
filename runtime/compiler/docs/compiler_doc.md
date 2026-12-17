@@ -275,7 +275,7 @@ roots: REGISTER[11]=0x4432c0
              v3 = 1                   INT64       -
              v4 = 100                 INT64       -
             ACC = 0x442078            OBJECT      -
-   5: 0x7f3f15920000 in ETSGLOBAL::main (managed)
+   5: 0x7f3f15920000 in example::main (managed)
              v0 = 10                  INT64       -
              v1 = 100                 INT64       -
              v2 = 1                   INT64       -

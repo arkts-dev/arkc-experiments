@@ -23,10 +23,10 @@
 }
 .record B <ets.extends=A, access.record=public> {
 }
-.record ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_457> {
+.record neg_call_private_ctor <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_457> {
 }
 
-.function void ETSGLOBAL._cctor_() <cctor, static> {
+.function void neg_call_private_ctor._cctor_() <cctor, static> {
 	return.void
 }
 
@@ -40,7 +40,7 @@
 	return.void
 }
 
-.function void ETSGLOBAL.main() <static, access.function=public> {
+.function void neg_call_private_ctor.main() <static, access.function=public> {
 	initobj.short B._ctor_:(B)
 	return.void
 }

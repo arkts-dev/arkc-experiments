@@ -20,7 +20,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*Append[0-9]*' --compiler-inlining=true"
 //!
-//! METHOD        "ets_string_builder_append_merge_part2.ETSGLOBAL::f0If1Else12Append4"
+//! METHOD        "ets_string_builder_append_merge_part2::f0If1Else12Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
 //! PASS_AFTER    "SimplifyStringBuilder"
@@ -28,13 +28,13 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString "
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString2"
 //!
-//! METHOD        "ets_string_builder_append_merge_part2.ETSGLOBAL::f1If1Else11Append4"
+//! METHOD        "ets_string_builder_append_merge_part2::f1If1Else11Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
 //!
-//! METHOD        "ets_string_builder_append_merge_part2.ETSGLOBAL::f2If1Else10Append4"
+//! METHOD        "ets_string_builder_append_merge_part2::f2If1Else10Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
 //! PASS_AFTER    "SimplifyStringBuilder"
@@ -42,7 +42,7 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString "
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString "
 //!
-//! METHOD        "ets_string_builder_append_merge_part2.ETSGLOBAL::f1If2Else10Append4"
+//! METHOD        "ets_string_builder_append_merge_part2::f1If2Else10Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
 //! PASS_AFTER    "SimplifyStringBuilder"
@@ -50,7 +50,7 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString2"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString "
 //!
-//! METHOD        "ets_string_builder_append_merge_part2.ETSGLOBAL::f0If2Else20Append4"
+//! METHOD        "ets_string_builder_append_merge_part2::f0If2Else20Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
 //! PASS_AFTER    "SimplifyStringBuilder"
@@ -60,9 +60,9 @@
 //! CHECKER       JIT IR Builder, check StringBuilder append calls merging  (--gc-type=stw)
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true, options: "--compiler-regex='.*Append[0-9]*' --compiler-inlining=true",
-//!               entry: "ets_string_builder_append_merge_part2.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_append_merge_part2::main"
 //!
-//! METHOD        "ets_string_builder_append_merge_part2.ETSGLOBAL::f0If1Else12Append4"
+//! METHOD        "ets_string_builder_append_merge_part2::f0If1Else12Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
 //! PASS_AFTER    "SimplifyStringBuilder"
@@ -70,13 +70,13 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString "
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString2"
 //!
-//! METHOD        "ets_string_builder_append_merge_part2.ETSGLOBAL::f1If1Else11Append4"
+//! METHOD        "ets_string_builder_append_merge_part2::f1If1Else11Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
 //!
-//! METHOD        "ets_string_builder_append_merge_part2.ETSGLOBAL::f2If1Else10Append4"
+//! METHOD        "ets_string_builder_append_merge_part2::f2If1Else10Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
 //! PASS_AFTER    "SimplifyStringBuilder"
@@ -84,7 +84,7 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString "
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString "
 //!
-//! METHOD        "ets_string_builder_append_merge_part2.ETSGLOBAL::f1If2Else10Append4"
+//! METHOD        "ets_string_builder_append_merge_part2::f1If2Else10Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
 //! PASS_AFTER    "SimplifyStringBuilder"
@@ -92,7 +92,7 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString2"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString "
 //!
-//! METHOD        "ets_string_builder_append_merge_part2.ETSGLOBAL::f0If2Else20Append4"
+//! METHOD        "ets_string_builder_append_merge_part2::f0If2Else20Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",4
 //! PASS_AFTER    "SimplifyStringBuilder"
@@ -104,7 +104,7 @@
 //! RUN           force_jit: true,
 //!               options: "--gc-type=g1-gc --no-async-jit=false --compiler-regex='.*Append[0-9]*' \
 //!                         --compiler-inlining=true",
-//!               entry: "ets_string_builder_append_merge_part2.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_append_merge_part2::main"
 
 function f0If1Else12Append4(cond: boolean): string {
     let sb = new StringBuilder();

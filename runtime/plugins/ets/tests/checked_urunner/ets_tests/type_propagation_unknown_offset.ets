@@ -15,8 +15,8 @@
 
 //! CHECKER         Check type of read at unknown index
 //! RUN             force_jit: true, options: "--compiler-regex='.*__noinline__readAfterWrite.*'",
-//!                 entry: "type_propagation_unknown_offset.ETSGLOBAL::readAfterWrite"
-//! METHOD          "type_propagation_unknown_offset.ETSGLOBAL::__noinline__readAfterWrite"
+//!                 entry: "type_propagation_unknown_offset::readAfterWrite"
+//! METHOD          "type_propagation_unknown_offset::__noinline__readAfterWrite"
 //! PASS_BEFORE     "Peepholes"
 //! INST            "IsInstance"
 //! PASS_AFTER      "Peepholes"
@@ -26,13 +26,13 @@
 //! CHECKER         Check type of read at unknown index (AOT)
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options: "--compiler-regex='.*__noinline__readAfterWrite.*'"
-//! METHOD          "type_propagation_unknown_offset.ETSGLOBAL::__noinline__readAfterWrite"
+//! METHOD          "type_propagation_unknown_offset::__noinline__readAfterWrite"
 //! PASS_BEFORE     "Peepholes"
 //! INST            "IsInstance"
 //! PASS_AFTER      "Peepholes"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST            "IsInstance"
-//! RUN             options: "", entry: "type_propagation_unknown_offset.ETSGLOBAL::readAfterWrite"
+//! RUN             options: "", entry: "type_propagation_unknown_offset::readAfterWrite"
 
 function __noinline__readAfterWrite(idx1: int, idx2: int): boolean {
     const arr: FixedArray<Int|Double> = [1, 2];
@@ -48,8 +48,8 @@ function readAfterWrite() {
 
 //! CHECKER         Check type of read at unknown index in a loop
 //! RUN             force_jit: true, options: "--compiler-regex='.*__noinline__loopReadUnknown.*'",
-//!                 entry: "type_propagation_unknown_offset.ETSGLOBAL::loopReadUnknown"
-//! METHOD          "type_propagation_unknown_offset.ETSGLOBAL::__noinline__loopReadUnknown"
+//!                 entry: "type_propagation_unknown_offset::loopReadUnknown"
+//! METHOD          "type_propagation_unknown_offset::__noinline__loopReadUnknown"
 //! PASS_BEFORE     "Peepholes"
 //! INST            "IsInstance"
 //! PASS_AFTER      "Peepholes"
@@ -59,13 +59,13 @@ function readAfterWrite() {
 //! CHECKER         Check type of read at unknown index in a loop (AOT)
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options: "--compiler-regex='.*__noinline__loopReadUnknown.*'"
-//! METHOD          "type_propagation_unknown_offset.ETSGLOBAL::__noinline__loopReadUnknown"
+//! METHOD          "type_propagation_unknown_offset::__noinline__loopReadUnknown"
 //! PASS_BEFORE     "Peepholes"
 //! INST            "IsInstance"
 //! PASS_AFTER      "Peepholes"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST            "IsInstance"
-//! RUN             options: "", entry: "type_propagation_unknown_offset.ETSGLOBAL::loopReadUnknown"
+//! RUN             options: "", entry: "type_propagation_unknown_offset::loopReadUnknown"
 
 function __noinline__loopReadUnknown(val: Int|Double): boolean {
     const arr: FixedArray<Int|Double> = [1, 4.0, val];
@@ -86,8 +86,8 @@ function loopReadUnknown() {
 
 //! DISABLED_CHECKER         Check write to aliasing array in function parameter
 //! RUN             force_jit: true, options: "--compiler-regex='.*__noinline__aliasingWrite.*'",
-//!                 entry: "type_propagation_unknown_offset.ETSGLOBAL::aliasingWrite"
-//! METHOD          "type_propagation_unknown_offset.ETSGLOBAL::__noinline__aliasingWrite"
+//!                 entry: "type_propagation_unknown_offset::aliasingWrite"
+//! METHOD          "type_propagation_unknown_offset::__noinline__aliasingWrite"
 //! PASS_BEFORE     "Peepholes"
 //! INST            "IsInstance"
 //! PASS_AFTER      "Peepholes"
@@ -97,13 +97,13 @@ function loopReadUnknown() {
 //! DISABLED_CHECKER         Check write to aliasing array in function parameter (AOT)
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options: "--compiler-regex='.*__noinline__aliasingWrite.*'"
-//! METHOD          "type_propagation_unknown_offset.ETSGLOBAL::__noinline__aliasingWrite"
+//! METHOD          "type_propagation_unknown_offset::__noinline__aliasingWrite"
 //! PASS_BEFORE     "Peepholes"
 //! INST            "IsInstance"
 //! PASS_AFTER      "Peepholes"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST            "IsInstance"
-//! RUN             options: "", entry: "type_propagation_unknown_offset.ETSGLOBAL::aliasingWrite"
+//! RUN             options: "", entry: "type_propagation_unknown_offset::aliasingWrite"
 
 function __noinline__aliasingWrite(arr1: FixedArray<Int|Double>, arr2: FixedArray<Int|Double>): boolean {
     arr1[0] = 1.0;
@@ -120,8 +120,8 @@ function aliasingWrite() {
 
 //! CHECKER         Check write to unknown index with possible optimization
 //! RUN             force_jit: true, options: "--compiler-regex='.*__noinline__positiveStore.*'",
-//!                 entry: "type_propagation_unknown_offset.ETSGLOBAL::positiveStore"
-//! METHOD          "type_propagation_unknown_offset.ETSGLOBAL::__noinline__positiveStore"
+//!                 entry: "type_propagation_unknown_offset::positiveStore"
+//! METHOD          "type_propagation_unknown_offset::__noinline__positiveStore"
 //! PASS_BEFORE     "Peepholes"
 //! INST            "IsInstance"
 //! PASS_AFTER      "Peepholes"
@@ -131,13 +131,13 @@ function aliasingWrite() {
 //! CHECKER         Check write to unknown index with possible optimization (AOT)
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options: "--compiler-regex='.*__noinline__positiveStore.*'"
-//! METHOD          "type_propagation_unknown_offset.ETSGLOBAL::__noinline__positiveStore"
+//! METHOD          "type_propagation_unknown_offset::__noinline__positiveStore"
 //! PASS_BEFORE     "Peepholes"
 //! INST            "IsInstance"
 //! PASS_AFTER      "Peepholes"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT        "IsInstance"
-//! RUN             options: "", entry: "type_propagation_unknown_offset.ETSGLOBAL::positiveStore"
+//! RUN             options: "", entry: "type_propagation_unknown_offset::positiveStore"
 
 function __noinline__positiveStore(idx: int, val: Int): boolean {
     const arr: FixedArray<Object> = [1, 2, 3];

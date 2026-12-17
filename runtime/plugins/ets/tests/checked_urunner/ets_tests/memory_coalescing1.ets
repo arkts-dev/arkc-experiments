@@ -15,8 +15,8 @@
 
 //! CHECKER      Memory Coalescing JIT
 //! SKIP_IF      @architecture != "arm64"
-//! RUN          force_jit: true, options: "--compiler-loop-unroll=false", entry: "memory_coalescing1.ETSGLOBAL::main"
-//! EVENT        /Compilation,memory_coalescing1.ETSGLOBAL::main,.*,COMPILED/
+//! RUN          force_jit: true, options: "--compiler-loop-unroll=false", entry: "memory_coalescing1::main"
+//! EVENT        /Compilation,memory_coalescing1::main,.*,COMPILED/
 //! EVENT        /Compilation,memory_coalescing1.Test::__noinline__fnSum,.*,COMPILED/
 //! EVENT        /Compilation,memory_coalescing1.Test::__noinline__fnSumMem,.*,COMPILED/
 //! EVENT        /Compilation,memory_coalescing1.Test::__noinline__fnSumGC,.*,COMPILED/

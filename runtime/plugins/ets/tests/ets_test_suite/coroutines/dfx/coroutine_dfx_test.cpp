@@ -41,7 +41,7 @@ TEST_F(EtsCoroutineDFXTest, SuspendedMethod)
     bool found = false;
     manager->EnumerateJobs([&found](Job *job) {
         if (job->GetStatus() == Job::Status::BLOCKED && job->GetSuspensionContext() != nullptr) {
-            found |= job->GetManagedEntrypoint()->GetFullName().find("coroutine_dfx_test.ETSGLOBAL::waiter") !=
+            found |= job->GetManagedEntrypoint()->GetFullName().find("coroutine_dfx_test::waiter") !=
                      PandaString::npos;
         }
         return true;

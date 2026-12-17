@@ -40,6 +40,7 @@ constexpr uint32_t ACC_STRICT = 0x0800;        // method
 constexpr uint32_t ACC_SYNTHETIC = 0x1000;     // field, method, class
 constexpr uint32_t ACC_ANNOTATION = 0x2000;    // class
 constexpr uint32_t ACC_ENUM = 0x4000;          // field, class
+constexpr uint32_t ACC_MODULE = 0x8000;        // class
 constexpr uint32_t ACC_DESTROYED = 0x8000;     // method
 constexpr uint32_t ACC_READONLY = 0x0020;      // field
 

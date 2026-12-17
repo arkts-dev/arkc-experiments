@@ -19,50 +19,50 @@ const expectedRangeErrors = (e: Error): boolean => {
 
 //! CHECKER       AOT: TypedArray.with()
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PAOC      options: "--compiler-regex=.*::test.*", entry: "ets_std_core_typed_arrays_with.ETSGLOBAL::main"
-//! RUN           entry: "ets_std_core_typed_arrays_with.ETSGLOBAL::main"
+//! RUN_PAOC      options: "--compiler-regex=.*::test.*", entry: "ets_std_core_typed_arrays_with::main"
+//! RUN           entry: "ets_std_core_typed_arrays_with::main"
 //!
-//! METHOD        "ets_std_core_typed_arrays_with.ETSGLOBAL::testU8ClampedArray"
+//! METHOD        "ets_std_core_typed_arrays_with::testU8ClampedArray"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with.ETSGLOBAL::testI8Array"
+//! METHOD        "ets_std_core_typed_arrays_with::testI8Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with.ETSGLOBAL::testU8Array"
+//! METHOD        "ets_std_core_typed_arrays_with::testU8Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with.ETSGLOBAL::testI16Array"
+//! METHOD        "ets_std_core_typed_arrays_with::testI16Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with.ETSGLOBAL::testU16Array"
+//! METHOD        "ets_std_core_typed_arrays_with::testU16Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 
 //! CHECKER       JIT: TypedArray.with()
 //! RUN           force_jit: true, options: "--compiler-regex=.*::test.*",
-//!               entry: "ets_std_core_typed_arrays_with.ETSGLOBAL::main"
+//!               entry: "ets_std_core_typed_arrays_with::main"
 //!
-//! METHOD        "ets_std_core_typed_arrays_with.ETSGLOBAL::testU8ClampedArray"
+//! METHOD        "ets_std_core_typed_arrays_with::testU8ClampedArray"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with.ETSGLOBAL::testI8Array"
+//! METHOD        "ets_std_core_typed_arrays_with::testI8Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with.ETSGLOBAL::testU8Array"
+//! METHOD        "ets_std_core_typed_arrays_with::testU8Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with.ETSGLOBAL::testI16Array"
+//! METHOD        "ets_std_core_typed_arrays_with::testI16Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 //!
-//! METHOD        "ets_std_core_typed_arrays_with.ETSGLOBAL::testU16Array"
+//! METHOD        "ets_std_core_typed_arrays_with::testU16Array"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.*Array::with/
 

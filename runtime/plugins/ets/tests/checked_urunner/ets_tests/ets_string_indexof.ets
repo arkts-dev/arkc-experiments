@@ -15,12 +15,12 @@
 
 //! CHECKER       JIT IR Builder, check String.indexOf(char) function
 //! SKIP_IF       @architecture == "arm32" || @architecture == "amd64"
-//! RUN           force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_string_indexof.ETSGLOBAL::main"
-//! METHOD        "ets_string_indexof.ETSGLOBAL::main"
+//! RUN           force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_string_indexof::main"
+//! METHOD        "ets_string_indexof::main"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Intrinsic\.StdCoreStringIndexOf\s/,1
 //! INST_COUNT    /Intrinsic\.StdCoreStringIndexOfAfter/,2
-//! ASM_METHOD     "ets_string_indexof.ETSGLOBAL::main"
+//! ASM_METHOD     "ets_string_indexof::main"
 //! ASM_INST      /Intrinsic\.StdCoreStringIndexOf/
 //! ASM_INST      /Intrinsic\.StdCoreStringIndexOfAfter/
 

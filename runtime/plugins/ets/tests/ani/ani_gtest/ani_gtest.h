@@ -137,14 +137,9 @@ public:
         result.resize(sz);
     }
 
-    bool IsRuntimeClassInitialized(std::string_view classDescriptor, bool isClass = true)
+    bool IsRuntimeClassInitialized(std::string_view classDescriptor)
     {
-        std::optional<PandaString> desc;
-        if (isClass) {
-            desc = Mangle::ConvertDescriptor(classDescriptor, true);
-        } else {
-            desc = Mangle::ConvertDescriptor(std::string(classDescriptor) + ".ETSGLOBAL", true);
-        }
+        auto desc = Mangle::ConvertDescriptor(classDescriptor, true);
         ASSERT(desc.has_value());
         auto *pandaEnv = PandaAniEnv::FromAniEnv(env_);
         ScopedManagedCodeFix s(pandaEnv);

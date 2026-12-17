@@ -16,10 +16,10 @@
 //! CHECKER      Check LSE eliminates shadowed store in loop without crash
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*testLoopStore.*' " +
-//!                       "--compiler-inlining-blacklist='lse_shadowed_store_in_loop.ETSGLOBAL::leakRef," +
+//!                       "--compiler-inlining-blacklist='lse_shadowed_store_in_loop::leakRef," +
 //!                                                      "lse_shadowed_store_in_loop.Filler::fill'",
-//!              entry: "lse_shadowed_store_in_loop.ETSGLOBAL::main"
-//! METHOD       "lse_shadowed_store_in_loop.ETSGLOBAL::testLoopStore"
+//!              entry: "lse_shadowed_store_in_loop::main"
+//! METHOD       "lse_shadowed_store_in_loop::testLoopStore"
 //! PASS_BEFORE  "LSE"
 //! INST_NOT     /CallStatic\.Inlined.*leakRef/
 //! INST         /CallStatic.*leakRef/
@@ -30,31 +30,31 @@
 //! CHECKER      Check LSE eliminates shadowed store in loop without crash (AOT)
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: "--compiler-regex='.*testLoopStore.*' " +
-//!                       "--compiler-inlining-blacklist='lse_shadowed_store_in_loop.ETSGLOBAL::leakRef," +
+//!                       "--compiler-inlining-blacklist='lse_shadowed_store_in_loop::leakRef," +
 //!                                                      "lse_shadowed_store_in_loop.Filler::fill'"
-//! METHOD       "lse_shadowed_store_in_loop.ETSGLOBAL::testLoopStore"
+//! METHOD       "lse_shadowed_store_in_loop::testLoopStore"
 //! PASS_BEFORE  "LSE"
 //! INST_NOT     /CallStatic\.Inlined.*leakRef/
 //! INST         /CallStatic.*leakRef/
 //! INST_COUNT   /StoreObject.*Container\.x/, 4
 //! PASS_AFTER   "LSE"
 //! INST_COUNT   /StoreObject.*Container\.x/, 3
-//! RUN          entry: "lse_shadowed_store_in_loop.ETSGLOBAL::main"
+//! RUN          entry: "lse_shadowed_store_in_loop::main"
 
 //! CHECKER      Check LSE eliminates shadowed store in loop without crash (AOT-PGO)
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PGO_PROF entry: "lse_shadowed_store_in_loop.ETSGLOBAL::main"
+//! RUN_PGO_PROF entry: "lse_shadowed_store_in_loop::main"
 //! RUN_PGO_PAOC options: "--compiler-regex='.*testLoopStore.*' " +
-//!                       "--compiler-inlining-blacklist='lse_shadowed_store_in_loop.ETSGLOBAL::leakRef," +
+//!                       "--compiler-inlining-blacklist='lse_shadowed_store_in_loop::leakRef," +
 //!                                                      "lse_shadowed_store_in_loop.Filler::fill'"
-//! METHOD       "lse_shadowed_store_in_loop.ETSGLOBAL::testLoopStore"
+//! METHOD       "lse_shadowed_store_in_loop::testLoopStore"
 //! PASS_BEFORE  "LSE"
 //! INST_NOT     /CallStatic\.Inlined.*leakRef/
 //! INST         /CallStatic.*leakRef/
 //! INST_COUNT   /StoreObject.*Container\.x/, 4
 //! PASS_AFTER   "LSE"
 //! INST_COUNT   /StoreObject.*Container\.x/, 3
-//! RUN          entry: "lse_shadowed_store_in_loop.ETSGLOBAL::main"
+//! RUN          entry: "lse_shadowed_store_in_loop::main"
 
 class A {
     public value: int

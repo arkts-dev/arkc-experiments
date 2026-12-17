@@ -26,49 +26,49 @@ function checkArray<T>(src: Array<T>, exp: Array<T>) {
 //! CHECKER       INT: ArrayInt reverse
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           options: "--compiler-enable-jit=false",
-//!               entry: "std_core_array_reverse.ETSGLOBAL::testArrayIntReverse"
+//!               entry: "std_core_array_reverse::testArrayIntReverse"
 
 //! CHECKER       JIT: ArrayInt reverse
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex=.*testArrayIntReverse.*",
-//!               entry: "std_core_array_reverse.ETSGLOBAL::testArrayIntReverse"
-//! METHOD        "std_core_array_reverse.ETSGLOBAL::testArrayIntReverse"
+//!               entry: "std_core_array_reverse::testArrayIntReverse"
+//! METHOD        "std_core_array_reverse::testArrayIntReverse"
 //! PASS_AFTER    "IrBuilder"
 //! INST_NOT      /Intrinsic.StdCoreArrayReverse/
 //! INST          /CallVirtual .*std.core.Array::reverse/
 //! PASS_AFTER    "Inline"
 //! INST          /CallVirtual.Inlined.*std.core.Array::reverse/
 //! INST          /Intrinsic.StdCoreArrayReverse/
-//! ASM_METHOD    "std_core_array_reverse.ETSGLOBAL::testArrayIntReverse"
+//! ASM_METHOD    "std_core_array_reverse::testArrayIntReverse"
 //! ASM_INST      "Intrinsic.StdCoreArrayReverse"
 
 //! CHECKER       AOT: ArrayInt reverse
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex=.*testArrayIntReverse.* --compiler-inline-external-methods-aot=false",
-//!               entry: "std_core_array_reverse.ETSGLOBAL::testArrayIntReverse"
-//! METHOD        "std_core_array_reverse.ETSGLOBAL::testArrayIntReverse"
+//!               entry: "std_core_array_reverse::testArrayIntReverse"
+//! METHOD        "std_core_array_reverse::testArrayIntReverse"
 //! PASS_AFTER    "IrBuilder"
 //! INST_NOT      /Intrinsic.StdCoreArrayReverse/
 //! INST          /CallVirtual .*std.core.Array::reverse/
 //! PASS_AFTER    "Inline"
 //! INST_NOT      /CallVirtual.Inlined.*std.core.Array::reverse/
 //! INST_NOT      /Intrinsic.StdCoreArrayReverse/
-// EVENT          /Inline,std.core.*reverse.ETSGLOBAL::testArrayIntReverse,std.core.Array::reverse,.*,STATIC,SKIP_EXTERNAL/
+// EVENT          /Inline,std.core.*reverse::testArrayIntReverse,std.core.Array::reverse,.*,STATIC,SKIP_EXTERNAL/
 
 //! CHECKER       AOT PGO: ArrayInt reverse
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PGO_PROF  entry: "std_core_array_reverse.ETSGLOBAL::testArrayIntReverse"
+//! RUN_PGO_PROF  entry: "std_core_array_reverse::testArrayIntReverse"
 //! RUN_PGO_PAOC  options: "--compiler-regex=.*testArrayIntReverse.* --compiler-inline-external-methods-aot=true"
-//! METHOD        "std_core_array_reverse.ETSGLOBAL::testArrayIntReverse"
+//! METHOD        "std_core_array_reverse::testArrayIntReverse"
 //! PASS_AFTER    "IrBuilder"
 //! INST_NOT      /Intrinsic.StdCoreArrayReverse/
 //! INST          /CallVirtual .*std.core.Array::reverse/
 //! PASS_AFTER    "Inline"
-//! EVENT         /Inline,std.core.*reverse.ETSGLOBAL::testArrayIntReverse,std.core.Array::reverse,.*,VIRTUAL,SUCCESS/
+//! EVENT         /Inline,std.core.*reverse::testArrayIntReverse,std.core.Array::reverse,.*,VIRTUAL,SUCCESS/
 //! INST          /CallVirtual.Inlined.*std.core.Array::reverse/
 //! INST          /Intrinsic.StdCoreArrayReverse/
-//! ASM_METHOD    "std_core_array_reverse.ETSGLOBAL::testArrayIntReverse"
+//! ASM_METHOD    "std_core_array_reverse::testArrayIntReverse"
 //! ASM_INST      "Intrinsic.StdCoreArrayReverse"
 
 function testArrayIntReverse() {
@@ -80,28 +80,28 @@ function testArrayIntReverse() {
 //! CHECKER       INT: ArrayUnion reverse
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           options: "--compiler-enable-jit=false",
-//!               entry: "std_core_array_reverse.ETSGLOBAL::testArrayUnionReverse"
+//!               entry: "std_core_array_reverse::testArrayUnionReverse"
 
 //! CHECKER       JIT: ArrayUnion reverse
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex=.*testArrayUnionReverse.*",
-//!               entry: "std_core_array_reverse.ETSGLOBAL::testArrayUnionReverse"
-//! METHOD        "std_core_array_reverse.ETSGLOBAL::testArrayUnionReverse"
+//!               entry: "std_core_array_reverse::testArrayUnionReverse"
+//! METHOD        "std_core_array_reverse::testArrayUnionReverse"
 //! PASS_AFTER    "IrBuilder"
 //! INST_NOT      /Intrinsic.StdCoreArrayReverse/
 //! INST          /CallVirtual .*std.core.Array::reverse/
 //! PASS_AFTER    "Inline"
 //! INST          /CallVirtual.Inlined.*std.core.Array::reverse/
 //! INST          /Intrinsic.StdCoreArrayReverse/
-//! ASM_METHOD    "std_core_array_reverse.ETSGLOBAL::testArrayUnionReverse"
+//! ASM_METHOD    "std_core_array_reverse::testArrayUnionReverse"
 //! ASM_INST      "Intrinsic.StdCoreArrayReverse"
 
 //! CHECKER       AOT: ArrayUnion reverse
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex=.*testArrayUnionReverse.* --compiler-inline-external-methods-aot=false",
-//!               entry: "std_core_array_reverse.ETSGLOBAL::testArrayUnionReverse"
-//! METHOD        "std_core_array_reverse.ETSGLOBAL::testArrayUnionReverse"
+//!               entry: "std_core_array_reverse::testArrayUnionReverse"
+//! METHOD        "std_core_array_reverse::testArrayUnionReverse"
 //! PASS_AFTER    "IrBuilder"
 //! INST_NOT      /Intrinsic.StdCoreArrayReverse/
 //! INST          /CallVirtual .*std.core.Array::reverse/
@@ -111,17 +111,17 @@ function testArrayIntReverse() {
 
 //! CHECKER       AOT PGO: ArrayUnion reverse
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PGO_PROF  entry: "std_core_array_reverse.ETSGLOBAL::testArrayUnionReverse"
+//! RUN_PGO_PROF  entry: "std_core_array_reverse::testArrayUnionReverse"
 //! RUN_PGO_PAOC  options: "--compiler-regex=.*testArrayUnionReverse.* --compiler-inline-external-methods-aot=true"
-//! METHOD        "std_core_array_reverse.ETSGLOBAL::testArrayUnionReverse"
+//! METHOD        "std_core_array_reverse::testArrayUnionReverse"
 //! PASS_AFTER    "IrBuilder"
 //! INST_NOT      /Intrinsic.StdCoreArrayReverse/
 //! INST          /CallVirtual .*std.core.Array::reverse/
 //! PASS_AFTER    "Inline"
-//! EVENT         /Inline,std.core.*reverse.ETSGLOBAL::testArrayUnionReverse,std.core.Array::reverse,.*,VIRTUAL,SUCCESS/
+//! EVENT         /Inline,std.core.*reverse::testArrayUnionReverse,std.core.Array::reverse,.*,VIRTUAL,SUCCESS/
 //! INST          /CallVirtual.Inlined.*std.core.Array::reverse/
 //! INST          /Intrinsic.StdCoreArrayReverse/
-//! ASM_METHOD    "std_core_array_reverse.ETSGLOBAL::testArrayUnionReverse"
+//! ASM_METHOD    "std_core_array_reverse::testArrayUnionReverse"
 //! ASM_INST      "Intrinsic.StdCoreArrayReverse"
 
 function testArrayUnionReverse() {

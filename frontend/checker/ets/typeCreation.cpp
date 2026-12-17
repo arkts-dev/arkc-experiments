@@ -574,7 +574,8 @@ ExtensionFuncHelperType *Checker::CreateExtensionFuncHelperType(MethodType *clas
 static std::pair<util::StringView, util::StringView> GetObjectTypeDeclNames(ir::AstNode *node)
 {
     if (node->IsClassDefinition()) {
-        return {node->AsClassDefinition()->Ident()->Name(), node->AsClassDefinition()->InternalName()};
+        auto *cls = node->AsClassDefinition();
+        return {cls->IsGlobal() ? cls->InternalName() : cls->Ident()->Name(), cls->InternalName()};
     }
     if (node->IsTSInterfaceDeclaration()) {
         return {node->AsTSInterfaceDeclaration()->Id()->Name(), node->AsTSInterfaceDeclaration()->InternalName()};

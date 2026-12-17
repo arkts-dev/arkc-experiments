@@ -32,7 +32,7 @@ files: ['./helper.ets']
 negative_steps: [verify-step, runtime-step]
 expected_error:
     verify-step: |-
-        E/verifier: Error: method void ETSGLOBAL::main() failed to verify
+        E/verifier: Error: method void example::main() failed to verify
     runtime-step:
     - "E/verifier: Cannot link class: Cannot find class Lsome/class;"
 ---*/
@@ -134,7 +134,7 @@ files: ['./renamed_namespace.libr.ets']
 negative_steps: [verify-new-libs, runtime-with-new-libs.ark]
 expected_error:
     verify-new-libs: |-
-        E/verifier: Error: method void renamed_namespace.ETSGLOBAL::main() failed to verify
+        E/verifier: Error: method void renamed_namespace::main() failed to verify
     runtime-with-new-libs.ark:
     - "E/verifier: Cannot link class: Cannot find class Lrenamed_namespace/libr/a;"
 ---*/

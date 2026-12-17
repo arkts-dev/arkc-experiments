@@ -12,4 +12,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-E/bytecode_optimizer: Unable to optimize register_overflow.ETSGLOBAL.<cctor>:void;: Function frame size is larger than allowed one
+E/bytecode_optimizer: Unable to optimize register_overflow.<cctor>:void;: Function frame size is larger than allowed one

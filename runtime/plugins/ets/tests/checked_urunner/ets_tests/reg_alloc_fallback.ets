@@ -19,8 +19,8 @@
 
 //! CHECKER         Fallback to linear scan algorithm without crashes, AOT, compile-only
 //! SKIP_IF         @architecture == "arm32"
-//! RUN_PAOC        options: "--compiler-regex='reg_alloc_fallback.ETSGLOBAL::testCaller'"
-//! METHOD          "reg_alloc_fallback.ETSGLOBAL::testCaller"
+//! RUN_PAOC        options: "--compiler-regex='reg_alloc_fallback::testCaller'"
+//! METHOD          "reg_alloc_fallback::testCaller"
 //! PASS_AFTER      "FillSaveStateSuspendInputs"
 //! PASS_AFTER_NEXT "RegAllocGraphColoring"
 //! PASS_AFTER_NEXT "RegAllocLinearScan"

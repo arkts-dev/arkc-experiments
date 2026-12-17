@@ -1511,7 +1511,7 @@ static varbinder::Variable *ResolveMemberExpressionProperty(const ir::MemberExpr
     auto decl = var->Declaration();
     varbinder::LocalScope *scope = nullptr;
     if (decl->IsClassDecl()) {
-        // NOTE(gogabr) : for some reason, GLOBAL_CLASS_NAME points to class declaration instead of definition.
+        // The module binding refers to the declaration that owns the class definition.
         auto *declNode = decl->AsClassDecl()->Node();
         auto *classDef = declNode->IsClassDefinition()    ? declNode->AsClassDefinition()
                          : declNode->IsClassDeclaration() ? declNode->AsClassDeclaration()->Definition()

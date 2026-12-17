@@ -14,7 +14,7 @@
  */
 
 //! CHECKER      JIT must not inline a proxy method over a default interface method
-//! RUN          entry: "proxy_jit_inline.ETSGLOBAL::main", \
+//! RUN          entry: "proxy_jit_inline::main", \
 //!              options: "--compiler-enable-jit=true --no-async-jit=true \
 //!                 --compiler-regex='.*__noinline__callIntFoo' \
 //!                 --compiler-hotness-threshold=2000 --compiler-profiling-threshold=0"

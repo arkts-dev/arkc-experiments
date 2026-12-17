@@ -90,11 +90,6 @@ options:
   description: Compiler optimization level
   range: 0-2
 
-- name: ets-module
-  type: bool
-  default: false
-  description: Compile the input as ets-module
-
 - name: ets-semantic-lint
   type: bool
   default: true
@@ -298,11 +293,6 @@ options:
   type: bool
   default: false
   description: Dump list of available phases
-
-- name: ets-unnamed
-  type: bool
-  default: false
-  description: Legacy option to compile a module as unnamed
 
 - name: ets-path
   type: std::string

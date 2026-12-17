@@ -26,15 +26,15 @@ import { sumArray } from './ext_funcs_3.ets';
 
 //! CHECKER    Check deep external inlining
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_4_ext_funcs_3.ets.abc",
-//!            entry: "ext_inlining_4.ETSGLOBAL::main0"
-//! EVENT      /Inline,ext_funcs_3.ETSGLOBAL::B,ext_funcs_3.ETSGLOBAL::C,.*,STATIC,SUCCESS/
-//! EVENT      /Inline,ext_funcs_3.ETSGLOBAL::A,ext_funcs_3.ETSGLOBAL::B,.*,STATIC,SUCCESS/
-//! EVENT      /Inline,ext_inlining_4.ETSGLOBAL::main0,ext_funcs_3.ETSGLOBAL::A,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_4::main0"
+//! EVENT      /Inline,ext_funcs_3::B,ext_funcs_3::C,.*,STATIC,SUCCESS/
+//! EVENT      /Inline,ext_funcs_3::A,ext_funcs_3::B,.*,STATIC,SUCCESS/
+//! EVENT      /Inline,ext_inlining_4::main0,ext_funcs_3::A,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_4_ext_funcs_3.ets.abc",
-//!            entry: "ext_inlining_4.ETSGLOBAL::main0"
-//! METHOD     "ext_inlining_4.ETSGLOBAL::main0"
+//!            entry: "ext_inlining_4::main0"
+//! METHOD     "ext_inlining_4::main0"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_3\.ETSGLOBAL::A.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_3::A.*\[file=\d+\]/
 
 function main0(): int { 
     if (A(5) == 6) {
@@ -46,14 +46,14 @@ function main0(): int {
 
 //! CHECKER    Check inline external method and inline internal method inside (no exception)
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_4_ext_funcs_3.ets.abc",
-//!            entry: "ext_inlining_4.ETSGLOBAL::main1"
-//! EVENT      /Inline,ext_funcs_3.ETSGLOBAL::risky,ext_funcs_3.ETSGLOBAL::maybeThrow,.*,STATIC,SUCCESS/
-//! EVENT      /Inline,ext_inlining_4.ETSGLOBAL::main1,ext_funcs_3.ETSGLOBAL::risky,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_4::main1"
+//! EVENT      /Inline,ext_funcs_3::risky,ext_funcs_3::maybeThrow,.*,STATIC,SUCCESS/
+//! EVENT      /Inline,ext_inlining_4::main1,ext_funcs_3::risky,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_4_ext_funcs_3.ets.abc",
-//!            entry: "ext_inlining_4.ETSGLOBAL::main1"
-//! METHOD     "ext_inlining_4.ETSGLOBAL::main1"
+//!            entry: "ext_inlining_4::main1"
+//! METHOD     "ext_inlining_4::main1"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_3\.ETSGLOBAL::risky.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_3::risky.*\[file=\d+\]/
 
 function main1(): int {
     let a: int[] = [1, 2, 3];
@@ -66,16 +66,16 @@ function main1(): int {
 
 //! CHECKER    Check inline external method and inline internal method inside (exception)
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_4_ext_funcs_3.ets.abc",
-//!            entry: "ext_inlining_4.ETSGLOBAL::main2"
-//! EVENT      /Inline,ext_funcs_3.ETSGLOBAL::risky,ext_funcs_3.ETSGLOBAL::maybeThrow,.*,STATIC,SUCCESS/
-//! EVENT      /Inline,ext_inlining_4.ETSGLOBAL::main2,ext_funcs_3.ETSGLOBAL::risky,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_4::main2"
+//! EVENT      /Inline,ext_funcs_3::risky,ext_funcs_3::maybeThrow,.*,STATIC,SUCCESS/
+//! EVENT      /Inline,ext_inlining_4::main2,ext_funcs_3::risky,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_4_ext_funcs_3.ets.abc",
-//!            entry: "ext_inlining_4.ETSGLOBAL::main2"
-//! EVENT      /Exception,ext_funcs_3.ETSGLOBAL::maybeThrow,.*,THROW/
-//! EVENT      /Deoptimization,ext_inlining_4.ETSGLOBAL::main2,.*,IFRAME/
-//! METHOD     "ext_inlining_4.ETSGLOBAL::main2"
+//!            entry: "ext_inlining_4::main2"
+//! EVENT      /Exception,ext_funcs_3::maybeThrow,.*,THROW/
+//! EVENT      /Deoptimization,ext_inlining_4::main2,.*,IFRAME/
+//! METHOD     "ext_inlining_4::main2"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_3\.ETSGLOBAL::risky.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_3::risky.*\[file=\d+\]/
 
 function main2(): int {
     let a: int[] = [1, 0, 3];
@@ -89,15 +89,15 @@ function main2(): int {
 
 //! CHECKER    Check exception inside of external inlined method
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_4_ext_funcs_3.ets.abc",
-//!            entry: "ext_inlining_4.ETSGLOBAL::main3"
-//! EVENT      /Inline,ext_inlining_4.ETSGLOBAL::main3,ext_funcs_3.ETSGLOBAL::maybeThrow,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_4::main3"
+//! EVENT      /Inline,ext_inlining_4::main3,ext_funcs_3::maybeThrow,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_4_ext_funcs_3.ets.abc",
-//!            entry: "ext_inlining_4.ETSGLOBAL::main3"
-//! EVENT      /Exception,ext_funcs_3.ETSGLOBAL::maybeThrow,.*,THROW/
-//! EVENT      /Deoptimization,ext_inlining_4.ETSGLOBAL::main3,.*,IFRAME/
-//! METHOD     "ext_inlining_4.ETSGLOBAL::main3"
+//!            entry: "ext_inlining_4::main3"
+//! EVENT      /Exception,ext_funcs_3::maybeThrow,.*,THROW/
+//! EVENT      /Deoptimization,ext_inlining_4::main3,.*,IFRAME/
+//! METHOD     "ext_inlining_4::main3"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_3\.ETSGLOBAL::maybeThrow.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_3::maybeThrow.*\[file=\d+\]/
 
 function main3(): int {
     let total = 0;
@@ -117,14 +117,14 @@ function main3(): int {
 
 //! CHECKER    Check deoptimization inside of external inlined method
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_4_ext_funcs_3.ets.abc",
-//!            entry: "ext_inlining_4.ETSGLOBAL::main4"
-//! EVENT      /Inline,ext_inlining_4.ETSGLOBAL::main4,ext_funcs_3.ETSGLOBAL::sumArray,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_4::main4"
+//! EVENT      /Inline,ext_inlining_4::main4,ext_funcs_3::sumArray,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_4_ext_funcs_3.ets.abc",
-//!            entry: "ext_inlining_4.ETSGLOBAL::main4"
-//! EVENT      /Deoptimization,ext_inlining_4.ETSGLOBAL::main4,.*,IFRAME/
-//! METHOD     "ext_inlining_4.ETSGLOBAL::main4"
+//!            entry: "ext_inlining_4::main4"
+//! EVENT      /Deoptimization,ext_inlining_4::main4,.*,IFRAME/
+//! METHOD     "ext_inlining_4::main4"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_3\.ETSGLOBAL::sumArray.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_3::sumArray.*\[file=\d+\]/
 
 function main4(): int {
     let arr: int[] = [1, 2, 3];

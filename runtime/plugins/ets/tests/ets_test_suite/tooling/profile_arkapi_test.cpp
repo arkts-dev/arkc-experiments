@@ -60,7 +60,7 @@ public:
         ASSERT_TRUE(success) << "Cannot destroy Runtime";
         std::filesystem::remove(OUTPUT);
     }
-    static constexpr const char *MAIN_FUNC = "profile_arkapi_test.ETSGLOBAL::main";
+    static constexpr const char *MAIN_FUNC = "profile_arkapi_test::main";
     static constexpr const char *FILENAME = "profile_arkapi_test.abc";
     static constexpr const char *OUTPUT = "test.cpuprofiler";
     static const uint32_t INTERVAL = 100;

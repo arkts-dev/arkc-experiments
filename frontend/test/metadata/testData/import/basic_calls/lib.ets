@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+module my.component;
+
+export function render(): int { return 12; }
+
 export class MyClass {
     x: number = 11
 

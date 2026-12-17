@@ -32,14 +32,14 @@
     return.void
 }
 
-.record ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_457> {
+.record neg_call_private_method <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_457> {
 }
 
-.function void ETSGLOBAL._cctor_() <cctor, static> {
+.function void neg_call_private_method._cctor_() <cctor, static> {
 	return.void
 }
 
-.function void ETSGLOBAL.main() <static, access.function=public> {
+.function void neg_call_private_method.main() <static, access.function=public> {
     initobj.short A._ctor_:(A)
     sta.obj v0
     call.virt.short A.foo:(A), v0

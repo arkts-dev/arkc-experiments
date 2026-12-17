@@ -70,6 +70,7 @@ ignored_list:
 
     # For classes listed below methods will not be generated
     call_class:
+      - name: ImportPathManager
       # Semantic signatures are immutable internal records; expose only the supported return query.
       - name: Signature
       - name: SignatureParameter

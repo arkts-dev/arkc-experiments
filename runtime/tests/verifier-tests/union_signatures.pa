@@ -19,13 +19,13 @@
 
 .record fault.A2 <extends=fault.A, access.record=public> { }
 
-.record fault.ETSGLOBAL <extends=panda.Object, access.record=public> {}
+.record fault <extends=panda.Object, access.record=public> {}
 
-.function void fault.ETSGLOBAL.f1({Ufault.A1,fault.A2} a0) <static, access.function=public> {
+.function void fault.f1({Ufault.A1,fault.A2} a0) <static, access.function=public> {
 	return.void
 }
 
-.function void fault.ETSGLOBAL.f2(fault.A a0) <static, access.function=public> {
-	call.short fault.ETSGLOBAL.f1:({Ufault.A1,fault.A2}), a0
+.function void fault.f2(fault.A a0) <static, access.function=public> {
+	call.short fault.f1:({Ufault.A1,fault.A2}), a0
 	return.void
 }

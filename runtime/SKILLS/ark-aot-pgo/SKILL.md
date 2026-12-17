@@ -39,7 +39,7 @@ ${BUILD}/bin/ark \
   --interpreter-type=llvm \
   --profilesaver-enabled=true \
   --profile-output=workload.ap \
-  app.abc app.ETSGLOBAL::main
+  app.abc app::main
 ```
 
 2. Inspect the saved profile before reusing it.

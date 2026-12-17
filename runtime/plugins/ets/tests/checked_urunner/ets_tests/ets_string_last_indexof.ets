@@ -15,14 +15,14 @@
 
 //! CHECKER       JIT IR Builder, check String.lastIndexOf(char) function
 //! SKIP_IF       @architecture == "arm32" || @architecture == "amd64"
-//! RUN           force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_string_last_indexof.ETSGLOBAL::main"
-//! METHOD        "ets_string_last_indexof.ETSGLOBAL::main"
+//! RUN           force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_string_last_indexof::main"
+//! METHOD        "ets_string_last_indexof::main"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Intrinsic\.StdCoreStringLastIndexOf/,1
 //! INST_COUNT    /CallStatic.*std\.core\.String::lastIndexOf/,1
 //! PASS_AFTER    "Inline"
 //! INST_COUNT    /Intrinsic\.StdCoreStringLastIndexOf/,2
-//! ASM_METHOD     "ets_string_last_indexof.ETSGLOBAL::main"
+//! ASM_METHOD     "ets_string_last_indexof::main"
 //! ASM_INST      /Intrinsic\.StdCoreStringLastIndexOf/
 //! ASM_NEXT      arm64: /cmp.*wzr/
 //! ASM_INST      /Intrinsic\.StdCoreStringLastIndexOf/
@@ -37,7 +37,7 @@ function main() {
 
 //! CHECKER       JIT, check that irtoc implementation of LastIndexOf function works correctly in case when we have similar strings in memory
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, options: "--compiler-regex='.*bugfixIrtocLastIndexOf.*'", entry: "ets_string_last_indexof.ETSGLOBAL::bugfixIrtocLastIndexOf"
+//! RUN           force_jit: true, options: "--compiler-regex='.*bugfixIrtocLastIndexOf.*'", entry: "ets_string_last_indexof::bugfixIrtocLastIndexOf"
 
 let ws1 = '一二三四一二三四一二三四一二三四一二三';
 let wsa1 = ['一二三','一二三','一二三','一二三','一二三'];

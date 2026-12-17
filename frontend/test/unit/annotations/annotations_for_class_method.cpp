@@ -37,25 +37,25 @@ public:
 
     void CheckFunctionAnnotations(pandasm::Program *program)
     {
-        const std::string funcNameOfClassA = "A.test:void;";
+        const std::string funcNameOfClassA = "dummy.A.test:void;";
         const AnnotationMap expectedFuncAnnoOfClassA = {
-            {"TEST",
+            {"dummy.TEST",
              {
                  {"value", "test-A"},
              }},
         };
 
-        const std::string funcNameOfClassB = "B.test:void;";
+        const std::string funcNameOfClassB = "dummy.B.test:void;";
         const AnnotationMap expectedFuncAnnoOfClassB = {
-            {"TEST",
+            {"dummy.TEST",
              {
                  {"value", "test-B"},
              }},
         };
 
-        const std::string funcNameOfClassC = "C.test:void;";
+        const std::string funcNameOfClassC = "dummy.C.test:void;";
         const AnnotationMap expectedFuncAnnoOfClassC = {
-            {"TEST",
+            {"dummy.TEST",
              {
                  {"value", "test-C"},
              }},

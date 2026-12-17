@@ -27,7 +27,7 @@ class ExtArray<T> extends Array<T> {
 //! RUN_FRONTEND            options: "--ets-strings-concat=false"
 
 //! CHECKER       Array unshift cpp intrinsic
-//! RUN           force_jit: true, options: "--compiler-regex=std.core.Array::unshift", entry: "std_core_array_unshift.ETSGLOBAL::testUnshift"
+//! RUN           force_jit: true, options: "--compiler-regex=std.core.Array::unshift", entry: "std_core_array_unshift::testUnshift"
 //! METHOD        "std.core.Array::unshift"
 //! PASS_AFTER    "IrBuilder"
 //! INST          "Intrinsic.StdCoreArrayUnshift"

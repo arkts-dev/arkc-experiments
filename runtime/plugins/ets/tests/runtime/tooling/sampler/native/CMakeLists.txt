@@ -84,7 +84,7 @@ foreach(c_arg ${COMPILER_ARGUMENTS_LIST})
     foreach(i_arg ${INTERPRETER_ARGUMENTS_LIST})
         # Run tests
         add_custom_target(sampler_ani_run_${c_arg}_${i_arg}
-            COMMAND LD_LIBRARY_PATH=${SAMPLER_GEN_ANI_LIB_DIR} ${PANDA_RUN_PREFIX} $<TARGET_FILE:ark> ${RUNTIME_ARGUMENTS} --compiler-enable-jit=${c_arg} --interpreter-type=${i_arg} --sampling-profiler-output-file=${testing_dir}/stack_output_${c_arg}_${i_arg}.aspt ${testing_dir}/SamplerAniTest.abc SamplerAniTest.ETSGLOBAL::${ETS_ENTRY_POINT}
+            COMMAND LD_LIBRARY_PATH=${SAMPLER_GEN_ANI_LIB_DIR} ${PANDA_RUN_PREFIX} $<TARGET_FILE:ark> ${RUNTIME_ARGUMENTS} --compiler-enable-jit=${c_arg} --interpreter-type=${i_arg} --sampling-profiler-output-file=${testing_dir}/stack_output_${c_arg}_${i_arg}.aspt ${testing_dir}/SamplerAniTest.abc SamplerAniTest::${ETS_ENTRY_POINT}
             WORKING_DIRECTORY "${SAMPLER_GEN_ANI_LIB_DIR}"
             DEPENDS ark etsstdlib sampler_ani_es2panda
         )

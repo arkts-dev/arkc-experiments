@@ -218,8 +218,8 @@ public:
             // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
             auto metadataSize = reinterpret_cast<const uint32_t *>(
                 exportedIdxData.SubSpan(METADATA_FLAG_SIZE, sizeof(uint32_t)).data())[0];
-            exportedTableSpan =
-                exportedIdxData.SubSpan(METADATA_FLAG_SIZE + sizeof(uint32_t), header->numExportTable - metadataSize);
+            constexpr auto prefixSize = METADATA_FLAG_SIZE + sizeof(uint32_t);
+            exportedTableSpan = exportedIdxData.SubSpan(prefixSize, exportedIdxData.size() - prefixSize - metadataSize);
         } else {  // if not recorded, the remaining data is export table
             exportedTableSpan = exportedIdxData.SubSpan(METADATA_FLAG_SIZE);
         }

@@ -35,6 +35,6 @@ for f in $tests_path/*.ets; do
 
     "${build}/bin/es2panda" --extension=ets --output=out.abc \
     --gen-stdlib=false "$f"
-    "${build}/bin/ark" --boot-panda-files=etsstdlib.abc --load-runtimes=ets out.abc "${name}.ETSGLOBAL::main"
+    "${build}/bin/ark" --boot-panda-files=etsstdlib.abc --load-runtimes=ets out.abc "${name}::main"
 
 done

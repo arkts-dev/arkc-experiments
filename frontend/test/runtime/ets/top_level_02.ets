@@ -48,12 +48,15 @@ catch (e) {
 arktest.assertEQ(q, 8)
 arktest.assertEQ(s, "abccba")
 
+function getQ(): int { return q; }
+function setQ(value: int): void { q = value; }
+
 function main(): void {
-  ETSGLOBAL.q = 1;
+  setQ(1);
   let q: int;  // function main scope, top-level q is shadowed
   q = q + 30;
   arktest.assertEQ(q, 30)
-  arktest.assertEQ(ETSGLOBAL.q, 1)
+  arktest.assertEQ(getQ(), 1)
 
   s = "def";
   arktest.assertEQ(s, "def")

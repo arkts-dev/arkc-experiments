@@ -14,13 +14,13 @@
  */
 
 //! CHECKER      Try Catch Resolving JIT Do not optimize inlined throws
-//! RUN          force_jit: true, entry: "ets_try_catch4.ETSGLOBAL::main",
+//! RUN          force_jit: true, entry: "ets_try_catch4::main",
 //!              options: "--compiler-regex='.*MultipleCatch::__noinline__multipleCatch' \
 //!               --compiler-hotness-threshold=20 --compiler-profiling-threshold=0 \
 //!               --compiler-enable-osr=false --compiler-inlining-max-insts=160"
 //!
 //! EVENT        /Compilation,ets_try_catch4.MultipleCatch::__noinline__multipleCatch,.*,COMPILED/
-//! EVENT        /Inline,.*::__noinline__multipleCatch,ets_try_catch4.ETSGLOBAL::throwErrors,.*,STATIC,SUCCESS/
+//! EVENT        /Inline,.*::__noinline__multipleCatch,ets_try_catch4::throwErrors,.*,STATIC,SUCCESS/
 //!
 //! METHOD       "ets_try_catch4.MultipleCatch::__noinline__multipleCatch"
 //! PASS_AFTER   "Inline"
@@ -39,7 +39,7 @@
 
 //! CHECKER      Try Catch Resolving AOT+PGO with inlined throws
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PGO_PROF entry: "ets_try_catch4.ETSGLOBAL::main"
+//! RUN_PGO_PROF entry: "ets_try_catch4::main"
 //! RUN_PGO_PAOC options: "--compiler-regex=ets_try_catch4.MultipleCatch::__noinline__multipleCatch"
 //! METHOD       "ets_try_catch4.MultipleCatch::__noinline__multipleCatch"
 //! PASS_AFTER   "Inline"

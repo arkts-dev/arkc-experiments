@@ -42,11 +42,11 @@ function testLazyLoading() {
     const verifierEnabled: boolean = true;
 
     if (!verifierEnabled) {
-        arktest.assertEQ(appLinker.findLoadedClass("@bar.bar.ETSGLOBAL"), undefined, "module must be loaded lazily");
+        arktest.assertEQ(appLinker.findLoadedClass("@bar.bar"), undefined, "module must be loaded lazily");
     }
 
     arktest.assertFalse(bar.ClassLoadingChecker_init, "`@bar.bar.ClassLoadingChecker` must be not initialized");
-    arktest.assertNE(appLinker.findLoadedClass("@bar.bar.ETSGLOBAL"), undefined,
+    arktest.assertNE(appLinker.findLoadedClass("@bar.bar"), undefined,
         "module must be loaded after accessing `bar.ClassLoadingChecker_init`");
 
     if (!verifierEnabled) {
@@ -114,7 +114,7 @@ function testUnionClass() {
 function testNames() {
     triggerGC()
 
-    arktest.assertEQ(Type.current().getName(), "@app.module1.ETSGLOBAL")
+    arktest.assertEQ(Type.current().getName(), "@app.module1")
 
     testLazyLoading()
 

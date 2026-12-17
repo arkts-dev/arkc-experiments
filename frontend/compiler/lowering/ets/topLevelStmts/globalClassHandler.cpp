@@ -113,15 +113,7 @@ void GlobalClassHandler::CollectReExportedClasses(parser::Program *program, ir::
         classDef->AddToExportedClasses(*found);
     }
 
-    /*
-     *        a.ets:                                 b.ets:
-     * export let ident = 10             export {ident, A, B} from './a'
-     * export class A {}
-     * export class B {}
-     *              Note: (`a.ets` exported classes: A, B and GLOBAL_CLASS_NAME)
-     *
-     * In this re-export declaration, we need manually add GLOBAL_CLASS_NAME to exportedClasses.
-     */
+    // Re-exported functions and variables are members of the original module class.
     if (needAddGlobal) {
         classDef->AddToExportedClasses(extProg->GlobalClass()->Parent()->AsClassDeclaration());
     }
@@ -144,17 +136,11 @@ void GlobalClassHandler::CollectExportedClasses(parser::Program *program, ir::Cl
         }
     }
     auto globalClass = program->GlobalClass();
-    bool foundExport = false;
-    // Add GLOBAL_CLASS_NAME to Module in case of export let a = 10
-    for (auto &p : globalClass->Body()) {
-        if (ir::IsExported(p)) {
-            foundExport = true;
+    for (auto *member : globalClass->Body()) {
+        if (ir::IsExported(member)) {
+            classDef->AddToExportedClasses(globalClass->Parent()->AsClassDeclaration());
             break;
         }
-    }
-    if (foundExport) {
-        auto globalClassDecl = globalClass->Parent()->AsClassDeclaration();
-        classDef->AddToExportedClasses(globalClassDecl);
     }
 }
 
@@ -382,6 +368,12 @@ void GlobalClassHandler::SetupGlobalClass(parser::Program *program)
     }
     globalProgram_->Ast()->AddStatement(globalDecl);
     globalDecl->SetParent(globalProgram_->Ast());
+    // A batch compilation has a root scope for binding, but no top-level
+    // declarations or entry point of its own.
+    if (program->Is<util::ModuleKind::SIMULT_MAIN>() ||
+        (program == context_->parserProgram && context_->config->options->IsGenStdlib())) {
+        return;
+    }
     globalClass->SetGlobalInitialized();
 
     CollectProgramGlobalClasses(namespaces);
@@ -642,7 +634,7 @@ void GlobalClassHandler::SetupGlobalMethods(ArenaVector<ir::Statement *> &&initS
 void GlobalClassHandler::MaybeAddMainFunction()
 {
     ir::ClassDefinition *const globalClass = globalProgram_->GlobalClass();
-    if (globalProgram_->ModuleInfo().kind == util::ModuleKind::MODULE &&
+    if (globalProgram_->Is<util::ModuleKind::MODULE>() &&
         !HasMethod(globalClass, compiler::Signatures::MAIN)) {
         ir::MethodDefinition *mainMethod =
             CreateGlobalMethod(compiler::Signatures::MAIN, ArenaVector<ir::Statement *>(allocator_->Adapter()));

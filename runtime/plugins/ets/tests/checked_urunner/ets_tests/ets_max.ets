@@ -14,8 +14,8 @@
  */
 
 //! CHECKER      IR Builder inlining max int
-//! RUN          force_jit: true, options: "--compiler-regex='.*testI32.*'", entry: "ets_max.ETSGLOBAL::testI32"
-//! METHOD       "ets_max.ETSGLOBAL::testI32"
+//! RUN          force_jit: true, options: "--compiler-regex='.*testI32.*'", entry: "ets_max::testI32"
+//! METHOD       "ets_max::testI32"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT    /Max/, 6
 //! INST_NEXT_NOT /Intrinsic/
@@ -23,15 +23,15 @@
 //! CHECKER       AOT IR Builder inlining max int
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*testI32.*'"
-//! METHOD        "ets_max.ETSGLOBAL::testI32"
+//! METHOD        "ets_max::testI32"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Max/, 6
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN           entry: "ets_max.ETSGLOBAL::testI32"
+//! RUN           entry: "ets_max::testI32"
 
 //! CHECKER       IR Builder inlining max long
-//! RUN           force_jit: true, options: "--compiler-regex='.*testI64.*'", entry: "ets_max.ETSGLOBAL::testI64"
-//! METHOD        "ets_max.ETSGLOBAL::testI64"
+//! RUN           force_jit: true, options: "--compiler-regex='.*testI64.*'", entry: "ets_max::testI64"
+//! METHOD        "ets_max::testI64"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Max/, 6
 //! INST_NEXT_NOT /Intrinsic/
@@ -39,15 +39,15 @@
 //! CHECKER       AOT IR Builder inlining max long
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*testI64.*'"
-//! METHOD        "ets_max.ETSGLOBAL::testI64"
+//! METHOD        "ets_max::testI64"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Max/, 6
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN           entry: "ets_max.ETSGLOBAL::testI64"
+//! RUN           entry: "ets_max::testI64"
 
 //! CHECKER       IR Builder inlining max float
-//! RUN           force_jit: true, options: "--compiler-regex='.*testF32.*'", entry: "ets_max.ETSGLOBAL::testF32"
-//! METHOD        "ets_max.ETSGLOBAL::testF32"
+//! RUN           force_jit: true, options: "--compiler-regex='.*testF32.*'", entry: "ets_max::testF32"
+//! METHOD        "ets_max::testF32"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Max/, 10
 //! INST_NEXT_NOT /Intrinsic/
@@ -55,15 +55,15 @@
 //! CHECKER       AOT IR Builder inlining max float
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*testF32.*'"
-//! METHOD        "ets_max.ETSGLOBAL::testF32"
+//! METHOD        "ets_max::testF32"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Max/, 10
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN           entry: "ets_max.ETSGLOBAL::testF32"
+//! RUN           entry: "ets_max::testF32"
 
 //! CHECKER       IR Builder inlining max double
-//! RUN           force_jit: true, options: "--compiler-regex='.*testF64.*'", entry: "ets_max.ETSGLOBAL::testF64"
-//! METHOD        "ets_max.ETSGLOBAL::testF64"
+//! RUN           force_jit: true, options: "--compiler-regex='.*testF64.*'", entry: "ets_max::testF64"
+//! METHOD        "ets_max::testF64"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Max/, 20
 //! INST_NEXT_NOT /Intrinsic/
@@ -71,11 +71,11 @@
 //! CHECKER       AOT IR Builder inlining max double
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*testF64.*'"
-//! METHOD        "ets_max.ETSGLOBAL::testF64"
+//! METHOD        "ets_max::testF64"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Max/, 20
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN           entry: "ets_max.ETSGLOBAL::testF64"
+//! RUN           entry: "ets_max::testF64"
 
 
 function testI32() : int {

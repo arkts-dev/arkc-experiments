@@ -20,7 +20,7 @@ class C {
   public constructor() {}
 }
 
-abstract class ETSGLOBAL {
+abstract class example {
   public static main() {}
 
   public static _$init$_() {

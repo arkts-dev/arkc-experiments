@@ -20,7 +20,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*Append[0-9]*' --compiler-inlining=true"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f0Int3Append4"
+//! METHOD        "ets_string_builder_append_merge_part3::f0Int3Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendByte",1
@@ -28,7 +28,7 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendByte"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString3"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f1Int2Append4"
+//! METHOD        "ets_string_builder_append_merge_part3::f1Int2Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendByte",1
@@ -37,7 +37,7 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendByte"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString2"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f2Int1Append4"
+//! METHOD        "ets_string_builder_append_merge_part3::f2Int1Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendByte",1
@@ -46,7 +46,7 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendByte"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString "
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f3Int0Append4"
+//! METHOD        "ets_string_builder_append_merge_part3::f3Int0Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendByte",1
@@ -54,14 +54,14 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString3"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendByte"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f0ToString5Append6"
+//! METHOD        "ets_string_builder_append_merge_part3::f0ToString5Append6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",6
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString4"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString2"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f1ToString4Append6"
+//! METHOD        "ets_string_builder_append_merge_part3::f1ToString4Append6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",6
 //! PASS_AFTER    "SimplifyStringBuilder"
@@ -69,28 +69,28 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString4"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString "
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f2ToString3Append6"
+//! METHOD        "ets_string_builder_append_merge_part3::f2ToString3Append6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",6
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString2"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString4"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f3ToString2Append6"
+//! METHOD        "ets_string_builder_append_merge_part3::f3ToString2Append6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",6
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString3"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString3"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f4ToString1Append6"
+//! METHOD        "ets_string_builder_append_merge_part3::f4ToString1Append6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",6
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString4"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString2"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f5ToString0Append6"
+//! METHOD        "ets_string_builder_append_merge_part3::f5ToString0Append6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",6
 //! PASS_AFTER    "SimplifyStringBuilder"
@@ -102,9 +102,9 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*Append[0-9]*' --compiler-inlining=true",
-//!               entry: "ets_string_builder_append_merge_part3.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_append_merge_part3::main"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f0Int3Append4"
+//! METHOD        "ets_string_builder_append_merge_part3::f0Int3Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendByte",1
@@ -112,7 +112,7 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendByte"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString3"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f1Int2Append4"
+//! METHOD        "ets_string_builder_append_merge_part3::f1Int2Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendByte",1
@@ -121,7 +121,7 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendByte"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString2"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f2Int1Append4"
+//! METHOD        "ets_string_builder_append_merge_part3::f2Int1Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendByte",1
@@ -130,7 +130,7 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendByte"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString "
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f3Int0Append4"
+//! METHOD        "ets_string_builder_append_merge_part3::f3Int0Append4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",3
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendByte",1
@@ -138,14 +138,14 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString3"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendByte"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f0ToString5Append6"
+//! METHOD        "ets_string_builder_append_merge_part3::f0ToString5Append6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",6
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString4"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString2"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f1ToString4Append6"
+//! METHOD        "ets_string_builder_append_merge_part3::f1ToString4Append6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",6
 //! PASS_AFTER    "SimplifyStringBuilder"
@@ -153,28 +153,28 @@
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString4"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString "
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f2ToString3Append6"
+//! METHOD        "ets_string_builder_append_merge_part3::f2ToString3Append6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",6
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString2"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString4"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f3ToString2Append6"
+//! METHOD        "ets_string_builder_append_merge_part3::f3ToString2Append6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",6
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString3"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString3"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f4ToString1Append6"
+//! METHOD        "ets_string_builder_append_merge_part3::f4ToString1Append6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",6
 //! PASS_AFTER    "SimplifyStringBuilder"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString4"
 //! INST_NEXT     "Intrinsic.StdCoreSbAppendString2"
 //!
-//! METHOD        "ets_string_builder_append_merge_part3.ETSGLOBAL::f5ToString0Append6"
+//! METHOD        "ets_string_builder_append_merge_part3::f5ToString0Append6"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",6
 //! PASS_AFTER    "SimplifyStringBuilder"
@@ -187,7 +187,7 @@
 //! RUN           force_jit: true,
 //!               options: "--gc-type=g1-gc --no-async-jit=false --compiler-regex='.*Append[0-9]*' \
 //!                         --compiler-inlining=true",
-//!               entry: "ets_string_builder_append_merge_part3.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_append_merge_part3::main"
 
 function f0Int3Append4(): string {
     let sb = new StringBuilder();

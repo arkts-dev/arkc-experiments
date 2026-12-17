@@ -15,7 +15,7 @@
 
 //! CHECKER      Check that loads after a non-dominating store are not replaced by a phi
 //! RUN          force_jit: true, options: "--compiler-regex='.*lambda.*'",
-//!              entry: "lse_loop_non_dominating_store.ETSGLOBAL::main"
+//!              entry: "lse_loop_non_dominating_store::main"
 //! METHOD       "lse_loop_non_dominating_store.__lambda-lambda_invoke_0::invoke"
 //! PASS_BEFORE  "LSE"
 //! INST_COUNT   /LoadObject.*arkruntime\.IntBox\.value/, 4

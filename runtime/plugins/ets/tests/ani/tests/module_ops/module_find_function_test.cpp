@@ -231,10 +231,10 @@ TEST_F(ModuleFindFunctionTest, check_initialization)
     ani_module module {};
     ASSERT_EQ(env_->FindModule("@abcModule.module_find_function_test", &module), ANI_OK);
 
-    ASSERT_FALSE(IsRuntimeClassInitialized("@abcModule.module_find_function_test", false));
+    ASSERT_FALSE(IsRuntimeClassInitialized("@abcModule.module_find_function_test"));
     ani_function fn {};
     ASSERT_EQ(env_->Module_FindFunction(module, "getIntValue", "i:i", &fn), ANI_OK);
-    ASSERT_FALSE(IsRuntimeClassInitialized("@abcModule.module_find_function_test", false));
+    ASSERT_FALSE(IsRuntimeClassInitialized("@abcModule.module_find_function_test"));
 }
 
 }  // namespace ark::ets::ani::testing

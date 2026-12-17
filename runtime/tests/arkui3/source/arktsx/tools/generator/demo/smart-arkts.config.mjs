@@ -39,7 +39,7 @@ export default defineConfig({
         "./test/**/*.ets",
       ],
       executable: {
-        test: "arktsx.generator.demo.test.index.test.ETSGLOBAL::main",
+        test: "arktsx.generator.demo.test.index.test::main",
       },
       dependencies: [
         { internal: "main" },

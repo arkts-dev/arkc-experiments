@@ -47,7 +47,7 @@ export function main(): void {
         .stringOption("deck", "", "Path to the compiled deck .abc", "")
         .stringOption("out", "", "Output .preso path", "")
         .stringOption("title", "", "Presentation title", "")
-        .stringOption("entry-class", "", "Deck entry class (e.g. arktsx.preso.demo.main.ETSGLOBAL)", "")
+        .stringOption("entry-class", "", "Deck entry class (e.g. arktsx.preso.demo.main)", "")
         .stringOption("entry-method", "", "Deck entry method", PRESO_ENTRY_METHOD)
         .stringOption("assets-dir", "", "Directory holding the deck assets", "")
         .stringOption("assets", "", "Comma-separated asset entry names under --assets-dir", "")

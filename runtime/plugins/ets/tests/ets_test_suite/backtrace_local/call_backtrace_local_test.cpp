@@ -55,7 +55,7 @@ TEST_F(BackTraceLocalTest, BackTraceLocalTestCase)
     options.SetPandaFiles({pandafile});
     bool success = Runtime::Create(options);
     ASSERT_TRUE(success) << "Cannot create Runtime";
-    auto result = Runtime::GetCurrent()->ExecutePandaFile(pandafile, "call_backtrace_local.ETSGLOBAL::main", {});
+    auto result = Runtime::GetCurrent()->ExecutePandaFile(pandafile, "call_backtrace_local::main", {});
     EXPECT_TRUE(result);
 }
 }  // namespace ark::test

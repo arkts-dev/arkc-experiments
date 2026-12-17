@@ -20,13 +20,13 @@ let C1:int = 2;
 //! CHECKER      Verify check's users NO_HOIST if check's input is is hoistable.
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex=.*hoistableInput", compiler_enable_events: true,
-//!              entry: "checks_elimination_no_hoist.ETSGLOBAL::hoistableInput"
-//! METHOD       "checks_elimination_no_hoist.ETSGLOBAL::hoistableInput"
+//!              entry: "checks_elimination_no_hoist::hoistableInput"
+//! METHOD       "checks_elimination_no_hoist::hoistableInput"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Div/; div1Id = /([0-9]+)\./.match(@ir_scope.lines[@ir_scope.current_index - 1])[1]
 //! INST_NEXT    /Div/; div2Id = /([0-9]+)\./.match(@ir_scope.lines[@ir_scope.current_index - 1])[1]
-//! EVENT        /checks_elimination_no_hoist.ETSGLOBAL::hoistableInput,licm,instId:#{div1Id}/
-//! EVENT_NOT    /checks_elimination_no_hoist.ETSGLOBAL::hoistableInput,licm,instId:#{div2Id}/
+//! EVENT        /checks_elimination_no_hoist::hoistableInput,licm,instId:#{div1Id}/
+//! EVENT_NOT    /checks_elimination_no_hoist::hoistableInput,licm,instId:#{div2Id}/
 function hoistableInput(): int {
     let u:int = 0;
     let v:int = 2;
@@ -54,13 +54,13 @@ function hoistableInput(): int {
 //! CHECKER      Verify check's users hoisted if there is a dominating check outside.
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex=.*domCheckOutside", compiler_enable_events: true,
-//!              entry: "checks_elimination_no_hoist.ETSGLOBAL::domCheckOutside"
-//! METHOD       "checks_elimination_no_hoist.ETSGLOBAL::domCheckOutside"
+//!              entry: "checks_elimination_no_hoist::domCheckOutside"
+//! METHOD       "checks_elimination_no_hoist::domCheckOutside"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Div/; div1Id = /([0-9]+)\./.match(@ir_scope.lines[@ir_scope.current_index - 1])[1]
 //! INST_NEXT    /Div/; div2Id = /([0-9]+)\./.match(@ir_scope.lines[@ir_scope.current_index - 1])[1]
-//! EVENT        /checks_elimination_no_hoist.ETSGLOBAL::domCheckOutside,licm,instId:#{div2Id}/
-//! EVENT_NEXT   /checks_elimination_no_hoist.ETSGLOBAL::domCheckOutside,licm,instId:#{div2Id}/
+//! EVENT        /checks_elimination_no_hoist::domCheckOutside,licm,instId:#{div2Id}/
+//! EVENT_NEXT   /checks_elimination_no_hoist::domCheckOutside,licm,instId:#{div2Id}/
 function domCheckOutside(): int {
     let u:int = 0;
     let v:int = 1;
@@ -88,11 +88,11 @@ function domCheckOutside(): int {
 //! CHECKER      Verify check's users NO_HOIST if check's input's bounds are invalid at the outermost preheader.
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex=.*invalidBoundsOutside", compiler_enable_events: true,
-//!              entry: "checks_elimination_no_hoist.ETSGLOBAL::invalidBoundsOutside"
-//! METHOD       "checks_elimination_no_hoist.ETSGLOBAL::invalidBoundsOutside"
+//!              entry: "checks_elimination_no_hoist::invalidBoundsOutside"
+//! METHOD       "checks_elimination_no_hoist::invalidBoundsOutside"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Div/; div1Id = /([0-9]+)\./.match(@ir_scope.lines[@ir_scope.current_index - 1])[1]
-//! EVENT_NOT    /checks_elimination_no_hoist.ETSGLOBAL::invalidBoundsOutside,licm,instId:#{div1Id}/
+//! EVENT_NOT    /checks_elimination_no_hoist::invalidBoundsOutside,licm,instId:#{div1Id}/
 function invalidBoundsOutside(): int {
     let u:int = 0;
     let v:int = 1;
@@ -117,12 +117,12 @@ function invalidBoundsOutside(): int {
 //! CHECKER      Verify check's users hoisted if check's input's bounds are valid at the outermost preheader.
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex=.*validBoundsOutside", compiler_enable_events: true,
-//!              entry: "checks_elimination_no_hoist.ETSGLOBAL::validBoundsOutside"
-//! METHOD       "checks_elimination_no_hoist.ETSGLOBAL::validBoundsOutside"
+//!              entry: "checks_elimination_no_hoist::validBoundsOutside"
+//! METHOD       "checks_elimination_no_hoist::validBoundsOutside"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Div/; div1Id = /([0-9]+)\./.match(@ir_scope.lines[@ir_scope.current_index - 1])[1]
-//! EVENT        /checks_elimination_no_hoist.ETSGLOBAL::validBoundsOutside,licm,instId:#{div1Id}/
-//! EVENT_NEXT   /checks_elimination_no_hoist.ETSGLOBAL::validBoundsOutside,licm,instId:#{div1Id}/
+//! EVENT        /checks_elimination_no_hoist::validBoundsOutside,licm,instId:#{div1Id}/
+//! EVENT_NEXT   /checks_elimination_no_hoist::validBoundsOutside,licm,instId:#{div1Id}/
 function validBoundsOutside(): int {
     let u:int = 0;
     let v:int = 1;
@@ -143,8 +143,8 @@ function validBoundsOutside(): int {
 }
 
 //! CHECKER      Check NO_HOIST flag for nullCheck.
-//! RUN          force_jit: true, entry: "checks_elimination_no_hoist.ETSGLOBAL::nullCheck"
-//! METHOD       "checks_elimination_no_hoist.ETSGLOBAL::nullCheck"
+//! RUN          force_jit: true, entry: "checks_elimination_no_hoist::nullCheck"
+//! METHOD       "checks_elimination_no_hoist::nullCheck"
 //! PASS_AFTER   "Codegen"
 //! INST         "Intrinsic.StdCoreStringIndexOf"
 function __noinline__getnull(): string | null {
@@ -172,10 +172,10 @@ function nullCheck(): int {
 // NOTE(compiler): Enable fast CharAt implementation #28221
 //! CHECKER      Check NO_HOIST flag for boundsCheck.
 //! RUN_PAOC     options: "--compiler-cross-arch=arm64 --compiler-regex=.*boundsCheck", compiler_enable_events: true
-//! METHOD       "checks_elimination_no_hoist.ETSGLOBAL::boundsCheck"
+//! METHOD       "checks_elimination_no_hoist::boundsCheck"
 //! PASS_AFTER   "IrBuilder"
 //! INST         "LoadCompressedStringChar"; lcscId = /([0-9]+)\./.match(@ir_scope.lines[@ir_scope.current_index - 1])[1]
-//! EVENT        /checks_elimination_no_hoist.ETSGLOBAL::boundsCheck,licm,instId:#{lcscId}/
+//! EVENT        /checks_elimination_no_hoist::boundsCheck,licm,instId:#{lcscId}/
 function __noinline__getstr(): string {
     return "x";
 }

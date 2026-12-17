@@ -22,14 +22,14 @@
 //!                       --compiler-inlining=false --compiler-check-final=false \
 //!                       --compiler-simplify-string-builder=false"
 //! RUN         options: "--compiler-regex='.*reuseConcatLoop1'",
-//!             entry: "ets_stringbuilder_length_part3.ETSGLOBAL::main", result: 0
+//!             entry: "ets_stringbuilder_length_part3::main", result: 0
 
 //! CHECKER     Concat loop with length access loop AOT CHA inline
 //! SKIP_IF     @architecture == "arm32"
 //! RUN_PAOC    options: "--compiler-regex='.*reuseConcatLoop1' --compiler-optimize-string-concat=true \
 //!                       --compiler-inlining=true --paoc-use-cha=true --compiler-check-final=false"
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::reuseConcatLoop1"
+//! METHOD      "ets_stringbuilder_length_part3::reuseConcatLoop1"
 //! PASS_AFTER  "Inline"
 //! INST_COUNT  /StringBuilder::<ctor>/,1
 //! INST_COUNT  /Intrinsic.StdCoreSbToString/,1
@@ -45,42 +45,42 @@
 //! INST_COUNT  /LoadObject \d+ std.core.StringBuilder.length/,1
 //!
 //! RUN         options: "--compiler-regex='.*reuseConcatLoop1'",
-//!             entry: "ets_stringbuilder_length_part3.ETSGLOBAL::main", result: 0
+//!             entry: "ets_stringbuilder_length_part3::main", result: 0
 
 //! CHECKER     BCO, StringBuilder getStringLength calls optimized
 //! RUN_BCO     options: "--ets-strings-concat=false --bco-compiler --compiler-simplify-string-builder=true \
 //!                       --bco-compiler --compiler-optimize-string-concat=true"
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCount31"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCount31"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,3
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,1
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCount32"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCount32"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,3
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCount22"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCount22"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCountUpdated"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCountUpdated"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCountNewSb"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCountNewSb"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
-//! RUN         entry: "ets_stringbuilder_length_part3.ETSGLOBAL::main", result: 0
+//! RUN         entry: "ets_stringbuilder_length_part3::main", result: 0
 
 //! DEFINE_FRONTEND_OPTIONS            BCO compiler-simplify-string-builder=false
 //! RUN_FRONTEND options: "--ets-strings-concat=false --bco-compiler --compiler-simplify-string-builder=false"
@@ -91,74 +91,74 @@
 //! RUN_PAOC     options: "--compiler-inlining=false --compiler-optimize-string-concat=false \
 //!                        --compiler-simplify-string-builder=true --compiler-check-final=false"
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCount31"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCount31"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,3
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,1
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCount32"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCount32"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,3
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCount22"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCount22"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCountUpdated"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCountUpdated"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCountNewSb"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCountNewSb"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //!
-//! RUN          options: "", entry: "ets_stringbuilder_length_part3.ETSGLOBAL::main", result: 0
+//! RUN          options: "", entry: "ets_stringbuilder_length_part3::main", result: 0
 
 //! CHECKER      JIT, StringBuilder getStringLength calls BCO optimized
 //! SKIP_IF      @architecture == "arm32"
 //! DEFINE_FRONTEND_OPTIONS            BCO compiler-simplify-string-builder=false
 //! RUN          force_jit: true, 
 //!              options: "--compiler-regex='.*getStringLengthCount(?:[0-9]+|Updated|NewSb).*'",
-//!              entry: "ets_stringbuilder_length_part3.ETSGLOBAL::main", result: 0
+//!              entry: "ets_stringbuilder_length_part3::main", result: 0
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCount31"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCount31"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,3
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,0
 //! INST_COUNT  /LoadObject \d+ std.core.StringBuilder.length/,1
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCount32"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCount32"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,3
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,0
 //! INST_COUNT  /LoadObject \d+ std.core.StringBuilder.length/,2
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCount22"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCount22"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,0
 //! INST_COUNT  /LoadObject \d+ std.core.StringBuilder.length/,2
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCountUpdated"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCountUpdated"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //! PASS_AFTER  "SimplifyStringBuilder"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,0
 //! INST_COUNT  /LoadObject \d+ std.core.StringBuilder.length/,2
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCountNewSb"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCountNewSb"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /std.core.StringBuilder::%%get-stringLength/,2
 //! PASS_AFTER  "SimplifyStringBuilder"

@@ -15,8 +15,8 @@
 
 //! CHECKER      IR Builder inlining double
 //! RUN          force_jit: true, options: "--compiler-regex='ets_isFinite.*checkIsfiniteF64.*'",
-//!              entry: "ets_isFinite.ETSGLOBAL::checkIsfiniteF64"
-//! METHOD       "ets_isFinite.ETSGLOBAL::checkIsfiniteF64"
+//!              entry: "ets_isFinite::checkIsfiniteF64"
+//! METHOD       "ets_isFinite::checkIsfiniteF64"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Bitcast/
 //! INST         /Shr/
@@ -27,19 +27,19 @@
 //! CHECKER      AOT IR Builder inlining double 
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_AOT      options: "--compiler-regex='ets_isFinite.*checkIsfiniteF64.*'"
-//! METHOD       "ets_isFinite.ETSGLOBAL::checkIsfiniteF64"
+//! METHOD       "ets_isFinite::checkIsfiniteF64"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Bitcast/
 //! INST         /Shr/
 //! INST         /And/
 //! INST         /Compare/
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN          entry: "ets_isFinite.ETSGLOBAL::checkIsfiniteF64"
+//! RUN          entry: "ets_isFinite::checkIsfiniteF64"
 
 //! CHECKER      IR Builder inlining float
 //! RUN          force_jit: true, options: "--compiler-regex='ets_isFinite.*checkIsfiniteF32.*'",
-//!              entry: "ets_isFinite.ETSGLOBAL::checkIsfiniteF32"
-//! METHOD       "ets_isFinite.ETSGLOBAL::checkIsfiniteF32"
+//!              entry: "ets_isFinite::checkIsfiniteF32"
+//! METHOD       "ets_isFinite::checkIsfiniteF32"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Bitcast/
 //! INST         /Shr/
@@ -50,14 +50,14 @@
 //! CHECKER      AOT IR Builder inlining float
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_AOT     options: "--compiler-regex='ets_isFinite.*checkIsfiniteF32.*'"
-//! METHOD       "ets_isFinite.ETSGLOBAL::checkIsfiniteF32"
+//! METHOD       "ets_isFinite::checkIsfiniteF32"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /Bitcast/
 //! INST         /Shr/
 //! INST         /And/
 //! INST         /Compare/
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN          entry: "ets_isFinite.ETSGLOBAL::checkIsfiniteF32"
+//! RUN          entry: "ets_isFinite::checkIsfiniteF32"
 
 
 function checkIsfiniteF64() : int {

@@ -512,7 +512,7 @@ BCO IR before transformation:
 (Save state and null check instructions are skipped for simplicity)
 
 ```
-Method: ets_stringbuilder.ETSGLOBAL::toString0
+Method: ets_stringbuilder::toString0
 
 BB 1
 prop: start
@@ -536,7 +536,7 @@ prop: end
 BCO IR after transformation:
 
 ```
-Method: ets_stringbuilder.ETSGLOBAL::toString0
+Method: ets_stringbuilder::toString0
 
 BB 1
 prop: start
@@ -558,7 +558,7 @@ AOT IR before transformation:
 (Save state and null check instructions are skipped for simplicity)
 
 ```
-Method: std.core.String ETSGLOBAL::toString0(std.core.String)
+Method: std.core.String example::toString0(std.core.String)
 
 BB 1
 prop: start
@@ -581,7 +581,7 @@ prop: end
 AOT IR after transformation:
 
 ```
-Method: std.core.String ETSGLOBAL::toString0(std.core.String)
+Method: std.core.String example::toString0(std.core.String)
 
 BB 1
 prop: start
@@ -612,7 +612,7 @@ Optimization in BCO is not supported since there are no append intrinsics yet to
 AOT IR before transformation:
 
 ```
-Method: std.core.String ETSGLOBAL::concat0(std.core.String, std.core.String)
+Method: std.core.String example::concat0(std.core.String, std.core.String)
 
 BB 1
 prop: start
@@ -637,7 +637,7 @@ prop: end
 AOT IR after transformation:
 
 ```
-Method: std.core.String ETSGLOBAL::concat0(std.core.String, std.core.String)
+Method: std.core.String example::concat0(std.core.String, std.core.String)
 
 BB 1
 prop: start
@@ -672,7 +672,7 @@ function concat_loop0(a: String, n: int): String {
 BCO IR before transformation:
 
 ```
-Method: ets_string_concat_loop.ETSGLOBAL::concat_loop0
+Method: ets_string_concat_loop::concat_loop0
 
 BB 4
 prop: start
@@ -724,7 +724,7 @@ prop: end
 BCO IR after transformation:
 
 ```
-Method: ets_string_concat_loop.ETSGLOBAL::concat_loop0
+Method: ets_string_concat_loop::concat_loop0
 
 BB 4
 prop: start
@@ -778,7 +778,7 @@ AOT IR before transformation:
 
 ```
 
-Method: std.core.String ETSGLOBAL::concat_loop0(std.core.String, i32)
+Method: std.core.String example::concat_loop0(std.core.String, i32)
 
 BB 4
 prop: start
@@ -836,7 +836,7 @@ AOT IR after transformation:
 
 ```
 
-Method: std.core.String ETSGLOBAL::concat_loop0(std.core.String, i32)
+Method: std.core.String example::concat_loop0(std.core.String, i32)
 
 BB 4
 prop: start
@@ -909,7 +909,7 @@ Optimization in BCO is not supported since there are no append intrinsics yet to
 AOT IR before transformation:
 
 ```
-Method: std.core.String ETSGLOBAL::append2(std.core.String, std.core.String)
+Method: std.core.String example::append2(std.core.String, std.core.String)
 
 BB 1
 prop: start
@@ -934,7 +934,7 @@ prop: end
 AOT IR after transformation:
 
 ```
-Method: std.core.String ETSGLOBAL::append2(std.core.String, std.core.String)
+Method: std.core.String example::append2(std.core.String, std.core.String)
 
 BB 1
 prop: start
@@ -973,7 +973,7 @@ function concat2(a: String, b: String): String {
 AOT IR before transformation:
 
 ```
-Method: std.core.String ETSGLOBAL::concat2(std.core.String, std.core.String)
+Method: std.core.String example::concat2(std.core.String, std.core.String)
 
 BB 1
 prop: start
@@ -1003,7 +1003,7 @@ prop: end
 AOT IR after transformation:
 
 ```
-Method: std.core.String ETSGLOBAL::concat2(std.core.String, std.core.String)
+Method: std.core.String example::concat2(std.core.String, std.core.String)
 
 BB 1
 prop: start
@@ -1040,7 +1040,7 @@ AOT IR before transformation:
 
 ```
 
-Method: std.core.String sb_test_obj_chain.ETSGLOBAL::concat2(std.core.String, std.core.String) 0x7375fbd99ba0
+Method: std.core.String sb_test_obj_chain::concat2(std.core.String, std.core.String) 0x7375fbd99ba0
 
 BB 1
 prop: start
@@ -1081,7 +1081,7 @@ AOT IR after transformation:
 
 ```
 
-Method: std.core.String sb_test_obj_chain.ETSGLOBAL::concat2(std.core.String, std.core.String) 0x7375fbd99ba0
+Method: std.core.String sb_test_obj_chain::concat2(std.core.String, std.core.String) 0x7375fbd99ba0
 
 BB 1
 prop: start
@@ -1132,7 +1132,7 @@ function reuse_concat_loop1(a: String, n: int): String {
 BCO IR before transformation:
 
 ```
-Method: ets_string_concat_loop.ETSGLOBAL::reuse_concat_loop1
+Method: ets_string_concat_loop::reuse_concat_loop1
 
 BB 4
 prop: start
@@ -1202,7 +1202,7 @@ prop: end
 BCO IR after transformation:
 
 ```
-Method: ets_string_concat_loop.ETSGLOBAL::reuse_concat_loop1
+Method: ets_string_concat_loop::reuse_concat_loop1
 
 BB 4
 prop: start
@@ -1271,7 +1271,7 @@ prop: end
 AOT IR before transformation:
 
 ```
-Method: std.core.String ets_string_concat_loop.ETSGLOBAL::reuse_concat_loop1(std.core.String, i32)
+Method: std.core.String ets_string_concat_loop::reuse_concat_loop1(std.core.String, i32)
 
 BB 4
 prop: start
@@ -1350,7 +1350,7 @@ prop: end
 AOT IR after transformation:
 
 ```
-Method: std.core.String ets_string_concat_loop.ETSGLOBAL::reuse_concat_loop1(std.core.String, i32)
+Method: std.core.String ets_string_concat_loop::reuse_concat_loop1(std.core.String, i32)
 
 BB 4
 prop: start

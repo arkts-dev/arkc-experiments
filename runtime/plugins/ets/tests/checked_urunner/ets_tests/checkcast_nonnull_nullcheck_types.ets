@@ -16,8 +16,8 @@
 //! CHECKER      Checks Elimination keeps the classical NullCheck and throws NullPointerError
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*__noinline__classicNullCheckChain.*'",
-//!              entry: "checkcast_nonnull_nullcheck_types.ETSGLOBAL::main"
-//! METHOD       "checkcast_nonnull_nullcheck_types.ETSGLOBAL::__noinline__classicNullCheckChain"
+//!              entry: "checkcast_nonnull_nullcheck_types::main"
+//! METHOD       "checkcast_nonnull_nullcheck_types::__noinline__classicNullCheckChain"
 //! PASS_AFTER   "ChecksElimination"
 //! INST         "NullCheck"
 //! INST_NOT     /NullCheck [0-9]+/
@@ -29,8 +29,8 @@
 //! CHECKER      Checks Elimination keeps the typed NullCheck and throws ClassCastError
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*__noinline__typedNullCheckChain.*'",
-//!              entry: "checkcast_nonnull_nullcheck_types.ETSGLOBAL::main"
-//! METHOD       "checkcast_nonnull_nullcheck_types.ETSGLOBAL::__noinline__typedNullCheckChain"
+//!              entry: "checkcast_nonnull_nullcheck_types::main"
+//! METHOD       "checkcast_nonnull_nullcheck_types::__noinline__typedNullCheckChain"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   "NullCheck", 2
 //! INST_COUNT   "CheckCast", 2
@@ -43,7 +43,7 @@
 //! CHECKER      Typed NullCheck before field access is not made implicit and throws ClassCastError
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*__noinline__typedNullCheckWithFieldAccess.*'",
-//!              entry: "checkcast_nonnull_nullcheck_types.ETSGLOBAL::main"
+//!              entry: "checkcast_nonnull_nullcheck_types::main"
 //! EVENT_NOT    /ImplicitNullcheck,.*/
 //! EVENT        /Exception,.*::__noinline__typedNullCheckWithFieldAccess,.*,CAST_CHECK/
 

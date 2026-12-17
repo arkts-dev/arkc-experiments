@@ -24,7 +24,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*testStringify.*'"
 //!
-//! METHOD      "ets_stringbuilder_loop_branch.ETSGLOBAL::testStringify"
+//! METHOD      "ets_stringbuilder_loop_branch::testStringify"
 //! PASS_AFTER  "BranchElimination"
 //! INST_COUNT  /NewObject/,3
 //! INST_COUNT  /Intrinsic.StdCoreSbToString/,3
@@ -32,7 +32,7 @@
 //! INST_COUNT  /NewObject/,2
 //! INST_COUNT  /Intrinsic.StdCoreSbToString/,1
 //!
-//! RUN         entry: "ets_stringbuilder_loop_branch.ETSGLOBAL::main", result: 0
+//! RUN         entry: "ets_stringbuilder_loop_branch::main", result: 0
 
 function testStringify(): string {
     let base64 = 'abc';

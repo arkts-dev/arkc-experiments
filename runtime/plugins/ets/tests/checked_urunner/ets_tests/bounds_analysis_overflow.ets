@@ -15,10 +15,10 @@
 
 //! CHECKER      Check overflow check in BoundsAnalysis
 //! RUN          force_jit: true,
-//!              options: "--compiler-regex='.*ETSGLOBAL::crash' --compiler-inlining=false",
-//!              entry: "bounds_analysis_overflow.ETSGLOBAL::main"
-//! EVENT        /Exception,bounds_analysis_overflow.ETSGLOBAL::crash,.*,ARITHMETIC/
-//! METHOD       "bounds_analysis_overflow.ETSGLOBAL::crash"
+//!              options: "--compiler-regex='.*bounds_analysis_overflow::crash' --compiler-inlining=false",
+//!              entry: "bounds_analysis_overflow::main"
+//! EVENT        /Exception,bounds_analysis_overflow::crash,.*,ARITHMETIC/
+//! METHOD       "bounds_analysis_overflow::crash"
 //! PASS_AFTER   "Codegen"
 //! INST         "ZeroCheck"
 

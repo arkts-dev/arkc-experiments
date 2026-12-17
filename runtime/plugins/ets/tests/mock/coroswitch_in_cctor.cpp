@@ -52,7 +52,7 @@ using CoroInCctorDeathTest = CoroInCctorTest;
 // The synchronous prefix of an async call can run in a static initializer. Switching jobs cannot.
 TEST_F(CoroInCctorDeathTest, FatalOnCoroSwitchInCctor)
 {
-    const std::string mainFunc = "coroswitch_in_cctor.ETSGLOBAL::main";
+    const std::string mainFunc = "coroswitch_in_cctor::main";
     EXPECT_EXIT(Runtime::GetCurrent()->ExecutePandaFile(abcFile_.c_str(), mainFunc.c_str(), {}),
                 testing::ExitedWithCode(1), ".*");
 }

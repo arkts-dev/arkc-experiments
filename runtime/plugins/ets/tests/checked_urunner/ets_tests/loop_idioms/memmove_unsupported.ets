@@ -17,7 +17,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='memmove_unsupported.TestUnsupported::.*'",
-//!               entry: "memmove_unsupported.ETSGLOBAL::main"
+//!               entry: "memmove_unsupported::main"
 //!
 //! METHOD        "memmove_unsupported.TestUnsupported::noAlias_underIf"
 //! PASS_AFTER    "LoopIdioms"
@@ -48,7 +48,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='memmove_unsupported.TestUnsupported::.*' \
 //!                         --compiler-inlining-blacklist='std.core.Array::<ctor>'",
-//!               entry: "memmove_unsupported.ETSGLOBAL::main"
+//!               entry: "memmove_unsupported::main"
 //!
 //! METHOD        "memmove_unsupported.TestUnsupported::__noinline__noAlias_RefTypeCheck"
 //! PASS_AFTER    "LoopIdioms"

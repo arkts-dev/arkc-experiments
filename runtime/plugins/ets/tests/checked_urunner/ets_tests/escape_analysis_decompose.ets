@@ -19,11 +19,11 @@
 //! CHECKER      JIT escape analysis decompose
 //! SKIP_IF      @architecture == "arm32"
 //! RUN          force_jit: true, options: "--compiler-regex=.*next[0-9]* --compiler-inlining=true",
-//!              entry: "escape_analysis_decompose.ETSGLOBAL::main"
+//!              entry: "escape_analysis_decompose::main"
 //!
-//! EVENT        /DeoptimizationReason,escape_analysis_decompose.ETSGLOBAL::__noinline__next2,IFIMM_TRY/
-//! EVENT        /Deoptimization,escape_analysis_decompose.ETSGLOBAL::__noinline__next2,4,IFRAME/
-//! METHOD       "escape_analysis_decompose.ETSGLOBAL::__noinline__next2"
+//! EVENT        /DeoptimizationReason,escape_analysis_decompose::__noinline__next2,IFIMM_TRY/
+//! EVENT        /Deoptimization,escape_analysis_decompose::__noinline__next2,4,IFRAME/
+//! METHOD       "escape_analysis_decompose::__noinline__next2"
 //! PASS_BEFORE  "EscapeAnalysis"
 //! INST_COUNT   "SaveState", 4
 //! INST_COUNT   "DeoptimizeIf", 1
@@ -31,7 +31,7 @@
 //! INST_COUNT   "SaveState", 5
 //! INST_COUNT   "DeoptimizeIf", 1
 //!
-//! METHOD       "escape_analysis_decompose.ETSGLOBAL::__noinline__next3"
+//! METHOD       "escape_analysis_decompose::__noinline__next3"
 //! PASS_BEFORE  "EscapeAnalysis"
 //! INST_COUNT   "SaveState", 4
 //! INST_COUNT   "NullCheck", 0
@@ -39,7 +39,7 @@
 //! INST_COUNT   "SaveState", 4
 //! INST_COUNT   "NullCheck", 0
 //!
-//! METHOD       "escape_analysis_decompose.ETSGLOBAL::next4"
+//! METHOD       "escape_analysis_decompose::next4"
 //! PASS_BEFORE  "EscapeAnalysis"
 //! INST_NOT     "BoundsCheck D"
 //! INST_NOT     "Deoptimize NULL_CHECK"
@@ -50,7 +50,7 @@
 //! INST_NOT     "NullCheck D"
 //! INST_COUNT   "Deoptimize NULL_CHECK", 1
 //!
-//! METHOD       "escape_analysis_decompose.ETSGLOBAL::next5"
+//! METHOD       "escape_analysis_decompose::next5"
 //! PASS_BEFORE  "EscapeAnalysis"
 //! INST_NOT     "Deoptimize NULL_CHECK"
 //! INST_COUNT   "BoundsCheck D", 1

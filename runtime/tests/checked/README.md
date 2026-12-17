@@ -84,8 +84,8 @@ Example of check group usage:
 // Before using CHECK_GROUP: both checkers contain identical checks:
 
 //! CHECKER      IR Builder inlining max int
-//! RUN          force_jit: true, options: "--compiler-regex='.*test_i32.*'", entry: "ets_max.ETSGLOBAL::test_i32"
-//! METHOD       "ets_max.ETSGLOBAL::test_i32"
+//! RUN          force_jit: true, options: "--compiler-regex='.*test_i32.*'", entry: "ets_max::test_i32"
+//! METHOD       "ets_max::test_i32"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT    /Max/, 6
 //! INST_NEXT_NOT /Intrinsic/
@@ -93,31 +93,31 @@ Example of check group usage:
 //! CHECKER       AOT IR Builder inlining max int
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*test_i32.*'"
-//! METHOD        "ets_max.ETSGLOBAL::test_i32"
+//! METHOD        "ets_max::test_i32"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Max/, 6
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN           entry: "ets_max.ETSGLOBAL::test_i32"
+//! RUN           entry: "ets_max::test_i32"
 
 // After using CHECK_GROUP:
 
 // Common commands are defined once in a check group:
 //! CHECK_GROUP             CheckGroup1
-//! METHOD       "ets_max.ETSGLOBAL::test_i32"
+//! METHOD       "ets_max::test_i32"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT    /Max/, 6
 //! INST_NEXT_NOT /Intrinsic/
 
 // Individual checkers now reference the group instead of repeating the checks:
 //! CHECKER      IR Builder inlining max int
-//! RUN          force_jit: true, options: "--compiler-regex='.*test_i32.*'", entry: "ets_max.ETSGLOBAL::test_i32"
+//! RUN          force_jit: true, options: "--compiler-regex='.*test_i32.*'", entry: "ets_max::test_i32"
 //! CHECK_GROUP             CheckGroup1
 
 //! CHECKER       AOT IR Builder inlining max int
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*test_i32.*'"
 //! CHECK_GROUP             CheckGroup1
-//! RUN           entry: "ets_max.ETSGLOBAL::test_i32"
+//! RUN           entry: "ets_max::test_i32"
 ```
 
 The script `checker.rb` is capable of executing compilation. By default, tests are compiled with the options `--opt-level=2 --ets-strings-concat=true --thread=0 --extension=ets`. If a test needs to be compiled with other options, a frontend definition can be used. Each frontend definition starts with the command `DEFINE_FRONTEND_OPTIONS` and ends with a line without a command token at position zero. Inside the frontend definition, one or more `RUN_FRONTEND` commands should be specified. If a frontend definition is used to compile several sources, the last `RUN_FRONTEND` command should specify the options for the current file. To compile dependency files, the path relative to the current file should be used in the `inputs` option. For the current file itself, the `inputs` option is not needed.
@@ -135,7 +135,7 @@ Example of frontend definition usage with `RUN_FRONTEND`:
 // Will be compiled with new default options (no DEFINE_FRONTEND_OPTIONS specified):
 //! CHECKER     Concat loop with length access unoptimized loop AOT
 //! RUN_PAOC    options: "--compiler-regex='.*reuse_concat_loop1' --compiler-optimize-string-concat=true --compiler-inlining=false --compiler-check-final=false --compiler-simplify-string-builder=false"
-//! RUN         options: "--compiler-regex='.*reuse_concat_loop1'",  entry: "ets_stringbuilder_length_part3.ETSGLOBAL::main", result: 0
+//! RUN         options: "--compiler-regex='.*reuse_concat_loop1'",  entry: "ets_stringbuilder_length_part3::main", result: 0
 
 // Custom compilation options
 //! DEFINE_FRONTEND_OPTIONS            BCO compiler-simplify-string-builder=false
@@ -146,7 +146,7 @@ Example of frontend definition usage with `RUN_FRONTEND`:
 //! DEFINE_FRONTEND_OPTIONS            BCO compiler-simplify-string-builder=false
 //! RUN_PAOC     options: "--compiler-inlining=false --compiler-optimize-string-concat=false  --compiler-simplify-string-builder=true --compiler-check-final=false"
 //!
-//! METHOD      "ets_stringbuilder_length_part3.ETSGLOBAL::getStringLengthCount31"
+//! METHOD      "ets_stringbuilder_length_part3::getStringLengthCount31"
 //! PASS_AFTER  "BranchElimination"
 
 // If the test has dependencies, several files should be compiled. The last RUN_FRONTEND should specify the current file:
@@ -167,11 +167,11 @@ Example of frontend definition usage with `RUN_BCO`:
 //! CHECKER     BCO, StringBuilder length field access BCO optimized
 //! DEFINE_FRONTEND_OPTIONS     RUN_BCO reuse .abc
 //!
-//! METHOD      "ets_stringbuilder_length.ETSGLOBAL::stringCalculation00"
+//! METHOD      "ets_stringbuilder_length::stringCalculation00"
 //! PASS_AFTER  "BranchElimination"
 
 // Will reuse previously compiled .abc file. No acess to previously generated dump file:
 //! CHECKER       INTERP-IRTOC, StringBuilder length field access BCO optimized
 //! DEFINE_FRONTEND_OPTIONS     RUN_BCO reuse .abc
-//! RUN           options: "--compiler-regex='.*stringCalculation0[0-1]' --compiler-enable-jit=false --interpreter-type=irtoc --compiler-enable-events --compiler-events-path=./events.csv", entry: "ets_stringbuilder_length.ETSGLOBAL::main", result: 0
+//! RUN           options: "--compiler-regex='.*stringCalculation0[0-1]' --compiler-enable-jit=false --interpreter-type=irtoc --compiler-enable-events --compiler-events-path=./events.csv", entry: "ets_stringbuilder_length::main", result: 0
 ```

@@ -18,14 +18,14 @@
 
 //! CHECKER JIT IR Builder, MyArray.get/set shall not be inlined as Intrinsics.StdCoreArrayGet/Set in IRBuilder pass.
 //! RUN     force_jit: true, options: "--compiler-regex='.*(test1|array[GS]et|MyArray).*'",
-//!         entry: "std_core_array_get_set_derived.ETSGLOBAL::test1"
-//! METHOD  "std_core_array_get_set_derived.ETSGLOBAL::arrayGet"
+//!         entry: "std_core_array_get_set_derived::test1"
+//! METHOD  "std_core_array_get_set_derived::arrayGet"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic.StdCoreArrayGet/
 //! INST       /CallVirtual.*std\.core\.Array::._get/
 //! PASS_AFTER "Inline"
 //! INST_NOT   /Intrinsic.StdCoreArrayGet/
-//! METHOD  "std_core_array_get_set_derived.ETSGLOBAL::arraySet"
+//! METHOD  "std_core_array_get_set_derived::arraySet"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic.StdCoreArraySet/
 //! INST       /CallVirtual.*std\.core\.Array::._set/
@@ -35,14 +35,14 @@
 //! CHECKER AOT IR Builder, MyArray.get/set shall not be inlined as std.core.Array.get/set.
 //! SKIP_IF    @architecture == "arm32"
 //! RUN_PAOC   options: "--compiler-regex='.*(array[GS]et|MyArray).*'"
-//! METHOD  "std_core_array_get_set_derived.ETSGLOBAL::arrayGet"
+//! METHOD  "std_core_array_get_set_derived::arrayGet"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic.StdCoreArrayGet/
 //! INST       /CallVirtual.*std\.core\.Array::._get/
 //! PASS_AFTER "Inline"
 //! INST_NOT   /Intrinsic.StdCoreArrayGet/
 //! INST       /CallVirtual.*std\.core\.Array::._get/
-//! METHOD  "std_core_array_get_set_derived.ETSGLOBAL::arraySet"
+//! METHOD  "std_core_array_get_set_derived::arraySet"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic.StdCoreArraySet/
 //! INST       /CallVirtual.*std\.core\.Array::._set/
@@ -53,12 +53,12 @@
 //! CHECKER AOT IR Builder, MyArray.get/set shall not be inlined as std.core.Array.get/set. (Output correctness check)
 //! SKIP_IF    @architecture == "arm32"
 //! RUN_PAOC   options: ""
-//! RUN        entry: "std_core_array_get_set_derived.ETSGLOBAL::test1"
+//! RUN        entry: "std_core_array_get_set_derived::test1"
 
 //! CHECKER JIT IR Builder, Inlining & static devirtualization as std.core.Array.get/set.
 //! RUN     force_jit: true, options: "--compiler-regex='.*(test2|array[GS]et|MyArray).*'",
-//!         entry: "std_core_array_get_set_derived.ETSGLOBAL::test2"
-//! METHOD  "std_core_array_get_set_derived.ETSGLOBAL::test2"
+//!         entry: "std_core_array_get_set_derived::test2"
+//! METHOD  "std_core_array_get_set_derived::test2"
 //! PASS_AFTER "Inline"
 //! INST_NOT   /Intrinsic.StdCoreArrayGet/
 //! INST_NOT   /Call(Virtual|Static) .*Array::._get/
@@ -70,7 +70,7 @@
 //! CHECKER AOT IR Builder, Inlining & static devirtualization as std.core.Array.get/set.
 //! SKIP_IF    @architecture == "arm32"
 //! RUN_PAOC   options: "--compiler-regex='.*(test2|array[GS]et|MyArray).*'"
-//! METHOD  "std_core_array_get_set_derived.ETSGLOBAL::test2"
+//! METHOD  "std_core_array_get_set_derived::test2"
 //! PASS_AFTER "Inline"
 //! INST_NOT   /Intrinsic.StdCoreArrayGet/
 //! INST_NOT   /Call(Virtual|Static) .*Array::._get/
@@ -78,12 +78,12 @@
 //! INST_NOT   /Intrinsic.StdCoreArraySet/
 //! INST_NOT   /Call(Virtual|Static) .*Array::._set/
 //! INST_COUNT /StoreArray/, 4
-//! RUN        entry: "std_core_array_get_set_derived.ETSGLOBAL::test2"
+//! RUN        entry: "std_core_array_get_set_derived::test2"
 
 //! CHECKER JIT IR Builder, Inlining & static devirtualization as MyArray.get/set.
 //! RUN     force_jit: true, options: "--compiler-regex='.*(test3|array[GS]et|MyArray).*'",
-//!         entry: "std_core_array_get_set_derived.ETSGLOBAL::test3"
-//! METHOD  "std_core_array_get_set_derived.ETSGLOBAL::test3"
+//!         entry: "std_core_array_get_set_derived::test3"
+//! METHOD  "std_core_array_get_set_derived::test3"
 //! PASS_AFTER "Inline"
 //! INST_NOT   /Intrinsic.StdCoreArrayGet/
 //! INST_NOT   /Call(Virtual|Static) .*Array::._get/
@@ -95,7 +95,7 @@
 //! CHECKER AOT IR Builder, Inlining & static devirtualization as MyArray.get/set.
 //! SKIP_IF    @architecture == "arm32"
 //! RUN_PAOC   options: "--compiler-regex='.*(test3|array[GS]et|MyArray).*'"
-//! METHOD  "std_core_array_get_set_derived.ETSGLOBAL::test3"
+//! METHOD  "std_core_array_get_set_derived::test3"
 //! PASS_AFTER "Inline"
 //! INST_NOT   /Intrinsic.StdCoreArrayGet/
 //! INST_NOT   /Call(Virtual|Static) .*Array::._get/
@@ -103,7 +103,7 @@
 //! INST_NOT   /Intrinsic.StdCoreArraySet/
 //! INST_NOT   /Call(Virtual|Static) .*Array::._set/
 //! INST_COUNT /StoreArray/, 4
-//! RUN        entry: "std_core_array_get_set_derived.ETSGLOBAL::test3"
+//! RUN        entry: "std_core_array_get_set_derived::test3"
 
 let myArrayGetCounter = 0;
 let myArraySetCounter = 0;

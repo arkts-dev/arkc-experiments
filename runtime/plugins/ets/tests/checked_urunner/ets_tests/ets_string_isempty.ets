@@ -17,8 +17,8 @@
 //! RUN_FRONTEND            options: "--ets-strings-concat=false"
 
 //! CHECKER JIT IR Builder inlining String.isEmpty()
-//! RUN     force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_string_isempty.ETSGLOBAL::main"
-//! METHOD  "ets_string_isempty.ETSGLOBAL::main"
+//! RUN     force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_string_isempty::main"
+//! METHOD  "ets_string_isempty::main"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic/
 //! INST       /LenArray/
@@ -32,7 +32,7 @@
 //! CHECKER AOT IR Builder inlining String.isEmpty()
 //! SKIP_IF    @architecture == "arm32"
 //! RUN_PAOC   options: "--compiler-regex='.*main.*'"
-//! METHOD     "ets_string_isempty.ETSGLOBAL::main"
+//! METHOD     "ets_string_isempty::main"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic/
 //! INST       /LenArray/
@@ -42,12 +42,12 @@
 //! PASS_AFTER "Codegen"
 //! INST       /LenArray/
 //! INST_NEXT  /IfImm NE i32/
-//! RUN        entry: "ets_string_isempty.ETSGLOBAL::main"
+//! RUN        entry: "ets_string_isempty::main"
 
 //! CHECKER String.isEmpty() with LLVMAOT
 //! SKIP_IF    @architecture == "arm32"
 //! RUN_LLVM   options: "--compiler-regex='.*main.*'"
-//! RUN        entry: "ets_string_isempty.ETSGLOBAL::main"
+//! RUN        entry: "ets_string_isempty::main"
 
 function newString(): String {
     return 'abcde';

@@ -38,7 +38,7 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName = "Anno";
+        const std::string annoName = "dummy.Anno";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotations = {
             {
                 {"authorName", ""},
@@ -51,18 +51,18 @@ public:
 
     void CheckNamespaceAnnotations(pandasm::Program *program)
     {
-        const std::string recordName1 = "A";
+        const std::string recordName1 = "dummy.A";
         const AnnotationMap expectedClassAnnotations1 = {
-            {"Anno",
+            {"dummy.Anno",
              {
                  {"authorName", "Mike"},
                  {"authorAge", "18"},
                  {"testBool", "1"},
              }},
         };
-        const std::string recordName2 = "A.B";
+        const std::string recordName2 = "dummy.A.B";
         const AnnotationMap expectedClassAnnotations2 = {
-            {"Anno",
+            {"dummy.Anno",
              {
                  {"authorName", ""},
                  {"authorAge", "0"},

@@ -64,7 +64,7 @@
     "run:player": "LD_LIBRARY_PATH=../.packages arkts run player/main.ets --no-build",
     "compile:creator": "arkts build --target creator",
     "run:creator": "LD_LIBRARY_PATH=../.packages arkts run creator/main.ets --no-build",
-    "preso:pack": "npm run compile:all && npm run compile:demo && npm run compile:creator && mkdir -p build && LD_LIBRARY_PATH=../.packages CLI_ARGS=\"--deck ../../.arkts_tool/arkts_build_debug/smart-arkts/arktsx_preso/demo/common/common.abc --out build/preso-demo.preso --title arktsx.preso --entry-class arktsx.preso.demo.main.ETSGLOBAL --assets demo/bigbuckbunny.mp4,demo/cat.jpg,demo/ship-the-deck.mp3,demo/six-voices.mp3\" arkts run creator/main.ets --no-build",
+    "preso:pack": "npm run compile:all && npm run compile:demo && npm run compile:creator && mkdir -p build && LD_LIBRARY_PATH=../.packages CLI_ARGS=\"--deck ../../.arkts_tool/arkts_build_debug/smart-arkts/arktsx_preso/demo/common/common.abc --out build/preso-demo.preso --title arktsx.preso --entry-class arktsx.preso.demo.main --assets demo/bigbuckbunny.mp4,demo/cat.jpg,demo/ship-the-deck.mp3,demo/six-voices.mp3\" arkts run creator/main.ets --no-build",
     "preso:play": "npm run compile:player && LD_LIBRARY_PATH=../.packages CLI_ARGS=\"--preso build/preso-demo.preso\" arkts run player/main.ets --no-build",
     "preso:export-pdf": "npm run compile:player && mkdir -p build && LD_LIBRARY_PATH=../.packages CLI_ARGS=\"--preso build/preso-demo.preso --export-pdf build/preso-preso.pdf\" arkts run player/main.ets --no-build",
     "// --- VALIDATE ---": "",

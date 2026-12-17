@@ -20,7 +20,7 @@
 //! SKIP_IF            @architecture == "arm32"
 //! RUN_PAOC           options: "--compiler-regex='.*main.*'"
 //!
-//! METHOD             "lse_load_global_var.ETSGLOBAL::main"
+//! METHOD             "lse_load_global_var::main"
 //! PASS_AFTER         "IrBuilder"
 //! INST_COUNT         /LoadStatic/, 2
 //! INST_COUNT         /LoadStatic.*globalVar/, 2
@@ -29,7 +29,7 @@
 //! PASS_AFTER_NTH     "LSE", 1
 //! INST_COUNT         /LoadStatic/, 1
 //!
-//! RUN                entry: "lse_load_global_var.ETSGLOBAL::main"
+//! RUN                entry: "lse_load_global_var::main"
 
 let globalVar = '=';
 

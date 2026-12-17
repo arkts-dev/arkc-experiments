@@ -180,7 +180,7 @@ TEST_F(Abc2ProgramHelloWorldTest, RecordTable)
     using namespace std::literals;
     const std::array expectedRecordNames {
         "HelloWorld.HelloWorld"s,
-        "HelloWorld.ETSGLOBAL"s,
+        "HelloWorld"s,
     };
     std::set<std::string> recordNames;
     for (const auto &it : prog->recordTable) {
@@ -194,8 +194,8 @@ TEST_F(Abc2ProgramHelloWorldTest, RecordTable)
 TEST_F(Abc2ProgramHelloWorldTest, Functions)
 {
     const std::set<std::string> expectedFunctions = {
-        "HelloWorld.ETSGLOBAL._cctor_:void;",
-        "HelloWorld.ETSGLOBAL.main:void;",
+        "HelloWorld._cctor_:void;",
+        "HelloWorld.main:void;",
         "HelloWorld.HelloWorld._ctor_:HelloWorld.HelloWorld;void;",
         "HelloWorld.HelloWorld.bar:HelloWorld.HelloWorld;std.core.Object;std.core.Object;",
         "HelloWorld.HelloWorld.foo:HelloWorld.HelloWorld;i32;i32;",
@@ -236,7 +236,7 @@ TEST_F(Abc2ProgramFunctionsTest, RecordTable)
 {
     using namespace std::literals;
     const std::array expectedRecordNames = {
-        "Functions.ETSGLOBAL"s,
+        "Functions"s,
         "Functions.Cls"s,
         "Functions.%%lambda-lambda_invoke-0"s,
         "Functions.%%lambda-lambda_invoke-1"s,
@@ -259,12 +259,12 @@ TEST_F(Abc2ProgramFunctionsTest, Functions)
         "Functions.Cls.func_f:Functions.Cls;i32;i32;",
         "Functions.Cls.func_i:Functions.Cls;i32;i32;",
         "Functions.Cls.func_s:i32;i32;",
-        "Functions.ETSGLOBAL._cctor_:void;",
-        "Functions.ETSGLOBAL.bar:f64;std.core.String;",
-        "Functions.ETSGLOBAL.foo:std.core.String;std.core.String;",
-        "Functions.ETSGLOBAL.lambda_invoke-0:std.core.String;std.core.String;",
-        "Functions.ETSGLOBAL.lambda_invoke-1:std.core.String;std.core.String;",
-        "Functions.ETSGLOBAL.main:void;",
+        "Functions._cctor_:void;",
+        "Functions.bar:f64;std.core.String;",
+        "Functions.foo:std.core.String;std.core.String;",
+        "Functions.lambda_invoke-0:std.core.String;std.core.String;",
+        "Functions.lambda_invoke-1:std.core.String;std.core.String;",
+        "Functions.main:void;",
         prefix + "-0._ctor_:Functions.%%lambda-lambda_invoke-0;void;",
         prefix + "-0.invoke:Functions.%%lambda-lambda_invoke-0;Y;Y;",
         prefix + "-1._ctor_:Functions.%%lambda-lambda_invoke-1;void;",
@@ -293,12 +293,12 @@ TEST_F(Abc2ProgramFunctionsConcatTest, Functions)
         "Functions.Cls.func_f:Functions.Cls;i32;i32;",
         "Functions.Cls.func_i:Functions.Cls;i32;i32;",
         "Functions.Cls.func_s:i32;i32;",
-        "Functions.ETSGLOBAL._cctor_:void;",
-        "Functions.ETSGLOBAL.bar:f64;std.core.String;",
-        "Functions.ETSGLOBAL.foo:std.core.String;std.core.String;",
-        "Functions.ETSGLOBAL.lambda_invoke-0:std.core.String;std.core.String;",
-        "Functions.ETSGLOBAL.lambda_invoke-1:std.core.String;std.core.String;",
-        "Functions.ETSGLOBAL.main:void;",
+        "Functions._cctor_:void;",
+        "Functions.bar:f64;std.core.String;",
+        "Functions.foo:std.core.String;std.core.String;",
+        "Functions.lambda_invoke-0:std.core.String;std.core.String;",
+        "Functions.lambda_invoke-1:std.core.String;std.core.String;",
+        "Functions.main:void;",
         prefix + "-0._ctor_:Functions.%%lambda-lambda_invoke-0;void;",
         prefix + "-0.invoke:Functions.%%lambda-lambda_invoke-0;Y;Y;",
         prefix + "-1._ctor_:Functions.%%lambda-lambda_invoke-1;void;",
@@ -355,9 +355,9 @@ TEST_F(Abc2ProgramTypeTest, Type)
     const std::set<std::string> expectedType = {
         "Type.Cls._ctor_ Type.Cls void",
         "Type.Cls.add_inner Type.Cls i32 i64 f32 f64 std.core.String",
-        "Type.ETSGLOBAL._cctor_ void",
-        "Type.ETSGLOBAL.addOuter i32 i64 f32 f64 std.core.String",
-        "Type.ETSGLOBAL.main void",
+        "Type._cctor_ void",
+        "Type.addOuter i32 i64 f32 f64 std.core.String",
+        "Type.main void",
         "std.core.Object._ctor_ std.core.Object void",
     };
     std::set<std::string> existingType {};
@@ -396,20 +396,20 @@ TEST_F(Abc2ProgramAnyTest, Any)
         "Any.AnyTypeTest2.foo6 Any.AnyTypeTest2 std.core.Array std.core.Array",
         "Any.AnyTypeTest2.foo7 Any.AnyTypeTest2 i32 std.core.Array void",
         "Any.AnyTypeTest2.foo8 Any.AnyTypeTest2 i32 N void",
-        "Any.ETSGLOBAL._cctor_ void",
-        "Any.ETSGLOBAL.foo novalue",
-        "Any.ETSGLOBAL.foo1 Y void",
-        "Any.ETSGLOBAL.foo10 std.core.Array std.core.Array",
-        "Any.ETSGLOBAL.foo12 N Y",
-        "Any.ETSGLOBAL.foo2 N void",
-        "Any.ETSGLOBAL.foo3 Y N void",
-        "Any.ETSGLOBAL.foo4 std.core.Array void",
-        "Any.ETSGLOBAL.foo5 Y std.core.Array void",
-        "Any.ETSGLOBAL.foo6 N std.core.Array void",
-        "Any.ETSGLOBAL.foo7 Y Y",
-        "Any.ETSGLOBAL.foo8 N novalue",
-        "Any.ETSGLOBAL.foo9 Y N void",
-        "Any.ETSGLOBAL.main void",
+        "Any._cctor_ void",
+        "Any.foo novalue",
+        "Any.foo1 Y void",
+        "Any.foo10 std.core.Array std.core.Array",
+        "Any.foo12 N Y",
+        "Any.foo2 N void",
+        "Any.foo3 Y N void",
+        "Any.foo4 std.core.Array void",
+        "Any.foo5 Y std.core.Array void",
+        "Any.foo6 N std.core.Array void",
+        "Any.foo7 Y Y",
+        "Any.foo8 N novalue",
+        "Any.foo9 Y N void",
+        "Any.main void",
         "Any.NeverTypeTest._ctor_ Any.NeverTypeTest void",
         "std.core.Error._ctor_ std.core.Error std.core.String std.core.ErrorOptions void",
         "std.core.Object._ctor_ std.core.Object void",
@@ -440,7 +440,7 @@ TEST_F(Abc2ProgramRecordTest, Record)
 {
     using namespace std::literals;
     const std::array expectedRecord = {
-        "Record.Anno"s, "Record.Cls"s, "Record.ETSGLOBAL"s, "Record.Enums"s, "Record.Itf"s, "Record.Ns"s,
+        "Record.Anno"s, "Record.Cls"s, "Record"s, "Record.Enums"s, "Record.Itf"s, "Record.Ns"s,
     };
     std::set<std::string> existingRecord {};
     for (const auto &it : prog->recordTable) {
@@ -456,7 +456,7 @@ TEST_F(Abc2ProgramInsTest, Ins)
     const std::string expectedIns =
         "ldai 0x1 sta v0 ldai 0x2 sta v1 ldai 0x3 sta v2 lda v0 sta v4 lda v1 sta v5 lda v4 mov v4, v5 add2 v4 sta v3 "
         "lda v2 sta v4 lda v3 mov v3, v4 add2 v3 return ";
-    const auto &it = prog->functionStaticTable.find("Ins.ETSGLOBAL.test:i32;");
+    const auto &it = prog->functionStaticTable.find("Ins.test:i32;");
     EXPECT_NE(it, prog->functionStaticTable.end());
 
     std::stringstream str;

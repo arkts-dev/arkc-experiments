@@ -15,7 +15,7 @@
 
 //! CHECKER      Check LSE eliminates redundant undefined stores in constructor
 //! RUN          force_jit: true, options: "--compiler-regex='.*MyClass.*'",
-//!              entry: "lse_constructor_undefined_stores.ETSGLOBAL::main"
+//!              entry: "lse_constructor_undefined_stores::main"
 //! METHOD       "lse_constructor_undefined_stores.MyClass::<ctor>"
 //! PASS_BEFORE  "LSE"
 //! INST_COUNT   /StoreObject.*a/, 6
@@ -38,11 +38,11 @@
 //! INST_COUNT   /StoreObject.*a/, 3
 //! INST_COUNT   /StoreObject.*b/, 3
 //! INST_COUNT   /StoreObject.*c/, 3
-//! RUN          entry: "lse_constructor_undefined_stores.ETSGLOBAL::main"
+//! RUN          entry: "lse_constructor_undefined_stores::main"
 
 //! CHECKER      Check LSE eliminates redundant undefined stores in constructor (AOT-PGO)
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PGO_PROF entry: "lse_constructor_undefined_stores.ETSGLOBAL::main"
+//! RUN_PGO_PROF entry: "lse_constructor_undefined_stores::main"
 //! RUN_PGO_PAOC options: "--compiler-regex='.*MyClass.*'"
 //! METHOD       "lse_constructor_undefined_stores.MyClass::<ctor>"
 //! PASS_BEFORE  "LSE"
@@ -53,7 +53,7 @@
 //! INST_COUNT   /StoreObject.*a/, 3
 //! INST_COUNT   /StoreObject.*b/, 3
 //! INST_COUNT   /StoreObject.*c/, 3
-//! RUN          entry: "lse_constructor_undefined_stores.ETSGLOBAL::main"
+//! RUN          entry: "lse_constructor_undefined_stores::main"
 
 class A {
     public value: int

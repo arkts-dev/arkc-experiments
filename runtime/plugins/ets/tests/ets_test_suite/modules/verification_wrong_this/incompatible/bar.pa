@@ -14,7 +14,7 @@
 .language eTS
 
 .record std.core.Object <external>
-.record @verification_mode.bar.ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class> {
+.record @verification_mode.bar <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class> {
 }
 
 .record @verification_mode.bar.A <ets.extends=std.core.Object, access.record=public> {
@@ -32,7 +32,7 @@
 	return.void
 }
 
-.function void @verification_mode.bar.ETSGLOBAL.bar() <static, access.function=public> {
+.function void @verification_mode.bar.bar() <static, access.function=public> {
 	initobj.short @verification_mode.bar.B.constructor
 	sta.obj v0
 	call.virt.short @verification_mode.bar.A.func, v0

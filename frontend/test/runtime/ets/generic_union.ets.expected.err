@@ -13,4 +13,4 @@
 # limitations under the License.
 #
 #
-E/bytecode_optimizer: Optimizing generic_union.ETSGLOBAL.foo:{Ugeneric_union.A,generic_union.B};i32;: IR builder failed!
+E/bytecode_optimizer: Optimizing generic_union.foo:{Ugeneric_union.A,generic_union.B};i32;: IR builder failed!

@@ -29,13 +29,13 @@ import { safeDiv } from './ext_funcs_2.ets';
 
 //! CHECKER    Check external inlining without side effects
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main1"
-//! EVENT      /Inline,ext_inlining_3.ETSGLOBAL::main1,ext_funcs_2.ETSGLOBAL::add,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_3::main1"
+//! EVENT      /Inline,ext_inlining_3::main1,ext_funcs_2::add,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main1"
-//! METHOD     "ext_inlining_3.ETSGLOBAL::main1"
+//!            entry: "ext_inlining_3::main1"
+//! METHOD     "ext_inlining_3::main1"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_2\.ETSGLOBAL::add.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_2::add.*\[file=\d+\]/
 
 function main1(): int {
     let result = 0;
@@ -53,13 +53,13 @@ function main1(): int {
 
 //! CHECKER    Check external inlining function with runtime call from std core
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main2"
-//! EVENT      /Inline,ext_inlining_3.ETSGLOBAL::main2,ext_funcs_2.ETSGLOBAL::addWithLog,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_3::main2"
+//! EVENT      /Inline,ext_inlining_3::main2,ext_funcs_2::addWithLog,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main2"
-//! METHOD     "ext_inlining_3.ETSGLOBAL::main2"
+//!            entry: "ext_inlining_3::main2"
+//! METHOD     "ext_inlining_3::main2"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_2\.ETSGLOBAL::addWithLog.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_2::addWithLog.*\[file=\d+\]/
 
 function main2(): int {
     let result = 0;
@@ -77,13 +77,13 @@ function main2(): int {
 
 //! CHECKER    Check inlining of external function with runtime call of managed func
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main3"
-//! EVENT      /Inline,ext_inlining_3.ETSGLOBAL::main3,ext_funcs_2.ETSGLOBAL::randPlus,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_3::main3"
+//! EVENT      /Inline,ext_inlining_3::main3,ext_funcs_2::randPlus,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main3"
-//! METHOD     "ext_inlining_3.ETSGLOBAL::main3"
+//!            entry: "ext_inlining_3::main3"
+//! METHOD     "ext_inlining_3::main3"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_2\.ETSGLOBAL::randPlus.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_2::randPlus.*\[file=\d+\]/
 
 function main3(): int {
     let ok = true;
@@ -99,13 +99,13 @@ function main3(): int {
 
 //! CHECKER    Check external inlining with possible ArrayIndexOutOfBounds
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main4"
-//! EVENT      /Inline,ext_inlining_3.ETSGLOBAL::main4,ext_funcs_2.ETSGLOBAL::getArrElement,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_3::main4"
+//! EVENT      /Inline,ext_inlining_3::main4,ext_funcs_2::getArrElement,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main4"
-//! METHOD     "ext_inlining_3.ETSGLOBAL::main4"
+//!            entry: "ext_inlining_3::main4"
+//! METHOD     "ext_inlining_3::main4"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_2\.ETSGLOBAL::getArrElement.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_2::getArrElement.*\[file=\d+\]/
 
 function main4(): int {
     let arr: int[] = [1, 2, 3, 4];
@@ -115,13 +115,13 @@ function main4(): int {
 
 //! CHECKER    Check external inlining with heap allocation
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main5"
-//! EVENT      /Inline,ext_inlining_3.ETSGLOBAL::main5,ext_funcs_2.ETSGLOBAL::makeArray,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_3::main5"
+//! EVENT      /Inline,ext_inlining_3::main5,ext_funcs_2::makeArray,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main5"
-//! METHOD     "ext_inlining_3.ETSGLOBAL::main5"
+//!            entry: "ext_inlining_3::main5"
+//! METHOD     "ext_inlining_3::main5"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_2\.ETSGLOBAL::makeArray.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_2::makeArray.*\[file=\d+\]/
 
 function main5(): int {
     let arr: int[] = makeArray(3);
@@ -130,13 +130,13 @@ function main5(): int {
 
 //! CHECKER    Check external inlining with virtual call
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main6"
-//! EVENT      /Inline,ext_inlining_3.ETSGLOBAL::main6,ext_funcs_2.ETSGLOBAL::stringify,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_3::main6"
+//! EVENT      /Inline,ext_inlining_3::main6,ext_funcs_2::stringify,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main6"
-//! METHOD     "ext_inlining_3.ETSGLOBAL::main6"
+//!            entry: "ext_inlining_3::main6"
+//! METHOD     "ext_inlining_3::main6"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_2\.ETSGLOBAL::stringify.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_2::stringify.*\[file=\d+\]/
 
 function main6(): int {
     let num: int = 42;
@@ -150,13 +150,13 @@ function main6(): int {
 
 //! CHECKER    Check external inlining with possible ZeroDivision
 //! RUN_PAOC   options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main7"
-//! EVENT      /Inline,ext_inlining_3.ETSGLOBAL::main7,ext_funcs_2.ETSGLOBAL::safeDiv,.*,STATIC,SUCCESS/
+//!            entry: "ext_inlining_3::main7"
+//! EVENT      /Inline,ext_inlining_3::main7,ext_funcs_2::safeDiv,.*,STATIC,SUCCESS/
 //! RUN        options: "--panda-files=../ext_inlining_3_ext_funcs_2.ets.abc",
-//!            entry: "ext_inlining_3.ETSGLOBAL::main7"
-//! METHOD     "ext_inlining_3.ETSGLOBAL::main7"
+//!            entry: "ext_inlining_3::main7"
+//! METHOD     "ext_inlining_3::main7"
 //! PASS_BEFORE "Inline"
-//! INST       /CallStatic.*ext_funcs_2\.ETSGLOBAL::safeDiv.*\[file=\d+\]/
+//! INST       /CallStatic.*ext_funcs_2::safeDiv.*\[file=\d+\]/
 
 function main7(): int {
     let a = 10;

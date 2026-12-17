@@ -23,9 +23,9 @@ ninja optimize_doubled_xor.checked
 
 //! CHECKER       AOT: Checking xor->xor optimization
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PAOC      options: "--compiler-regex='.*test.*' ", entry: "optimize_doubled_xor.ETSGLOBAL::main"
+//! RUN_PAOC      options: "--compiler-regex='.*test.*' ", entry: "optimize_doubled_xor::main"
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainOptimizationConst1"
+//! METHOD        "optimize_doubled_xor::testXorChainOptimizationConst1"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -35,7 +35,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainOptimizationConst2"
+//! METHOD        "optimize_doubled_xor::testXorChainOptimizationConst2"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -45,7 +45,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainOptimizationConst3"
+//! METHOD        "optimize_doubled_xor::testXorChainOptimizationConst3"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -55,7 +55,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainByte"
+//! METHOD        "optimize_doubled_xor::testXorChainByte"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -65,7 +65,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainShort"
+//! METHOD        "optimize_doubled_xor::testXorChainShort"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -75,7 +75,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainInt"
+//! METHOD        "optimize_doubled_xor::testXorChainInt"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -85,7 +85,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainLong"
+//! METHOD        "optimize_doubled_xor::testXorChainLong"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -95,7 +95,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainNoOptimizationDiffConst"
+//! METHOD        "optimize_doubled_xor::testXorChainNoOptimizationDiffConst"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -107,7 +107,7 @@ ninja optimize_doubled_xor.checked
 //! INST_NEXT     /Xor/
 //! INST_COUNT    /Xor/,2
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainNoOptimizationMultiUsers"
+//! METHOD        "optimize_doubled_xor::testXorChainNoOptimizationMultiUsers"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -122,9 +122,9 @@ ninja optimize_doubled_xor.checked
 //!
 
 //! CHECKER       JIT: Checking xor->xor optimization
-//! RUN           force_jit: true, options: "--compiler-regex='.*test.*' ", entry: "optimize_doubled_xor.ETSGLOBAL::main"
+//! RUN           force_jit: true, options: "--compiler-regex='.*test.*' ", entry: "optimize_doubled_xor::main"
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainOptimizationConst1"
+//! METHOD        "optimize_doubled_xor::testXorChainOptimizationConst1"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -134,7 +134,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainOptimizationConst2"
+//! METHOD        "optimize_doubled_xor::testXorChainOptimizationConst2"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -144,7 +144,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainOptimizationConst3"
+//! METHOD        "optimize_doubled_xor::testXorChainOptimizationConst3"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -154,7 +154,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainByte"
+//! METHOD        "optimize_doubled_xor::testXorChainByte"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -164,7 +164,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainShort"
+//! METHOD        "optimize_doubled_xor::testXorChainShort"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -174,7 +174,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainInt"
+//! METHOD        "optimize_doubled_xor::testXorChainInt"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -184,7 +184,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainLong"
+//! METHOD        "optimize_doubled_xor::testXorChainLong"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -194,7 +194,7 @@ ninja optimize_doubled_xor.checked
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    /Xor/,0
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainNoOptimizationDiffConst"
+//! METHOD        "optimize_doubled_xor::testXorChainNoOptimizationDiffConst"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/
@@ -206,7 +206,7 @@ ninja optimize_doubled_xor.checked
 //! INST_NEXT     /Xor/
 //! INST_COUNT    /Xor/,2
 //!
-//! METHOD        "optimize_doubled_xor.ETSGLOBAL::testXorChainNoOptimizationMultiUsers"
+//! METHOD        "optimize_doubled_xor::testXorChainNoOptimizationMultiUsers"
 //! PASS_BEFORE   "Peepholes"
 //! INST          /Xor/
 //! INST_NEXT     /Xor/

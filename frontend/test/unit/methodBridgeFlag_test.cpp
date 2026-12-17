@@ -142,7 +142,7 @@ TEST_F(MethodBridgeImportTest, EmbeddedDeclarationsExposeOnlySourceMethods)
     std::ofstream(sourcePath) << source;
     auto program = GetProgram({args.data(), args.size()}, sourcePath, source);
     ASSERT_NE(program, nullptr);
-    auto record = program->recordTable.find("dummy.ETSGLOBAL");
+    auto record = program->recordTable.find("dummy");
     ASSERT_NE(record, program->recordTable.end());
     bool found = false;
     for (auto const &annotation : record->second.metadata->GetAnnotations()) {

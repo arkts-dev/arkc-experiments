@@ -20,17 +20,17 @@
 //! SKIP_IF      @architecture != "arm64"
 //! RUN          options: "--no-async-jit --compiler-hotness-threshold=1 --compiler-enable-osr=true \
 //!                        --coroutine-impl=stackless --interpreter-type=cpp",
-//!              entry: "stackless_async_osr_skip.ETSGLOBAL::main"
-//! EVENT        /Compilation,stackless_async_osr_skip.ETSGLOBAL::asyncHotLoop,.*,COMPILED/
-//! EVENT_NOT    /OsrEntry,stackless_async_osr_skip.ETSGLOBAL::asyncHotLoop,.*,SUCCESS/
+//!              entry: "stackless_async_osr_skip::main"
+//! EVENT        /Compilation,stackless_async_osr_skip::asyncHotLoop,.*,COMPILED/
+//! EVENT_NOT    /OsrEntry,stackless_async_osr_skip::asyncHotLoop,.*,SUCCESS/
 
 //! CHECKER      Check stackless async method is skipped for OSR (irtoc int)
 //! SKIP_IF      @architecture != "arm64"
 //! RUN          options: "--no-async-jit --compiler-hotness-threshold=1 --compiler-enable-osr=true \
 //!                        --coroutine-impl=stackless --interpreter-type=irtoc",
-//!              entry: "stackless_async_osr_skip.ETSGLOBAL::main"
-//! EVENT        /Compilation,stackless_async_osr_skip.ETSGLOBAL::asyncHotLoop,.*,COMPILED/
-//! EVENT_NOT    /OsrEntry,stackless_async_osr_skip.ETSGLOBAL::asyncHotLoop,.*,SUCCESS/
+//!              entry: "stackless_async_osr_skip::main"
+//! EVENT        /Compilation,stackless_async_osr_skip::asyncHotLoop,.*,COMPILED/
+//! EVENT_NOT    /OsrEntry,stackless_async_osr_skip::asyncHotLoop,.*,SUCCESS/
 
 function produce(base: int): Promise<int> {
     return new Promise<int>((resolve) => {

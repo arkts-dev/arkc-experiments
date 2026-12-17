@@ -12,4 +12,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-E/bytecode_optimizer: Optimizing union_call.ETSGLOBAL.foo:{Uunion_call.A,union_call.B};i32;: IR builder failed!
+E/bytecode_optimizer: Optimizing union_call.foo:{Uunion_call.A,union_call.B};i32;: IR builder failed!

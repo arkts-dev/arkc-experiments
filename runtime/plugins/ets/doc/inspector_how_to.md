@@ -24,7 +24,7 @@ ark --load-runtimes=ets \
     --boot-panda-files=/path/to/build/plugins/ets/etsstdlib.abc \
     --debugger-library-path=/path/to/build/lib/libarkinspector.so \
     --debugger-break-on-start \
-    /path/to/application.abc ETSGLOBAL::main
+    /path/to/application.abc application::main
 ```
 
 4. Connect via Browser with the following link:

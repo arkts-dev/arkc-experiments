@@ -15,8 +15,8 @@
 
 //! CHECKER      Memory Coalescing object fields of various types and sizes
 //! SKIP_IF      @architecture != "arm64"
-//! RUN          force_jit: true, options: "--compiler-loop-unroll=false", entry: "memory_coalescing2.ETSGLOBAL::main"
-//! EVENT        /Compilation,memory_coalescing2.ETSGLOBAL::main,.*,COMPILED/
+//! RUN          force_jit: true, options: "--compiler-loop-unroll=false", entry: "memory_coalescing2::main"
+//! EVENT        /Compilation,memory_coalescing2::main,.*,COMPILED/
 //! EVENT        /Compilation,memory_coalescing2.Test::__noinline__fnSumII,.*,COMPILED/
 //! METHOD        "memory_coalescing2.Test::__noinline__fnSumII"
 //! PASS_BEFORE  "MemoryCoalescing"

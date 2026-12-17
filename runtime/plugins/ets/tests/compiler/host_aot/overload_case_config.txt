@@ -12,5 +12,5 @@
 # limitations under the License.
 
 /system/framework/overload_case.abc
-i32 overload_case.ETSGLOBAL::chooser()
-i32 overload_case.ETSGLOBAL::chooser(i32)
+i32 overload_case::chooser()
+i32 overload_case::chooser(i32)

@@ -153,7 +153,7 @@ intrinsics_namespace: ark::ets::intrinsics
 intrinsics:
   - name: StdMathSin
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: sin
     static: true
     signature:
@@ -165,7 +165,7 @@ intrinsics:
 
   - name: StdMathCos
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: cos
     static: true
     signature:
@@ -177,7 +177,7 @@ intrinsics:
 
   - name: StdMathPower
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: power
     static: true
     signature:
@@ -189,7 +189,7 @@ intrinsics:
 
   - name: StdMathSqrt
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: sqrt
     static: true
     signature:
@@ -201,7 +201,7 @@ intrinsics:
 
   - name: StdMathAbs
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: abs
     static: true
     signature:
@@ -212,7 +212,7 @@ intrinsics:
 
   - name: StdMathAbsFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: abs
     static: true
     signature:
@@ -223,7 +223,7 @@ intrinsics:
 
   - name: StdMathAbsLong
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: abs
     static: true
     signature:
@@ -234,7 +234,7 @@ intrinsics:
 
   - name: StdMathAbsInt
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: abs
     static: true
     signature:
@@ -245,7 +245,7 @@ intrinsics:
 
   - name: StdMathMaxI32
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: max
     static: true
     signature:
@@ -256,7 +256,7 @@ intrinsics:
 
   - name: StdMathMaxI64
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: max
     static: true
     signature:
@@ -267,7 +267,7 @@ intrinsics:
 
   - name: StdMathMaxF32
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: max
     static: true
     signature:
@@ -278,7 +278,7 @@ intrinsics:
 
   - name: StdMathMaxF64
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: max
     static: true
     signature:
@@ -289,7 +289,7 @@ intrinsics:
 
   - name: StdMathMinI32
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: min
     static: true
     signature:
@@ -300,7 +300,7 @@ intrinsics:
 
   - name: StdMathMinI64
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: min
     static: true
     signature:
@@ -311,7 +311,7 @@ intrinsics:
 
   - name: StdMathMinF32
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: min
     static: true
     signature:
@@ -322,7 +322,7 @@ intrinsics:
 
   - name: StdMathMinF64
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: min
     static: true
     signature:
@@ -333,7 +333,7 @@ intrinsics:
 
   - name: StdMathRandom
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: random
     static: true
     signature:
@@ -343,7 +343,7 @@ intrinsics:
 
   - name: StdMathAcos
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: acos
     static: true
     signature:
@@ -354,7 +354,7 @@ intrinsics:
 
   - name: StdMathAcosFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: acos
     static: true
     signature:
@@ -365,7 +365,7 @@ intrinsics:
 
   - name: StdMathAcosh
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: acosh
     static: true
     signature:
@@ -376,7 +376,7 @@ intrinsics:
 
   - name: StdMathAcoshFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: acosh
     static: true
     signature:
@@ -387,7 +387,7 @@ intrinsics:
 
   - name: StdMathAsin
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: asin
     static: true
     signature:
@@ -398,7 +398,7 @@ intrinsics:
 
   - name: StdMathAsinFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: asin
     static: true
     signature:
@@ -409,7 +409,7 @@ intrinsics:
 
   - name: StdMathAsinh
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: asinh
     static: true
     signature:
@@ -420,7 +420,7 @@ intrinsics:
 
   - name: StdMathAsinhFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: asinh
     static: true
     signature:
@@ -431,7 +431,7 @@ intrinsics:
 
   - name: StdMathAtan2
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: atan2
     static: true
     signature:
@@ -442,7 +442,7 @@ intrinsics:
 
   - name: StdMathAtan2Float
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: atan2
     static: true
     signature:
@@ -453,7 +453,7 @@ intrinsics:
 
   - name: StdMathAtanh
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: atanh
     static: true
     signature:
@@ -464,7 +464,7 @@ intrinsics:
 
   - name: StdMathAtanhFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: atanh
     static: true
     signature:
@@ -475,7 +475,7 @@ intrinsics:
 
   - name: StdMathAtan
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: atan
     static: true
     signature:
@@ -486,7 +486,7 @@ intrinsics:
 
   - name: StdMathAtanFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: atan
     static: true
     signature:
@@ -497,7 +497,7 @@ intrinsics:
 
   - name: StdMathSinh
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: sinh
     static: true
     signature:
@@ -508,7 +508,7 @@ intrinsics:
 
   - name: StdMathSinhFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: sinh
     static: true
     signature:
@@ -519,7 +519,7 @@ intrinsics:
 
   - name: StdMathCosh
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: cosh
     static: true
     signature:
@@ -530,7 +530,7 @@ intrinsics:
 
   - name: StdMathCoshFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: cosh
     static: true
     signature:
@@ -541,7 +541,7 @@ intrinsics:
 
   - name: StdMathFloor
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: floor
     static: true
     signature:
@@ -555,7 +555,7 @@ intrinsics:
 
   - name: StdMathRound
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: round
     static: true
     signature:
@@ -569,7 +569,7 @@ intrinsics:
 
   - name: StdMathTrunc
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: trunc
     static: true
     signature:
@@ -583,7 +583,7 @@ intrinsics:
 
   - name: StdMathCbrt
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: cbrt
     static: true
     signature:
@@ -594,7 +594,7 @@ intrinsics:
 
   - name: StdMathCbrtFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: cbrt
     static: true
     signature:
@@ -605,7 +605,7 @@ intrinsics:
 
   - name: StdMathTan
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: tan
     static: true
     signature:
@@ -616,7 +616,7 @@ intrinsics:
 
   - name: StdMathTanFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: tan
     static: true
     signature:
@@ -627,7 +627,7 @@ intrinsics:
 
   - name: StdMathTanh
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: tanh
     static: true
     signature:
@@ -638,7 +638,7 @@ intrinsics:
 
   - name: StdMathTanhFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: tanh
     static: true
     signature:
@@ -649,7 +649,7 @@ intrinsics:
 
   - name: StdMathExp
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: exp
     static: true
     signature:
@@ -660,7 +660,7 @@ intrinsics:
 
   - name: StdMathExpFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: exp
     static: true
     signature:
@@ -671,7 +671,7 @@ intrinsics:
 
   - name: StdMathLog10
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: log10
     static: true
     signature:
@@ -682,7 +682,7 @@ intrinsics:
 
   - name: StdMathLog10Float
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: log10
     static: true
     signature:
@@ -693,7 +693,7 @@ intrinsics:
 
   - name: StdMathExpm1
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: expm1
     static: true
     signature:
@@ -704,7 +704,7 @@ intrinsics:
 
   - name: StdMathExpm1Float
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: expm1
     static: true
     signature:
@@ -715,7 +715,7 @@ intrinsics:
 
   - name: StdMathCeil
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: ceil
     static: true
     signature:
@@ -729,7 +729,7 @@ intrinsics:
 
   - name: StdMathLog
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: log
     static: true
     signature:
@@ -741,7 +741,7 @@ intrinsics:
 
   - name: StdMathLogFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: log
     static: true
     signature:
@@ -752,7 +752,7 @@ intrinsics:
 
   - name: StdMathRem
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: rem
     static: true
     signature:
@@ -763,7 +763,7 @@ intrinsics:
 
   - name: StdMathMod
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: mod
     static: true
     signature:
@@ -774,7 +774,7 @@ intrinsics:
 
   - name: StdMathClz64
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: clz64
     static: true
     signature:
@@ -787,7 +787,7 @@ intrinsics:
 
   - name: StdMathClz32
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: clz32
     static: true
     signature:
@@ -800,7 +800,7 @@ intrinsics:
 
   - name: StdMathClz32Double
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: clz32Double
     static: true
     signature:
@@ -811,7 +811,7 @@ intrinsics:
 
   - name: StdMathSignbit
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: signbit
     static: true
     signature:
@@ -823,7 +823,7 @@ intrinsics:
 
   - name: StdMathImul
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: imul
     static: true
     signature:
@@ -834,7 +834,7 @@ intrinsics:
 
   - name: StdMathFround
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: fround
     static: true
     signature:
@@ -846,7 +846,7 @@ intrinsics:
 
   - name: StdMathHypot
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: hypot
     static: true
     signature:
@@ -857,7 +857,7 @@ intrinsics:
 
   - name: StdMathHypotFloat
     space: ets
-    class_name: std.math.ETSGLOBAL
+    class_name: std.math
     method_name: hypot
     static: true
     signature:
@@ -885,7 +885,7 @@ intrinsics:
 
   - name: StdCoreLoadLibrary
     space: ets
-    class_name: arkruntime.ETSGLOBAL
+    class_name: arkruntime
     method_name: loadLibrary
     static: true
     signature:
@@ -895,7 +895,7 @@ intrinsics:
 
   - name: StdCoreLoadLibraryWithPermissionCheck
     space: ets
-    class_name: arkruntime.ETSGLOBAL
+    class_name: arkruntime
     method_name: loadLibraryWithPermissionCheck
     static: true
     signature:
@@ -5141,7 +5141,7 @@ intrinsics:
 ############
   - name: StdCoreBoolCopyTo
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: copyTo
     static: true
     signature:
@@ -5161,7 +5161,7 @@ intrinsics:
 
   - name: StdCoreCharCopyTo
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: copyTo
     static: true
     signature:
@@ -5181,7 +5181,7 @@ intrinsics:
 
   - name: StdCoreByteCopyTo
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: copyTo
     static: true
     signature:
@@ -5201,7 +5201,7 @@ intrinsics:
 
   - name: StdCoreShortCopyTo
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: copyTo
     static: true
     signature:
@@ -5221,7 +5221,7 @@ intrinsics:
 
   - name: StdCoreIntCopyTo
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: copyTo
     static: true
     signature:
@@ -5241,7 +5241,7 @@ intrinsics:
 
   - name: StdCoreLongCopyTo
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: copyTo
     static: true
     signature:
@@ -5261,7 +5261,7 @@ intrinsics:
 
   - name: StdCoreObjectCopyTo
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: copyTo
     static: true
     signature:
@@ -5276,7 +5276,7 @@ intrinsics:
 
   - name: StdCoreObjectFastCopyToUnchecked
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: copyToFast
     static: true
     signature:
@@ -5295,7 +5295,7 @@ intrinsics:
 
   - name: StdCoreObjectFastCopyToUncheckedWithBarriers
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: copyToFastWithBarriers
     static: true
     signature:
@@ -5314,7 +5314,7 @@ intrinsics:
 
   - name: StdCoreFloatCopyTo
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: copyTo
     static: true
     signature:
@@ -5334,7 +5334,7 @@ intrinsics:
 
   - name: StdCoreDoubleCopyTo
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: copyTo
     static: true
     signature:
@@ -5357,7 +5357,7 @@ intrinsics:
 ############
   - name: StdCorePrintStackTrace
     space: ets
-    class_name: arkruntime.ETSGLOBAL
+    class_name: arkruntime
     method_name: printStackTrace
     static: true
     signature:
@@ -5367,7 +5367,7 @@ intrinsics:
 
   - name: StdCoreStackTraceLines
     space: ets
-    class_name: arkruntime.ETSGLOBAL
+    class_name: arkruntime
     method_name: stackTraceLines
     static: true
     signature:
@@ -5400,7 +5400,7 @@ intrinsics:
 
   - name: StdCoreExit
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: exit
     static: true
     signature:
@@ -5411,7 +5411,7 @@ intrinsics:
 
   - name: StdCoreRegisterTimer
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: registerTimer
     static: true
     signature:
@@ -5421,7 +5421,7 @@ intrinsics:
 
   - name: StdCoreClearTimer
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: std.core
     method_name: clearTimer
     static: true
     signature:
@@ -7110,7 +7110,7 @@ intrinsics:
 
   - name: StdCoreGetNearestNonBootRuntimeLinker
     space: ets
-    class_name: arkruntime.ETSGLOBAL
+    class_name: arkruntime
     method_name: getNearestNonBootLinker
     static: true
     signature:
@@ -8009,7 +8009,7 @@ intrinsics:
 
   - name: stdCoreReflectIsInterfaceLiteral
     space: ets
-    class_name: arkruntime.ETSGLOBAL
+    class_name: arkruntime
     method_name: isLiteralInitializedInterfaceImpl
     static: true
     signature:
@@ -8019,7 +8019,7 @@ intrinsics:
 
   - name: stdCoreReflectIsFuncObjAsync
     space: ets
-    class_name: arkruntime.ETSGLOBAL
+    class_name: arkruntime
     method_name: isFuncObjAsyncImpl
     static: true
     signature:
@@ -8145,7 +8145,7 @@ intrinsics:
 
   - name: EtsLaunchInternalPromiseNative
     space: ets
-    class_name: std.concurrency.ETSGLOBAL
+    class_name: std.concurrency
     method_name: launchInternalPromiseNative
     static: true
     signature:
@@ -8155,7 +8155,7 @@ intrinsics:
 
   - name: EtsLaunchOnTheSameWorker
     space: ets
-    class_name: std.concurrency.ETSGLOBAL
+    class_name: std.concurrency
     method_name: launchSameWorker
     static: true
     signature:

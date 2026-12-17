@@ -66,7 +66,7 @@ class MockAsyncSubprocess:
         if command.expected != program:
             return False
         for option in command.opts:
-            if option == "ETSGLOBAL::main" and args[-1].endswith(f".{option}"):
+            if option == "::main" and args[-1].endswith(option):
                 continue
             if option.endswith("="):
                 if not any(str(arg).startswith(option) for arg in args):

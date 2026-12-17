@@ -14,7 +14,7 @@
  */
 
 //! CHECKER       JIT Test cpp intrinsics
-//! RUN           force_jit: true, entry: "ets_std_core_typed_arrays_set_get_part2.ETSGLOBAL::main",
+//! RUN           force_jit: true, entry: "ets_std_core_typed_arrays_set_get_part2::main",
 //!               options: "--compiler-encode-intrinsics=false --compiler-loop-idioms=false \
 //!                 --compiler-regex=.*::test.*ArraySet.*Cpp"
 //!
@@ -86,7 +86,7 @@
 
 
 //! CHECKER       JIT Test IR intrinsics
-//! RUN           force_jit: true, entry: "ets_std_core_typed_arrays_set_get_part2.ETSGLOBAL::main",
+//! RUN           force_jit: true, entry: "ets_std_core_typed_arrays_set_get_part2::main",
 //!               options: "--compiler-regex=.*::test.*ArraySet.*Ir"
 //!
 //! METHOD        "testUint8ArraySetIntIr"

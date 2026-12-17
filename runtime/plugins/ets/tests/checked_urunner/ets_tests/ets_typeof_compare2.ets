@@ -17,9 +17,9 @@
 //! RUN          force_jit: true,
 //!              options: "--compiler-hotness-threshold=20 --compiler-profiling-threshold=0 \
 //!                        --compiler-enable-osr=false",
-//!              entry: "ets_typeof_compare2.ETSGLOBAL::main"
-//! EVENT        /Compilation,ets_typeof_compare2.ETSGLOBAL::__noinline__processTypeof,.*,COMPILED/
-//! METHOD       "ets_typeof_compare2.ETSGLOBAL::__noinline__processTypeof"
+//!              entry: "ets_typeof_compare2::main"
+//! EVENT        /Compilation,ets_typeof_compare2::__noinline__processTypeof,.*,COMPILED/
+//! METHOD       "ets_typeof_compare2::__noinline__processTypeof"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   "Intrinsic.StdCoreRuntimeTypeof",1
 //! INST_NOT     "IsInstance"

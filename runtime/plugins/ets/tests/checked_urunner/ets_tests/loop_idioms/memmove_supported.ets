@@ -16,7 +16,7 @@
 //! CHECKER       Test memmove
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*memmove_supported.TestSupported::testPatternMatchOffsets.*'",
-//!               entry: "memmove_supported.ETSGLOBAL::main"
+//!               entry: "memmove_supported::main"
 //!
 //! METHOD        "memmove_supported.TestSupported::testPatternMatchOffsets1"
 //! PASS_AFTER    "LoopIdioms"

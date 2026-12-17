@@ -38,7 +38,7 @@ ${BUILD}/bin/ark \
   --boot-panda-files=${BUILD}/plugins/ets/etsstdlib.abc \
   --interpreter-type=llvm \
   --compiler-enable-jit=false \
-  app.abc app.ETSGLOBAL::main
+  app.abc app::main
 ```
 
 ### Force-JIT repro
@@ -56,7 +56,7 @@ ${BUILD}/bin/ark \
   --compiler-hotness-threshold=0 \
   --no-async-jit=true \
   --compiler-regex='App::hotMethod' \
-  app.abc app.ETSGLOBAL::main
+  app.abc app::main
 ```
 
 ### Runtime AOT run
@@ -78,7 +78,7 @@ ${BUILD}/bin/ark \
   --boot-panda-files=${BUILD}/plugins/ets/etsstdlib.abc \
   --interpreter-type=llvm \
   --aot-files=app.an \
-  app.abc app.ETSGLOBAL::main
+  app.abc app::main
 ```
 
 ### Offline paoc validation

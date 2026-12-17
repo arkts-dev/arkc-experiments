@@ -15,8 +15,8 @@
 
 //! CHECKER    JIT: std.core.Array shift operation.
 //! SKIP_IF    @architecture == "arm32"
-//! RUN        force_jit: true, options: "--compiler-regex='.*test'", entry: "std_core_array_shift.ETSGLOBAL::test"
-//! METHOD     "std_core_array_shift.ETSGLOBAL::test"
+//! RUN        force_jit: true, options: "--compiler-regex='.*test'", entry: "std_core_array_shift::test"
+//! METHOD     "std_core_array_shift::test"
 //! PASS_AFTER "IrBuilder"
 //! INST       /CallStatic.*std.core.Array::shift/
 //! PASS_AFTER "Inline"
@@ -26,7 +26,7 @@
 //! CHECKER    AOT: std.core.Array shift operation.
 //! SKIP_IF    @architecture == "arm32"
 //! RUN_PAOC   options: "--compiler-regex='.*test'"
-//! METHOD     "std_core_array_shift.ETSGLOBAL::test"
+//! METHOD     "std_core_array_shift::test"
 //! PASS_AFTER "IrBuilder"
 //! INST       /CallStatic.*std.core.Array::shift/
 //! PASS_AFTER "Inline"

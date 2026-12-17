@@ -22,14 +22,14 @@ negative_steps: [compile.verifier, verifier, runtime.ark, ark-with-jit.ark, ark-
 hybrid-ark.ark, ark-with-jit-repeats.ark]
 expected_error:
     verifier: 'E/verifier: Verifier error 2011: Cannot resolve method argument type'
-    verifier: 'E/verifier: Error: method void union_arg_unresolved.ETSGLOBAL::foo() failed to verify'
+    verifier: 'E/verifier: Error: method void union_arg_unresolved::foo() failed to verify'
     compile.verifier: 'E/verifier: Verifier error 2011: Cannot resolve method argument type'
-    compile.verifier: 'E/verifier: Error: method void union_arg_unresolved.ETSGLOBAL::foo() failed to verify'
-    runtime.ark: 'E/verifier: Method verification failed: void union_arg_unresolved.ETSGLOBAL::foo()'
-    ark-with-jit.ark: 'E/verifier: Method verification failed: void union_arg_unresolved.ETSGLOBAL::foo()'
-    ark-after-aot.ark: 'E/verifier: Method verification failed: void union_arg_unresolved.ETSGLOBAL::foo()'
-    hybrid-ark.ark: 'E/verifier: Method verification failed: void union_arg_unresolved.ETSGLOBAL::foo()'
-    ark-with-jit-repeats.ark: 'E/verifier: Method verification failed: void union_arg_unresolved.ETSGLOBAL::foo()'
+    compile.verifier: 'E/verifier: Error: method void union_arg_unresolved::foo() failed to verify'
+    runtime.ark: 'E/verifier: Method verification failed: void union_arg_unresolved::foo()'
+    ark-with-jit.ark: 'E/verifier: Method verification failed: void union_arg_unresolved::foo()'
+    ark-after-aot.ark: 'E/verifier: Method verification failed: void union_arg_unresolved::foo()'
+    hybrid-ark.ark: 'E/verifier: Method verification failed: void union_arg_unresolved::foo()'
+    ark-with-jit-repeats.ark: 'E/verifier: Method verification failed: void union_arg_unresolved::foo()'
 ---*/
 
 import { LinkerVerificationError } from "arkruntime";

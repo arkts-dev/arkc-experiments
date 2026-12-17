@@ -880,7 +880,7 @@ static void BuildExportedFunctionSignature(Checker *checker, varbinder::Variable
 {
     auto method = var->AsLocalVariable()->Declaration()->Node()->AsMethodDefinition();
     ES2PANDA_ASSERT(method->Parent()->IsClassDefinition() &&
-                    method->Parent()->AsClassDefinition()->Ident()->Name().Is(compiler::Signatures::GLOBAL_CLASS));
+                    method->Parent()->AsClassDefinition()->IsGlobal());
     auto classDef = method->Parent()->AsClassDefinition();
     if (classDef->TsType() == nullptr) {
         checker->BuildBasicClassProperties(classDef);
@@ -1700,13 +1700,7 @@ Type *Checker::GetImportSpecifierObjectType(ir::ResolvedImportDeclaration *impor
     }
 
     auto const moduleName = program->ModuleName();
-    auto const internalName = util::UString(std::string(moduleName)
-                                                .append(compiler::Signatures::METHOD_SEPARATOR)
-                                                .append(compiler::Signatures::GLOBAL_CLASS),
-                                            Allocator())
-                                  .View();
-
-    auto *moduleObjectType = Allocator()->New<ObjectType>(Types(), Allocator(), moduleName, internalName, ident,
+    auto *moduleObjectType = Allocator()->New<ObjectType>(Types(), Allocator(), moduleName, moduleName, ident,
                                                           checker::ObjectFlags::CLASS);
     moduleObjectType->SetSuperType(GlobalObjectType());
 

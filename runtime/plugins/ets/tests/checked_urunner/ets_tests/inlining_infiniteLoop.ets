@@ -16,10 +16,10 @@
 //! CHECKER      Check inlining infiniteLoop
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: ""
-//! METHOD       "inlining_infiniteLoop.ETSGLOBAL::testInfiniteLoop"
+//! METHOD       "inlining_infiniteLoop::testInfiniteLoop"
 //! PASS_AFTER   "Inline"
 //! INST_COUNT   "ReturnInlined", 1
-//! EVENT        /Inline,inlin.*Loop.ETSGLOBAL::testInfiniteLoop,inlin.*Loop.MyClass::<ctor>,9,STATIC,INF_LOOP/
+//! EVENT        /Inline,inlin.*Loop::testInfiniteLoop,inlin.*Loop.MyClass::<ctor>,9,STATIC,INF_LOOP/
 //!
 //! METHOD       "inlining_infiniteLoop.MyClass::<ctor>"
 //! PASS_AFTER   "Inline"
@@ -56,8 +56,8 @@ function testInfiniteLoop() : void {
 //! SKIP_IF      @architecture == "arm32"
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*test.*'",
-//!              entry: "inlining_infiniteLoop.ETSGLOBAL::testNotInfiniteLoop"
-//! METHOD       "inlining_infiniteLoop.ETSGLOBAL::testNotInfiniteLoop"
+//!              entry: "inlining_infiniteLoop::testNotInfiniteLoop"
+//! METHOD       "inlining_infiniteLoop::testNotInfiniteLoop"
 //! PASS_AFTER   "Inline"
 //! INST_COUNT   "ReturnInlined", 4
 

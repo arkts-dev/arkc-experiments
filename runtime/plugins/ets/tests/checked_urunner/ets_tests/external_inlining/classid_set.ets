@@ -28,17 +28,17 @@ import { __noinline__createB as createB, __noinline__createC as createC } from '
 
 //! CHECKER       Test classId monomorphic
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PGO_PROF  entry: "classid_set.ETSGLOBAL::main1", options: "--compiler-regex='.*main1.*' \
+//! RUN_PGO_PROF  entry: "classid_set::main1", options: "--compiler-regex='.*main1.*' \
 //!               --panda-files=../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
 //! RUN_PGO_PAOC  options: "--compiler-regex='(.*process.*|.*main1.*)' \
 //!               --panda-files=../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
-//! METHOD        "classid_set.ETSGLOBAL::main1"
+//! METHOD        "classid_set::main1"
 //! PASS_AFTER    "Inline"
 //! INST          /DeoptimizeIf INLINE_IC/
-//! RUN           entry: "classid_set.ETSGLOBAL::main1", options: "--log-debug=interop --panda-files=\
+//! RUN           entry: "classid_set::main1", options: "--log-debug=interop --panda-files=\
 //!../classid_set.1.abc:../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
 //! READ_FILE     "console.out"
-//! INST_NOT      "D/interop: Destroy compiled method: classid_set.ETSGLOBAL::main1"
+//! INST_NOT      "D/interop: Destroy compiled method: classid_set::main1"
 
 function process(obj: Base): int {
   return obj.getValue();
@@ -57,22 +57,22 @@ function main1(): int {
 
 //! CHECKER       Test classId monomorphic two files
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PGO_PROF  entry: "classid_set.ETSGLOBAL::main3", options: "--compiler-regex='.*main3.*' \
+//! RUN_PGO_PROF  entry: "classid_set::main3", options: "--compiler-regex='.*main3.*' \
 //!               --panda-files=../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
 //! RUN_PGO_PAOC  options: "--compiler-regex='(.*process.*|.*main3.*)' --log-debug=compiler --compiler-log=inlining \
 //!               --panda-files=../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc",
 //!               log_file: true
-//! METHOD        "classid_set.ETSGLOBAL::main3"
+//! METHOD        "classid_set::main3"
 //! PASS_AFTER    "Inline"
 //! INST          /DeoptimizeIf INLINE_IC/
-//! RUN           entry: "classid_set.ETSGLOBAL::main3", options: "--log-debug=interop --panda-files=\
+//! RUN           entry: "classid_set::main3", options: "--log-debug=interop --panda-files=\
 //!../classid_set.1.abc:../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
 //! READ_FILE     "console.out"
-//! INST_NOT      "D/interop: Destroy compiled method: classid_set.ETSGLOBAL::main3"
+//! INST_NOT      "D/interop: Destroy compiled method: classid_set::main3"
 //!
 //! LOG_COMPILER    /Successfully inlined: classid_set_c.B::getValue/
-//! LOG_COMPILER    /Successfully inlined: classid_set.ETSGLOBAL::process/
-//! LOG_COMPILER    /successfully compiled method: classid_set.ETSGLOBAL::main3/
+//! LOG_COMPILER    /Successfully inlined: classid_set::process/
+//! LOG_COMPILER    /successfully compiled method: classid_set::main3/
 
 function main3(): int {
   let b: Base = createB(10);
@@ -87,22 +87,22 @@ function main3(): int {
 
 //! CHECKER       Test classId polymorphic
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PGO_PROF  entry: "classid_set.ETSGLOBAL::main2", options: "--compiler-regex='.*main2.*' \
+//! RUN_PGO_PROF  entry: "classid_set::main2", options: "--compiler-regex='.*main2.*' \
 //!               --panda-files=../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
 //! RUN_PGO_PAOC  options: "--compiler-regex='(.*process.*|.*main2.*)' --log-debug=compiler --compiler-log=inlining \
 //!               --panda-files=../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc",
 //!               log_file: true
-//! METHOD        "classid_set.ETSGLOBAL::main2"
+//! METHOD        "classid_set::main2"
 //! PASS_AFTER    "Inline"
 //! INST          /DeoptimizeIf INLINE_IC/
-//! RUN           entry: "classid_set.ETSGLOBAL::main2", options: "--log-debug=interop --panda-files=\
+//! RUN           entry: "classid_set::main2", options: "--log-debug=interop --panda-files=\
 //!../classid_set.1.abc:../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
 //! READ_FILE     "console.out"
-//! INST_NOT      "D/interop: Destroy compiled method: classid_set.ETSGLOBAL::main2"
+//! INST_NOT      "D/interop: Destroy compiled method: classid_set::main2"
 //!
 //! LOGS_COMPILER_COUNT    /Successfully inlined: classid_set_b.A::getValue/, 3
 //! LOGS_COMPILER_COUNT    /Successfully inlined: classid_set_c.B::getValue/, 3
-//! LOGS_COMPILER_COUNT    /Successfully inlined: classid_set.ETSGLOBAL::process/, 2
+//! LOGS_COMPILER_COUNT    /Successfully inlined: classid_set::process/, 2
 
 function main2(): int {
   let a: Base = createA(10);
@@ -120,15 +120,15 @@ function main2(): int {
 
 //! CHECKER       Test classId monomorphic unresolvable receiver
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PGO_PROF  entry: "classid_set.ETSGLOBAL::main4", options: "--compiler-regex='.*main4.*' \
+//! RUN_PGO_PROF  entry: "classid_set::main4", options: "--compiler-regex='.*main4.*' \
 //!               --panda-files=../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
 //! RUN_PGO_PAOC  options: "--compiler-regex='(.*processC.*|.*main4.*)' --log-debug=compiler --compiler-log=inlining \
 //!               --panda-files=../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
-//! METHOD        "classid_set.ETSGLOBAL::main4"
+//! METHOD        "classid_set::main4"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      /DeoptimizeIf INLINE_IC/
 //! EVENT         /Inline,.*processC.*,.*getValue.*,.*,FAIL_RESOLVE/
-//! RUN           entry: "classid_set.ETSGLOBAL::main4", options: "--panda-files=\
+//! RUN           entry: "classid_set::main4", options: "--panda-files=\
 //!../classid_set.1.abc:../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
 
 function processC(obj: Base): int {
@@ -147,15 +147,15 @@ function main4(): int {
 
 //! CHECKER       Test classId polymorphic with unresolvable receiver
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PGO_PROF  entry: "classid_set.ETSGLOBAL::main5", options: "--compiler-regex='.*main5.*' \
+//! RUN_PGO_PROF  entry: "classid_set::main5", options: "--compiler-regex='.*main5.*' \
 //!               --panda-files=../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
 //! RUN_PGO_PAOC  options: "--compiler-regex='(.*processAC.*|.*main5.*)' --log-debug=compiler --compiler-log=inlining \
 //!               --panda-files=../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
-//! METHOD        "classid_set.ETSGLOBAL::main5"
+//! METHOD        "classid_set::main5"
 //! PASS_AFTER    "Inline"
 //! INST_NOT      /DeoptimizeIf INLINE_IC/
 //! EVENT         /Inline,.*processAC.*,.*getValue.*,.*,FAIL_RESOLVE/
-//! RUN           entry: "classid_set.ETSGLOBAL::main5", options: "--panda-files=\
+//! RUN           entry: "classid_set::main5", options: "--panda-files=\
 //!../classid_set.1.abc:../classid_set_classid_set_b.ets.abc:../classid_set_classid_set_c.ets.abc"
 
 function processAC(obj: Base): int {

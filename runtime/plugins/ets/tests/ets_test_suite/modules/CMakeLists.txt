@@ -103,7 +103,7 @@ function(run_sts_app_mode_with_special_option TARGET WORK_DIR APP_MAIN_ABILITY_C
         --boot-panda-files=${BOOT_PANDA_FILES}
         ${ARG_RUNTIME_EXTRA_OPTIONS}
         ${SPAWN_ENTRY_ABC}
-        "@spawn.spawn.ETSGLOBAL::${ARG_SPAWN_ENTRYPOINT_FUNCTION}"
+        "@spawn.spawn::${ARG_SPAWN_ENTRYPOINT_FUNCTION}"
     )
 
     if (DEFINED ARG_STDOUT_FILE)

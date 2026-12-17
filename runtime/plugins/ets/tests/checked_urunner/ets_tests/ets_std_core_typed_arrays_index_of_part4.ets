@@ -17,7 +17,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex=.*::test.*array.*",
-//!               entry: "ets_std_core_typed_arrays_index_of_part4.ETSGLOBAL::main"
+//!               entry: "ets_std_core_typed_arrays_index_of_part4::main"
 //! METHOD        "testUint8arrayLastIndexOf"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.Uint8Array::lastIndexOf/
@@ -37,7 +37,7 @@
 
 //! CHECKER       AOT: indexOf() and lastIndexOf()
 //! RUN_PAOC      options: "--compiler-regex=.*::test.*array.*",
-//!               entry: "ets_std_core_typed_arrays_index_of_part4.ETSGLOBAL::main"
+//!               entry: "ets_std_core_typed_arrays_index_of_part4::main"
 //! METHOD        "testUint8arrayLastIndexOf"
 //! PASS_AFTER    "IrBuilder"
 //! INST          /Call.* std.core.Uint8Array::lastIndexOf/

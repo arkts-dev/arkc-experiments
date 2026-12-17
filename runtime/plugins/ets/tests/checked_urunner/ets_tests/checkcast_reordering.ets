@@ -16,8 +16,8 @@
 //! CHECKER      Check LoadObject not reordered before corresponding CheckCast
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*doLoad.*'",
-//!              entry: "checkcast_reordering.ETSGLOBAL::main"
-//! METHOD       "checkcast_reordering.ETSGLOBAL::doLoad"
+//!              entry: "checkcast_reordering::main"
+//! METHOD       "checkcast_reordering::doLoad"
 //! PASS_AFTER   "Scheduler"
 //! INST         "NullCheck"
 //! INST         "CheckCast"
@@ -26,7 +26,7 @@
 //! CHECKER      Check LoadObject not reordered before corresponding CheckCast (AOT)
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: "--compiler-regex='.*doLoad.*'"
-//! METHOD       "checkcast_reordering.ETSGLOBAL::doLoad"
+//! METHOD       "checkcast_reordering::doLoad"
 //! PASS_AFTER   "Scheduler"
 //! INST         "NullCheck"
 //! INST         "CheckCast"

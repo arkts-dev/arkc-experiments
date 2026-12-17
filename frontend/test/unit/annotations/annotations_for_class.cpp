@@ -40,26 +40,26 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName = "Anno";
+        const std::string annoName = "dummy.Anno";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotations = {
             {{"authorName", ""},
              {"authorAge", "0"},
              {"testBool", "0"},
-             {"annoStrArr", "ETSGLOBAL%%annotation-Anno-annoStrArr-1"}},
+             {"annoStrArr", "dummy%%annotation-Anno-annoStrArr-1"}},
         };
         AnnotationEmitTest::CheckAnnoDecl(program, annoName, expectedAnnotations);
     }
 
     void CheckClassAnnotations(pandasm::Program *program)
     {
-        const std::string recordName = "A";
+        const std::string recordName = "dummy.A";
         const AnnotationMap expectedClassAnnotations = {
-            {"Anno",
+            {"dummy.Anno",
              {
                  {"authorName", "Mike"},
                  {"authorAge", "18"},
                  {"testBool", "1"},
-                 {"annoStrArr", "A%%annotation-Anno-annoStrArr-3"},
+                 {"annoStrArr", "dummy.A%%annotation-Anno-annoStrArr-3"},
              }},
         };
         AnnotationEmitTest::CheckRecordAnnotations(program, recordName, expectedClassAnnotations);
@@ -67,14 +67,14 @@ public:
 
     void CheckFunctionAnnotations(pandasm::Program *program)
     {
-        const std::string funcName = "A.foo:void;";
+        const std::string funcName = "dummy.A.foo:void;";
         const AnnotationMap expectedFuncAnnotations = {
-            {"Anno",
+            {"dummy.Anno",
              {
                  {"authorName", "John"},
                  {"authorAge", "23"},
                  {"testBool", "0"},
-                 {"annoStrArr", "A.foo:void;%%annotation-Anno-annoStrArr-0"},
+                 {"annoStrArr", "dummy.A.foo:void;%%annotation-Anno-annoStrArr-0"},
              }},
         };
         AnnotationEmitTest::CheckFunctionAnnotations(program, funcName, false, expectedFuncAnnotations);
@@ -82,10 +82,10 @@ public:
 
     void CheckClassPropertyAnnotations(pandasm::Program *program)
     {
-        const std::string record = "A";
+        const std::string record = "dummy.A";
         const std::string fieldName = "x";
         const AnnotationMap expectedFuncAnnotations = {
-            {"Anno",
+            {"dummy.Anno",
              {
                  {"authorName", ""},
                  {"authorAge", "0"},
@@ -99,10 +99,10 @@ public:
     void CheckLiteralArrayTable(pandasm::Program *program)
     {
         ExpectedLiteralArrayTable const expectedLiteralArrayTable = {
-            {"A.foo:void;%%annotation-Anno-annoStrArr-0", {"Anno-foo"}},
-            {"ETSGLOBAL%%annotation-Anno-annoStrArr-1", {"Anno"}},
+            {"dummy.A.foo:void;%%annotation-Anno-annoStrArr-0", {"Anno-foo"}},
+            {"dummy%%annotation-Anno-annoStrArr-1", {"Anno"}},
             {"x%%annotation-Anno-annoStrArr-2", {"Anno"}},
-            {"A%%annotation-Anno-annoStrArr-3", {"Anno-Klass"}},
+            {"dummy.A%%annotation-Anno-annoStrArr-3", {"Anno-Klass"}},
         };
         AnnotationEmitTest::CheckLiteralArrayTable(program, expectedLiteralArrayTable);
     }

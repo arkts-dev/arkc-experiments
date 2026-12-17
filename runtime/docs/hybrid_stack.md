@@ -165,8 +165,8 @@ E/runtime: ETS Stack:
 Panda call stack:
    0: 0x71defa7c0300 in std.core.Map::allocDataAndBuckets (managed)
    1: 0x71defa7c0200 in std.core.Map::<ctor> (managed)
-   2: 0x71defa7c0080 in test.ETSGLOBAL::allocOnly (managed)
-   3: 0x71defa7c0000 in test.ETSGLOBAL::runAllocTest (managed)
+   2: 0x71defa7c0080 in test::allocOnly (managed)
+   3: 0x71defa7c0000 in test::runAllocTest (managed)
    ...
 ```
 The stack clearly shows:

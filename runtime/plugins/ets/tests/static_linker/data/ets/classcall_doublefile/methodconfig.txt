@@ -1,1 +1,1 @@
-dependency/ETSGLOBAL/main
+dependency/main

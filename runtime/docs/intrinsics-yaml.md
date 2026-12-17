@@ -43,7 +43,7 @@ Example: ```class_name: Irtoc```
 
 A name of a method. Usually both [class_name](#class_name) and [method_name](#method_name) are used  
 to form ```class_name::method_name```,  which corresponds to a particular plugin (language) implementation  
-(e.g. ArkTS plugin: ```std.math.ETSGLOBAL::sin```).  
+(e.g. ArkTS plugin: ```std.math::sin```).
 
 In case of irtoc intrinsics [method_name](#method_name) should be empty.
 

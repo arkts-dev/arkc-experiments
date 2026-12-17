@@ -64,7 +64,7 @@ add_dependencies(sampler_asm_es2panda sampler_asm_test)
 
 # Run tests
 add_custom_target(sampler_asm_run
-    COMMAND LD_LIBRARY_PATH=${SAMPLER_GEN_ASM_LIB_DIR} ${PANDA_RUN_PREFIX} $<TARGET_FILE:ark> ${RUNTIME_ARGUMENTS} --sampling-profiler-output-file=${testing_dir}/stack_output.aspt ${testing_dir}/SamplerAsmTest.abc SamplerAsmTest.ETSGLOBAL::main
+    COMMAND LD_LIBRARY_PATH=${SAMPLER_GEN_ASM_LIB_DIR} ${PANDA_RUN_PREFIX} $<TARGET_FILE:ark> ${RUNTIME_ARGUMENTS} --sampling-profiler-output-file=${testing_dir}/stack_output.aspt ${testing_dir}/SamplerAsmTest.abc SamplerAsmTest::main
     WORKING_DIRECTORY "${SAMPLER_GEN_ASM_LIB_DIR}"
     DEPENDS ark etsstdlib sampler_asm_es2panda
 )

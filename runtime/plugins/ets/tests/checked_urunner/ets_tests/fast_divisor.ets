@@ -15,41 +15,41 @@
 
 //! CHECKER       Div/Mod by const optimization, JIT
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, options: "--compiler-regex='.*(Div|Mod).*'", entry: "fast_divisor.ETSGLOBAL::main"
-//! EVENT_NOT     /Compilation,fast_divisor.ETSGLOBAL::main,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::intDivBy7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::intModBy7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::longDivBy7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::longModBy7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::intDivByM7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::intModByM7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::longDivByM7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::longModByM7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::intDivByMin,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::intModByMin,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::longDivByMin,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::longModByMin,.*,COMPILED/
-//! METHOD        "fast_divisor.ETSGLOBAL::intDivBy7"
+//! RUN           force_jit: true, options: "--compiler-regex='.*(Div|Mod).*'", entry: "fast_divisor::main"
+//! EVENT_NOT     /Compilation,fast_divisor::main,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::intDivBy7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::intModBy7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::longDivBy7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::longModBy7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::intDivByM7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::intModByM7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::longDivByM7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::longModByM7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::intDivByMin,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::intModByMin,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::longDivByMin,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::longModByMin,.*,COMPILED/
+//! METHOD        "fast_divisor::intDivBy7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Div",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "DivI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::intDivBy7"
+//! ASM_METHOD    "fast_divisor::intDivBy7"
 //! ASM_INST      "DivI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smull"
 //! ASM           x64: "sar", arm64: "asr"
-//! METHOD        "fast_divisor.ETSGLOBAL::intDivByM7"
+//! METHOD        "fast_divisor::intDivByM7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Div",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "DivI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::intDivByM7"
+//! ASM_METHOD    "fast_divisor::intDivByM7"
 //! ASM_INST      "DivI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smull"
 //! ASM           x64: "sar", arm64: "asr"
-//! METHOD        "fast_divisor.ETSGLOBAL::intDivByMin"
+//! METHOD        "fast_divisor::intDivByMin"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Div",1
 //! PASS_AFTER_NEXT "Cleanup"
@@ -59,31 +59,31 @@
 //! INST_NEXT     "Add"
 //! INST_NEXT     "AShrI"
 //! INST_NEXT     "Neg"
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::intDivByMin"
+//! ASM_METHOD    "fast_divisor::intDivByMin"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
-//! METHOD        "fast_divisor.ETSGLOBAL::intModBy7"
+//! METHOD        "fast_divisor::intModBy7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Mod",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "ModI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::intModBy7"
+//! ASM_METHOD    "fast_divisor::intModBy7"
 //! ASM_INST      "ModI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smull"
 //! ASM           x64: "sar", arm64: "asr"
 //! ASM           x64: "sub", arm64: "msub"
-//! METHOD        "fast_divisor.ETSGLOBAL::intModByM7"
+//! METHOD        "fast_divisor::intModByM7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Mod",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "ModI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::intModByM7"
+//! ASM_METHOD    "fast_divisor::intModByM7"
 //! ASM_INST      "ModI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smull"
 //! ASM           x64: "sar", arm64: "asr"
 //! ASM           x64: "sub", arm64: "msub"
-//! METHOD        "fast_divisor.ETSGLOBAL::intModByMin"
+//! METHOD        "fast_divisor::intModByMin"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Mod",1
 //! PASS_AFTER_NEXT "Cleanup"
@@ -92,29 +92,29 @@
 //! INST_NEXT     "SelectImm"
 //! INST_NEXT     "AndI"
 //! INST_NEXT     "Sub"
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::intModByMin"
+//! ASM_METHOD    "fast_divisor::intModByMin"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
-//! METHOD        "fast_divisor.ETSGLOBAL::longDivBy7"
+//! METHOD        "fast_divisor::longDivBy7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Div",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "DivI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::longDivBy7"
+//! ASM_METHOD    "fast_divisor::longDivBy7"
 //! ASM_INST      "DivI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smulh"
 //! ASM           x64: "sar", arm64: "asr"
-//! METHOD        "fast_divisor.ETSGLOBAL::longDivByM7"
+//! METHOD        "fast_divisor::longDivByM7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Div",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "DivI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::longDivByM7"
+//! ASM_METHOD    "fast_divisor::longDivByM7"
 //! ASM_INST      "DivI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smulh"
 //! ASM           x64: "sar", arm64: "asr"
-//! METHOD        "fast_divisor.ETSGLOBAL::longDivByMin"
+//! METHOD        "fast_divisor::longDivByMin"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Div",1
 //! PASS_AFTER_NEXT "Cleanup"
@@ -124,31 +124,31 @@
 //! INST_NEXT     "Add"
 //! INST_NEXT     "AShrI"
 //! INST_NEXT     "Neg"
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::longDivByMin"
+//! ASM_METHOD    "fast_divisor::longDivByMin"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
-//! METHOD        "fast_divisor.ETSGLOBAL::longModBy7"
+//! METHOD        "fast_divisor::longModBy7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Mod",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "ModI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::longModBy7"
+//! ASM_METHOD    "fast_divisor::longModBy7"
 //! ASM_INST      "ModI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smulh"
 //! ASM           x64: "sar", arm64: "asr"
 //! ASM           x64: "sub", arm64: "msub"
-//! METHOD        "fast_divisor.ETSGLOBAL::longModByM7"
+//! METHOD        "fast_divisor::longModByM7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Mod",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "ModI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::longModByM7"
+//! ASM_METHOD    "fast_divisor::longModByM7"
 //! ASM_INST      "ModI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smulh"
 //! ASM           x64: "sar", arm64: "asr"
 //! ASM           x64: "sub", arm64: "msub"
-//! METHOD        "fast_divisor.ETSGLOBAL::longModByMin"
+//! METHOD        "fast_divisor::longModByMin"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Mod",1
 //! PASS_AFTER_NEXT "Cleanup"
@@ -157,46 +157,46 @@
 //! INST_NEXT     "SelectImm"
 //! INST_NEXT     /And|AndI/
 //! INST_NEXT     "Sub"
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::longModByMin"
+//! ASM_METHOD    "fast_divisor::longModByMin"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 
 //! CHECKER       Div/Mod by const optimization, AOT
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*(Div|Mod).*'"
-//! EVENT_NOT     /Compilation,fast_divisor.ETSGLOBAL::main,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::intDivBy7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::intModBy7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::longDivBy7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::longModBy7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::intDivByM7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::intModByM7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::longDivByM7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::longModByM7,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::intDivByMin,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::intModByMin,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::longDivByMin,.*,COMPILED/
-//! EVENT         /Compilation,fast_divisor.ETSGLOBAL::longModByMin,.*,COMPILED/
-//! METHOD        "fast_divisor.ETSGLOBAL::intDivBy7"
+//! EVENT_NOT     /Compilation,fast_divisor::main,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::intDivBy7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::intModBy7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::longDivBy7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::longModBy7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::intDivByM7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::intModByM7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::longDivByM7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::longModByM7,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::intDivByMin,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::intModByMin,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::longDivByMin,.*,COMPILED/
+//! EVENT         /Compilation,fast_divisor::longModByMin,.*,COMPILED/
+//! METHOD        "fast_divisor::intDivBy7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Div",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "DivI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::intDivBy7"
+//! ASM_METHOD    "fast_divisor::intDivBy7"
 //! ASM_INST      "DivI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smull"
 //! ASM           x64: "sar", arm64: "asr"
-//! METHOD        "fast_divisor.ETSGLOBAL::intDivByM7"
+//! METHOD        "fast_divisor::intDivByM7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Div",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "DivI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::intDivByM7"
+//! ASM_METHOD    "fast_divisor::intDivByM7"
 //! ASM_INST      "DivI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smull"
 //! ASM           x64: "sar", arm64: "asr"
-//! METHOD        "fast_divisor.ETSGLOBAL::intDivByMin"
+//! METHOD        "fast_divisor::intDivByMin"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Div",1
 //! PASS_AFTER_NEXT "Cleanup"
@@ -206,31 +206,31 @@
 //! INST_NEXT     "Add"
 //! INST_NEXT     "AShrI"
 //! INST_NEXT     "Neg"
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::intDivByMin"
+//! ASM_METHOD    "fast_divisor::intDivByMin"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
-//! METHOD        "fast_divisor.ETSGLOBAL::intModBy7"
+//! METHOD        "fast_divisor::intModBy7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Mod",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "ModI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::intModBy7"
+//! ASM_METHOD    "fast_divisor::intModBy7"
 //! ASM_INST      "ModI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smull"
 //! ASM           x64: "sar", arm64: "asr"
 //! ASM           x64: "sub", arm64: "msub"
-//! METHOD        "fast_divisor.ETSGLOBAL::intModByM7"
+//! METHOD        "fast_divisor::intModByM7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Mod",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "ModI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::intModByM7"
+//! ASM_METHOD    "fast_divisor::intModByM7"
 //! ASM_INST      "ModI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smull"
 //! ASM           x64: "sar", arm64: "asr"
 //! ASM           x64: "sub", arm64: "msub"
-//! METHOD        "fast_divisor.ETSGLOBAL::intModByMin"
+//! METHOD        "fast_divisor::intModByMin"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Mod",1
 //! PASS_AFTER_NEXT "Cleanup"
@@ -239,29 +239,29 @@
 //! INST_NEXT     "SelectImm"
 //! INST_NEXT     "AndI"
 //! INST_NEXT     "Sub"
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::intModByMin"
+//! ASM_METHOD    "fast_divisor::intModByMin"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
-//! METHOD        "fast_divisor.ETSGLOBAL::longDivBy7"
+//! METHOD        "fast_divisor::longDivBy7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Div",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "DivI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::longDivBy7"
+//! ASM_METHOD    "fast_divisor::longDivBy7"
 //! ASM_INST      "DivI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smulh"
 //! ASM           x64: "sar", arm64: "asr"
-//! METHOD        "fast_divisor.ETSGLOBAL::longDivByM7"
+//! METHOD        "fast_divisor::longDivByM7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Div",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "DivI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::longDivByM7"
+//! ASM_METHOD    "fast_divisor::longDivByM7"
 //! ASM_INST      "DivI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smulh"
 //! ASM           x64: "sar", arm64: "asr"
-//! METHOD        "fast_divisor.ETSGLOBAL::longDivByMin"
+//! METHOD        "fast_divisor::longDivByMin"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Div",1
 //! PASS_AFTER_NEXT "Cleanup"
@@ -271,31 +271,31 @@
 //! INST_NEXT     "Add"
 //! INST_NEXT     "AShrI"
 //! INST_NEXT     "Neg"
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::longDivByMin"
+//! ASM_METHOD    "fast_divisor::longDivByMin"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
-//! METHOD        "fast_divisor.ETSGLOBAL::longModBy7"
+//! METHOD        "fast_divisor::longModBy7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Mod",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "ModI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::longModBy7"
+//! ASM_METHOD    "fast_divisor::longModBy7"
 //! ASM_INST      "ModI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smulh"
 //! ASM           x64: "sar", arm64: "asr"
 //! ASM           x64: "sub", arm64: "msub"
-//! METHOD        "fast_divisor.ETSGLOBAL::longModByM7"
+//! METHOD        "fast_divisor::longModByM7"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Mod",1
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT    "ModI",1
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::longModByM7"
+//! ASM_METHOD    "fast_divisor::longModByM7"
 //! ASM_INST      "ModI"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
 //! ASM           x64: "imul", arm64: "smulh"
 //! ASM           x64: "sar", arm64: "asr"
 //! ASM           x64: "sub", arm64: "msub"
-//! METHOD        "fast_divisor.ETSGLOBAL::longModByMin"
+//! METHOD        "fast_divisor::longModByMin"
 //! PASS_BEFORE   "Lowering"
 //! INST_COUNT    "Mod",1
 //! PASS_AFTER_NEXT "Cleanup"
@@ -304,9 +304,9 @@
 //! INST_NEXT     "SelectImm"
 //! INST_NEXT     /And|AndI/
 //! INST_NEXT     "Sub"
-//! ASM_METHOD    "fast_divisor.ETSGLOBAL::longModByMin"
+//! ASM_METHOD    "fast_divisor::longModByMin"
 //! ASM_NOT       x64: "idiv", arm64: "sdiv"
-//! RUN           entry: "fast_divisor.ETSGLOBAL::main"
+//! RUN           entry: "fast_divisor::main"
 
 // Int Div/Mod by 7
 function intDivBy7(num: int): int {

@@ -19,36 +19,36 @@
 //! CHECKER      Stackless coro non-destroying deopt in another invocation before suspend in AOT
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: ""
-//! METHOD       "stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryBeforeSuspend"
-//! RUN          entry: "stackless_async_deopt_other.ETSGLOBAL::mainBefore",
+//! METHOD       "stackless_async_deopt_other::otherOrdinaryBeforeSuspend"
+//! RUN          entry: "stackless_async_deopt_other::mainBefore",
 //!              options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=cpp"
 //! # throw + deoptimize
 //! EVENT        /Exception,.*otherOrdinaryBeforeSuspend,.*,THROW/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryBeforeSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other::otherOrdinaryBeforeSuspend/
 //! # callee resume: deoptimize because of interpreter async context
 //! EVENT_NEXT   /DeoptimizationReason,.*otherOrdinaryBeforeSuspend,ASYNC_CTX_MISMATCH/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryBeforeSuspend/
-//! EVENT_NOT    /ConvertAsyncCtx,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryBeforeSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other::otherOrdinaryBeforeSuspend/
+//! EVENT_NOT    /ConvertAsyncCtx,stackless_async_deopt_other::otherOrdinaryBeforeSuspend/
 //! # resuming caller in compiled code
 //! TRUE         EVENT_COUNT(/DeoptimizationReason,.*otherOrdinaryBeforeSuspend,ASYNC_CTX_MISMATCH/) == 1
-//! TRUE         EVENT_COUNT(/Deoptimization,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryBeforeSuspend/) == 2
+//! TRUE         EVENT_COUNT(/Deoptimization,stackless_async_deopt_other::otherOrdinaryBeforeSuspend/) == 2
 
 //! CHECKER      Stackless coro non-destroying deopt in another invocation before suspend in AOT (irtoc int)
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: ""
-//! METHOD       "stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryBeforeSuspend"
-//! RUN          entry: "stackless_async_deopt_other.ETSGLOBAL::mainBefore",
+//! METHOD       "stackless_async_deopt_other::otherOrdinaryBeforeSuspend"
+//! RUN          entry: "stackless_async_deopt_other::mainBefore",
 //!              options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=irtoc"
 //! # throw + deoptimize
 //! EVENT        /Exception,.*otherOrdinaryBeforeSuspend,.*,THROW/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryBeforeSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other::otherOrdinaryBeforeSuspend/
 //! # callee resume: deoptimize because of interpreter async context
 //! EVENT_NEXT   /DeoptimizationReason,.*otherOrdinaryBeforeSuspend,ASYNC_CTX_MISMATCH/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryBeforeSuspend/
-//! EVENT_NOT    /ConvertAsyncCtx,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryBeforeSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other::otherOrdinaryBeforeSuspend/
+//! EVENT_NOT    /ConvertAsyncCtx,stackless_async_deopt_other::otherOrdinaryBeforeSuspend/
 //! # resuming caller in compiled code
 //! TRUE         EVENT_COUNT(/DeoptimizationReason,.*otherOrdinaryBeforeSuspend,ASYNC_CTX_MISMATCH/) == 1
-//! TRUE         EVENT_COUNT(/Deoptimization,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryBeforeSuspend/) == 2
+//! TRUE         EVENT_COUNT(/Deoptimization,stackless_async_deopt_other::otherOrdinaryBeforeSuspend/) == 2
 
 function produce(base: int): Promise<int> {
     return new Promise<int>((resolve) => {
@@ -94,36 +94,36 @@ async function otherOrdinaryBeforeSuspend(x: int, depth: int): Promise<int> {
 //! CHECKER      Stackless coro non-destroying deopt in another invocation after suspend in AOT
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: ""
-//! METHOD       "stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryAfterSuspend"
-//! RUN          entry: "stackless_async_deopt_other.ETSGLOBAL::mainAfter",
+//! METHOD       "stackless_async_deopt_other::otherOrdinaryAfterSuspend"
+//! RUN          entry: "stackless_async_deopt_other::mainAfter",
 //!              options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=cpp"
 //! # throw + deoptimize
 //! EVENT        /Exception,.*otherOrdinaryAfterSuspend,.*,THROW/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryAfterSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other::otherOrdinaryAfterSuspend/
 //! # callee resume: deoptimize because of interpreter async context
 //! EVENT_NEXT   /DeoptimizationReason,.*otherOrdinaryAfterSuspend,ASYNC_CTX_MISMATCH/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryAfterSuspend/
-//! EVENT_NOT    /ConvertAsyncCtx,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryAfterSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other::otherOrdinaryAfterSuspend/
+//! EVENT_NOT    /ConvertAsyncCtx,stackless_async_deopt_other::otherOrdinaryAfterSuspend/
 //! # resuming caller in compiled code
 //! TRUE         EVENT_COUNT(/DeoptimizationReason,.*otherOrdinaryAfterSuspend,ASYNC_CTX_MISMATCH/) == 1
-//! TRUE         EVENT_COUNT(/Deoptimization,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryAfterSuspend/) == 2
+//! TRUE         EVENT_COUNT(/Deoptimization,stackless_async_deopt_other::otherOrdinaryAfterSuspend/) == 2
 
 //! CHECKER      Stackless coro non-destroying deopt in another invocation after suspend in AOT (irtoc int)
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: ""
-//! METHOD       "stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryAfterSuspend"
-//! RUN          entry: "stackless_async_deopt_other.ETSGLOBAL::mainAfter",
+//! METHOD       "stackless_async_deopt_other::otherOrdinaryAfterSuspend"
+//! RUN          entry: "stackless_async_deopt_other::mainAfter",
 //!              options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=irtoc"
 //! # throw + deoptimize
 //! EVENT        /Exception,.*otherOrdinaryAfterSuspend,.*,THROW/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryAfterSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other::otherOrdinaryAfterSuspend/
 //! # callee resume: deoptimize because of interpreter async context
 //! EVENT_NEXT   /DeoptimizationReason,.*otherOrdinaryAfterSuspend,ASYNC_CTX_MISMATCH/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryAfterSuspend/
-//! EVENT_NOT    /ConvertAsyncCtx,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryAfterSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_other::otherOrdinaryAfterSuspend/
+//! EVENT_NOT    /ConvertAsyncCtx,stackless_async_deopt_other::otherOrdinaryAfterSuspend/
 //! # resuming caller in compiled code
 //! TRUE         EVENT_COUNT(/DeoptimizationReason,.*otherOrdinaryAfterSuspend,ASYNC_CTX_MISMATCH/) == 1
-//! TRUE         EVENT_COUNT(/Deoptimization,stackless_async_deopt_other.ETSGLOBAL::otherOrdinaryAfterSuspend/) == 2
+//! TRUE         EVENT_COUNT(/Deoptimization,stackless_async_deopt_other::otherOrdinaryAfterSuspend/) == 2
 
 async function otherOrdinaryAfterSuspend(x: int, depth: int): Promise<int> {
     let variable = x + 10

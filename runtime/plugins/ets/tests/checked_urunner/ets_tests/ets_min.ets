@@ -15,8 +15,8 @@
 
 //! CHECKER       IR Builder inlining min int
 //! RUN           force_jit: true, options: "--compiler-regex='.*testI32.*'",
-//!               entry: "ets_min.ETSGLOBAL::testI32"
-//! METHOD        "ets_min.ETSGLOBAL::testI32"
+//!               entry: "ets_min::testI32"
+//! METHOD        "ets_min::testI32"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Min/, 6
 //! INST_NEXT_NOT /Intrinsic/
@@ -24,16 +24,16 @@
 //! CHECKER       AOT IR Builder inlining min int
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*testI32.*'"
-//! METHOD        "ets_min.ETSGLOBAL::testI32"
+//! METHOD        "ets_min::testI32"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Min/, 6
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN           entry: "ets_min.ETSGLOBAL::testI32"
+//! RUN           entry: "ets_min::testI32"
 
 //! CHECKER       IR Builder inlining min long
 //! RUN           force_jit: true, options: "--compiler-regex='.*testI64.*'",
-//!               entry: "ets_min.ETSGLOBAL::testI64"
-//! METHOD        "ets_min.ETSGLOBAL::testI64"
+//!               entry: "ets_min::testI64"
+//! METHOD        "ets_min::testI64"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Min/, 6
 //! INST_NEXT_NOT /Intrinsic/
@@ -41,16 +41,16 @@
 //! CHECKER       AOT IR Builder inlining min long
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*testI64.*'"
-//! METHOD        "ets_min.ETSGLOBAL::testI64"
+//! METHOD        "ets_min::testI64"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Min/, 6
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN           entry: "ets_min.ETSGLOBAL::testI64"
+//! RUN           entry: "ets_min::testI64"
 
 //! CHECKER       IR Builder inlining min float
 //! RUN           force_jit: true, options: "--compiler-regex='.*testF32.*'",
-//!               entry: "ets_min.ETSGLOBAL::testF32"
-//! METHOD        "ets_min.ETSGLOBAL::testF32"
+//!               entry: "ets_min::testF32"
+//! METHOD        "ets_min::testF32"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Min/, 10
 //! INST_NEXT_NOT /Intrinsic/
@@ -58,16 +58,16 @@
 //! CHECKER       AOT IR Builder inlining min float
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*testF32.*'"
-//! METHOD        "ets_min.ETSGLOBAL::testF32"
+//! METHOD        "ets_min::testF32"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Min/, 10
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN           entry: "ets_min.ETSGLOBAL::testF32"
+//! RUN           entry: "ets_min::testF32"
 
 //! CHECKER      IR Builder inlining min double
 //! RUN          force_jit: true, options: "--compiler-regex='.*testF64.*'",
-//!              entry: "ets_min.ETSGLOBAL::testF64"
-//! METHOD       "ets_min.ETSGLOBAL::testF64"
+//!              entry: "ets_min::testF64"
+//! METHOD       "ets_min::testF64"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT    /Min/, 20
 //! INST_NEXT_NOT /Intrinsic/
@@ -75,11 +75,11 @@
 //! CHECKER       AOT IR Builder inlining min double
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*testF64.*'"
-//! METHOD        "ets_min.ETSGLOBAL::testF64"
+//! METHOD        "ets_min::testF64"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Min/, 20
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN           entry: "ets_min.ETSGLOBAL::testF64"
+//! RUN           entry: "ets_min::testF64"
 
 
 function testI32() : int {

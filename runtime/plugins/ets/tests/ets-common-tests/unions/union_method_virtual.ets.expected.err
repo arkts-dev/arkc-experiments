@@ -12,4 +12,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-E/bytecode_optimizer: Optimizing union_method_virtual.ETSGLOBAL.test:{Uunion_method_virtual.A,union_method_virtual.B};f64;: IR builder failed!
+E/bytecode_optimizer: Optimizing union_method_virtual.test:{Uunion_method_virtual.A,union_method_virtual.B};f64;: IR builder failed!

@@ -28,7 +28,7 @@ export default defineConfig({
         "#handwritten": "./lib/handwritten",
       },
       executable: {
-        main: "arktsx.graphics.main.ETSGLOBAL::main",
+        main: "arktsx.graphics.main::main",
       },
       dependencies: [
         { external: { name: "@koalaui/compat", targetId: "lib" } },

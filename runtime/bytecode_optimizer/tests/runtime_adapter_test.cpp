@@ -255,11 +255,11 @@ TEST(RuntimeAdapter, EtsBCORuntimeAdapterDetectsAsyncAnnotation)
     auto source = std::string(R"(
 .language eTS
 .record arkruntime.annotation.Async <ets.annotation, access.record=public> {}
-.record ETSGLOBAL <extends=panda.Object, access.record=public> {}
-.function void ETSGLOBAL.async_t() <static, access.function=public, ets.annotation.class=arkruntime.annotation.Async> {
+.record AsyncTest <extends=panda.Object, access.record=public> {}
+.function void AsyncTest.async_t() <static, access.function=public, ets.annotation.class=arkruntime.annotation.Async> {
     return.void
 }
-.function void ETSGLOBAL.sync_t() <static, access.function=public> {
+.function void AsyncTest.sync_t() <static, access.function=public> {
     return.void
 }
     )");

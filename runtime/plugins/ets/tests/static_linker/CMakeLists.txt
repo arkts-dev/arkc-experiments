@@ -99,7 +99,7 @@ if (TARGET es2panda AND TARGET etsstdlib AND NOT CMAKE_CROSSCOMPILING)
         add_custom_command(
             OUTPUT "${ABC_FILE}"
             COMMAND $<TARGET_FILE:es2panda> --output "${ABC_FILE}"
-                --ets-module --extension=ets "${STS_TESTS_DIR}/${STS_SOURCE}"
+                --extension=ets "${STS_TESTS_DIR}/${STS_SOURCE}"
             DEPENDS es2panda "${STS_TESTS_DIR}/${STS_SOURCE}"
         )
         list(APPEND STS_TESTS_TARGETS "${ABC_FILE}")
@@ -123,18 +123,18 @@ if (TARGET es2panda AND TARGET etsstdlib AND NOT CMAKE_CROSSCOMPILING)
         COMMAND $<TARGET_FILE:es2panda> --output "${CMAKE_CURRENT_BINARY_DIR}/a.abc" --extension=ets "${CMAKE_CURRENT_SOURCE_DIR}/data/multi/field_value/a.ets"
         COMMAND $<TARGET_FILE:es2panda> --output "${CMAKE_CURRENT_BINARY_DIR}/b.abc" --extension=ets "${CMAKE_CURRENT_SOURCE_DIR}/data/multi/field_value/b.ets"
         COMMAND $<TARGET_FILE:ark_link> --output "${CMAKE_CURRENT_BINARY_DIR}/l.abc" -- "${CMAKE_CURRENT_BINARY_DIR}/a.abc" "${CMAKE_CURRENT_BINARY_DIR}/b.abc"
-        COMMAND $<TARGET_FILE:ark> --load-runtimes ets --boot-panda-files $<TARGET_PROPERTY:etsstdlib,FILE> "${CMAKE_CURRENT_BINARY_DIR}/l.abc" b.ETSGLOBAL::main
+        COMMAND $<TARGET_FILE:ark> --load-runtimes ets --boot-panda-files $<TARGET_PROPERTY:etsstdlib,FILE> "${CMAKE_CURRENT_BINARY_DIR}/l.abc" b::main
         DEPENDS  es2panda ark ark_link etsstdlib "${CMAKE_CURRENT_SOURCE_DIR}/data/multi/field_value/a.ets" "${CMAKE_CURRENT_SOURCE_DIR}/data/multi/field_value/b.ets"
     )
 
     # internal issue #17770
     add_custom_target(static_linker_tests_debug_info
         COMMAND $<TARGET_FILE:es2panda> --output "${CMAKE_CURRENT_BINARY_DIR}/CustomInt.abc"
-            --ets-module --extension=ets --debug-info "${CMAKE_CURRENT_SOURCE_DIR}/data/multi/dedup_debug_info/CustomInt.ets"
+            --extension=ets --debug-info "${CMAKE_CURRENT_SOURCE_DIR}/data/multi/dedup_debug_info/CustomInt.ets"
         COMMAND $<TARGET_FILE:es2panda> --output "${CMAKE_CURRENT_BINARY_DIR}/CustomLong.abc"
-            --ets-module --extension=ets --debug-info "${CMAKE_CURRENT_SOURCE_DIR}/data/multi/dedup_debug_info/CustomLong.ets"
+            --extension=ets --debug-info "${CMAKE_CURRENT_SOURCE_DIR}/data/multi/dedup_debug_info/CustomLong.ets"
         COMMAND $<TARGET_FILE:es2panda> --output "${CMAKE_CURRENT_BINARY_DIR}/data/ets/classcall_doublefile/dependency_debug.abc"
-            --ets-module --extension=ets --debug-info "${CMAKE_CURRENT_SOURCE_DIR}/data/ets/classcall_doublefile/dependency_debug.ets"
+            --extension=ets --debug-info "${CMAKE_CURRENT_SOURCE_DIR}/data/ets/classcall_doublefile/dependency_debug.ets"
         COMMAND $<TARGET_FILE:ark_link> --output "${CMAKE_CURRENT_BINARY_DIR}/CustomIntLongLinked.abc"
             -- "${CMAKE_CURRENT_BINARY_DIR}/CustomInt.abc" "${CMAKE_CURRENT_BINARY_DIR}/CustomLong.abc"
         COMMAND $<TARGET_FILE:ark> --load-runtimes ets --boot-panda-files $<TARGET_PROPERTY:etsstdlib,FILE>

@@ -47,7 +47,7 @@ export interface PresoManifest {
     title: string
     /** Zip entry name holding the deck bytecode. */
     abc: string
-    /** Fully-qualified module ETSGLOBAL holding the entry method, e.g. `arktsx.preso.demo.main.ETSGLOBAL`. */
+    /** Fully-qualified module holding the entry method, e.g. `arktsx.preso.demo.main`. */
     entryClass: string
     /** Static method on [entryClass] returning a `PresoDeck`. */
     entryMethod: string

@@ -15,8 +15,8 @@
 
 //! CHECKER      Check that LSE and AA work correctly with aliased parameters
 //! RUN          force_jit: true, options: "--compiler-regex='.*test.*'",
-//!              entry: "lse_parameter_aliasing.ETSGLOBAL::main"
-//! METHOD       "lse_parameter_aliasing.ETSGLOBAL::test"
+//!              entry: "lse_parameter_aliasing::main"
+//! METHOD       "lse_parameter_aliasing::test"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   "LoadArray", 2
 //! PASS_BEFORE  "Lowering"
@@ -25,12 +25,12 @@
 //! CHECKER      Check that LSE and AA work correctly with aliased parameters (AOT)
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: "--compiler-regex='.*test.*'"
-//! METHOD       "lse_parameter_aliasing.ETSGLOBAL::test"
+//! METHOD       "lse_parameter_aliasing::test"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   "LoadArray", 2
 //! PASS_BEFORE  "Lowering"
 //! INST_COUNT   "LoadArray", 2
-//! RUN          options: "", entry: "lse_parameter_aliasing.ETSGLOBAL::main"
+//! RUN          options: "", entry: "lse_parameter_aliasing::main"
 
 function test(a: FixedArray<String[]>, b: FixedArray<String[]>): String {
     let x = a[0]

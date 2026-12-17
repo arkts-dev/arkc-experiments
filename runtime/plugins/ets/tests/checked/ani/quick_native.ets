@@ -391,8 +391,8 @@ function testQuickVirtualFinalObj(): TestResult {
 
 //! DISABLED_CHECKER       General ANI call optimization, JIT
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, options: "--compiler-hotness-threshold=1 --compiler-regex='quick_native.ETSGLOBAL::test.*'", entry: "quick_native.ETSGLOBAL::runGeneralNative"
-//! METHOD        "quick_native.ETSGLOBAL::testGeneralStaticPrim"
+//! RUN           force_jit: true, options: "--compiler-hotness-threshold=1 --compiler-regex='quick_native::test.*'", entry: "quick_native::runGeneralNative"
+//! METHOD        "quick_native::testGeneralStaticPrim"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Static/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -407,7 +407,7 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NEXT     /Intrinsic\.CompilerEndNativeMethodPrim/
 //! INST_NEXT     /ReturnInlined/
 //! INST_NEXT     /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testGeneralStaticObj"
+//! METHOD        "quick_native::testGeneralStaticObj"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Static/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -422,7 +422,7 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NEXT     /Intrinsic\.CompilerEndNativeMethodObj/
 //! INST_NEXT     /ReturnInlined/
 //! INST_NEXT     /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testGeneralVirtualFinalPrim"
+//! METHOD        "quick_native::testGeneralVirtualFinalPrim"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Virtual/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -436,7 +436,7 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NEXT     /Intrinsic\.CompilerEndNativeMethodPrim/
 //! INST_NEXT     /ReturnInlined/
 //! INST_NEXT     /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testGeneralVirtualFinalObj"
+//! METHOD        "quick_native::testGeneralVirtualFinalObj"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Virtual/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -450,15 +450,15 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NEXT     /Intrinsic\.CompilerEndNativeMethodObj/
 //! INST_NEXT     /ReturnInlined/
 //! INST_NEXT     /Intrinsic\.CompilerCheckNativeException/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testGeneralStaticPrim,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testGeneralStaticObj,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testGeneralVirtualFinalPrim,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testGeneralVirtualFinalObj,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testGeneralStaticPrim,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testGeneralStaticObj,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testGeneralVirtualFinalPrim,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testGeneralVirtualFinalObj,NOT_SUPPORTED_NATIVE/
 
 //! CHECKER       Quick ANI call optimization, JIT
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, options: "--compiler-hotness-threshold=1 --compiler-regex='quick_native.ETSGLOBAL::test.*'", entry: "quick_native.ETSGLOBAL::runQuickNative"
-//! METHOD        "quick_native.ETSGLOBAL::testQuickStaticPrim"
+//! RUN           force_jit: true, options: "--compiler-hotness-threshold=1 --compiler-regex='quick_native::test.*'", entry: "quick_native::runQuickNative"
+//! METHOD        "quick_native::testQuickStaticPrim"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Static/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -472,7 +472,7 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NOT      /CallNative.*NativeModule/
 //! INST_NOT      /Intrinsic\.CompilerEndNativeMethodPrim/
 //! INST_NOT      /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testQuickStaticObj"
+//! METHOD        "quick_native::testQuickStaticObj"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Static/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -486,7 +486,7 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NOT      /CallNative.*NativeModule/
 //! INST_NOT      /Intrinsic\.CompilerEndNativeMethodObj/
 //! INST_NOT      /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testQuickVirtualFinalPrim"
+//! METHOD        "quick_native::testQuickVirtualFinalPrim"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Virtual/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -499,7 +499,7 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NOT      /CallNative.*NativeModule/
 //! INST_NOT      /Intrinsic\.CompilerEndNativeMethodPrim/
 //! INST_NOT      /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testQuickVirtualFinalObj"
+//! METHOD        "quick_native::testQuickVirtualFinalObj"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Virtual/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -512,15 +512,15 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NOT      /CallNative.*NativeModule/
 //! INST_NOT      /Intrinsic\.CompilerEndNativeMethodObj/
 //! INST_NOT      /Intrinsic\.CompilerCheckNativeException/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testQuickStaticPrim,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testQuickStaticObj,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testQuickVirtualFinalPrim,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testQuickVirtualFinalObj,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testQuickStaticPrim,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testQuickStaticObj,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testQuickVirtualFinalPrim,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testQuickVirtualFinalObj,NOT_SUPPORTED_NATIVE/
 
 //! DISABLED_CHECKER       General ANI call optimization, AOT
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PAOC      options: "--compiler-regex='quick_native.ETSGLOBAL::test.*'"
-//! METHOD        "quick_native.ETSGLOBAL::testGeneralStaticPrim"
+//! RUN_PAOC      options: "--compiler-regex='quick_native::test.*'"
+//! METHOD        "quick_native::testGeneralStaticPrim"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Static/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -535,7 +535,7 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NEXT     /Intrinsic\.CompilerEndNativeMethodPrim/
 //! INST_NEXT     /ReturnInlined/
 //! INST_NEXT     /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testGeneralStaticObj"
+//! METHOD        "quick_native::testGeneralStaticObj"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Static/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -550,7 +550,7 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NEXT     /Intrinsic\.CompilerEndNativeMethodObj/
 //! INST_NEXT     /ReturnInlined/
 //! INST_NEXT     /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testGeneralVirtualFinalPrim"
+//! METHOD        "quick_native::testGeneralVirtualFinalPrim"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Virtual/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -564,7 +564,7 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NEXT     /Intrinsic\.CompilerEndNativeMethodPrim/
 //! INST_NEXT     /ReturnInlined/
 //! INST_NEXT     /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testGeneralVirtualFinalObj"
+//! METHOD        "quick_native::testGeneralVirtualFinalObj"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Virtual/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -578,16 +578,16 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NEXT     /Intrinsic\.CompilerEndNativeMethodObj/
 //! INST_NEXT     /ReturnInlined/
 //! INST_NEXT     /Intrinsic\.CompilerCheckNativeException/
-//! RUN           entry: "quick_native.ETSGLOBAL::runGeneralNative"
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testGeneralStaticPrim,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testGeneralStaticObj,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testGeneralVirtualFinalPrim,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testGeneralVirtualFinalObj,NOT_SUPPORTED_NATIVE/
+//! RUN           entry: "quick_native::runGeneralNative"
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testGeneralStaticPrim,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testGeneralStaticObj,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testGeneralVirtualFinalPrim,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testGeneralVirtualFinalObj,NOT_SUPPORTED_NATIVE/
 
 //! CHECKER       Quick ANI call optimization, AOT
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PAOC      options: "--compiler-regex='quick_native.ETSGLOBAL::test.*'"
-//! METHOD        "quick_native.ETSGLOBAL::testQuickStaticPrim"
+//! RUN_PAOC      options: "--compiler-regex='quick_native::test.*'"
+//! METHOD        "quick_native::testQuickStaticPrim"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Static/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -601,7 +601,7 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NOT      /CallNative.*NativeModule/
 //! INST_NOT      /Intrinsic\.CompilerEndNativeMethodPrim/
 //! INST_NOT      /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testQuickStaticObj"
+//! METHOD        "quick_native::testQuickStaticObj"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Static/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -615,7 +615,7 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NOT      /CallNative.*NativeModule/
 //! INST_NOT      /Intrinsic\.CompilerEndNativeMethodObj/
 //! INST_NOT      /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testQuickVirtualFinalPrim"
+//! METHOD        "quick_native::testQuickVirtualFinalPrim"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Virtual/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -628,7 +628,7 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NOT      /CallNative.*NativeModule/
 //! INST_NOT      /Intrinsic\.CompilerEndNativeMethodPrim/
 //! INST_NOT      /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testQuickVirtualFinalObj"
+//! METHOD        "quick_native::testQuickVirtualFinalObj"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*NativeModule.*Virtual/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -641,11 +641,11 @@ function testQuickVirtualFinalObj(): TestResult {
 //! INST_NOT      /CallNative.*NativeModule/
 //! INST_NOT      /Intrinsic\.CompilerEndNativeMethodObj/
 //! INST_NOT      /Intrinsic\.CompilerCheckNativeException/
-//! RUN           entry: "quick_native.ETSGLOBAL::runQuickNative"
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testQuickStaticPrim,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testQuickStaticObj,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testQuickVirtualFinalPrim,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testQuickVirtualFinalObj,NOT_SUPPORTED_NATIVE/
+//! RUN           entry: "quick_native::runQuickNative"
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testQuickStaticPrim,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testQuickStaticObj,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testQuickVirtualFinalPrim,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testQuickVirtualFinalObj,NOT_SUPPORTED_NATIVE/
 
 function runGeneralNative(): int {
     let res = 0;
@@ -722,8 +722,8 @@ function testNativeGeneral(): boolean {
 
 //! CHECKER       ANI module call optimization failure, JIT
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, options:  "--compiler-hotness-threshold=0 --compiler-regex='quick_native.ETSGLOBAL::testNative.*'", entry: "quick_native.ETSGLOBAL::runModuleLevelTest"
-//! METHOD        "quick_native.ETSGLOBAL::testNativeQuick"
+//! RUN           force_jit: true, options:  "--compiler-hotness-threshold=0 --compiler-regex='quick_native::testNative.*'", entry: "quick_native::runModuleLevelTest"
+//! METHOD        "quick_native::testNativeQuick"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*quickModuleLevelFunc.*/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -737,7 +737,7 @@ function testNativeGeneral(): boolean {
 //! INST_NOT      /CallNative.*quickModuleLevelFunc/
 //! INST_NOT      /Intrinsic\.CompilerEndNativeMethodPrim/
 //! INST_NOT      /Intrinsic\.CompilerCheckNativeException/
-//! METHOD        "quick_native.ETSGLOBAL::testNativeGeneral"
+//! METHOD        "quick_native::testNativeGeneral"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /CallStatic.*generalModuleLevelFunc.*/, 1
 //! PASS_AFTER    "NativeCallOptimization"
@@ -751,8 +751,8 @@ function testNativeGeneral(): boolean {
 //! INST_NOT      /CallNative.*testNativeGeneral/
 //! INST_NOT      /Intrinsic\.CompilerEndNativeMethodObj/
 //! INST_NOT      /Intrinsic\.CompilerCheckNativeException/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testNativeQuick,NOT_SUPPORTED_NATIVE/
-//! EVENT_NOT     /DeoptimizationReason,quick_native.ETSGLOBAL::testNativeGeneral,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testNativeQuick,NOT_SUPPORTED_NATIVE/
+//! EVENT_NOT     /DeoptimizationReason,quick_native::testNativeGeneral,NOT_SUPPORTED_NATIVE/
 
 function runModuleLevelTest(): int {
 

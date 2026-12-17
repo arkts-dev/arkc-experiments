@@ -17,8 +17,8 @@
 //! RUN_FRONTEND            options: "--ets-strings-concat=false"
 
 //! CHECKER      JIT leave string builder instance for safe inlining
-//! RUN          entry: "ets_string_builder_deopt2.ETSGLOBAL::main",
-//!              options: "--compiler-regex='.*ETSGLOBAL::__noinline__caller' \
+//! RUN          entry: "ets_string_builder_deopt2::main",
+//!              options: "--compiler-regex='.*ets_string_builder_deopt2::__noinline__caller' \
 //!                 --no-async-jit=true --compiler-hotness-threshold=50 --compiler-profiling-threshold=0"
 //!
 //! METHOD       "__noinline__caller"
@@ -41,11 +41,11 @@
 //! INST_COUNT   "Intrinsic.StdCoreStringConcat2", 2
 //! PASS_AFTER   "TryCatchResolving"
 //! INST_NOT     "DeoptimizeIf"
-//! RUN          entry: "ets_string_builder_deopt2.ETSGLOBAL::main"
+//! RUN          entry: "ets_string_builder_deopt2::main"
 
 //! CHECKER      AOT PGO leave string builder instance for safe inlining
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PGO_PROF entry: "ets_string_builder_deopt2.ETSGLOBAL::main -- x"
+//! RUN_PGO_PROF entry: "ets_string_builder_deopt2::main -- x"
 //! RUN_PGO_PAOC options: ""
 //! METHOD       "__noinline__caller"
 //! PASS_BEFORE  "BranchElimination"
@@ -55,7 +55,7 @@
 //! INST_COUNT   "Intrinsic.StdCoreStringConcat2", 2
 //! PASS_AFTER   "TryCatchResolving"
 //! INST         "DeoptimizeIf"
-//! RUN          entry: "ets_string_builder_deopt2.ETSGLOBAL::main"
+//! RUN          entry: "ets_string_builder_deopt2::main"
 
 function __noinline__callee(str: string): string {
   return str;

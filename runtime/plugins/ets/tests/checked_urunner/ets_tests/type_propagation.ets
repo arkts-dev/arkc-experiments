@@ -14,17 +14,17 @@
 */
 
 //! CHECKER      Check type prop
-//! RUN          force_jit: true, options: "--compiler-regex='.*test.*'", entry: "type_propagation.ETSGLOBAL::main"
-//! METHOD       "type_propagation.ETSGLOBAL::test"
+//! RUN          force_jit: true, options: "--compiler-regex='.*test.*'", entry: "type_propagation::main"
+//! METHOD       "type_propagation::test"
 //! PASS_AFTER   "IrBuilder"
 
 // NOTE(schernykh): find a way to enable
 //! DISABLED_CHECKER      Check type prop (AOT)
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: "--compiler-regex='.*test.*'"
-//! METHOD       "type_propagation.ETSGLOBAL::test"
+//! METHOD       "type_propagation::test"
 //! PASS_AFTER   "IrBuilder"
-//! RUN          options: "", entry: "type_propagation.ETSGLOBAL::main"
+//! RUN          options: "", entry: "type_propagation::main"
 
 import { Box, Type } from "arkruntime";
 

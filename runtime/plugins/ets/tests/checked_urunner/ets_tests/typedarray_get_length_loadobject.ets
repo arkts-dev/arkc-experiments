@@ -18,8 +18,8 @@
 //! CHECKER         Test check optimize LoadObjects get length of Int8Array
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt8ArrayIterableCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayIterableCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayIterableCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt8ArrayIterableCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt8ArrayIterableCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int8Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -29,7 +29,7 @@
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayIterableCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt8ArrayIterableCtor"
 function testInt8ArrayIterableCtor() : int {
   let count: int = 15;
   let integerIndexes: Int8Array =
@@ -53,8 +53,8 @@ function testInt8ArrayIterableCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Uint8Array
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint8ArrayIterableCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayIterableCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayIterableCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint8ArrayIterableCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint8ArrayIterableCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint8Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -64,7 +64,7 @@ function testInt8ArrayIterableCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayIterableCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint8ArrayIterableCtor"
 function testUint8ArrayIterableCtor() : int {
   let count: int = 15;
   let integerIndexes: Uint8Array =
@@ -89,8 +89,8 @@ function testUint8ArrayIterableCtor() : int {
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:
 //!                   "--compiler-regex='.*typedarray_get_length_loadobject.*testUint8ClampedArrayIterableCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ClampedArrayIterableCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ClampedArrayIterableCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint8ClampedArrayIterableCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint8ClampedArrayIterableCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint8ClampedArray\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -100,7 +100,7 @@ function testUint8ArrayIterableCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ClampedArrayIterableCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint8ClampedArrayIterableCtor"
 function testUint8ClampedArrayIterableCtor() : int {
   let count: int = 15;
   let integerIndexes: Uint8ClampedArray =
@@ -124,8 +124,8 @@ function testUint8ClampedArrayIterableCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Int16Array
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt16ArrayIterableCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayIterableCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayIterableCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt16ArrayIterableCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt16ArrayIterableCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int16Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -135,7 +135,7 @@ function testUint8ClampedArrayIterableCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayIterableCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt16ArrayIterableCtor"
 function testInt16ArrayIterableCtor() : int {
   let count: int = 20;
   let integerIndexes: Int16Array =
@@ -159,8 +159,8 @@ function testInt16ArrayIterableCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Uint16Array
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint16ArrayIterableCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayIterableCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayIterableCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint16ArrayIterableCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint16ArrayIterableCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint16Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -170,7 +170,7 @@ function testInt16ArrayIterableCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayIterableCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint16ArrayIterableCtor"
 function testUint16ArrayIterableCtor() : int {
   let count: int = 20;
   let integerIndexes: Uint16Array =
@@ -194,8 +194,8 @@ function testUint16ArrayIterableCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Int32Array
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt32ArrayIterableCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayIterableCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayIterableCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt32ArrayIterableCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt32ArrayIterableCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -205,7 +205,7 @@ function testUint16ArrayIterableCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayIterableCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt32ArrayIterableCtor"
 function testInt32ArrayIterableCtor() : int {
   let count: int = 20;
   let integerIndexes: Int32Array =
@@ -229,8 +229,8 @@ function testInt32ArrayIterableCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Uint32Array
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint32ArrayIterableCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayIterableCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayIterableCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint32ArrayIterableCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint32ArrayIterableCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint32Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -240,7 +240,7 @@ function testInt32ArrayIterableCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayIterableCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint32ArrayIterableCtor"
 function testUint32ArrayIterableCtor() : int {
   let count: int = 20;
   let integerIndexes: Uint32Array =
@@ -264,8 +264,8 @@ function testUint32ArrayIterableCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Float32Array
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testFloat32ArrayIterableCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayIterableCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayIterableCtor"
+//!                 entry: "typedarray_get_length_loadobject::testFloat32ArrayIterableCtor"
+//! METHOD          "typedarray_get_length_loadobject::testFloat32ArrayIterableCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 1
 //! INST_COUNT      /LoadObject.*std\.core\.Float32Array\.lengthInt/, 1
@@ -277,7 +277,7 @@ function testUint32ArrayIterableCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayIterableCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testFloat32ArrayIterableCtor"
 function testFloat32ArrayIterableCtor() : int {
   let count: int = 20;
   let integerIndexes: Int32Array =
@@ -301,8 +301,8 @@ function testFloat32ArrayIterableCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Float64Array
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testFloat64ArrayIterableCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayIterableCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayIterableCtor"
+//!                 entry: "typedarray_get_length_loadobject::testFloat64ArrayIterableCtor"
+//! METHOD          "typedarray_get_length_loadobject::testFloat64ArrayIterableCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 1
 //! INST_COUNT      /LoadObject.*std\.core\.Float64Array\.lengthInt/, 2
@@ -314,7 +314,7 @@ function testFloat32ArrayIterableCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayIterableCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testFloat64ArrayIterableCtor"
 function testFloat64ArrayIterableCtor() : int {
   let count: int = 20;
   let integerIndexes: Int32Array =
@@ -338,8 +338,8 @@ function testFloat64ArrayIterableCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testInt8ArrayFixedarrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt8ArrayFixedarrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayFixedarrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayFixedarrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt8ArrayFixedarrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt8ArrayFixedarrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int8Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -349,7 +349,7 @@ function testFloat64ArrayIterableCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayFixedarrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt8ArrayFixedarrayCtor"
 function testInt8ArrayFixedarrayCtor() : int {
   let count: int = 15;
   const nums: FixedArray<number> = [3, 14, 44, 25, 91, 38, 82, 88, 64, 81, 70, 90, 33, 63, 70];
@@ -374,8 +374,8 @@ function testInt8ArrayFixedarrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testUint8ArrayFixedarrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint8ArrayFixedarrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayFixedarrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayFixedarrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint8ArrayFixedarrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint8ArrayFixedarrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint8Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -385,7 +385,7 @@ function testInt8ArrayFixedarrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayFixedarrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint8ArrayFixedarrayCtor"
 function testUint8ArrayFixedarrayCtor() : int {
   let count: int = 15;
   const nums: FixedArray<number> = [26, 18, 44, 33, 32, 89, 123, 97, 35, 234, 321, 21, 42, 13, 74];
@@ -411,8 +411,8 @@ function testUint8ArrayFixedarrayCtor() : int {
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:
 //!                   "--compiler-regex='.*typedarray_get_length_loadobject.*testUint8ClampedArrayFixedarrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ClampedArrayFixedarrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ClampedArray"
+//!                 entry: "typedarray_get_length_loadobject::testUint8ClampedArrayFixedarrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint8ClampedArray"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint8ClampedArray\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -422,7 +422,7 @@ function testUint8ArrayFixedarrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ClampedArrayFixedarrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint8ClampedArrayFixedarrayCtor"
 function testUint8ClampedArrayFixedarrayCtor() : int {
   let count: int = 15;
   const nums: FixedArray<number> = [23, 57, 43, 53, 35, 17, 28, 35, 25, 234, 165, 26, 178, 27, 78];
@@ -447,8 +447,8 @@ function testUint8ClampedArrayFixedarrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Int16ArrayFixedarrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt16ArrayFixedarrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayFixedarrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayFixedarrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt16ArrayFixedarrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt16ArrayFixedarrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int16Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -458,7 +458,7 @@ function testUint8ClampedArrayFixedarrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayFixedarrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt16ArrayFixedarrayCtor"
 function testInt16ArrayFixedarrayCtor() : int {
   let count: int = 20;
   const nums: FixedArray<number>  = [36, 72, 235, 23, 52, 37, 36, 48, 35, 37, 47, 58, 37, 38, 48];
@@ -483,8 +483,8 @@ function testInt16ArrayFixedarrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Uint16ArrayFixedarrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint16ArrayFixedarrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayFixedarrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayFixedarrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint16ArrayFixedarrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint16ArrayFixedarrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint16Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -494,7 +494,7 @@ function testInt16ArrayFixedarrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayFixedarrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint16ArrayFixedarrayCtor"
 function testUint16ArrayFixedarrayCtor() : int {
   let count: int = 20;
   const nums: FixedArray<number> = [73, 32, 235, 63, 3, 56, 25, 16, 27, 26, 84, 26, 37, 36, 15];
@@ -519,8 +519,8 @@ function testUint16ArrayFixedarrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Int32ArrayFixedarrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt32ArrayFixedarrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayFixedarrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayFixedarrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt32ArrayFixedarrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt32ArrayFixedarrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -530,7 +530,7 @@ function testUint16ArrayFixedarrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayFixedarrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt32ArrayFixedarrayCtor"
 function testInt32ArrayFixedarrayCtor() : int {
   let count: int = 20;
   const nums: FixedArray<number> = [25, 23, 63, 15, 83, 27, 48, 37, 94, 38, 27, 58, 47, 94, 25];
@@ -556,8 +556,8 @@ function testInt32ArrayFixedarrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Uint32ArrayFixedarrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint32ArrayFixedarrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayFixedarrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayFixedarrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint32ArrayFixedarrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint32ArrayFixedarrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint32Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -567,7 +567,7 @@ function testInt32ArrayFixedarrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayFixedarrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint32ArrayFixedarrayCtor"
 function testUint32ArrayFixedarrayCtor() : int {
   let count: int = 20;
   const nums: FixedArray<number> = [63, 64, 26, 47, 84, 57, 64, 36, 95, 25, 64, 43, 36, 38, 96];
@@ -592,8 +592,8 @@ function testUint32ArrayFixedarrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Float32ArrayFixedarrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testFloat32ArrayFixedarrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayFixedarrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayFixedarrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testFloat32ArrayFixedarrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testFloat32ArrayFixedarrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 1
 //! INST_COUNT      /LoadObject.*std\.core\.Float32Array\.lengthInt/, 1
@@ -605,7 +605,7 @@ function testUint32ArrayFixedarrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayFixedarrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testFloat32ArrayFixedarrayCtor"
 function testFloat32ArrayFixedarrayCtor() : int {
   let count: int = 20;
   const ints: FixedArray<int> =
@@ -632,8 +632,8 @@ function testFloat32ArrayFixedarrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of Float64ArrayFixedarrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testFloat64ArrayFixedarrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayFixedarrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayFixedarrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testFloat64ArrayFixedarrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testFloat64ArrayFixedarrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 1
 //! INST_COUNT      /LoadObject.*std\.core\.Float64Array\.lengthInt/, 2
@@ -645,7 +645,7 @@ function testFloat32ArrayFixedarrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayFixedarrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testFloat64ArrayFixedarrayCtor"
 function testFloat64ArrayFixedarrayCtor() : int {
   let count: int = 20;
   const ints: FixedArray<int> =
@@ -672,8 +672,8 @@ function testFloat64ArrayFixedarrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testInt8ArrayFixedlengthCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt8ArrayFixedlengthCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayFixedlengthCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayFixedlengthCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt8ArrayFixedlengthCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt8ArrayFixedlengthCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int8Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -682,7 +682,7 @@ function testFloat64ArrayFixedarrayCtor() : int {
 //! INST_COUNT      /LoadObject.*std\.core\.Int8Array\.lengthInt/, 0
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayFixedlengthCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt8ArrayFixedlengthCtor"
 function testInt8ArrayFixedlengthCtor() : int {
   let count: int = 15;
 
@@ -707,8 +707,8 @@ function testInt8ArrayFixedlengthCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testUint8ArrayFixedlengthCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint8ArrayFixedlengthCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayFixedlengthCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayFixedlengthCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint8ArrayFixedlengthCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint8ArrayFixedlengthCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint8Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -717,7 +717,7 @@ function testInt8ArrayFixedlengthCtor() : int {
 //! INST_COUNT      /LoadObject.*std\.core\.Uint8Array\.lengthInt/, 0
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayFixedlengthCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint8ArrayFixedlengthCtor"
 function testUint8ArrayFixedlengthCtor() : int {
   let count: int = 15;
 
@@ -742,7 +742,7 @@ function testUint8ArrayFixedlengthCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testInt16ArrayFixedlengthCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt16ArrayFixedlengthCtor.*'",
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayFixedlengthCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt16ArrayFixedlengthCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int16Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -751,7 +751,7 @@ function testUint8ArrayFixedlengthCtor() : int {
 //! INST_COUNT      /LoadObject.*std\.core\.Int16Array\.lengthInt/, 0
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayFixedlengthCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt16ArrayFixedlengthCtor"
 function testInt16ArrayFixedlengthCtor() : int {
   let count: int = 20;
   let integerIndexes: Int16Array = new Int16Array(20);
@@ -775,8 +775,8 @@ function testInt16ArrayFixedlengthCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testUint16ArrayFixedlengthCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint16ArrayFixedlengthCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayFixedlengthCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayFixedlengthCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint16ArrayFixedlengthCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint16ArrayFixedlengthCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint16Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -785,7 +785,7 @@ function testInt16ArrayFixedlengthCtor() : int {
 //! INST_COUNT      /LoadObject.*std\.core\.Uint16Array\.lengthInt/, 0
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayFixedlengthCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint16ArrayFixedlengthCtor"
 function testUint16ArrayFixedlengthCtor() : int {
   let count: int = 20;
   let integerIndexes: Uint16Array = new Uint16Array(20);
@@ -809,8 +809,8 @@ function testUint16ArrayFixedlengthCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testInt32ArrayFixedlengthCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt32ArrayFixedlengthCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayFixedlengthCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayFixedlengthCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt32ArrayFixedlengthCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt32ArrayFixedlengthCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -819,7 +819,7 @@ function testUint16ArrayFixedlengthCtor() : int {
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 0
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayFixedlengthCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt32ArrayFixedlengthCtor"
 function testInt32ArrayFixedlengthCtor() : int {
   let count: int = 20;
   let integerIndexes: Int32Array = new Int32Array(20);
@@ -843,8 +843,8 @@ function testInt32ArrayFixedlengthCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testUint32ArrayFixedlengthCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint32ArrayFixedlengthCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayFixedlengthCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayFixedlengthCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint32ArrayFixedlengthCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint32ArrayFixedlengthCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint32Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -853,7 +853,7 @@ function testInt32ArrayFixedlengthCtor() : int {
 //! INST_COUNT      /LoadObject.*std\.core\.Uint32Array\.lengthInt/, 0
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayFixedlengthCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint32ArrayFixedlengthCtor"
 function testUint32ArrayFixedlengthCtor() : int {
   let count: int = 20;
   let integerIndexes: Uint32Array = new Uint32Array(20);
@@ -877,8 +877,8 @@ function testUint32ArrayFixedlengthCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testFloat32ArrayFixedlengthCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testFloat32ArrayFixedlengthCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayFixedlengthCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayFixedlengthCtor"
+//!                 entry: "typedarray_get_length_loadobject::testFloat32ArrayFixedlengthCtor"
+//! METHOD          "typedarray_get_length_loadobject::testFloat32ArrayFixedlengthCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int8Array\.lengthInt/, 1
 //! INST_COUNT      /LoadObject.*std\.core\.Float32Array\.lengthInt/, 1
@@ -889,7 +889,7 @@ function testUint32ArrayFixedlengthCtor() : int {
 //! INST_COUNT      /LoadObject.*std\.core\.Float32Array\.lengthInt/, 0
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayFixedlengthCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testFloat32ArrayFixedlengthCtor"
 function testFloat32ArrayFixedlengthCtor() : int {
   let count: int = 20;
   let integerIndexes: Int8Array = new Int8Array(20);
@@ -913,8 +913,8 @@ function testFloat32ArrayFixedlengthCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testFloat64ArrayFixedlengthCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testFloat64ArrayFixedlengthCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayFixedlengthCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayFixedlengthCtor"
+//!                 entry: "typedarray_get_length_loadobject::testFloat64ArrayFixedlengthCtor"
+//! METHOD          "typedarray_get_length_loadobject::testFloat64ArrayFixedlengthCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int8Array\.lengthInt/, 1
 //! INST_COUNT      /LoadObject.*std\.core\.Float64Array\.lengthInt/, 2
@@ -925,7 +925,7 @@ function testFloat32ArrayFixedlengthCtor() : int {
 //! INST_COUNT      /LoadObject.*std\.core\.Float64Array\.lengthInt/, 0
 //! INST_COUNT      "BoundsCheck D", 0
 //! INST_COUNT      "BoundsCheck", 0
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayFixedlengthCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testFloat64ArrayFixedlengthCtor"
 function testFloat64ArrayFixedlengthCtor() : int {
   let count: int = 20;
   let integerIndexes: Int8Array = new Int8Array(20);
@@ -949,8 +949,8 @@ function testFloat64ArrayFixedlengthCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testInt8ArrayTypedArrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt8ArrayTypedArrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayTypedArrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayTypedArrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt8ArrayTypedArrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt8ArrayTypedArrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int8Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -960,7 +960,7 @@ function testFloat64ArrayFixedlengthCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayTypedArrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt8ArrayTypedArrayCtor"
 function testInt8ArrayTypedArrayCtor() : int {
   let count: int = 15;
   let integerIndexesOriginal: Int8Array = new Int8Array([3, 14, 44, 25, 91, 38, 82, 88, 64, 81, 70, 90, 33, 63, 70]);
@@ -984,8 +984,8 @@ function testInt8ArrayTypedArrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testUint8ArrayTypedArrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint8ArrayTypedArrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayTypedArrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayTypedArrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint8ArrayTypedArrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint8ArrayTypedArrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint8Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -995,7 +995,7 @@ function testInt8ArrayTypedArrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayTypedArrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint8ArrayTypedArrayCtor"
 function testUint8ArrayTypedArrayCtor() : int {
   let count: int = 15;
   let integerIndexesOriginal: Uint8Array =
@@ -1022,8 +1022,8 @@ function testUint8ArrayTypedArrayCtor() : int {
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:
                       "--compiler-regex='.*typedarray_get_length_loadobject.*testUint8ClampedArrayTypedArrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ClampedArrayTypedArrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ClampedArrayTypedArrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint8ClampedArrayTypedArrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint8ClampedArrayTypedArrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint8ClampedArray\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -1033,7 +1033,7 @@ function testUint8ArrayTypedArrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"",entry:"typedarray_get_length_loadobject.ETSGLOBAL::testUint8ClampedArrayTypedArrayCtor"
+//! RUN             options:"",entry:"typedarray_get_length_loadobject::testUint8ClampedArrayTypedArrayCtor"
 function testUint8ClampedArrayTypedArrayCtor() : int {
   let count: int = 15;
   let integerIndexesOriginal: Uint8ClampedArray =
@@ -1059,8 +1059,8 @@ function testUint8ClampedArrayTypedArrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testInt16ArrayTypedArrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt16ArrayTypedArrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayTypedArrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayTypedArrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt16ArrayTypedArrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt16ArrayTypedArrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int16Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -1070,7 +1070,7 @@ function testUint8ClampedArrayTypedArrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayTypedArrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt16ArrayTypedArrayCtor"
 function testInt16ArrayTypedArrayCtor() : int {
   let count: int = 20;
   let integerIndexesOriginal: Int16Array =
@@ -1096,8 +1096,8 @@ function testInt16ArrayTypedArrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testUint16ArrayTypedArrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint16ArrayTypedArrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayTypedArrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayTypedArrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint16ArrayTypedArrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint16ArrayTypedArrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint16Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -1107,7 +1107,7 @@ function testInt16ArrayTypedArrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayTypedArrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint16ArrayTypedArrayCtor"
 function testUint16ArrayTypedArrayCtor() : int {
   let count: int = 20;
   let integerIndexesOriginal: Uint16Array =
@@ -1134,8 +1134,8 @@ function testUint16ArrayTypedArrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testInt32ArrayTypedArrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt32ArrayTypedArrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayTypedArrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayTypedArrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt32ArrayTypedArrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt32ArrayTypedArrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -1145,7 +1145,7 @@ function testUint16ArrayTypedArrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayTypedArrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt32ArrayTypedArrayCtor"
 function testInt32ArrayTypedArrayCtor() : int {
   let count: int = 20;
   let integerIndexesOriginal: Int32Array =
@@ -1171,8 +1171,8 @@ function testInt32ArrayTypedArrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testUint32ArrayTypedArrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint32ArrayTypedArrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint32Array_typedarray_ctor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayTypedArrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint32Array_typedarray_ctor"
+//! METHOD          "typedarray_get_length_loadobject::testUint32ArrayTypedArrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint32Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -1182,7 +1182,7 @@ function testInt32ArrayTypedArrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayTypedArrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint32ArrayTypedArrayCtor"
 function testUint32ArrayTypedArrayCtor() : int {
   let count: int = 20;
   let integerIndexesOriginal: Uint32Array =
@@ -1208,8 +1208,8 @@ function testUint32ArrayTypedArrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testFloat32ArrayTypedArrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testFloat32ArrayTypedArrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayTypedArrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayTypedArrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testFloat32ArrayTypedArrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testFloat32ArrayTypedArrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 1
 //! INST_COUNT      /LoadObject.*std\.core\.Float32Array\.lengthInt/, 1
@@ -1221,7 +1221,7 @@ function testUint32ArrayTypedArrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayTypedArrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testFloat32ArrayTypedArrayCtor"
 function testFloat32ArrayTypedArrayCtor() : int {
   let count: int = 20;
   let integerIndexesOriginal: Int32Array =
@@ -1247,8 +1247,8 @@ function testFloat32ArrayTypedArrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testFloat64ArrayTypedArrayCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testFloat64ArrayTypedArrayCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayTypedArrayCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayTypedArrayCtor"
+//!                 entry: "typedarray_get_length_loadobject::testFloat64ArrayTypedArrayCtor"
+//! METHOD          "typedarray_get_length_loadobject::testFloat64ArrayTypedArrayCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 1
 //! INST_COUNT      /LoadObject.*std\.core\.Float64Array\.lengthInt/, 2
@@ -1260,7 +1260,7 @@ function testFloat32ArrayTypedArrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayTypedArrayCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testFloat64ArrayTypedArrayCtor"
 function testFloat64ArrayTypedArrayCtor() : int {
   let count: int = 20;
   let integerIndexesOriginal: Int32Array =
@@ -1286,8 +1286,8 @@ function testFloat64ArrayTypedArrayCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testInt8ArrayArrayBufferCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt8ArrayArrayBufferCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayArrayBufferCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayArrayBufferCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt8ArrayArrayBufferCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt8ArrayArrayBufferCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int8Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -1297,7 +1297,7 @@ function testFloat64ArrayTypedArrayCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt8ArrayArrayBufferCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt8ArrayArrayBufferCtor"
 function testInt8ArrayArrayBufferCtor() : int {
   let count: int = 15;
   let integerIndexesBuffer: ArrayBuffer = new ArrayBuffer(20);
@@ -1324,8 +1324,8 @@ function testInt8ArrayArrayBufferCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testUint8ArrayArrayBufferCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint8ArrayArrayBufferCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayArrayBufferCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayArrayBufferCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint8ArrayArrayBufferCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint8ArrayArrayBufferCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint8Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -1335,7 +1335,7 @@ function testInt8ArrayArrayBufferCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ArrayArrayBufferCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint8ArrayArrayBufferCtor"
 function testUint8ArrayArrayBufferCtor() : int {
   let count: int = 15;
   let integerIndexesBuffer: ArrayBuffer = new ArrayBuffer(20);
@@ -1363,8 +1363,8 @@ function testUint8ArrayArrayBufferCtor() : int {
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:
 //!                   "--compiler-regex='.*typedarray_get_length_loadobject.*testUint8ClampedArrayArrayBufferCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ClampedArrayArrayBufferCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint8ClampedArrayArrayBufferCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint8ClampedArrayArrayBufferCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint8ClampedArrayArrayBufferCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint8ClampedArray\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -1374,7 +1374,7 @@ function testUint8ArrayArrayBufferCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"",entry:"typedarray_get_length_loadobject.ETSGLOBAL::testUint8ClampedArrayArrayBufferCtor"
+//! RUN             options:"",entry:"typedarray_get_length_loadobject::testUint8ClampedArrayArrayBufferCtor"
 function testUint8ClampedArrayArrayBufferCtor() : int {
   let count: int = 15;
   let integerIndexesBuffer: ArrayBuffer = new ArrayBuffer(20);
@@ -1401,8 +1401,8 @@ function testUint8ClampedArrayArrayBufferCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testInt16ArrayArrayBufferCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt16ArrayArrayBufferCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayArrayBufferCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayArrayBufferCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt16ArrayArrayBufferCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt16ArrayArrayBufferCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int16Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -1412,7 +1412,7 @@ function testUint8ClampedArrayArrayBufferCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt16ArrayArrayBufferCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt16ArrayArrayBufferCtor"
 function testInt16ArrayArrayBufferCtor() : int {
   let count: int = 15;
   let integerIndexesBuffer: ArrayBuffer = new ArrayBuffer(20 * 2);
@@ -1439,8 +1439,8 @@ function testInt16ArrayArrayBufferCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testUint16ArrayArrayBufferCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint16ArrayArrayBufferCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayArrayBufferCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayArrayBufferCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint16ArrayArrayBufferCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint16ArrayArrayBufferCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint16Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -1450,7 +1450,7 @@ function testInt16ArrayArrayBufferCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint16ArrayArrayBufferCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint16ArrayArrayBufferCtor"
 function testUint16ArrayArrayBufferCtor() : int {
   let count: int = 15;
   let integerIndexesBuffer: ArrayBuffer = new ArrayBuffer(20 * 2);
@@ -1477,8 +1477,8 @@ function testUint16ArrayArrayBufferCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testInt32ArrayArrayBufferCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testInt32ArrayArrayBufferCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayArrayBufferCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayArrayBufferCtor"
+//!                 entry: "typedarray_get_length_loadobject::testInt32ArrayArrayBufferCtor"
+//! METHOD          "typedarray_get_length_loadobject::testInt32ArrayArrayBufferCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -1488,7 +1488,7 @@ function testUint16ArrayArrayBufferCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testInt32ArrayArrayBufferCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testInt32ArrayArrayBufferCtor"
 function testInt32ArrayArrayBufferCtor() : int {
   let count: int = 15;
   let integerIndexesBuffer: ArrayBuffer = new ArrayBuffer(20 * 4);
@@ -1515,8 +1515,8 @@ function testInt32ArrayArrayBufferCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testUint32ArrayArrayBufferCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testUint32ArrayArrayBufferCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayArrayBufferCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayArrayBufferCtor"
+//!                 entry: "typedarray_get_length_loadobject::testUint32ArrayArrayBufferCtor"
+//! METHOD          "typedarray_get_length_loadobject::testUint32ArrayArrayBufferCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Uint32Array\.lengthInt/, 2
 //! INST_COUNT      "BoundsCheck D", 2
@@ -1526,7 +1526,7 @@ function testInt32ArrayArrayBufferCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testUint32ArrayArrayBufferCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testUint32ArrayArrayBufferCtor"
 function testUint32ArrayArrayBufferCtor() : int {
   let count: int = 15;
   let integerIndexesBuffer: ArrayBuffer = new ArrayBuffer(20 * 4);
@@ -1553,8 +1553,8 @@ function testUint32ArrayArrayBufferCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testFloat32ArrayArrayBufferCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testFloat32ArrayArrayBufferCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayArrayBufferCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayArrayBufferCtor"
+//!                 entry: "typedarray_get_length_loadobject::testFloat32ArrayArrayBufferCtor"
+//! METHOD          "typedarray_get_length_loadobject::testFloat32ArrayArrayBufferCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 1
 //! INST_COUNT      /LoadObject.*std\.core\.Float32Array\.lengthInt/, 1
@@ -1566,7 +1566,7 @@ function testUint32ArrayArrayBufferCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat32ArrayArrayBufferCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testFloat32ArrayArrayBufferCtor"
 function testFloat32ArrayArrayBufferCtor() : int {
   let count: int = 15;
   let integerIndexesBuffer: ArrayBuffer = new ArrayBuffer(20 * 4);
@@ -1593,8 +1593,8 @@ function testFloat32ArrayArrayBufferCtor() : int {
 //! CHECKER         Test check optimize LoadObjects get length of testFloat64ArrayArrayBufferCtor
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options:"--compiler-regex='.*typedarray_get_length_loadobject.*testFloat64ArrayArrayBufferCtor.*'",
-//!                 entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayArrayBufferCtor"
-//! METHOD          "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayArrayBufferCtor"
+//!                 entry: "typedarray_get_length_loadobject::testFloat64ArrayArrayBufferCtor"
+//! METHOD          "typedarray_get_length_loadobject::testFloat64ArrayArrayBufferCtor"
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      /LoadObject.*std\.core\.Int32Array\.lengthInt/, 1
 //! INST_COUNT      /LoadObject.*std\.core\.Float64Array\.lengthInt/, 2
@@ -1606,7 +1606,7 @@ function testFloat32ArrayArrayBufferCtor() : int {
 //! PASS_AFTER      "ChecksElimination"
 //! INST_COUNT      "BoundsCheck D", 2
 //! INST_COUNT      "BoundsCheck", 2
-//! RUN             options:"", entry: "typedarray_get_length_loadobject.ETSGLOBAL::testFloat64ArrayArrayBufferCtor"
+//! RUN             options:"", entry: "typedarray_get_length_loadobject::testFloat64ArrayArrayBufferCtor"
 function testFloat64ArrayArrayBufferCtor() : int {
   let count: int = 15;
   let integerIndexesBuffer: ArrayBuffer = new ArrayBuffer(20 * 8);

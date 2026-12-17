@@ -15,8 +15,8 @@
 
 //! CHECKER         Remove LoadStatic for static readonly fields
 //! RUN             force_jit: true, options: "--compiler-regex='.*test.*'",
-//!                 entry: "load_static_const_folding.ETSGLOBAL::main", return: 0
-//! METHOD          "load_static_const_folding.ETSGLOBAL::testInt"
+//!                 entry: "load_static_const_folding::main", return: 0
+//! METHOD          "load_static_const_folding::testInt"
 //! PASS_AFTER      "Peepholes"
 //! INST            /Constant\s+20 ->.+/
 //! PASS_AFTER      "Cleanup"
@@ -24,7 +24,7 @@
 //! INST            /Constant\s+20 ->.+/
 //! INST_COUNT      "Constant", 1
 //!
-//! METHOD          "load_static_const_folding.ETSGLOBAL::testFloat"
+//! METHOD          "load_static_const_folding::testFloat"
 //! PASS_AFTER      "Peepholes"
 //! INST            /Constant\s+10 ->.+/
 //! PASS_AFTER      "Cleanup"

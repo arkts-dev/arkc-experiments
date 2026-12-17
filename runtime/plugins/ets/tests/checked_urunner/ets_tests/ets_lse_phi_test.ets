@@ -14,20 +14,20 @@
  */
 
 //! CHECKER       Check LSE with PHI in JIT
-//! RUN           force_jit: true, entry: "ets_lse_phi_test.ETSGLOBAL::main",
-//!               options: "--compiler-regex='.*ETSGLOBAL::main'"
+//! RUN           force_jit: true, entry: "ets_lse_phi_test::main",
+//!               options: "--compiler-regex='.*ets_lse_phi_test::main'"
 //!
-//! METHOD        "ets_lse_phi_test.ETSGLOBAL::main"
+//! METHOD        "ets_lse_phi_test::main"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /StoreObject .* ets_lse_phi_test.C0.x0/, 2
 
 //! CHECKER       Check LSE with PHI in AOT
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: ""
-//! METHOD        "ets_lse_phi_test.ETSGLOBAL::main"
+//! METHOD        "ets_lse_phi_test::main"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /StoreObject .* ets_lse_phi_test.C0.x0/, 2
-//! RUN           entry: "ets_lse_phi_test.ETSGLOBAL::main"
+//! RUN           entry: "ets_lse_phi_test::main"
 
 
 class C0 {

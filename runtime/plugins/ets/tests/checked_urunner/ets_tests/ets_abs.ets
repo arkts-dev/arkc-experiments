@@ -14,8 +14,8 @@
  */
 
 //! CHECKER       IR Builder inlining abs
-//! RUN           force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_abs.ETSGLOBAL::main"
-//! METHOD        "ets_abs.ETSGLOBAL::main"
+//! RUN           force_jit: true, options: "--compiler-regex='.*main.*'", entry: "ets_abs::main"
+//! METHOD        "ets_abs::main"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Abs/, 9
 //! INST_NEXT_NOT /Intrinsic/
@@ -23,11 +23,11 @@
 //! CHECKER       AOT IR Builder inlining abs
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_AOT       options: "--compiler-regex='.*main.*'"
-//! METHOD        "ets_abs.ETSGLOBAL::main"
+//! METHOD        "ets_abs::main"
 //! PASS_AFTER    "IrBuilder"
 //! INST_COUNT    /Abs/, 9
 //! INST_NEXT_NOT /Intrinsic/
-//! RUN           entry: "ets_abs.ETSGLOBAL::main"
+//! RUN           entry: "ets_abs::main"
 
 function main(): int {
     if (abs(Double.POSITIVE_INFINITY) != Double.POSITIVE_INFINITY) {

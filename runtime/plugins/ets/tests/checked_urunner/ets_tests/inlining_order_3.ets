@@ -16,44 +16,44 @@
 /* `hotInf` is inlined firstly even without profiling */
 //! CHECKER      Check inlining sequence without profiling
 //! SKIP_IF      @architecture == "arm32"
-//! RUN          entry: "inlining_order_3.ETSGLOBAL::main",
-//!              options: "--compiler-regex='.*ETSGLOBAL::.*' --compiler-profiling-threshold=100 \
+//! RUN          entry: "inlining_order_3::main",
+//!              options: "--compiler-regex='.*inlining_order_3::.*' --compiler-profiling-threshold=100 \
 //!                 --compiler-hotness-threshold=30 --log-level=debug --log-components=compiler \
 //!                 --compiler-log=inlining --no-async-jit"
 //!
-//! EVENT        /Inline,inlining_order_3.ETSGLOBAL::testLoops,inlining_order_3.ETSGLOBAL::hotInf,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlining_order_3.ETSGLOBAL::testLoops,inlining_order_3.ETSGLOBAL::cold,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlining_order_3.ETSGLOBAL::testLoops,inlining_order_3.ETSGLOBAL::hot,.*,STATIC,SUCCESS/
+//! EVENT        /Inline,inlining_order_3::testLoops,inlining_order_3::hotInf,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_3::testLoops,inlining_order_3::cold,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_3::testLoops,inlining_order_3::hot,.*,STATIC,SUCCESS/
 //!# EVENT_NEXT  \
-//!#        /Inline,inlining_order_3.ETSGLOBAL::testLoops,inlining_order_3.ETSGLOBAL::hotCatch,.*,STATIC,SUCCESS/
+//!#        /Inline,inlining_order_3::testLoops,inlining_order_3::hotCatch,.*,STATIC,SUCCESS/
 //!#        (Inlining in catch blocks is not supported)
 
 //! CHECKER      Check inlining sequence with profiling
 //! SKIP_IF      @architecture == "arm32"
-//! RUN          entry: "inlining_order_3.ETSGLOBAL::main",
-//!              options: "--compiler-regex='.*ETSGLOBAL::.*' --compiler-profiling-threshold=0 \
+//! RUN          entry: "inlining_order_3::main",
+//!              options: "--compiler-regex='.*inlining_order_3::.*' --compiler-profiling-threshold=0 \
 //!                 --compiler-hotness-threshold=30 --log-level=debug --log-components=compiler \
 //!                 --compiler-log=inlining --no-async-jit"
 //!
-//! EVENT        /Inline,inlining_order_3.ETSGLOBAL::testLoops,inlining_order_3.ETSGLOBAL::hotInf,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlining_order_3.ETSGLOBAL::testLoops,inlining_order_3.ETSGLOBAL::hot,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlining_order_3.ETSGLOBAL::testLoops,inlining_order_3.ETSGLOBAL::cold,.*,STATIC,SUCCESS/
+//! EVENT        /Inline,inlining_order_3::testLoops,inlining_order_3::hotInf,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_3::testLoops,inlining_order_3::hot,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_3::testLoops,inlining_order_3::cold,.*,STATIC,SUCCESS/
 //!# EVENT_NEXT  \
-//!#        /Inline,inlining_order_3.ETSGLOBAL::testLoops,inlining_order_3.ETSGLOBAL::hotCatch,.*,STATIC,SUCCESS/
+//!#        /Inline,inlining_order_3::testLoops,inlining_order_3::hotCatch,.*,STATIC,SUCCESS/
 //!#        (Inlining in catch blocks is not supported)
 
 //! CHECKER      Check inlining sequence with profiling (AOT)
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: ""
-//! EVENT        /Inline,inlining_order_3.ETSGLOBAL::testLoops,inlining_order_3.ETSGLOBAL::hotInf,.*,STATIC,SUCCESS/
-//! EVENT_NEXT   /Inline,inlining_order_3.ETSGLOBAL::testLoops,inlining_order_3.ETSGLOBAL::hot,.*,STATIC,SUCCESS/
+//! EVENT        /Inline,inlining_order_3::testLoops,inlining_order_3::hotInf,.*,STATIC,SUCCESS/
+//! EVENT_NEXT   /Inline,inlining_order_3::testLoops,inlining_order_3::hot,.*,STATIC,SUCCESS/
 //!
 //!# EVENT_NEXT  \
-//!#        /Inline,inlining_order_3.ETSGLOBAL::testLoops,inlining_order_3.ETSGLOBAL::hotCatch,.*,STATIC,SUCCESS/
+//!#        /Inline,inlining_order_3::testLoops,inlining_order_3::hotCatch,.*,STATIC,SUCCESS/
 //!#        (Inlining in catch blocks is not supported)
 //!
-//! EVENT_NEXT   /Inline,inlining_order_3.ETSGLOBAL::testLoops,inlining_order_3.ETSGLOBAL::cold,.*,STATIC,SUCCESS/
-//! RUN          entry: "inlining_order_3.ETSGLOBAL::main",
+//! EVENT_NEXT   /Inline,inlining_order_3::testLoops,inlining_order_3::cold,.*,STATIC,SUCCESS/
+//! RUN          entry: "inlining_order_3::main",
 //!              options: "--log-level=debug --log-components=compiler --compiler-log=inlining"
 
 function cold(): int {

@@ -444,12 +444,6 @@ void Emitter::AddLiteralBuffer(const LiteralBuffer &literals, uint32_t index)
 
 pandasm::Program *Emitter::DumpDebugInfo()
 {
-    if (context_->parserProgram->Binder()->IsGenStdLib()) {
-        auto it = prog_->recordTable.find(std::string(Signatures::GLOBAL_CLASS));
-        if (it != prog_->recordTable.end()) {
-            prog_->recordTable.erase(it);
-        }
-    }
     prog_->metadata = std::move(context_->metadata);
 
     auto *prog = prog_;

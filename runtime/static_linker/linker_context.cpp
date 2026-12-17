@@ -935,29 +935,27 @@ bool Context::MethodFind(const std::string &className, const std::string &method
 
 bool Context::FileFind(const std::string &fileName, std::map<std::string, panda_file::BaseClassItem *> &classesMap)
 {
+    auto dot = fileName.rfind('.');
+    if (dot == std::string::npos || (fileName.substr(dot) != ".ets" && fileName.substr(dot) != ".sts")) {
+        return false;
+    }
+
+    // Module names need not match source paths. Match the file or a complete suffix of its path.
+    const auto suffix = "/" + fileName;
     bool found = false;
-    auto dotPos = fileName.rfind('.');
-    if (dotPos == std::string::npos) {
-        return found;
-    }
-    auto suffix = fileName.substr(dotPos + 1);
-    if (suffix != "ets" && suffix != "sts") {
-        return found;
-    }
-
-    auto fileNameFromEntry = fileName.substr(0, dotPos);
-    std::replace(fileNameFromEntry.begin(), fileNameFromEntry.end(), '.', '/');
-    fileNameFromEntry.insert(fileNameFromEntry.begin(), 'L');
-
-    for (auto &entry : classesMap) {
-        auto classItemName = entry.first;
-        auto lastSlash = classItemName.rfind('/');
-        if (lastSlash != std::string::npos) {
-            auto fileNameFromClass = classItemName.substr(0, lastSlash);
-            if (fileNameFromEntry == fileNameFromClass) {
-                entry.second->SetDependencyMark();
-                found = true;
-            }
+    for (const auto &[name, item] : classesMap) {
+        if (item->IsForeign()) {
+            continue;
+        }
+        auto *source = static_cast<panda_file::ClassItem *>(item)->GetSourceFile();
+        if (source == nullptr) {
+            continue;
+        }
+        const auto path = GetStr(source);
+        if (path == fileName || (path.size() >= suffix.size() &&
+                                 path.compare(path.size() - suffix.size(), suffix.size(), suffix) == 0)) {
+            item->SetDependencyMark();
+            found = true;
         }
     }
     return found;
@@ -967,23 +965,12 @@ bool Context::HandleEntryDependencies()
 {
     auto &cm = *cont_.GetClassMap();
     for (const auto &name : conf_.entryNames) {
-        auto dotPos = name.rfind('.');
-        auto firstSlash = name.find('/');
-        auto lastSlash = name.rfind('/');
-        if (dotPos != std::string::npos && dotPos != 0 && dotPos < name.size() - 1) {
-            // if entry is filename
-            if (FileFind(name, cm)) {
-                continue;
-            }
-        } else if (firstSlash != std::string::npos && lastSlash != std::string::npos && lastSlash > firstSlash) {
-            // if entry is method
-            auto classNameFromEntry = name.substr(0, lastSlash);
-            classNameFromEntry.insert(classNameFromEntry.begin(), 'L');
-            classNameFromEntry += ";";
-            auto methodNameFromEntry = name.substr(lastSlash + 1);
-            if (MethodFind(classNameFromEntry, methodNameFromEntry, cm)) {
-                continue;
-            }
+        if (FileFind(name, cm)) {
+            continue;
+        }
+        auto slash = name.rfind('/');
+        if (slash != std::string::npos && MethodFind("L" + name.substr(0, slash) + ";", name.substr(slash + 1), cm)) {
+            continue;
         }
         // try look up as classname for last try
         auto className = name + ";";

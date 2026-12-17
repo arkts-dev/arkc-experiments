@@ -31,14 +31,14 @@
 
 .record std.core.Console <external>
 .record std.core.String <external>
-.record std.core.ETSGLOBAL <external> {
+.record std.core <external> {
 	std.core.Console console <static, external, access.field=public>
 }
 .function void std.core.Console.log(std.core.Console a0, std.core.String a1) <external, access.function=public>
 .function void I.bar(I a0, {UC,E} a1) <ets.abstract, noimpl, access.function=public>
 
 .function void A.bar(A a0, {UD,E} a1) <access.function=public> {
-	ldstatic.obj std.core.ETSGLOBAL.console
+	ldstatic.obj std.core.console
 	sta.obj v0
 	lda.str "bar"
 	sta.obj v1

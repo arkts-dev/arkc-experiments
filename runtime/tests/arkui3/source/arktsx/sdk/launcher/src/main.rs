@@ -79,7 +79,7 @@ struct LauncherConfig {
     #[serde(default = "default_mode")]
     mode: String,
     /// Fully qualified entry-point symbol, e.g.
-    /// "arktsx.chat.main.ETSGLOBAL::main".
+    /// "arktsx.chat.main::main".
     /// Required in "ark" mode.
     #[serde(default)]
     entry_point: String,

@@ -14,9 +14,9 @@
  */
 
 //! CHECKER      Test check initobj for string in compiler
-//! RUN          force_jit: true, options: "--compiler-regex='.*ETSGLOBAL::main'", entry: "string_test.ETSGLOBAL::main"
-//! EVENT        /Compilation,string_test.ETSGLOBAL::main,.*,COMPILED/
-//! METHOD       "string_test.ETSGLOBAL::main"
+//! RUN          force_jit: true, options: "--compiler-regex='.*string_test::main'", entry: "string_test::main"
+//! EVENT        /Compilation,string_test::main,.*,COMPILED/
+//! METHOD       "string_test::main"
 //! PASS_AFTER   "IrBuilder"
 //! INST         "InitEmptyString"
 //! INST         "InitString FromCharArray"

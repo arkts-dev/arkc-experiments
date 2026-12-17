@@ -77,7 +77,7 @@ BUILD=<PATH_TO_BUILD>
 ${BUILD}/bin/es2panda --extension=ets --output hello.abc hello.ets
 
 # Launch Virtual Machine
-${BUILD}/bin/ark --load-runtimes=ets --boot-panda-files=${BUILD}/plugins/ets/etsstdlib.abc hello.abc hello.ETSGLOBAL::main
+${BUILD}/bin/ark --load-runtimes=ets --boot-panda-files=${BUILD}/plugins/ets/etsstdlib.abc hello.abc hello::main
 ```
 
 **Congratulation, you launch the ArkTS code on ArkVM!**
@@ -139,7 +139,7 @@ build or runtime configuration. For reproducible setups, pass `--interpreter-typ
 Launch `ets` abc file:
 
 ```bash
-./bin/ark --load-runtimes=ets --boot-panda-files=plugins/ets/etsstdlib.abc <file>.abc <file>.ETSGLOBAL::main
+./bin/ark --load-runtimes=ets --boot-panda-files=plugins/ets/etsstdlib.abc <file>.abc <file>::main
 ```
 
 You can see more options by pass `--help`.

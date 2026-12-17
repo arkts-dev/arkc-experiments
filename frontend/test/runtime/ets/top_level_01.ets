@@ -30,7 +30,7 @@ let a = new A();
 x = 10;
 
 class B {
-  private x: int = ETSGLOBAL.x;
+  private x: int = x;
 
   getx(): int { return this.x }
 }

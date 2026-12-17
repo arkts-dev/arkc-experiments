@@ -20,61 +20,61 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*Reserve[0-9]*' --compiler-inlining=true"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::multiToStringReserve20"
+//! METHOD        "ets_string_builder_reserve_part20-29::multiToStringReserve20"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::multiToStringIfReserve21"
+//! METHOD        "ets_string_builder_reserve_part20-29::multiToStringIfReserve21"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::multiToStringIfReserve22"
+//! METHOD        "ets_string_builder_reserve_part20-29::multiToStringIfReserve22"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::multiToStringLoopReserve23"
+//! METHOD        "ets_string_builder_reserve_part20-29::multiToStringLoopReserve23"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=19)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=19)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::typesReserve24"
+//! METHOD        "ets_string_builder_reserve_part20-29::typesReserve24"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=10)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=10)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::lenArrayReserve25"
+//! METHOD        "ets_string_builder_reserve_part20-29::lenArrayReserve25"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_COUNT    "NewArray (size=3)",1
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_COUNT    "NewArray (size=3)",2
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::lenArrayReserve26"
+//! METHOD        "ets_string_builder_reserve_part20-29::lenArrayReserve26"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_COUNT    "NewArray (size=3)",1
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_COUNT    "NewArray (size=3)",2
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::lenArrayReserve27"
+//! METHOD        "ets_string_builder_reserve_part20-29::lenArrayReserve27"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::lenArrayReserve28"
+//! METHOD        "ets_string_builder_reserve_part20-29::lenArrayReserve28"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::partiallyUncountableReserve29"
+//! METHOD        "ets_string_builder_reserve_part20-29::partiallyUncountableReserve29"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=6)"
 //! INST_NOT      "NewArray (size=9)"
@@ -84,63 +84,63 @@
 
 //! CHECKER       JIT IR Builder, check StringBuilder internal buffer reserve
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, options: "--compiler-regex='.*Reserve[0-9]*' --compiler-inlining=true", entry: "ets_string_builder_reserve_part20-29.ETSGLOBAL::main"
+//! RUN           force_jit: true, options: "--compiler-regex='.*Reserve[0-9]*' --compiler-inlining=true", entry: "ets_string_builder_reserve_part20-29::main"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::multiToStringReserve20"
+//! METHOD        "ets_string_builder_reserve_part20-29::multiToStringReserve20"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::multiToStringIfReserve21"
+//! METHOD        "ets_string_builder_reserve_part20-29::multiToStringIfReserve21"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::multiToStringIfReserve22"
+//! METHOD        "ets_string_builder_reserve_part20-29::multiToStringIfReserve22"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::multiToStringLoopReserve23"
+//! METHOD        "ets_string_builder_reserve_part20-29::multiToStringLoopReserve23"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=19)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=19)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::typesReserve24"
+//! METHOD        "ets_string_builder_reserve_part20-29::typesReserve24"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=10)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST          "NewArray (size=10)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::lenArrayReserve25"
+//! METHOD        "ets_string_builder_reserve_part20-29::lenArrayReserve25"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_COUNT    "NewArray (size=3)",1
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_COUNT    "NewArray (size=3)",2
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::lenArrayReserve26"
+//! METHOD        "ets_string_builder_reserve_part20-29::lenArrayReserve26"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_COUNT    "NewArray (size=3)",1
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_COUNT    "NewArray (size=3)",2
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::lenArrayReserve27"
+//! METHOD        "ets_string_builder_reserve_part20-29::lenArrayReserve27"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::lenArrayReserve28"
+//! METHOD        "ets_string_builder_reserve_part20-29::lenArrayReserve28"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //! PASS_AFTER    "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=3)"
 //!
-//! METHOD        "ets_string_builder_reserve_part20-29.ETSGLOBAL::partiallyUncountableReserve29"
+//! METHOD        "ets_string_builder_reserve_part20-29::partiallyUncountableReserve29"
 //! PASS_BEFORE   "ReserveStringBuilderBuffer"
 //! INST_NOT      "NewArray (size=6)"
 //! INST_NOT      "NewArray (size=9)"

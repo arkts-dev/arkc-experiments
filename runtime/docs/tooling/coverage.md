@@ -34,7 +34,7 @@ Example of the output JSON file:
       "definition": {
         "id": {
           "type": "Identifier",
-          "name": "ETSGLOBAL",
+          "name": "example",
           "decorators": [],
           "loc": {
             "start": {

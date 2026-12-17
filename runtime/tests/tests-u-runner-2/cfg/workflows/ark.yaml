@@ -57,6 +57,6 @@ steps:
             - "${parameters.ark-args}"
             - "${parameters.ark-test-suite-args}"
             - "${parameters.output-file}"
-            - "ETSGLOBAL::main"
+            - "<entry-point>"
         stdout: ${parameters.ark-stdout}
         stderr: ${parameters.ark-stderr}

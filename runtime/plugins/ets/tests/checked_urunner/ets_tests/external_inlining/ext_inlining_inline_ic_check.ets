@@ -15,14 +15,14 @@
 
 //! CHECKER       AOT PGO: external inlining should not fold GetInstanceClass in EscapeAnalysis
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PGO_PROF  entry: "ext_inlining_inline_ic_check.ETSGLOBAL::main", options: "--compiler-regex='.*main.*'"
+//! RUN_PGO_PROF  entry: "ext_inlining_inline_ic_check::main", options: "--compiler-regex='.*main.*'"
 //! RUN_PGO_PAOC  options: "--compiler-inline-external-methods-aot=true --compiler-regex='.*__noinline__foo.*'"
-//! METHOD        "ext_inlining_inline_ic_check.ETSGLOBAL::__noinline__foo"
+//! METHOD        "ext_inlining_inline_ic_check::__noinline__foo"
 //! PASS_AFTER    "Inline"
 //! INST          /DeoptimizeIf INLINE_IC/
 //! PASS_AFTER    "Peepholes"
 //! INST_NOT      /LoadImmediate\(class: std\.core\.ArrayValuesIterator_T\)/
-//! RUN           entry: "ext_inlining_inline_ic_check.ETSGLOBAL::main", options: "--compiler-regex='.*main.*'"
+//! RUN           entry: "ext_inlining_inline_ic_check::main", options: "--compiler-regex='.*main.*'"
 //! EVENT_NOT     /DeoptimizationReason,.*,INLINE_IC/
 
 function __noinline__foo(x: int[]) {

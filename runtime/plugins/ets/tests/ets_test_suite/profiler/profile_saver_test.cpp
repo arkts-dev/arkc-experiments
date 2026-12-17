@@ -74,7 +74,7 @@ public:
 
     void RunPandafile()
     {
-        const std::string mainFunc = "profile_saver_test.ETSGLOBAL::main";
+        const std::string mainFunc = "profile_saver_test::main";
         const std::string fileName = "profile_saver_test.abc";
         auto res = Runtime::GetCurrent()->ExecutePandaFile(fileName.c_str(), mainFunc.c_str(), {});
         ASSERT_TRUE(res);

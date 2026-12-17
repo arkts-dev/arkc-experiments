@@ -79,7 +79,7 @@ def make_test_standard_flow(test_env: TestEnv, test_path: Path, *, params: IOpti
 
 
 class TestStandardFlow(ITestFlow, Test):
-    __DEFAULT_ENTRY_POINT = "ETSGLOBAL::main"
+    __ENTRY_POINT_PLACEHOLDER = "<entry-point>"
     CTE_RETURN_CODE = 1
     metadata: TestMetadata
     flow_utils: StandardFlowUtils
@@ -95,14 +95,8 @@ class TestStandardFlow(ITestFlow, Test):
         self._init_bytecode_paths(test_env)
 
         self.test_cli: list[str] = self.metadata.test_cli or []
-        self.main_entry_point: str = (
-            f"ETSGLOBAL::{self.metadata.entry_point}"
-            if self.metadata.entry_point else self.__DEFAULT_ENTRY_POINT
-        )
-        if self.metadata.package is not None:
-            self.main_entry_point = f"{self.metadata.package}.{self.main_entry_point}"
-        else:
-            self.main_entry_point = f"{test_path.stem}.{self.main_entry_point}"
+        module = self.metadata.package or test_path.stem
+        self.main_entry_point = f"{module}::{self.metadata.entry_point or 'main'}"
 
         # Defines if in dependent packages there is at least one file compile-only and negative
         self.dependent_packages: dict[str, bool] = {
@@ -571,8 +565,8 @@ class TestStandardFlow(ITestFlow, Test):
     def __fix_entry_point(self, args: list[str]) -> list[str]:
         result: list[str] = args[:]
         for index, arg in enumerate(result):
-            if self.__DEFAULT_ENTRY_POINT in str(arg):
-                result[index] = arg.replace(self.__DEFAULT_ENTRY_POINT, self.main_entry_point).strip()
+            if self.__ENTRY_POINT_PLACEHOLDER in str(arg):
+                result[index] = arg.replace(self.__ENTRY_POINT_PLACEHOLDER, self.main_entry_point).strip()
         return [res for res in result if res]
 
     def __change_output_arg(self, args: list[str]) -> list[str]:

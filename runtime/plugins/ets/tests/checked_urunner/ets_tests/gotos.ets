@@ -15,10 +15,10 @@
 
 //! CHECKER      Forward gotos offsets in DISASM JIT
 //! SKIP_IF      @architecture == "arm32"
-//! RUN          force_jit: true, options: "--compiler-regex='.*ETSGLOBAL::.*'", entry: "gotos.ETSGLOBAL::main"
-//! EVENT        /Compilation,gotos.ETSGLOBAL::main,.*,COMPILED/
-//! EVENT        /Compilation,gotos.ETSGLOBAL::__noinline__while,.*,COMPILED/
-//! ASM_METHOD   "gotos.ETSGLOBAL::__noinline__while"
+//! RUN          force_jit: true, options: "--compiler-regex='.*gotos::.*'", entry: "gotos::main"
+//! EVENT        /Compilation,gotos::main,.*,COMPILED/
+//! EVENT        /Compilation,gotos::__noinline__while,.*,COMPILED/
+//! ASM_METHOD   "gotos::__noinline__while"
 //! ASM          arm64: "cbnz w16, #+0x30", x64: "jnz +0x39", arm: "bne 0x10000088"
 //! ASM          arm64: "b.ge #+0x14", x64: "jnl +0x14", arm: "bge 0x10000068"
 //! ASM          arm64: "b.eq #+0xc", x64: "jz +0x0C", arm: "beq 0x10000068"

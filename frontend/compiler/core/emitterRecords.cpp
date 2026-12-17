@@ -569,6 +569,9 @@ void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, varbind
     }
 
     for (auto *classDecl : table->ClassDefinitions()) {
+        if (classDecl->IsGlobal() && !classDecl->IsGlobalInitialized()) {
+            continue;
+        }
         auto external = programIsExternal || classDecl->HasAnyModifier(ir::ModifierFlags::DECLARE);
         if (external != traverseExternals) {  // #28197
             continue;
@@ -819,6 +822,9 @@ void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const ir
     }
     auto classRecord = pandasm::Record(ToAssemblerType(classDef), Program()->lang);
     uint32_t accessFlags = GetAccessFlags(classDef);
+    if (classDef->IsGlobal()) {
+        accessFlags |= ACC_MODULE;
+    }
     if (classDef->IsEnumTransformed()) {
         accessFlags |= ACC_ENUM;
     }

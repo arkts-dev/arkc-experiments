@@ -30,7 +30,7 @@ foreach(test ${unions_tests})
 
     if (PANDA_TARGET_ARM32)
         # failure in regalloc, see #13413
-        set(extra_options RUNTIME_EXTRA_OPTIONS "--compiler-inlining-blacklist=std.core.ETSGLOBAL::copyTo,std.core.String::codePointAt" "--compiler-regex='(?!std.core.ETSGLOBAL::copyTo)&(?!std.core.String::codePointAt).*'" "--compiler-ignore-failures=true")
+        set(extra_options RUNTIME_EXTRA_OPTIONS "--compiler-inlining-blacklist=std.core::copyTo,std.core.String::codePointAt" "--compiler-regex='(?!std.core::copyTo)&(?!std.core.String::codePointAt).*'" "--compiler-ignore-failures=true")
     endif()
 
     run_int_jit_aot_ets_code(${test_in} ${test_out_dir} ${target} ${extra_options})
@@ -97,7 +97,7 @@ add_ets_verifier_test(FILE "correct_union_override_2")
 add_ets_verifier_test(FILE "neg_union_arg" VERIFIER_FAIL_TEST SEARCH_STDERR "Bad call incompatible parameter")
 add_ets_verifier_test(FILE "neg_union_return" VERIFIER_FAIL_TEST SEARCH_STDERR "Error: method {Uno_def.NoImpl,std.core.Int} no_def.classWithNoImplField::bar() failed to verify")
 add_ets_verifier_test(FILE "neg_union_not_in_boot_context"
-    VERIFIER_FAIL_TEST SEARCH_STDERR "Error: method void ETSGLOBAL::color({Uresource.Resource,std.core.Double,std.core.String}) failed to verify")
+    VERIFIER_FAIL_TEST SEARCH_STDERR "Error: method void neg_union_not_in_boot_context::color({Uresource.Resource,std.core.Double,std.core.String}) failed to verify")
 add_ets_verifier_test(FILE "neg_union_override_multi1" VERIFIER_FAIL_TEST SEARCH_STDERR "Bad call incompatible parameter")
 # These four assembly fixtures now verify successfully; retain them as
 # positive union-override checks instead of expecting an old linker error.

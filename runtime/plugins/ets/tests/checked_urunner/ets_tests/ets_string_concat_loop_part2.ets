@@ -19,12 +19,12 @@
 //! CHECKER       Invalid save states AOT (I9NI8P/16707)
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*bugfixConcatLoopTest[0-9]+' --compiler-inlining=true",
-//!               entry: "ets_string_concat_loop_part2.ETSGLOBAL::bugfixConcatLoop"
+//!               entry: "ets_string_concat_loop_part2::bugfixConcatLoop"
 
 //! CHECKER       Invalid save states JIT (I9NI8P/16707)
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true, options: "--compiler-regex='.*bugfixConcatLoopTest[0-9]+' --compiler-inlining=true",
-//!               entry: "ets_string_concat_loop_part2.ETSGLOBAL::bugfixConcatLoop"
+//!               entry: "ets_string_concat_loop_part2::bugfixConcatLoop"
 
 const initial = 'initial';
 const expected = 'expected';

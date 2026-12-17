@@ -16,9 +16,9 @@
 //! CHECKER         Select-instructions optimization by SelectOptimization, AOT
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options: "--compiler-regex='.*(equals|perands).*'"
-//! RUN             entry: "select_optimization.ETSGLOBAL::main"
+//! RUN             entry: "select_optimization::main"
 //!
-//! METHOD          "select_optimization.ETSGLOBAL::__noinline__equalsAnd4"
+//! METHOD          "select_optimization::__noinline__equalsAnd4"
 //! PASS_AFTER      "MemoryCoalescing"
 //! INST_NOT        "Select"
 //! PASS_AFTER      "SelectOptimization"
@@ -26,7 +26,7 @@
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT        "Select"
 //!
-//! METHOD          "select_optimization.ETSGLOBAL::__noinline__selectSameOperands"
+//! METHOD          "select_optimization::__noinline__selectSameOperands"
 //! PASS_AFTER      "MemoryCoalescing"
 //! INST_NOT        "Select"
 //! PASS_AFTER      "SelectOptimization"
@@ -34,7 +34,7 @@
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT        "Select"
 //!
-//! METHOD          "select_optimization.ETSGLOBAL::__noinline__selectEqConstantBoolOperands01X0"
+//! METHOD          "select_optimization::__noinline__selectEqConstantBoolOperands01X0"
 //! PASS_AFTER      "MemoryCoalescing"
 //! INST_NOT        "Select"
 //! INST_NOT        "XorI"
@@ -44,7 +44,7 @@
 //! INST_NOT        "Select"
 //! INST_NOT        "XorI"
 //!
-//! METHOD          "select_optimization.ETSGLOBAL::__noinline__selectEqConstantBoolOperands10X0"
+//! METHOD          "select_optimization::__noinline__selectEqConstantBoolOperands10X0"
 //! PASS_AFTER      "MemoryCoalescing"
 //! INST_NOT        "Select"
 //! INST_NOT        "XorI"
@@ -54,7 +54,7 @@
 //! INST_NOT        "Select"
 //! INST_COUNT      "XorI", 1
 //!
-//! METHOD          "select_optimization.ETSGLOBAL::__noinline__selectNeConstantBoolOperands10X0"
+//! METHOD          "select_optimization::__noinline__selectNeConstantBoolOperands10X0"
 //! PASS_AFTER      "MemoryCoalescing"
 //! INST_NOT        "Select"
 //! INST_NOT        "XorI"
@@ -65,7 +65,7 @@
 //! INST_NOT        "Select"
 //! INST_NOT        "XorI"
 //!
-//! METHOD          "select_optimization.ETSGLOBAL::__noinline__selectNeConstantBoolOperands01X0"
+//! METHOD          "select_optimization::__noinline__selectNeConstantBoolOperands01X0"
 //! PASS_AFTER      "MemoryCoalescing"
 //! INST_NOT        "Select"
 //! INST_NOT        "XorI"
@@ -79,9 +79,9 @@
 //! CHECKER         Select-instructions optimization by SelectOptimization, JIT
 //! RUN             force_jit: true,
 //!                 options: "--compiler-regex='.*(equals|perands).*'",
-//!                 entry: "select_optimization.ETSGLOBAL::main"
+//!                 entry: "select_optimization::main"
 //!
-//! METHOD          "select_optimization.ETSGLOBAL::__noinline__equalsAnd4"
+//! METHOD          "select_optimization::__noinline__equalsAnd4"
 //! PASS_AFTER      "MemoryCoalescing"
 //! INST_NOT        "Select"
 //! PASS_AFTER      "SelectOptimization"
@@ -89,7 +89,7 @@
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT        "Select"
 //!
-//! METHOD          "select_optimization.ETSGLOBAL::__noinline__selectSameOperands"
+//! METHOD          "select_optimization::__noinline__selectSameOperands"
 //! PASS_AFTER      "MemoryCoalescing"
 //! INST_NOT        "Select"
 //! PASS_AFTER      "SelectOptimization"
@@ -97,7 +97,7 @@
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT        "Select"
 //!
-//! METHOD          "select_optimization.ETSGLOBAL::__noinline__selectEqConstantBoolOperands01X0"
+//! METHOD          "select_optimization::__noinline__selectEqConstantBoolOperands01X0"
 //! PASS_AFTER      "MemoryCoalescing"
 //! INST_NOT        "Select"
 //! INST_NOT        "XorI"
@@ -107,7 +107,7 @@
 //! INST_NOT        "Select"
 //! INST_NOT        "XorI"
 //!
-//! METHOD          "select_optimization.ETSGLOBAL::__noinline__selectEqConstantBoolOperands10X0"
+//! METHOD          "select_optimization::__noinline__selectEqConstantBoolOperands10X0"
 //! PASS_AFTER      "MemoryCoalescing"
 //! INST_NOT        "Select"
 //! INST_NOT        "XorI"
@@ -117,7 +117,7 @@
 //! INST_NOT        "Select"
 //! INST_COUNT      "XorI", 1
 //!
-//! METHOD          "select_optimization.ETSGLOBAL::__noinline__selectNeConstantBoolOperands10X0"
+//! METHOD          "select_optimization::__noinline__selectNeConstantBoolOperands10X0"
 //! PASS_AFTER      "MemoryCoalescing"
 //! INST_NOT        "Select"
 //! INST_NOT        "XorI"
@@ -128,7 +128,7 @@
 //! INST_NOT        "Select"
 //! INST_NOT        "XorI"
 //!
-//! METHOD          "select_optimization.ETSGLOBAL::__noinline__selectNeConstantBoolOperands01X0"
+//! METHOD          "select_optimization::__noinline__selectNeConstantBoolOperands01X0"
 //! PASS_AFTER      "MemoryCoalescing"
 //! INST_NOT        "Select"
 //! INST_NOT        "XorI"

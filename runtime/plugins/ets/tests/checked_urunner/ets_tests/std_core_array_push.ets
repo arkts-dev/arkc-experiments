@@ -18,25 +18,25 @@
 
 //! CHECKER       std.core Array push
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, entry: "std_core_array_push.ETSGLOBAL::main",
+//! RUN           force_jit: true, entry: "std_core_array_push::main",
 //!               options: "--compiler-regex=.*::testArrayPush.*"
 //!
-//! METHOD        "std_core_array_push.ETSGLOBAL::testArrayPush"
+//! METHOD        "std_core_array_push::testArrayPush"
 //! PASS_AFTER    "Codegen"
 //! INST          /CallStatic.*std.core.Array::push/
 //! INST_COUNT    /CallStatic.*std.core.Array::push/, 5
 //!
-//! METHOD        "std_core_array_push.ETSGLOBAL::testArrayPushUnions"
+//! METHOD        "std_core_array_push::testArrayPushUnions"
 //! PASS_AFTER    "Codegen"
 //! INST          /CallStatic.*std.core.Array::push/
 //! INST_COUNT    /CallStatic.*std.core.Array::push/, 5
 //!
-//! METHOD        "std_core_array_push.ETSGLOBAL::testArrayPushOne"
+//! METHOD        "std_core_array_push::testArrayPushOne"
 //! PASS_AFTER    "Codegen"
 //! INST          /CallStatic.*std.core.Array::pushOne/
 //! INST_COUNT    /CallStatic.*std.core.Array::pushOne/, 5
 //!
-//! METHOD        "std_core_array_push.ETSGLOBAL::testArrayPushArray"
+//! METHOD        "std_core_array_push::testArrayPushArray"
 //! PASS_AFTER    "Codegen"
 //! INST          /CallStatic.*std.core.Array::pushArray/
 //! INST_COUNT    /CallStatic.*std.core.Array::pushArray/, 5
@@ -65,11 +65,11 @@ function testArrayPush() {
 
 //! CHECKER       std.core Array push2
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, entry: "std_core_array_push.ETSGLOBAL::testArrayPushManagedObjects",
-//!               options: "--compiler-regex='.*ETSGLOBAL::testArrayPushManagedObjects' \
+//! RUN           force_jit: true, entry: "std_core_array_push::testArrayPushManagedObjects",
+//!               options: "--compiler-regex='.*std_core_array_push::testArrayPushManagedObjects' \
 //!                --compiler-if-conversion=false"
 //!
-//! METHOD        "std_core_array_push.ETSGLOBAL::testArrayPushManagedObjects"
+//! METHOD        "std_core_array_push::testArrayPushManagedObjects"
 //! PASS_AFTER    "Codegen"
 //! INST          /CallStatic.*std.core.Array::push/
 //! INST_COUNT    /CallStatic.*std.core.Array::push/, 5

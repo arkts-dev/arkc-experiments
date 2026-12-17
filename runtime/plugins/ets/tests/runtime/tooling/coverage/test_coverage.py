@@ -135,7 +135,7 @@ class TestCoverageScript(unittest.TestCase):
         cmd = [
             f"{self.ark_path}", f"--boot-panda-files={self.etsstdlib_path}",
             "--load-runtimes=ets", f"{self.output_path}/abc/coverage_spec.abc",
-            "coverage_spec.coverage_spec.ETSGLOBAL::main",
+            "coverage_spec.coverage_spec::main",
             "--code-coverage-enabled=true", f"--code-coverage-output={ast_output}"
         ]
         print(*cmd)

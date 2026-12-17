@@ -15,28 +15,28 @@
 
 //! CHECKER         If Conversion with SelectTransform JIT
 //! SKIP_IF         @architecture != "arm64"
-//! RUN             force_jit: true, options: "--compiler-loop-unroll=false", entry: "if_conversion_1.ETSGLOBAL::main"
-//! EVENT           /Compilation,if_conversion_1.ETSGLOBAL::main,.*,COMPILED/
-//! EVENT           /Compilation,if_conversion_1.ETSGLOBAL::__noinline__foo1,.*,COMPILED/
-//! EVENT           /Compilation,if_conversion_1.ETSGLOBAL::__noinline__foo2,.*,COMPILED/
-//! EVENT           /Compilation,if_conversion_1.ETSGLOBAL::__noinline__foo3,.*,COMPILED/
-//! EVENT           /Compilation,if_conversion_1.ETSGLOBAL::__noinline__foo4,.*,COMPILED/
-//! METHOD          "if_conversion_1.ETSGLOBAL::__noinline__foo1"
+//! RUN             force_jit: true, options: "--compiler-loop-unroll=false", entry: "if_conversion_1::main"
+//! EVENT           /Compilation,if_conversion_1::main,.*,COMPILED/
+//! EVENT           /Compilation,if_conversion_1::__noinline__foo1,.*,COMPILED/
+//! EVENT           /Compilation,if_conversion_1::__noinline__foo2,.*,COMPILED/
+//! EVENT           /Compilation,if_conversion_1::__noinline__foo3,.*,COMPILED/
+//! EVENT           /Compilation,if_conversion_1::__noinline__foo4,.*,COMPILED/
+//! METHOD          "if_conversion_1::__noinline__foo1"
 //! PASS_AFTER      "IfConversion"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST            /SelectImmTransform TST_EQ i32 INC/
 //! INST_NOT        /If(imm)?/
-//! METHOD          "if_conversion_1.ETSGLOBAL::__noinline__foo2"
+//! METHOD          "if_conversion_1::__noinline__foo2"
 //! PASS_AFTER      "IfConversion"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST            /SelectImmTransform TST_EQ i32 INV/
 //! INST_NOT        /If(imm)?/
-//! METHOD          "if_conversion_1.ETSGLOBAL::__noinline__foo3"
+//! METHOD          "if_conversion_1::__noinline__foo3"
 //! PASS_AFTER      "IfConversion"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST            /SelectImmTransform TST_EQ i32 NEG/
 //! INST_NOT        /If(imm)?/
-//! METHOD          "if_conversion_1.ETSGLOBAL::__noinline__foo4"
+//! METHOD          "if_conversion_1::__noinline__foo4"
 //! PASS_AFTER      "IfConversion"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_COUNT      /SelectImmTransform TST_EQ i32 INC/, 1

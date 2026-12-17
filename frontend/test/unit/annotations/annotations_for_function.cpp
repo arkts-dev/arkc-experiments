@@ -40,7 +40,7 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName = "Anno";
+        const std::string annoName = "dummy.Anno";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotations = {
             {{"a", "1.000000"}},
         };
@@ -49,10 +49,10 @@ public:
 
     void CheckFunctionAnnotations(pandasm::Program *program)
     {
-        const std::string funcName1 = "ETSGLOBAL.foo:std.core.Double;void;";
-        const std::string funcName2 = "ETSGLOBAL.foo:void;";
+        const std::string funcName1 = "dummy.foo:std.core.Double;void;";
+        const std::string funcName2 = "dummy.foo:void;";
         const AnnotationMap expectedFuncAnnotations = {
-            {"Anno", {{"a", "1.000000"}}},
+            {"dummy.Anno", {{"a", "1.000000"}}},
         };
         AnnotationEmitTest::CheckFunctionAnnotations(program, funcName1, true, expectedFuncAnnotations);
         AnnotationEmitTest::CheckFunctionAnnotations(program, funcName2, true, expectedFuncAnnotations);
@@ -60,23 +60,23 @@ public:
 
     void CheckFunctionParameterAnnotations(pandasm::Program *program)
     {
-        const std::string funcName1 = "ETSGLOBAL.foo:std.core.Double;void;";
+        const std::string funcName1 = "dummy.foo:std.core.Double;void;";
         const uint32_t paramIndex1 = 0;
         const AnnotationMap expectedFuncAnnotations1 = {
-            {"Anno", {{"a", "1.000000"}}},
+            {"dummy.Anno", {{"a", "1.000000"}}},
         };
-        const std::string funcName2 = "A.bar:f64;f64[];void;";
+        const std::string funcName2 = "dummy.A.bar:f64;f64[];void;";
         // Index 0 is the parameter 'this'
         const uint32_t paramIndex2 = 1;
         const uint32_t paramIndex3 = 2;
         const AnnotationMap expectedFuncAnnotations2 = {
-            {"Anno",
+            {"dummy.Anno",
              {
                  {"a", "2.000000"},
              }},
         };
         const AnnotationMap expectedFuncAnnotations3 = {
-            {"Anno",
+            {"dummy.Anno",
              {
                  {"a", "3.000000"},
              }},

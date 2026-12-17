@@ -16,7 +16,7 @@
 //! CHECKER         Got lambda with capture int from es2panda without unneccary checkcast
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options: "--compiler-regex='.*main.*'"
-//! METHOD          "lambda_with_capture_optimized.ETSGLOBAL::main"
+//! METHOD          "lambda_with_capture_optimized::main"
 //! PASS_AFTER      "IrBuilder"
 //! INST_NOT        "arkruntime.Box"
 //! INST            "arkruntime.BooleanBox"

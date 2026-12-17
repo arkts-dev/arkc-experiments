@@ -243,6 +243,25 @@ def adapt_platform_assets(sdk):
         raise RuntimeError('Unexpected pinned SDK asset selection: ' + str(path))
 
 
+def adapt_module_names(nested):
+    # The pinned tools build entry points from package and file names. Only
+    # the UI plugin sees the compiler's private AST identifier.
+    tools = nested / '@koalaui/arkts/dist'
+    for path, old, new in [
+        (tools / 'arkts.cjs', '`--ets-module --arktsconfig $config --output $out`', '`--arktsconfig $config --output $out`'),
+        (tools / 'arkts.cjs', '${dotted}.ETSGLOBAL::main', '${dotted}::main'),
+        (tools / 'arkts.cjs', '${testName}.main.ETSGLOBAL::main', '${testName}.main::main'),
+        (tools / 'run/entry_point.js', '${dotted}.ETSGLOBAL::main', '${dotted}::main'),
+        (tools / 'commands/test.js', '${testName}.main.ETSGLOBAL::main', '${testName}.main::main'),
+        (nested / '@ohos/arkui-plugins/lib/ui-plugin.js', "=== 'ETSGLOBAL'", "=== '#module'"),
+    ]:
+        text = path.read_text()
+        if text.count(old) == 1:
+            path.write_text(text.replace(old, new))
+        elif text.count(new) != 1:
+            raise RuntimeError('Unexpected pinned SDK module lookup in ' + str(path))
+
+
 def adapt_test_runner(sdk):
     # Each entry has a known result type. Await handles both synchronous and
     # asynchronous tests without generating a constant instanceof condition.
@@ -385,6 +404,7 @@ def main():
         actual=json.loads((nested/package/'package.json').read_text())['version']
         if actual!=version: raise RuntimeError('Unexpected '+package+' version '+actual)
     adapted_bindings = adapt_static_frontend(BOOT)
+    adapt_module_names(nested)
     adapt_test_runner(BOOT)
     adapted_runtime_exit = adapt_runtime_exit_status(BOOT)
     adapted_diagnostics = adapt_diagnostic_failure(BOOT)

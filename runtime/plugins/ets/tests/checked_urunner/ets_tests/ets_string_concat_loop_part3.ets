@@ -20,12 +20,12 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*bugfixConcatLoop' --compiler-loop-unroll=false \
 //!                         --compiler-inlining=true",
-//!               entry: "ets_string_concat_loop_part3.ETSGLOBAL::bugfixConcatLoop"
+//!               entry: "ets_string_concat_loop_part3::bugfixConcatLoop"
 
 //! CHECKER       Invalid phi instruction JIT (IARN2S/19226)
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true, options: "--compiler-regex='.*bugfixConcatLoop' --compiler-loop-unroll=false",
-//!               entry: "ets_string_concat_loop_part3.ETSGLOBAL::bugfixConcatLoop"
+//!               entry: "ets_string_concat_loop_part3::bugfixConcatLoop"
 
 function bugfixConcatLoop() {
     let str = '';

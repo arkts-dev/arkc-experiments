@@ -60,6 +60,8 @@ TEST_F(EnumFindTest, invalid_arg_name)
 {
     ani_enum en {};
     ASSERT_EQ(env_->FindEnum("find_enum_test.NotFound", &en), ANI_NOT_FOUND);
+    ASSERT_EQ(env_->FindEnum("std.core.Enum", &en), ANI_NOT_FOUND);
+    ASSERT_EQ(env_->FindEnum("std.core.Object", &en), ANI_NOT_FOUND);
     ASSERT_EQ(env_->FindEnum("", &en), ANI_INVALID_DESCRIPTOR);
     ASSERT_EQ(env_->FindEnum("\t", &en), ANI_NOT_FOUND);
 }

@@ -12,16 +12,16 @@
 # limitations under the License.
 
 #! CHECKER      String.fromCharCode String INT
-#! RUN          options: "--compiler-enable-jit=false", entry: "ets_string_fromcharcode_npe.ETSGLOBAL::main", result: 1
+#! RUN          options: "--compiler-enable-jit=false", entry: "ets_string_fromcharcode_npe::main", result: 1
 
 #! CHECKER      String.fromCharCode String JIT
-#! RUN          force_jit: true, options: "--compiler-regex='.*ets_string_fromcharcode_npe.ETSGLOBAL::main.*'", entry: "ets_string_fromcharcode_npe.ETSGLOBAL::main", result: 1
+#! RUN          force_jit: true, options: "--compiler-regex='.*ets_string_fromcharcode_npe::main.*'", entry: "ets_string_fromcharcode_npe::main", result: 1
 
 .language eTS
 
 .record arkruntime.annotation.Module <external>
 
-.record ets_string_fromcharcode_npe.ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public> {
+.record ets_string_fromcharcode_npe <ets.abstract, ets.extends=std.core.Object, access.record=public> {
 }
 
 .record std.core.Array <external>
@@ -34,11 +34,11 @@
 
 .record std.core.String <external>
 
-.function void ets_string_fromcharcode_npe.ETSGLOBAL._cctor_() <cctor, static> {
+.function void ets_string_fromcharcode_npe._cctor_() <cctor, static> {
 	return.void
 }
 
-.function i32 ets_string_fromcharcode_npe.ETSGLOBAL.main() <static, access.function=public> {
+.function i32 ets_string_fromcharcode_npe.main() <static, access.function=public> {
 #	mov.null v6
 try_begin_label_0:
     lda.null

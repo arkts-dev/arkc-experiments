@@ -19,7 +19,7 @@
 //!              options: "--compiler-hotness-threshold=20 --compiler-profiling-threshold=0 \
 //!                        --compiler-enable-osr=false \
 //!                        --compiler-regex=ets_try_catch2.MultipleCatch::__noinline__multipleCatch",
-//!              entry: "ets_try_catch2.ETSGLOBAL::main"
+//!              entry: "ets_try_catch2::main"
 //! EVENT        /Compilation,ets_try_catch2.MultipleCatch::__noinline__multipleCatch,.*,COMPILED/
 //! METHOD       "ets_try_catch2.MultipleCatch::__noinline__multipleCatch"
 //! PASS_AFTER   "Inline"
@@ -38,7 +38,7 @@
 
 //! DISABLED_CHECKER      Try Catch Resolving AOT+PGO Optimize with partial and default catches
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PGO_PROF entry: "ets_try_catch2.ETSGLOBAL::main"
+//! RUN_PGO_PROF entry: "ets_try_catch2::main"
 //! RUN_PGO_PAOC options: "--compiler-regex=ets_try_catch2.MultipleCatch::__noinline__multipleCatch"
 //! METHOD       "ets_try_catch2.MultipleCatch::__noinline__multipleCatch"
 //! PASS_AFTER   "Inline"

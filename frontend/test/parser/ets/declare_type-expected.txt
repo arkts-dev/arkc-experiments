@@ -47,7 +47,7 @@
       "definition": {
         "id": {
           "type": "Identifier",
-          "name": "ETSGLOBAL",
+          "name": "#module",
           "decorators": [],
           "loc": {
             "start": {

@@ -24,12 +24,6 @@
 
 namespace ark::ets {
 
-// NOLINTBEGIN(modernize-avoid-c-arrays)
-static constexpr char const ETSGLOBAL_CLASS_NAME[] = "ETSGLOBAL";
-// NOLINTEND(modernize-avoid-c-arrays)
-
-bool IsEtsGlobalClassName(const std::string &descriptor);
-
 EtsObject *GetBoxedValue(EtsExecutionContext *executionCtx, Value value, EtsType type);
 
 Value GetUnboxedValue(EtsExecutionContext *executionCtx, EtsObject *obj);
@@ -58,7 +52,7 @@ private:
     ~ManglingUtils() = default;
 };
 
-PANDA_PUBLIC_API bool GetExportedClassDescriptorsFromModule(EtsClass *etsGlobalClass,
+PANDA_PUBLIC_API bool GetExportedClassDescriptorsFromModule(EtsClass *moduleClass,
                                                             std::vector<std::string> &outDescriptors);
 
 }  // namespace ark::ets

@@ -333,27 +333,36 @@ public:
         lineIndex_.reset();
     }
 
-    void SetPackageInfo(std::string_view mname, util::ModuleKind kind);
-
-    const util::ModuleInfo &ModuleInfo() const
+    void SetDeclaredModuleName(std::string_view name)
     {
-        return moduleInfo_;
+        importInfo_.moduleName_ = name;
+        hasModuleDeclaration_ = true;
+    }
+
+    bool HasModuleDeclaration() const
+    {
+        return hasModuleDeclaration_;
+    }
+
+    void JoinPackage(std::string_view name)
+    {
+        importInfo_.moduleName_ = name;
+        isPackageFraction_ = true;
+    }
+
+    bool IsPackageFraction() const
+    {
+        return isPackageFraction_;
     }
 
     std::string_view ModuleName() const
     {
-        return moduleInfo_.moduleName;
-    }
-
-    std::string_view ModulePrefix() const
-    {
-        return moduleInfo_.modulePrefix;
+        return importInfo_.ModuleName();
     }
 
     virtual util::ModuleKind GetModuleKind() const
     {
         // NOTE(dkofanov): this should be pure virtual, but now Program is exposed to the C-API
-        // Result of this method is different from ModuleInfo::kind_, and tries to replace it in future.
         return util::ModuleKind::UNKNOWN;
     }
 
@@ -408,8 +417,9 @@ public:
     bool IsStdLib() const
     {
         // NOTE (hurton): temporary solution, needs rework when std sources are renamed
-        return (ModuleName().rfind("std.", 0) == 0) || (ModuleName().rfind("escompat", 0) == 0) ||
-               (ModuleName().rfind("arkruntime", 0) == 0) || (FileName().Is("etsstdlib"));
+        return !HasModuleDeclaration() &&
+               (ModuleName().rfind("std.", 0) == 0 || ModuleName().rfind("escompat", 0) == 0 ||
+                ModuleName().rfind("arkruntime", 0) == 0 || FileName().Is("etsstdlib"));
     }
 
     bool IsBuiltSimultaneously() const;
@@ -494,7 +504,8 @@ private:
     bool isBuiltSimultaneously_ {false};
 
     NolintsCollectionMap etsnolintCollection_;
-    util::ModuleInfo moduleInfo_;
+    bool hasModuleDeclaration_ {false};
+    bool isPackageFraction_ {false};
     lexer::SourcePosition packageStartPosition_ {};
 
     // NOTE(dkofanov): externalSources_ are stored only in main program. This field should be moved to

@@ -15,7 +15,7 @@
 
 .record arkruntime.annotation.Module <external>
 
-.record no_def.ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_747> {
+.record no_def <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_747> {
 }
 
 .record no_def.classWithNoImplField <ets.extends=std.core.Object, access.record=public> {
@@ -27,11 +27,11 @@
 
 .record std.core.StringBuilder <external>
 
-.function void no_def.ETSGLOBAL._cctor_() <cctor, static> {
+.function void no_def._cctor_() <cctor, static> {
 	return.void
 }
 
-.function void no_def.ETSGLOBAL.main() <static, access.function=public> {
+.function void no_def.main() <static, access.function=public> {
 	initobj.short no_def.classWithNoImplField._ctor_:(no_def.classWithNoImplField)
 	return.void
 }

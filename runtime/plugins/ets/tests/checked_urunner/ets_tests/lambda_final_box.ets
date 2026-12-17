@@ -16,7 +16,7 @@
 //! CHECKER         No virtual call to Box.set,get
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options: "--compiler-regex='.*main.*'"
-//! METHOD          "lambda_final_box.ETSGLOBAL::main"
+//! METHOD          "lambda_final_box::main"
 //! PASS_AFTER      "IrBuilder"
 //! INST_NOT        /CallVirtual.*arkruntime.Box/
 //! INST_NOT        /CallVirtual.*arkruntime.BooleanBox/

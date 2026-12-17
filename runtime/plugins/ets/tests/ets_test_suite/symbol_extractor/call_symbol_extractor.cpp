@@ -116,7 +116,7 @@ static ani_int CheckSymbolExtractor([[maybe_unused]] ani_env *env, [[maybe_unuse
     }
 
     static constexpr auto EXPECT_NAME =
-        std::array {"call_symbol_extractor.ETSGLOBAL.<cctor>", "call_symbol_extractor.ETSGLOBAL.main"};
+        std::array {"call_symbol_extractor.<cctor>", "call_symbol_extractor.main"};
     auto methodInfos = extractor->GetMethodInfos();
     if (methodInfos.size() != EXPECT_NAME.size()) {
         return 0;

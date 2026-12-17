@@ -38,7 +38,7 @@ class DeclareTest : public ::test::utils::AsmTest {
 protected:
     void CompileDeclaration(std::string_view src)
     {
-        std::array args {ES2PANDA_BIN_PATH, "--ets-unnamed"};
+        std::array args {ES2PANDA_BIN_PATH};
         program_ = GetProgram({args.data(), args.size()}, "api.d.ets", src);
     }
 
@@ -68,7 +68,7 @@ TEST_F(DeclareTest, function_without_overloads_0)
     CompileDeclaration(R"(
         function foo(tmp: double): string
     )");
-    CheckFunctionExternalFlag("ETSGLOBAL.foo:f64;std.core.String;", true);
+    CheckFunctionExternalFlag("api.foo:f64;std.core.String;", true);
 }
 
 TEST_F(DeclareTest, function_with_overloads_0)
@@ -76,7 +76,7 @@ TEST_F(DeclareTest, function_with_overloads_0)
     CompileDeclaration(R"(
         function foo(tmp?: double): string
     )");
-    CheckFunctionExternalFlag("ETSGLOBAL.foo:std.core.Double;std.core.String;", true);
+    CheckFunctionExternalFlag("api.foo:std.core.Double;std.core.String;", true);
 }
 
 TEST_F(DeclareTest, ImportedMembersAreExternal)
@@ -100,7 +100,7 @@ TEST_F(DeclareTest, namespace_0)
         namespace A {
         }
     )");
-    CheckRecordNotExists("A");
+    CheckRecordNotExists("api.A");
 }
 
 }  // namespace ark::es2panda::compiler::test

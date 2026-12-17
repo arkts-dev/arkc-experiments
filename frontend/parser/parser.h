@@ -611,6 +611,7 @@ private:
 
 private:
     void ParseGlobalImpl();
+    void ParseModuleHeader();
     [[nodiscard]] std::unique_ptr<lexer::Lexer> InitLexer();
     ir::PackageDeclaration *ParsePackageDeclaration();
     void EnsureContainingPackageIsRegistered(ir::PackageDeclaration *packageDecl);

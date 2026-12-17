@@ -26,7 +26,7 @@
       "definition": {
         "id": {
           "type": "Identifier",
-          "name": "ETSGLOBAL"
+          "name": "#module"
         },
         "superClass": null,
         "implements": [],

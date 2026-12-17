@@ -143,17 +143,7 @@ static std::string DeleteEscapeSymbols(const std::string &input)
 
 static std::string ExtractMnameFromPandafile(const panda_file::File &pf, const panda_file::File::EntityId &classId)
 {
-    // processing name to get ohmUrl
-    std::string name = utf::Mutf8AsCString(pf.GetStringData(classId).data);
-    auto type = pandasm::Type::FromDescriptor(name);
-    type = pandasm::Type(type.GetNameWithoutRank(), type.GetRank());
-    auto recordName = type.GetPandasmName();
-
-    // rely on the following mangling: <moduleName>.GLOBAL_CLASS_NAME
-    auto etsGlobalSuffix = std::string(".") + std::string(compiler::Signatures::GLOBAL_CLASS);
-    ES2PANDA_ASSERT(Helpers::EndsWith(recordName, etsGlobalSuffix));
-    auto mname = recordName.substr(0, recordName.size() - etsGlobalSuffix.size());
-    return mname;
+    return pandasm::Type::FromDescriptor(utf::Mutf8AsCString(pf.GetStringData(classId).data)).GetPandasmName();
 }
 
 const ArkTsConfig &ImportPathManager::ArkTSConfig() const
@@ -182,8 +172,7 @@ parser::Program *ImportPathManager::GatherImportInfo(parser::Program *importer, 
     }
 
     AddFileDependencies(importer->AbsoluteName().Utf8(), importInfo.ResolvedSource());
-    AddOutputMatching(importInfo.ResolvedSource(), FormAbcFilePath(importInfo));
-    LOG(DEBUG, ES2PANDA) << "[" << importer->ModuleInfo().moduleName << "] " << "Import " << importPath->ToString()
+    LOG(DEBUG, ES2PANDA) << "[" << importer->ModuleName() << "] " << "Import " << importPath->ToString()
                          << " resolved to " << importInfo.ResolvedSource();
     auto *importedProgram = LookupImportDataAndIntroduceProgram(&importInfo);
     if ((importedProgram == importer) && !importer->IsStdLib()) {
@@ -271,7 +260,6 @@ parser::PackageProgram *ImportPathManager::NewEmptyPackage(const ImportInfo &imp
 {
     auto allocator = Context()->allocator;
     auto package = parser::Program::New<ModuleKind::PACKAGE>(importInfo, Context());
-    package->SetPackageInfo(importInfo.ModuleName(), util::ModuleKind::PACKAGE);
 
     auto ident = allocator->New<ir::Identifier>(compiler::Signatures::GLOBAL_CLASS, allocator);
     ArenaVector<ir::Statement *> stmts(allocator->Adapter());
@@ -304,12 +292,6 @@ void ImportPathManager::SetupGlobalProgram(public_lib::Context *ctx)
         importInfo.SetData<ModuleKind::MODULE>(normalizedPathForGlobalProg, std::string(ctx->input));
     }
     ctx->parserProgram = IntroduceProgram(importInfo);
-    AddOutputMatching(normalizedPathForGlobalProg, FormAbcFilePath(ctx->parserProgram->GetImportInfo()));
-
-    // NOTE(vpukhov): the *unnamed* modules are to be removed entirely
-    if (Context()->config->options->IsEtsUnnamed()) {
-        ctx->parserProgram->SetPackageInfo("", importInfo.Data().Kind());
-    }
 }
 
 static constexpr auto STDLIB_MAIN_PROG_NAME = "etsstdlib.ets";
@@ -440,11 +422,6 @@ void ImportPathManager::UnixRegisterSourcesForPackageFromGlobbedDirectory(parser
 }
 #endif
 
-void ImportInfo::LinkFractionInfoToPackage(const parser::PackageProgram &package)
-{
-    moduleName_ = package.ModuleName();
-}
-
 inline Span<const uint8_t> ImportInfo::GetMetadata(const panda_file::File &pf)
 {
     return pf.GetMetadata();
@@ -472,10 +449,7 @@ void ImportPathManager::RegisterPackageFraction(parser::PackageProgram *package,
         modules.erase(newEndIt, modules.end());
     }
 
-    const_cast<ImportInfo *>(&fraction->GetImportInfo())->LinkFractionInfoToPackage(*package);
-
-    fraction->SetPackageInfo(package->ModuleName(), ModuleKind::PACKAGE);
-    ES2PANDA_ASSERT(fraction->ModuleName().find(package->ModuleName()) == 0);
+    fraction->JoinPackage(package->ModuleName());
     package->AppendFraction(fraction->As<ModuleKind::MODULE>());
 }
 
@@ -831,7 +805,6 @@ parser::ProgramAdapter<KIND> *ImportPathManager::IntroduceProgram(const ImportIn
     } else {
         newProg = parser::Program::New<KIND>(importInfo, Context());
         ES2PANDA_ASSERT(!importInfo.ModuleName().empty());
-        newProg->SetPackageInfo(importInfo.ModuleName(), KIND);
     }
     RegisterProgram(newProg);
     return newProg;
@@ -841,7 +814,7 @@ class ImportPathManager::ResolvedSources final {
 public:
     explicit ResolvedSources(ImportPathManager *ipm) : ipm_ {ipm} {}
 
-    void Register(parser::Program *program, DiagnosticEngine *de)
+    void RegisterPath(parser::Program *program)
     {
         ArenaString key {program->GetImportInfo().Key()};
         ES2PANDA_ASSERT(progsByResolvedPath_.find(key) == progsByResolvedPath_.end());
@@ -849,17 +822,22 @@ public:
         if (program->Is<ModuleKind::PACKAGE>()) {
             progsByResolvedPath_[ArenaString {program->ModuleName()}] = program;
         }
+    }
 
+    void RegisterModule(parser::Program *program, DiagnosticEngine *de)
+    {
         // Handle clashing. Impl-progs are disallowed to clash, while decl-prog are allowed. The restriction is that
         // entities in clashing declarations shouldn't intersect.
-        ArenaString mname {program->GetImportInfo().ModuleName()};
+        ArenaString mname {program->ModuleName()};
         auto &modulePrograms = modules_[mname];
         if (program->IsDeclarationModule()) {
             auto &declProgs = modulePrograms.declProgs;
             ES2PANDA_ASSERT(std::find(declProgs.begin(), declProgs.end(), program) == declProgs.end());
             declProgs.push_back(program);
             if (modulePrograms.implProg != nullptr) {
-                progsByResolvedPath_.at(key) = modulePrograms.implProg;
+                progsByResolvedPath_.at(ArenaString {program->GetImportInfo().Key()}) = modulePrograms.implProg;
+                auto &decls = ipm_->GetGlobalProgram()->GetExternalDecls()->Get<ModuleKind::SOURCE_DECL>();
+                decls.erase(std::remove(decls.begin(), decls.end(), program), decls.end());
             }
             return;
         }
@@ -869,7 +847,8 @@ public:
             // NOTE(dkofanov): Fix properly after a decision on index-files. The hack relies on the fact that
             // index-files doesn't contain runtime-entities.
             auto arkuiIndexFileClashException = util::Helpers::EndsWith(mname, ".index");
-            if (arkuiIndexFileClashException) {
+            if (arkuiIndexFileClashException && !program->HasModuleDeclaration() &&
+                !modulePrograms.implProg->HasModuleDeclaration()) {
                 return;
             }
             auto absPath1 = program->GetImportInfo().TextSource();
@@ -906,9 +885,7 @@ public:
             return;
         }
 
-        [[maybe_unused]] bool isPackageFraction =
-            (newProg->ModuleInfo().kind == ModuleKind::PACKAGE) && newProg->Is<ModuleKind::MODULE>();
-        ES2PANDA_ASSERT(!isPackageFraction);
+        ES2PANDA_ASSERT(!newProg->IsPackageFraction());
         if (auto pointedProgram = SearchResolved(newProg->GetImportInfo()); pointedProgram == newProg) {
             auto alreadyInExternalSources = [newProg, extDecls]() -> bool {
                 switch (newProg->GetModuleKind()) {
@@ -961,8 +938,7 @@ public:
             return pkg;
         }
 
-        const_cast<ImportInfo *>(&fractionBeingParsed->GetImportInfo())->moduleName_ = packageName;
-        fractionBeingParsed->SetPackageInfo(packageName, util::ModuleKind::PACKAGE);
+        fractionBeingParsed->JoinPackage(packageName);
         ImportInfo pkgMetadata {};
         pkgMetadata.importCaches_ = &ipm_->Context()->Imports();
         pkgMetadata.resolvedSource_ = packageName;
@@ -986,12 +962,6 @@ public:
         progsByResolvedPath_[packageName] = newPkg;
         ES2PANDA_ASSERT(ipm_->SearchResolved(fractionBeingParsed->GetImportInfo()) == newPkg);
         return newPkg;
-    }
-
-    void RemoveProgramFromResolvedSources(ArenaString filename)
-    {
-        progsByResolvedPath_.erase(filename);
-        modules_.erase(filename);
     }
 
 private:
@@ -1030,7 +1000,9 @@ void ImportPathManager::RegisterProgram(parser::Program *program)
         return;
     }
 
-    resolvedSources_.Register(program, DE());
+    // Resolve imports by path immediately, including cycles. The binary name is
+    // known only after the parser consumes the module or package header.
+    resolvedSources_.RegisterPath(program);
 
     // Packages are "synthetic" programs (w/o text), so they can't be parsed.
     // Mind the difference with package-fraction programs, constituting packages.
@@ -1040,22 +1012,26 @@ void ImportPathManager::RegisterProgram(parser::Program *program)
         case ModuleKind::PACKAGE:
         case ModuleKind::SIMULT_MAIN:
         case ModuleKind::METADATA_DECL:
+            RegisterModule(program);
             return;
         default: {
             bool isParsed = program->Ast() != nullptr;
+            if (isParsed) {
+                RegisterModule(program);
+            }
             parseQueue_.emplace_back(ParseInfo {isParsed, program});
         }
     }
 }
 
+void ImportPathManager::RegisterModule(parser::Program *program)
+{
+    resolvedSources_.RegisterModule(program, DE());
+}
+
 parser::Program *ImportPathManager::SearchResolved(const ImportInfo &importInfo) const
 {
     return resolvedSources_.SearchResolved(importInfo);
-}
-
-void ImportPathManager::RemoveProgramFromResolvedSources(ArenaString filename)
-{
-    resolvedSources_.RemoveProgramFromResolvedSources(filename);
 }
 
 template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>
@@ -1149,6 +1125,9 @@ void ImportPathManager::LookupDiskData(ImportInfo *importInfo)
         return;
     }
 
+    if (auto modules = pf->GetExported(); modules.size() == 1U) {
+        importInfo->moduleName_ = ExtractMnameFromPandafile(*pf, panda_file::File::EntityId(modules[0]));
+    }
     if (pf->IsMetadataUsed()) {
         importInfo->SetBinFile(*pf);
         return;

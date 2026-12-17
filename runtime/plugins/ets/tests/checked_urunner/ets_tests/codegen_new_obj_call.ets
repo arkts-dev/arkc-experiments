@@ -19,9 +19,9 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: false,
 //!               options: "--compiler-hotness-threshold=0 --compiler-regex='.*test.*' --compiler-enable-events=true --compiler-enable-osr=false",
-//!               entry: "codegen_new_obj_call.ETSGLOBAL::main"
+//!               entry: "codegen_new_obj_call::main"
 //!
-//! METHOD        "codegen_new_obj_call.ETSGLOBAL::test"
+//! METHOD        "codegen_new_obj_call::test"
 //! PASS_AFTER    "Codegen"
 //! EVENT_NOT     /Codegen,CallRuntime for NewObj/
 //! EVENTS_COUNT   /Codegen,CallFastPath for NewObj/, 3

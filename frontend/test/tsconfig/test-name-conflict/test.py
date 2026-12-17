@@ -31,7 +31,6 @@ def es2panda_command(es2panda_path, stdlib_path, config_path):
         *str(es2panda_path).split(),
         '--stdlib', stdlib_path,
         '--arktsconfig', config_path,
-        '--ets-unnamed',
         './src/ets.ets'
     ]
 

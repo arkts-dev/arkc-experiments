@@ -28,8 +28,8 @@ TEST_F(VerifierEtsOpcodeTest, DISABLED_NegSuspend1)
         ".language eTS\n"
         ".record R {}\n"
         ".record ets.coroutine.Async {} <external>\n"
-        ".record ETSGLOBAL <extends=panda.Object, access.record=public> {}\n"
-        ".function void ETSGLOBAL.test(R a0)"
+        ".record TestModule <extends=panda.Object, access.record=public> {}\n"
+        ".function void TestModule.test(R a0)"
         "<static, access.function=public, ets.annotation.class=ets.coroutine.Async, ets.annotation.id=id_0>"
         "{\n"
         "    ets.async.await a0\n"
@@ -40,7 +40,7 @@ TEST_F(VerifierEtsOpcodeTest, DISABLED_NegSuspend1)
     ASSERT_NE(pf, nullptr);
 
     auto *ext = GetLinkerExtention(std::move(pf));
-    Method *test = GetDirectMethodFromClass(ext, "ETSGLOBAL", "test");
+    Method *test = GetDirectMethodFromClass(ext, "TestModule", "test");
     auto result = test->Verify();
     ASSERT_TRUE(!result);
 }
@@ -53,8 +53,8 @@ TEST_F(VerifierEtsOpcodeTest, DISABLED_NegSuspend2)
     auto source = R"(
         .language eTS
         .record std.core.Promise {} <external>
-        .record ETSGLOBAL <extends=panda.Object, access.record=public> {}
-        .function void ETSGLOBAL.test(std.core.Promise a0) <static, access.function=public> {
+        .record TestModule <extends=panda.Object, access.record=public> {}
+        .function void TestModule.test(std.core.Promise a0) <static, access.function=public> {
             ets.async.await a0
             return.void
         }
@@ -64,7 +64,7 @@ TEST_F(VerifierEtsOpcodeTest, DISABLED_NegSuspend2)
     ASSERT_NE(pf, nullptr);
 
     auto *ext = GetLinkerExtention(std::move(pf));
-    Method *test = GetDirectMethodFromClass(ext, "ETSGLOBAL", "test");
+    Method *test = GetDirectMethodFromClass(ext, "TestModule", "test");
     auto result = test->Verify();
     ASSERT_TRUE(!result);
 }
@@ -77,8 +77,8 @@ TEST_F(VerifierEtsOpcodeTest, DISABLED_PosSuspend1)
         ".language eTS\n"
         ".record std.core.Promise {} <external>\n"
         ".record ets.coroutine.Async {} <external>\n"
-        ".record ETSGLOBAL <extends=panda.Object, access.record=public> {}\n"
-        ".function void ETSGLOBAL.test(std.core.Promise a0)"
+        ".record TestModule <extends=panda.Object, access.record=public> {}\n"
+        ".function void TestModule.test(std.core.Promise a0)"
         "<static, access.function=public, ets.annotation.class=ets.coroutine.Async, ets.annotation.id=id_0>"
         "{\n"
         "    ets.async.await a0\n"
@@ -89,7 +89,7 @@ TEST_F(VerifierEtsOpcodeTest, DISABLED_PosSuspend1)
     ASSERT_NE(pf, nullptr);
 
     auto *ext = GetLinkerExtention(std::move(pf));
-    Method *test = GetDirectMethodFromClass(ext, "ETSGLOBAL", "test");
+    Method *test = GetDirectMethodFromClass(ext, "TestModule", "test");
     auto result = test->Verify();
     ASSERT_TRUE(result);
 }

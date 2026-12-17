@@ -191,18 +191,6 @@ const varbinder::GlobalScope *Program::GlobalScope() const
     return static_cast<const varbinder::GlobalScope *>(ast_->Scope());
 }
 
-// Obsolete interface
-// NOTE(dkofanov): #32416 enforce '=='-consistency between 'moduleInfo_' and 'importInfo_', then remove
-// 'moduleInfo_'.
-void Program::SetPackageInfo(std::string_view mname, util::ModuleKind kind)
-{
-    // NOTE(vpukhov): the *unnamed* modules are to be removed entirely
-    ES2PANDA_ASSERT((importInfo_.ModuleName() == mname) || mname.empty());
-    moduleInfo_.moduleName = std::string(mname);
-    moduleInfo_.modulePrefix = mname.empty() ? "" : std::string(mname).append(compiler::Signatures::METHOD_SEPARATOR);
-    moduleInfo_.kind = kind;
-}
-
 bool Program::IsWarningSuppressed(size_t sourceIndex, uint32_t warningId) const
 {
     return FindWarningSuppression(sourceIndex, warningId) != nullptr;

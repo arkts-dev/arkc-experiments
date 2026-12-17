@@ -19,15 +19,15 @@
 //! CHECKER      Stackless coro non-destroying deopt before suspend in AOT
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: ""
-//! METHOD       "stackless_async_deopt_current.ETSGLOBAL::currentOrdinaryBeforeSuspend"
-//! RUN          entry: "stackless_async_deopt_current.ETSGLOBAL::mainBefore",
+//! METHOD       "stackless_async_deopt_current::currentOrdinaryBeforeSuspend"
+//! RUN          entry: "stackless_async_deopt_current::mainBefore",
 //!              options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=cpp"
 //! # throw + deoptimize
 //! EVENT        /Exception,.*currentOrdinaryBeforeSuspend,.*,THROW/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current.ETSGLOBAL::currentOrdinaryBeforeSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current::currentOrdinaryBeforeSuspend/
 //! # resume: deoptimize because of interpreter async context
 //! EVENT_NEXT   /DeoptimizationReason,.*currentOrdinaryBeforeSuspend,ASYNC_CTX_MISMATCH/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current.ETSGLOBAL::currentOrdinaryBeforeSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current::currentOrdinaryBeforeSuspend/
 //! EVENT_NOT    /ConvertAsyncCtx,.*currentOrdinaryBeforeSuspend/
 //! TRUE         EVENT_COUNT(/DeoptimizationReason,.*currentOrdinaryBeforeSuspend,ASYNC_CTX_MISMATCH/) == 1
 //! TRUE         EVENT_COUNT(/Deoptimization,.*currentOrdinaryBeforeSuspend/) == 2
@@ -35,15 +35,15 @@
 //! CHECKER      Stackless coro non-destroying deopt before suspend in AOT (irtoc int)
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: ""
-//! METHOD       "stackless_async_deopt_current.ETSGLOBAL::currentOrdinaryBeforeSuspend"
-//! RUN          entry: "stackless_async_deopt_current.ETSGLOBAL::mainBefore",
+//! METHOD       "stackless_async_deopt_current::currentOrdinaryBeforeSuspend"
+//! RUN          entry: "stackless_async_deopt_current::mainBefore",
 //!              options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=irtoc"
 //! # throw + deoptimize
 //! EVENT        /Exception,.*currentOrdinaryBeforeSuspend,.*,THROW/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current.ETSGLOBAL::currentOrdinaryBeforeSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current::currentOrdinaryBeforeSuspend/
 //! # resume: deoptimize because of interpreter async context
 //! EVENT_NEXT   /DeoptimizationReason,.*currentOrdinaryBeforeSuspend,ASYNC_CTX_MISMATCH/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current.ETSGLOBAL::currentOrdinaryBeforeSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current::currentOrdinaryBeforeSuspend/
 //! EVENT_NOT    /ConvertAsyncCtx,.*currentOrdinaryBeforeSuspend/
 //! TRUE         EVENT_COUNT(/DeoptimizationReason,.*currentOrdinaryBeforeSuspend,ASYNC_CTX_MISMATCH/) == 1
 //! TRUE         EVENT_COUNT(/Deoptimization,.*currentOrdinaryBeforeSuspend/) == 2
@@ -80,15 +80,15 @@ async function currentOrdinaryBeforeSuspend(x: int): Promise<int> {
 //! CHECKER      Stackless coro non-destroying deopt after suspend in AOT
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: ""
-//! METHOD       "stackless_async_deopt_current.ETSGLOBAL::currentOrdinaryAfterSuspend"
-//! RUN          entry: "stackless_async_deopt_current.ETSGLOBAL::mainAfter",
+//! METHOD       "stackless_async_deopt_current::currentOrdinaryAfterSuspend"
+//! RUN          entry: "stackless_async_deopt_current::mainAfter",
 //!              options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=cpp"
 //! # throw + deoptimize
 //! EVENT        /Exception,.*currentOrdinaryAfterSuspend,.*,THROW/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current.ETSGLOBAL::currentOrdinaryAfterSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current::currentOrdinaryAfterSuspend/
 //! # resume: deoptimize because of interpreter async context
 //! EVENT_NEXT   /DeoptimizationReason,.*currentOrdinaryAfterSuspend,ASYNC_CTX_MISMATCH/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current.ETSGLOBAL::currentOrdinaryAfterSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current::currentOrdinaryAfterSuspend/
 //! EVENT_NOT    /ConvertAsyncCtx,.*currentOrdinaryAfterSuspend/
 //! TRUE         EVENT_COUNT(/DeoptimizationReason,.*currentOrdinaryAfterSuspend,ASYNC_CTX_MISMATCH/) == 1
 //! TRUE         EVENT_COUNT(/Deoptimization,.*currentOrdinaryAfterSuspend/) == 2
@@ -96,15 +96,15 @@ async function currentOrdinaryBeforeSuspend(x: int): Promise<int> {
 //! CHECKER      Stackless coro non-destroying deopt after suspend in AOT (irtoc int)
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     options: ""
-//! METHOD       "stackless_async_deopt_current.ETSGLOBAL::currentOrdinaryAfterSuspend"
-//! RUN          entry: "stackless_async_deopt_current.ETSGLOBAL::mainAfter",
+//! METHOD       "stackless_async_deopt_current::currentOrdinaryAfterSuspend"
+//! RUN          entry: "stackless_async_deopt_current::mainAfter",
 //!              options: "--compiler-enable-jit=false --coroutine-impl=stackless --interpreter-type=irtoc"
 //! # throw + deoptimize
 //! EVENT        /Exception,.*currentOrdinaryAfterSuspend,.*,THROW/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current.ETSGLOBAL::currentOrdinaryAfterSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current::currentOrdinaryAfterSuspend/
 //! # resume: deoptimize because of interpreter async context
 //! EVENT_NEXT   /DeoptimizationReason,.*currentOrdinaryAfterSuspend,ASYNC_CTX_MISMATCH/
-//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current.ETSGLOBAL::currentOrdinaryAfterSuspend/
+//! EVENT_NEXT   /Deoptimization,stackless_async_deopt_current::currentOrdinaryAfterSuspend/
 //! EVENT_NOT    /ConvertAsyncCtx,.*currentOrdinaryAfterSuspend/
 //! TRUE         EVENT_COUNT(/DeoptimizationReason,.*currentOrdinaryAfterSuspend,ASYNC_CTX_MISMATCH/) == 1
 //! TRUE         EVENT_COUNT(/Deoptimization,.*currentOrdinaryAfterSuspend/) == 2

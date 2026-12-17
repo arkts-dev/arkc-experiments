@@ -15,7 +15,7 @@
 
 //! CHECKER       Test memmove
 //! RUN           force_jit: true, options: "--compiler-regex='.*memmove_supported_part2.TestSupported::.*test.*'",
-//!               entry: "memmove_supported_part2.ETSGLOBAL::main"
+//!               entry: "memmove_supported_part2::main"
 //!
 //! METHOD        "memmove_supported_part2.TestSupported::testNoAliasLocals"
 //! PASS_AFTER    "LoopIdioms"

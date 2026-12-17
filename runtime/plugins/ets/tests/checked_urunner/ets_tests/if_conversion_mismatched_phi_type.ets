@@ -15,8 +15,8 @@
 
 //! CHECKER       IfConversion handles XorI.b going into Phi.i32 AOT
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PAOC      options: "--compiler-regex='if_conversion_mismatched_phi_type.ETSGLOBAL::foo'"
-//! METHOD        "if_conversion_mismatched_phi_type.ETSGLOBAL::foo"
+//! RUN_PAOC      options: "--compiler-regex='if_conversion_mismatched_phi_type::foo'"
+//! METHOD        "if_conversion_mismatched_phi_type::foo"
 //! PASS_BEFORE   "IfConversion"
 //! INST_COUNT    /b\s+XorI/, 3
 //! INST          /i32\s+Phi/
@@ -30,7 +30,7 @@
 //! INST_NEXT     /i32\s+XorI/
 //! INST_NEXT     /b\s+XorI/
 //! INST_NEXT     /b\s+SelectImm EQ i32/
-//! RUN           entry: "if_conversion_mismatched_phi_type.ETSGLOBAL::main"
+//! RUN           entry: "if_conversion_mismatched_phi_type::main"
 
 function foo(flagA: boolean, flagB: boolean, flagC: boolean) {
     return !flagA && !flagB && !flagC

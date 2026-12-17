@@ -146,7 +146,7 @@ Offset<Metadata::ClassDecl> MetadataSerializationPhase::BuildClassDecl(FlatBuffe
                                 : BuildType(builder, type->SuperType());
     auto internalName = builder.CreateSharedString(std::string(astDecl->InternalName()));
     return Metadata::CreateClassDecl(builder, className, methods, fields, 0, parameters, baseKind, base, 0, 0,
-                                     internalName);
+                                     internalName, astDecl->IsGlobal());
 }
 
 Offset<Metadata::AnnotationDecl> MetadataSerializationPhase::BuildAnnotationDecl(

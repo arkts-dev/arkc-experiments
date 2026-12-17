@@ -62,7 +62,7 @@ TEST_F(RestParameterTest, function_without_rest_parameters_0)
         function fn(): void {
         }
     )");
-    CheckNoRestParameterFlag("dummy.ETSGLOBAL.fn:void;", true);
+    CheckNoRestParameterFlag("dummy.fn:void;", true);
 }
 
 TEST_F(RestParameterTest, function_without_rest_parameters_1)
@@ -71,7 +71,7 @@ TEST_F(RestParameterTest, function_without_rest_parameters_1)
         function fn(args: FixedArray<int>): void {
         }
     )");
-    CheckNoRestParameterFlag("dummy.ETSGLOBAL.fn:std.core.Int[];void;", true);
+    CheckNoRestParameterFlag("dummy.fn:std.core.Int[];void;", true);
 }
 
 TEST_F(RestParameterTest, function_without_rest_parameters_2)
@@ -80,7 +80,7 @@ TEST_F(RestParameterTest, function_without_rest_parameters_2)
         function fn(arg0: int, args: FixedArray<String>): void {
         }
     )");
-    CheckNoRestParameterFlag("dummy.ETSGLOBAL.fn:i32;std.core.String[];void;", true);
+    CheckNoRestParameterFlag("dummy.fn:i32;std.core.String[];void;", true);
 }
 
 TEST_F(RestParameterTest, function_with_rest_parameter_0)
@@ -89,7 +89,7 @@ TEST_F(RestParameterTest, function_with_rest_parameter_0)
         function fn(...args: FixedArray<String>): void {
         }
     )");
-    CheckRestParameterFlag("dummy.ETSGLOBAL.fn:std.core.String[];void;", true);
+    CheckRestParameterFlag("dummy.fn:std.core.String[];void;", true);
 }
 
 TEST_F(RestParameterTest, function_with_rest_parameter_1)
@@ -98,7 +98,7 @@ TEST_F(RestParameterTest, function_with_rest_parameter_1)
         function fn(o: Object, ...args: FixedArray<int>): void {
         }
     )");
-    CheckRestParameterFlag("dummy.ETSGLOBAL.fn:std.core.Object;std.core.Int[];void;", true);
+    CheckRestParameterFlag("dummy.fn:std.core.Object;std.core.Int[];void;", true);
 }
 
 // === Method of class ===
@@ -263,7 +263,7 @@ TEST_F(RestParameterTest, lambda_without_rest_parameters_0)
             return 1;
         }
     )");
-    CheckNoRestParameterFlag("dummy.ETSGLOBAL.lambda_invoke-0:i32;", true);
+    CheckNoRestParameterFlag("dummy.lambda_invoke-0:i32;", true);
 }
 
 TEST_F(RestParameterTest, lambda_without_rest_parameters_1)
@@ -273,7 +273,7 @@ TEST_F(RestParameterTest, lambda_without_rest_parameters_1)
             return 1;
         }
     )");
-    CheckNoRestParameterFlag("dummy.ETSGLOBAL.lambda_invoke-0:std.core.Long[];i32;", true);
+    CheckNoRestParameterFlag("dummy.lambda_invoke-0:std.core.Long[];i32;", true);
 }
 
 // === Abstract method of abstract class ===

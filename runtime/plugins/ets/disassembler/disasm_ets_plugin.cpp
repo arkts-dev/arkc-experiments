@@ -103,6 +103,9 @@ void Disassembler::SetETSAttributes(pandasm::Record *record, const panda_file::F
     if ((accFlags & ACC_ANNOTATION) != 0) {
         record->metadata->SetAttribute("ets.annotation");
     }
+    if ((accFlags & ACC_MODULE) != 0) {
+        record->metadata->SetAttribute("ets.module");
+    }
     if ((accFlags & ACC_ENUM) != 0) {
         record->metadata->SetAttribute("ets.enum");
     }

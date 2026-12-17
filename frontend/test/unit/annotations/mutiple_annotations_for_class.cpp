@@ -39,12 +39,12 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName = "Anno2";
+        const std::string annoName = "dummy.Anno2";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotations = {
             {
                 {"favorColor", "1"},
-                {"color", "ETSGLOBAL%%annotation-Anno2-color-0"},
-                {"reviewers", "ETSGLOBAL%%annotation-Anno2-reviewers-1"},
+                {"color", "dummy%%annotation-Anno2-color-0"},
+                {"reviewers", "dummy%%annotation-Anno2-reviewers-1"},
             },
         };
         AnnotationEmitTest::CheckAnnoDecl(program, annoName, expectedAnnotations);
@@ -52,25 +52,25 @@ public:
 
     void CheckClassAnnotations(pandasm::Program *program)
     {
-        const std::string recordName = "A";
+        const std::string recordName = "dummy.A";
         const AnnotationMap expectedClassAnnotations = {
-            {"Anno1",
+            {"dummy.Anno1",
              {
                  {"authorName", "Mike"},
                  {"authorAge", "18.000000"},
                  {"testBool", "1"},
              }},
-            {"Anno2",
+            {"dummy.Anno2",
              {
                  {"favorColor", "1"},
-                 {"color", "A%%annotation-Anno2-color-2"},
-                 {"reviewers", "A%%annotation-Anno2-reviewers-3"},
+                 {"color", "dummy.A%%annotation-Anno2-color-2"},
+                 {"reviewers", "dummy.A%%annotation-Anno2-reviewers-3"},
              }},
-            {"Anno3",
+            {"dummy.Anno3",
              {
-                 {"reviewersAge", "A%%annotation-Anno3-reviewersAge-4"},
-                 {"testBools", "A%%annotation-Anno3-testBools-5"},
-                 {"values", "A%%annotation-Anno3-values-6"},
+                 {"reviewersAge", "dummy.A%%annotation-Anno3-reviewersAge-4"},
+                 {"testBools", "dummy.A%%annotation-Anno3-testBools-5"},
+                 {"values", "dummy.A%%annotation-Anno3-values-6"},
              }},
         };
         AnnotationEmitTest::CheckRecordAnnotations(program, recordName, expectedClassAnnotations);
@@ -79,13 +79,13 @@ public:
     void CheckLiteralArrayTable(pandasm::Program *program)
     {
         ExpectedLiteralArrayTable const expectedLiteralArrayTable = {
-            {"ETSGLOBAL%%annotation-Anno2-color-0", {COLOR_0, COLOR_1}},
-            {"ETSGLOBAL%%annotation-Anno2-reviewers-1", {"Bob", "Jim", "Tom"}},
-            {"A%%annotation-Anno2-color-2", {COLOR_0, COLOR_1}},
-            {"A%%annotation-Anno2-reviewers-3", {"Bob", "Jim", "Tom"}},
-            {"A%%annotation-Anno3-reviewersAge-4", {REVIEWER_AGE_19, REVIEWER_AGE_20, REVIEWER_AGE_24}},
-            {"A%%annotation-Anno3-testBools-5", {true, true, true}},
-            {"A%%annotation-Anno3-values-6", {VALUE_9, VALUE_8, VALUE_7}},
+            {"dummy%%annotation-Anno2-color-0", {COLOR_0, COLOR_1}},
+            {"dummy%%annotation-Anno2-reviewers-1", {"Bob", "Jim", "Tom"}},
+            {"dummy.A%%annotation-Anno2-color-2", {COLOR_0, COLOR_1}},
+            {"dummy.A%%annotation-Anno2-reviewers-3", {"Bob", "Jim", "Tom"}},
+            {"dummy.A%%annotation-Anno3-reviewersAge-4", {REVIEWER_AGE_19, REVIEWER_AGE_20, REVIEWER_AGE_24}},
+            {"dummy.A%%annotation-Anno3-testBools-5", {true, true, true}},
+            {"dummy.A%%annotation-Anno3-values-6", {VALUE_9, VALUE_8, VALUE_7}},
         };
         AnnotationEmitTest::CheckLiteralArrayTable(program, expectedLiteralArrayTable);
     }

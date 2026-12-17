@@ -40,6 +40,15 @@ TEST_F(FindModuleTest, find_module_001)
     ASSERT_EQ(value, value1 + value2);
 }
 
+TEST_F(FindModuleTest, distinguish_module_and_namespace)
+{
+    ani_module module {};
+    ani_namespace ns {};
+    ASSERT_EQ(env_->FindModule("@abcModule.find_module_test.Geometry", &module), ANI_NOT_FOUND);
+    ASSERT_EQ(env_->FindNamespace("@abcModule.find_module_test", &ns), ANI_NOT_FOUND);
+    ASSERT_EQ(env_->FindNamespace("@abcModule.find_module_test.Geometry", &ns), ANI_OK);
+}
+
 TEST_F(FindModuleTest, invalid_argument_env)
 {
     ani_module module {};
@@ -52,10 +61,10 @@ TEST_F(FindModuleTest, invalid_argument_env)
 
 TEST_F(FindModuleTest, check_initialization)
 {
-    ASSERT_FALSE(IsRuntimeClassInitialized("@abcModule.find_module_test", false));
+    ASSERT_FALSE(IsRuntimeClassInitialized("@abcModule.find_module_test"));
     ani_module module {};
     ASSERT_EQ(env_->FindModule("@abcModule.find_module_test", &module), ANI_OK);
-    ASSERT_FALSE(IsRuntimeClassInitialized("@abcModule.find_module_test", false));
+    ASSERT_FALSE(IsRuntimeClassInitialized("@abcModule.find_module_test"));
 }
 
 }  // namespace ark::ets::ani::testing

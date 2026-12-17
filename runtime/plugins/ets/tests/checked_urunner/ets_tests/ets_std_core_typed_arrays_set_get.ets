@@ -15,7 +15,7 @@
 
 //! CHECKER       JIT Test cpp intrinsics
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, entry: "ets_std_core_typed_arrays_set_get.ETSGLOBAL::main",
+//! RUN           force_jit: true, entry: "ets_std_core_typed_arrays_set_get::main",
 //!               options: "--compiler-encode-intrinsics=false --compiler-loop-idioms=false \
 //!               --compiler-regex=.*::test.*ArraySet.*Cpp"
 //!
@@ -118,7 +118,7 @@
 
 
 //! CHECKER       JIT Test IR intrinsics
-//! RUN           force_jit: true, entry: "ets_std_core_typed_arrays_set_get.ETSGLOBAL::main",
+//! RUN           force_jit: true, entry: "ets_std_core_typed_arrays_set_get::main",
 //!               options: "--compiler-regex=.*::test.*ArraySet.*Ir"
 //!
 //! METHOD        "testInt8ArraySetByteIr"

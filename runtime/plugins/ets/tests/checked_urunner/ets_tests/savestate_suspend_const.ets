@@ -18,15 +18,15 @@
 
 //! CHECKER       Test SaveStateSuspend bridge generation and saving via codeinfo for constants AOT
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PAOC      options: "--compiler-inlining-blacklist=savestate_suspend_const.ETSGLOBAL::checkVals"
-//! METHOD        "savestate_suspend_const.ETSGLOBAL::asyncFoo"
+//! RUN_PAOC      options: "--compiler-inlining-blacklist=savestate_suspend_const::checkVals"
+//! METHOD        "savestate_suspend_const::asyncFoo"
 //! PASS_BEFORE   "FillSaveStateSuspendInputs"
 //! INST_NOT      /SaveStateSuspend.*bridge.*bridge/
 //! PASS_AFTER    "FillSaveStateSuspendInputs"
 //! # check that undefined is not passed as immediate
 //! INST_NOT      /SaveStateSuspend.*0x0\(/
 //! INST          /SaveStateSuspend.*bridge.*bridge/
-//! RUN           entry: "savestate_suspend_const.ETSGLOBAL::main", options: "--coroutine-impl=stackless"
+//! RUN           entry: "savestate_suspend_const::main", options: "--coroutine-impl=stackless"
 
 class Pair {
     ref: Any;

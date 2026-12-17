@@ -30,8 +30,8 @@ from runner.options.options_step import StepKind
 from runner.utils import ExpectedField
 
 METADATA_PATTERN = re.compile(r"(?<=/\*---)(.*?)(?=---\*/)", flags=re.DOTALL)
-DOTS_WHITESPACES_PATTERN = r"(\.\w+)*"
-PACKAGE_PATTERN = re.compile(f"\\n\\s*package[\\t\\f\\v  ]+(?P<package_name>\\w+{DOTS_WHITESPACES_PATTERN})\\b")
+MODULE_PATTERN = re.compile(r"^\s*module\s+([\w$]+(?:\s*\.\s*[\w$]+)*)\s*;", re.MULTILINE)
+PACKAGE_PATTERN = re.compile(r"^\s*package\s+(\w+(?:\.\w+)*)\b", re.MULTILINE)
 SPEC_CHAPTER_PATTERN = re.compile(r"^\d{1,2}\.?\d{0,3}\.?\d{0,3}\.?\d{0,3}\.?\d{0,3}$")
 RawData = str | list[str] | dict | None
 
@@ -167,8 +167,7 @@ class TestMetadata(BaseModel):   # type: ignore[explicit-any]
             if not parsed_metadata.tags.negative:
                 raise InvalidConfiguration("Negative tag is not set but negative_steps are defined")
 
-        if package is None:
-            package = cls.get_package_statement_from_source(path)
+        package = cls.get_package_statement_from_source(path, package)
 
         parsed_metadata = parsed_metadata.model_copy(update={"package": package})
         return parsed_metadata
@@ -179,14 +178,14 @@ class TestMetadata(BaseModel):   # type: ignore[explicit-any]
         return cls(package=package)
 
     @classmethod
-    def get_package_statement_from_source(cls, path: Path) -> str | None:
+    def get_package_statement_from_source(cls, path: Path, fallback: str | None = None) -> str | None:
         data = Path.read_text(path)
-        match = PACKAGE_PATTERN.search(data)
-        if match is None:
-            return None
-        if (stmt := match.group("package_name")) is not None:
-            return stmt
-        return path.stem
+        if module := MODULE_PATTERN.search(data):
+            return "".join(module.group(1).split())
+        if fallback is not None:
+            return fallback
+        package = PACKAGE_PATTERN.search(data)
+        return package.group(1) if package else None
 
     @classmethod
     def get_package_statement_from_arktsconfig(cls, path: Path, arktsconfig_path: Path) -> str | None:

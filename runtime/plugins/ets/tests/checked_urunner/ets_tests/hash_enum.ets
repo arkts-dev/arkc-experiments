@@ -16,23 +16,23 @@
 
 //! CHECKER           AOT: Compare getting hash code values
 //! SKIP_IF           @architecture == "arm32"
-//! RUN_PAOC          options: "--compiler-regex='.*test.*'", entry: "hash_enum.ETSGLOBAL::main"
+//! RUN_PAOC          options: "--compiler-regex='.*test.*'", entry: "hash_enum::main"
 //!
-//! METHOD            "hash_enum.ETSGLOBAL::testGetHashCode"
+//! METHOD            "hash_enum::testGetHashCode"
 //! PASS_AFTER        "IrBuilder"
 //! INST_COUNT        "Intrinsic.StdRuntimeGetHashCodeByValue",3
-//! RUN               entry:"hash_enum.ETSGLOBAL::main"
+//! RUN               entry:"hash_enum::main"
 
 //! CHECKER           JIT: Compare getting hash code values
-//! RUN               force_jit: true, options: "--compiler-regex='.*test.*'", entry: "hash_enum.ETSGLOBAL::main"
+//! RUN               force_jit: true, options: "--compiler-regex='.*test.*'", entry: "hash_enum::main"
 //!
-//! METHOD            "hash_enum.ETSGLOBAL::testGetHashCode"
+//! METHOD            "hash_enum::testGetHashCode"
 //! PASS_AFTER        "IrBuilder"
 //! INST_COUNT        "Intrinsic.StdRuntimeGetHashCodeByValue",3
 //!
 
 //! CHECKER           INTERP-CPP: Compare getting hash code values
-//! RUN               options: "--interpreter-type=cpp --compiler-enable-jit=false", entry: "hash_enum.ETSGLOBAL::main"
+//! RUN               options: "--interpreter-type=cpp --compiler-enable-jit=false", entry: "hash_enum::main"
 
 import { Runtime } from "arkruntime";
 

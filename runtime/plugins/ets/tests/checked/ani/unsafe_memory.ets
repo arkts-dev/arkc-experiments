@@ -14,20 +14,20 @@
  */
 
 //! CHECKER       Unsafe memory access, INT
-//! RUN           options: "--compiler-enable-jit=false", entry: 'unsafe_memory.ETSGLOBAL::main'
+//! RUN           options: "--compiler-enable-jit=false", entry: 'unsafe_memory::main'
 
 //! CHECKER       Unsafe memory access, JIT
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, options: "--compiler-regex='.*test.*' --compiler-hotness-threshold=0", entry: 'unsafe_memory.ETSGLOBAL::main'
+//! RUN           force_jit: true, options: "--compiler-regex='.*test.*' --compiler-hotness-threshold=0", entry: 'unsafe_memory::main'
 
 //! CHECKER       Unsafe memory, JIT, cpp only
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true, options: "--compiler-regex='.*test.*' --compiler-hotness-threshold=1", entry: 'unsafe_memory.ETSGLOBAL::main'
+//! RUN           force_jit: true, options: "--compiler-regex='.*test.*' --compiler-hotness-threshold=1", entry: 'unsafe_memory::main'
 
 //! CHECKER       Unsafe memory access, AOT
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PAOC      options: "--compiler-regex='unsafe_memory.ETSGLOBAL::.*'"
-//! RUN           entry: 'unsafe_memory.ETSGLOBAL::main'
+//! RUN_PAOC      options: "--compiler-regex='unsafe_memory::.*'"
+//! RUN           entry: 'unsafe_memory::main'
 
 
 

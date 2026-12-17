@@ -15,13 +15,13 @@
 
 //! CHECKER      Check for typeof + compare peephole
 //! RUN          force_jit: true,
-//!              entry: "ets_typeof_compare.ETSGLOBAL::main",
-//!              options: "--compiler-regex='.*ETSGLOBAL::__noinline__processTypeof' \
+//!              entry: "ets_typeof_compare::main",
+//!              options: "--compiler-regex='.*ets_typeof_compare::__noinline__processTypeof' \
 //!                        --compiler-hotness-threshold=20 --compiler-profiling-threshold=0 \
 //!                        --compiler-enable-osr=false"
 //!
-//! EVENT        /Compilation,ets_typeof_compare.ETSGLOBAL::__noinline__processTypeof,.*,COMPILED/
-//! METHOD       "ets_typeof_compare.ETSGLOBAL::__noinline__processTypeof"
+//! EVENT        /Compilation,ets_typeof_compare::__noinline__processTypeof,.*,COMPILED/
+//! METHOD       "ets_typeof_compare::__noinline__processTypeof"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   "Intrinsic.CompilerEtsTypeof",1
 //! INST_NOT     "IsInstance"

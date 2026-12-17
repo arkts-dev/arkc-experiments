@@ -15,16 +15,16 @@
 
 //# std.core.Array get/set operations:
 //! CHECKER    JIT IR Builder: Case #1
-//! RUN        force_jit: true, entry: "std_core_array_get_set.ETSGLOBAL::test1",
+//! RUN        force_jit: true, entry: "std_core_array_get_set::test1",
 //!            options: "--compiler-regex='.*(test1|array[GS]et).*'"
 //!
-//! METHOD     "std_core_array_get_set.ETSGLOBAL::arrayGet"
+//! METHOD     "std_core_array_get_set::arrayGet"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic.StdCoreArrayGet/
 //! INST       /CallVirtual.*std\.core\.Array::\$_get/
 //! PASS_AFTER "Inline"
 //! INST_NOT   /Intrinsic.StdCoreArrayGet/
-//! METHOD     "std_core_array_get_set.ETSGLOBAL::arraySet"
+//! METHOD     "std_core_array_get_set::arraySet"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic.StdCoreArraySet/
 //! INST       /CallVirtual.*std\.core\.Array::\$_set/
@@ -35,14 +35,14 @@
 //! CHECKER    AOT IR Builder: Case #1
 //! SKIP_IF    @architecture == "arm32"
 //! RUN_PAOC   options: "--compiler-regex='.*array[GS]et.*'"
-//! METHOD     "std_core_array_get_set.ETSGLOBAL::arrayGet"
+//! METHOD     "std_core_array_get_set::arrayGet"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic.StdCoreArrayGet/
 //! INST       /CallVirtual.*std\.core\.Array::\$_get/
 //! PASS_AFTER "Inline"
 //! INST_NOT   /Intrinsic.StdCoreArrayGet/
 //! INST       /Call((Virtual)|(Static)) .*std\.core\.Array::\$_get/
-//! METHOD     "std_core_array_get_set.ETSGLOBAL::arraySet"
+//! METHOD     "std_core_array_get_set::arraySet"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic.StdCoreArraySet/
 //! INST       /CallVirtual.*std\.core\.Array::\$_set/
@@ -52,11 +52,11 @@
 
 //# std.core.Array get/set operations (with errors):
 //! CHECKER    JIT IR Builder: Case #2
-//! RUN        force_jit: true, entry: "std_core_array_get_set.ETSGLOBAL::test2",
-//!            options: "--compiler-regex='std_core_array_get_set.ETSGLOBAL::__noinline__test.*'"
+//! RUN        force_jit: true, entry: "std_core_array_get_set::test2",
+//!            options: "--compiler-regex='std_core_array_get_set::__noinline__test.*'"
 //!
-//! EVENT      /Compilation,std_core_array_get_set.ETSGLOBAL::__noinline__testRangeError,.*,COMPILED/
-//! METHOD     "std_core_array_get_set.ETSGLOBAL::__noinline__testRangeError"
+//! EVENT      /Compilation,std_core_array_get_set::__noinline__testRangeError,.*,COMPILED/
+//! METHOD     "std_core_array_get_set::__noinline__testRangeError"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic.StdCoreArraySet/
 //! INST       /CallVirtual.*std\.core\.Array::\$_set/
@@ -66,8 +66,8 @@
 //# std.core.Array get/set operations (with errors):
 //! CHECKER    AOT IR Builder: Case #2
 //! SKIP_IF    @architecture == "arm32"
-//! RUN_PAOC   options: "--compiler-regex='std_core_array_get_set.ETSGLOBAL::__noinline__test.*'"
-//! METHOD     "std_core_array_get_set.ETSGLOBAL::__noinline__testRangeError"
+//! RUN_PAOC   options: "--compiler-regex='std_core_array_get_set::__noinline__test.*'"
+//! METHOD     "std_core_array_get_set::__noinline__testRangeError"
 //! PASS_AFTER "IrBuilder"
 //! INST_NOT   /Intrinsic.StdCoreArraySet/
 //! INST       /CallVirtual.*std\.core\.Array::\$_set/
@@ -131,7 +131,7 @@ class ExtArray<T> extends Array<T> {
 //! CHECKER       Array getUnsafe cpp intrinsic
 //! RUN           force_jit: true,
 //!               options: "--compiler-encode-intrinsics=false --compiler-regex=std.core.Array::pop",
-//!               entry: "std_core_array_get_set.ETSGLOBAL::testGetUnsafe"
+//!               entry: "std_core_array_get_set::testGetUnsafe"
 //! METHOD        "std.core.Array::pop"
 //! PASS_AFTER    "IrBuilder"
 //! INST          "Intrinsic.StdCoreArrayGetUnsafe"
@@ -140,7 +140,7 @@ class ExtArray<T> extends Array<T> {
 //! CHECKER       Array getUnsafe IR intrinsic
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex=std.core.Array::pop",
-//!               entry: "std_core_array_get_set.ETSGLOBAL::testGetUnsafe"
+//!               entry: "std_core_array_get_set::testGetUnsafe"
 //! METHOD        "std.core.Array::pop"
 //! PASS_AFTER    "IrBuilder"
 //! INST          "LoadArray"
@@ -156,7 +156,7 @@ function testGetUnsafe() {
 //! CHECKER       Array setUnsafe cpp intrinsic
 //! RUN           force_jit: true,
 //!               options: "--compiler-encode-intrinsics=false --compiler-regex=std.core.Array::with",
-//!               entry: "std_core_array_get_set.ETSGLOBAL::testSetUnsafe"
+//!               entry: "std_core_array_get_set::testSetUnsafe"
 //! METHOD        "std.core.Array::with"
 //! PASS_AFTER    "IrBuilder"
 //! INST          "Intrinsic.StdCoreArraySetUnsafe"
@@ -165,7 +165,7 @@ function testGetUnsafe() {
 //! CHECKER       Array setUnsafe IR intrinsic
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex=std.core.Array::with",
-//!               entry: "std_core_array_get_set.ETSGLOBAL::testSetUnsafe"
+//!               entry: "std_core_array_get_set::testSetUnsafe"
 //! METHOD        "std.core.Array::with"
 //! PASS_AFTER    "IrBuilder"
 //! INST          "StoreArray"

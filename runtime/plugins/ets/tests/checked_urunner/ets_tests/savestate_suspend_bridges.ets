@@ -18,18 +18,18 @@
 
 //! CHECKER       Test SaveStateSuspend bridge generation and saving via codeinfo AOT
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PAOC      options: "--compiler-inlining-blacklist=savestate_suspend_bridges.ETSGLOBAL::bridgedInt," +
-//!                                                      "savestate_suspend_bridges.ETSGLOBAL::bridgedDouble," +
-//!                                                      "savestate_suspend_bridges.ETSGLOBAL::bridgedBool," +
-//!                                                      "savestate_suspend_bridges.ETSGLOBAL::bridgedLong," +
-//!                                                      "savestate_suspend_bridges.ETSGLOBAL::bridgedClass," +
-//!                                                      "savestate_suspend_bridges.ETSGLOBAL::checkVals"
-//! METHOD        "savestate_suspend_bridges.ETSGLOBAL::asyncFoo"
+//! RUN_PAOC      options: "--compiler-inlining-blacklist=savestate_suspend_bridges::bridgedInt," +
+//!                                                      "savestate_suspend_bridges::bridgedDouble," +
+//!                                                      "savestate_suspend_bridges::bridgedBool," +
+//!                                                      "savestate_suspend_bridges::bridgedLong," +
+//!                                                      "savestate_suspend_bridges::bridgedClass," +
+//!                                                      "savestate_suspend_bridges::checkVals"
+//! METHOD        "savestate_suspend_bridges::asyncFoo"
 //! PASS_BEFORE   "FillSaveStateSuspendInputs"
 //! INST_NOT      /SaveStateSuspend.*bridge.*bridge.*bridge.*bridge.*bridge/
 //! PASS_AFTER    "FillSaveStateSuspendInputs"
 //! INST          /SaveStateSuspend.*bridge.*bridge.*bridge.*bridge.*bridge/
-//! RUN           entry: "savestate_suspend_bridges.ETSGLOBAL::main", options: "--coroutine-impl=stackless"
+//! RUN           entry: "savestate_suspend_bridges::main", options: "--coroutine-impl=stackless"
 //! EVENT_NOT     /Deoptimization,.*/
 
 class Pair {

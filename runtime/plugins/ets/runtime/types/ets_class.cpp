@@ -460,6 +460,9 @@ void EtsClass::Initialize(EtsClass *superClass, uint16_t accessFlags, bool isPri
                                    : EtsClassLinkerContext::FromCoreType(ctx)->GetRuntimeLinker()->GetCoreType());
 
     uint32_t flags = accessFlags;
+    if ((accessFlags & ACC_MODULE) != 0) {
+        flags |= IS_MODULE;
+    }
     if (isPrimitiveType) {
         flags |= ETS_ACC_PRIMITIVE;
     }

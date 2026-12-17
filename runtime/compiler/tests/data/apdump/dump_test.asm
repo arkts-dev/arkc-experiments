@@ -21,7 +21,7 @@
 .record dump_test.Doubler <ets.implements=dump_test.Worker, ets.extends=std.core.Object, access.record=public> {
 }
 
-.record dump_test.ETSGLOBAL <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=ets.annotation.Module, ets.annotation.id=id_2051, ets.annotation.element.name=exported, ets.annotation.element.type=array, ets.annotation.element.array.component.type=string> {
+.record dump_test <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=ets.annotation.Module, ets.annotation.id=id_2051, ets.annotation.element.name=exported, ets.annotation.element.type=array, ets.annotation.element.array.component.type=string> {
 }
 
 .record dump_test.Worker <ets.abstract, ets.interface, ets.extends=std.core.Object, access.record=public> {
@@ -37,7 +37,7 @@
 
 .record std.core.Console <external>
 
-.record std.core.ETSGLOBAL <external> {
+.record std.core <external> {
 	std.core.Console console <static, external, access.field=public>
 }
 
@@ -49,11 +49,11 @@
 
 .record std.core.StringBuilder <external>
 
-.function void dump_test.ETSGLOBAL._cctor_() <cctor, static> {
+.function void dump_test._cctor_() <cctor, static> {
 	return.void
 }
 
-.function f64 dump_test.ETSGLOBAL.foo(f64 a0) <static, access.function=public> {
+.function f64 dump_test.foo(f64 a0) <static, access.function=public> {
 	fldai.64 0x0
 	fcmpl.64 a0
 	jlez jump_label_0
@@ -84,21 +84,21 @@ jump_label_2:
 	inci v0, 0x1
 	jmp jump_label_2
 jump_label_1:
-	call.short dump_test.ETSGLOBAL.noisyBranch:(f64), a0
-	call.acc.short dump_test.ETSGLOBAL.runPolymorphic:(std.core.Array,f64), v2, 0x1
+	call.short dump_test.noisyBranch:(f64), a0
+	call.acc.short dump_test.runPolymorphic:(std.core.Array,f64), v2, 0x1
 	return.64
 }
 
-.function void dump_test.ETSGLOBAL.main() <static, access.function=public> {
+.function void dump_test.main() <static, access.function=public> {
 try_begin_label_0:
 	fldai.64 0x4024000000000000
-	call.acc.short dump_test.ETSGLOBAL.foo:(f64), v0, 0x0
+	call.acc.short dump_test.foo:(f64), v0, 0x0
 try_end_label_0:
 	jmp jump_label_3
 handler_begin_label_0_0:
 	sta.obj v0
 	movi v1, 0x0
-	ldstatic.obj std.core.ETSGLOBAL.console
+	ldstatic.obj std.core.console
 	sta.obj v2
 	movi v4, 0x2
 	newarr v3, v4, std.core.Object[]
@@ -127,7 +127,7 @@ jump_label_3:
 .catch std.core.Error, try_begin_label_0, try_end_label_0, handler_begin_label_0_0
 }
 
-.function f64 dump_test.ETSGLOBAL.noisyBranch(f64 a0) <static, access.function=public> {
+.function f64 dump_test.noisyBranch(f64 a0) <static, access.function=public> {
 	movi v0, 0x1
 	movi v1, 0x0
 	mov v2, v1
@@ -169,7 +169,7 @@ jump_label_2:
 .catch std.core.Error, try_begin_label_0, try_end_label_0, try_end_label_0
 }
 
-.function f64 dump_test.ETSGLOBAL.runPolymorphic(std.core.Array a0, f64 a1) <static, access.function=public> {
+.function f64 dump_test.runPolymorphic(std.core.Array a0, f64 a1) <static, access.function=public> {
 	movi v0, 0x0
 	mov v1, v0
 	mov v2, v0

@@ -11,4 +11,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-E/verifier: Cannot link class: Cannot find field 'ARRAY' in class 'float32array_join.ETSGLOBAL'
+E/verifier: Cannot link class: Cannot find field 'ARRAY' in class 'float32array_join'

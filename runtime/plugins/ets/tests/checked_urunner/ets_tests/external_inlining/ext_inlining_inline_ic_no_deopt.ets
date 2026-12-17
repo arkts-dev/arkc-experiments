@@ -15,15 +15,15 @@
 
 //! CHECKER       AOT PGO: no INLINE_IC deoptimization
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PGO_PROF  entry: "ext_inlining_inline_ic_no_deopt.ETSGLOBAL::main"
+//! RUN_PGO_PROF  entry: "ext_inlining_inline_ic_no_deopt::main"
 //! RUN_PGO_PAOC  options: "--compiler-inline-external-methods-aot=true --compiler-regex='.*__noinline__bar.*'"
-//! METHOD        "ext_inlining_inline_ic_no_deopt.ETSGLOBAL::__noinline__bar"
+//! METHOD        "ext_inlining_inline_ic_no_deopt::__noinline__bar"
 //! PASS_AFTER    "Inline"
 //! INST          /GetInstanceClass/
 //! PASS_AFTER    "Codegen"
 //! INST          /GetInstanceClass/
 //! INST_NOT      /LoadImmediate\(class:/
-//! RUN           entry: "ext_inlining_inline_ic_no_deopt.ETSGLOBAL::main", options: "--compiler-regex='.*main.*'"
+//! RUN           entry: "ext_inlining_inline_ic_no_deopt::main", options: "--compiler-regex='.*main.*'"
 //! EVENT_NOT     /DeoptimizationReason,.*,INLINE_IC/
 
 let counter: int = 0;

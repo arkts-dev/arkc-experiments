@@ -11,4 +11,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-E/bytecode_optimizer: Optimizing blocking_queue_no_concurrent.ETSGLOBAL.testGetEndNoConcurent:arkruntime.Function1;void;: IR builder failed!
+E/bytecode_optimizer: Optimizing blocking_queue_no_concurrent.testGetEndNoConcurent:arkruntime.Function1;void;: IR builder failed!

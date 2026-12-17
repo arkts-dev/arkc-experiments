@@ -57,6 +57,8 @@
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
+#include <unordered_set>
+
 namespace ark::es2panda::varbinder {
 
 void Binder::IdentifierAnalysis()
@@ -1380,11 +1382,6 @@ void Binder::AddCompilableFunction(ir::ScriptFunction *func)
         return;
     }
 
-    if (GetContext()->config->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS &&
-        func->Scope()->Name().Is(compiler::Signatures::GLOBAL_CLASS)) {
-        return;
-    }
-
     AddCompilableFunctionScope(func->Scope());
 }
 
@@ -1466,15 +1463,15 @@ static void TraverseAST(Binder *binder)
         return;
     }
 
-    const auto etsGlobal = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
+    const auto moduleClass = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
         return stmt->IsClassDeclaration() && stmt->AsClassDeclaration()->Definition()->IsGlobal();
     });
-    if (etsGlobal != stmts.end()) {
+    if (moduleClass != stmts.end()) {
         const auto begin = std::find_if(stmts.rbegin(), stmts.rend(), [](const ir::Statement *stmt) {
                                return stmt->IsResolvedImportDeclaration() || stmt->IsPackageDeclaration();
                            }).base();
 
-        const auto index = std::distance(begin, etsGlobal);
+        const auto index = std::distance(begin, moduleClass);
         std::rotate(begin, begin + index, begin + index + 1);
     }
 
@@ -1482,6 +1479,38 @@ static void TraverseAST(Binder *binder)
         if (!stmt->IsResolvedImportDeclaration()) {
             binder->ResolveReference(stmt);
         }
+    }
+}
+
+// A module and a type in another module can claim the same descriptor.
+// Check all bound names before the emitter merges external dependencies.
+static void CheckModuleNames(Binder *binder)
+{
+    std::unordered_set<std::string_view> modules {binder->Program()->ModuleName()};
+    for (const auto &[program, table] : binder->GetExternalRecordTable()) {
+        modules.insert(program->ModuleName());
+    }
+    const auto check = [&](util::StringView name, const ir::Identifier *id) {
+        if (modules.count(name.Utf8()) != 0) {
+            binder->ThrowError(id->Start(), diagnostic::ID_REDECLARED, {name});
+        }
+    };
+    const auto checkTable = [&](const RecordTable *table) {
+        for (auto *cls : table->ClassDefinitions()) {
+            if (!cls->IsGlobal()) {
+                check(cls->InternalName(), cls->Ident());
+            }
+        }
+        for (auto *iface : table->InterfaceDeclarations()) {
+            check(iface->InternalName(), iface->Id());
+        }
+        for (auto *annotation : table->AnnotationDeclarations()) {
+            check(annotation->InternalName(), annotation->GetBaseName());
+        }
+    };
+    checkTable(binder->GetGlobalRecordTable());
+    for (const auto &[program, table] : binder->GetExternalRecordTable()) {
+        checkTable(table);
     }
 }
 
@@ -1519,6 +1548,7 @@ void Binder::BuildProgram()
 
     bindImports(Program());
     TraverseAST(this);
+    CheckModuleNames(this);
 
     // NOTE(dkofanov): For some reason, reexports from all the programs are stored in a single container.
     ValidateReexports();

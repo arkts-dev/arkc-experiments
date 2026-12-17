@@ -22,8 +22,8 @@ import { isString } from './cross_file_typeof_helper.ets';
 //! CHECKER Test cross-file inlining with LoadString/typeof optimization
 //! SKIP_IF @architecture == "arm32"
 //! RUN force_jit: true, options: "--compiler-regex=.*checkString.* --panda-files=../cross_file_inline_typeof_helper.abc",
-//!     entry: "cross_file_inline_typeof.ETSGLOBAL::main"
-//! METHOD "cross_file_inline_typeof.ETSGLOBAL::checkString"
+//!     entry: "cross_file_inline_typeof::main"
+//! METHOD "cross_file_inline_typeof::checkString"
 //! PASS_AFTER "Inline"
 //! INST_COUNT "Intrinsic.StdCoreStringEquals", 1
 //! INST_COUNT "Intrinsic.CompilerEtsTypeof", 1

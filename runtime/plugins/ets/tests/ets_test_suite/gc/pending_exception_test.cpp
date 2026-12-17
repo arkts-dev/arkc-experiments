@@ -53,7 +53,7 @@ DEATH_TEST_P(PendingEtsExceptionTest, MovingGcException)
 {
     testing::FLAGS_gtest_death_test_style = "threadsafe";
 
-    const std::string mainFunc = "pending_exception_gc_test.ETSGLOBAL::main";
+    const std::string mainFunc = "pending_exception_gc_test::main";
     const std::string fileName = "pending_exception_gc_test.abc";
     EXPECT_EXIT(Runtime::GetCurrent()->ExecutePandaFile(fileName.c_str(), mainFunc.c_str(), {}),
                 testing::ExitedWithCode(1), "");

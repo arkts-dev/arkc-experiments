@@ -17,15 +17,15 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC     options: "--compiler-regex='.*testNull.*' --compiler-inlining=false"
 //!
-//! METHOD       "ets_nullish.ETSGLOBAL::testNull"
+//! METHOD       "ets_nullish::testNull"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /LoadUniqueObject/
 //!
-//! METHOD       "ets_nullish.ETSGLOBAL::testNullDce"
+//! METHOD       "ets_nullish::testNullDce"
 //! PASS_AFTER   "Codegen"
 //! INST_NOT     /LoadUniqueObject/
 //!  
-//! METHOD       "ets_nullish.ETSGLOBAL::testNullCse"
+//! METHOD       "ets_nullish::testNullCse"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   /LoadUniqueObject/, 1
 //!
@@ -33,24 +33,24 @@
 //! CHECKER      Force JIT null
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*testNull.*'",
-//!              entry: "ets_nullish.ETSGLOBAL::testNull"
-//! METHOD       "ets_nullish.ETSGLOBAL::testNull"
+//!              entry: "ets_nullish::testNull"
+//! METHOD       "ets_nullish::testNull"
 //! PASS_AFTER   "IrBuilder"
 //! INST         /LoadUniqueObject/
 
 //! CHECKER      Force JIT null dce
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*testNullDce.*'",
-//!              entry: "ets_nullish.ETSGLOBAL::testNullDce"
-//! METHOD       "ets_nullish.ETSGLOBAL::testNullDce"
+//!              entry: "ets_nullish::testNullDce"
+//! METHOD       "ets_nullish::testNullDce"
 //! PASS_AFTER   "Codegen"
 //! INST_NOT     /LoadUniqueObject/
 
 //! CHECKER      Force JIT null cse
 //! RUN          force_jit: true,
 //!              options: "--compiler-regex='.*testNullCse.*'",
-//!              entry: "ets_nullish.ETSGLOBAL::testNullCse"
-//! METHOD       "ets_nullish.ETSGLOBAL::testNullCse"
+//!              entry: "ets_nullish::testNullCse"
+//! METHOD       "ets_nullish::testNullCse"
 //! PASS_AFTER   "IrBuilder"
 //! INST_COUNT   /LoadUniqueObject/, 1
 

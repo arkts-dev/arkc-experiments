@@ -15,56 +15,56 @@
 
 //! CHECKER      Inlining cache emits PUT then GET for reusable callee
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PAOC     options: "--compiler-regex='inlining_cache_events\.ETSGLOBAL::mainPositive'",
+//! RUN_PAOC     options: "--compiler-regex='inlining_cache_events::mainPositive'",
 //!              compiler_enable_events: true
 //! EVENT_COMPILER        /inlining_cache_events.*,operation:PUT,.*,inline_state:UNKNOWN/
 //! EVENT_COMPILER_NEXT   /inlining_cache_events.*,operation:GET,.*,inline_state:OK/
-//! EVENT       /Inline,inlining_cache_events.ETSGLOBAL::mainPositive,.*inlineReusable,.*,STATIC,SUCCESS/
+//! EVENT       /Inline,inlining_cache_events::mainPositive,.*inlineReusable,.*,STATIC,SUCCESS/
 
 //! CHECKER      Inlining cache reuses negative simple-only result
 //! SKIP_IF      @architecture == "arm32"
 //! RUN_PAOC     compiler_enable_events: true, options: "--compiler-inline-simple-only=true \
-//!                --compiler-regex='inlining_cache_events\.ETSGLOBAL::mainNegative'"
+//!                --compiler-regex='inlining_cache_events::mainNegative'"
 //! EVENT_COMPILER        /inlining_cache_events.*,operation:PUT,.*,inline_state:UNKNOWN/
 //! EVENT_COMPILER_NEXT   /inlining_cache_events.*,operation:GET,.*,inline_state:FAIL/
-//! EVENT        /Inline,inlining_cache_events.ETSGLOBAL::mainNegative,.*runtimeCallCallee,.*,STATIC,UNSUITABLE/
+//! EVENT        /Inline,inlining_cache_events::mainNegative,.*runtimeCallCallee,.*,STATIC,UNSUITABLE/
 
 //! CHECKER      Inlining cache tracks external state in AOT PGO
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PGO_PROF entry: "inlining_cache_events.ETSGLOBAL::mainExternal"
+//! RUN_PGO_PROF entry: "inlining_cache_events::mainExternal"
 //! RUN_PGO_PAOC compiler_enable_events: true, options: "--compiler-inline-external-methods-aot=true \
-//!                --compiler-regex='inlining_cache_events\.ETSGLOBAL::mainExternal'"
+//!                --compiler-regex='inlining_cache_events::mainExternal'"
 //! EVENT_COMPILER        /inlining_cache_events.*,operation:PUT,.*,external_state:UNKNOWN,inline_state:UNKNOWN/
 //! EVENT_COMPILER_NEXT   /inlining_cache_events.*,operation:GET,.*,external_state:OK,inline_state:OK/
-//! EVENT    /Inline,inlining_cache_events.ETSGLOBAL::mainExternal,.*reverse/
+//! EVENT    /Inline,inlining_cache_events::mainExternal,.*reverse/
 
 //! CHECKER      Inlining cache events are AOT-only and absent in JIT
 //! SKIP_IF      @architecture == "arm32"
 //! RUN          force_jit: true, compiler_enable_events: true, options: "--coroutine-workers-count=0 \
-//!                --compiler-regex='inlining_cache_events\.ETSGLOBAL::mainPositive'", \
-//!              entry: "inlining_cache_events.ETSGLOBAL::mainPositive"
-//! EVENT_COMPILER_NOT    /inlining_cache_events.ETSGLOBAL::mainPositive,inlining-cache.*/
-//! EVENT        /Inline,inlining_cache_events.ETSGLOBAL::mainPositive,.*inlineReusable,.*,STATIC,SUCCESS/
+//!                --compiler-regex='inlining_cache_events::mainPositive'", \
+//!              entry: "inlining_cache_events::mainPositive"
+//! EVENT_COMPILER_NOT    /inlining_cache_events::mainPositive,inlining-cache.*/
+//! EVENT        /Inline,inlining_cache_events::mainPositive,.*inlineReusable,.*,STATIC,SUCCESS/
 
 //! CHECKER      Inlining cache events are absent in JIT for negative case
 //! SKIP_IF      @architecture == "arm32"
 //! RUN          force_jit: true, compiler_enable_events: true, options: "--coroutine-workers-count=0 \
 //!                --compiler-inline-simple-only=true \
-//!                --compiler-regex='inlining_cache_events\.ETSGLOBAL::mainNegative'", \
-//!              entry: "inlining_cache_events.ETSGLOBAL::mainNegative"
-//! EVENT_COMPILER_NOT    /inlining_cache_events.ETSGLOBAL::mainNegative,inlining-cache.*/
-//! EVENT        /Inline,inlining_cache_events.ETSGLOBAL::mainNegative,.*runtimeCallCallee,.*,STATIC,UNSUITABLE/
+//!                --compiler-regex='inlining_cache_events::mainNegative'", \
+//!              entry: "inlining_cache_events::mainNegative"
+//! EVENT_COMPILER_NOT    /inlining_cache_events::mainNegative,inlining-cache.*/
+//! EVENT        /Inline,inlining_cache_events::mainNegative,.*runtimeCallCallee,.*,STATIC,UNSUITABLE/
 
 //! CHECKER      Inlining cache events are absent in JIT for external case
 //! SKIP_IF      @architecture == "arm32"
 //! RUN          force_jit: true, compiler_enable_events: true, options: "--coroutine-workers-count=0 \
 //!                --compiler-inline-external-methods-aot=true \
-//!                --compiler-regex='inlining_cache_events\.ETSGLOBAL::mainExternal'", \
-//!              entry: "inlining_cache_events.ETSGLOBAL::mainExternal"
-//! EVENT_COMPILER_NOT    /inlining_cache_events.ETSGLOBAL::mainExternal,inlining-cache.*/
+//!                --compiler-regex='inlining_cache_events::mainExternal'", \
+//!              entry: "inlining_cache_events::mainExternal"
+//! EVENT_COMPILER_NOT    /inlining_cache_events::mainExternal,inlining-cache.*/
 //!# NOTE (ikorobkov): uncomment line EVENT_NOT and remove EVENT when #33357 will be fixed
-//!# EVENT_NOT    /Inline,inlining_cache_events.ETSGLOBAL::mainExternal,.*/
-//! EVENT_COMPILER        /inlining_cache_events.ETSGLOBAL::mainExternal,.*,inlined_method:std.core.Array::reverse/
+//!# EVENT_NOT    /Inline,inlining_cache_events::mainExternal,.*/
+//! EVENT_COMPILER        /inlining_cache_events::mainExternal,.*,inlined_method:std.core.Array::reverse/
 
 function inlineReusable(a0: int, a1: int): int {
     let v: int = 2;

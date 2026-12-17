@@ -236,7 +236,7 @@ TEST_F(UnionAsmTest, union_test_isinstanceof)
         function test1(v: string): void { v instanceof string | number }
     )");
 
-    CheckInsInFunction("dummy.ETSGLOBAL.test1:std.core.String;void;", "isinstance {Ustd.core.Double,std.core.String}",
+    CheckInsInFunction("dummy.test1:std.core.String;void;", "isinstance {Ustd.core.Double,std.core.String}",
                        true);
 }
 
@@ -251,9 +251,9 @@ TEST_F(UnionAsmTest, union_test_generic_checkcast)
         function test2(x: X<string|number|undefined>) { return x.p }
     )");
 
-    CheckInsInFunction("dummy.ETSGLOBAL.test1:dummy.X;{Ustd.core.Double,std.core.String};",
+    CheckInsInFunction("dummy.test1:dummy.X;{Ustd.core.Double,std.core.String};",
                        "checkcast.nonnull {Ustd.core.Double,std.core.String}", true);
-    CheckInsInFunction("dummy.ETSGLOBAL.test2:dummy.X;{Ustd.core.Double,std.core.String};",
+    CheckInsInFunction("dummy.test2:dummy.X;{Ustd.core.Double,std.core.String};",
                        "checkcast {Ustd.core.Double,std.core.String}", true);
 }
 
@@ -264,7 +264,7 @@ TEST_F(UnionAsmTest, union_test_as)
     )");
 
     // Non-nullish type is casted, hence "checkcast" is expected
-    CheckInsInFunction("dummy.ETSGLOBAL.test1:std.core.String;void;", "checkcast {Ustd.core.Double,std.core.String}",
+    CheckInsInFunction("dummy.test1:std.core.String;void;", "checkcast {Ustd.core.Double,std.core.String}",
                        true);
 }
 
@@ -277,10 +277,10 @@ TEST_F(UnionAsmTest, union_null_object)
         function foo2(a: T2) {}
     )");
 
-    CheckFunction("dummy.ETSGLOBAL.foo1:{Ustd.core.Null,std.core.Object};void;");
-    CheckFunction("dummy.ETSGLOBAL.foo2:{Ustd.core.Null,std.core.Object};void;");
-    CheckFunction("dummy.ETSGLOBAL.foo1:std.core.Object;void;", false);
-    CheckFunction("dummy.ETSGLOBAL.foo2:std.core.Object;void;", false);
+    CheckFunction("dummy.foo1:{Ustd.core.Null,std.core.Object};void;");
+    CheckFunction("dummy.foo2:{Ustd.core.Null,std.core.Object};void;");
+    CheckFunction("dummy.foo1:std.core.Object;void;", false);
+    CheckFunction("dummy.foo2:std.core.Object;void;", false);
 }
 
 }  // namespace ark::es2panda::compiler::test

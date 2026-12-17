@@ -15,8 +15,8 @@
 
 //! CHECKER     Verify that array method calls remain non-inlined in a custom class extending Map.
 //! RUN         force_jit: true, options: "--compiler-regex='.*test.*'",
-//!             entry: "ets_std_core_map_no_inline_array_calls.ETSGLOBAL::test"
-//! METHOD      "ets_std_core_map_no_inline_array_calls.ETSGLOBAL::test"
+//!             entry: "ets_std_core_map_no_inline_array_calls::test"
+//! METHOD      "ets_std_core_map_no_inline_array_calls::test"
 //!
 //! PASS_BEFORE "Inline"
 //! INST        /Call.*MyMap::set/

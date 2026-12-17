@@ -20,7 +20,7 @@
 //! SKIP_IF       @architecture == "arm32"
 //! RUN_PAOC      options: "--compiler-regex='.*ChainConcat[0-9]*' --compiler-inlining=false"
 //!
-//! METHOD        "ets_string_builder_merge_uber_export.ETSGLOBAL::uberChainConcat4"
+//! METHOD        "ets_string_builder_merge_uber_export::uberChainConcat4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",64
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",64
@@ -32,15 +32,15 @@
 //! PASS_AFTER    "Codegen"
 //! INST_COUNT    "Intrinsic.StdCoreSbToString",5
 //!
-//! RUN           entry: "ets_string_builder_merge_uber_export.ETSGLOBAL::main"
+//! RUN           entry: "ets_string_builder_merge_uber_export::main"
 
 //! CHECKER       JIT IR Builder, check String Builders merging
 //! SKIP_IF       @architecture == "arm32"
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*ChainConcat[0-9]+.*' --compiler-inlining=false",
-//!               entry: "ets_string_builder_merge_uber_export.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_merge_uber_export::main"
 //!
-//! METHOD        "ets_string_builder_merge_uber_export.ETSGLOBAL::uberChainConcat4"
+//! METHOD        "ets_string_builder_merge_uber_export::uberChainConcat4"
 //! PASS_BEFORE   "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",64
 //! INST_COUNT    "Intrinsic.StdCoreSbAppendString ",64
@@ -217,7 +217,7 @@ function main() {
 //! CHECKER       BCO, check String Builders merging
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //!
-//! METHOD        "ets_string_builder_merge_uber_export.ETSGLOBAL::uberChainConcat4"
+//! METHOD        "ets_string_builder_merge_uber_export::uberChainConcat4"
 //! PASS_AFTER    "BranchElimination"
 //! INST_COUNT    "StringBuilder::<ctor>",64
 //! INST_COUNT    /StringBuilder::append/,64
@@ -231,10 +231,10 @@ function main() {
 //! SKIP_IF       @architecture == "arm32"
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //! RUN           options: "--compiler-enable-jit=false --interpreter-type=irtoc", compiler_enable_events: true,
-//!               entry: "ets_string_builder_merge_uber_export.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_merge_uber_export::main"
 
 //! CHECKER       INTERP-CPP, check String Builders merging
 //! SKIP_IF       @architecture == "arm32"
 //! DEFINE_FRONTEND_OPTIONS            RUN_BCO reuse .abc
 //! RUN           options: "--compiler-enable-jit=false --interpreter-type=cpp", compiler_enable_events: true,
-//!               entry: "ets_string_builder_merge_uber_export.ETSGLOBAL::main"
+//!               entry: "ets_string_builder_merge_uber_export::main"

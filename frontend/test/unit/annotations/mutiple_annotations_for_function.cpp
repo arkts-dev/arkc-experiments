@@ -39,7 +39,7 @@ public:
 
     void CheckAnnotations(pandasm::Program *program)
     {
-        const std::string annoName0 = "Anno1";
+        const std::string annoName0 = "dummy.Anno1";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotation0 = {
             {
                 {"param", "1"},
@@ -47,18 +47,18 @@ public:
         };
         AnnotationEmitTest::CheckAnnoDecl(program, annoName0, expectedAnnotation0);
 
-        const std::string annoName1 = "Anno2";
+        const std::string annoName1 = "dummy.Anno2";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotation1 = {
             {
-                {"param", "ETSGLOBAL%%annotation-Anno2-param-2"},
+                {"param", "dummy%%annotation-Anno2-param-2"},
             },
         };
         AnnotationEmitTest::CheckAnnoDecl(program, annoName1, expectedAnnotation1);
 
-        const std::string annoName2 = "Anno3";
+        const std::string annoName2 = "dummy.Anno3";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotation2 = {
             {
-                {"param", "ETSGLOBAL%%annotation-Anno3-param-3"},
+                {"param", "dummy%%annotation-Anno3-param-3"},
             },
         };
         AnnotationEmitTest::CheckAnnoDecl(program, annoName2, expectedAnnotation2);
@@ -66,22 +66,22 @@ public:
 
     void CheckFunctionAnnotations(pandasm::Program *program)
     {
-        const std::string functionName1 = "ETSGLOBAL.foo:void;";
-        const std::string functionName2 = "ETSGLOBAL.foo1:void;";
+        const std::string functionName1 = "dummy.foo:void;";
+        const std::string functionName2 = "dummy.foo1:void;";
         const AnnotationMap expectedFuncAnnotations1 = {
-            {"Anno1",
+            {"dummy.Anno1",
              {
                  {"value", "2"},
              }},
-            {"Anno2",
+            {"dummy.Anno2",
              {
-                 {"value", "ETSGLOBAL.foo:void;%%annotation-Anno2-value-0"},
+                 {"value", "dummy.foo:void;%%annotation-Anno2-value-0"},
              }},
-            {"Anno3",
+            {"dummy.Anno3",
              {
-                 {"param", "ETSGLOBAL.foo:void;%%annotation-Anno3-param-1"},
+                 {"param", "dummy.foo:void;%%annotation-Anno3-param-1"},
              }}};
-        const AnnotationMap expectedFuncAnnotations2 = {{"Anno1",
+        const AnnotationMap expectedFuncAnnotations2 = {{"dummy.Anno1",
                                                          {
                                                              {"value", "2"},
                                                          }}};
@@ -92,10 +92,10 @@ public:
     void CheckLiteralArrayTable(pandasm::Program *program)
     {
         ExpectedLiteralArrayTable expectedLiteralArrayTable = {
-            {"ETSGLOBAL%%annotation-Anno2-param-2", {1U, 2U, 3U, 4U}},
-            {"ETSGLOBAL%%annotation-Anno3-param-3", {1U, 2U}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno2-value-0", {4U, 5U, 6U, 7U}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-1", {1U, 2U}},
+            {"dummy%%annotation-Anno2-param-2", {1U, 2U, 3U, 4U}},
+            {"dummy%%annotation-Anno3-param-3", {1U, 2U}},
+            {"dummy.foo:void;%%annotation-Anno2-value-0", {4U, 5U, 6U, 7U}},
+            {"dummy.foo:void;%%annotation-Anno3-param-1", {1U, 2U}},
         };
         AnnotationEmitTest::CheckLiteralArrayTable(program, expectedLiteralArrayTable);
     }

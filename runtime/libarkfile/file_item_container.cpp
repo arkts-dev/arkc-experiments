@@ -631,7 +631,7 @@ uint32_t ItemContainer::DeleteForeignItems()
 void ItemContainer::FillExportMap()
 {
     for (auto &it : classMap_) {
-        if (!it.second->IsForeign() && it.first.rfind("ETSGLOBAL") != std::string::npos) {
+        if (!it.second->IsForeign() && (static_cast<ClassItem *>(it.second)->GetAccessFlags() & ACC_MODULE) != 0) {
             exportMap_.insert({it.first, it.second});
         }
     }

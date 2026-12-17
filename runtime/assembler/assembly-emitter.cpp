@@ -1034,6 +1034,13 @@ void AsmEmitter::MakeArrayTypeItems(ItemContainer *items, const Program &program
     }
 }
 
+static std::string RecordDescriptor(const std::string &name)
+{
+    // A module named i32 denotes a class. Only array and union components can be primitives here.
+    auto type = Type::FromName(name);
+    return type.GetDescriptor(!type.IsArray() && !type.IsUnion());
+}
+
 /* static */
 // CC-OFFNXT(G.FUN.01-CPP) solid logic
 bool AsmEmitter::HandleRecordAsForeign(
@@ -1041,8 +1048,7 @@ bool AsmEmitter::HandleRecordAsForeign(
     const std::unordered_map<panda_file::Type::TypeId, PrimitiveTypeItem *> &primitiveTypes, const std::string &name,
     const Record &rec)
 {
-    Type recordType = Type::FromName(name);
-    auto *foreignRecord = items->GetOrCreateForeignClassItem(recordType.GetDescriptor(rec.conflict));
+    auto *foreignRecord = items->GetOrCreateForeignClassItem(RecordDescriptor(name));
     if (foreignRecord == nullptr) {
         SetLastError("'" + name + "' is already defined.");
         return false;
@@ -1082,11 +1088,11 @@ bool AsmEmitter::HandleBaseRecord(ItemContainer *items, const Program &program, 
         auto &rec = it->second;
         Type baseType(baseName, 0);
         if (rec.metadata->IsForeign()) {
-            auto item = items->GetOrCreateForeignClassItem(baseType.GetDescriptor(rec.conflict));
+            auto item = items->GetOrCreateForeignClassItem(baseType.GetDescriptor(true));
             ASSERT(item != nullptr);
             record->SetSuperClass(item);
         } else {
-            record->SetSuperClass(items->GetOrCreateClassItem(baseType.GetDescriptor(rec.conflict)));
+            record->SetSuperClass(items->GetOrCreateClassItem(baseType.GetDescriptor(true)));
         }
     }
     return true;
@@ -1108,11 +1114,11 @@ bool AsmEmitter::HandleInterfaces(ItemContainer *items, const Program &program, 
         auto &iface = it->second;
         Type ifaceType(item, 0);
         if (iface.metadata->IsForeign()) {
-            auto foreignItem = items->GetOrCreateForeignClassItem(ifaceType.GetDescriptor(iface.conflict));
+            auto foreignItem = items->GetOrCreateForeignClassItem(ifaceType.GetDescriptor(true));
             ASSERT(foreignItem);
             record->AddInterface(foreignItem);
         } else {
-            record->AddInterface(items->GetOrCreateClassItem(ifaceType.GetDescriptor(iface.conflict)));
+            record->AddInterface(items->GetOrCreateClassItem(ifaceType.GetDescriptor(true)));
         }
     }
     return true;
@@ -1160,8 +1166,7 @@ bool AsmEmitter::HandleRecord(ItemContainer *items, const Program &program, AsmE
                               const std::unordered_map<panda_file::Type::TypeId, PrimitiveTypeItem *> &primitiveTypes,
                               const std::string &name, const Record &rec)
 {
-    Type recordType = Type::FromName(name);
-    auto *record = items->GetOrCreateClassItem(recordType.GetDescriptor(rec.conflict));
+    auto *record = items->GetOrCreateClassItem(RecordDescriptor(name));
     entities.classItems.insert({name, record});
     if (rec.metadata != nullptr) {
         record->SetAccessFlags(rec.metadata->GetAccessFlags());
@@ -1230,8 +1235,7 @@ bool AsmEmitter::HandleAreaForInner(ItemContainer *items, const Program &program
     auto iter = program.recordTable.find(recordOwnerName);
     if (iter != program.recordTable.end()) {
         auto &rec = iter->second;
-        Type recordOwnerType = Type::FromName(recordOwnerName);
-        auto descriptor = recordOwnerType.GetDescriptor(rec.conflict);
+        auto descriptor = RecordDescriptor(recordOwnerName);
         if (rec.metadata->IsForeign()) {
             *foreignArea = items->GetOrCreateForeignClassItem(descriptor);
             if (*foreignArea == nullptr) {

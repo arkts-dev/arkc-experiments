@@ -18,7 +18,7 @@
 //! RUN          force_jit: true,
 //!              options: "--compiler-hotness-threshold=5 --compiler-profiling-threshold=0 \
 //!                        --compiler-enable-osr=false --compiler-regex=ets_try_catch9.IfCatch::__noinline__ifCatch",
-//!              entry: "ets_try_catch9.ETSGLOBAL::main"
+//!              entry: "ets_try_catch9::main"
 //! EVENT        /Compilation,ets_try_catch9.IfCatch::__noinline__ifCatch,.*,COMPILED/
 //! METHOD       "ets_try_catch9.IfCatch::__noinline__ifCatch"
 //! PASS_AFTER   "Inline"
@@ -40,7 +40,7 @@
 //! CHECKER      Try Catch Resolving AOT+PGO IfImm is replaced by DeoptimizeIf
 //!#              when the following try block is not executed
 //! SKIP_IF      @architecture == "arm32"
-//! RUN_PGO_PROF entry: "ets_try_catch9.ETSGLOBAL::main"
+//! RUN_PGO_PROF entry: "ets_try_catch9::main"
 //! RUN_PGO_PAOC options: "--compiler-regex=ets_try_catch9.IfCatch::__noinline__ifCatch"
 //! METHOD       "ets_try_catch9.IfCatch::__noinline__ifCatch"
 //! PASS_AFTER   "Inline"

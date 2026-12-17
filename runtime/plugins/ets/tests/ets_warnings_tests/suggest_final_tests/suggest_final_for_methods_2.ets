@@ -36,6 +36,6 @@ interface H {
     fee(): void {}; // No final - abstract
 }
 
-function main(): int { // No final - ETSGLOBAL
+function main(): int { // No final - module function
     return 0;
 }

@@ -43,7 +43,7 @@ class Handler<T extends Object> implements reflect.InvocationHandler {
 }
 
 function getTargetObject(linker: Linker): Object {
-    let global: Type | undefined = linker.loadClass("myinterface.ETSGLOBAL", true)
+    let global: Type | undefined = linker.loadClass("myinterface", true)
     arktest.assertNE(global, undefined)
 
     let targetAsStaticField: reflect.StaticField | undefined = global!.getStaticField("instance")
@@ -53,7 +53,7 @@ function getTargetObject(linker: Linker): Object {
 }
 
 function invokeTestMyInterface(linker: Linker, moduleName: string, proxyObj: reflect.Proxy) {
-    let global: Type | undefined = linker.loadClass(moduleName + ".ETSGLOBAL", true)
+    let global: Type | undefined = linker.loadClass(moduleName, true)
     arktest.assertNE(global, undefined)
 
     let staticMethod: reflect.StaticMethod | undefined = global!.getStaticMethod("testMyInterface")

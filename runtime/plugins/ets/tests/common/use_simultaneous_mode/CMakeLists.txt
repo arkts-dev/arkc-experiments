@@ -56,13 +56,13 @@ add_custom_target(use_simultaneous_mode_link COMMENT "Using interface literal in
 add_custom_target(use_simultaneous_mode_exec1 COMMENT "Check literal usage from the first file"
     COMMAND ${PANDA_BINARY_ROOT}/bin/ark --load-runtimes=ets
     --boot-panda-files=${CMAKE_BINARY_ROOT}/plugins/ets/etsstdlib.abc
-    ${CMAKE_CURRENT_BINARY_DIR}/target.abc @panda.entry.dir1.x.ETSGLOBAL::main
+    ${CMAKE_CURRENT_BINARY_DIR}/target.abc @panda.entry.dir1.x::main
     DEPENDS ark)
 
 add_custom_target(use_simultaneous_mode_exec2 COMMENT "Check literal usage from the second file"
     COMMAND ${PANDA_BINARY_ROOT}/bin/ark --load-runtimes=ets
     --boot-panda-files=${CMAKE_BINARY_ROOT}/plugins/ets/etsstdlib.abc
-    ${CMAKE_CURRENT_BINARY_DIR}/target.abc @panda.entry.dir1.dir2.x.ETSGLOBAL::main
+    ${CMAKE_CURRENT_BINARY_DIR}/target.abc @panda.entry.dir1.dir2.x::main
     DEPENDS ark)
 
 add_dependencies(use_simultaneous_mode_x1 use_simultaneous_mode_z)

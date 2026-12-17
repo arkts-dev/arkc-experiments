@@ -30,7 +30,7 @@ from .logs import ARK_ERR, ARK_OUT, logger
 from .runnable_module import RunnableModule
 
 LOG = logger(__name__)
-DEFAULT_ENTRY_POINT = "ETSGLOBAL::main"
+DEFAULT_ENTRY_POINT = "main"
 ComponentType = Literal[
     "all",
     "alloc",
@@ -282,7 +282,7 @@ class Runtime:
             command.append(debugger_library_option)
             command.extend([f"--log-debug={c}" for c in o.log_debug])
         command.append(str(module.entry_abc))
-        command.append(f"{module.entry_abc.stem}.{entry_point}")
+        command.append(f"{module.entry_abc.stem}::{entry_point}")
 
         send_stdout, receive_stdout = open_memory_channels()
         send_stderr, receive_stderr = open_memory_channels()

@@ -45,7 +45,7 @@ protected:
 
     void RunTest(const std::string &type)
     {
-        const std::string mainFunc = "CallbackFailureTest.ETSGLOBAL::main";
+        const std::string mainFunc = "CallbackFailureTest::main";
         Runtime::GetCurrent()->ExecutePandaFile(abcFile_.c_str(), mainFunc.c_str(), {type});
         Runtime::Destroy();
     }

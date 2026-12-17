@@ -8,7 +8,7 @@ ${BUILD_DIR}/bin/ark \
   --boot-panda-files=${BUILD_DIR}/plugins/ets/etsstdlib.abc \
   --sampling-profiler-create \
   ${BUILD_DIR}/sampling_app.abc \
-  ETSGLOBAL::main
+  example::main
 ```
 ## Usage
     The CPU profiler backend interacts with the frontend using the CDP (Chrome DevTools Protocol). The interaction commands are as follows:  
