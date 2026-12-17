@@ -30,6 +30,13 @@ const LOW_SURROGATE_MAX = 0xDFFF;    // End of the low surrogate range (U+DFFF)
 const SURROGATE_OFFSET = 0x400;      // Offset between high and low surrogates (0x10000 >> 10)
 const SURROGATE_BASE = 0x10000;      // Base value for supplementary Unicode planes (e.g., U+10000)
 
+/** A sequence of UTF-16 code units. A subsequence excludes the end index. */
+export interface CharSequence {
+    getLength(): int
+    charAt(index: int): char
+    subSequence(begin: int, end: int): CharSequence
+}
+
 /**
  * Unicode string
  * @typedef { String | RegExp } StringOrRegExp
@@ -39,7 +46,7 @@ type StringOrRegExp = String | RegExp
 /**
  * Unicode string
  */
-export final class String extends Object implements Comparable<String>, Iterable<String> {
+export final class String extends Object implements Comparable<String>, Iterable<String>, CharSequence {
 
     // The constructors below are implemented via initobj instruction
     /**
@@ -721,6 +728,13 @@ export final class String extends Object implements Comparable<String>, Iterable
      */
     // NOTE(zaytsevaekaterina): fix num-> int & intrinsic tests #31034
     public native substring(begin: int, end: int): String;
+
+    public subSequence(begin: int, end: int): CharSequence {
+        if (begin < 0 || end < begin || end > this.getLength()) {
+            throw new StringIndexOutOfBoundsError("Invalid subsequence range")
+        }
+        return this.substring(begin, end)
+    }
 
     /**
      * Concatenation of this and array of strings.

@@ -20,13 +20,45 @@ import { stub } from "arkruntime";
 /**
  * Performance-oriented class for string construction
  */
-export final class StringBuilder {
+export final class StringBuilder implements CharSequence {
     private static readonly INITIAL_BUF_SIZE: int = 16;
 
     private buf: FixedArray<(Object|undefined)> = new FixedArray<Object|undefined>(StringBuilder.INITIAL_BUF_SIZE); // array with pointers to strings or char[]
     private index: int = 0;                                             // index of the current free element in the buf
     private length: int = 0;                                            // length of the resulting string
     private compress: boolean = true;                                   // compress or not the resulting string.
+
+    /** Number of UTF-16 code units appended so far. */
+    public getLength(): int {
+        return this.length
+    }
+
+    /** Access the current contents without changing the builder. */
+    public charAt(index: int): char {
+        if (index >= 0 && index < this.length) {
+            for (let i = 0; i < this.index; ++i) {
+                const part = this.buf[i]
+                if (part instanceof String) {
+                    if (index < part.length) {
+                        return part.charAt(index)
+                    }
+                    index -= part.length
+                } else {
+                    const chars = part as ValueArray<char>
+                    if (index < chars.length) {
+                        return chars[index]
+                    }
+                    index -= chars.length
+                }
+            }
+        }
+        throw new StringIndexOutOfBoundsError("Invalid character index")
+    }
+
+    /** Return a snapshot of the requested range. */
+    public subSequence(begin: int, end: int): CharSequence {
+        return this.toString().subSequence(begin, end)
+    }
 
     /**
      * Construct a new builder instance with the initial buffer of 16 chars
