@@ -15,7 +15,7 @@
 
 package std.core;
 
-import { stub } from "arkruntime";
+import { Runtime, stub } from "arkruntime";
 /**
  * `bigint` is an alias for type `BigInt`
  *
@@ -270,12 +270,16 @@ export final class BigInt {
      *
      * @returns { boolean } true if the value is a BigInt and equal to this BigInt, false otherwise.
      */
-    equals(other: Any): boolean {
+    public override equals(other: Any): boolean {
         if (!(other instanceof BigInt)) {
             return false
         }
 
         return this.equals(other)
+    }
+
+    public override hashCode(): int {
+        return Runtime.getHashCodeByValue(this).toInt()
     }
 
     /**

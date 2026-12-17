@@ -26,14 +26,10 @@ function Float_compareTo_basic_and_sign(): void {
   arktest.assertEQ(a.compareTo(n), 1, "Float: 1.0 > -1.0 => 1");
 }
 
-function Float_compareTo_epsilon_equality(): void {
-  const base = new Float(42.0);
-  const within = new Float(42.0 + Float.EPSILON * 0.5);
-  const justOver = new Float(42.0 + Float.EPSILON * 2.0);
-
-  arktest.assertEQ(base.compareTo(within), 0, "Float: |diff| < EPSILON => 0");
-  const s1 = base.compareTo(justOver);
-  arktest.assertTrue(s1 === -1 || s1 === 1, "Float: |diff| > EPSILON => not equal");
+function Float_compareTo_adjacent_values(): void {
+  const zero = new Float(0.0);
+  arktest.assertEQ(zero.compareTo(Float.MIN_VALUE), -1);
+  arktest.assertEQ(Float.MIN_VALUE.compareTo(zero), 1);
 }
 
 function Float_compareTo_nan_semantics(): void {
@@ -55,7 +51,8 @@ function Float_compareTo_nan_semantics(): void {
 function Float_compareTo_zero_and_infinities(): void {
   const pz = new Float(+0.0);
   const nz = new Float(-0.0);
-  arktest.assertEQ(pz.compareTo(nz), 0, "Float: +0.0 == -0.0 => 0");
+  arktest.assertEQ(pz.compareTo(nz), 1);
+  arktest.assertEQ(nz.compareTo(pz), -1);
 
   const pinf = Float.POSITIVE_INFINITY;
   const ninf = Float.NEGATIVE_INFINITY;

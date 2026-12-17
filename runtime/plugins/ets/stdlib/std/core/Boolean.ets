@@ -192,16 +192,16 @@ export final class Boolean extends Object implements Comparable<Boolean> {
      * @param { Any } other object to be checked against
      * @returns { boolean } True if the objects are equal, false otherwise
      */
-    public equals(other: Any): boolean {
-        if (this === other) {
-            return true
-        }
-
+    public override equals(other: Any): boolean {
         if (!(other instanceof Boolean)) {
             return false
         }
 
         return this.value == other.value
+    }
+
+    public override hashCode(): int {
+        return this.value ? 1231 : 1237
     }
 
     /**

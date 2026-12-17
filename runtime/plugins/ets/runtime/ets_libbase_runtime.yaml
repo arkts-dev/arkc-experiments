@@ -1954,9 +1954,9 @@ intrinsics:
     codegen_func: CreateSameValueZero
     llvm_codegen_func: EmitSameValueZero
 
-  - name: StdMapIsSameReference
+  - name: StdRuntimeIsSameReference
     space: ets
-    class_name: std.core.Map
+    class_name: arkruntime.Runtime
     method_name: isSameReference
     static: true
     signature:

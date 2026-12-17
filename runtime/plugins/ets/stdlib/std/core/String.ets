@@ -14,6 +14,8 @@
  */
 package std.core;
 
+import { Runtime } from "arkruntime";
+
 const MAX_CODE_POINT = 0x10FFFF // Unicode maximum allowed code points
 const MAX_CODE_UNIT = 0xFFFF
 const REPLACEMENT_CHARACTER = '\uFFFD'; // Unicode character replacement
@@ -200,7 +202,11 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { Any } to another object to compare
      * @returns { boolean } true if strings are equal and false otherwise
      */
-    public native equals(to: Any): boolean;
+    public native override equals(to: Any): boolean;
+
+    public override hashCode(): int {
+        return Runtime.getHashCodeByValue(this).toInt()
+    }
 
     /**
      * Length of this string

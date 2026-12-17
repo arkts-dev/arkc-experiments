@@ -50,16 +50,16 @@ export final class Char extends Object implements Comparable<Char> {
      *
      * @param { Any } other a reference to object to be compared with.
      */
-    public equals(other: Any): boolean {
-        if (this === other) {
-            return true
-        }
-
+    public override equals(other: Any): boolean {
         if (!(other instanceof Char)) {
             return false
         }
 
         return this.value == other.value
+    }
+
+    public override hashCode(): int {
+        return this.value.toInt()
     }
 
     /**

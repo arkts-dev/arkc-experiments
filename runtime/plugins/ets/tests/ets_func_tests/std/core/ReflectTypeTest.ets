@@ -769,7 +769,7 @@ function suiteGetInstanceMethods() {
     testGetInterfaces(Type.from<DerivedDerivedIface>().getInterfaces(), ["ReflectTypeTest.DerivedIface"])
 
     // Test methods getters
-    let baseObjInstanceMethodsExpected = [ "toString", "toLocaleString", "$_hashCode" ]
+    let baseObjInstanceMethodsExpected = [ "toString", "toLocaleString", "equals", "hashCode", "$_hashCode" ]
     testGetInstanceMethods(typeBaseObj, baseObjInstanceMethodsExpected)
     arktest.assertEQ(typeBaseObj.getStaticMethods().length, 0)
     testGetInstanceMethods(typeA, ["someDefaultMethod", "foo1", "foo2"])
@@ -780,7 +780,7 @@ function suiteGetInstanceMethods() {
     testGetInstanceMethods(Type.from<DerivedIface>(), ["boo", "defaultMethod"])
     testGetInstanceMethods(Type.from<DerivedDerivedIface>(), ["foo", "goo"])
 
-    testGetInstanceMethodByName(typeBaseObj, ["toString", "$_hashCode"])
+    testGetInstanceMethodByName(typeBaseObj, ["toString", "equals", "hashCode", "$_hashCode"])
     arktest.assertEQ(typeBaseObj.getInstanceMethod("hasOwnProperty", [ Type.from<string>() ]), undefined)
     arktest.assertEQ(typeBaseObj.getInstanceMethod("hasOwnProperty", [ Type.PRIMITIVE_DOUBLE ]), undefined)
     const overloaded = Type.from<OverloadedMethods>()

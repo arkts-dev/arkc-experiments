@@ -232,13 +232,17 @@ export final class Double extends Floating implements Comparable<Double> {
      * @returns { int } if the cur value > the other reutrn 0,otherwise return -1
      */
     public override compareTo(other: Double): int {
-        if ((this.isNaN() && other.isNaN()) || (Math.abs(this.value - other) < Double.EPSILON)) {
-            return 0;
+        const lhs = this.value
+        const rhs = other.value
+        if (lhs < rhs) {
+            return -1
         }
-        if (this.isNaN() || this.value > other) {
-            return 1;
+        if (lhs > rhs) {
+            return 1
         }
-        return -1;
+        const a = Double.canonicalBits(lhs)
+        const b = Double.canonicalBits(rhs)
+        return a == b ? 0 : (a < b ? -1 : 1)
     }
 
     /**
@@ -324,16 +328,21 @@ export final class Double extends Floating implements Comparable<Double> {
      * @returns { boolean } true if provided object and this instance have same value, false otherwise
      *     Returns false if type of provided object is not the same as this type
      */
-    public equals(other: Any): boolean {
-        if (this === other) {
-            return true
-        }
-
+    public override equals(other: Any): boolean {
         if (!(other instanceof Double)) {
             return false
         }
 
-        return this.value == other.value
+        return Double.canonicalBits(this.value) == Double.canonicalBits(other.value)
+    }
+
+    private static canonicalBits(value: double): long {
+        return Double.isNaN(value) ? 0x7ff8000000000000 : Double.bitCastToLong(value)
+    }
+
+    public override hashCode(): int {
+        const bits = Double.canonicalBits(this.value)
+        return (bits ^ (bits >>> 32)).toInt()
     }
 
     /**
@@ -413,7 +422,6 @@ export final class Double extends Floating implements Comparable<Double> {
     public isSafeInteger(): boolean {
         return Double.isSafeInteger(this.value);
     }
-
 
     /**
      * Performs floating point addition of this instance with provided one, returns the result as new instance

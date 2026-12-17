@@ -1608,6 +1608,9 @@ relation.
 when reversing the two representations succeeds. A Long and a Double
 representing 4294967296 can compare equal but hash differently. Separate
 references to the same bound method can also reach different buckets.
+`Map` treats `-0.0` and `0.0` as one key and recognizes NaN as a key.
+Two distinct user objects remain separate keys even if their overrides of
+`equals` and `hashCode` agree.
 
 ## 78. May a library add a supertype without recompiling clients?
 

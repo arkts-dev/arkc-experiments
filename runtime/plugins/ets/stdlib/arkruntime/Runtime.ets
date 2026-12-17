@@ -28,6 +28,9 @@ export final class Runtime {
      */
     public static native getHashCode(o: Object): int;
 
+    /** Compares references without invoking value equality. */
+    public static native isSameReference(a: Any, b: Any): boolean;
+
     /**
      * Returns a hash code for the Object. The hash code algorithm  depends
      *     on the actual type of the input parameter. Special algorithm is used for

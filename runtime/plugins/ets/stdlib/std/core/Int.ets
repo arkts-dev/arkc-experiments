@@ -171,16 +171,16 @@ export final class Int extends Integral implements Comparable<Int> {
         return (new Long(this.value)).toString(radix);
     }
 
-    equals(other: Any): boolean {
-        if (this === other) {
-            return true
-        }
-
+    public override equals(other: Any): boolean {
         if (!(other instanceof Int)) {
             return false
         }
 
         return this.value == other.value
+    }
+
+    public override hashCode(): int {
+        return this.value
     }
 
     /**

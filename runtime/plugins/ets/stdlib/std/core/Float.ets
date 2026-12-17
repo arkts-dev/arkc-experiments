@@ -178,13 +178,17 @@ export final class Float extends Floating implements Comparable<Float> {
      * @returns result of the comparison, -1 if this instance is less than provided object, 0 if equal, 1 if greater
      */
     public override compareTo(other: Float): int {
-        if ((this.isNaN() && other.isNaN()) || (Math.abs(this.value - other) < Float.EPSILON)) {
-            return 0;
+        const lhs = this.value
+        const rhs = other.value
+        if (lhs < rhs) {
+            return -1
         }
-        if (this.isNaN() || this.value > other) {
-            return 1;
+        if (lhs > rhs) {
+            return 1
         }
-        return -1;
+        const a = Float.canonicalBits(lhs)
+        const b = Float.canonicalBits(rhs)
+        return a == b ? 0 : (a < b ? -1 : 1)
     }
 
     /**
@@ -267,16 +271,20 @@ export final class Float extends Floating implements Comparable<Float> {
      * @returns true if provided object and this instance have same value, false otherwise
      * Returns false if type of provided object is not the same as this type
      */
-    public equals(other: Any): boolean {
-        if (this === other) {
-            return true
-        }
-
+    public override equals(other: Any): boolean {
         if (!(other instanceof Float)) {
             return false
         }
 
-        return this.value == other.value
+        return Float.canonicalBits(this.value) == Float.canonicalBits(other.value)
+    }
+
+    private static canonicalBits(value: float): int {
+        return Float.isNaN(value) ? 0x7fc00000 : Float.bitCastToInt(value)
+    }
+
+    public override hashCode(): int {
+        return Float.canonicalBits(this.value)
     }
 
     /**

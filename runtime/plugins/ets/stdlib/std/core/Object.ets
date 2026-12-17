@@ -98,11 +98,17 @@ export class Object {
         return this.toString()
     }
 
-    /**
-    * Returns a hash code (integer representation) for this instance
-    *
-    * @returns { int } The hash code value of this instance.
-    */
+    /** Compares object identity unless a subclass defines value equality. */
+    public equals(other: Any): boolean {
+        return Runtime.isSameReference(this, other);
+    }
+
+    /** Equal objects must return the same hash code. */
+    public hashCode(): int {
+        return Runtime.getHashCode(this);
+    }
+
+    /** Returns the identity hash even when a subclass overrides hashCode. */
     public final $_hashCode(): int {
         return Runtime.getHashCode(this);
     }

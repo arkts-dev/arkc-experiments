@@ -208,16 +208,17 @@ export final class Long extends Integral implements Comparable<Long> {
     * @returns true if provided object and this instance have same value, false otherwise
     * Returns false if type of provided object is not the same as this type
     */
-    public equals(other: Any): boolean {
-        if (this === other) {
-            return true
-        }
-
+    public override equals(other: Any): boolean {
         if (!(other instanceof Long)) {
             return false
         }
 
         return this.value == other.value
+    }
+
+    public override hashCode(): int {
+        const v = this.value
+        return (v ^ (v >>> 32)).toInt()
     }
 
     /**

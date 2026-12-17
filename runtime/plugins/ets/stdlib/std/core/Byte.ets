@@ -139,16 +139,16 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * @param { Any } other object to be checked against
      */
 
-    public equals(other: Any): boolean {
-        if (this === other) {
-            return true
-        }
-
+    public override equals(other: Any): boolean {
         if (!(other instanceof Byte)) {
             return false
         }
 
         return this.value == other.value
+    }
+
+    public override hashCode(): int {
+        return this.value.toInt()
     }
 
     /**

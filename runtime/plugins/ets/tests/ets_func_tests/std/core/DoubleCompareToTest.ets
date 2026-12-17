@@ -26,13 +26,10 @@ function Double_compareTo_basic_and_sign(): void {
   arktest.assertEQ(a.compareTo(n), 1, "Double: 1.0 > -1.0 => 1");
 }
 
-function Double_compareTo_epsilon_equality(): void {
-  const base = new Double(1.0);
-  const within = new Double(1.0 + Double.EPSILON * 0.5);
-  const justOver = new Double(1.0 + Double.EPSILON * 2.0);
-
-  arktest.assertEQ(base.compareTo(within), 0, "Double: |diff| < EPSILON => Return0");
-  arktest.assertEQ(base.compareTo(justOver), -1, "Double: |diff| > EPSILON => Return -1");
+function Double_compareTo_adjacent_values(): void {
+  const zero = new Double(0.0);
+  arktest.assertEQ(zero.compareTo(Double.MIN_VALUE), -1);
+  arktest.assertEQ(Double.MIN_VALUE.compareTo(zero), 1);
 }
 
 function Double_compareTo_nan_semantics(): void {
@@ -56,7 +53,8 @@ function Double_compareTo_nan_semantics(): void {
 function Double_compareTo_zero_and_infinities(): void {
   const pz = new Double(+0.0);
   const nz = new Double(-0.0);
-  arktest.assertEQ(pz.compareTo(nz), 0, "Double: +0.0 == -0.0 => 0");
+  arktest.assertEQ(pz.compareTo(nz), 1);
+  arktest.assertEQ(nz.compareTo(pz), -1);
 
   const pinf = Double.POSITIVE_INFINITY;
   const ninf = Double.NEGATIVE_INFINITY;
