@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package P
+module P
 
 export namespace MergeSpace {
    export function foo() { return "string"; }

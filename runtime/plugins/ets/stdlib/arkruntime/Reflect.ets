@@ -14,7 +14,7 @@
  */
 
 
-package arkruntime
+module arkruntime
 
 native function isLiteralInitializedInterfaceImpl(target: Object): boolean
 native function isFuncObjAsyncImpl(target: Object): boolean

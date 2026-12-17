@@ -177,15 +177,15 @@ export function eval(a: int, b: int): int {
         }
 
         test("the AST is the compiler's: parsing and lowering are separate steps") {
-            const module = parseDealModule(ARITHMETIC, "deal_ast")
-            Assert.equal(module.name, "deal_ast")
-            Assert.equal(module.functions.length, 4)
-            Assert.equal(module.functions[0].name, "clamp")
-            Assert.equal(module.functions[0].params.length, 3)
+            const moduleAst = parseDealModule(ARITHMETIC, "deal_ast")
+            Assert.equal(moduleAst.name, "deal_ast")
+            Assert.equal(moduleAst.functions.length, 4)
+            Assert.equal(moduleAst.functions[0].name, "clamp")
+            Assert.equal(moduleAst.functions[0].params.length, 3)
             // Deal's `int` lowers to the back end's 64-bit type, never to i32.
-            Assert.isTrue(module.functions[0].params[0].type === ValueType.I64)
+            Assert.isTrue(moduleAst.functions[0].params[0].type === ValueType.I64)
             // The runtime's helpers are declared for the functions that use them.
-            Assert.isTrue(module.externs.length >= 2)
+            Assert.isTrue(moduleAst.externs.length >= 2)
         }
 
         test("a call to a function in the file compiles and runs") {

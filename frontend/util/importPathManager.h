@@ -20,12 +20,12 @@
 #define USE_UNIX_SYSCALL
 #endif
 
-#include "util/ustring.h"
-#include "util/enumbitops.h"
-#include "util/path.h"
-#include "util/options.h"
-#include "util/diagnosticEngine.h"
 #include "parser/program/ImportCache.h"
+#include "util/diagnosticEngine.h"
+#include "util/enumbitops.h"
+#include "util/options.h"
+#include "util/path.h"
+#include "util/ustring.h"
 
 namespace ark::panda_file {
 class File;
@@ -262,8 +262,7 @@ public:
     }
 
     parser::Program *GatherImportInfo(parser::Program *importer, ir::StringLiteral *importPath);
-    parser::Program *EnsurePackageIsRegisteredByPackageFraction(parser::Program *fraction,
-                                                                ir::PackageDeclaration *packageDecl);
+    parser::Program *LoadModuleFile(std::string_view path);
     // API version for resolving paths. Kept only for API compatibility. Doesn't support 'dependencies'.
     util::StringView ResolvePathAPI(parser::Program *importer, ir::StringLiteral *importPath) const;
 

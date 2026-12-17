@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package arkruntime.unsafe
+module arkruntime.unsafe
 
 /*
   DISCLAIMER

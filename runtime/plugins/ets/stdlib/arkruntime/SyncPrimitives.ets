@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package arkruntime;
+module arkruntime
 
 // These final classes are mirrored by the VM. Native operations are bound to
 // the concrete receiver instead of accepting arbitrary Object handles.

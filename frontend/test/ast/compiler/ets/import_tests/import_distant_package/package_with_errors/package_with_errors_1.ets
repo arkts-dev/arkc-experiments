@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
-package package_with_errors
+module package_with_errors
 
 // "importantInfo" is imported in "import_in_package_with_error.ets"
 export let moreImportantInfo: number = /* @@ label */importantInfo as number;
 
-/* @@? 16:9 Error Syntax error ESY139148: The package keyword is deprecated. */
 /* @@@ label Error Semantic error ESE0143: Unresolved reference importantInfo */

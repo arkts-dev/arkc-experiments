@@ -28,44 +28,55 @@ collections:
     all_warnings_tests:
         parameters:
             es2panda-test-suite-args:
+                - "--warn-implicit-module-name=false"
                 - "--ets-warnings"
     boost_equal_statements_tests:
         parameters:
             es2panda-test-suite-args:
+                - "--warn-implicit-module-name=false"
                 - "--ets-warnings:enable=ets-boost-equality-statement"
     implicit_boxing_unboxing_tests:
         parameters:
             es2panda-test-suite-args:
+                - "--warn-implicit-module-name=false"
                 - "--ets-warnings:enable=ets-implicit-boxing-unboxing"
     prohibit_top_level_statements_tests:
         parameters:
             es2panda-test-suite-args:
+                - "--warn-implicit-module-name=false"
                 - "--ets-warnings:enable=ets-prohibit-top-level-statements"
     remove_async_tests:
         parameters:
             es2panda-test-suite-args:
+                - "--warn-implicit-module-name=false"
                 - "--ets-warnings:enable=ets-remove-async"
     remove_lambda_tests:
         parameters:
             es2panda-test-suite-args:
+                - "--warn-implicit-module-name=false"
                 - "--ets-warnings:enable=ets-remove-lambda"
     suggest_final_tests:
         parameters:
             es2panda-test-suite-args:
+                - "--warn-implicit-module-name=false"
                 - "--ets-warnings:enable=ets-suggest-final"
     warnings_suppresion_tests:
         parameters:
             es2panda-test-suite-args:
+                - "--warn-implicit-module-name=false"
                 - "--ets-warnings"
     werror_tests:
         parameters:
             es2panda-test-suite-args:
+                - "--warn-implicit-module-name=false"
                 - "--ets-warnings:werror"
     diagnostic_format_default_tests:
         parameters:
             es2panda-test-suite-args:
+                - "--warn-implicit-module-name=false"
                 - "--ets-warnings:diagnostic-format=default"
     diagnostic_format_custom_tests:
         parameters:
             es2panda-test-suite-args:
+                - "--warn-implicit-module-name=false"
                 - "--ets-warnings:diagnostic-format=build-system"

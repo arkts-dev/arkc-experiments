@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.core;
+module std.core
 
 /** Common state of an enumeration constant, in declaration order. */
 export abstract class Enum implements Comparable<Enum> {

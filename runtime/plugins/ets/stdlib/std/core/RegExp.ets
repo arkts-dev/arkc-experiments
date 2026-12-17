@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.core
+module std.core
 
 /**
  * The container type used to store named capture groups, with the key being the group name

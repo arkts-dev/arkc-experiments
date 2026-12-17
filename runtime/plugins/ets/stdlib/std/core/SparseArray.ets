@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.core;
+module std.core
 
 class SparseArrayKeysIterator<T> implements IterableIterator<int> {
     private parent: SparseArray<T>

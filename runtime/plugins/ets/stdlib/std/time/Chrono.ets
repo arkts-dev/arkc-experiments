@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.time;
+module std.time
 
 /**
  * Utility class for time measurement and clock access.

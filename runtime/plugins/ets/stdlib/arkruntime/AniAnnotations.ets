@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package arkruntime;
+module arkruntime
 
 export namespace ani {
     export namespace unsafe {

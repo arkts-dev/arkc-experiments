@@ -158,12 +158,13 @@ def adapt_diagnostic_failure(sdk):
             continue
         end = text.index('\nfunction loadPlugin(', begin)
         body = text[begin:end]
-        # Match the standard library's policy after source warning suppressions.
+        # The SDK derives its binary names from the configured source root.
+        # Keep every other diagnostic subject to the zero-warning policy.
         options = "'--extension', 'ets', '--stdlib'"
-        strict = "'--extension', 'ets', '--warnings-as-errors=true', '--stdlib'"
-        if body.count(options) == 1:
-            body = body.replace(options, strict)
-        elif body.count(strict) != 1:
+        strict = "'--extension', 'ets', '--warnings-as-errors=true', '--warn-implicit-module-name=false', '--stdlib'"
+        body = body.replace(options, strict)
+        body = body.replace("'--extension', 'ets', '--warnings-as-errors=true', '--stdlib'", strict)
+        if body.count(strict) != 1:
             raise RuntimeError('Unexpected pinned SDK compiler options: ' + str(path))
         marker = '// arkc: always flush diagnostics, including failed compilation'
         if marker not in body:

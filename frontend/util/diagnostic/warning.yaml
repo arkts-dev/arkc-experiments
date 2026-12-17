@@ -117,6 +117,11 @@ warning:
   id: 7
   message: "Implicit Boxing to {}{}."
 
+- name: IMPLICIT_MODULE_NAME
+  id: 1024112
+  suppression_name: implicit-module-name
+  message: "Module name '{}' is derived from '{}'. Declare a stable name with 'module'."
+
 - name: IMPLICIT_UNBOXING_TO
   id: 8
   message: "Implicit Unboxing to {}{}."
@@ -281,11 +286,6 @@ warning:
   strict: true
   softlist: ["override_field_init"]
 
-- name: PACKAGE_DEPRECATED_WARNING
-  id: 163154
-  suppression_name: deprecated-package
-  message: "Consider do not use the keyword 'package'. This keyword will be deprecated soon"
-
 - name: PROHIBIT_TOP_LEVEL_STATEMENTS
   id: 3
   message: "Prohibit top-level statements."
@@ -369,6 +369,7 @@ graveyard:
 - 65001
 - 65002
 - 122948
+- 163154
 - 670214
 - 696291
 - 1001506

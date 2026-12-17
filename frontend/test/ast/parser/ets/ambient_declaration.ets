@@ -17,6 +17,6 @@ declare /* @@ label1 */module /* @@ label2 */"someModule" /* @@ label3 */{}
 
 
 /* @@? 16:1 Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
-/* @@@ label1 Error Semantic error ESE0143: Unresolved reference module */
+/* @@@ label1 Error Syntax error ESY0227: Unexpected token 'module'. */
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token 'someModule'. */
 /* @@@ label3 Error Syntax error ESY0227: Unexpected token '{'. */

@@ -12,7 +12,7 @@
  * limitations under the License.
  */
 
-package xgc_ea
+module xgc_ea
 
 const SHARED_OBJECTS_COUNT: testResult, "test20 $2"
 

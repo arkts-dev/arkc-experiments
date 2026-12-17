@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package mypackage;
+module mypackage
 
 let myvar1: number;
 myvar1 = myvar3;

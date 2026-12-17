@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.annotations;
+module std.annotations
 
 export namespace types {
     // Temporary annotation to allow some necessary but invalid stdlib code to be compiled.	 

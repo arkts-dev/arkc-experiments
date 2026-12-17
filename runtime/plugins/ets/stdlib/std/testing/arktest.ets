@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.testing;
+module std.testing
 
 import { Type } from "arkruntime";
 

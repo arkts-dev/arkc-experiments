@@ -13,14 +13,13 @@
  * limitations under the License.
  */
 
-#include "ir/base/property.h"
-#include "ir/visitor/IterateAstVisitor.h"
 #include "ir/astDump.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/base/templateElement.h"
@@ -29,7 +28,6 @@
 #include "ir/ets/destructuring.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/genericInstantiatedNode.h"
-#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newArrayInstanceExpression.h"
@@ -37,10 +35,10 @@
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/nonNullishTypeNode.h"
 #include "ir/ets/nullishTypes.h"
-#include "ir/ets/packageDeclaration.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/reExportDeclaration.h"
+#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
@@ -124,6 +122,7 @@
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/visitor/IterateAstVisitor.h"
 
 namespace ark::es2panda::ir::visitor::detail {
 

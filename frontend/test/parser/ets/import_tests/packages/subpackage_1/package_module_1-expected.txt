@@ -6,7 +6,19 @@
       "definition": {
         "id": {
           "type": "Identifier",
-          "name": "#module"
+          "name": "#module",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "package_module_1.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "package_module_1.ets"
+            }
+          }
         },
         "superClass": null,
         "implements": [],
@@ -15,7 +27,19 @@
             "type": "ClassProperty",
             "key": {
               "type": "Identifier",
-              "name": "foo"
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 12,
+                  "program": "package_module_1.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 15,
+                  "program": "package_module_1.ets"
+                }
+              }
             },
             "accessibility": "public",
             "static": true,
@@ -24,13 +48,72 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "PrimitiveType"
+              "type": "PrimitiveType",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 17,
+                  "program": "package_module_1.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 20,
+                  "program": "package_module_1.ets"
+                }
+              }
             },
-            "definite": false
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 12,
+                "program": "package_module_1.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 23,
+                "program": "package_module_1.ets"
+              }
+            }
           }
-        ]
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "package_module_1.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "package_module_1.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "package_module_1.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "package_module_1.ets"
+        }
       }
     }
-  ]
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "package_module_1.ets"
+    },
+    "end": {
+      "line": 19,
+      "column": 1,
+      "program": "package_module_1.ets"
+    }
+  }
 }
-[package_module_1.ets:16:9] Syntax error ESY139148: The package keyword is deprecated.

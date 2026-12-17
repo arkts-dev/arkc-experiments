@@ -5,28 +5,100 @@
       "type": "ImportDeclaration",
       "source": {
         "type": "StringLiteral",
-        "value": "./../subpackage_2/separate_module_1"
+        "value": "./../subpackage_2/separate_module_1",
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 21,
+            "program": "package_module_2.ets"
+          },
+          "end": {
+            "line": 17,
+            "column": 58,
+            "program": "package_module_2.ets"
+          }
+        }
       },
       "specifiers": [
         {
           "type": "ImportSpecifier",
           "local": {
             "type": "Identifier",
-            "name": "myvar"
+            "name": "myvar",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 9,
+                "program": "package_module_2.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 14,
+                "program": "package_module_2.ets"
+              }
+            }
           },
           "imported": {
             "type": "Identifier",
-            "name": "myvar"
+            "name": "myvar",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 9,
+                "program": "package_module_2.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 14,
+                "program": "package_module_2.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 9,
+              "program": "package_module_2.ets"
+            },
+            "end": {
+              "line": 17,
+              "column": 14,
+              "program": "package_module_2.ets"
+            }
           }
         }
-      ]
+      ],
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "package_module_2.ets"
+        },
+        "end": {
+          "line": 17,
+          "column": 58,
+          "program": "package_module_2.ets"
+        }
+      }
     },
     {
       "type": "ClassDeclaration",
       "definition": {
         "id": {
           "type": "Identifier",
-          "name": "#module"
+          "name": "#module",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "package_module_2.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "package_module_2.ets"
+            }
+          }
         },
         "superClass": null,
         "implements": [],
@@ -35,7 +107,19 @@
             "type": "ClassProperty",
             "key": {
               "type": "Identifier",
-              "name": "foo"
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 5,
+                  "program": "package_module_2.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 8,
+                  "program": "package_module_2.ets"
+                }
+              }
             },
             "accessibility": "public",
             "static": true,
@@ -52,16 +136,111 @@
                   "type": "TypeReferencePart",
                   "name": {
                     "type": "Identifier",
-                    "name": "number"
+                    "name": "number",
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 16,
+                        "program": "package_module_2.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 22,
+                        "program": "package_module_2.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 19,
+                      "column": 16,
+                      "program": "package_module_2.ets"
+                    },
+                    "end": {
+                      "line": 19,
+                      "column": 22,
+                      "program": "package_module_2.ets"
+                    }
                   }
+                },
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 16,
+                    "program": "package_module_2.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 22,
+                    "program": "package_module_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 10,
+                  "program": "package_module_2.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 22,
+                  "program": "package_module_2.ets"
                 }
               }
             },
-            "definite": false
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 19,
+                "column": 5,
+                "program": "package_module_2.ets"
+              },
+              "end": {
+                "line": 19,
+                "column": 8,
+                "program": "package_module_2.ets"
+              }
+            }
           }
-        ]
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "package_module_2.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "package_module_2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "package_module_2.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "package_module_2.ets"
+        }
       }
     }
-  ]
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "package_module_2.ets"
+    },
+    "end": {
+      "line": 23,
+      "column": 1,
+      "program": "package_module_2.ets"
+    }
+  }
 }
-[package_module_2.ets:16:9] Syntax error ESY139148: The package keyword is deprecated.

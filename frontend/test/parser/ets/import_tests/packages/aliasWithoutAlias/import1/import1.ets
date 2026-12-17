@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package import_tests.packages.aliasWithoutAlias.import1
+module import_tests.packages.aliasWithoutAlias.import1
 
 export function foo(): int {
     return 100;

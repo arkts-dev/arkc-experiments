@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package arkruntime
+module arkruntime
 
 /**
  * Returns Linker instance used for bootloaded classes.

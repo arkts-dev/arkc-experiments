@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package std.concurrency;
+module std.concurrency
 
 import { Coroutine, SyncEvent, SyncQueueSpinlock } from "arkruntime";
 import { CoroutineExtras } from "arkruntime/debug";

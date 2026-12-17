@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.core;
+module std.core
 
 export final class Null {
     private native constructor();

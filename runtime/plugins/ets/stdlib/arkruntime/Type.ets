@@ -14,7 +14,7 @@
  */
 
 
-package arkruntime;
+module arkruntime
 
 /**
  * Type used to describe runtime types

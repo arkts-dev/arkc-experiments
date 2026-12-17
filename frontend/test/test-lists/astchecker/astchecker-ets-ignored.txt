@@ -1,21 +1,16 @@
 # The package keyword is not used anylonger
 # Issue: https://gitcode.com/openharmony/arkcompiler_ets_frontend/issues/8924
-ast/compiler/ets/implicit_package_import/package_test_3/package_module_1_neg.ets
-ast/compiler/ets/implicit_package_import/package_test_3/package_module_2_neg.ets
 ast/compiler/ets/implicit_package_import/package_test_4/package_module_2.ets
 ast/compiler/ets/implicit_package_import/package_test_7/package_module_1_neg.ets
 ast/compiler/ets/implicit_package_import/package_test_7/package_module_2_neg.ets
 ast/compiler/ets/implicit_package_import/package_test_9/package_module_with_semantic_error.ets
 ast/compiler/ets/implicit_package_import/package_test_9/package_module_with_syntax_error.ets
-ast/compiler/ets/implicit_package_import/package_test_9/package_module.ets
 ast/compiler/ets/implicit_package_import/package_test_9/package_with_both_errors.ets
 ast/compiler/ets/import_tests/import_distant_package/master_file.ets
 ast/compiler/ets/namespace_tests/src01.ets
 ast/compiler/ets/package_namespace_static_block_multi/package/P2_01.ets
 ast/compiler/ets/package_namespace_static_block_multi/package/P2_02.ets
 ast/compiler/ets/package_namespace_static_block_multi/main_test.ets
-ast/compiler/ets/package_static_block_multi_files/P1/P1_0.ets
-ast/compiler/ets/package_static_block_multi_files/P1/P1_1.ets
 ast/compiler/ets/package_static_block_multi_files/main_test.ets
 ast/compiler/ets/use_static_flag/package/flag_before_package.ets
 ast/compiler/ets/use_static_flag/package/flag_before_package2.ets
@@ -92,8 +87,6 @@ ast/compiler/ets/annotation_new.ets
 
 # NOTE: package tests - should be removed or modified
 ast/compiler/ets/namespace_tests/src01.ets
-ast/compiler/ets/implicit_package_import/package_test_3/package_module_1_neg.ets
-ast/compiler/ets/implicit_package_import/package_test_3/package_module_2_neg.ets
 ast/compiler/ets/package_namespace_static_block_multi/main_test.ets
 ast/compiler/ets/package_static_block_multi_files/main_test.ets
 ast/parser/ets/typenode_clone_comprehensive.ets

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.core;
+module std.core
 
 /**
  * Represents a read-only Set collection.

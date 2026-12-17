@@ -80,7 +80,6 @@ ast_nodes_supported = [
     "FunctionType",
     "PrimitiveType",
     "GenericInstantiatedNode",
-    "PackageDeclaration",
     "ClassLiteral",
     "Destructuring",
     "TypeReference",

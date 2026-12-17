@@ -55,7 +55,6 @@
 #include "compiler/lowering/ets/opAssignment.h"
 #include "compiler/lowering/ets/optionalArgumentsLowering.h"
 #include "compiler/lowering/ets/optionalLowering.h"
-#include "compiler/lowering/ets/packageImplicitImport.h"
 #include "compiler/lowering/ets/primitiveConversionPhase.h"
 #include "compiler/lowering/ets/promiseVoid.h"
 #include "compiler/lowering/ets/resizableArrayLowering.h"
@@ -119,7 +118,6 @@ std::vector<Phase *> GetPhaseList()
     // NOLINTBEGIN
     return {
         new PluginPhase {"plugins-after-parse", ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse},
-        new PackageImplicitImport,
         new ExportAnonymousConstPhase,
         new InitModuleLowering,
         new TopLevelStatements,

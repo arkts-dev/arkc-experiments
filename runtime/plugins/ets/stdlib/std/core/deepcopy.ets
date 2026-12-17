@@ -14,7 +14,7 @@
  */
 
 
-package std.core;
+module std.core
 
 import { Type, reflect, stub } from "arkruntime";
 

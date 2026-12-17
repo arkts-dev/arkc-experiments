@@ -82,11 +82,13 @@ collections:
     parameters:
       extension: ets
       es2panda-test-suite-args:
+        - "--warn-implicit-module-name=false"
         - "--dump-ast"
         - "--thread=0"
   ast/parser/ets:
     parameters:
       extension: ets
       es2panda-test-suite-args:
+        - "--warn-implicit-module-name=false"
         - "--dump-ast"
         - "--thread=0"

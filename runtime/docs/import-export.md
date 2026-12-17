@@ -1,96 +1,81 @@
-# Design documentation for compilation units, packages, and modules
+# Modules, imports and exports
 
-## 1. Introduction
+## 1. Module declarations
 
-Programs are structured as sequences of elements ready for compilation, i.e., compilation units. Each compilation unit creates its own scope.
-The compilation unit’s variables, functions, classes, interfaces, or other declarations are only accessible  within such scope if not explicitly exported.
+A module owns a single top-level scope and a single binary namespace. Put its
+name before imports and declarations, after the optional `'use static'` directive.
+The name consists of identifiers separated by dots. End the header with a newline, the end of the file, or a semicolon.
+Use a semicolon if another declaration follows on the same line. `module` is reserved. The `package` declaration is no longer accepted.
 
-A variable, function, class, interface, or other declarations exported from a different compilation unit must be imported first.
-
-There are three kinds of compilation units:
-   - Separate modules,
-   - Declaration modules,
-   - Packages
-
-## 2. Objectives
-
-The primary objectives of this design are:
-- Give a general picture of how compilation unit handling works within the compiler.
-- The current code structure needs to be refactored in order to follow the changes of the standard amendments, which allow other implementation approaches, and on the other hand, several hot fixes has been merged into the code base recently, which made the code quite kludgy and unclear.
-- There are missing features that are not implemented such as the internal access modifier, single export directive or even the requirement that a package module can directly access all top-level entities declared in all modules that constitute the packages.
-
-## 3. Module Handling
-
-A separate module is a module without a package header. A separate module can optionally consist of the following
-four parts:
-1. Import directives that enable referring imported declarations in a module
-2. Top-level declarations
-3. Top-level statements
-4. Re-export directive
-
-Every module implicitly imports all exported entities from essential kernel packages of the standard library.
-All entities from these packages are accessible as simple names, like the console variable.
-
-```
-// Hello, world! module
-function main() {
-  console.log("Hello, world!")
-}
+```typescript
+module my.component
+export class Button {}
+export function render(): Button { return new Button(); }
 ```
 
-It is ensured currently via the *ETSParser::ParseDefaultSources* method, which parse an internally created ets file  named "<default_import>.ets", that contains ```import * from "stdlibPath"``` import declarations for every stdlib path. What might stands out here is that in the case of import with allBinding: ```import * as M from "..."``` it would be necessary to specify an alias, but it is allowed internally for stdlibs to enable calls by simple name.
+A source without a header retains the name computed from its path and compiler
+configuration. When compiling such an input, the compiler reports the name and
+filename in W1024112 (`implicit-module-name`). A build that deliberately derives
+names from paths can use `--warn-implicit-module-name=false`.
 
-```
-// <default_import>.ets
-import * from "std/core";
-import * from "std/math";
-// ...
-```
+## 2. Source files and imports
 
-Which paths included in this list are stored in a vector that can be retrieved via the *Helpers::StdLib()* method. The absolute path to the std folder is specified in the *arktsconfig.json* configuration file. The import paths are resolved by the *ImportPathManager*, which is discussed in more detail in the import section.
+A single file can declare a module without a configuration entry. To import
+by name or build a module from several files, list its members under
+`compilerOptions.modules`. Paths are relative to `baseUrl`. For example, a
+project can add this mapping to its compiler settings.
 
-```
-// arktsconfig.json
+```json
 {
   "compilerOptions": {
-    "baseUrl": "/path/to/runtime_core/static_core",
-    "paths": {
-      "std": ["path/to/runtime_core/static_core/plugins/ets/stdlib/std"],
-      ...
-    },
-    "dependencies": {
-      "dynamic_js_import_tests": {"language": "js"},
-      "path/to/runtime_core/static_core/tools/es2panda/test/parser/ets/dynamic_import_tests": {"language": "js", "path": "path/to/ets/declaration"}
+    "baseUrl": ".",
+    "modules": {
+      "my.component": ["src/button.ets", "views/render.ets"]
     }
   }
 }
 ```
 
-### 3.1. Module identity
+Both files must declare `module my.component`. Each file can occur only once.
+Compiling either member compiles them all. A project build emits one ABC at the
+output path of the first listed member. Unlisted files in the same directory
+do not join the module. Importing the directory itself does not include
+files assigned to a module. Use its name or a member file path.
 
-A source file uses the configured module name or the file stem.
-A package declaration groups its source files and supplies their shared name.
-For a module named `my.component`, the record `Lmy/component;` owns the static
-top-level functions and the entry point `my.component::main`. Its class
-`Button` has the descriptor `Lmy/component/Button;`.
+Each file resolves relative imports from its own directory. All imports and
+declarations then share a scope, including names without `export`. Other
+modules can see only exports. Both imports below refer to the same module
+when written in a file beside the configuration.
+
+```typescript
+import { Button } from "my.component";
+import { render } from "./views/render";
+```
+
+Only one member may contain executable top-level statements or initializers.
+A `const` initializer that folds to a literal can appear in any member.
+For example, one file can declare `const size = 2 * 4;` while another calls
+`start();`. Replacing the initializer with `readSize()` requires moving both
+operations into one file.
+
+## 3. Binary identity
+
+For `module my.component`, the record `Lmy/component;` owns the static
+top-level functions. Launch `my.component` to initialize the class and call
+`main` if present. Its class
+`Button` has the descriptor `Lmy/component/Button;`. A module named
+`my.component.Button` would collide with that class and is rejected.
+
+A declaration file can specify the same module name as its implementation.
+For a declaration-only dependency, map its name to the corresponding
+`.d.ets` file or files. A single mapping cannot mix source and declaration files.
+The consumer resolves references to the implementation's binary names even
+when the declaration filenames differ.
 
 The ABC export index lists the non-foreign records marked `ACC_MODULE`
 (`ets.module` in assembly). A namespace nested in a module has its own record
 and can export members without becoming an entry in this index. The
 `ModuleDeclaration` annotation carries generated declaration text when requested.
-
-### 3.2. Package level scope
-
-Name declared on the package level should be accessible throughout the entire package. The name can be accessed in other packages or modules if exported.
-Currently there is no package level scope, packages are handled almost exactly the same as separate modules, so the name declared on the module level is accessible
- throughout the entire module only, and only if it exported can be accessed in other modules/compilation units, including another package module belonging to the same package (compilation unit).
-
-
-### 3.3. Build each package separately and link them into one abc
-
-The **ark_link** target links a common abc from multiple abc files, which is useful for packages. This would allows to run runtime tests which using packages,
-and it can also be used when generating the etssdlib source, which currently creates a large etsstdlib.abc at runtime, ignoring that each lib element belongs to a separate package like std.math and std.time. It might be a good solution to specify the given package folder in the **artksconfig.json** configuration file, the goal of which is to generate an abc-t from its contents.
-
 
 ## 4. How variables are stored
 
@@ -153,11 +138,10 @@ Import directive use the following form:
 
 ## 5.1. Resolving importPath
 
-The *importPath* is a string literal which can be points to a module (separate module | package module) or a folder (package folder, or a folder which contains an index.ts/index.ets file). It can be specified with a relative or an absolute path, with or without a file extension, and must be able to manage the paths entered in arktsconfig as well.
-Resolving these paths within the compiler is the responsibility of the *importPathManager*. In the process of parsing an import path, the string literal will be passed to the importPathManager which will resolve it as an absolute path and adds it to an own list, called *parseList_.*
-The latter list serves to let the compiler know what still needs to be parsed (handle and avoid duplications), and this list will be requested and traversed during the *ParseSources* call. The importPathManager also handles errors that can be caught before parsing, for example non-existent, incorrectly specified import paths, but not errors that can only be found after parsing (for example, the package folder should contains only package files that use the same package directive, etc.)
-
-The importPath with the resolved path and two additional information - which is the language information and whether the imported element has a declaration or not - , will be stored in an ImportSource instance. The latter two information can be set under the dependencies tag in arktsconfig.json, otherwise they will be assigned a default value (the lang member will be specified from the extension, hasDecl member will be true). This instance will be passed as a parameter during the allocation of the *ETSImportDeclaration* AST node, as well as the specifiers list resolved from the binding forms explained in the next section and the import kind (type or value).
+The import path is a string literal. `ImportPathManager` resolves file paths,
+configured module names and dependency aliases. It registers the program under
+the first configured member path before parsing any imports. Every member path
+resolves to this same program, including during cyclic imports.
 
 ## 5.2. Handle binding forms (allBinding|selectiveBindings|defaultBinding|typeBinding)
 
@@ -483,8 +467,6 @@ Which should be taken into account during the refactoring but is not implemented
 
 * Single export directive
 Recently added to the standard, it is not supported yet
-* A package module can directly access all top-level entities declared in all modules that constitute the package
-Name declared on the package level (package level scope) is accessible throughout the entire package. The name can be accessed in other packages or modules if exported
 * Internal Access Modifier
 The modifier internal indicates that a class member, a constructor, or an interface member is accessible within its compilation unit only
 * [ArkTS] Support the recently added default import syntax

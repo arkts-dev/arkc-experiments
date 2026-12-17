@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package mypackage;
+module mypackage
 import {myexported} from "./separate_module_1";
 
 let myvar3: number;

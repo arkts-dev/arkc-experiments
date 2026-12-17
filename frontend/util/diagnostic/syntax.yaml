@@ -680,10 +680,6 @@ syntax:
   id: 263
   message: "Invalid identifier part."
 
-- name: INVALID_INIT_IN_PACKAGE
-  id: 288
-  message: "Non-constant initializer of Package should be apply in Initializer Block."
-
 - name: INVALID_INSERT_NODE
   id: 11
   message: "Inserting node type differs from that required by format specification."
@@ -870,6 +866,14 @@ syntax:
   id: 107
   message: "Modifiers of getter and setter are limited to ('abstract', 'static', 'final', 'override', 'native')."
 
+- name: MODULE_FILE_NOT_LISTED
+  id: 1024116
+  message: "This file is missing from the list of sources for module '{}'."
+
+- name: MODULE_NAME_MISMATCH
+  id: 1024113
+  message: "This file must declare module '{}'."
+
 - name: MORE_INDEXER
   id: 326
   message: "Only one index signature can exist in a class"
@@ -885,6 +889,10 @@ syntax:
 - name: MULTIPLE_DEFAULT
   id: 171
   message: "Multiple default clauses."
+
+- name: MULTIPLE_MODULE_INITIALIZERS
+  id: 1024114
+  message: "Only one file in module '{}' may execute top-level code."
 
 - name: MULTIPLE_STATIC_BLOCK
   id: 34
@@ -998,10 +1006,6 @@ syntax:
   id: 69198
   message: "Not allowed to contain the modifier 'static' along with the modifier 'override'."
 
-- name: PACKAGE_DEPRECATED
-  id: 139148
-  message: "The package keyword is deprecated."
-
 - name: PACKAGE_MODULE_IMPORT_OWN_PACKAGE
   id: 3
   message: "Package module cannot import from a file in it's own package."
@@ -1009,6 +1013,10 @@ syntax:
 - name: PACKAGE_MULTIPLE_STATIC_BLOCK
   id: 289
   message: "static block cannot apply to multi-files for one package"
+
+- name: PACKAGE_REMOVED
+  id: 139148
+  message: "Use 'module' instead of 'package'."
 
 - name: PARAM_CANNOT_HAVE_QUESTION_MARK
   id: 216
@@ -1419,6 +1427,7 @@ graveyard:
 - 284
 - 285
 - 286
+- 288
 - 290
 - 292
 - 293

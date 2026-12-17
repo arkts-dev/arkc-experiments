@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.core;
+module std.core
 
 // The VM uses this non-exported base for weak references and finalization nodes.
 // Keep the deref method here: existing bytecode calls its original declaring class.

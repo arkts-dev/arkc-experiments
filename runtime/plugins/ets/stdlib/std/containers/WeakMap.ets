@@ -14,7 +14,7 @@
  */
 
 
-package std.containers;
+module std.containers
 
 /**
  * A WeakMap is a collection of key/value pairs whose keys must be objects,

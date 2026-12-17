@@ -14,7 +14,7 @@
  */
 
 
-package arkruntime;
+module arkruntime
 
 /**
  * Core namespace for reflection operations, providing access to metadata such as classes, interfaces,

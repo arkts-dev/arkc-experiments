@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-package import_tests.packages.var_duplication;
+module import_tests.packages.var_duplication
 
-// Throw error: "a" is defined twice in this package.
 export let a: String = "SubpackageB";

@@ -257,20 +257,20 @@ export function main(): void {
         return
     }
 
-    let module: ModuleAst
+    let moduleAst: ModuleAst
     let extension: Extension
     const generator = new ExtensionGenerator(dealHost())
     try {
         // A `.d.deal` declares rather than defines: the bodies are elsewhere, and
         // the front end only needs to know so the file reads as a declaration.
-        module = parseDealModule(source, moduleName, sourcePath.endsWith(".d.deal"))
-        extension = generator.buildModule(module, source)
+        moduleAst = parseDealModule(source, moduleName, sourcePath.endsWith(".d.deal"))
+        extension = generator.buildModule(moduleAst, source)
     } catch (error) {
         console.log(`dealhost: refused — ${error}`)
         Libc.exit(1)
         return
     }
-    console.log(`dealhost: loaded ${module.name} — ${extension.functionNames.length} function(s): ${extension.functionNames.join(", ")}`)
+    console.log(`dealhost: loaded ${moduleAst.name} — ${extension.functionNames.length} function(s): ${extension.functionNames.join(", ")}`)
 
     const callIndex = argv.indexOf("--call")
     const casesPath = argumentOf(argv, "--cases")
@@ -278,11 +278,11 @@ export function main(): void {
 
     if (argv.indexOf("--dump") >= 0) {
         console.log("--- generated program ---")
-        console.log(generator.generateModule(module, source).programText)
+        console.log(generator.generateModule(moduleAst, source).programText)
     }
 
     if (outPath !== undefined) {
-        const artifact = generator.compileModule(module, source)
+        const artifact = generator.compileModule(moduleAst, source)
         writeBinarySync(outPath, artifact.bytes)
         console.log(`dealhost: wrote ${outPath} (${artifact.bytes.length()} bytes)`)
         artifact.close()

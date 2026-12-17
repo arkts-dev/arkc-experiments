@@ -13,9 +13,10 @@
  * limitations under the License.
  */
 
-#include "ir/srcDump.h"
 #include "ir/astNodeHelpers.h"
-#include "module.h"
+#include "ir/ets/module.h"
+#include "ir/srcDump.h"
+#include "parser/program/program.h"
 
 namespace ark::es2panda::ir {
 
@@ -35,6 +36,9 @@ void Module::Dump(ir::SrcDumper *dumper) const
         Ident()->Dump(dumper);
         dumper->Add(" {");
         dumper->IncrIndent();
+    } else if (!dumper->IsDeclgen() && Program() != nullptr && Program()->HasModuleDeclaration()) {
+        dumper->Add("module ");
+        Ident()->Dump(dumper);
     }
 
     if (!Statements().empty()) {

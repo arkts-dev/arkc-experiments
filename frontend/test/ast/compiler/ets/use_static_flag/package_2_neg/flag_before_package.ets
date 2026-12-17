@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package usestaticpackage3;
+module usestaticpackage3
 
 let str2:String = "use static"
 import {A as A} from "../export1.ets"

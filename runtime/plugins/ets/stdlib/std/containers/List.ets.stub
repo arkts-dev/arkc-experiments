@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.containers;
+module std.containers
 
 export interface List<T> {
     push_front(e: T): void;

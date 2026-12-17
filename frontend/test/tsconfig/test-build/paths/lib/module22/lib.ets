@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package Baz;
+module Baz
 
 export function Baz(): void {
   console.println("Baz");

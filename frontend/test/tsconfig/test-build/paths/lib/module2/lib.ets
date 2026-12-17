@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package Bar;
+module Bar
 
 export function Bar(): void {
   console.println("Bar");

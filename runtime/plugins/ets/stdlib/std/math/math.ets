@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package std.math;
+module std.math
 
 import {PI, E, LN10, LN2, LOG2E, SQRT1_2, SQRT2} from "std/math/consts";
 

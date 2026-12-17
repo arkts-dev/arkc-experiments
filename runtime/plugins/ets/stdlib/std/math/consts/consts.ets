@@ -16,7 +16,7 @@
  * @file Defines mathematical constants used in ArkTS.
  */
 
-package std.math.consts;
+module std.math.consts
 
 /**
  * Double-precision constant representing the value of π (pi).

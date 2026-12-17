@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.core;
+module std.core
 
 /**
  * Represents an error thrown when data is expected but not provided.

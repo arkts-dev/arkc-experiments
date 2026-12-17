@@ -13,7 +13,4 @@
  * limitations under the License.
  */
 
-/* @@ label */package pack2;
-
-
-/* @@? 1:1 Error Syntax error ESY0002: Files 'package_module_2_neg' and 'package_module_1_neg' are in the same folder, but have different package names. */
+/* @@ label */module pack2;

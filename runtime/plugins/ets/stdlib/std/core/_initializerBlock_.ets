@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.core;
+module std.core
 
 import { Runtime, Type } from "arkruntime";
 // Note: This file initialize all the `const` property that non-immediately initialized(spec-issue 217).

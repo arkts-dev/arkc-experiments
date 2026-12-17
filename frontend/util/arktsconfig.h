@@ -16,16 +16,16 @@
 #ifndef ES2PANDA_AOT_ARKTSCONFIG_H
 #define ES2PANDA_AOT_ARKTSCONFIG_H
 
+#include "libarkbase/utils/json_builder.h"
+#include "libarkbase/utils/json_parser.h"
+#include "util/diagnostic.h"
+
 #include <map>
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
-
-#include "util/diagnostic.h"
-#include "libarkbase/utils/json_builder.h"
-#include "libarkbase/utils/json_parser.h"
 
 // NOTE(ivagin): If ARKTSCONFIG_USE_FILESYSTEM is not defined part of ArkTsConfig functionality is disabled.
 //       Only build configuration which prevents us from usage of std::filesystem is "MOBILE" build
@@ -185,6 +185,17 @@ public:
     {
         return useUrl_;
     }
+    const PathsMap &Modules() const
+    {
+        return modules_;
+    }
+
+    const PathsMap::value_type *ModuleForFile(std::string_view path) const
+    {
+        auto it = moduleByFile_.find(path);
+        return it == moduleByFile_.end() ? nullptr : &*modules_.find(it->second);
+    }
+
     const PathsMap &Paths() const
     {
         return paths_;
@@ -226,7 +237,8 @@ private:
                                             const std::string &configDir);
     std::optional<std::string> ResolveImportPath(std::string_view path, const std::string &alias,
                                                  const std::vector<std::string> &filePaths) const;
-    bool ParsePaths(const JsonObject::JsonObjPointer *options, PathsMap &pathsMap, const std::string &baseUrl);
+    bool ParsePaths(const JsonObject::JsonObjPointer *options, const char *property, PathsMap &pathsMap);
+    bool IndexModules();
     bool ParseDependencies(const JsonObject::JsonObjPointer *options,
                            std::map<std::string, ExternalModuleData, CompareByLength> &dependenciesMap);
     template <class Collection, class Function>
@@ -268,6 +280,8 @@ private:
     std::string cacheDir_ {};
     std::string declgenV2OutPath_ {};
     PathsMap paths_ {};
+    PathsMap modules_ {};
+    std::map<std::string, std::string, std::less<>> moduleByFile_ {};
     std::map<std::string, ExternalModuleData, CompareByLength> dependencies_ {};
     std::map<std::string_view, std::string_view> sourcePathMap_ {};
     std::vector<std::string> files_ {};

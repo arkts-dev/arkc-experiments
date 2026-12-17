@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package std.core;
+module std.core
 
 // TODO To offer protection against timing attacks and fingerprinting, the precision of `Date.getTime()`,
 // `Date.now()` might get rounded depending on browser (target) settings.

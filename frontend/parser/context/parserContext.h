@@ -70,7 +70,6 @@ enum class ParserStatus : uint64_t {
     // Bit 38 is reserved for the retired dependency-analyzer mode.
 
     STATIC_BLOCK = 1ULL << 39ULL,
-    IN_PACKAGE = 1ULL << 40ULL,
 };
 
 }  // namespace ark::es2panda::parser

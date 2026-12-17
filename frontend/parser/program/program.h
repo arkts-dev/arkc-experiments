@@ -16,23 +16,20 @@
 #ifndef ES2PANDA_PARSER_INCLUDE_PROGRAM_H
 #define ES2PANDA_PARSER_INCLUDE_PROGRAM_H
 
-#include <optional>
-
-#include "util/es2pandaMacros.h"
-#include "util/ustring.h"
-#include "util/path.h"
-#include "util/importPathManager.h"
-#include "util/enumbitops.h"
 #include "ir/statements/blockStatement.h"
-
 #include "lexer/token/sourceLocation.h"
+#include "libarkbase/mem/pool_manager.h"
+#include "libarkbase/os/filesystem.h"
+#include "util/enumbitops.h"
+#include "util/es2pandaMacros.h"
+#include "util/importPathManager.h"
+#include "util/path.h"
+#include "util/ustring.h"
 #include "varbinder/binder.h"
 #include "varbinder/recordTable.h"
 
-#include "libarkbase/mem/pool_manager.h"
-#include "libarkbase/os/filesystem.h"
-
 #include <memory>
+#include <optional>
 #include <set>
 
 namespace ark::es2panda::ir {
@@ -200,8 +197,6 @@ protected:
 public:
     using ModuleKind = util::ModuleKind;
 
-    // NOTE(dkofanov): 'ModuleKind::PACKAGE' should be replaced from here and stored there implicitly. They should be
-    // merged at 'PackageImplicitImport' phase and added as just a 'ModuleKind::MODULE' with a single AST-tree.
     using ExternalDecls = ExternalDeclsImpl<ModuleKind::MODULE, ModuleKind::SOURCE_DECL, ModuleKind::PACKAGE,
                                             ModuleKind::CACHE_DECL, ModuleKind::METADATA_DECL>;
 
@@ -231,8 +226,6 @@ public:
         return importInfo_;
     }
 
-    // NOTE(dkofanov): this function is not needed as soon as packages are merged.
-    // They should be merged at PackageImplicitImport stage, but for now it handles only main-program.
     template <typename CB>
     void MaybeIteratePackage(const CB &cb);
 
@@ -311,26 +304,23 @@ public:
         return &externalDecls_;
     }
 
-    // NOTE(dkofanov): this should be called exactly once. It is needed as soon as there is a special "main"-program and
-    // others are "external-sources".
-    void PromoteToMainProgram(public_lib::Context *ctx);
-
-    const lexer::SourcePosition &PackageStart() const
-    {
-        return packageStartPosition_;
-    }
-
-    void SetPackageStart(const lexer::SourcePosition &start)
-    {
-        packageStartPosition_ = start;
-    }
-
     void SetSource(const ark::es2panda::SourceFile &sourceFile)
     {
         sourceCode_ = sourceFile.source;
         warningSuppressions_.clear();
         sourceFile_ = util::Path(sourceFile.filePath, Allocator());
         lineIndex_.reset();
+    }
+
+    void SetDeclaredModuleName(std::string_view name)
+    {
+        importInfo_.moduleName_ = name;
+        hasModuleDeclaration_ = true;
+    }
+
+    bool HasModuleDeclaration() const
+    {
+        return hasModuleDeclaration_;
     }
 
     void JoinPackage(std::string_view name)
@@ -406,8 +396,9 @@ public:
     bool IsStdLib() const
     {
         // NOTE (hurton): temporary solution, needs rework when std sources are renamed
-        return ModuleName().rfind("std.", 0) == 0 || ModuleName().rfind("escompat", 0) == 0 ||
-               ModuleName().rfind("arkruntime", 0) == 0 || FileName().Is("etsstdlib");
+        return (!HasModuleDeclaration() || IsPackageFraction()) &&
+               (ModuleName().rfind("std.", 0) == 0 || ModuleName().rfind("escompat", 0) == 0 ||
+                ModuleName().rfind("arkruntime", 0) == 0 || FileName().Is("etsstdlib"));
     }
 
     bool IsBuiltSimultaneously() const;
@@ -492,8 +483,8 @@ private:
     bool isBuiltSimultaneously_ {false};
 
     NolintsCollectionMap etsnolintCollection_;
+    bool hasModuleDeclaration_ {false};
     bool isPackageFraction_ {false};
-    lexer::SourcePosition packageStartPosition_ {};
 
     // NOTE(dkofanov): externalSources_ are stored only in main program. This field should be moved to
     // 'public_lib::Context'.
@@ -550,8 +541,6 @@ private:
     ArenaVector<SourceProgram *> fractions_;
 };
 
-// NOTE(dkofanov): this function is not needed as soon as packages are merged.
-// They should be merged at PackageImplicitImport stage, but for now it handles only main-program.
 template <typename CB>
 void Program::MaybeIteratePackage(const CB &cb)
 {
@@ -566,19 +555,12 @@ void Program::MaybeIteratePackage(const CB &cb)
         }
     };
 
-    if (Is<util::ModuleKind::PACKAGE>()) {
-        if (!As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms().empty()) {
-            for (auto *fraction : As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms()) {
-                ES2PANDA_ASSERT(fraction->Is<util::ModuleKind::MODULE>());
-                invokeMaybePassFlag(fraction, true);
-            }
-        } else {
-            // NOTE(dkofanov): merged packages are fractions too. They should be explicitly "depromoted" to
-            // 'MODULE' in 'PackageImplicitImport'. As soon as this happens, the whole method should be deleted.
-            invokeMaybePassFlag(this, true);
-        }
-    } else {
+    if (!Is<util::ModuleKind::PACKAGE>()) {
         invokeMaybePassFlag(this, false);
+        return;
+    }
+    for (auto *fraction : As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms()) {
+        invokeMaybePassFlag(fraction, true);
     }
 }
 

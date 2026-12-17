@@ -50,7 +50,7 @@ class ValueRef {
 
 class FunctionCompiler {
     private fn: FunctionDecl
-    private module: ModuleAst
+    private moduleAst: ModuleAst
     private host: ExtensionHost
     private recordName: string
     private lines: string[] = []
@@ -61,9 +61,9 @@ class FunctionCompiler {
     private labelCount: int = 0
     private usedExterns: ExternDecl[] = []
 
-    constructor(fn: FunctionDecl, module: ModuleAst, host: ExtensionHost, recordName: string) {
+    constructor(fn: FunctionDecl, moduleAst: ModuleAst, host: ExtensionHost, recordName: string) {
         this.fn = fn
-        this.module = module
+        this.moduleAst = moduleAst
         this.host = host
         this.recordName = recordName
     }
@@ -481,8 +481,8 @@ class FunctionCompiler {
     }
 
     private compileCall(expression: Expr, wantsValue: boolean): ValueRef {
-        const local = this.module.functionNamed(expression.name)
-        const external = local === undefined ? this.module.externNamed(expression.name) : undefined
+        const local = this.moduleAst.functionNamed(expression.name)
+        const external = local === undefined ? this.moduleAst.externNamed(expression.name) : undefined
 
         if (local === undefined && external === undefined) {
             throw new ExtensionError("check",
@@ -582,9 +582,9 @@ class FunctionCompiler {
                 return this.typeOfExpression(left)
             }
             case ExprKind.Call: {
-                const local = this.module.functionNamed(expression.name)
+                const local = this.moduleAst.functionNamed(expression.name)
                 if (local !== undefined) return local.returnType
-                const external = this.module.externNamed(expression.name)
+                const external = this.moduleAst.externNamed(expression.name)
                 if (external !== undefined) return external.returnType
                 throw new ExtensionError("check",
                     `'${expression.name}' is not declared — a module function or an 'extern' the host granted`,
@@ -609,12 +609,12 @@ export class GeneratedProgram {
 }
 
 export class ProgramCompiler {
-    private module: ModuleAst
+    private moduleAst: ModuleAst
     private host: ExtensionHost
     private recordName: string
 
-    constructor(module: ModuleAst, host: ExtensionHost, recordName: string) {
-        this.module = module
+    constructor(moduleAst: ModuleAst, host: ExtensionHost, recordName: string) {
+        this.moduleAst = moduleAst
         this.host = host
         this.recordName = recordName
     }
@@ -623,8 +623,8 @@ export class ProgramCompiler {
         const functions: string[][] = []
         const externs: ExternDecl[] = []
         const names: string[] = []
-        for (const fn of this.module.functions) {
-            const compiler = new FunctionCompiler(fn, this.module, this.host, this.recordName)
+        for (const fn of this.moduleAst.functions) {
+            const compiler = new FunctionCompiler(fn, this.moduleAst, this.host, this.recordName)
             functions.push(compiler.compile())
             for (const used of compiler.externsUsed()) {
                 if (!containsExtern(externs, used)) externs.push(used)
@@ -672,11 +672,11 @@ export class ProgramCompiler {
     }
 
     private usesType(type: ValueType): boolean {
-        for (const extern of this.module.externs) {
+        for (const extern of this.moduleAst.externs) {
             if (extern.returnType === type) return true
             for (const param of extern.params) if (param.type === type) return true
         }
-        for (const fn of this.module.functions) {
+        for (const fn of this.moduleAst.functions) {
             if (fn.returnType === type) return true
             for (const param of fn.params) if (param.type === type) return true
         }

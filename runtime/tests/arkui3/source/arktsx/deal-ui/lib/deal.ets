@@ -247,10 +247,10 @@ export function lowerToCapability(file: DealFile): ModuleAst {
         throw new DealDiagnostic(DealCode.E6005,
             "the file declares no functions — nothing would be callable", file.moduleName, 1, 1)
     }
-    const module = new ModuleAst()
-    module.name = file.moduleName
+    const moduleAst = new ModuleAst()
+    moduleAst.name = file.moduleName
     for (const extern_ of runtimeExterns()) {
-        module.externs.push(extern_)
+        moduleAst.externs.push(extern_)
     }
     for (const fn of file.functions) {
         if (fn.external) {
@@ -263,9 +263,9 @@ export function lowerToCapability(file: DealFile): ModuleAst {
                 `'${fn.name}' is async — compiling 'await' is not done yet`,
                 file.moduleName, fn.line, fn.column, fn.name.length)
         }
-        module.functions.push(new FunctionLowering(fn, file.moduleName).lower())
+        moduleAst.functions.push(new FunctionLowering(fn, file.moduleName).lower())
     }
-    return module
+    return moduleAst
 }
 
 /** Parse and compile, for callers that want both phases at once. */
@@ -277,7 +277,7 @@ export function parseDealModule(source: string, moduleName: string = "deal",
 /** The whole pipeline: `.deal` text in, a loaded extension out. */
 export function compileDeal(source: string, moduleName: string = "deal",
     host?: ExtensionHost, declarationFile: boolean = false): Extension {
-    const module = parseDealModule(source, moduleName, declarationFile)
+    const moduleAst = parseDealModule(source, moduleName, declarationFile)
     const generator = new ExtensionGenerator(host ?? dealHost())
-    return generator.buildModule(module, source)
+    return generator.buildModule(moduleAst, source)
 }

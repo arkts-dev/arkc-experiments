@@ -48,8 +48,8 @@ export function moduleAstFromJson(text: string): ModuleAst {
     if (version !== AST_FORMAT_VERSION) {
         throw new ExtensionError("ast", `root.version is ${version}, this compiler reads ${AST_FORMAT_VERSION}`)
     }
-    const module = new ModuleAst()
-    module.name = stringField(root, "module", "root")
+    const moduleAst = new ModuleAst()
+    moduleAst.name = stringField(root, "module", "root")
 
     const externs = root.tryGetElement("externs")
     if (externs !== undefined) {
@@ -57,18 +57,18 @@ export function moduleAstFromJson(text: string): ModuleAst {
         if (externArray === undefined) fail("root.externs", "expected an array")
         const list = externArray
         for (let i = 0; i < list.length; i++) {
-            module.externs.push(readExtern(list[i], `root.externs[${i}]`))
+            moduleAst.externs.push(readExtern(list[i], `root.externs[${i}]`))
         }
     }
 
     const functionArray = requiredArray(root, "functions", "root")
     for (let i = 0; i < functionArray.length; i++) {
-        module.functions.push(readFunction(functionArray[i], `root.functions[${i}]`))
+        moduleAst.functions.push(readFunction(functionArray[i], `root.functions[${i}]`))
     }
-    if (module.functions.length === 0) {
+    if (moduleAst.functions.length === 0) {
         throw new ExtensionError("ast", "root.functions is empty — nothing would be callable")
     }
-    return module
+    return moduleAst
 }
 
 /**
@@ -76,19 +76,19 @@ export function moduleAstFromJson(text: string): ModuleAst {
  * printing it as AST gives whoever writes the AST — a person, a model, another
  * front end — a worked example of every construct.
  */
-export function moduleAstToJson(module: ModuleAst): string {
+export function moduleAstToJson(moduleAst: ModuleAst): string {
     const root = new jsonx.JsonElement()
     root.setElement("version", jsonx.JsonElement.createInteger(AST_FORMAT_VERSION))
-    root.setElement("module", jsonx.JsonElement.createString(module.name))
+    root.setElement("module", jsonx.JsonElement.createString(moduleAst.name))
 
     const externs = new Array<jsonx.JsonElement>()
-    for (const declared of module.externs) {
+    for (const declared of moduleAst.externs) {
         externs.push(writeExtern(declared))
     }
     root.setElement("externs", jsonx.JsonElement.createArray(externs))
 
     const functions = new Array<jsonx.JsonElement>()
-    for (const fn of module.functions) {
+    for (const fn of moduleAst.functions) {
         functions.push(writeFunction(fn))
     }
     root.setElement("functions", jsonx.JsonElement.createArray(functions))

@@ -16,9 +16,9 @@
 #ifndef PANDA_GLOBALDECLTRANSFORMER_H
 #define PANDA_GLOBALDECLTRANSFORMER_H
 
-#include "util/helpers.h"
 #include "compiler/lowering/phase.h"
 #include "ir/visitor/IterateAstVisitor.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::compiler {
 
@@ -28,7 +28,6 @@ class GlobalDeclTransformer final : public ir::visitor::CustomAstVisitor {
         ir::AstNodeType::STRUCT_DECLARATION,
         ir::AstNodeType::TS_ENUM_DECLARATION,
         ir::AstNodeType::TS_INTERFACE_DECLARATION,
-        ir::AstNodeType::PACKAGE_DECLARATION,
         ir::AstNodeType::RESOLVED_IMPORT_DECLARATION,
         ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION,
         ir::AstNodeType::EXPORT_ALL_DECLARATION,

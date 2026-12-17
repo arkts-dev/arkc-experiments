@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.core;
+module std.core
 
 /**
  * Internal weak reference for native finalizers, including external ArrayBuffers.

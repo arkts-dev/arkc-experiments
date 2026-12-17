@@ -101,16 +101,16 @@ export class ExtensionArtifact {
     readonly recordName: string
     readonly programText: string
     readonly functionNames: string[]
-    readonly module: ModuleAst
+    readonly moduleAst: ModuleAst
     readonly bytes: DirectBuffer
 
-    constructor(source: string, moduleName: string, generated: GeneratedProgram, bytes: DirectBuffer, module: ModuleAst) {
+    constructor(source: string, moduleName: string, generated: GeneratedProgram, bytes: DirectBuffer, moduleAst: ModuleAst) {
         this.source = source
         this.moduleName = moduleName
         this.recordName = generated.recordName
         this.programText = generated.text
         this.functionNames = generated.functionNames
-        this.module = module
+        this.moduleAst = moduleAst
         this.bytes = bytes
     }
 
@@ -131,15 +131,15 @@ export class Extension {
      * types, which the VM's reflection does not expose — does not have to read
      * and re-parse the source a second time.
      */
-    readonly module: ModuleAst | undefined
+    readonly moduleAst: ModuleAst | undefined
     private cls: Type
 
-    constructor(moduleName: string, recordName: string, functionNames: string[], cls: Type, module?: ModuleAst) {
+    constructor(moduleName: string, recordName: string, functionNames: string[], cls: Type, moduleAst?: ModuleAst) {
         this.moduleName = moduleName
         this.recordName = recordName
         this.functionNames = functionNames
         this.cls = cls
-        this.module = module
+        this.moduleAst = moduleAst
     }
 
     has(functionName: string): boolean {
@@ -151,11 +151,11 @@ export class Extension {
      * is not known, which is not the same answer as "takes no arguments".
      */
     paramsOf(functionName: string): Param[] | undefined {
-        const module = this.module
-        if (module === undefined) {
+        const moduleAst = this.moduleAst
+        if (moduleAst === undefined) {
             return undefined
         }
-        for (const declared of module.functions) {
+        for (const declared of moduleAst.functions) {
             if (declared.name === functionName) {
                 return declared.params
             }
@@ -279,7 +279,7 @@ export class ExtensionGenerator {
     load(artifact: ExtensionArtifact): Extension {
         const linker = new InMemoryAbcLinker(undefined, [artifact.bytes.toByteArray()])
         const cls = linker.loadClass(artifact.recordName, true)
-        return new Extension(artifact.moduleName, artifact.recordName, artifact.functionNames, cls, artifact.module)
+        return new Extension(artifact.moduleName, artifact.recordName, artifact.functionNames, cls, artifact.moduleAst)
     }
 
     /** compile + load, releasing the intermediate bytes. */

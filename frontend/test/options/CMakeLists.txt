@@ -69,3 +69,13 @@ add_custom_target(es2panda-static-member-bytecode-test
     VERBATIM
 )
 add_dependencies(es2panda_tests_options es2panda-static-member-bytecode-test)
+
+add_custom_target(es2panda-module-test
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/modules.py
+            $<TARGET_FILE:es2panda> $<TARGET_FILE:ark>
+            ${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc
+            ${GENERATED_DIR}/arktsconfig.json ${CMAKE_CURRENT_BINARY_DIR}
+    DEPENDS es2panda ark etsstdlib
+    VERBATIM
+)
+add_dependencies(es2panda_tests_options es2panda-module-test)

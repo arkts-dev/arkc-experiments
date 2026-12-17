@@ -25,6 +25,10 @@ arkts_config_error:
   id: 9
   message: Duplicated dynamic path '{}' for key '{}'
 
+- name: DUPLICATED_MODULE_FILE
+  id: 1024115
+  message: "File '{}' occurs more than once in 'modules'."
+
 - name: EMPTY_ARRAY_SUBSTITOTIONS
   id: 5
   message: Substitutions for pattern '{}' shouldn't be an empty array

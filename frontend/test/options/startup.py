@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     assembly = source.with_suffix(".pa")
 
     def build(text, warning=None):
-        source.write_text(text, encoding="utf-8")
+        source.write_text("module demo\n" + text, encoding="utf-8")
         command = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={abc}"]
         out, err = run(*command, source)
         if warning:

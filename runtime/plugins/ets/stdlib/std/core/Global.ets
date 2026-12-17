@@ -14,7 +14,7 @@
  */
 
 
-package std.core;
+module std.core
 
 import { CoroutineExtras } from "arkruntime/debug";
 

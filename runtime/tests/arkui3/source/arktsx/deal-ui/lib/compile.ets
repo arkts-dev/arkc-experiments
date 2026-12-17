@@ -240,12 +240,12 @@ export class DealCompiler {
         if (functions.length === 0) {
             return new DealCompilation(emptyExtension(), [], skipped)
         }
-        const module = new ModuleAst()
-        module.name = `dealui_${simpleHash(source)}`
-        for (const extern_ of runtimeExterns()) module.externs.push(extern_)
-        for (const fn of functions) module.functions.push(fn)
+        const moduleAst = new ModuleAst()
+        moduleAst.name = `dealui_${simpleHash(source)}`
+        for (const extern_ of runtimeExterns()) moduleAst.externs.push(extern_)
+        for (const fn of functions) moduleAst.functions.push(fn)
         const generator = new ExtensionGenerator(dealHost())
-        return new DealCompilation(generator.buildModule(module, source), actions, skipped)
+        return new DealCompilation(generator.buildModule(moduleAst, source), actions, skipped)
     }
 
     /** One function per field the action writes; each computes the whole block. */

@@ -183,11 +183,14 @@ void GlobalClassHandler::SetupInitializerBlock(ArenaVector<ArenaVector<ir::State
         if (iBlock.empty()) {
             continue;
         }
-        blockStmts.emplace_back(
-            NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator_, allocator_, std::move(iBlock)));
+        auto *block = NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator_, allocator_, std::move(iBlock));
+        block->SetRange({block->Statements().front()->Start(), block->Statements().back()->End()});
+        blockStmts.push_back(block);
     }
 
-    AddInitializerBlockToStaticBlock(globalClass, std::move(blockStmts));
+    if (!blockStmts.empty()) {
+        AddInitializerBlockToStaticBlock(globalClass, std::move(blockStmts));
+    }
 }
 
 void GlobalClassHandler::SetupGlobalMethods(ArenaVector<ir::Statement *> &&initStatements,
@@ -351,8 +354,6 @@ void GlobalClassHandler::SetupGlobalClass(parser::Program *program)
         prog->SetGlobalClass(globalClass);
     });
 
-    // NOTE(dkofanov): this should be removed when all packages merge at PackageImplicitImport. Now only "main" package
-    // is being merged.
     if (globalProgram_->Is<util::ModuleKind::PACKAGE>() &&
         !globalProgram_->As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms().empty()) {
         program->SetGlobalClass(globalClass);
@@ -413,12 +414,7 @@ void GlobalClassHandler::AddInitializerBlockToStaticBlock(ir::ClassDefinition *g
     ES2PANDA_ASSERT(maybeStaticBlock != globalBody.end());
 
     auto *staticBlock = (*maybeStaticBlock)->AsClassStaticBlock();
-    auto *initializerStmts =
-        NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator_, allocator_, std::move(initializerBlocks));
-    ES2PANDA_ASSERT(initializerStmts != nullptr);
-    auto *blockBody = staticBlock->Function()->Body()->AsBlockStatement();
-    initializerStmts->SetParent(blockBody);
-    blockBody->AddStatement(initializerStmts);
+    staticBlock->Function()->Body()->AsBlockStatement()->AddStatements(initializerBlocks);
 }
 
 void GlobalClassHandler::AddInitStatementsToStaticBlock(ir::ClassDefinition *globalClass,

@@ -119,7 +119,7 @@ void HandleGenerateDecl(public_lib::Context *context, const parser::Program *pro
     dumper.GetDeclgen()->Run();
     dumper.DumpExports();
 
-    auto res = dg.Header() + dumper.Str();
+    auto res = dg.Header(*program) + dumper.Str();
 
     std::string_view textToWrite;
     if (context->config->options->IsStoreDeclarationCacheDirectlyInMemory()) {
@@ -154,7 +154,6 @@ static void GenDeclsForStdlib(public_lib::Context *context)
         ir::Declgen dg {context};
         ir::SrcDumper dumper {&dg};
         ES2PANDA_ASSERT(!extProgram->GetUnmergedPackagePrograms().empty());
-        // NOTE(dkofanov): stdlib is not merged yet, but should be in 'PackageImplicitImport' lowering.
         for (const auto *fraction : extProgram->GetUnmergedPackagePrograms()) {
             fraction->Ast()->Dump(&dumper);
         }
@@ -170,7 +169,7 @@ static void GenDeclsForStdlib(public_lib::Context *context)
             path = parentDir.append("/").append(path);
         }
 
-        auto res = dg.Header() + dumper.Str();
+        auto res = dg.Header(*extProgram) + dumper.Str();
 
         WriteStringToFile(context, path, std::move(res));
     });

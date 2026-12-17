@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,23 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_PACKAGE_FILE_MERGE
-#define ES2PANDA_COMPILER_LOWERING_PACKAGE_FILE_MERGE
-
-#include "compiler/lowering/phase.h"
-
-namespace ark::es2panda::compiler {
-
-class PackageImplicitImport final : public Phase {
-public:
-    std::string_view Name() const override
-    {
-        return "PackageImplicitImport";
-    }
-
-    bool Perform() override;
-};
-
-}  // namespace ark::es2panda::compiler
-
-#endif  // ES2PANDA_COMPILER_LOWERING_PACKAGE_FILE_MERGE
+module my.component
+import {render} from "./module_button";
+class Button {}
+function invoke(): int { return render(); }
+/* @@? 18:7 Error Semantic error ESE0369: Identifier 'my.component.Button' has already been declared. */

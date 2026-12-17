@@ -52,7 +52,6 @@ class TSClassImplements;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::ir {
-class PackageDeclaration;
 enum class ClassDefinitionModifiers : uint32_t;
 enum class PrimitiveKind;
 }  // namespace ark::es2panda::ir
@@ -448,7 +447,6 @@ private:
 private:
     ir::TSModuleDeclaration *ParseAmbientExternalModuleDeclaration(const lexer::SourcePosition &startLoc);
     ir::TSModuleBlock *ParseTsModuleBlock();
-    ir::TSModuleDeclaration *ParseModuleOrNamespaceDeclaration(const lexer::SourcePosition &startLoc);
     ArenaVector<ir::AstNode *> ParseTypeLiteralOrInterface();
     ArenaVector<ir::AstNode *> ParseTypeLiteralOrInterfaceBody();
 
@@ -612,8 +610,8 @@ private:
 private:
     void ParseGlobalImpl();
     [[nodiscard]] std::unique_ptr<lexer::Lexer> InitLexer();
-    ir::PackageDeclaration *ParsePackageDeclaration();
-    void EnsureContainingPackageIsRegistered(ir::PackageDeclaration *packageDecl);
+    void ParseModuleFile(Program *program, std::string_view expectedName);
+    void ParseModuleHeader(std::string_view expectedName);
     ArenaVector<ir::Statement *> ParseTopLevelStatements();
     ir::AstNode *HandleAmbientDeclaration(ir::ModifierFlags &memberModifiers,
                                           const std::function<ir::AstNode *(ir::Identifier *)> &parseClassMethod);
@@ -891,9 +889,6 @@ private:
         return false;
     }
 
-    void WarnPackageDeprecated();
-    void RaisePackageDeprecatedMessage();
-
     friend class ExternalSourceParser;
     friend class InnerSourceParser;
 
@@ -907,7 +902,6 @@ private:
     void ValidateArrowParameterAssignmentCommon(ir::AssignmentExpression *expr);
 
     std::vector<ir::AstNode *> insertingNodes_ {};
-    bool packageDeprecationWarned_;
 };
 
 class ExternalSourceParser final {

@@ -13,47 +13,46 @@
  * limitations under the License.
  */
 
+#include "generated/diagnostic.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "ir/expression.h"
-#include "ir/typeNode.h"
-#include "parser.h"
-#include "ir/expressions/sequenceExpression.h"
-
-#include "parser/parserStatusContext.h"
-#include "varbinder/privateBinding.h"
-#include "lexer/lexer.h"
 #include "ir/base/classDefinition.h"
-#include "ir/base/spreadElement.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/yieldExpression.h"
-#include "ir/expressions/objectExpression.h"
+#include "ir/base/spreadElement.h"
+#include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
-#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
-#include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/functionExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/expressions/objectExpression.h"
+#include "ir/expressions/sequenceExpression.h"
+#include "ir/expressions/yieldExpression.h"
 #include "ir/statement.h"
 #include "ir/statements/variableDeclarator.h"
-#include "ir/ts/tsModuleDeclaration.h"
-#include "ir/ts/tsModuleBlock.h"
+#include "ir/ts/tsClassImplements.h"
+#include "ir/ts/tsEnumDeclaration.h"
+#include "ir/ts/tsEnumMember.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "ir/ts/tsEnumMember.h"
-#include "ir/ts/tsEnumDeclaration.h"
-#include "ir/ts/tsTypeParameterInstantiation.h"
-#include "ir/ts/tsTypeParameterDeclaration.h"
-#include "ir/ts/tsTypeParameter.h"
+#include "ir/ts/tsInterfaceHeritage.h"
+#include "ir/ts/tsModuleBlock.h"
+#include "ir/ts/tsModuleDeclaration.h"
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
-#include "ir/ts/tsInterfaceHeritage.h"
-#include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsTypeAssertion.h"
+#include "ir/ts/tsTypeParameter.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/typeNode.h"
+#include "lexer/lexer.h"
+#include "parser.h"
+#include "parser/parserStatusContext.h"
 #include "util/errorRecovery.h"
-#include "generated/diagnostic.h"
+#include "varbinder/privateBinding.h"
 
 namespace ark::es2panda::parser {
 
@@ -100,8 +99,7 @@ ir::Statement *Parser::ParsePotentialExpressionStatement(StatementParsingFlags f
 
             return ParseClassStatement(flags, ir::ClassDefinitionModifiers::NONE, ir::ModifierFlags::ABSTRACT);
         }
-        case lexer::TokenType::KEYW_GLOBAL:
-        case lexer::TokenType::KEYW_MODULE: {
+        case lexer::TokenType::KEYW_GLOBAL: {
             return ParseModuleDeclaration();
         }
         case lexer::TokenType::KEYW_NAMESPACE: {
@@ -148,21 +146,7 @@ ir::Statement *Parser::ParseModuleDeclaration([[maybe_unused]] StatementParsingF
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
     GetContext().Status() |= ParserStatus::MODULE;
 
-    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_GLOBAL) {
-        return ParseAmbientExternalModuleDeclaration(startLoc);
-    }
-
-    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_NAMESPACE) {
-        Lexer()->NextToken();
-    } else {
-        ES2PANDA_ASSERT(Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_MODULE);
-        Lexer()->NextToken();
-        if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING) {
-            return ParseAmbientExternalModuleDeclaration(startLoc);
-        }
-    }
-
-    return ParseModuleOrNamespaceDeclaration(startLoc);
+    return ParseAmbientExternalModuleDeclaration(startLoc);
 }
 
 ir::ArrowFunctionExpression *Parser::ParseGenericArrowFunction()
@@ -238,36 +222,6 @@ ir::TSModuleDeclaration *Parser::ParseAmbientExternalModuleDeclaration(const lex
 
     auto *moduleDecl = AllocNode<ir::TSModuleDeclaration>(Allocator(), name, body,
                                                           ir::TSModuleDeclaration::ConstructorFlags {isGlobal, true});
-    ES2PANDA_ASSERT(moduleDecl != nullptr);
-    moduleDecl->SetRange({startLoc, Lexer()->GetToken().End()});
-
-    return moduleDecl;
-}
-
-ir::TSModuleDeclaration *Parser::ParseModuleOrNamespaceDeclaration(const lexer::SourcePosition &startLoc)
-{
-    if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
-    }
-
-    auto *identNode = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
-    ES2PANDA_ASSERT(identNode != nullptr);
-    identNode->SetRange(Lexer()->GetToken().Loc());
-
-    Lexer()->NextToken();
-
-    ir::Statement *body = nullptr;
-
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD) {
-        Lexer()->NextToken();
-        lexer::SourcePosition moduleStart = Lexer()->GetToken().Start();
-        body = ParseModuleOrNamespaceDeclaration(moduleStart);
-    } else {
-        body = ParseTsModuleBlock();
-    }
-
-    auto *moduleDecl = AllocNode<ir::TSModuleDeclaration>(Allocator(), identNode, body,
-                                                          ir::TSModuleDeclaration::ConstructorFlags {false, false});
     ES2PANDA_ASSERT(moduleDecl != nullptr);
     moduleDecl->SetRange({startLoc, Lexer()->GetToken().End()});
 

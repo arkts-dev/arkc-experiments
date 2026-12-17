@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package helloworld;
+module helloworld
 
 export function HelloWorld(): void {
   console.println("Hello World ...");

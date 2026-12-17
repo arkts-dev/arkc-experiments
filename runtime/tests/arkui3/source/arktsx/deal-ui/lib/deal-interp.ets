@@ -411,9 +411,9 @@ export class DealInterpreter {
         // An import alias is a name in the module scope, and it is how a program
         // reaches the stdlib: `import * as s from "std/string"; s.length(t)`.
         for (const imported of file.imports) {
-            const module = this.host.module(imported.path)
-            if (module !== undefined) {
-                this.globals.define(imported.alias, this.hostModuleValue(module))
+            const hostModule = this.host.findModule(imported.path)
+            if (hostModule !== undefined) {
+                this.globals.define(imported.alias, this.hostModuleValue(hostModule))
                 continue
             }
             const moduleHost = this.modules
@@ -711,9 +711,9 @@ export class DealInterpreter {
      * remembered, so that a call through the alias goes back through the bridge's
      * checks rather than straight into the host's body.
      */
-    private hostModuleValue(module: HostModule): Value {
-        const value = Value.ofInstance(`module ${module.path}`)
-        for (const fn of module.functions) {
+    private hostModuleValue(hostModule: HostModule): Value {
+        const value = Value.ofInstance(`module ${hostModule.path}`)
+        for (const fn of hostModule.functions) {
             const fnValue = fn.asValue()
             this.hostCalls.set(fnValue, fn)
             value.set(fn.name, fnValue)
@@ -1157,7 +1157,7 @@ export class DealInterpreter {
             const member = target.get(name)
             if (member === undefined) {
                 const path = target.className.substring("module ".length)
-                if (this.host.module(path) !== undefined) {
+                if (this.host.findModule(path) !== undefined) {
                     // A host module: the language's own words for this are the E8011
                     // "missing host export", which is what the suite pins.
                     throw runtimeError("E8011", `missing host export '${name}'`,
@@ -2255,12 +2255,12 @@ export class DealInterpreter {
         if (dot <= 0 || dot === name.length - 1) {
             return undefined
         }
-        const module = this.globals.lookup(name.substring(0, dot))
-        if (module === undefined || !module.className.startsWith("module ")) {
+        const hostModule = this.globals.lookup(name.substring(0, dot))
+        if (hostModule === undefined || !hostModule.className.startsWith("module ")) {
             return undefined
         }
         // `constructor` is a hard keyword in ArkTS, so the local is not called that.
-        const published = module.get(`${name.substring(dot + 1)}$new`)
+        const published = hostModule.get(`${name.substring(dot + 1)}$new`)
         return published !== undefined && published.kind === ValueKind.Function
             ? published : undefined
     }

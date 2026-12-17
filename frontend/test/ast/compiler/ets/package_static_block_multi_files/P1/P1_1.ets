@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package P1
+module P1
 
 export let nn4: number = 1
 static {

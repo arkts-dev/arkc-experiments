@@ -77,7 +77,6 @@
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/nonNullishTypeNode.h"
 #include "ir/ets/nullishTypes.h"
-#include "ir/ets/packageDeclaration.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/reExportDeclaration.h"
@@ -1333,11 +1332,6 @@ checker::Type *NodeChecker::Check(ir::NewMultiDimArrayInstanceExpression *expr)
     }
     expr->SetTsType(checker->CreateMultiDimResizableArrayType(elementType, expr->Dimensions().size()));
     return expr->TsType();
-}
-
-checker::Type *NodeChecker::Check([[maybe_unused]] ir::PackageDeclaration *st)
-{
-    return nullptr;
 }
 
 checker::Type *NodeChecker::Check(ir::ParameterExpression *expr)

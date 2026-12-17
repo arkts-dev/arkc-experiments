@@ -14,7 +14,7 @@
  */
 
 
-package std.core;
+module std.core
 
 /**
  * Represents boxed double value and related operations

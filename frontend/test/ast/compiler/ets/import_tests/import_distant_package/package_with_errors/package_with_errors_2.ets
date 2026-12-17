@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package package_with_errors
+module package_with_errors
 
 // "notInit" is imported in "import_in_package_with_error.ets"
 let newValue = foo(notInit)

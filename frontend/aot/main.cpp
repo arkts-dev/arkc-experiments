@@ -13,23 +13,25 @@
  * limitations under the License.
  */
 
+#include "assembler/assembly-program.h"
 #include "bytecode_optimizer/bytecodeopt_options.h"
 #include "bytecode_optimizer/optimize_bytecode.h"
 #include "compiler/compiler_logger.h"
-#include "util/eheap.h"
 #include "es2panda.h"
+#include "generated/diagnostic.h"
+#include "libarkbase/os/stacktrace.h"
 #include "util/arktsconfig.h"
 #include "util/diagnosticEngine.h"
+#include "util/eheap.h"
 #include "util/generateBin.h"
 #include "util/options.h"
-#include "util/plugin.h"
 #include "util/perfMetrics.h"
-#include "libarkbase/os/stacktrace.h"
-#include "generated/diagnostic.h"
+#include "util/plugin.h"
 
 #include <iostream>
 #include <memory>
 #include <optional>
+#include <unordered_map>
 
 namespace ark::es2panda::aot {
 
@@ -49,8 +51,10 @@ public:
     }
 };
 
+using RecordOwners = std::unordered_map<std::string, std::string>;
+
 static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile &input, const util::Options &options,
-                             util::DiagnosticEngine &diagnosticEngine)
+                             util::DiagnosticEngine &diagnosticEngine, RecordOwners *owners = nullptr)
 {
     auto programs = compiler.Compile(input, options, diagnosticEngine);
     if (programs.size() == 0) {
@@ -67,6 +71,23 @@ static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile 
         return 1;
     }
 
+    // Separate project outputs need the same uniqueness check as one compilation.
+    if (owners != nullptr) {
+        for (const auto &[output, program] : programs) {
+            for (const auto &[name, record] : program->recordTable) {
+                if (!record.HasImplementation()) {
+                    continue;
+                }
+                auto [it, inserted] = owners->emplace(name, input.filePath);
+                if (!inserted) {
+                    diagnosticEngine.LogDiagnostic(diagnostic::FILE_RUNTIME_NAME_CLASH,
+                                                   util::DiagnosticMessageParams {it->second, input.filePath, name});
+                    return 1;
+                }
+            }
+        }
+    }
+
     auto res = util::GenerateBinaryFiles(
         programs, options,
         [&diagnosticEngine](const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params) {
@@ -74,16 +95,6 @@ static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile 
         });
 
     return res;
-}
-
-using StringPairVector = std::vector<std::pair<std::string, std::string>>;
-
-static void ReleaseInputs(std::vector<std::string *> &parserInputs)
-{
-    for (auto *input : parserInputs) {
-        delete input;
-    }
-    parserInputs.clear();
 }
 
 static int CompileFromConfig(es2panda::Compiler &compiler, util::Options *options,
@@ -95,8 +106,7 @@ static int CompileFromConfig(es2panda::Compiler &compiler, util::Options *option
         return 1;
     }
 
-    std::vector<SourceFile> inputs {};
-    std::vector<std::string *> parserInputs;
+    RecordOwners owners;
     unsigned int overallRes = 0;
     for (auto &[src, dst] : compilationList) {
         std::ifstream inputStream(src);
@@ -106,24 +116,18 @@ static int CompileFromConfig(es2panda::Compiler &compiler, util::Options *option
         }
         std::stringstream ss;
         ss << inputStream.rdbuf();
-        parserInputs.push_back(new std::string(ss.str()));
-        inputStream.close();
-        es2panda::SourceFile input(src, *parserInputs.back(), options->IsModule(), std::string_view(dst));
-        inputs.push_back(input);
-    }
-
-    for (auto &input : inputs) {
+        const auto text = ss.str();
+        es2panda::SourceFile input(src, text, options->IsModule(), dst);
         LOG_IF(options->IsListFiles(), INFO, ES2PANDA)
             << "> es2panda: compiling from '" << input.filePath << "' to '" << input.dest << "'";
         options->SetOutput(std::string(input.dest));
-        auto res = CompileFromSource(compiler, input, *options, diagnosticEngine);
+        auto res = CompileFromSource(compiler, input, *options, diagnosticEngine, &owners);
         if (res != 0) {
             diagnosticEngine.LogDiagnostic(diagnostic::COMPILE_FAILED,
                                            util::DiagnosticMessageParams {input.filePath, input.dest});
             overallRes |= static_cast<unsigned>(res);
         }
     }
-    ReleaseInputs(parserInputs);
     return static_cast<int>(overallRes);
 }
 

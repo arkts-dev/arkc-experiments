@@ -14,7 +14,7 @@
  */
 
 
-package std.core;
+module std.core
 
 import { Runtime, Type } from "arkruntime";
 

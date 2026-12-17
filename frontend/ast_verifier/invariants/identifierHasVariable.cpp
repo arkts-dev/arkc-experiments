@@ -28,7 +28,7 @@ public:
     ExceptionsMatcher(const IdentifierHasVariable *inv, const ir::Identifier *ast) : inv_(inv), ast_(ast) {}
     bool Match()
     {
-        auto res = IsLengthProp() || IsEmptyName() || IsInObjectExpr() || IsInPackageDecl() || IsBuiltinType() ||
+        auto res = IsLengthProp() || IsEmptyName() || IsInObjectExpr() || IsBuiltinType() ||
                    IsUnionMemberAccess();
         return res;
     }
@@ -54,19 +54,6 @@ private:
                 return true;
             }
 
-            parent = parent->Parent();
-        }
-        return false;
-    }
-
-    bool IsInPackageDecl()
-    {
-        // NOTE(kkonkuznetsov): skip package declarations
-        const auto *parent = ast_->Parent();
-        while (parent != nullptr) {
-            if (parent->IsPackageDeclaration()) {
-                return true;
-            }
             parent = parent->Parent();
         }
         return false;

@@ -1,32 +1,18 @@
-# Design documentation for compilation units, packages, and modules
+# Import and export in the frontend
 
-## 1. Introduction
+## Compilation units
 
-Programs are structured as sequences of elements ready for compilation, i.e., compilation units. Each compilation unit creates its own scope.
-The compilation unit’s variables, functions, classes, interfaces, or other declarations are only accessible  within such scope if not explicitly exported.
+A module has one top-level scope. A file can declare a stable binary name
+with `module my.component`. See [module configuration](../../runtime/docs/import-export.md)
+for the source list, import forms and binary descriptors.
 
-A variable, function, class, interface, or other declarations exported from a different compilation unit must be imported first.
+`ImportPathManager` uses the first configured path as the lookup key for
+every member of a module. Each member keeps its own source text, locations
+and base directory for relative imports.
+Binding and lowering see the combined statements in configuration order.
+A declaration-only module follows the same naming and scope rules.
 
-There are three kinds of compilation units:
-   - Separate modules,
-   - Declaration modules,
-   - Packages
-
-## 2. Objectives
-
-The primary objectives of this design are:
-- Give a general picture of how compilation unit handling works within the compiler.
-- The current code structure needs to be refactored in order to follow the changes of the standard amendments, which allow other implementation approaches, and on the other hand, several hot fixes has been merged into the code base recently, which made the code quite kludgy and unclear.
-- There are missing features that are not implemented such as the internal access modifier, single export directive or even the requirement that a package module can directly access all top-level entities declared in all modules that constitute the packages.
-
-## 3. Module Handling
-
-A separate module is a module without a package header. A separate module can optionally consist of the following
-four parts:
-1. Import directives that enable referring imported declarations in a module
-2. Top-level declarations
-3. Top-level statements
-4. Re-export directive
+## Implicit imports
 
 Every module implicitly imports all exported entities from essential kernel packages of the standard library.
 All entities from these packages are accessible as simple names, like the console variable.
@@ -41,14 +27,6 @@ function main() {
 ```
 
 It is ensured currently via the *Parser::IntroduceStdlibImportProgram* method, which parse an internally created ets file  named "<default_import>.ets".
-
-### 3.1. Package level scope
-
-Name declared on the package level should be accessible throughout the entire package. The name can be accessed in other packages or modules if exported.
-Currently there is no package level scope, packages are handled almost exactly the same as separate modules, so the name declared on the module level is accessible
- throughout the entire module only, and only if it exported can be accessed in other modules/compilation units, including another package module belonging to the same package (compilation unit).
-
-[#17665]
 
 ## 4. How variables are stored
 
@@ -111,11 +89,8 @@ Import directive use the following form:
 
 ## 5.1. Resolving importPath
 
-The *importPath* is a string literal which can be points to a module (separate module | package module) or a folder (package folder, or a folder which contains an index.ts/index.ets file). It can be specified with a relative or an absolute path, with or without a file extension, and must be able to manage the paths entered in arktsconfig as well.
-Resolving these paths within the compiler is the responsibility of the *importPathManager*. In the process of parsing an import path, the string literal will be passed to the importPathManager which will resolve it as an absolute path and adds it to an own list, called *parseQueue_.*
-The latter list serves to let the compiler know what still needs to be parsed (handle and avoid duplications), and this list will be requested and traversed during the *ParseSources* call. The importPathManager also handles errors that can be caught before parsing, for example non-existent, incorrectly specified import paths, but not errors that can only be found after parsing (for example, the package folder should contains only package files that use the same package directive, etc.)
-
-The importPath with the resolved path and two additional information - which is the language information and whether the imported element has a declaration or not - , will be stored in an ImportSource instance. The latter two information can be set under the dependencies tag in arktsconfig.json, otherwise they will be assigned a default value (the lang member will be specified from the extension, hasDecl member will be true). This instance will be passed as a parameter during the allocation of the *ResolvedImportDeclaration* AST node, as well as the specifiers list resolved from the binding forms explained in the next section and the import kind (type or value).
+The import path can be a configured module name, a dependency alias or a path.
+The resolver maps imports of different members of one module to the same program.
 
 ## 5.2. Handle binding forms (allBinding|selectiveBindings|defaultBinding|typeBinding)
 

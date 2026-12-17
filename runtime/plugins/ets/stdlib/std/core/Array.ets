@@ -13,8 +13,7 @@
  * limitations under the License.
  */
 
-// @SuppressWarnings("deprecated-package")
-package std.core;
+module std.core
 
 // Historically generated; maintained here. genlib.sh does not generate this file.
 

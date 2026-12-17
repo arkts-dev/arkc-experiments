@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.core;
+module std.core
 
 /**
  * Runs one action on a dedicated thread. To run a suspending action, enter it

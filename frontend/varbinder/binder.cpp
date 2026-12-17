@@ -51,6 +51,7 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "parser/program/program.h"
 #include "public/public.h"
+#include "util/arktsconfig.h"
 #include "util/helpers.h"
 #include "util/nameMangler.h"
 #include "varbinder/binder.h"
@@ -1468,7 +1469,7 @@ static void TraverseAST(Binder *binder)
     });
     if (moduleClass != stmts.end()) {
         const auto begin = std::find_if(stmts.rbegin(), stmts.rend(), [](const ir::Statement *stmt) {
-                               return stmt->IsResolvedImportDeclaration() || stmt->IsPackageDeclaration();
+                               return stmt->IsResolvedImportDeclaration();
                            }).base();
 
         const auto index = std::distance(begin, moduleClass);
@@ -1487,6 +1488,9 @@ static void TraverseAST(Binder *binder)
 static void CheckModuleNames(Binder *binder)
 {
     std::unordered_set<std::string_view> modules {binder->Program()->ModuleName()};
+    for (const auto &[name, files] : binder->GetContext()->config->options->ArkTSConfig().Modules()) {
+        modules.insert(name);
+    }
     for (const auto &[program, table] : binder->GetExternalRecordTable()) {
         modules.insert(program->ModuleName());
     }

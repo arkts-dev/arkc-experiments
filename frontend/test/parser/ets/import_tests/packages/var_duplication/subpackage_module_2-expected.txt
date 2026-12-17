@@ -6,7 +6,19 @@
       "definition": {
         "id": {
           "type": "Identifier",
-          "name": "#module"
+          "name": "#module",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "subpackage_module_2.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "subpackage_module_2.ets"
+            }
+          }
         },
         "superClass": null,
         "implements": [],
@@ -15,7 +27,19 @@
             "type": "ClassProperty",
             "key": {
               "type": "Identifier",
-              "name": "a"
+              "name": "a",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 12,
+                  "program": "subpackage_module_2.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 13,
+                  "program": "subpackage_module_2.ets"
+                }
+              }
             },
             "accessibility": "public",
             "static": true,
@@ -29,15 +53,98 @@
                 "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
-                  "name": "String"
+                  "name": "String",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 15,
+                      "program": "subpackage_module_2.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 21,
+                      "program": "subpackage_module_2.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 15,
+                    "program": "subpackage_module_2.ets"
+                  },
+                  "end": {
+                    "line": 18,
+                    "column": 21,
+                    "program": "subpackage_module_2.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 15,
+                  "program": "subpackage_module_2.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 21,
+                  "program": "subpackage_module_2.ets"
                 }
               }
             },
-            "definite": false
+            "definite": false,
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 12,
+                "program": "subpackage_module_2.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 24,
+                "program": "subpackage_module_2.ets"
+              }
+            }
           }
-        ]
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "subpackage_module_2.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "subpackage_module_2.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "subpackage_module_2.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "subpackage_module_2.ets"
+        }
       }
     }
-  ]
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "subpackage_module_2.ets"
+    },
+    "end": {
+      "line": 19,
+      "column": 1,
+      "program": "subpackage_module_2.ets"
+    }
+  }
 }
-[subpackage_module_2.ets:16:9] Syntax error ESY139148: The package keyword is deprecated.

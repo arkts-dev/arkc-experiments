@@ -21,6 +21,7 @@
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/classStaticBlock.h"
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
@@ -1657,59 +1658,37 @@ void ConstantExpressionLoweringImpl::PopulateDAGs(ir::Expression *node)
     }
 }
 
-// Note: memberExpression can be constant when it is enum property access, this check will be enabled after Issue23082.
-// for package, we need to check whether its every immediate-initializers is const expression.
-static void CheckInitializerInPackage(public_lib::Context *context, ir::AstNode *node)
+// Only constant declarations are independent of module initialization order.
+// Check the folded initializers, so a constant expression and its literal value
+// have the same effect. Ordinary assignments remain executable even for literals.
+static bool IsConstantInitializer(ir::Statement *stmt)
 {
-    auto log = [context](const auto &kind, auto pos) {
-        context->diagnosticEngine->LogDiagnostic(kind, util::DiagnosticMessageParams {}, pos);
-    };
-    switch (node->Type()) {
-        case ir::AstNodeType::EXPRESSION_STATEMENT: {
-            auto assign = Cast<ir::AssignmentExpression>(node->AsExpressionStatement()->GetExpression());
-            if (assign == nullptr) {
-                return;
-            }
-            auto initTobeChecked = assign->Right();
-            if ((initTobeChecked != nullptr) && (AsSupportedLiteral(initTobeChecked) == nullptr)) {
-                log(diagnostic::INVALID_INIT_IN_PACKAGE, initTobeChecked->Start());
-            }
-            return;
-        }
-        case ir::AstNodeType::CLASS_PROPERTY: {
-            if (auto init = node->AsClassProperty()->Value();
-                (init != nullptr) && (AsSupportedLiteral(init) == nullptr)) {
-                log(diagnostic::INVALID_INIT_IN_PACKAGE, init->Start());
-            }
-            return;
-        }
-        default:
-            return;
+    if (!stmt->IsExpressionStatement()) {
+        return false;
     }
+    auto *assignment = Cast<ir::AssignmentExpression>(stmt->AsExpressionStatement()->GetExpression());
+    return assignment != nullptr && assignment->IsIgnoreConstAssign() && assignment->Right()->IsLiteral();
 }
 
-static void PostCheckGlobalIfPackage(public_lib::Context *context, ir::ClassDefinition *globalClass)
+static void CheckModuleInitialization(public_lib::Context *context, parser::Program *program)
 {
-    for (auto element : globalClass->Body()) {
-        if (element->IsMethodDefinition()) {
-            auto const *classMethod = element->AsMethodDefinition();
-            if (!classMethod->Key()->IsIdentifier() ||
-                !classMethod->Key()->AsIdentifier()->Name().Is(compiler::Signatures::INIT_METHOD)) {
-                continue;
-            }
-
-            auto const *methodBody = classMethod->Value()->AsFunctionExpression()->Function()->Body();
-            if (methodBody == nullptr || !methodBody->IsBlockStatement()) {
-                continue;
-            }
-            auto const &initStatements = methodBody->AsBlockStatement()->Statements();
-            std::for_each(initStatements.begin(), initStatements.end(),
-                          [context](ir::AstNode *node) { CheckInitializerInPackage(context, node); });
+    const parser::Program *owner = nullptr;
+    for (auto *element : program->GlobalClass()->Body()) {
+        if (!element->IsClassStaticBlock()) {
+            continue;
         }
-
-        if (element->IsClassProperty() && element->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::CONST) &&
-            !element->AsClassProperty()->NeedInitInStaticBlock()) {
-            CheckInitializerInPackage(context, element);
+        auto *body = element->AsClassStaticBlock()->Function()->Body()->AsBlockStatement();
+        for (auto *stmt : body->Statements()) {
+            if (IsConstantInitializer(stmt)) {
+                continue;
+            }
+            const auto *source = stmt->Start().Program();
+            if (owner != nullptr && source != owner) {
+                context->diagnosticEngine->LogDiagnostic(diagnostic::MULTIPLE_MODULE_INITIALIZERS,
+                                                         util::DiagnosticMessageParams {program->ModuleName()}, stmt->Start());
+                return;
+            }
+            owner = source;
         }
     }
 }
@@ -1746,8 +1725,8 @@ bool ConstantExpressionLoweringImpl::PerformForProgram(parser::Program *program)
             return folded;
         });
 
-    if (program->Is<util::ModuleKind::PACKAGE>()) {
-        PostCheckGlobalIfPackage(context_, program->GlobalClass());
+    if (program->HasModuleDeclaration() && !program->IsDeclarationModule() && !program->IsPackageFraction()) {
+        CheckModuleInitialization(context_, program);
     }
     return true;
 }

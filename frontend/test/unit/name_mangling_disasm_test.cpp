@@ -72,6 +72,22 @@ TEST_F(NameManglingAsmTest, ModuleRecord)
     EXPECT_NE(GetFunction("dummy.render:i32;", program_->functionStaticTable), nullptr);
 }
 
+TEST_F(NameManglingAsmTest, ExplicitModuleName)
+{
+    SetCurrentProgram(R"(
+        module my.component;
+        export function render(): int { return 1; }
+        export class Button {}
+    )");
+
+    auto *module = GetRecord("my.component", program_);
+    ASSERT_NE(module, nullptr);
+    EXPECT_NE(module->metadata->GetAccessFlags() & ark::ACC_MODULE, 0U);
+    EXPECT_NE(GetRecord("my.component.Button", program_), nullptr);
+    EXPECT_NE(GetFunction("my.component.render:i32;", program_->functionStaticTable), nullptr);
+    EXPECT_EQ(GetRecord("dummy", program_), nullptr);
+}
+
 TEST_F(NameManglingAsmTest, asyncFunctionNameGen)
 {
     std::string_view input = R"(

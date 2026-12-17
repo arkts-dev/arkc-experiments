@@ -72,4 +72,3 @@
 :@phases/plugins-after-lowering             :  time=0.00ms        maxrss=0.00MB      
 :@phases/plugins-after-check                :  time=0.00ms        maxrss=0.00MB      
 :@phases/plugins-after-bind                 :  time=0.00ms        maxrss=0.00MB      
-:@phases/PackageImplicitImport              :  time=0.00ms        maxrss=0.00MB      

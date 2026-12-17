@@ -52,6 +52,7 @@ ignored_list:
     members:
       Type: [Clone]
       Options: [IsEtsSemanticLint, SetEtsSemanticLint, WasSetEtsSemanticLint,
+                IsWarnImplicitModuleName, SetWarnImplicitModuleName, WasSetWarnImplicitModuleName,
                 IsWarningsAsErrors, SetWarningsAsErrors, WasSetWarningsAsErrors]
       ObjectType: [IsHeaderComplete, MarkHeaderResolved]
       Identifier: [Accessors, SetAccessors, IsLabel]

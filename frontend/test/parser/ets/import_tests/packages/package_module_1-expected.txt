@@ -154,7 +154,7 @@
                           },
                           "end": {
                             "line": 18,
-                            "column": 30,
+                            "column": 29,
                             "program": "package_module_1.ets"
                           }
                         }
@@ -167,7 +167,7 @@
                         },
                         "end": {
                           "line": 18,
-                          "column": 30,
+                          "column": 29,
                           "program": "package_module_1.ets"
                         }
                       }
@@ -180,7 +180,7 @@
                       },
                       "end": {
                         "line": 18,
-                        "column": 30,
+                        "column": 29,
                         "program": "package_module_1.ets"
                       }
                     }
@@ -191,12 +191,12 @@
                   "loc": {
                     "start": {
                       "line": 18,
-                      "column": 33,
+                      "column": 32,
                       "program": "package_module_1.ets"
                     },
                     "end": {
                       "line": 18,
-                      "column": 39,
+                      "column": 37,
                       "program": "package_module_1.ets"
                     }
                   }
@@ -239,7 +239,7 @@
                   "loc": {
                     "start": {
                       "line": 18,
-                      "column": 40,
+                      "column": 38,
                       "program": "package_module_1.ets"
                     },
                     "end": {
@@ -338,7 +338,7 @@
                               },
                               "end": {
                                 "line": 22,
-                                "column": 29,
+                                "column": 30,
                                 "program": "package_module_1.ets"
                               }
                             }
@@ -351,7 +351,7 @@
                             },
                             "end": {
                               "line": 22,
-                              "column": 29,
+                              "column": 30,
                               "program": "package_module_1.ets"
                             }
                           }
@@ -364,7 +364,7 @@
                           },
                           "end": {
                             "line": 22,
-                            "column": 29,
+                            "column": 30,
                             "program": "package_module_1.ets"
                           }
                         }
@@ -375,12 +375,12 @@
                       "loc": {
                         "start": {
                           "line": 22,
-                          "column": 32,
+                          "column": 33,
                           "program": "package_module_1.ets"
                         },
                         "end": {
                           "line": 22,
-                          "column": 37,
+                          "column": 39,
                           "program": "package_module_1.ets"
                         }
                       }
@@ -423,7 +423,7 @@
                       "loc": {
                         "start": {
                           "line": 22,
-                          "column": 38,
+                          "column": 40,
                           "program": "package_module_1.ets"
                         },
                         "end": {

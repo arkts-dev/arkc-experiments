@@ -14,10 +14,3 @@ ast/compiler/ets/annotation_new.ets
 
 #33653
 compiler/ets/invalidInheritance3.ets
-#33676
-parser/ets/import_tests/packages/subpackage_1/package_module_1.ets
-#33677
-parser/ets/import_tests/packages/subpackage_2/package_module_1.ets
-#33678
-parser/ets/import_tests/packages/var_duplication/subpackage_module_1.ets
-parser/ets/import_tests/packages/var_duplication/subpackage_module_2.ets

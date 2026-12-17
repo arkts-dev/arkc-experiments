@@ -70,6 +70,5 @@
 :@phases/plugins-after-bind                 :  time=0.00ms        maxrss=0.00MB      
 :@phases/plugins-after-check                :  time=0.00ms        maxrss=0.00MB      
 :@phases/CFGBuilder                         :  time=0.00ms        maxrss=0.00MB      
-:@phases/PackageImplicitImport              :  time=0.00ms        maxrss=0.00MB      
 :@phases/AsyncMethodLoweringStackless       :  time=0.00ms        maxrss=0.00MB      
 :@phases/DeclGenPhase                       :  time=0.00ms        maxrss=0.00MB      

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package mypackage;
+module mypackage
 
 function bar() {
     let a: number = foo();

@@ -14,7 +14,7 @@
  */
 
 
-package arkruntime;
+module arkruntime
 
 /**
  * Core namespace for reflection-related functionality, mainly used to obtain class and method information.

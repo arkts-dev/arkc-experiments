@@ -13,6 +13,4 @@
  * limitations under the License.
  */
 
-package mypack;
-
-// That is the main file, from which we will compile full package
+module mypack

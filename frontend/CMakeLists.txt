@@ -338,7 +338,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/mapLiteralLowering.cpp
   compiler/lowering/ets/resizableArrayLowering.cpp
   compiler/lowering/ets/restArgsLowering.cpp
-  compiler/lowering/ets/packageImplicitImport.cpp
   compiler/lowering/ets/fieldAccessorConstruction.cpp
   compiler/lowering/ets/promiseVoid.cpp
   compiler/lowering/ets/objectLiteralLowering.cpp
@@ -446,7 +445,6 @@ set(ES2PANDA_LIB_SRC
   ir/ets/newArrayInstanceExpression.cpp
   ir/ets/newClassInstanceExpression.cpp
   ir/ets/newMultiDimArrayInstanceExpression.cpp
-  ir/ets/packageDeclaration.cpp
   ir/ets/parameterExpression.cpp
   ir/ets/primitiveType.cpp
   ir/ets/nonNullishTypeNode.cpp

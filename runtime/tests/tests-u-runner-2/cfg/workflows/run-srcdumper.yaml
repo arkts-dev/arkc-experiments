@@ -23,6 +23,7 @@ parameters:
     es2panda-args: []  # for specifying in CLI
     es2panda-test-suite-args: []  # for specifying in test-suite config
     es2panda-workflow-args:
+      - "--warn-implicit-module-name=false"
       - '--exit-after-phase'
       - 'plugins-after-parse'
       - '--extension=${parameters.extension}'

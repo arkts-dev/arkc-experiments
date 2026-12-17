@@ -287,10 +287,6 @@ bool Identifier::CheckDeclarationsPart1(const ir::AstNode *parent) const
         return true;
     }
 
-    if (parent->IsPackageDeclaration()) {
-        return true;
-    }
-
     if (parent->IsFunctionDeclaration()) {
         return true;
     }

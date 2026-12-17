@@ -94,7 +94,6 @@
     _(FUNCTION_TYPE, FunctionType)                                                 \
     _(GENERIC_INSTANTIATED_NODE, GenericInstantiatedNode)                          \
     _(PRIMITIVE_TYPE, PrimitiveType)                                               \
-    _(PACKAGE_DECLARATION, PackageDeclaration)                                     \
     _(CLASS_LITERAL, ClassLiteral)                                                 \
     _(TYPE_REFERENCE, TypeReference)                                               \
     _(TYPE_REFERENCE_PART, TypeReferencePart)                                      \

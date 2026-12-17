@@ -17,8 +17,8 @@
 #include "importPathManager.h"
 #include "libarkbase/os/filesystem.h"
 #include "util/diagnosticEngine.h"
-#include "util/path.h"
 #include "util/helpers.h"
+#include "util/path.h"
 
 #include <fstream>
 #include <memory>
@@ -216,12 +216,11 @@ ArkTsConfig::DependenciesLookupResult ArkTsConfig::FindInDependencies(std::strin
     return std::nullopt;
 }
 
-bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options, PathsMap &pathsMap, const std::string &baseUrl)
+bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options, const char *property, PathsMap &pathsMap)
 {
-    // Paths semantic should be simplified #23246
-    auto paths = options->get()->GetValue<JsonObject::JsonObjPointer>("paths");
+    auto paths = options->get()->GetValue<JsonObject::JsonObjPointer>(property);
     if (paths == nullptr) {
-        return true;
+        return Check(!options->get()->HasKey(property), diagnostic::INVALID_JSON_TYPE, {property, "object"});
     }
 
     for (size_t keyIdx = 0; keyIdx < paths->get()->GetSize(); ++keyIdx) {
@@ -242,8 +241,11 @@ bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options, PathsMap
         }
 
         for (auto &v : *values) {
-            auto p = *v.Get<JsonObject::StringT>();
-            iter->second.emplace_back(MakeAbsolute(p, baseUrl));
+            auto p = v.Get<JsonObject::StringT>();
+            if (!Check(p != nullptr && !p->empty(), diagnostic::INVALID_VALUE, {property, key})) {
+                return false;
+            }
+            iter->second.emplace_back(MakeAbsolute(*p, baseUrl_));
         }
     }
 
@@ -426,15 +428,14 @@ bool ArkTsConfig::ParseCompilerOptions(std::string &arktsConfigDir, const JsonOb
     // Parse "baseUrl", "outDir", "rootDir", "cacheDir", "declgenV2OutPath"
     baseUrl_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, BASE_URL), arktsConfigDir);
     outDir_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, OUT_DIR), arktsConfigDir);
-    rootDir_ = ValueOrEmptyString(compilerOptions, ROOT_DIR);
+    rootDir_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, ROOT_DIR), arktsConfigDir);
     if (!rootDir_.empty() &&
         !Check(ark::os::file::File::IsDirectory(rootDir_), diagnostic::NOT_A_DIR, {"rootDir " + rootDir_})) {
         return false;
     }
-    if (rootDir_.empty()) {
-        rootDir_ = ".";
+    if (compilerOptions->get()->HasKey(CACHE_DIR)) {
+        cacheDir_ = ValueOrEmptyString(compilerOptions, CACHE_DIR);
     }
-    cacheDir_ = ValueOrEmptyString(compilerOptions, CACHE_DIR);
     CreateDirectoriesWithParents(cacheDir_);
     declgenV2OutPath_ = MakeAbsolute(ValueOrEmptyString(compilerOptions, DECLGEN_V2_OUT_PATH), arktsConfigDir);
 
@@ -446,7 +447,7 @@ bool ArkTsConfig::ParseCompilerOptions(std::string &arktsConfigDir, const JsonOb
     }
 
     // Parse "paths"
-    if (!ParsePaths(compilerOptions, paths_, baseUrl_)) {
+    if (!ParsePaths(compilerOptions, "paths", paths_) || !ParsePaths(compilerOptions, "modules", modules_)) {
         return false;
     }
     // Parse "dependencies"
@@ -495,6 +496,10 @@ bool ArkTsConfig::Parse()
         return false;
     }
 
+    if (!IndexModules()) {
+        return false;
+    }
+
     // Parse "files"
     auto concatPath = [&arktsConfigDir](const auto &val) { return MakeAbsolute(val, arktsConfigDir); };
     if (arktsConfig->HasKey(FILES) && !ParseCollection(arktsConfig.get(), files_, FILES, concatPath)) {
@@ -515,6 +520,30 @@ bool ArkTsConfig::Parse()
     return true;
 }
 
+bool ArkTsConfig::IndexModules()
+{
+    for (auto &[name, files] : modules_) {
+        if (!Check(!name.empty() && dependencies_.count(name) == 0, diagnostic::INVALID_VALUE, {"modules", name})) {
+            return false;
+        }
+        const bool ambient = util::Helpers::EndsWith(files.front(), ".d.ets");
+        for (auto &file : files) {
+            auto path = ark::os::GetAbsolutePath(file);
+            if (!Check(!path.empty() && ark::os::file::File::IsRegularFile(path), diagnostic::INVALID_PATH,
+                       {file, name, baseUrl_})) {
+                return false;
+            }
+            if (!Check(util::Helpers::EndsWith(path, ".ets") && util::Helpers::EndsWith(path, ".d.ets") == ambient,
+                       diagnostic::INVALID_VALUE, {"module file", file}) ||
+                !Check(moduleByFile_.emplace(path, name).second, diagnostic::DUPLICATED_MODULE_FILE, {file})) {
+                return false;
+            }
+            file = std::move(path);
+        }
+    }
+    return true;
+}
+
 void ArkTsConfig::Inherit(const ArkTsConfig &base)
 {
     package_ = base.package_;
@@ -522,6 +551,9 @@ void ArkTsConfig::Inherit(const ArkTsConfig &base)
     outDir_ = base.outDir_;
     rootDir_ = base.rootDir_;
     declgenV2OutPath_ = base.declgenV2OutPath_;
+    dependencies_ = base.dependencies_;
+    cacheDir_ = base.cacheDir_;
+    modules_ = base.modules_;
     paths_ = base.paths_;
     files_ = base.files_;
 #ifdef ARKTSCONFIG_USE_FILESYSTEM
@@ -630,6 +662,9 @@ std::optional<std::string> ArkTsConfig::ResolvePath(std::string_view path) const
         return result;
     }
 
+    if (auto module = modules_.find(path); module != modules_.end()) {
+        return module->second.front();
+    }
     result = TryResolveWithPaths(path);
     if (result) {
         return result;
@@ -752,7 +787,14 @@ std::vector<std::pair<std::string, std::string>> FindProjectSources(const ArkTsC
 {
     auto sourceFiles = GetSourceList(arktsConfig);
     std::vector<std::pair<std::string, std::string>> compilationList;
+    std::unordered_set<std::string> compiled;
     for (auto &src : sourceFiles) {
+        if (auto *module = arktsConfig.ModuleForFile(ark::os::GetAbsolutePath(src.string()))) {
+            if (!compiled.emplace(module->first).second) {
+                continue;
+            }
+            src = module->second.front();
+        }
         auto dst = arktsConfig.ComputeDestination(src, arktsConfig.RootDir(), arktsConfig.OutDir());
         if (!arktsConfig.Check(!dst.empty(), diagnostic::INVALID_DESTINATION_FILE, {})) {
             return {};

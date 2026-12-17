@@ -142,11 +142,11 @@ export class HostModule {
 
     /** The module as the value an import binds. */
     asValue(): Value {
-        const module = Value.ofInstance(`module ${this.path}`)
+        const hostModule = Value.ofInstance(`module ${this.path}`)
         for (const fn of this.functions) {
-            module.set(fn.name, Value.ofFunction(fn.name, fn.params.length, fn.body))
+            hostModule.set(fn.name, Value.ofFunction(fn.name, fn.params.length, fn.body))
         }
-        return module
+        return hostModule
     }
 }
 
@@ -182,15 +182,15 @@ export class DealHost {
     private readonly bindings: Map<string, HostFunction> = new Map<string, HostFunction>()
 
     constructor(modules: HostModule[], bindings: HostFunction[] = []) {
-        for (const module of modules) {
-            this.modules.set(module.path, module)
+        for (const hostModule of modules) {
+            this.modules.set(hostModule.path, hostModule)
         }
         for (const fn of bindings) {
             this.bindings.set(fn.name, fn)
         }
     }
 
-    module(path: string): HostModule | undefined {
+    findModule(path: string): HostModule | undefined {
         return this.modules.get(path)
     }
 
@@ -213,9 +213,9 @@ export class DealHost {
      */
     unqualified(name: string): HostFunction | undefined {
         let found: HostFunction | undefined = undefined
-        this.modules.forEach((module: HostModule): void => {
+        this.modules.forEach((hostModule: HostModule): void => {
             if (found !== undefined) return
-            found = module.find(name)
+            found = hostModule.find(name)
         })
         return found
     }
@@ -223,15 +223,15 @@ export class DealHost {
     /** This host plus more modules or bindings — how an application extends it. */
     with(modules: HostModule[], bindings: HostFunction[] = []): DealHost {
         const merged: HostModule[] = []
-        this.modules.forEach((module: HostModule, path: string): void => {
-            merged.push(module)
+        this.modules.forEach((hostModule: HostModule, path: string): void => {
+            merged.push(hostModule)
         })
         const names: HostFunction[] = []
         this.bindings.forEach((fn: HostFunction, name: string): void => {
             names.push(fn)
         })
-        for (const module of modules) {
-            merged.push(module)
+        for (const hostModule of modules) {
+            merged.push(hostModule)
         }
         for (const fn of bindings) {
             names.push(fn)

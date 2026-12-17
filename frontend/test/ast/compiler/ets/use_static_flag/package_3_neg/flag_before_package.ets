@@ -14,13 +14,12 @@
  * limitations under the License.
  */
 
-package usestaticpackage3;
+module usestaticpackage3
 
 "use static"
 import {A as A} from "../export1.ets"
 import {B as B} from "../export2.ets"
 
 
-/* @@? 19:1 Error Syntax error ESY0291: Invalid package toplevel statement */
 /* @@? 20:1 Error Syntax error ESY0226: Import declarations can only be used on the top level and before any other declaration, top level statement or directive. */
 /* @@? 21:1 Error Syntax error ESY0226: Import declarations can only be used on the top level and before any other declaration, top level statement or directive. */

@@ -14,7 +14,7 @@
  */
 
 
-package std.core;
+module std.core
 
 /**
  * Represents an error that occurs when assertion fails.

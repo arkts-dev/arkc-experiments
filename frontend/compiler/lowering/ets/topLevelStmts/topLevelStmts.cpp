@@ -25,42 +25,6 @@
 
 namespace ark::es2panda::compiler {
 
-static bool CheckSourceConsistency(parser::Program *program)
-{
-    if (!program->Is<util::ModuleKind::PACKAGE>()) {
-        return true;
-    }
-    auto packageFractions = program->As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms();
-    if (std::all_of(packageFractions.begin(), packageFractions.end(),
-                    [](auto p) { return p->GetModuleKind() != util::ModuleKind::PACKAGE; })) {
-        return true;
-    }
-    std::stringstream ss;
-    ss << "Package \"" << program->ModuleName() << "\" has incosistent fractions:";
-    std::for_each(packageFractions.begin(), packageFractions.end(), [&ss](parser::Program *p) {
-        ss << std::endl << "  at " << p->GetImportInfo().ResolvedSource();
-        if (p->GetModuleKind() == util::ModuleKind::PACKAGE) {
-            ss << " (ok)";
-        } else {
-            ss << " (fail)";
-        }
-    });
-    std::cerr << ss.str() << std::endl;
-    return false;
-}
-
-static bool CheckProgramSourcesConsistency(parser::Program *globalProgram)
-{
-    bool success = true;
-    globalProgram->GetExternalDecls()->Visit([&success](auto *extProg) { success &= CheckSourceConsistency(extProg); });
-    // NOTE(dkofanov): direct to be removed.
-    for (auto const &[_, program] : globalProgram->GetExternalDecls()->Direct()) {
-        (void)_;
-        success &= CheckSourceConsistency(program);
-    }
-    return success;
-}
-
 static void AddExportModifierForInterface(ir::AstNode *const ast)
 {
     auto body = ast->AsClassDeclaration()->Definition()->BodyForUpdate();
@@ -108,17 +72,13 @@ bool TopLevelStatements::Perform()
     CheckFileHeaderFlag(globalProgram);
     auto importsHandler = ImportExportDecls(ctx);
     importsHandler.IntroduceStdlibImportProgram();
-    if (!CheckProgramSourcesConsistency(globalProgram)) {
-        // NOTE(dkofanov): Should be already handled during 'ImportPathManager' routine, kept just in case.
-        ES2PANDA_UNREACHABLE();
-    }
-
     GlobalClassHandler globalClassIntroducer(ctx);
     // NOTE(dkofanov): Change 'Visit<false>' to 'Visit' when packages are merged:
     globalProgram->GetExternalDecls()->Visit<false>([&importsHandler, &globalClassIntroducer](auto *extProgram) {
         if (extProgram->IsASTLowered()) {
             return;
         }
+        CheckFileHeaderFlag(extProgram);
         importsHandler.HandleGlobalStmts(extProgram);
         globalClassIntroducer.SetupGlobalClass(extProgram);
         extProgram->MaybeIteratePackage([](parser::Program *prog) { DeclareNamespaceExportAdjust(prog); });

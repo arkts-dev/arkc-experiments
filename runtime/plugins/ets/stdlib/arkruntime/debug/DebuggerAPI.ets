@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package arkruntime.debug;
+module arkruntime.debug
 
 export final class DebuggerAPI {
     public static native getLocalBoolean(regNumber: long): boolean

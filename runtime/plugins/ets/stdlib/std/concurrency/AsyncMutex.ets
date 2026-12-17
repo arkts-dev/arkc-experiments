@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package std.concurrency;
+module std.concurrency
 
 import { AsyncWaitQueue } from "arkruntime";
 

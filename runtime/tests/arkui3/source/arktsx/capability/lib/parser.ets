@@ -78,29 +78,29 @@ class Parser {
     }
 
     private parseModule(): ModuleAst {
-        const module = new ModuleAst()
+        const moduleAst = new ModuleAst()
         while (this.checkKeyword("module")) {
             this.advance()
-            module.name = this.expectIdentifier("module name").text
+            moduleAst.name = this.expectIdentifier("module name").text
         }
-        if (module.name === "") {
+        if (moduleAst.name === "") {
             const token = this.peek()
             throw new ExtensionError("parse", "expected 'module <name>' at the top of the file", token.line, token.column)
         }
         while (this.peek().kind !== TokenKind.End) {
             if (this.checkKeyword("extern")) {
-                module.externs.push(this.parseExtern())
+                moduleAst.externs.push(this.parseExtern())
             } else if (this.checkKeyword("fn")) {
-                module.functions.push(this.parseFunction())
+                moduleAst.functions.push(this.parseFunction())
             } else {
                 const token = this.peek()
                 throw new ExtensionError("parse", `expected 'extern' or 'fn' but found '${describe(token)}'`, token.line, token.column)
             }
         }
-        if (module.functions.length === 0) {
+        if (moduleAst.functions.length === 0) {
             throw new ExtensionError("parse", "module declares no functions — nothing would be callable", 1, 1)
         }
-        return module
+        return moduleAst
     }
 
     private parseExtern(): ExternDecl {

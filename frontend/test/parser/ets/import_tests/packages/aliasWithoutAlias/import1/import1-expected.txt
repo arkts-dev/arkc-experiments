@@ -6,7 +6,19 @@
       "definition": {
         "id": {
           "type": "Identifier",
-          "name": "#module"
+          "name": "#module",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "import1.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "import1.ets"
+            }
+          }
         },
         "superClass": null,
         "implements": [],
@@ -15,7 +27,19 @@
             "type": "MethodDefinition",
             "key": {
               "type": "Identifier",
-              "name": "foo"
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 17,
+                  "program": "import1.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 20,
+                  "program": "import1.ets"
+                }
+              }
             },
             "kind": "method",
             "accessibility": "public",
@@ -28,14 +52,38 @@
                 "type": "ScriptFunction",
                 "id": {
                   "type": "Identifier",
-                  "name": "foo"
+                  "name": "foo",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 17,
+                      "program": "import1.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 20,
+                      "program": "import1.ets"
+                    }
+                  }
                 },
                 "generator": false,
                 "async": false,
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType"
+                  "type": "PrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 24,
+                      "program": "import1.ets"
+                    },
+                    "end": {
+                      "line": 18,
+                      "column": 27,
+                      "program": "import1.ets"
+                    }
+                  }
                 },
                 "body": {
                   "type": "BlockStatement",
@@ -44,20 +92,104 @@
                       "type": "ReturnStatement",
                       "argument": {
                         "type": "NumberLiteral",
-                        "value": 100
+                        "value": 100,
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 12,
+                            "program": "import1.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 15,
+                            "program": "import1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 5,
+                          "program": "import1.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 16,
+                          "program": "import1.ets"
+                        }
                       }
                     }
-                  ]
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 28,
+                      "program": "import1.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 2,
+                      "program": "import1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 18,
+                    "column": 17,
+                    "program": "import1.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 2,
+                    "program": "import1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 17,
+                  "program": "import1.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 2,
+                  "program": "import1.ets"
                 }
               }
             },
-            "overloads": []
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 1,
+                "program": "import1.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 2,
+                "program": "import1.ets"
+              }
+            }
           },
           {
             "type": "MethodDefinition",
             "key": {
               "type": "Identifier",
-              "name": "bar"
+              "name": "bar",
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 17,
+                  "program": "import1.ets"
+                },
+                "end": {
+                  "line": 22,
+                  "column": 20,
+                  "program": "import1.ets"
+                }
+              }
             },
             "kind": "method",
             "accessibility": "public",
@@ -70,14 +202,38 @@
                 "type": "ScriptFunction",
                 "id": {
                   "type": "Identifier",
-                  "name": "bar"
+                  "name": "bar",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 17,
+                      "program": "import1.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 20,
+                      "program": "import1.ets"
+                    }
+                  }
                 },
                 "generator": false,
                 "async": false,
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "PrimitiveType"
+                  "type": "PrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 24,
+                      "program": "import1.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 27,
+                      "program": "import1.ets"
+                    }
+                  }
                 },
                 "body": {
                   "type": "BlockStatement",
@@ -86,18 +242,125 @@
                       "type": "ReturnStatement",
                       "argument": {
                         "type": "NumberLiteral",
-                        "value": 200
+                        "value": 200,
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 12,
+                            "program": "import1.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 15,
+                            "program": "import1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 5,
+                          "program": "import1.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 16,
+                          "program": "import1.ets"
+                        }
                       }
                     }
-                  ]
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 28,
+                      "program": "import1.ets"
+                    },
+                    "end": {
+                      "line": 24,
+                      "column": 2,
+                      "program": "import1.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 17,
+                    "program": "import1.ets"
+                  },
+                  "end": {
+                    "line": 24,
+                    "column": 2,
+                    "program": "import1.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 22,
+                  "column": 17,
+                  "program": "import1.ets"
+                },
+                "end": {
+                  "line": 24,
+                  "column": 2,
+                  "program": "import1.ets"
                 }
               }
             },
-            "overloads": []
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 22,
+                "column": 1,
+                "program": "import1.ets"
+              },
+              "end": {
+                "line": 24,
+                "column": 2,
+                "program": "import1.ets"
+              }
+            }
           }
-        ]
+        ],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "import1.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "import1.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "import1.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "import1.ets"
+        }
       }
     }
-  ]
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "import1.ets"
+    },
+    "end": {
+      "line": 25,
+      "column": 1,
+      "program": "import1.ets"
+    }
+  }
 }
-[import1.ets:16:9] Syntax error ESY139148: The package keyword is deprecated.

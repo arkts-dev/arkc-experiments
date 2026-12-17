@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package import_tests.packages.subpackage;
+module import_tests.packages.subpackage
 
 export function foo(v: String): String {
     return "";

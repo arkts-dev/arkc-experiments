@@ -13,22 +13,19 @@
  * limitations under the License.
  */
 
-#include "ir/ets/module.h"
+#include "generated/signatures.h"
+#include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
+#include "ir/ets/module.h"
+#include "ir/statements/blockStatement.h"
 #include "program.h"
 #include "public/public.h"
-
-#include "generated/signatures.h"
-#include "varbinder/binder.h"
-#include "ir/astDump.h"
-#include "ir/base/classDefinition.h"
-#include "ir/statements/blockStatement.h"
-
-#include "util/options.h"
-
 #include "util/helpers.h"
 #include "util/importPathManager.h"
+#include "util/options.h"
+#include "varbinder/binder.h"
 
 #include <algorithm>
 #include <iterator>
@@ -252,28 +249,6 @@ void Program::Clear()
     GetExternalDecls()->Direct().clear();
     GetExternalDecls()->Get<ModuleKind::MODULE>().clear();
     GetExternalDecls()->Get<ModuleKind::SOURCE_DECL>().clear();
-}
-
-void Program::PromoteToMainProgram(public_lib::Context *ctx)
-{
-    auto *oldMain = ctx->parserProgram;
-    // NOTE(dkofanov): externals sources should be bound to context, not programs.
-    ES2PANDA_ASSERT(Is<util::ModuleKind::PACKAGE>());
-    ES2PANDA_ASSERT(GetExternalDecls()->Empty());
-
-    auto *packages = &oldMain->externalDecls_.Get<ModuleKind::PACKAGE>();
-    auto toRemove = std::find(packages->begin(), packages->end(), this);
-    // NOTE(dkofanov): the later 'if' should be an assert. The case handled by 'if' relates to the broken functionality
-    // of 'PackageDeclaration' expressed in `EnsurePackageIsRegisteredByPackageFraction`.
-    if (toRemove != packages->end()) {
-        packages->erase(toRemove);
-    }
-
-    externalDecls_.transitiveExternals_ = std::move(oldMain->externalDecls_.transitiveExternals_);
-    externalDecls_.direct_ = std::move(oldMain->externalDecls_.direct_);
-
-    oldMain->externalDecls_ = ExternalDecls();
-    ctx->parserProgram = this;
 }
 
 Program::~Program()  // NOLINT(modernize-use-equals-default)

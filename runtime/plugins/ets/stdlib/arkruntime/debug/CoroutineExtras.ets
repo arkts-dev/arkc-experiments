@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package arkruntime.debug;
+module arkruntime.debug
 
 /**
  * @internal

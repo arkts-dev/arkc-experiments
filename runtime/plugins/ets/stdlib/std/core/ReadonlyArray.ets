@@ -14,7 +14,7 @@
  */
 
 
-package std.core;
+module std.core
 
 /**
  * Describes a read-only array that does not allow modifying elements by index or changing the array length.

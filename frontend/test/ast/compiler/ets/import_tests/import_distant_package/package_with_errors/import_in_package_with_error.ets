@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package package_with_errors
+module package_with_errors
 
 import { notInit, importantInfo } from "./inner_package_with_errors"
 

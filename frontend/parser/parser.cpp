@@ -26,7 +26,6 @@
 #include "ir/ets/functionType.h"
 #include "ir/ets/genericInstantiatedNode.h"
 #include "ir/ets/module.h"
-#include "ir/ets/packageDeclaration.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/reExportDeclaration.h"
@@ -73,6 +72,7 @@
 #include "program/ImportCache.h"
 #include "program/program.h"
 #include "public/public.h"
+#include "util/arktsconfig.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 #include "varbinder/binder.h"
@@ -105,7 +105,7 @@ std::unique_ptr<lexer::Lexer> Parser::InitLexer()
     return lexer;
 }
 
-static void DoSomethingSpecificToMainProgram(Parser *parser)
+static void CollectDirectImports(Parser *parser)
 {
     std::vector<parser::Program *> directImportsFromMainSource {};
     for (auto directImport : parser->GetImportPathManager()->GetParseQueue()) {
@@ -116,20 +116,6 @@ static void DoSomethingSpecificToMainProgram(Parser *parser)
         directImportsFromMainSource.emplace_back(directImport.program);
     }
     parser->AddDirectImportsToDirectExternalDecls(directImportsFromMainSource);
-
-    auto mainProg = parser->Context()->parserProgram;
-    if (mainProg->IsPackageFraction()) {
-        // NOTE(dkofanov): import metadata of a fraction should "point" to the related package:
-        auto *package = parser->GetImportPathManager()->SearchResolved(mainProg->GetImportInfo());
-
-        if (package->Is<util::ModuleKind::PACKAGE>()) {
-            ES2PANDA_ASSERT(package != mainProg);
-            [[maybe_unused]] auto &fractions = package->As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms();
-            ES2PANDA_ASSERT(std::find(fractions.begin(), fractions.end(), mainProg) != fractions.end());
-
-            package->PromoteToMainProgram(parser->Context());
-        }
-    }
 }
 
 void Parser::ParseGlobalImpl()
@@ -142,7 +128,7 @@ void Parser::ParseGlobalImpl()
 
     ES2PANDA_ASSERT(GetImportPathManager()->GetParseQueue().front().program == GetProgram());
 
-    DoSomethingSpecificToMainProgram(this);
+    CollectDirectImports(this);
 
     ParseSources();
 }
@@ -176,7 +162,8 @@ ir::Module *Parser::ParseGlobalScript(lexer::SourcePosition startLoc, ArenaVecto
 
     etsnolintParser.ApplyNolintsToStatements(statements);
 
-    auto ident = AllocNode<ir::Identifier>(compiler::Signatures::GLOBAL_CLASS, Allocator());
+    auto name = GetProgram()->HasModuleDeclaration() ? GetProgram()->ModuleName() : compiler::Signatures::GLOBAL_CLASS;
+    auto ident = AllocNode<ir::Identifier>(util::StringView(name), Allocator());
     auto *etsModule = AllocNode<ir::Module>(Allocator(), std::move(statements), ident,
                                             ir::ModuleFlag::SCRIPT_CLASS_NAME, GetProgram());
     ES2PANDA_ASSERT(etsModule != nullptr);
@@ -263,31 +250,76 @@ void Parser::ParseNotParsed(util::ImportPathManager::ParseInfo *notParsedElement
     ParseSource(notParsedElement->program);
 }
 
-void Parser::ParseSource(parser::Program *program)
+void Parser::ParseModuleHeader(std::string_view expectedName)
+{
+    auto *program = GetProgram();
+    const auto start = Lexer()->GetToken().Start();
+    if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_PACKAGE)) {
+        LogError(diagnostic::PACKAGE_REMOVED, {}, start);
+        ParseQualifiedName();
+        Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
+        return;
+    }
+    if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_MODULE)) {
+        auto name = ParseQualifiedName()->ToString();
+        if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON) && !Lexer()->GetToken().NewLine() &&
+            Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
+            LogUnexpectedToken(Lexer()->GetToken());
+        }
+        if (!expectedName.empty() && name != expectedName) {
+            LogError(diagnostic::MODULE_NAME_MISMATCH, {expectedName}, start);
+        } else if (expectedName.empty() && !program->IsDeclarationModule() &&
+                   GetImportPathManager()->ArkTSConfig().Modules().count(name) != 0) {
+            LogError(diagnostic::MODULE_FILE_NOT_LISTED, {name}, start);
+        } else if (!name.empty()) {
+            program->SetDeclaredModuleName(name);
+        }
+    } else if (!expectedName.empty() && !program->IsPackageFraction()) {
+        LogError(diagnostic::MODULE_NAME_MISMATCH, {expectedName}, start);
+    } else if ((program == GetGlobalProgram() || program->IsBuiltSimultaneously()) &&
+               !GetOptions().IsGenStdlib() && GetOptions().IsWarnImplicitModuleName()) {
+        LogError(diagnostic::IMPLICIT_MODULE_NAME, {program->ModuleName(), program->FileNameWithExtension()}, start);
+    }
+}
+
+void Parser::ParseModuleFile(Program *program, std::string_view expectedName)
 {
     auto esp = ExternalSourceParser(this, program);
-    ES2PANDA_ASSERT(GetProgram() == program);
-    ES2PANDA_ASSERT(GetProgram()->Ast() == nullptr);
     auto lexer = InitLexer();
-
-    lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
+    auto start = Lexer()->GetToken().Start();
     Lexer()->NextToken();
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
-    ir::Statement *header = ParseFileHeaderFlag();
-    ir::Statement *packageDecl = ParsePackageDeclaration();
-    if (packageDecl == nullptr && !program->IsPackageFraction()) {
-        GetImportPathManager()->RegisterModule(program);
+    if (auto *header = ParseFileHeaderFlag(); header != nullptr && expectedName.empty()) {
+        statements.push_back(header);
     }
-    for (auto st : {header, packageDecl}) {
-        if (st != nullptr) {
-            statements.push_back(st);
+    ParseModuleHeader(expectedName);
+    program->SetAst(ParseGlobalScript(start, statements));
+}
+
+void Parser::ParseSource(Program *program)
+{
+    auto *imports = GetImportPathManager();
+    const auto path = program->GetImportInfo().ResolvedSource();
+    auto *module = imports->ArkTSConfig().ModuleForFile(path);
+    if (module == nullptr) {
+        ParseModuleFile(program, program->IsPackageFraction() ? program->ModuleName() : std::string_view {});
+    } else {
+        // Resolve imports relative to each source, then bind all declarations in one scope.
+        ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
+        for (const auto &file : module->second) {
+            auto *part = file == path ? program : imports->LoadModuleFile(file);
+            if (part != program) {
+                imports->AddFileDependencies(path, file);
+            }
+            ParseModuleFile(part, module->first);
+            const auto &body = part->Ast()->Statements();
+            statements.insert(statements.end(), body.begin(), body.end());
         }
+        program->Ast()->SetStatements(std::move(statements));
     }
-    auto *script = ParseGlobalScript(startLoc, statements);
-    if ((GetContext().Status() & ParserStatus::IN_PACKAGE) != 0) {
-        GetContext().Status() &= ~ParserStatus::IN_PACKAGE;
+    if (!program->IsPackageFraction()) {
+        imports->RegisterModule(program);
     }
-    program->SetAst(script);
 }
 
 ir::Statement *Parser::ParseIdentKeyword()
@@ -907,32 +939,6 @@ ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierF
     // re-export directive
     auto *reExportDeclaration = ParseImportPathBuildImport(std::move(specifiers), true, startLoc, ir::ImportKinds::ALL);
     return CreateReExportDeclarationNode(reExportDeclaration, startLoc, modifiers);
-}
-
-ir::PackageDeclaration *Parser::ParsePackageDeclaration()
-{
-    auto startLoc = Lexer()->GetToken().Start();
-
-    if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_PACKAGE)) {
-        RaisePackageDeprecatedMessage();
-
-        ir::Expression *packageNameNode = ParseQualifiedName();
-        auto *packageDeclaration = AllocNode<ir::PackageDeclaration>(packageNameNode);
-        ES2PANDA_ASSERT(packageDeclaration != nullptr);
-        packageDeclaration->SetRange({startLoc, Lexer()->GetToken().End()});
-        ConsumeSemicolon(packageDeclaration);
-
-        if (InAmbientContext()) {
-            LogError(diagnostic::IMPLEMENTATION_IN_AMBIENT_CONTEXT, {}, startLoc);
-            return packageDeclaration;
-        }
-        // If we found a package declaration, then add all files with the same package to the package parse list
-        EnsureContainingPackageIsRegistered(packageDeclaration);
-        GetContext().Status() |= ParserStatus::IN_PACKAGE;
-        return packageDeclaration;
-    }
-
-    return nullptr;
 }
 
 ir::ResolvedImportDeclaration *Parser::ParseImportPathBuildImport(ArenaVector<ir::AstNode *> &&specifiers,
@@ -1994,32 +2000,6 @@ bool Parser::IsStructKeyword() const
             Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_STRUCT);
 }
 
-void Parser::WarnPackageDeprecated()
-{
-    if (!packageDeprecationWarned_) {
-        LogError(diagnostic::PACKAGE_DEPRECATED_WARNING);
-        packageDeprecationWarned_ = true;
-    }
-}
-
-void Parser::RaisePackageDeprecatedMessage()
-{
-    // Only the configured stdlib's consumers skip this diagnostic. A path
-    // that merely contains "stdlib" retains the legacy diagnostic below.
-    const auto &options = GetOptions();
-    if (!options.IsGenStdlib() && options.WasSetStdlib()) {
-        const auto root = ark::os::GetAbsolutePath(options.GetStdlib());
-        if (!util::Helpers::RelPathByStrippingPrefix(GetProgram()->AbsoluteName().Mutf8(), root).empty()) {
-            return;
-        }
-    }
-    if (util::Helpers::IsStdLib(GetProgram())) {
-        WarnPackageDeprecated();
-    } else {
-        LogError(diagnostic::PACKAGE_DEPRECATED);
-    }
-}
-
 ir::FunctionDeclaration *Parser::ParseFunctionDeclaration(bool canBeAnonymous, ir::ModifierFlags modifiers)
 {
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
@@ -2144,16 +2124,6 @@ ir::FunctionDeclaration *Parser::ParseTopLevelAccessor(ir::ModifierFlags modifie
     funcDecl->SetRange(func->Range());
     func->AddModifiers(modifiers);
     return funcDecl;
-}
-
-void Parser::EnsureContainingPackageIsRegistered(ir::PackageDeclaration *packageDecl)
-{
-    ES2PANDA_ASSERT(packageDecl->Range().start.Program() == GetProgram());
-    auto *packageFraction = GetProgram();
-    [[maybe_unused]] auto packageProg =
-        GetImportPathManager()->EnsurePackageIsRegisteredByPackageFraction(packageFraction, packageDecl);
-    ES2PANDA_ASSERT(packageFraction->GetModuleKind() == util::ModuleKind::MODULE);
-    ES2PANDA_ASSERT(packageProg->ModuleName() == packageFraction->ModuleName());
 }
 
 //================================================================================================//

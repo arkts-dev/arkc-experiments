@@ -118,7 +118,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/expressions/literals/stringLiteral.h
     ${ES2PANDA_ROOT}/checker/types/ets/longType.h
     ${ES2PANDA_ROOT}/ir/ts/tsModuleDeclaration.h
-    ${ES2PANDA_ROOT}/ir/ets/packageDeclaration.h
     ${ES2PANDA_ROOT}/ir/ets/newArrayInstanceExpression.h
     ${ES2PANDA_ROOT}/checker/types/ets/voidType.h
     ${ES2PANDA_ROOT}/checker/types/type.h
@@ -296,7 +295,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/intType.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/typeFlag.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/intrinsicNode.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/ets/packageDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/genericInstantiatedNode.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/resolvedImportDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/structDeclaration.yaml

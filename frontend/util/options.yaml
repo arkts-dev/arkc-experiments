@@ -186,6 +186,11 @@ options:
   default: ""
   description: Path to standard library
 
+- name: warn-implicit-module-name
+  type: bool
+  default: true
+  description: Warn when a compiled source uses a filename-derived module name
+
 - name: warnings-as-errors
   type: bool
   default: false

@@ -14,7 +14,7 @@
  */
 
 
-package std.core
+module std.core
 
 // Pre-computed percent-encoded strings for all byte values (0-255)
 const percentEncoded: FixedArray<string>;

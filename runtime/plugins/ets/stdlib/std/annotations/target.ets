@@ -14,7 +14,7 @@
  */
 
 
-package std.annotations;
+module std.annotations
 
 /**
  * Position enum of the target

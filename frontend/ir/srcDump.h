@@ -22,6 +22,10 @@ namespace ark::es2panda::public_lib {
 struct Context;
 }  // namespace ark::es2panda::public_lib
 
+namespace ark::es2panda::parser {
+class Program;
+}
+
 namespace ark::es2panda::ir {
 
 // Forward declarations
@@ -107,7 +111,7 @@ public:
         size_t releasers_ {};
     };
 
-    std::string Header() const;
+    std::string Header(const parser::Program &program) const;
 
     // Postdump
     auto BuildPostDumpIndirectDepsPhaseLockGuard()

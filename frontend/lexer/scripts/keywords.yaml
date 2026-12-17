@@ -351,7 +351,7 @@ keywords:
 
   - name: 'module'
     token: KEYW_MODULE
-    keyword_like: []
+    keyword: [ets]
 
   - name: 'namespace'
     token: KEYW_NAMESPACE
