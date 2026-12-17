@@ -317,10 +317,9 @@ public:
         auto undefined = Atom(relation_.checker_->GlobalUndefinedType());
         auto &constraints = GetConstraints(Judgment::SUBTYPE);
         auto admitted = diagram_.And(value, constraints.bounds);
-        return {constraints.implications.CanSatisfy(diagram_.Nodes(), diagram_.And(admitted, null)),
-                constraints.implications.CanSatisfy(diagram_.Nodes(), diagram_.And(admitted, undefined)),
-                constraints.implications.CanSatisfy(
-                    diagram_.Nodes(), diagram_.And(admitted, diagram_.Not(diagram_.Or(null, undefined))))};
+        return {constraints.implications.CanSatisfy(diagram_.And(admitted, null)),
+                constraints.implications.CanSatisfy(diagram_.And(admitted, undefined)),
+                constraints.implications.CanSatisfy(diagram_.And(admitted, diagram_.Not(diagram_.Or(null, undefined))))};
     }
 
     bool IntersectionSubtype(Formula left, Formula right, Formula target)
@@ -422,7 +421,10 @@ private:
     // premise, and every forced membership has already been propagated.
     class AtomicImplications final {
     public:
-        explicit AtomicImplications(size_t variables) : edges_(2 * variables), values_(variables, UNASSIGNED) {}
+        explicit AtomicImplications(CompoundTypeRelation &query)
+            : query_(query), edges_(2 * query.atoms_.size()), values_(query.atoms_.size(), UNASSIGNED)
+        {
+        }
 
         void Add(size_t from, size_t to, bool included)
         {
@@ -432,19 +434,19 @@ private:
             edges_[consequence ^ 1U].push_back(premise ^ 1U);
         }
 
-        bool CanSatisfy(std::vector<DecisionDiagram::Node> const &nodes, Formula value)
+        bool CanSatisfy(Formula value)
         {
             while (value >= 2U) {
-                auto const &node = nodes[value];
+                auto const &node = query_.diagram_.Nodes()[value];
                 auto assignment = values_[node.variable];
                 if (assignment != UNASSIGNED) {
                     value = assignment == 1 ? node.high : node.low;
                     continue;
                 }
-                if (TryBranch(nodes, node.low, Literal(node.variable, false))) {
+                if (TryBranch(node.low, Literal(node.variable, false))) {
                     return true;
                 }
-                return TryBranch(nodes, node.high, Literal(node.variable, true));
+                return TryBranch(node.high, Literal(node.variable, true));
             }
             return value == 1;
         }
@@ -457,6 +459,28 @@ private:
             return 2 * variable + static_cast<size_t>(included);
         }
 
+        // An exclusion A & B = Never can only invalidate a path that
+        // requires both A and B. In particular, after a sequence of failed
+        // instanceof tests we need no hierarchy proofs among excluded types.
+        bool Conflicts(size_t variable) const
+        {
+            auto term = query_.atoms_[variable];
+            if (term.projection != Projection::TYPE) {
+                return false;
+            }
+            for (auto literal : assigned_) {
+                if ((literal & 1U) == 0) {
+                    continue;
+                }
+                auto other = query_.atoms_[literal / 2U];
+                if (other.projection == Projection::TYPE &&
+                    HaveDisjointAtomicTypes(query_.relation_, term.type, other.type)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         bool Assign(size_t literal)
         {
             auto &value = values_[literal / 2U];
@@ -464,12 +488,15 @@ private:
             if (value != UNASSIGNED) {
                 return value == next;
             }
+            if (next == 1 && Conflicts(literal / 2U)) {
+                return false;
+            }
             value = next;
             assigned_.push_back(literal);
             return true;
         }
 
-        bool TryBranch(std::vector<DecisionDiagram::Node> const &nodes, Formula value, size_t literal)
+        bool TryBranch(Formula value, size_t literal)
         {
             if (value == 0) {
                 return false;
@@ -484,7 +511,7 @@ private:
                     }
                 }
             }
-            bool satisfied = consistent && CanSatisfy(nodes, value);
+            bool satisfied = consistent && CanSatisfy(value);
             while (assigned_.size() > checkpoint) {
                 values_[assigned_.back() / 2U] = UNASSIGNED;
                 assigned_.pop_back();
@@ -492,6 +519,7 @@ private:
             return satisfied;
         }
 
+        CompoundTypeRelation &query_;
         std::vector<std::vector<size_t>> edges_;
         std::vector<int8_t> values_;
         std::vector<size_t> assigned_;
@@ -512,7 +540,7 @@ private:
             constraints_->atomCount != atoms_.size()) {
             auto bounds = BuildTypeBounds();
             auto implications = BuildImplications(judgment);
-            constraints_ = Constraints {bounds, atoms_.size(), judgment, std::move(implications)};
+            constraints_.emplace(Constraints {bounds, atoms_.size(), judgment, std::move(implications)});
         }
         return *constraints_;
     }
@@ -523,7 +551,7 @@ private:
             return false;
         }
         auto &constraints = GetConstraints(judgment);
-        return constraints.implications.CanSatisfy(diagram_.Nodes(), diagram_.And(value, constraints.bounds));
+        return constraints.implications.CanSatisfy(diagram_.And(value, constraints.bounds));
     }
 
     Formula Atom(Type const *type)
@@ -684,16 +712,12 @@ private:
     {
         auto null = diagram_.Nodes()[Atom(relation_.checker_->GlobalNullType())].variable;
         auto undefined = diagram_.Nodes()[Atom(relation_.checker_->GlobalUndefinedType())].variable;
-        AtomicImplications result(atoms_.size());
+        AtomicImplications result(*this);
         AddNullishImplications(result, null, undefined);
         for (size_t i = 0; i < atoms_.size(); ++i) {
             for (size_t j = i + 1; j < atoms_.size(); ++j) {
                 auto first = atoms_[i];
                 auto second = atoms_[j];
-                if (first.projection == Projection::TYPE && second.projection == Projection::TYPE &&
-                    HaveDisjointAtomicTypes(relation_, first.type, second.type)) {
-                    result.Add(i, j, false);
-                }
                 bool forward = HasAtomicImplication(first, second, judgment);
                 bool backward = HasAtomicImplication(second, first, judgment);
                 // LEGACY mutual arrow subtyping permits compatible invocation

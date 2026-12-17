@@ -649,6 +649,28 @@ TEST_F(GlobalObjectTypeTest, IntersectionDistributionPreservesGenericTypeIdentit
         checker::CreateIntersectionType(checker, {a, checker::CreateUnionType(checker, {a, b})}), a));
 }
 
+TEST_F(GlobalObjectTypeTest, ExclusionsDoNotConflictWithEachOther)
+{
+    InitializeChecker("exclusions.ets", "class Base {} final class A extends Base {} final class B {}");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *base = FindClassType(checker->Binder(), "Base");
+    auto *a = FindClassType(checker->Binder(), "A");
+    auto *b = FindClassType(checker->Binder(), "B");
+    auto *remaining = checker::CreateDifferenceType(checker, checker->GlobalObjectType(),
+                                                     checker::CreateUnionType(checker, {a, b}));
+    EXPECT_TRUE(relation->IsSubtypeOf(checker->GlobalBuiltinStringType(), remaining));
+    EXPECT_FALSE(relation->IsSubtypeOf(a, remaining));
+    EXPECT_FALSE(relation->IsSubtypeOf(b, remaining));
+
+    // The conflict with B must also be found when a bound implies Base.
+    auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
+    parameter->SetConstraintType(base);
+    EXPECT_TRUE(relation->IsIntersectionSubtypeOf(parameter, b, checker->GlobalNeverType()));
+    EXPECT_TRUE(relation->IsIntersectionSubtypeOf(b, parameter, checker->GlobalNeverType()));
+    EXPECT_FALSE(relation->IsIntersectionSubtypeOf(parameter, a, checker->GlobalNeverType()));
+}
+
 TEST_F(GlobalObjectTypeTest, CompoundIdentityDoesNotDistributeProductsEagerly)
 {
     InitializeChecker("factored_product.ets", "");
