@@ -15,7 +15,11 @@
 
 #include "checker/checker.h"
 #include "checker/types/ets/objectType.h"
-#include "type.h"
+#include "checker/types/type.h"
+#include "libarkbase/utils/small_vector.h"
+
+#include <algorithm>
+#include <unordered_set>
 
 namespace ark::es2panda::checker {
 
@@ -66,13 +70,32 @@ Type *Type::Substitute([[maybe_unused]] TypeRelation *relation, [[maybe_unused]]
 
 bool Type::TypeExpressionContains(TypePredicate const &pred) const
 {
-    bool found = false;
-    IterateRecursively([&found, pred](Type const *tp) {
-        if (!found && pred(tp)) {  // Avoid calling `pred` after result is already found.
-            found = true;
+    // Bounds and object headers can still be filled in after this query.
+    // Deduplicate within this search only. Small type graphs fit in the
+    // worklist itself, including cycles through a generic constraint.
+    constexpr size_t INLINE_TYPES = 16;
+    SmallVector<Type const *, INLINE_TYPES> types {this};
+    std::unordered_set<Type const *> seen;
+    TypeTraverser enqueue = [&](Type const *child) {
+        if (child == nullptr) {
+            return;
         }
-    });
-    return found;
+        bool fresh = seen.empty() ? std::find(types.begin(), types.end(), child) == types.end()
+                                  : seen.insert(child).second;
+        if (fresh) {
+            types.push_back(child);
+            if (types.size() == INLINE_TYPES) {
+                seen.insert(types.begin(), types.end());
+            }
+        }
+    };
+    for (size_t i = 0; i < types.size(); ++i) {
+        if (pred(types[i])) {
+            return true;
+        }
+        types[i]->Iterate(enqueue);
+    }
+    return false;
 }
 
 bool IsTypeError(Type const *tp)

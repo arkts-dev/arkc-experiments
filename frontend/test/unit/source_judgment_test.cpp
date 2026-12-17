@@ -909,6 +909,30 @@ TEST_F(GlobalObjectTypeTest, ErasedApplicationRetriesItsSuperclassArguments)
     EXPECT_TRUE(checker->Relation()->IsIdenticalTo(interfaces[0]->TypeArguments()[0], token));
 }
 
+TEST_F(GlobalObjectTypeTest, TypeSearchVisitsCyclicBoundsOnceAndObservesNewDefaults)
+{
+    InitializeChecker("type_search.ets", "");
+    auto *checker = Checker();
+    auto *first = Allocator()->New<checker::TypeParameter>(checker->Types());
+    auto *last = first;
+    constexpr size_t LENGTH = 64;
+    for (size_t i = 1; i < LENGTH; ++i) {
+        auto *next = Allocator()->New<checker::TypeParameter>(checker->Types());
+        last->SetConstraintType(next);
+        last = next;
+    }
+    last->SetConstraintType(first);
+    size_t visited = 0;
+    EXPECT_FALSE(first->TypeExpressionContains([&](auto *) {
+        ++visited;
+        return false;
+    }));
+    EXPECT_EQ(visited, LENGTH);
+    EXPECT_FALSE(checker::ContainsTypeError(first));
+    last->SetDefaultType(checker->GlobalTypeError());
+    EXPECT_TRUE(checker::ContainsTypeError(first));
+}
+
 TEST_F(GlobalObjectTypeTest, CyclicBoundsCannotInventSourceOrEffectiveFacts)
 {
     InitializeChecker("cyclic_source_bounds.ets", "");
