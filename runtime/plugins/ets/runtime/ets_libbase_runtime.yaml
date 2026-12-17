@@ -8854,23 +8854,6 @@ intrinsics:
     impl: ark::ets::intrinsics::ReflectProxyHasProxyFlag
 
 ####################################
-# std.containers.ConcurrentHashMap #
-####################################
-  - name: StdConcurrentMapSameValueZero
-    space: ets
-    class_name: std.containers.containers.ConcurrentHashMap
-    method_name: sameValueZero
-    static: true
-    signature:
-      ret: u1
-      args: [ Y, Y ]
-    impl: ark::ets::intrinsics::StdRuntimeSameValueZero
-    codegen_arch: [arm64, amd64]
-    codegen_func: CreateSameValueZero
-    llvm_codegen_func: EmitSameValueZero
-
-
-####################################
 # arkruntime.Job #
 ####################################
   - name: StdJobGetId
