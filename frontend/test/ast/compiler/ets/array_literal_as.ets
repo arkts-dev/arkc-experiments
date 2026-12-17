@@ -17,10 +17,9 @@
  * Positive test: array literal context matching for Array supertypes
  * Spec: Array literals should support context matching for:
  * - Array<T>
- * - Array<T> supertypes: ConcatArray<T>, ReadonlyArray<T>, ArrayLike<T>
+ * - Array<T> supertypes: ReadonlyArray<T>, ArrayLike<T>
  */
 
 let a = [1, 2] as Array<int>
 let b = [1, 2] as ReadonlyArray<int>
-let c = [1, 2] as ConcatArray<int>
-let d = [1, 2] as ArrayLike<int>
+let c = [1, 2] as ArrayLike<int>

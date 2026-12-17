@@ -42,7 +42,6 @@ namespace testing2 {
 function retA() {
     let a: Array<number> = [1,2,3];
     let b: ReadonlyArray<number> = [1,2,3];
-    let c: ConcatArray<number> = [1,2,3];
     let d: ArrayLike<number> = [1,2,3];
 }
 

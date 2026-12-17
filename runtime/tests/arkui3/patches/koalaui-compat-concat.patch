@@ -1,0 +1,5 @@
+--- a/src/arkts/observable.ts
++++ b/src/arkts/observable.ts
+@@ -425 +425 @@
+-    override concat(...items: FixedArray<ConcatArray<T>>): Array<T> {
++    override concat(...items: FixedArray<ArrayLike<T>>): Array<T> {

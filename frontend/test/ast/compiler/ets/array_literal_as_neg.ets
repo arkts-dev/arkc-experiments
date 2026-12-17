@@ -20,8 +20,7 @@
 
 let a = [1, 2] as Array<string>
 let b = [1, 2] as ReadonlyArray<string>
-let c = [1, 2] as ConcatArray<string>
-let d = [1, 2] as ArrayLike<string>
+let c = [1, 2] as ArrayLike<string>
 
 /* @@? 21:10 Error Semantic error ESE0227: Array element at index 0 with type 'Int' is not compatible with the target array element type 'String' */
 /* @@? 21:13 Error Semantic error ESE0227: Array element at index 1 with type 'Int' is not compatible with the target array element type 'String' */
@@ -29,5 +28,3 @@ let d = [1, 2] as ArrayLike<string>
 /* @@? 22:13 Error Semantic error ESE0227: Array element at index 1 with type 'Int' is not compatible with the target array element type 'String' */
 /* @@? 23:10 Error Semantic error ESE0227: Array element at index 0 with type 'Int' is not compatible with the target array element type 'String' */
 /* @@? 23:13 Error Semantic error ESE0227: Array element at index 1 with type 'Int' is not compatible with the target array element type 'String' */
-/* @@? 24:10 Error Semantic error ESE0227: Array element at index 0 with type 'Int' is not compatible with the target array element type 'String' */
-/* @@? 24:13 Error Semantic error ESE0227: Array element at index 1 with type 'Int' is not compatible with the target array element type 'String' */

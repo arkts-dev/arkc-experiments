@@ -19,17 +19,19 @@ package std.core;
 /**
  * Describes a read-only array that does not allow modifying elements by index or changing the array length.
  */
-export interface ReadonlyArray<out T> extends ConcatArray<T> {
+export interface ReadonlyArray<out T> extends ArrayLike<T> {
+    /** Returns the element at the given index, or undefined if the index is out of bounds. */
+    at(index: int): T | undefined;
+
     /**
      * Merges the current read-only array with one or more arrays and returns a new array.
      *
-     * @param {...FixedArray<ConcatArray<@types.SkipVarianceCheckDontUseItWillBeRemoved T>>}
-     *     items Arrays or values to be merged into the current read-only array.
+     * @param {...FixedArray<ArrayLike<@types.SkipVarianceCheckDontUseItWillBeRemoved T>>}
+     *     items Indexed sequences to append.
      * @returns { Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T> }
      *     A new array containing the merged elements of the current read-only array and all specified arrays.
      */
-    concat(...items: FixedArray<ConcatArray<@types.SkipVarianceCheckDontUseItWillBeRemoved T>>): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T>;
-    // Typing and previous overload have to cover it
+    concat(...items: FixedArray<ArrayLike<@types.SkipVarianceCheckDontUseItWillBeRemoved T>>): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T>;
 
     /**
      * Returns an iterator that contains key-value pairs (index and value) for each element in the array.

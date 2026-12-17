@@ -234,10 +234,16 @@ def prepare_sdk_source_compatibility(env,out):
     suppressions = json.loads((patch_dir / 'koalaui-warning-suppressions.json').read_text())
     # Apply signature changes after the line-based suppression patches.
     stdlib_patches = {
-        ('compat', 'src/arkts/observable.ts'): ('koalaui-compat-stdlib.patch',
-            'ff658e3b006fc846731b774a6a326c941e3003d6b1e30c9db8bc9c64b174fff5'),
-        ('common', 'src/sha1.ts'): ('koalaui-common-stdlib.patch',
-            '37602ef5a1cabeded8b28cc1ed2efebf2cd550d62e13d0fa8c6a372f2b60b0c1'),
+        ('compat', 'src/arkts/observable.ts'): [
+            ('koalaui-compat-stdlib.patch',
+             'ff658e3b006fc846731b774a6a326c941e3003d6b1e30c9db8bc9c64b174fff5'),
+            ('koalaui-compat-concat.patch',
+             '146715fdf861285cd2bd3b7201b1c5245545d4e6a80f1f4645ae0b8b538cca0c'),
+        ],
+        ('common', 'src/sha1.ts'): [
+            ('koalaui-common-stdlib.patch',
+             '37602ef5a1cabeded8b28cc1ed2efebf2cd550d62e13d0fa8c6a372f2b60b0c1'),
+        ],
     }
 
     def apply_patch(package, patch_name):
@@ -249,11 +255,16 @@ def prepare_sdk_source_compatibility(env,out):
     def checksum(source):
         return hashlib.sha256(source.read_bytes()).hexdigest()
 
+    def patch_file(package, file, patch_name, expected):
+        apply_patch(package, patch_name)
+        if checksum(package/file) != expected:
+            raise RuntimeError(f'Patched SDK source checksum mismatch: {package/file}')
+        return expected
+
     def suppressed_hashes(name, file):
-        hashes = {suppressions.get(name, {}).get(file, {}).get('after')}
-        if (name, file) in stdlib_patches:
-            hashes.add(stdlib_patches[name, file][1])
-        return hashes
+        yield suppressions.get(name, {}).get(file, {}).get('after')
+        for _, after in stdlib_patches.get((name, file), ()):
+            yield after
 
     report = []
     for name, file, edits in patches:
@@ -263,10 +274,7 @@ def prepare_sdk_source_compatibility(env,out):
         for patch_name, before, after in edits:
             if actual != before:
                 continue
-            apply_patch(package, patch_name)
-            actual = checksum(source)
-            if actual != after:
-                raise RuntimeError(f'Patched SDK source checksum mismatch: {source}')
+            actual = patch_file(package, file, patch_name, after)
         migrated = next((adapted for package_name, _, files in runtime_patches if package_name == name
                          for path, _, adapted in files if path == file), None)
         if actual not in (edits[-1][2], migrated) and actual not in suppressed_hashes(name, file):
@@ -304,11 +312,12 @@ def prepare_sdk_source_compatibility(env,out):
         for file, expected in files.items():
             source = package/file
             target = expected['after']
-            if (name, file) in stdlib_patches:
-                patch_name, target = stdlib_patches[name, file]
-                if checksum(source) == expected['after']:
-                    apply_patch(package, patch_name)
-            if checksum(source) != target:
+            actual = checksum(source)
+            for patch_name, after in stdlib_patches.get((name, file), ()):
+                if actual == target:
+                    actual = patch_file(package, file, patch_name, after)
+                target = after
+            if actual != target:
                 raise RuntimeError(f'Unexpected patched SDK source: {source}')
             report.append({'package': f'@koalaui/{name}', 'version': version, 'file': file,
                            'original_sha256': expected['before'], 'adapted_sha256': target})

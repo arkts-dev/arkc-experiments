@@ -503,12 +503,12 @@ export final class SparseArray<T> implements Iterable<T> {
     }
 
     /**
-     * Creates a new `SparseArray` by merging this `SparseArray` instance with given arrays and/or values.
+     * Creates a new `SparseArray` by merging this `SparseArray` instance with the given indexed sequences.
      *
-     * @param { FixedArray<ConcatArray<T>> } items Arrays and/or values to concatenate into a new array.
+     * @param { FixedArray<ArrayLike<T>> } items Indexed sequences to append.
      * @returns { SparseArray<T> } A new Array instance.
      */
-    public concat(...items: FixedArray<ConcatArray<T>>): SparseArray<T> {
+    public concat(...items: FixedArray<ArrayLike<T>>): SparseArray<T> {
         const ret: SparseArray<T> = new SparseArray<T>()
         ret.maxLength = this.maxLength
 
@@ -522,12 +522,12 @@ export final class SparseArray<T> implements Iterable<T> {
 
         let offset: int = this.maxLength
         for (let j: int = 0; j < items.length; j++) {
-            const arr: ConcatArray<T> = items[j]
-            for (let i: int = 0; i < arr.length; i++) {
-                const v: T = arr.$_get(i)
-                ret.buffer.set(offset + i, v)
+            const arr = items[j]
+            const end = combinedLength(offset, arr.length)
+            for (let i = offset; i < end; i++) {
+                ret.buffer.set(i, arr.$_get(i - offset))
             }
-            offset += arr.length
+            offset = end
             ret.maxLength = offset
         }
 

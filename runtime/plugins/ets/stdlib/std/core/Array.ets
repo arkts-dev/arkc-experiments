@@ -848,18 +848,14 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
     private static native getBuffer(obj: Object): FixedArray<Any>;
 
     /**
-     * Creates a new `Array` by merging this `Array` instance with given arrays and/or values.
+     * Creates a new `Array` by merging this `Array` instance with the given indexed sequences.
      *
-     * @param { FixedArray<ConcatArray<T>> } items Arrays and/or values to concatenate into a new array.
+     * @param { FixedArray<ArrayLike<T>> } items Indexed sequences to append.
      * @returns { Array<T> } A new Array instance.
      */
-    public concat(...items: FixedArray<ConcatArray<T>>): Array<T> {
-        let totalAdd = this.actualLength;
-        for (let i = 0; i < items.length; i++) {
-            totalAdd += items[i].length
-        }
-
-        const buf : FixedArray<Any> = new FixedArray<Any>(totalAdd);
+    public concat(...items: FixedArray<ArrayLike<T>>): Array<T> {
+        const length = concatLength(this.actualLength, items)
+        const buf = new FixedArray<Any>(length)
         copyTo(this.buffer, buf, 0, 0, this.actualLength)
 
         let insertTo = this.actualLength;
@@ -876,6 +872,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             }
         }
 
+        checkConcatLength(insertTo, buf.length)
         return new Array<T>(FROM_BUFFER, buf);
     }
 

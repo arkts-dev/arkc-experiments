@@ -24,8 +24,6 @@ function main(): int {
     failures += check((): int => { return testReadonlyArrayGetInvalidIndex() }, "ReadonlyArray $_get Negative Index");
     failures += check((): int => { return testArrayLikeGet() }, "ArrayLike $_get");
     failures += check((): int => { return testArrayLikeGetInvalidIndex() }, "ArrayLike $_get Negative Index");
-    failures += check((): int => { return testConcatArrayGet() }, "ConcatArray $_get");
-    failures += check((): int => { return testConcatArrayGetInvalidIndex() }, "ConcatArray $_get Negative Index");
 
     return check(failures, "All tests run");
 }
@@ -71,32 +69,6 @@ function testArrayLikeGet(): int {
 function testArrayLikeGetInvalidIndex(): int {
     let a = Array.from<number>(arr);
     let b = a as ArrayLike<number>
-    let compRes: boolean;
-    try {
-        compRes = (b[negative] == undefined);
-    } catch (e) {
-        if (e instanceof RangeError) {
-            return success;
-        }
-        throw e;
-    }
-    const msg = "Expects a RangeError to be thrown for expression 'b[-1] == undefined', " +
-                `but value '${compRes}' is got.`;
-    throw new Error(msg);
-}
-
-function testConcatArrayGet(): int {
-    let a = Array.from<number>(arr);
-    let b = a as ConcatArray<number>
-    if (b[2] == 237) {
-        return success;
-    }
-    throw new Error(`Expects b[2] == 237, but actual value = ${b[2]}.`);
-}
-
-function testConcatArrayGetInvalidIndex(): int {
-    let a = Array.from<number>(arr);
-    let b = a as ConcatArray<number>
     let compRes: boolean;
     try {
         compRes = (b[negative] == undefined);

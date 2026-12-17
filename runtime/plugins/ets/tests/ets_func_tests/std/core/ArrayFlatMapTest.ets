@@ -47,7 +47,7 @@ class MyReadonlyArray<T> implements ReadonlyArray<T> {
         return this.impl.$_iterator();
     }
 
-    override concat(...items: FixedArray<ConcatArray<T>>): Array<T> {
+    override concat(...items: FixedArray<ArrayLike<T>>): Array<T> {
         throw new Error('Not used in test');
     }
 

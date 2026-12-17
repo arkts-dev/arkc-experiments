@@ -37,7 +37,7 @@ function checkAllocationIdentity(): void {
     }
 }
 
-class ShrinkingConcatArray extends Array<int> {
+class ShrinkingArray extends Array<int> {
     private reads: int = 0;
 
     constructor() { super(8, 9); }
@@ -47,10 +47,16 @@ class ShrinkingConcatArray extends Array<int> {
 
 function checkConcatDoesNotPublishUnfilledArray(): void {
     const source: FixedArray<int> = [7];
-    const shrinking: ConcatArray<int> = new ShrinkingConcatArray();
+    const shrinking: ArrayLike<int> = new ShrinkingArray();
     arktest.expectThrow(() => { concat(source, shrinking); },
-        (error) => error instanceof RangeError && error.message === "ConcatArray length changed during concat");
-    const stable: ConcatArray<int> = new Array<int>(8, 9);
+        (error) => error instanceof RangeError && error.message === "Array length changed during concat");
+    const resizable: int[] = [7];
+    const primitive: ValueArray<int> = [7];
+    arktest.expectThrow(() => { resizable.concat(new ShrinkingArray()); },
+        (error) => error instanceof RangeError);
+    arktest.expectThrow(() => { concat(primitive, new ShrinkingArray()); },
+        (error) => error instanceof RangeError);
+    const stable: ArrayLike<int> = new Array<int>(8, 9);
     const result = concat(source, stable);
     arktest.assertEQ(Type.of(result), Type.of(source));
     arktest.assertEQ(result.length, 3);

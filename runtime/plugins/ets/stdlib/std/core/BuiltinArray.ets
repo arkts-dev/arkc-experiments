@@ -30,6 +30,27 @@ function asIntOrDefault(n: Number | undefined, def: int): int {
     return (n).toInt();
 }
 
+function combinedLength(base: int, count: int): int {
+    if (count < 0 || count > Int.MAX_VALUE - base) {
+        throw new RangeError("Invalid array length")
+    }
+    return base + count
+}
+
+function concatLength(length: int, items: FixedArray<ArrayLike<Any>>): int {
+    for (let i = 0; i < items.length; i++) {
+        length = combinedLength(length, items[i].length)
+    }
+    return length
+}
+
+// An ArrayLike getter may change between sizing and copying. Never expose unfilled slots as elements.
+function checkConcatLength(written: int, allocated: int): void {
+    if (written != allocated) {
+        throw new RangeError("Array length changed during concat")
+    }
+}
+
 function normalizeIndex(idx: int, len: int): int {
     if (idx < -len) {
         return 0
@@ -778,21 +799,11 @@ export function concat(self: FixedArray<boolean>, fst: FixedArray<boolean>, ...m
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: FixedArray<boolean>, ...items: FixedArray<ConcatArray<boolean>>): FixedArray<boolean> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: FixedArray<boolean>, ...items: FixedArray<ArrayLike<boolean>>): FixedArray<boolean> {
+    const length = concatLength(self.length, items)
     // @SuppressWarnings("unchecked-cast")
-    const buf : FixedArray<boolean> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<boolean>;
+    const buf : FixedArray<boolean> = stub.allocateFixedArray(Type.of(self), length) as FixedArray<boolean>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -807,11 +818,7 @@ export function concat(self: FixedArray<boolean>, ...items: FixedArray<ConcatArr
         }
     }
 
-    // A ConcatArray length getter can change between sizing and copying.
-    // Do not publish a non-nullable array with uninitialized elements.
-    if (insertTo != buf.length) {
-        throw new RangeError("ConcatArray length changed during concat");
-    }
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -1606,21 +1613,11 @@ export function concat(self: FixedArray<byte>, fst: FixedArray<byte>, ...more: F
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: FixedArray<byte>, ...items: FixedArray<ConcatArray<byte>>): FixedArray<byte> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: FixedArray<byte>, ...items: FixedArray<ArrayLike<byte>>): FixedArray<byte> {
+    const length = concatLength(self.length, items)
     // @SuppressWarnings("unchecked-cast")
-    const buf : FixedArray<byte> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<byte>;
+    const buf : FixedArray<byte> = stub.allocateFixedArray(Type.of(self), length) as FixedArray<byte>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -1635,11 +1632,7 @@ export function concat(self: FixedArray<byte>, ...items: FixedArray<ConcatArray<
         }
     }
 
-    // A ConcatArray length getter can change between sizing and copying.
-    // Do not publish a non-nullable array with uninitialized elements.
-    if (insertTo != buf.length) {
-        throw new RangeError("ConcatArray length changed during concat");
-    }
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -2434,21 +2427,11 @@ export function concat(self: FixedArray<short>, fst: FixedArray<short>, ...more:
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: FixedArray<short>, ...items: FixedArray<ConcatArray<short>>): FixedArray<short> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: FixedArray<short>, ...items: FixedArray<ArrayLike<short>>): FixedArray<short> {
+    const length = concatLength(self.length, items)
     // @SuppressWarnings("unchecked-cast")
-    const buf : FixedArray<short> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<short>;
+    const buf : FixedArray<short> = stub.allocateFixedArray(Type.of(self), length) as FixedArray<short>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -2463,11 +2446,7 @@ export function concat(self: FixedArray<short>, ...items: FixedArray<ConcatArray
         }
     }
 
-    // A ConcatArray length getter can change between sizing and copying.
-    // Do not publish a non-nullable array with uninitialized elements.
-    if (insertTo != buf.length) {
-        throw new RangeError("ConcatArray length changed during concat");
-    }
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -3262,21 +3241,11 @@ export function concat(self: FixedArray<int>, fst: FixedArray<int>, ...more: Fix
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: FixedArray<int>, ...items: FixedArray<ConcatArray<int>>): FixedArray<int> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: FixedArray<int>, ...items: FixedArray<ArrayLike<int>>): FixedArray<int> {
+    const length = concatLength(self.length, items)
     // @SuppressWarnings("unchecked-cast")
-    const buf : FixedArray<int> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<int>;
+    const buf : FixedArray<int> = stub.allocateFixedArray(Type.of(self), length) as FixedArray<int>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -3291,11 +3260,7 @@ export function concat(self: FixedArray<int>, ...items: FixedArray<ConcatArray<i
         }
     }
 
-    // A ConcatArray length getter can change between sizing and copying.
-    // Do not publish a non-nullable array with uninitialized elements.
-    if (insertTo != buf.length) {
-        throw new RangeError("ConcatArray length changed during concat");
-    }
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -4090,21 +4055,11 @@ export function concat(self: FixedArray<long>, fst: FixedArray<long>, ...more: F
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: FixedArray<long>, ...items: FixedArray<ConcatArray<long>>): FixedArray<long> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: FixedArray<long>, ...items: FixedArray<ArrayLike<long>>): FixedArray<long> {
+    const length = concatLength(self.length, items)
     // @SuppressWarnings("unchecked-cast")
-    const buf : FixedArray<long> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<long>;
+    const buf : FixedArray<long> = stub.allocateFixedArray(Type.of(self), length) as FixedArray<long>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -4119,11 +4074,7 @@ export function concat(self: FixedArray<long>, ...items: FixedArray<ConcatArray<
         }
     }
 
-    // A ConcatArray length getter can change between sizing and copying.
-    // Do not publish a non-nullable array with uninitialized elements.
-    if (insertTo != buf.length) {
-        throw new RangeError("ConcatArray length changed during concat");
-    }
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -4926,21 +4877,11 @@ export function concat(self: FixedArray<float>, fst: FixedArray<float>, ...more:
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: FixedArray<float>, ...items: FixedArray<ConcatArray<float>>): FixedArray<float> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: FixedArray<float>, ...items: FixedArray<ArrayLike<float>>): FixedArray<float> {
+    const length = concatLength(self.length, items)
     // @SuppressWarnings("unchecked-cast")
-    const buf : FixedArray<float> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<float>;
+    const buf : FixedArray<float> = stub.allocateFixedArray(Type.of(self), length) as FixedArray<float>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -4955,11 +4896,7 @@ export function concat(self: FixedArray<float>, ...items: FixedArray<ConcatArray
         }
     }
 
-    // A ConcatArray length getter can change between sizing and copying.
-    // Do not publish a non-nullable array with uninitialized elements.
-    if (insertTo != buf.length) {
-        throw new RangeError("ConcatArray length changed during concat");
-    }
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -5762,21 +5699,11 @@ export function concat(self: FixedArray<double>, fst: FixedArray<double>, ...mor
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: FixedArray<double>, ...items: FixedArray<ConcatArray<double>>): FixedArray<double> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: FixedArray<double>, ...items: FixedArray<ArrayLike<double>>): FixedArray<double> {
+    const length = concatLength(self.length, items)
     // @SuppressWarnings("unchecked-cast")
-    const buf : FixedArray<double> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<double>;
+    const buf : FixedArray<double> = stub.allocateFixedArray(Type.of(self), length) as FixedArray<double>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -5791,11 +5718,7 @@ export function concat(self: FixedArray<double>, ...items: FixedArray<ConcatArra
         }
     }
 
-    // A ConcatArray length getter can change between sizing and copying.
-    // Do not publish a non-nullable array with uninitialized elements.
-    if (insertTo != buf.length) {
-        throw new RangeError("ConcatArray length changed during concat");
-    }
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -6590,21 +6513,11 @@ export function concat(self: FixedArray<char>, fst: FixedArray<char>, ...more: F
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: FixedArray<char>, ...items: FixedArray<ConcatArray<char>>): FixedArray<char> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: FixedArray<char>, ...items: FixedArray<ArrayLike<char>>): FixedArray<char> {
+    const length = concatLength(self.length, items)
     // @SuppressWarnings("unchecked-cast")
-    const buf : FixedArray<char> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<char>;
+    const buf : FixedArray<char> = stub.allocateFixedArray(Type.of(self), length) as FixedArray<char>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -6619,11 +6532,7 @@ export function concat(self: FixedArray<char>, ...items: FixedArray<ConcatArray<
         }
     }
 
-    // A ConcatArray length getter can change between sizing and copying.
-    // Do not publish a non-nullable array with uninitialized elements.
-    if (insertTo != buf.length) {
-        throw new RangeError("ConcatArray length changed during concat");
-    }
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -7411,20 +7320,10 @@ export function concat(self: ValueArray<boolean>, fst: ValueArray<boolean>, ...m
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: ValueArray<boolean>, ...items: FixedArray<ConcatArray<boolean>>): ValueArray<boolean> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
-    const buf : ValueArray<boolean> = new ValueArray<boolean>(totalAdd);
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: ValueArray<boolean>, ...items: FixedArray<ArrayLike<boolean>>): ValueArray<boolean> {
+    const length = concatLength(self.length, items)
+    const buf : ValueArray<boolean> = new ValueArray<boolean>(length);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -7439,6 +7338,7 @@ export function concat(self: ValueArray<boolean>, ...items: FixedArray<ConcatArr
         }
     }
 
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -8226,20 +8126,10 @@ export function concat(self: ValueArray<byte>, fst: ValueArray<byte>, ...more: F
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: ValueArray<byte>, ...items: FixedArray<ConcatArray<byte>>): ValueArray<byte> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
-    const buf : ValueArray<byte> = new ValueArray<byte>(totalAdd);
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: ValueArray<byte>, ...items: FixedArray<ArrayLike<byte>>): ValueArray<byte> {
+    const length = concatLength(self.length, items)
+    const buf : ValueArray<byte> = new ValueArray<byte>(length);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -8254,6 +8144,7 @@ export function concat(self: ValueArray<byte>, ...items: FixedArray<ConcatArray<
         }
     }
 
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -9041,20 +8932,10 @@ export function concat(self: ValueArray<short>, fst: ValueArray<short>, ...more:
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: ValueArray<short>, ...items: FixedArray<ConcatArray<short>>): ValueArray<short> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
-    const buf : ValueArray<short> = new ValueArray<short>(totalAdd);
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: ValueArray<short>, ...items: FixedArray<ArrayLike<short>>): ValueArray<short> {
+    const length = concatLength(self.length, items)
+    const buf : ValueArray<short> = new ValueArray<short>(length);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -9069,6 +8950,7 @@ export function concat(self: ValueArray<short>, ...items: FixedArray<ConcatArray
         }
     }
 
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -9856,20 +9738,10 @@ export function concat(self: ValueArray<int>, fst: ValueArray<int>, ...more: Fix
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: ValueArray<int>, ...items: FixedArray<ConcatArray<int>>): ValueArray<int> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
-    const buf : ValueArray<int> = new ValueArray<int>(totalAdd);
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: ValueArray<int>, ...items: FixedArray<ArrayLike<int>>): ValueArray<int> {
+    const length = concatLength(self.length, items)
+    const buf : ValueArray<int> = new ValueArray<int>(length);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -9884,6 +9756,7 @@ export function concat(self: ValueArray<int>, ...items: FixedArray<ConcatArray<i
         }
     }
 
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -10671,20 +10544,10 @@ export function concat(self: ValueArray<long>, fst: ValueArray<long>, ...more: F
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: ValueArray<long>, ...items: FixedArray<ConcatArray<long>>): ValueArray<long> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
-    const buf : ValueArray<long> = new ValueArray<long>(totalAdd);
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: ValueArray<long>, ...items: FixedArray<ArrayLike<long>>): ValueArray<long> {
+    const length = concatLength(self.length, items)
+    const buf : ValueArray<long> = new ValueArray<long>(length);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -10699,6 +10562,7 @@ export function concat(self: ValueArray<long>, ...items: FixedArray<ConcatArray<
         }
     }
 
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -11494,20 +11358,10 @@ export function concat(self: ValueArray<float>, fst: ValueArray<float>, ...more:
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: ValueArray<float>, ...items: FixedArray<ConcatArray<float>>): ValueArray<float> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
-    const buf : ValueArray<float> = new ValueArray<float>(totalAdd);
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: ValueArray<float>, ...items: FixedArray<ArrayLike<float>>): ValueArray<float> {
+    const length = concatLength(self.length, items)
+    const buf : ValueArray<float> = new ValueArray<float>(length);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -11522,6 +11376,7 @@ export function concat(self: ValueArray<float>, ...items: FixedArray<ConcatArray
         }
     }
 
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -12317,20 +12172,10 @@ export function concat(self: ValueArray<double>, fst: ValueArray<double>, ...mor
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: ValueArray<double>, ...items: FixedArray<ConcatArray<double>>): ValueArray<double> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
-    const buf : ValueArray<double> = new ValueArray<double>(totalAdd);
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: ValueArray<double>, ...items: FixedArray<ArrayLike<double>>): ValueArray<double> {
+    const length = concatLength(self.length, items)
+    const buf : ValueArray<double> = new ValueArray<double>(length);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -12345,6 +12190,7 @@ export function concat(self: ValueArray<double>, ...items: FixedArray<ConcatArra
         }
     }
 
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
@@ -13132,20 +12978,10 @@ export function concat(self: ValueArray<char>, fst: ValueArray<char>, ...more: F
     return r
 }
 
-/**
- * Creates a new `Array` from this `Array` instance and given `Array` instance.
- *
- * @param other to concatenate into a new array.
- *
- * @returns New `Array` instance, constructed from `this` and given `other` instances of `Array` class.
- */
-export function concat(self: ValueArray<char>, ...items: FixedArray<ConcatArray<char>>): ValueArray<char> {
-    let totalAdd = self.length;
-    for (let i = 0; i < items.length; i++) {
-        totalAdd += items[i].length
-    }
-
-    const buf : ValueArray<char> = new ValueArray<char>(totalAdd);
+/** Appends the indexed elements of each input to a copy of the array. */
+export function concat(self: ValueArray<char>, ...items: FixedArray<ArrayLike<char>>): ValueArray<char> {
+    const length = concatLength(self.length, items)
+    const buf : ValueArray<char> = new ValueArray<char>(length);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -13160,6 +12996,7 @@ export function concat(self: ValueArray<char>, ...items: FixedArray<ConcatArray<
         }
     }
 
+    checkConcatLength(insertTo, buf.length)
     return buf;
 }
 
