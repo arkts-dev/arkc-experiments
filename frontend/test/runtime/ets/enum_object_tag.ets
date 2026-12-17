@@ -24,7 +24,7 @@ function check(code: Code, token: Token): void {
     arktest.assertEQ(tag<Any>(code.valueOf()), "int");
     arktest.assertEQ(tag<Any>(token.valueOf()), "string");
     arktest.assertEQ(tag<Object>(code), "object");
-    arktest.assertEQ(tag<BaseEnum<string>>(token), "object");
+    arktest.assertEQ(tag<Enum>(token), "object");
     arktest.assertEQ(typeof code, "object");
     arktest.assertEQ(typeof token, "object");
 }

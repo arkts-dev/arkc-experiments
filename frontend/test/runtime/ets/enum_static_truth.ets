@@ -13,8 +13,9 @@
  * limitations under the License.
  */
 
-class Entry extends BaseEnum<string> {
-    constructor() { super("", "Empty"); }
+class Entry extends Enum {
+    valueOf(): string { return ""; }
+    constructor() { super("Empty", 0); }
 }
 
 class Table {

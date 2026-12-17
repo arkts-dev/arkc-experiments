@@ -607,7 +607,10 @@ void Binder::BuildClassDefinitionImpl(ir::ClassDefinition *classDef)
 {
     auto classCtx = LexicalScope<ClassScope>::Enter(this, classDef->Scope()->AsClassScope());
 
-    if (classDef->Super() != nullptr) {
+    if (classDef->IsEnumTransformed()) {
+        // The implicit base belongs to std.core, even inside a namespace that declares its own Enum.
+        ResolveReferenceForScope(classDef->Super(), Program()->GlobalScope());
+    } else if (classDef->Super() != nullptr) {
         ResolveReference(classDef->Super());
     }
 

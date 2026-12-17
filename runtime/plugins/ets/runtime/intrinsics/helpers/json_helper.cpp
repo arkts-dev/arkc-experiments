@@ -526,7 +526,7 @@ bool JSONStringifier::SerializeObject(EtsHandle<EtsObject> &value)
         isSuccessful = SerializeEmptyObject();
     } else if (value->GetCoreType() == executionCtx->GetNullValue()) {
         isSuccessful = SerializeJSONNullValue();
-    } else if (valueCls->IsEtsEnum()) {
+    } else if (valueCls->IsEnum()) {
         isSuccessful = false;
     } else if (value->IsInstanceOf(platformTypes->coreArrayLike) ||
                value->IsInstanceOf(platformTypes->coreJsonReplacer)) {

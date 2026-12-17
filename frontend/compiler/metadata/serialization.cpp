@@ -156,25 +156,6 @@ Offset<Metadata::AnnotationDecl> MetadataSerializationPhase::BuildAnnotationDecl
     return Metadata::CreateAnnotationDecl(builder, annotationName);
 }
 
-Offset<Metadata::EnumDecl> MetadataSerializationPhase::BuildEnumDecl(FlatBufferBuilder &builder,
-                                                                     const ClassDefinition *astDecl)
-{
-    const auto enumName = builder.CreateSharedString(astDecl->Ident()->ToString());
-
-    std::vector<Offset<flatbuffers::String>> entries;
-    for (const auto member : astDecl->Body()) {
-        if (!member->IsClassProperty()) {
-            continue;
-        }
-        if (auto propName = member->AsClassProperty()->Key()->AsIdentifier()->ToString();
-            !propName.empty() && propName[0] != '#') {
-            entries.emplace_back(builder.CreateSharedString(propName));
-        }
-    }
-
-    return Metadata::CreateEnumDecl(builder, enumName, builder.CreateVector<Offset<flatbuffers::String>>(entries));
-}
-
 Offset<Vector<Offset<Metadata::VarDecl>>> MetadataSerializationPhase::BuildClassProperties(
     FlatBufferBuilder &builder, const ClassDefinition *astDecl)
 {
@@ -354,21 +335,17 @@ void MetadataSerializationPhase::ProcessStatement(FlatBufferBuilder &builder, co
         return;
     }
 
-    if (stmt.IsTSEnumDeclaration()) {
-        const auto enumDecl = stmt.AsTSEnumDeclaration();
+    const auto *enumDecl = stmt.IsTSEnumDeclaration() ? stmt.AsTSEnumDeclaration() : nullptr;
+    if (stmt.IsClassDeclaration() && stmt.AsClassDeclaration()->Definition()->IsEnumTransformed()) {
+        enumDecl = stmt.AsClassDeclaration()->Definition()->OrigEnumDecl();
+    }
+    if (enumDecl != nullptr) {
         const auto enumName = builder.CreateSharedString(enumDecl->Key()->ToString());
-
         std::vector<Offset<flatbuffers::String>> entries;
-        for (const auto member : enumDecl->Members()) {
-            if (member->IsTSEnumMember()) {
-                entries.emplace_back(builder.CreateSharedString(member->AsTSEnumMember()->Key()->ToString()));
-            }
+        for (const auto *member : enumDecl->Members()) {
+            entries.emplace_back(builder.CreateSharedString(member->AsTSEnumMember()->Key()->ToString()));
         }
-
-        const auto entriesVector = builder.CreateVector<Offset<flatbuffers::String>>(entries);
-        enums.emplace_back(Metadata::CreateEnumDecl(builder, enumName, entriesVector));
-    } else if (stmt.IsClassDeclaration() && stmt.AsClassDeclaration()->Definition()->IsEnumTransformed()) {
-        enums.emplace_back(BuildEnumDecl(builder, stmt.AsClassDeclaration()->Definition()));
+        enums.emplace_back(Metadata::CreateEnumDecl(builder, enumName, builder.CreateVector(entries)));
     } else if (stmt.IsAnnotationDeclaration()) {
         annotations.emplace_back(BuildAnnotationDecl(builder, stmt.AsAnnotationDeclaration()));
     } else if (stmt.IsClassDeclaration()) {

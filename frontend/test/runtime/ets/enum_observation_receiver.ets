@@ -13,16 +13,16 @@
  * limitations under the License.
  */
 
-class Empty extends BaseEnum<string> {
+class Empty extends Enum {
     calls: int = 0;
-    constructor() { super("", "Empty"); }
-    override valueOf(): string {
+    constructor() { super("Empty", 0); }
+    valueOf(): string {
         this.calls++;
         return "visible";
     }
 }
 
-function check(x: BaseEnum<string>, other: BaseEnum<string>) {
+function check(x: Enum, other: Enum) {
     arktest.assertTrue(!!x);
     arktest.assertEQ(typeof x, "object");
     arktest.assertFalse(x == "");

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-enum Enum: double {
+enum Item: double {
     Red = 1.5,
     Green = 10.3,
     Blue = 7.6,
@@ -26,31 +26,31 @@ enum Enum: double {
 }
 
 function main(): void {
-    arktest.assertTrue(Enum.Red.valueOf() instanceof double)
-    arktest.assertEQ(Enum.Red.toString(), new Double(1.5).toString())
-    arktest.assertEQ(Enum.Red.toString(), Enum.Red.valueOf().toString())
-    arktest.assertTrue(Enum.Green.valueOf() instanceof double)
-    arktest.assertEQ(Enum.Green.toString(), new Double(10.3).toString())
-    arktest.assertEQ(Enum.Green.toString(), Enum.Green.valueOf().toString())
-    arktest.assertTrue(Enum.Blue.valueOf() instanceof double)
-    arktest.assertEQ(Enum.Blue.toString(), new Double(7.6).toString())
-    arktest.assertEQ(Enum.Blue.toString(), Enum.Blue.valueOf().toString())
-    arktest.assertTrue(Enum.First.valueOf() instanceof double)
-    arktest.assertEQ(Enum.First.toString(), new Double(-214748.3648).toString())
-    arktest.assertEQ(Enum.First.toString(), Enum.First.valueOf().toString())
-    arktest.assertTrue(Enum.Second.valueOf() instanceof double)
-    arktest.assertEQ(Enum.Second.toString(), new Double(123.45).toString())
-    arktest.assertEQ(Enum.Second.toString(), Enum.Second.valueOf().toString())
-    arktest.assertTrue(Enum.Third.valueOf() instanceof double)
-    arktest.assertEQ(Enum.Third.toString(), new Double(2147483.647).toString())
-    arktest.assertEQ(Enum.Third.toString(), Enum.Third.valueOf().toString())
-    arktest.assertTrue(Enum.One.valueOf() instanceof double)
-    arktest.assertEQ(Enum.One.toString(), new Double(1.0).toString())
-    arktest.assertEQ(Enum.One.toString(), Enum.One.valueOf().toString())
-    arktest.assertTrue(Enum.one.valueOf() instanceof double)
-    arktest.assertEQ(Enum.one.toString(), new Double(1.0).toString())
-    arktest.assertEQ(Enum.one.toString(), Enum.one.valueOf().toString())
-    arktest.assertTrue(Enum.oNe.valueOf() instanceof double)
-    arktest.assertEQ(Enum.oNe.toString(), new Double(1.0).toString())
-    arktest.assertEQ(Enum.oNe.toString(), Enum.oNe.valueOf().toString())
+    arktest.assertTrue(Item.Red.valueOf() instanceof double)
+    arktest.assertEQ(Item.Red.valueOf().toString(), new Double(1.5).toString())
+    arktest.assertEQ(Item.Red.toString(), "Red")
+    arktest.assertTrue(Item.Green.valueOf() instanceof double)
+    arktest.assertEQ(Item.Green.valueOf().toString(), new Double(10.3).toString())
+    arktest.assertEQ(Item.Green.toString(), "Green")
+    arktest.assertTrue(Item.Blue.valueOf() instanceof double)
+    arktest.assertEQ(Item.Blue.valueOf().toString(), new Double(7.6).toString())
+    arktest.assertEQ(Item.Blue.toString(), "Blue")
+    arktest.assertTrue(Item.First.valueOf() instanceof double)
+    arktest.assertEQ(Item.First.valueOf().toString(), new Double(-214748.3648).toString())
+    arktest.assertEQ(Item.First.toString(), "First")
+    arktest.assertTrue(Item.Second.valueOf() instanceof double)
+    arktest.assertEQ(Item.Second.valueOf().toString(), new Double(123.45).toString())
+    arktest.assertEQ(Item.Second.toString(), "Second")
+    arktest.assertTrue(Item.Third.valueOf() instanceof double)
+    arktest.assertEQ(Item.Third.valueOf().toString(), new Double(2147483.647).toString())
+    arktest.assertEQ(Item.Third.toString(), "Third")
+    arktest.assertTrue(Item.One.valueOf() instanceof double)
+    arktest.assertEQ(Item.One.valueOf().toString(), new Double(1.0).toString())
+    arktest.assertEQ(Item.One.toString(), "One")
+    arktest.assertTrue(Item.one.valueOf() instanceof double)
+    arktest.assertEQ(Item.one.valueOf().toString(), new Double(1.0).toString())
+    arktest.assertEQ(Item.one.toString(), "one")
+    arktest.assertTrue(Item.oNe.valueOf() instanceof double)
+    arktest.assertEQ(Item.oNe.valueOf().toString(), new Double(1.0).toString())
+    arktest.assertEQ(Item.oNe.toString(), "oNe")
 }

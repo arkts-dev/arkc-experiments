@@ -20,8 +20,8 @@ function readString(value: ConstructedString): string { return value.valueOf(); 
 function main(): void {
     arktest.assertEQ(readLong(ConstructedLong.First), 9007199254740993 as long);
     arktest.assertEQ(ConstructedLong.Second.getOrdinal(), 1);
-    arktest.assertEQ(ConstructedLong.getValueOf("Second"), ConstructedLong.Second);
+    arktest.assertEQ(ConstructedLong.valueOf("Second"), ConstructedLong.Second);
     arktest.assertEQ(readString(ConstructedString.Second), "second");
     arktest.assertEQ(ConstructedString.First.getName(), "First");
-    arktest.assertEQ(ConstructedString.getValueOf("Second").getOrdinal(), 1);
+    arktest.assertEQ(ConstructedString.valueOf("Second").getOrdinal(), 1);
 }

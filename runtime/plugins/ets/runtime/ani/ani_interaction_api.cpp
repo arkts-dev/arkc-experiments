@@ -29,6 +29,8 @@
 #include "plugins/ets/runtime/ets_handle_scope.h"
 #include "plugins/ets/runtime/ets_platform_types.h"
 #include "plugins/ets/runtime/ets_stubs-inl.h"
+#include "plugins/ets/runtime/ets_utils.h"
+#include "plugins/ets/runtime/intrinsics/helpers/reflection_helpers.h"
 #include "plugins/ets/runtime/types/ets_array.h"
 #include "plugins/ets/runtime/types/ets_box_primitive-inl.h"
 #include "plugins/ets/runtime/types/ets_error.h"
@@ -5790,10 +5792,10 @@ NO_UB_SANITIZE static ani_status FindEnum(ani_env *env, const char *enumDescript
     return DoFind<false>(env, enumDesc.value().c_str(), result);
 }
 
-static ani_status GetArrayFromEnum(ScopedManagedCodeFix &s, ani_enum enm, const char *name, EtsObjectArray **result)
+static ani_status GetArrayFromEnum(ScopedManagedCodeFix &s, ani_enum enm, EtsObjectArray **result)
 {
     EtsField *field = nullptr;
-    ani_status status = DoGetField<true>(s, reinterpret_cast<ani_class>(enm), name, &field);
+    ani_status status = DoGetField<true>(s, reinterpret_cast<ani_class>(enm), "#ItemsArray", &field);
     ANI_CHECK_RETURN_IF_NE(status, ANI_OK, status);
 
     EtsClass *cls = field->GetDeclaringClass();
@@ -5821,7 +5823,7 @@ NO_UB_SANITIZE static ani_status Enum_GetEnumItemByName(ani_env *env, ani_enum e
     EtsHandleScope scope(executionCtx);
 
     EtsObjectArray *itemsArr;
-    ani_status status = GetArrayFromEnum(s, enm, EnumArrayNames::BOXED_ITEMS.data(), &itemsArr);
+    ani_status status = GetArrayFromEnum(s, enm, &itemsArr);
     ANI_CHECK_RETURN_IF_NE(status, ANI_OK, status);
 
     EtsHandle<EtsObjectArray> itemsArrHandle(executionCtx, itemsArr);
@@ -5866,7 +5868,7 @@ NO_UB_SANITIZE static ani_status Enum_GetEnumItemByIndex(ani_env *env, ani_enum 
 
     ScopedManagedCodeFix s(env);
     EtsObjectArray *itemsArr;
-    ani_status status = GetArrayFromEnum(s, enm, EnumArrayNames::BOXED_ITEMS.data(), &itemsArr);
+    ani_status status = GetArrayFromEnum(s, enm, &itemsArr);
     ANI_CHECK_RETURN_IF_NE(status, ANI_OK, status);
 
     if (index >= itemsArr->GetLength()) {
@@ -5889,23 +5891,9 @@ NO_UB_SANITIZE static ani_status EnumItem_GetEnum(ani_env *env, ani_enum_item en
     EtsObject *internalEnumItem = s.ToInternalType(enum_item);
     EtsClass *enumClass = internalEnumItem->GetClass();
 
-    ANI_CHECK_RETURN_IF_NE(enumClass->IsEtsEnum(), true, ANI_INVALID_TYPE);
+    ANI_CHECK_RETURN_IF_NE(enumClass->IsEnum(), true, ANI_INVALID_TYPE);
 
     return s.AddLocalRef(reinterpret_cast<EtsObject *>(enumClass), reinterpret_cast<ani_ref *>(result));
-}
-
-template <typename T>
-static T *GetArrayFromInternalEnum(EtsHandle<EtsClass> enumClass, const char *name)
-{
-    ASSERT(enumClass.GetPtr() != nullptr);
-    EtsField *field = enumClass->GetStaticFieldIDByName(name);
-    if (field == nullptr) {
-        return nullptr;
-    }
-
-    EtsClass *cls = field->GetDeclaringClass();
-    EtsObject *etsObject = cls->GetStaticFieldObject(field);
-    return reinterpret_cast<T *>(etsObject->GetCoreType());
 }
 
 // NOLINTNEXTLINE(readability-identifier-naming)
@@ -5925,15 +5913,9 @@ NO_UB_SANITIZE static ani_status EnumItem_GetValue_Int(ani_env *env, ani_enum_it
     EtsField *valueField = enumClass->GetFieldIDByName("value", nullptr);
     ANI_CHECK_RETURN_IF_EQ(valueField, nullptr, ANI_NOT_FOUND);
 
-    EtsObject *valueObj = internalEnumItem->GetFieldObject(valueField);
-    ANI_CHECK_RETURN_IF_EQ(valueObj, nullptr, ANI_INVALID_ARGS);
-
-    if (IsCorrectBoxType<ani_int>(executionCtx, valueObj)) {
-        *result = EtsBoxPrimitive<ani_int>::Unbox(valueObj);
-        return ANI_OK;
-    }
-
-    return ANI_INVALID_ARGS;
+    ANI_CHECK_RETURN_IF_NE(valueField->GetEtsType(), EtsType::INT, ANI_INVALID_ARGS);
+    *result = internalEnumItem->GetFieldPrimitive<ani_int>(valueField);
+    return ANI_OK;
 }
 
 static ani_status GetStringFieldFromEnumItem(ani_env *env, ani_enum_item enumItem, const char *fieldName,
@@ -5947,26 +5929,22 @@ static ani_status GetStringFieldFromEnumItem(ani_env *env, ani_enum_item enumIte
     EtsField *field = enumClass->GetFieldIDByName(fieldName, nullptr);
     ANI_CHECK_RETURN_IF_EQ(field, nullptr, ANI_NOT_FOUND);
 
-    EtsObject *fieldObj = internalEnumItem->GetFieldObject(field);
-    ANI_CHECK_RETURN_IF_EQ(fieldObj, nullptr, ANI_INVALID_ARGS);
-    // fieldName should be "name" or "value" and field type is string
-    if (PlatformTypes(executionCtx)->coreString->IsAssignableFrom(fieldObj->GetClass())) {
-        return s.AddLocalRef(fieldObj, reinterpret_cast<ani_ref *>(result));
+    auto type = field->GetEtsType();
+    if (type == EtsType::OBJECT) {
+        auto *text = internalEnumItem->GetFieldObject(field);
+        ANI_CHECK_RETURN_IF_EQ(text, nullptr, ANI_INVALID_ARGS);
+        ANI_CHECK_RETURN_IF_EQ(PlatformTypes(executionCtx)->coreString->IsAssignableFrom(text->GetClass()), false,
+                               ANI_INVALID_TYPE);
+        return s.AddLocalRef(text, reinterpret_cast<ani_ref *>(result));
     }
 
-    // fieldName is "value" but field type is not string, then call toString()
-    if (std::string_view(fieldName) != "value") {
-        return ANI_INVALID_TYPE;
-    }
-
-    EtsMethod *toStringMethod = enumClass->GetInstanceMethod("toString", nullptr);
+    // ANI requests the text of the payload. Enum.toString() returns the constant name.
+    auto value = intrinsics::helpers::GetPrimitiveValue(executionCtx, internalEnumItem.GetPtr(), type, field);
+    EtsHandle<EtsObject> boxed(executionCtx, GetBoxedValue(executionCtx, value, type));
+    ANI_CHECK_RETURN_IF_EQ(boxed.GetPtr(), nullptr, ANI_PENDING_ERROR);
+    auto *toStringMethod = boxed->GetClass()->GetInstanceMethod("toString", ":Lstd/core/String;");
     ANI_CHECK_RETURN_IF_EQ(toStringMethod, nullptr, ANI_NOT_FOUND);
-    ANI_CHECK_RETURN_IF_EQ(toStringMethod->IsStatic(), true, ANI_INVALID_TYPE);
-    ANI_CHECK_RETURN_IF_NE(toStringMethod->GetNumArgs(), 1, ANI_INVALID_TYPE);
-    ANI_CHECK_RETURN_IF_NE(toStringMethod->GetArgType(0), EtsType::OBJECT, ANI_INVALID_TYPE);
-    ANI_CHECK_RETURN_IF_NE(toStringMethod->GetReturnValueType(), EtsType::OBJECT, ANI_INVALID_TYPE);
-
-    std::array args = {Value {internalEnumItem->GetCoreType()}};
+    std::array args = {Value {boxed->GetCoreType()}};
     Value res = toStringMethod->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
     ANI_CHECK_RETURN_IF_EQ(executionCtx->GetMT()->HasPendingException(), true, ANI_PENDING_ERROR);
 
@@ -6013,8 +5991,10 @@ NO_UB_SANITIZE static ani_status EnumItem_GetIndex(ani_env *env, ani_enum_item e
     EtsHandleScope scope(executionCtx);
     EtsHandle<EtsObject> internalEnumItem(executionCtx, s.ToInternalType(enum_item));
     EtsHandle<EtsClass> enumClass(executionCtx, internalEnumItem->GetClass());
-    ANI_CHECK_RETURN_IF_NE(enumClass->IsEtsEnum(), true, ANI_INVALID_TYPE);
-    EtsField *etsField = enumClass->GetFieldIDByName("#ordinal", nullptr);
+    ANI_CHECK_RETURN_IF_NE(enumClass->IsEnum(), true, ANI_INVALID_TYPE);
+    EtsField *etsField = enumClass->GetFieldIDByName("ordinal", nullptr);
+    ANI_CHECK_RETURN_IF_EQ(etsField, nullptr, ANI_NOT_FOUND);
+    ANI_CHECK_RETURN_IF_NE(etsField->GetEtsType(), EtsType::INT, ANI_INVALID_TYPE);
     auto ordinal = internalEnumItem->GetFieldPrimitive<int32_t>(etsField);
 
     *result = ordinal;

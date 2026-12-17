@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-enum Enum { first = -2147483648, second }
+enum Item { first = -2147483648, second }
 
 function main() {
-    arktest.assertEQ(Enum.first.valueOf(), -2147483648)
-    arktest.assertEQ(Enum.second.valueOf(), -2147483647)
+    arktest.assertEQ(Item.first.valueOf(), -2147483648)
+    arktest.assertEQ(Item.second.valueOf(), -2147483647)
 }

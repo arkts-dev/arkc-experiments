@@ -1458,7 +1458,7 @@ class JSONWriter {
     }
 
     private writeEnumValue(obj: Object, cls: Type) {
-        const valueOfMethod = reflect.getInstanceMethodsRecursiveByName(cls, "valueOf")
+        const valueOfMethod = cls.getInstanceMethod("valueOf")
         if (valueOfMethod !== undefined) {
             const value: Object = valueOfMethod.invoke(obj) as Object
             if (value instanceof String) {
@@ -2933,10 +2933,11 @@ class JSONValueParser {
 
     private parseEnum(value: JSONNumber | JSONString, type: Type): Any {
         const entries = type.getStaticMethod('values')!.invoke() as FixedArray<Any>
-        for (let i = 0; i < entries.length; i++) {
-            const entry = entries[i]
-            if (entry instanceof BaseEnum) {
-                const payload = entry.valueOf()
+        const valueOf = type.getInstanceMethod("valueOf")
+        if (valueOf !== undefined) {
+            for (const entry of entries) {
+                if (!(entry instanceof Enum)) continue
+                const payload = valueOf.invoke(entry)
                 if (value instanceof JSONString) {
                     if (payload === value.value) return entry
                 } else if (payload instanceof Long && !Double.isSafeInteger(value.value)) {

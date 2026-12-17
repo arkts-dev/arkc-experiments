@@ -106,7 +106,6 @@ awaited_tests/inferred_async_generic_payload.ets
 
 # Closure storage and enum enumeration.
 captured_for_counter_writes.ets
-enum_values_own_array.ets
 
 # Array.map publishes unfilled slots.
 map_shortened_source.ets

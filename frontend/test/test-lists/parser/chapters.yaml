@@ -910,7 +910,6 @@ chapters:
     - parser/ets/import_tests/check_exported_2.ets
     - parser/ets/import_tests/import_ts_file.ets
     - parser/ets/import_tests/import_all_type_alias.ets
-    - parser/ets/import_tests/enum/export.ets
     - parser/ets/import_tests/enum/import.ets
     - parser/ets/import_tests/import_all.ets
     - parser/ets/import_tests/import_max_as_alias.ets

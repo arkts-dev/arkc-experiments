@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-enum Enum {
+enum Item {
     AAA,
     BBB
 }

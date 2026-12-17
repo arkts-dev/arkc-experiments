@@ -12,18 +12,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
+
 /*
  * Can not moved into ast/parser while #19557 isn't resolved
- */ 
+ */
 
-enum Enum {e1 = "A", e2 = "B", e3 = "C"} 
+enum Item {e1 = "A", e2 = "B", e3 = "C"}
 
 function main() {
-  let v = Enum.e3
+  let v = Item.e3
   switch (v) {
-    case Enum.e2: arktest.assertTrue(false); break;
-    case Enum.e1: arktest.assertTrue(false); break;
-    case Enum.e3:  break;
+    case Item.e2: arktest.assertTrue(false); break;
+    case Item.e1: arktest.assertTrue(false); break;
+    case Item.e3:  break;
   }
 }

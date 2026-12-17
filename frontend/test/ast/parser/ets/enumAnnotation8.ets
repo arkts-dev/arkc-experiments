@@ -12,10 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
+
 type customInt = int;
 
-enum Enum: customInt{
+enum Item: customInt{
 	A = 1
 }
 

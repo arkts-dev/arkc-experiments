@@ -112,10 +112,7 @@ CheckResult EnumHasCorrectType::operator()(const ir::AstNode *ast)
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
-    auto enumObject = type->AsEnumType();
-
-    const checker::Type *enumType =
-        (enumObject->EnumAnnotedType() != nullptr) ? enumObject->EnumAnnotedType() : enumObject->Underlying();
+    const auto *enumType = type->AsEnumType()->Underlying();
     if (enumType == nullptr || enumType->IsStringType() || enumType->IsBuiltinNumeric() ||
         enumType->HasTypeFlag(checker::TypeFlag::NUMERIC)) {
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};

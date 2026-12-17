@@ -15,7 +15,7 @@
 
 enum Token { Start = "go" }
 
-function select(x: BaseEnum<string> | string): string {
+function select(x: Enum | string): string {
     switch (x) {
         case "go": return x;
         default: return "other";

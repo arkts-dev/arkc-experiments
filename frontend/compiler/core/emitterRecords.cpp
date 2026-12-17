@@ -819,6 +819,9 @@ void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const ir
     }
     auto classRecord = pandasm::Record(ToAssemblerType(classDef), Program()->lang);
     uint32_t accessFlags = GetAccessFlags(classDef);
+    if (classDef->IsEnumTransformed()) {
+        accessFlags |= ACC_ENUM;
+    }
     classRecord.metadata->SetAccessFlags(accessFlags);
     classRecord.sourceFile = GetNormalizedSourceFilePath(Context());
     for (const auto *prop : classDef->Body()) {
@@ -1003,30 +1006,29 @@ void Emitter::GenCustomAnnotationRecord(detail::EmitterDependencies *dependencie
 static pandasm::AnnotationElement ChooseEnumType(const ir::Expression *initValue, const checker::Type *type,
                                                  const std::string &propName)
 {
-    auto *enumRef = type->AsNumericEnumType();
-    auto *checker = public_lib::Context().GetChecker();
+    auto *payload = type->AsEnumType()->Underlying()->AsObjectType();
     std::unique_ptr<pandasm::ScalarValue> numericEnumValue;
-    if (enumRef->CheckBuiltInType(checker, checker::ObjectFlags::BUILTIN_BYTE)) {
+    if (payload->HasObjectFlag(checker::ObjectFlags::BUILTIN_BYTE)) {
         auto enumValue = static_cast<uint8_t>(initValue->AsNumberLiteral()->Number().GetByte());
         numericEnumValue =
             std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::I8>(enumValue));
-    } else if (enumRef->CheckBuiltInType(checker, checker::ObjectFlags::BUILTIN_SHORT)) {
+    } else if (payload->HasObjectFlag(checker::ObjectFlags::BUILTIN_SHORT)) {
         auto enumValue = static_cast<uint16_t>(initValue->AsNumberLiteral()->Number().GetShort());
         numericEnumValue =
             std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::I16>(enumValue));
-    } else if (enumRef->CheckBuiltInType(checker, checker::ObjectFlags::BUILTIN_INT)) {
+    } else if (payload->HasObjectFlag(checker::ObjectFlags::BUILTIN_INT)) {
         auto enumValue = static_cast<uint32_t>(initValue->AsNumberLiteral()->Number().GetInt());
         numericEnumValue =
             std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::I32>(enumValue));
-    } else if (enumRef->CheckBuiltInType(checker, checker::ObjectFlags::BUILTIN_FLOAT)) {
+    } else if (payload->HasObjectFlag(checker::ObjectFlags::BUILTIN_FLOAT)) {
         auto enumValue = initValue->AsNumberLiteral()->Number().GetFloat();
         numericEnumValue =
             std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::F32>(enumValue));
-    } else if (enumRef->CheckBuiltInType(checker, checker::ObjectFlags::BUILTIN_LONG)) {
+    } else if (payload->HasObjectFlag(checker::ObjectFlags::BUILTIN_LONG)) {
         auto enumValue = static_cast<uint64_t>(initValue->AsNumberLiteral()->Number().GetLong());
         numericEnumValue =
             std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::I64>(enumValue));
-    } else if (enumRef->CheckBuiltInType(checker, checker::ObjectFlags::BUILTIN_DOUBLE)) {
+    } else if (payload->HasObjectFlag(checker::ObjectFlags::BUILTIN_DOUBLE)) {
         auto enumValue = initValue->AsNumberLiteral()->Number().GetDouble();
         numericEnumValue =
             std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::F64>(enumValue));
@@ -1035,26 +1037,15 @@ static pandasm::AnnotationElement ChooseEnumType(const ir::Expression *initValue
     return pandasm::AnnotationElement {propName, std::move(numericEnumValue)};
 }
 
-static pandasm::AnnotationElement ProcessEnumType(public_lib::Context const *ctx, const ir::ClassProperty *prop,
+static pandasm::AnnotationElement ProcessEnumType(const ir::ClassProperty *prop,
                                                   const ir::Expression *init, const checker::Type *type)
 {
     ES2PANDA_ASSERT(init->AsMemberExpression()->PropVar() != nullptr);
-    auto *checker = ctx->GetChecker();
     auto propName = prop->Id()->Name().Mutf8();
     auto declNode = init->AsMemberExpression()->PropVar()->Declaration()->Node();
     auto *initValue = declNode->AsClassProperty()->OriginEnumMember()->Init();
     if (type->IsNumericEnumType()) {
-        if (type->AsNumericEnumType()->EnumAnnotedType() != nullptr) {
-            return ChooseEnumType(initValue, type, propName);
-        }
-        if (type->AsNumericEnumType()->NonAnnotedHasDouble(checker)) {
-            auto enumValue = initValue->AsNumberLiteral()->Number().GetDouble();
-            auto doubleEnumValue = pandasm::ScalarValue::Create<pandasm::Value::Type::F64>(enumValue);
-            return pandasm::AnnotationElement {propName, std::make_unique<pandasm::ScalarValue>(doubleEnumValue)};
-        }
-        auto enumValue = static_cast<uint32_t>(initValue->AsNumberLiteral()->Number().GetInt());
-        auto intEnumValue = pandasm::ScalarValue::Create<pandasm::Value::Type::I32>(enumValue);
-        return pandasm::AnnotationElement {propName, std::make_unique<pandasm::ScalarValue>(intEnumValue)};
+        return ChooseEnumType(initValue, type, propName);
     }
     ES2PANDA_ASSERT(type->IsStringEnumType());
     auto enumValue = initValue->AsStringLiteral()->Str().Mutf8();
@@ -1072,7 +1063,7 @@ pandasm::AnnotationElement Emitter::GenCustomAnnotationElement(const ir::ClassPr
                                                pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(name))};
     }
     if (type->IsEnumType()) {
-        return ProcessEnumType(Context(), prop, init, type);
+        return ProcessEnumType(prop, init, type);
     }
     if (init->IsLiteral()) {
         auto typeKind = checker::Checker::TypeKind(type);

@@ -8,7 +8,7 @@ Pure managed-layer implementation with no dedicated intrinsic. Field-by-field co
 
 ```
 deepcopy<T>(src, depth=-1) → DeepCloner.clone(src)
-  ├ null/undefined/String/BigInt/BaseEnum/Function → returned as-is
+  ├ null/undefined/String/BigInt/Enum/Function → returned as-is
   ├ Boolean/Byte/Char/Short/Int/Long/Float/Double/Date → copy constructor
   ├ Array → element-wise recursion
   ├ Set → element-wise recursion
@@ -46,7 +46,7 @@ The `copies` Map registers the object immediately after creating the empty shell
 ## Constraints
 
 - Classes being copied **must** have a parameterless constructor or implement `Cloneable` and override `clone()` — reason: otherwise the target instance cannot be created
-- Copying immutable types (String, BigInt, BaseEnum, Function) is **prohibited** — reason: they are singletons or immutable; copying is meaningless and would break singleton semantics
+- Copying immutable types (String, BigInt, Enum, Function) is **prohibited** — reason: they are singletons or immutable; copying is meaningless and would break singleton semantics
 - Circular references **must** be registered in `copies` before recursive field copying — reason: incorrect registration timing leads to infinite recursion
 - **Do not** add new intrinsics for this — reason: the performance bottleneck is in type queries and field read/write; adding intrinsics yields limited benefit
 

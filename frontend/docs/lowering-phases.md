@@ -124,84 +124,13 @@ interface I {
 }
 ```
 
-- `EnumLoweringPhase`: create auxiliary classes for enums.
-```
-enum E {
-  ONE = 0,
-  TWO = 1
-}
-
-```
-is converted to
-```
-enum E {
-  ONE = 0,
-  TWO = 1
-}
-
-class #E {
-  protected ordinal: int;
-
-  public static <cctor>() {}
-
-  public constructor(ordinal: int) {
-    this.ordinal = ordinal;
-  }
-
-  protected static NamesArray: String[] = ["ONE", "TWO"];
-
-  protected static ValuesArray: int[] = [0, 1];
-
-  protected static StringValuesArray: String[] = ["0", "1"];
-
-  protected static ItemsArray: E[] = [E.ONE, E.TWO];
-
-  protected static BoxedItemsArray: #E[] = [new #E(E.ONE as int), new #E(E.TWO as int)];
-
-  public static getName(ordinal: E): String {
-    return NamesArray[ordinal as int];
-  }
-
-  public static getValueOf(name: String): E throws {
-    for (let i = 0;(i < NamesArray.length);++i) {
-      if ((name == NamesArray[i])) {
-        return i as E;
-      }
-    }
-    throw new Exception(("No enum constant E." + name));
-  }
-
-  public static valueOf(e: E): int {
-    return ValuesArray[e as int];
-  }
-
-  public static toString(ordinal: E): String {
-    return StringValuesArray[ordinal as int];
-  }
-
-  public static values(): E[] {
-    return ItemsArray;
-  }
-
-  public static fromInt(ordinal: int): E throws {
-    if ((ordinal < ItemsArray.length)) {
-      return ItemsArray[ordinal];
-    }
-    throw new Exception(("No enum constant in E with ordinal value " + ordinal));
-  }
-
-  public unbox(): E {
-    return ItemsArray[this.ordinal];
-  }
-
-  public static boxedfromInt(ordinal: int): #E throws {
-    if ((ordinal < BoxedItemsArray.length)) {
-      return BoxedItemsArray[ordinal];
-    }
-    throw new Exception(("No enum constant in E with ordinal value " + ordinal));
-  }
-}
-```
+- `EnumLoweringPhase` generates a final class extending `std.core.Enum`.
+  Each constant is a static readonly instance. The base class stores its
+  name and ordinal. The concrete class stores the declared value and
+  exposes it through the instance method `valueOf()`. Static `valueOf(name)`
+  looks up the constant by name and throws `IllegalArgumentError` on a miss.
+  `fromValue(value)` searches by payload in reverse declaration order.
+  `values()` returns a new fixed array of the same instances in declaration order.
 
 - `ResolveIdentifiers`: assign variables to all identifier usages.
 

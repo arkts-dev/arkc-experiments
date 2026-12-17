@@ -38,10 +38,8 @@ public:
     static constexpr std::string_view TO_STRING_METHOD_NAME {"toString"};
     static constexpr std::string_view VALUE_OF_METHOD_NAME {"valueOf"};
     static constexpr std::string_view GET_NAME_METHOD_NAME {"getName"};
-    static constexpr std::string_view GET_VALUE_OF_METHOD_NAME {"getValueOf"};
     static constexpr std::string_view FROM_VALUE_METHOD_NAME {"fromValue"};
     static constexpr std::string_view VALUES_METHOD_NAME {"values"};
-    static constexpr std::string_view GET_ORDINAL_METHOD_NAME {"getOrdinal"};
     static constexpr std::string_view DOLLAR_GET_METHOD_NAME {"$_get"};
     static constexpr std::string_view ITEMS_ARRAY_NAME {"#ItemsArray"};
 
@@ -62,39 +60,27 @@ public:
         return false;
     }
 
-    [[nodiscard]] Type *EnumAnnotedType() noexcept
+    [[nodiscard]] Type *Underlying() const noexcept
     {
-        return enumType_;
+        return underlying_;
     }
-
-    [[nodiscard]] const Type *EnumAnnotedType() const noexcept
-    {
-        return enumType_;
-    }
-
-    virtual bool CheckBuiltInType(const Checker *checker, ObjectFlags flag) const noexcept = 0;
-
-    Type *Underlying() const;
-
 
 protected:
     explicit EnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
-                      util::StringView internalName, ir::AstNode *declNode, ObjectFlags flag,
-                      ObjectType *base, Type *annotatedType);
+                      util::StringView internalName, ir::AstNode *declNode, ObjectFlags flag, ObjectType *base,
+                      Type *underlying);
 
-    Type *const enumType_;  // NOLINT(misc-non-private-member-variables-in-classes)
-
+private:
+    Type *const underlying_;
 };
 
 class NumericEnumType final : public EnumType {
 public:
     explicit NumericEnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
-                             util::StringView internalName, ir::AstNode *declNode,
-                             ObjectFlags flags = ObjectFlags::NO_OPTS, ObjectType *base = nullptr,
-                             Type *annotatedType = nullptr)
+                             util::StringView internalName, ir::AstNode *declNode, ObjectFlags flags, ObjectType *base,
+                             Type *underlying)
         : EnumType(types, allocator, name, internalName, declNode,
-                   static_cast<ObjectFlags>(flags | ObjectFlags::NUMERIC_ENUM_OBJECT), base,
-                   annotatedType)
+                   static_cast<ObjectFlags>(flags | ObjectFlags::NUMERIC_ENUM_OBJECT), base, underlying)
     {
     }
 
@@ -103,21 +89,15 @@ public:
 
     NumericEnumType() = delete;
     ~NumericEnumType() override = default;
-
-    [[nodiscard]] bool CheckBuiltInType(const Checker *checker, ObjectFlags flag) const noexcept override;
-
-    [[nodiscard]] bool NonAnnotedHasDouble(Checker *checker) const;
 };
 
 class StringEnumType final : public EnumType {
 public:
     explicit StringEnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
-                            util::StringView internalName, ir::AstNode *declNode,
-                            ObjectFlags flags = ObjectFlags::NO_OPTS, ObjectType *base = nullptr,
-                            Type *annotatedType = nullptr)
+                            util::StringView internalName, ir::AstNode *declNode, ObjectFlags flags, ObjectType *base,
+                            Type *underlying)
         : EnumType(types, allocator, name, internalName, declNode,
-                   static_cast<ObjectFlags>(flags | ObjectFlags::STRING_ENUM_OBJECT), base,
-                   annotatedType)
+                   static_cast<ObjectFlags>(flags | ObjectFlags::STRING_ENUM_OBJECT), base, underlying)
     {
     }
 
@@ -126,8 +106,6 @@ public:
 
     StringEnumType() = delete;
     ~StringEnumType() override = default;
-
-    [[nodiscard]] bool CheckBuiltInType(const Checker *checker, ObjectFlags flag) const noexcept override;
 };
 
 }  // namespace ark::es2panda::checker

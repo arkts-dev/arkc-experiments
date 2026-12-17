@@ -62,7 +62,6 @@ private:
                                                  const std::vector<Offset<Metadata::ClassDecl>> &classes,
                                                  const std::vector<Offset<Metadata::AnnotationDecl>> &annotations,
                                                  const std::vector<Offset<Metadata::EnumDecl>> &enums);
-    static Offset<Metadata::EnumDecl> BuildEnumDecl(FlatBufferBuilder &builder, const ir::ClassDefinition *astDecl);
     static void ProcessStatement(FlatBufferBuilder &builder, const ir::Statement &stmt,
                                  std::vector<Offset<Metadata::ClassDecl>> &classes,
                                  std::vector<Offset<Metadata::AnnotationDecl>> &annotations,

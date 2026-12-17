@@ -754,20 +754,22 @@ ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags, 
 
     auto const [name, internalName] = GetObjectTypeDeclNames(declNode);
     if (declNode->IsClassDefinition() && (declNode->AsClassDefinition()->IsEnumTransformed())) {
-        auto *originalDecl = declNode->AsClassDefinition()->OrigEnumDecl()->AsTSEnumDeclaration();
-        Type *annotatedType = nullptr;
-        if (auto *annotation = originalDecl->TypeAnnotation(); annotation != nullptr) {
-            Analyzer().CheckNode(annotation);
-            annotatedType = checker::TypeResolver(this).Resolve(annotation);
-        }
+        auto const &body = declNode->AsClassDefinition()->Body();
+        auto field = std::find_if(body.begin(), body.end(), [](const ir::AstNode *member) {
+            return member->IsClassProperty() && !member->HasAnyModifier(ir::ModifierFlags::STATIC);
+        });
+        ES2PANDA_ASSERT(field != body.end());
+        auto *annotation = (*field)->AsClassProperty()->TypeAnnotation();
+        Analyzer().CheckNode(annotation);
+        auto *underlying = checker::TypeResolver(this).Resolve(annotation);
         EnumType *enumObject = nullptr;
         if (declNode->AsClassDefinition()->IsNumericEnumTransformed()) {
             enumObject = allocator->New<NumericEnumType>(Types(), allocator, name, internalName, declNode, flags, base,
-                                                         annotatedType);
+                                                         underlying);
         } else {
             ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
             enumObject = allocator->New<StringEnumType>(Types(), allocator, name, internalName, declNode, flags, base,
-                                                         annotatedType);
+                                                         underlying);
         }
 
         return enumObject;

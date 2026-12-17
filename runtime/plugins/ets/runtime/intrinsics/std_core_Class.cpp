@@ -544,7 +544,7 @@ ObjectHeader *StdCoreClassGetStaticFieldsInternal(EtsClass *cls, EtsBoolean publ
 EtsBoolean StdCoreClassIsEnum(EtsClass *cls)
 {
     ASSERT(cls != nullptr);
-    return ToEtsBoolean(cls->IsEtsEnum());
+    return ToEtsBoolean(cls->IsEnum());
 }
 
 EtsBoolean StdCoreClassIsInterface(EtsClass *cls)

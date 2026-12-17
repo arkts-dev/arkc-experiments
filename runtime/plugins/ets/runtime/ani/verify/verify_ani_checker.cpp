@@ -66,7 +66,7 @@ public:
             return false;
         }
         EtsClass *klass = s.ToInternalType(static_cast<ani_class>(ref));
-        return klass->IsEtsEnum();
+        return klass->IsEnum();
     }
 
     static bool IsEnumItem(ScopedManagedCodeFix &s, ani_ref ref)
@@ -78,7 +78,7 @@ public:
             return false;
         }
         EtsClass *klass = s.ToInternalType(ref)->GetClass();
-        return klass->IsEtsEnum();
+        return klass->IsEnum();
     }
 
     static bool IsError(ScopedManagedCodeFix &s, ani_ref ref)
@@ -1129,7 +1129,7 @@ public:
         if (klass == nullptr) {
             return {};
         }
-        if (!EtsClass::FromRuntimeClass(klass)->IsEtsEnum()) {
+        if (!EtsClass::FromRuntimeClass(klass)->IsEnum()) {
             return {"descriptor is not enum", ANIErrorSeverity::FATAL};
         }
         return {};

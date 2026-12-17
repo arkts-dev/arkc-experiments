@@ -733,7 +733,6 @@ void EtsClassLinkerExtension::InitializeBuiltinSpecialClasses()
         c->SetValueTyped();
     });
     CacheClass("Lstd/core/Function;", [](auto *c) { c->SetFunction(); });
-    CacheClass("Lstd/core/BaseEnum;", [](auto *c) { c->SetEtsEnum(); });
 
     CacheClass("Lstd/core/FinalizableWeakRef;", [](auto *c) {
         c->SetFinalizeReference();

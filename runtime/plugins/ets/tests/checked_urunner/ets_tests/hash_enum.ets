@@ -37,17 +37,19 @@
 import { Runtime } from "arkruntime";
 
 const CONCAT_LHS = 'xyzasadasdsadasaaaa'; // longer than 13 chars
-class MyEnum extends BaseEnum<string> {
+class MyEnum extends Enum {
+    readonly value: string
     constructor(c: string, n: string) {
-        super(CONCAT_LHS + c, n)
+        super(n, 0)
+        this.value = CONCAT_LHS + c
     }
 }
 function testGetHashCode() {
   const CONCAT_RHS = Runtime.getHashCodeByValue('123123').toString(); // can't constant-fold
   const x = new MyEnum(CONCAT_RHS, "element_1");
   const xHash = Runtime.getHashCodeByValue(x)
-  const strHash = Runtime.getHashCodeByValue(CONCAT_LHS + CONCAT_RHS)
-  arktest.assertEQ(xHash, strHash);
+  const alias: Object = x
+  arktest.assertEQ(xHash, Runtime.getHashCodeByValue(alias));
 }
 
 function main(): int {

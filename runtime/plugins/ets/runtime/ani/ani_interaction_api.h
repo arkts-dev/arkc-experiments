@@ -33,12 +33,6 @@ static constexpr ani_status RejectRetiredOperation(Args...)
     return ANI_ERROR;
 }
 
-struct EnumArrayNames {
-    static constexpr std::string_view NAMES = "#NamesArray";
-    static constexpr std::string_view VALUES = "#ValuesArray";
-    static constexpr std::string_view STRING_VALUES = "#StringValuesArray";
-    static constexpr std::string_view BOXED_ITEMS = "#ItemsArray";
-};
 }  // namespace ark::ets::ani
 
 #endif  // PANDA_PLUGINS_ETS_RUNTIME_ANI_INTERACTION_API_H

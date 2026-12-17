@@ -18,7 +18,7 @@ namespace combinatorial {
         class Cls {
         }
 
-        enum Enum {
+        enum TrafficLight {
             RED = 1,
             GREEN = 2,
             BLUE = 3

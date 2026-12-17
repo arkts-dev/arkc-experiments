@@ -19,7 +19,7 @@ enum Commands { Open = "fopen",  Close = "fclose" }
 let colors = Color.values()
 arktest.assertEQ(colors[0], Color.Red)
 try {
-    let red = Color.getValueOf("Red")    
+    let red = Color.valueOf("Red")
     arktest.assertEQ(red, Color.Red)
 } catch (e) { arktest.assertTrue(false)}
  

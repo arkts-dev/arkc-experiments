@@ -106,39 +106,7 @@
             "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
-              "name": "BaseEnum",
-              "loc": {
-                "start": {
-                  "line": 23,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                },
-                "end": {
-                  "line": 23,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                }
-              }
-            },
-            "typeParams": {
-              "type": "TSTypeParameterInstantiation",
-              "params": [
-                {
-                  "type": "PrimitiveType",
-                  "loc": {
-                    "start": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                }
-              ],
+              "name": "Enum",
               "loc": {
                 "start": {
                   "line": 23,
@@ -184,7 +152,7 @@
             "type": "ClassProperty",
             "key": {
               "type": "Identifier",
-              "name": "#ordinal",
+              "name": "value",
               "loc": {
                 "start": {
                   "line": 23,
@@ -578,7 +546,7 @@
                         "arguments": [
                           {
                             "type": "Identifier",
-                            "name": "value",
+                            "name": "name",
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -594,7 +562,7 @@
                           },
                           {
                             "type": "Identifier",
-                            "name": "name",
+                            "name": "ordinal",
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -660,7 +628,7 @@
                           },
                           "property": {
                             "type": "Identifier",
-                            "name": "#ordinal",
+                            "name": "value",
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -691,7 +659,7 @@
                         },
                         "right": {
                           "type": "Identifier",
-                          "name": "ordinal",
+                          "name": "value",
                           "loc": {
                             "start": {
                               "line": 23,
@@ -1638,7 +1606,189 @@
             "type": "MethodDefinition",
             "key": {
               "type": "Identifier",
-              "name": "getValueOf",
+              "name": "valueOf",
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 1,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 1,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "valueOf",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "PrimitiveType",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "MemberExpression",
+                        "object": {
+                          "type": "ThisExpression",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 1,
+                              "program": "enum_export.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 1,
+                              "program": "enum_export.ets"
+                            }
+                          }
+                        },
+                        "property": {
+                          "type": "Identifier",
+                          "name": "value",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 1,
+                              "program": "enum_export.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 1,
+                              "program": "enum_export.ets"
+                            }
+                          }
+                        },
+                        "computed": false,
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 1,
+                          "program": "enum_export.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 1,
+                          "program": "enum_export.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 1,
+                    "program": "enum_export.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 1,
+                    "program": "enum_export.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 1,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 1,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 23,
+                "column": 1,
+                "program": "enum_export.ets"
+              },
+              "end": {
+                "line": 23,
+                "column": 1,
+                "program": "enum_export.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "valueOf",
               "loc": {
                 "start": {
                   "line": 23,
@@ -1663,7 +1813,7 @@
                 "type": "ScriptFunction",
                 "id": {
                   "type": "Identifier",
-                  "name": "getValueOf",
+                  "name": "valueOf",
                   "loc": {
                     "start": {
                       "line": 23,
@@ -2060,22 +2210,6 @@
                           "type": "BinaryExpression",
                           "operator": "==",
                           "left": {
-                            "type": "Identifier",
-                            "name": "name",
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              }
-                            }
-                          },
-                          "right": {
                             "type": "CallExpression",
                             "callee": {
                               "type": "MemberExpression",
@@ -2194,6 +2328,22 @@
                             },
                             "arguments": [],
                             "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "Identifier",
+                            "name": "name",
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -2354,7 +2504,7 @@
                             "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
-                              "name": "Error",
+                              "name": "IllegalArgumentError",
                               "loc": {
                                 "start": {
                                   "line": 23,
@@ -3498,223 +3648,156 @@
                     {
                       "type": "ReturnStatement",
                       "argument": {
-                        "type": "MemberExpression",
-                        "object": {
-                          "type": "Identifier",
-                          "name": "Color",
-                          "loc": {
-                            "start": {
-                              "line": 23,
-                              "column": 13,
-                              "program": "enum_export.ets"
+                        "type": "ArrayExpression",
+                        "elements": [
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "Color",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 13,
+                                  "program": "enum_export.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 18,
+                                  "program": "enum_export.ets"
+                                }
+                              }
                             },
-                            "end": {
-                              "line": 23,
-                              "column": 18,
-                              "program": "enum_export.ets"
-                            }
-                          }
-                        },
-                        "property": {
-                          "type": "Identifier",
-                          "name": "#ItemsArray",
-                          "loc": {
-                            "start": {
-                              "line": 23,
-                              "column": 1,
-                              "program": "enum_export.ets"
+                            "property": {
+                              "type": "Identifier",
+                              "name": "Red",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 5,
+                                  "program": "enum_export.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 8,
+                                  "program": "enum_export.ets"
+                                }
+                              }
                             },
-                            "end": {
-                              "line": 23,
-                              "column": 1,
-                              "program": "enum_export.ets"
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              }
                             }
-                          }
-                        },
-                        "computed": false,
-                        "optional": false,
-                        "loc": {
-                          "start": {
-                            "line": 23,
-                            "column": 1,
-                            "program": "enum_export.ets"
                           },
-                          "end": {
-                            "line": 23,
-                            "column": 1,
-                            "program": "enum_export.ets"
-                          }
-                        }
-                      },
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        }
-                      }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 23,
-                    "column": 1,
-                    "program": "enum_export.ets"
-                  },
-                  "end": {
-                    "line": 23,
-                    "column": 1,
-                    "program": "enum_export.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 23,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                },
-                "end": {
-                  "line": 23,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                }
-              }
-            },
-            "overloads": [],
-            "loc": {
-              "start": {
-                "line": 23,
-                "column": 1,
-                "program": "enum_export.ets"
-              },
-              "end": {
-                "line": 23,
-                "column": 1,
-                "program": "enum_export.ets"
-              }
-            }
-          },
-          {
-            "type": "MethodDefinition",
-            "key": {
-              "type": "Identifier",
-              "name": "getOrdinal",
-              "loc": {
-                "start": {
-                  "line": 23,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                },
-                "end": {
-                  "line": 23,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                }
-              }
-            },
-            "kind": "method",
-            "accessibility": "public",
-            "static": false,
-            "optional": false,
-            "computed": false,
-            "value": {
-              "type": "FunctionExpression",
-              "function": {
-                "type": "ScriptFunction",
-                "id": {
-                  "type": "Identifier",
-                  "name": "getOrdinal",
-                  "loc": {
-                    "start": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
-                "generator": false,
-                "async": false,
-                "expression": false,
-                "params": [],
-                "returnType": {
-                  "type": "PrimitiveType",
-                  "loc": {
-                    "start": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
-                "body": {
-                  "type": "BlockStatement",
-                  "statements": [
-                    {
-                      "type": "ReturnStatement",
-                      "argument": {
-                        "type": "MemberExpression",
-                        "object": {
-                          "type": "ThisExpression",
-                          "loc": {
-                            "start": {
-                              "line": 23,
-                              "column": 1,
-                              "program": "enum_export.ets"
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "Color",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 13,
+                                  "program": "enum_export.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 18,
+                                  "program": "enum_export.ets"
+                                }
+                              }
                             },
-                            "end": {
-                              "line": 23,
-                              "column": 1,
-                              "program": "enum_export.ets"
+                            "property": {
+                              "type": "Identifier",
+                              "name": "Blue",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 10,
+                                  "program": "enum_export.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 14,
+                                  "program": "enum_export.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "Color",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 13,
+                                  "program": "enum_export.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 18,
+                                  "program": "enum_export.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "Green",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 21,
+                                  "program": "enum_export.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 26,
+                                  "program": "enum_export.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              }
                             }
                           }
-                        },
-                        "property": {
-                          "type": "Identifier",
-                          "name": "#ordinal",
-                          "loc": {
-                            "start": {
-                              "line": 23,
-                              "column": 1,
-                              "program": "enum_export.ets"
-                            },
-                            "end": {
-                              "line": 23,
-                              "column": 1,
-                              "program": "enum_export.ets"
-                            }
-                          }
-                        },
-                        "computed": false,
-                        "optional": false,
+                        ],
                         "loc": {
                           "start": {
                             "line": 23,
@@ -4156,70 +4239,7 @@
             "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
-              "name": "BaseEnum",
-              "loc": {
-                "start": {
-                  "line": 27,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                },
-                "end": {
-                  "line": 27,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                }
-              }
-            },
-            "typeParams": {
-              "type": "TSTypeParameterInstantiation",
-              "params": [
-                {
-                  "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        },
-                        "end": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 27,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      },
-                      "end": {
-                        "line": 27,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      }
-                    }
-                  },
-                  "loc": {
-                    "start": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                }
-              ],
+              "name": "Enum",
               "loc": {
                 "start": {
                   "line": 27,
@@ -4265,7 +4285,7 @@
             "type": "ClassProperty",
             "key": {
               "type": "Identifier",
-              "name": "#ordinal",
+              "name": "value",
               "loc": {
                 "start": {
                   "line": 27,
@@ -4286,7 +4306,38 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "PrimitiveType",
+              "type": "TypeReference",
+              "part": {
+                "type": "TypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "String",
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 1,
+                    "program": "enum_export.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 1,
+                    "program": "enum_export.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 27,
@@ -4690,7 +4741,7 @@
                         "arguments": [
                           {
                             "type": "Identifier",
-                            "name": "value",
+                            "name": "name",
                             "loc": {
                               "start": {
                                 "line": 27,
@@ -4706,7 +4757,7 @@
                           },
                           {
                             "type": "Identifier",
-                            "name": "name",
+                            "name": "ordinal",
                             "loc": {
                               "start": {
                                 "line": 27,
@@ -4772,7 +4823,7 @@
                           },
                           "property": {
                             "type": "Identifier",
-                            "name": "#ordinal",
+                            "name": "value",
                             "loc": {
                               "start": {
                                 "line": 27,
@@ -4803,7 +4854,7 @@
                         },
                         "right": {
                           "type": "Identifier",
-                          "name": "ordinal",
+                          "name": "value",
                           "loc": {
                             "start": {
                               "line": 27,
@@ -5506,7 +5557,220 @@
             "type": "MethodDefinition",
             "key": {
               "type": "Identifier",
-              "name": "getValueOf",
+              "name": "valueOf",
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 1,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 1,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "valueOf",
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "TypeReference",
+                  "part": {
+                    "type": "TypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "String",
+                      "loc": {
+                        "start": {
+                          "line": 27,
+                          "column": 1,
+                          "program": "enum_export.ets"
+                        },
+                        "end": {
+                          "line": 27,
+                          "column": 1,
+                          "program": "enum_export.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 27,
+                        "column": 1,
+                        "program": "enum_export.ets"
+                      },
+                      "end": {
+                        "line": 27,
+                        "column": 1,
+                        "program": "enum_export.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "MemberExpression",
+                        "object": {
+                          "type": "ThisExpression",
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 1,
+                              "program": "enum_export.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 1,
+                              "program": "enum_export.ets"
+                            }
+                          }
+                        },
+                        "property": {
+                          "type": "Identifier",
+                          "name": "value",
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 1,
+                              "program": "enum_export.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 1,
+                              "program": "enum_export.ets"
+                            }
+                          }
+                        },
+                        "computed": false,
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 27,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          },
+                          "end": {
+                            "line": 27,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 27,
+                          "column": 1,
+                          "program": "enum_export.ets"
+                        },
+                        "end": {
+                          "line": 27,
+                          "column": 1,
+                          "program": "enum_export.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    },
+                    "end": {
+                      "line": 27,
+                      "column": 1,
+                      "program": "enum_export.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 1,
+                    "program": "enum_export.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 1,
+                    "program": "enum_export.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 27,
+                  "column": 1,
+                  "program": "enum_export.ets"
+                },
+                "end": {
+                  "line": 27,
+                  "column": 1,
+                  "program": "enum_export.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 27,
+                "column": 1,
+                "program": "enum_export.ets"
+              },
+              "end": {
+                "line": 27,
+                "column": 1,
+                "program": "enum_export.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "valueOf",
               "loc": {
                 "start": {
                   "line": 27,
@@ -5531,7 +5795,7 @@
                 "type": "ScriptFunction",
                 "id": {
                   "type": "Identifier",
-                  "name": "getValueOf",
+                  "name": "valueOf",
                   "loc": {
                     "start": {
                       "line": 27,
@@ -5928,22 +6192,6 @@
                           "type": "BinaryExpression",
                           "operator": "==",
                           "left": {
-                            "type": "Identifier",
-                            "name": "name",
-                            "loc": {
-                              "start": {
-                                "line": 27,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              },
-                              "end": {
-                                "line": 27,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              }
-                            }
-                          },
-                          "right": {
                             "type": "CallExpression",
                             "callee": {
                               "type": "MemberExpression",
@@ -6062,6 +6310,22 @@
                             },
                             "arguments": [],
                             "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "Identifier",
+                            "name": "name",
                             "loc": {
                               "start": {
                                 "line": 27,
@@ -6222,7 +6486,7 @@
                             "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
-                              "name": "Error",
+                              "name": "IllegalArgumentError",
                               "loc": {
                                 "start": {
                                   "line": 27,
@@ -7397,223 +7661,107 @@
                     {
                       "type": "ReturnStatement",
                       "argument": {
-                        "type": "MemberExpression",
-                        "object": {
-                          "type": "Identifier",
-                          "name": "Commands",
-                          "loc": {
-                            "start": {
-                              "line": 27,
-                              "column": 13,
-                              "program": "enum_export.ets"
+                        "type": "ArrayExpression",
+                        "elements": [
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "Commands",
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 13,
+                                  "program": "enum_export.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 21,
+                                  "program": "enum_export.ets"
+                                }
+                              }
                             },
-                            "end": {
-                              "line": 27,
-                              "column": 21,
-                              "program": "enum_export.ets"
-                            }
-                          }
-                        },
-                        "property": {
-                          "type": "Identifier",
-                          "name": "#ItemsArray",
-                          "loc": {
-                            "start": {
-                              "line": 27,
-                              "column": 1,
-                              "program": "enum_export.ets"
+                            "property": {
+                              "type": "Identifier",
+                              "name": "Open",
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 5,
+                                  "program": "enum_export.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 9,
+                                  "program": "enum_export.ets"
+                                }
+                              }
                             },
-                            "end": {
-                              "line": 27,
-                              "column": 1,
-                              "program": "enum_export.ets"
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              }
                             }
-                          }
-                        },
-                        "computed": false,
-                        "optional": false,
-                        "loc": {
-                          "start": {
-                            "line": 27,
-                            "column": 1,
-                            "program": "enum_export.ets"
                           },
-                          "end": {
-                            "line": 27,
-                            "column": 1,
-                            "program": "enum_export.ets"
-                          }
-                        }
-                      },
-                      "loc": {
-                        "start": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        },
-                        "end": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        }
-                      }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 27,
-                    "column": 1,
-                    "program": "enum_export.ets"
-                  },
-                  "end": {
-                    "line": 27,
-                    "column": 1,
-                    "program": "enum_export.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 27,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                },
-                "end": {
-                  "line": 27,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                }
-              }
-            },
-            "overloads": [],
-            "loc": {
-              "start": {
-                "line": 27,
-                "column": 1,
-                "program": "enum_export.ets"
-              },
-              "end": {
-                "line": 27,
-                "column": 1,
-                "program": "enum_export.ets"
-              }
-            }
-          },
-          {
-            "type": "MethodDefinition",
-            "key": {
-              "type": "Identifier",
-              "name": "getOrdinal",
-              "loc": {
-                "start": {
-                  "line": 27,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                },
-                "end": {
-                  "line": 27,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                }
-              }
-            },
-            "kind": "method",
-            "accessibility": "public",
-            "static": false,
-            "optional": false,
-            "computed": false,
-            "value": {
-              "type": "FunctionExpression",
-              "function": {
-                "type": "ScriptFunction",
-                "id": {
-                  "type": "Identifier",
-                  "name": "getOrdinal",
-                  "loc": {
-                    "start": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
-                "generator": false,
-                "async": false,
-                "expression": false,
-                "params": [],
-                "returnType": {
-                  "type": "PrimitiveType",
-                  "loc": {
-                    "start": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
-                "body": {
-                  "type": "BlockStatement",
-                  "statements": [
-                    {
-                      "type": "ReturnStatement",
-                      "argument": {
-                        "type": "MemberExpression",
-                        "object": {
-                          "type": "ThisExpression",
-                          "loc": {
-                            "start": {
-                              "line": 27,
-                              "column": 1,
-                              "program": "enum_export.ets"
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "Commands",
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 13,
+                                  "program": "enum_export.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 21,
+                                  "program": "enum_export.ets"
+                                }
+                              }
                             },
-                            "end": {
-                              "line": 27,
-                              "column": 1,
-                              "program": "enum_export.ets"
+                            "property": {
+                              "type": "Identifier",
+                              "name": "Close",
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 5,
+                                  "program": "enum_export.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 10,
+                                  "program": "enum_export.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 1,
+                                "program": "enum_export.ets"
+                              }
                             }
                           }
-                        },
-                        "property": {
-                          "type": "Identifier",
-                          "name": "#ordinal",
-                          "loc": {
-                            "start": {
-                              "line": 27,
-                              "column": 1,
-                              "program": "enum_export.ets"
-                            },
-                            "end": {
-                              "line": 27,
-                              "column": 1,
-                              "program": "enum_export.ets"
-                            }
-                          }
-                        },
-                        "computed": false,
-                        "optional": false,
+                        ],
                         "loc": {
                           "start": {
                             "line": 27,

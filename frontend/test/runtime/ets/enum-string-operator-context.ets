@@ -17,7 +17,7 @@ enum Color { Red, Green, Blue }
 enum Commands { Open = "fopen", Close = "fclose" }
 
 let s1 = "Enum:"+ Color.Green;
-arktest.assertEQ(s1, "Enum:1")
+arktest.assertEQ(s1, "Enum:Green")
 let s2 = "String enum:"+ Commands.Open;
 arktest.assertEQ(s2, "String enum:fopen")
 

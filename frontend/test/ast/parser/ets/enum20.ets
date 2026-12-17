@@ -23,7 +23,7 @@ function main(): void {
 }
 
 
-/* @@? 19:23 Error Semantic error ESE0087: Property 'ordinal' does not exist on type 'Color' */
-/* @@? 20:27 Error Semantic error ESE0087: Property 'ordinal' does not exist on type 'Color' */
-/* @@? 21:25 Error Semantic error ESE0087: Property 'ordinal' does not exist on type 'Color' */
-/* @@? 22:27 Error Semantic error ESE0087: Property 'ordinal' does not exist on type 'Color' */
+/* @@? 19:13 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
+/* @@? 20:15 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
+/* @@? 21:14 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
+/* @@? 22:15 Error Semantic error ESE0002: Type 'Int' has no call signatures. */

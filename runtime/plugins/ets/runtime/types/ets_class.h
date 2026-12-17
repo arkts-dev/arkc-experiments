@@ -503,7 +503,6 @@ public:
     void SetNullValue();
     void SetBoxedKind(BoxedType boxedKind);
     void SetFunction();
-    void SetEtsEnum();
     void SetBigInt();
 
     [[nodiscard]] bool IsWeakReference() const
@@ -570,11 +569,6 @@ public:
     [[nodiscard]] bool IsDirectMethodReference() const
     {
         return (GetFlags() & IS_DIRECT_METHOD_REFERENCE) != 0;
-    }
-
-    [[nodiscard]] bool IsEtsEnum() const
-    {
-        return (GetFlags() & IS_ETS_ENUM) != 0;
     }
 
     [[nodiscard]] bool IsBigInt() const
@@ -715,8 +709,6 @@ public:
     constexpr static uint32_t IS_BIGINT = 1U << 23U;
     // Class is Module
     constexpr static uint32_t IS_MODULE = 1U << 24U;
-    // Class is enum
-    constexpr static uint32_t IS_ETS_ENUM = 1U << 25U;
     // Class is Function Reference
     constexpr static uint32_t IS_FUNCTION_REFERENCE = 1U << 26U;
     // To get information about boxed type.

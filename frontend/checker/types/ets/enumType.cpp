@@ -15,48 +15,18 @@
 
 #include "enumType.h"
 
-#include "checker/checker.h"
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
 
 EnumType::EnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
-                   util::StringView internalName, ir::AstNode *declNode, ObjectFlags flag,
-                   ObjectType *base, Type *annotatedType)
+                   util::StringView internalName, ir::AstNode *declNode, ObjectFlags flag, ObjectType *base,
+                   Type *underlying)
     : ObjectType(types, allocator, name, internalName, declNode, ObjectFlags::CLASS | flag,
                  (flag & ObjectFlags::NUMERIC_ENUM_OBJECT) != 0 ? TypeFlag::NUMERIC_ENUM : TypeFlag::STRING_ENUM, base),
-      enumType_(annotatedType)
+      underlying_(underlying)
 {
-    CheckDomain(annotatedType);
+    CheckDomain(underlying);
 }
 
-Type *EnumType::Underlying() const
-{
-    return SuperType()->TypeArguments()[0];
-}
-
-[[nodiscard]] bool StringEnumType::CheckBuiltInType(const Checker *checker, ObjectFlags flag) const noexcept
-{
-    if (enumType_ != nullptr) {
-        return enumType_->AsObjectType()->HasObjectFlag(flag);
-    }
-
-    return checker->GlobalBuiltinStringType() != nullptr;
-}
-
-[[nodiscard]] bool NumericEnumType::CheckBuiltInType(const Checker *checker, ObjectFlags flag) const noexcept
-{
-    if (enumType_ != nullptr) {
-        return enumType_->AsObjectType()->HasObjectFlag(flag);
-    }
-
-    return checker->GlobalIntBuiltinType() != nullptr;
-}
-
-[[nodiscard]] bool NumericEnumType::NonAnnotedHasDouble(Checker *checker) const
-{
-    ES2PANDA_ASSERT(EnumAnnotedType() == nullptr);
-    auto underlyingUnboxed = checker->MaybeUnboxType(Underlying());
-    return underlyingUnboxed->IsDoubleType() || underlyingUnboxed->IsFloatType();
-}
 }  // namespace ark::es2panda::checker

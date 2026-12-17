@@ -24,16 +24,16 @@ enum E1 {
 function main() {
 
   try {
-    arktest.assertEQ(E1.e1_item1.toString(), "0")
+    arktest.assertEQ(E1.e1_item1.toString(), "e1_item1")
     arktest.assertEQ(E1.e1_item1.valueOf(), 0)
-    arktest.assertEQ(E1.e1_item2.toString(), "7")
+    arktest.assertEQ(E1.e1_item2.toString(), "e1_item2")
     arktest.assertEQ(E1.e1_item2.valueOf(), 7)
-    arktest.assertEQ(E1.e1_item3.toString(), "8")
+    arktest.assertEQ(E1.e1_item3.toString(), "e1_item3")
     arktest.assertEQ(E1.e1_item3.valueOf(), 8)
 
-    let test1 : E1 = E1.getValueOf("e1_item1");
-    let test2 : E1 = E1.getValueOf("e1_item2");
-    let test3 : E1 = E1.getValueOf("e1_item3");
+    let test1 : E1 = E1.valueOf("e1_item1");
+    let test2 : E1 = E1.valueOf("e1_item2");
+    let test3 : E1 = E1.valueOf("e1_item3");
 
     arktest.assertEQ(test1.valueOf(), 0)
     arktest.assertEQ(test1.getName(), "e1_item1")

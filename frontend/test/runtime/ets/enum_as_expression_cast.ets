@@ -14,16 +14,16 @@
  */
 
 enum E {
-    A = 100, 
+    A = 100,
     B = 200
 }
 
 function main() {
-    arktest.assertEQ(E.A.toString(), "100")             // E.A.toString()                      
+    arktest.assertEQ(E.A.toString(), "A")
     const value: int = E.A
     arktest.assertEQ(value, 100)
-    arktest.assertEQ(E.B.toString(), "200")             // E.B.toString()                      
-    arktest.assertEQ(Int.toDouble(E.B), 200)            // cast(E.B) to number, E.B is a index 
-    arktest.assertEQ(E.A.valueOf(), 100)                // get value of E.A                    
-    arktest.assertEQ(Int.toDouble(E.B.valueOf()), 200)  // get value of E.B                    
+    arktest.assertEQ(E.B.toString(), "B")
+    arktest.assertEQ(Int.toDouble(E.B), 200)
+    arktest.assertEQ(E.A.valueOf(), 100)
+    arktest.assertEQ(Int.toDouble(E.B.valueOf()), 200)
 }

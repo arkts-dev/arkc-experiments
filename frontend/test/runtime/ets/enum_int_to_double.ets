@@ -13,6 +13,6 @@
  * limitations under the License.
  */
 
-enum Enum: double { A = 0.0, B = 1, C = 3.14159 }
+enum Item: double { A = 0.0, B = 1, C = 3.14159 }
 
-arktest.assertEQ(Enum.B.valueOf(), 1)
+arktest.assertEQ(Item.B.valueOf(), 1)

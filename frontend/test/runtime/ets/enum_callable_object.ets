@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-class Action extends BaseEnum<string> implements Function {
-    constructor() { super("", "Run"); }
+class Action extends Enum implements Function {
+    constructor() { super("Run", 0); }
     unsafeCall(...args: FixedArray<Any>): Any { return args.length; }
 }
 

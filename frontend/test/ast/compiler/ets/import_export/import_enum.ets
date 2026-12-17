@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-import {Enum} from "./export_enum_with_alias"
+import {Item} from "./export_enum_with_alias"
 
 function main() {
-    Enum.A
+    Item.A
 }

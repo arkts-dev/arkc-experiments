@@ -36,8 +36,7 @@ public:
     static constexpr std::string_view PARAM_VALUE {"value"};
     static constexpr std::string_view PARAM_ORDINAL {"ordinal"};
     static constexpr std::string_view ITEMS_ARRAY_NAME {checker::EnumType::ITEMS_ARRAY_NAME};
-    static constexpr std::string_view BASE_CLASS_NAME {"BaseEnum"};
-    static constexpr std::string_view ORDINAL_NAME {"#ordinal"};
+    static constexpr std::string_view BASE_CLASS_NAME {"Enum"};
     static constexpr auto ORDINAL_TYPE {ir::PrimitiveKind::INT};
 
     enum EnumType { NOT_SPECIFIED = 0, INT = 1, LONG = 2, DOUBLE = 3, FLOAT = 4, BYTE = 5, SHORT = 6, STRING = 7 };
@@ -104,8 +103,6 @@ private:
     [[nodiscard]] ir::ScriptFunction *MakeFunction(FunctionInfo &&functionInfo);
     ir::ClassDeclaration *CreateClass(ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags flags,
                                       EnumType enumType);
-    ir::ClassProperty *CreateOrdinalField(ir::ClassDefinition *const enumClass);
-    ir::MemberExpression *CreateOrdinalAccessExpression();
     void CreateCCtorForEnumClass(ir::ClassDefinition *const enumClass);
     void CreateCtorForEnumClass(ir::ClassDefinition *const enumClass, ir::TypeNode *enumType);
     ir::ScriptFunction *CreateFunctionForCtorOfEnumClass(ir::ClassDefinition *const enumClass, ir::TypeNode *enumType);
@@ -113,28 +110,18 @@ private:
     void ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags &flags,
                                      ir::ClassDeclaration *enumClassDecl);
     template <EnumType>
-    ir::ClassDeclaration *CreateEnumNumericClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
-                                                                    const DeclarationFlags flags);
+    ir::ClassDeclaration *CreateEnumClass(ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags flags);
 
     static void AppendParentNames(util::UString &qualifiedName, const ir::AstNode *const node);
-    template <typename ElementMaker>
-    [[nodiscard]] ir::Identifier *MakeArray(const ir::TSEnumDeclaration *const enumDecl, ir::ClassDefinition *enumClass,
-                                            const util::StringView &name, ir::TypeNode *const typeAnnotation,
-                                            ElementMaker &&elementMaker);
-
     ir::TypeNode *CreateType(EnumLoweringPhase::EnumType enumType, ir::TSEnumDeclaration *enumDecl,
                              ir::ClassDefinition *parent);
 
     void CreateEnumItemFields(const ir::TSEnumDeclaration *enumDecl, ir::ClassDefinition *enumClass);
-    ir::Identifier *CreateEnumItemsArray(const ir::TSEnumDeclaration *const enumDecl, ir::ClassDefinition *enumClass);
-    void CreateEnumGetValueOfMethod(ir::TSEnumDeclaration const *const enumDecl, ir::ClassDefinition *const enumClass,
-                                    ir::Identifier *const itemsArrayIdent);
-    void CreateEnumFromValueMethod(ir::TSEnumDeclaration *const enumDecl, ir::ClassDefinition *const enumClass,
-                                   ir::Identifier *const itemsArrayIdent,
-                                   std::optional<ir::PrimitiveKind> primitiveType);
-    void CreateEnumValuesMethod(ir::TSEnumDeclaration const *const enumDecl, ir::ClassDefinition *const enumClass,
-                                ir::Identifier *const itemsArrayIdent);
-    void CreateEnumGetOrdinalMethod(ir::TSEnumDeclaration const *const enumDecl, ir::ClassDefinition *const enumClass);
+    ir::ArrayExpression *CreateEnumItemsArray(const ir::TSEnumDeclaration *enumDecl, ir::ClassDefinition *enumClass);
+    void CreateLookupMethod(ir::TSEnumDeclaration *enumDecl, ir::ClassDefinition *enumClass, ir::Identifier *items,
+                            std::string_view method, ir::ParameterExpression *input);
+    void CreateEnumValuesMethod(const ir::TSEnumDeclaration *enumDecl, ir::ClassDefinition *enumClass);
+    void CreatePayloadMethod(const ir::TSEnumDeclaration *enumDecl, ir::ClassDefinition *enumClass, ir::TypeNode *type);
     void CreateEnumDollarGetMethod(ir::TSEnumDeclaration const *const enumDecl, ir::ClassDefinition *const enumClass);
     void SetDefaultPositionInUnfilledClassNodes(const ir::ClassDeclaration *enumClassDecl,
                                                 ir::TSEnumDeclaration const *const enumDecl);

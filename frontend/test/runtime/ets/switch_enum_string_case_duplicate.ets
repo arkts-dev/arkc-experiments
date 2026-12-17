@@ -14,21 +14,21 @@
  */
 
 
-enum Enum {e1 = "A", e2 = "B", e3 = "C"} 
+enum Item {e1 = "A", e2 = "B", e3 = "C"}
 
-function foo(v: Enum) {
+function foo(v: Item) {
   let bar = 0;
 
   switch (v) {
-    case /* @@ label */Enum.e1: {bar++; break};
-    case Enum.e1: {bar++; break};
-    case Enum.e3: break;
+    case /* @@ label */Item.e1: {bar++; break};
+    case Item.e1: {bar++; break};
+    case Item.e3: break;
   }
 
   arktest.assertEQ(bar, 1)
 }
 
 function main() {
-  let v = Enum.e1
+  let v = Item.e1
   foo(v);
 }

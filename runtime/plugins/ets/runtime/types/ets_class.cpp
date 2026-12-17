@@ -423,11 +423,6 @@ void EtsClass::SetFunction()
     flags_ = flags_ | IS_FUNCTION;
     ASSERT(IsFunction());
 }
-void EtsClass::SetEtsEnum()
-{
-    flags_ = flags_ | IS_ETS_ENUM;
-    ASSERT(IsEtsEnum());
-}
 void EtsClass::SetBigInt()
 {
     flags_ = flags_ | IS_BIGINT;
@@ -475,9 +470,6 @@ void EtsClass::Initialize(EtsClass *superClass, uint16_t accessFlags, bool isPri
     }
     if (UNLIKELY(HasFunctionTypeInSuperClasses(this))) {
         flags |= IS_FUNCTION;
-    }
-    if (UNLIKELY(GetBase() != nullptr && GetBase()->IsEtsEnum())) {
-        flags |= IS_ETS_ENUM;
     }
 
     auto *runtimeClass = GetRuntimeClass();

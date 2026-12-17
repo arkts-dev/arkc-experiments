@@ -25,4 +25,5 @@ function main(): void {
 }
 
 
-/* @@? 20:28 Error Semantic error ESE0208: 'valueOf' is an instance property of 'Color' */
+/* @@? 20:22 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
+/* @@? 20:22 Error Semantic error ESE0127: No matching call signature for valueOf() */

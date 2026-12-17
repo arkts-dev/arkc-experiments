@@ -1462,7 +1462,7 @@ evaluation and preservation of the inferred branch types. The tag
 `instanceof Object`. A function tag gives no particular call signature.
 
 **Implementation.** The VM observes the enum instance (Q73).
-A `BaseEnum<string>` subclass implementing `Function` has tag `"function"`
+An `Enum` subclass implementing `Function` has tag `"function"`
 even if its payload is an empty string.
 SemanticLint reports `typeof-comparison` as a warning. A future lowering
 that rewrites a comparison must report a lint error at the source comparison.
@@ -1517,7 +1517,7 @@ function same(x: Any, y: Any): boolean { return x === y; }
 ```
 
 **Decision.** Enum instances behave as ordinary objects, including
-instances of `BaseEnum` and its subclasses. An instance is truthy.
+instances of subclasses of `Enum`. An instance is truthy.
 Its tag is `"function"` if callable and `"object"` otherwise. Equality
 uses identity. Both `same(E.B, E.C)` and `same(E.B, 1)` return false.
 Admit direct comparisons such as `E.B == 1` and warn when the outcome

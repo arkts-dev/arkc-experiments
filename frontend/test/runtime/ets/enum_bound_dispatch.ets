@@ -13,13 +13,17 @@
  * limitations under the License.
  */
 
-class Entry extends BaseEnum<string> {
-    constructor() { super("value", "name"); }
+abstract class WithValue<T> extends Enum {
+    constructor() { super("name", 0); }
+    abstract valueOf(): T;
+}
+
+class Entry extends WithValue<string> {
     override valueOf(): string { return "override"; }
     alias(): string { return "override"; }
 }
 
-function check(base: BaseEnum<string>, derived: Entry) {
+function check(base: WithValue<string>, derived: Entry) {
     const method = base.valueOf;
     arktest.assertEQ(method(), "override");
     arktest.assertEQ(derived.valueOf(), "override");

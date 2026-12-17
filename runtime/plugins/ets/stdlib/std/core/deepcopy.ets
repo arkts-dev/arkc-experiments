@@ -82,7 +82,7 @@ class DeepCloner {
 		} else if (src instanceof Double) {
             // @SuppressWarnings("unchecked-cast")
 			return new Double(src) as T
-		} else if (src instanceof BaseEnum) {
+		} else if (src instanceof Enum) {
 
 			return src
 		} else if (src instanceof Date) {

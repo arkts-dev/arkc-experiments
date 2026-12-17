@@ -14,8 +14,8 @@
  */
 
 interface Named { title(): string }
-class Action extends BaseEnum<string> implements Function, Named {
-    constructor() { super("", "Action"); }
+class Action extends Enum implements Function, Named {
+    constructor() { super("Action", 0); }
     title(): string { return "run"; }
     unsafeCall(...args: FixedArray<Any>): Any { return args.length; }
 }

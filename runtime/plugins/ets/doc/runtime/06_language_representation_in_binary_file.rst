@@ -535,7 +535,9 @@ an *unqualified name* equal to the *enumeration type* name in the source code.
 A single *static method* with the name ``<cctor>`` is generated additionally for this
 :ref:`Class <RT Class>`. This *static method* corresponds to the *enumeration type* static constructor.
 This :ref:`Class <RT Class>` extends the :ref:`Class <RT Class>` with
-:ref:`Fully Qualified Name <RT Fully Qualified Name>` ``std.core.BaseEnum``.
+:ref:`Fully Qualified Name <RT Fully Qualified Name>` ``std.core.Enum``. It carries the
+``ACC_ENUM`` class flag. The inherited fields store the name and ordinal.
+The declared value is an instance field of the concrete class.
 
 |
 

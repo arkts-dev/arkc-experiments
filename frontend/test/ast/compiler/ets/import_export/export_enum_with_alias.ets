@@ -19,4 +19,4 @@ enum Enum2 {
     C,
 }
 
-export { Enum2 as Enum }
+export { Enum2 as Item }

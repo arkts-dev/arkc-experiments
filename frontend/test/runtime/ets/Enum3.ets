@@ -23,7 +23,7 @@ function main(): void {
   let str = blue.getName();
   arktest.assertEQ("Blue", str)
   str = blue.toString();
-  arktest.assertEQ("2", str)
+  arktest.assertEQ("Blue", str)
 
 
   let values = Color.values();
@@ -35,16 +35,17 @@ function main(): void {
   let red: Color = Color.Red;
 
   try {
-    red = Color.getValueOf("Red");
+    red = Color.valueOf("Red");
   } catch (e) {}
 
   arktest.assertEQ(red, Color.Red)
 
   try {
-    let yellow: Color = Color.getValueOf("Yellow");
+    let yellow: Color = Color.valueOf("Yellow");
     arktest.assertTrue(false)
   } catch (e) {
-    arktest.assertTrue((e as Object).toString().startsWith("Error: No enum constant Color.Yellow"))
+    arktest.assertTrue(e instanceof IllegalArgumentError)
+    arktest.assertEQ(e.message, "No enum constant Color.Yellow")
   }
 
   let one: int = 1;

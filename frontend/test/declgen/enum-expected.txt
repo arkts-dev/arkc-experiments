@@ -13,56 +13,17 @@
  * limitations under the License.
  */
 'use static'
-export final class Direction extends BaseEnum<int> {
-  
-  
-  public constructor(ordinal: int, value: int, name: String);
-  
-  public static readonly Up: Direction;
-  
-  public static readonly Down: Direction;
-  
-  public static readonly Left: Direction;
-  
-  public static readonly Right: Direction;
-  
-  
-  
-  
-  
-  
-  public static getValueOf(name: String): Direction;
-  
-  public static fromValue(value: int): Direction;
-  
-  public static values(): FixedArray<Direction>;
-  
-  public getOrdinal(): int;
-  
-  
+
+
+export enum Direction {
+  Up = 0,
+  Down = 1,
+  Left = 2,
+  Right = 3
 }
 
-export final class Message extends BaseEnum<String> {
-  
-  
-  public constructor(ordinal: int, value: String, name: String);  
-  
-  public static readonly Success: Message;
-  
-  public static readonly Failure: Message;
-  
-  public static readonly Pending: Message;
-  
-  
-  
-  
-  public static getValueOf(name: String): Message;
-  
-  public static fromValue(value: String): Message;
-  
-  public static values(): FixedArray<Message>;
-  
-  public getOrdinal(): int;
-  
-  
+export enum Message {
+  Success = "SUCCESS",
+  Failure = "FAILURE",
+  Pending = "PENDING"
 }

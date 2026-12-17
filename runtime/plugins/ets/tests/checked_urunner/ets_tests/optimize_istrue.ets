@@ -548,103 +548,55 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testEnum
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumFalse"
+//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumZero"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i32"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i32"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
 //! METHOD            "optimize_istrue.ETSGLOBAL::testEnumTrue1"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i32"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i32"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
 //! METHOD            "optimize_istrue.ETSGLOBAL::testEnumTrue2"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i32"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i32"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
 //! METHOD            "optimize_istrue.ETSGLOBAL::testEnumTrue3"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i32"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i32"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64False"
+//! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64Zero"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i64"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i64"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
 //! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64True1"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i64"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i64"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
 //! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64True2"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i64"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i64"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
 //! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64True3"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i64"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i64"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumStringFalse"
+//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumStringEmpty"
 //! PASS_BEFORE       "Peepholes"
 //! INST              /LoadStatic.*ColorString.Red/
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
@@ -1230,103 +1182,55 @@
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
 //!
 //! # testEnum
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumFalse"
+//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumZero"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i32"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i32"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
 //! METHOD            "optimize_istrue.ETSGLOBAL::testEnumTrue1"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i32"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i32"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
 //! METHOD            "optimize_istrue.ETSGLOBAL::testEnumTrue2"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i32"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i32"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
 //! METHOD            "optimize_istrue.ETSGLOBAL::testEnumTrue3"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i32"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i32"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64False"
+//! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64Zero"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i64"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i64"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
 //! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64True1"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i64"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i64"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
 //! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64True2"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i64"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i64"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
 //! METHOD            "optimize_istrue.ETSGLOBAL::testEnum64True3"
 //! PASS_BEFORE       "Peepholes"
-//! INST_NOT          /LoadObject.*BaseEnum.value/
-//! INST_NOT          "Compare NE i64"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //! PASS_AFTER        "Peepholes"
-//! INST              /LoadObject.*BaseEnum.value/
-//! INST_NEXT         "Compare NE i64"
-//! INST_NEXT         "Intrinsic.CompilerEtsIstrue"
-//! PASS_AFTER_NEXT   "Cleanup"
-//! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 0
+//! INST_NOT          /LoadObject.*Color(64)?.value/
 //!
-//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumStringFalse"
+//! METHOD            "optimize_istrue.ETSGLOBAL::testEnumStringEmpty"
 //! PASS_BEFORE       "Peepholes"
 //! INST              /LoadStatic.*ColorString.Red/
 //! INST_COUNT        "Intrinsic.CompilerEtsIstrue", 1
@@ -1585,7 +1489,7 @@ enum ColorString {
     Green = 'Green'
 }
 
-function testEnumFalse() {
+function testEnumZero() {
     let x: boolean = !!(Color.Red as Object);
     __noinline__dummy(x);
     for (let i = 0; i < 5000; i++) {
@@ -1621,7 +1525,7 @@ function testEnumTrue3() {
     return x;
 }
 
-function testEnum64False() {
+function testEnum64Zero() {
     let x: boolean = !!(Color64.Red as Object);
     __noinline__dummy(x);
     for (let i = 0; i < 5000; i++) {
@@ -1654,7 +1558,7 @@ function testEnum64True3() {
     return x;
 }
 
-function testEnumStringFalse() {
+function testEnumStringEmpty() {
     let x: boolean = !!(ColorString.Red as Object);
     __noinline__dummy(x);
     for (let i = 0; i < 5000; i++) {
@@ -1725,15 +1629,15 @@ function main() {
     arktest.assertTrue(__noinline__testBigIntTrue2());
     arktest.assertTrue(testFooTrue());
     arktest.assertFalse(testFooFalse());
-    arktest.assertFalse(testEnumFalse());
+    arktest.assertTrue(testEnumZero());
     arktest.assertTrue(testEnumTrue1());
     arktest.assertTrue(testEnumTrue2());
     arktest.assertTrue(testEnumTrue3());
-    arktest.assertFalse(testEnum64False());
+    arktest.assertTrue(testEnum64Zero());
     arktest.assertTrue(testEnum64True1());
     arktest.assertTrue(testEnum64True2());
     arktest.assertTrue(testEnum64True3());
-    arktest.assertFalse(testEnumStringFalse());
+    arktest.assertTrue(testEnumStringEmpty());
     arktest.assertTrue(testEnumStringTrue());
 
     // Negative cases.

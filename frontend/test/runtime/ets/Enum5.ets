@@ -19,9 +19,9 @@ function main(): void {
 
   try {
     let name = Color.Blue.getName();
-    let value:string = Color.getValueOf("Blue").toString();
+    let value:string = Color.valueOf("Blue").toString();
     arktest.assertEQ(name, "Blue")
-    arktest.assertEQ(value, "green")
+    arktest.assertEQ(value, "Blue")
   } catch (e) {
     arktest.assertTrue((e as Object).toString().startsWith("No enum constant Color.Blue"))
   }
@@ -32,7 +32,7 @@ function main(): void {
   let blue = Color.Blue;
   let str = blue.getName();
   arktest.assertEQ( "Blue", str)
-  arktest.assertEQ( blue.valueOf(), blue.toString())
+  arktest.assertEQ("Blue", blue.toString())
 
   let values = Color.values();
   arktest.assertEQ(values.length, 3)
@@ -45,10 +45,10 @@ function main(): void {
   arktest.assertEQ(red2, Color.Green)
   arktest.assertEQ(red2.valueOf(), "red")
   arktest.assertEQ(red2.getName(), "Green")
-  arktest.assertEQ(red2.toString(), "red")
+  arktest.assertEQ(red2.toString(), "Green")
 
   try {
-    red2 = Color.getValueOf("Red");
+    red2 = Color.valueOf("Red");
   } catch (e) {
     arktest.assertTrue( (e as Object).toString().startsWith("No enum constant Color.Red"))
   }
@@ -56,12 +56,12 @@ function main(): void {
   arktest.assertEQ(red1, Color.Red)
   arktest.assertEQ(red1.valueOf(), "blue")
   arktest.assertEQ(red1.getName(), "Red")
-  arktest.assertEQ(red1.toString(), "blue")
+  arktest.assertEQ(red1.toString(), "Red")
 
   arktest.assertEQ(red2, Color.Red)
   arktest.assertEQ(red2.valueOf(), "blue")
   arktest.assertEQ(red2.getName(), "Red")
-  arktest.assertEQ(red2.toString(), "blue")
+  arktest.assertEQ(red2.toString(), "Red")
 
   arktest.assertEQ(red1, Color.Red)
   arktest.assertEQ(red2, Color.Red)
@@ -72,13 +72,14 @@ function main(): void {
   arktest.assertEQ(blue, Color.Blue)
   arktest.assertEQ(blue.valueOf(), "green")
   arktest.assertEQ(blue.getName(), "Blue")
-  arktest.assertEQ(blue.toString(), "green")
+  arktest.assertEQ(blue.toString(), "Blue")
 
   try {
-    let yellow: Color = Color.getValueOf("Yellow");
+    let yellow: Color = Color.valueOf("Yellow");
     arktest.assertTrue(false)
   } catch (e) {
-    arktest.assertTrue((e as Object).toString().startsWith("Error: No enum constant Color.Yellow"))    
+    arktest.assertTrue(e instanceof IllegalArgumentError)
+    arktest.assertEQ(e.message, "No enum constant Color.Yellow")
   }
 
   ord = "red";
@@ -94,7 +95,7 @@ function main(): void {
 
   arktest.assertEQ(Color.fromValue("red").valueOf(), "red")
   try {
-    arktest.assertEQ(Color.fromValue(Color.Green), Color.getValueOf("red"))
+    arktest.assertEQ(Color.fromValue(Color.Green), Color.valueOf("red"))
   } catch (e) {
   }
 }

@@ -19,9 +19,9 @@ function main(): void {
 
   try {
     let name = Color.Blue.getName();
-    let value:string = Color.getValueOf("Blue").toString();
+    let value:string = Color.valueOf("Blue").toString();
     arktest.assertEQ(name, "Blue")
-    arktest.assertEQ(value, "3")
+    arktest.assertEQ(value, "Blue")
     //cons.print(name + " = " + value + c'\n');
   } catch (e) {
     arktest.assertTrue((e as Object).toString().startsWith("No enum constant Color.Blue"))
@@ -46,11 +46,11 @@ function main(): void {
   arktest.assertEQ(red2, Color.Green)
   arktest.assertEQ(red2.valueOf(), 0)
   arktest.assertEQ(red2.getName(), "Green")
-  arktest.assertEQ(red2.toString(), "0")
+  arktest.assertEQ(red2.toString(), "Green")
   //cons.print("\nDefault ordinal = " + red2 as int + ", value = " + red2.valueOf() + ", name: '" + red2.getName() + "', ToString: '" + red2.toString() + "'\n\n")
   
   try {
-    red2 = Color.getValueOf("Red");
+    red2 = Color.valueOf("Red");
   } catch (e) {
     arktest.assertTrue((e as Object).toString().startsWith("No enum constant Color.Red"))
     //cons.print(e.toString() + "\n");
@@ -64,12 +64,12 @@ function main(): void {
   arktest.assertEQ(red1, Color.Red)
   arktest.assertEQ(red1.valueOf(), 2)
   arktest.assertEQ(red1.getName(), "Red")
-  arktest.assertEQ(red1.toString(), "2")
+  arktest.assertEQ(red1.toString(), "Red")
 
   arktest.assertEQ(red2, Color.Red)
   arktest.assertEQ(red2.valueOf(), 2)
   arktest.assertEQ(red2.getName(), "Red")
-  arktest.assertEQ(red2.toString(), "2")
+  arktest.assertEQ(red2.toString(), "Red")
 
   arktest.assertEQ(red1, Color.Red)
   arktest.assertEQ(red2, Color.Red)
@@ -80,15 +80,14 @@ function main(): void {
   arktest.assertEQ(blue, Color.Blue)
   arktest.assertEQ(blue.valueOf(), 3)
   arktest.assertEQ(blue.getName(), "Blue")
-  arktest.assertEQ(blue.toString(), "3")
+  arktest.assertEQ(blue.toString(), "Blue")
 
   try {
-    let yellow: Color = Color.getValueOf("Yellow");
+    let yellow: Color = Color.valueOf("Yellow");
     arktest.assertTrue( false)
   } catch (e) {
-    if (e instanceof Error) {
-      arktest.assertTrue( (e as Object).toString().startsWith("Error: No enum constant Color.Yellow"))
-    }
+    arktest.assertTrue(e instanceof IllegalArgumentError)
+    arktest.assertEQ(e.message, "No enum constant Color.Yellow")
   }
 
   ord = 0;
@@ -106,7 +105,7 @@ function main(): void {
   arktest.assertEQ(Color.fromValue(2).valueOf(), 2)
   arktest.assertEQ(Color.fromValue(Color.Green + 2), Color.fromValue(Color.Blue - 1))
   try {
-    arktest.assertEQ(Color.fromValue(Color.Green + 1), Color.getValueOf("Red"))
+    arktest.assertEQ(Color.fromValue(Color.Green + 1), Color.valueOf("Red"))
   } catch (e) {
   }
 }

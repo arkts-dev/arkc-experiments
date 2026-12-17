@@ -6,7 +6,7 @@
       "definition": {
         "id": {
           "type": "Identifier",
-          "name": "Enum",
+          "name": "Item",
           "loc": {
             "start": {
               "line": 20,
@@ -26,70 +26,7 @@
             "type": "TypeReferencePart",
             "name": {
               "type": "Identifier",
-              "name": "BaseEnum",
-              "loc": {
-                "start": {
-                  "line": 20,
-                  "column": 1,
-                  "program": "switch_enum_string_case.ets"
-                },
-                "end": {
-                  "line": 20,
-                  "column": 1,
-                  "program": "switch_enum_string_case.ets"
-                }
-              }
-            },
-            "typeParams": {
-              "type": "TSTypeParameterInstantiation",
-              "params": [
-                {
-                  "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 1,
-                          "program": "switch_enum_string_case.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 1,
-                          "program": "switch_enum_string_case.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 1,
-                        "program": "switch_enum_string_case.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 1,
-                        "program": "switch_enum_string_case.ets"
-                      }
-                    }
-                  },
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    }
-                  }
-                }
-              ],
+              "name": "Enum",
               "loc": {
                 "start": {
                   "line": 20,
@@ -135,7 +72,7 @@
             "type": "ClassProperty",
             "key": {
               "type": "Identifier",
-              "name": "#ordinal",
+              "name": "value",
               "loc": {
                 "start": {
                   "line": 20,
@@ -156,7 +93,38 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "PrimitiveType",
+              "type": "TypeReference",
+              "part": {
+                "type": "TypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "String",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 1,
+                      "program": "switch_enum_string_case.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 1,
+                      "program": "switch_enum_string_case.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 1,
+                    "program": "switch_enum_string_case.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 1,
+                    "program": "switch_enum_string_case.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 20,
@@ -560,7 +528,7 @@
                         "arguments": [
                           {
                             "type": "Identifier",
-                            "name": "value",
+                            "name": "name",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -576,7 +544,7 @@
                           },
                           {
                             "type": "Identifier",
-                            "name": "name",
+                            "name": "ordinal",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -642,7 +610,7 @@
                           },
                           "property": {
                             "type": "Identifier",
-                            "name": "#ordinal",
+                            "name": "value",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -673,7 +641,7 @@
                         },
                         "right": {
                           "type": "Identifier",
-                          "name": "ordinal",
+                          "name": "value",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -793,7 +761,7 @@
                   "type": "TypeReferencePart",
                   "name": {
                     "type": "Identifier",
-                    "name": "Enum",
+                    "name": "Item",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -908,7 +876,7 @@
                 "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
-                  "name": "Enum",
+                  "name": "Item",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -988,7 +956,7 @@
                   "type": "TypeReferencePart",
                   "name": {
                     "type": "Identifier",
-                    "name": "Enum",
+                    "name": "Item",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -1103,7 +1071,7 @@
                 "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
-                  "name": "Enum",
+                  "name": "Item",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -1183,7 +1151,7 @@
                   "type": "TypeReferencePart",
                   "name": {
                     "type": "Identifier",
-                    "name": "Enum",
+                    "name": "Item",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -1298,7 +1266,7 @@
                 "type": "TypeReferencePart",
                 "name": {
                   "type": "Identifier",
-                  "name": "Enum",
+                  "name": "Item",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -1377,7 +1345,7 @@
                   "type": "MemberExpression",
                   "object": {
                     "type": "Identifier",
-                    "name": "Enum",
+                    "name": "Item",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -1426,7 +1394,7 @@
                   "type": "MemberExpression",
                   "object": {
                     "type": "Identifier",
-                    "name": "Enum",
+                    "name": "Item",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -1475,7 +1443,7 @@
                   "type": "MemberExpression",
                   "object": {
                     "type": "Identifier",
-                    "name": "Enum",
+                    "name": "Item",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -1548,7 +1516,7 @@
                   "type": "TypeReferencePart",
                   "name": {
                     "type": "Identifier",
-                    "name": "Enum",
+                    "name": "Item",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -1620,7 +1588,220 @@
             "type": "MethodDefinition",
             "key": {
               "type": "Identifier",
-              "name": "getValueOf",
+              "name": "valueOf",
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 1,
+                  "program": "switch_enum_string_case.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 1,
+                  "program": "switch_enum_string_case.ets"
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "valueOf",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 1,
+                      "program": "switch_enum_string_case.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 1,
+                      "program": "switch_enum_string_case.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "returnType": {
+                  "type": "TypeReference",
+                  "part": {
+                    "type": "TypeReferencePart",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "String",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "switch_enum_string_case.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "switch_enum_string_case.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 1,
+                        "program": "switch_enum_string_case.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 1,
+                        "program": "switch_enum_string_case.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 1,
+                      "program": "switch_enum_string_case.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 1,
+                      "program": "switch_enum_string_case.ets"
+                    }
+                  }
+                },
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [
+                    {
+                      "type": "ReturnStatement",
+                      "argument": {
+                        "type": "MemberExpression",
+                        "object": {
+                          "type": "ThisExpression",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 1,
+                              "program": "switch_enum_string_case.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 1,
+                              "program": "switch_enum_string_case.ets"
+                            }
+                          }
+                        },
+                        "property": {
+                          "type": "Identifier",
+                          "name": "value",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 1,
+                              "program": "switch_enum_string_case.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 1,
+                              "program": "switch_enum_string_case.ets"
+                            }
+                          }
+                        },
+                        "computed": false,
+                        "optional": false,
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 1,
+                            "program": "switch_enum_string_case.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 1,
+                            "program": "switch_enum_string_case.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "switch_enum_string_case.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "switch_enum_string_case.ets"
+                        }
+                      }
+                    }
+                  ],
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 1,
+                      "program": "switch_enum_string_case.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 1,
+                      "program": "switch_enum_string_case.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 1,
+                    "program": "switch_enum_string_case.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 1,
+                    "program": "switch_enum_string_case.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 20,
+                  "column": 1,
+                  "program": "switch_enum_string_case.ets"
+                },
+                "end": {
+                  "line": 20,
+                  "column": 1,
+                  "program": "switch_enum_string_case.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 1,
+                "program": "switch_enum_string_case.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 1,
+                "program": "switch_enum_string_case.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "valueOf",
               "loc": {
                 "start": {
                   "line": 20,
@@ -1645,7 +1826,7 @@
                 "type": "ScriptFunction",
                 "id": {
                   "type": "Identifier",
-                  "name": "getValueOf",
+                  "name": "valueOf",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -1747,7 +1928,7 @@
                     "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
-                      "name": "Enum",
+                      "name": "Item",
                       "loc": {
                         "start": {
                           "line": 20,
@@ -1822,7 +2003,7 @@
                                   "type": "MemberExpression",
                                   "object": {
                                     "type": "Identifier",
-                                    "name": "Enum",
+                                    "name": "Item",
                                     "loc": {
                                       "start": {
                                         "line": 20,
@@ -2042,22 +2223,6 @@
                           "type": "BinaryExpression",
                           "operator": "==",
                           "left": {
-                            "type": "Identifier",
-                            "name": "name",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 1,
-                                "program": "switch_enum_string_case.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 1,
-                                "program": "switch_enum_string_case.ets"
-                              }
-                            }
-                          },
-                          "right": {
                             "type": "CallExpression",
                             "callee": {
                               "type": "MemberExpression",
@@ -2067,7 +2232,7 @@
                                   "type": "MemberExpression",
                                   "object": {
                                     "type": "Identifier",
-                                    "name": "Enum",
+                                    "name": "Item",
                                     "loc": {
                                       "start": {
                                         "line": 20,
@@ -2189,6 +2354,22 @@
                               }
                             }
                           },
+                          "right": {
+                            "type": "Identifier",
+                            "name": "name",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 1,
+                                "program": "switch_enum_string_case.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 1,
+                                "program": "switch_enum_string_case.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 20,
@@ -2210,7 +2391,7 @@
                               "type": "MemberExpression",
                               "object": {
                                 "type": "Identifier",
-                                "name": "Enum",
+                                "name": "Item",
                                 "loc": {
                                   "start": {
                                     "line": 20,
@@ -2336,7 +2517,7 @@
                             "type": "TypeReferencePart",
                             "name": {
                               "type": "Identifier",
-                              "name": "Error",
+                              "name": "IllegalArgumentError",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -2382,7 +2563,7 @@
                             "operator": "+",
                             "left": {
                               "type": "StringLiteral",
-                              "value": "No enum constant Enum.",
+                              "value": "No enum constant Item.",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -2637,7 +2818,7 @@
                     "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
-                      "name": "Enum",
+                      "name": "Item",
                       "loc": {
                         "start": {
                           "line": 20,
@@ -2712,7 +2893,7 @@
                                   "type": "MemberExpression",
                                   "object": {
                                     "type": "Identifier",
-                                    "name": "Enum",
+                                    "name": "Item",
                                     "loc": {
                                       "start": {
                                         "line": 20,
@@ -2941,7 +3122,7 @@
                                   "type": "MemberExpression",
                                   "object": {
                                     "type": "Identifier",
-                                    "name": "Enum",
+                                    "name": "Item",
                                     "loc": {
                                       "start": {
                                         "line": 20,
@@ -3100,7 +3281,7 @@
                               "type": "MemberExpression",
                               "object": {
                                 "type": "Identifier",
-                                "name": "Enum",
+                                "name": "Item",
                                 "loc": {
                                   "start": {
                                     "line": 20,
@@ -3272,7 +3453,7 @@
                             "operator": "+",
                             "left": {
                               "type": "StringLiteral",
-                              "value": "No enum Enum with value ",
+                              "value": "No enum Item with value ",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -3451,7 +3632,7 @@
                       "type": "TypeReferencePart",
                       "name": {
                         "type": "Identifier",
-                        "name": "Enum",
+                        "name": "Item",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -3511,223 +3692,156 @@
                     {
                       "type": "ReturnStatement",
                       "argument": {
-                        "type": "MemberExpression",
-                        "object": {
-                          "type": "Identifier",
-                          "name": "Enum",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 6,
-                              "program": "switch_enum_string_case.ets"
+                        "type": "ArrayExpression",
+                        "elements": [
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "Item",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 6,
+                                  "program": "switch_enum_string_case.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 10,
+                                  "program": "switch_enum_string_case.ets"
+                                }
+                              }
                             },
-                            "end": {
-                              "line": 20,
-                              "column": 10,
-                              "program": "switch_enum_string_case.ets"
-                            }
-                          }
-                        },
-                        "property": {
-                          "type": "Identifier",
-                          "name": "#ItemsArray",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 1,
-                              "program": "switch_enum_string_case.ets"
+                            "property": {
+                              "type": "Identifier",
+                              "name": "e1",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 12,
+                                  "program": "switch_enum_string_case.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 14,
+                                  "program": "switch_enum_string_case.ets"
+                                }
+                              }
                             },
-                            "end": {
-                              "line": 20,
-                              "column": 1,
-                              "program": "switch_enum_string_case.ets"
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 1,
+                                "program": "switch_enum_string_case.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 1,
+                                "program": "switch_enum_string_case.ets"
+                              }
                             }
-                          }
-                        },
-                        "computed": false,
-                        "optional": false,
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 1,
-                            "program": "switch_enum_string_case.ets"
                           },
-                          "end": {
-                            "line": 20,
-                            "column": 1,
-                            "program": "switch_enum_string_case.ets"
-                          }
-                        }
-                      },
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 1,
-                          "program": "switch_enum_string_case.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 1,
-                          "program": "switch_enum_string_case.ets"
-                        }
-                      }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 20,
-                    "column": 1,
-                    "program": "switch_enum_string_case.ets"
-                  },
-                  "end": {
-                    "line": 20,
-                    "column": 1,
-                    "program": "switch_enum_string_case.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 20,
-                  "column": 1,
-                  "program": "switch_enum_string_case.ets"
-                },
-                "end": {
-                  "line": 20,
-                  "column": 1,
-                  "program": "switch_enum_string_case.ets"
-                }
-              }
-            },
-            "overloads": [],
-            "loc": {
-              "start": {
-                "line": 20,
-                "column": 1,
-                "program": "switch_enum_string_case.ets"
-              },
-              "end": {
-                "line": 20,
-                "column": 1,
-                "program": "switch_enum_string_case.ets"
-              }
-            }
-          },
-          {
-            "type": "MethodDefinition",
-            "key": {
-              "type": "Identifier",
-              "name": "getOrdinal",
-              "loc": {
-                "start": {
-                  "line": 20,
-                  "column": 1,
-                  "program": "switch_enum_string_case.ets"
-                },
-                "end": {
-                  "line": 20,
-                  "column": 1,
-                  "program": "switch_enum_string_case.ets"
-                }
-              }
-            },
-            "kind": "method",
-            "accessibility": "public",
-            "static": false,
-            "optional": false,
-            "computed": false,
-            "value": {
-              "type": "FunctionExpression",
-              "function": {
-                "type": "ScriptFunction",
-                "id": {
-                  "type": "Identifier",
-                  "name": "getOrdinal",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    }
-                  }
-                },
-                "generator": false,
-                "async": false,
-                "expression": false,
-                "params": [],
-                "returnType": {
-                  "type": "PrimitiveType",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    }
-                  }
-                },
-                "body": {
-                  "type": "BlockStatement",
-                  "statements": [
-                    {
-                      "type": "ReturnStatement",
-                      "argument": {
-                        "type": "MemberExpression",
-                        "object": {
-                          "type": "ThisExpression",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 1,
-                              "program": "switch_enum_string_case.ets"
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "Item",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 6,
+                                  "program": "switch_enum_string_case.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 10,
+                                  "program": "switch_enum_string_case.ets"
+                                }
+                              }
                             },
-                            "end": {
-                              "line": 20,
-                              "column": 1,
-                              "program": "switch_enum_string_case.ets"
+                            "property": {
+                              "type": "Identifier",
+                              "name": "e2",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 22,
+                                  "program": "switch_enum_string_case.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 24,
+                                  "program": "switch_enum_string_case.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 1,
+                                "program": "switch_enum_string_case.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 1,
+                                "program": "switch_enum_string_case.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "MemberExpression",
+                            "object": {
+                              "type": "Identifier",
+                              "name": "Item",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 6,
+                                  "program": "switch_enum_string_case.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 10,
+                                  "program": "switch_enum_string_case.ets"
+                                }
+                              }
+                            },
+                            "property": {
+                              "type": "Identifier",
+                              "name": "e3",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 32,
+                                  "program": "switch_enum_string_case.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 34,
+                                  "program": "switch_enum_string_case.ets"
+                                }
+                              }
+                            },
+                            "computed": false,
+                            "optional": false,
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 1,
+                                "program": "switch_enum_string_case.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 1,
+                                "program": "switch_enum_string_case.ets"
+                              }
                             }
                           }
-                        },
-                        "property": {
-                          "type": "Identifier",
-                          "name": "#ordinal",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 1,
-                              "program": "switch_enum_string_case.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 1,
-                              "program": "switch_enum_string_case.ets"
-                            }
-                          }
-                        },
-                        "computed": false,
-                        "optional": false,
+                        ],
                         "loc": {
                           "start": {
                             "line": 20,
@@ -3866,7 +3980,7 @@
                           "type": "TypeReferencePart",
                           "name": {
                             "type": "Identifier",
-                            "name": "Enum",
+                            "name": "Item",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -4241,7 +4355,7 @@
                             "type": "MemberExpression",
                             "object": {
                               "type": "Identifier",
-                              "name": "Enum",
+                              "name": "Item",
                               "loc": {
                                 "start": {
                                   "line": 23,
@@ -4339,7 +4453,7 @@
                             "type": "MemberExpression",
                             "object": {
                               "type": "Identifier",
-                              "name": "Enum",
+                              "name": "Item",
                               "loc": {
                                 "start": {
                                   "line": 25,
@@ -4519,7 +4633,7 @@
                             "type": "MemberExpression",
                             "object": {
                               "type": "Identifier",
-                              "name": "Enum",
+                              "name": "Item",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -4699,7 +4813,7 @@
                             "type": "MemberExpression",
                             "object": {
                               "type": "Identifier",
-                              "name": "Enum",
+                              "name": "Item",
                               "loc": {
                                 "start": {
                                   "line": 27,
