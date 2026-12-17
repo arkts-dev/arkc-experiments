@@ -111,8 +111,7 @@ awaited_tests/inferred_async_generic_payload.ets
 captured_for_counter_writes.ets
 enum_values_own_array.ets
 
-# Array.map publishes unfilled slots and Promise.finally skips custom thenables.
-finally_awaits_promise_like.ets
+# Array.map publishes unfilled slots.
 map_shortened_source.ets
 
 # Array search and key lookup disagree with numeric equality across widths.

@@ -138,20 +138,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      *     or rejected if current promise is rejected or the callback finished with an exception
      */
     then<U = T>(onFulfilled: () => PromiseLike<U>|U): Promise<Awaited<U>> {
-        let promise = new Promise<Awaited<U>>();
-        let fn: () => void = (): void => {
-            try {
-                if (this.state == Promise.STATE_RESOLVED) {
-                    promise.doResolve<U>(onFulfilled());
-                } else {
-                    promise.rejectImpl(this.value as Error, false);
-                }
-            } catch (error) {
-                promise.rejectImpl(error, false);
-            }
-        }
-        this.submitCallback(fn as Object);
-        return promise;
+        return this.then<U, never>((value: T) => onFulfilled());
     }
 
     /**
@@ -164,21 +151,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      * @returns { Promise } a new promise that forwards the original result
      */
     then(_onFulfilled?: undefined): Promise<Awaited<T>> {
-        let promise = new Promise<Awaited<T>>();
-        let fn: () => void = (): void => {
-            try {
-                if (this.state == Promise.STATE_RESOLVED) {
-                    // @SuppressWarnings("unchecked-cast")
-                    promise.doResolve<T>(this.value as T);
-                } else {
-                    promise.rejectImpl(this.value as Error, false);
-                }
-            } catch (e) {
-                promise.rejectImpl(e, false);
-            }
-        }
-        this.submitCallback(fn as Object);
-        return promise;
+        return this.then<T, never>((value: T) => value);
     }
 
     /**
@@ -226,22 +199,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      *     or rejected if current promise is rejected or the callback finished with an exception
      */
     catch<U = never>(onRejected: () => PromiseLike<U>|U): Promise<Awaited<T|U>> {
-        let promise = new Promise<Awaited<T|U>>();
-        let fn: () => void = (): void => {
-            try {
-                if (this.state == Promise.STATE_REJECTED) {
-                    let res: PromiseLike<U>|U = onRejected();
-                    promise.doResolve<U>(res);
-                } else {
-                    // @SuppressWarnings("unchecked-cast")
-                    promise.doResolve<T>(this.value as T);
-                }
-            } catch (e) {
-                promise.rejectImpl(e, false);
-            }
-        }
-        this.submitCallback(fn as Object);
-        return promise;
+        return this.then<T, U>((value: T) => value, (error: Error) => onRejected());
     }
 
     /**
@@ -252,26 +210,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      *     or rejected or the callback finished with an exception
      */
     catch<U = never>(onRejected?: (error: Error) => PromiseLike<U>|U): Promise<Awaited<T|U>> {
-        let promise = new Promise<Awaited<T|U>>();
-        let fn: () => void = (): void => {
-            try {
-                if (this.state == Promise.STATE_REJECTED) {
-                    if (onRejected) {
-                        let res: PromiseLike<U>|U = onRejected(this.value as Error);
-                        promise.doResolve<U>(res);
-                    } else {
-                        promise.rejectImpl(this.value as Error, false);
-                    }
-                } else {
-                    // @SuppressWarnings("unchecked-cast")
-                    promise.doResolve<T>(this.value as T);
-                }
-            } catch (e) {
-                promise.rejectImpl(e, false);
-            }
-        }
-        this.submitCallback(fn as Object);
-        return promise;
+        return this.then<T, U>((value: T) => value, onRejected);
     }
 
     /**
@@ -282,49 +221,28 @@ export final class Promise<out T> implements PromiseLike<T> {
      *     or rejected if the callback finished with an exception
      */
     finally<U = T>(onFinally?: () => PromiseLike<U>|U): Promise<Awaited<T>> {
-        let promise = new Promise<Awaited<T>>();
-        let fn: () => void = (): void => {
-            try {
-                let onFinallyResult: PromiseLike<U>|U|undefined = undefined;
-                let onFinallyError: Error | undefined = undefined;
-
-                const resolveOriginalPromise = (): void => {
-                    if (this.state == Promise.STATE_RESOLVED) {
-                        // @SuppressWarnings("unchecked-cast")
-                        promise.resolveImpl(this.value as T, false);
-                    } else {
-                        promise.rejectImpl(this.value as Error, false);
-                    }
-                };
-
-                if (onFinally) {
-                    try {
-                        onFinallyResult = onFinally();
-                    } catch (error) {
-                        onFinallyError = error;
-                    }
-                }
-
-                if (onFinallyError) {
-                    promise.rejectImpl(onFinallyError, false);
-                } else if (onFinallyResult instanceof Promise) {
-                    onFinallyResult.then(
-                        () => {
-                            resolveOriginalPromise();
-                        },
-                        (error) => {
-                            promise.rejectImpl(error, false);
-                        }
-                    );
-                } else {
-                    resolveOriginalPromise();
-                }
-            } catch (unexpectedError) {
-                promise.rejectImpl(unexpectedError, false);
+        if (onFinally === undefined) {
+            return this.then();
+        }
+        const cleanup = onFinally;
+        const result = new Promise<Awaited<T>>();
+        const forward = (): void => {
+            if (this.state == Promise.STATE_RESOLVED) {
+                result.resolveImpl(this.value, false);
+            } else {
+                result.rejectImpl(this.value as Error, false);
             }
         };
-        this.submitCallback(fn as Object);
-        return promise;
+        this.submitCallback((): void => {
+            try {
+                Promise.resolve<U>(cleanup()).then(forward, (error: Error): void => {
+                    result.rejectImpl(error, false);
+                });
+            } catch (error) {
+                result.rejectImpl(error, false);
+            }
+        });
+        return result;
     }
 
     /**
@@ -665,6 +583,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         if (value instanceof PromiseLike) {
             if (value === this) {
                 this.rejectImpl(new TypeError("Cannot resolve the promise by itself"), false);
+                return;
             }
             // LEGACY: An Array<int> subclass can implement PromiseLike<null>. Resolving a
             // Promise<Array<int>> with it adopts null. The erased test cannot establish which
