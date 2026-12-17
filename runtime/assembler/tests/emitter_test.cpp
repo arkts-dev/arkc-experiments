@@ -353,6 +353,25 @@ TEST(emittertests, exceptions)
     });
 }
 
+TEST(emittertests, missingConstructor)
+{
+    Parser parser;
+    auto program = parser.Parse(R"(
+        .record A {}
+        .function void A.constructor(A a0) <ctor> {
+            return.void
+        }
+        .function void main() {
+            initobj.short A.constructor
+            return.void
+        }
+    )");
+    ASSERT_TRUE(program.HasValue());
+    program.Value().functionInstanceTable.clear();
+    ASSERT_EQ(AsmEmitter::Emit(program.Value()), nullptr);
+    EXPECT_THAT(AsmEmitter::GetLastError(), ::testing::HasSubstr("A.constructor"));
+}
+
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 TEST(emittertests, errors)
 {

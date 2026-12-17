@@ -801,71 +801,58 @@ bool AsmEmitter::AddAnnotations(T *item, ItemContainer *container, const Annotat
 }
 
 template <class T>
-static void AddBytecodeIndexDependencies(MethodItem *method, const Ins &insn,
+static bool AddBytecodeIndexDependencies(MethodItem *method, const Ins &insn,
                                          const std::unordered_map<std::string, T *> &items,
-                                         const AsmEmitter::AsmEntityCollections &entities, bool lookupInStatic = true)
+                                         const std::unordered_map<std::string, T *> *fallback = nullptr)
 {
     ASSERT(!insn.IDEmpty());
-
-    for (std::size_t i = 0U; i < insn.IDSize(); ++i) {
+    for (std::size_t i = 0; i < insn.IDSize(); ++i) {
         const auto &id = insn.GetID(i);
         auto it = items.find(id);
-        if (it == items.cend()) {
-            if (lookupInStatic && insn.HasFlag(InstFlags::STATIC_METHOD_ID)) {
-                AddBytecodeIndexDependencies(method, insn, entities.methodItems, entities, false);
-                return;
+        if (it == items.end()) {
+            if (fallback == nullptr || (it = fallback->find(id)) == fallback->end()) {
+                return false;
             }
-#ifdef PANDA_WITH_ECMASCRIPT
-            AddBytecodeIndexDependencies(method, insn, entities.staticMethodItems, entities);
-            return;
-#endif
-            if (insn.opcode == pandasm::Opcode::INITOBJ_SHORT || insn.opcode == pandasm::Opcode::INITOBJ_RANGE ||
-                insn.opcode == pandasm::Opcode::INITOBJ) {
-                AddBytecodeIndexDependencies(method, insn, entities.staticMethodItems, entities);
-                return;
-            }
-            UNREACHABLE();
         }
-        ASSERT_PRINT(it != items.cend(), "Symbol '" << id << "' not found");
-
-        auto *item = it->second;
-        ASSERT(item->GetIndexType() != panda_file::IndexType::NONE);
-        method->AddIndexDependency(item);
+        method->AddIndexDependency(it->second);
     }
+    return true;
 }
 
-static void AddBytecodeIndexDependencies(MethodItem *method, const Function &func,
-                                         const AsmEmitter::AsmEntityCollections &entities)
+static bool AddInstructionDependencies(MethodItem *method, const Ins &insn,
+                                       const AsmEmitter::AsmEntityCollections &entities)
+{
+    if (insn.opcode == Opcode::INVALID) {
+        return true;
+    }
+    bool staticCall = insn.HasFlag(InstFlags::STATIC_METHOD_ID);
+    if (insn.HasFlag(InstFlags::METHOD_ID) || (staticCall && insn.IsDevirtual())) {
+        bool allowStatic = staticCall || insn.opcode == Opcode::INITOBJ_SHORT || insn.opcode == Opcode::INITOBJ_RANGE ||
+                           insn.opcode == Opcode::INITOBJ;
+#ifdef PANDA_WITH_ECMASCRIPT
+        allowStatic = true;
+#endif
+        return AddBytecodeIndexDependencies(method, insn, entities.methodItems,
+                                            allowStatic ? &entities.staticMethodItems : nullptr);
+    }
+    if (staticCall) {
+        return AddBytecodeIndexDependencies(method, insn, entities.staticMethodItems, &entities.methodItems);
+    }
+    if (insn.HasFlag(InstFlags::FIELD_ID)) {
+        return AddBytecodeIndexDependencies(method, insn, entities.fieldItems);
+    }
+    if (insn.HasFlag(InstFlags::STATIC_FIELD_ID)) {
+        return AddBytecodeIndexDependencies(method, insn, entities.staticFieldItems);
+    }
+    return !insn.HasFlag(InstFlags::TYPE_ID) || AddBytecodeIndexDependencies(method, insn, entities.classItems);
+}
+
+static const Ins *AddBytecodeIndexDependencies(MethodItem *method, const Function &func,
+                                                const AsmEmitter::AsmEntityCollections &entities)
 {
     for (const auto &insn : func.ins) {
-        if (insn.opcode == Opcode::INVALID) {
-            continue;
-        }
-
-        bool isDevirtualCall = insn.IsDevirtual() && insn.HasFlag(InstFlags::STATIC_METHOD_ID);
-        if (insn.HasFlag(InstFlags::METHOD_ID) || isDevirtualCall) {
-            AddBytecodeIndexDependencies(method, insn, entities.methodItems, entities);
-            continue;
-        }
-
-        if (insn.HasFlag(InstFlags::STATIC_METHOD_ID)) {
-            AddBytecodeIndexDependencies(method, insn, entities.staticMethodItems, entities);
-            continue;
-        }
-
-        if (insn.HasFlag(InstFlags::FIELD_ID)) {
-            AddBytecodeIndexDependencies(method, insn, entities.fieldItems, entities);
-            continue;
-        }
-
-        if (insn.HasFlag(InstFlags::STATIC_FIELD_ID)) {
-            AddBytecodeIndexDependencies(method, insn, entities.staticFieldItems, entities);
-            continue;
-        }
-
-        if (insn.HasFlag(InstFlags::TYPE_ID)) {
-            AddBytecodeIndexDependencies(method, insn, entities.classItems, entities);
-            continue;
+        if (!AddInstructionDependencies(method, insn, entities)) {
+            return &insn;
         }
     }
 
@@ -880,6 +867,7 @@ static void AddBytecodeIndexDependencies(MethodItem *method, const Function &fun
         ASSERT(item->GetIndexType() != panda_file::IndexType::NONE);
         method->AddIndexDependency(item);
     }
+    return nullptr;
 }
 
 /* static */
@@ -1635,7 +1623,10 @@ bool AsmEmitter::MakeFunctionDebugInfoAndAnnotations(ItemContainer *items, const
 
         if (func.metadata->HasImplementation()) {
             SetCodeAndDebugInfo(items, method, func, emitDebugInfo);
-            AddBytecodeIndexDependencies(method, func, entities);
+            if (auto *missing = AddBytecodeIndexDependencies(method, func, entities); missing != nullptr) {
+                SetLastError("Unresolved reference in " + name + ": " + missing->ToString());
+                return false;
+            }
         }
 
         SetMethodSourceLang(program, method, func, name);
