@@ -20,7 +20,7 @@ desc: >-
 ---*/
 
 async function foo() {
-    let rec = new Record<string, string>();
+    let rec = new Map<string, string>();
     arktest.assertEQ(rec.size, 0);
     let num_iters = 0;
     for (const entries of rec.entries()) {

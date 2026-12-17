@@ -238,13 +238,10 @@ export namespace jsonx {
 
         /**
          * Creates a new JSON element from a key-value structure.
-         * @param {Record<string, JsonElement>} elements - The key-value structure to create from
+         * @param {Map<string, JsonElement>} elements - The key-value structure to create from
          */
-        constructor(elements: Record<string, JsonElement>) {
-            this.maybeObjectValues = new Map<string, JsonElement>()
-            for (const key of elements.keys()) {
-                this.maybeObjectValues!.set(key, elements[key]!)
-            }
+        constructor(elements: Map<string, JsonElement>) {
+            this.maybeObjectValues = new Map<string, JsonElement>(elements)
         }
 
         /**
@@ -349,9 +346,7 @@ export namespace jsonx {
          * @returns {JsonElement} A new JsonElement containing the object
          */
         static createObject(map: Map<string, JsonElement>): JsonElement {
-            const element = new JsonElement()
-            element.maybeObjectValues = new Map<string, JsonElement>(map)
-            return element
+            return new JsonElement(map)
         }
 
         /**

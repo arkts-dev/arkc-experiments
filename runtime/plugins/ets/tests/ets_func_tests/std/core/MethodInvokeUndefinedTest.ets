@@ -206,10 +206,6 @@ class ReferenceTypeTestClass {
         return arg === undefined ? 1 : 0;
     }
 
-    public recordWithUndefined(arg: Record<string, double> | undefined): int {
-        return arg === undefined ? 1 : 0;
-    }
-
     public mapWithUndefined(arg: Map<int, int> | undefined): int {
         return arg === undefined ? 1 : 0;
     }
@@ -255,10 +251,6 @@ class ReferenceTypeTestClass {
     }
 
     public static tupleWithUndefined(arg: [int, double, byte] | undefined): int {
-        return arg === undefined ? 1 : 0;
-    }
-
-    public static recordWithUndefined(arg: Record<string, double> | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 

@@ -70,7 +70,7 @@ export class PresoSlide {
      * Voice-over synthesis and video export pick the entry for the requested
      * language, falling back to [notes] when the language has no entry.
      */
-    readonly notesByLanguage?: Record<string, string>
+    readonly notesByLanguage?: Map<string, string>
     readonly content: @memo()() => void
     /**
      * Billboard dwell override in ms — how long the slide stays on screen in
@@ -96,7 +96,7 @@ export class PresoSlide {
         fragmentCount: int,
         notes: string,
         content: @memo()() => void,
-        notesByLanguage?: Record<string, string>,
+        notesByLanguage?: Map<string, string>,
         dwellMs?: int,
         bare: boolean = false,
     ) {
@@ -127,7 +127,7 @@ export function slideOf(
     content: @memo()() => void,
     fragmentCount: int = 0,
     notes: string = "",
-    notesByLanguage?: Record<string, string>,
+    notesByLanguage?: Map<string, string>,
     dwellMs?: int,
     bare: boolean = false,
 ): PresoSlide {
@@ -147,7 +147,7 @@ export function bareSlideOf(
     content: @memo()() => void,
     fragmentCount: int = 0,
     notes: string = "",
-    notesByLanguage?: Record<string, string>,
+    notesByLanguage?: Map<string, string>,
 ): PresoSlide {
     return new PresoSlide(id, title, fragmentCount, notes, content, notesByLanguage, undefined, true)
 }

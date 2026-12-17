@@ -926,50 +926,29 @@ function ModelPopdown(
 }
 
 function buildSettingsJson(storage: PersistentStorage): string {
-    const obj: Record<string, string> = {}
+    const obj = new jsonx.JsonElement()
     const apiKey = storage.get<string>("apiKey", "")
-    if (apiKey.length > 0 && apiKey !== "sk-no-key") obj["apiKey"] = apiKey
-    const provider = storage.get<string>("provider", "")
-    if (provider.length > 0) obj["provider"] = provider
-    const fastModel = storage.get<string>("fastModel", "")
-    if (fastModel.length > 0) obj["fastModel"] = fastModel
-    const smartModel = storage.get<string>("smartModel", "")
-    if (smartModel.length > 0) obj["smartModel"] = smartModel
-    const visionModel = storage.get<string>("visionModel", "")
-    if (visionModel.length > 0) obj["visionModel"] = visionModel
-    const visionApiUrl = storage.get<string>("visionApiUrl", "")
-    if (visionApiUrl.length > 0) obj["visionApiUrl"] = visionApiUrl
-    const imageGenApiUrl = storage.get<string>("imageGenApiUrl", "")
-    if (imageGenApiUrl.length > 0) obj["imageGenApiUrl"] = imageGenApiUrl
-    const imageGenModel = storage.get<string>("imageGenModel", "")
-    if (imageGenModel.length > 0) obj["imageGenModel"] = imageGenModel
-    const apiUrl = storage.get<string>("apiUrl", "")
-    if (apiUrl.length > 0) obj["apiUrl"] = apiUrl
-    const smartApiUrl = storage.get<string>("smartApiUrl", "")
-    if (smartApiUrl.length > 0) obj["smartApiUrl"] = smartApiUrl
-    const glmVisionKey = storage.get<string>("glmVisionKey", "")
-    if (glmVisionKey.length > 0) obj["glmVisionKey"] = glmVisionKey
-    const glmImageGenKey = storage.get<string>("glmImageGenKey", "")
-    if (glmImageGenKey.length > 0) obj["glmImageGenKey"] = glmImageGenKey
-    const mcpProxy = storage.get<string>("mcpProxy", "")
-    if (mcpProxy.length > 0) obj["mcpProxy"] = mcpProxy
+    if (apiKey.length > 0 && apiKey !== "sk-no-key") {
+        obj.setElement("apiKey", jsonx.JsonElement.createString(apiKey))
+    }
+    const addSetting = (key: string): void => {
+        const value = storage.get<string>(key, "")
+        if (value.length > 0) obj.setElement(key, jsonx.JsonElement.createString(value))
+    }
+    for (const key of ["provider", "fastModel", "smartModel", "visionModel", "visionApiUrl",
+        "imageGenApiUrl", "imageGenModel", "apiUrl", "smartApiUrl", "glmVisionKey", "glmImageGenKey", "mcpProxy"]) {
+        addSetting(key)
+    }
     const debugMode = storage.get<boolean>("debugMode", false)
-    if (debugMode) obj["debugMode"] = "true"
+    if (debugMode) obj.setElement("debugMode", jsonx.JsonElement.createString("true"))
     const simplifiedStatus = storage.get<boolean>("simplifiedStatus", false)
-    if (simplifiedStatus) obj["simplifiedStatus"] = "true"
+    if (simplifiedStatus) obj.setElement("simplifiedStatus", jsonx.JsonElement.createString("true"))
     const darkColorScheme = storage.get<boolean>("darkColorScheme", true)
-    obj["darkColorScheme"] = darkColorScheme ? "true" : "false"
-    const paletteModel = storage.get<string>("paletteModel", "")
-    if (paletteModel.length > 0) obj["paletteModel"] = paletteModel
-    const deixisName = storage.get<string>("deixisName", "")
-    if (deixisName.length > 0) obj["deixisName"] = deixisName
-    const deixisEmail = storage.get<string>("deixisEmail", "")
-    if (deixisEmail.length > 0) obj["deixisEmail"] = deixisEmail
-    const deixisWechat = storage.get<string>("deixisWechat", "")
-    if (deixisWechat.length > 0) obj["deixisWechat"] = deixisWechat
-    const deixisPhone = storage.get<string>("deixisPhone", "")
-    if (deixisPhone.length > 0) obj["deixisPhone"] = deixisPhone
+    obj.setElement("darkColorScheme", jsonx.JsonElement.createString(darkColorScheme ? "true" : "false"))
+    for (const key of ["paletteModel", "deixisName", "deixisEmail", "deixisWechat", "deixisPhone"]) {
+        addSetting(key)
+    }
     const deixisVision = storage.get<string>("deixisVision", "10")
-    obj["deixisVision"] = deixisVision
-    return SETTINGS_QR_PREFIX + JSON.stringify(obj)
+    obj.setElement("deixisVision", jsonx.JsonElement.createString(deixisVision))
+    return SETTINGS_QR_PREFIX + JSON.stringifyJsonElement(obj)
 }

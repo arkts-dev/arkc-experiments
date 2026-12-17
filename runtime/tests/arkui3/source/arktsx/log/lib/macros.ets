@@ -16,31 +16,31 @@
 import { LogLevel, ARKTSX_MIN_LOG_LEVEL } from "./LogLevel"
 import { Log } from "./Log"
 
-export function LOG_T(tag: string, message: string, properties?: Record<string, string>): void {
+export function LOG_T(tag: string, message: string, properties?: Map<string, string>): void {
   if (LogLevel.TRACE.valueOf() >= ARKTSX_MIN_LOG_LEVEL.valueOf()) {
     Log.logEvent(LogLevel.TRACE, tag, message, "unknown", 0, properties)
   }
 }
 
-export function LOG_D(tag: string, message: string, properties?: Record<string, string>): void {
+export function LOG_D(tag: string, message: string, properties?: Map<string, string>): void {
   if (LogLevel.DEBUG.valueOf() >= ARKTSX_MIN_LOG_LEVEL.valueOf()) {
     Log.logEvent(LogLevel.DEBUG, tag, message, "unknown", 0, properties)
   }
 }
 
-export function LOG_I(tag: string, message: string, properties?: Record<string, string>): void {
+export function LOG_I(tag: string, message: string, properties?: Map<string, string>): void {
   if (LogLevel.INFO.valueOf() >= ARKTSX_MIN_LOG_LEVEL.valueOf()) {
     Log.logEvent(LogLevel.INFO, tag, message, "unknown", 0, properties)
   }
 }
 
-export function LOG_W(tag: string, message: string, properties?: Record<string, string>): void {
+export function LOG_W(tag: string, message: string, properties?: Map<string, string>): void {
   if (LogLevel.WARN.valueOf() >= ARKTSX_MIN_LOG_LEVEL.valueOf()) {
     Log.logEvent(LogLevel.WARN, tag, message, "unknown", 0, properties)
   }
 }
 
-export function LOG_E(tag: string, message: string, properties?: Record<string, string>): void {
+export function LOG_E(tag: string, message: string, properties?: Map<string, string>): void {
   if (LogLevel.ERROR.valueOf() >= ARKTSX_MIN_LOG_LEVEL.valueOf()) {
     Log.logEvent(LogLevel.ERROR, tag, message, "unknown", 0, properties)
   }
@@ -52,7 +52,7 @@ export function setFatalHandler(handler: () => void): void {
   Log.fatalHandler = handler
 }
 
-export function LOG_F(tag: string, message: string, properties?: Record<string, string>): void {
+export function LOG_F(tag: string, message: string, properties?: Map<string, string>): void {
   Log.logEvent(LogLevel.FATAL, tag, message, "unknown", 0, properties)
   let handler = Log.fatalHandler
   if (handler != undefined) {
@@ -62,19 +62,19 @@ export function LOG_F(tag: string, message: string, properties?: Record<string, 
 
 // ---- Conditional ----
 
-export function LOG_D_IF(tag: string, condition: boolean, message: string, properties?: Record<string, string>): void {
+export function LOG_D_IF(tag: string, condition: boolean, message: string, properties?: Map<string, string>): void {
   if (condition) { LOG_D(tag, message, properties) }
 }
 
-export function LOG_I_IF(tag: string, condition: boolean, message: string, properties?: Record<string, string>): void {
+export function LOG_I_IF(tag: string, condition: boolean, message: string, properties?: Map<string, string>): void {
   if (condition) { LOG_I(tag, message, properties) }
 }
 
-export function LOG_W_IF(tag: string, condition: boolean, message: string, properties?: Record<string, string>): void {
+export function LOG_W_IF(tag: string, condition: boolean, message: string, properties?: Map<string, string>): void {
   if (condition) { LOG_W(tag, message, properties) }
 }
 
-export function LOG_E_IF(tag: string, condition: boolean, message: string, properties?: Record<string, string>): void {
+export function LOG_E_IF(tag: string, condition: boolean, message: string, properties?: Map<string, string>): void {
   if (condition) { LOG_E(tag, message, properties) }
 }
 
@@ -98,19 +98,19 @@ function shouldLogEveryN(key: string, n: int): boolean {
   return (current % n) == 1
 }
 
-export function LOG_D_EVERY_N(tag: string, n: int, message: string, properties?: Record<string, string>): void {
+export function LOG_D_EVERY_N(tag: string, n: int, message: string, properties?: Map<string, string>): void {
   if (shouldLogEveryN(tag, n)) { LOG_D(tag, message, properties) }
 }
 
-export function LOG_I_EVERY_N(tag: string, n: int, message: string, properties?: Record<string, string>): void {
+export function LOG_I_EVERY_N(tag: string, n: int, message: string, properties?: Map<string, string>): void {
   if (shouldLogEveryN(tag, n)) { LOG_I(tag, message, properties) }
 }
 
-export function LOG_W_EVERY_N(tag: string, n: int, message: string, properties?: Record<string, string>): void {
+export function LOG_W_EVERY_N(tag: string, n: int, message: string, properties?: Map<string, string>): void {
   if (shouldLogEveryN(tag, n)) { LOG_W(tag, message, properties) }
 }
 
-export function LOG_E_EVERY_N(tag: string, n: int, message: string, properties?: Record<string, string>): void {
+export function LOG_E_EVERY_N(tag: string, n: int, message: string, properties?: Map<string, string>): void {
   if (shouldLogEveryN(tag, n)) { LOG_E(tag, message, properties) }
 }
 
@@ -126,19 +126,19 @@ function shouldLogFirstN(key: string, n: int): boolean {
   return false
 }
 
-export function LOG_D_FIRST_N(tag: string, n: int, message: string, properties?: Record<string, string>): void {
+export function LOG_D_FIRST_N(tag: string, n: int, message: string, properties?: Map<string, string>): void {
   if (shouldLogFirstN(tag, n)) { LOG_D(tag, message, properties) }
 }
 
-export function LOG_I_FIRST_N(tag: string, n: int, message: string, properties?: Record<string, string>): void {
+export function LOG_I_FIRST_N(tag: string, n: int, message: string, properties?: Map<string, string>): void {
   if (shouldLogFirstN(tag, n)) { LOG_I(tag, message, properties) }
 }
 
-export function LOG_W_FIRST_N(tag: string, n: int, message: string, properties?: Record<string, string>): void {
+export function LOG_W_FIRST_N(tag: string, n: int, message: string, properties?: Map<string, string>): void {
   if (shouldLogFirstN(tag, n)) { LOG_W(tag, message, properties) }
 }
 
-export function LOG_E_FIRST_N(tag: string, n: int, message: string, properties?: Record<string, string>): void {
+export function LOG_E_FIRST_N(tag: string, n: int, message: string, properties?: Map<string, string>): void {
   if (shouldLogFirstN(tag, n)) { LOG_E(tag, message, properties) }
 }
 

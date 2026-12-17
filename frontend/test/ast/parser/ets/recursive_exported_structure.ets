@@ -33,7 +33,7 @@ const _innerFunc = (arg: { x: number } | undefined): number => {
 type NumberFunc = () => number;
 
 // Indexable type for items
-type IndexableType = Record<string, NumberFunc>;
+type IndexableType = Map<string, NumberFunc>;
 
 // Explicitly typed indexable object
 const _items: IndexableType = {};
@@ -42,7 +42,7 @@ const innerFunction: NumberFunc = () => {
 };
 
 // Fix: Assign computed property safely (done after object creation)
-_items[InnerSym] = innerFunction;
+_items.set(InnerSym, innerFunction);
 
 const topLevelWrapper: NumberFunc = () => {
     return _topLevelFunc(12);
@@ -55,10 +55,10 @@ const innerMapFunction: NumberFunc = () => {
     return result;
 };
 
-innerMap[InnerSym] = innerMapFunction;
+innerMap.set(InnerSym, innerMapFunction);
 
 // Define the exported structure explicitly
-type ExportedType = Record<string, NumberFunc | IndexableType> & {
+type ExportedType = Map<string, NumberFunc | IndexableType> & {
     items: IndexableType;
 };
 
@@ -82,7 +82,7 @@ const baseExportedStructure: ExportedType = ExportedStructure.createBase();
 const _exportedStructure: ExportedType = { ...baseExportedStructure };
 
 // Assign computed key after object creation (not in literal)
-_exportedStructure[TopLevelSym] = topLevelWrapper;
+_exportedStructure.set(TopLevelSym, topLevelWrapper);
 
 const _exported: ExportedType = _exportedStructure;
 
@@ -90,7 +90,7 @@ export default _exported;
 
 /* @@? 26:26 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
 
-/* @@? 61:66 Error Syntax error ESY145527: Intersection types are not supported, use inheritance instead! */
+/* @@? 61:63 Error Syntax error ESY145527: Intersection types are not supported, use inheritance instead! */
 /* @@? 62:12 Error Syntax error ESY0038: Label must be followed by a loop statement. */
 /* @@? 62:12 Error Semantic error ESE0144: Type name 'IndexableType' used in the wrong context */
 /* @@? 66:36 Error Semantic error ESE0179: Interface expected here. */

@@ -30,11 +30,8 @@ function isJsonNumericOrBooleanType(type: Type): boolean {
         type === Type.PRIMITIVE_DOUBLE || type === Type.from<Double>()
 }
 
-
-export type JsonRecordType = boolean | bigint | String | undefined | null | Double | Long | Record<string, JsonRecordType> | Array<JsonRecordType>
-
 export interface JsonReplacer {
-    jsonReplacer(): Record<String, Any>
+    jsonReplacer(): Map<String, Any>
 }
 
 export @interface JSONRename {
@@ -757,11 +754,6 @@ export class JSON {
         return s.toString()
     }
 
-    public static stringify(obj: JsonReplacer): String {
-        const record = obj.jsonReplacer();
-        return JSON.stringify(record);
-    }
-
     /**
      * Converts an object to a JavaScript Object Notation (JSON) string.
      *
@@ -1137,18 +1129,6 @@ export class JSON {
 
         return new UnifiedJsonParser(text, reviver, options).parse()
     }
-
-    /**
-      * Parses a JSON object string and returns a Record.
-      * @param {string} text - The JSON string to parse
-      * @param {jsonx.ParseOptions} [options] - BigInt parsing options
-      * @returns {Record<string, JsonRecordType>} The parsed Record object
-      * @throws {JsonParseError} If the JSON string is invalid
-      */
-    public static parseJsonRecord(text: string, options?: jsonx.ParseOptions): Record<string, JsonRecordType> {
-        return new UnifiedJsonParser(text, options).parseRecord()
-    }
-
 }
 
 class JSONWriter {
@@ -1180,7 +1160,6 @@ class JSONWriter {
     private paddingCache: FixedArray<String | undefined> | undefined
     private writtenNamesBuf: Set<string> = new Set<string>()
     private fieldsFilterSet: Set<string> | undefined
-    private filterNamePos: Map<string, int> | undefined
 
     private readonly path = new Set<Any>()
     private buffer = new StringBuilder()
@@ -1207,7 +1186,6 @@ class JSONWriter {
         this.useAnnotatedGetters = useAnnotatedGetters
         this.useSimpleFastPath = !this.useReplacer && !this.useIndent && !this.useAnnotatedGetters
         this.fieldsFilterSet = new Set<string>()
-        this.filterNamePos = undefined
     }
 
     public constructor(filter: FixedArray<string | undefined>, space?: String, useAnnotatedGetters: boolean = false) {
@@ -1222,14 +1200,11 @@ class JSONWriter {
         this.useSimpleFastPath = false
 
         const filterSet = new Set<string>()
-        const namePos = new Map<string, int>()
         for (let idx = 0; idx < filter.length; idx++) {
             const name = filter[idx]!
             filterSet.add(name)
-            namePos.set(name, idx)
         }
         this.fieldsFilterSet = filterSet
-        this.filterNamePos = namePos
     }
 
     public write(obj: Any): String {
@@ -1256,13 +1231,8 @@ class JSONWriter {
             this.writeStringDirect(obj)
         } else if (obj instanceof Tuple) {
             this.writeTupleValue(obj)
-        } else if (obj instanceof Record) {
-            // @SuppressWarnings("unchecked-cast")
-            this.writeStdCoreRecord(obj as Record<Numeric | string | BaseEnum<Int> | BaseEnum<Long> |
-                BaseEnum<string> | BaseEnum<Float> | BaseEnum<Double> | BaseEnum<Byte> | BaseEnum<Short>, Any>)
         } else if (obj instanceof JsonReplacer) {
-            const record = obj.jsonReplacer()
-            this.writeStdCoreRecord(record)
+            this.writeReplacerFields(obj)
         } else if (obj instanceof jsonx.JsonElementSerializable) {
             this.buffer.append(JSON.stringifyJsonElement(obj))
         } else if (obj instanceof JsonSerializable) {
@@ -1448,13 +1418,8 @@ class JSONWriter {
             this.writeStringDirect(obj)
         } else if(obj instanceof Tuple) {
             this.writeTupleValue(obj);
-        } else if (obj instanceof Record) {
-            // @SuppressWarnings("unchecked-cast")
-            this.writeStdCoreRecord(obj as Record<Numeric | string | BaseEnum<Int> | BaseEnum<Long> |
-                BaseEnum<string> | BaseEnum<Float> | BaseEnum<Double> | BaseEnum<Byte> | BaseEnum<Short>, Any>)
         } else if (obj instanceof JsonReplacer) {
-            let temp: Record<String, Any> = obj.jsonReplacer()
-            this.writeStdCoreRecord(temp)
+            this.writeReplacerFields(obj)
         } else if (obj instanceof JsonSerializable) {
             this.buffer.append('"'.concat(obj.toJSON(), '"'))
         } else if (obj instanceof jsonx.JsonElementSerializable) {
@@ -1558,7 +1523,8 @@ class JSONWriter {
         return fieldDumped
     }
 
-    private writeStdCoreRecord<K extends Numeric | string | BaseEnum<Int> | BaseEnum<Long> | BaseEnum<string> | BaseEnum<Float> | BaseEnum<Double> | BaseEnum<Byte> | BaseEnum<Short>, V>(record: Record<K, V>): void {
+    private writeReplacerFields(obj: JsonReplacer): void {
+        const fields = obj.jsonReplacer()
         const currentBuffer = this.buffer
         this.buffer = new StringBuilder('{')
 
@@ -1567,18 +1533,21 @@ class JSONWriter {
             this.indentLevel += 1
         }
 
-        this.path.add(record)
-
+        this.path.add(obj)
         let entryDumped = false
         if (this.useFieldsFilter) {
-            entryDumped = this.writeFilteredRecordEntries(record, entryDumped)
+            for (const name of this.fieldsFilterSet!) {
+                if (fields.has(name)) {
+                    entryDumped = this.writeField(name, fields.get(name), entryDumped)
+                }
+            }
         } else {
-            record.forEach((entryVal: V, entryKey: K) => {
-                entryDumped = this.writeRecordEntry(entryKey, entryVal, entryDumped)
+            fields.forEach((value: Any, name: string) => {
+                const replaced = this.useReplacer ? this.replacer!(name, value) : value
+                entryDumped = this.writeField(name, replaced, entryDumped)
             })
         }
-
-        this.path.delete(record)
+        this.path.delete(obj)
 
         if (this.useIndent) {
             this.indentLevel -= 1
@@ -1591,37 +1560,6 @@ class JSONWriter {
         currentBuffer.append(entryDumped ? this.buffer.toString() : JSONObject.EMPTY)
 
         this.buffer = currentBuffer
-    }
-
-    private writeFilteredRecordEntries<K extends Numeric | string | BaseEnum<Int> | BaseEnum<Long> | BaseEnum<string> | BaseEnum<Float> | BaseEnum<Double> | BaseEnum<Byte> | BaseEnum<Short>, V>(record: Record<K, V>, entryDumped: boolean): boolean {
-        const matchedEntries = new FixedArray<[K, V] | undefined>(this.fieldsFilter.length, undefined)
-
-        record.forEach((entryVal: V, entryKey: K) => {
-            // @SuppressWarnings("union-call")
-            const entryName = entryKey.toString()
-            const entryPos = this.filterNamePos!.get(entryName)
-            if (entryPos !== undefined) {
-                matchedEntries[entryPos] = [entryKey, entryVal]
-            }
-        })
-
-        const matchedEntriesLen = matchedEntries.length
-        for (let i = 0; i < matchedEntriesLen; i++) {
-            const matchedEntry = matchedEntries[i]
-            if (matchedEntry === undefined) {
-                continue
-            }
-            entryDumped = this.writeRecordEntry(matchedEntry[0], matchedEntry[1], entryDumped)
-        }
-
-        return entryDumped
-    }
-
-    private writeRecordEntry<K extends Numeric | string | BaseEnum<Int> | BaseEnum<Long> | BaseEnum<string> | BaseEnum<Float> | BaseEnum<Double> | BaseEnum<Byte> | BaseEnum<Short>, V>(entryKey: K, entryVal: V, entryDumped: boolean): boolean {
-        // @SuppressWarnings("union-call")
-        const entryName = entryKey.toString()
-        const replacedVal = this.useReplacer ? this.replacer!(entryName, entryVal) : entryVal
-        return this.writeField(entryName, replacedVal, entryDumped)
     }
 
     private writeClassValue(obj: Object, objCls: Type): void {
@@ -2389,191 +2327,6 @@ class UnifiedJsonParser {
             return this.reviver!("", result)
         }
         return result
-    }
-
-    public parseRecord(): Record<string, JsonRecordType> {
-        this.skipWhitespace()
-        if (this.index >= this.length) {
-            throw new JsonParseError("Unexpected end of input", 0, 0)
-        }
-        let firstChar = this.ch
-        if (firstChar != c'{') {
-            throw new JsonParseError("JSON Record root must be an object (starting with '{')", 0, 0)
-        }
-        return this.parseObjectRaw()
-    }
-
-    private parseObjectRaw(): Record<string, JsonRecordType> {
-        this.advance()
-        this.skipWhitespace()
-        let result: Record<string, JsonRecordType> = new Record<string, JsonRecordType>()
-
-        if (this.ch == c'}') {
-            this.advance()
-            return result
-        }
-
-        while (true) {
-            this.skipWhitespace()
-            let key = this.parseStringContent()
-
-            this.skipWhitespace()
-            if (this.ch != c':') {
-                throw new JsonParseError(`Expected ':' at ${this.getPositionDesc()}`,
-                    this.index, this.index)
-            }
-            this.advance()
-            this.skipWhitespace()
-
-            let value = this.parseValueRaw()
-            result.set(key, value)
-
-            this.skipWhitespace()
-            if (this.ch == c',') {
-                this.advance()
-            } else if (this.ch == c'}') {
-                this.advance()
-                return result
-            } else {
-                throw new JsonParseError(`Expected ',' or '}' at ${this.getPositionDesc()}`,
-                    this.index, this.index)
-            }
-        }
-    }
-
-    private parseValueRaw(): JsonRecordType {
-        let idx = this.index
-        let ch = this.ch
-        const len = this.length
-        const src = this.source
-        if (ch == c'n' && idx + 3 < len &&
-            src.charAt(idx + 1) == c'u' && src.charAt(idx + 2) == c'l' && src.charAt(idx + 3) == c'l') {
-            this.advanceBy(4)
-            return null
-        }
-        if (ch == c't' && idx + 3 < len &&
-            src.charAt(idx + 1) == c'r' && src.charAt(idx + 2) == c'u' && src.charAt(idx + 3) == c'e') {
-            this.advanceBy(4)
-            return true
-        }
-        if (ch == c'f' && idx + 4 < len &&
-            src.charAt(idx + 1) == c'a' && src.charAt(idx + 2) == c'l' &&
-            src.charAt(idx + 3) == c's' && src.charAt(idx + 4) == c'e') {
-            this.advanceBy(5)
-            return false
-        }
-        if ((ch == c'n' || ch == c't' || ch == c'f')) {
-            throw new JsonParseError(`Expected '${ch == c'n' ? "null" : ch == c't' ? "true" : "false"}' at ${this.getPositionDesc()}`, idx, idx + 3)
-        }
-
-        switch (this.ch) {
-            case c'"':
-                return this.parseStringContent()
-            case c'{':
-                return this.parseObjectRaw()
-            case c'[':
-                return this.parseArrayRaw()
-            case c'-':
-            case c'0': case c'1': case c'2': case c'3': case c'4':
-            case c'5': case c'6': case c'7': case c'8': case c'9':
-                return this.parseNumberRaw()
-            default:
-                throw new JsonParseError(`Unexpected character '${this.ch}' at ${this.getPositionDesc()}`,
-                    this.index, this.index)
-        }
-    }
-
-    private parseNumberRaw(): bigint | Long | Double {
-        let start = this.index
-        let hasFraction = false
-        let hasExponent = false
-
-        if (this.ch == c'-') {
-            this.advance()
-        }
-
-        if (this.ch == c'0') {
-            this.advance()
-        } else if (Char.isDecDigit(this.ch)) {
-            while (Char.isDecDigit(this.ch)) {
-                this.advance()
-            }
-        } else {
-            throw new JsonParseError(`Invalid number format at ${this.getPositionDesc()}`, start, this.index)
-        }
-
-        if (this.ch == c'.') {
-            hasFraction = true
-            this.advance()
-            if (!Char.isDecDigit(this.ch)) {
-                throw new JsonParseError(`Invalid number format at ${this.getPositionDesc()}`, start, this.index)
-            }
-            while (Char.isDecDigit(this.ch)) {
-                this.advance()
-            }
-        }
-
-        if (this.ch == c'e' || this.ch == c'E') {
-            hasExponent = true
-            this.advance()
-            if (this.ch == c'+' || this.ch == c'-') {
-                this.advance()
-            }
-            if (!Char.isDecDigit(this.ch)) {
-                throw new JsonParseError(`Invalid number format at ${this.getPositionDesc()}`, start, this.index)
-            }
-            while (Char.isDecDigit(this.ch)) {
-                this.advance()
-            }
-        }
-
-        let numStr = this.source.substring(start, this.index)
-        let isFloat = hasFraction || hasExponent
-
-        if (isFloat) {
-            return Double.parseFloat(numStr)
-        }
-
-        if (this.bigIntOpt == 2) {
-            return BigInt(numStr)
-        }
-        if (this.bigIntOpt == 1) {
-            try {
-                return Long.parseInt(numStr, 10)
-            } catch (e) {
-                if (e instanceof FormatError) {
-                    return BigInt(numStr)
-                }
-                throw e
-            }
-        }
-        return Long.parseInt(numStr, 10)
-    }
-
-    private parseArrayRaw(): Array<JsonRecordType> {
-        this.advance()
-        this.skipWhitespace()
-
-        let array: Array<JsonRecordType> = new Array<JsonRecordType>()
-        let idx = 0
-
-        while (this.ch != c']') {
-            this.skipWhitespace()
-            let value = this.parseValueRaw()
-            array.push(value)
-            idx++
-
-            this.skipWhitespace()
-            if (this.ch == c',') {
-                this.advance()
-            } else if (this.ch != c']') {
-                throw new JsonParseError(`Expected ',' or ']' at ${this.getPositionDesc()}`,
-                    this.index, this.index)
-            }
-        }
-
-        this.advance()
-        return array
     }
 
     private parseValue(): jsonx.JsonElement {

@@ -64,8 +64,8 @@ ets_func_tests/spec/07.expressions/7.32.Lambda_Expressions/callAsyncMethodFromAs
 ets_func_tests/spec/07.expressions/7.32.Lambda_Expressions/callMethodFromAsyncLambda1.ets
 ets_func_tests/spec/07.expressions/7.32.Lambda_Expressions/callMethodFromAsyncLambda2.ets
 ets_func_tests/spec/07.expressions/7.32.Lambda_Expressions/callRegularLambda.ets
-ets_func_tests/spec/07.expressions/7.5.Object_Literal/7.5.3.Object_Literal_of_Record_Type/record-number-string-global.ets
-ets_func_tests/spec/07.expressions/7.5.Object_Literal/7.5.3.Object_Literal_of_Record_Type/record-string-number-global.ets
+ets_func_tests/spec/07.expressions/7.5.Object_Literal/Map_literals/map-number-string-global.ets
+ets_func_tests/spec/07.expressions/7.5.Object_Literal/Map_literals/map-string-number-global.ets
 ets_func_tests/spec/09.classes/9.5.Field_Declaration/class_with_optional_attributes_0003.ets
 ets_func_tests/spec/09.classes/9.5.Field_Declaration/class_with_optional_attributes_0004.ets
 ets_func_tests/spec/09.classes/9.6.Method_Declarations/10.Overriding_by_Instance_Methods/interfaces_overriding/interface_overriding_03.ets

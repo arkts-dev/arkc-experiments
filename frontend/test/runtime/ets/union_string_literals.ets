@@ -33,7 +33,7 @@ function baz(x: string|A|int): string|A|int {
     return x
 }
 
-let map: Record<string | int, number> = {
+let map: Map<string | int, number> = {
     "aa": 1,
     "bb" : 3,
     42 : 33,

@@ -15,7 +15,12 @@
 
 let res: string = "";
 
-class TestRecord extends Record<string, float> {
+class Indexed<K, V> extends Map<K, V> {
+    $_get(key: K): V | undefined { return this.get(key); }
+    $_set(key: K, value: V): void { this.set(key, value); }
+}
+
+class TestMap extends Indexed<string, float> {
     override get(k: string, def: float): float {
         res += "1";
         return 0;
@@ -44,7 +49,7 @@ class TestRecord extends Record<string, float> {
 function main() {
     res = ""
 
-    let targets: Record<string, float> = new TestRecord() as Record<string, float>
+    let targets: Indexed<string, float> = new TestMap()
     targets.get("name", 0)
     targets.get("name", 1.0)
     targets.get("name")

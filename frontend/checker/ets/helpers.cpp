@@ -663,90 +663,6 @@ static void CheckEnumType(Checker *checker, ir::Expression *init, checker::Type 
     }
 }
 
-static void CheckRecordSpreadElement(ir::SpreadElement *spreadElement, ArenaVector<checker::Type *> &typeArguments,
-                                     Checker *checker, const lexer::SourcePosition &start)
-{
-    auto spreadArg = spreadElement->Argument();
-    auto spreadType = checker->Analyzer().CheckNode(spreadArg);
-    // Verify spread source is also a Record type
-    if (!spreadType->IsObjectType()) {
-        checker->LogError(diagnostic::INVALID_RECORD_PROPERTY, start);
-        return;
-    }
-    // Check if spread type is Record or Map using proper type identity checking
-    auto *spreadObjType = spreadType->AsObjectType();
-    auto *spreadOriginalBaseType = spreadObjType->GetOriginalBaseType();
-    auto *globalTypes = checker->GetGlobalTypesHolder();
-    if (!checker->IsTypeIdenticalTo(spreadOriginalBaseType, globalTypes->GlobalMapBuiltinType()) &&
-        !checker->IsTypeIdenticalTo(spreadOriginalBaseType, globalTypes->GlobalRecordBuiltinType())) {
-        checker->LogError(diagnostic::INVALID_RECORD_PROPERTY, start);
-        return;
-    }
-    // Verify type parameters match
-    auto spreadTypeArgs = spreadType->AsObjectType()->TypeArguments();
-    constexpr size_t expectedTypeArgumentsSize = 2;
-    if (spreadTypeArgs.size() != expectedTypeArgumentsSize) {
-        checker->LogError(diagnostic::INVALID_RECORD_PROPERTY, start);
-        return;
-    }
-    // Checking if the key type is a subtype of the type argument
-    if (!checker->Relation()->IsSubtypeOf(spreadTypeArgs[0], typeArguments[0])) {
-        checker->LogError(diagnostic::TYPE_MISMATCH_AT_IDX, {spreadTypeArgs[0], typeArguments[0], size_t(1)}, start);
-    }
-    checker::AssignmentContext(checker->Relation(), spreadArg, spreadTypeArgs[1], typeArguments[1], start,
-                               util::DiagnosticWithParams {diagnostic::TYPE_MISMATCH_AT_IDX,
-                                                           {spreadTypeArgs[1], typeArguments[1], size_t(2)}});
-}
-
-static void CheckRecordProperty(ir::Property *p, ArenaVector<checker::Type *> &typeArguments, Checker *checker)
-{
-    p->Key()->SetPreferredType(typeArguments[0]);
-    p->Value()->SetPreferredType(typeArguments[1]);
-
-    checker::Type *keyType = checker->Analyzer().CheckNode(p->Key());
-    checker::Type *valueType = checker->Analyzer().CheckNode(p->Value());
-
-    // Checking if the key type is a subtype of the type argument
-    if (!checker->Relation()->IsSubtypeOf(keyType, typeArguments[0])) {
-        checker->LogError(diagnostic::TYPE_MISMATCH_AT_IDX, {keyType, typeArguments[0], size_t(1)}, p->Key()->Start());
-    }
-    checker::AssignmentContext(
-        checker->Relation(), p->Value(), valueType, typeArguments[1], p->Value()->Start(),
-        util::DiagnosticWithParams {diagnostic::TYPE_MISMATCH_AT_IDX, {valueType, typeArguments[1], size_t(2)}});
-}
-
-void Checker::CheckRecordType(ir::Expression *init, checker::Type *recordType)
-{
-    if (!recordType->IsObjectType() || !init->IsObjectExpression()) {
-        return;
-    }
-    // Check if this is actually a Record or Map type using proper type identity checking
-    auto *objType = recordType->AsObjectType();
-    auto *originalBaseType = objType->GetOriginalBaseType();
-    auto *globalTypes = GetGlobalTypesHolder();
-
-    if (!IsTypeIdenticalTo(originalBaseType, globalTypes->GlobalMapBuiltinType()) &&
-        !IsTypeIdenticalTo(originalBaseType, globalTypes->GlobalRecordBuiltinType())) {
-        return;
-    }
-
-    auto objectExpr = init->AsObjectExpression();
-    auto typeArguments = recordType->AsObjectType()->TypeArguments();
-    auto properties = objectExpr->Properties();
-    for (const auto &property : properties) {
-        if (property->IsSpreadElement()) {
-            CheckRecordSpreadElement(property->AsSpreadElement(), typeArguments, this, property->Start());
-            continue;
-        }
-        if (!property->IsProperty()) {
-            LogError(diagnostic::INVALID_RECORD_PROPERTY, property->Start());
-            continue;
-        }
-
-        CheckRecordProperty(property->AsProperty(), typeArguments, this);
-    }
-}
-
 // CC-OFFNXT(huge_method,huge_cca_cyclomatic_complexity,huge_cyclomatic_complexity,G.FUN.01-CPP) solid logic
 checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::TypeNode *typeAnnotation,
                                                  ir::Expression *init, ir::ModifierFlags const flags)
@@ -799,7 +715,6 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
 
     if (annotationType != nullptr) {
         if (typeAnnotation != nullptr) {
-            CheckRecordType(init, annotationType);
             const AssignmentContext context(Relation(), init, initType, annotationType, init->Start(),
                                             {{diagnostic::INVALID_ASSIGNMNENT, {initType, annotationType}}});
             if (!context.IsAssignable()) {

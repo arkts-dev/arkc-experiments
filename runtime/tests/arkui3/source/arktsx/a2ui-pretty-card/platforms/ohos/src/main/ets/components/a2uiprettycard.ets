@@ -24,13 +24,17 @@ import { ArktsXComponent } from "arktsxcomponent"
  *         A2UIPrettyCard({ endpoint: "ws://host:4000/smarty/ws" })
  *     }
  */
+interface CardOptions {
+    endpoint: string
+}
+
 @Component
 export struct A2UIPrettyCard {
     endpoint: string = ''
-    private userData: Record<string, Object> = {}
+    private userData: CardOptions = { endpoint: "" }
 
     aboutToAppear(): void {
-        this.userData = { "endpoint": this.endpoint }
+        this.userData = { endpoint: this.endpoint }
     }
 
     build() {

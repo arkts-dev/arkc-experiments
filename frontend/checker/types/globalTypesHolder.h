@@ -47,7 +47,6 @@ enum class GlobalTypeId : std::size_t {
     LONG_BUILTIN,
     NUMERIC_BUILTIN,
     MAP_BUILTIN,
-    RECORD_BUILTIN,
     ERROR_BUILTIN,
     SHORT_BUILTIN,
     NULL_POINTER_ERROR_BUILTIN,
@@ -175,7 +174,6 @@ public:
 
     Type *GlobalArrayBuiltinType();
     Type *GlobalMapBuiltinType();
-    Type *GlobalRecordBuiltinType();
 
     Type *GlobalTypeError();
 

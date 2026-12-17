@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-type ValueAlias<V extends Numeric> = Record<string, V>;
+type ValueAlias<V extends Numeric> = Map<string, V>;
 
 function value<U extends Integral>(): ValueAlias<U> { throw new Error(); }
 

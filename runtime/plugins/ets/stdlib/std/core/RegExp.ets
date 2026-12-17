@@ -18,9 +18,9 @@ package std.core
 /**
  * The container type used to store named capture groups, with the key being the group name
  *     and the value being a matching string or undefined.
- * @typedef { Record<String, String | undefined> } RegExpGroupsContainer
+ * @typedef { Map<String, String | undefined> } RegExpGroupsContainer
  */
-type RegExpGroupsContainer = Record<String, String | undefined>
+type RegExpGroupsContainer = Map<String, String | undefined>
 
 /**
  * Regular expression result descriptor

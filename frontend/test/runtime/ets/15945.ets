@@ -16,9 +16,5 @@
 function main() {
     let m: Map<string, number> = {"kek": 2}
     m.set("kek", 1)
-    
-    let r: Record<string, number> = {"kek": 2}
-    r.set("kek", 1)                // <---------- FAIL HERE 
+    arktest.assertEQ(m.get("kek"), 1)
 }
-
-

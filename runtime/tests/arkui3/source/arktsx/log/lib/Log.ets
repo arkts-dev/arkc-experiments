@@ -89,7 +89,7 @@ export class Log {
     message: string,
     file: string,
     line: int,
-    properties?: Record<string, string>
+    properties?: Map<string, string>
   ): void {
     if (level.valueOf() < Log.effectiveLevel(tag).valueOf()) {
       return

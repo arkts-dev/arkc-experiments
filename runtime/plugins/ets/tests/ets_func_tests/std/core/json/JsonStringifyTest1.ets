@@ -40,6 +40,18 @@ const FLOAT32_MIN: number = Float.MIN_VALUE; // 1.4e-45
 const FLOAT64_MAX: number = Double.MAX_VALUE; // 1.7976931348623157e+308
 const FLOAT64_MIN: number = Double.MIN_VALUE; // 5e-324
 
+class Payload implements JsonReplacer {
+    readonly fields: Map<string, Any>
+
+    constructor(fields: Map<string, Any>) {
+        this.fields = fields
+    }
+
+    jsonReplacer(): Map<string, Any> {
+        return this.fields
+    }
+}
+
 class TestClass {
     value: string;
     constructor(v: string) {
@@ -129,15 +141,15 @@ function jsonStringifyMapWithEntries(): void {
     arktest.assertEQ("{}", JSON.stringify(map2));
 }
 
-function jsonStringifyRecord(): void {
-    let record: Record<string | number, Any> = {}
-    record["name"] = "arkts";
-    record["version"] = 1;
+function jsonStringifyPayload(): void {
+    const payload = new Payload({})
+    payload.fields.set("name", "arkts");
+    payload.fields.set("version", 1);
 
     const fn: () => void = () => {}
-    record[2] = fn
+    payload.fields.set("2", fn)
 
-    let jsonStr = JSON.stringify(record);
+    let jsonStr = JSON.stringify(payload);
     let jsonObj = JSON.parseJsonElement(jsonStr);
 
     arktest.assertEQ(jsonObj.getString('name'), 'arkts');
@@ -145,19 +157,19 @@ function jsonStringifyRecord(): void {
     arktest.assertTrue(jsonObj.tryGetElement('2') === undefined)
 }
 
-function jsonStringifyRecordWithSpace(): void {
-    const rec: Record<string, Any> = { 'name': 'Rec', 'version': 2 }
+function jsonStringifyPayloadWithSpace(): void {
+    const rec = new Payload({ 'name': 'Rec', 'version': 2 })
     const recJson = JSON.stringify(rec, undefined, ' ')
     arktest.assertEQ(recJson, '{\n "name": "Rec",\n "version": 2\n}')
 }
 
-function jsonStringifyRecordWithUndefinedValue(): void {
-    let record: Record<string, Any> = new Record<string, Any>();
-    record['name'] = 'arkts';
-    record['version'] = 1.0;
-    record['ignore'] = undefined;
+function jsonStringifyPayloadWithUndefinedValue(): void {
+    const payload = new Payload({});
+    payload.fields.set('name', 'arkts');
+    payload.fields.set('version', 1.0);
+    payload.fields.set('ignore', undefined);
 
-    let jsonStr = JSON.stringify(record);
+    let jsonStr = JSON.stringify(payload);
     let jsonObj = JSON.parseJsonElement(jsonStr)
 
     arktest.assertEQ(jsonObj.getString('name'), 'arkts');
@@ -165,22 +177,22 @@ function jsonStringifyRecordWithUndefinedValue(): void {
     arktest.assertEQ(jsonObj.tryGetElement('ignore'), undefined);
 }
 
-function jsonStringifyRecordWithUndefinedValueWithSpace(): void {
-    const record: Record<string, Any> = { 'name': 'arkts', 'version': 1, 'ignore': undefined }
-    const recordJson = JSON.stringify(record, undefined, ' ')
-    arktest.assertEQ(recordJson, '{\n "name": "arkts",\n "version": 1\n}')
+function jsonStringifyPayloadWithUndefinedValueWithSpace(): void {
+    const payload = new Payload({ 'name': 'arkts', 'version': 1, 'ignore': undefined })
+    const payloadJson = JSON.stringify(payload, undefined, ' ')
+    arktest.assertEQ(payloadJson, '{\n "name": "arkts",\n "version": 1\n}')
 }
 
-function jsonStringifyNestedRecord(): void {
-    let record: Record<string, Any> = new Record<string, Any>();
-    record['name'] = 'arkts';
-    record['version'] = 1.0;
+function jsonStringifyNestedPayload(): void {
+    const payload = new Payload({});
+    payload.fields.set('name', 'arkts');
+    payload.fields.set('version', 1.0);
 
-    const nestedRecord: Record<string, Any> = new Record<string, Any>();
-    nestedRecord['inner'] = record;
-    nestedRecord['desc'] = 'nested';
+    const nestedPayload = new Payload({});
+    nestedPayload.fields.set('inner', payload);
+    nestedPayload.fields.set('desc', 'nested');
 
-    let jsonStr = JSON.stringify(nestedRecord);
+    let jsonStr = JSON.stringify(nestedPayload);
     let jsonObj = JSON.parseJsonElement(jsonStr)
 
     let innerObj = jsonObj.getElement('inner');
@@ -190,38 +202,38 @@ function jsonStringifyNestedRecord(): void {
     arktest.assertEQ(jsonObj.getString('desc'), 'nested');
 }
 
-function jsonStringifyNestedRecordWithSpace(): void {
-    const record: Record<string, Any> = { 'name': 'arkts', 'version': 1}
-    const nestedRecord: Record<string, Any> = { 'desc': 'nested' }
-    record['nested'] = nestedRecord
+function jsonStringifyNestedPayloadWithSpace(): void {
+    const payload = new Payload({ 'name': 'arkts', 'version': 1})
+    const nestedPayload = new Payload({ 'desc': 'nested' })
+    payload.fields.set('nested', nestedPayload)
 
-    const recordJson = JSON.stringify(record, undefined, ' ')
-    arktest.assertEQ(recordJson, '{\n "name": "arkts",\n "version": 1,\n "nested": {\n  "desc": "nested"\n }\n}')
+    const payloadJson = JSON.stringify(payload, undefined, ' ')
+    arktest.assertEQ(payloadJson, '{\n "name": "arkts",\n "version": 1,\n "nested": {\n  "desc": "nested"\n }\n}')
 }
 
-function jsonStringifyRecordWithClassInstance(): void {
-    let record: Record<string, Any> = new Record<string, Any>();
-    record['TestClass'] = new TestClass('Test');
+function jsonStringifyPayloadWithClassInstance(): void {
+    const payload = new Payload({});
+    payload.fields.set('TestClass', new TestClass('Test'));
 
-    let jsonStr = JSON.stringify(record);
+    let jsonStr = JSON.stringify(payload);
     let jsonObj = JSON.parseJsonElement(jsonStr)
 
     let classObj = jsonObj.getElement('TestClass');
     arktest.assertEQ(classObj.getString('value'), 'Test');
 }
 
-function jsonStringifyRecordWithClassInstanceWithSpace(): void {
+function jsonStringifyPayloadWithClassInstanceWithSpace(): void {
     // CC-OFFNXT(G.NAM.03) implementation feature
-    const record: Record<string, Any> = { 'TestClass': new TestClass('Test') }
-    const recordJson = JSON.stringify(record, undefined, ' ')
-    arktest.assertEQ(recordJson, '{\n "TestClass": {\n  "value": "Test"\n }\n}')
+    const payload = new Payload({ 'TestClass': new TestClass('Test') })
+    const payloadJson = JSON.stringify(payload, undefined, ' ')
+    arktest.assertEQ(payloadJson, '{\n "TestClass": {\n  "value": "Test"\n }\n}')
 }
 
-function jsonStringifyRecordWithArray(): void {
-    let record: Record<string, Any> = new Record<string, Any>();
-    record['list'] = new Array<Number>(1, 2, 3);
+function jsonStringifyPayloadWithArray(): void {
+    const payload = new Payload({});
+    payload.fields.set('list', new Array<Number>(1, 2, 3));
 
-    let jsonStr = JSON.stringify(record);
+    let jsonStr = JSON.stringify(payload);
     let jsonObj = JSON.parseJsonElement(jsonStr);
 
     let arr = jsonObj.getArray('list');
@@ -232,90 +244,59 @@ function jsonStringifyRecordWithArray(): void {
     arktest.assertEQ(arr[2].asInteger(), 3);
 }
 
-function jsonStringifyRecordWithArrayWithSpace(): void {
-    const record: Record<string, Any> = { 'list': [1, 2, 3] }
-    arktest.assertEQ(JSON.stringify(record, undefined, ' '), '{\n "list": [\n  1,\n  2,\n  3\n ]\n}')
+function jsonStringifyPayloadWithArrayWithSpace(): void {
+    const payload = new Payload({ 'list': [1, 2, 3] })
+    arktest.assertEQ(JSON.stringify(payload, undefined, ' '), '{\n "list": [\n  1,\n  2,\n  3\n ]\n}')
 }
 
-function jsonStringifyRecordWithNull(): void {
-    let record: Record<string, Any> = new Record<string, Any>();
-    record['nullable'] = null;
+function jsonStringifyPayloadWithNull(): void {
+    const payload = new Payload({});
+    payload.fields.set('nullable', null);
 
-    let jsonStr = JSON.stringify(record);
+    let jsonStr = JSON.stringify(payload);
     let jsonObj = JSON.parseJsonElement(jsonStr)
 
     let nullableVal = jsonObj.getElement('nullable');
     arktest.assertEQ(nullableVal.jsonType, jsonx.JsonType.JsonNull);
 }
 
-function jsonStringifyRecordWithNullWithSpace(): void {
-    const record: Record<string, Any> = { 'nullable': null }
-    arktest.assertEQ(JSON.stringify(record, undefined, ' '), '{\n "nullable": null\n}')
+function jsonStringifyPayloadWithNullWithSpace(): void {
+    const payload = new Payload({ 'nullable': null })
+    arktest.assertEQ(JSON.stringify(payload, undefined, ' '), '{\n "nullable": null\n}')
 }
 
-function jsonStringifyEmptyRecord(): void {
-    const record: Record<string, Any> = {}
-    arktest.assertEQ(JSON.stringify(record), '{}')
+function jsonStringifyEmptyPayload(): void {
+    const payload = new Payload({})
+    arktest.assertEQ(JSON.stringify(payload), '{}')
 }
 
-enum EnumInt {
-    e1 = 22,
-    e2 = 11,
-}
-
-enum EnumString {
-    e1 = 'robot1',
-    e2 = 'robot2',
-}
-
-function jsonStringifyRecordWithEnumKey(): void {
-    const RED: EnumInt = EnumInt.e1;
-    const ROBOT: EnumString = EnumString.e1;
-
-    let record1: Record<EnumInt, string> = new Record<EnumInt, string>();
-    record1.$_set(RED, "red");
-    const record2: Record<EnumString, string> = new Record<EnumString, string>()
-    record2.$_set(ROBOT, "blue");
-
-    arktest.assertEQ(JSON.stringify(record1, undefined), '{"22":"red"}');
-    arktest.assertEQ(JSON.stringify(record2, undefined), '{"robot1":"blue"}');
-}
-
-function jsonStringifyRecordWithNumericKey(): void {
-    let recordSimpleNumeric: Record<string | number, number | string | boolean> = { "1": 1, 2: "2", 3: true }
-    arktest.assertEQ(JSON.stringify(recordSimpleNumeric), '{"1":1,"2":"2","3":true}')
-
-    let recordWithCollisions: Record<string | number, number | string | boolean> = { "1": 1, 1: "1", 2: "2", 3: true }
-    arktest.assertEQ(JSON.stringify(recordWithCollisions), '{"1":1,"1":"1","2":"2","3":true}')
-}
-
-function jsonStringifyRecordWithSameValue(): void {
-    let record: Record<string, Any> = {};
+function jsonStringifyPayloadWithSameValue(): void {
+    const payload = new Payload({});
     let obj = new TestClass('Test');
-    record['a'] = obj;
-    record['b'] = obj;
-    arktest.assertEQ(JSON.stringify(record), '{"a":{"value":"Test"},"b":{"value":"Test"}}');
+    payload.fields.set('a', obj);
+    payload.fields.set('b', obj);
+    arktest.assertEQ(JSON.stringify(payload), '{"a":{"value":"Test"},"b":{"value":"Test"}}');
 }
 
-function jsonStringifyRecordWithEmpty(): void {
-    const record: Record<string, Any> = new Record<string, Any>()
-    arktest.assertEQ(JSON.stringify(record), '{}')
+function jsonStringifyPayloadWithEmpty(): void {
+    const payload = new Payload({})
+    arktest.assertEQ(JSON.stringify(payload), '{}')
 }
 
 function jsonStringifyNestedMap(): void {
     const map = new Map<string, Object>();
-    let record: Record<string, Any> = new Record<string, Any>();
-    record["name"] = "arkts";
-    map.set("nested", record);
+    const payload = new Payload({});
+    payload.fields.set("name", "arkts");
+    map.set("nested", payload);
 
     arktest.assertEQ("{}", JSON.stringify(map));
 }
 
-function jsonStringifyCyclicRecord(): void {
-    const cycleRecord = new Record<string, Any>();
-    cycleRecord["self"] = cycleRecord;
+function jsonStringifyCyclicPayload(): void {
+    const cyclePayload = new Payload({});
+    cyclePayload.fields.set("self", cyclePayload);
     try {
-        JSON.stringify(cycleRecord);
+        JSON.stringify(cyclePayload);
         throw new Error("Expected JSON.stringify to throw on cyclic structure, but it did not.");
     } catch (e) {
         arktest.assertEQ("cyclic object value", (e as Error).message);
@@ -398,25 +379,23 @@ function main(): int {
     suite.addTest('JSON.stringify for Set', jsonStringifySet)
     suite.addTest('JSON.stringify for empty Map', jsonStringifyMapEmpty);
     suite.addTest('JSON.stringify for Map with entries', jsonStringifyMapWithEntries);
-    suite.addTest('JSON.stringify for Record', jsonStringifyRecord);
-    suite.addTest('JSON.stringify Record with space', jsonStringifyRecordWithSpace)
-    suite.addTest('JSON.stringify for Record with undefined value', jsonStringifyRecordWithUndefinedValue);
-    suite.addTest('JSON.stringify for Record with undefined value with space', jsonStringifyRecordWithUndefinedValueWithSpace);
-    suite.addTest('JSON.stringify for nested Record', jsonStringifyNestedRecord);
-    suite.addTest('JSON.stringify for nested Record with space', jsonStringifyNestedRecordWithSpace)
-    suite.addTest('JSON.stringify for Record with class instance', jsonStringifyRecordWithClassInstance);
-    suite.addTest('JSON.stringify for Record with class instance with space', jsonStringifyRecordWithClassInstanceWithSpace);
-    suite.addTest('JSON.stringify for Record with array', jsonStringifyRecordWithArray);
-    suite.addTest('JSON.stringify for Record with array with space', jsonStringifyRecordWithArrayWithSpace);
-    suite.addTest('JSON.stringify for Record with null', jsonStringifyRecordWithNull);
-    suite.addTest('JSON.stringify for Record with null with space', jsonStringifyRecordWithNullWithSpace);
-    suite.addTest('JSON.stringify for empty Record', jsonStringifyEmptyRecord);
-    suite.addTest('JSON.stringify for Record with numeric key', jsonStringifyRecordWithNumericKey);
-    suite.addTest('JSON.stringify for Record with Enum key', jsonStringifyRecordWithEnumKey);
-    suite.addTest('JSON.stringify for Record with same object as value', jsonStringifyRecordWithSameValue);
-    suite.addTest("JSON.stringify for Record with empty", jsonStringifyRecordWithEmpty);
+    suite.addTest('JSON.stringify for Payload', jsonStringifyPayload);
+    suite.addTest('JSON.stringify Payload with space', jsonStringifyPayloadWithSpace)
+    suite.addTest('JSON.stringify for Payload with undefined value', jsonStringifyPayloadWithUndefinedValue);
+    suite.addTest('JSON.stringify for Payload with undefined value with space', jsonStringifyPayloadWithUndefinedValueWithSpace);
+    suite.addTest('JSON.stringify for nested Payload', jsonStringifyNestedPayload);
+    suite.addTest('JSON.stringify for nested Payload with space', jsonStringifyNestedPayloadWithSpace)
+    suite.addTest('JSON.stringify for Payload with class instance', jsonStringifyPayloadWithClassInstance);
+    suite.addTest('JSON.stringify for Payload with class instance with space', jsonStringifyPayloadWithClassInstanceWithSpace);
+    suite.addTest('JSON.stringify for Payload with array', jsonStringifyPayloadWithArray);
+    suite.addTest('JSON.stringify for Payload with array with space', jsonStringifyPayloadWithArrayWithSpace);
+    suite.addTest('JSON.stringify for Payload with null', jsonStringifyPayloadWithNull);
+    suite.addTest('JSON.stringify for Payload with null with space', jsonStringifyPayloadWithNullWithSpace);
+    suite.addTest('JSON.stringify for empty Payload', jsonStringifyEmptyPayload);
+    suite.addTest('JSON.stringify for Payload with same object as value', jsonStringifyPayloadWithSameValue);
+    suite.addTest("JSON.stringify for Payload with empty", jsonStringifyPayloadWithEmpty);
     suite.addTest('JSON.stringify for nested Map', jsonStringifyNestedMap);
-    suite.addTest('JSON.stringify for cyclic Record', jsonStringifyCyclicRecord);
+    suite.addTest('JSON.stringify for cyclic Payload', jsonStringifyCyclicPayload);
     suite.addTest('JSON.stringify for control character', jsonStringifyControlCharacter);
     suite.addTest('JSON.stringify for escape character', jsonStringifyEscapeCharacter);
     suite.addTest('JSON.stringify for tuple with function', jsonStringifyTupleWithFunction);

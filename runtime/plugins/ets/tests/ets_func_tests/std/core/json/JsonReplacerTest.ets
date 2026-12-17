@@ -14,6 +14,12 @@
 
 import { Type } from "arkruntime";
 
+class NamedFields implements JsonReplacer {
+    jsonReplacer(): Map<string, Any> {
+        return { 'id': 1, 'name': 'R' };
+    }
+}
+
 function dummyReplacer(key: string, value: Any): Any {
     return value
 }
@@ -73,12 +79,12 @@ class O<T> implements JsonReplacer {
         this.buffer.push(val)
     }
 
-    jsonReplacer(): Record<String, Any> {
+    jsonReplacer(): Map<String, Any> {
         const buf = this.buffer
         const len = buf.length
-        let arrayObj: Record<String, Any> = {}
+        let arrayObj: Map<String, Any> = {}
         for (let i = 0; i < len; i++) {
-            arrayObj[String(i)] = buf[i]
+            arrayObj.set(String(i), buf[i])
         }
         return arrayObj
     }
@@ -107,8 +113,8 @@ function jsonStringifyObjectWithFunctionReplacer(): void {
     arktest.assertEQ(JSON.stringify(new A(), toFnReplacer), `{"name":"A"}`)
 }
 
-function jsonStringifyRecordWithFunctionReplacer(): void {
-    const record: Record<string, Any> = { 'id': 1, 'name': 'R' }
+function jsonStringifyWithBothReplacers(): void {
+    const record = new NamedFields()
     arktest.assertEQ(JSON.stringify(record, dummyReplacer), `{"id":1,"name":"R"}`)
     arktest.assertEQ(JSON.stringify(record, toFnReplacer), `{"name":"R"}`)
 }
@@ -162,7 +168,7 @@ function jsonStringifyArrayWithFunctionReplacer(): void {
 const EMPTY_ARRAY: FixedArray<string> = []
 
 function jsonStringifyWithArrayReplacer(): void {
-    const rec: Record<string, Any> = { 'id': 1, 'name': 'R' }
+    const rec = new NamedFields()
     arktest.assertEQ(JSON.stringify(new A(), EMPTY_ARRAY), '{}')
     arktest.assertEQ(JSON.stringify(rec, EMPTY_ARRAY), '{}')
     arktest.assertEQ(JSON.stringify(new A(), ['id']), '{"id":1}')
@@ -187,16 +193,16 @@ function jsonStringifyWithArrayReplacer(): void {
 
 function jsonStringifyWithNullReplacer(): void {
     arktest.assertEQ(JSON.stringify(new A(), null), '{"id":1,"name":"A"}')
-    const rec: Record<string, Any> = { 'id': 1, 'name': 'R' }
+    const rec = new NamedFields()
     arktest.assertEQ(JSON.stringify(rec, null), '{"id":1,"name":"R"}')
     arktest.assertEQ(JSON.stringify(new E(), null, '  '), '{}')
-    const emptyRec: Record<string, Any> = {}
+    const emptyRec = new E()
     arktest.assertEQ(JSON.stringify(emptyRec, null, '  '), '{}')
 }
 
 function jsonStringifyWithUndefinedReplacer(): void {
     arktest.assertEQ(JSON.stringify(new A(), undefined), '{"id":1,"name":"A"}')
-    const rec: Record<string, Any> = { 'id': 1, 'name': 'R' }
+    const rec = new NamedFields()
     arktest.assertEQ(JSON.stringify(rec, undefined), '{"id":1,"name":"R"}')
 }
 
@@ -280,7 +286,7 @@ function jsonStringifyStringArrayReplacer(): void {
 function main(): int {
     const suite = new arktest.ArkTestsuite('JSON.stringify')
     suite.addTest('object with function replacer', jsonStringifyObjectWithFunctionReplacer)
-    suite.addTest('record with function replacer', jsonStringifyRecordWithFunctionReplacer)
+    suite.addTest('custom fields with function replacer', jsonStringifyWithBothReplacers)
     suite.addTest('array with function replacer', jsonStringifyArrayWithFunctionReplacer)
     suite.addTest('class implements JsonReplacer', jsonStringifyWithJsonReplacer)
     suite.addTest('class implements JsonReplacer nested case', jsonStringifyWithNestedReplacer)

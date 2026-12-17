@@ -21,7 +21,7 @@ async function foo1() : Promise<Foo> {
     return { a: 0 }
 }
 
-async function foo2() : Promise<Record<string, int>> {
+async function foo2() : Promise<Map<string, int>> {
     return { "b": 10 }
 }
 
@@ -34,7 +34,7 @@ async function startTest() {
     arktest.assertEQ(r1.a, 0)
 
     let r2 = await foo2()
-    arktest.assertEQ(r2["b"], 10)
+    arktest.assertEQ(r2.get("b"), 10)
 
     let r3 = await foo3()
     arktest.assertEQ(r3.get("c"), 20)

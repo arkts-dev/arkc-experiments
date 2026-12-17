@@ -271,9 +271,9 @@ function groupsTest(): void {
                 if (!res!.groups) {
                     ans += 'groups is undefined'
                 } else {
-                    let groups: Record<String, String | undefined> = res!.groups!
+                    let groups: Map<String, String | undefined> = res!.groups!
                     for (let g of groups!.keys()) {
-                        ans += g + ':' + groups![g] + ','
+                        ans += g + ':' + groups.get(g) + ','
                     }
                 }
             }

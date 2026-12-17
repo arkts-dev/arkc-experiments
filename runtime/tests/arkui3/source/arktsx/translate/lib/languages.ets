@@ -18,7 +18,7 @@
  * call; used to validate and label source/target codes. "auto" is deliberately
  * absent — it is a detection request, not a language.
  */
-export const LANGUAGES: Record<string, string> = {
+export const LANGUAGES: Map<string, string> = {
     "af": "Afrikaans",
     "ar": "Arabic",
     "bg": "Bulgarian",
@@ -67,5 +67,5 @@ export const LANGUAGES: Record<string, string> = {
  * same call doubles as validation.
  */
 export function languageLabel(code: string): string | undefined {
-    return LANGUAGES[code]
+    return LANGUAGES.get(code)
 }

@@ -105,7 +105,7 @@ parser/ets/import_tests/enum/import.ets
 parser/ets/import_tests/enum/xml/export.ets
 
 #AST comparison Failed
-runtime/ets/context-sensitive-expr/RecordRecursiveTest-Lambda.ets
+runtime/ets/context-sensitive-expr/MapRecursiveTest-Lambda.ets
 
 #Issue 34454 FailKind.SRC_DUMPER_FAIL
 runtime/ets/objectLiteralMethodNestedLambdaThis.ets

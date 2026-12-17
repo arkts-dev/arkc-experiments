@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+class ItemPair {
+    a = new MapItem();
+    b = new MapItem();
+}
+
 function main(): int {
     const suite = new arktest.ArkTestsuite('JSON.stringify indentation and toJSON tests')
     suite.addTest('stringify lambda returns string', strSelfCheck)
@@ -444,7 +449,7 @@ class MapItem {
 }
 
 class MapContainer {
-    itemMap: Record<string, MapItem> = { 'a': new MapItem(), 'b': new MapItem() };
+    itemMap = new ItemPair();
 }
 
 class TwoStringFieldsClass {

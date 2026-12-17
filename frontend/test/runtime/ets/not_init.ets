@@ -14,14 +14,14 @@
  */
 
 export interface Inter {
-    intercept: () => Record<string, string>
+    intercept: () => Map<string, string>
 }
 
 
 class foo implements Inter {
-    intercept: () => Record<string, string> = () => {
-        let a : Record<string, string> = {}
-        a['key'] = 'value';
+    intercept: () => Map<string, string> = () => {
+        let a : Map<string, string> = {}
+        a.set('key', 'value');
         return a;
     }
 }
@@ -29,5 +29,5 @@ class foo implements Inter {
 function main() {
     let f = new foo();
     let a = f.intercept();
-    arktest.assertEQ(a['key'], 'value');
+    arktest.assertEQ(a.get('key'), 'value');
 }

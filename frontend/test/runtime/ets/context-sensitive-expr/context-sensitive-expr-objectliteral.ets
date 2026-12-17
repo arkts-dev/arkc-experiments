@@ -13,20 +13,20 @@
  * limitations under the License.
  */
 
-// Test case 1, class literal assignment test between class and Record
+// Test case 1, class literal assignment test between class and Map
 class C {
     v1: int = 0
     v2: string = ''
 }
-type U = C | Record<string, string>;
+type U = C | Map<string, string>;
 function test1() {
     let a: U = {'v1': 0, 'v2': 'qqq'} // deduce to C, but should throw warning here: key of class literal should be identifier.
     let b: U = {v1: 0, v2: 'qqq'} // deduce to C.
-    let c: U = {'v2': 'zzz', 'v3': 'sss'} // deduce to Record, C has no property v3.
+    let c: U = {'v2': 'zzz', 'v3': 'sss'} // deduce to Map, C has no property v3.
 
     arktest.assertTrue(a instanceof C)
     arktest.assertTrue(b instanceof C)
-    arktest.assertTrue(c instanceof Record)
+    arktest.assertTrue(c instanceof Map)
 }
 
 // Test case 2, class literal assignment test between base-derived class
@@ -69,17 +69,17 @@ function test3() {
     arktest.assertEQ((x as C3).z, 1.1)
 }
 
-// Test case 4, objectliteral assign to Record union.
-type UT = Record<number, number> | Record<string, number>
+// Test case 4, objectliteral assign to Map union.
+type UT = Map<number, number> | Map<string, number>
 function test4() {
     let a: UT = { "1": 2 }
     let b: UT = { 1: 1 }
-    let c: Record<number, number> | Record<string, number> = {"2": 2.1}
-    let d: Record<number, number> | Record<string, number> = {2.1: 2.1}
-    arktest.assertEQ(a["1"], 2)
-    arktest.assertEQ(b[1], 1)
-    arktest.assertEQ(c["2"], 2.1)
-    arktest.assertEQ(d[2.1], 2.1)
+    let c: Map<number, number> | Map<string, number> = {"2": 2.1}
+    let d: Map<number, number> | Map<string, number> = {2.1: 2.1}
+    arktest.assertEQ(a.get("1"), 2)
+    arktest.assertEQ(b.get(1), 1)
+    arktest.assertEQ(c.get("2"), 2.1)
+    arktest.assertEQ(d.get(2.1), 2.1)
 }
 
 test1();

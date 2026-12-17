@@ -80,7 +80,7 @@ end
   - Local temporary containers: use `std::*`.
   - Compiler-owned objects: use arena allocation.
 - Do not bloat public interfaces; prefer file-local `static` helpers where possible.
-- Do not hardcode type names (`"escompat.Record"`, `"escompat.Array"`, etc.).
+- Do not hardcode type names (`"std.core.Map"`, `"escompat.Array"`, etc.).
 - Do not compare types by raw pointers.
 - Use `TypeRelation` (`IsSupertypeOf`, `IsIdenticalTo`, ...) for type logic.
 - Do not introduce new flags (`CheckerStatus`, `AstNodeFlags`, `ObjectFlags`, similar).

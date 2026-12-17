@@ -25,7 +25,7 @@ function main(): void {
     obj.hasOwnProperty("x");
     obj.hasOwnProperty(0);
     Object.fromEntries(new Array<[string, Any]>());
-    Object.assign(new Record<string, Any>(), obj);
+    Object.assign(new Map<string, Any>(), obj);
 }
 
 /* @@? 18:12 Error Semantic error ESE0087: Property 'keys' does not exist on type 'Object' */

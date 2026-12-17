@@ -91,29 +91,21 @@ class B<T> extends A<T> {
     }
 }
 
-function testRecord() {
-    let b: B<Record<Numeric, string>> = new B<Record<Numeric, string>>({
+function testMapLiteral() {
+    let b: B<Map<Numeric, string>> = new B<Map<Numeric, string>>({
         12345.0: "1 2 3 4 5",
         67890.0: "6 7 8 9 0",
     });
-    // NOTE(dkofanov): #28334 irtoc intrinsic broken for integers other than 'int'
-    //arktest.assertTrue(b.meth()[(12345).toShort()] == "1 2 3 4 5")
-    arktest.assertTrue(b.meth()[67890] == "6 7 8 9 0")
-    // NOTE(dkofanov): #28334 irtoc intrinsic broken for integers other than 'int'
-    //arktest.assertTrue(b.meth()[(11111).toShort()] == undefined)
-    b.put({ 1.0: "A", 2.0: "B" })
-    // NOTE(dkofanov): #28334 irtoc intrinsic broken for integers other than 'int'
-    //arktest.assertTrue(b.meth()[(1).toByte()] == "A")
-    //arktest.assertTrue(b.meth()[(2).toByte()] == "B")
+    arktest.assertEQ(b.meth().get(67890), "6 7 8 9 0")
 }
 
 function main() {
-    let testSuite = new arktest.ArkTestsuite("Map/Set/Record 7/7.0");
+    let testSuite = new arktest.ArkTestsuite("Map/Set 7/7.0");
     testSuite.addTest("Map test has", testMapHas);
     testSuite.addTest("Map test get", testMapGet);
     testSuite.addTest("Map test delete", testMapDelete);
     testSuite.addTest("Set test has", testSetHas);
     testSuite.addTest("Set test delete", testSetDelete);
-    testSuite.addTest("Record test", testRecord);
+    testSuite.addTest("Map literal", testMapLiteral);
     return testSuite.run()
 }

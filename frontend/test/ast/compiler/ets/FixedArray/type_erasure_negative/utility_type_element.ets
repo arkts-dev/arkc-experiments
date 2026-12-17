@@ -23,8 +23,8 @@ tags:
 ---*/
 
 function main() {
-    /* @@ allocation */new FixedArray<Record<string, int>>(2);
-   let a: FixedArray<Record<string, int>> = [{"key": 1}]
+    /* @@ allocation */new FixedArray<Map<string, int>>(2);
+   let a: FixedArray<Map<string, int>> = [{"key": 1}]
 }
 
-/* @@@ allocation Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Record<*,*>|undefined', got 'Record<String,Int>'. */
+/* @@@ allocation Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Map<*,*>|undefined', got 'Map<String,Int>'. */

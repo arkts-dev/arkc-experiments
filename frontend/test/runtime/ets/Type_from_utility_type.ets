@@ -16,6 +16,6 @@
 import { Type } from "arkruntime";
 
 function main(): void {
-    arktest.assertEQ(Type.from<Record<string, string>>(), Type.from<Record<string, int>>());
+    arktest.assertEQ(Type.from<Map<string, string>>(), Type.from<Map<string, int>>());
     arktest.assertEQ(Type.from<readonly Array<string>>(), Type.from<Array<int>>());
 }

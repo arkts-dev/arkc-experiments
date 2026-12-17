@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-type BaseObject = Record<string, xny>;
+type BaseObject = Map<string, xny>;
 
 class X<T extends BaseObject> {
   x: T;
@@ -21,10 +21,10 @@ class X<T extends BaseObject> {
   constructor(init?: T) {
 
     this.x = {} as T;
-   
+
   }
 }
 
 
-/* @@? 16:34 Error Semantic error ESE0371: Cannot find type 'xny'. */
+/* @@? 16:31 Error Semantic error ESE0371: Cannot find type 'xny'. */
 /* @@? 23:14 Error Semantic error ESE0063: Target type for class composite needs to be an object type, found 'T' */

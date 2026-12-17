@@ -15,6 +15,18 @@
 
 import { Type } from "arkruntime";
 
+class Payload implements JsonReplacer {
+    readonly fields: Map<string, Any>
+
+    constructor(fields: Map<string, Any>) {
+        this.fields = fields
+    }
+
+    jsonReplacer(): Map<string, Any> {
+        return this.fields
+    }
+}
+
 function main(): int {
     const suite = new arktest.ArkTestsuite('JSON.stringify property-list and edge-case tests')
     suite.addTest('basic object stringify', basicObjStringify)
@@ -153,10 +165,10 @@ function basicObjStringify(): void {
     let name: Object = 'test' as Object
     let value: Object = 123 as Object
     let active: Object = true as Object
-    let val: Record<string, Object> = {}
-    val['name'] = name
-    val['value'] = value
-    val['active'] = active
+    let val = new Payload({})
+    val.fields.set('name', name)
+    val.fields.set('value', value)
+    val.fields.set('active', active)
     const str: string = JSON.stringify(val)
     arktest.assertTrue(str.startsWith('{'))
     arktest.assertTrue(str.endsWith('}'))
@@ -168,14 +180,14 @@ function nestedObjStringify(): void {
     let e: Object = 3 as Object
     let c: Object = 2 as Object
     let a: Object = 1 as Object
-    let inner: Record<string, Object> = {}
-    inner['e'] = e
-    let mid: Record<string, Object> = {}
-    mid['c'] = c
-    mid['d'] = inner as Object
-    let val: Record<string, Object> = {}
-    val['a'] = a
-    val['b'] = mid as Object
+    let inner = new Payload({})
+    inner.fields.set('e', e)
+    let mid = new Payload({})
+    mid.fields.set('c', c)
+    mid.fields.set('d', inner as Object)
+    let val = new Payload({})
+    val.fields.set('a', a)
+    val.fields.set('b', mid as Object)
     const str: string = JSON.stringify(val)
     arktest.assertTrue(str.indexOf('"b"') >= 0)
     arktest.assertTrue(str.indexOf('"c"') >= 0)
@@ -202,21 +214,21 @@ function userListStringify(): void {
     let count: Object = 2 as Object
     let valid: Object = true as Object
 
-    let user1: Record<string, Object> = {}
-    user1['id'] = id1
-    user1['name'] = name1
-    let user2: Record<string, Object> = {}
-    user2['id'] = id2
-    user2['name'] = name2
+    let user1 = new Payload({})
+    user1.fields.set('id', id1)
+    user1.fields.set('name', name1)
+    let user2 = new Payload({})
+    user2.fields.set('id', id2)
+    user2.fields.set('name', name2)
 
     let users: Array<Object> = []
     users.push(user1)
     users.push(user2)
 
-    let val: Record<string, Object> = {}
-    val['users'] = users as Object
-    val['count'] = count
-    val['valid'] = valid
+    let val = new Payload({})
+    val.fields.set('users', users as Object)
+    val.fields.set('count', count)
+    val.fields.set('valid', valid)
 
     const str: string = JSON.stringify(val)
     arktest.assertTrue(str.startsWith('{'))
@@ -227,10 +239,10 @@ function userListStringify(): void {
 }
 
 function replacerSelectKeys(): void {
-    let obj: Record<string, Object> = {}
-    obj['name'] = 'Alice' as Object
-    obj['age'] = 25 as Object
-    obj['city'] = 'Beijing' as Object
+    let obj = new Payload({})
+    obj.fields.set('name', 'Alice' as Object)
+    obj.fields.set('age', 25 as Object)
+    obj.fields.set('city', 'Beijing' as Object)
 
     let replacer: Array<string> = ['name', 'age']
     const str: string = JSON.stringify(obj, replacer)
@@ -240,10 +252,10 @@ function replacerSelectKeys(): void {
 }
 
 function replacerNumericKeys(): void {
-    let obj: Record<string, Object> = {}
-    obj['0'] = 'first' as Object
-    obj['1'] = 'second' as Object
-    obj['2'] = 'third' as Object
+    let obj = new Payload({})
+    obj.fields.set('0', 'first' as Object)
+    obj.fields.set('1', 'second' as Object)
+    obj.fields.set('2', 'third' as Object)
 
     let replacer: Array<double | string> = [0 as double, 2 as double]
     const str: string = JSON.stringify(obj, replacer)
@@ -253,10 +265,10 @@ function replacerNumericKeys(): void {
 }
 
 function replacerMixedKeyTypes(): void {
-    let obj: Record<string, Object> = {}
-    obj['0'] = 'zero' as Object
-    obj['2'] = 'two' as Object
-    obj['length'] = 5 as Object
+    let obj = new Payload({})
+    obj.fields.set('0', 'zero' as Object)
+    obj.fields.set('2', 'two' as Object)
+    obj.fields.set('length', 5 as Object)
 
     let replacer: Array<double | string> = [0 as double, 2 as double, 'length' as string]
     const str: string = JSON.stringify(obj, replacer)
@@ -266,9 +278,9 @@ function replacerMixedKeyTypes(): void {
 }
 
 function replacerEmptyList(): void {
-    let obj: Record<string, Object> = {}
-    obj['a'] = 1 as Object
-    obj['b'] = 2 as Object
+    let obj = new Payload({})
+    obj.fields.set('a', 1 as Object)
+    obj.fields.set('b', 2 as Object)
 
     let replacer: Array<string> = []
     const str: string = JSON.stringify(obj, replacer)
@@ -276,8 +288,8 @@ function replacerEmptyList(): void {
 }
 
 function replacerWithIndent(): void {
-    let obj: Record<string, Object> = {}
-    obj['x'] = 1 as Object
+    let obj = new Payload({})
+    obj.fields.set('x', 1 as Object)
 
     let replacer: Array<string> = ['x']
     let space: int = 2
@@ -287,8 +299,8 @@ function replacerWithIndent(): void {
 }
 
 function replacerWithTabSpace(): void {
-    let obj: Record<string, Object> = {}
-    obj['y'] = 'test' as Object
+    let obj = new Payload({})
+    obj.fields.set('y', 'test' as Object)
 
     let replacer: Array<string> = ['y']
     let space: string = '\t'
@@ -297,8 +309,8 @@ function replacerWithTabSpace(): void {
 }
 
 function replacerUndefSpace(): void {
-    let obj: Record<string, Object> = {}
-    obj['z'] = 123 as Object
+    let obj = new Payload({})
+    obj.fields.set('z', 123 as Object)
 
     let replacer: Array<string> = ['z']
     const str: string = JSON.stringify(obj, replacer, undefined)
@@ -307,10 +319,10 @@ function replacerUndefSpace(): void {
 }
 
 function replacerFilterNumericKeys(): void {
-    let obj: Record<string, Object> = {}
-    obj['0'] = 'zero' as Object
-    obj['1'] = 'one' as Object
-    obj['2'] = 'two' as Object
+    let obj = new Payload({})
+    obj.fields.set('0', 'zero' as Object)
+    obj.fields.set('1', 'one' as Object)
+    obj.fields.set('2', 'two' as Object)
 
     let replacer: Array<string> = ['0', '2']
     const str: string = JSON.stringify(obj, replacer)
@@ -320,8 +332,8 @@ function replacerFilterNumericKeys(): void {
 }
 
 function replacerLargeIndent(): void {
-    let obj: Record<string, Object> = {}
-    obj['key'] = 'value' as Object
+    let obj = new Payload({})
+    obj.fields.set('key', 'value' as Object)
 
     let replacer: Array<string> = ['key']
     let space: int = 20
@@ -330,9 +342,9 @@ function replacerLargeIndent(): void {
 }
 
 function replacerNaNInfKeys(): void {
-    let obj: Record<string, Object> = {}
-    obj['0'] = 'a' as Object
-    obj['1'] = 'b' as Object
+    let obj = new Payload({})
+    obj.fields.set('0', 'a' as Object)
+    obj.fields.set('1', 'b' as Object)
 
     let replacer: Array<double | string> = [0 as double, NaN as double, Infinity as double]
     const str: string = JSON.stringify(obj, replacer)
@@ -340,9 +352,9 @@ function replacerNaNInfKeys(): void {
 }
 
 function replacerDupKeys(): void {
-    let obj: Record<string, Object> = {}
-    obj['name'] = 'test' as Object
-    obj['value'] = 100 as Object
+    let obj = new Payload({})
+    obj.fields.set('name', 'test' as Object)
+    obj.fields.set('value', 100 as Object)
 
     let replacer: Array<string> = ['name', 'name', 'value']
     const str: string = JSON.stringify(obj, replacer)
@@ -351,12 +363,12 @@ function replacerDupKeys(): void {
 }
 
 function replacerShallowNested(): void {
-    let inner: Record<string, Object> = {}
-    inner['x'] = 1 as Object
-    inner['y'] = 2 as Object
-    let obj: Record<string, Object> = {}
-    obj['a'] = 'outer' as Object
-    obj['inner'] = inner as Object
+    let inner = new Payload({})
+    inner.fields.set('x', 1 as Object)
+    inner.fields.set('y', 2 as Object)
+    let obj = new Payload({})
+    obj.fields.set('a', 'outer' as Object)
+    obj.fields.set('inner', inner as Object)
 
     let replacer: Array<string> = ['a']
     const str: string = JSON.stringify(obj, replacer)
@@ -365,9 +377,9 @@ function replacerShallowNested(): void {
 }
 
 function replacerZeroSpace(): void {
-    let obj: Record<string, Object> = {}
-    obj['m'] = 1 as Object
-    obj['n'] = 2 as Object
+    let obj = new Payload({})
+    obj.fields.set('m', 1 as Object)
+    obj.fields.set('n', 2 as Object)
 
     let replacer: Array<string> = ['m', 'n']
     let space: int = 0
@@ -377,8 +389,8 @@ function replacerZeroSpace(): void {
 }
 
 function replacerNonexistKey(): void {
-    let obj: Record<string, Object> = {}
-    obj['exists'] = 'yes' as Object
+    let obj = new Payload({})
+    obj.fields.set('exists', 'yes' as Object)
 
     let replacer: Array<string> = ['exists', 'nonexistent']
     const str: string = JSON.stringify(obj, replacer)
@@ -387,10 +399,10 @@ function replacerNonexistKey(): void {
 }
 
 function replacerFilterNumeric2(): void {
-    let obj: Record<string, Object> = {}
-    obj['0'] = 'a' as Object
-    obj['1'] = 'b' as Object
-    obj['2'] = 'c' as Object
+    let obj = new Payload({})
+    obj.fields.set('0', 'a' as Object)
+    obj.fields.set('1', 'b' as Object)
+    obj.fields.set('2', 'c' as Object)
 
     let replacer: Array<string> = ['0', '2']
     const str: string = JSON.stringify(obj, replacer)
@@ -400,9 +412,9 @@ function replacerFilterNumeric2(): void {
 }
 
 function replacerNullProp(): void {
-    let obj: Record<string, Object | null> = {}
-    obj['valid'] = 'value' as Object
-    obj['nullProp'] = null
+    let obj = new Payload({})
+    obj.fields.set('valid', 'value' as Object)
+    obj.fields.set('nullProp', null)
 
     let replacer: Array<string> = ['valid', 'nullProp']
     const str: string = JSON.stringify(obj, replacer)
@@ -411,10 +423,10 @@ function replacerNullProp(): void {
 }
 
 function replacerSelectKeys2(): void {
-    let obj: Record<string, Object> = {}
-    obj['name'] = 'Alice' as Object
-    obj['age'] = 25 as Object
-    obj['city'] = 'Beijing' as Object
+    let obj = new Payload({})
+    obj.fields.set('name', 'Alice' as Object)
+    obj.fields.set('age', 25 as Object)
+    obj.fields.set('city', 'Beijing' as Object)
 
     let replacer: Array<string> = ['name', 'age']
     const str: string = JSON.stringify(obj, replacer)
@@ -424,10 +436,10 @@ function replacerSelectKeys2(): void {
 }
 
 function replacerNumericKeys2(): void {
-    let obj: Record<string, Object> = {}
-    obj['0'] = 'zero' as Object
-    obj['1'] = 'one' as Object
-    obj['2'] = 'two' as Object
+    let obj = new Payload({})
+    obj.fields.set('0', 'zero' as Object)
+    obj.fields.set('1', 'one' as Object)
+    obj.fields.set('2', 'two' as Object)
 
     let replacer: Array<string> = ['0', '2']
     const str: string = JSON.stringify(obj, replacer)
@@ -437,9 +449,9 @@ function replacerNumericKeys2(): void {
 }
 
 function replacerEmptyList2(): void {
-    let obj: Record<string, Object> = {}
-    obj['a'] = 1 as Object
-    obj['b'] = 2 as Object
+    let obj = new Payload({})
+    obj.fields.set('a', 1 as Object)
+    obj.fields.set('b', 2 as Object)
 
     let replacer: Array<string> = []
     const str: string = JSON.stringify(obj, replacer)
@@ -447,8 +459,8 @@ function replacerEmptyList2(): void {
 }
 
 function replacerWithIndent2(): void {
-    let obj: Record<string, Object> = {}
-    obj['x'] = 1 as Object
+    let obj = new Payload({})
+    obj.fields.set('x', 1 as Object)
 
     let replacer: Array<string> = ['x']
     let space: int = 2
@@ -458,8 +470,8 @@ function replacerWithIndent2(): void {
 }
 
 function replacerWithTab2(): void {
-    let obj: Record<string, Object> = {}
-    obj['y'] = 'test' as Object
+    let obj = new Payload({})
+    obj.fields.set('y', 'test' as Object)
 
     let replacer: Array<string> = ['y']
     let space: string = '\t'
@@ -468,8 +480,8 @@ function replacerWithTab2(): void {
 }
 
 function replacerUndef2(): void {
-    let obj: Record<string, Object> = {}
-    obj['z'] = 123 as Object
+    let obj = new Payload({})
+    obj.fields.set('z', 123 as Object)
 
     let replacer: Array<string> = ['z']
     const str: string = JSON.stringify(obj, replacer, undefined)
@@ -478,8 +490,8 @@ function replacerUndef2(): void {
 }
 
 function replacerLargeIndent2(): void {
-    let obj: Record<string, Object> = {}
-    obj['key'] = 'value' as Object
+    let obj = new Payload({})
+    obj.fields.set('key', 'value' as Object)
 
     let replacer: Array<string> = ['key']
     let space: int = 20
@@ -488,9 +500,9 @@ function replacerLargeIndent2(): void {
 }
 
 function replacerZeroSpace2(): void {
-    let obj: Record<string, Object> = {}
-    obj['m'] = 1 as Object
-    obj['n'] = 2 as Object
+    let obj = new Payload({})
+    obj.fields.set('m', 1 as Object)
+    obj.fields.set('n', 2 as Object)
 
     let replacer: Array<string> = ['m', 'n']
     let space: int = 0
@@ -500,12 +512,12 @@ function replacerZeroSpace2(): void {
 }
 
 function replacerShallow2(): void {
-    let inner: Record<string, Object> = {}
-    inner['x'] = 1 as Object
-    inner['y'] = 2 as Object
-    let obj: Record<string, Object> = {}
-    obj['a'] = 'outer' as Object
-    obj['inner'] = inner as Object
+    let inner = new Payload({})
+    inner.fields.set('x', 1 as Object)
+    inner.fields.set('y', 2 as Object)
+    let obj = new Payload({})
+    obj.fields.set('a', 'outer' as Object)
+    obj.fields.set('inner', inner as Object)
 
     let replacer: Array<string> = ['a']
     const str: string = JSON.stringify(obj, replacer)
@@ -514,8 +526,8 @@ function replacerShallow2(): void {
 }
 
 function replacerNonexist2(): void {
-    let obj: Record<string, Object> = {}
-    obj['exists'] = 'yes' as Object
+    let obj = new Payload({})
+    obj.fields.set('exists', 'yes' as Object)
 
     let replacer: Array<string> = ['exists', 'nonexistent']
     const str: string = JSON.stringify(obj, replacer)
@@ -524,9 +536,9 @@ function replacerNonexist2(): void {
 }
 
 function replacerDupKeys2(): void {
-    let obj: Record<string, Object> = {}
-    obj['name'] = 'test' as Object
-    obj['value'] = 100 as Object
+    let obj = new Payload({})
+    obj.fields.set('name', 'test' as Object)
+    obj.fields.set('value', 100 as Object)
 
     let replacer: Array<string> = ['name', 'name', 'value']
     const str: string = JSON.stringify(obj, replacer)
@@ -535,14 +547,14 @@ function replacerDupKeys2(): void {
 }
 
 function replacerSkipUserList(): void {
-    let user1: Record<string, Object> = {}
-    user1['id'] = 1 as Object
-    user1['name'] = 'Alice' as Object
+    let user1 = new Payload({})
+    user1.fields.set('id', 1 as Object)
+    user1.fields.set('name', 'Alice' as Object)
 
     let users: Array<Object> = [user1 as Object]
-    let obj: Record<string, Object> = {}
-    obj['users'] = users as Object
-    obj['total'] = 1 as Object
+    let obj = new Payload({})
+    obj.fields.set('users', users as Object)
+    obj.fields.set('total', 1 as Object)
 
     let replacer: Array<string> = ['total']
     const str: string = JSON.stringify(obj, replacer)
@@ -551,10 +563,10 @@ function replacerSkipUserList(): void {
 }
 
 function replacerNumericKeys3(): void {
-    let obj: Record<string, Object> = {}
-    obj['0'] = 'first' as Object
-    obj['1'] = 'second' as Object
-    obj['2'] = 'third' as Object
+    let obj = new Payload({})
+    obj.fields.set('0', 'first' as Object)
+    obj.fields.set('1', 'second' as Object)
+    obj.fields.set('2', 'third' as Object)
 
     let replacer: Array<string> = ['0', '2']
     const str: string = JSON.stringify(obj, replacer)
@@ -564,10 +576,10 @@ function replacerNumericKeys3(): void {
 }
 
 function replacerFixedSelectKeys(): void {
-    let obj: Record<string, Object> = {}
-    obj['name'] = 'Alice' as Object
-    obj['age'] = 25 as Object
-    obj['city'] = 'Beijing' as Object
+    let obj = new Payload({})
+    obj.fields.set('name', 'Alice' as Object)
+    obj.fields.set('age', 25 as Object)
+    obj.fields.set('city', 'Beijing' as Object)
 
     let replacer: FixedArray<string> = ['name', 'age']
     const str: string = JSON.stringify(obj, replacer)
@@ -577,10 +589,10 @@ function replacerFixedSelectKeys(): void {
 }
 
 function replacerFixedMixedKeys(): void {
-    let obj: Record<string, Object> = {}
-    obj['0'] = 'zero' as Object
-    obj['2'] = 'two' as Object
-    obj['count'] = 5 as Object
+    let obj = new Payload({})
+    obj.fields.set('0', 'zero' as Object)
+    obj.fields.set('2', 'two' as Object)
+    obj.fields.set('count', 5 as Object)
 
     let replacer: FixedArray<double | string> = [0 as double, 2 as double, 'count']
     const str: string = JSON.stringify(obj, replacer)
@@ -590,9 +602,9 @@ function replacerFixedMixedKeys(): void {
 }
 
 function replacerFixedEmpty(): void {
-    let obj: Record<string, Object> = {}
-    obj['a'] = 1 as Object
-    obj['b'] = 2 as Object
+    let obj = new Payload({})
+    obj.fields.set('a', 1 as Object)
+    obj.fields.set('b', 2 as Object)
 
     let replacer: FixedArray<string> = []
     const str: string = JSON.stringify(obj, replacer)
@@ -600,8 +612,8 @@ function replacerFixedEmpty(): void {
 }
 
 function replacerFixedIndent(): void {
-    let obj: Record<string, Object> = {}
-    obj['key'] = 'value' as Object
+    let obj = new Payload({})
+    obj.fields.set('key', 'value' as Object)
 
     let replacer: FixedArray<string> = ['key']
     let space: int = 2
@@ -611,8 +623,8 @@ function replacerFixedIndent(): void {
 }
 
 function replacerFixedTab(): void {
-    let obj: Record<string, Object> = {}
-    obj['data'] = 'test' as Object
+    let obj = new Payload({})
+    obj.fields.set('data', 'test' as Object)
 
     let replacer: FixedArray<string> = ['data']
     let space: string = '\t'
@@ -621,9 +633,9 @@ function replacerFixedTab(): void {
 }
 
 function replacerFixedZero(): void {
-    let obj: Record<string, Object> = {}
-    obj['m'] = 1 as Object
-    obj['n'] = 2 as Object
+    let obj = new Payload({})
+    obj.fields.set('m', 1 as Object)
+    obj.fields.set('n', 2 as Object)
 
     let replacer: FixedArray<string> = ['m', 'n']
     let space: int = 0
@@ -633,8 +645,8 @@ function replacerFixedZero(): void {
 }
 
 function replacerFixedLarge(): void {
-    let obj: Record<string, Object> = {}
-    obj['prop'] = 'value' as Object
+    let obj = new Payload({})
+    obj.fields.set('prop', 'value' as Object)
 
     let replacer: FixedArray<string> = ['prop']
     let space: int = 20
@@ -644,8 +656,8 @@ function replacerFixedLarge(): void {
 }
 
 function replacerFixedUndef(): void {
-    let obj: Record<string, Object> = {}
-    obj['x'] = 100 as Object
+    let obj = new Payload({})
+    obj.fields.set('x', 100 as Object)
 
     let replacer: FixedArray<string> = ['x']
     const str: string = JSON.stringify(obj, replacer, undefined)
@@ -654,12 +666,12 @@ function replacerFixedUndef(): void {
 }
 
 function replacerFixedShallow(): void {
-    let inner: Record<string, Object> = {}
-    inner['a'] = 1 as Object
-    inner['b'] = 2 as Object
-    let obj: Record<string, Object> = {}
-    obj['outer'] = 'value' as Object
-    obj['nested'] = inner as Object
+    let inner = new Payload({})
+    inner.fields.set('a', 1 as Object)
+    inner.fields.set('b', 2 as Object)
+    let obj = new Payload({})
+    obj.fields.set('outer', 'value' as Object)
+    obj.fields.set('nested', inner as Object)
 
     let replacer: FixedArray<string> = ['outer']
     const str: string = JSON.stringify(obj, replacer)
@@ -668,9 +680,9 @@ function replacerFixedShallow(): void {
 }
 
 function replacerFixedDup(): void {
-    let obj: Record<string, Object> = {}
-    obj['key1'] = 'first' as Object
-    obj['key2'] = 'second' as Object
+    let obj = new Payload({})
+    obj.fields.set('key1', 'first' as Object)
+    obj.fields.set('key2', 'second' as Object)
 
     let replacer: FixedArray<string> = ['key1', 'key1', 'key2']
     const str: string = JSON.stringify(obj, replacer)
@@ -679,8 +691,8 @@ function replacerFixedDup(): void {
 }
 
 function replacerFixedMissing(): void {
-    let obj: Record<string, Object> = {}
-    obj['present'] = 'yes' as Object
+    let obj = new Payload({})
+    obj.fields.set('present', 'yes' as Object)
 
     let replacer: FixedArray<string> = ['present', 'missing']
     const str: string = JSON.stringify(obj, replacer)
@@ -1022,9 +1034,9 @@ function largeNumArray(): void {
 }
 
 function largeObjStr(): void {
-    const tempObj: Record<string, double> = {}
+    const tempObj = new Payload({})
     for (let i: int = 0; i < 100; i++) {
-        tempObj[`key${i}`] = Int.toDouble(i)
+        tempObj.fields.set(`key${i}`, Int.toDouble(i))
     }
     const largeObj: Object = tempObj
 
@@ -1098,76 +1110,76 @@ function reviverStringReplace(): void {
 }
 
 function circularRefSelf(): void {
-    let obj: Record<string, Object> = {}
-    obj['self'] = obj
+    let obj = new Payload({})
+    obj.fields.set('self', obj)
     arktest.expectError(() => { JSON.stringify(obj) })
 }
 
 function circularRefMutual(): void {
-    let obj1: Record<string, Object> = {}
-    let obj2: Record<string, Object> = {}
-    obj1['ref'] = obj2
-    obj2['ref'] = obj1
+    let obj1 = new Payload({})
+    let obj2 = new Payload({})
+    obj1.fields.set('ref', obj2)
+    obj2.fields.set('ref', obj1)
     arktest.expectError(() => { JSON.stringify(obj1) })
 }
 
 function circularRefTriple(): void {
-    let obj1: Record<string, Object> = {}
-    let obj2: Record<string, Object> = {}
-    let obj3: Record<string, Object> = {}
-    obj1['ref'] = obj2
-    obj2['ref'] = obj3
-    obj3['ref'] = obj1
+    let obj1 = new Payload({})
+    let obj2 = new Payload({})
+    let obj3 = new Payload({})
+    obj1.fields.set('ref', obj2)
+    obj2.fields.set('ref', obj3)
+    obj3.fields.set('ref', obj1)
     arktest.expectError(() => { JSON.stringify(obj1) })
 }
 
 function circularRefObjArr(): void {
-    let obj: Record<string, Object> = {}
+    let obj = new Payload({})
     let arr: Object[] = new Array<Object>();
-    obj['arr'] = arr
+    obj.fields.set('arr', arr)
     arr.push(obj)
     arktest.expectError(() => { JSON.stringify(obj) })
 }
 
 function circularRefSelf2(): void {
-    let obj: Record<string, Object> = {}
-    obj['self'] = obj
+    let obj = new Payload({})
+    obj.fields.set('self', obj)
     arktest.expectError(() => { JSON.stringify(obj) })
 }
 
 function keyOrderNumeric(): void {
-    let obj: Record<string, string> = {}
-    obj['2'] = 'b'
-    obj['1'] = 'a'
-    obj['3'] = 'c'
+    let obj = new Payload({})
+    obj.fields.set('2', 'b')
+    obj.fields.set('1', 'a')
+    obj.fields.set('3', 'c')
     let str: string = JSON.stringify(obj)
     arktest.assertEQ(str, '{"2":"b","1":"a","3":"c"}')
 }
 
 function keyOrderMixed(): void {
-    let obj: Record<string, number | string> = {}
-    obj['a'] = 1
-    obj['2'] = 'b'
-    obj['1'] = 'c'
+    let obj = new Payload({})
+    obj.fields.set('a', 1)
+    obj.fields.set('2', 'b')
+    obj.fields.set('1', 'c')
     let str: string = JSON.stringify(obj)
     arktest.assertEQ(str, '{"a":1,"2":"b","1":"c"}')
 }
 
 function keyOrderArrayLike(): void {
-    let obj: Record<string, Any> = {}
-    obj['0'] = 'a'
-    obj['1'] = 'b'
-    obj['2'] = 'c'
-    obj['length'] = 3
+    let obj = new Payload({})
+    obj.fields.set('0', 'a')
+    obj.fields.set('1', 'b')
+    obj.fields.set('2', 'c')
+    obj.fields.set('length', 3)
     let str: string = JSON.stringify(obj)
     arktest.assertEQ(str, '{"0":"a","1":"b","2":"c","length":3}')
 }
 
 function keyOrderArrayLikeNoLen(): void {
-    let obj: Record<string, string> = {}
-    obj['0'] = 'a'
-    obj['1'] = 'b'
-    obj['name'] = 'test'
+    let obj = new Payload({})
+    obj.fields.set('0', 'a')
+    obj.fields.set('1', 'b')
+    obj.fields.set('name', 'test')
     let str: string = JSON.stringify(obj)
     arktest.assertEQ(str, '{"0":"a","1":"b","name":"test"}')
 }

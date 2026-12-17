@@ -48,7 +48,7 @@ export function narrationTextFor(slide: PresoSlide, source: NarrationSource, lan
     if (source === NarrationSource.None) return ""
     if (source === NarrationSource.Title) return slide.title
     if (language !== undefined && language !== "") {
-        const localized = slide.notesByLanguage?.[language]
+        const localized = slide.notesByLanguage?.get(language)
         if (localized !== undefined && localized !== "") return localized
     }
     return slide.notes != "" ? slide.notes : slide.title

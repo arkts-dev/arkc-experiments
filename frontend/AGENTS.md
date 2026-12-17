@@ -29,7 +29,7 @@ The patch is blocked if any of the following is true:
   - Use `std::*` containers for local structures.
   - Use arena allocation for compiler-owned objects.
 - Do not bloat public interfaces when a file-local `static` helper is enough.
-- Do not hardcode type names (`"escompat.Record"`, etc.) or compare types by pointers.
+- Do not hardcode type names (`"std.core.Map"`, etc.) or compare types by pointers.
 - Use `TypeRelation` APIs (`IsSupertypeOf`, `IsIdenticalTo`, ...) for type logic.
 - Do not introduce new state flags (`CheckerStatus`, `AstNodeFlags`, `ObjectFlags`, ...).
 - Treat frontend structures as immutable unless explicitly designed otherwise.

@@ -23,7 +23,6 @@
 #include "plugins/ets/runtime/intrinsics/helpers/json_helper.h"
 #include "plugins/ets/runtime/intrinsics/helpers/reflection_helpers.h"
 #include "plugins/ets/runtime/types/ets_std_core_array.h"
-#include "plugins/ets/runtime/types/ets_map.h"
 #include "plugins/ets/runtime/types/ets_object.h"
 #include "intrinsics.h"
 
@@ -393,78 +392,6 @@ PandaString JSONStringifier::HandleNumeric(EtsHandle<EtsObject> &value)
     return result;
 }
 
-bool JSONStringifier::HandleRecordKey(EtsHandle<EtsObject> &key)
-{
-    if (key->IsStringClass()) {
-        key_ = EtsString::FromEtsObject(key.GetPtr())->GetMutf8();
-    } else {
-        auto platformTypes = PlatformTypes(EtsExecutionContext::GetCurrent());
-        if (key->IsInstanceOf(platformTypes->coreBoolean)) {
-            key_ = HandleNumeric<EtsBoolean>(key);
-        } else if (key->IsInstanceOf(platformTypes->coreDouble)) {
-            key_ = HandleNumeric<EtsDouble>(key);
-        } else if (key->IsInstanceOf(platformTypes->coreFloat)) {
-            key_ = HandleNumeric<EtsFloat>(key);
-        } else if (key->IsInstanceOf(platformTypes->coreLong)) {
-            key_ = HandleNumeric<EtsLong>(key);
-        } else if (key->IsInstanceOf(platformTypes->coreByte)) {
-            key_ = HandleNumeric<EtsByte>(key);
-        } else if (key->IsInstanceOf(platformTypes->coreShort)) {
-            key_ = HandleNumeric<EtsShort>(key);
-        } else if (key->IsInstanceOf(platformTypes->coreChar)) {
-            key_ = HandleNumeric<EtsChar>(key);
-        } else if (key->IsInstanceOf(platformTypes->coreInt)) {
-            key_ = HandleNumeric<EtsInt>(key);
-        }
-    }
-    return true;
-}
-
-bool JSONStringifier::SerializeJSONRecord(EtsHandle<EtsObject> &value)
-{
-    auto executionCtx = EtsExecutionContext::GetCurrent();
-
-    EtsHandleScope scope(executionCtx);
-    auto recordObj = EtsHandle<EtsStdCoreMap>(executionCtx, reinterpret_cast<EtsStdCoreMap *>(value->GetCoreType()));
-    if (recordObj->GetSize() == 0) {
-        buffer_ += "{}";
-        return true;
-    }
-
-    bool isContain = PushValue(value);
-    if (isContain) {
-        ThrowEtsException(executionCtx, PlatformTypes(executionCtx)->coreTypeError, "cyclic object value");
-        return false;
-    }
-
-    auto hasContent = false;
-    EtsStdCoreMap::MapIdx recIdx = recordObj->GetFirstIdx(executionCtx);
-    if (recIdx == EtsStdCoreMap::MAP_IDX_END) {
-        buffer_ += "{}";
-        return true;
-    }
-    buffer_ += "{";
-    do {
-        EtsHandle<EtsObject> key(executionCtx, recordObj->GetKey(executionCtx, recIdx));
-        EtsHandle<EtsObject> val(executionCtx, recordObj->GetValue(executionCtx, recIdx));
-        recIdx = recordObj->GetNextIdx(executionCtx, recIdx);
-        if (key.GetPtr() == nullptr || val.GetPtr() == nullptr) {
-            continue;
-        }
-        if (val->GetClass()->IsFunction()) {
-            continue;
-        }
-        HandleRecordKey(key);
-        if (!AppendJSONString(val, hasContent)) {
-            return false;
-        }
-        hasContent = true;
-    } while (recIdx != EtsStdCoreMap::MAP_IDX_END);
-    buffer_ += "}";
-    PopValue(value);
-    return true;
-}
-
 bool JSONStringifier::PushValue(EtsHandle<EtsObject> &value)
 {
     ASSERT(value.GetPtr() != nullptr);
@@ -584,14 +511,6 @@ bool JSONStringifier::SerializeObject(EtsHandle<EtsObject> &value)
         isSuccessful = SerializeJSONBoxedPrimitiveNoCache<EtsInt>(value);
     } else if (value->IsInstanceOf(platformTypes->coreString)) {
         isSuccessful = SerializeJSONString(value);
-    } else if (valueCls == platformTypes->coreRecord) {
-        // Note that exact match of classes is expected, since `Record` can be extended
-        executionCtx->GetMT()->ManagedCodeEnd();
-        {
-            ScopedManagedCodeThread v(executionCtx->GetMT());
-            isSuccessful = SerializeJSONRecord(value);
-        }
-        executionCtx->GetMT()->ManagedCodeBegin();
     } else if (value->IsInstanceOf(platformTypes->coreDate)) {
         isSuccessful = false;
     } else if (value->IsInstanceOf(platformTypes->coreArray)) {
@@ -604,15 +523,13 @@ bool JSONStringifier::SerializeObject(EtsHandle<EtsObject> &value)
     } else if (value->IsInstanceOf(platformTypes->corePromise) || value->IsInstanceOf(platformTypes->coreSet) ||
                value->IsInstanceOf(platformTypes->coreDataView) || value->IsInstanceOf(platformTypes->coreRegExp) ||
                value->IsInstanceOf(platformTypes->coreArrayBuffer) || valueCls == platformTypes->coreMap) {
-        // Instead of checking subtyping between `value` and `Map`, we check that classes exactly match.
-        // Such behavior is required to correctly fall back in case of user-extended `Record`, which is
-        // also subtype of `Map`
         isSuccessful = SerializeEmptyObject();
     } else if (value->GetCoreType() == executionCtx->GetNullValue()) {
         isSuccessful = SerializeJSONNullValue();
     } else if (valueCls->IsEtsEnum()) {
         isSuccessful = false;
-    } else if (value->IsInstanceOf(platformTypes->coreArrayLike)) {
+    } else if (value->IsInstanceOf(platformTypes->coreArrayLike) ||
+               value->IsInstanceOf(platformTypes->coreJsonReplacer)) {
         isSuccessful = false;
     } else {
         if (value->IsInstanceOf(platformTypes->coreRegExpResultArray)) {
@@ -620,21 +537,6 @@ bool JSONStringifier::SerializeObject(EtsHandle<EtsObject> &value)
             {
                 ScopedManagedCodeThread v(executionCtx->GetMT());
                 isSuccessful = SerializeJSONObjectArray(value);
-            }
-            executionCtx->GetMT()->ManagedCodeBegin();
-        } else if (value->IsInstanceOf(platformTypes->coreJsonReplacer)) {
-            auto *jsonReplacerMethod = valueCls->GetInstanceMethod("jsonReplacer", nullptr);
-            ASSERT(jsonReplacerMethod != nullptr);
-            Value selfArg(value->GetCoreType());
-            auto ret = jsonReplacerMethod->GetPandaMethod()->Invoke(executionCtx->GetMT(), &selfArg);
-            if (UNLIKELY(executionCtx->GetMT()->HasPendingException())) {
-                return false;
-            }
-            auto retobj = EtsHandle<EtsObject>(executionCtx, EtsObject::FromCoreType(ret.GetAs<ObjectHeader *>()));
-            executionCtx->GetMT()->ManagedCodeEnd();
-            {
-                ScopedManagedCodeThread v(executionCtx->GetMT());
-                isSuccessful = SerializeJSONRecord(retobj);
             }
             executionCtx->GetMT()->ManagedCodeBegin();
         } else if (valueCls->IsFunction()) {

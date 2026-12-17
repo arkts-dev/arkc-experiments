@@ -210,7 +210,7 @@ export function presenterNotesLanguage(chineseNotes: boolean, language?: string)
 /** Speaker notes for a slide, preferring the localized entry for [language]. */
 export function presenterNotes(slide: PresoSlide, language?: string): string {
     if (language !== undefined && language !== "") {
-        const localized = slide.notesByLanguage?.[language]
+        const localized = slide.notesByLanguage?.get(language)
         if (localized !== undefined && localized !== "") return localized
     }
     return slide.notes

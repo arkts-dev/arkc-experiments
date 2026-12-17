@@ -204,6 +204,12 @@ interface ReadonlyProperties {
     readonly property: int;
 }
 
+class IndexedValues<V> {
+    private values = new Map<string, V>();
+    $_get(key: string): V | undefined { return this.values.get(key); }
+    $_set(key: string, value: V): void { this.values.set(key, value); }
+}
+
 class SpecialTypes {
     public partial_method(i: OptionalProperties) : int {
         if (i.property == undefined) {
@@ -220,7 +226,7 @@ class SpecialTypes {
         return i.property
     }
 
-    public record_method(map: Record<string, int>) : int {
+    public indexed_method(map: IndexedValues<int>) : int {
         return map["abab"] as int
     }
 

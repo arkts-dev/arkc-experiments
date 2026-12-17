@@ -47,8 +47,8 @@
 #include "compiler/lowering/ets/internalAPICheck.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/lateInitialization.h"
+#include "compiler/lowering/ets/mapLiteralLowering.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
-#include "compiler/lowering/ets/semanticLint.h"
 #include "compiler/lowering/ets/objectIndexAccess.h"
 #include "compiler/lowering/ets/objectIterator.h"
 #include "compiler/lowering/ets/objectLiteralLowering.h"
@@ -58,9 +58,9 @@
 #include "compiler/lowering/ets/packageImplicitImport.h"
 #include "compiler/lowering/ets/primitiveConversionPhase.h"
 #include "compiler/lowering/ets/promiseVoid.h"
-#include "compiler/lowering/ets/recordLowering.h"
 #include "compiler/lowering/ets/resizableArrayLowering.h"
 #include "compiler/lowering/ets/restArgsLowering.h"
+#include "compiler/lowering/ets/semanticLint.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/ets/setterLowering.h"
 #include "compiler/lowering/ets/spreadLowering.h"
@@ -160,13 +160,13 @@ std::vector<Phase *> GetPhaseList()
         new AsyncMethodLowering,
         // Expand tuple positions before applying conversions to their destination slots.
         new SpreadConstructionPhase,
+        new MapLiteralLowering,
         new ImplicitConversionLowering,
         new RestArgsLowering,
         new DestructuringPhase,
         new BigIntLowering,
         new BinaryExpressionLowering, // should be after BigIntLowering and OpAssignmentLowering
         new LateInitializationConvert,
-        new RecordLowering,
         new ObjectIteratorLowering,
         new ArrayForOfLowering,
         // Iteration and destructuring must expose their stores before capture boxing.

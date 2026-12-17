@@ -85,7 +85,7 @@ export class SResources {
         return this._currentLocale!
     }
 
-    private localeData: Record<string, Record<string, string>> = {
+    private localeData: Map<string, Map<string, string>> = {
         "default": {
             "appName": "Koala UI",
             "greeting": "Hello World!",
@@ -136,25 +136,25 @@ export class SResources {
     /** Resource ID: appName */
     get appName(): string {
         const currentLocale = this.currentLocale.value
-        const localeStrings = this.localeData[currentLocale]
+        const localeStrings = this.localeData.get(currentLocale)
         // @SuppressWarnings("implicit-truthiness")
-        return (localeStrings && localeStrings["appName"]) ? localeStrings["appName"]! : "Koala UI"
+        return localeStrings?.get("appName") || "Koala UI"
     }
 
     /** Resource ID: extra */
     get extra(): string {
         const currentLocale = this.currentLocale.value
-        const localeStrings = this.localeData[currentLocale]
+        const localeStrings = this.localeData.get(currentLocale)
         // @SuppressWarnings("implicit-truthiness")
-        return (localeStrings && localeStrings["extra"]) ? localeStrings["extra"]! : "Extra parameter"
+        return localeStrings?.get("extra") || "Extra parameter"
     }
 
     /** Resource ID: greeting */
     get greeting(): string {
         const currentLocale = this.currentLocale.value
-        const localeStrings = this.localeData[currentLocale]
+        const localeStrings = this.localeData.get(currentLocale)
         // @SuppressWarnings("implicit-truthiness")
-        return (localeStrings && localeStrings["greeting"]) ? localeStrings["greeting"]! : "Hello World!"
+        return localeStrings?.get("greeting") || "Hello World!"
     }
 
 }
@@ -176,7 +176,7 @@ export class CResources {
     }
 
 
-    private themeData: Record<string, Record<string, string>> = {
+    private themeData: Map<string, Map<string, string>> = {
         "light": {
             "primary": "#FF6200",
             "secondary": "#0066FF",
@@ -218,54 +218,54 @@ export class CResources {
     /** Resource ID: background (themed) */
     get background(): Color {
         const currentTheme = this.currentTheme.value
-        const themeColors = this.themeData[currentTheme]
+        const themeColors = this.themeData.get(currentTheme)
         // @SuppressWarnings("implicit-truthiness")
-        const colorValue = (themeColors && themeColors["background"]) ? themeColors["background"]! : "#FFFFFF"
+        const colorValue = themeColors?.get("background") || "#FFFFFF"
         return Color.parse(colorValue)
     }
 
     /** Resource ID: primary (themed) */
     get primary(): Color {
         const currentTheme = this.currentTheme.value
-        const themeColors = this.themeData[currentTheme]
+        const themeColors = this.themeData.get(currentTheme)
         // @SuppressWarnings("implicit-truthiness")
-        const colorValue = (themeColors && themeColors["primary"]) ? themeColors["primary"]! : "#FF6200"
+        const colorValue = themeColors?.get("primary") || "#FF6200"
         return Color.parse(colorValue)
     }
 
     /** Resource ID: secondary (themed) */
     get secondary(): Color {
         const currentTheme = this.currentTheme.value
-        const themeColors = this.themeData[currentTheme]
+        const themeColors = this.themeData.get(currentTheme)
         // @SuppressWarnings("implicit-truthiness")
-        const colorValue = (themeColors && themeColors["secondary"]) ? themeColors["secondary"]! : "#0066FF"
+        const colorValue = themeColors?.get("secondary") || "#0066FF"
         return Color.parse(colorValue)
     }
 
     /** Resource ID: surface (themed) */
     get surface(): Color {
         const currentTheme = this.currentTheme.value
-        const themeColors = this.themeData[currentTheme]
+        const themeColors = this.themeData.get(currentTheme)
         // @SuppressWarnings("implicit-truthiness")
-        const colorValue = (themeColors && themeColors["surface"]) ? themeColors["surface"]! : "#F5F5F5"
+        const colorValue = themeColors?.get("surface") || "#F5F5F5"
         return Color.parse(colorValue)
     }
 
     /** Resource ID: text (themed) */
     get text(): Color {
         const currentTheme = this.currentTheme.value
-        const themeColors = this.themeData[currentTheme]
+        const themeColors = this.themeData.get(currentTheme)
         // @SuppressWarnings("implicit-truthiness")
-        const colorValue = (themeColors && themeColors["text"]) ? themeColors["text"]! : "#333333"
+        const colorValue = themeColors?.get("text") || "#333333"
         return Color.parse(colorValue)
     }
 
     /** Resource ID: textSecondary (themed) */
     get textSecondary(): Color {
         const currentTheme = this.currentTheme.value
-        const themeColors = this.themeData[currentTheme]
+        const themeColors = this.themeData.get(currentTheme)
         // @SuppressWarnings("implicit-truthiness")
-        const colorValue = (themeColors && themeColors["textSecondary"]) ? themeColors["textSecondary"]! : "#666666"
+        const colorValue = themeColors?.get("textSecondary") || "#666666"
         return Color.parse(colorValue)
     }
 

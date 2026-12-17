@@ -25,7 +25,7 @@ Use this file for work under `checker/` together with the repository-level `AGEN
 ## Type-Checking Rules (Spec-Aligned)
 
 - Use `TypeRelation` APIs (`IsSupertypeOf`, `IsIdenticalTo`, ...) for subtyping/compatibility/conversion logic.
-- Do not hardcode type names (for example `"escompat.Record"`) and do not compare types by pointer identity.
+- Do not hardcode type names (for example `"std.core.Map"`) and do not compare types by pointer identity.
 - Avoid `Is<SomeType>` checks when subtype semantics are involved; express the rule through `TypeRelation`.
 - Avoid hard-coded AST-shape checks with `Is<SomeExpression>`/`Is<SomeStatement>` as semantic shortcuts.
   - Limited accepted patterns are context-specific and rare (for example call-site `a.b()` member-call shape, numeric operand handling where required by semantics).

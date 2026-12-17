@@ -14,7 +14,7 @@
  */
 
 
-let obj: Record<string, number> = {
+let obj: Map<string, number> = {
     [this.viewModel.ads]: 123
 }
 

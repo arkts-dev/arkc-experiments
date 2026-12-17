@@ -35,7 +35,7 @@ class T2 implements jsonx.JsonElementSerializable {
 
 	toJSON(): jsonx.JsonElement {
 		let val = jsonx.JsonElement.createBoolean(this.biz)
-		let m: Record<string, jsonx.JsonElement> = {
+		let m: Map<string, jsonx.JsonElement> = {
 			"biz": val,
 		}
 		return jsonx.JsonElement.createObject(m)
@@ -52,7 +52,7 @@ class T1 implements jsonx.JsonElementSerializable {
 		let jBar = jsonx.JsonElement.createString(this.bar)
 		let jT2 = this.t2.toJSON()
 
-		let m: Record<string, jsonx.JsonElement> = {
+		let m: Map<string, jsonx.JsonElement> = {
 			"foo": jFoo,
 			"newBar": jBar,
 			"t2": jT2,

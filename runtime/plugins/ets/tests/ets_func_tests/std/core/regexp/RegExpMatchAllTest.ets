@@ -105,7 +105,7 @@ function testMatchAllRegression1() {
   const str: string = "😀a";
   const regex: RegExp = new RegExp('(?<x>(?<=😀).)', 'gu');
   const result = Array.from(str.matchAll(regex));
-  arktest.assertEQ(result[0].groups?.['x'], "a");
+  arktest.assertEQ(result[0].groups?.get('x'), "a");
 }
 
 function testMatchAllRegression2() {
@@ -155,10 +155,10 @@ function testMatchAllLargeNamedGroups(): void {
     const regexp = new RegExp('(?<char>a)(?<num>\\d+)(?<last>b)', 'g')
     const matches = Array.from(str.matchAll(regexp))
     arktest.assertEQ(matches.length, 1000)
-    arktest.assertEQ(matches[0].groups?.['char'], "a")
-    arktest.assertEQ(matches[0].groups?.['num'], "0")
-    arktest.assertEQ(matches[0].groups?.['last'], "b")
-    arktest.assertEQ(matches[999].groups?.['num'], "999")
+    arktest.assertEQ(matches[0].groups?.get('char'), "a")
+    arktest.assertEQ(matches[0].groups?.get('num'), "0")
+    arktest.assertEQ(matches[0].groups?.get('last'), "b")
+    arktest.assertEQ(matches[999].groups?.get('num'), "999")
 }
 
 function checkTestResult(actual: boolean, expected: boolean) : int {

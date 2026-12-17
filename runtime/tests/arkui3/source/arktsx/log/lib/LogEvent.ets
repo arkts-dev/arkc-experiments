@@ -42,11 +42,9 @@ export class LogEvent {
   readonly threadId: int
   /**
    * Optional structured key-value properties for machine parsing.
-   * All values are strings (ArkTS 1.2 limitation — no `Any` in records).
-   * Treat as immutable after construction; no `Readonly` wrapper to
-   * avoid ArkTS 1.2 method-access restrictions on readonly types.
+   * Callers should leave the properties unchanged after construction.
    */
-  readonly properties: Record<string, string> | undefined
+  readonly properties: Map<string, string> | undefined
 
   constructor(
     level: LogLevel,
@@ -56,7 +54,7 @@ export class LogEvent {
     line: int,
     timestamp: long,
     threadId: int,
-    properties?: Record<string, string> | undefined
+    properties?: Map<string, string> | undefined
   ) {
     this.level = level
     this.tag = tag
@@ -83,8 +81,7 @@ export class LogEvent {
 
   /**
    * Like toString() but also appends structured properties as "key=value" pairs.
-   * The caller must pass the list of keys to format (ArkTS 1.2 limitation:
-   * we can't dynamically enumerate Record<string,string> keys at runtime).
+   * Keys are formatted in the supplied order.
    */
   toStringWithProps(propKeys: string[]): string {
     let base = this.toString()
@@ -95,7 +92,7 @@ export class LogEvent {
     let parts = base
     for (let i = 0; i < propKeys.length; i++) {
       let key = propKeys[i]
-      let value = properties[key]
+      let value = properties.get(key)
       if (value != undefined) {
         parts += " " + key + "=" + value
       }

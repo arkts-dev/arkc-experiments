@@ -14,9 +14,9 @@
  */
 
 export namespace NS {
-    export type RecordData = Record<string, RC>;
+    export type MapData = Map<string, RC>;
 }
 
 type VT = RC;
-export type RC = NS.RecordData;
+export type RC = NS.MapData;
 arktest.assertTrue(true);

@@ -168,7 +168,7 @@ function testReplaceAllGroupCallbacks(): void {
             match: string,
             args: Object[],
         ): string => {
-            const groups = args[4] as Record<string, string>;
+            const groups = args[4] as Map<string, string | undefined>;
             const myGroups: CharNumGroups = {
                 charname: groups.get('charname')!,
                 num: groups.get('num')!,

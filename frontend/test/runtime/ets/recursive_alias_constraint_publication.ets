@@ -15,7 +15,7 @@
 
 type Entry = string | Array<Entry>;
 type Tree<T> = T | Array<Tree<T>>;
-type Table = string | Record<string, Table> | Array<Table>;
+type Table = string | Map<string, Table> | Array<Table>;
 
 function first(entry: Entry): string {
     return entry instanceof Array ? first(entry[0]) : entry;
@@ -27,11 +27,11 @@ function firstTree(tree: Tree<string>): string {
 
 function main(): void {
     let entries: Array<Entry> = ['leaf'];
-    let table = new Record<string, Table>();
+    let table = new Map<string, Table>();
     let tableEntries: Array<Table> = ['leaf'];
-    table['key'] = tableEntries;
+    table.set('key', tableEntries);
     arktest.assertEQ(first(entries), 'leaf');
     let tree: Tree<string> = ['generic'];
     arktest.assertEQ(firstTree(tree), 'generic');
-    arktest.assertTrue(table['key'] instanceof Array);
+    arktest.assertTrue(table.get('key') instanceof Array);
 }

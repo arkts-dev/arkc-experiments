@@ -13,17 +13,17 @@
  * limitations under the License.
  */
 
-type UpdateFunc = (u: Record<string, Object>) => Record<string, Object>;
-type ReducerFunc = (key: string) => Record<string, Object>;
+type UpdateFunc = (u: Map<string, Object>) => Map<string, Object>;
+type ReducerFunc = (key: string) => Map<string, Object>;
 
-export const updateIfChanged = (t: Record<string, Object>) => {
+export const updateIfChanged = (t: Map<string, Object>) => {
   const reducerFunc: ReducerFunc = (key) => {
     const value = u[key];
     const reduceResult = reduce(
-      value as Record<string, Object>,
-      (v: Record<string, Object>) => {
+      value as Map<string, Object>,
+      (v: Map<string, Object>) => {
         const baseU = u;
-        const updatedU: Record<string, Object> = {
+        const updatedU: Map<string, Object> = {
           ...baseU,
           [key]: v
         };
@@ -37,11 +37,9 @@ export const updateIfChanged = (t: Record<string, Object>) => {
 /* @@? 19:14 Error Semantic error ESE71336: Exported variable 'updateIfChanged' requires type annotation. */
 
 /* @@? 21:19 Error Semantic error ESE0143: Unresolved reference u */
-/* @@? 22:26 Error Semantic error ESE0127: No matching call signature for reduce(..., ((p1: Record<String,Object>, p2: Char, p3: Int) => undefined)) */
-/* @@? 24:7 Error Semantic error ESE0046: Type '((p1: Record<String,Object>, p2: Char, p3: Int) => undefined)' is not compatible with type '((p1: Char, p2: Char, p3: Int) => Char)' at index 2 */
+/* @@? 22:26 Error Semantic error ESE0127: No matching call signature for reduce(..., ((p1: Map<String,Object>, p2: Char, p3: Int) => undefined)) */
+/* @@? 24:7 Error Semantic error ESE0046: Type '((p1: Map<String,Object>, p2: Char, p3: Int) => undefined)' is not compatible with type '((p1: Char, p2: Char, p3: Int) => Char)' at index 2 */
 /* @@? 25:23 Error Semantic error ESE0143: Unresolved reference u */
-/* @@? 27:11 Error Semantic error ESE0393: Invalid record property */
-/* @@? 28:12 Error Semantic error ESE0046: Type '*ERROR_TYPE*' is not compatible with type 'String' at index 1 */
 /* @@? 28:11 Error Syntax error ESY0016: Unexpected token. */
 /* @@? 28:12 Error Syntax error ESY0228: Unexpected token, expected '('. */
 /* @@? 28:15 Error Syntax error ESY0230: Expected '{', got ']'. */
@@ -57,4 +55,4 @@ export const updateIfChanged = (t: Record<string, Object>) => {
 /* @@? 33:12 Error Semantic error ESE0143: Unresolved reference reduceResult */
 /* @@? 35:1 Error Syntax error ESY0227: Unexpected token '}'. */
 
-/* @@? 20:36 Error Semantic error ESE0318: Type '((p1: String) => *ERROR_TYPE*)' cannot be assigned to type '((p1: String) => Record<String,Object>)' */
+/* @@? 20:36 Error Semantic error ESE0318: Type '((p1: String) => *ERROR_TYPE*)' cannot be assigned to type '((p1: String) => Map<String,Object>)' */

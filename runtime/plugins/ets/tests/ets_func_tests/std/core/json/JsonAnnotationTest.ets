@@ -18,6 +18,16 @@ import { Type } from "arkruntime";
 const INT8_MAX: number = Byte.MAX_VALUE; //127
 const INT8_MIN: number = Byte.MIN_VALUE; //-128
 
+class Details {
+    name: string = "arkts"
+    version: int = 1
+    nested: Description | undefined
+}
+
+class Description {
+    desc: string = "nested"
+}
+
 class TestClass1 {
     @JSONRename('__backing_user')
     user: string = ''
@@ -119,11 +129,11 @@ class TestClass14 extends TestClass13 {
 
 class TestClass15 {
     @JSONRename('record15')
-    record: Record<string, Any> = new Record<string, Any>()
+    record = new Details()
     @JSONRename('map15')
     map: Map<string, string> = new Map<string, string>()
     @JSONRename('nestedRecord15')
-    nestedRecord: Record<string, Any> = new Record<string, Any>()
+    nestedRecord = new Details()
     @JSONStringifyIgnore
     i8Array: Int8Array = Int8Array.of(INT8_MAX, INT8_MIN, 100, INT8_MIN + 1)
     @JSONRename('fixArray15')
@@ -259,13 +269,9 @@ function jsonTestWithExtends() {
 
 function jsonTestWithTypes() {
     let obj: TestClass15 = new TestClass15()
-    obj.record['name'] = 'arkts'
-    obj.record['version'] = 1
     obj.map.set('key1', 'value1')
-    obj.nestedRecord = { 'name': 'arkts', 'version': 1}
-    const nest: Record<string, Any> = { 'desc': 'nested' }
-    obj.nestedRecord['nested'] = nest
-    let json = JSON.stringify(obj)
+    obj.nestedRecord.nested = new Description()
+    const json = JSON.stringify(obj)
     const targetOutput = '{"record15":{"name":"arkts","version":1},"map15":{},' +
         '"nestedRecord15":{"name":"arkts","version":1,"nested":{"desc":"nested"}},"fixArray15":["a","\\b"]}'
     arktest.assertEQ(json, targetOutput)

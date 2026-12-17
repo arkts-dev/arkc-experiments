@@ -1345,21 +1345,15 @@ set of keys when an API requires one.
 
 **Implementation.** `keyof` is an ordinary identifier.
 
-## 65. How does a record literal spell a computed key?
+## 65. How does a map literal spell a computed key?
 
-```ets
-function one(key: string): Record<string, int> {
-    return { key: 1 };
-}
-```
+**Decision.** Remove the built-in `Record` type. Use `Map` for keyed storage.
+A computed key can be supplied to `set`. The question of adding computed
+keys to map literals is postponed.
 
-**Decision. Postponed.** Should the bare name denote the literal string `"key"`?
-If record literals admit computed keys, decide whether to require a distinct
-spelling or use an indexed write after construction.
-
-**Implementation.** The compiler rejects the bare key here as an unknown
-property. It accepts `{ "key": 1 }` and `counts[key] = 1`. The bracketed
-literal spelling `{ [key]: 1 }` is a syntax error.
+**Implementation.** A literal constructs a map of the given type and calls
+`set` in source order. The last write to a key wins. In `{ "key": 1 }`,
+`"key"` is a string. Use `counts.set(key, 1)` for the value of a variable.
 
 ## 66. May an enum member have a runtime initializer?
 

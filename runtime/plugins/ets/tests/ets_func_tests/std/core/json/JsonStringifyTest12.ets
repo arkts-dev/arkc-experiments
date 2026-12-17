@@ -13,6 +13,13 @@
  * limitations under the License.
  */
 
+class SingleValue { a: int = 1; }
+
+class ItemPair {
+    a = new MapItem();
+    b = new MapItem();
+}
+
 interface EmptyObjectFields { }
 
 
@@ -299,7 +306,7 @@ class MapItem {
 }
 
 class MapContainer {
-    itemMap: Record<string, MapItem> = { 'a': new MapItem(), 'b': new MapItem() };
+    itemMap = new ItemPair();
 }
 
 class NumberValueClass {
@@ -554,7 +561,7 @@ function main(): int {
     suite.addTest('new WeakMap<Object,...>()', weakMapObject)
     suite.addTest('new WeakSet<Object>()', weakSetObject)
     suite.addTest('SingleANumber {a:2}', singleANumber2)
-    suite.addTest('{} as Record<string, never>', emptyRecord)
+    suite.addTest('{} as Map<string, never>', emptyMapLiteral)
     suite.addTest('OptionalNested {x:5}', optionalNestedX5)
     suite.addTest('OptionalNested {x:5, y:6}', optionalNestedXY)
     suite.addTest('[1, \'false\', false] as...', arr1FalseFalseAsNumberS)
@@ -872,8 +879,8 @@ function singleANumber2(): void {
     arktest.assertEQ(result, '{"a":2}')
 }
 
-function emptyRecord(): void {
-    const result: string = JSON.stringify({} as Record<string, never>)
+function emptyMapLiteral(): void {
+    const result: string = JSON.stringify({} as Map<string, never>)
     arktest.assertEQ(result, '{}')
 }
 
@@ -1194,7 +1201,7 @@ function genericValueHolder42(): void {
 }
 
 function genericHolderRef(): void {
-    const result: string = JSON.stringify(new GenericValueHolder<Record<string, number>>({ 'a': 1 }))
+    const result: string = JSON.stringify(new GenericValueHolder<SingleValue>(new SingleValue()))
     arktest.assertEQ(result, '{"value":{"a":1}}')
 }
 

@@ -579,7 +579,7 @@ ${lines.join('\n')}
         }
 
         // Generate locale data storage
-        let localeDataStr = '    private localeData: Record<string, Record<string, string>> = {\n'
+        let localeDataStr = '    private localeData: Map<string, Map<string, string>> = {\n'
         for (const locale of this.localeData) {
             localeDataStr += `        "${locale.locale}": {\n`
             for (const [key, value] of Object.entries(locale.strings)) {
@@ -597,9 +597,9 @@ ${lines.join('\n')}
             methods += `    /** Resource ID: ${key} */\n`
             methods += `    get ${camelCaseKey}(): string {\n`
             methods += `        const currentLocale = this.currentLocale.value\n`
-            methods += `        const localeStrings = this.localeData[currentLocale]\n`
+            methods += `        const localeStrings = this.localeData.get(currentLocale)\n`
             methods += `        // @SuppressWarnings("implicit-truthiness")\n`
-            methods += `        return (localeStrings && localeStrings["${key}"]) ? localeStrings["${key}"]! : "${defaultValue}"\n`
+            methods += `        return localeStrings?.get("${key}") || "${defaultValue}"\n`
             methods += `    }\n\n`
         }
 
@@ -687,7 +687,7 @@ ${methods}}
         // --- Theme data storage ---
         let themeDataStr = ''
         if (this.themeData.length > 0) {
-            themeDataStr = '    private themeData: Record<string, Record<string, string>> = {\n'
+            themeDataStr = '    private themeData: Map<string, Map<string, string>> = {\n'
             for (const theme of this.themeData) {
                 themeDataStr += `        "${theme.theme}": {\n`
                 for (const [key, value] of Object.entries(theme.colors)) {
@@ -706,9 +706,9 @@ ${methods}}
             themedMethods += `    /** Resource ID: ${key} (themed) */\n`
             themedMethods += `    get ${camelCaseKey}(): Color {\n`
             themedMethods += `        const currentTheme = this.currentTheme.value\n`
-            themedMethods += `        const themeColors = this.themeData[currentTheme]\n`
+            themedMethods += `        const themeColors = this.themeData.get(currentTheme)\n`
             themedMethods += `        // @SuppressWarnings("implicit-truthiness")\n`
-            themedMethods += `        const colorValue = (themeColors && themeColors["${key}"]) ? themeColors["${key}"]! : "${defaultValue}"\n`
+            themedMethods += `        const colorValue = themeColors?.get("${key}") || "${defaultValue}"\n`
             themedMethods += `        return Color.parse(colorValue)\n`
             themedMethods += `    }\n\n`
         }

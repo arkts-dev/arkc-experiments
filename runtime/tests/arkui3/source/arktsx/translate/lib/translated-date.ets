@@ -18,7 +18,7 @@
  * genitive case ("6 сентября"), which is how dates are written. CJK languages
  * (zh/ja/ko) use a numeric template instead and are handled in [TranslatedDate.format].
  */
-const MONTH_NAMES: Record<string, string[]> = {
+const MONTH_NAMES: Map<string, string[]> = {
     "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
     "fr": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
     "de": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
@@ -68,7 +68,7 @@ export class TranslatedDate {
         if (code === "ko") {
             return `${this.year}년 ${this.month}월 ${this.day}일`
         }
-        const months = MONTH_NAMES[code]
+        const months = MONTH_NAMES.get(code)
         if (months !== undefined) {
             const name = months[this.month - 1]
             if (code === "en") {

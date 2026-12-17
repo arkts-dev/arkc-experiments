@@ -1537,11 +1537,11 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } str string
      * @param { int } position int
      * @param { String[] } captures string array
-     * @param { Record<String, String | undefined> | undefined } namedCaptures captures
+     * @param { Map<String, String | undefined> | undefined } namedCaptures captures
      * @param { String } replacement string
      * @throws { StringIndexOutOfBoundsError } - Input parameter error.
      */
-    public static getSubstitution(matched: String, str: String, position: int, captures: String[], namedCaptures: Record<String, String | undefined> | undefined, replacement: String): string {
+    public static getSubstitution(matched: String, str: String, position: int, captures: String[], namedCaptures: Map<String, String | undefined> | undefined, replacement: String): string {
         let matchLength = matched.getLength()
         let stringLength = str.getLength()
         if (position < 0 || position > stringLength) {
@@ -1602,7 +1602,7 @@ export final class String extends Object implements Comparable<String>, Iterable
                         for (; j < replacementLength && replacement.charAt(j) != c'>'; ++j) {}
                         if (j < replacementLength) {
                             let groupName = replacement.substring(i + 2, j)
-                            let capture = namedCaptures[groupName]
+                            let capture = namedCaptures.get(groupName)
                             if (capture != undefined) {
                                 result.append(capture)
                             }

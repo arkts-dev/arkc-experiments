@@ -376,16 +376,16 @@ final class %%lambda-lambda_invoke-0 implements arkruntime.Function0<Any> {
 }
 ```
 
-- `RecordLowering`: support object literals for the utility class `Record`
+- `MapLiteralLowering`: lower map literals to construction and ordered calls to `Map.set`
 ```
-    let x : Record<number, string> = {
+    let x : Map<number, string> = {
         1:"hello",
         2:"hello2",
     };
 ```
 converts to
 ```
-	let x: Record<number, string> = ({let gensym$_2 = new Record<Double, String>();
+	let x: Map<number, string> = ({let gensym$_2 = new Map<Double, String>();
       gensym$_2.set(1, "hello")
       gensym$_2.set(2, "hello2")
       gensym$_2});

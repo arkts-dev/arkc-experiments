@@ -55,7 +55,7 @@ function testLanguageRegistry(): void {
     Assert.equal(languageLabel("fr"), "French")
     Assert.equal(languageLabel("auto"), undefined)
     Assert.equal(languageLabel("zz"), undefined)
-    Assert.isTrue(LANGUAGES["ja"] !== undefined, "LANGUAGES should expose the registry")
+    Assert.isTrue(LANGUAGES.get("ja") !== undefined, "LANGUAGES should expose the registry")
 }
 
 function testRequestDefaults(): void {

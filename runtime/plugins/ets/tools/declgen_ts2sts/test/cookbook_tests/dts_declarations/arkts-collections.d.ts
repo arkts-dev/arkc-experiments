@@ -18,6 +18,6 @@ export declare let ws: WeakSet<Number>;
 export declare let m: Map<Number, Number>;
 export declare let wp: WeakMap<Number, String>;
 export declare let tuple: [string, number];
-export type User = Record<string, string>;
+export type User = Map<string, string>;
 export declare const rm: ReadonlyMap<string, number>;
 export declare const rs: ReadonlySet<number>;

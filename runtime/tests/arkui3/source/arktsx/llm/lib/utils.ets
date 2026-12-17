@@ -51,7 +51,7 @@ const ALL_MODELS: string[] = [
     "openrouter/gemini-2.5-pro",
 ]
 
-const MODEL_LABELS: Record<string, string> = {
+const MODEL_LABELS: Map<string, string> = {
     // LiteLLM proxy (UIF)
     "UIF/deepseek-v4-pro[1m]": "DeepSeek V4 Pro 1M (UIF)",
     "UIF/deepseek-v4-flash": "DeepSeek V4 Flash (UIF)",
@@ -108,7 +108,7 @@ export function getDefaultSmartModel(): string {
 }
 
 export function getModelLabel(model: string): string {
-    const label = MODEL_LABELS[model]
+    const label = MODEL_LABELS.get(model)
     if (label !== undefined) return label
     return model
 }
@@ -119,7 +119,7 @@ export function getModelLabel(model: string): string {
 
 export const PROVIDERS: string[] = ["litellm", "deepseek", "glm", "openrouter", "custom"]
 
-const PROVIDER_LABELS: Record<string, string> = {
+const PROVIDER_LABELS: Map<string, string> = {
     "litellm": "LiteLLM Proxy (UIF)",
     "deepseek": "DeepSeek",
     "glm": "GLM (Zhipu)",
@@ -132,7 +132,7 @@ export function getAvailableProviders(): string[] {
 }
 
 export function getProviderLabel(provider: string): string {
-    const label = PROVIDER_LABELS[provider]
+    const label = PROVIDER_LABELS.get(provider)
     return label !== undefined ? label : provider
 }
 
@@ -205,7 +205,7 @@ export function getDefaultSmartModelForProvider(provider: string): string {
  * Map internal model IDs to OpenRouter model paths.
  * Uses ~latest aliases where available so models auto-follow new releases.
  */
-const OPENROUTER_MODEL_MAP: Record<string, string> = {
+const OPENROUTER_MODEL_MAP: Map<string, string> = {
     // Fast / cheap
     "deepseek-v4-flash": "deepseek/deepseek-v4-flash",
     "gemini-2.5-flash": "~google/gemini-flash-latest",
@@ -225,7 +225,7 @@ const OPENROUTER_MODEL_MAP: Record<string, string> = {
  * The proxy denies models without the UIF/ prefix (403 team_model_access_denied),
  * so legacy stored selections from other providers are mapped here.
  */
-const LITELLM_MODEL_MAP: Record<string, string> = {
+const LITELLM_MODEL_MAP: Map<string, string> = {
     "deepseek-v4-flash": "UIF/deepseek-v4-flash",
     "deepseek-v4-pro": "UIF/deepseek-v4-pro[1m]",
     "glm-5.2": "UIF/GLM-5.2",
@@ -239,13 +239,13 @@ export function getLlmModelForProvider(provider: string, modelOverride?: string)
             const key = modelOverride.startsWith("openrouter/")
                 ? modelOverride.substring("openrouter/".length)
                 : modelOverride
-            const mapped = OPENROUTER_MODEL_MAP[key]
+            const mapped = OPENROUTER_MODEL_MAP.get(key)
             if (mapped !== undefined) return mapped
             // If no mapping, pass through (user may have entered a custom model)
             return modelOverride
         }
         if (provider === "litellm") {
-            const mapped = LITELLM_MODEL_MAP[modelOverride]
+            const mapped = LITELLM_MODEL_MAP.get(modelOverride)
             if (mapped !== undefined) return mapped
         }
         return modelOverride
@@ -258,7 +258,7 @@ export function getLlmModelForProvider(provider: string, modelOverride?: string)
     } else if (provider === "chatgpt") {
         return "gpt-4o"
     } else if (provider === "openrouter") {
-        return OPENROUTER_MODEL_MAP["deepseek-v4-flash"]!
+        return OPENROUTER_MODEL_MAP.get("deepseek-v4-flash")!
     } else if (provider === "groq") {
         return "llama-3.3-70b-versatile"
     } else if (provider === "yandex") {

@@ -72,9 +72,6 @@ override_for_partial_01.ets
 #HEAD FILE NO NEED TO RUN
 import_self_head_tests/B/test.d.ets
 
-#24986
-RecordKeyTypeCheck.ets
-
 # Rebase no-primitives pathch onto master with merger Array refactoring
 union_generic_class.ets
 

@@ -426,56 +426,38 @@ export function applySettingsElement(storage: PersistentStorage, element: jsonx.
 let lastSentDeixisContext: string | undefined = undefined
 
 export function getDeixisContext(storage: PersistentStorage): string {
-    const obj: Record<string, string> = {}
-    const name = deixisNameState(storage).value
-    if (name.length > 0) obj["name"] = name
-    const location = deixisLocationState(storage).value
-    if (location.length > 0) obj["location"] = location
-    const country = deixisCountryState(storage).value
-    if (country.length > 0) obj["country"] = country
-    const gender = deixisGenderState(storage).value
-    if (gender.length > 0) obj["gender"] = gender
-    const ageRange = deixisAgeRangeState(storage).value
-    if (ageRange.length > 0) obj["ageRange"] = ageRange
-    const occupation = deixisOccupationState(storage).value
-    if (occupation.length > 0) obj["occupation"] = occupation
-    const language = deixisLanguageState(storage).value
-    if (language.length > 0) obj["language"] = language
-    const interests = deixisInterestsState(storage).value
-    if (interests.length > 0) obj["interests"] = interests
-    const email = deixisEmailState(storage).value
-    if (email.length > 0) obj["email"] = email
-    const wechat = deixisWechatState(storage).value
-    if (wechat.length > 0) obj["wechat"] = wechat
-    const phone = deixisPhoneState(storage).value
-    if (phone.length > 0) obj["phone"] = phone
+    const obj = new jsonx.JsonElement()
+    const setIfNotEmpty = (key: string, value: string): void => {
+        if (value.length > 0) obj.setElement(key, jsonx.JsonElement.createString(value))
+    }
+    setIfNotEmpty("name", deixisNameState(storage).value)
+    setIfNotEmpty("location", deixisLocationState(storage).value)
+    setIfNotEmpty("country", deixisCountryState(storage).value)
+    setIfNotEmpty("gender", deixisGenderState(storage).value)
+    setIfNotEmpty("ageRange", deixisAgeRangeState(storage).value)
+    setIfNotEmpty("occupation", deixisOccupationState(storage).value)
+    setIfNotEmpty("language", deixisLanguageState(storage).value)
+    setIfNotEmpty("interests", deixisInterestsState(storage).value)
+    setIfNotEmpty("email", deixisEmailState(storage).value)
+    setIfNotEmpty("wechat", deixisWechatState(storage).value)
+    setIfNotEmpty("phone", deixisPhoneState(storage).value)
     const theme = storage.get<boolean>("darkColorScheme", true) ? "dark" : "light"
-    obj["theme"] = theme
-    const aspectRatio = deixisAspectRatioState(storage).value
-    if (aspectRatio.length > 0) obj["aspectRatio"] = aspectRatio
+    obj.setElement("theme", jsonx.JsonElement.createString(theme))
+    setIfNotEmpty("aspectRatio", deixisAspectRatioState(storage).value)
     // Per-surface theme generation kill-switch (propagated to the server).
-    obj["surfaceThemeGen"] = surfaceThemeGenEnabledState(storage).value ? "true" : "false"
-    const vision = deixisVisionState(storage).value
-    if (vision.length > 0) obj["vision"] = vision
+    obj.setElement("surfaceThemeGen", jsonx.JsonElement.createString(surfaceThemeGenEnabledState(storage).value ? "true" : "false"))
+    setIfNotEmpty("vision", deixisVisionState(storage).value)
     // Per-variant endpoint overrides ride the deixis context (not the init
     // message) because this closure is evaluated per request: a change reaches
     // the live session without a reconnect, and the server refreshes the
     // daemon's env when a deixis update arrives. Empty = no override, and is
     // omitted entirely: every emitted field becomes a "User changes: …" line in
     // the model's chat history.
-    const visionApiUrl = visionApiUrlState(storage).value
-    if (visionApiUrl.length > 0) obj["visionEndpoint"] = visionApiUrl
-    const imageGenApiUrl = imageGenApiUrlState(storage).value
-    if (imageGenApiUrl.length > 0) obj["imageGenEndpoint"] = imageGenApiUrl
-    const visionModel = visionModelState(storage).value
-    if (visionModel.length > 0) obj["visionModel"] = visionModel
-    const imageGenModel = imageGenModelState(storage).value
-    if (imageGenModel.length > 0) obj["imageGenModel"] = imageGenModel
-    if (obj.size === 0) {
-        lastSentDeixisContext = undefined
-        return ""
-    }
-    const result = JSON.stringify(obj)
+    setIfNotEmpty("visionEndpoint", visionApiUrlState(storage).value)
+    setIfNotEmpty("imageGenEndpoint", imageGenApiUrlState(storage).value)
+    setIfNotEmpty("visionModel", visionModelState(storage).value)
+    setIfNotEmpty("imageGenModel", imageGenModelState(storage).value)
+    const result = JSON.stringifyJsonElement(obj)
     lastSentDeixisContext = result
     return result
 }

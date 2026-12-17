@@ -58,7 +58,7 @@ export struct ArktsXComponent {
      * object. It is forwarded up the guest launch chain and handed to the
      * app entry function as its optional second argument (parsed from JSON).
      */
-    userData: Record<string, Object> | undefined = undefined
+    userData: Object | undefined = undefined
 
     private dispSync: displaySync.DisplaySync = displaySync.create()
     private context: common.UIAbilityContext | undefined = AppStorage.get<common.UIAbilityContext>('UIABILITY_CONTEXT')

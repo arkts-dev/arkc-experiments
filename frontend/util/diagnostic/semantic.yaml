@@ -835,13 +835,17 @@ semantic:
   id: 395
   message: "Invalid lambda parameter. Expected: 'identifier(: type)?', 'identifier?(: type)?' or '...identifier(: type)?'."
 
+- name: INVALID_MAP_KEY
+  id: 264
+  message: "A bare identifier cannot be a map key. Use Map.set for a computed key."
+
+- name: INVALID_MAP_SPREAD
+  id: 393
+  message: "Only a Map can be spread into a map literal."
+
 - name: INVALID_READONLY_ASSIGNMENT
   id: 98
   message: "Cannot assign a value to a readonly variable {}"
-
-- name: INVALID_RECORD_PROPERTY
-  id: 393
-  message: "Invalid record property"
 
 - name: INVALID_RETURN_FUNC_EXPR
   id: 149
@@ -1149,14 +1153,6 @@ semantic:
 - name: OBJ_LIT_PROPERTY_REDECLARATION
   id: 100
   message: "An object literal cannot have multiple properties with the same name."
-
-- name: OBJ_LIT_PROP_NAME_COLLISION
-  id: 263
-  message: "An object literal cannot have multiple properties with same name"
-
-- name: OBJ_LIT_UNKNOWN_PROP
-  id: 264
-  message: "Object literal may only specify known properties"
 
 - name: OPERAND_NOT_NUMERIC
   id: 66
@@ -1659,6 +1655,7 @@ graveyard:
 - 243
 - 253
 - 254
+- 263
 - 265
 - 268
 - 271

@@ -188,7 +188,7 @@ class User implements jsonx.JsonElementSerializable {
     money: bigint = 0n;
 
     toJSON(): jsonx.JsonElement {
-        let elem = new jsonx.JsonElement({} as Record<string, jsonx.JsonElement>);
+        let elem = new jsonx.JsonElement({});
         elem.setElement('name', jsonx.JsonElement.createString(this.name));
         elem.setElement('age', jsonx.JsonElement.createInteger(this.age));
         elem.setElement('money', jsonx.JsonElement.createBigInt(this.money));

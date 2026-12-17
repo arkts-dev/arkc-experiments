@@ -13,6 +13,6 @@
  * limitations under the License.
  */
 
-const a: readonly Array<Record<string, never>> = new Array<Record<string, never>>()
-const b: readonly Array<Record<never, never>> = new Array<Record<never, never>>()
-const c: readonly Array<Record<never, string>> = new Array<Record<never, string>>()
+const a: readonly Array<Map<string, never>> = new Array<Map<string, never>>()
+const b: readonly Array<Map<never, never>> = new Array<Map<never, never>>()
+const c: readonly Array<Map<never, string>> = new Array<Map<never, string>>()

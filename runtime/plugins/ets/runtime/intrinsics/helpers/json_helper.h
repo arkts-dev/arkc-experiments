@@ -71,7 +71,6 @@ private:
 
     bool SerializeEmptyObject();
     bool SerializeJSONNullValue();
-    bool SerializeJSONRecord(EtsHandle<EtsObject> &value);
     bool SerializeJsonSerializable(EtsHandle<EtsObject> &value);
 
     bool PushValue(EtsHandle<EtsObject> &value);
@@ -82,7 +81,6 @@ private:
     bool SerializeObject(EtsHandle<EtsObject> &value);
     bool HandleField(EtsExecutionContext *executionCtx, EtsHandle<EtsObject> &obj, EtsField *field, bool &hasContent,
                      PandaUnorderedSet<PandaString> &keys);
-    bool HandleRecordKey(EtsHandle<EtsObject> &key);
     template <typename T>
     PandaString HandleNumeric(EtsHandle<EtsObject> &value);
 

@@ -70,30 +70,52 @@ static bool ValidatePreferredType(Checker *checker, ir::ObjectExpression *expr)
     return true;
 }
 
-static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker::ObjectType *objType,
-                                       Checker *checker)
+static bool IsMap(Checker *checker, const ObjectType *type)
 {
-    const auto &recordProperties = expr->Properties();
-    auto typeArguments = objType->TypeArguments();
-    auto *const valueType = typeArguments[1];  //  Record<K, V>  type arguments
+    return checker->IsTypeIdenticalTo(type->GetOriginalBaseType(),
+                                      checker->GetGlobalTypesHolder()->GlobalMapBuiltinType());
+}
 
-    for (auto *const recordProperty : recordProperties) {
-        ir::Expression *recordPropertyExpr = nullptr;
-        if (recordProperty->IsProperty()) {
-            recordProperty->AsProperty()->Key()->SetPreferredType(typeArguments[0]);
-            checker->Analyzer().CheckNode(recordProperty->AsProperty()->Key());
-            recordPropertyExpr = recordProperty->AsProperty()->Value();
-        } else if (recordProperty->IsSpreadElement()) {
-            recordPropertyExpr = recordProperty->AsSpreadElement()->Argument();
-        } else if (recordProperty->IsIdentifier() && recordProperty->AsIdentifier()->IsErrorPlaceHolder()) {
+static void CheckMapLiteral(Checker *checker, ir::ObjectExpression *expr, ObjectType *type)
+{
+    const auto &args = type->TypeArguments();
+    auto *relation = checker->Relation();
+    auto checkArgument = [&](ir::Expression *argument, size_t index) {
+        argument->SetPreferredType(args[index]);
+        Type *source = checker->Analyzer().CheckNode(argument);
+        AssignmentContext(relation, argument, source, args[index], argument->Start(),
+                          {{diagnostic::TYPE_MISMATCH_AT_IDX, {source, args[index], index + 1}}});
+    };
+    for (auto *entry : expr->Properties()) {
+        if (entry->IsProperty()) {
+            auto *key = entry->AsProperty()->Key();
+            if (!key->IsIdentifier()) {
+                checkArgument(key, 0);
+            } else if (!key->AsIdentifier()->IsErrorPlaceHolder()) {
+                checker->LogError(diagnostic::INVALID_MAP_KEY, key->Start());
+            }
+            checkArgument(entry->AsProperty()->Value(), 1);
+            continue;
+        }
+        if (!entry->IsSpreadElement()) {
             ES2PANDA_ASSERT(checker->IsAnyError());
             continue;
-        } else {
-            ES2PANDA_UNREACHABLE();
         }
-
-        recordPropertyExpr->SetPreferredType(valueType);
-        checker->Analyzer().CheckNode(recordPropertyExpr);
+        Type *source = checker->Analyzer().CheckNode(entry->AsSpreadElement()->Argument());
+        if (source->IsTypeError()) {
+            continue;
+        }
+        if (!source->IsObjectType() || !IsMap(checker, source->AsObjectType())) {
+            checker->LogError(diagnostic::INVALID_MAP_SPREAD, entry->Start());
+            continue;
+        }
+        // The generated set call converts each entry, never the source map.
+        const auto &from = source->AsObjectType()->TypeArguments();
+        for (size_t i = 0; i < args.size(); ++i) {
+            if (!relation->IsAssignableTo(from[i], args[i])) {
+                checker->LogError(diagnostic::TYPE_MISMATCH_AT_IDX, {from[i], args[i], i + 1}, entry->Start());
+            }
+        }
     }
 }
 
@@ -180,13 +202,7 @@ static bool IsMethodOnlyAccessors(checker::Type *propertyType)
 static bool IsObjectTypeCompatibleWithLiteral(Checker *checker, ir::ObjectExpression *expr,
                                               checker::ObjectType *potentialObjType)
 {
-    checker::ObjectType *originalBaseType = potentialObjType->GetOriginalBaseType();
-    checker::GlobalTypesHolder *globalTypes = checker->GetGlobalTypesHolder();
-
-    // Handle Record/Map types
-    if (checker->IsTypeIdenticalTo(originalBaseType, globalTypes->GlobalMapBuiltinType()) ||
-        checker->IsTypeIdenticalTo(originalBaseType, globalTypes->GlobalRecordBuiltinType())) {
-        // Maps and Records are always compatible with object literals
+    if (IsMap(checker, potentialObjType)) {
         return true;
     }
 
@@ -233,23 +249,6 @@ static checker::Type *HandleInterfaceType(Checker *checker, ir::ObjectExpression
     return objType;
 }
 
-// Helper to handle Record/Map types
-static checker::Type *HandleRecordOrMapType(Checker *checker, ir::ObjectExpression *expr,
-                                            checker::ObjectType *objType)
-{
-    expr->SetTsType(objType);
-    SetTypeforRecordProperties(expr, objType, checker);
-    return objType;
-}
-
-static bool IsMapOrRecordBuiltinType(checker::Checker *checker, checker::ObjectType *objType)
-{
-    checker::ObjectType *originalBaseObjType = objType->GetOriginalBaseType();
-    checker::GlobalTypesHolder *globalTypes = checker->GetGlobalTypesHolder();
-    return checker->IsTypeIdenticalTo(originalBaseObjType, globalTypes->GlobalMapBuiltinType()) ||
-           checker->IsTypeIdenticalTo(originalBaseObjType, globalTypes->GlobalRecordBuiltinType());
-}
-
 static checker::Type *CheckObjectExprBaseOnObjectType(Checker *checker, ir::ObjectExpression *expr,
                                                      checker::ObjectType *objType)
 {
@@ -264,8 +263,10 @@ static checker::Type *CheckObjectExprBaseOnObjectType(Checker *checker, ir::Obje
         return HandleInterfaceType(checker, expr, objType);
     }
 
-    if (IsMapOrRecordBuiltinType(checker, objType)) {
-        return HandleRecordOrMapType(checker, expr, objType);
+    if (IsMap(checker, objType)) {
+        expr->SetTsType(objType);
+        CheckMapLiteral(checker, expr, objType);
+        return objType;
     }
 
     // If we reach here, objType is a class. It must have a parameterless constructor
@@ -325,9 +326,6 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
         expr->SetPreferredType(potentialObjType);
         InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, expr->Range(), false);
         CheckObjectExprBaseOnObjectType(checker, expr, potentialObjType);
-        if (IsMapOrRecordBuiltinType(checker, potentialObjType)) {
-            checker->CheckRecordType(expr, potentialObjType);
-        }
 
         if (specificTypeMatchCtx.ValidMatchStatus()) {
             matchingObjectTypes.emplace_back(potentialObjType);

@@ -29,7 +29,7 @@ function main(): int {
     suite.addTest('9007199254740991', n90071992547409911)
     suite.addTest('-9007199254740991', n90071992547409912)
     suite.addTest('\'\'', emptyString)
-    suite.addTest('{} as Record<string, Object>', emptyRecord)
+    suite.addTest('{} as Map<string, Object>', emptyMapLiteral)
     suite.addTest('[] as FixedArray<byte>', emptyFixedarrayByte)
     suite.addTest('[1, 2, 3, 4, 5]', arr12345)
     suite.addTest('[[1, 2], [3, 4], [5, 6]]', array1)
@@ -207,8 +207,8 @@ function emptyString(): void {
     arktest.assertEQ(result, '""')
 }
 
-function emptyRecord(): void {
-    const result: string = JSON.stringify({} as Record<string, Object>)
+function emptyMapLiteral(): void {
+    const result: string = JSON.stringify({} as Map<string, Object>)
     arktest.assertEQ(result, '{}')
 }
 

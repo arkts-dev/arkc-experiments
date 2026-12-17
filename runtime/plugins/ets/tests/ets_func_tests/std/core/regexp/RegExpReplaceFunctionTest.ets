@@ -192,7 +192,7 @@ function test10(): int {
         failure += checkTestResult(args[1].toString(), "b")
         failure += checkTestResult(args[2] as Double, new Double(0.0))
         failure += checkTestResult(args[3].toString(), "ab")
-        let groups = args[4] as Record<String, String | undefined>
+        let groups = args[4] as Map<String, String | undefined>
         failure += checkTestResult(groups.get("fst")!.toString(), "a")
         failure += checkTestResult(groups.get("snd")!.toString(), "b")
         return groups.get("snd")! + groups.get("fst")!

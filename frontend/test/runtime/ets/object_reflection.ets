@@ -66,8 +66,8 @@ function checkArrayFields(): void {
     arktest.assertTrue(type.getInstanceField("visible")!.getValue(obj) === obj.visible);
 }
 
-function checkRecords(): void {
-    const rec = new Record<string, Any>();
+function checkMaps(): void {
+    const rec = new Map<string, Any>();
     rec.set("first", 4);
     rec.set("second", "two");
     arktest.assertEQ(rec.keys().next().value, "first");
@@ -79,7 +79,7 @@ function checkRecords(): void {
     arktest.assertEQ(rec.get("second"), "two");
     arktest.assertTrue(rec.has("second"));
     arktest.assertFalse(rec.has("missing"));
-    const copy = new Record<string, Any>();
+    const copy = new Map<string, Any>();
     for (const pair of rec.entries()) {
         copy.set(pair[0], pair[1]);
     }
@@ -145,7 +145,7 @@ function main(): void {
     checkTypedIndexing();
     checkFields();
     checkArrayFields();
-    checkRecords();
+    checkMaps();
     checkArrayDomain();
     arktest.assertEQ(named(11), 11);
     arktest.assertEQ(Type.ofAny(null), Type.from<null>());

@@ -59,7 +59,7 @@ Before making changes, locate the relevant code paths by scenario and read the c
 | Regex, RegExp, PCRE2, matching, replace, split | `native/core/regexp/`, `std/core/RegExp.ets` | `docs/knowledge/regexp.md` |
 | Internationalization, Intl, ICU4C, Locale, NumberFormat, DateTimeFormat, Collator | `native/core/intl/`, `std/core/` | `docs/knowledge/intl.md` |
 | Proxy, ReflectProxy, InvocationHandler, dynamic proxy, assembly bridge | `std/core/ReflectProxy.ets` | `docs/knowledge/proxy.md` |
-| Map, Set, Record, hash table, double array, tombstone, resizing | `std/core/Map.ets`, `std/core/Set.ets` | `docs/knowledge/map_set_record.md` |
+| Map, Set, hash table, double array, tombstone, resizing | `std/core/Map.ets`, `std/core/Set.ets` | `docs/knowledge/map_set.md` |
 | Reflection, Class, Method, Field, Constructor | `std/core/Reflect*.ets` | `docs/knowledge/reflection.md` |
 | Deep copy, DeepCloner, Cloneable, circular references, deep cloning | `std/core/deepcopy.ets` | `docs/knowledge/deepcopy.md` |
 | JsonElement, JsonType, jsonx, JSON deserialization, BigIntMode | `std/core/Jsonx.ets`, `std/core/json.ets` | `docs/knowledge/json_element.md` |

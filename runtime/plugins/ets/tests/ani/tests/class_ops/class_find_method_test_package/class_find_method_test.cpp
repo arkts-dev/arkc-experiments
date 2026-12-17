@@ -136,9 +136,9 @@ public:
         env_->Function_Call_Ref(fn, result, TEST_ARG1);
     }
 
-    void RecordCreator(ani_class *cls, ani_object *result)
+    void CreateIndexedValues(ani_class *cls, ani_object *result)
     {
-        ASSERT_EQ(env_->FindClass("std.core.Record", cls), ANI_OK);
+        ASSERT_EQ(env_->FindClass("class_find_method_test.IndexedValues", cls), ANI_OK);
         ASSERT_NE(cls, nullptr);
 
         ani_method ctor;
@@ -300,7 +300,7 @@ TEST_F(ClassFindMethodTest, special_types1)
     {
         ani_class cls;
         ani_object mapValue;
-        RecordCreator(&cls, &mapValue);
+        CreateIndexedValues(&cls, &mapValue);
         ani_method setter;
         ASSERT_EQ(env_->Class_FindIndexableSetter(cls, nullptr, &setter), ANI_OK);
 
@@ -312,7 +312,7 @@ TEST_F(ClassFindMethodTest, special_types1)
         ASSERT_EQ(env_->Object_CallMethod_Void(mapValue, setter, string, intValue), ANI_OK);
 
         args.r = mapValue;
-        CheckClassFindMethod<true>("SpecialTypes", "record_method", nullptr, &args, TEST_EXPECTED_VALUE4);
+        CheckClassFindMethod<true>("SpecialTypes", "indexed_method", nullptr, &args, TEST_EXPECTED_VALUE4);
     }
 }
 

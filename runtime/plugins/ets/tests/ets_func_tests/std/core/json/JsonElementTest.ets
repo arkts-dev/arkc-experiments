@@ -87,7 +87,7 @@ function testJsonElementCreation(): void {
     arktest.assertEQ(arrayElem.asArray().length, 6, "Array should contain 6 elements");
 
     // Create object element with setElement
-    const objectElem = new jsonx.JsonElement({} as Record<string, jsonx.JsonElement>);
+    const objectElem = new jsonx.JsonElement({});
     objectElem.setElement("name", jsonx.JsonElement.createString("John Doe"));
     objectElem.setElement("age", jsonx.JsonElement.createInteger(30));
     objectElem.setElement("isActive", jsonx.JsonElement.createBoolean(true));
@@ -137,7 +137,7 @@ function testJsonElementTypeChecking(): void {
     arrayElem.setArray([]);
     arktest.assertEQ(arrayElem.jsonType, jsonx.JsonType.JsonArray, "Element with array should have JsonArray type");
 
-    const objectElem = new jsonx.JsonElement({} as Record<string, jsonx.JsonElement>);
+    const objectElem = new jsonx.JsonElement({});
     objectElem.setElement("key", stringElem);
     arktest.assertEQ(objectElem.jsonType, jsonx.JsonType.JsonObject, "Element with object should have JsonObject type");
 }
@@ -186,7 +186,7 @@ function testJsonElementTypeConversion(): void {
 
 function testJsonElementObjectOperations(): void {
     // Create an object with properties
-    const objectElem = new jsonx.JsonElement({} as Record<string, jsonx.JsonElement>);
+    const objectElem = new jsonx.JsonElement({});
     objectElem.setElement("name", jsonx.JsonElement.createString("John Doe"));
     objectElem.setElement("age", jsonx.JsonElement.createInteger(30));
     objectElem.setElement("isActive", jsonx.JsonElement.createBoolean(true));
@@ -395,7 +395,7 @@ function testJsonElementErrorHandlingAs(): void {
 
 function testJsonElementCopyConstructor(): void {
     // Create original element with nested structure
-    const original = new jsonx.JsonElement({} as Record<string, jsonx.JsonElement>);
+    const original = new jsonx.JsonElement({});
     original.setElement("name", jsonx.JsonElement.createString("John"));
     original.setElement("age", jsonx.JsonElement.createInteger(30));
     original.setElement("scores", jsonx.JsonElement.createArray([
@@ -419,7 +419,7 @@ function testJsonElementCopyConstructor(): void {
 
 function testJsonElementComplexStructures(): void {
     // Create a complex nested structure
-    const userElem = new jsonx.JsonElement({} as Record<string, jsonx.JsonElement>);
+    const userElem = new jsonx.JsonElement({});
 
     // Add basic properties
     userElem.setElement("id", jsonx.JsonElement.createInteger(1001));
@@ -427,7 +427,7 @@ function testJsonElementComplexStructures(): void {
     userElem.setElement("active", jsonx.JsonElement.createBoolean(true));
 
     // Add nested address object
-    const addressElem = new jsonx.JsonElement({} as Record<string, jsonx.JsonElement>);
+    const addressElem = new jsonx.JsonElement({});
     addressElem.setElement("street", jsonx.JsonElement.createString("123 Main St"));
     addressElem.setElement("city", jsonx.JsonElement.createString("Anytown"));
     addressElem.setElement("zipCode", jsonx.JsonElement.createInteger(54321));
@@ -450,11 +450,11 @@ function testJsonElementComplexStructures(): void {
     userElem.setElement("scores", jsonx.JsonElement.createArray(scoresArray));
 
     // Add nested contacts array with objects
-    const contact1 = new jsonx.JsonElement({} as Record<string, jsonx.JsonElement>);
+    const contact1 = new jsonx.JsonElement({});
     contact1.setElement("type", jsonx.JsonElement.createString("email"));
     contact1.setElement("value", jsonx.JsonElement.createString("alice@example.com"));
 
-    const contact2 = new jsonx.JsonElement({} as Record<string, jsonx.JsonElement>);
+    const contact2 = new jsonx.JsonElement({});
     contact2.setElement("type", jsonx.JsonElement.createString("phone"));
     contact2.setElement("value", jsonx.JsonElement.createString("555-123-4567"));
 

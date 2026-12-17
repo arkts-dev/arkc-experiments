@@ -14,7 +14,7 @@
  */
 
 
-let map: Record<string | number, number> = {
+let map: Map<string | number, number> = {
     "1": 1,
     1: 1,
 }

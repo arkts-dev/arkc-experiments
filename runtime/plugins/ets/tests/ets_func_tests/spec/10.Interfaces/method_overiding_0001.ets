@@ -19,8 +19,6 @@ tags: [compile-only]
 ---*/
 
 type EntryType = [string, Any]
-type __Record<K, V> = Map<K, V>
-type RecordForObject = Map<string, Any>
 
 interface I {
     keys(o: Object): string[]
@@ -29,7 +27,7 @@ interface I {
     hasOwn(target: Object, key: string): boolean
     hasOwn(target: Object, index: number): boolean
     values__(o: Object): Any[]
-    fromEntries<T>(entries: Map<string, T>): __Record<string, T>
-    assign(target: RecordForObject,  ...source: Object[]): RecordForObject
+    fromEntries<T>(entries: Map<string, T>): Map<string, T>
+    assign(target: Map<string, Any>,  ...source: Object[]): Map<string, Any>
 }
 

@@ -2735,16 +2735,8 @@ function demoSequence(fills: Array<MutableState<boolean>>, states: Array<VideoVi
     }
 }
 
-/**
- * One slide's notes in English, for a narration that is spoken in English over
- * captions in Chinese. ArkTS needs the record typed, and `notesByLanguage` is a
- * `Record<string, string>`, so the literal goes through here rather than being
- * spelled inline at seventeen call sites.
- */
-function notesEn(text: string): Record<string, string> {
-    const notes: Record<string, string> = {}
-    notes["en"] = text
-    return notes
+function notesEn(text: string): Map<string, string> {
+    return { "en": text }
 }
 
 export const gqReportDeck: PresoDeck = deckOf("UI Framework · UI Report", [

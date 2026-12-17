@@ -15,6 +15,14 @@
 
 import { reflect } from "arkruntime";
 
+class Batch {
+    filler: TestInterface[] = [];
+}
+
+class Link {
+    next: Link | undefined;
+}
+
 function main(): int {
     const suite = new arktest.ArkTestsuite("JSON.stringify")
 
@@ -127,10 +135,10 @@ function stringifyObjectLiteralSimpleCases(): void {
     arktest.assertEQ(jsonObj.getDouble('d'), 1.5)
 
 
-    let record: Record<string, TestInterface[]> = new Record<string, TestInterface[]>()
-    record['filler'] = array
+    const batch = new Batch()
+    batch.filler = array
     // Expect {"filler":[{"d":0,"s":""},{"a":{"value":"val"},"d":-1.5,"s":"str"}]}
-    jsonStr = JSON.stringify(record)
+    jsonStr = JSON.stringify(batch)
     jsonObj = JSON.parseJsonElement(jsonStr)
     jsonArr = jsonObj.getArray('filler')
     jsonObj = jsonArr[0]
@@ -506,25 +514,25 @@ function testStringifyArrayCircularEachOther(): void {
 }
 
 function testStringifyObjectCircularSelf(): void {
-    const obj: Record<string, Object> = new Record<string, Object>()
-    obj["self"] = obj
+    const obj = new Link()
+    obj.next = obj
     arktest.expectThrow(() => { JSON.stringify(obj) }, (e: Error) => e instanceof TypeError)
 }
 
 function testStringifyObjectCircularEachOther(): void {
-    const obj1: Record<string, Object> = new Record<string, Object>()
-    const obj2: Record<string, Object> = new Record<string, Object>()
-    obj1["ref"] = obj2
-    obj2["ref"] = obj1
+    const obj1 = new Link()
+    const obj2 = new Link()
+    obj1.next = obj2
+    obj2.next = obj1
     arktest.expectThrow(() => { JSON.stringify(obj1) }, (e: Error) => e instanceof TypeError)
 }
 
 function testStringifyDeeplyNestedCircular(): void {
-    const level1: Record<string, Object> = new Record<string, Object>()
-    const level2: Record<string, Object> = new Record<string, Object>()
-    const level3: Record<string, Object> = new Record<string, Object>()
-    level1["child"] = level2
-    level2["nested"] = level3
-    level3["circular"] = level2
+    const level1 = new Link()
+    const level2 = new Link()
+    const level3 = new Link()
+    level1.next = level2
+    level2.next = level3
+    level3.next = level2
     arktest.expectThrow(() => { JSON.stringify(level1) }, (e: Error) => e instanceof TypeError)
 }

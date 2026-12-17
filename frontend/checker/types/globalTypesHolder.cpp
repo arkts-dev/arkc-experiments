@@ -77,7 +77,6 @@ void GlobalTypesHolder::AddEtsSpecificBuiltinTypes()
     builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_NULLPOINTER_ERROR,
                                  GlobalTypeId::NULL_POINTER_ERROR_BUILTIN);
     builtinNameMappings_.emplace("std.core.Map", GlobalTypeId::MAP_BUILTIN);
-    builtinNameMappings_.emplace("std.core.Record", GlobalTypeId::RECORD_BUILTIN);
     builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_BOOLEAN, GlobalTypeId::BOOLEAN_BUILTIN);
     builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_BYTE, GlobalTypeId::BYTE_BUILTIN);
     builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_CHAR, GlobalTypeId::CHAR_BUILTIN);
@@ -249,11 +248,6 @@ Type *GlobalTypesHolder::GlobalNumericBuiltinType()
 Type *GlobalTypesHolder::GlobalMapBuiltinType()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::MAP_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalRecordBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::RECORD_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalErrorBuiltinType()

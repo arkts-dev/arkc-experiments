@@ -62,7 +62,7 @@ interface Issue2 {
 	title?: string
 	description?: string
 }
-type type_utility_4 = Record<number, Object>;
+type type_utility_4 = Map<number, Object>;
 
 
 function main() {
@@ -77,4 +77,3 @@ function main() {
 		1 : new Object()
 	}
 }
-

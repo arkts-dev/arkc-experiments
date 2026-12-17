@@ -14,8 +14,8 @@
  */
 
 /*---
-desc: Issue 20386. Class cannot be named Record
-tags: [compile-only, negative]
+desc: Record is available as a user-defined name.
+tags: [compile-only]
 ---*/
 
 interface Record {}

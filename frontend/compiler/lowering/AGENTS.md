@@ -79,7 +79,7 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
 ## Responsibilities
 
 - **Phase ordering**: Pre-checker and post-checker phases; order and dependencies via phase/checkerPhase.
-- **High-level → low-level**: AST-to-AST transforms (desugaring, lambda, literals, rest/spread, optional args, enum, record, generic bridges).
+- **High-level → low-level**: AST-to-AST transforms (desugaring, lambda, literals, rest/spread, optional args, enum, map literals, generic bridges).
 - **Scope**: Scope initialization phases (scopesInit, savedBindingsCtx) feed compiler/core for register allocation and emission.
 
 ## Dependencies

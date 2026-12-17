@@ -25,11 +25,11 @@ name: string_as_reference_5
 
 function main(): void {
   let a = "a"
-    let refRec: Record<int, string> = {0: a, 1: a}
-    arktest.assertEQ(a, refRec[0])
-    arktest.assertEQ(a, refRec[1])
+    let values: Map<int, string> = {0: a, 1: a}
+    arktest.assertEQ(a, values.get(0))
+    arktest.assertEQ(a, values.get(1))
 
-    refRec[0] += "b"
-    arktest.assertNE(a, refRec[0])
-    arktest.assertEQ(a, refRec[1])
+    values.set(0, values.get(0)! + "b")
+    arktest.assertNE(a, values.get(0))
+    arktest.assertEQ(a, values.get(1))
 }

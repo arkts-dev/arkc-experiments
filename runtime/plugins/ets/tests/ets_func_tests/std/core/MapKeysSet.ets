@@ -38,26 +38,10 @@ function testMapKeys() {
     check(ints, new Set<int>([1, 2]))
 }
 
-function testRecordKeys() {
-    let empty = new Record<string, string>()
-    let emptyInt = new Record<int, int>()
-    let strings = new Record<string, string>()
-    strings["a"] = ""
-    strings["b"] = ""
-    let ints = new Record<int, int>()
-    ints[1] = 0
-    ints[2] = 0
-    check(empty, new Set<string>())
-    check(emptyInt, new Set<int>())
-    check(strings, new Set<string>(["a", "b"]))
-    check(ints, new Set<int>([1, 2]))
-}
-
 function main(): int {
     const suite = new arktest.ArkTestsuite("Map.keySet")
 
     suite.addTest("Test map keys", testMapKeys)
-    suite.addTest("Test record keys", testRecordKeys)
 
     return suite.run()
 }

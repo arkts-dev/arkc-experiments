@@ -79,8 +79,8 @@ function checkEliminationForEnumArrayTemplateTypes() {
     arktest.assertEQ(x instanceof string | int | Error, true);
     let y: int | Color | Size = 1;
     arktest.assertEQ(y instanceof Color | Size, false);
-    let z: Promise<number> | string[][] | undefined | A<int> | Record<string, number> = [['123']];
-    arktest.assertEQ(z instanceof Promise | Array | undefined | A | Record, true);
+    let z: Promise<number> | string[][] | undefined | A<int> | Map<string, number> = [['123']];
+    arktest.assertEQ(z instanceof Promise | Array | undefined | A | Map, true);
 }
 
 function checkEliminationForNonnullUnionType() {

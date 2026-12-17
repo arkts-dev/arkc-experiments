@@ -112,7 +112,7 @@ void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
                                                : BuildBasicInterfaceProperties(decl->AsTSInterfaceDeclaration());
         globals->SetIfAbsent(id, type);
     };
-    // Generic constraints (including Record keys) can reference any boxed primitive.
+    // Generic constraints can reference any boxed primitive.
     for (auto id : {GlobalTypeId::OBJECT_BUILTIN, GlobalTypeId::STRING_BUILTIN, GlobalTypeId::BIG_INT_BUILTIN,
                     GlobalTypeId::BOOLEAN_BUILTIN, GlobalTypeId::BYTE_BUILTIN, GlobalTypeId::CHAR_BUILTIN,
                     GlobalTypeId::SHORT_BUILTIN, GlobalTypeId::INT_BUILTIN, GlobalTypeId::LONG_BUILTIN,

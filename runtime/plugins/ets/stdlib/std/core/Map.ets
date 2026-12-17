@@ -854,13 +854,3 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
         return res
     }
 }
-
-export class Record<K extends Numeric | string | BaseEnum<Int> | BaseEnum<Long> | BaseEnum<string> | BaseEnum<Float> | BaseEnum<Double> | BaseEnum<Byte> | BaseEnum<Short>, V> extends Map<K, V> {
-    $_get(k : K) : V | undefined {
-        return super.get(k)
-    }
-
-    $_set(k: K, v: V) : void {
-        super.set(k, v)
-    }
-}

@@ -19,19 +19,19 @@ class Obj {
     s: string = 'somestringTest'
 }
 
-function testRecordLiteral(): void {
+function testMapLiteral(): void {
     const obj = new Obj()
-    const newObj: Record<string, Any> = { "b": obj.b, "c": obj.c, "s": obj.s }
+    const newObj: Map<string, Any> = { "b": obj.b, "c": obj.c, "s": obj.s }
     arktest.assertEQ(newObj.size, 3)
-    arktest.assertEQ(newObj["b"], obj.b)
-    arktest.assertEQ(newObj["c"], obj.c)
-    arktest.assertEQ(newObj["s"], obj.s)
+    arktest.assertEQ(newObj.get("b"), obj.b)
+    arktest.assertEQ(newObj.get("c"), obj.c)
+    arktest.assertEQ(newObj.get("s"), obj.s)
 
     arktest.assertEQ(Array.from(newObj.keys()).join("|"), "b|c|s")
 }
 
 function main(): int {
-    const suite = new arktest.ArkTestsuite("Object literal of std.core.Record type tests")
-    suite.addTest("Record literal contains declared values", testRecordLiteral)
+    const suite = new arktest.ArkTestsuite("Object literal of std.core.Map type tests")
+    suite.addTest("Map literal contains declared values", testMapLiteral)
     return suite.run()
 }

@@ -23,7 +23,7 @@ export let wp = new WeakMap<Number, String>();
 
 export let tuple: [string, number] = ['hello', 42];
 
-export type User = Record<string, string>;
+export type User = Map<string, string>;
 
 export const rm: ReadonlyMap<string, number> = new Map([['one', 1], ['two', 2]]);
 

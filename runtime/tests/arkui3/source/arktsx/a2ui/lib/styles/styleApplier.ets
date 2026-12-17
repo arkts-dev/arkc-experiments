@@ -225,7 +225,7 @@ function parseGradientDirection(direction: string | undefined): GradientDirectio
 
     // Map from docs to GradientDirection enum
     // Docs: Left, Right, Top, Bottom, LeftTop, LeftBottom, RightTop, RightBottom, None
-    const dirMap: Record<string, GradientDirection> = {
+    const dirMap: Map<string, GradientDirection> = {
         "left": GradientDirection.LeftCenter,
         "right": GradientDirection.RightCenter,
         "top": GradientDirection.CenterTop,
@@ -237,5 +237,5 @@ function parseGradientDirection(direction: string | undefined): GradientDirectio
         "none": GradientDirection.None
     }
 
-    return dirMap[dir]
+    return dirMap.get(dir)
 }

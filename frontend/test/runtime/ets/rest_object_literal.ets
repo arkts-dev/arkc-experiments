@@ -27,18 +27,18 @@ function main() {
     arktest.assertEQ(r1[1].a1, "B")
     arktest.assertEQ(r1[1].a2, 2)
 
-    let r2 = new Array<Record<string, number>>();
+    let r2 = new Array<Map<string, number>>();
     r2.push({"A": 1}, {"B": 2})
     let v = r2.pop()
-    arktest.assertEQ(v!["B"], 2)
+    arktest.assertEQ(v!.get("B"), 2)
     v = r2.pop()
-    arktest.assertEQ(v!["A"], 1)
+    arktest.assertEQ(v!.get("A"), 1)
 
-    let r3: [Record<number, string>, Record<string, (p:number) => string>] = [{1:"1", 2:"2", 3:"3"},
+    let r3: [Map<number, string>, Map<string, (p:number) => string>] = [{1:"1", 2:"2", 3:"3"},
         {"A":(p:number):string=>"A" + p, "B":(p:number):string => "b" + p}]
-    arktest.assertEQ(r3[0][1], "1")
-    arktest.assertEQ(r3[0][2], "2")
-    arktest.assertEQ(r3[0][3], "3")
-    arktest.assertEQ(r3[1]["A"]!(123), "A123")
-    arktest.assertEQ(r3[1]["B"]!(123), "b123")
+    arktest.assertEQ(r3[0].get(1), "1")
+    arktest.assertEQ(r3[0].get(2), "2")
+    arktest.assertEQ(r3[0].get(3), "3")
+    arktest.assertEQ(r3[1].get("A")!(123), "A123")
+    arktest.assertEQ(r3[1].get("B")!(123), "b123")
 }

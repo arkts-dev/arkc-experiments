@@ -17,6 +17,6 @@
 tags: [not-a-test]
 ---*/
 
-export type ValueAlias<V> = Record<string, V>;
+export type ValueAlias<V> = Map<string, V>;
 
 export function value<V>(): ValueAlias<V>;

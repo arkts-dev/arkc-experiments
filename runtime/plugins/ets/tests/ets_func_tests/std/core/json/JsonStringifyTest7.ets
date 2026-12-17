@@ -309,7 +309,7 @@ function reviverComputeProduct(): void {
         if (k === '') {
             let p = 1
             v['numbers'].asArray().forEach((n: jsonx.JsonElement): void => p *= n.asDouble())
-            const original = new jsonx.JsonElement({} as Record<string, jsonx.JsonElement>)
+            const original = new jsonx.JsonElement({})
             original.setElement('numbers', v['numbers'])
             original.setElement('product', jsonx.JsonElement.createDouble(p))
             return original
@@ -378,7 +378,7 @@ function reviverCubeRoot(): void {
             v['numbers'].asArray()
                 .forEach((n: jsonx.JsonElement): void => r.push(
                     jsonx.JsonElement.createDouble(Math.cbrt(n.asDouble()))))
-            const original = new jsonx.JsonElement({} as Record<string, jsonx.JsonElement>)
+            const original = new jsonx.JsonElement({})
             original.setElement('numbers', v['numbers'])
             original.setElement('roots', jsonx.JsonElement.createArray(r))
             return original
@@ -466,7 +466,7 @@ function reviverMatrixMeta(): void {
     const jsonStr: string = JSON.stringify(originalArr)
     const parsedObj: jsonx.JsonElement = JSON.parseJsonElement(jsonStr, (key: string, value: jsonx.JsonElement) => {
         if (key === '') {
-            const original = new jsonx.JsonElement({} as Record<string, jsonx.JsonElement>)
+            const original = new jsonx.JsonElement({})
             original.setElement('rows', jsonx.JsonElement.createDouble(value.asArray().length))
             original.setElement('cols', jsonx.JsonElement.createDouble(value.asArray()[0].asArray().length || 0))
             original.setElement('data', value)

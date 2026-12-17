@@ -424,7 +424,6 @@ public:
     Type *ApplyUnaryOperatorPromotion(Type *type, bool isCondExpr);
 
     checker::Type *FixOptionalVariableType(varbinder::Variable *const bindingVar, ir::ModifierFlags flags);
-    void CheckRecordType(ir::Expression *init, checker::Type *recordType);
     checker::Type *CheckVariableDeclaration(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir::Expression *init,
                                             ir::ModifierFlags flags);
     void CheckTruthinessOfType(ir::Expression *expr);

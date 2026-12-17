@@ -48,7 +48,7 @@ function freshTimer(clock: FakeClock): PresenterTimer {
     return new PresenterTimer((): long => clock.read())
 }
 
-function slideWithNotes(notes: string, notesByLanguage?: Record<string, string>): PresoSlide {
+function slideWithNotes(notes: string, notesByLanguage?: Map<string, string>): PresoSlide {
     return slideOf("s", "Slide", EmptyContent, 0, notes, notesByLanguage)
 }
 
@@ -102,7 +102,7 @@ export function main(): void {
             Assert.equal(presenterNotes(plain), "hello")
             Assert.equal(presenterNotes(plain, "zh"), "hello")
 
-            const localizedNotes: Record<string, string> = { "zh": "你好", "en": "hello" }
+            const localizedNotes: Map<string, string> = { "zh": "你好", "en": "hello" }
             const localized = slideWithNotes("default", localizedNotes)
             Assert.equal(presenterNotes(localized, "zh"), "你好")
             Assert.equal(presenterNotes(localized, "en"), "hello")
