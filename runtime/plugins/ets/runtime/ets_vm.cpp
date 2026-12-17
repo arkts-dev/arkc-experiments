@@ -568,16 +568,11 @@ bool PandaEtsVM::CheckEntrypointSignature(Method *entrypoint)
         return false;
     }
 
-    auto *pf = entrypoint->GetPandaFile();
-    ASSERT(pf != nullptr);
-    panda_file::MethodDataAccessor mda(*pf, entrypoint->GetFileId());
-    panda_file::ProtoDataAccessor pda(*pf, mda.GetProtoId());
-
-    if (pda.GetArgType(0).GetId() != panda_file::Type::TypeId::REFERENCE) {
+    if (!entrypoint->GetArgType(0).IsReference()) {
         return false;
     }
 
-    auto name = pf->GetStringData(pda.GetReferenceType(0));
+    auto name = entrypoint->GetRefArgType(0);
     auto *expectedClass = PlatformTypes()->coreStringFixedArray;
 
     return utf::IsEqual({name.data, name.utf16Length}, {utf::CStringAsMutf8(expectedClass->GetDescriptor()),
