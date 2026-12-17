@@ -21,6 +21,6 @@ enum Direction {
 /* @@ label1 */}
 
 
-/* @@@ label Error Syntax error ESY0318: Class cannot be used as object. */
 /* @@@ label Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
+/* @@@ label Error Semantic error ESE0143: Unresolved reference Right */
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token '}'. */

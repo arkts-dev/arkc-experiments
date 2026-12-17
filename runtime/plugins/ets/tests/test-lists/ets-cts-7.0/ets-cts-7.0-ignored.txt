@@ -5213,3 +5213,6 @@
 16.concurrency/03.asynchronous_execution/04.await_expression/await_object_error_type_7.ets
 16.concurrency/03.asynchronous_execution/04.await_expression/await_object_error_type_8.ets
 16.concurrency/03.asynchronous_execution/04.await_expression/await_object_error_type_9.ets
+
+# EvalError was removed from the default imports.
+13.modules_and_namespaces/10.standard_library_usage/core_default_import_12.ets

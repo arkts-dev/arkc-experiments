@@ -964,7 +964,6 @@ export class Math {
      *
      * @returns A floating-point, pseudo-random number that's greater than or equal to 0 and less than 1,
      * with approximately uniform distribution over that range — which you can then scale to your desired range.
-     * Initial seed to the random number generator algorithm can be given using {@link seedRandom()} function.
      */
     public static native random(): double
 

@@ -15,7 +15,7 @@
 
 package std.core;
 
-import { Type, __narrowAny, reflect } from "arkruntime";
+import { Type, reflect } from "arkruntime";
 
 export class Formatter {
     private static objectToString(obj: Object, full: boolean = false): string {
@@ -217,26 +217,14 @@ export class Formatter {
             .trim()
     }
 
-    private static formatAsLittleObject(item: Any): string
-    {
+    private static formatObject(item: Any, full: boolean): string {
         if (item === undefined) {
             return "undefined"
         }
         if (item === null) {
             return "null"
         }
-        return Formatter.objectToString(__narrowAny<Object>(item), true)
-    }
-
-    private static formatAsBigObject(item: Any): string
-    {
-        if (item === undefined) {
-            return "undefined"
-        }
-        if (item === null) {
-            return "null"
-        }
-        return Formatter.objectToString(__narrowAny<Object>(item))
+        return Formatter.objectToString(item as Object, full)
     }
 
     private static formatAsNumeric(item: Any, policy: string): string
@@ -308,38 +296,20 @@ export class Formatter {
         return res
     }
 
-    private static formatAsString(item: Any): string
-    {
-        if (item instanceof BigInt) {
-            return item.toString() + "n"
+    private static formatAsString(item: Any): string {
+        if (item === undefined) {
+            return "undefined"
         }
         if (item === null) {
             return "null"
         }
-        if (item === undefined) {
-            return "undefined"
-        }
-        return __narrowAny<Object>(item).toString()
-    }
-
-    private static formatAsC(item: Any): string
-    {
-        if (item === null) {
-            return "null"
-        }
-        if (item === undefined) {
-            return "undefined"
-        }
-        return __narrowAny<Object>(item).toString()
+        return (item as Object).toString()
     }
 
     private static processArg(flag: string, item: Any): string
     {
-        if (flag == "o") {
-            return Formatter.formatAsLittleObject(item)
-        }
-        if (flag == "O") {
-            return Formatter.formatAsBigObject(item)
+        if (flag == "o" || flag == "O") {
+            return Formatter.formatObject(item, flag == "o")
         }
         if (flag == "i") {
             return Formatter.formatAsNumeric(item, "nan-int")
@@ -353,11 +323,11 @@ export class Formatter {
         if (flag == "j") {
             return Formatter.formatAsJson(item)
         }
-        if (flag == "s") {
-            return Formatter.formatAsString(item)
+        if (flag == "s" && item instanceof BigInt) {
+            return item.toString() + "n"
         }
-        if (flag == "c") {
-            return Formatter.formatAsC(item)
+        if (flag == "s" || flag == "c") {
+            return Formatter.formatAsString(item)
         }
         return "%" + flag
     }

@@ -259,32 +259,6 @@ export class InvalidStoreAccessError extends Error {
 }
 
 /**
- * Represents an evaluation error
- */
-export class EvalError extends Error {
-    /**
-     * Constructs a new EvalError instance with provided message and error specific information
-     *
-     * @param { String } [message] - Error text
-     * @param { ErrorOptions } [options] - Error options
-     */
-    constructor(message?: String, options?: ErrorOptions) {
-        super("EvalError", message, options)
-    }
-
-    /**
-     * Constructs a new EvalError instance with provided message and options
-     *
-     * @param { String } [message] - Error text
-     * @param { ErrorOptions } [options] - Error options
-     * @returns { EvalError } - Newly created EvalError instance
-     */
-    static $_invoke(message?: String, options?: ErrorOptions): EvalError {
-        return new EvalError(message, options)
-    }
-}
-
-/**
  * Represents an error that occurs when a numeric types conversion is performed on an index expression,
  * and the fractional part differs from 0.
  */

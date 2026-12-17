@@ -904,16 +904,9 @@ export native function tan(v: double): double;
 export native function trunc(v: double): double;
 
 /**
- * Sets the seed for the pseudo-random number generator
- * @param { long } value - The seed value for the random number generator
- */
-export function seedRandom(value: long): void {}
-
-/**
  * Pseudo-random number in the range [0.0, 1.0)
  * @returns { double } A floating-point, pseudo-random number that's greater than or equal to 0 and less than 1,
  *     with approximately uniform distribution over that range — which you can then scale to your desired range.
- *     Initial seed to the random number generator algorithm can be given using {@link seedRandom()} function.
  */
 export native function random(): double;
 

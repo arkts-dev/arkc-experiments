@@ -450,9 +450,7 @@ static bool IsDefaultValueType(TypeRelation *relation, const Type *type, bool is
     // exclude that value. This exemption is not an Undefined <: T proof, and a
     // nullable upper bound does not make the write sound for every instantiation.
     // Keep this historical constructor/field policy outside the source relation
-    // until its initialization contract is migrated. For example Either<L, R>
-    // declares protected L and R fields and each subclass initializes only one.
-    // Removing the exemption requires changing that storage and protected API.
+    // until its initialization contract is migrated.
     // Never unwrap a utility, alias or union to extend it: those fields must pass
     // the ordinary write judgment above or supply an explicit initializer.
     return !CHECK_GENERIC_NON_READONLY_PROPERTIES && isNonReadonlyField && type->IsTypeParameter() &&

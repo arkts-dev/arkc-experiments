@@ -48,18 +48,4 @@ export final class Runtime {
      * @returns { boolean } Return true if it's a little-endian platform, otherwise return false
      */
     public native static isLittleEndianPlatform(): boolean;
-
-
-}
-
-// Deprecated. Narrow the value to type T or to default (object | null | undefined).
-/**
- * Narrow the type of the value to generic type T. This function is deprecated.
- *
- * @param { Any } v The value to narrow the type for
- * @returns { T } The value with type T
- */
-export function __narrowAny<T = (object | null | undefined)>(v: Any): T {
-    // @SuppressWarnings("unchecked-cast")
-    return v as T
 }

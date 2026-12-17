@@ -26,7 +26,6 @@ function main(): int {
     suite.addTest('Create an AggregateError object with an array of errors', testCreateAggregateError)
     suite.addTest('Create an AggregateError object with an Array<Error>', testCreateAggregateErrorFromArray)
     suite.addTest('Validate the message of the AggregateError', testAggregateErrorMessage)
-    suite.addTest('EvalError with message and options', testEvalError)
     suite.addTest('RangeError with message and options', testRangeError)
     suite.addTest('ReferenceError with message and options', testReferenceError)
     suite.addTest('SyntaxError with message and options', testSyntaxError)
@@ -207,17 +206,6 @@ function testAggregateErrorMessage() {
         'Test aggregate error message'
     )
     arktest.assertEQ(aggErr.message, 'Test aggregate error message')
-}
-
-function testEvalError() {
-    testErrorHelper(
-        (x?: string) => new EvalError(x),
-        (x?: string) => EvalError(x),
-        'EvalError',
-        'Test EvalError'
-    )
-    const cause = new Exception('Test cause')
-    arktest.assertEQ(EvalError('Test EvalError', {cause: cause}).cause, cause)
 }
 
 function testRangeError() {

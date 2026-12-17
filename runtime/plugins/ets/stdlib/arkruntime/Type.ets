@@ -140,9 +140,6 @@ export final class Type {
      */
     public native isNamespace(): boolean;
 
-    public getNamespace(): Type | undefined {
-        throw new Error("not implemented")
-    }
     /**
      * Get the component type of this class if it is a fixed array.
      *

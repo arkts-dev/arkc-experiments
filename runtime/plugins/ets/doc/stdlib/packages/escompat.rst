@@ -8525,77 +8525,6 @@ Properties
   - stack\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`
 
 
-.. _LeLsLcLoLmLpLaLt.UELvLaLlUELrLrLoLr:
-
-EvalError
-=========
-
-
-
-.. rst-class:: doc-code-block
-
-  :kw:`export`
-  :kw:`extends` :ref:`Error<LeLsLcLoLmLpLaLt.UELrLrLoLr>`
-
-| **Class\:** Represents an error that occurs when global eval() function fails
-|
-
-Methods
--------
-
-
-
-.. rst-class:: doc-code-block
-
-  :kw:`public`
-  constructor()\: :kw:`void`
-
-| Constructs a new instance of error
-|
-
-------
-
-
-.. rst-class:: doc-code-block
-
-  :kw:`public`
-  constructor(s\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`)\: :kw:`void`
-
-| Constructs a new instance of error
-|
-| **Arguments\:**
-
- - s\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`
-
-------
-
-
-.. rst-class:: doc-code-block
-
-  :kw:`public`
-  constructor(s\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`, cause\: :ref:`object<LsLtLd.LcLoLrLe.UOLbLjLeLcLt>`)\: :kw:`void`
-
-| Constructs a new instance of error
-|
-| **Arguments\:**
-
- - s\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`
- - cause\: :ref:`object<LsLtLd.LcLoLrLe.UOLbLjLeLcLt>`
-
-------
-
-Properties
-----------
-
-.. rst-class:: doc-code-block
-
-  - cause\: :ref:`object<LsLtLd.LcLoLrLe.UOLbLjLeLcLt>`
-  - message\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`
-  - name\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`
-  - stack\: :ref:`string<LsLtLd.LcLoLrLe.USLtLrLiLnLg>`
-
-
-
 .. _LeLsLcLoLmLpLaLt.UFLiLnLaLlLiLzLaLtLiLoLnURLeLgLiLsLtLrLy:
 
 FinalizationRegistry<T>
@@ -15778,7 +15707,7 @@ Methods
 
 | Pseudo-random number in the range \[0.0, 1.0)
 |
-| **Returns\:** A floating-point, pseudo-random number that's greater than or equal to 0 and less than 1, with approximately uniform distribution over that range — which you can then scale to your desired range. Initial seed to the random number generator algorithm can be given using ``seedRandom()`` function.
+| **Returns\:** A floating-point, pseudo-random number that's greater than or equal to 0 and less than 1, with approximately uniform distribution over that range — which you can then scale to your desired range.
 |
 
 ------
