@@ -1,0 +1,5 @@
+--- a/src/sha1.ts
++++ b/src/sha1.ts
+@@ -74 +74 @@
+-        let buffer: ArrayBufferLike | undefined = undefined;
++        let buffer: ArrayBuffer | undefined = undefined;

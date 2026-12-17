@@ -236,6 +236,8 @@ def prepare_sdk_source_compatibility(env,out):
     stdlib_patches = {
         ('compat', 'src/arkts/observable.ts'): ('koalaui-compat-stdlib.patch',
             'ff658e3b006fc846731b774a6a326c941e3003d6b1e30c9db8bc9c64b174fff5'),
+        ('common', 'src/sha1.ts'): ('koalaui-common-stdlib.patch',
+            '37602ef5a1cabeded8b28cc1ed2efebf2cd550d62e13d0fa8c6a372f2b60b0c1'),
     }
 
     def apply_patch(package, patch_name):

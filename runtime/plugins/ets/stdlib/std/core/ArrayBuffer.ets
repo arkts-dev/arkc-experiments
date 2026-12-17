@@ -120,7 +120,7 @@ export class ArrayBuffer
      * @returns { ArrayBuffer } A new ArrayBuffer containing the sliced data.
      */
     private sliceInternal(begin: int, end: int): ArrayBuffer {
-        const byteLength = this.getByteLength()
+        const byteLength = this.byteLength
 
         const startIndex = normalizeIndex(begin, byteLength)
         const endIndex = normalizeIndex(end, byteLength)
@@ -150,7 +150,7 @@ export class ArrayBuffer
         if (this.detached) {
             throw new TypeError("ArrayBuffer was detached")
         }
-        if (end == undefined) return this.sliceInternal(begin, this.getByteLength())
+        if (end == undefined) return this.sliceInternal(begin, this.byteLength)
         else return this.sliceInternal(begin, end)
     }
 
@@ -198,15 +198,6 @@ export class ArrayBuffer
             // Fallback to access through native pointer
             this.setImpl(pos, val)
         }
-    }
-
-    /**
-     * Returns the length of the ArrayBuffer in bytes.
-     *
-     * @returns { int } The byte length.
-     */
-    public getByteLength(): int {
-        return this._byteLength
     }
 
     /**
@@ -1156,10 +1147,3 @@ export class ArrayBuffer
      */
     public native atomicXorU64(index: int, byteOffset: int, value: long): long;
 }
-
-/**
- * Define the alias ArrayBufferLike on ArrayBuffer
- *
- * @typedef { ArrayBuffer } ArrayBufferLike
- */
-export type ArrayBufferLike = ArrayBuffer

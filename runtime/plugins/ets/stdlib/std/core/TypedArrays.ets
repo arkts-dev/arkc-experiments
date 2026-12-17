@@ -252,7 +252,7 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
                 throw new RangeError("Range Error: byteOffset " + intByteOffset + " is outside the bounds of the buffer")
             }
         }
-        let intByteLength: int = buf.getByteLength() - intByteOffset
+        let intByteLength: int = buf.byteLength - intByteOffset
         if (intByteLength < 0) {
             throw new RangeError("Range Error: byteLength " + intByteLength + " is outside the bounds of the buffer with byteOffset " + intByteOffset)
         }
@@ -286,7 +286,7 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLength = buf.getByteLength()
+            this.byteLength = buf.byteLength
             if (this.byteLength % Int8Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of 1 as Int8Array.BYTES_PER_ELEMENT")
             }
@@ -756,7 +756,7 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
         iteratorForEach<number>(iter, (x: number): void => {
             if (index[0] + 1 > temp.lengthInt) {
                 // NOTE (templin.konstantin): Progressive reallocation
-                const curLength = temp.buffer.getByteLength()
+                const curLength = temp.buffer.byteLength
                 const tb = new ArrayBuffer(curLength * 2)
                 for (let i = 0; i < curLength; ++i) {
                     tb.set(i, temp.buffer.at(i))
@@ -1368,7 +1368,7 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public map(fn: (val: number, index: int, array: Int8Array) => number): Int8Array {
         let resBuf = new ArrayBuffer(this.lengthInt * Int8Array.BYTES_PER_ELEMENT)
-        let res = new Int8Array(resBuf, 0, (resBuf.getByteLength() / Int8Array.BYTES_PER_ELEMENT).toInt())
+        let res = new Int8Array(resBuf, 0, (resBuf.byteLength / Int8Array.BYTES_PER_ELEMENT).toInt())
         for (let i = 0; i < this.lengthInt; ++i) {
             res.set(i, fn((this.getUnsafe(i)).toDouble(), i, this))
         }
@@ -1769,7 +1769,7 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
                 throw new RangeError("Range Error: byteOffset " + intByteOffset + " is outside the bounds of the buffer")
             }
         }
-        let intByteLength: int = buf.getByteLength() - intByteOffset
+        let intByteLength: int = buf.byteLength - intByteOffset
         if (intByteLength < 0) {
             throw new RangeError("Range Error: byteLength " + intByteLength + " is outside the bounds of the buffer with byteOffset " + intByteOffset)
         }
@@ -1807,7 +1807,7 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLength = buf.getByteLength()
+            this.byteLength = buf.byteLength
             if (this.byteLength % Int16Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of 2 as Int16Array.BYTES_PER_ELEMENT")
             }
@@ -2277,7 +2277,7 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
         iteratorForEach<number>(iter, (x: number): void => {
             if (index[0] + 1 > temp.lengthInt) {
                 // NOTE (templin.konstantin): Progressive reallocation
-                const curLength = temp.buffer.getByteLength()
+                const curLength = temp.buffer.byteLength
                 const tb = new ArrayBuffer(curLength * 2)
                 for (let i = 0; i < curLength; ++i) {
                     tb.set(i, temp.buffer.at(i))
@@ -2889,7 +2889,7 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public map(fn: (val: number, index: int, array: Int16Array) => number): Int16Array {
         let resBuf = new ArrayBuffer(this.lengthInt * Int16Array.BYTES_PER_ELEMENT)
-        let res = new Int16Array(resBuf, 0, (resBuf.getByteLength() / Int16Array.BYTES_PER_ELEMENT).toInt())
+        let res = new Int16Array(resBuf, 0, (resBuf.byteLength / Int16Array.BYTES_PER_ELEMENT).toInt())
         for (let i = 0; i < this.lengthInt; ++i) {
             res.set(i, fn((this.getUnsafe(i)).toDouble(), i, this))
         }
@@ -3303,7 +3303,7 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
                 throw new RangeError("Range Error: byteOffset " + intByteOffset + " is outside the bounds of the buffer")
             }
         }
-        let intByteLength: int = buf.getByteLength() - intByteOffset
+        let intByteLength: int = buf.byteLength - intByteOffset
         if (intByteLength < 0) {
             throw new RangeError("Range Error: byteLength " + intByteLength + " is outside the bounds of the buffer with byteOffset " + intByteOffset)
         }
@@ -3341,7 +3341,7 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLength = buf.getByteLength()
+            this.byteLength = buf.byteLength
             if (this.byteLength % Int32Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of 4 as Int32Array.BYTES_PER_ELEMENT")
             }
@@ -3778,7 +3778,7 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
         iteratorForEach<number>(iter, (x: number): void => {
             if (index[0] + 1 > temp.lengthInt) {
                 // NOTE (templin.konstantin): Progressive reallocation
-                const curLength = temp.buffer.getByteLength()
+                const curLength = temp.buffer.byteLength
                 const tb = new ArrayBuffer(curLength * 2)
                 for (let i = 0; i < curLength; ++i) {
                     tb.set(i, temp.buffer.at(i))
@@ -4390,7 +4390,7 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public map(fn: (val: number, index: int, array: Int32Array) => number): Int32Array {
         let resBuf = new ArrayBuffer(this.lengthInt * Int32Array.BYTES_PER_ELEMENT)
-        let res = new Int32Array(resBuf, 0, (resBuf.getByteLength() / Int32Array.BYTES_PER_ELEMENT).toInt())
+        let res = new Int32Array(resBuf, 0, (resBuf.byteLength / Int32Array.BYTES_PER_ELEMENT).toInt())
         for (let i = 0; i < this.lengthInt; ++i) {
             res.set(i, fn((this.getUnsafe(i)).toDouble(), i, this))
         }
@@ -4804,7 +4804,7 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
                 throw new RangeError("Range Error: byteOffset " + intByteOffset + " is outside the bounds of the buffer")
             }
         }
-        let intByteLength: int = buf.getByteLength() - intByteOffset
+        let intByteLength: int = buf.byteLength - intByteOffset
         if (intByteLength < 0) {
             throw new RangeError("Range Error: byteLength " + intByteLength + " is outside the bounds of the buffer with byteOffset " + intByteOffset)
         }
@@ -4842,7 +4842,7 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLength = buf.getByteLength()
+            this.byteLength = buf.byteLength
             if (this.byteLength % BigInt64Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of 8 as BigInt64Array.BYTES_PER_ELEMENT")
             }
@@ -5309,7 +5309,7 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
         iteratorForEach<BigInt>(iter, (x: BigInt): void => {
             if (index[0] + 1 > temp.lengthInt) {
                 // NOTE (templin.konstantin): Progressive reallocation
-                const curLength = temp.buffer.getByteLength()
+                const curLength = temp.buffer.byteLength
                 const tb = new ArrayBuffer(curLength * 2)
                 for (let i = 0; i < curLength; ++i) {
                     tb.set(i, temp.buffer.at(i))
@@ -5934,7 +5934,7 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
      */
     public map(fn: (val: BigInt, index: int, array: BigInt64Array) => BigInt): BigInt64Array {
         let resBuf = new ArrayBuffer(this.lengthInt * BigInt64Array.BYTES_PER_ELEMENT)
-        let res = new BigInt64Array(resBuf, 0, (resBuf.getByteLength() / BigInt64Array.BYTES_PER_ELEMENT).toInt())
+        let res = new BigInt64Array(resBuf, 0, (resBuf.byteLength / BigInt64Array.BYTES_PER_ELEMENT).toInt())
         for (let i = 0; i < this.lengthInt; ++i) {
             res.set(i, fn(new BigInt(this.getUnsafe(i)), i, this))
         }
@@ -6335,7 +6335,7 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
                 throw new RangeError("Range Error: byteOffset " + intByteOffset + " is outside the bounds of the buffer")
             }
         }
-        let intByteLength: int = buf.getByteLength() - intByteOffset
+        let intByteLength: int = buf.byteLength - intByteOffset
         if (intByteLength < 0) {
             throw new RangeError("Range Error: byteLength " + intByteLength + " is outside the bounds of the buffer with byteOffset " + intByteOffset)
         }
@@ -6373,7 +6373,7 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLength = buf.getByteLength()
+            this.byteLength = buf.byteLength
             if (this.byteLength % Float32Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of 4 as Float32Array.BYTES_PER_ELEMENT")
             }
@@ -6823,7 +6823,7 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
         iteratorForEach<number>(iter, (x: number): void => {
             if (index[0] + 1 > temp.lengthInt) {
                 // NOTE (templin.konstantin): Progressive reallocation
-                const curLength = temp.buffer.getByteLength()
+                const curLength = temp.buffer.byteLength
                 const tb = new ArrayBuffer(curLength * 2)
                 for (let i = 0; i < curLength; ++i) {
                     tb.set(i, temp.buffer.at(i))
@@ -7453,7 +7453,7 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public map(fn: (val: number, index: int, array: Float32Array) => number): Float32Array {
         let resBuf = new ArrayBuffer(this.lengthInt * Float32Array.BYTES_PER_ELEMENT)
-        let res = new Float32Array(resBuf, 0, (resBuf.getByteLength() / Float32Array.BYTES_PER_ELEMENT).toInt())
+        let res = new Float32Array(resBuf, 0, (resBuf.byteLength / Float32Array.BYTES_PER_ELEMENT).toInt())
         for (let i = 0; i < this.lengthInt; ++i) {
             res.set(i, fn((this.getUnsafe(i)).toDouble(), i, this))
         }
@@ -7854,7 +7854,7 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
                 throw new RangeError("Range Error: byteOffset " + intByteOffset + " is outside the bounds of the buffer")
             }
         }
-        let intByteLength: int = buf.getByteLength() - intByteOffset
+        let intByteLength: int = buf.byteLength - intByteOffset
         if (intByteLength < 0) {
             throw new RangeError("Range Error: byteLength " + intByteLength + " is outside the bounds of the buffer with byteOffset " + intByteOffset)
         }
@@ -7892,7 +7892,7 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLength = buf.getByteLength()
+            this.byteLength = buf.byteLength
             if (this.byteLength % Float64Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of 8 as Float64Array.BYTES_PER_ELEMENT")
             }
@@ -8266,7 +8266,7 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
         iteratorForEach<number>(iter, (x: number): void => {
             if (index[0] + 1 > temp.lengthInt) {
                 // NOTE (templin.konstantin): Progressive reallocation
-                const curLength = temp.buffer.getByteLength()
+                const curLength = temp.buffer.byteLength
                 const tb = new ArrayBuffer(curLength * 2)
                 for (let i = 0; i < curLength; ++i) {
                     tb.set(i, temp.buffer.at(i))
@@ -8862,7 +8862,7 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
      */
     public map(fn: (val: number, index: int, array: Float64Array) => number): Float64Array {
         let resBuf = new ArrayBuffer(this.lengthInt * Float64Array.BYTES_PER_ELEMENT)
-        let res = new Float64Array(resBuf, 0, (resBuf.getByteLength() / Float64Array.BYTES_PER_ELEMENT).toInt())
+        let res = new Float64Array(resBuf, 0, (resBuf.byteLength / Float64Array.BYTES_PER_ELEMENT).toInt())
         for (let i = 0; i < this.lengthInt; ++i) {
             res.set(i, fn((this.getUnsafe(i)).toDouble(), i, this))
         }

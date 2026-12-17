@@ -69,9 +69,9 @@ export final class DataView implements ArrayBufferView {
             byteOffset = 0
         }
         if (byteLength === undefined) {
-            byteLength = this.buffer_.getByteLength() - byteOffset
+            byteLength = this.buffer_.byteLength - byteOffset
         }
-        const bufLen = this.buffer_.getByteLength()
+        const bufLen = this.buffer_.byteLength
         if (byteOffset < 0 || byteLength < 0 || byteOffset > bufLen || byteOffset + byteLength > bufLen) {
             throw new RangeError("invalid arguments")
         }

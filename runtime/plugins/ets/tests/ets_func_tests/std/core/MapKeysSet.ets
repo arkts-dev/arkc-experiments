@@ -14,7 +14,8 @@
  */
 
 function check<K, V>(map: Map<K, V>, names: Set<K>) {
-    let keys = map.keySet()
+    const keys = new Set<K>(map.keys())
+    map.clear()
     arktest.assertEQ(keys.size, names.size)
     for (let key of keys) {
         arktest.assertTrue(names.has(key))
@@ -39,7 +40,7 @@ function testMapKeys() {
 }
 
 function main(): int {
-    const suite = new arktest.ArkTestsuite("Map.keySet")
+    const suite = new arktest.ArkTestsuite("Snapshot of Map.keys")
 
     suite.addTest("Test map keys", testMapKeys)
 

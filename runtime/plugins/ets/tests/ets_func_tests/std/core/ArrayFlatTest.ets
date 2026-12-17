@@ -87,12 +87,12 @@ function nestTest() {
         arrUnion.flat<String | Number | Array<String | Number> | Array<Number>>(1)
     const unionFlat2: Array<String | Number> = arrUnion.flat<String | Number>(2)
     const targetUnionFlat1 =
-        Array<String | Number | Array<String | Number> | Array<Number>>("1", 2, [3, 4] as Array<Number>, ["5", "6", 7])
+        new Array<String | Number | Array<String | Number> | Array<Number>>("1", 2, [3, 4] as Array<Number>, ["5", "6", 7])
     const targetUnionFlat2 = new Array<String | Number>("1", 2, 3, 4, "5", "6", 7)
     compareArray<String | Number | Array<String | Number> | Array<Number>>(unionFlat1, targetUnionFlat1)
     compareArray<String | Number>(unionFlat2, targetUnionFlat2)
 
-    const arrObj = Array<Array<Number> | Array<FlatTest> | Array<String>>([1, 2],
+    const arrObj = new Array<Array<Number> | Array<FlatTest> | Array<String>>([1, 2],
         [new FlatTest(), new FlatTest()], ["3", "4"])
     const objFlat1: Array<Number | FlatTest | String> = arrObj.flat<Number | FlatTest | String>(1)
     const targetObjFlat1 = new Array<Number | FlatTest | String>(1, 2, new FlatTest(), new FlatTest(), "3", "4")

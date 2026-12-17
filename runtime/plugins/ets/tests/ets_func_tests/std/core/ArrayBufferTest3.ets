@@ -113,19 +113,19 @@ function testManagedAccessors(): void {
     const REDUCED_LENGTH = 5
     const FULL_LENGTH = REDUCED_LENGTH * 2
     let a = new ArrayBuffer(FULL_LENGTH, FULL_LENGTH)
-    const expectedBytes = new byte[a.getByteLength()](0)
-    for (let i = 0; i < a.getByteLength(); i++) {
+    const expectedBytes = new byte[a.byteLength](0)
+    for (let i = 0; i < a.byteLength; i++) {
         expectedBytes[i] = i .toByte()
     }
 
-    for (let i = 0; i < a.getByteLength(); i++) {
+    for (let i = 0; i < a.byteLength; i++) {
         a.set(i, expectedBytes[i])
         arktest.assertEQ(a.at(i), expectedBytes[i])
     }
 
     // Shrink length and check that non-shrinked bytes were not changed
     a.resize(REDUCED_LENGTH)
-    for (let i = 0; i < a.getByteLength(); i++) {
+    for (let i = 0; i < a.byteLength; i++) {
         arktest.assertEQ(a.at(i), expectedBytes[i])
     }
 

@@ -25,7 +25,7 @@ function foo(value:Object) {
     return value instanceof Array
 }
 function main(){
-    let array = Array<NS1.I>();
+    let array = new Array<NS1.I>();
     arktest.assertEQ(foo(array), true)
     let a: NS1.I = { a: "test", b: true, array: [1, 2, 3] }
     array.push(a);

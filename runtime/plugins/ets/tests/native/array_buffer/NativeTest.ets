@@ -14,7 +14,7 @@
  */
 
 export function checkCreatedArrayBuffer(ab: ArrayBuffer, expectedLength: int): boolean {
-    return !ab.resizable && !ab.detached && ab.getByteLength() == expectedLength
+    return !ab.resizable && !ab.detached && ab.byteLength == expectedLength
 }
 
 export function isDetached(ab: ArrayBuffer): boolean {

@@ -426,7 +426,7 @@ export namespace jsonx {
             const element = this.tryGetElement(key)
             return element?.jsonType == JsonType.JsonArray
                 ? element!.asArray()
-                : Array<JsonElement>()
+                : new Array<JsonElement>()
         }
 
         /**
@@ -953,7 +953,7 @@ export namespace jsonx {
 
             // Deep copy array values recursively
             if (source.maybeArrayValues) {
-                this.maybeArrayValues = Array<JsonElement>()
+                this.maybeArrayValues = new Array<JsonElement>()
                 for (const element of source.maybeArrayValues!) {
                     const copiedElement = new JsonElement()
                     copiedElement._deepCopy(element)

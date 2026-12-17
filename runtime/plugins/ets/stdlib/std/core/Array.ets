@@ -225,27 +225,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
     }
 
     /**
-     * Creates a new instance of Array with the given elements.
-     *
-     * @param { T[] } items The elements to initialize the array with.
-     * @returns { Array<T> } A new Array instance with the given elements.
-     * @example
-     * ```arkts
-     * // Constructor form
-     * const a = new Array(1, 2, 3);
-     *
-     * // Invoke overload form (Array() as a function)
-     * const b = Array(1, 2, 3);
-     * ```
-     */
-    static $_invoke<T>(...items: T[]): Array<T> {
-        if (items.length == 0) {
-            return new Array<T>(0)
-        }
-        return new Array<T>(items[0], ...items.slice(1))
-    }
-
-    /**
      * Creates a new `Array` instance from a `FixedArray`.
      *
      * @param { FixedArray<T> } arr The source primitive array.

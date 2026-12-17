@@ -836,17 +836,4 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
     override forEach(callbackfn: (v: V, k: K) => void): void {
         this.forEach((v, k, _) => callbackfn(v, k));
     }
-
-    /**
-     * Returns map keys as set
-     *
-     * @returns { Set<K> } A new set instance containing all of the keys
-     */
-    public keySet(): Set<K> {
-        let res = new Set<K>()
-        for (let key of this.keys()) {
-            res.add(key)
-        }
-        return res
-    }
 }

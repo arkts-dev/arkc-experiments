@@ -322,7 +322,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
                 throw new RangeError("Range Error: byteOffset " + intByteOffset + " is outside the bounds of the buffer")
             }
         }
-        let intByteLength: int = buf.getByteLength() - intByteOffset
+        let intByteLength: int = buf.byteLength - intByteOffset
         if (intByteLength < 0) {
             throw new RangeError("Range Error: byteLength " + intByteLength + " is outside the bounds of the buffer with byteOffset " + intByteOffset)
         }
@@ -360,7 +360,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLength = buf.getByteLength()
+            this.byteLength = buf.byteLength
             if (this.byteLength % {{N}}Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of {{S}} as {{N}}Array.BYTES_PER_ELEMENT")
             }
@@ -976,7 +976,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
         iteratorForEach<{{elementCompat}}>(iter, (x: {{elementCompat}}): void => {
             if (index[0] + 1 > temp.lengthInt) {
                 // NOTE (templin.konstantin): Progressive reallocation
-                const curLength = temp.buffer.getByteLength()
+                const curLength = temp.buffer.byteLength
                 const tb = new ArrayBuffer(curLength * 2)
                 for (let i = 0; i < curLength; ++i) {
                     tb.set(i, temp.buffer.at(i))
@@ -1610,7 +1610,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
      */
     public map(fn: (val: {{elType}}, index: {{idxType}}, array: {{N}}Array) => {{elType}}): {{N}}Array {
         let resBuf = new ArrayBuffer(this.lengthInt * {{N}}Array.BYTES_PER_ELEMENT)
-        let res = new {{N}}Array(resBuf, 0, (resBuf.getByteLength() / {{N}}Array.BYTES_PER_ELEMENT).toInt())
+        let res = new {{N}}Array(resBuf, 0, (resBuf.byteLength / {{N}}Array.BYTES_PER_ELEMENT).toInt())
         for (let i = 0; i < this.lengthInt; ++i) {
             res.set(i, fn({{castToEl % 'this.getUnsafe(i)'}}, i{{castToIdx}}, this))
         }

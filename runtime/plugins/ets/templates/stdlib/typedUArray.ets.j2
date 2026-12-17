@@ -293,12 +293,12 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
     /**
      * Creates an {{element['name']}}Array with respect to data, byteOffset and length.
      *
-     * @param { ArrayBufferLike } buf - data initializer
+     * @param { ArrayBuffer } buf - data initializer
      * @param { int } byteOffset - byte offset from begin of the buf
      * @param { int } length - size of elements of type {{element['primitiveType']}} in newly created {{element['name']}}Array
      * @throws { RangeError } - Input parameter error.
      */
-    public constructor(buf: ArrayBufferLike, byteOffset: int, length: int) {
+    public constructor(buf: ArrayBuffer, byteOffset: int, length: int) {
         this(buf, new Number(byteOffset), new Number(length))
     }
 
@@ -329,7 +329,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
                 throw new RangeError("Range Error: byteOffset " + intByteOffset + " is outside the bounds of the buffer")
             }
         }
-        let intByteLength: int = buf.getByteLength() - intByteOffset
+        let intByteLength: int = buf.byteLength - intByteOffset
         if (intByteLength < 0) {
             throw new RangeError("Range Error: byteLength " + intByteLength + " is outside the bounds of the buffer with byteOffset " + intByteOffset)
         }
@@ -378,7 +378,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
      */
     public constructor(buf: ArrayLike<Number> | ArrayBuffer) {
         if (buf instanceof ArrayBuffer) {
-            this.byteLengthInt = buf.getByteLength()
+            this.byteLengthInt = buf.byteLength
             if (this.byteLengthInt % {{element['name']}}Array.BYTES_PER_ELEMENT.toInt() != 0) {
                throw new RangeError("ArrayBuffer.byteLength should be multiple of {{element['primitiveType']}} as {{element['name']}}Array.BYTES_PER_ELEMENT")
             }
@@ -943,7 +943,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
         iteratorForEach<{{element['subsetType']}}>(arrayLike.$_iterator(), (x: {{element['subsetType']}}): void => {
             if (index[0] + 1 > temp.lengthInt) {
                 // NOTE (templin.konstantin): Progressive reallocation
-                const curLength = temp.buffer.getByteLength()
+                const curLength = temp.buffer.byteLength
                 const tb = new ArrayBuffer(curLength * 2)
                 for (let i = 0; i < curLength; ++i) {
                     tb.set(i, temp.buffer.at(i))
