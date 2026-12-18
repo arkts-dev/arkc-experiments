@@ -24,7 +24,7 @@ namespace ark::es2panda::compiler {
 // complete signature once overload selection has finished.
 void MaterializeArrowParameters(public_lib::Context *context, ir::ScriptFunction *function);
 
-class CallTargetPhase final : public PhaseForProgramsWithBodies {
+class CallTargetPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

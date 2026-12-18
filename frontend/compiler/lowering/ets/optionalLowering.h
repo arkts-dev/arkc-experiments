@@ -27,7 +27,7 @@ public:
     bool PostconditionForProgram(const parser::Program *program) override;
 };
 
-class LowerCheckedOptionalChains final : public PhaseForProgramsWithBodies {
+class LowerCheckedOptionalChains final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class ConditionalSimplifyLowering final : public PhaseForProgramsWithBodies {
+class ConditionalSimplifyLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

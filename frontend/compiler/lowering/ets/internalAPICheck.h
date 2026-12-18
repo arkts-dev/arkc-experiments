@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-class InternalAPICheck final : public PhaseForProgramsWithBodies {
+class InternalAPICheck final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {
