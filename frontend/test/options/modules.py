@@ -278,3 +278,35 @@ console.log(new B().greet() + twice() + read());
     output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
                  "--compiler-enable-osr=false", f"--panda-files={lib}", app, "app")
     assert output.strip() == "28", output
+
+
+with tempfile.TemporaryDirectory(dir=work, prefix="project+[1]") as directory:
+    root = Path(directory)
+    config = root / "arktsconfig.json"
+    args = [compiler, "--extension=ets", "--thread=0", "--arktsconfig=" + str(config)]
+    base = root / "base.json"
+    base.write_text(json.dumps({"extends": "./arktsconfig.json"}))
+    config.write_text(json.dumps({"extends": "base.json"}))
+    run(*args, error="cyclic import")
+    for key, value in (("files", [None]), ("include", [42]), ("exclude", [""]), ("compilerOptions", False)):
+        config.write_text(json.dumps({key: value}))
+        run(*args, error=f"'{key}' must have")
+
+    for key, value in (("useEmptyPackage", 1), ("rootDir", False), ("dependencies", [])):
+        config.write_text(json.dumps({"compilerOptions": {key: value}}))
+        run(*args, error=f"'{key}' must have")
+    config.write_text(json.dumps({"compilerOptions": {"dependencies": {"lib": {}}}}))
+    run(*args, error="Invalid value for 'path' with key 'lib'")
+
+    # Patterns are relative to the config that declares them. Only ** crosses directories.
+    for path, name in (("src/a", "direct"), ("src/deep/b", "nested"), ("lib/test/c", "excluded"),
+                       ("lib/test2/d", "sibling"), ("lib/e", "top")):
+        source = root / (path + ".ets")
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(f"module {name}\n")
+    base.write_text(json.dumps({"extends": str(base_config), "include": ["src/*", "lib/**/*.ets"],
+                                "exclude": ["lib/test"]}))
+    config = root / "src/config.json"
+    config.write_text(json.dumps({"extends": "../base.json", "compilerOptions": {"rootDir": "..", "outDir": "../out"}}))
+    run(compiler, "--extension=ets", "--thread=0", "--arktsconfig=" + str(config))
+    assert {file.stem for file in (root / "out").rglob("*.abc")} == {"direct", "sibling", "top"}

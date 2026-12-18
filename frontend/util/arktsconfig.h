@@ -68,29 +68,6 @@ class ArkTsConfig final {
     using PathsMap = std::map<std::string, std::vector<std::string>, CompareByLength>;
 
 public:
-#ifdef ARKTSCONFIG_USE_FILESYSTEM
-    // Pattern describes arktsconfig path pattern for 'include' or 'exclude' properties
-    // e.g. src/**, src/**/*, src/util?.ts
-    class Pattern final {
-    public:
-        Pattern() = default;
-        Pattern(std::string value, std::string base);
-
-        bool IsPattern() const;
-
-        // Get root from which sources file search should be started
-        // e.g. src/** -> src; src/index?.ts -> src; src/component/*/index.ts -> src/component; src/index* -> src/
-        std::string GetSearchRoot() const;
-
-        // Test if absolute path is matched by pattern
-        bool Match(const std::string &path) const;
-
-    private:
-        std::string value_ {};
-        std::string base_ {};
-    };
-#endif  // ARKTSCONFIG_USE_FILESYSTEM
-
     class ExternalModuleData final {
     public:
         explicit ExternalModuleData(std::string path, std::string sourceFilePath, std::string ohmUrl,
@@ -193,11 +170,6 @@ public:
     {
         return dependencies_;
     }
-    const std::map<std::string_view, std::string_view> &SourcePathMap() const
-    {
-        return sourcePathMap_;
-    }
-
     using DependenciesLookupResult = std::optional<std::pair<const std::string &, const ExternalModuleData &>>;
     DependenciesLookupResult FindInDependencies(std::string_view importString) const;
 
@@ -207,30 +179,27 @@ public:
     }
 
 #ifdef ARKTSCONFIG_USE_FILESYSTEM
-    const std::vector<Pattern> &Include() const
+    const auto &Include() const
     {
         return include_;
     }
-    const std::vector<Pattern> &Exclude() const
+    const auto &Exclude() const
     {
         return exclude_;
     }
     fs::path ComputeDestination(const fs::path &src, const fs::path &rootDir, const fs::path &outDir) const;
 #endif  // ARKTSCONFIG_USE_FILESYSTEM
     bool Check(bool cond, const diagnostic::DiagnosticKind &diag, const util::DiagnosticMessageParams &params) const;
-    void GenerateSourcePathMap();
 
 private:
-    bool ParseCompilerOptions(std::string &arktsConfigDir, const JsonObject *arktsConfig);
-    std::optional<ArkTsConfig> ParseExtends(const std::string &configPath, const std::string &extends,
-                                            const std::string &configDir);
+    bool ParseCompilerOptions(const std::string &configDir, const JsonObject *config);
+    bool ParseFileList(const JsonObject &config, const std::string &dir, const std::string &key,
+                       std::vector<std::string> &files);
     std::optional<std::string> ResolveImportPath(std::string_view path, const std::string &alias,
                                                  const std::vector<std::string> &filePaths) const;
     bool ParsePaths(const JsonObject::JsonObjPointer *options);
     bool ParseDependencies(const JsonObject::JsonObjPointer *options,
                            std::map<std::string, ExternalModuleData, CompareByLength> &dependenciesMap);
-    template <class Collection, class Function>
-    bool ParseCollection(const JsonObject *config, Collection &out, const std::string &target, Function &&constructor);
     std::optional<std::string> ReadConfig(const std::string &path);
     std::vector<std::string> ParseStringArray(const std::unique_ptr<ark::JsonObject> *alias, std::string_view key);
 
@@ -250,7 +219,6 @@ private:
     static constexpr const char *DECLGEN_V2_OUT_PATH =           // CC-OFF(G.NAM.03,G.NAM.03-CPP) project code style
         "declgenV2OutPath";                                      // CC-OFF(G.NAM.03,G.NAM.03-CPP) project code style
 
-    void Inherit(const ArkTsConfig &base);
     bool ParseDependency(size_t keyIdx, const std::unique_ptr<ark::JsonObject> *dependencies,
                          std::map<std::string, ExternalModuleData, CompareByLength> &dependenciesMap);
     std::optional<std::string> TryResolveWithDependencies(std::string_view path) const;
@@ -269,11 +237,10 @@ private:
     std::string declgenV2OutPath_ {};
     PathsMap paths_ {};
     std::map<std::string, ExternalModuleData, CompareByLength> dependencies_ {};
-    std::map<std::string_view, std::string_view> sourcePathMap_ {};
     std::vector<std::string> files_ {};
 #ifdef ARKTSCONFIG_USE_FILESYSTEM
-    std::vector<Pattern> include_ {};
-    std::vector<Pattern> exclude_ {};
+    std::vector<std::string> include_ {};
+    std::vector<std::string> exclude_ {};
 #endif  // ARKTSCONFIG_USE_FILESYSTEM
     util::DiagnosticEngine &diagnosticEngine_;
 };
