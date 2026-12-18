@@ -19,6 +19,8 @@
 #include "checker/checker.h"
 #include "compiler/lowering/phase.h"
 
+#include <unordered_set>
+
 namespace ark::es2panda::compiler {
 
 // NOLINTBEGIN(cppcoreguidelines-pro-type-member-init)
@@ -36,7 +38,7 @@ struct UnboxContext final {
     varbinder::Binder *varbinder;
     checker::Checker *checker;
     ArenaAllocator *allocator;
-    std::set<ir::AstNode *> handled;
+    std::unordered_set<ir::AstNode *> handled;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 // NOLINTEND(cppcoreguidelines-pro-type-member-init)

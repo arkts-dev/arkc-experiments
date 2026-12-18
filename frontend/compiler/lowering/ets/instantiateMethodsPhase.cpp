@@ -13,90 +13,64 @@
  * limitations under the License.
  */
 
-/*
-  Before UnboxLowering modifies method signatures, we need to ensure that
-  all classes have their methods instantiated; otherwise overriding checks
-  may fail when comparing methods with modified signatures to original ones.
- */
+#include "compiler/lowering/ets/instantiateMethodsPhase.h"
 
 #include "checker/typeResolver.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/type.h"
-#include "compiler/lowering/ets/instantiateMethodsPhase.h"
 #include "ir/astNode.h"
 #include "ir/typeNode.h"
 
+#include <unordered_set>
+
 namespace ark::es2panda::compiler {
 
-static void InstantiateTypeHierarchyMembers(checker::Checker *checker, std::unordered_set<const checker::ObjectType *> *alreadySeen, checker::ObjectType const *objTp)
+// Instantiate bases before overrides, while all signatures still have their
+// source types. Unboxing can otherwise compare two different representations.
+static void InstantiateMethods(checker::Checker *checker, checker::ObjectType const *type,
+                               std::unordered_set<checker::ObjectType const *> &instantiated)
 {
-    // Avoid cycles: if we've already normalized this type's hierarchy, skip it
-    if (!alreadySeen->insert(objTp).second) {
+    if (!instantiated.insert(type).second) {
         return;
     }
-
-    // First, recursively instantiate superclass members
-    if (auto const *superType = objTp->SuperType(); superType != nullptr) {
-        InstantiateTypeHierarchyMembers(checker, alreadySeen, superType);
+    if (auto *base = type->SuperType()) {
+        InstantiateMethods(checker, base, instantiated);
     }
-
-    // Then instantiate interface members
-    for (auto const *interface : objTp->Interfaces()) {
-        InstantiateTypeHierarchyMembers(checker, alreadySeen, interface);
+    for (auto *interface : type->Interfaces()) {
+        InstantiateMethods(checker, interface, instantiated);
     }
-
-    // This ensures that CheckAndInstantiateProperties is called
-    (void)objTp->InstanceMethods(checker);
-}
-
-static void InstantiatePropertiesReferredFromChild(checker::Checker *checker, std::unordered_set<const checker::ObjectType *> *alreadySeen,
-                                            ir::AstNode *child)
-{
-    if (child->IsExpression() && child->AsExpression()->IsTypeNode()) {
-        // Avoid dealing with annotation usages.
-        // TypeReferenceParts only appear within TypeReference, the only way to get one is
-        // again through AnnotationUsage (since it wasn't replaced by OpaqueTypeNode).
-        if (child->Parent()->IsAnnotationUsage() || child->IsTypeReferencePart()) {
-            return;
-        }
-
-        auto typeNodeType = checker::TypeResolver(checker).Resolve(child->AsExpression()->AsTypeNode());
-        ES2PANDA_ASSERT(typeNodeType != nullptr);
-        if (typeNodeType == nullptr) {
-            return;
-        }
-
-        typeNodeType->IterateRecursively([checker, alreadySeen](checker::Type const *tp) {
-            if (tp->IsObjectType()) {
-                InstantiateTypeHierarchyMembers(checker, alreadySeen, tp->AsObjectType());
-            }
-        });
-    } else if (child->IsTyped()) {
-        auto const *type = child->AsTyped()->TsType();
-        if (type == nullptr) {
-            return;
-        }
-        type->IterateRecursively([checker, alreadySeen](checker::Type const *tp) {
-            if (tp->IsObjectType()) {
-                InstantiateTypeHierarchyMembers(checker, alreadySeen, tp->AsObjectType());
-            }
-        });
-    }
-}
-
-// Make sure that all properties of all mentioned types are instantiated, across the whole type hierarchy.
-// This ensures that we don't run afoul of the overriding checks.
-static void InstantiateAllProperties(checker::Checker *checker, ir::AstNode *ast)
-{
-    std::unordered_set<const checker::ObjectType *> alreadySeen;
-    ast->IterateRecursively([checker, &alreadySeen](ir::AstNode *child) {
-        InstantiatePropertiesReferredFromChild(checker, &alreadySeen, child);
-    });
+    (void)type->InstanceMethods(checker);
 }
 
 bool InstantiateMethodsPhase::PerformForProgram(parser::Program *program)
 {
-    InstantiateAllProperties(Context()->GetChecker(), program->Ast());
+    auto *checker = Context()->GetChecker();
+    // Instantiating a base does not visit its type arguments. Track traversal
+    // separately so each shared type is expanded once across the whole program.
+    std::unordered_set<checker::ObjectType const *> instantiated;
+    std::unordered_set<checker::Type const *> visited;
+    checker::TypeTraverser visit = [&](checker::Type const *type) {
+        if (type == nullptr || !visited.insert(type).second) {
+            return;
+        }
+        if (type->IsObjectType()) {
+            InstantiateMethods(checker, type->AsObjectType(), instantiated);
+        }
+        type->Iterate(visit);
+    };
+
+    program->Ast()->IterateRecursively([&](ir::AstNode *node) {
+        if (node->IsExpression() && node->AsExpression()->IsTypeNode()) {
+            if (node->Parent()->IsAnnotationUsage() || node->IsTypeReferencePart()) {
+                return;
+            }
+            auto *type = checker::TypeResolver(checker).Resolve(node->AsExpression()->AsTypeNode());
+            ES2PANDA_ASSERT(type != nullptr);
+            visit(type);
+        } else if (node->IsTyped()) {
+            visit(node->AsTyped()->TsType());
+        }
+    });
     return true;
 }
 

@@ -36,8 +36,8 @@
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "generated/tokenType.h"
-#include "ir/astNodeHelpers.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
@@ -67,7 +67,6 @@
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/emptyStatement.h"
 #include "ir/statements/expressionStatement.h"
-#include "ir/statements/forOfStatement.h"
 #include "ir/statements/ifStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/switchCaseStatement.h"
@@ -84,6 +83,7 @@
 
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 namespace ark::es2panda::compiler {
 
@@ -232,40 +232,31 @@ static checker::Type *NormalizeType(UnboxContext *uctx, checker::Type *t)
     return t;
 }
 
-static void NormalizeAllTypes(UnboxContext *uctx, ir::AstNode *ast)
+static ir::AstNode *NormalizeNodeType(UnboxContext *uctx, ir::AstNode *child)
 {
-    // Use preorder to avoid dealing with inner structure of type nodes: they are quickly replaced
-    // by opaque nodes that have no children.
-    ast->TransformChildrenRecursivelyPreorder(
-        // clang-format off
-        // CC-OFFNXT(G.FMT.14-CPP) project code style
-        [uctx](ir::AstNode *child) -> ir::AstNode* {
-            if (child->IsExpression() && child->AsExpression()->IsTypeNode()) {
-                // Avoid dealing with annotation usages.
-                // TypeReferenceParts only appear within TypeReference, the only way to get one is
-                // again through AnnotationUsage (since it wasn't replaced by OpaqueTypeNode).
-                if (child->Parent()->IsAnnotationUsage() || child->IsTypeReferencePart()) {
-                    return child;
-                }
-                auto typeNodeType = checker::TypeResolver(uctx->checker).Resolve(child->AsExpression()->AsTypeNode());
-                if (typeNodeType == nullptr || typeNodeType->IsAnyType()) {
-                    return child;
-                }
-                auto r = uctx->allocator->New<ir::OpaqueTypeNode>(NormalizeType(uctx, typeNodeType),
-                                                                             uctx->allocator);
-                r->SetRange(child->Range());
-                r->SetParent(child->Parent());
-                return r;
-            }
-            if (child->IsTyped()) {
-                child->AsTyped()->SetTsType(NormalizeType(uctx, child->AsTyped()->TsType()));
-                if (child->Variable() != nullptr && child->Variable()->TsType() != nullptr) {
-                    child->Variable()->SetTsType(NormalizeType(uctx, child->Variable()->TsType()));
-                }
-            }
+    if (child->IsExpression() && child->AsExpression()->IsTypeNode()) {
+        // Avoid dealing with annotation usages.
+        // TypeReferenceParts only appear within TypeReference, the only way to get one is
+        // again through AnnotationUsage (since it wasn't replaced by OpaqueTypeNode).
+        if (child->Parent()->IsAnnotationUsage() || child->IsTypeReferencePart()) {
             return child;
-        });
-        // clang-format on
+        }
+        auto typeNodeType = checker::TypeResolver(uctx->checker).Resolve(child->AsExpression()->AsTypeNode());
+        if (typeNodeType == nullptr || typeNodeType->IsAnyType()) {
+            return child;
+        }
+        auto r = uctx->allocator->New<ir::OpaqueTypeNode>(NormalizeType(uctx, typeNodeType), uctx->allocator);
+        r->SetRange(child->Range());
+        r->SetParent(child->Parent());
+        return r;
+    }
+    if (child->IsTyped()) {
+        child->AsTyped()->SetTsType(NormalizeType(uctx, child->AsTyped()->TsType()));
+        if (child->Variable() != nullptr && child->Variable()->TsType() != nullptr) {
+            child->Variable()->SetTsType(NormalizeType(uctx, child->Variable()->TsType()));
+        }
+    }
+    return child;
 }
 
 static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *func)
@@ -355,9 +346,9 @@ static void HandleVariableDeclarator(UnboxContext *uctx, ir::VariableDeclarator 
     }
 }
 
-static void HandleDeclarationNode(UnboxContext *uctx, ir::AstNode *ast)  ///
+static void HandleDeclarationNode(UnboxContext *uctx, ir::AstNode *ast)
 {
-    if (uctx->handled.count(ast) > 0) {
+    if (!uctx->handled.insert(ast).second) {
         return;
     }
     if (ast->IsScriptFunction()) {
@@ -369,7 +360,6 @@ static void HandleDeclarationNode(UnboxContext *uctx, ir::AstNode *ast)  ///
     } else if (ast->IsVariableDeclarator()) {
         HandleVariableDeclarator(uctx, ast->AsVariableDeclarator());
     }
-    uctx->handled.insert(ast);
 }
 
 static std::string_view GetUnboxerMethodName(const checker::Type *unboxedType)
@@ -862,11 +852,6 @@ static checker::Signature const *LowerCallSignature(UnboxContext *uctx, checker:
                        ? declaration->ReturnType()
                        : NormalizeType(uctx, type);
         });
-}
-
-static void HandleForOfStatement([[maybe_unused]] UnboxContext *uctx, [[maybe_unused]] ir::ForOfStatement *forOf)
-{
-    ES2PANDA_UNREACHABLE();
 }
 
 static void ReplaceInParent(ir::AstNode *from, ir::AstNode *to)
@@ -1631,15 +1616,20 @@ static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root,
 bool UnboxPhase::PerformForProgram(parser::Program *program)
 {
     LowerUnreachableReturns(&uctx_, program->Ast(), Context()->unreachableExits);
-    NormalizeAllTypes(&uctx_, program->Ast());
-
-    program->Ast()->IterateRecursivelyPostorder([uctx = &uctx_](ir::AstNode *ast) {
-        if (ast->IsClassProperty() || ast->IsScriptFunction() || ast->IsVariableDeclarator()) {
-            HandleDeclarationNode(uctx, ast);
-        } else if (ast->IsForOfStatement()) {
-            HandleForOfStatement(uctx, ast->AsForOfStatement());
-        }
-    });
+    // Replace type annotations before visiting their children. Declarations
+    // need the fully normalized tree and are lowered inside out.
+    std::vector<ir::AstNode *> declarations;
+    program->Ast()->PreTransformChildrenRecursively(
+        [this](ir::AstNode *node) { return NormalizeNodeType(&uctx_, node); },
+        [&declarations](ir::AstNode *node) {
+            ES2PANDA_ASSERT(!node->IsForOfStatement());
+            if (node->IsClassProperty() || node->IsScriptFunction() || node->IsVariableDeclarator()) {
+                declarations.push_back(node);
+            }
+        });
+    for (auto *declaration : declarations) {
+        HandleDeclarationNode(&uctx_, declaration);
+    }
 
     UnboxVisitor visitor(&uctx_);
     program->Ast()->IterateRecursivelyPostorder([&visitor](ir::AstNode *ast) { ast->Accept(&visitor); });
