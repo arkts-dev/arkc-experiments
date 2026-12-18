@@ -192,25 +192,16 @@ void InterfacePropertyDeclarationsPhase::HandleInternalGetterOrSetterMethod(ir::
     }
 }
 
-static void UpdateNewInterface(ir::TSInterfaceBody *newInterface, ir::TSInterfaceBody *const interface)
-{
-    ES2PANDA_ASSERT(newInterface != nullptr);
-    newInterface->SetRange(interface->Range());
-    newInterface->SetParent(interface->Parent());
-    for (const auto &child : newInterface->Body()) {
-        child->SetParent(newInterface);
-    }
-}
-
-ir::Expression *InterfacePropertyDeclarationsPhase::UpdateInterfaceProperties(ir::TSInterfaceBody *const interface)
+void InterfacePropertyDeclarationsPhase::UpdateInterfaceProperties(ir::TSInterfaceBody *interface)
 {
     if (interface->Body().empty()) {
-        return interface;
+        return;
     }
 
     CollectPropertiesAndSuperInterfaces(interface);
 
     ArenaVector<ir::AstNode *> newPropertyList(Context()->Allocator()->Adapter());
+    newPropertyList.reserve(interface->Body().size());
 
     auto scope = NearestScope(interface);
     ES2PANDA_ASSERT(scope->IsClassScope());
@@ -247,9 +238,7 @@ ir::Expression *InterfacePropertyDeclarationsPhase::UpdateInterfaceProperties(ir
         }
     }
 
-    auto newInterface = Context()->AllocNode<ir::TSInterfaceBody>(std::move(newPropertyList));
-    UpdateNewInterface(newInterface, interface);
-    return newInterface;
+    interface->SetBody(std::move(newPropertyList));
 }
 
 void InterfacePropertyDeclarationsPhase::CollectSuperInterfaceProperties(InterfacePropertyType &implInterfaceProperties,
@@ -296,22 +285,13 @@ void InterfacePropertyDeclarationsPhase::UpdateClassProperties(ir::ClassDefiniti
 
 bool InterfacePropertyDeclarationsPhase::PerformForProgram(parser::Program *program)
 {
-    ir::NodeTransformer handleInterfacePropertyDecl = [this](ir::AstNode *const ast) {
-        return ast->IsTSInterfaceBody() ? UpdateInterfaceProperties(ast->AsTSInterfaceBody()) : ast;
-    };
-
-    ir::NodeTransformer handleClassPropertyDecl = [this](ir::AstNode *const ast) {
-        if (ast->IsClassDefinition() && !ast->AsClassDefinition()->Implements().empty()) {
-            UpdateClassProperties(ast->AsClassDefinition());
+    program->Ast()->IterateRecursivelyPostorder([this](ir::AstNode *node) {
+        if (node->IsTSInterfaceBody()) {
+            UpdateInterfaceProperties(node->AsTSInterfaceBody());
+        } else if (node->IsClassDefinition() && !node->AsClassDefinition()->Implements().empty()) {
+            UpdateClassProperties(node->AsClassDefinition());
         }
-        return ast;
-    };
-
-    program->Ast()->TransformChildrenRecursively(
-        [handleClassPropertyDecl, handleInterfacePropertyDecl](ir::AstNode *const ast) {
-            return handleClassPropertyDecl(handleInterfacePropertyDecl(ast));
-        });
-
+    });
     return true;
 }
 

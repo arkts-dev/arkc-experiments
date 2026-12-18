@@ -128,7 +128,7 @@ private:
 
     void HandleInternalGetterOrSetterMethod(ir::AstNode *const ast);
 
-    ir::Expression *UpdateInterfaceProperties(ir::TSInterfaceBody *const interface);
+    void UpdateInterfaceProperties(ir::TSInterfaceBody *const interface);
 
     void CollectSuperInterfaceProperties(InterfacePropertyType &implInterfaceProperties, const std::string &interId);
 
