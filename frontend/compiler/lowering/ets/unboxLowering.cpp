@@ -28,7 +28,6 @@
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
-#include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
 #include "checker/types/typeFlag.h"
 #include "checker/types/typeRelation.h"
@@ -38,6 +37,7 @@
 #include "generated/tokenType.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
@@ -348,13 +348,14 @@ static void HandleVariableDeclarator(UnboxContext *uctx, ir::VariableDeclarator 
 
 static void HandleDeclarationNode(UnboxContext *uctx, ir::AstNode *ast)
 {
+    if (ast->IsMethodDefinition()) {
+        ast = ast->AsMethodDefinition()->Function();
+    }
     if (!uctx->handled.insert(ast).second) {
         return;
     }
     if (ast->IsScriptFunction()) {
         HandleScriptFunctionHeader(uctx, ast->AsScriptFunction());
-    } else if (ast->IsMethodDefinition()) {
-        HandleScriptFunctionHeader(uctx, ast->AsMethodDefinition()->Function());
     } else if (ast->IsClassProperty()) {
         HandleClassProperty(uctx, ast->AsClassProperty());
     } else if (ast->IsVariableDeclarator()) {
@@ -400,12 +401,12 @@ static checker::Signature const *PrimitiveImplementation(
 {
     checker::Signature const *selected = nullptr;
     for (auto *source : declarations) {
+        if (source->ArgCount() != parameters.size() || source->HasRestParameter()) {
+            continue;
+        }
         auto *function = source->Function();
         HandleDeclarationNode(uctx, function);
         auto *prototype = function->Signature();
-        if (prototype->ArgCount() != parameters.size() || prototype->HasRestParameter()) {
-            continue;
-        }
         bool const same =
             (resultType == nullptr || uctx->checker->Relation()->IsIdenticalTo(prototype->ReturnType(), resultType)) &&
             std::equal(prototype->Params().begin(), prototype->Params().end(), parameters.begin(),
@@ -453,10 +454,6 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
     auto *methodVar = &*boxedType->AsObjectType()->InstanceMethods(uctx->checker).at(methodId->Name());
     methodId->SetVariable(methodVar);
 
-    /* Ensure that calleeMethod's signature is updated to return an unboxed value */
-    auto *calleeMethod = methodVar->Declaration()->Node();
-    HandleDeclarationNode(uctx, calleeMethod);
-
     mexpr->SetTsType(methodVar->TsType());
     mexpr->SetReceiverType(boxedType->AsObjectType());
     call->SetTsType(unboxedType);
@@ -491,10 +488,6 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
 
     auto *methodVar = &*boxedExprType->StaticMethods(uctx->checker).at(name);
     memberExpr->Property()->SetVariable(methodVar);
-
-    /* Ensure that calleeMethod's signature is updated to accept an unboxed value */
-    auto *calleeMethod = methodVar->Declaration()->Node();
-    HandleDeclarationNode(uctx, calleeMethod);
 
     memberExpr->SetTsType(methodVar->TsType());
     memberExpr->SetReceiverType(boxedExprType);
@@ -1173,7 +1166,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         /* Special handling for getters/setters. */
         if (propType->IsMethodType()) {
             // Method groups are declaration metadata; only accessor uses produce a value here.
-            if (!(propType->IsMethodType() && propType->AsMethodType()->IsAccessor())) {
+            if (!propType->AsMethodType()->IsAccessor()) {
                 return;
             }
             propType = GetHandledGetterSetterType(mexpr, propType);
@@ -1393,7 +1386,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             if (expr->TsType()->IsMethodType() || expr->IsTSQualifiedName()) {
                 return;
             }
-            if ((bindingType->IsMethodType() && bindingType->AsMethodType()->IsAccessor())) {
+            if (bindingType->AsMethodType()->IsAccessor()) {
                 expr->SetTsType(GetHandledGetterSetterType(expr, bindingType));
             }
             return;
@@ -1423,6 +1416,15 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         // The expression yields the converted value, whose representation can
         // be narrower than the storage slot (for example, Int stored in Object).
         aexpr->SetTsType(aexpr->Right()->TsType());
+    }
+
+    void VisitClassDefinition(ir::ClassDefinition *definition) override
+    {
+        // A bound reference also names its target in the generated class annotation,
+        // even when the wrapper body no longer contains a call to that method.
+        if (ir::MethodDefinition *method = definition->ReferencedMethod().method; method != nullptr) {
+            HandleDeclarationNode(uctx_, method);
+        }
     }
 
     void VisitClassProperty(ir::ClassProperty *prop) override
@@ -1472,61 +1474,10 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 };
 }  // namespace
 
-//  Extracted just to avoid large depth of method 'SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)'.
-static void HandleInstanceMethodsDeclaration(checker::Type *tp, UnboxContext *uctx)
-{
-    for (auto [_, var] : tp->AsObjectType()->InstanceMethods(uctx->checker)) {
-        auto *nd = var->Declaration()->Node();
-        HandleDeclarationNode(uctx, nd);
-        if (nd->IsMethodDefinition()) {
-            for (auto overload : nd->AsMethodDefinition()->Overloads()) {
-                HandleDeclarationNode(uctx, overload);
-            }
-        }
-    }
-}
-
-//  Extracted just to avoid large depth of method 'SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)'.
-static void HandleStaticMethodDeclaration(checker::Type *tp, UnboxContext *uctx)
-{
-    for (auto [_, var] : tp->AsObjectType()->StaticMethods(uctx->checker)) {
-        auto *nd = var->Declaration()->Node();
-        HandleDeclarationNode(uctx, nd);
-        if (nd->IsMethodDefinition()) {
-            for (auto overload : nd->AsMethodDefinition()->Overloads()) {
-                HandleDeclarationNode(uctx, overload);
-            }
-        }
-    }
-}
-
-// We need to convert function declarations that can be referenced even without explicit mention
-// in the source code.
-static void SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)
-{
-    auto *checker = uctx->checker;
-    auto setUpType = [uctx, checker](checker::Type *tp) {
-        if (tp == nullptr || !tp->IsObjectType()) {
-            return;
-        }
-        for (auto *sig : tp->AsObjectType()->ConstructSignatures(checker)) {
-            HandleDeclarationNode(uctx, sig->Function());
-        }
-        HandleInstanceMethodsDeclaration(tp, uctx);
-        HandleStaticMethodDeclaration(tp, uctx);
-    };
-
-    for (auto tpix = static_cast<size_t>(checker::GlobalTypeId::OBJECT_BUILTIN);
-         tpix <= static_cast<size_t>(checker::GlobalTypeId::BIG_INT_BUILTIN); ++tpix) {
-        setUpType(checker->GetGlobalTypesHolder()->GlobalTypes().at(tpix));
-    }
-}
-
 void UnboxPhase::Setup()
 {
     uctx_.Setup(Context());
     Context()->unreachableExits.clear();
-    SetUpBuiltinConstructorsAndMethods(&uctx_);
 }
 
 static void CollectUnreachableExits(checker::ControlFlowGraph const &graph,

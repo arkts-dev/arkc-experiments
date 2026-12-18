@@ -2259,6 +2259,25 @@ TEST_F(GlobalObjectTypeTest, LoopAssignmentInvalidatesConditionNarrowing)
     EXPECT_TRUE(Checker()->IsAnyError());
 }
 
+TEST_F(GlobalObjectTypeTest, LoweringLeavesUnusedBuiltinMethodsUnchanged)
+{
+    std::vector<std::pair<ir::ScriptFunction *, checker::Signature const *>> methods;
+    InitializeChecker("empty.ets", "module empty", [&](public_lib::Context *context) {
+        auto *builder = context->GetChecker()->GlobalStringBuilderBuiltinType()->GetDeclNode();
+        builder->IterateRecursively([&](ir::AstNode *node) {
+            if (node->IsScriptFunction()) {
+                auto *function = node->AsScriptFunction();
+                methods.emplace_back(function, function->Signature());
+            }
+        });
+    });
+    ASSERT_FALSE(Checker()->IsAnyError());
+    ASSERT_FALSE(methods.empty());
+    for (auto [method, signature] : methods) {
+        EXPECT_EQ(method->Signature(), signature);
+    }
+}
+
 TEST_F(GlobalObjectTypeTest, LoweringReplacesSignaturesWithoutEditingSharedRecords)
 {
     bool lowered = false;

@@ -444,7 +444,7 @@ std::unordered_map<std::string, std::unique_ptr<ark::pandasm::Program>> Emitter:
     return outProgsHolder;
 }
 
-static void EmitGeneratedStaticCalls(detail::EmitterDependencies *dependencies, pandasm::Program *program)
+static void EmitGeneratedCalls(detail::EmitterDependencies *dependencies, pandasm::Program *program)
 {
     const auto encodeType = [dependencies](std::string_view name) {
         auto type = pandasm::Type::FromName(name);
@@ -453,9 +453,11 @@ static void EmitGeneratedStaticCalls(detail::EmitterDependencies *dependencies, 
         }
         return type;
     };
-    for (const auto &abi : Signatures::EXTERNAL_STATIC_SIGNATURES) {
+    for (const auto &abi : Signatures::BUILTIN_SIGNATURES) {
+        const bool isStatic = abi.kind == Signatures::CallKind::STATIC;
+        auto const &table = isStatic ? program->functionStaticTable : program->functionInstanceTable;
         const std::string name(abi.name);
-        if (dependencies->IsNotRequired(name) || program->functionStaticTable.count(name) != 0) {
+        if (dependencies->IsNotRequired(name) || table.count(name) != 0) {
             continue;
         }
         auto function = pandasm::Function(name, EXTENSION);
@@ -463,7 +465,14 @@ static void EmitGeneratedStaticCalls(detail::EmitterDependencies *dependencies, 
             function.params.emplace_back(encodeType(param), EXTENSION);
         }
         function.returnType = encodeType(abi.returnType);
-        function.metadata->SetAccessFlags(ACC_PUBLIC | ACC_STATIC);
+        auto flags = isStatic ? ACC_PUBLIC | ACC_STATIC : ACC_PUBLIC;
+        if (abi.isNative) {
+            flags |= ACC_NATIVE;
+        }
+        function.metadata->SetAccessFlags(flags);
+        if (abi.kind == Signatures::CallKind::CONSTRUCTOR) {
+            function.metadata->SetAttribute(Signatures::CONSTRUCTOR);
+        }
         function.metadata->SetAttribute(Signatures::EXTERNAL);
         program->AddToFunctionTable(std::move(function));
     }
@@ -498,7 +507,7 @@ void Emitter::EmitRecordsImpl(detail::EmitterDependencies *dependencies, bool is
         varbinder->SetRecordTable(saveRecordTable);
 
         if (traverseExternals) {
-            EmitGeneratedStaticCalls(dependencies, Program());
+            EmitGeneratedCalls(dependencies, Program());
             const auto *checker = Context()->GetChecker();
             checker::RuntimeTypeQuery query(checker->Types());
             for (auto *view : query.Records()) {
@@ -1113,6 +1122,7 @@ pandasm::AnnotationData Emitter::GenAnnotationFunctionalReference(detail::Emitte
     auto const &reference = classDef->ReferencedMethod();
     ir::MethodDefinition *method = reference.method;
     auto name = ToAssemblerSignature(method->Function());
+    AddDependence(dependencies, ToAssemblerType(method->Function()->Signature()->Owner()->GetDeclNode()));
     AddDependence(dependencies, name);
     functionalReference.AddElement(pandasm::AnnotationElement(
         Signatures::ANNOTATION_KEY_VALUE,

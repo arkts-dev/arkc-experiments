@@ -27,14 +27,12 @@ namespace ark::es2panda::compiler {
 struct UnboxContext final {
     void Setup(public_lib::Context *ctx)
     {
-        parser = ctx->parser;
         varbinder = ctx->GetChecker()->Binder();
         checker = ctx->GetChecker();
         allocator = ctx->Allocator();
     }
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    parser::Parser *parser;
     varbinder::Binder *varbinder;
     checker::Checker *checker;
     ArenaAllocator *allocator;

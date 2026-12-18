@@ -40,7 +40,7 @@ public:
 % end
 
     // Primitive types
-% Signatures::PRIMITIVES.each do |ref, name|
+% Signatures::PRIMITIVES.each do |ref, (name, _)|
     static constexpr std::string_view <%= ref %> = "<%= name %>";
 % end
 
@@ -63,26 +63,29 @@ public:
     };
 
     // Builtin signatures
-% Signatures::SIGNATURES.each do |ref, name|
+% Signatures::SIGNATURES.each do |ref, (name, _)|
     static constexpr std::string_view <%= ref %> = "<%= name %>";
 % end
 
-    // Static ABI calls generated without a source call expression.
-    struct ExternalStaticSignature {
+    // Calls emitted directly by code generation have no checked call expression.
+    enum class CallKind { STATIC, INSTANCE, CONSTRUCTOR };
+    struct BuiltinSignature {
         std::string_view name;
         std::string_view returnType;
         std::initializer_list<std::string_view> params;
+        CallKind kind;
+        bool isNative;
     };
-% Signatures::EXTERNAL_STATIC_SIGNATURES.each do |ref, (params, return_type)|
+% Signatures::SIGNATURES.each do |ref, (_, params)|
     inline static constexpr std::initializer_list<std::string_view> <%= ref %>_PARAMS = {
 %   params.each do |param|
         "<%= param %>",
 %   end
     };
 % end
-    static constexpr std::array EXTERNAL_STATIC_SIGNATURES = {
-% Signatures::EXTERNAL_STATIC_SIGNATURES.each do |ref, (_, return_type)|
-        ExternalStaticSignature {<%= ref %>, "<%= return_type %>", <%= ref %>_PARAMS},
+    static constexpr std::array BUILTIN_SIGNATURES = {
+% Signatures::SIGNATURES.each do |ref, (_, _, return_type, kind, native)|
+        BuiltinSignature {<%= ref %>, "<%= return_type %>", <%= ref %>_PARAMS, CallKind::<%= kind %>, <%= native %>},
 % end
     };
 };

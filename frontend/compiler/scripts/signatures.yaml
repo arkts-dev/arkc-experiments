@@ -388,28 +388,28 @@ signatures:
     params: [BUILTIN_FUNCTIONN]
     return_type: PRIMITIVE_INT
     ref: BUILTIN_RUNTIME_FUNCTION_ARITY
-    external_static: true
+    static: true
 
   - callee: BUILTIN_STUB
     method_name: throwFunctionArityError
     params: []
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_RUNTIME_THROW_FUNCTION_ARITY_ERROR
-    external_static: true
+    static: true
 
   - callee: BUILTIN_STUB
     method_name: stringifyAny
     params: [ANY_ASSEMBLY_TYPE]
     return_type: BUILTIN_STRING
     ref: BUILTIN_RUNTIME_TO_STRING_STUB
-    external_static: true
+    static: true
 
   - callee: BUILTIN_STUB
     method_name: createNeverError
     params: []
     return_type: BUILTIN_ERROR
     ref: BUILTIN_RUNTIME_CREATE_NEVER_ERROR
-    external_static: true
+    static: true
 
   - callee: BUILTIN_OBJECT
     method_name: toString
@@ -417,9 +417,12 @@ signatures:
     return_type: BUILTIN_STRING
     ref: BUILTIN_OBJECT_TO_STRING
 
-
-
-
+  - callee: BUILTIN_ARRAY
+    method_name: create
+    params: [PRIMITIVE_INT, ANY_ASSEMBLY_TYPE]
+    return_type: BUILTIN_ARRAY
+    ref: BUILTIN_ARRAY_CREATE
+    static: true
 
   - callee: BUILTIN_BIGINT
     method_name: $CTOR
@@ -535,12 +538,6 @@ signatures:
     return_type: BUILTIN_BIGINT
     ref: BUILTIN_BIGINT_OPERATOR_EXPONENTIATION
 
-  - callee: BUILTIN_BIGINT
-    method_name: pow
-    params: [BUILTIN_BIGINT]
-    return_type: BUILTIN_BIGINT
-    ref: BUILTIN_BIGINT_OPERATOR_EXPONENTIATION_EQUAL
-
   - callee: BUILTIN_NULLPOINTER_ERROR
     method_name: $CTOR
     params: [BUILTIN_STRING, BUILTIN_ERROR_OPTIONS]
@@ -565,119 +562,132 @@ signatures:
     return_type: PRIMITIVE_INT
     ref: BUILTIN_STRING_BUILDER_STRING_LENGTH
 
-  #26986
   - callee: BUILTIN_STRING_BUILDER
     method_name: append
     params: [PRIMITIVE_BOOLEAN]
     return_type: BUILTIN_STRING_BUILDER
     ref: BUILTIN_STRING_BUILDER_APPEND_BOOLEAN
+    native: true
 
-  #26986
   - callee: BUILTIN_STRING_BUILDER
     method_name: append
     params: [PRIMITIVE_CHAR]
     return_type: BUILTIN_STRING_BUILDER
     ref: BUILTIN_STRING_BUILDER_APPEND_CHAR
+    native: true
 
-  #26986
   - callee: BUILTIN_STRING_BUILDER
     method_name: append
     params: [PRIMITIVE_INT]
     return_type: BUILTIN_STRING_BUILDER
     ref: BUILTIN_STRING_BUILDER_APPEND_INT
+    native: true
 
-  #26986
   - callee: BUILTIN_STRING_BUILDER
     method_name: append
     params: [PRIMITIVE_LONG]
     return_type: BUILTIN_STRING_BUILDER
     ref: BUILTIN_STRING_BUILDER_APPEND_LONG
+    native: true
 
-  #26986
   - callee: BUILTIN_STRING_BUILDER
     method_name: append
     params: [PRIMITIVE_FLOAT]
     return_type: BUILTIN_STRING_BUILDER
     ref: BUILTIN_STRING_BUILDER_APPEND_FLOAT
+    native: true
 
-  #26986
   - callee: BUILTIN_STRING_BUILDER
     method_name: append
     params: [PRIMITIVE_DOUBLE]
     return_type: BUILTIN_STRING_BUILDER
     ref: BUILTIN_STRING_BUILDER_APPEND_DOUBLE
+    native: true
 
-  #26986
   - callee: BUILTIN_STRING_BUILDER
     method_name: append
     params: [BUILTIN_STRING]
     return_type: BUILTIN_STRING_BUILDER
     ref: BUILTIN_STRING_BUILDER_APPEND_BUILTIN_STRING
+    native: true
 
-  #26986
   - callee: BUILTIN_STRING_BUILDER
     method_name: toString
     params: []
     return_type: BUILTIN_STRING
     ref: BUILTIN_STRING_BUILDER_TO_STRING
+    native: true
 
   - callee: BUILTIN_STRING_BUILDER
     method_name: toString
     params: [PRIMITIVE_BOOLEAN]
     return_type: BUILTIN_STRING
     ref: BUILTIN_STRING_BUILDER_TO_STRING_BOOLEAN
+    static: true
+    native: true
 
   - callee: BUILTIN_STRING_BUILDER
     method_name: toString
     params: [PRIMITIVE_CHAR]
     return_type: BUILTIN_STRING
     ref: BUILTIN_STRING_BUILDER_TO_STRING_CHAR
+    static: true
+    native: true
 
   - callee: BUILTIN_STRING_BUILDER
     method_name: toString
     params: [PRIMITIVE_INT]
     return_type: BUILTIN_STRING
     ref: BUILTIN_STRING_BUILDER_TO_STRING_INT
+    static: true
+    native: true
 
   - callee: BUILTIN_STRING_BUILDER
     method_name: toString
     params: [PRIMITIVE_LONG]
     return_type: BUILTIN_STRING
     ref: BUILTIN_STRING_BUILDER_TO_STRING_LONG
+    static: true
+    native: true
 
   - callee: BUILTIN_STRING_BUILDER
     method_name: toString
     params: [PRIMITIVE_FLOAT]
     return_type: BUILTIN_STRING
     ref: BUILTIN_STRING_BUILDER_TO_STRING_FLOAT
+    static: true
 
   - callee: BUILTIN_STRING_BUILDER
     method_name: toString
     params: [PRIMITIVE_DOUBLE]
     return_type: BUILTIN_STRING
     ref: BUILTIN_STRING_BUILDER_TO_STRING_DOUBLE
+    static: true
 
   - callee: BUILTIN_STRING_BUILDER
     method_name: concatStrings
     params: [BUILTIN_STRING, BUILTIN_STRING]
     return_type: BUILTIN_STRING
     ref: BUILTIN_STRING_BUILDER_CONCAT_STRING
-
+    static: true
 
   - callee: BUILTIN_FLOAT
     method_name: isNaN
     params: [PRIMITIVE_FLOAT]
     return_type: PRIMITIVE_BOOLEAN
     ref: BUILTIN_FLOAT_IS_NAN
+    static: true
 
   - callee: BUILTIN_DOUBLE
     method_name: isNaN
     params: [PRIMITIVE_DOUBLE]
     return_type: PRIMITIVE_BOOLEAN
     ref: BUILTIN_DOUBLE_IS_NAN
+    static: true
 
   - callee: BUILTIN_PROMISE
     method_name: awaitResolution
     params: []
     return_type: ANY_ASSEMBLY_TYPE
     ref: BUILTIN_PROMISE_AWAIT_RESOLUTION
+    native: true

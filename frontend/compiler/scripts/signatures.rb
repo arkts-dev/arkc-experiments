@@ -19,7 +19,6 @@ require 'delegate'
 module Signatures
   DEFINES = Hash.new()
   SIGNATURES = Hash.new()
-  EXTERNAL_STATIC_SIGNATURES = Hash.new()
   BUILTINS = Hash.new()
   PRIMITIVES = Hash.new()
 
@@ -51,20 +50,17 @@ module Signatures
     end
 
     data.signatures.each do |signature|
-        method_name = signature.method_name.start_with?('$') ? refs[signature.method_name[1..-1]] : signature.method_name
-        sig = "%s.%s:" % [refs[signature.callee], method_name]
-
-        signature.params.each do |param|
-            sig += "%s;" % [refs[param]]
-        end
-
-        sig += "%s;" % [refs[signature.return_type]]
-
-        Signatures::SIGNATURES[signature.ref] = sig
-        if signature.external_static
-            Signatures::EXTERNAL_STATIC_SIGNATURES[signature.ref] = [signature.params.map { |param| refs.fetch(param) },
-                                                                    refs.fetch(signature.return_type)]
-        end
+        method_name = signature.method_name
+        method_name = refs.fetch(method_name[1..-1]) if method_name.start_with?('$')
+        owner = refs.fetch(signature.callee)
+        params = signature.params.map { |param| refs.fetch(param) }
+        result = refs.fetch(signature.return_type)
+        name = "#{owner}.#{method_name}:#{(params + [result]).join(';')};"
+        # The receiver is a bytecode parameter but is absent from the method name.
+        params.unshift(owner) unless signature.static
+        kind = signature.static ? 'STATIC' : 'INSTANCE'
+        kind = 'CONSTRUCTOR' if method_name == refs.fetch('CTOR')
+        Signatures::SIGNATURES[signature.ref] = [name, params, result, kind, !!signature.native]
     end
 
   end

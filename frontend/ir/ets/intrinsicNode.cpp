@@ -21,6 +21,7 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/core/codeGen.h"
+#include "generated/signatures.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
@@ -357,17 +358,16 @@ public:
 
     void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
     {
-        auto size = intrin->Arguments()[0U];
-        auto initializer = intrin->Arguments()[1U];
+        compiler::RegScope scope(etsg);
+        auto *size = intrin->Arguments()[0];
+        auto *initializer = intrin->Arguments()[1];
         etsg->Compile(size);
+        auto length = etsg->AllocReg();
+        etsg->ApplyConversionAndStoreAccumulator(size, length, etsg->Checker()->GlobalIntType());
         etsg->Compile(initializer);
-
-        auto createVar = intrin->TsType()->AsObjectType()->StaticMethods(etsg->Context()->GetChecker()).at("create");
-        ArenaVector<ir::Expression *> args(etsg->Context()->Allocator()->Adapter());
-        args.emplace_back(size);
-        args.emplace_back(initializer);
-        auto signature = createVar->Declaration()->Node()->AsMethodDefinition()->Function()->Signature();
-        etsg->CallExact(intrin, signature, args);
+        auto value = etsg->AllocReg();
+        etsg->StoreAccumulator(initializer, value);
+        etsg->CallExact(intrin, compiler::Signatures::BUILTIN_ARRAY_CREATE, length, value);
     }
 };
 // NOLINTNEXTLINE (cert-err58-cpp)
