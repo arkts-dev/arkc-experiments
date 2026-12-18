@@ -285,33 +285,25 @@ ArenaVector<ir::Expression *> Parser::ParseFunctionParams()
 {
     ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
 
-    std::vector<ir::Expression *> params;
-
-    auto parseFunc = [this, &params](bool &) {
-        ir::Expression *parameter = ParseFunctionParameter();
+    ArenaVector<ir::Expression *> params(Allocator()->Adapter());
+    bool seenOptional = false;
+    auto parseFunc = [this, &params, &seenOptional](bool &) {
+        auto *parameter = ParseFunctionParameter();
         if (parameter == nullptr) {
             return false;
         }
-        bool seenOptional = false;
-        for (auto const param : params) {
-            if (param->IsParameterExpression() && param->AsParameterExpression()->IsOptional()) {
-                seenOptional = true;
-                break;
-            }
-        }
-
-        if (seenOptional &&
-            !(parameter->IsParameterExpression() && (parameter->AsParameterExpression()->IsOptional() ||
-                                                     parameter->AsParameterExpression()->RestParameter() != nullptr))) {
+        auto *param = parameter->IsParameterExpression() ? parameter->AsParameterExpression() : nullptr;
+        const bool optional = param != nullptr && param->IsOptional();
+        if (seenOptional && !optional && (param == nullptr || param->RestParameter() == nullptr)) {
             LogError(diagnostic::REQUIRED_PARAM_AFTER_OPTIONAL, {}, parameter->Start());
         }
 
-        if (parameter->IsParameterExpression() && parameter->AsParameterExpression()->Ident()->IsReceiver() &&
-            !params.empty()) {
+        if (param != nullptr && param->Ident()->IsReceiver() && !params.empty()) {
             LogError(diagnostic::FUNC_PARAM_THIS_FIRST);
             return false;
         }
 
+        seenOptional |= optional;
         ValidateRestParameter(parameter);
         params.push_back(parameter);
         return true;
@@ -326,7 +318,7 @@ ArenaVector<ir::Expression *> Parser::ParseFunctionParams()
     ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, lexer::NextTokenFlags::NONE, parseFunc, nullptr,
               ParseListOptions::ALLOW_TRAILING_SEP);
 
-    return ArenaVector<ir::Expression *>(params.begin(), params.end(), Allocator()->Adapter());
+    return params;
 }
 
 FunctionSignature Parser::ParseFunctionSignature(ParserStatus status)

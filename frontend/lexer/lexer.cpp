@@ -13,11 +13,10 @@
  * limitations under the License.
  */
 
-#include "lexer.h"
-
 #include "generated/diagnostic.h"
 #include "generated/keywords.h"
 #include "generated/signatures.h"
+#include "lexer/lexer.h"
 
 #include <charconv>
 #include <limits>
@@ -133,31 +132,6 @@ ArenaAllocator *Lexer::Allocator()
     return allocator_;
 }
 
-Token &Lexer::GetToken()
-{
-    return pos_.token_;
-}
-
-const Token &Lexer::GetToken() const
-{
-    return pos_.token_;
-}
-
-size_t Lexer::Line() const
-{
-    return pos_.line_;
-}
-
-const parser::Program *Lexer::GetProgram() const
-{
-    return program_;
-}
-
-LexerPosition Lexer::Save() const
-{
-    return pos_;
-}
-
 void Lexer::Reset(size_t offset)
 {
     pos_.iterator_.Reset(offset);
@@ -175,11 +149,6 @@ void Lexer::ForwardToken(TokenType type, size_t offset)
     pos_.token_.type_ = type;
     pos_.iterator_.Forward(offset);
     SkipWhiteSpaces();
-}
-
-void Lexer::Rewind(const LexerPosition &pos)
-{
-    pos_ = pos;
 }
 
 char32_t Lexer::Lookahead()

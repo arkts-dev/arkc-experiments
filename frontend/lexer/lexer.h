@@ -16,13 +16,14 @@
 #ifndef ES2PANDA_PARSER_CORE_LEXER_H
 #define ES2PANDA_PARSER_CORE_LEXER_H
 
-#include <limits>
-#include <type_traits>
 #include "lexer/token/letters.h"
 #include "lexer/token/token.h"
 #include "parser/context/parserContext.h"
 #include "parser/program/program.h"
 #include "util/enumbitops.h"
+
+#include <limits>
+#include <type_traits>
 
 namespace ark::es2panda::parser {
 class NolintParser;
@@ -138,16 +139,31 @@ public:
 
     void ScanAsteriskPunctuator();
 
-    Token &GetToken();
-    const Token &GetToken() const;
-    size_t Line() const;
-    const parser::Program *GetProgram() const;
+    Token &GetToken()
+    {
+        return pos_.GetToken();
+    }
+
+    const Token &GetToken() const
+    {
+        return pos_.GetToken();
+    }
+
+    size_t Line() const
+    {
+        return pos_.Line();
+    }
+
+    const parser::Program *GetProgram() const
+    {
+        return program_;
+    }
+
     bool IsProgramSource() const;
 
     bool TryEatTokenType(lexer::TokenType type)
     {
-        auto token = GetToken();
-        if (token.Type() == type) {
+        if (GetToken().Type() == type) {
             NextToken();
             return true;
         }
@@ -156,8 +172,7 @@ public:
 
     bool TryEatTokenFromKeywordType(lexer::TokenType type)
     {
-        auto token = GetToken();
-        if (token.KeywordType() == type) {
+        if (GetToken().KeywordType() == type) {
             NextToken();
             return true;
         }
@@ -178,8 +193,16 @@ public:
         return std::nullopt;
     }
 
-    LexerPosition Save() const;
-    void Rewind(const LexerPosition &pos);
+    LexerPosition Save() const
+    {
+        return pos_;
+    }
+
+    void Rewind(const LexerPosition &pos)
+    {
+        pos_ = pos;
+    }
+
     void Reset(size_t offset);
     void BackwardToken(TokenType type, size_t offset);
     void ForwardToken(TokenType type, size_t offset);
