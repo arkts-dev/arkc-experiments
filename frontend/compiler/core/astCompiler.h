@@ -79,13 +79,10 @@ private:
     void CompileCastPrimitives(const ir::Expression *expr, checker::Type const *targetType) const;
     void CompileCast(const ir::TSAsExpression *expr, checker::Type const *targetType) const;
     void EmitCall(const ir::CallExpression *expr, compiler::VReg &calleeReg, checker::Signature const *signature) const;
-    bool HandleArrayTypeLengthProperty(const ir::MemberExpression *expr, CodeGen *etsg) const;
     bool HandleTopLevelGetter(const ir::Identifier *expr, CodeGen *etsg) const;
     bool HandleStaticProperties(const ir::MemberExpression *expr, CodeGen *etsg) const;
     void CompileArrayCreation(const ir::ArrayExpression *expr) const;
     void CompileTupleCreation(const ir::ArrayExpression *tupleInitializer) const;
-
-    static bool CompileComputed(compiler::CodeGen *etsg, const ir::MemberExpression *expr);
 };
 
 // Invalid or already lowered nodes must never reach this stage.

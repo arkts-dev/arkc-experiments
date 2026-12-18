@@ -42,6 +42,22 @@ TEST_F(EmitterTest, integer_immediates_and_register_operands)
     EXPECT_THAT(fn->ins, Not(Contains(Field(&pandasm::Ins::opcode, Opcode::MOV))));
 }
 
+TEST_F(EmitterTest, field_read_uses_this_directly)
+{
+    using ::testing::Contains, ::testing::Field, ::testing::Not;
+    SetCurrentProgram(R"(
+        class Cell {
+            value: int = 0;
+            read(): int { return this.value; }
+        }
+    )");
+    ASSERT_NE(program_, nullptr);
+    auto *fn = GetFunction("dummy.Cell.read:i32;", program_->functionInstanceTable);
+    ASSERT_NE(fn, nullptr);
+    EXPECT_THAT(fn->ins, Contains(Field(&pandasm::Ins::opcode, pandasm::Opcode::LDOBJ)));
+    EXPECT_THAT(fn->ins, Not(Contains(Field(&pandasm::Ins::opcode, pandasm::Opcode::STA_OBJ))));
+}
+
 TEST_F(EmitterTest, unrelated_optimized_code_keeps_only_runtime_optimizer_dependencies)
 {
     using ::testing::Contains, ::testing::Key, ::testing::Eq, ::testing::Not;

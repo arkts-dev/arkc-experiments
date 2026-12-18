@@ -822,75 +822,58 @@ void AstCompiler::Compile(const ir::Identifier *expr) const
     etsg->SetAccumulatorType(smartType);
 }
 
-bool AstCompiler::CompileComputed(compiler::CodeGen *etsg, const ir::MemberExpression *expr)
+static void LoadArrayElement(CodeGen *etsg, const ir::MemberExpression *expr, VReg array)
 {
-    if (!expr->IsComputed()) {
-        return false;
-    }
-    auto const *objectType = GetMemberReceiverType(expr);
+    auto const *index = expr->Property();
+    auto indexContext = TargetTypeContext(etsg, index->TsType());
+    etsg->CompileAndCheck(index);
+    etsg->ApplyConversion(index, index->TsType());
 
-    auto ottctx = compiler::TargetTypeContext(etsg, objectType);
-    etsg->CompileAndCheck(expr->Object());
-
-    if (objectType->IsNeverType()) {
-        etsg->SetAccumulatorType(objectType);
-        return true;
-    }
-
-    etsg->ApplyConversion(expr->Object(), objectType);
-    etsg->SetAccumulatorType(objectType);
-    compiler::VReg objReg = etsg->AllocReg();
-    etsg->StoreAccumulator(expr, objReg);
-
-    auto pttctx = compiler::TargetTypeContext(etsg, expr->Property()->TsType());
-
-    etsg->CompileAndCheck(expr->Property());
-    etsg->ApplyConversion(expr->Property(), expr->Property()->TsType());
-
-    auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
-
-    ES2PANDA_ASSERT(objectType->IsArrayType());
-    etsg->LoadArrayElement(expr, objReg);
-
+    auto elementContext = TargetTypeContext(etsg, expr->TsType());
+    etsg->LoadArrayElement(expr, array);
     etsg->GuardUncheckedType(expr, expr->UncheckedType(), expr->TsType());
     etsg->ApplyConversion(expr);
-
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
-    return true;
 }
 
 void AstCompiler::Compile(const ir::MemberExpression *expr) const
 {
-    CodeGen *etsg = GetCodeGen();
-
-    compiler::RegScope rs(etsg);
-
-    if (CompileComputed(etsg, expr)) {
-        return;
-    }
-
-    if (HandleArrayTypeLengthProperty(expr, etsg)) {
-        return;
-    }
-
-    if (HandleStaticProperties(expr, etsg)) {
-        return;
-    }
-
+    auto *etsg = GetCodeGen();
+    RegScope rs(etsg);
     auto const *objectType = GetMemberReceiverType(expr);
-
-    auto ottctx = compiler::TargetTypeContext(etsg, objectType);
-    etsg->CompileAndCheck(expr->Object());
-
-    if (objectType->IsNeverType()) {
-        etsg->SetAccumulatorType(objectType);
+    ES2PANDA_ASSERT(objectType != nullptr);
+    bool const arrayLength = !expr->IsComputed() && objectType->IsArrayType() &&
+                             expr->Property()->AsIdentifier()->Name().Is("length");
+    if (!expr->IsComputed() && !arrayLength && HandleStaticProperties(expr, etsg)) {
         return;
     }
 
-    etsg->ApplyConversion(expr->Object(), objectType);
-    etsg->SetAccumulatorType(objectType);
-    compiler::VReg objReg = etsg->AllocReg();
-    etsg->StoreAccumulator(expr, objReg);
+    auto receiverContext = TargetTypeContext(etsg, objectType);
+    auto objReg = expr->Object()->IsThisExpression() ? etsg->GetThisReg() : VReg::Invalid();
+    if (objReg.IsInvalid() || objectType->IsNeverType() ||
+        !etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetVRegType(objReg), objectType)) {
+        etsg->CompileAndCheck(expr->Object());
+        if (objectType->IsNeverType()) {
+            etsg->SetAccumulatorType(objectType);
+            return;
+        }
+        etsg->ApplyConversion(expr->Object(), objectType);
+        etsg->SetAccumulatorType(objectType);
+        objReg = etsg->MoveAccToReg(expr);
+    }
+
+    if (expr->IsComputed()) {
+        ES2PANDA_ASSERT(objectType->IsArrayType());
+        LoadArrayElement(etsg, expr, objReg);
+        return;
+    }
+    if (arrayLength) {
+        auto lengthContext = TargetTypeContext(etsg, expr->TsType());
+        etsg->LoadArrayLength(expr, objReg);
+        etsg->ApplyConversion(expr, expr->TsType());
+        return;
+    }
+
     ES2PANDA_ASSERT(expr->TsType() != nullptr);
     auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
     ES2PANDA_ASSERT(expr->PropVar()->TsType() != nullptr);
@@ -918,28 +901,6 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
     }
 
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
-}
-
-bool AstCompiler::HandleArrayTypeLengthProperty(const ir::MemberExpression *expr, CodeGen *etsg) const
-{
-    auto const *objectType = GetMemberReceiverType(expr);
-    ES2PANDA_ASSERT(objectType != nullptr);
-    auto &propName = expr->Property()->AsIdentifier()->Name();
-    if (objectType->IsArrayType() && propName.Is("length")) {
-        auto ottctx = compiler::TargetTypeContext(etsg, objectType);
-        etsg->CompileAndCheck(expr->Object());
-        etsg->ApplyConversion(expr->Object(), objectType);
-        etsg->SetAccumulatorType(objectType);
-
-        compiler::VReg objReg = etsg->AllocReg();
-        etsg->StoreAccumulator(expr, objReg);
-
-        auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
-        etsg->LoadArrayLength(expr, objReg);
-        etsg->ApplyConversion(expr, expr->TsType());
-        return true;
-    }
-    return false;
 }
 
 bool AstCompiler::HandleStaticProperties(const ir::MemberExpression *expr, CodeGen *etsg) const
