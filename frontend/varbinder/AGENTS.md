@@ -25,7 +25,7 @@ varbinder/
 ├── declaration.*         # Decl hierarchy (DECLARATION_KINDS)
 ├── recordTable.*         # ETS record type table
 ├── *Binder.* (non-ETS)   # TSBinder, JSBinder, ASBinder — rarely modified
-└── privateBinding.h, tsBinding.h, enumMemberResult.h   # Language-specific helpers
+└── privateBinding.h, enumMemberResult.h   # Language-specific helpers
 ```
 
 ## Responsibilities

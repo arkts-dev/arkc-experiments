@@ -40,22 +40,10 @@ public:
     }
 
 protected:
-    parser::Program *GetProgram() const
-    {
-        return program_;
-    }
-
     void SetProgram(parser::Program *program)
     {
         program_ = program;
     }
-
-    void Prepare(parser::Program *program);
-
-    /**
-     * Should be called at the end of each program perform
-     */
-    void Finalize();
 
     /**
      * Check if there's only one default export and no named export redeclaration,
@@ -292,16 +280,7 @@ private:
         Iterate(arrowExpr);
     }
 
-    util::StringView FormInterfaceOrEnumDeclarationIdBinding(ir::Identifier *id)
-    {
-        return id->Name();
-    }
-
     static void AddGlobalToBinder(parser::Program *program);
-
-    void FilterInterfaceOverloads(ArenaVector<ir::AstNode *> &props);
-
-    void FilterOverloads(ArenaVector<ir::AstNode *> &props);
 };
 
 }  // namespace ark::es2panda::compiler

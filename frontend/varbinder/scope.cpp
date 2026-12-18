@@ -13,25 +13,23 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/astNode.h"
-#include "ir/expression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/module/importDeclaration.h"
-#include "scope.h"
+#include "compiler/lowering/util.h"
 #include "generated/signatures.h"
+#include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classElement.h"
-#include "ir/statements/classDeclaration.h"
 #include "ir/base/classProperty.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"
+#include "ir/module/importDeclaration.h"
+#include "ir/statements/classDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
-
-#include "varbinder/tsBinding.h"
-#include "compiler/lowering/util.h"
+#include "scope.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::varbinder {
 VariableScope *Scope::EnclosingVariableScope() noexcept
@@ -65,22 +63,8 @@ bool Scope::IsSuperscopeOf(const varbinder::Scope *subscope) const noexcept
     return false;
 }
 
-Variable *Scope::FindLocal(const util::StringView &name, ResolveBindingOptions options) const
+Variable *Scope::FindLocal(const util::StringView &name, [[maybe_unused]] ResolveBindingOptions options) const
 {
-    if ((options & ResolveBindingOptions::INTERFACES) != 0) {
-        std::string tsBindingName = varbinder::TSBinding::ToTSBinding(name);
-        util::StringView interfaceNameView(tsBindingName);
-
-        auto res = bindings_.find(interfaceNameView);
-        if (res != bindings_.end()) {
-            return res->second;
-        }
-
-        if ((options & ResolveBindingOptions::BINDINGS) == 0) {
-            return nullptr;
-        }
-    }
-
     auto res = bindings_.find(name);
     if (res == bindings_.end()) {
         return nullptr;

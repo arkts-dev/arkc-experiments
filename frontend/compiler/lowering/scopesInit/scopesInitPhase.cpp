@@ -79,6 +79,8 @@
 #include "util/helpers.h"
 #include "varbinder/variableFlags.h"
 
+#include <optional>
+
 namespace ark::es2panda::compiler {
 
 template <typename T>
@@ -146,8 +148,11 @@ varbinder::FunctionParamScope *ScopesInitPhase::HandleFunctionSig(ir::TSTypePara
                                                                   const ArenaVector<ir::Expression *> &params,
                                                                   ir::TypeNode *returnType)
 {
-    auto typeParamsCtx = varbinder::LexicalScope<varbinder::LocalScope>(Binder());
-    CallNode(typeParams);
+    std::optional<varbinder::LexicalScope<varbinder::LocalScope>> typeParamsCtx;
+    if (typeParams != nullptr) {
+        typeParamsCtx.emplace(Binder());
+        CallNode(typeParams);
+    }
 
     auto lexicalScope = varbinder::LexicalScope<varbinder::FunctionParamScope>(Binder());
     CallFuncParams(params);
@@ -481,39 +486,6 @@ std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVa
     }
 }
 
-void ScopesInitPhase::Prepare(parser::Program *program)
-{
-    SetProgram(program);
-}
-
-void ScopesInitPhase::Finalize()
-{
-    ES2PANDA_ASSERT(program_->Ast() != nullptr);
-
-    auto const removeDuplicates = [](ir::AstNode *ast) -> void {
-        if (!ast->IsTSInterfaceBody()) {
-            return;
-        }
-
-        auto &body = ast->AsTSInterfaceBody()->Body();
-        auto it = body.begin();
-        while (it != body.end()) {
-            if ((*it)->IsMethodDefinition() &&
-                ((*it)->AsMethodDefinition()->Function()->Flags() &
-                 (ir::ScriptFunctionFlags::OVERLOAD | ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD)) != 0U) {
-                it = body.erase(it);
-            } else {
-                ++it;
-            }
-        }
-    };
-
-    //  Remove duplicates for overloaded methods.
-    program_->Ast()->IterateRecursively(removeDuplicates);
-
-    AnalyzeExports();
-}
-
 void ScopesInitPhase::AnalyzeExports()
 {
     if (Options()->IsModule() && Binder()->TopScope()->IsModuleScope() &&
@@ -610,10 +582,10 @@ bool ScopesInitPhase::Perform()
         AddGlobalToBinder(program);
         BindScopeNode(program->Binder()->GetScope(), program->Ast());
         ES2PANDA_ASSERT(program->GlobalClass() != nullptr);
-        Prepare(program);
+        SetProgram(program);
         ES2PANDA_ASSERT(program->Ast() != nullptr);
         HandleModule(program->Ast());
-        Finalize();
+        AnalyzeExports();
     };
 
     using Kind = util::ModuleKind;
@@ -860,12 +832,13 @@ void ScopesInitPhase::VisitMethodDefinition(ir::MethodDefinition *method)
     auto *curScope = Binder()->GetScope();
     const auto methodName = method->Id();
     ES2PANDA_ASSERT(methodName != nullptr);
-    auto res =
-        curScope->Find(methodName->Name(), method->HasAnyModifier(ir::ModifierFlags::STATIC) ? varbinder::ResolveBindingOptions::ALL_STATIC
-                                                              : varbinder::ResolveBindingOptions::ALL_NON_STATIC);
-    if (res.variable != nullptr && !res.variable->Declaration()->IsFunctionDecl() && res.scope == curScope &&
-        (res.variable->Declaration()->Node()->Modifiers() & ir::ModifierFlags::GETTER_SETTER) == 0U) {
-        Binder()->ThrowRedeclaration(methodName->Start(), res.name, varbinder::DeclType::METHOD);
+    auto const options = method->HasAnyModifier(ir::ModifierFlags::STATIC)
+                             ? varbinder::ResolveBindingOptions::ALL_STATIC
+                             : varbinder::ResolveBindingOptions::ALL_NON_STATIC;
+    auto *existing = curScope->FindLocal(methodName->Name(), options);
+    if (existing != nullptr && !existing->Declaration()->IsFunctionDecl() &&
+        !existing->Declaration()->Node()->HasAnyModifier(ir::ModifierFlags::GETTER_SETTER)) {
+        Binder()->ThrowRedeclaration(methodName->Start(), methodName->Name(), varbinder::DeclType::METHOD);
     }
 
     auto result = curScope->FindLocal(methodName->Name(), varbinder::ResolveBindingOptions::ALL_DECLARATION);
@@ -923,7 +896,7 @@ void ScopesInitPhase::VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *in
         CallNodeAnnotations(interfaceDecl);
         BindScopeNode(localScope.GetScope(), interfaceDecl);
     }
-    auto name = FormInterfaceOrEnumDeclarationIdBinding(interfaceDecl->Id());
+    auto name = interfaceDecl->Id()->Name();
     if (auto *decl = AddOrGetDecl<varbinder::InterfaceDecl>(Binder(), name, interfaceDecl, interfaceDecl->Start(),
                                                             Allocator(), name, interfaceDecl);
         decl != nullptr) {
@@ -938,7 +911,7 @@ void ScopesInitPhase::VisitTSEnumDeclaration(ir::TSEnumDeclaration *enumDecl)
         BindScopeNode(enumCtx.GetScope(), enumDecl);
         Iterate(enumDecl);
     }
-    auto name = FormInterfaceOrEnumDeclarationIdBinding(enumDecl->Key());
+    auto name = enumDecl->Key()->Name();
     if (auto *decl = AddOrGetDecl<varbinder::EnumLiteralDecl>(Binder(), name, enumDecl, enumDecl->Key()->Start(), name,
                                                               enumDecl, enumDecl->IsConst());
         decl != nullptr) {
@@ -999,6 +972,14 @@ void ScopesInitPhase::VisitFunctionExpression(ir::FunctionExpression *funcExpr)
     Iterate(funcExpr);
 }
 
+static void FilterOverloads(ArenaVector<ir::AstNode *> &body)
+{
+    auto overload = [](ir::AstNode *member) {
+        return member->IsMethodDefinition() && member->AsMethodDefinition()->Function()->IsOverload();
+    };
+    body.erase(std::remove_if(body.begin(), body.end(), overload), body.end());
+}
+
 void ScopesInitPhase::VisitClassDefinition(ir::ClassDefinition *classDef)
 {
     if (classDef->IsGlobal()) {
@@ -1011,7 +992,6 @@ void ScopesInitPhase::VisitClassDefinition(ir::ClassDefinition *classDef)
 
     IterateNoTParams(classDef);
 
-    // Will generate new node when compiling decl, so when compiling main file, will not generate new history in decl.
     FilterOverloads(classDef->BodyForUpdate());
     auto *classScope = classCtx.GetScope();
     BindScopeNode(classScope, classDef);
@@ -1022,31 +1002,7 @@ void ScopesInitPhase::VisitTSInterfaceBody(ir::TSInterfaceBody *interfBody)
     for (auto *property : interfBody->Body()) {
         CallNode(property);
     }
-    FilterInterfaceOverloads(interfBody->Body());
-}
-
-void ScopesInitPhase::FilterInterfaceOverloads(ArenaVector<ir::AstNode *> &props)
-{
-    auto condition = [](ir::AstNode *prop) {
-        if (prop->IsMethodDefinition()) {
-            const auto func = prop->AsMethodDefinition()->Function();
-            return func->IsOverload() && func->Body() != nullptr;
-        }
-        return false;
-    };
-    props.erase(std::remove_if(props.begin(), props.end(), condition), props.end());
-}
-
-void ScopesInitPhase::FilterOverloads(ArenaVector<ir::AstNode *> &props)
-{
-    auto condition = [](ir::AstNode *prop) {
-        if (prop->IsMethodDefinition()) {
-            const auto func = prop->AsMethodDefinition()->Function();
-            return func->IsOverload();
-        }
-        return false;
-    };
-    props.erase(std::remove_if(props.begin(), props.end(), condition), props.end());
+    FilterOverloads(interfBody->Body());
 }
 
 void ScopesInitPhase::VisitClassProperty(ir::ClassProperty *classProp)
