@@ -6569,23 +6569,8 @@ static varbinder::Variable *FindInReExports(checker::Checker *checker, ObjectTyp
 static varbinder::Variable *FindNameForImportNamespace(Checker *checker, util::StringView &searchName,
                                                        ObjectType *baseType)
 {
-    /* This function try to find name1.name2, name1.A in file file1.ets,
-     * ./file1.ets:
-     * import * as name1 from "./file2"
-     *
-     * ./file2.ets:
-     * import * as name2 from "./file3"
-     * import {A} from "./file3"
-     * export {name2}
-     * export {A}
-     *
-     * ./file3.ets
-     * export class A{}
-     *
-     * 1. Find in file2->program->ast->scope first
-     * 2. Find in varbinder->selectiveExportAliasMultimap second
-     * if both found, return variable
-     */
+    // A module may export an imported binding under another name. Such
+    // bindings live in the global scope, outside the generated class.
     auto declNode = baseType->GetDeclNode();
     if (!declNode->IsIdentifier()) {
         return nullptr;
@@ -6601,16 +6586,14 @@ static varbinder::Variable *FindNameForImportNamespace(Checker *checker, util::S
     auto importDecl = importDeclNode->AsResolvedImportDeclaration();
 
     parser::Program *program = checker->Binder()->GetExternalProgram(importDecl);
-    auto &bindings = program->Ast()->Scope()->Bindings();
-
-    if (auto result = bindings.find(searchName); result != bindings.end()) {
-        auto &sMap = checker
-                         ->Binder()
-
-                         ->GetSelectiveExportAliasMultimap()
-                         .find(importDecl->ImportInfo().ResolvedSource())
-                         ->second;
-        if (auto it = sMap.find(searchName); it != sMap.end()) {
+    if (program == nullptr) {
+        return nullptr;
+    }
+    const auto &aliases = program->Exports().aliases;
+    if (auto alias = aliases.find(searchName);
+        alias != aliases.end() && !alias->second.declaration->IsResolvedImportDeclaration()) {
+        const auto &bindings = program->GlobalScope()->Bindings();
+        if (auto result = bindings.find(alias->second.local); result != bindings.end()) {
             return result->second;
         }
     }

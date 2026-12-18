@@ -55,9 +55,7 @@ Binder::Binder(public_lib::Context *context)
       recordTable_(globalRecordTable_),
       externalRecordTable_(Allocator()->Adapter()),
       defaultImports_(Allocator()->Adapter()),
-      reExportImports_(Allocator()->Adapter()),
-      reexportedNames_(Allocator()->Adapter()),
-      selectiveExportAliasMultimap_(Allocator()->New<ModulesToExportedNamesWithAliases>())
+      reexportedNames_(Allocator()->Adapter())
 {
     InitImplicitThisParam();
 }

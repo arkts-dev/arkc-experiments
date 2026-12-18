@@ -117,8 +117,6 @@ ignored_list:
     - name: UnaryPredicate
       namespace: checker
     - name: Binder
-    - name: ModulesToExportedNamesWithAliases
-      namespace: varbinder
     - name: T
     - name: K
     - name: ModuleEntry
@@ -187,9 +185,6 @@ ignored_list:
   - type:
       name: UnaryPredicate
       namespace: checker
-  - type:
-      name: ModulesToExportedNamesWithAliases
-      namespace: varbinder
   - type:
       name: ModuleEntry
       namespace: varbinder

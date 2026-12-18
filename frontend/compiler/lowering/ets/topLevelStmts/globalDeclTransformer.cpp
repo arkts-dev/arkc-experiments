@@ -13,15 +13,15 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
-#include "ir/ets/destructuring.h"
-#include "ir/ets/module.h"
-#include "ir/statements/tryStatement.h"
+#include "compiler/lowering/ets/topLevelStmts/globalDeclTransformer.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/ets/destructuring.h"
+#include "ir/ets/module.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/functionExpression.h"
@@ -32,43 +32,64 @@
 #include "ir/statements/emptyStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/functionDeclaration.h"
+#include "ir/statements/tryStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
-#include "compiler/lowering/ets/topLevelStmts/globalDeclTransformer.h"
-#include "compiler/lowering/util.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::compiler {
 
-void GlobalDeclTransformer::FilterDeclarations(ArenaVector<ir::Statement *> &stmts)
+GlobalDeclTransformer::Result GlobalDeclTransformer::Transform()
 {
-    const auto isDeclCb = [&](const ir::AstNode *node) {
-        if (node->IsEmptyStatement()) {
-            ES2PANDA_ASSERT(parser_->DiagnosticEngine().IsAnyError());
-            return false;
-        }
-        return typeDecl_.count(node->Type()) == 0U || (node->IsExportNamedDeclaration());
-    };
-
-    if (parser_->DiagnosticEngine().IsAnyError()) {
-        for (auto &stmt : stmts) {
-            if (stmt->IsExportNamedDeclaration()) {
-                auto *brokenStmt = util::NodeAllocator::ForceSetParent<ir::EmptyStatement>(allocator_, true);
-                brokenStmt->SetRange(stmt->Range());
-                brokenStmt->SetParent(stmt->Parent());
-                stmt = brokenStmt;
-            }
+    auto &body = currentModule_->StatementsForUpdates();
+    size_t kept = 0;
+    for (auto *stmt : body) {
+        switch (stmt->Type()) {
+            case ir::AstNodeType::MODULE:
+                result_.namespaces.push_back(stmt->AsModule());
+                break;
+            case ir::AstNodeType::FUNCTION_DECLARATION:
+                VisitFunctionDeclaration(stmt->AsFunctionDeclaration());
+                break;
+            case ir::AstNodeType::VARIABLE_DECLARATION:
+                VisitVariableDeclaration(stmt->AsVariableDeclaration());
+                break;
+            case ir::AstNodeType::CLASS_STATIC_BLOCK:
+                VisitClassStaticBlock(stmt->AsClassStaticBlock());
+                break;
+            case ir::AstNodeType::CLASS_DECLARATION:
+            case ir::AstNodeType::STRUCT_DECLARATION:
+            case ir::AstNodeType::TS_ENUM_DECLARATION:
+            case ir::AstNodeType::TS_INTERFACE_DECLARATION:
+            case ir::AstNodeType::RESOLVED_IMPORT_DECLARATION:
+            case ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION:
+            case ir::AstNodeType::REEXPORT_STATEMENT:
+            case ir::AstNodeType::EXPORT_ALL_DECLARATION:
+            case ir::AstNodeType::ANNOTATION_DECLARATION:
+            case ir::AstNodeType::EMPTY_STATEMENT:
+                body[kept++] = stmt;
+                break;
+            case ir::AstNodeType::EXPORT_NAMED_DECLARATION:
+                if (parser_->DiagnosticEngine().IsAnyError()) {
+                    auto *empty = util::NodeAllocator::ForceSetParent<ir::EmptyStatement>(allocator_, true);
+                    empty->SetRange(stmt->Range());
+                    empty->SetParent(stmt->Parent());
+                    body[kept++] = empty;
+                }
+                break;
+            default:
+                result_.initializers.emplace_back(stmt);
+                break;
         }
     }
-    stmts.erase(std::remove_if(stmts.begin(), stmts.end(), isDeclCb), stmts.end());
-}
-
-GlobalDeclTransformer::ResultT GlobalDeclTransformer::TransformStatements(const ArenaVector<ir::Statement *> &stmts)
-{
-    result_.classProperties.clear();
-    result_.immediateInit.clear();
-    result_.initializerBlocks.clear();
-    for (auto stmt : stmts) {
-        stmt->Accept(this);
+    body.resize(kept);
+    // Namespace static blocks run after all immediate initializers. Keep
+    // each original block intact so its locals retain their lexical scope.
+    for (auto *initializer : blocks_) {
+        auto *block = initializer->Function()->Body()->AsBlockStatement();
+        if (!block->Statements().empty()) {
+            result_.initializers.emplace_back(block);
+        }
     }
     return std::move(result_);
 }
@@ -107,7 +128,7 @@ void GlobalDeclTransformer::VisitFunctionDeclaration(ir::FunctionDeclaration *fu
         method->Function()->SetAnnotations(funcDecl->Annotations());
     }
 
-    result_.classProperties.emplace_back(method);
+    result_.members.emplace_back(method);
 }
 
 void GlobalDeclTransformer::VisitVariableDeclaration(ir::VariableDeclaration *varDecl)
@@ -130,8 +151,7 @@ void GlobalDeclTransformer::VisitVariableDeclaration(ir::VariableDeclaration *va
         field->SetIsTopLevelLexicalDecl();
         if (declarator->Init() != nullptr) {
             field->SetIsImmediateInit();
-        } else if ((modifiers & ir::ModifierFlags::CONST) != 0 && currentModule_->IsModule() &&
-                   !currentModule_->AsModule()->IsNamespace()) {
+        } else if ((modifiers & ir::ModifierFlags::CONST) != 0 && !currentModule_->IsNamespace()) {
             field->SetNeedInitInStaticBlock();
         }
         field->SetRange(declarator->Range());
@@ -140,9 +160,9 @@ void GlobalDeclTransformer::VisitVariableDeclaration(ir::VariableDeclaration *va
             field->SetAnnotations(varDecl->Annotations());
         }
 
-        result_.classProperties.emplace_back(field);
+        result_.members.emplace_back(field);
         if (auto stmt = InitTopLevelProperty(field); stmt != nullptr) {
-            result_.immediateInit.emplace_back(stmt);
+            result_.initializers.emplace_back(stmt);
         }
     }
 }
@@ -157,7 +177,6 @@ static bool IsFinalBlockOfTryStatement(ir::AstNode const *node)
     return parent->IsTryStatement() && (parent->AsTryStatement()->FinallyBlock() == node);
 }
 
-// Note: Extract the expressions from ClassStaticBlock to Initializer block.
 void GlobalDeclTransformer::VisitClassStaticBlock(ir::ClassStaticBlock *classStaticBlock)
 {
     auto containUnhandledThrow = [&](ir::AstNode *ast) {
@@ -182,23 +201,16 @@ void GlobalDeclTransformer::VisitClassStaticBlock(ir::ClassStaticBlock *classSta
     auto *staticBlock = classStaticBlock->Function();
     ES2PANDA_ASSERT((staticBlock->Flags() & ir::ScriptFunctionFlags::STATIC_BLOCK) != 0);
     classStaticBlock->IterateRecursivelyPostorder(containUnhandledThrow);
-    auto &initStatements = staticBlock->Body()->AsBlockStatement()->Statements();
-    ArenaVector<ir::Statement *> initializerBlock(allocator_->Adapter());
-    initializerBlock.insert(initializerBlock.begin(), initStatements.begin(), initStatements.end());
-    result_.initializerBlocks.emplace_back(std::move(initializerBlock));
-    ++initializerBlockCount_;
-}
-
-ir::Identifier *GlobalDeclTransformer::RefIdent(const util::StringView &name)
-{
-    auto *const callee = util::NodeAllocator::Alloc<ir::Identifier>(allocator_, name, allocator_);
-    return callee;
+    if (currentModule_->IsNamespace() && blocks_.size() == 1) {
+        parser_->LogError(diagnostic::MULTIPLE_STATIC_BLOCK, {}, blocks_.front()->Start());
+    }
+    blocks_.emplace_back(classStaticBlock);
 }
 
 ir::ExpressionStatement *GlobalDeclTransformer::CreateAssignmentStatement(ir::ClassProperty *classProperty,
                                                                           ir::Expression *initializer)
 {
-    auto const ident = RefIdent(classProperty->Id()->Name());
+    auto *ident = util::NodeAllocator::Alloc<ir::Identifier>(allocator_, classProperty->Id()->Name(), allocator_);
     ES2PANDA_ASSERT(ident != nullptr);
     ident->SetRange(classProperty->Id()->Range());
 
@@ -245,33 +257,41 @@ void GlobalDeclTransformer::ProcessDestructuringDeclarator(ir::VariableDeclarato
 {
     auto *destructuring = destructDecl->Id()->AsDestructuring();
     auto *init = destructDecl->Init();
+    // The fields need independent types, but the initializer belongs to the
+    // declaration. Evaluate it once in the static block, even for empty patterns.
+    auto *source = Gensym(parser_->Context());
+    source->SetRange(destructuring->Range());
+    if (init != nullptr) {
+        auto *temporary = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(
+            allocator_, ir::VariableDeclaratorFlag::CONST, source, init);
+        temporary->SetRange(destructDecl->Range());
+        ArenaVector<ir::VariableDeclarator *> declarators(allocator_->Adapter());
+        declarators.push_back(temporary);
+        auto *statement = util::NodeAllocator::Alloc<ir::VariableDeclaration>(
+            allocator_, ir::VariableDeclaration::VariableDeclarationKind::CONST, allocator_, std::move(declarators));
+        statement->SetRange(destructDecl->Range());
+        result_.initializers.emplace_back(statement);
+    }
+
     uint32_t index = 0;
     for (auto *elem : destructuring->Elements()) {
-        if (elem->IsOmittedExpression()) {
-            index++;
+        auto position = index++;
+        if (!elem->IsIdentifier()) {
             continue;
         }
-        if (elem->IsRestElement() || elem->IsAssignmentPattern() || elem->IsArrayPattern()) {
-            index++;
-            continue;
-        }
-        ES2PANDA_ASSERT(elem->IsIdentifier());
         auto *id = elem->AsIdentifier();
-        auto *number = allocator_->New<ir::NumberLiteral>(lexer::Number(index++));
-        ir::Expression *elemInit = nullptr;
-        if (init != nullptr) {
-            // Cloning here is only used for type checking and will NOT be invoked.
-            auto *clonedInit = init->Clone(allocator_, nullptr)->AsExpression();
-            ES2PANDA_ASSERT(clonedInit != nullptr);
-            auto *memberExpr = allocator_->New<ir::MemberExpression>(
-                nullptr, nullptr, ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
-            memberExpr->SetObject(clonedInit);
-            memberExpr->SetProperty(number);
-            elemInit = memberExpr;
-        }
+        auto read = [&](ir::Expression *array) {
+            auto *number = allocator_->New<ir::NumberLiteral>(lexer::Number(position));
+            number->SetRange(id->Range());
+            auto *access = util::NodeAllocator::Alloc<ir::MemberExpression>(
+                allocator_, array, number, ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
+            access->SetRange(id->Range());
+            return access;
+        };
+        auto *elemInit = init == nullptr ? nullptr : read(init->Clone(allocator_, nullptr)->AsExpression());
         auto typeAnn = id->TypeAnnotation();
         id->SetTsTypeAnnotation(nullptr);
-        auto modifiers = varDecl->Modifiers() | destructDecl->Modifiers();
+        auto modifiers = varDecl->Modifiers() | destructDecl->Modifiers() | id->Modifiers();
         auto *field = util::NodeAllocator::ForceSetParent<ir::ClassProperty>(
             allocator_, id->Clone(allocator_, nullptr), elemInit, typeAnn, modifiers, allocator_, false);
         field->SetRange(destructDecl->Range());
@@ -280,22 +300,12 @@ void GlobalDeclTransformer::ProcessDestructuringDeclarator(ir::VariableDeclarato
             field->SetAnnotations(varDecl->Annotations());
         }
 
-        result_.classProperties.emplace_back(field);
+        result_.members.emplace_back(field);
         if (elemInit != nullptr) {
             field->SetIsImmediateInit();
-            if (auto stmt = InitTopLevelProperty(field); stmt != nullptr) {
-                result_.immediateInit.emplace_back(stmt);
-            }
+            auto *value = read(source->Clone(allocator_, nullptr));
+            result_.initializers.emplace_back(CreateAssignmentStatement(field, value));
         }
-    }
-}
-
-void GlobalDeclTransformer::HandleNode(ir::AstNode *node)
-{
-    ES2PANDA_ASSERT(node->IsStatement());
-    if (typeDecl_.count(node->Type()) == 0U) {
-        ES2PANDA_ASSERT(!propertiesDecl_.count(node->Type()));
-        result_.immediateInit.emplace_back(node->AsStatement());
     }
 }
 

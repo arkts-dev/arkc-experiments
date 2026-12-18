@@ -466,7 +466,7 @@ static bool IsForwardReference(ir::AstNode const *decl, ir::AstNode const *initi
 {
     // A package can initialize bindings from several files in one static block.
     // Only positions within a single source file define a lexical order.
-    return IsTopLevelBinding(decl) && IsTopLevelBinding(initializer) &&
+    return IsTopLevelBinding(decl) && initializer != nullptr &&
            decl->Start().Program() == use->Start().Program() && decl->Start().index >= use->Start().index;
 }
 
@@ -561,6 +561,13 @@ ir::AstNode const *AssignmentAnalysis::EnclosingInitializer(ir::AstNode const *s
 {
     for (auto *child = source; child != root && child->Parent() != nullptr; child = child->Parent()) {
         auto *parent = child->Parent();
+        // Destructuring evaluates the shared initializer in a local declaration
+        // directly in the module initializer, before writing the individual fields.
+        if (parent->IsVariableDeclaration() && parent->Parent() == root && classDef_ != nullptr &&
+            classDef_->IsModule() && root->Parent() != nullptr && root->Parent()->IsScriptFunction() &&
+            root->Parent()->AsScriptFunction()->IsStaticBlock()) {
+            return parent;
+        }
         if (!parent->IsAssignmentExpression() || parent->AsAssignmentExpression()->Right() != child) {
             continue;
         }
@@ -1061,7 +1068,7 @@ bool AssignmentAnalysis::ReportTopLevelDeclInitViolationIfNeeded(const ir::AstNo
                                                                  const ir::AstNode *currentTopLevelDecl,
                                                                  InitializationSlot adr)
 {
-    if (!IsTopLevelBinding(declNode) || !IsTopLevelBinding(currentTopLevelDecl) ||
+    if (!IsTopLevelBinding(declNode) || currentTopLevelDecl == nullptr ||
         declNode->Start().Program() != currentTopLevelDecl->Start().Program()) {
         return false;
     }

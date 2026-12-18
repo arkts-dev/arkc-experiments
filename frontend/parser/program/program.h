@@ -34,6 +34,8 @@
 
 namespace ark::es2panda::ir {
 class BlockStatement;
+class ExportNamedDeclaration;
+class ReExportDeclaration;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::varbinder {
@@ -177,6 +179,18 @@ private:
     friend Program;
 };
 
+struct ModuleExports {
+    struct Alias {
+        util::StringView local;
+        const ir::AstNode *declaration;
+    };
+    using Aliases = ArenaMap<util::StringView, Alias>;
+
+    Aliases aliases;
+    ArenaVector<const ir::ExportNamedDeclaration *> declarations;
+    ArenaVector<ir::ReExportDeclaration *> reExports;
+};
+
 class Program : public RecordTableHolder {
 protected:
     Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, varbinder::Binder *varbinder);
@@ -201,6 +215,16 @@ public:
     ArenaAllocator *Allocator() const
     {
         return allocator_;
+    }
+
+    const ModuleExports &Exports() const
+    {
+        return exports_;
+    }
+
+    void SetExports(ModuleExports &&exports)
+    {
+        exports_ = std::move(exports);
     }
 
     void SetBinder(varbinder::Binder *varbinder);
@@ -464,6 +488,7 @@ private:
 
 private:
     varbinder::Binder *binder_ {};
+    ModuleExports exports_;
 #ifndef NDEBUG
     uint32_t poisonValue_ {POISON_VALUE};
 #endif

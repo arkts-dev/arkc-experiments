@@ -17,93 +17,44 @@
 #define PANDA_GLOBALDECLTRANSFORMER_H
 
 #include "compiler/lowering/phase.h"
-#include "ir/visitor/IterateAstVisitor.h"
 #include "util/helpers.h"
 
 namespace ark::es2panda::compiler {
 
-class GlobalDeclTransformer final : public ir::visitor::CustomAstVisitor {
-    const std::unordered_set<ir::AstNodeType> typeDecl_ = {
-        ir::AstNodeType::CLASS_DECLARATION,
-        ir::AstNodeType::STRUCT_DECLARATION,
-        ir::AstNodeType::TS_ENUM_DECLARATION,
-        ir::AstNodeType::TS_INTERFACE_DECLARATION,
-        ir::AstNodeType::RESOLVED_IMPORT_DECLARATION,
-        ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION,
-        ir::AstNodeType::EXPORT_ALL_DECLARATION,
-        ir::AstNodeType::EXPORT_NAMED_DECLARATION,
-        ir::AstNodeType::REEXPORT_STATEMENT,
-        ir::AstNodeType::MODULE,
-        ir::AstNodeType::ANNOTATION_DECLARATION,
-    };
-
-    const std::unordered_set<ir::AstNodeType> propertiesDecl_ = {
-        ir::AstNodeType::FUNCTION_DECLARATION,
-        ir::AstNodeType::VARIABLE_DECLARATION,
-    };
-
+class GlobalDeclTransformer final {
 public:
-    struct ResultT final {
-        explicit ResultT(ArenaAllocator *alloc)
-            : classProperties(alloc->Adapter()), immediateInit(alloc->Adapter()), initializerBlocks(alloc->Adapter())
-        {
-        }
-
-        // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
-        ArenaVector<ir::Statement *> classProperties;
-        // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
-        ArenaVector<ir::Statement *> immediateInit;
-        // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
-        ArenaVector<ArenaVector<ir::Statement *>> initializerBlocks;
-    };
-
-    explicit GlobalDeclTransformer(ArenaAllocator *allocator, ir::Statement const *currentModule,
-                                   parser::Parser *const parser)
-        : allocator_(allocator),
-          result_(allocator),
-          currentModule_(currentModule),
-          parser_(parser)
+    explicit GlobalDeclTransformer(ArenaAllocator *allocator, ir::Module *module, parser::Parser *parser)
+        : allocator_(allocator), currentModule_(module), parser_(parser)
     {
     }
 
-    /**
-     * Removes top level statements, global variable declarations, global function declarations
-     * @param stmts
-     */
-    void FilterDeclarations(ArenaVector<ir::Statement *> &stmts);
+    struct Result {
+        explicit Result(ArenaAllocator *allocator)
+            : members(allocator->Adapter()), initializers(allocator->Adapter()), namespaces(allocator->Adapter())
+        {
+        }
 
-    /**
-     * Creates ClassProperty for global variables and MethodFunction for global functions.
-     * Copy top level statements to vector.
-     * @param stmts top level statements
-     * @param addInitializer $init$ should contain global variable initializers
-     * @return pair (class properties, init statements)
-     */
-    ResultT TransformStatements(const ArenaVector<ir::Statement *> &stmts);
+        ArenaVector<ir::AstNode *> members;
+        ArenaVector<ir::Statement *> initializers;
+        ArenaVector<ir::Module *> namespaces;
+    };
 
-    void VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl) override;
-    void VisitVariableDeclaration(ir::VariableDeclaration *varDecl) override;
-    void VisitClassStaticBlock(ir::ClassStaticBlock *classStaticBlock) override;
-    void HandleNode(ir::AstNode *node) override;
-    bool CheckValidInitializer(ir::AstNode const *initializer) const;
+    Result Transform();
 
-    ir::Identifier *RefIdent(const util::StringView &name);
+private:
+    void VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl);
+    void VisitVariableDeclaration(ir::VariableDeclaration *varDecl);
+    void VisitClassStaticBlock(ir::ClassStaticBlock *classStaticBlock);
 
     ir::ExpressionStatement *CreateAssignmentStatement(ir::ClassProperty *classProperty, ir::Expression *initializer);
     ir::ExpressionStatement *InitTopLevelProperty(ir::ClassProperty *classProperty);
     void ProcessDestructuringDeclarator(ir::VariableDeclarator *destructDecl, ir::VariableDeclaration *varDecl);
 
-    [[nodiscard]] bool IsMultiInitializer() const
-    {
-        return initializerBlockCount_ > 1;
-    }
-
-private:
-    ArenaAllocator *allocator_;
-    ResultT result_;
-    ir::Statement const *currentModule_;
+    ArenaAllocator *const allocator_;
+    ir::Module *const currentModule_;
     parser::Parser *const parser_;
-    size_t initializerBlockCount_ = 0;
+    Result result_ {allocator_};
+    ArenaVector<ir::ClassStaticBlock *> blocks_ {allocator_->Adapter()};
 };
 
 }  // namespace ark::es2panda::compiler

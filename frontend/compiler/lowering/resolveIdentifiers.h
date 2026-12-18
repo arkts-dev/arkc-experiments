@@ -21,8 +21,6 @@
 namespace ark::es2panda::compiler {
 class ResolveIdentifiers final : public Phase {
 public:
-    void Setup() override;
-
     static constexpr std::string_view NAME = "ResolveIdentifiers";
 
     std::string_view Name() const override

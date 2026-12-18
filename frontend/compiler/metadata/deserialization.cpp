@@ -93,7 +93,7 @@ void MetadataDeserializationPhase::SetupGlobalClass(parser::Program *program) co
     const auto ctx = Context();
     const auto allocator = ctx->Allocator();
 
-    GlobalClassHandler(ctx).SetupGlobalClass(program);
+    GlobalClassHandler(ctx, program).SetupGlobalClass();
     program->GlobalClass()->SetScope(ArenaAllocator::New<varbinder::ClassScope>(allocator, program->Ast()->Scope()));
 
     for (const auto &member : program->GlobalClass()->Body()) {

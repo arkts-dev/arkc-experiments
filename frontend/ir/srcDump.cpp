@@ -171,18 +171,11 @@ void SrcDumper::DumpExports()
     if (dg_ == nullptr) {
         return;
     }
-    auto *varbinder = dg_->GetCtx()->GetChecker()->Binder();
-
-    auto const &exportMap = varbinder->GetSelectiveExportAliasMultimap();
-    if (auto const it = exportMap.find(dg_->GetCtx()->sourceFile->filePath);
-        it != exportMap.cend() && !it->second.empty()) {
-        for (auto const &[_, data] : it->second) {
-            if (data.second->IsExportNamedDeclaration() &&
-                data.second->AsExportNamedDeclaration()->HasDumpData(HasDefaultExport())) {
-                ss_ << '\n';
-                data.second->Dump(this);
-                ss_ << ';';
-            }
+    for (auto *declaration : dg_->GetCtx()->parserProgram->Exports().declarations) {
+        if (declaration->HasDumpData(HasDefaultExport())) {
+            ss_ << '\n';
+            declaration->Dump(this);
+            ss_ << ';';
         }
     }
 }

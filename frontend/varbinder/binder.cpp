@@ -260,53 +260,6 @@ void Binder::ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *scop
     ResolveReference(node);
 }
 
-// export { a as b } value => a, key => b
-// value == value and key == key => Warning, value == value and key != key => Ok, value != value and key == key => CTE
-bool Binder::AddSelectiveExportAlias(parser::Parser *parser, util::StringView const &path, util::StringView const &key,
-                                     ir::Identifier const *valueIdent, ir::AstNode const *decl) noexcept
-{
-    const util::StringView &value = valueIdent->Name();
-    if (auto foundMap = selectiveExportAliasMultimap_->find(path); foundMap != selectiveExportAliasMultimap_->end()) {
-        auto inserted = foundMap->second.insert({key, std::make_pair(value, decl)}).second;
-        if (UNLIKELY(!inserted && foundMap->second.find(key)->second.first == value)) {
-            parser->DiagnosticEngine().LogDiagnostic(diagnostic::DUPLICATE_EXPORT_ALIASES,
-                                                     util::DiagnosticMessageParams {key}, valueIdent->Start());
-            return true;
-        }
-        return inserted;
-    }
-
-    AliasesByExportedNames map;
-    bool insertResult = map.insert({key, std::make_pair(value, decl)}).second;
-    selectiveExportAliasMultimap_->insert({path, map});
-    return insertResult;
-}
-
-util::StringView Binder::FindNameInAliasMap(const util::StringView &pathAsKey, const util::StringView &aliasName)
-{
-    if (auto relatedMap = selectiveExportAliasMultimap_->find(pathAsKey);
-        relatedMap != selectiveExportAliasMultimap_->end()) {
-        if (auto item = relatedMap->second.find(aliasName); item != relatedMap->second.end()) {
-            return item->second.first;
-        }
-    }
-
-    return "";
-}
-
-std::pair<util::StringView, const ir::AstNode *> Binder::FindNameAndNodeInAliasMap(const util::StringView &pathAsKey,
-                                                                                   const util::StringView &aliasName)
-{
-    if (auto relatedMap = selectiveExportAliasMultimap_->find(pathAsKey);
-        relatedMap != selectiveExportAliasMultimap_->end()) {
-        if (auto item = relatedMap->second.find(aliasName); item != relatedMap->second.end()) {
-            return item->second;
-        }
-    }
-
-    return std::pair<util::StringView, const ir::AstNode *>("", nullptr);
-}
-
 static Scope const *EnclosingCaptureScope(Scope const *scope)
 {
     for (; scope != nullptr; scope = scope->Parent()) {
@@ -790,14 +743,9 @@ void Binder::ImportAllForeignBindings(const parser::Program *const importedProgr
 }
 
 template <class Visitor>
-static void ForEachReExport(const Binder &binder, const parser::Program *program, Visitor visit)
+static void ForEachReExport(const parser::Program *program, Visitor visit)
 {
-    const auto &exports = binder.ReExportImports();
-    auto it = exports.find(program);
-    if (it == exports.end()) {
-        return;
-    }
-    for (auto *declaration : it->second) {
+    for (auto *declaration : program->Exports().reExports) {
         auto *import = declaration->GetResolvedImportDeclarations();
         for (auto *spec : import->Specifiers()) {
             visit(import, spec);
@@ -859,13 +807,13 @@ std::pair<Variable *, const ir::AstNode *> Binder::FindExport(parser::Program *p
     std::set<std::pair<parser::Program *, util::StringView>> visited;
     const ir::AstNode *reexport = nullptr;
     while (program != nullptr) {
-        auto [local, alias] = FindNameAndNodeInAliasMap(program->SourceFilePath(), name);
-        if (alias == nullptr || alias->IsResolvedImportDeclaration()) {
-            local = name;
-            alias = nullptr;
-        }
-        auto *variable = FindModuleBinding(program, local, alias);
-        if (variable == nullptr && local == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
+        const auto &aliases = program->Exports().aliases;
+        auto found = aliases.find(name);
+        const auto *alias = found == aliases.end() ? nullptr : found->second.declaration;
+        bool forwarded = alias != nullptr && alias->IsResolvedImportDeclaration();
+        auto local = alias == nullptr ? name : found->second.local;
+        auto *variable = forwarded ? nullptr : FindModuleBinding(program, local, alias);
+        if (variable == nullptr && !forwarded && local == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
             variable = FindDefaultExport(program);
         }
         // Keep a private local for the direct import's visibility diagnostic.
@@ -882,8 +830,8 @@ std::pair<Variable *, const ir::AstNode *> Binder::FindExport(parser::Program *p
                 }
             };
             const auto first = pending.size();
-            ForEachReExport(*this, program, [&](auto *edge, auto *spec) {
-                if (IsWildcardExport(spec)) {
+            ForEachReExport(program, [&](auto *edge, auto *spec) {
+                if (alias == nullptr && IsWildcardExport(spec)) {
                     pending.push_back({GetExternalProgram(edge), name, reexport});
                 } else {
                     followNamed(edge, spec, name);
@@ -893,7 +841,7 @@ std::pair<Variable *, const ir::AstNode *> Binder::FindExport(parser::Program *p
             std::reverse(pending.begin() + first, pending.end());
             // A local export can refer to an import whose binding is still
             // being built, for example when two modules import each other.
-            if (alias != nullptr) {
+            if (alias != nullptr && !forwarded) {
                 for (auto *statement : program->Ast()->Statements()) {
                     if (statement->IsResolvedImportDeclaration()) {
                         auto *edge = statement->AsResolvedImportDeclaration();
@@ -922,7 +870,7 @@ void Binder::ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *
         imported != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
         ThrowError(import->Start(), diagnostic::DEFAULT_EXPORT_DIRECT_IMPORTED);
     } else if (!ir::IsExported(node) && !ir::IsDefaultExported(node) && !ir::HasExportAlias(node) &&
-               !node->IsImportSpecifier() && !node->IsResolvedImportDeclaration()) {
+               !node->IsImportSpecifier() && !node->IsImportNamespaceSpecifier() && !node->IsResolvedImportDeclaration()) {
         ThrowError(import->Start(), diagnostic::IMPORTED_NOT_EXPORTED, {imported});
     }
 }
@@ -994,59 +942,24 @@ bool Binder::AddImportSpecifiersToTopBindings(parser::Program *const importedPro
     return true;
 }
 
-using GlobalBindingItem = std::pair<const util::StringView, std::pair<util::StringView, ir::AstNode const *>>;
-static bool IsDefaultExported(const GlobalBindingItem &item)
-{
-    if (item.second.second == nullptr) {
-        return false;
-    }
-    if (ir::IsDefaultExported(item.second.second)) {
-        return true;
-    }
-    if (!item.second.second->IsResolvedImportDeclaration()) {
-        return false;
-    }
-
-    auto *specifier = item.second.second->AsResolvedImportDeclaration()->Specifiers()[0];
-    util::StringView name;
-    if (specifier->IsImportSpecifier()) {
-        name = specifier->AsImportSpecifier()->Local()->Name();
-    } else if (specifier->IsImportNamespaceSpecifier()) {
-        name = specifier->AsImportNamespaceSpecifier()->Local()->Name();
-    } else {
-        ES2PANDA_UNREACHABLE();
-    }
-    return name == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY;
-}
-
 void Binder::AddImportDefaultSpecifiersToTopBindings(parser::Program *const importedProgram,
                                                      ir::ImportDefaultSpecifier *const importDefaultSpecifier,
                                                      const ir::ResolvedImportDeclaration *const import)
 {
-    // NOTE(dkofanov): #32418. Enforce assert 'importedProgram->Binder() == this'.
-    ES2PANDA_ASSERT(&importedProgram->Binder()->GetSelectiveExportAliasMultimap() ==
-                    &GetSelectiveExportAliasMultimap());
-    const auto &selectMap = GetSelectiveExportAliasMultimap();
-
-    ir::Identifier *const local = importDefaultSpecifier->Local();
+    auto *local = importDefaultSpecifier->Local();
     const auto &localName = local->Name();
-
-    auto selectMap2 = selectMap.find(import->ResolvedSource());
-    if (selectMap2 != selectMap.end()) {
-        auto item1 = std::find_if(selectMap2->second.begin(), selectMap2->second.end(), IsDefaultExported);
-        if (item1 != selectMap2->second.end()) {
-            auto *var = FindModuleBinding(importedProgram, item1->first, item1->second.second);
-            if (var == nullptr) {
-                var = FindExport(importedProgram, item1->first).first;
-            }
-            if (var == nullptr) {
-                ThrowError(importDefaultSpecifier->Start(), diagnostic::IMPORT_NOT_FOUND, {item1->first});
-                return;
-            }
-            local->SetVariable(var);
-            InsertOrAssignForeignBinding(localName, var);
+    for (const auto &[name, entry] : importedProgram->Exports().aliases) {
+        if (name != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY && !ir::IsDefaultExported(entry.declaration)) {
+            continue;
+        }
+        auto *var = FindExport(importedProgram, name).first;
+        if (var == nullptr) {
+            ThrowError(importDefaultSpecifier->Start(), diagnostic::IMPORT_NOT_FOUND, {name});
             return;
         }
+        local->SetVariable(var);
+        InsertOrAssignForeignBinding(localName, var);
+        return;
     }
 
     if (auto var = FindModuleBinding(importedProgram, compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY);
@@ -1100,7 +1013,7 @@ void Binder::AddSpecifiersToTopBindings(ir::AstNode *const specifier, const ir::
                     continue;
                 }
                 ImportAllForeignBindings(program);
-                ForEachReExport(*this, program, [&](auto *edge, auto *spec) {
+                ForEachReExport(program, [&](auto *edge, auto *spec) {
                     if (IsWildcardExport(spec)) {
                         pending.push_back(GetExternalProgram(edge));
                     } else {
@@ -1460,8 +1373,7 @@ void Binder::ValidateReexports()
 {
     // This will throw syntax error if the reexport is incorrect
     // This will also set variables and check for ambiguous reexports
-    const auto &reexports = ReExportImports()[Program()];
-    for (auto *reexport : reexports) {
+    for (auto *reexport : Program()->Exports().reExports) {
         ValidateReexportDeclaration(reexport);
     }
 
@@ -1487,8 +1399,6 @@ void Binder::ThrowReexportError(const parser::Program *importedProgram,
 
 void Binder::ValidateReexportDeclaration(ir::ReExportDeclaration *decl)
 {
-    // Reexport declarations are available in all files, see ReExportImports()
-    // Check that reexport declaration is in this file
     ES2PANDA_ASSERT(Program() == decl->Program());
 
     const auto *const import = decl->GetResolvedImportDeclarations();
@@ -1541,10 +1451,3 @@ bool Binder::IsGlobalIdentifier([[maybe_unused]] const util::StringView &str) co
 }
 
 }  // namespace ark::es2panda::varbinder
-
-namespace ark::es2panda::varbinder {
-void Binder::AddReExportImport(ir::ReExportDeclaration *reExport) noexcept
-{
-        reExportImports_[reExport->Program()].push_back(reExport);
-    }
-}

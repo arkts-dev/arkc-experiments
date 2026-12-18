@@ -804,7 +804,6 @@ void ScopesInitPhase::VisitReExportDeclaration(ir::ReExportDeclaration *reExport
     if (!reExport->GetResolvedImportDeclarations()->IsValid()) {
         return;
     }
-    Binder()->AddReExportImport(reExport);
     Iterate(reExport);
 }
 

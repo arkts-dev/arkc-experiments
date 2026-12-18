@@ -73,9 +73,6 @@ class NewClassInstanceExpression;
 namespace ark::es2panda::varbinder {
 class Binder;
 
-using AliasesByExportedNames = ArenaMap<util::StringView, std::pair<util::StringView, ir::AstNode const *>>;
-using ModulesToExportedNamesWithAliases = ArenaMap<util::StringView, AliasesByExportedNames>;
-
 class Binder final {
 public:
     NO_COPY_SEMANTIC(Binder);
@@ -320,12 +317,11 @@ public:
         return externalRecordTable_;
     }
 
-    void CleanScopesAndRecordTables(parser::Program *program)
+    void CleanScopesAndRecordTables()
     {
         this->CleanScopes();
         externalRecordTable_.clear();
         globalRecordTable_->CleanUp();
-        reExportImports_.erase(program);
     }
 
     void HandleCustomNodes(ir::AstNode *childNode);
@@ -389,17 +385,6 @@ public:
     {
         defaultImports_ = std::move(defaultImports);
     }
-    void AddReExportImport(ir::ReExportDeclaration *reExport) noexcept;
-
-    const auto &ReExportImports() const
-    {
-        return reExportImports_;
-    }
-
-    auto &ReExportImports()
-    {
-        return reExportImports_;
-    }
 
     [[nodiscard]] const ir::AstNode *DefaultExport() noexcept
     {
@@ -416,24 +401,6 @@ public:
 
     void ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *scope);
 
-    [[nodiscard]] bool AddSelectiveExportAlias(parser::Parser *parser, util::StringView const &path,
-                                               util::StringView const &key, ir::Identifier const *valueIdent,
-                                               ir::AstNode const *decl) noexcept;
-
-    [[nodiscard]] const ModulesToExportedNamesWithAliases &GetSelectiveExportAliasMultimap() const noexcept
-    {
-        return *selectiveExportAliasMultimap_;
-    }
-
-    [[nodiscard]] ModulesToExportedNamesWithAliases &GetSelectiveExportAliasMultimap() noexcept
-    {
-        return *selectiveExportAliasMultimap_;
-    }
-
-    util::StringView FindNameInAliasMap(const util::StringView &pathAsKey, const util::StringView &aliasName);
-    std::pair<util::StringView, const ir::AstNode *> FindNameAndNodeInAliasMap(const util::StringView &pathAsKey,
-                                                                               const util::StringView &aliasName);
-
     void CleanUp()
     {
         topScope_ = nullptr;
@@ -444,18 +411,14 @@ public:
         externalRecordTable_.clear();
         InitImplicitThisParam();
         reexportedNames_.clear();
-        reExportImports_.clear();
         defaultExport_ = nullptr;
         globalRecordTable_->CleanUp();
     }
 
     void CopyTo(Binder *target)
     {
-        auto targetImpl = reinterpret_cast<Binder *>(target);
-
-        targetImpl->defaultImports_ = defaultImports_;
+        target->defaultImports_ = defaultImports_;
         InitImplicitThisParam();
-        targetImpl->selectiveExportAliasMultimap_ = selectiveExportAliasMultimap_;
 
         target->program_ = program_;
         target->allocator_ = allocator_;
@@ -479,13 +442,12 @@ private:
     RecordTable *recordTable_;
     ArenaMap<parser::Program *, RecordTable *> externalRecordTable_;
     ArenaVector<ir::ResolvedImportDeclaration *> defaultImports_;  // 1
-    ArenaMap<const parser::Program *, ArenaVector<ir::ReExportDeclaration *>> reExportImports_;
     ArenaSet<util::StringView> reexportedNames_;
     ir::Identifier *thisParam_ {};  // 2
     ir::AstNode *defaultExport_ {};
-    ModulesToExportedNamesWithAliases *selectiveExportAliasMultimap_;  // 3
 
-    friend class RecordTableContext;};
+    friend class RecordTableContext;
+};
 
 class RecordTableContext final {
 public:

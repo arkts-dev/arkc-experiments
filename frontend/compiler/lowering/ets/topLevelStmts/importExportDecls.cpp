@@ -22,6 +22,7 @@
 #include "ir/astNodeHelpers.h"
 #include "ir/ets/destructuring.h"
 #include "ir/ets/module.h"
+#include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"
@@ -39,6 +40,8 @@
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "util/helpers.h"
+
+#include <algorithm>
 
 namespace ark::es2panda::compiler {
 
@@ -66,7 +69,7 @@ void ImportExportDecls::IntroduceStdlibImportProgram()
         importStdlibFile += "import * from \"" + path + "\";";
     }
     auto stdlibImportProgram = parser_->IntroduceStdlibImportProgram(std::move(importStdlibFile));
-    ArenaVector<ir::ResolvedImportDeclaration *> imports(varbinder_->Allocator()->Adapter());
+    ArenaVector<ir::ResolvedImportDeclaration *> imports(ctx_->allocator->Adapter());
     const auto *importManager = parser_->GetImportPathManager();
     for (auto *statement : stdlibImportProgram->Ast()->Statements()) {
         if (!statement->IsResolvedImportDeclaration()) {
@@ -95,141 +98,95 @@ void ImportExportDecls::IntroduceStdlibImportProgram()
     imports.erase(std::remove_if(imports.begin(), imports.end(),
                                  [](const auto *import) { return !util::Helpers::IsPreludePackage(import->Source()->Str().Utf8()); }),
                   imports.end());
-    varbinder_->SetDefaultImports(std::move(imports));
+    ctx_->parserProgram->Binder()->SetDefaultImports(std::move(imports));
 }
 
-void ImportExportDecls::AddSelectiveExportAlias(parser::Program *program, const ir::Statement *stmt,
-                                                const ir::AstNode *spec)
+// All parts of a namespace must be joined before visiting its nested scopes.
+static void MergeNamespaces(ir::Module *module, public_lib::Context *ctx)
 {
-    if (spec->IsImportSpecifier() &&
-        !varbinder_->AddSelectiveExportAlias(
-            parser_, program->SourceFilePath(), spec->AsImportSpecifier()->Imported()->Name(),
-            spec->AsImportSpecifier()->Local(), stmt->AsReExportDeclaration()->GetResolvedImportDeclarations())) {
+    ArenaUnorderedMap<util::StringView, ir::Module *> namespaces {ctx->allocator->Adapter()};
+    auto merge = [&](ir::Statement *statement) {
+        if (!statement->IsModule()) {
+            return false;
+        }
+        auto *ns = statement->AsModule();
+        const auto name = ns->Ident()->Name();
+        auto [it, inserted] = namespaces.emplace(name, ns);
+        if (inserted) {
+            return false;
+        }
+        auto *first = it->second;
+        if (first->Modifiers() != ns->Modifiers()) {
+            ctx->parser->LogError(diagnostic::NAMESPACE_MERGE_ERROR, {name.Mutf8()}, ns->Start());
+        }
+        if (first->HasAnnotations() && ns->HasAnnotations()) {
+            ctx->parser->LogError(diagnostic::NAMESPACE_ANNOTATION_CONFLICT, {name.Mutf8()}, ns->Start());
+        } else if (ns->HasAnnotations()) {
+            first->SetAnnotations(std::move(ns->AnnotationsForUpdate()));
+        }
+        first->AddStatements(ns->Statements());
+        return true;
+    };
+    auto &body = module->StatementsForUpdates();
+    body.erase(std::remove_if(body.begin(), body.end(), merge), body.end());
+}
+
+void ImportExportDecls::AddAlias(util::StringView name, const ir::Identifier *local, const ir::AstNode *declaration)
+{
+    auto [it, inserted] = exports_.aliases.emplace(name, parser::ModuleExports::Alias {local->Name(), declaration});
+    if (inserted) {
         return;
     }
-    if (spec->IsImportNamespaceSpecifier()) {
-        auto localName = spec->AsImportNamespaceSpecifier()->Local()->Name();
-        if (!localName.Empty() &&
-            !varbinder_->AddSelectiveExportAlias(parser_, program->SourceFilePath(), localName,
-                                                 spec->AsImportNamespaceSpecifier()->Local(),
-                                                 stmt->AsReExportDeclaration()->GetResolvedImportDeclarations())) {
-            return;
-        }
+    if (it->second.local == local->Name()) {
+        parser_->DiagnosticEngine().LogDiagnostic(diagnostic::DUPLICATE_EXPORT_ALIASES, util::DiagnosticMessageParams {name},
+                                                  local->Start());
+    } else {
+        parser_->LogError(diagnostic::CANNOT_EXPORT_DIFFERENT_OBJECTS_WITH_SAME_NAME, {name.Mutf8()}, local->Start());
     }
 }
 
-void ImportExportDecls::ProcessProgramStatements(parser::Program *program,
-                                                 const ArenaVector<ir::Statement *> &statements)
+void ImportExportDecls::ProcessScope(ir::Module *module)
 {
-    auto processReExportDefaultSpecifier = [this, program](const auto *stmt) -> void {
-        for (const auto *spec : stmt->AsReExportDeclaration()->GetResolvedImportDeclarations()->Specifiers()) {
-            AddSelectiveExportAlias(program, stmt, spec);
+    MergeNamespaces(module, ctx_);
+    bool hasDefault = false;
+    for (auto *stmt : module->Statements()) {
+        if (stmt->HasAnyModifier(ir::ModifierFlags::DEFAULT_EXPORT)) {
+            if (hasDefault) {
+                parser_->DiagnosticEngine().LogDiagnostic(diagnostic::MULTIPLE_DEFAULT_EXPORTS,
+                                                          util::DiagnosticMessageParams {}, stmt->Start());
+            }
+            hasDefault = true;
         }
-    };
-    for (auto stmt : statements) {
         if (stmt->IsModule()) {
-            SavedImportExportDeclsContext savedContext(this, program);
-            ProcessProgramStatements(program, stmt->AsModule()->Statements());
-            VerifyCollectedExportName(program);
-            std::move(savedContext).RecoverExportAliasMultimap();
+            ImportExportDecls(ctx_).ProcessScope(stmt->AsModule());
         }
         stmt->Accept(this);
-        if (stmt->IsExportNamedDeclaration()) {
-            PopulateAliasMap(stmt->AsExportNamedDeclaration(), program->SourceFilePath());
-        }
         if (stmt->IsReExportDeclaration()) {
-            processReExportDefaultSpecifier(stmt);
-        }
-        if (stmt->IsTSTypeAliasDeclaration() && (ir::IsExported(stmt) || ir::IsDefaultExported(stmt))) {
-            PopulateAliasMap(stmt->AsTSTypeAliasDeclaration(), program->SourceFilePath());
+            auto *import = stmt->AsReExportDeclaration()->GetResolvedImportDeclarations();
+            if (!import->IsValid()) {
+                continue;
+            }
+            exports_.reExports.push_back(stmt->AsReExportDeclaration());
+            for (auto *spec : import->Specifiers()) {
+                if (spec->IsImportSpecifier()) {
+                    auto *item = spec->AsImportSpecifier();
+                    AddAlias(item->Local()->Name(), item->Imported(), import);
+                } else if (spec->IsImportNamespaceSpecifier()) {
+                    auto *local = spec->AsImportNamespaceSpecifier()->Local();
+                    if (!local->Name().Empty()) {
+                        AddAlias(local->Name(), local, spec);
+                    }
+                }
+            }
         }
     }
+    VerifyExports();
 }
 
 void ImportExportDecls::HandleGlobalStmts(parser::Program *program)
 {
-    VerifySingleExportDefault(program);
-    VerifyTypeExports(program);
-
-    if (!program->IsASTLowered()) {
-        PreMergeNamespaces(program);
-    }
-    SavedImportExportDeclsContext savedContext(this, program);
-    ProcessProgramStatements(program, program->Ast()->Statements());
-    VerifyCollectedExportName(program);
-}
-
-void ImportExportDecls::PopulateAliasMap(const ir::ExportNamedDeclaration *decl, const util::StringView &path)
-{
-    for (auto spec : decl->Specifiers()) {
-        if (!varbinder_->AddSelectiveExportAlias(parser_, path, spec->Local()->Name(), spec->Exported(), decl)) {
-            parser_->LogError(diagnostic::CANNOT_EXPORT_DIFFERENT_OBJECTS_WITH_SAME_NAME,
-                              {spec->Local()->Name().Mutf8()}, spec->Exported()->Start());
-            lastExportErrorPos_ = lexer::SourcePosition();
-        }
-    }
-}
-
-void ImportExportDecls::AddExportFlags(ir::AstNode *node, util::StringView originalFieldName, bool exportedWithAlias)
-{
-    if (exportedWithAlias) {
-        node->AddModifiers(ir::ModifierFlags::EXPORT_WITH_ALIAS);
-        return;
-    }
-    if (originalFieldName == exportDefaultName_) {
-        node->AddModifiers(ir::ModifierFlags::DEFAULT_EXPORT);
-    } else {
-        node->AddModifiers(ir::ModifierFlags::EXPORT);
-    }
-}
-void ImportExportDecls::PopulateAliasMap(const ir::TSTypeAliasDeclaration *decl, const util::StringView &path)
-{
-    if (!varbinder_->AddSelectiveExportAlias(parser_, path, decl->Id()->AsIdentifier()->Name(),
-                                             decl->Id()->AsIdentifier(), decl)) {
-        parser_->LogError(diagnostic::CANNOT_EXPORT_DIFFERENT_OBJECTS_WITH_SAME_NAME,
-                          {decl->Id()->AsIdentifier()->Name().Mutf8()}, lastExportErrorPos_);
-        lastExportErrorPos_ = lexer::SourcePosition();
-    }
-}
-
-void ImportExportDecls::HandleSelectiveExportWithAlias(util::StringView originalFieldName, util::StringView exportName,
-                                                       lexer::SourcePosition startLoc)
-{
-    bool exportedWithAlias = exportName != originalFieldName;
-
-    auto fieldItem = fieldMap_.find(originalFieldName);
-    ir::VariableDeclarator *variableDeclarator = nullptr;
-    if (fieldItem != fieldMap_.end()) {
-        ir::AstNode *field = fieldItem->second;
-        if (field->IsVariableDeclaration()) {
-            variableDeclarator = field->AsVariableDeclaration()->GetDeclaratorByName(originalFieldName);
-            ES2PANDA_ASSERT(variableDeclarator != nullptr);
-        }
-
-        if (variableDeclarator != nullptr) {
-            AddExportFlags(variableDeclarator, originalFieldName, exportedWithAlias);
-        } else {
-            AddExportFlags(field, originalFieldName, exportedWithAlias);
-        }
-    }
-
-    if (exportedWithAlias) {
-        if (auto declItem = fieldMap_.find(exportName); declItem != fieldMap_.end()) {
-            // Checking for the alias might be unnecessary, because explicit exports cannot
-            // have an alias yet.
-            bool alreadyExported = ((declItem->second->Modifiers() & ir::ModifierFlags::EXPORTED) != 0) &&
-                                   !ir::HasExportAlias(declItem->second);
-            if (!alreadyExported && declItem->second->IsVariableDeclaration()) {
-                auto declarator = declItem->second->AsVariableDeclaration()->GetDeclaratorByName(exportName);
-                ES2PANDA_ASSERT(declarator != nullptr);
-                alreadyExported |=
-                    ((declarator->Modifiers() & ir::ModifierFlags::EXPORTED) != 0) && !ir::HasExportAlias(declarator);
-            }
-            if (alreadyExported) {
-                parser_->LogError(diagnostic::DUPLICATE_EXPORT_NAME, {exportName.Mutf8()}, startLoc);
-            }
-        }
-    }
+    ProcessScope(program->Ast()->AsModule());
+    program->SetExports(std::move(exports_));
 }
 
 void ImportExportDecls::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl)
@@ -237,29 +194,19 @@ void ImportExportDecls::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDe
     fieldMap_.emplace(funcDecl->Function()->Id()->Name(), funcDecl->Function());
 }
 
-void ImportExportDecls::ProcessDestructuringElements(ir::Destructuring *destructuring, ir::VariableDeclaration *varDecl)
-{
-    for (auto *elem : destructuring->Elements()) {
-        if (elem->IsOmittedExpression()) {
-            continue;
-        }
-        if (elem->IsRestElement() || elem->IsAssignmentPattern() || elem->IsArrayPattern()) {
-            continue;
-        }
-        ES2PANDA_ASSERT(elem->IsIdentifier());
-        fieldMap_.emplace(elem->AsIdentifier()->Name(), varDecl);
-    }
-}
-
 void ImportExportDecls::VisitVariableDeclaration(ir::VariableDeclaration *varDecl)
 {
-    for (const auto &decl : varDecl->Declarators()) {
-        if (decl->Id()->IsDestructuring()) {
-            ProcessDestructuringElements(decl->Id()->AsDestructuring(), varDecl);
-            continue;
+    for (auto *decl : varDecl->Declarators()) {
+        auto *id = decl->Id();
+        if (id->IsIdentifier()) {
+            fieldMap_.emplace(id->AsIdentifier()->Name(), decl);
+        } else if (id->IsDestructuring()) {
+            for (auto *element : id->AsDestructuring()->Elements()) {
+                if (element->IsIdentifier()) {
+                    fieldMap_.emplace(element->AsIdentifier()->Name(), element);
+                }
+            }
         }
-
-        fieldMap_.emplace(decl->Id()->AsIdentifier()->Name(), varDecl);
     }
 }
 
@@ -276,6 +223,10 @@ void ImportExportDecls::VisitTSEnumDeclaration(ir::TSEnumDeclaration *enumDecl)
 void ImportExportDecls::VisitTSTypeAliasDeclaration(ir::TSTypeAliasDeclaration *typeAliasDecl)
 {
     fieldMap_.emplace(typeAliasDecl->Id()->Name(), typeAliasDecl);
+    if (ir::IsExported(typeAliasDecl) || ir::IsDefaultExported(typeAliasDecl)) {
+        auto *id = typeAliasDecl->Id()->AsIdentifier();
+        AddAlias(id->Name(), id, typeAliasDecl);
+    }
 }
 
 void ImportExportDecls::VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *interfaceDecl)
@@ -303,158 +254,72 @@ void ImportExportDecls::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *
         return;
     }
 
-    // Lambda function to avoid extra nested level.
-    auto const logError = [this, exportDecl](ir::Identifier const *const local) -> void {
-        if (!exportDefaultName_.Is(local->Name().Utf8())) {
+    exports_.declarations.push_back(exportDecl);
+    for (auto *spec : exportDecl->Specifiers()) {
+        if (ir::IsDefaultExported(exportDecl) && spec != exportDecl->Specifiers().front()) {
             parser_->LogError(diagnostic::EXPORT_DEFAULT_WITH_MUPLTIPLE_SPECIFIER, {}, exportDecl->Start());
+            break;
         }
-    };
-
-    bool const isDefault = (exportDecl->Modifiers() & ir::ModifierFlags::DEFAULT_EXPORT) !=
-                           static_cast<std::underlying_type_t<ir::ModifierFlags>>(0U);
-
-    for (auto spec : exportDecl->Specifiers()) {
-        auto const *const local = spec->Local();
-        // If this was enterred more than once, CTE must has been logged in parser.
-        if (isDefault) {
-            if (exportDefaultName_ != nullptr) {
-                logError(local);
-                continue;
-            }
-            exportDefaultName_ = local->Name();
-        }
-        exportNameMap_.emplace(local->Name(), local->Start());
+        AddAlias(spec->Local()->Name(), spec->Exported(), exportDecl);
     }
 }
 
 void ImportExportDecls::VisitResolvedImportDeclaration(ir::ResolvedImportDeclaration *importDecl)
 {
-    for (ir::AstNode *spec : importDecl->AsResolvedImportDeclaration()->Specifiers()) {
+    for (auto *spec : importDecl->Specifiers()) {
         if (spec->IsImportSpecifier()) {
-            importedSpecifiersForExportCheck_.emplace(spec->AsImportSpecifier()->Local()->Name(),
-                                                      spec->AsImportSpecifier()->Imported()->Name());
+            imports_.insert(spec->AsImportSpecifier()->Local()->Name());
         } else if (spec->IsImportDefaultSpecifier()) {
-            importedSpecifiersForExportCheck_.emplace(spec->AsImportDefaultSpecifier()->Local()->Name(),
-                                                      spec->AsImportDefaultSpecifier()->Local()->Name());
+            imports_.insert(spec->AsImportDefaultSpecifier()->Local()->Name());
         } else if (spec->IsImportNamespaceSpecifier()) {
-            importedSpecifiersForExportCheck_.emplace(spec->AsImportNamespaceSpecifier()->Local()->Name(),
-                                                      spec->AsImportNamespaceSpecifier()->Local()->Name());
-        } else if (spec->IsExpression() && spec->AsExpression()->IsBrokenExpression()) {
-            continue;
-        } else {
-            ES2PANDA_UNREACHABLE();
+            imports_.insert(spec->AsImportNamespaceSpecifier()->Local()->Name());
         }
     }
 }
 
-void ImportExportDecls::HandleSimpleType(std::set<util::StringView> &exportedStatements, ir::Statement *stmt,
-                                         util::StringView name)
+static bool HasDirectExport(const ir::AstNode *node)
 {
-    if (ir::IsExported(stmt)) {
-        exportedStatements.insert(name);
+    if (ir::IsExported(node) || ir::IsDefaultExported(node)) {
+        return true;
     }
+    // A modifier on the whole statement applies to each of its bindings.
+    if (node->IsIdentifier() && node->Parent()->IsDestructuring()) {
+        node = node->Parent()->Parent();
+    }
+    return node->IsVariableDeclarator() && ir::IsExported(node->Parent());
 }
 
-void ImportExportDecls::VerifyTypeExports(parser::Program *program)
+void ImportExportDecls::VerifyExports()
 {
-    std::set<util::StringView> exportedStatements;
-    std::map<util::StringView, ir::AstNode *> typesMap;
+    for (auto *declaration : exports_.declarations) {
+        for (auto *spec : declaration->Specifiers()) {
+            auto name = spec->Local()->Name();
+            auto local = spec->Exported()->Name();
+            auto start = spec->Local()->Start();
+            auto field = fieldMap_.find(local);
+            if (field == fieldMap_.end()) {
+                if (imports_.count(local) == 0) {
+                    parser_->LogError(diagnostic::CAN_NOT_FIND_NAME_TO_EXPORT, {local}, start);
+                }
+                continue;
+            }
 
-    for (auto *stmt : program->Ast()->Statements()) {
-        VerifyType(stmt, exportedStatements, typesMap);
-    }
-}
-
-void ImportExportDecls::VerifyType(ir::Statement *stmt, std::set<util::StringView> &exportedStatements,
-                                   std::map<util::StringView, ir::AstNode *> &typesMap)
-{
-    if (stmt->IsClassDeclaration()) {
-        typesMap.insert({stmt->AsClassDeclaration()->Definition()->Ident()->Name(), stmt});
-        return HandleSimpleType(exportedStatements, stmt, stmt->AsClassDeclaration()->Definition()->Ident()->Name());
-    }
-
-    if (stmt->IsTSInterfaceDeclaration()) {
-        typesMap.insert({stmt->AsTSInterfaceDeclaration()->Id()->Name(), stmt});
-        return HandleSimpleType(exportedStatements, stmt, stmt->AsTSInterfaceDeclaration()->Id()->Name());
-    }
-
-    if (stmt->IsTSTypeAliasDeclaration()) {
-        typesMap.insert({stmt->AsTSTypeAliasDeclaration()->Id()->Name(), stmt});
-        return HandleSimpleType(exportedStatements, stmt, stmt->AsTSTypeAliasDeclaration()->Id()->Name());
-    }
-}
-
-void ImportExportDecls::VerifySingleExportDefault(parser::Program *program)
-{
-    bool metDefaultExport = false;
-    auto &logger = parser_->DiagnosticEngine();
-    auto verifyDefault = [&metDefaultExport, &logger](ir::Statement *stmt) {
-        if ((stmt->Modifiers() & ir::ModifierFlags::DEFAULT_EXPORT) == 0) {
-            return;
-        }
-        if (metDefaultExport) {
-            logger.LogDiagnostic(diagnostic::MULTIPLE_DEFAULT_EXPORTS, util::DiagnosticMessageParams {}, stmt->Start());
-        }
-        metDefaultExport = true;
-    };
-
-    for (auto *stmt : program->Ast()->Statements()) {
-        verifyDefault(stmt);
-    }
-}
-
-void ImportExportDecls::VerifyCollectedExportName(const parser::Program *program)
-{
-    for (auto const &[exportName, startLoc] : exportNameMap_) {
-        const bool isType = exportedTypes_.find(exportName) != exportedTypes_.end();
-        util::StringView middleName = varbinder_->FindNameInAliasMap(program->SourceFilePath(), exportName);
-        ES2PANDA_ASSERT(!middleName.Empty());
-        auto originNameIt = importedSpecifiersForExportCheck_.find(middleName);
-        auto originalName = originNameIt != importedSpecifiersForExportCheck_.end() ? originNameIt->second : middleName;
-        auto result = fieldMap_.find(originalName);
-        if (result == fieldMap_.end() && !isType && originNameIt == importedSpecifiersForExportCheck_.end()) {
-            parser_->LogError(diagnostic::CAN_NOT_FIND_NAME_TO_EXPORT, {originalName}, startLoc);
-        }
-        if (result != fieldMap_.end() && result->second->IsAnnotationDeclaration() && exportName != originalName) {
-            parser_->LogError(diagnostic::CAN_NOT_RENAME_ANNOTATION, {originalName}, startLoc);
-        }
-        if (!isType) {
-            HandleSelectiveExportWithAlias(originalName, exportName, startLoc);
+            auto *node = field->second;
+            if (name == local) {
+                node->AddModifiers(ir::IsDefaultExported(declaration) ? ir::ModifierFlags::DEFAULT_EXPORT
+                                                                      : ir::ModifierFlags::EXPORT);
+                continue;
+            }
+            if (node->IsAnnotationDeclaration()) {
+                parser_->LogError(diagnostic::CAN_NOT_RENAME_ANNOTATION, {local}, start);
+            }
+            auto other = fieldMap_.find(name);
+            if (other != fieldMap_.end() && HasDirectExport(other->second)) {
+                parser_->LogError(diagnostic::DUPLICATE_EXPORT_NAME, {name.Mutf8()}, start);
+            }
+            node->AddModifiers(ir::ModifierFlags::EXPORT_WITH_ALIAS);
         }
     }
 }
 
-void ImportExportDecls::PreMergeNamespaces(parser::Program *program)
-{
-    bool hasChange = true;
-
-    std::function<void(ir::AstNode *)> merge = [ctx = ctx_, &program, &hasChange, &merge](ir::AstNode *ast) {
-        if (ast->IsClassDeclaration() && ast->AsClassDeclaration()->Definition()->IsNamespaceTransformed()) {
-            ast->Iterate(merge);
-            return;
-        }
-        if (!ast->IsModule()) {
-            return;
-        }
-
-        ArenaVector<ir::Module *> namespaces(program->Allocator()->Adapter());
-        auto &body = ast->AsModule()->StatementsForUpdates();
-        auto originalSize = body.size();
-
-        EjectNamespacesFromStatementsVector(&body, &namespaces);
-        GlobalClassHandler::MergeNamespace(namespaces, ctx);
-
-        for (auto ns : namespaces) {
-            body.emplace_back(ns);
-        }
-        hasChange |= (originalSize != body.size());
-
-        ast->Iterate(merge);
-    };
-
-    while (hasChange) {
-        hasChange = false;
-        merge(program->Ast());
-    }
-}
 }  // namespace ark::es2panda::compiler

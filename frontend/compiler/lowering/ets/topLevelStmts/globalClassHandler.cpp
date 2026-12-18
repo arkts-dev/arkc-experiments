@@ -14,8 +14,8 @@
  */
 
 #include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
+#include "compiler/lowering/ets/topLevelStmts/globalDeclTransformer.h"
 #include "compiler/lowering/util.h"
-#include "generated/diagnostic.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -23,128 +23,23 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
-#include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
-#include "ir/ets/intrinsicNode.h"
 #include "ir/ets/module.h"
-#include "ir/ets/primitiveType.h"
-#include "ir/ets/reExportDeclaration.h"
 #include "ir/expression.h"
-#include "ir/expressions/callExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/memberExpression.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
-#include "ir/statements/expressionStatement.h"
-#include "util/helpers.h"
-#include "util/ustring.h"
-
-#include <algorithm>
+#include "ir/ts/tsInterfaceDeclaration.h"
+#include "parser/parser.h"
 
 namespace ark::es2panda::compiler {
 
 using util::NodeAllocator;
 
-void GlobalClassHandler::AddStaticBlockToClass(ir::ClassDefinition *classDef)
-{
-    if (classDef->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        return;
-    }
-    if (auto staticBlock = CreateStaticBlock(classDef); staticBlock != nullptr) {
-        classDef->EmplaceBody(staticBlock);  // NOTE(vpukhov): inserted to end for some reason
-        staticBlock->SetParent(classDef);
-    }
-}
-
-void GlobalClassHandler::SetupClassStaticBlocksInModule(ir::Module *module)
-{
-    for (auto *statement : module->StatementsForUpdates()) {
-        if (statement->IsClassDeclaration()) {
-            AddStaticBlockToClass(statement->AsClassDeclaration()->Definition());
-        }
-    }
-}
-
-void GlobalClassHandler::CollectNamespaceExportedClasses(parser::Program *program, ir::ClassDefinition *classDef)
-{
-    CollectExportedClasses(program, classDef, classDef->Body());
-}
-
-void GlobalClassHandler::CollectReExportedClasses(parser::Program *program, ir::ClassDefinition *classDef,
-                                                  const ir::ReExportDeclaration *reExport)
-{
-    auto importDecl = reExport->GetResolvedImportDeclarations();
-    const auto importPath = reExport->GetResolvedImportDeclarations()->ImportInfo().ResolvedSource();
-    parser::Program *extProg = nullptr;
-    // Search Correct external program by comparing importPath and absolutePath
-    // NOTE(dkofanov): This works "as intended" only for main-program.
-    for (auto &[_, prog] : program->GetExternalDecls()->Direct()) {
-        if (prog->AbsoluteName() == importPath) {
-            extProg = prog;
-            break;
-        }
-    }
-    if (extProg == nullptr) {
-        return;
-    }
-    auto &externalExportedClasses = extProg->GlobalClass()->ExportedClasses();
-    const auto &specifiers = importDecl->Specifiers();
-    bool needAddGlobal = false;
-    for (const auto *specifier : specifiers) {
-        if (specifier->IsImportNamespaceSpecifier()) {
-            classDef->BatchAddToExportedClasses(externalExportedClasses);
-            break;
-        }
-        auto found = std::find_if(externalExportedClasses.begin(), externalExportedClasses.end(),
-                                  [&specifier](const ir::ClassDeclaration *classDecl) {
-                                      return specifier->IsImportSpecifier() &&
-                                             specifier->AsImportSpecifier()->Imported()->Name() ==
-                                                 // CC-OFFNXT(G.FMT.02-CPP) solid logic
-                                                 classDecl->Definition()->Ident()->Name();
-                                      // CC-OFFNXT(G.FMT.02-CPP) solid logic
-                                  });
-        if (found == externalExportedClasses.end()) {
-            needAddGlobal = true;
-            continue;
-        }
-        classDef->AddToExportedClasses(*found);
-    }
-
-    // Re-exported functions and variables are members of the original module class.
-    if (needAddGlobal) {
-        classDef->AddToExportedClasses(extProg->GlobalClass()->Parent()->AsClassDeclaration());
-    }
-}
-
-template <class Node>
-void GlobalClassHandler::CollectExportedClasses(parser::Program *program, ir::ClassDefinition *classDef,
-                                                const ArenaVector<Node *> &statements)
-{
-    for (const auto *statement : statements) {
-        if (!ir::IsExported(statement)) {
-            continue;
-        }
-        if (statement->IsClassDeclaration()) {
-            classDef->AddToExportedClasses(statement->AsClassDeclaration());
-            continue;
-        }
-        if (statement->IsReExportDeclaration()) {
-            CollectReExportedClasses(program, classDef, statement->AsReExportDeclaration());
-        }
-    }
-    auto globalClass = program->GlobalClass();
-    for (auto *member : globalClass->Body()) {
-        if (ir::IsExported(member)) {
-            classDef->AddToExportedClasses(globalClass->Parent()->AsClassDeclaration());
-            break;
-        }
-    }
-}
-
-ir::ClassDeclaration *GlobalClassHandler::CreateTransformedClass(ir::Module *ns)
+ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::Module *ns)
 {
     auto className = ns->Ident()->Name();
     auto *ident = NodeAllocator::Alloc<ir::Identifier>(allocator_, className, allocator_);
@@ -158,8 +53,6 @@ ir::ClassDeclaration *GlobalClassHandler::CreateTransformedClass(ir::Module *ns)
     classDef->AddModifiers(ns->Modifiers());
     auto *classDecl = NodeAllocator::Alloc<ir::ClassDeclaration>(allocator_, classDef, allocator_);
     ES2PANDA_ASSERT(classDecl != nullptr);
-    classDecl->SetRange(ns->Range());
-    classDef->AddModifiers(ns->Modifiers());
     classDecl->AddModifiers(ns->Modifiers());
     classDef->SetNamespaceTransformed();
 
@@ -168,80 +61,28 @@ ir::ClassDeclaration *GlobalClassHandler::CreateTransformedClass(ir::Module *ns)
     }
 
     classDecl->SetRange(ns->Range());
+    LowerMembers(ns, classDecl);
+    const bool exportInterfaces = ns->HasAnyModifier(ir::ModifierFlags::DECLARE) &&
+                                  (ir::IsExported(ns) || ir::IsDefaultExported(ns));
+    for (auto *statement : ns->Statements()) {
+        if (exportInterfaces && statement->IsTSInterfaceDeclaration()) {
+            statement->AddModifiers(ir::ModifierFlags::EXPORT);
+        }
+        classDef->EmplaceBody(statement);
+        statement->SetParent(classDef);
+    }
+    ns->StatementsForUpdates().clear();
     return classDecl;
-}
-
-void GlobalClassHandler::SetupInitializerBlock(ArenaVector<ArenaVector<ir::Statement *>> &&initializerBlock,
-                                               ir::ClassDefinition *globalClass)
-{
-    if (globalProgram_->IsDeclarationModule() || initializerBlock.empty()) {
-        return;
-    }
-
-    ArenaVector<ir::Statement *> blockStmts(allocator_->Adapter());
-    for (auto &iBlock : initializerBlock) {
-        if (iBlock.empty()) {
-            continue;
-        }
-        for (auto *statement : iBlock) {
-            statement->SetParent(nullptr);
-        }
-        auto *block = NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator_, allocator_, std::move(iBlock));
-        block->SetRange({block->Statements().front()->Start(), block->Statements().back()->End()});
-        blockStmts.push_back(block);
-    }
-
-    if (!blockStmts.empty()) {
-        AddInitializerBlockToStaticBlock(globalClass, std::move(blockStmts));
-    }
-}
-
-void GlobalClassHandler::MergeNamespace(ArenaVector<ir::Module *> &namespaces, public_lib::Context *ctx)
-{
-    auto *parser = ctx->parser;
-    ArenaUnorderedMap<util::StringView, ir::Module *> nsMap {ctx->allocator->Adapter()};
-    for (auto it = namespaces.begin(); it != namespaces.end();) {
-        auto *ns = *it;
-        auto res = nsMap.find(ns->Ident()->Name());
-        if (res != nsMap.end()) {
-            if (res->second->Modifiers() != ns->Modifiers()) {
-                parser->LogError(diagnostic::NAMESPACE_MERGE_ERROR, {ns->Ident()->Name().Mutf8()}, ns->Start());
-            }
-            if (res->second->HasAnnotations() && ns->HasAnnotations()) {
-                parser->LogError(diagnostic::NAMESPACE_ANNOTATION_CONFLICT, {ns->Ident()->Name().Mutf8()}, ns->Start());
-            } else if (ns->HasAnnotations()) {
-                ES2PANDA_ASSERT(!res->second->HasAnnotations());
-                res->second->SetAnnotations(std::move(ns->AnnotationsForUpdate()));
-            }
-            res->second->AddStatements(ns->Statements());
-            namespaces.erase(it);
-        } else {
-            nsMap.insert({ns->Ident()->Name(), ns});
-            ++it;
-        }
-    }
-}
-
-ArenaVector<ir::Statement *> GlobalClassHandler::TransformNamespaces(ArenaVector<ir::Module *> &namespaces)
-{
-    ArenaVector<ir::Statement *> classDecls {allocator_->Adapter()};
-    MergeNamespace(namespaces, context_);
-    for (auto ns : namespaces) {
-        classDecls.emplace_back(TransformNamespace(ns));
-    }
-    return classDecls;
 }
 
 void GlobalClassHandler::TransformBrokenNamespace(ir::AstNode *node)
 {
-    if (!parser_->Context()->diagnosticEngine->IsAnyError()) {
+    if (!context_->diagnosticEngine->IsAnyError()) {
         return;
     }
 
     node->TransformChildrenRecursively(
-        // clang-format off
-        // CC-OFFNXT(G.FMT.14-CPP) project code style
-        [this](ir::AstNode *child) -> ir::AstNode* {
+        [this](ir::AstNode *child) -> ir::AstNode * {
             if (child->IsModule() && child->AsModule()->IsNamespace()) {
                 auto res = TransformNamespace(child->AsModule());
                 res->SetParent(child->Parent());
@@ -249,89 +90,6 @@ void GlobalClassHandler::TransformBrokenNamespace(ir::AstNode *node)
             }
             return child;
         });
-        // clang-format on
-}
-
-ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::Module *ns)
-{
-    ir::ClassDeclaration *const globalDecl = CreateTransformedClass(ns);
-    ES2PANDA_ASSERT(globalDecl != nullptr);
-    ir::ClassDefinition *const globalClass = globalDecl->Definition();
-
-    ArenaVector<ir::Module *> namespaces(allocator_->Adapter());
-
-    SetupClassStaticBlocksInModule(ns);
-
-    auto &body = ns->StatementsForUpdates();
-    auto stmts = CollectProgramGlobalStatements(globalClass, ns);
-    AddStaticBlockToClass(globalClass);
-    if (!ns->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        AddInitStatementsToStaticBlock(globalClass, std::move(stmts.immediateInit));
-    }
-    SetupInitializerBlock(std::move(stmts.initializerBlocks), globalClass);
-
-    EjectNamespacesFromStatementsVector(&body, &namespaces);
-    auto globalClasses = TransformNamespaces(namespaces);
-    for (auto *cls : globalClasses) {
-        globalClass->EmplaceBody(cls);
-        cls->SetParent(globalClass);
-        CollectNamespaceExportedClasses(globalProgram_, cls->AsClassDeclaration()->Definition());
-    }
-
-    // Add rest statement, such as type declaration
-    for (auto *statement : body) {
-        globalClass->EmplaceBody(statement);
-        statement->SetParent(globalClass);
-    }
-    body.clear();
-    return globalDecl;
-}
-
-void GlobalClassHandler::CollectProgramGlobalClasses(ArenaVector<ir::Module *> &namespaces)
-{
-    auto classDecls = TransformNamespaces(namespaces);
-    globalProgram_->Ast()->AddStatements(classDecls);
-    for (auto cls : classDecls) {
-        cls->SetParent(globalProgram_->Ast());
-        CollectNamespaceExportedClasses(globalProgram_, cls->AsClassDeclaration()->Definition());
-    }
-}
-
-void GlobalClassHandler::SetupGlobalClass(parser::Program *program)
-{
-    SetGlobalProgram(program);
-    ES2PANDA_ASSERT(globalProgram_->GlobalClass() == nullptr);
-
-    ir::ClassDeclaration *const globalDecl = CreateGlobalClass();
-    ES2PANDA_ASSERT(globalDecl != nullptr);
-    ir::ClassDefinition *const globalClass = globalDecl->Definition();
-
-    ArenaVector<ir::Module *> namespaces(allocator_->Adapter());
-
-    SetupClassStaticBlocksInModule(program->Ast()->AsModule());
-    auto stmts = CollectProgramGlobalStatements(globalClass, program->Ast());
-    EjectNamespacesFromStatementsVector(&program->Ast()->StatementsForUpdates(), &namespaces);
-    program->SetGlobalClass(globalClass);
-    globalProgram_->Ast()->AddStatement(globalDecl);
-    globalDecl->SetParent(globalProgram_->Ast());
-    // A batch compilation has a root scope for binding, but no top-level
-    // declarations or entry point of its own.
-    if (program->Is<util::ModuleKind::SIMULT_MAIN>() ||
-        (program == context_->parserProgram && context_->config->options->IsGenStdlib())) {
-        return;
-    }
-    globalClass->SetGlobalInitialized();
-
-    CollectProgramGlobalClasses(namespaces);
-    TransformBrokenNamespace(globalProgram_->Ast());
-
-    CollectExportedClasses(globalProgram_, globalClass, globalProgram_->Ast()->Statements());
-
-    AddStaticBlockToClass(globalClass);
-    if (!program->IsDeclarationModule()) {
-        AddInitStatementsToStaticBlock(globalClass, std::move(stmts.immediateInit));
-    }
-    SetupInitializerBlock(std::move(stmts.initializerBlocks), globalClass);
 }
 
 static std::pair<lexer::SourcePosition, lexer::SourcePosition> GetBoundInBody(parser::Program *program,
@@ -354,46 +112,71 @@ static std::pair<lexer::SourcePosition, lexer::SourcePosition> GetBoundInBody(pa
     return std::make_pair(minBound, maxBound);
 }
 
-void GlobalClassHandler::AddInitializerBlockToStaticBlock(ir::ClassDefinition *globalClass,
-                                                          ArenaVector<ir::Statement *> &&initializerBlocks)
+void GlobalClassHandler::SetupGlobalClass()
 {
-    auto &globalBody = globalClass->Body();
-    auto maybeStaticBlock = std::find_if(globalBody.begin(), globalBody.end(),
-                                         [](ir::AstNode *node) { return node->IsClassStaticBlock(); });
-    ES2PANDA_ASSERT(maybeStaticBlock != globalBody.end());
-
-    auto *staticBlock = (*maybeStaticBlock)->AsClassStaticBlock();
-    staticBlock->Function()->Body()->AsBlockStatement()->AddStatements(initializerBlocks);
+    ES2PANDA_ASSERT(program_->GlobalClass() == nullptr);
+    auto *decl = CreateGlobalClass();
+    auto *global = decl->Definition();
+    program_->SetGlobalClass(global);
+    auto *module = program_->Ast()->AsModule();
+    // Batch compilation needs a scope for binding, but no initializer of its own.
+    if (!program_->Is<util::ModuleKind::SIMULT_MAIN>() &&
+        !(program_ == context_->parserProgram && context_->config->options->IsGenStdlib())) {
+        global->SetGlobalInitialized();
+        LowerMembers(module, decl);
+    } else {
+        module->AddStatement(decl);
+    }
+    TransformBrokenNamespace(module);
 }
 
-void GlobalClassHandler::AddInitStatementsToStaticBlock(ir::ClassDefinition *globalClass,
-                                                        ArenaVector<ir::Statement *> &&initStatements)
+void GlobalClassHandler::LowerMembers(ir::Module *module, ir::ClassDeclaration *decl)
 {
-    auto &globalBody = globalClass->Body();
-    auto maybeStaticBlock = std::find_if(globalBody.begin(), globalBody.end(),
-                                         [](ir::AstNode *node) { return node->IsClassStaticBlock(); });
-    ES2PANDA_ASSERT(maybeStaticBlock != globalBody.end());
-
-    auto *staticBlock = (*maybeStaticBlock)->AsClassStaticBlock();
-
+    auto *classDef = decl->Definition();
+    auto parts = GlobalDeclTransformer(allocator_, module, context_->parser).Transform();
+    for (auto *statement : module->Statements()) {
+        if (statement->IsClassDeclaration()) {
+            AddStaticBlock(statement->AsClassDeclaration()->Definition());
+        }
+    }
+    classDef->AddProperties(std::move(parts.members));
+    if (classDef->IsGlobal()) {
+        module->AddStatement(decl);
+    }
+    auto *staticBlock = AddStaticBlock(classDef);
+    for (auto *ns : parts.namespaces) {
+        auto *nested = TransformNamespace(ns);
+        if (classDef->IsGlobal()) {
+            module->AddStatement(nested);
+        } else {
+            classDef->EmplaceBody(nested);
+            nested->SetParent(classDef);
+        }
+    }
+    if (staticBlock == nullptr || program_->IsDeclarationModule()) {
+        return;
+    }
     auto *blockBody = staticBlock->Function()->Body()->AsBlockStatement();
-    for (auto &stmt : initStatements) {
+    for (auto *stmt : parts.initializers) {
         TransformBrokenNamespace(stmt);
         stmt->SetParent(nullptr);
         blockBody->AddStatement(stmt);
     }
 
-    auto [minBound, maxBound] = GetBoundInBody(globalProgram_, blockBody);
+    auto [minBound, maxBound] = GetBoundInBody(program_, blockBody);
     blockBody->SetRange({minBound, maxBound});
     staticBlock->Function()->SetRange({minBound, maxBound});
     staticBlock->Value()->SetRange({minBound, maxBound});
     staticBlock->SetRange({minBound, maxBound});
 
-    globalClass->SetInitInCctor();
+    classDef->SetInitInCctor();
 }
 
-ir::ClassStaticBlock *GlobalClassHandler::CreateStaticBlock(ir::ClassDefinition *classDef)
+ir::ClassStaticBlock *GlobalClassHandler::AddStaticBlock(ir::ClassDefinition *classDef)
 {
+    if (classDef->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
+        return nullptr;
+    }
     bool hasStaticField = false;
     for (const auto *prop : classDef->Body()) {
         if (prop->IsClassStaticBlock()) {
@@ -430,47 +213,15 @@ ir::ClassStaticBlock *GlobalClassHandler::CreateStaticBlock(ir::ClassDefinition 
     ES2PANDA_ASSERT(staticBlock != nullptr);
     staticBlock->AddModifiers(ir::ModifierFlags::STATIC);
     staticBlock->SetRange({classDef->Start(), classDef->Start()});
+    classDef->EmplaceBody(staticBlock);
+    staticBlock->SetParent(classDef);
     return staticBlock;
-}
-
-GlobalDeclTransformer::ResultT GlobalClassHandler::CollectProgramGlobalStatements(ir::ClassDefinition *classDef,
-                                                                                  ir::BlockStatement *stmt)
-{
-    auto &stmts = stmt->StatementsForUpdates();
-    auto globalDecl = GlobalDeclTransformer(allocator_, stmt, parser_);
-    auto statements = globalDecl.TransformStatements(stmts);
-    if (globalDecl.IsMultiInitializer() && stmt->IsModule() && stmt->AsModule()->IsNamespace()) {
-        auto fristStaticBlock =
-            std::find_if(stmts.cbegin(), stmts.cend(), [](auto *prop) { return prop->IsClassStaticBlock(); });
-        ES2PANDA_ASSERT(fristStaticBlock != stmts.cend());
-        parser_->LogError(diagnostic::MULTIPLE_STATIC_BLOCK, {}, (*fristStaticBlock)->Start());
-    }
-
-    classDef->AddProperties(util::Helpers::ConvertVector<ir::AstNode>(statements.classProperties));
-    /*
-    initializers consists of two parts:
-    immediate initializers and initializer blocks, the former should be executed firstly.
-
-    Example code:
-        namespace NS {
-            let a: number;
-            let b: number = 2;
-            static {
-                a = 1;
-                b = 0;
-            }
-        }
-
-    In the example code, execute order will be: b = 2, a = 1, b = 0;
-    */
-    globalDecl.FilterDeclarations(stmts);
-    return statements;
 }
 
 ir::ClassDeclaration *GlobalClassHandler::CreateGlobalClass()
 {
     const auto rangeToStartOfFile =
-        lexer::SourceRange(lexer::SourcePosition(globalProgram_), lexer::SourcePosition(globalProgram_));
+        lexer::SourceRange(lexer::SourcePosition(program_), lexer::SourcePosition(program_));
     auto *ident = NodeAllocator::Alloc<ir::Identifier>(allocator_, compiler::Signatures::GLOBAL_CLASS, allocator_);
     ES2PANDA_ASSERT(ident != nullptr);
     ident->SetRange(rangeToStartOfFile);
@@ -481,7 +232,6 @@ ir::ClassDeclaration *GlobalClassHandler::CreateGlobalClass()
     auto *classDecl = NodeAllocator::Alloc<ir::ClassDeclaration>(allocator_, classDef, allocator_);
     ES2PANDA_ASSERT(classDecl != nullptr);
     classDecl->SetRange(rangeToStartOfFile);
-    globalProgram_->SetGlobalClass(classDef);
 
     return classDecl;
 }

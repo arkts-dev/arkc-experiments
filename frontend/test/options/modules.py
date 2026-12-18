@@ -15,6 +15,7 @@
 
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -407,3 +408,102 @@ console.log(y(), z(), first(), second());
     right.write_text('module right\nexport default function one(): int { return 1; }')
     left.write_text('module left\nexport {missing} from "./right";')
     run(*args[:-1], left, error="ESE0361")
+
+
+def module_exports(abc, name):
+    assembly = abc.with_suffix(".pa")
+    run(compiler.with_name("ark_disasm" + compiler.suffix), abc, assembly)
+    record = next(line for line in assembly.read_text().splitlines() if line.startswith(f".record {name} "))
+    assert "arkruntime.annotation.Module" in record, record
+    return re.findall(r"ets\.annotation\.element\.value=([^,>]+)", record)
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    config, entry = root / "arktsconfig.json", root / "entry.ets"
+    app = root / "app.abc"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={app}"]
+    config.write_text(json.dumps({"extends": str(base_config), "include": ["*.ets"]}))
+    entry.write_text("""module app
+export namespace Outer {
+    export namespace Empty {}
+    export namespace Inner {
+        export function read(): int { return count; }
+        static { count += 1; }
+    }
+}
+export function other(): int { return 99; }
+console.log(Outer.Inner.read());
+""")
+    (root / "second.ets").write_text("""module app
+export namespace Outer {
+    export namespace Inner {
+        export class Item {}
+        let count: int = 41;
+    }
+}
+""")
+    run(*args, entry)
+    output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
+                 "--compiler-enable-osr=false", app, "app")
+    assert output.strip() == "42", output
+    assert module_exports(app, "app.Outer.Empty") == []
+    assert sorted(module_exports(app, "app.Outer.Inner")) == ["app.Outer.Inner", "app.Outer.Inner.Item"]
+
+    (root / "second.ets").write_text("""module values
+export class Item {}
+export function first(): int { return 1; }
+export function second(): int { return 2; }
+""")
+    (root / "middle.ets").write_text('module middle\nexport * from "./second";')
+    entry.write_text('module app\nexport {Item as View, first, second} from "middle";')
+    run(*args, entry)
+    assert sorted(module_exports(app, "app")) == ["values", "values.Item"]
+
+    entry.write_text('module app\nimport {first as task} from "values";\nexport {task};')
+    run(*args, entry)
+    assert module_exports(app, "app") == ["values"]
+
+    entry.write_text('module app\nimport {first} from "values";\nnamespace Empty { export {first}; }')
+    run(*args, entry, error="ESY0279")
+
+    entry.write_text("""module app
+function x(): int { return 1; }
+function y(): int { return 2; }
+export {x as old, y as fresh};
+""")
+    declaration = root / "app.d.ets"
+    run(*args, "--generate-decl:enabled", f"--generate-decl:path={declaration}", entry)
+    text = declaration.read_text()
+    assert text.count("export { x as old, y as fresh };") == 1, text
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    app = root / "app.abc"
+    entry = root / "entry.ets"
+    config = root / "arktsconfig.json"
+    config.write_text(json.dumps({"extends": str(base_config), "include": ["*.ets"]}))
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={app}"]
+    (root / "pair.ets").write_text("""module pair
+let reads = 0;
+function make(): [int, int, int] { reads++; return [reads, 0, reads]; }
+const [a, hidden, b] = make();
+export function show(): void { console.log(a, b, reads); }
+""")
+    entry.write_text('module app\nimport {show} from "pair";\nshow();')
+    run(*args, "--simultaneous")
+    output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
+                 "--compiler-enable-osr=false", app, "app")
+    assert output.strip() == "1 1 1", output
+    entry.write_text('module app\nimport {hidden} from "pair";')
+    run(*args, entry, error="ESE0355")
+
+    (root / "pair.ets").write_text("module pair\nconst [a, b] = [1, 2];\nexport {a};")
+    run(*args, root / "pair.ets", error="ESE71336")
+
+    (root / "pair.ets").write_text("module pair\nexport const x: int = 1;\nconst y: int = 2;\nexport {y as x};")
+    run(*args, root / "pair.ets", error="ESY0281")
+
+    (root / "pair.ets").write_text("module pair\nexport function x(): int { return 1; }\nexport {x as y};")
+    entry.write_text('module app\nimport * as Api from "pair";\nconst sum = Api.x() + Api.y();')
+    run(*args, entry)

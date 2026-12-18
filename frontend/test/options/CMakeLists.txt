@@ -75,7 +75,7 @@ add_custom_target(es2panda-module-test
             $<TARGET_FILE:es2panda> $<TARGET_FILE:ark>
             ${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc
             ${GENERATED_DIR}/arktsconfig.json ${CMAKE_CURRENT_BINARY_DIR}
-    DEPENDS es2panda ark etsstdlib
+    DEPENDS es2panda ark ark_disasm etsstdlib
     VERBATIM
 )
 add_dependencies(es2panda_tests_options es2panda-module-test)

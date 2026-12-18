@@ -17,10 +17,6 @@
 #define ES2PANDA_COMPILER_LOWERING_INITMETHOD_H
 
 #include "compiler/lowering/phase.h"
-#include "util/helpers.h"
-#include "parser/program/program.h"
-#include "compiler/lowering/ets/topLevelStmts/globalDeclTransformer.h"
-#include "compiler/lowering/ets/topLevelStmts/importExportDecls.h"
 
 namespace ark::es2panda::compiler {
 

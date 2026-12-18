@@ -100,8 +100,7 @@ public:
           capturedVars_(body_.get_allocator()),
           localVariableIsNeeded_(body_.get_allocator()),
           localIndex_(classCounter_++),
-          localPrefix_("$" + std::to_string(localIndex_)),
-          exportedClasses_(body_.get_allocator())
+          localPrefix_("$" + std::to_string(localIndex_))
     {
     }
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
@@ -115,8 +114,7 @@ public:
           capturedVars_(allocator->Adapter()),
           localVariableIsNeeded_(allocator->Adapter()),
           localIndex_(classCounter_++),
-          localPrefix_("$" + std::to_string(localIndex_)),
-          exportedClasses_(body_.get_allocator())
+          localPrefix_("$" + std::to_string(localIndex_))
     {
     }
 
@@ -130,8 +128,7 @@ public:
           capturedVars_(allocator->Adapter()),
           localVariableIsNeeded_(allocator->Adapter()),
           localIndex_(classCounter_++),
-          localPrefix_("$" + std::to_string(localIndex_)),
-          exportedClasses_(body_.get_allocator())
+          localPrefix_("$" + std::to_string(localIndex_))
     {
     }
 
@@ -456,24 +453,6 @@ public:
         ClearClassModifiers(ClassDefinitionModifiers::CLASSDEFINITION_CHECKED);
     }
 
-    void AddToExportedClasses(const ir::ClassDeclaration *cls)
-    {
-        ES2PANDA_ASSERT(ir::IsExported(cls) || cls->Definition()->IsGlobal());
-        auto newNode = reinterpret_cast<ClassDefinition *>(this->AsMutable());
-        newNode->exportedClasses_.emplace_back(cls);
-    }
-
-    void BatchAddToExportedClasses(const ArenaVector<const ir::ClassDeclaration *> &classes)
-    {
-        for (const auto cls : classes) {
-            AddToExportedClasses(cls);
-        }
-    }
-
-    [[nodiscard]] const ArenaVector<const ir::ClassDeclaration *> &ExportedClasses() const noexcept
-    {
-        return AsMutable<ClassDefinition>()->exportedClasses_;
-    }
     void SetScope(varbinder::LocalScope *scope);
     void SetModifiers(ClassDefinitionModifiers modifiers);
 
@@ -549,7 +528,6 @@ private:
     int localIndex_ {};
     std::string localPrefix_ {};
     MethodReference reference_;
-    ArenaVector<const ir::ClassDeclaration *> exportedClasses_;
 };
 }  // namespace ark::es2panda::ir
 

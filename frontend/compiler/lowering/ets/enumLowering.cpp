@@ -288,7 +288,6 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *cons
     if (ir::IsExported(enumDecl)) {
         classDecl->AddModifiers(ir::ModifierFlags::EXPORT);
         classDef->AddModifiers(ir::ModifierFlags::EXPORT);
-        program_->GlobalClass()->AddToExportedClasses(classDecl);
     } else if (ir::IsDefaultExported(enumDecl)) {
         classDecl->AddModifiers(ir::ModifierFlags::DEFAULT_EXPORT);
         classDef->AddModifiers(ir::ModifierFlags::DEFAULT_EXPORT);

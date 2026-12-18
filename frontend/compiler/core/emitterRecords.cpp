@@ -30,11 +30,14 @@
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
+#include "ir/ets/reExportDeclaration.h"
+#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -44,8 +47,11 @@
 #include "ir/expressions/literals/charLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/module/importNamespaceSpecifier.h"
+#include "ir/module/importSpecifier.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/annotationUsage.h"
+#include "ir/statements/classDeclaration.h"
 #include "ir/ts/tsEnumMember.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
@@ -65,6 +71,7 @@
 #include <string>
 #include <unordered_set>
 #include <utility>
+#include <vector>
 
 namespace ark::es2panda::compiler {
 static constexpr auto EXTENSION = panda_file::SourceLang::ETS;
@@ -1114,16 +1121,77 @@ std::vector<pandasm::AnnotationData> Emitter::GenCustomAnnotations(detail::Emitt
     return annotations;
 }
 
-pandasm::AnnotationData Emitter::GenAnnotationModule(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef)
+// Module annotations describe the classes that own exported declarations.
+// Named re-exports have bound variables here, including aliases and enums.
+// Only wildcard exports require walking other modules.
+static std::vector<const ir::ClassDefinition *> ExportedClasses(const ir::ClassDefinition *module,
+                                                                 const util::ImportPathManager &imports)
 {
-    std::vector<pandasm::ScalarValue> exportedClasses {};
-
-    for (auto cls : classDef->ExportedClasses()) {
-        if (cls->HasAnyModifier(ir::ModifierFlags::DECLARE)) {  // #28197
-            continue;            // AST inconsistency!
+    std::vector<const ir::ClassDefinition *> result;
+    std::unordered_set<const ir::ClassDefinition *> added;
+    auto addOwner = [&](const ir::AstNode *node) {
+        auto *owner = node->IsClassDeclaration() ? node->AsClassDeclaration()->Definition()
+                                                 : util::Helpers::GetContainingClassDefinition(node);
+        if (owner != nullptr && !owner->HasAnyModifier(ir::ModifierFlags::DECLARE) && added.insert(owner).second) {
+            result.push_back(owner);
         }
+    };
+    std::vector<const ir::ClassDefinition *> pending {module};
+    std::unordered_set<const ir::ClassDefinition *> visited;
+    while (!pending.empty()) {
+        auto *current = pending.back();
+        pending.pop_back();
+        if (!visited.insert(current).second) {
+            continue;
+        }
+        if (current->IsGlobal()) {
+            auto *scope = current->Parent()->Parent()->AsModule();
+            for (auto *statement : scope->Statements()) {
+                if (statement->IsClassDeclaration() && (ir::IsExported(statement) || ir::HasExportAlias(statement))) {
+                    addOwner(statement);
+                }
+            }
+            const auto &exports = scope->Program()->Exports();
+            auto *global = scope->Program()->GlobalScope();
+            for (const auto &[_, entry] : exports.aliases) {
+                if (entry.declaration->IsExportNamedDeclaration()) {
+                    auto binding = global->Bindings().find(entry.local);
+                    if (binding != global->Bindings().end() && global->IsForeignBinding(entry.local)) {
+                        addOwner(binding->second->Declaration()->Node());
+                    }
+                }
+            }
+            for (auto *declaration : exports.reExports) {
+                auto *edge = declaration->GetResolvedImportDeclarations();
+                for (auto *spec : edge->Specifiers()) {
+                    if (spec->IsImportSpecifier()) {
+                        if (auto *var = spec->AsImportSpecifier()->Imported()->Variable()) {
+                            addOwner(var->Declaration()->Node());
+                        }
+                    } else if (spec->IsImportNamespaceSpecifier()) {
+                        if (auto *target = imports.SearchResolved(edge->ImportInfo())) {
+                            pending.push_back(target->GlobalClass());
+                        }
+                    }
+                }
+            }
+        }
+        for (auto *member : current->Body()) {
+            if (ir::IsExported(member) || ir::HasExportAlias(member)) {
+                addOwner(member);
+            }
+        }
+    }
+    return result;
+}
+
+pandasm::AnnotationData Emitter::GenAnnotationModule(detail::EmitterDependencies *dependencies,
+                                                     const ir::ClassDefinition *classDef)
+{
+    std::vector<pandasm::ScalarValue> exportedClasses;
+    for (auto *cls : ExportedClasses(classDef, *Context()->parser->GetImportPathManager())) {
         exportedClasses.emplace_back(pandasm::ScalarValue::Create<pandasm::Value::Type::RECORD>(
-            pandasm::Type::FromName(AddDependence(dependencies, ToAssemblerType(cls->Definition())), true)));
+            pandasm::Type::FromName(AddDependence(dependencies, ToAssemblerType(cls)), true)));
     }
 
     AddDependence(dependencies, std::string(Signatures::ARKRUNTIME_ANNOTATION_MODULE));

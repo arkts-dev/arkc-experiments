@@ -67,16 +67,6 @@ public:
         return AsMutable<VariableDeclaration>()->kind_;
     }
 
-    VariableDeclarator *GetDeclaratorByName(util::StringView name) const
-    {
-        for (VariableDeclarator *declarator : Declarators()) {
-            if (declarator->Id()->AsIdentifier()->Name().Compare(name) == 0) {
-                return declarator;
-            }
-        }
-        return nullptr;
-    }
-
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;

@@ -15,35 +15,10 @@
 
 #include "resolveIdentifiers.h"
 
-#include "varbinder/binder.h"
 #include "util/options.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
-
-static void InsertReExported(parser::Program *program, varbinder::Binder *pVarBinder, parser::Program *extProgram)
-{
-    auto binder = extProgram->Binder();
-    auto &reExportedImports = pVarBinder->ReExportImports();
-    for (auto &[progWithReexports, reexports] : binder->ReExportImports()) {
-        if (progWithReexports != program) {
-            reExportedImports[progWithReexports] = reexports;
-        }
-    }
-
-    auto &aliasMap = pVarBinder->GetSelectiveExportAliasMultimap();
-    aliasMap.insert(binder->GetSelectiveExportAliasMultimap().begin(), binder->GetSelectiveExportAliasMultimap().end());
-}
-
-void ResolveIdentifiers::Setup()
-{
-    // NOTE(dkofanov): If present, the whole cache should be restored at once, at program-restoration. To be moved.
-    auto *program = Context()->parserProgram;
-    program->GetExternalDecls()->Visit([program](auto *extProgram) {
-        if (!extProgram->IsProgramModified()) {
-            InsertReExported(program, program->Binder(), extProgram);
-        }
-    });
-}
 
 static void DumpAstOutput(parser::Program *program, [[maybe_unused]] const std::string &dumpAstFile)
 {
