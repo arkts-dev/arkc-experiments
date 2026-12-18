@@ -13,7 +13,6 @@
 
 .language eTS
 
-.record arkruntime.annotation.Module <external>
 .record std.core.Object <external>
 .record std.core.String <external>
 .record std.core.StringBuilder <external>
@@ -32,7 +31,7 @@
     return.void
 }
 
-.record neg_call_private_method <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_457> {
+.record neg_call_private_method <ets.module, ets.abstract, ets.extends=std.core.Object, access.record=public> {
 }
 
 .function void neg_call_private_method._cctor_() <cctor, static> {

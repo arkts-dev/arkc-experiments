@@ -27,8 +27,6 @@
 #include <fstream>
 #include <gtest/gtest.h>
 #include <map>
-#include <regex>
-#include <sstream>
 #include <string>
 #include <string_view>
 
@@ -144,57 +142,31 @@ TEST_F(MethodBridgeImportTest, EmbeddedDeclarationsExposeOnlySourceMethods)
     ASSERT_NE(program, nullptr);
     auto record = program->recordTable.find("dummy");
     ASSERT_NE(record, program->recordTable.end());
-    bool found = false;
-    for (auto const &annotation : record->second.metadata->GetAnnotations()) {
-        if (annotation.GetName() != "arkruntime.annotation.ModuleDeclaration") {
-            continue;
-        }
-        ASSERT_EQ(annotation.GetElements().size(), 1U);
-        auto text = annotation.GetElements().front().GetValue()->GetAsScalar()->GetValue<std::string>();
-        EXPECT_EQ(text.find("'use static'"), 0U);
-        EXPECT_NE(text.find("Specialized"), std::string::npos);
-        EXPECT_NE(text.find("Reader"), std::string::npos);
-        EXPECT_EQ(text.find("declare "), std::string::npos);
-        EXPECT_EQ(text.find("arkts method bridge"), std::string::npos);
-        EXPECT_EQ(text.find("bridge%%"), std::string::npos);
-        found = true;
-    }
-    EXPECT_TRUE(found);
+    const auto &annotations = record->second.metadata->GetAnnotations();
+    ASSERT_EQ(annotations.size(), 1U);
+    const auto &annotation = annotations.front();
+    ASSERT_EQ(annotation.GetName(), "arkruntime.annotation.ModuleDeclaration");
+    ASSERT_EQ(annotation.GetElements().size(), 1U);
+    auto text = annotation.GetElements().front().GetValue()->GetAsScalar()->GetValue<std::string>();
+    EXPECT_EQ(text.find("'use static'"), 0U);
+    EXPECT_NE(text.find("Specialized"), std::string::npos);
+    EXPECT_NE(text.find("Reader"), std::string::npos);
+    EXPECT_EQ(text.find("declare "), std::string::npos);
+    EXPECT_EQ(text.find("arkts method bridge"), std::string::npos);
+    EXPECT_EQ(text.find("bridge%%"), std::string::npos);
 }
 
 TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
 {
-    auto baseConfig = (std::filesystem::path(ES2PANDA_BIN_PATH).parent_path() / "arktsconfig.json").string();
-    auto producerConfig = directory_ / "producer.json";
+    auto baseConfig = std::filesystem::path(ES2PANDA_BIN_PATH).parent_path() / "arktsconfig.json";
+    auto binary = directory_ / "producer.abc";
+    auto sourcePath = directory_ / "producer.ets";
     auto consumerDirectory = directory_ / "consumer";
     ASSERT_TRUE(std::filesystem::create_directory(consumerDirectory));
-    auto consumerConfig = consumerDirectory / "arktsconfig.json";
-    auto binary = directory_ / "producer.abc";
-    std::ifstream baseFile(baseConfig);
-    ASSERT_TRUE(baseFile.good());
-    std::ostringstream baseText;
-    baseText << baseFile.rdbuf();
-    // Config inheritance does not carry dependency mappings. Copy the generated
-    // mappings and resolve their relative library paths before moving the config.
-    auto build = std::filesystem::path(ES2PANDA_BIN_PATH).parent_path().parent_path().string();
-    auto config = std::regex_replace(baseText.str(), std::regex(R"("baseUrl":\s*"[^"]*")"),
-                                     "\"baseUrl\": \"" + directory_.string() + "\"");
-    config = std::regex_replace(config, std::regex(R"(\./plugins/ets/etsstdlib\.abc)"),
-                                build + "/plugins/ets/etsstdlib.abc");
-    config.insert(config.find('{') + 1U, R"("include": ["./*.ets"],)");
-    config = std::regex_replace(config, std::regex(R"("cacheDir":\s*"[^"]*")"),
-                                "\"cacheDir\": \"" + (directory_ / "cache").string() + "\"");
-    config = std::regex_replace(config, std::regex(R"("compilerOptions":\s*\{)"),
-                                R"("compilerOptions": {"package": "@bridge",)");
-    {
-        std::ofstream file(producerConfig);
-        ASSERT_TRUE(file.good());
-        file << config;
-    }
-    auto configOption = "--arktsconfig=" + producerConfig.string();
-    std::array producerArgs {ES2PANDA_BIN_PATH, "--thread=0", "--gen-stdlib=false", "--emit-declaration=true",
-                             configOption.c_str()};
+    auto configPath = consumerDirectory / "arktsconfig.json";
+    std::array producerArgs {ES2PANDA_BIN_PATH, "--thread=0", "--emit-declaration"};
     constexpr std::string_view producerSource = R"(
+        module bridge.api
         export class A {}
         export class B extends A {}
         export class Unused {}
@@ -202,7 +174,6 @@ TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
         export interface Specialized extends Input<B> { read(value: B): int { return 11; } }
         export class Plain implements Specialized {}
     )";
-    auto sourcePath = directory_ / "producer.ets";
     {
         std::ofstream file(sourcePath);
         ASSERT_TRUE(file.good());
@@ -211,88 +182,54 @@ TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
     auto producer = GetProgram({producerArgs.data(), producerArgs.size()}, sourcePath.string(), producerSource);
     ASSERT_NE(producer, nullptr);
     ASSERT_TRUE(pandasm::AsmEmitter::Emit(binary.string(), *producer)) << pandasm::AsmEmitter::GetLastError();
-    {
-        std::ofstream file(consumerConfig);
-        ASSERT_TRUE(file.good());
-        config = std::regex_replace(config, std::regex(R"("package": "@bridge")"), R"("package": "@consumer")");
-        config = std::regex_replace(config, std::regex(R"("baseUrl":\s*"[^"]*")"),
-                                    "\"baseUrl\": \"" + consumerDirectory.string() + "\"");
-        auto dependency =
-            R"("dependencies": {"@bridge": {"path": ")" + binary.string() + R"(", "mainFile": "producer"},)";
-        file << std::regex_replace(config, std::regex(R"("dependencies":\s*\{)"), dependency);
-    }
-    configOption = "--arktsconfig=" + consumerConfig.string();
-    std::array consumerArgs {ES2PANDA_BIN_PATH, "--thread=0", "--gen-stdlib=false", "--emit-declaration=true",
-                             configOption.c_str()};
+    auto configOption = "--arktsconfig=" + configPath.string();
+    std::array consumerArgs {ES2PANDA_BIN_PATH, "--thread=0", "--emit-declaration", configOption.c_str()};
     constexpr std::string_view consumerSource = R"(
+        module bridge.client
         import { B, Input, Plain } from "@bridge";
         class Reader extends Plain { read(value: B): int { return 33; } }
         function call(value: Input<B>): int { return value.read(new B()); }
         function main(): int { return call(new Reader()); }
     )";
-    auto consumer = GetProgram({consumerArgs.data(), consumerArgs.size()},
-                               (consumerDirectory / "consumer.ets").string(), consumerSource);
-    ASSERT_NE(consumer, nullptr);
-    size_t importedRecords = 0;
-    for (auto const &[name, record] : consumer->recordTable) {
-        if (name.find("@bridge.") == 0) {
-            EXPECT_FALSE(record.HasImplementation()) << name;
-            ++importedRecords;
-        }
-    }
-    EXPECT_GT(importedRecords, 0U);
-    size_t importedMethods = 0;
-    size_t localEntries = 0;
-    for (auto const &[name, method] : consumer->functionInstanceTable) {
-        if (name.find("@bridge.") == 0) {
-            EXPECT_FALSE(method.HasImplementation()) << name;
-            EXPECT_TRUE(method.ins.empty()) << name;
-            ++importedMethods;
-        }
-        if (name.find("@consumer.consumer.Reader.read:") == 0) {
-            EXPECT_TRUE(method.HasImplementation()) << name;
-            ++localEntries;
-        }
-    }
-    EXPECT_GT(importedMethods, 0U);
-    EXPECT_EQ(localEntries, 1U);
-
-    // Import the same declarations from source, including an unused class.
-    // Only the producer checks and publishes every declaration in that module.
-    {
-        std::ofstream file(consumerConfig);
+    for (bool fromBinary : {true, false}) {
+        SCOPED_TRACE(fromBinary ? "ABC import" : "source import");
+        std::ofstream file(configPath);
         ASSERT_TRUE(file.good());
-        auto path = R"("paths": {"@bridge/producer": [")" + (directory_ / "producer").string() + R"("],)";
-        file << std::regex_replace(config, std::regex(R"("paths":\s*\{)"), path);
-    }
-    auto sourceText = std::string(consumerSource);
-    sourceText.replace(sourceText.find("@bridge"), std::string_view("@bridge").size(), "@bridge/producer");
-    auto sourceConsumer = GetProgram({consumerArgs.data(), consumerArgs.size()},
-                                     (consumerDirectory / "source_consumer.ets").string(), sourceText);
-    ASSERT_NE(sourceConsumer, nullptr);
-    importedRecords = 0;
-    for (auto const &[name, record] : sourceConsumer->recordTable) {
-        if (name.find("@bridge") == 0) {
-            EXPECT_FALSE(record.HasImplementation()) << name;
-            ++importedRecords;
+        file << R"({"extends":)" << baseConfig << R"(,"compilerOptions":{"baseUrl":".","cacheDir":"cache",)";
+        if (fromBinary) {
+            file << R"("dependencies":{"@bridge":{"path":"../producer.abc"}})";
+        } else {
+            file << R"("paths":{"@bridge":["../producer.ets"]})";
         }
-    }
-    EXPECT_GT(importedRecords, 0U);
-    importedMethods = 0;
-    localEntries = 0;
-    for (auto const &[name, method] : sourceConsumer->functionInstanceTable) {
-        if (name.find("@bridge") == 0) {
-            EXPECT_FALSE(method.HasImplementation()) << name;
-            EXPECT_TRUE(method.ins.empty()) << name;
-            ++importedMethods;
+        file << "}}";
+        file.close();
+        ASSERT_TRUE(file.good());
+
+        auto consumer = GetProgram({consumerArgs.data(), consumerArgs.size()},
+                                   (consumerDirectory / "consumer.ets").string(), consumerSource);
+        ASSERT_NE(consumer, nullptr);
+        ASSERT_NE(GetRecord("bridge.api.Plain", consumer), nullptr);
+        for (auto const &[name, record] : consumer->recordTable) {
+            if (name.find("bridge.api.") == 0) {
+                EXPECT_FALSE(record.HasImplementation()) << name;
+            }
         }
-        if (name.find("@consumer.source_consumer.Reader.read:") == 0) {
-            EXPECT_TRUE(method.HasImplementation()) << name;
-            ++localEntries;
+        size_t importedMethods = 0;
+        size_t localEntries = 0;
+        for (auto const &[name, method] : consumer->functionInstanceTable) {
+            if (name.find("bridge.api.") == 0) {
+                EXPECT_FALSE(method.HasImplementation()) << name;
+                EXPECT_TRUE(method.ins.empty()) << name;
+                ++importedMethods;
+            }
+            if (name.find("bridge.client.Reader.read:") == 0) {
+                EXPECT_TRUE(method.HasImplementation()) << name;
+                ++localEntries;
+            }
         }
+        EXPECT_GT(importedMethods, 0U);
+        EXPECT_EQ(localEntries, 1U);
     }
-    EXPECT_GT(importedMethods, 0U);
-    EXPECT_EQ(localEntries, 1U);
 }
 
 }  // namespace ark::es2panda::compiler::test

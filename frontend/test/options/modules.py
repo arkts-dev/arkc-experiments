@@ -15,7 +15,6 @@
 
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
@@ -410,14 +409,6 @@ console.log(y(), z(), first(), second());
     run(*args[:-1], left, error="ESE0361")
 
 
-def module_exports(abc, name):
-    assembly = abc.with_suffix(".pa")
-    run(compiler.with_name("ark_disasm" + compiler.suffix), abc, assembly)
-    record = next(line for line in assembly.read_text().splitlines() if line.startswith(f".record {name} "))
-    assert "arkruntime.annotation.Module" in record, record
-    return re.findall(r"ets\.annotation\.element\.value=([^,>]+)", record)
-
-
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
     config, entry = root / "arktsconfig.json", root / "entry.ets"
@@ -425,6 +416,7 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={app}"]
     config.write_text(json.dumps({"extends": str(base_config), "include": ["*.ets"]}))
     entry.write_text("""module app
+import {Type} from "arkruntime";
 export namespace Outer {
     export namespace Empty {}
     export namespace Inner {
@@ -434,6 +426,10 @@ export namespace Outer {
 }
 export function other(): int { return 99; }
 console.log(Outer.Inner.read());
+const cls = Type.of(new Outer.Inner.Item());
+const linker = cls.getLinker();
+console.log(linker.loadClass("app").isNamespace(), linker.loadClass("app.Outer.Empty").isNamespace(),
+            linker.loadClass("app.Outer.Inner").isNamespace(), cls.isNamespace());
 """)
     (root / "second.ets").write_text("""module app
 export namespace Outer {
@@ -446,9 +442,7 @@ export namespace Outer {
     run(*args, entry)
     output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
                  "--compiler-enable-osr=false", app, "app")
-    assert output.strip() == "42", output
-    assert module_exports(app, "app.Outer.Empty") == []
-    assert sorted(module_exports(app, "app.Outer.Inner")) == ["app.Outer.Inner", "app.Outer.Inner.Item"]
+    assert output.strip() == "42\ntrue true true false", output
 
     (root / "second.ets").write_text("""module values
 export class Item {}
@@ -456,13 +450,20 @@ export function first(): int { return 1; }
 export function second(): int { return 2; }
 """)
     (root / "middle.ets").write_text('module middle\nexport * from "./second";')
-    entry.write_text('module app\nexport {Item as View, first, second} from "middle";')
-    run(*args, entry)
-    assert sorted(module_exports(app, "app")) == ["values", "values.Item"]
-
-    entry.write_text('module app\nimport {first as task} from "values";\nexport {task};')
-    run(*args, entry)
-    assert module_exports(app, "app") == ["values"]
+    entry.write_text("""module app
+import {first as task} from "values";
+export {task};
+export {Item as View, first, second} from "middle";
+""")
+    (root / "client.ets").write_text("""module client
+import {View, first, second, task} from "app";
+import {Item} from "values";
+console.log(new View() instanceof Item, first(), second(), task());
+""")
+    run(*args, "--simultaneous")
+    output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
+                 "--compiler-enable-osr=false", app, "client")
+    assert output.strip() == "true 1 2 1", output
 
     entry.write_text('module app\nimport {first} from "values";\nnamespace Empty { export {first}; }')
     run(*args, entry, error="ESY0279")

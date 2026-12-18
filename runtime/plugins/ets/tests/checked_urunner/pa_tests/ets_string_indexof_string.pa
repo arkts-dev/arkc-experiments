@@ -43,8 +43,6 @@
 
 .language eTS
 
-.record arkruntime.annotation.Module <external>
-
 .record std.core.Int <external>
 
 .record std.core.String <external>

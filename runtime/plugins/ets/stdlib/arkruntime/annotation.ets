@@ -36,7 +36,7 @@ export namespace annotation {
     export @interface BytecodeAPI {}
 
     @annotation.BytecodeAPI @Retention("RUNTIME")
-    export @interface Module { /* properties are not defined */ }
+    export @interface Module {}
 
     @annotation.BytecodeAPI @Retention("RUNTIME")
     export @interface FunctionReference { /* properties are not defined */ }

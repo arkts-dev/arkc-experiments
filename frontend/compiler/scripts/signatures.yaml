@@ -56,9 +56,6 @@ defines:
   - name: ets.implements
     ref: IMPLEMENTS_ATTRIBUTE
     comment: ETS annotation type
-  - name: exported
-    ref: ANNOTATION_KEY_EXPORTED
-    comment: ETS annotation key
   - name: value
     ref: ANNOTATION_KEY_VALUE
     comment: ETS annotation key

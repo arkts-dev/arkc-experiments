@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-#include "plugins/ets/runtime/ets_utils.h"
-#include "plugins/ets/runtime/ets_class_root.h"
-#include "plugins/ets/runtime/ets_panda_file_items.h"
-#include "plugins/ets/runtime/ets_platform_types.h"
 #include "include/managed_thread.h"
+#include "plugins/ets/runtime/ets_exceptions.h"
+#include "plugins/ets/runtime/ets_platform_types.h"
+#include "plugins/ets/runtime/ets_utils.h"
 #include "plugins/ets/runtime/types/ets_box_primitive-inl.h"
 #include "plugins/ets/runtime/types/ets_class.h"
 #include "plugins/ets/runtime/types/ets_field.h"
 #include "plugins/ets/runtime/types/ets_method.h"
-#include "plugins/ets/runtime/ets_exceptions.h"
-#include "runtime/include/exceptions.h"
+
+#include <string>
 
 namespace ark::ets {
 
@@ -115,51 +114,7 @@ void LambdaUtils::InvokeVoid(ManagedThread *mThread, EtsObject *lambda)
 EtsString *ManglingUtils::GetDisplayNameStringFromField(EtsField *field)
 {
     auto fieldNameData = field->GetCoreType()->GetName();
-    auto fieldNameLength = fieldNameData.utf16Length;
-    std::string_view fieldName(utf::Mutf8AsCString(fieldNameData.data), fieldNameLength);
     return EtsString::Resolve(fieldNameData.data, fieldNameData.utf16Length);
-}
-
-static void ExtractClassDescriptorsFromArray(const panda_file::File *pfile, const panda_file::ArrayValue &classesArray,
-                                             std::vector<std::string> &outDescriptors)
-{
-    const uint32_t valCount = classesArray.GetCount();
-    outDescriptors.resize(valCount);
-    for (uint32_t j = 0; j < valCount; j++) {
-        auto entityId = classesArray.Get<panda_file::File::EntityId>(j);
-        panda_file::ClassDataAccessor classData(*pfile, entityId);
-        outDescriptors[j] = utf::Mutf8AsCString(classData.GetDescriptor());
-    }
-}
-
-// NOLINT(clang-analyzer-core) // false positive: this is a function, not a global var
-bool GetExportedClassDescriptorsFromModule(ark::ets::EtsClass *moduleClass, std::vector<std::string> &outDescriptors)
-{
-    ASSERT(moduleClass != nullptr);
-
-    const auto *runtimeClass = moduleClass->GetRuntimeClass();
-    const panda_file::File *pfile = runtimeClass->GetPandaFile();
-    panda_file::ClassDataAccessor cda(*pfile, runtimeClass->GetFileId());
-
-    bool found = false;
-    cda.EnumerateAnnotation(EtsPlatformTypes::DESCRIPTOR_arkruntimeAnnotationModule,
-                            [&outDescriptors, &found, pfile](panda_file::AnnotationDataAccessor &annotationAccessor) {
-                                const uint32_t count = annotationAccessor.GetCount();
-                                for (uint32_t i = 0; i < count; i++) {
-                                    auto elem = annotationAccessor.GetElement(i);
-                                    std::string nameStr =
-                                        utf::Mutf8AsCString(pfile->GetStringData(elem.GetNameId()).data);
-                                    if (nameStr == "exported") {
-                                        auto classesArray = elem.GetArrayValue();
-                                        ExtractClassDescriptorsFromArray(pfile, classesArray, outDescriptors);
-                                        found = true;
-                                        break;
-                                    }
-                                }
-                                return true;
-                            });
-
-    return found;
 }
 
 }  // namespace ark::ets

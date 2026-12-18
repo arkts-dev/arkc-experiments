@@ -13,12 +13,11 @@
  * limitations under the License.
  */
 
-#include <string>
-
-#include <gtest/gtest.h>
-
 #include "assembly-program.h"
 #include "test/unit/annotations/annotations_emit_test.h"
+
+#include <gtest/gtest.h>
+#include <string>
 
 namespace ark::es2panda::compiler::test {
 
@@ -33,18 +32,17 @@ public:
         auto program = GetCurrentProgram(text);
         ASSERT_NE(program, nullptr);
 
-        CheckRecordAnnotations(program.get());
+        auto *cls = GetRecord("dummy.A", program);
+        ASSERT_NE(cls, nullptr);
+        EXPECT_TRUE(cls->metadata->GetAnnotations().empty());
+        auto *ns = GetRecord("dummy.NS", program);
+        ASSERT_NE(ns, nullptr);
+        const auto &annotations = ns->metadata->GetAnnotations();
+        ASSERT_EQ(annotations.size(), 1U);
+        EXPECT_EQ(annotations.front().GetName(), "arkruntime.annotation.Module");
         CheckFunctionAnnotations(program.get());
         CheckClasspropertyAnnotations(program.get());
         CheckFunctionParameterAnnotations(program.get());
-    }
-
-    void CheckRecordAnnotations(pandasm::Program *program)
-    {
-        const std::string recordName1 = "dummy.A";
-        AnnotationEmitTest::CheckRecordWithoutAnnotations(program, recordName1);
-        const std::string recordName2 = "dummy.NS";
-        AnnotationEmitTest::CheckRecordWithoutAnnotations(program, recordName2, true);
     }
 
     void CheckFunctionAnnotations(pandasm::Program *program)

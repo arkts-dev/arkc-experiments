@@ -546,18 +546,20 @@ The declared value is an instance field of the concrete class.
 Namespaces And Modules
 ======================
 
-Each *namespace declaration* is lowered to a :ref:`Class <RT Class>` with an
-*unqualified name* equal to the *namespace* name in the source code. This
-:ref:`Class <RT Class>` is *abstract* (``access_flags | ACC_ABSTRACT == 1``), and has
-an :ref:`Annotation <RT Annotation>` with the :ref:`Fully Qualified Name <RT Fully Qualified Name>` ``ets.annotation.Module``.
-``fields`` of this :ref:`Class <RT Class>` correspond to all *variable declarations* and
-*constant declarations* of the *namespace*. ``methods`` of this :ref:`Class <RT Class>`
-correspond to all *function declarations*, *accessor declarations*,
-*function with receiver declarations*, and *accessor with receiver declarations*
-of the *namespace*. Additionally, each *namespace* has a generated
-*static method* with the name ``<cctor>``. It corresponds to the static
-initializer of the *namespace*. A name for *top-level* namespace is chosen by the
-*build system*, while the binary representation remains.
+A module has an abstract :ref:`Class <RT Class>` whose fully qualified name
+is the module name. Its access flags include ``ACC_MODULE``. The ABC export
+index lists the module classes defined in that file. When the compiler
+embeds declarations for binary imports, it stores the declaration text in
+the ``arkruntime.annotation.ModuleDeclaration`` annotation on the module class.
+
+A namespace has its own abstract class with the unqualified name of the
+namespace. The empty ``arkruntime.annotation.Module`` annotation identifies
+this class as a namespace. Its ``ACC_MODULE`` flag is clear.
+
+Variables and constants of a module or namespace correspond to static
+fields of its class. Functions and accessors correspond to static methods.
+The class initializer executes the initialization code of the module or
+namespace.
 
 |
 

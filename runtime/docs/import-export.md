@@ -78,9 +78,14 @@ The consumer resolves references to the implementation's binary names even
 when the declaration filenames differ.
 
 The ABC export index lists the non-foreign records marked `ACC_MODULE`
-(`ets.module` in assembly). A namespace nested in a module has its own record
-and can export members without becoming an entry in this index. The
-`ModuleDeclaration` annotation carries generated declaration text when requested.
+(`ets.module` in assembly). Each nested namespace has its own record with
+an empty `arkruntime.annotation.Module` marker. Namespace records have
+`ACC_MODULE` clear and stay out of the index. Reflection recognizes both
+forms. ANI distinguishes them by the flag.
+
+For binary imports, `--emit-declaration` embeds the generated declaration
+text in `arkruntime.annotation.ModuleDeclaration` on each module record.
+The compiler also emits these declarations when building the standard library.
 
 ## 4. How variables are stored
 

@@ -18,7 +18,7 @@
 .record ColorModifier <ets.extends=ModifierWithKey, access.record=public> {
 }
 
-.record neg_union_not_in_boot_context <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_271695, ets.annotation.element.name=exported, ets.annotation.element.type=string, ets.annotation.element.value=""> {
+.record neg_union_not_in_boot_context <ets.module, ets.abstract, ets.extends=std.core.Object, access.record=public> {
 }
 
 .record ModifierWithKey <ets.extends=std.core.Object, access.record=public> {

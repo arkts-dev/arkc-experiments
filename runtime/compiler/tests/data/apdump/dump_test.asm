@@ -21,7 +21,7 @@
 .record dump_test.Doubler <ets.implements=dump_test.Worker, ets.extends=std.core.Object, access.record=public> {
 }
 
-.record dump_test <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=ets.annotation.Module, ets.annotation.id=id_2051, ets.annotation.element.name=exported, ets.annotation.element.type=array, ets.annotation.element.array.component.type=string> {
+.record dump_test <ets.module, ets.abstract, ets.extends=std.core.Object, access.record=public> {
 }
 
 .record dump_test.Worker <ets.abstract, ets.interface, ets.extends=std.core.Object, access.record=public> {
@@ -30,8 +30,6 @@
 .record std.core.Array <external>
 
 .record std.core.Error <external>
-
-.record ets.annotation.Module <external>
 
 .record std.core.ClassCastError <external>
 

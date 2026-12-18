@@ -19,9 +19,6 @@
 #include "libarkbase/macros.h"
 #include "plugins/ets/runtime/types/ets_object.h"
 
-#include <string>
-#include <vector>
-
 namespace ark::ets {
 
 EtsObject *GetBoxedValue(EtsExecutionContext *executionCtx, Value value, EtsType type);
@@ -51,9 +48,6 @@ private:
     ManglingUtils() = default;
     ~ManglingUtils() = default;
 };
-
-PANDA_PUBLIC_API bool GetExportedClassDescriptorsFromModule(EtsClass *moduleClass,
-                                                            std::vector<std::string> &outDescriptors);
 
 }  // namespace ark::ets
 

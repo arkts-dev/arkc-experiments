@@ -12,71 +12,47 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include <gtest/gtest.h>
-#include <string>
-#include <vector>
+
 #include "assembly-program.h"
+#include "libarkfile/modifiers.h"
 #include "test/unit/annotations/annotations_emit_test.h"
+
+#include <gtest/gtest.h>
 
 namespace ark::es2panda::compiler::test {
 
-class ModuleAnnotations : public AnnotationEmitTest {
-public:
-    ModuleAnnotations() = default;
+TEST_F(AnnotationEmitTest, ModuleAndNamespaceRecords)
+{
+    auto program = GetCurrentProgram(R"(
+        export class Item {}
+        export namespace Outer {
+            export class Item {}
+            export namespace Inner { export class Item {} }
+        }
+    )");
+    ASSERT_NE(program, nullptr);
 
-    ~ModuleAnnotations() override = default;
+    auto *module = GetRecord("dummy", program);
+    ASSERT_NE(module, nullptr);
+    EXPECT_NE(module->metadata->GetAccessFlags() & ACC_MODULE, 0U);
+    EXPECT_TRUE(module->metadata->GetAnnotations().empty());
 
-    void RunAnnotationEmitTest(const std::string_view text, const std::function<void(pandasm::Program *program)> &test)
-    {
-        auto program = GetCurrentProgram(text);
-        ASSERT_NE(program, nullptr);
-
-        test(program.get());
+    for (auto name : {"dummy.Outer", "dummy.Outer.Inner"}) {
+        auto *ns = GetRecord(name, program);
+        ASSERT_NE(ns, nullptr);
+        EXPECT_EQ(ns->metadata->GetAccessFlags() & ACC_MODULE, 0U);
+        const auto &annotations = ns->metadata->GetAnnotations();
+        ASSERT_EQ(annotations.size(), 1U);
+        EXPECT_EQ(annotations.front().GetName(), "arkruntime.annotation.Module");
+        EXPECT_TRUE(annotations.front().GetElements().empty());
     }
 
-private:
-    NO_COPY_SEMANTIC(ModuleAnnotations);
-    NO_MOVE_SEMANTIC(ModuleAnnotations);
-};
-
-TEST_F(ModuleAnnotations, module_annotation)
-{
-    std::string_view text = R"(
-        class A {}
-        export class ExportedClass {}
-        namespace B {}
-        export namespace ExportedNamespace {}
-    )";
-
-    auto test = [this](pandasm::Program *program) {
-        AnnotationEmitTest::CheckModuleAnnotation(program, "dummy", true,
-                                                  {"dummy.ExportedClass", "dummy.ExportedNamespace"});
-        AnnotationEmitTest::CheckModuleAnnotation(program, "dummy.ExportedClass", false);
-        AnnotationEmitTest::CheckModuleAnnotation(program, "dummy.ExportedNamespace", true, {});
-    };
-    RunAnnotationEmitTest(text, test);
-}
-
-TEST_F(ModuleAnnotations, module_annotation_nested)
-{
-    std::string_view text = R"(
-        export namespace ExportedNamespace {
-            class A {}
-            export class B {}
-            namespace C {}
-            export namespace D {
-                export class A {}
-            }
-        }
-    )";
-
-    auto test = [this](pandasm::Program *program) {
-        AnnotationEmitTest::CheckModuleAnnotation(program, "dummy", true, {"dummy.ExportedNamespace"});
-        AnnotationEmitTest::CheckModuleAnnotation(program, "dummy.ExportedNamespace", true,
-                                                  {"dummy.ExportedNamespace.B", "dummy.ExportedNamespace.D"});
-        AnnotationEmitTest::CheckModuleAnnotation(program, "dummy.ExportedNamespace.D", true, {"dummy.ExportedNamespace.D.A"});
-    };
-    RunAnnotationEmitTest(text, test);
+    for (auto name : {"dummy.Item", "dummy.Outer.Item", "dummy.Outer.Inner.Item"}) {
+        auto *cls = GetRecord(name, program);
+        ASSERT_NE(cls, nullptr);
+        EXPECT_EQ(cls->metadata->GetAccessFlags() & ACC_MODULE, 0U);
+        EXPECT_TRUE(cls->metadata->GetAnnotations().empty());
+    }
 }
 
 }  // namespace ark::es2panda::compiler::test

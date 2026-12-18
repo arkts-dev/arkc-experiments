@@ -13,9 +13,7 @@
 
 .language eTS
 
-.record arkruntime.annotation.Module <external>
-
-.record no_def <ets.abstract, ets.extends=std.core.Object, access.record=public, ets.annotation.type=class, ets.annotation.class=arkruntime.annotation.Module, ets.annotation.id=id_747> {
+.record no_def <ets.module, ets.abstract, ets.extends=std.core.Object, access.record=public> {
 }
 
 .record no_def.classWithNoImplField <ets.extends=std.core.Object, access.record=public> {

@@ -207,7 +207,6 @@ private:
     void GenGlobalArrayConstructor(detail::EmitterDependencies *dependencies,
                                    checker::RuntimeArrayConstructor const &constructor);
     void GenGlobalArrayRecord(detail::EmitterDependencies *dependencies, checker::RuntimeType const &view);
-    std::vector<pandasm::AnnotationData> GenAnnotations(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef);
     void GenClassRecord(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef, bool external);
     pandasm::AnnotationElement GenCustomAnnotationElement(const ir::ClassProperty *prop, std::string &baseName);
     pandasm::AnnotationData GenCustomAnnotation(detail::EmitterDependencies *dependencies, ir::AnnotationUsage *anno, std::string &baseName);
@@ -223,7 +222,6 @@ private:
     void GenMethodDefinition(detail::EmitterDependencies *dependencies, ir::MethodDefinition const *method, bool external);
     void GenFunction(detail::EmitterDependencies *dependencies, ir::ScriptFunction const *scriptFunc, bool external);
     void GenClassInheritedFields(const checker::ObjectType *baseType, pandasm::Record &classRecord);
-    pandasm::AnnotationData GenAnnotationModule(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef);
     pandasm::AnnotationData GenAnnotationFunctionalReference(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef);
     ir::MethodDefinition *FindAsyncImpl(ir::ScriptFunction *asyncFunc);
 

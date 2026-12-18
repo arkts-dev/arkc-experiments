@@ -19,8 +19,6 @@
 
 .language eTS
 
-.record arkruntime.annotation.Module <external>
-
 .record ets_string_fromcharcode_npe <ets.abstract, ets.extends=std.core.Object, access.record=public> {
 }
 

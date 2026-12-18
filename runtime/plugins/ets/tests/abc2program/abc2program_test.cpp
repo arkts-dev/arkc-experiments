@@ -214,11 +214,13 @@ TEST_F(Abc2ProgramHelloWorldTest, Functions)
 
 TEST_F(Abc2ProgramHelloWorldTest, Fields)
 {
-    for (const auto &it : prog->recordTable) {
-        if (it.first == "HelloWorld") {
-            EXPECT_EQ(it.second.fieldList.size(), 2U);
-        }
-    }
+    const auto cls = prog->recordTable.find("HelloWorld.HelloWorld");
+    ASSERT_NE(cls, prog->recordTable.end());
+    EXPECT_EQ(cls->second.fieldList.size(), 2U);
+
+    const auto module = prog->recordTable.find("HelloWorld");
+    ASSERT_NE(module, prog->recordTable.end());
+    EXPECT_TRUE(module->second.fieldList.empty());
 }
 
 TEST_F(Abc2ProgramHelloWorldTest, StringTable)
@@ -264,7 +266,6 @@ TEST_F(Abc2ProgramFunctionsTest, Functions)
         "Functions.foo:std.core.String;std.core.String;",
         "Functions.lambda_invoke-0:std.core.String;std.core.String;",
         "Functions.lambda_invoke-1:std.core.String;std.core.String;",
-        "Functions.main:void;",
         prefix + "-0._ctor_:Functions.%%lambda-lambda_invoke-0;void;",
         prefix + "-0.invoke:Functions.%%lambda-lambda_invoke-0;Y;Y;",
         prefix + "-1._ctor_:Functions.%%lambda-lambda_invoke-1;void;",
@@ -298,7 +299,6 @@ TEST_F(Abc2ProgramFunctionsConcatTest, Functions)
         "Functions.foo:std.core.String;std.core.String;",
         "Functions.lambda_invoke-0:std.core.String;std.core.String;",
         "Functions.lambda_invoke-1:std.core.String;std.core.String;",
-        "Functions.main:void;",
         prefix + "-0._ctor_:Functions.%%lambda-lambda_invoke-0;void;",
         prefix + "-0.invoke:Functions.%%lambda-lambda_invoke-0;Y;Y;",
         prefix + "-1._ctor_:Functions.%%lambda-lambda_invoke-1;void;",
@@ -357,7 +357,6 @@ TEST_F(Abc2ProgramTypeTest, Type)
         "Type.Cls.add_inner Type.Cls i32 i64 f32 f64 std.core.String",
         "Type._cctor_ void",
         "Type.addOuter i32 i64 f32 f64 std.core.String",
-        "Type.main void",
         "std.core.Object._ctor_ std.core.Object void",
     };
     std::set<std::string> existingType {};
@@ -409,7 +408,6 @@ TEST_F(Abc2ProgramAnyTest, Any)
         "Any.foo7 Y Y",
         "Any.foo8 N novalue",
         "Any.foo9 Y N void",
-        "Any.main void",
         "Any.NeverTypeTest._ctor_ Any.NeverTypeTest void",
         "std.core.Error._ctor_ std.core.Error std.core.String std.core.ErrorOptions void",
         "std.core.Object._ctor_ std.core.Object void",
@@ -552,30 +550,28 @@ TEST_F(Abc2ProgramMetadataTest, Record3)
     }
 }
 
-TEST_F(Abc2ProgramMetadataTest, Record4)
+TEST_F(Abc2ProgramMetadataTest, ModuleAndNamespace)
 {
+    const auto module = prog->recordTable.find("Metadata");
+    ASSERT_NE(module, prog->recordTable.end());
+    EXPECT_NE(module->second.metadata->GetAccessFlags() & ACC_MODULE, 0U);
+    EXPECT_TRUE(module->second.metadata->GetAnnotations().empty());
+
     const std::unordered_set<std::string> expectedBoolAttributes = {
         "ets.abstract",
     };
     const std::unordered_map<std::string, std::vector<std::string>> expectedAttributes = {
-        {"ets.annotation.element.value", {""}},
         {"ets.annotation.class", {"arkruntime.annotation.Module"}},
         {"ets.annotation.type", {"class"}},
-        {"ets.annotation.element.type", {"array"}},
-        {"ets.annotation.element.name", {"exported"}},
         {"ets.extends", {"std.core.Object"}},
         {"access.record", {"public"}},
     };
-    for (const auto &it : prog->recordTable) {
-        EXPECT_EQ(it.first, it.second.name);
-        if (it.second.name != "Metadata.Ns") {
-            continue;
-        }
-        const auto boolAttributes = it.second.metadata->GetBoolAttributes();
-        EXPECT_EQ(boolAttributes, expectedBoolAttributes);
-        const auto attributes = it.second.metadata->GetAttributes();
-        EXPECT_TRUE(ValidateAttributes(attributes, expectedAttributes));
-    }
+    const auto ns = prog->recordTable.find("Metadata.Ns");
+    ASSERT_NE(ns, prog->recordTable.end());
+    EXPECT_EQ(ns->second.metadata->GetBoolAttributes(), expectedBoolAttributes);
+    const auto &attributes = ns->second.metadata->GetAttributes();
+    EXPECT_EQ(attributes.size(), expectedAttributes.size() + 1U);  // Includes the annotation ID.
+    EXPECT_TRUE(ValidateAttributes(attributes, expectedAttributes));
 }
 
 TEST_F(Abc2ProgramMetadataTest, Field)
