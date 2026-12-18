@@ -116,12 +116,6 @@ CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Co
     FunctionCompiler::Compile(this);
 }
 
-static util::StringView MakeView(CodeGen const *etsg, std::string const &str)
-{
-    auto alloc = etsg->Allocator();
-    return util::StringView(std::string_view(*alloc->New<SArenaString>(str, alloc->Adapter())));
-}
-
 static bool IsNegativeZeroNumberLiteral(const ir::AstNode *node)
 {
     if (node == nullptr || !node->IsNumberLiteral()) {
@@ -450,10 +444,11 @@ util::StringView CodeGen::AssemblerReference(checker::Signature const *sig)
 
 util::StringView CodeGen::FormClassOwnPropReference(const checker::ObjectType *classType, const util::StringView &name)
 {
-    std::stringstream ss;
     ES2PANDA_ASSERT(classType != nullptr);
-    ss << ToAssemblerType(classType) << Signatures::METHOD_SEPARATOR << name;
-    return util::StringView(*ProgElement()->Strings().emplace(Emitter()->AddDependence(Dependencies(), ss.str())).first);
+    std::string ref(ToAssemblerType(classType).Utf8());
+    ref.append(Signatures::METHOD_SEPARATOR).append(name.Utf8());
+    Emitter()->AddDependence(Dependencies(), ref);
+    return util::StringView(*ProgElement()->Strings().emplace(std::move(ref)).first);
 }
 
 util::StringView CodeGen::FormClassPropReference(varbinder::Variable const *const var)
@@ -2486,8 +2481,7 @@ util::StringView CodeGen::ToAssemblerType(const es2panda::checker::Type *type) c
     ES2PANDA_ASSERT(type != nullptr && type->IsReferenceType());
 
     auto const &view = checker::RuntimeTypeQuery(type->Domain()).GetForEmission(type);
-    auto const str = view.name.Mutf8();
-    return MakeView(this, Emitter()->AddDependence(Dependencies(), str));
+    return util::StringView(Emitter()->AddDependence(Dependencies(), view.name.Mutf8()));
 }
 
 template <typename T>

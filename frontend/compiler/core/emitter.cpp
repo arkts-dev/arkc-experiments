@@ -356,7 +356,7 @@ void FunctionEmitter::GenVariablesDebugInfo(pandasm::Function *func)
 
 void Emitter::AddProgramElementImpl(ProgramElement *programElement)
 {
-    prog_->strings.insert(programElement->Strings().begin(), programElement->Strings().end());
+    prog_->strings.merge(programElement->Strings());
 
     uint32_t newLiteralBufferIndex = literalBufferIndex_;
     for (const auto &buff : programElement->BuffStorage()) {

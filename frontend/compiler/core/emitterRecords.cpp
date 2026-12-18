@@ -142,8 +142,9 @@ public:
     inline const std::string &AddDependence(std::string const &str)
     {
         std::lock_guard lock(mutex_);
-        reachable_.insert(str);
-        return str;
+        // Code generation borrows these names until emission finishes.
+        // Inserts and rehashing preserve references to the stored strings.
+        return *reachable_.insert(str).first;
     }
 
     bool IsNotRequired(std::string const &str, bool isExternal = true)
