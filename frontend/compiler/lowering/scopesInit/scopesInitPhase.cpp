@@ -745,9 +745,7 @@ void ScopesInitPhase::MaybeAddOverload(ir::MethodDefinition *method, ir::Identif
             methodName->SetVariable(var);
         }
         for (auto *overload : method->Overloads()) {
-            ES2PANDA_ASSERT(overload->Id() != nullptr &&
-                            ((overload->Function()->Flags() & ir::ScriptFunctionFlags::OVERLOAD) ||
-                             (overload->Function()->Flags() & ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD)));
+            ES2PANDA_ASSERT(overload->Id() != nullptr && overload->Function()->IsOverload());
             overload->Id()->SetVariable(var);
             overload->SetParent(var->Declaration()->Node());
         }

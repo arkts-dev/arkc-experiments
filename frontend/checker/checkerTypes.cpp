@@ -88,7 +88,11 @@ void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
     // qualified identities before resolving any supertypes.
     auto *globals = GetGlobalTypesHolder();
     std::array<ir::AstNode *, static_cast<size_t>(GlobalTypeId::COUNT)> declarations {};
-    for (const auto &[name, var] : varbinder->TopScope()->Bindings()) {
+    auto *prelude = varbinder->TopScope()->Prelude();
+    if (prelude == nullptr) {
+        return;
+    }
+    for (const auto &[name, var] : prelude->Bindings()) {
         if (!var->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE)) {
             continue;
         }

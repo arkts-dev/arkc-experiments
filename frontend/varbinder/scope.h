@@ -224,13 +224,11 @@ public:
     template <typename T, typename... Args>
     Variable *PropagateBinding(ArenaAllocator *allocator, util::StringView name, Args &&...args);
 
-    virtual InsertResult InsertBinding(const util::StringView &name, Variable *var);
-    virtual InsertResult InsertOrAssignBinding(const util::StringView &name, Variable *const var);
-    virtual InsertResult TryInsertBinding(const util::StringView &name, Variable *var);
+    InsertResult InsertBinding(const util::StringView &name, Variable *var);
+    InsertResult InsertOrAssignBinding(const util::StringView &name, Variable *const var);
+    InsertResult TryInsertBinding(const util::StringView &name, Variable *var);
     virtual void MergeBindings(VariableMap const &bindings);
     virtual VariableMap::size_type EraseBinding(const util::StringView &name);
-    virtual bool CorrectForeignBinding(const util::StringView &name, Variable *builtinVar, Variable *redefinedVar);
-
     [[nodiscard]] const VariableMap &Bindings() const noexcept
     {
         return bindings_;
@@ -833,8 +831,6 @@ public:
 
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
 
-    InsertResult InsertBinding(const util::StringView &name, Variable *var) override;
-    InsertResult TryInsertBinding(const util::StringView &name, Variable *var) override;
     void MergeBindings(VariableMap const &bindings) override;
     VariableMap::size_type EraseBinding(const util::StringView &name) override;
 
@@ -842,13 +838,22 @@ public:
     InsertResult InsertOrAssignForeignBinding(const util::StringView &name, Variable *var);
     [[nodiscard]] bool IsForeignBinding(const util::StringView &name) const;
 
-    bool CorrectForeignBinding(const util::StringView &name, Variable *builtinVar, Variable *redefinedVar) override;
+    // Implicit imports participate in lookup but are not module declarations or exports.
+    Variable *FindLocal(const util::StringView &name, ResolveBindingOptions options) const override;
+
+    void SetPrelude(const GlobalScope *prelude)
+    {
+        prelude_ = prelude;
+    }
+
+    const GlobalScope *Prelude() const
+    {
+        return prelude_;
+    }
 
 private:
-    enum class InsertBindingFlags : uint8_t { NONE = 0, FOREIGN = 1U << 0U, ASSIGN = 1U << 2U };
-    InsertResult InsertImpl(const util::StringView &name, Variable *var, InsertBindingFlags flags);
-
-    ArenaUnorderedMap<util::StringView, bool> foreignBindings_;
+    const GlobalScope *prelude_ {};
+    ArenaUnorderedSet<util::StringView> foreignBindings_;
 };
 
 class ModuleScope final : public GlobalScope {
@@ -947,12 +952,5 @@ VariableType *Scope::CreateVar(ArenaAllocator *allocator, util::StringView name,
 ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *root) noexcept;
 
 }  // namespace ark::es2panda::varbinder
-
-namespace enumbitops {
-
-template <>
-struct IsAllowedType<ark::es2panda::varbinder::GlobalScope::InsertBindingFlags> final : std::true_type {};
-
-}  // namespace enumbitops
 
 #endif

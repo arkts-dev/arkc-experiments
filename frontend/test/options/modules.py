@@ -79,6 +79,17 @@ function main(): void { console.log(render(), greet()); }
         assert "module my.component\n" in declaration.read_text()
         execute(app, lib)
 
+    # Implicit imports are visible in every module, but cannot leak through
+    # another module's exports or be replaced by a conflicting declaration.
+    original = entry.read_text()
+    entry.write_text('module app\nimport { Date as D } from "my.component";\n')
+    run(*args, "--simultaneous", "--output=" + str(app), error="Cannot find imported element 'Date'")
+    entry.write_text(original)
+    original = second.read_text()
+    second.write_text(original + "class Date {}\n")
+    run(*args, "--simultaneous", "--output=" + str(app), error="Class 'Date' is already defined")
+    second.write_text(original)
+
     # The same file can match both an include pattern and an explicit path.
     project["files"] = ["entry.ets", "api/../ui/view.ets"]
     project["include"] = ["**/*.ets"]

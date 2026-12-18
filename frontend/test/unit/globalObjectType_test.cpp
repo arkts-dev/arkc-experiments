@@ -1792,11 +1792,14 @@ TEST_F(GlobalObjectTypeTest, OrdinaryPreludeClassesDoNotOccupyGlobalSlots)
                           auto *checker = context->GetChecker();
                           auto *globals = checker->GetGlobalTypesHolder();
                           EXPECT_FALSE(globals->NameToId("std.core.Date").has_value());
-                          auto *date = checker->Binder()->TopScope()->Bindings().at("Date");
+                          auto *scope = checker->Binder()->TopScope();
+                          auto *date = scope->FindLocal("Date", varbinder::ResolveBindingOptions::ALL);
+                          ASSERT_NE(date, nullptr);
                           EXPECT_FALSE(date->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE));
                           ASSERT_NE(date->TsType(), nullptr);
                           EXPECT_TRUE(date->TsType()->IsObjectType());
-                          auto *readonlyArray = checker->Binder()->TopScope()->Bindings().at("ReadonlyArray");
+                          auto *readonlyArray = scope->FindLocal("ReadonlyArray", varbinder::ResolveBindingOptions::ALL);
+                          ASSERT_NE(readonlyArray, nullptr);
                           ASSERT_NE(readonlyArray->TsType(), nullptr);
                           EXPECT_TRUE(readonlyArray->TsType()->IsReadonlyArrayType());
                           checked = true;
@@ -1981,6 +1984,7 @@ function probe(receiver: ConstRelationReceiver): void {
 TEST_F(GlobalObjectTypeTest, LineWarningSuppressionsPreserveErrorsAndSourceLifetime)
 {
     std::string const source =
+        "module suppressions\r\n"
         "function first(x: Object): Array<int> {\r\n"
         "// @SuppressWarnings(\"W369037\")\r\n"
         "return x as Array<int>;\r\n}\r\n"
@@ -2033,6 +2037,7 @@ TEST_F(GlobalObjectTypeTest, LineWarningSuppressionsPreserveErrorsAndSourceLifet
 TEST_F(GlobalObjectTypeTest, RolledBackWarningDoesNotUseSuppression)
 {
     const std::string source =
+        "module suppressions\n"
         "function copy(value: string): string {\n"
         "// @SuppressWarnings(\"unchecked-cast\")\n"
         "return value;\n}\n";
@@ -2040,7 +2045,7 @@ TEST_F(GlobalObjectTypeTest, RolledBackWarningDoesNotUseSuppression)
         auto *program = context->parserProgram;
         auto *engine = context->diagnosticEngine;
         const auto checkpoint = engine->Save();
-        const lexer::SourcePosition pos(source.rfind("value"), 2, program);
+        const lexer::SourcePosition pos(source.rfind("value"), 3, program);
         const util::DiagnosticMessageParams params {"Object", "yes"};
         EXPECT_EQ(engine->LogDiagnostic(diagnostic::UNCHECKED_CAST, params, pos), nullptr);
         {

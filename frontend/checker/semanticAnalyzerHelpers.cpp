@@ -307,7 +307,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
     }
 
     if (scriptFunc->WasChecked() || !scriptFunc->HasBody() ||
-        (scriptFunc->IsExternal() && !scriptFunc->IsExternalOverload() &&
+        (scriptFunc->IsExternal() &&
          !scriptFunc->Signature()->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE))) {
         return;
     }

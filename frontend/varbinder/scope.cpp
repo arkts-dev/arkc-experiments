@@ -73,27 +73,6 @@ Variable *Scope::FindLocal(const util::StringView &name, [[maybe_unused]] Resolv
     return res->second;
 }
 
-bool Scope::CorrectForeignBinding(const util::StringView &name, Variable *builtinVar, Variable *redefinedVar)
-{
-    ES2PANDA_ASSERT(builtinVar != redefinedVar);
-    auto bindingTobeErase = bindings_.find(name);
-    if (bindingTobeErase == bindings_.end()) {
-        return false;
-    }
-
-    Variable *varTobeErase = bindingTobeErase->second;
-    if (varTobeErase != redefinedVar) {
-        return false;
-    }
-
-    auto declTobeErase = redefinedVar->Declaration();
-    bindings_.erase(name);
-    auto it = std::find_if(decls_.begin(), decls_.end(), [&](auto *decl) { return decl == declTobeErase; });
-    ES2PANDA_ASSERT(it != decls_.end());
-    decls_.erase(it);
-    return Scope::InsertBinding(name, builtinVar).second;
-}
-
 Scope::InsertResult Scope::InsertBinding(const util::StringView &name, Variable *const var)
 {
     ES2PANDA_ASSERT(var != nullptr);
@@ -540,22 +519,6 @@ Variable *GlobalScope::AddBinding(ArenaAllocator *allocator, Variable *currentVa
     }
 }
 
-Scope::InsertResult GlobalScope::InsertBinding(const util::StringView &name, Variable *const var)
-{
-    return GlobalScope::InsertImpl(name, var, InsertBindingFlags::NONE);
-}
-
-Scope::InsertResult GlobalScope::TryInsertBinding(const util::StringView &name, Variable *const var)
-{
-    const auto insRes = Scope::TryInsertBinding(name, var);
-    if (insRes.second) {
-        [[maybe_unused]] const bool insertSuccess = std::get<1>(foreignBindings_.try_emplace(name, var));
-        ES2PANDA_ASSERT(insertSuccess);
-    }
-
-    return insRes;
-}
-
 void GlobalScope::MergeBindings([[maybe_unused]] const VariableMap &bindings)
 {
     ES2PANDA_UNREACHABLE();
@@ -565,67 +528,48 @@ Scope::VariableMap::size_type GlobalScope::EraseBinding(const util::StringView &
 {
     const auto erased = Scope::EraseBinding(name);
     if (erased != 0) {
-        [[maybe_unused]] const auto erasedForeign = foreignBindings_.erase(name);
-        ES2PANDA_ASSERT(erasedForeign != 0);
+        foreignBindings_.erase(name);
     }
-
     return erased;
 }
 
-Scope::InsertResult GlobalScope::InsertForeignBinding(const util::StringView &name, Variable *const var)
+static bool IsImportable(const Variable *var)
 {
-    return GlobalScope::InsertImpl(name, var, InsertBindingFlags::FOREIGN);
+    const auto *node = var->Declaration()->Node();
+    return util::Helpers::IsGlobalVar(var) || ir::IsExported(node) || ir::IsDefaultExported(node) ||
+           ir::HasExportAlias(node);
 }
 
-Scope::InsertResult GlobalScope::InsertOrAssignForeignBinding(const util::StringView &name, Variable *const var)
+Scope::InsertResult GlobalScope::InsertForeignBinding(const util::StringView &name, Variable *var)
 {
-    return GlobalScope::InsertImpl(name, var, InsertBindingFlags::FOREIGN | InsertBindingFlags::ASSIGN);
+    if (!IsImportable(var)) {
+        return {Bindings().end(), false};
+    }
+    auto result = InsertBinding(name, var);
+    if (result.second) {
+        foreignBindings_.insert(name);
+    }
+    return result;
 }
 
-bool GlobalScope::CorrectForeignBinding(const util::StringView &name, Variable *builtinVar, Variable *redefinedVar)
+Scope::InsertResult GlobalScope::InsertOrAssignForeignBinding(const util::StringView &name, Variable *var)
 {
-    const bool deleteRes = Scope::CorrectForeignBinding(name, builtinVar, redefinedVar);
-    if (deleteRes) {
-        foreignBindings_[name] = true;
+    if (!IsImportable(var)) {
+        return {Bindings().end(), false};
     }
-    return deleteRes;
+    foreignBindings_.insert(name);
+    return InsertOrAssignBinding(name, var);
 }
 
-Scope::InsertResult GlobalScope::InsertImpl(const util::StringView &name, Variable *const var,
-                                            const InsertBindingFlags flags)
+Variable *GlobalScope::FindLocal(const util::StringView &name, ResolveBindingOptions options) const
 {
-    bool isAssign = (flags & InsertBindingFlags::ASSIGN) != 0;
-    bool isForeign = (flags & InsertBindingFlags::FOREIGN) != 0;
-
-    if (isForeign) {
-        const auto *node = var->Declaration()->Node();
-        bool module = node->IsClassDeclaration() && node->AsClassDeclaration()->Definition()->IsGlobal();
-        if (!module && !(ir::IsExported(node) || ir::IsDefaultExported(node) || ir::HasExportAlias(node))) {
-            return Scope::InsertResult {Bindings().end(), false};
-        }
-    }
-
-    if (isAssign) {
-        const auto insRes = Scope::InsertOrAssignBinding(name, var);
-        foreignBindings_.insert_or_assign(name, isForeign);
-        return insRes;
-    }
-
-    const auto insRes = Scope::InsertBinding(name, var);
-    if (insRes.second) {
-        [[maybe_unused]] const bool insertSuccess = std::get<1>(foreignBindings_.emplace(name, isForeign));
-        ES2PANDA_ASSERT(insertSuccess);
-    }
-    return insRes;
+    auto *local = Scope::FindLocal(name, options);
+    return local != nullptr || prelude_ == nullptr ? local : prelude_->Scope::FindLocal(name, options);
 }
 
 bool GlobalScope::IsForeignBinding(const util::StringView &name) const
 {
-    // Asserts make sure that the passed in key comes from this scope
-    ES2PANDA_ASSERT(Bindings().find(name) != Bindings().end());
-    ES2PANDA_ASSERT(foreignBindings_.find(name) != foreignBindings_.end());
-
-    return foreignBindings_.at(name);
+    return foreignBindings_.find(name) != foreignBindings_.end();
 }
 
 // ModuleScope

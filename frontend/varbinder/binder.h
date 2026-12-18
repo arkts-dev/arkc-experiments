@@ -359,7 +359,8 @@ public:
                                                  const ir::ResolvedImportDeclaration *import);
     void ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode, const util::StringView &imported,
                                 const ir::ResolvedImportDeclaration *import);
-    void AddSpecifiersToTopBindings(ir::AstNode *const specifier, const ir::ResolvedImportDeclaration *const import);
+    void BindImportSpecifier(parser::Program *program, ir::AstNode *specifier,
+                             const ir::ResolvedImportDeclaration *import);
 
     void ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
     void ResolveMethodDefinition(ir::MethodDefinition *methodDef);
@@ -370,7 +371,6 @@ public:
     void BuildProgram();
 
     void BuildFunctionName(const ir::ScriptFunction *func) const;
-    bool BuildInternalNameWithCustomRecordTable(ir::ScriptFunction *scriptFunc, RecordTable *recordTable);
     void AddFunctionThisParam(ir::ScriptFunction *func);
 
     void ThrowError(const lexer::SourcePosition &pos, const diagnostic::DiagnosticKind &kind) const
@@ -430,8 +430,7 @@ private:
     void BuildClassDefinitionImpl(ir::ClassDefinition *classDef);
     void InitImplicitThisParam();
     void HandleStarImport(ir::TSQualifiedName *importName, util::StringView fullPath);
-    void InsertForeignBinding(const util::StringView &name, Variable *var);
-    void InsertOrAssignForeignBinding(const util::StringView &name, Variable *var);
+    void CheckPreludeConflicts();
     void ImportAllForeignBindings(const parser::Program *importedProgram);
     void ThrowRedeclarationError(const lexer::SourcePosition &pos, const Variable *const var,
                                  const Variable *const variable, util::StringView localName);

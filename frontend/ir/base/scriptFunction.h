@@ -159,11 +159,6 @@ public:
         return (Flags() & ir::ScriptFunctionFlags::OVERLOAD) != 0;
     }
 
-    [[nodiscard]] bool IsExternalOverload() const
-    {
-        return (Flags() & ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD) != 0;
-    }
-
     [[nodiscard]] bool IsConstructor() const noexcept
     {
         return (Flags() & ir::ScriptFunctionFlags::CONSTRUCTOR) != 0;

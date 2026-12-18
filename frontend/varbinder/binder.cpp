@@ -173,16 +173,13 @@ void Binder::LookupTypeReference(ir::Identifier *ident)
         return;
     }
 
-    auto *scope = GetScope();
-    while (scope != nullptr) {
-        auto options = ResolveBindingOptions::DECLARATION | ResolveBindingOptions::TYPE_ALIASES |
-                       ResolveBindingOptions::STATIC_DECLARATION;
-        auto res = scope->Find(name, options);
-        if (res.variable == nullptr) {
-            break;
+    constexpr auto OPTIONS = ResolveBindingOptions::ALL_DECLARATION | ResolveBindingOptions::TYPE_ALIASES;
+    for (auto *scope = GetScope(); scope != nullptr; scope = scope->Parent()) {
+        auto *variable = scope->FindLocal(name, OPTIONS);
+        if (variable == nullptr) {
+            continue;
         }
-
-        switch (res.variable->Declaration()->Node()->Type()) {
+        switch (variable->Declaration()->Node()->Type()) {
             case ir::AstNodeType::CLASS_DECLARATION:
             case ir::AstNodeType::CLASS_DEFINITION:
             case ir::AstNodeType::STRUCT_DECLARATION:
@@ -191,15 +188,15 @@ void Binder::LookupTypeReference(ir::Identifier *ident)
             case ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION:
             case ir::AstNodeType::ANNOTATION_DECLARATION:
             case ir::AstNodeType::IMPORT_NAMESPACE_SPECIFIER: {
-                ident->SetVariable(res.variable);
+                ident->SetVariable(variable);
                 return;
             }
             case ir::AstNodeType::TS_TYPE_PARAMETER: {
-                CheckAndSetVariableReference(this, ident, res.variable);
+                CheckAndSetVariableReference(this, ident, variable);
                 return;
             }
             default: {
-                scope = scope->Parent();
+                break;
             }
         }
     }
@@ -628,16 +625,6 @@ void Binder::AddFunctionThisParam(ir::ScriptFunction *func)
     thisParam->Declaration()->BindNode(thisParam_);
 }
 
-void Binder::InsertForeignBinding(const util::StringView &name, Variable *var)
-{
-    TopScope()->InsertForeignBinding(name, var);
-}
-
-void Binder::InsertOrAssignForeignBinding(const util::StringView &name, Variable *var)
-{
-    TopScope()->InsertOrAssignForeignBinding(name, var);
-}
-
 void Binder::ThrowRedeclarationError(const lexer::SourcePosition &pos, const Variable *const var,
                                      const Variable *const variable, util::StringView localName)
 {
@@ -655,88 +642,35 @@ void Binder::ThrowRedeclarationError(const lexer::SourcePosition &pos, const Var
     }
 }
 
-static void AddOverloadFlag(ArenaAllocator *allocator, bool isStdLib, varbinder::Variable *importedVar,
-                            varbinder::Variable *variable)
+template <typename Visitor>
+static void ForEachExportedType(const parser::Program *program, Visitor visit)
 {
-    auto *const currentNode = variable->Declaration()->Node()->AsMethodDefinition();
-    auto *const method = importedVar->Declaration()->Node()->AsMethodDefinition();
-
-    // Necessary because stdlib and escompat handled as same package, it can be removed after fixing package handling
-    auto const getPackageName = [](Variable *var) {
-        return ir::TopStatement(var->GetScope()->Node())->AsModule()->Program()->ModuleName();
-    };
-    if (isStdLib && (getPackageName(importedVar) != getPackageName(variable))) {
-        return;
-    }
-
-    ES2PANDA_ASSERT(method->Function() != nullptr);
-    if (!method->Overloads().empty() && !method->HasOverload(currentNode)) {
-        method->AddOverload(currentNode);
-        ES2PANDA_ASSERT(currentNode->Function() != nullptr);
-        currentNode->Function()->Id()->SetVariable(importedVar);
-        currentNode->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
-        currentNode->Function()->AddFlag(ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD);
-        util::UString newInternalName(currentNode->Function()->Scope()->Name(), allocator);
-        currentNode->Function()->Scope()->BindInternalName(newInternalName.View());
-        return;
-    }
-
-    if (!currentNode->HasOverload(method)) {
-        currentNode->AddOverload(method);
-        if (method->Function()->Scope()->InternalName() == "") {
-            method->Function()->Id()->SetVariable(variable);
-            method->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
-            method->Function()->AddFlag(ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD);
-            util::UString newInternalName(method->Function()->Scope()->Name(), allocator);
-            method->Function()->Scope()->BindInternalName(newInternalName.View());
+    auto *scope = program->GlobalScope();
+    for (const auto &[name, var] : scope->Bindings()) {
+        auto *node = var->Declaration()->Node();
+        if (!util::Helpers::IsGlobalVar(var) && !scope->IsForeignBinding(name) && !ir::IsDefaultExported(node) &&
+            ir::IsExported(node)) {
+            visit(name, var);
         }
     }
 }
 
-void Binder::ImportAllForeignBindings(const parser::Program *const importedProgram)
+void Binder::ImportAllForeignBindings(const parser::Program *importedProgram)
 {
-    const auto *const importGlobalScope = importedProgram->GlobalScope();
-
-    bool const isStdLib = util::Helpers::IsStdLib(Program());
-
-    for (const auto [bindingName, var] : importGlobalScope->Bindings()) {
-        if (util::Helpers::IsGlobalVar(var)) {
-            continue;
+    ForEachExportedType(importedProgram, [this](auto name, auto *var) {
+        auto [it, inserted] = TopScope()->InsertForeignBinding(name, var);
+        if (!inserted && it != TopScope()->Bindings().end() && it->second != var && !TopScope()->IsForeignBinding(name)) {
+            auto *local = it->second;
+            ThrowRedeclarationError(local->Declaration()->Node()->Start(), var, local, name);
         }
-        if (!importGlobalScope->IsForeignBinding(bindingName) && !ir::IsDefaultExported(var->Declaration()->Node()) &&
-            (ir::IsExported(var->AsLocalVariable()->Declaration()->Node()))) {
-            auto variable = Program()->GlobalClassScope()->FindLocal(bindingName, ResolveBindingOptions::ALL);
-            if (variable == nullptr || var == variable) {
-                InsertForeignBinding(bindingName, var);
-                continue;
-            }
-
-            if (variable->Declaration()->IsFunctionDecl() && var->Declaration()->IsFunctionDecl()) {
-                AddOverloadFlag(Allocator(), isStdLib, var, variable);
-                continue;
-            }
-
-            // It will be a redeclaration error, but the imported element has not been placed among the bindings yet
-            if (TopScope()->FindLocal(bindingName, ResolveBindingOptions::ALL) == nullptr) {
-                InsertForeignBinding(bindingName, var);
-            }
-
-            // redeclaration for builtin type,
-            // need to erase the redeclaration one and make sure the builtin types initialized successfully.
-            if (var->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE)) {
-                TopScope()->CorrectForeignBinding(bindingName, var, variable);
-            }
-
-            ThrowRedeclarationError(variable->Declaration()->Node()->Start(), var, variable, bindingName);
-        }
-    }
+    });
 
     auto *global = importedProgram->GlobalClassScope();
     const Scope *scopes[] = {global->StaticMethodScope(), global->StaticFieldScope()};
     for (auto *scope : scopes) {
         for (const auto [bindingName, var] : scope->Bindings()) {
             if (!ir::IsDefaultExported(var->Declaration()->Node())) {
-                InsertForeignBinding(bindingName, var);
+                TopScope()->InsertForeignBinding(bindingName, var);
             }
         }
     }
@@ -760,13 +694,18 @@ static bool IsWildcardExport(const ir::AstNode *spec)
 
 static Variable *FindModuleBinding(parser::Program *program, util::StringView name, const ir::AstNode *alias = nullptr)
 {
+    if (alias != nullptr) {
+        if (auto *local = program->GlobalScope()->FindLocal(name, ResolveBindingOptions::ALL)) {
+            return local;
+        }
+    }
     auto *global = program->GlobalClassScope();
     const Scope *scopes[] = {program->GlobalScope(), global->StaticMethodScope(), global->StaticDeclScope(),
                              global->StaticFieldScope()};
     for (const auto *scope : scopes) {
         const auto &bindings = scope->Bindings();
         if (auto it = bindings.find(name); it != bindings.end()) {
-            if (scope == program->GlobalScope() && alias == nullptr && program->GlobalScope()->IsForeignBinding(name)) {
+            if (scope == program->GlobalScope() && program->GlobalScope()->IsForeignBinding(name)) {
                 continue;
             }
             if (scope == global->StaticFieldScope()) {
@@ -944,7 +883,7 @@ bool Binder::AddImportSpecifiersToTopBindings(parser::Program *const importedPro
         ThrowError(importSpecifier->Start(), diagnostic::IMPORT_NOT_FOUND, {imported});
         return false;
     }
-    InsertOrAssignForeignBinding(localName, var);
+    TopScope()->InsertOrAssignForeignBinding(localName, var);
     return true;
 }
 
@@ -964,14 +903,14 @@ void Binder::AddImportDefaultSpecifiersToTopBindings(parser::Program *const impo
             return;
         }
         local->SetVariable(var);
-        InsertOrAssignForeignBinding(localName, var);
+        TopScope()->InsertOrAssignForeignBinding(localName, var);
         return;
     }
 
     if (auto var = FindModuleBinding(importedProgram, compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY);
         var != nullptr) {
         local->SetVariable(var);
-        InsertForeignBinding(localName, var);
+        TopScope()->InsertForeignBinding(localName, var);
         return;
     }
 
@@ -984,7 +923,7 @@ void Binder::AddImportDefaultSpecifiersToTopBindings(parser::Program *const impo
             DetectNameConflict(localName, var, previouslyImportedVariable, local)) {
             return;
         }
-        InsertForeignBinding(localName, var);
+        TopScope()->InsertForeignBinding(localName, var);
         return;
     }
     ThrowError(import->Start(), diagnostic::DEFAULT_IMPORT_NOT_FOUND);
@@ -999,34 +938,31 @@ parser::Program *Binder::GetExternalProgram(const ir::ResolvedImportDeclaration 
     return importee;
 }
 
-void Binder::AddSpecifiersToTopBindings(ir::AstNode *const specifier, const ir::ResolvedImportDeclaration *const import)
+void Binder::BindImportSpecifier(parser::Program *importedProgram, ir::AstNode *specifier,
+                                 const ir::ResolvedImportDeclaration *import)
 {
-    auto *importedProgram = GetExternalProgram(import);
     if (importedProgram == nullptr || importedProgram->Ast() == nullptr || importedProgram->Ast()->Scope() == nullptr) {
         return;
     }
-
-    if (specifier->IsImportNamespaceSpecifier()) {
-        if (specifier->AsImportNamespaceSpecifier()->Local()->Name().Empty()) {
-            // The implicit prelude imports all bindings, including wildcard
-            // re-exports. Each module contributes its bindings at most once.
-            std::vector<parser::Program *> pending {importedProgram};
-            std::unordered_set<parser::Program *> visited;
-            while (!pending.empty()) {
-                auto *program = pending.back();
-                pending.pop_back();
-                if (program == nullptr || !visited.insert(program).second) {
-                    continue;
-                }
-                ImportAllForeignBindings(program);
-                ForEachReExport(program, [&](auto *edge, auto *spec) {
-                    if (IsWildcardExport(spec)) {
-                        pending.push_back(GetExternalProgram(edge));
-                    } else {
-                        AddSpecifiersToTopBindings(spec, edge);
-                    }
-                });
+    if (IsWildcardExport(specifier)) {
+        // The implicit prelude imports all bindings, including wildcard
+        // re-exports. Each module contributes its bindings at most once.
+        std::vector<parser::Program *> pending {importedProgram};
+        std::unordered_set<parser::Program *> visited;
+        while (!pending.empty()) {
+            auto *program = pending.back();
+            pending.pop_back();
+            if (program == nullptr || !visited.insert(program).second) {
+                continue;
             }
+            ImportAllForeignBindings(program);
+            ForEachReExport(program, [&](auto *edge, auto *spec) {
+                if (IsWildcardExport(spec)) {
+                    pending.push_back(GetExternalProgram(edge));
+                } else {
+                    BindImportSpecifier(GetExternalProgram(edge), spec, edge);
+                }
+            });
         }
     } else if (specifier->IsImportSpecifier()) {
         AddImportSpecifiersToTopBindings(importedProgram, specifier->AsImportSpecifier(), import);
@@ -1098,24 +1034,6 @@ bool Binder::BuildInternalName(ir::ScriptFunction *scriptFunc)
     return scriptFunc->Body() != nullptr && !isExternal;
 }
 
-bool Binder::BuildInternalNameWithCustomRecordTable(ir::ScriptFunction *const scriptFunc,
-                                                    RecordTable *const recordTable)
-{
-    const bool isExternal = recordTable->IsExternal();
-    if (isExternal) {
-        scriptFunc->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
-    }
-
-    if (scriptFunc->IsArrow()) {
-        return true;
-    }
-
-    auto *const funcScope = scriptFunc->Scope();
-    funcScope->BindName(recordTable->RecordName());
-
-    return scriptFunc->Body() != nullptr && !isExternal;
-}
-
 void Binder::AddCompilableFunction(ir::ScriptFunction *func)
 {
     /*
@@ -1154,8 +1072,7 @@ void Binder::BuildFunctionName(const ir::ScriptFunction *func) const
 
     std::stringstream ss;
     ES2PANDA_ASSERT(func->IsArrow() || !funcScope->Name().Empty());
-    ss << (func->IsExternalOverload() ? funcScope->InternalName() : funcScope->Name())
-       << compiler::Signatures::METHOD_SEPARATOR;
+    ss << funcScope->Name() << compiler::Signatures::METHOD_SEPARATOR;
 
     const auto *signature = func->Signature();
     const auto funcName = util::Helpers::FunctionName(Allocator(), func);
@@ -1263,18 +1180,43 @@ static void CheckModuleNames(Binder *binder)
     }
 }
 
+void Binder::CheckPreludeConflicts()
+{
+    // Only types introduced by wildcard imports reserve their names. Top-level
+    // functions and fields are members of the module class and may be shadowed.
+    auto *global = Program()->GlobalClassScope();
+    const Scope *scopes[] = {global->TypeAliasScope(), global->StaticDeclScope(), global->StaticFieldScope(),
+                             global->StaticMethodScope(), global->InstanceDeclScope(), global->InstanceFieldScope(),
+                             global->InstanceMethodScope()};
+    for (auto *scope : scopes) {
+        for (const auto &[name, local] : scope->Bindings()) {
+            auto *imported = TopScope()->Prelude()->FindLocal(name, ResolveBindingOptions::ALL);
+            if (imported == nullptr || imported == local || imported->Declaration()->IsFunctionDecl() ||
+                imported->Declaration()->Node()->IsClassProperty()) {
+                continue;
+            }
+            ThrowRedeclarationError(local->Declaration()->Node()->Start(), imported, local, name);
+        }
+    }
+}
+
 void Binder::BuildProgram()
 {
-    // NOTE(dkofanov): remove from varbinder state:
     Program()->SetRecordTable(globalRecordTable_);
-    const auto bindImports = [this](parser::Program *program) {
+    auto *prelude = Allocator()->New<GlobalScope>(Allocator());
+    {
+        GlobalScopeContext scope(this, Program(), prelude);
+        for (auto *import : defaultImports_) {
+            BuildImportDeclaration(import);
+        }
+    }
+    const auto bindImports = [this, prelude](parser::Program *program) {
         if (program->IsASTLowered() || !program->IsProgramModified()) {
             return;
         }
         GlobalScopeContext scope(this, program, program->GlobalScope());
-        for (auto *defaultImport : defaultImports_) {
-            BuildImportDeclaration(defaultImport);
-        }
+        TopScope()->SetPrelude(prelude);
+        CheckPreludeConflicts();
         BindImports(this);
     };
     const auto buildExternal = [this, &bindImports](parser::Program *program) {
@@ -1365,13 +1307,13 @@ void Binder::BuildNewClassInstanceExpression(ir::NewClassInstanceExpression *cla
 
 void Binder::BuildImportDeclaration(ir::ResolvedImportDeclaration *decl)
 {
-    if (!decl->IsValid()) {
+    if (!decl->IsValid() || decl->Specifiers().empty()) {
         return;
     }
 
-    const auto &specifiers = decl->Specifiers();
-    for (auto specifier : specifiers) {
-        AddSpecifiersToTopBindings(specifier, decl);
+    auto *program = GetExternalProgram(decl);
+    for (auto *specifier : decl->Specifiers()) {
+        BindImportSpecifier(program, specifier, decl);
     }
 }
 
@@ -1389,18 +1331,11 @@ void Binder::ValidateReexports()
 void Binder::ThrowReexportError(const parser::Program *importedProgram,
                                 const ir::ResolvedImportDeclaration *const import)
 {
-    const auto *const importGlobalScope = importedProgram->GlobalScope();
-    for (const auto &[bindingName, var] : importGlobalScope->Bindings()) {
-        if (util::Helpers::IsGlobalVar(var)) {
-            continue;
+    ForEachExportedType(importedProgram, [&](auto name, auto *) {
+        if (!reexportedNames_.insert(name).second) {
+            ThrowError(import->Start(), diagnostic::ALREADY_EXPORTED, {name});
         }
-        if (!importGlobalScope->IsForeignBinding(bindingName) && !ir::IsDefaultExported(var->Declaration()->Node()) &&
-            ir::IsExported(var->AsLocalVariable()->Declaration()->Node())) {
-            if (!reexportedNames_.insert(bindingName).second) {
-                ThrowError(import->Start(), diagnostic::ALREADY_EXPORTED, {bindingName});
-            }
-        }
-    }
+    });
 }
 
 void Binder::ValidateReexportDeclaration(ir::ReExportDeclaration *decl)

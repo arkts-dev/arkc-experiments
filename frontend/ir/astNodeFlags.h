@@ -98,7 +98,6 @@ enum class ScriptFunctionFlags : uint32_t {
     ENTRY_POINT = 1U << 17U,
     HAS_RETURN = 1U << 18U,
     ASYNC_IMPL = 1U << 19U,
-    EXTERNAL_OVERLOAD = 1U << 20U,
     HAS_THROW = 1U << 21U,
     SYNTHETIC = 1U << 24U,
     EXPLICIT_THIS_CALL = 1U << 26U,

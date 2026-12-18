@@ -769,7 +769,7 @@ checker::Type *NodeChecker::Check(ir::ClassStaticBlock *st)
         st->SetTsType(checker::BuildMethodType(checker, func));
     }
 
-    if (!func->HasBody() || (func->IsExternal() && !func->IsExternalOverload())) {
+    if (!func->HasBody() || func->IsExternal()) {
         return st->TsType();
     }
 

@@ -400,7 +400,6 @@ void Binder::VisitScriptFunction(ir::ScriptFunction *func)
         if (func->Body() == nullptr) {
             return;
         }
-        auto stmt = func->Body()->AsBlockStatement()->Statements();
         auto scopeCtx = LexicalScope<FunctionScope>::Enter(this, funcScope);
         std::function<void(ir::AstNode *)> doNode = [&](ir::AstNode *node) {
             if (node->IsTSInterfaceDeclaration() || node->IsTSEnumDeclaration()) {
