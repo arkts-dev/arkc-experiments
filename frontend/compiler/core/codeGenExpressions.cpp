@@ -734,6 +734,15 @@ void CodeGen::CheckFunctionArity(const ir::AstNode *node, const checker::Referen
     LoadAccumulator(node, value);
 }
 
+static bool IsInvocationInterface(checker::Type const *source, checker::Type const *target)
+{
+    if (!source->IsArrowType() || !target->IsObjectType()) {
+        return false;
+    }
+    checker::RuntimeTypeQuery runtime(source->Domain());
+    return runtime.Get(source) == runtime.Get(target);
+}
+
 void CodeGen::CheckedReferenceNarrowing(const ir::AstNode *node, const checker::Type *target)
 {
     auto const *source = GetAccumulatorType();
@@ -743,7 +752,11 @@ void CodeGen::CheckedReferenceNarrowing(const ir::AstNode *node, const checker::
 
     using Kind = checker::ReferenceCastCheck::Kind;
     if (check.kind != Kind::NO_CHECK) {
-        EmitCheckCast(node, ToAssemblerType(check.carrier), check.rejectsUndefined);
+        // Lambda lowering casts the callee to its invocation interface for member lookup.
+        // The arrow already has that descriptor. Null and arity checks remain independent.
+        if (check.rejectsUndefined || !IsInvocationInterface(source, check.carrier)) {
+            EmitCheckCast(node, ToAssemblerType(check.carrier), check.rejectsUndefined);
+        }
         if (!check.functionArities.empty()) {
             CheckFunctionArity(node, check);
         }

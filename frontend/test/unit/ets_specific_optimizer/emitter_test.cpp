@@ -58,6 +58,19 @@ TEST_F(EmitterTest, field_read_uses_this_directly)
     EXPECT_THAT(fn->ins, Not(Contains(Field(&pandasm::Ins::opcode, pandasm::Opcode::STA_OBJ))));
 }
 
+TEST_F(EmitterTest, arrow_call_checks_the_erased_result_only)
+{
+    using ::testing::Contains, ::testing::Field, ::testing::Not;
+    SetCurrentProgram(R"(
+        function call(f: () => string): string { return f(); }
+    )");
+    ASSERT_NE(program_, nullptr);
+    auto *fn = GetFunction("dummy.call:arkruntime.Function0;std.core.String;", program_->functionStaticTable);
+    ASSERT_NE(fn, nullptr);
+    EXPECT_THAT(fn->ins, Not(Contains(Field(&pandasm::Ins::opcode, pandasm::Opcode::CHECKCAST))));
+    EXPECT_THAT(fn->ins, Contains(Field(&pandasm::Ins::opcode, pandasm::Opcode::CHECKCAST_NONNULL)));
+}
+
 TEST_F(EmitterTest, unrelated_optimized_code_keeps_only_runtime_optimizer_dependencies)
 {
     using ::testing::Contains, ::testing::Key, ::testing::Eq, ::testing::Not;
