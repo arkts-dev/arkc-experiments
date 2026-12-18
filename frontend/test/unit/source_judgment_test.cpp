@@ -665,6 +665,9 @@ TEST_F(GlobalObjectTypeTest, ExclusionsDoNotConflictWithEachOther)
 
     // The conflict with B must also be found when a bound implies Base.
     auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
+    // The negative answer before the bound is available must not survive
+    // publication, even when the caller reverses the two operands.
+    EXPECT_FALSE(relation->IsIntersectionSubtypeOf(b, parameter, checker->GlobalNeverType()));
     parameter->SetConstraintType(base);
     EXPECT_TRUE(relation->IsIntersectionSubtypeOf(parameter, b, checker->GlobalNeverType()));
     EXPECT_TRUE(relation->IsIntersectionSubtypeOf(b, parameter, checker->GlobalNeverType()));

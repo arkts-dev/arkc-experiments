@@ -235,6 +235,7 @@ TypeRelation::TypeRelation(Checker *checker)
       identicalResults_(checker->Allocator()->Adapter()),
       assignableResults_(checker->Allocator()->Adapter()),
       subtypeResults_(checker->Allocator()->Adapter()),
+      disjointResults_(checker->Allocator()->Adapter()),
       identicalRelationStack_(checker->Allocator()->Adapter()),
       subtypeRelationStack_(checker->Allocator()->Adapter())
 {
@@ -266,6 +267,12 @@ bool TypeRelation::IsIdenticalTo(Type const *first, Type const *second)
         return true;
     }
 
+    // Different nominal origins cannot become identical when their headers
+    // are completed. Avoid populating the identity cache with unrelated pairs.
+    if (first->IsObjectType() && second->IsObjectType() &&
+        !HasSameNominalConstructor(first->AsObjectType(), second->AsObjectType())) {
+        return false;
+    }
     TypePair const key {first, second};
     TypePair const reversePair {second, first};
     // Completed recursive types may close a coinductive proof cycle. Re-entry
@@ -630,7 +637,6 @@ bool TypeRelation::CheckIdentity(Type const *first, Type const *second)
             (second->IsObjectType() && !second->AsObjectType()->IsHeaderComplete()))
             PreventCaching();
         return second->IsObjectType() &&
-               HasSameNominalConstructor(first->AsObjectType(), second->AsObjectType()) &&
                SameTypeArguments(this, first->AsObjectType()->TypeArguments(), second->AsObjectType()->TypeArguments());
     }
     // Primitive constants have the same source type as their nonconstant form.

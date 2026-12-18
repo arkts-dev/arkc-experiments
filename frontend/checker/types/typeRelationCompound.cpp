@@ -33,6 +33,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <initializer_list>
 #include <optional>
 #include <unordered_map>
@@ -160,21 +161,25 @@ static bool HaveDisjointAtomicTypes(TypeRelation &relation, Type const *left, Ty
     left = nominal(left);
     right = nominal(right);
     QueryCacheScope hierarchy;
+    for (auto *type : {left, right}) {
+        if (type != nullptr && type->IsObjectType() &&
+            (!type->AsObjectType()->IsHeaderComplete() ||
+             !type->AsObjectType()->GetConstOriginalBaseType()->IsHeaderComplete())) {
+            QueryCacheScope::MarkIncomplete();
+            return false;
+        }
+    }
     if (left != nullptr && right != nullptr && (left->IsArrayType() || right->IsArrayType())) {
         auto *array = left->IsArrayType() ? left : right;
         auto *other = left->IsArrayType() ? right : left;
-        return other->IsObjectType() && other->AsObjectType()->IsHeaderComplete() &&
-               !relation.IsRuntimeSubtypeOf(array, other) && hierarchy.IsComplete();
+        return other->IsObjectType() && !relation.IsRuntimeSubtypeOf(array, other) && hierarchy.IsComplete();
     }
     auto getClass = [](Type const *type) -> ObjectType const * {
         if (type == nullptr || !type->IsObjectType()) {
             return nullptr;
         }
         auto *base = type->AsObjectType()->GetConstOriginalBaseType();
-        return base->HasObjectFlag(ObjectFlags::CLASS) && !base->HasObjectFlag(ObjectFlags::INTERFACE) &&
-                       base->IsHeaderComplete()
-                   ? base
-                   : nullptr;
+        return base->HasObjectFlag(ObjectFlags::CLASS) && !base->HasObjectFlag(ObjectFlags::INTERFACE) ? base : nullptr;
     };
     auto *first = getClass(left);
     auto *second = getClass(right);
@@ -193,8 +198,8 @@ static bool HaveDisjointAtomicTypes(TypeRelation &relation, Type const *left, Ty
         return false;
     }
     return right->IsObjectType() && !CanGainInterface(relation, first) &&
-           right->AsObjectType()->HasObjectFlag(ObjectFlags::INTERFACE) && right->AsObjectType()->IsHeaderComplete() &&
-           !relation.IsRuntimeSubtypeOf(first, right) && hierarchy.IsComplete();
+           right->AsObjectType()->HasObjectFlag(ObjectFlags::INTERFACE) && !relation.IsRuntimeSubtypeOf(first, right) &&
+           hierarchy.IsComplete();
 }
 
 // Query-local reduced ordered decision diagrams keep the input factored. We do
@@ -316,10 +321,10 @@ public:
         auto null = Atom(relation_.checker_->GlobalNullType());
         auto undefined = Atom(relation_.checker_->GlobalUndefinedType());
         auto &constraints = GetConstraints(Judgment::SUBTYPE);
-        auto admitted = diagram_.And(value, constraints.bounds);
-        return {constraints.implications.CanSatisfy(diagram_.And(admitted, null)),
-                constraints.implications.CanSatisfy(diagram_.And(admitted, undefined)),
-                constraints.implications.CanSatisfy(diagram_.And(admitted, diagram_.Not(diagram_.Or(null, undefined))))};
+        auto admitted = diagram_.And(value, constraints.Bounds());
+        return {constraints.CanSatisfy(diagram_.And(admitted, null)),
+                constraints.CanSatisfy(diagram_.And(admitted, undefined)),
+                constraints.CanSatisfy(diagram_.And(admitted, diagram_.Not(diagram_.Or(null, undefined))))};
     }
 
     bool IntersectionSubtype(Formula left, Formula right, Formula target)
@@ -414,24 +419,40 @@ private:
         awaiting_.erase(operand);
         return result;
     }
+
+    enum class Judgment { IDENTITY, SUBTYPE };
+
     // An atomic constraint either implies membership in another atom or
     // excludes it. Propagate these binary clauses along a diagram path rather
     // than constructing a second diagram for their conjunction. At a true
     // leaf all still unassigned atoms can be false: each clause has a negative
     // premise, and every forced membership has already been propagated.
-    class AtomicImplications final {
+    class Constraints final {
     public:
-        explicit AtomicImplications(CompoundTypeRelation &query)
-            : query_(query), edges_(2 * query.atoms_.size()), values_(query.atoms_.size(), UNASSIGNED)
+        Constraints(CompoundTypeRelation &query, Judgment judgment, Formula bounds)
+            : query_(query),
+              judgment_(judgment),
+              bounds_(bounds),
+              edges_(query.atoms_.size()),
+              expanded_(query.atoms_.size()),
+              values_(query.atoms_.size(), UNASSIGNED)
         {
         }
 
-        void Add(size_t from, size_t to, bool included)
+        bool Matches(Judgment judgment) const
         {
-            auto premise = Literal(from, true);
-            auto consequence = Literal(to, included);
-            edges_[premise].push_back(consequence);
-            edges_[consequence ^ 1U].push_back(premise ^ 1U);
+            return judgment_ == judgment && edges_.size() == query_.atoms_.size();
+        }
+
+        Formula Bounds() const
+        {
+            return bounds_;
+        }
+
+        void Exclude(size_t from, size_t to)
+        {
+            edges_[from].push_back(Literal(to, false));
+            edges_[to].push_back(Literal(from, false));
         }
 
         bool CanSatisfy(Formula value)
@@ -496,6 +517,30 @@ private:
             return true;
         }
 
+        // A -> B needs checking only when A is true. If B was excluded
+        // earlier, assigning B now detects the conflict. Otherwise propagate
+        // B before following the path. This also covers transitive bounds
+        // without comparing every pair of failed instanceof tests.
+        void Expand(size_t from)
+        {
+            if (expanded_[from]) {
+                return;
+            }
+            expanded_[from] = true;
+            auto sub = query_.atoms_[from];
+            for (size_t i = 0; i < query_.atoms_.size(); ++i) {
+                auto super = query_.atoms_[i];
+                if (i == from || !query_.HasAtomicImplication(sub, super, judgment_)) {
+                    continue;
+                }
+                // LEGACY: identity retains distinct invocation views for mutually
+                // substitutable arrows. Only strict inclusion absorbs one.
+                if (judgment_ == Judgment::SUBTYPE || !query_.HasAtomicImplication(super, sub, judgment_)) {
+                    edges_[from].push_back(Literal(i, true));
+                }
+            }
+        }
+
         bool TryBranch(Formula value, size_t literal)
         {
             if (value == 0) {
@@ -504,7 +549,12 @@ private:
             auto checkpoint = assigned_.size();
             bool consistent = Assign(literal);
             for (size_t i = checkpoint; consistent && i < assigned_.size(); ++i) {
-                for (auto next : edges_[assigned_[i]]) {
+                if ((assigned_[i] & 1U) == 0) {
+                    continue;
+                }
+                auto from = assigned_[i] / 2U;
+                Expand(from);
+                for (auto next : edges_[from]) {
                     if (!Assign(next)) {
                         consistent = false;
                         break;
@@ -520,30 +570,13 @@ private:
         }
 
         CompoundTypeRelation &query_;
+        Judgment const judgment_;
+        Formula const bounds_;
         std::vector<std::vector<size_t>> edges_;
+        std::vector<bool> expanded_;
         std::vector<int8_t> values_;
         std::vector<size_t> assigned_;
     };
-
-    enum class Judgment { IDENTITY, SUBTYPE };
-
-    struct Constraints {
-        Formula bounds;
-        size_t atomCount;
-        Judgment judgment;
-        AtomicImplications implications;
-    };
-
-    Constraints &GetConstraints(Judgment judgment)
-    {
-        if (!constraints_.has_value() || constraints_->judgment != judgment ||
-            constraints_->atomCount != atoms_.size()) {
-            auto bounds = BuildTypeBounds();
-            auto implications = BuildImplications(judgment);
-            constraints_.emplace(Constraints {bounds, atoms_.size(), judgment, std::move(implications)});
-        }
-        return *constraints_;
-    }
 
     bool CanSatisfy(Formula value, Judgment judgment)
     {
@@ -551,7 +584,7 @@ private:
             return false;
         }
         auto &constraints = GetConstraints(judgment);
-        return constraints.implications.CanSatisfy(diagram_.And(value, constraints.bounds));
+        return constraints.CanSatisfy(diagram_.And(value, constraints.Bounds()));
     }
 
     Formula Atom(Type const *type)
@@ -575,9 +608,19 @@ private:
     {
         return diagram_.Or(diagram_.Not(first), second);
     }
-    void AddNullishImplications(AtomicImplications &result, size_t null, size_t undefined)
+
+    Constraints &GetConstraints(Judgment judgment)
     {
-        result.Add(null, undefined, false);
+        if (constraints_ && constraints_->Matches(judgment)) {
+            return *constraints_;
+        }
+        // Bounds can add atoms. Size the implication lists only after all
+        // bounds and both nullish atoms are present.
+        auto bounds = BuildTypeBounds();
+        auto null = diagram_.Nodes()[Atom(relation_.checker_->GlobalNullType())].variable;
+        auto undefined = diagram_.Nodes()[Atom(relation_.checker_->GlobalUndefinedType())].variable;
+        auto &result = constraints_.emplace(*this, judgment, bounds);
+        result.Exclude(null, undefined);
         for (size_t i = 0; i < atoms_.size(); ++i) {
             auto term = atoms_[i];
             auto *type = term.type;
@@ -586,10 +629,11 @@ private:
                 (type->IsObjectType() || type->IsArrayType() || type->IsTupleType() || type->IsArrowType() ||
                  type->IsEnumType() || type->HasTypeFlag(TypeFlag::NUMERIC | TypeFlag::CHAR | TypeFlag::BOOLEAN));
             if (concrete && !type->IsNullType() && !type->IsUndefinedType() && !type->IsVoidType()) {
-                result.Add(i, null, false);
-                result.Add(i, undefined, false);
+                result.Exclude(i, null);
+                result.Exclude(i, undefined);
             }
         }
+        return result;
     }
 
     Formula Filter(Formula value, unsigned excluded)
@@ -706,33 +750,6 @@ private:
             }
         }
         return theory;
-    }
-
-    AtomicImplications BuildImplications(Judgment judgment)
-    {
-        auto null = diagram_.Nodes()[Atom(relation_.checker_->GlobalNullType())].variable;
-        auto undefined = diagram_.Nodes()[Atom(relation_.checker_->GlobalUndefinedType())].variable;
-        AtomicImplications result(*this);
-        AddNullishImplications(result, null, undefined);
-        for (size_t i = 0; i < atoms_.size(); ++i) {
-            for (size_t j = i + 1; j < atoms_.size(); ++j) {
-                auto first = atoms_[i];
-                auto second = atoms_[j];
-                bool forward = HasAtomicImplication(first, second, judgment);
-                bool backward = HasAtomicImplication(second, first, judgment);
-                // LEGACY mutual arrow subtyping permits compatible invocation
-                // views with different physical argument layouts. Identity and
-                // union pruning preserve that distinction and use only strict
-                // atomic inclusion, whereas subtyping retains both directions.
-                if (forward && (judgment == Judgment::SUBTYPE || !backward)) {
-                    result.Add(i, j, true);
-                }
-                if (backward && (judgment == Judgment::SUBTYPE || !forward)) {
-                    result.Add(j, i, true);
-                }
-            }
-        }
-        return result;
     }
 
     bool HasAtomicImplication(AtomTerm sub, AtomTerm super, Judgment judgment)
@@ -852,15 +869,28 @@ bool TypeRelation::IsIntersectionSubtypeOf(Type const *first, Type const *second
     if (first == super || second == super || IsSubtypeOf(first, super) || IsSubtypeOf(second, super)) {
         return true;
     }
-    if (super != nullptr && super->IsNeverType() && HaveDisjointAtomicTypes(*this, first, second)) {
-        return true;
+    // Flow analysis revisits the same disjointness test at multiple exits.
+    // A & B <: Never is symmetric; other targets need a three-type key.
+    bool const checkDisjointness = super != nullptr && super->IsNeverType();
+    TypePair const key = std::minmax(first, second, std::less<Type const *> {});
+    if (checkDisjointness) {
+        if (auto it = disjointResults_.find(key); it != disjointResults_.end()) {
+            return it->second;
+        }
+        if (HaveDisjointAtomicTypes(*this, first, second)) {
+            return true;
+        }
     }
     CompoundTypeRelation compound(*this);
     compound.PrepareOperands({first, second, super});
     auto left = compound.Build(first);
     auto right = compound.Build(second);
     auto target = compound.Build(super);
-    return compound.IntersectionSubtype(left, right, target);
+    auto result = compound.IntersectionSubtype(left, right, target);
+    if (checkDisjointness) {
+        publication.CacheResult(disjointResults_, key, result);
+    }
+    return result;
 }
 
 Type const *TypeRelation::GetLegacyAwaitedOperand(Type const *operand)

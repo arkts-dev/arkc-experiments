@@ -166,6 +166,7 @@ private:
     Cache identicalResults_;
     AssignmentCache assignableResults_;
     Cache subtypeResults_;
+    Cache disjointResults_;
     // Active identity obligations stay separate from completed cache entries.
     ArenaVector<TypePair> identicalRelationStack_;
     ArenaVector<TypePair> subtypeRelationStack_;

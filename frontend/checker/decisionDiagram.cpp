@@ -25,13 +25,11 @@ DecisionDiagram::Formula DecisionDiagram::Make(size_t variable, Formula low, For
         return low;
     }
     auto key = std::make_tuple(variable, low, high);
-    if (auto it = nodesByKey_.find(key); it != nodesByKey_.end()) {
-        return it->second;
+    auto [it, inserted] = nodesByKey_.try_emplace(key, nodes_.size());
+    if (inserted) {
+        nodes_.push_back({variable, low, high});
     }
-    auto result = nodes_.size();
-    nodes_.push_back({variable, low, high});
-    nodesByKey_.emplace(key, result);
-    return result;
+    return it->second;
 }
 
 DecisionDiagram::Formula DecisionDiagram::AtMostOne(std::vector<Formula> const &atoms)
@@ -48,17 +46,15 @@ DecisionDiagram::Formula DecisionDiagram::AtMostOne(std::vector<Formula> const &
 
 DecisionDiagram::Formula DecisionDiagram::Not(Formula value)
 {
-    if (value < 2U) {
-        return 1U - value;
-    }
-    if (auto it = negations_.find(value); it != negations_.end()) {
-        return it->second;
-    }
     auto node = nodes_[value];
+    if (node.complement != TERMINAL) {
+        return node.complement;
+    }
     auto low = Not(node.low);
     auto high = Not(node.high);
     auto result = Make(node.variable, low, high);
-    negations_.emplace(value, result);
+    nodes_[value].complement = result;
+    nodes_[result].complement = value;
     return result;
 }
 
@@ -87,6 +83,9 @@ DecisionDiagram::Formula DecisionDiagram::Apply(Formula first, Formula second, b
         if (second == 0) {
             return first;
         }
+    }
+    if (nodes_[first].complement == second) {
+        return conjunction ? 0 : 1;
     }
     if (first > second) {
         std::swap(first, second);

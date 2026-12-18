@@ -21,7 +21,6 @@
 #include <limits>
 #include <map>
 #include <tuple>
-#include <unordered_map>
 #include <vector>
 
 namespace ark::es2panda::checker {
@@ -35,6 +34,7 @@ public:
         size_t variable;
         Formula low;
         Formula high;
+        Formula complement {TERMINAL};
     };
 
     Formula Atom(size_t variable)
@@ -63,10 +63,9 @@ public:
 private:
     Formula Make(size_t variable, Formula low, Formula high);
     static constexpr size_t TERMINAL = std::numeric_limits<size_t>::max();
-    std::vector<Node> nodes_ {{TERMINAL, 0, 0}, {TERMINAL, 1, 1}};
+    std::vector<Node> nodes_ {{TERMINAL, 0, 0, 1}, {TERMINAL, 1, 1, 0}};
     std::map<std::tuple<size_t, Formula, Formula>, Formula> nodesByKey_;
     std::map<std::tuple<Formula, Formula, bool>, Formula> applications_;
-    std::unordered_map<Formula, Formula> negations_;
 };
 
 }  // namespace ark::es2panda::checker
