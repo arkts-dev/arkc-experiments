@@ -279,6 +279,15 @@ console.log(new B().greet() + twice() + read());
                  "--compiler-enable-osr=false", f"--panda-files={lib}", app, "app")
     assert output.strip() == "28", output
 
+    opts["dependencies"]["@test/lib"].update(mainFile="a", alias=["shortcut"])
+    standalone.write_text(json.dumps(batch))
+    for name in ("@test/lib", "shortcut"):
+        entry.write_text(f'module app\nimport {{read}} from "{name}";\nconsole.log(read());')
+        run(*args)
+        output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
+                     "--compiler-enable-osr=false", f"--panda-files={lib}", app, "app")
+        assert output.strip() == "7", output
+
 
 with tempfile.TemporaryDirectory(dir=work, prefix="project+[1]") as directory:
     root = Path(directory)
@@ -310,3 +319,40 @@ with tempfile.TemporaryDirectory(dir=work, prefix="project+[1]") as directory:
     config.write_text(json.dumps({"extends": "../base.json", "compilerOptions": {"rootDir": "..", "outDir": "../out"}}))
     run(compiler, "--extension=ets", "--thread=0", "--arktsconfig=" + str(config))
     assert {file.stem for file in (root / "out").rglob("*.abc")} == {"direct", "sibling", "top"}
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    config, entry = root / "arktsconfig.json", root / "entry.ets"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={root}/app.abc", entry]
+    paths = {"lib": ["first", "last"], "pkg/*": ["last/*"], "longer": ["last"], "sub": ["last/sub"]}
+    config.write_text(json.dumps({"extends": str(base_config), "files": ["entry.ets"],
+                                  "compilerOptions": {"baseUrl": ".", "paths": paths}}))
+    (root / "first").mkdir()
+    (root / "last/sub").mkdir(parents=True)
+    (root / "last/index.ets").write_text("module api\nexport function read(): int { return 7; }")
+    (root / "last/sub/data.ets").write_text("export class Data {}")
+    entry.write_text('module app\nimport {read} from "lib";\nimport {Data} from "pkg/sub/data";\n'
+                     'const value = new Data();\nconsole.log(read());')
+    run(*args)
+    text = run(*args[:-1], root / "last/sub/data.ets")
+    assert "'sub.data'" in text, text
+
+    # A partial component cannot resolve to a file outside the mapped directory.
+    (root / "firstary.ets").write_text("export class T {}")
+    for name in ("library", "std/coreExtra"):
+        entry.write_text(f'module app\nimport {{T}} from "{name}";')
+        run(*args, error="F0016")
+
+    entry.write_text('function main(): void {}')
+    run(*args, "--ets-path=" + str(root / "first"), error="F0020")
+
+
+    paths.clear()
+    paths["pkg"] = ["first", "last"]
+    config.write_text(json.dumps({"extends": str(base_config), "files": ["entry.ets"],
+                                  "compilerOptions": {"baseUrl": ".", "paths": paths}}))
+    (root / "first/index.ets").write_text("export function f(): int { return 1; }")
+    (root / "last/index.ets").write_text("export function g(): int { return 2; }")
+    entry.write_text('module app\nimport {f} from "./first";\nimport {g} from "./last";\nconsole.log(f() + g());')
+    run(*args, error="F0018")

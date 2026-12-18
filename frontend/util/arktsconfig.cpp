@@ -14,10 +14,8 @@
  */
 
 #include "arktsconfig.h"
-#include "importPathManager.h"
 #include "libarkbase/os/filesystem.h"
 #include "util/diagnosticEngine.h"
-#include "util/helpers.h"
 #include "util/path.h"
 
 #include <algorithm>
@@ -52,7 +50,7 @@ static bool IsAbsolute(const std::string &path)
 std::string JoinPaths(const std::string &a, const std::string &b)
 {
 #ifndef ARKTSCONFIG_USE_FILESYSTEM
-    return a + '/' + b;
+    return IsAbsolute(b) ? b : a + '/' + b;
 #else
     auto path = (fs::path(a) / b).lexically_normal();
     if (path.filename().empty() && path.has_relative_path()) {
@@ -95,24 +93,6 @@ static std::string ResolveConfigLocation(const std::string &relPath, const std::
 
 #endif  // ARKTSCONFIG_USE_FILESYSTEM
 
-ArkTsConfig::DependenciesLookupResult ArkTsConfig::FindInDependencies(std::string_view importString) const
-{
-    auto res = std::find_if(dependencies_.begin(), dependencies_.end(), [importString](auto &dep) {
-        if (dep.first == importString) {
-            return true;
-        }
-        if (importString.rfind(dep.first, 0) == 0 &&
-            util::Helpers::EndsWith(dep.second.Path(), util::ImportPathManager::ABC_SUFFIX)) {
-            return true;
-        }
-        return false;
-    });
-    if (res != dependencies_.end()) {
-        return ArkTsConfig::DependenciesLookupResult {{res->first, res->second}};
-    }
-    return std::nullopt;
-}
-
 bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options)
 {
     constexpr auto property = "paths";
@@ -124,11 +104,10 @@ bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options)
     for (size_t keyIdx = 0; keyIdx < paths->get()->GetSize(); ++keyIdx) {
         auto &key = paths->get()->GetKeyByIndex(keyIdx);
 
-        auto iter = paths_.find(key);
-        if (iter == paths_.end()) {
-            iter = paths_.emplace(key, PathsMap::mapped_type {}).first;
+        if (!Check(!key.empty(), diagnostic::INVALID_VALUE, {property, key})) {
+            return false;
         }
-
+        auto &substitutions = paths_[key];
         auto values = paths->get()->GetValue<JsonObject::ArrayT>(key);
         if (!Check(values != nullptr, diagnostic::INVALID_VALUE, {"path", key})) {
             return false;
@@ -143,7 +122,7 @@ bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options)
             if (!Check(p != nullptr && !p->empty(), diagnostic::INVALID_VALUE, {property, key})) {
                 return false;
             }
-            iter->second.emplace_back(MakeAbsolute(*p, baseUrl_));
+            substitutions.push_back(JoinPaths(baseUrl_, *p));
         }
     }
 
@@ -154,20 +133,15 @@ static constexpr auto LANGUAGE = "language";  // CC-OFF(G.NAM.03-CPP) project co
 static constexpr auto PATH = "path";          // CC-OFF(G.NAM.03-CPP) project code style
 static constexpr auto OHM_URL = "ohmUrl";     // CC-OFF(G.NAM.03-CPP) project code style
 static constexpr auto ALIAS = "alias";        // CC-OFF(G.NAM.03-CPP) project code style
-static constexpr auto SOURCEFILEPATH = "sourceFilePath";
 static constexpr auto MAIN_FILE = "mainFile";
-
-static std::string MakeAbsolutePath(const std::string &path, const std::string &base)
-{
-    return IsAbsolute(path) ? ark::os::GetAbsolutePath(path) : MakeAbsolute(path, base);
-}
 
 bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::JsonObject> *dependencies,
                                   std::map<std::string, ExternalModuleData, CompareByLength> &dependenciesMap)
 {
     auto &key = dependencies->get()->GetKeyByIndex(keyIdx);
-    if (IsAbsolute(key)) {
-        diagnosticEngine_.LogDiagnostic(diagnostic::DEPENDENCIES_ABSOLUTE, util::DiagnosticMessageParams {key});
+    if (!Check(!key.empty(), diagnostic::INVALID_VALUE, {DEPENDENCIES, key}) ||
+        !Check(!IsAbsolute(key), diagnostic::DEPENDENCIES_ABSOLUTE, {key})) {
+        return false;
     }
 
     auto data = dependencies->get()->GetValue<JsonObject::JsonObjPointer>(key);
@@ -195,16 +169,10 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
     }
 
     auto mainFile = data->get()->GetValue<JsonObject::StringT>(MAIN_FILE);
-    std::string mainFilevalue = (mainFile == nullptr) ? "" : *mainFile;
+    std::string mainFileValue = (mainFile == nullptr) ? "" : *mainFile;
 
-    auto sourcePathValue = data->get()->GetValue<JsonObject::StringT>(SOURCEFILEPATH);
-    std::string sourcePath {};
-    if (sourcePathValue != nullptr) {
-        sourcePath = MakeAbsolutePath(*sourcePathValue, baseUrl_);
-    }
-    std::vector<std::string> aliases = ParseStringArray(data, ALIAS);
-    auto res = dependenciesMap.insert({key, ArkTsConfig::ExternalModuleData(normalizedPath, sourcePath, ohmUrlValue,
-                                                                            mainFilevalue, std::move(aliases))});
+    auto res = dependenciesMap.try_emplace(key, normalizedPath, std::move(ohmUrlValue), std::move(mainFileValue),
+                                           ParseStringArray(data, ALIAS));
     return Check(res.second, diagnostic::DUPLICATED_DEPENDENCIES, {normalizedPath, key});
 }
 
@@ -284,23 +252,6 @@ void ArkTsConfig::FixupWithoutStdlibOption()
         auto path = it->second.at(0);
         path = path.substr(0, path.rfind(util::PATH_DELIMITER) + 1) + "arkruntime";
         paths_.insert({{"arkruntime"}, {path}});
-    }
-}
-
-void ArkTsConfig::ResolveAllDependenciesInArkTsConfig()
-{
-    // NOTE(dkofanov): 'paths' are misused in almost any arktsconfigs because of the following:
-    // 1. They may point outside of 'baseUrl';
-    // 2. They may point to a middle of a file path (to nonexisting file).
-    for (auto &dependencyPath : paths_) {
-        for (auto &path : dependencyPath.second) {
-            auto normalized = ark::os::NormalizePath(path);
-            if (auto real = ark::os::GetAbsolutePath(normalized); !real.empty()) {
-                path = real;
-            } else {
-                path = normalized;
-            }
-        }
     }
 }
 
@@ -418,114 +369,6 @@ bool ArkTsConfig::Parse()
 #endif
     }
     return true;
-}
-
-// Remove '/' and '*' from the end of path
-static std::string TrimPath(const std::string &path)
-{
-    std::string trimmedPath = path;
-    while (!trimmedPath.empty() && (trimmedPath.back() == '*' || trimmedPath.back() == '/')) {
-        trimmedPath.pop_back();
-    }
-    return trimmedPath;
-}
-
-static bool CheckFilePath(const std::string &path)
-{
-    for (const auto &extension : util::ImportPathManager::supportedExtensions) {
-        if (ark::os::file::File::IsRegularFile(path + std::string(extension))) {
-            return true;
-        }
-    }
-    return false;
-}
-
-std::optional<std::string> ArkTsConfig::ResolveImportPath(std::string_view path, const std::string &alias,
-                                                          const std::vector<std::string> &filePaths) const
-{
-    for (const auto &filePath : filePaths) {
-        auto resolved = std::string(path);
-        std::string newPrefix = TrimPath(filePath);
-        resolved.replace(0, alias.length(), newPrefix);
-
-        if (ark::os::file::File::IsDirectory(resolved) || ark::os::file::File::IsRegularFile(resolved)) {
-            return resolved;
-        }
-
-        if (CheckFilePath(resolved)) {
-            return resolved;
-        }
-    }
-    return std::nullopt;
-}
-
-std::optional<std::string> ArkTsConfig::TryResolveWithPaths(std::string_view path) const
-{
-    // remove this?
-    if (auto indexIt = paths_.find(std::string(path) + "/Index"); indexIt != paths_.end()) {
-        auto result = ResolveImportPath(path, TrimPath(indexIt->first), indexIt->second);
-        if (result.has_value()) {
-            return result;
-        }
-    }
-    for (const auto &[alias, paths] : paths_) {
-        auto trimmedAlias = TrimPath(alias);
-        if (path.rfind(trimmedAlias, 0) == 0) {
-            return ResolveImportPath(path, trimmedAlias, paths);
-        }
-    }
-    return std::nullopt;
-}
-
-std::optional<std::string> ArkTsConfig::TryResolveWithDependencies(std::string_view path) const
-{
-    for (const auto &[dynPath, dependence] : dependencies_) {
-        // Interop import
-        if (path == dynPath && !util::Helpers::EndsWith(dependence.Path(), util::ImportPathManager::ABC_SUFFIX)) {
-            return dynPath;
-        }
-        // Handling binary import for etsstdlib
-        if (path == dynPath && util::Helpers::IsStdLib(path)) {
-            ES2PANDA_ASSERT(util::Helpers::EndsWith(dependence.Path(), util::ImportPathManager::ABC_SUFFIX));
-            return dynPath;
-        }
-        // Binary import { XXX } from "<package name>" -> <package name>/<mainfile>
-        if (path == dynPath && util::Helpers::EndsWith(dependence.Path(), util::ImportPathManager::ABC_SUFFIX)) {
-            return dynPath + "." + std::string {dependence.MainFile()};
-        }
-        // Binary import { XXX } from "<package name>/<relative path>" -> <package name>/<relative path>
-        if (path != dynPath && path.rfind(dynPath, 0) == 0 &&
-            util::Helpers::EndsWith(dependence.Path(), util::ImportPathManager::ABC_SUFFIX)) {
-            return std::string {path};
-        }
-    }
-    return std::nullopt;
-}
-
-std::optional<std::string> ArkTsConfig::TryResolveWithDependencyAliases(std::string_view path) const
-{
-    for (const auto &[dynPath, dependence] : dependencies_) {
-        const auto &aliases = dependence.Alias();
-        if (std::find(aliases.begin(), aliases.end(), path) != aliases.end()) {
-            return dynPath;
-        }
-    }
-    return std::nullopt;
-}
-
-std::optional<std::string> ArkTsConfig::ResolvePath(std::string_view path) const
-{
-    std::optional<std::string> result = TryResolveWithDependencies(path);
-    if (result) {
-        return result;
-    }
-
-    result = TryResolveWithPaths(path);
-    if (result) {
-        return result;
-    }
-    result = TryResolveWithDependencyAliases(path);
-    return result;
 }
 
 std::vector<std::string> ArkTsConfig::ParseStringArray(const std::unique_ptr<ark::JsonObject> *alias,

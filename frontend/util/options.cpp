@@ -336,7 +336,6 @@ std::optional<std::unique_ptr<ArkTsConfig>> Options::ParseArktsConfig()
         config->FixupWithStdlibOption(GetStdlib());
     }
     config->FixupWithoutStdlibOption();
-    config->ResolveAllDependenciesInArkTsConfig();
     return config;
 }
 

@@ -97,7 +97,8 @@ private:
     static constexpr std::string_view ABC_SUFFIX = ".abc";
 
 public:
-    ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource, bool isExternalModule = false);
+    ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource,
+               const ArkTsConfig::ExternalModuleData *dependency = nullptr);
     ImportInfo() = default;
     ImportInfo(const ImportInfo &other);
     const ImportInfo &operator=(const ImportInfo &other);  // NOLINT(misc-unconventional-assign-operator)
@@ -316,20 +317,8 @@ public:
 private:
     void SetupGlobalProgram(public_lib::Context *ctx);
 
-    struct ResolvedPathRes final {
-        // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-        std::string resolvedPath;
-        bool resolvedIsExternalModule {false};
-        // NOLINTEND(misc-non-private-member-variables-in-classes)
-    };
     ImportInfo ResolvePath(parser::Program *importer, std::string_view importPath) const;
-    ResolvedPathRes ResolveAbsolutePath(std::string_view importPathNode) const;
-    std::string FindIndexFile(const std::string &directory) const;
-    ResolvedPathRes AppendExtensionOrIndexFileIfOmitted(std::string resolvedPathPrototype) const;
-    std::string TryMatchDependencies(std::string_view fixedPath) const;
-    ResolvedPathRes TryResolvePath(std::string resolvedPathPrototype) const;
-    void TryMatchStaticResolvedPath(ResolvedPathRes *result) const;
-    bool DeclarationIsInCache(ImportInfo &importInfo);
+    ImportInfo ResolveNamedImport(std::string_view name) const;
 
     template <ModuleKind KIND>
     parser::ProgramAdapter<KIND> *IntroduceProgram(const ImportInfo &importInfo);
@@ -361,7 +350,6 @@ private:
     class ResolvedSources;
     ResolvedSources &resolvedSources_;
 
-    std::string_view pathDelimiter_ {ark::os::file::File::GetPathDelim()};
     mutable lexer::SourcePosition srcPos_ {};
     std::unordered_set<std::string> processedAbcFiles_;
 

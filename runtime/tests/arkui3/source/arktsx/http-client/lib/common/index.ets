@@ -31,4 +31,4 @@ export * from "./binary-reader"
 export * from "./upload"
 export * from "./log-sink"
 
-export * from "./platform"
+export * from "arktsx.http-client/platform"

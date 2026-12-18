@@ -70,10 +70,9 @@ class ArkTsConfig final {
 public:
     class ExternalModuleData final {
     public:
-        explicit ExternalModuleData(std::string path, std::string sourceFilePath, std::string ohmUrl,
-                                    std::string mainFile, std::vector<std::string> alias = {})
+        explicit ExternalModuleData(std::string path, std::string ohmUrl, std::string mainFile,
+                                    std::vector<std::string> alias = {})
             : path_(std::move(path)),
-              sourceFilePath_(std::move(sourceFilePath)),
               ohmUrl_(std::move(ohmUrl)),
               mainFile_(std::move(mainFile)),
               alias_(std::move(alias))
@@ -84,11 +83,6 @@ public:
         {
             return path_;
         }
-        std::string_view SourceFilePath() const
-        {
-            return sourceFilePath_;
-        }
-
         std::string_view OhmUrl() const
         {
             return ohmUrl_;
@@ -106,7 +100,6 @@ public:
 
     private:
         std::string path_ {};
-        std::string sourceFilePath_ {};
         std::string ohmUrl_ {};
         std::string mainFile_ {};
         std::vector<std::string> alias_;
@@ -118,12 +111,8 @@ public:
     }
     bool Parse();
 
-    std::optional<std::string> ResolvePath(std::string_view path) const;
-
     void FixupWithStdlibOption(const std::string &stdlib);
     void FixupWithoutStdlibOption();
-
-    void ResolveAllDependenciesInArkTsConfig();
 
     const std::string &ConfigPath() const
     {
@@ -170,13 +159,6 @@ public:
     {
         return dependencies_;
     }
-    using DependenciesLookupResult = std::optional<std::pair<const std::string &, const ExternalModuleData &>>;
-    DependenciesLookupResult FindInDependencies(std::string_view importString) const;
-
-    DependenciesLookupResult FindInDependencies(const std::string &importString) const
-    {
-        return FindInDependencies(std::string_view {importString});
-    }
 
 #ifdef ARKTSCONFIG_USE_FILESYSTEM
     const auto &Include() const
@@ -195,8 +177,6 @@ private:
     bool ParseCompilerOptions(const std::string &configDir, const JsonObject *config);
     bool ParseFileList(const JsonObject &config, const std::string &dir, const std::string &key,
                        std::vector<std::string> &files);
-    std::optional<std::string> ResolveImportPath(std::string_view path, const std::string &alias,
-                                                 const std::vector<std::string> &filePaths) const;
     bool ParsePaths(const JsonObject::JsonObjPointer *options);
     bool ParseDependencies(const JsonObject::JsonObjPointer *options,
                            std::map<std::string, ExternalModuleData, CompareByLength> &dependenciesMap);
@@ -221,10 +201,6 @@ private:
 
     bool ParseDependency(size_t keyIdx, const std::unique_ptr<ark::JsonObject> *dependencies,
                          std::map<std::string, ExternalModuleData, CompareByLength> &dependenciesMap);
-    std::optional<std::string> TryResolveWithDependencies(std::string_view path) const;
-    std::optional<std::string> TryResolveWithDependencyAliases(std::string_view path) const;
-    std::optional<std::string> TryResolveWithPaths(std::string_view path) const;
-
     bool isParsed_ = false;
     std::string configPath_;
 

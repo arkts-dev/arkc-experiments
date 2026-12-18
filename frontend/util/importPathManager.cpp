@@ -200,70 +200,151 @@ util::StringView ImportPathManager::ResolvePathAPI(parser::Program *importer, ir
     return resolvedPath.View();
 }
 
-void ImportPathManager::TryMatchStaticResolvedPath(ImportPathManager::ResolvedPathRes *result) const
+static std::string FindIndexFile(const std::string &directory)
 {
-    auto paths = ArkTSConfig().Paths().find(result->resolvedPath);
-    if (paths != ArkTSConfig().Paths().cend()) {
-        result->resolvedPath = *paths->second.begin();
-        result->resolvedIsExternalModule = false;
+    const auto indexFiles = {"index.ets", "index.sts", "index.ts", "index.d.ets",
+                             "Index.ets", "Index.sts", "Index.ts", "Index.d.ets"};
+    // Supported index files: keep this checking order
+    for (auto indexFile : indexFiles) {
+        std::string indexFilePath = directory + PATH_DELIMITER + indexFile;
+#if defined(PANDA_TARGET_WINDOWS)
+        bool fileExists = ark::os::file::File::IsRegularFileCaseSensitive(indexFilePath);
+#else
+        bool fileExists = ark::os::file::File::IsRegularFile(indexFilePath);
+#endif
+        if (fileExists) {
+            return indexFilePath;
+        }
     }
+
+    return {};
+}
+
+static std::string FindSourceFile(const std::string &path)
+{
+    using File = ark::os::file::File;
+    if (File::IsRegularFile(path)) {
+        return ark::os::GetAbsolutePath(path);
+    }
+    if (File::IsDirectory(path)) {
+        auto index = FindIndexFile(path);
+        if (!index.empty()) {
+            return ark::os::GetAbsolutePath(index);
+        }
+    }
+    for (auto extension : ImportPathManager::supportedExtensions) {
+        auto candidate = path + std::string(extension);
+        if (File::IsRegularFile(candidate)) {
+            return ark::os::GetAbsolutePath(candidate);
+        }
+    }
+    return {};
+}
+
+static bool HasPathPrefix(std::string_view path, std::string_view prefix)
+{
+    return !prefix.empty() && Helpers::StartsWith(path, prefix) &&
+           (path.size() == prefix.size() || prefix.back() == '/' || prefix.back() == '\\' ||
+            path[prefix.size()] == '/' || path[prefix.size()] == '\\');
+}
+
+static std::string_view MappingRoot(std::string_view pattern)
+{
+    if (!pattern.empty() && pattern.back() == '*') {
+        pattern.remove_suffix(1);
+    }
+    if (pattern.size() > 1 && (pattern.back() == '/' || pattern.back() == '\\')) {
+        pattern.remove_suffix(1);
+    }
+    return pattern;
+}
+
+static std::string FindMappedFile(const ArkTsConfig &config, std::string_view name)
+{
+    const auto indexName = std::string(name) + "/Index";
+    for (const auto &[pattern, paths] : config.Paths()) {
+        auto alias = MappingRoot(pattern);
+        const bool index = pattern == indexName;
+        if (!index && !alias.empty() && !HasPathPrefix(name, alias)) {
+            continue;
+        }
+        auto suffix = index ? std::string_view {} : name.substr(alias.size());
+        for (const auto &path : paths) {
+            std::string candidate {MappingRoot(path)};
+            if (alias.empty() && !suffix.empty()) {
+                candidate += PATH_DELIMITER;
+            }
+            candidate += suffix;
+            if (auto file = FindSourceFile(ark::os::NormalizePath(candidate)); !file.empty()) {
+                return file;
+            }
+        }
+        break;
+    }
+    return {};
+}
+
+ImportInfo ImportPathManager::ResolveNamedImport(std::string_view name) const
+{
+    if (const auto *module = FindModule(name)) {
+        return {*this, module->second.front()};
+    }
+
+    const auto &config = ArkTSConfig();
+    auto resolveDependency = [this](const std::string &key, const ArkTsConfig::ExternalModuleData &dependency) {
+        if (!dependency.MainFile().empty() && Helpers::EndsWith(dependency.Path(), ABC_SUFFIX) &&
+            !Helpers::IsStdLib(key)) {
+            return ImportInfo {*this, key + "." + std::string(dependency.MainFile()), &dependency};
+        }
+        return ImportInfo {*this, key, &dependency};
+    };
+    for (const auto &[key, dependency] : config.Dependencies()) {
+        if (name == key) {
+            return resolveDependency(key, dependency);
+        }
+        if (HasPathPrefix(name, key) && Helpers::EndsWith(dependency.Path(), ABC_SUFFIX)) {
+            return {*this, name, &dependency};
+        }
+    }
+    if (auto file = FindMappedFile(config, name); !file.empty()) {
+        return {*this, file};
+    }
+    for (const auto &[key, dependency] : config.Dependencies()) {
+        const auto &aliases = dependency.Alias();
+        if (std::find(aliases.begin(), aliases.end(), name) != aliases.end()) {
+            return resolveDependency(key, dependency);
+        }
+    }
+    DE()->LogDiagnostic(diagnostic::IMPORT_CANT_FIND_PREFIX,
+                        DiagnosticMessageParams {StringView(name), StringView(config.ConfigPath())}, srcPos_);
+    return {};
 }
 
 ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string_view importPath) const
 {
     if (importPath.empty()) {
-        DE()->LogDiagnostic(diagnostic::EMPTY_IMPORT_PATH, util::DiagnosticMessageParams {});
+        DE()->LogDiagnostic(diagnostic::EMPTY_IMPORT_PATH, DiagnosticMessageParams {});
         return {};
     }
-    ResolvedPathRes result {};
+    std::string path;
     if (IsRelativePath(importPath)) {
-        auto curModulePath = importer->AbsoluteName().Utf8();
-        size_t pos = curModulePath.find_last_of("/\\");
-        auto currentDir = (pos != std::string::npos) ? curModulePath.substr(0, pos) : curModulePath;
-        std::string resolvedPathPrototype {currentDir};
-        resolvedPathPrototype += pathDelimiter_;
-        resolvedPathPrototype += importPath;
-        result = AppendExtensionOrIndexFileIfOmitted(resolvedPathPrototype);
-        if (result.resolvedIsExternalModule) {
-            TryMatchStaticResolvedPath(&result);
-        }
+        auto source = importer->AbsoluteName().Utf8();
+        path = source.substr(0, source.find_last_of("/\\") + 1);
+    } else if (importPath.front() == PATH_DELIMITER) {
+        path = ArkTSConfig().BaseUrl();
     } else {
-        result = ResolveAbsolutePath(importPath);
+        return ResolveNamedImport(importPath);
     }
-
-    if (result.resolvedPath.empty()) {
-        return {};
+    path += importPath;
+    std::replace(path.begin(), path.end(), PATH_DELIMITER == '/' ? '\\' : '/', PATH_DELIMITER);
+    path = ark::os::NormalizePath(path);
+    if (auto file = FindSourceFile(path); !file.empty()) {
+        return {*this, file};
     }
-    return {*this, std::string(result.resolvedPath), result.resolvedIsExternalModule};
-}
-
-ImportPathManager::ResolvedPathRes ImportPathManager::ResolveAbsolutePath(std::string_view importPath) const
-{
-    ES2PANDA_ASSERT(!IsRelativePath(importPath));
-
-    if (importPath.at(0) == pathDelimiter_.at(0)) {
-        std::string resolvedPathPrototype = ArkTSConfig().BaseUrl();
-        resolvedPathPrototype += importPath;
-        return AppendExtensionOrIndexFileIfOmitted(resolvedPathPrototype);
-    }
-
-    if (const auto *module = FindModule(importPath)) {
-        return {module->second.front()};
-    }
-    auto resolvedPath = ArkTSConfig().ResolvePath(importPath);
-    if (!resolvedPath) {
-        DE()->LogDiagnostic(
-            diagnostic::IMPORT_CANT_FIND_PREFIX,
-            util::DiagnosticMessageParams {util::StringView(importPath), util::StringView(ArkTSConfig().ConfigPath())},
-            srcPos_);
-        return {""};
-    }
-    return AppendExtensionOrIndexFileIfOmitted(resolvedPath.value());
-}
-
-static std::string GetRealPath(const std::string &path)
-{
-    return ark::os::GetAbsolutePath(path);
+    DE()->LogDiagnostic(ark::os::file::File::IsDirectory(path) ? diagnostic::MODULE_INDEX_MISSING
+                                                              : diagnostic::UNSUPPORTED_PATH,
+                        DiagnosticMessageParams {path}, srcPos_);
+    return {};
 }
 
 const ProjectSources &ImportPathManager::Sources() const
@@ -303,7 +384,7 @@ static bool UsesProjectSources(const ArkTsConfig &config, [[maybe_unused]] const
     }
     // A standalone file may use an SDK config for dependency paths. The
     // implicit **/* source set only applies inside the config's own directory.
-    const auto path = GetRealPath(config.ConfigPath());
+    const auto path = ark::os::GetAbsolutePath(config.ConfigPath());
     if (!path.empty() && !source.empty()) {
         const auto relative = fs::path(source).lexically_relative(fs::path(path).parent_path());
         return !relative.empty() && *relative.begin() != "..";
@@ -317,7 +398,8 @@ void ImportPathManager::CollectProjectSources()
     const auto &config = ArkTSConfig();
     const auto &options = *ctx_.config->options;
     // A source SDK is a separate project. Its modules are imports, never output roots of the application.
-    if (options.WasSetStdlib() && !config.FindInDependencies(std::string_view {"std/core"}).has_value()) {
+    const auto &dependencies = config.Dependencies();
+    if (options.WasSetStdlib() && dependencies.find(std::string_view {"std/core"}) == dependencies.end()) {
         auto path = JoinPaths(options.GetStdlib(), "stdconfig.json");
         ArkTsConfig library(path, *DE());
         if (library.Parse()) {
@@ -329,7 +411,7 @@ void ImportPathManager::CollectProjectSources()
     }
     const auto simultaneous = ctx_.config->options->IsSimultaneous();
     const auto all = simultaneous && ctx_.sourceFileNames.empty();
-    const auto input = GetRealPath(ctx_.sourceFileName);
+    const auto input = ark::os::GetAbsolutePath(ctx_.sourceFileName);
     const bool configured = all || UsesProjectSources(config, input);
     auto files = configured ? GetSourceList(config) : std::vector<std::string> {};
     if (!simultaneous) {
@@ -357,7 +439,7 @@ void ImportPathManager::SetupGlobalProgram(public_lib::Context *ctx)
     // NOTE(dkofanov): this code tries to handle pseudo-files provided by unrelated 'ctx->sourceFile->filePath' and
     // 'ctx->input'.
 
-    auto normalizedPathForGlobalProg = GetRealPath(std::string(ctx->sourceFile->filePath));
+    auto normalizedPathForGlobalProg = ark::os::GetAbsolutePath(std::string(ctx->sourceFile->filePath));
     if (normalizedPathForGlobalProg.empty()) {
         normalizedPathForGlobalProg = ark::os::NormalizePath(std::string(ctx->sourceFile->filePath));
     }
@@ -393,7 +475,7 @@ static ArenaString OhmurlToMname(ArenaString &&ohmurl)
 {
     std::replace(ohmurl.begin(), ohmurl.end(), '\\', '/');
     ES2PANDA_ASSERT(std::find(ohmurl.begin(), ohmurl.end(), '\\') == ohmurl.end());
-    if (ohmurl.at(0) == '/') {
+    if (!ohmurl.empty() && ohmurl.front() == '/') {
         ohmurl.erase(0, 1);
     }
     ArenaString mnamePrototype {std::move(ohmurl)};
@@ -830,13 +912,6 @@ public:
 
         if (modulePrograms.implProg != nullptr) {
             ES2PANDA_ASSERT(modulePrograms.implProg != program);
-            // NOTE(dkofanov): Fix properly after a decision on index-files. The hack relies on the fact that
-            // index-files doesn't contain runtime-entities.
-            auto arkuiIndexFileClashException = util::Helpers::EndsWith(mname, ".index");
-            if (arkuiIndexFileClashException && !program->HasModuleDeclaration() &&
-                !modulePrograms.implProg->HasModuleDeclaration()) {
-                return;
-            }
             auto absPath1 = program->GetImportInfo().TextSource();
             auto absPath2 = modulePrograms.implProg->GetImportInfo().TextSource();
             de->LogDiagnostic(diagnostic::FILE_RUNTIME_NAME_CLASH,
@@ -938,7 +1013,7 @@ void ImportPathManager::InitParseQueueForSimult()
         if (Helpers::EndsWith(sourceName, D_SUFFIX)) {
             continue;
         }
-        util::ImportInfo importInfo {*this, GetRealPath(sourceName)};
+        util::ImportInfo importInfo {*this, ark::os::GetAbsolutePath(sourceName)};
         if (SearchResolved(importInfo) != nullptr) {
             continue;
         }
@@ -1116,77 +1191,6 @@ void ImportPathManager::LookupSourceFile(ImportInfo *importInfo)
     }
 }
 
-ImportPathManager::ResolvedPathRes ImportPathManager::TryResolvePath(std::string resolvedPathPrototype) const
-{
-    auto delim = pathDelimiter_[0];
-    std::replace_if(
-        resolvedPathPrototype.begin(), resolvedPathPrototype.end(), [delim](auto c) { return c == delim; }, '/');
-    if (ArkTSConfig().FindInDependencies(resolvedPathPrototype) != std::nullopt) {
-        return {resolvedPathPrototype, true};
-    }
-    if (ArkTSConfig().Paths().find(resolvedPathPrototype) != ArkTSConfig().Paths().cend()) {
-        return {resolvedPathPrototype, false};
-    }
-    return {{}, false};
-}
-
-std::string ImportPathManager::FindIndexFile(const std::string &directory) const
-{
-    const auto indexFiles = {"index.ets", "index.sts", "index.ts", "index.d.ets",
-                             "Index.ets", "Index.sts", "Index.ts", "Index.d.ets"};
-    // Supported index files: keep this checking order
-    for (auto indexFile : indexFiles) {
-        std::string indexFilePath = directory + pathDelimiter_.at(0) + indexFile;
-#if defined(PANDA_TARGET_WINDOWS)
-        bool fileExists = ark::os::file::File::IsRegularFileCaseSensitive(indexFilePath);
-#else
-        bool fileExists = ark::os::file::File::IsRegularFile(indexFilePath);
-#endif
-        if (fileExists) {
-            return indexFilePath;
-        }
-    }
-
-    return {};
-}
-
-ImportPathManager::ResolvedPathRes ImportPathManager::AppendExtensionOrIndexFileIfOmitted(
-    std::string resolvedPathPrototype) const
-{
-    char delim = pathDelimiter_.at(0);
-    std::replace_if(
-        resolvedPathPrototype.begin(), resolvedPathPrototype.end(),
-        [delim](char c) { return ((delim != c) && ((c == '\\') || (c == '/'))); }, delim);
-
-    resolvedPathPrototype = ark::os::NormalizePath(resolvedPathPrototype);
-    if (auto resPathInfo = TryResolvePath(resolvedPathPrototype); !resPathInfo.resolvedPath.empty()) {
-        return resPathInfo;
-    }
-
-    if (ark::os::file::File::IsRegularFile(resolvedPathPrototype)) {
-        return {GetRealPath(resolvedPathPrototype)};
-    }
-
-    const bool isDirectory = ark::os::file::File::IsDirectory(resolvedPathPrototype);
-    if (isDirectory) {
-        auto index = FindIndexFile(resolvedPathPrototype);
-        if (!index.empty()) {
-            return {GetRealPath(index)};
-        }
-    }
-
-    for (const auto &extension : supportedExtensions) {
-        auto pathWithExtension = resolvedPathPrototype + std::string(extension);
-        if (ark::os::file::File::IsRegularFile(pathWithExtension)) {
-            return {GetRealPath(pathWithExtension)};
-        }
-    }
-
-    DE()->LogDiagnostic(isDirectory ? diagnostic::MODULE_INDEX_MISSING : diagnostic::UNSUPPORTED_PATH,
-                        util::DiagnosticMessageParams {resolvedPathPrototype}, srcPos_);
-    return {""};
-}
-
 // Transform a/b/c.d.ets to a/b/c
 static std::string_view RemoveExtensionIfKnown(std::string_view relPath)
 {
@@ -1223,90 +1227,6 @@ static ArenaString RebasePathOhmurl(std::string_view pathToRebase, std::string_v
     return res;
 }
 
-static ArenaString CheckAndRebaseOhmurl(const ImportPathManager &ipm, std::string_view path, std::string_view oldBase,
-                                        std::string_view newBase)
-{
-    if (!Helpers::StartsWith(path, oldBase)) {
-        ipm.Context()->diagnosticEngine->LogDiagnostic(diagnostic::SOURCE_OUTSIDE_PATH,
-                                                       util::DiagnosticMessageParams {path}, ipm.SrcPos());
-        ES2PANDA_UNREACHABLE();
-    }
-    return RebasePathOhmurl(path, oldBase, newBase);
-}
-
-static ArenaString CreatePackageModuleName(const ImportPathManager &ipm, std::string_view resolvedSource,
-                                           std::string_view unitPath, std::string_view unitName)
-{
-    if (!ipm.ArkTSConfig().Package().empty() &&
-        Helpers::StartsWith(resolvedSource, ipm.ArkTSConfig().BaseUrl() + util::PATH_DELIMITER)) {
-        ArenaString mnamePrototype {};
-
-        mnamePrototype =
-            CheckAndRebaseOhmurl(ipm, resolvedSource, ipm.ArkTSConfig().BaseUrl(), ipm.ArkTSConfig().Package());
-        mnamePrototype = OhmurlToMname(mnamePrototype);
-        ES2PANDA_ASSERT(mnamePrototype.at(0) != '.');
-
-        return mnamePrototype;
-    }
-
-    return OhmurlToMname(RebasePathOhmurl(resolvedSource, unitPath, unitName));
-}
-
-static std::optional<ArenaString> DeduceModuleNameByMatchingWithArktsconfig(const ImportPathManager &importPathManager,
-                                                                            const ImportInfo &imd)
-{
-    // ES2PANDA_ASSERT(( == '/') || (imd.ResolvedSource().find('\\') == std::string::npos));
-    using MatcherT = std::optional<ArenaString> (*)(const ArkTsConfig &, std::string_view, const ImportPathManager &);
-    std::vector<MatcherT> matchers {};
-
-    // 1. Try 'cacheDir` field:
-    auto cacheDirMatcher = [](const ArkTsConfig &cfg, std::string_view resolvedSource,
-                              [[maybe_unused]] const ImportPathManager &ipm) -> std::optional<ArenaString> {
-        if (cfg.CacheDir().empty() || !Helpers::StartsWith(resolvedSource, cfg.CacheDir())) {
-            return std::nullopt;
-        }
-        // don't append package name, since cacheDir already have it
-        std::optional<ArenaString> mName = OhmurlToMname(CheckAndRebaseOhmurl(ipm, resolvedSource, cfg.CacheDir(), ""));
-        ES2PANDA_ASSERT(mName->at(0) != '.');
-        return mName;
-    };
-    matchers.emplace_back(cacheDirMatcher);
-
-    // 2. Match configured dependencies.
-    matchers.emplace_back(
-        [](const ArkTsConfig &cfg, std::string_view resolvedSource, [[maybe_unused]] const ImportPathManager &ipm) {
-            std::optional<ArenaString> res {};
-            if (cfg.FindInDependencies(resolvedSource) != std::nullopt) {
-                res = OhmurlToMname(resolvedSource);
-            }
-            return res;
-        });
-
-    // 3. Try 'paths' field:
-    auto pathsMatcher = [](const ArkTsConfig &cfg, std::string_view resolvedSource,
-                           const ImportPathManager &ipm) -> std::optional<ArenaString> {
-        for (auto const &[unitName, unitPaths] : cfg.Paths()) {
-            auto it = std::find_if(unitPaths.begin(), unitPaths.end(), [resolvedSource](const auto &unitPath) {
-                ES2PANDA_ASSERT(!unitPath.empty());
-                // NOTE(33661) should be Helpers::StartsWith(resolvedSource, unitName)
-                return Helpers::StartsWith(resolvedSource, unitPath);
-            });
-            if (it != unitPaths.end()) {
-                return CreatePackageModuleName(ipm, resolvedSource, *it, unitName);
-            }
-        }
-        return std::nullopt;
-    };
-    matchers.emplace_back(pathsMatcher);
-
-    for (auto matcher : matchers) {
-        if (auto res = (*matcher)(importPathManager.ArkTSConfig(), imd.ResolvedSource(), importPathManager); res) {
-            return res;
-        }
-    }
-    return std::nullopt;
-}
-
 // NOTE(dkofanov): special empty programs for simult and stdlib should be removed.
 // These names shouldn't be emitted to a binary.
 static std::optional<ArenaString> CheckSpecialModuleName(const ImportInfo &imd)
@@ -1324,46 +1244,52 @@ static std::optional<ArenaString> CheckSpecialModuleName(const ImportInfo &imd)
     return std::nullopt;
 }
 
-static ArenaString FormModuleNameSolelyByAbsolutePath(const ImportPathManager &ipm, const ImportInfo &imd)
-{
-    auto etsPath = ipm.Context()->config->options->GetEtsPath();
-    auto absoluteEtsPath = util::Path(etsPath, ipm.Context()->allocator).GetAbsolutePath().Utf8();
-    return OhmurlToMname(CheckAndRebaseOhmurl(ipm, imd.ResolvedSource(), absoluteEtsPath, ""));
-}
-
 static ArenaString FormModuleName(const ImportPathManager &ipm, const ImportInfo &imd)
 {
-    ES2PANDA_ASSERT(imd.ModuleName().empty());
-
     if (auto res = CheckSpecialModuleName(imd); res) {
         return *res;
     }
-
-    if (ipm.Context()->config->options->WasSetEtsPath()) {
-        return FormModuleNameSolelyByAbsolutePath(ipm, imd);
+    const auto source = imd.ResolvedSource();
+    if (auto *module = ipm.ModuleForFile(source)) {
+        return ArenaString {module->first};
     }
-
-    if (auto res = DeduceModuleNameByMatchingWithArktsconfig(ipm, imd); res) {
-        return *res;
-    }
-
-    if (Helpers::StartsWith(imd.ResolvedSource(), ipm.ArkTSConfig().BaseUrl())) {
-        ArenaString mnamePrototype {};
-        if (!ipm.ArkTSConfig().Package().empty()) {
-            mnamePrototype += ipm.ArkTSConfig().Package();
+    const auto &options = *ipm.Context()->config->options;
+    const auto &config = ipm.ArkTSConfig();
+    if (options.WasSetEtsPath()) {
+        auto root = ark::os::GetAbsolutePath(options.GetEtsPath());
+        if (HasPathPrefix(source, root)) {
+            return OhmurlToMname(RebasePathOhmurl(source, root, ""));
         }
-        if (ipm.ArkTSConfig().UseUrl() || !ipm.ArkTSConfig().Package().empty()) {
-            auto rebased = RebasePathOhmurl(imd.ResolvedSource(), ipm.ArkTSConfig().BaseUrl(), "");
-            if (!mnamePrototype.empty() && !rebased.empty() && (rebased[0] != '/')) {
-                mnamePrototype += '.';
+        ipm.Context()->diagnosticEngine->LogDiagnostic(diagnostic::SOURCE_OUTSIDE_PATH,
+                                                       DiagnosticMessageParams {source}, ipm.SrcPos());
+    }
+    if (HasPathPrefix(source, config.CacheDir())) {
+        return OhmurlToMname(RebasePathOhmurl(source, config.CacheDir(), ""));
+    }
+    const bool inProject = HasPathPrefix(source, config.BaseUrl());
+    if (inProject && !config.Package().empty()) {
+        return OhmurlToMname(RebasePathOhmurl(source, config.BaseUrl(), config.Package()));
+    }
+
+    // Prefer the most specific physical root regardless of the alias spelling.
+    std::string_view root;
+    std::string_view alias;
+    for (const auto &[pattern, paths] : config.Paths()) {
+        for (const auto &path : paths) {
+            auto base = MappingRoot(path);
+            if (base.size() > root.size() && HasPathPrefix(source, base)) {
+                root = base;
+                alias = MappingRoot(pattern);
             }
-            mnamePrototype += OhmurlToMname(rebased);
-            ES2PANDA_ASSERT(mnamePrototype.at(0) != '.');
-            return mnamePrototype;
         }
     }
-
-    return ArenaString(util::Path(imd.ResolvedSource(), ipm.Context()->allocator).GetFileName().Utf8());
+    if (!root.empty()) {
+        return OhmurlToMname(RebasePathOhmurl(source, root, alias));
+    }
+    if (inProject && config.UseUrl()) {
+        return OhmurlToMname(RebasePathOhmurl(source, config.BaseUrl(), ""));
+    }
+    return ArenaString(Path(source, ipm.Context()->allocator).GetFileName().Utf8());
 }
 
 static void CheckNoColonInName(std::string_view name, util::DiagnosticEngine *diagnosticEngine)
@@ -1383,17 +1309,12 @@ static void CheckModuleName(const ImportPathManager &ipm, const ImportInfo &imd)
     }
 }
 
-ImportInfo::ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource, bool isExternalModule)
-    : importCaches_ {&ipm.Context()->Imports()}, resolvedSource_ {resolvedSource}
+ImportInfo::ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource,
+                       const ArkTsConfig::ExternalModuleData *dependency)
+    : importCaches_ {&ipm.Context()->Imports()}, resolvedSource_ {resolvedSource}, extModuleData_ {dependency}
 {
     SetKey(resolvedSource_);
-    if (isExternalModule) {
-        ES2PANDA_ASSERT(ResolvedPathIsVirtual());
-        auto dependenciesLookupResult = ipm.ArkTSConfig().FindInDependencies(ResolvedSource());
-        ES2PANDA_ASSERT(dependenciesLookupResult != std::nullopt);
-        extModuleData_ = &dependenciesLookupResult->second;
-    }
-    moduleName_ = FormModuleName(ipm, *this);
+    moduleName_ = dependency != nullptr ? OhmurlToMname(ResolvedSource()) : FormModuleName(ipm, *this);
     CheckModuleName(ipm, *this);
 }
 
