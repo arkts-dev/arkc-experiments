@@ -64,6 +64,7 @@
 #include "ir/expressions/sequenceExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/opaqueTypeNode.h"
+#include "ir/statements/blockStatement.h"
 #include "ir/statements/emptyStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/forOfStatement.h"
@@ -71,6 +72,7 @@
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/statements/switchStatement.h"
+#include "ir/statements/tryStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
 #include "ir/ts/tsAsExpression.h"
@@ -896,14 +898,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         if (retStmt->Argument() == nullptr) {
             return;
         }
-        ir::ScriptFunction *nearestScriptFunction = nullptr;
-        for (ir::AstNode *curr = retStmt; curr != nullptr; curr = curr->Parent()) {
-            if (curr->IsScriptFunction()) {
-                nearestScriptFunction = curr->AsScriptFunction();
-                break;
-            }
-        }
-
+        auto const *nearestScriptFunction = util::Helpers::GetContainingFunction(retStmt);
         ES2PANDA_ASSERT(nearestScriptFunction != nullptr && retStmt->ReturnType() != nullptr);
         // Each return owns its checked operand contract. A pending completion
         // need not escape its function: `try { return 2.5; } finally { return
@@ -1549,34 +1544,29 @@ void UnboxPhase::Setup()
     SetUpBuiltinConstructorsAndMethods(&uctx_);
 }
 
-static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root,
-                                   std::unordered_set<ir::AstNode const *> &unreachableExits)
+static void CollectUnreachableExits(checker::ControlFlowGraph const &graph,
+                                    std::unordered_set<ir::AstNode const *> &unreachable,
+                                    std::unordered_set<ir::AstNode const *> &unreachableExits)
 {
-    std::unordered_set<ir::AstNode const *> unreachable;
     std::unordered_map<ir::AstNode const *, bool> resumes;
-    root->IterateRecursively([&](ir::AstNode *node) {
-        if (!node->IsScriptFunction() || node->AsScriptFunction()->Body() == nullptr) {
-            return;
+    for (checker::FlowPoint index = 0; index < graph.Nodes().size(); ++index) {
+        auto const &point = graph.Nodes()[index];
+        if (point.operation == checker::FlowOperation::FINALLY_EXIT) {
+            resumes[point.source] |= graph.IsReachable(index);
+            continue;
         }
-        checker::ControlFlowGraph graph(uctx->checker, node->AsScriptFunction()->Body());
-        for (checker::FlowPoint index = 0; index < graph.Nodes().size(); ++index) {
-            auto const &point = graph.Nodes()[index];
-            if (point.operation == checker::FlowOperation::FINALLY_EXIT) {
-                resumes[point.source] |= graph.IsReachable(index);
-                continue;
-            }
-            if (point.operation != checker::FlowOperation::STATEMENT || !point.source->IsReturnStatement()) {
-                continue;
-            }
-            if (!graph.IsReachable(point.source, checker::FlowOperation::STATEMENT)) {
-                unreachable.insert(point.source);
-            } else if (!graph.IsReachable(point.source, checker::FlowOperation::RETURN_EXIT)) {
-                // The operand still executes. Only the return instruction
-                // after the crossed finalizers is unreachable.
-                unreachableExits.insert(point.source);
-            }
+        if (point.operation != checker::FlowOperation::STATEMENT || !point.source->IsReturnStatement()) {
+            continue;
         }
-    });
+        if (!graph.IsReachable(point.source, checker::FlowOperation::STATEMENT)) {
+            unreachable.insert(point.source);
+        } else if (!graph.IsReachable(point.source, checker::FlowOperation::RETURN_EXIT)) {
+            // The operand still executes. Only the return instruction
+            // after the crossed finalizers is unreachable.
+            unreachableExits.insert(point.source);
+        }
+    }
+
     // Codegen can discard a finalizer's continuation only when every route
     // through that finalizer replaces its pending completion.
     for (auto const &[finalizer, reachable] : resumes) {
@@ -1584,14 +1574,35 @@ static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root,
             unreachableExits.insert(finalizer);
         }
     }
+}
+
+static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root,
+                                   std::unordered_set<ir::AstNode const *> &unreachableExits)
+{
+    std::unordered_set<ir::AstNode const *> unreachable;
+    std::unordered_set<ir::ScriptFunction const *> analyzed;
     root->TransformChildrenRecursively([&](ir::AstNode *node) -> ir::AstNode * {
+        bool const hasFinally = node->IsTryStatement() && node->AsTryStatement()->FinallyBlock() != nullptr;
+        if (!node->IsReturnStatement() && !hasFinally) {
+            return node;
+        }
+        auto const *function = util::Helpers::GetContainingFunction(node);
+        ES2PANDA_ASSERT(function != nullptr);
+        auto const *body = function->Body();
+        // The first statement of a function is reachable by construction.
+        // A later or nested return may be dead even if its type matches.
+        if (node->IsReturnStatement() && node->Parent() == body && body->IsBlockStatement() &&
+            body->AsBlockStatement()->Statements().front() == node) {
+            return node;
+        }
+        if (analyzed.insert(function).second) {
+            CollectUnreachableExits(checker::ControlFlowGraph(uctx->checker, body), unreachable, unreachableExits);
+        }
         if (unreachable.count(node) == 0) {
             return node;
         }
-        // A dead return can have a checked operand unrelated to its function's
-        // result. Emitting its return opcode would violate the method's ABI,
-        // even though source execution cannot reach it. Remove the completion,
-        // retaining its checked operand and all nested function/scope identities
+        // A dead return may have a checked operand unrelated to its function's
+        // result. Remove the completion, retaining the operand and nested scopes
         // for the remaining lowerings. RETURN_EXIT reachability is insufficient:
         // a finalizer can replace a return whose operand really does execute.
         auto *statement = node->AsReturnStatement();
