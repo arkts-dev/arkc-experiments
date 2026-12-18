@@ -36,6 +36,7 @@
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
+#include "ir/ets/module.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -57,6 +58,9 @@
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
+
+#include <unordered_set>
+#include <vector>
 
 namespace ark::es2panda::compiler {
 
@@ -210,26 +214,14 @@ std::string_view InterfaceObjectLiteralLowering::Name() const
     return methodOnly_ ? "InterfaceMethodObjectLiteralLowering" : LoweringName();
 }
 
-bool InterfaceObjectLiteralLowering::ShouldLowerObjectLiteral(const ir::ObjectExpression *objectExpr) const
+static bool NeedsObjectLiteralClass(ir::AstNode *node)
 {
-    return !methodOnly_ || objectExpr->HasMethodDefinition();
-}
-
-bool InterfaceObjectLiteralLowering::ShouldLowerObjectLiteral() const
-{
-    return !methodOnly_;
-}
-
-static inline bool IsInterfaceType(const checker::Type *type)
-{
+    if (!node->IsObjectExpression()) {
+        return false;
+    }
+    auto *type = node->AsObjectExpression()->TsType();
     return type != nullptr && type->IsObjectType() &&
-           type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::INTERFACE);
-}
-
-static inline bool IsAbstractClassType(const checker::Type *type)
-{
-    return type != nullptr && type->IsObjectType() &&
-           type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::ABSTRACT);
+           type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::INTERFACE | checker::ObjectFlags::ABSTRACT);
 }
 
 static ir::AstNode *CreateAnonClassImplCtor(public_lib::Context *ctx, ReadonlyFields &readonlyFields)
@@ -870,101 +862,72 @@ static bool CheckAbstractClassShouldGenerateAnonClass(checker::Checker *checker,
     return checker->ValidateOverriding(classDef->TsType()->AsObjectType(), classDef->Start()).empty();
 }
 
-static void TransformInterfaceDecl(public_lib::Context *ctx, parser::Program *program,
-                                   std::unordered_set<ir::AstNode *> &requiredTypes)
+static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
 {
-    auto const cmode = ctx->config->options->GetCompilationMode();
-    bool isLocal = program == ctx->parserProgram || cmode == CompilationMode::GEN_STD_LIB ||
-                   ((cmode == CompilationMode::SIMULTANEOUS || cmode == CompilationMode::SIMULTANEOUS_INCREMENTAL) &&
-                    program->IsBuiltSimultaneously());
-
-    auto const isRequired = [&requiredTypes, isLocal](checker::ObjectType *type) {
-        if (isLocal && (ir::IsExported(type->GetDeclNode()) || ir::IsDefaultExported(type->GetDeclNode()))) {
-            return true;
+    // Exports need a class for clients compiled separately. For imported types the
+    // checked literal already identifies its declaration, including through aliases.
+    std::unordered_set<ir::AstNode *> seen;
+    std::vector<ir::AstNode *> declarations;
+    auto requireClass = [&](ir::AstNode *declaration) {
+        if (seen.insert(declaration).second) {
+            declarations.push_back(declaration);
         }
-        return requiredTypes.find(type->GetDeclNode()) != requiredTypes.end();
     };
-
-    program->Ast()->IterateRecursivelyPostorder([ctx, program, isRequired](ir::AstNode *ast) -> void {
-        if (!ast->IsTyped() || ast->AsTyped()->TsType() == nullptr) {
-            return;
-        }
-        if (ast->IsTSInterfaceDeclaration() && isRequired(ast->AsTSInterfaceDeclaration()->TsType()->AsObjectType()) &&
-            CheckInterfaceShouldGenerateAnonClass(ctx->GetChecker(), ast->AsTSInterfaceDeclaration())) {
-            GenerateAnonClassFromInterface(ctx, ast->AsTSInterfaceDeclaration(), ast);
-        } else if (ast->IsClassDefinition() && ast != program->GlobalClass() &&
-                   ast->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::ABSTRACT) &&
-                   isRequired(ast->AsClassDefinition()->TsType()->AsObjectType()) &&
-                   CheckAbstractClassShouldGenerateAnonClass(ctx->GetChecker(), ast->AsClassDefinition())) {
-            GenerateAnonClassFromAbstractClass(ctx, ast->AsClassDefinition(), ast);
-        }
+    ProgramsToBeEmittedSelector::Apply(ctx, [&](parser::Program *program) {
+        program->Ast()->IterateRecursivelyPostorder([&](ir::AstNode *node) {
+            if (NeedsObjectLiteralClass(node)) {
+                requireClass(node->AsObjectExpression()->TsType()->AsObjectType()->GetDeclNode());
+            } else if (node->IsTSInterfaceDeclaration() ||
+                       (node->IsClassDefinition() && node->HasAnyModifier(ir::ModifierFlags::ABSTRACT))) {
+                if (ir::IsExported(node) || ir::IsDefaultExported(node)) {
+                    requireClass(node);
+                }
+            }
+        });
     });
+
+    auto *checker = ctx->GetChecker();
+    auto *binder = checker->Binder();
+    for (auto *node : declarations) {
+        auto *root = ir::TopStatement(node);
+        if (!root->IsModule() || node->AsTyped()->TsType() == nullptr) {
+            continue;
+        }
+        auto *owner = root->AsModule()->Program();
+        if (owner->IsASTLowered()) {
+            continue;
+        }
+        varbinder::RecordTableContext records(binder, owner);
+        varbinder::GlobalScopeContext global(binder, owner, owner->GlobalScope());
+        varbinder::TopScopeContext scope(binder, owner->GlobalScope());
+        if (node->IsTSInterfaceDeclaration() &&
+            CheckInterfaceShouldGenerateAnonClass(checker, node->AsTSInterfaceDeclaration())) {
+            GenerateAnonClassFromInterface(ctx, node->AsTSInterfaceDeclaration(), node);
+        } else if (node->IsClassDefinition() &&
+                   CheckAbstractClassShouldGenerateAnonClass(checker, node->AsClassDefinition())) {
+            GenerateAnonClassFromAbstractClass(ctx, node->AsClassDefinition(), node);
+        }
+    }
 }
 
-template <typename F>
-static void TraverseObjectLiteralExpressions(parser::Program *program, F const &cb)
+bool InterfaceObjectLiteralLowering::Perform()
 {
-    program->Ast()->IterateRecursivelyPostorder([&cb](ir::AstNode *ast) -> void {
-        if (!ast->IsObjectExpression()) {
-            return;
-        }
-        auto objExpr = ast->AsObjectExpression();
-        if ((IsInterfaceType(objExpr->TsType()) || IsAbstractClassType(objExpr->TsType()))) {
-            cb(ast->AsObjectExpression());
-        }
-    });
-}
-
-bool InterfaceObjectLiteralLowering::PerformForProgram(parser::Program *prog)
-{
-    auto ctx = Context();
-    if (prog != ctx->parserProgram) {
-        return true;
-    }
-    // NOTE: InterfaceObjectLiteralLowering runs twice in the pipeline (before and after lambda conversion).
-    // We automatically derive the mode from the current phase position to avoid constructor/call parameters.
-    auto *varbinder = ctx->GetChecker()->Binder();
-    auto *savedProgram = varbinder->Program();
-    auto *savedRecordTable = varbinder->GetRecordTable();
-    auto *savedTopScope = varbinder->TopScope();
-    if (ShouldLowerObjectLiteral()) {
-        std::unordered_set<ir::AstNode *> requiredTypes {};
-        ProgramsToBeEmittedSelector::Apply(ctx, [&requiredTypes](parser::Program *program) {
-            TraverseObjectLiteralExpressions(program, [&requiredTypes](ir::ObjectExpression *objExpr) {
-                requiredTypes.insert(objExpr->TsType()->AsObjectType()->GetDeclNode());
-            });
-        });
-        ctx->parserProgram->GetExternalDecls()->Visit([ctx, varbinder, &requiredTypes](auto *extProg) {
-            if (extProg->IsASTLowered()) {
-                return;
-            }
-            varbinder->ResetTopScope(extProg->GlobalScope());
-            varbinder->SetRecordTable(extProg->GetRecordTable());
-            varbinder->SetProgram(extProg);
-            TransformInterfaceDecl(ctx, extProg, requiredTypes);
-        });
-        varbinder->ResetTopScope(prog->GlobalScope());
-        varbinder->SetRecordTable(prog->GetRecordTable());
-        varbinder->SetProgram(prog);
-        TransformInterfaceDecl(ctx, prog, requiredTypes);
+    auto *ctx = Context();
+    if (!methodOnly_) {
+        PrepareObjectLiteralClasses(ctx);
     }
 
-    ProgramsToBeEmittedSelector::Apply(ctx, [ctx, varbinder, this](parser::Program *program) {
-        varbinder->ResetTopScope(program->GlobalScope());
-        varbinder->SetRecordTable(program->GetRecordTable());
-        varbinder->SetProgram(program);
-        TraverseObjectLiteralExpressions(program, [ctx, this](ir::ObjectExpression *expr) {
-            if (!ShouldLowerObjectLiteral(expr)) {
-                return;
+    return ProgramsToBeEmittedSelector::Apply(ctx, [ctx, this](parser::Program *program) {
+        auto *binder = ctx->GetChecker()->Binder();
+        varbinder::RecordTableContext records(binder, program);
+        varbinder::GlobalScopeContext global(binder, program, program->GlobalScope());
+        varbinder::TopScopeContext scope(binder, program->GlobalScope());
+        program->Ast()->IterateRecursivelyPostorder([ctx, this](ir::AstNode *node) {
+            if (NeedsObjectLiteralClass(node) && (!methodOnly_ || node->AsObjectExpression()->HasMethodDefinition())) {
+                HandleInterfaceLowering(ctx, node->AsObjectExpression());
             }
-            HandleInterfaceLowering(ctx, expr);
         });
     });
-
-    varbinder->ResetTopScope(savedTopScope);
-    varbinder->SetRecordTable(savedRecordTable);
-    varbinder->SetProgram(savedProgram);
-    return true;
 }
 
 }  // namespace ark::es2panda::compiler

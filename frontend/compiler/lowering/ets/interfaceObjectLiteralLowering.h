@@ -20,18 +20,14 @@
 
 namespace ark::es2panda::compiler {
 
-class InterfaceObjectLiteralLowering final : public PhaseForProgramsToBeEmitted {
+class InterfaceObjectLiteralLowering final : public Phase {
 public:
     explicit InterfaceObjectLiteralLowering(bool methodOnly = false) : methodOnly_(methodOnly) {}
     std::string_view Name() const override;
-    bool PerformForProgram(parser::Program *prog) override;
-
-protected:
-    bool ShouldLowerObjectLiteral(const ir::ObjectExpression *objectExpr) const;
-    bool ShouldLowerObjectLiteral() const;
+    bool Perform() override;
 
 private:
-    bool methodOnly_;
+    bool const methodOnly_;
 };
 
 }  // namespace ark::es2panda::compiler
