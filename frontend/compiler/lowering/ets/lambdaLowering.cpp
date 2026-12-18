@@ -408,6 +408,7 @@ static ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir
     auto resParams = ArenaVector<ir::Expression *>(allocator->Adapter());
     auto varMap = ArenaMap<varbinder::Variable *, varbinder::Variable *>(allocator->Adapter());
 
+    resParams.reserve(captured.size() + lambda->Function()->Params().size());
     auto paramLexScope = varbinder::LexicalScope<varbinder::ParamScope>::Enter(varBinder, paramScope);
 
     for (auto capturedVar : captured) {
@@ -442,25 +443,22 @@ static ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir
         }
         resParams.push_back(newParam);
         varMap[oldParam->AsParameterExpression()->Variable()] = var;
-
-        if (newParam->TypeAnnotation()->IsFunctionType()) {
-            // Parameter can be a function with other parameters inside
-            // Restart varbinder to set correct scopes for inner parameters
-            ScopesInitPhase::RunExternalNode(newParam->TypeAnnotation(), varBinder);
-        }
     }
 
-    return {resParams, varMap};
+    return {std::move(resParams), std::move(varMap)};
 }
 
 static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker, varbinder::Scope *paramScope,
-                                    checker::Substitution *substitution,
+                                    checker::Substitution const &substitution,
                                     ArenaMap<varbinder::Variable *, varbinder::Variable *> const &varMap)
 {
     if (body == nullptr) {
         return;
     }
     body->Scope()->SetParent(paramScope);
+    if (varMap.empty() && substitution.empty()) {
+        return;
+    }
     body->IterateRecursively([&](ir::AstNode *node) {
         if (node->IsIdentifier()) {
             auto *id = node->AsIdentifier();
@@ -469,34 +467,34 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker
                 checker->Analyzer().CheckNode(id);
             }
         }
-        if (substitution == nullptr) {
+        if (substitution.empty()) {
             return;
         }
         if (node->IsTyped() && node->AsTyped()->TsType() != nullptr) {
-            node->AsTyped()->SetTsType(node->AsTyped()->TsType()->Substitute(checker->Relation(), substitution));
+            node->AsTyped()->SetTsType(node->AsTyped()->TsType()->Substitute(checker->Relation(), &substitution));
         }
         if (node->IsMemberExpression()) {
-            node->AsMemberExpression()->SubstituteAccessTypes(checker->Relation(), *substitution);
+            node->AsMemberExpression()->SubstituteAccessTypes(checker->Relation(), substitution);
         }
         if (node->IsCallExpression()) {
             auto *call = node->AsCallExpression();
-            call->SetSignature(call->Signature()->Substitute(checker->Relation(), substitution));
+            call->SetSignature(call->Signature()->Substitute(checker->Relation(), &substitution));
             if (auto *arrow = call->ArrowView(); arrow != nullptr) {
                 call->SetArrowView(
-                    const_cast<checker::ArrowType *>(arrow)->Substitute(checker->Relation(), substitution));
+                    const_cast<checker::ArrowType *>(arrow)->Substitute(checker->Relation(), &substitution));
             }
         }
         if (node->IsNewClassInstanceExpression()) {
             node->AsNewClassInstanceExpression()->SetSignature(
-                node->AsNewClassInstanceExpression()->Signature()->Substitute(checker->Relation(), substitution));
+                node->AsNewClassInstanceExpression()->Signature()->Substitute(checker->Relation(), &substitution));
         }
         if (node->IsScriptFunction()) {
             node->AsScriptFunction()->SetSignature(
-                node->AsScriptFunction()->Signature()->Substitute(checker->Relation(), substitution));
+                node->AsScriptFunction()->Signature()->Substitute(checker->Relation(), &substitution));
         }
         if (node->IsVariableDeclarator()) {
             auto *id = node->AsVariableDeclarator()->Id();
-            id->Variable()->SetTsType(id->Variable()->TsType()->Substitute(checker->Relation(), substitution));
+            id->Variable()->SetTsType(id->Variable()->TsType()->Substitute(checker->Relation(), &substitution));
         }
     });
 }
@@ -594,9 +592,7 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
     auto enclosingScope =
         info->callReceiver != nullptr ? classScope->InstanceMethodScope() : classScope->StaticMethodScope();
 
-    auto [newTypeParams, subst0] = CloneTypeParameters(ctx, info, enclosingScope);
-
-    auto &substitution = subst0;  // NOTE(gogabr): needed to capture in a lambda later.
+    auto [newTypeParams, substitution] = CloneTypeParameters(ctx, info, enclosingScope);
     auto *scopeForMethod = newTypeParams != nullptr ? newTypeParams->Scope() : enclosingScope;
 
     auto lexScope = varbinder::LexicalScope<varbinder::LocalScope>::Enter(varBinder, enclosingScope);
@@ -604,8 +600,7 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
 
     // Lowerings after CallTargetPhase can introduce new lambdas.
     MaterializeArrowParameters(ctx, lambda->Function());
-    auto [params, vMap] = CreateLambdaCalleeParameters(ctx, lambda, *info->capturedVars, paramScope, &substitution);
-    auto varMap = std::move(vMap);
+    auto [params, varMap] = CreateLambdaCalleeParameters(ctx, lambda, *info->capturedVars, paramScope, &substitution);
 
     auto *arrowSignature = lambda->TsType()->AsArrowType()->ArrowSignature();
     auto *alternative = arrowSignature->ReturnType()->Substitute(checker->Relation(), &substitution);
@@ -628,7 +623,7 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
         info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType() : info->calleeInterface->TsType();
     funcScope->BindName(checker::RuntimeTypeQuery(tsType->AsObjectType()->Domain()).Get(tsType->AsObjectType()).name);
     func->SetScope(funcScope);
-    ProcessCalleeMethodBody(cmInfo->body, checker, paramScope, &substitution, varMap);
+    ProcessCalleeMethodBody(cmInfo->body, checker, paramScope, substitution, varMap);
 
     for (auto *param : func->Params()) {
         param->SetParent(func);
