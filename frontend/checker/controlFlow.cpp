@@ -1253,9 +1253,9 @@ ControlFlowGraph::EdgeFilter ControlFlowGraph::CheckedEdges(Checker *checker, ir
                                                             FlowPoint entry, std::vector<FlowPoint> const &exits,
                                                             std::vector<FlowPoint> &reachable) const
 {
-    auto disabled = DisabledEdges(checker, root, entry, exits, &reachable);
     auto stops = exits;
     std::sort(stops.begin(), stops.end());
+    auto disabled = DisabledEdges(checker, root, entry, stops, &reachable);
     return [disabled = std::move(disabled), stops = std::move(stops)](FlowPoint from, FlowPoint to) {
         return !std::binary_search(stops.begin(), stops.end(), from) && !IsDisabled(disabled, from, to);
     };
@@ -1280,6 +1280,7 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
                                                         std::vector<FlowPoint> *reachable,
                                                         std::vector<std::pair<FlowPoint, FlowPoint>> *guardEdges) const
 {
+    ES2PANDA_ASSERT(std::is_sorted(exits.begin(), exits.end()));
     Edges disabled;
     std::vector<FlowPoint> points;
     bool hasFinalizer = false;
@@ -1300,20 +1301,20 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
         }
     };
     if (entry.has_value() && (!conditionalEdges_.empty() || !branches_.empty())) {
-        std::unordered_set<FlowPoint> stops(exits.begin(), exits.end());
         // Check the edges on paths to the requested points. In particular,
         // a case body does not need any other dispatch path that cannot fall
         // through to it.
         std::vector<FlowPoint> pending = exits;
-        std::unordered_set<FlowPoint> needed(exits.begin(), exits.end());
+        std::vector<bool> needed(nodes_.size());
+        for (auto exit : exits) {
+            needed[exit] = true;
+        }
         auto const &predecessors = Predecessors();
         for (size_t i = 0; i < pending.size(); ++i) {
             auto point = pending[i];
             for (auto from : predecessors[point]) {
-                if (!ir::IsInSubtree(nodes_[from].source, root) || stops.count(from) != 0) {
-                    continue;
-                }
-                if (needed.insert(from).second) {
+                if (!needed[from] && ir::IsInSubtree(nodes_[from].source, root)) {
+                    needed[from] = true;
                     pending.push_back(from);
                 }
             }
@@ -1321,12 +1322,12 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
         // A live region may have a few checked operations in a large body.
         // Index their edges by the source point and leave other regions alone.
         std::vector<FlowPoint> work {*entry};
-        needed.erase(*entry);
+        needed[*entry] = false;
         while (!work.empty()) {
             auto point = work.back();
             work.pop_back();
             auto const &node = nodes_[point];
-            bool const exit = stops.count(point) != 0;
+            bool const exit = std::binary_search(exits.begin(), exits.end(), point);
             if (!exit && !ir::IsInSubtree(node.source, root)) {
                 continue;
             }
@@ -1346,7 +1347,8 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
                 checkBranch(*branch);
             }
             for (auto next : node.successors) {
-                if (!IsDisabled(disabled, point, next) && needed.erase(next) != 0) {
+                if (needed[next] && !IsDisabled(disabled, point, next)) {
+                    needed[next] = false;
                     work.push_back(next);
                 }
             }
@@ -1368,12 +1370,13 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
         // about the local tested in its body. Keep unknown outcomes.
         std::sort(points.begin(), points.end());
         auto const *region = entry.has_value() ? &points : nullptr;
-        FlowConditions conditions(checker, *this, entry.value_or(entry_), nullptr,
-                                  [&](FlowPoint from, FlowPoint to) {
-                                      return !IsDisabled(disabled, from, to) &&
-                                             std::find(exits.begin(), exits.end(), from) == exits.end() &&
-                                             (region == nullptr || ir::IsInSubtree(nodes_[to].source, root));
-                                  }, region);
+        FlowConditions conditions(
+            checker, *this, entry.value_or(entry_), nullptr,
+            [&](FlowPoint from, FlowPoint to) {
+                return !IsDisabled(disabled, from, to) && !std::binary_search(exits.begin(), exits.end(), from) &&
+                       (region == nullptr || ir::IsInSubtree(nodes_[to].source, root));
+            },
+            region);
         auto count = region != nullptr ? region->size() : nodes_.size();
         for (size_t index = 0; index < count; ++index) {
             auto point = region != nullptr ? (*region)[index] : index;

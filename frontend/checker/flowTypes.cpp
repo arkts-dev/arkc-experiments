@@ -567,7 +567,19 @@ void FlowTypes::ReachingTypes(Span<FlowPoint const> points, varbinder::Variable 
     auto *relation = checker_->Relation();
     std::vector<Demand> demands;
     std::map<std::pair<FlowPoint, varbinder::Variable const *>, size_t> indices;
+    auto const &nodes = graph_.Nodes();
+    auto const &predecessors = graph_.Predecessors();
     auto demand = [&](FlowPoint at, varbinder::Variable const *binding) {
+        // A reachable point with one predecessor must have arrived through
+        // that edge. Skip unchanged inputs along straight lines, but share
+        // the demand at branches so catch paths do not rescan a common prefix.
+        while (at != entry_ && predecessors[at].size() == 1 && nodes[at].successors.size() <= 1) {
+            auto prior = predecessors[at].front();
+            if (nodes[prior].MayWrite(binding) || TypeBoundAt(prior, binding) != nullptr) {
+                break;
+            }
+            at = prior;
+        }
         auto [found, inserted] = indices.try_emplace({at, binding}, demands.size());
         if (inserted) {
             demands.push_back({at, binding, never, {}});
@@ -587,12 +599,12 @@ void FlowTypes::ReachingTypes(Span<FlowPoint const> points, varbinder::Variable 
 
     // Trace dependencies for all outputs together. Two outputs that depend
     // on the same input at a graph point share its converged type.
+    std::vector<size_t> outputs;
+    outputs.reserve(points.Size());
     for (auto point : points) {
         ES2PANDA_ASSERT(IsReachable(point));
-        demand(point, variable);
+        outputs.push_back(demand(point, variable));
     }
-    auto const &nodes = graph_.Nodes();
-    auto const &predecessors = graph_.Predecessors();
     for (size_t i = 0; i < demands.size(); ++i) {
         auto const current = demands[i].point;
         auto const *binding = demands[i].binding;
@@ -649,7 +661,7 @@ void FlowTypes::ReachingTypes(Span<FlowPoint const> points, varbinder::Variable 
         }
     }
     for (size_t i = 0; i < points.Size(); ++i) {
-        types[i] = demands[indices.at({points[i], variable})].type;
+        types[i] = demands[outputs[i]].type;
     }
 }
 
