@@ -31,7 +31,7 @@ import {
     formatCurrency,
     formatMessage,
     MessageArgs,
-} from "arktsx.ui"
+} from "arktsx.ui/i18n"
 
 // ---------------------------------------------------------------------------
 // Test Locale implementations

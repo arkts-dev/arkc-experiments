@@ -66,10 +66,10 @@ import {
 } from 'arktsx.graphics'
 import { DirectBuffer } from 'arktsx.io'
 import { VideoSource } from './source'
+import { VideoError } from './types'
 import {
     DecodedVideoFrame,
     PlaybackState,
-    VideoError,
     VideoPlayer,
     VideoPlayerOptions,
     playbackStateToString,

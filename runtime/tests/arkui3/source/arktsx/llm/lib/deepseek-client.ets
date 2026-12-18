@@ -14,7 +14,8 @@
  */
 
 import { HttpClientInterface } from 'arktsx.http-client'
-import { ChatGPTCompatibleClient, LLMOptions, ChatRequest } from './chatgpt-client'
+import { ChatGPTCompatibleClient } from './chatgpt-client'
+import { LLMOptions, ChatRequest } from './llm-client'
 import { getLlmModelForProvider } from './utils'
 
 // Default values

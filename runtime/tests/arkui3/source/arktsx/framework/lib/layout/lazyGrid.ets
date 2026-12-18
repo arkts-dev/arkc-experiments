@@ -16,7 +16,7 @@
 import { memo } from 'arkui.incremental.runtime.annotations'
 import { contextLocalScope, contextNode, NodeAttach } from "arkui.incremental.runtime"
 import { ComponentType } from "../components/types"
-import { Component, OnResize, UseLayout, UseStyle, ComponentBoundsChangedEvent } from "../components/component"
+import { Component, OnResize, UseLayout, UseStyle } from "../components/component"
 import { ThemeStyle } from "../theme/theme"
 import { LazyNode, UseLazyScrollState } from "./LazyComponent"
 import { orientationFromGridDirection } from "./gridDirection"
@@ -28,7 +28,7 @@ import { ensureOriented, lazyGridStyle, LazyGridStyle, LazyScrollableGridStyle }
 import { rememberLazyScrollAdapter } from "./LazyScrollAdapter"
 import { Lengths, Length, LengthType } from "../graphics/length"
 import { GridDirection } from "./gridDirection"
-import type { Style } from "../components/style"
+import type { ComponentBoundsChangedEvent, Style } from "../components/style"
 
 @memo()
 export function LazyScrollableGrid(

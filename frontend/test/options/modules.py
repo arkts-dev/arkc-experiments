@@ -356,3 +356,54 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     (root / "last/index.ets").write_text("export function g(): int { return 2; }")
     entry.write_text('module app\nimport {f} from "./first";\nimport {g} from "./last";\nconsole.log(f() + g());')
     run(*args, error="F0018")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    entry, config = root / "entry.ets", root / "arktsconfig.json"
+    app = root / "app.abc"
+    config.write_text(json.dumps({"extends": str(base_config), "files": ["entry.ets"]}))
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={app}", entry]
+    (root / "values.ets").write_text("""module values
+export function x(): int { return 1; }
+export function y(): int { return 2; }
+""")
+    (root / "aliases.ets").write_text('module aliases\nexport {x as y, y as z} from "./values";')
+    entry.write_text("""module app
+import {x as y, y as z} from "./values";
+import {y as first, z as second} from "./aliases";
+console.log(y(), z(), first(), second());
+""")
+    config.write_text(json.dumps({"extends": str(base_config), "include": ["*.ets"]}))
+    run(*args[:-1], "--simultaneous")
+    output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
+                 "--compiler-enable-osr=false", app, "app")
+    assert output.strip() == "1 2 1 2", output
+
+    config.write_text(json.dumps({"extends": str(base_config), "files": ["entry.ets"]}))
+    left, right = root / "left.ets", root / "right.ets"
+    # A nested wildcard must not shadow the first public definition.
+    left.write_text('module left\nexport * from "./values";\nexport * from "./right";')
+    right.write_text('module right\nexport * from "./generated";')
+    (root / "generated.ets").write_text('module generated\nexport function x(s: string): string { return s; }')
+    entry.write_text('module app\nimport {x} from "./left";\nconst result: int = x();')
+    run(*args)
+
+    left.write_text('module left\nexport * from "./right";')
+    right.write_text('module right\nexport * from "./left";\nexport class Found {}')
+    entry.write_text('module app\nimport {Found} from "./left";\nconst item = new Found();')
+    run(*args)
+    entry.write_text('module app\nimport {Missing} from "./left";')
+    run(*args, error="ESE0356")
+    entry.write_text('module app\nimport * from "./left";')
+    run(*args, error="ESY0228")
+    left.write_text('module left\nexport {Missing} from "./right";')
+    right.write_text('module right\nexport {Missing} from "./left";')
+    run(*args, error="ESE0361")
+
+    left.write_text('module left\nimport {x} from "./values";')
+    entry.write_text('module app\nimport {x} from "./left";')
+    run(*args, error="ESE0356")
+    right.write_text('module right\nexport default function one(): int { return 1; }')
+    left.write_text('module left\nexport {missing} from "./right";')
+    run(*args[:-1], left, error="ESE0361")

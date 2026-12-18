@@ -224,7 +224,7 @@ function ButtonBody(node: RenderNode): void {
     })
 }
 
-function registerBuiltinComponents(registry: ComponentRegistry): void {
+export function registerBuiltinComponents(registry: ComponentRegistry): void {
     registry.register(new ComponentDescriptor("Column",
         @memo (node: RenderNode, @memo content?: () => void): void => {
             Column(columnStyleOf(node)) {

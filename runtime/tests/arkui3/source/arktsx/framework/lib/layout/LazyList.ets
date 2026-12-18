@@ -16,8 +16,8 @@
 import { memo } from 'arkui.incremental.runtime.annotations'
 import { UseFlowLayout } from "./flow"
 import { Orientation, SizePolicy } from "./policy"
-import { Component, OnResize, UseLayout, UseStyle, ComponentBoundsChangedEvent } from "../components/component"
-import type { Style } from "../components/style"
+import { Component, OnResize, UseLayout, UseStyle } from "../components/component"
+import type { ComponentBoundsChangedEvent, Style } from "../components/style"
 import { ThemeStyle } from "../theme/theme"
 import { assertFinite, assertNotNegative } from "../utils/assertUtils"
 import { InternalNamedStates } from "../utils/names"

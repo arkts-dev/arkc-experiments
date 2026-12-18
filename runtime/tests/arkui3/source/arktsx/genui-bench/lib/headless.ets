@@ -31,7 +31,8 @@
 //
 // Output: dfx_dumps/run_<timestamp>/benchmark_results.csv per run.
 
-import { LLMProvider, OutputMode, runAllCases } from "./engine"
+import { runAllCases } from "./engine"
+import { LLMProvider, OutputMode } from "./types"
 import { Suite, ALL_OUTPUT_MODES, outputModeLabel, PROVIDERS, SUITE_REGISTRY, SuiteDef } from "./types"
 import { SurfaceManager } from "arktsx.a2ui"
 import { Process } from "arktsx.io"

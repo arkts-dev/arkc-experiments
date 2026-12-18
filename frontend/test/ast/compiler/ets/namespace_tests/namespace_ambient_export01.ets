@@ -14,5 +14,6 @@
  */
 
 import { ns } from "./namespace_ambient_export01_api";
+export { ns };
 ns.bar();
 

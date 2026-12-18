@@ -350,21 +350,12 @@ public:
     void BuildImportDeclaration(ir::ResolvedImportDeclaration *decl);
     void ValidateReexportDeclaration(ir::ReExportDeclaration *decl);
     void ValidateReexports();
-    Variable *ValidateImportSpecifier(const ir::ImportSpecifier *const specifier,
-                                      const ir::ResolvedImportDeclaration *const import);
     void BuildNewClassInstanceExpression(ir::NewClassInstanceExpression *classInstance);
     [[nodiscard]] bool DetectNameConflict(const util::StringView localName, Variable *const var,
                                           Variable *const otherVar, ir::Identifier const *local);
     parser::Program *GetExternalProgram(const ir::ResolvedImportDeclaration *import);
 
-    std::pair<ir::ResolvedImportDeclaration *, ir::AstNode *> FindImportDeclInReExports(
-        const ir::ResolvedImportDeclaration *const import, const util::StringView &imported);
-    std::pair<ir::ResolvedImportDeclaration *, ir::AstNode *> FindImportDeclInNamedExports(
-        const ir::ResolvedImportDeclaration *const import, const util::StringView &imported);
-    std::pair<ir::ResolvedImportDeclaration *, ir::AstNode *> FindImportDeclInExports(
-        const ir::ResolvedImportDeclaration *const import, const util::StringView &imported);
-    util::StringView GetAdjustedImportedName(ir::ImportSpecifier *const importSpecifier,
-                                             const ir::ResolvedImportDeclaration *const import);
+    std::pair<Variable *, const ir::AstNode *> FindExport(parser::Program *program, util::StringView name);
     bool AddImportSpecifiersToTopBindings(parser::Program *importedProgram, ir::ImportSpecifier *importSpecifier,
                                           const ir::ResolvedImportDeclaration *import);
     void AddImportDefaultSpecifiersToTopBindings(parser::Program *const importedProgram,
@@ -372,11 +363,6 @@ public:
                                                  const ir::ResolvedImportDeclaration *import);
     void ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode, const util::StringView &imported,
                                 const ir::ResolvedImportDeclaration *import);
-    Variable *FindImportSpecifiersVariable(const util::StringView &imported, parser::Program *importedProgram);
-    Variable *FindStaticBinding(parser::Program *const importedProgram, const ir::ResolvedImportDeclaration *import);
-    Variable *AddImportSpecifierFromReExport(ir::AstNode *importSpecifier,
-                                             const ir::ResolvedImportDeclaration *const import,
-                                             const util::StringView &imported);
     void AddSpecifiersToTopBindings(ir::AstNode *const specifier, const ir::ResolvedImportDeclaration *const import);
 
     void ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);

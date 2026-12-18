@@ -17,7 +17,7 @@ import { memo } from "arkui.incremental.runtime.annotations"
 import {
     LocalizedStrings,
     withLocalizedStrings,
-} from "arktsx.ui"
+} from "arktsx.ui/i18n"
 
 // Re-export the framework's i18n surface so a deck imports everything from one
 // place: subclass `LocalizedStrings` per locale, call `tr("key")` in slide
@@ -31,7 +31,7 @@ export {
     trKey,
     translate,
     withLocalizedStrings,
-} from "arktsx.ui"
+} from "arktsx.ui/i18n"
 
 /** Provides localized strings to slide content so `tr()` resolves; without strings, slides render verbatim (keys fall back). */
 @memo

@@ -15,7 +15,8 @@
 
 import { Libc } from "arktsx.libc"
 import { Process } from "arktsx.io"
-import { runOneFileRepair, SweepOptions } from "./repairDriver"
+import { runOneFileRepair } from "./repairDriver"
+import { SweepOptions } from "./sweepDriver"
 import { envInt } from "./sweepDriver"
 
 /**
