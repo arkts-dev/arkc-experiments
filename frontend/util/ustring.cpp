@@ -15,12 +15,18 @@
 
 #include "ustring.h"
 
+#include <algorithm>
 #include <iterator>
 
 namespace ark::es2panda::util {
 
 std::string StringView::Mutf8() const noexcept
 {
+    // Nonzero ASCII (including most assembler names) is already modified UTF-8.
+    if (std::all_of(sv_.begin(), sv_.end(),
+                    [](unsigned char ch) { return ch != 0 && ch < Constants::UTF8_1BYTE_LIMIT; })) {
+        return std::string(sv_);
+    }
     std::string mutf8;
     mutf8.reserve(sv_.size());
 
