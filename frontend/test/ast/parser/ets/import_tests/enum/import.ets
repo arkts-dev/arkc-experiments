@@ -13,6 +13,6 @@
  * limitations under the License.
  */
 
-import * as x from "./xml"
+import * as x from "./xml/export"
 
 let event: x.EventType = x.EventType.END_DOCUMENT;

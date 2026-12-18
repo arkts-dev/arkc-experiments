@@ -146,29 +146,17 @@ void ImportExportDecls::ProcessProgramStatements(parser::Program *program,
     }
 }
 
-static bool ProgramFileNameLessThan(const parser::Program *a, const parser::Program *b)
-{
-    return a->FileName().Mutf8() < b->FileName().Mutf8();
-}
-
 void ImportExportDecls::HandleGlobalStmts(parser::Program *program)
 {
     VerifySingleExportDefault(program);
     VerifyTypeExports(program);
 
-    if (program->Is<util::ModuleKind::PACKAGE>()) {
-        auto fractions = program->As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms();
-        std::sort(fractions.begin(), fractions.end(), ProgramFileNameLessThan);
+    if (!program->IsASTLowered()) {
+        PreMergeNamespaces(program);
     }
-
-    program->MaybeIteratePackage([this](parser::Program *prog) {
-        if (!prog->IsASTLowered()) {
-            PreMergeNamespaces(prog);
-        }
-        SavedImportExportDeclsContext savedContext(this, prog);
-        ProcessProgramStatements(prog, prog->Ast()->Statements());
-        VerifyCollectedExportName(prog);
-    });
+    SavedImportExportDeclsContext savedContext(this, program);
+    ProcessProgramStatements(program, program->Ast()->Statements());
+    VerifyCollectedExportName(program);
 }
 
 void ImportExportDecls::PopulateAliasMap(const ir::ExportNamedDeclaration *decl, const util::StringView &path)
@@ -372,11 +360,9 @@ void ImportExportDecls::VerifyTypeExports(parser::Program *program)
     std::set<util::StringView> exportedStatements;
     std::map<util::StringView, ir::AstNode *> typesMap;
 
-    program->MaybeIteratePackage([this, &exportedStatements, &typesMap](parser::Program *prog) {
-        for (auto stmt : prog->Ast()->Statements()) {
-            VerifyType(stmt, exportedStatements, typesMap);
-        }
-    });
+    for (auto *stmt : program->Ast()->Statements()) {
+        VerifyType(stmt, exportedStatements, typesMap);
+    }
 }
 
 void ImportExportDecls::VerifyType(ir::Statement *stmt, std::set<util::StringView> &exportedStatements,
@@ -412,12 +398,9 @@ void ImportExportDecls::VerifySingleExportDefault(parser::Program *program)
         metDefaultExport = true;
     };
 
-    program->MaybeIteratePackage([&verifyDefault, &metDefaultExport](parser::Program *prog) {
-        for (auto stmt : prog->Ast()->Statements()) {
-            verifyDefault(stmt);
-        }
-        metDefaultExport = false;
-    });
+    for (auto *stmt : program->Ast()->Statements()) {
+        verifyDefault(stmt);
+    }
 }
 
 void ImportExportDecls::VerifyCollectedExportName(const parser::Program *program)

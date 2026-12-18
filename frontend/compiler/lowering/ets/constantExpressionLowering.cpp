@@ -1725,7 +1725,7 @@ bool ConstantExpressionLoweringImpl::PerformForProgram(parser::Program *program)
             return folded;
         });
 
-    if (program->HasModuleDeclaration() && !program->IsDeclarationModule() && !program->IsPackageFraction()) {
+    if (program->HasModuleDeclaration() && !program->IsDeclarationModule()) {
         CheckModuleInitialization(context_, program);
     }
     return true;

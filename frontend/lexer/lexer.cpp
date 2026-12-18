@@ -17,6 +17,7 @@
 
 #include "generated/diagnostic.h"
 #include "generated/keywords.h"
+#include "generated/signatures.h"
 
 #include <charconv>
 #include <limits>
@@ -28,16 +29,52 @@ LexerPosition::LexerPosition(const util::StringView &source) : iterator_(source)
 
 Lexer::Lexer(const parser::ParserContext *parserContext, std::string_view sourceCode,
              util::DiagnosticEngine &diagnosticEngine)
-    : allocator_(parserContext->GetProgram()->Allocator()),
-      parserContext_(parserContext),
-      source_(sourceCode),
-      pos_(source_),
-      diagnosticEngine_(diagnosticEngine)
+    : Lexer(parserContext->GetProgram()->Allocator(), sourceCode, parserContext->GetProgram(), &diagnosticEngine)
 {
-    // It is necessary to set the position of the first token manually, because by default it is filled with an empty
-    // value
-    pos_.token_.loc_.start = SourcePosition {Iterator().Index(), pos_.line_, parserContext_->GetProgram()};
+}
+
+Lexer::Lexer(ArenaAllocator *allocator, std::string_view source, const parser::Program *program,
+             util::DiagnosticEngine *diagnosticEngine)
+    : allocator_(allocator), program_(program), source_(source), pos_(source_), diagnosticEngine_(diagnosticEngine)
+{
+    pos_.token_.loc_.start = SourcePosition {Iterator().Index(), pos_.line_, program_};
     SkipWhiteSpaces();
+}
+
+bool Lexer::IsStaticDirective() const
+{
+    return GetToken().KeywordType() == TokenType::LITERAL_STRING &&
+           GetToken().String() == compiler::Signatures::STATIC_PROGRAM_FLAG;
+}
+
+// Discovery precedes program creation. Only the full parse owns source diagnostics and suppressions.
+std::string Lexer::ReadModuleName(std::string_view source)
+{
+    auto allocator = EHeap::CreateAllocator();
+    Lexer lexer(&allocator, source, nullptr, nullptr);
+    lexer.NextToken();
+    if (lexer.IsStaticDirective()) {
+        lexer.NextToken();
+        lexer.TryEatTokenType(TokenType::PUNCTUATOR_SEMI_COLON);
+    }
+    return lexer.TryEatTokenType(TokenType::KEYW_MODULE) ? lexer.ScanModuleName() : std::string {};
+}
+
+std::string Lexer::ScanModuleName()
+{
+    std::string name;
+    do {
+        if (GetToken().Type() != TokenType::LITERAL_IDENT) {
+            LogError(diagnostic::ID_EXPECTED);
+            return {};
+        }
+        if (!name.empty()) {
+            name += '.';
+        }
+        name += GetToken().Ident().Utf8();
+        NextToken();
+    } while (TryEatTokenType(TokenType::PUNCTUATOR_PERIOD));
+    return name;
 }
 
 char32_t Lexer::ScanUnicodeEscapeSequence()
@@ -113,7 +150,7 @@ size_t Lexer::Line() const
 
 const parser::Program *Lexer::GetProgram() const
 {
-    return parserContext_->GetProgram();
+    return program_;
 }
 
 LexerPosition Lexer::Save() const
@@ -288,7 +325,10 @@ static ArenaVector<Entry> ParseWarningSuppressions(std::string_view comment)
 bool Lexer::IsProgramSource() const
 {
     const auto source = source_.Utf8();
-    const auto original = GetProgram()->SourceCode();
+    if (program_ == nullptr) {
+        return false;
+    }
+    const auto original = program_->SourceCode();
     return source.data() == original.data() && source.size() == original.size();
 }
 
@@ -328,7 +368,9 @@ void Lexer::LogUnexpectedToken(lexer::TokenType const tokenType) const
 void Lexer::LogError(const diagnostic::DiagnosticKind &diagnostic,
                      const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos) const
 {
-    diagnosticEngine_.LogDiagnostic(diagnostic, diagnosticParams, pos);
+    if (diagnosticEngine_ != nullptr) {
+        diagnosticEngine_->LogDiagnostic(diagnostic, diagnosticParams, pos);
+    }
 }
 
 void Lexer::LogError(const diagnostic::DiagnosticKind &diagnostic,
@@ -1222,13 +1264,13 @@ void Lexer::SetTokenStart()
         GetToken().flags_ = TokenFlags::NONE;
     }
 
-    pos_.token_.loc_.start = SourcePosition {Iterator().Index(), pos_.line_, parserContext_->GetProgram()};
+    pos_.token_.loc_.start = SourcePosition {Iterator().Index(), pos_.line_, program_};
     GetToken().keywordType_ = TokenType::EOS;
 }
 
 void Lexer::SetTokenEnd()
 {
-    pos_.token_.loc_.end = SourcePosition {Iterator().Index(), pos_.line_, parserContext_->GetProgram()};
+    pos_.token_.loc_.end = SourcePosition {Iterator().Index(), pos_.line_, program_};
 }
 
 bool Lexer::SkipWhiteSpacesHelperSlash(char32_t *cp)

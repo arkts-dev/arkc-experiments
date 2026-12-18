@@ -216,8 +216,9 @@ ArkTsConfig::DependenciesLookupResult ArkTsConfig::FindInDependencies(std::strin
     return std::nullopt;
 }
 
-bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options, const char *property, PathsMap &pathsMap)
+bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options)
 {
+    constexpr auto property = "paths";
     auto paths = options->get()->GetValue<JsonObject::JsonObjPointer>(property);
     if (paths == nullptr) {
         return Check(!options->get()->HasKey(property), diagnostic::INVALID_JSON_TYPE, {property, "object"});
@@ -226,9 +227,9 @@ bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options, const ch
     for (size_t keyIdx = 0; keyIdx < paths->get()->GetSize(); ++keyIdx) {
         auto &key = paths->get()->GetKeyByIndex(keyIdx);
 
-        auto iter = pathsMap.find(key);
-        if (iter == pathsMap.end()) {
-            iter = pathsMap.emplace(key, PathsMap::mapped_type {}).first;
+        auto iter = paths_.find(key);
+        if (iter == paths_.end()) {
+            iter = paths_.emplace(key, PathsMap::mapped_type {}).first;
         }
 
         auto values = paths->get()->GetValue<JsonObject::ArrayT>(key);
@@ -447,7 +448,7 @@ bool ArkTsConfig::ParseCompilerOptions(std::string &arktsConfigDir, const JsonOb
     }
 
     // Parse "paths"
-    if (!ParsePaths(compilerOptions, "paths", paths_) || !ParsePaths(compilerOptions, "modules", modules_)) {
+    if (!ParsePaths(compilerOptions)) {
         return false;
     }
     // Parse "dependencies"
@@ -496,10 +497,6 @@ bool ArkTsConfig::Parse()
         return false;
     }
 
-    if (!IndexModules()) {
-        return false;
-    }
-
     // Parse "files"
     auto concatPath = [&arktsConfigDir](const auto &val) { return MakeAbsolute(val, arktsConfigDir); };
     if (arktsConfig->HasKey(FILES) && !ParseCollection(arktsConfig.get(), files_, FILES, concatPath)) {
@@ -520,30 +517,6 @@ bool ArkTsConfig::Parse()
     return true;
 }
 
-bool ArkTsConfig::IndexModules()
-{
-    for (auto &[name, files] : modules_) {
-        if (!Check(!name.empty() && dependencies_.count(name) == 0, diagnostic::INVALID_VALUE, {"modules", name})) {
-            return false;
-        }
-        const bool ambient = util::Helpers::EndsWith(files.front(), ".d.ets");
-        for (auto &file : files) {
-            auto path = ark::os::GetAbsolutePath(file);
-            if (!Check(!path.empty() && ark::os::file::File::IsRegularFile(path), diagnostic::INVALID_PATH,
-                       {file, name, baseUrl_})) {
-                return false;
-            }
-            if (!Check(util::Helpers::EndsWith(path, ".ets") && util::Helpers::EndsWith(path, ".d.ets") == ambient,
-                       diagnostic::INVALID_VALUE, {"module file", file}) ||
-                !Check(moduleByFile_.emplace(path, name).second, diagnostic::DUPLICATED_MODULE_FILE, {file})) {
-                return false;
-            }
-            file = std::move(path);
-        }
-    }
-    return true;
-}
-
 void ArkTsConfig::Inherit(const ArkTsConfig &base)
 {
     package_ = base.package_;
@@ -553,7 +526,6 @@ void ArkTsConfig::Inherit(const ArkTsConfig &base)
     declgenV2OutPath_ = base.declgenV2OutPath_;
     dependencies_ = base.dependencies_;
     cacheDir_ = base.cacheDir_;
-    modules_ = base.modules_;
     paths_ = base.paths_;
     files_ = base.files_;
 #ifdef ARKTSCONFIG_USE_FILESYSTEM
@@ -662,9 +634,6 @@ std::optional<std::string> ArkTsConfig::ResolvePath(std::string_view path) const
         return result;
     }
 
-    if (auto module = modules_.find(path); module != modules_.end()) {
-        return module->second.front();
-    }
     result = TryResolveWithPaths(path);
     if (result) {
         return result;
@@ -700,30 +669,20 @@ static bool MatchExcludes(const fs::path &path, const std::vector<ArkTsConfig::P
     return false;
 }
 
-std::vector<fs::path> GetSourceList(const ArkTsConfig &arktsConfig)
+std::vector<std::string> GetSourceList(const ArkTsConfig &arktsConfig)
 {
     auto includes = arktsConfig.Include();
     auto excludes = arktsConfig.Exclude();
-    auto files = arktsConfig.Files();
+    auto sourceList = arktsConfig.Files();
 
     // If "files" and "includes" are empty - include everything from tsconfig root
     auto configDir = fs::absolute(fs::path(arktsConfig.ConfigPath())).parent_path();
-    if (files.empty() && includes.empty()) {
+    if (sourceList.empty() && includes.empty()) {
         includes = {ArkTsConfig::Pattern("**/*", configDir.string())};
     }
     // If outDir in not default add it into exclude
     if (fs::exists(arktsConfig.OutDir()) && !fs::equivalent(arktsConfig.OutDir(), configDir)) {
         excludes.emplace_back("**/*", arktsConfig.OutDir());
-    }
-
-    // Collect "files"
-    std::vector<fs::path> sourceList;
-    for (auto &f : files) {
-        if (!arktsConfig.Check(fs::exists(f) && fs::path(f).has_filename(), diagnostic::NO_FILE, {f})) {
-            return {};
-        }
-
-        sourceList.emplace_back(f);
     }
 
     // Collect "include"
@@ -735,14 +694,14 @@ std::vector<fs::path> GetSourceList(const ArkTsConfig &arktsConfig)
         }
         if (!fs::is_directory(traverseRoot)) {
             if (include.Match(traverseRoot.string()) && !MatchExcludes(traverseRoot, excludes)) {
-                sourceList.emplace_back(traverseRoot);
+                sourceList.emplace_back(traverseRoot.string());
             }
             continue;
         }
         for (const auto &dirEntry : fs::recursive_directory_iterator(traverseRoot)) {
             if (include.Match(dirEntry.path().string()) && !MatchExcludes(dirEntry, excludes) &&
                 !fs::is_directory(dirEntry)) {
-                sourceList.emplace_back(dirEntry);
+                sourceList.emplace_back(dirEntry.path().string());
             }
         }
     }
@@ -765,7 +724,7 @@ static fs::path Relative(const fs::path &src, const fs::path &base)
     return relPath;
 }
 
-// Compute path to destination file and create subfolders
+// Compute the output path of a file without a module declaration.
 fs::path ArkTsConfig::ComputeDestination(const fs::path &src, const fs::path &rootDir, const fs::path &outDir) const
 {
     auto rel = Relative(src, rootDir);
@@ -779,37 +738,13 @@ fs::path ArkTsConfig::ComputeDestination(const fs::path &src, const fs::path &ro
 
     // CC-OFFNXT(G.EXP.22-CPP) false positive, overloaded operator
     auto dst = outDir / rel;
-    fs::create_directories(dst.parent_path());
     return dst.replace_extension("abc");
 }
 
-std::vector<std::pair<std::string, std::string>> FindProjectSources(const ArkTsConfig &arktsConfig)
-{
-    auto sourceFiles = GetSourceList(arktsConfig);
-    std::vector<std::pair<std::string, std::string>> compilationList;
-    std::unordered_set<std::string> compiled;
-    for (auto &src : sourceFiles) {
-        if (auto *module = arktsConfig.ModuleForFile(ark::os::GetAbsolutePath(src.string()))) {
-            if (!compiled.emplace(module->first).second) {
-                continue;
-            }
-            src = module->second.front();
-        }
-        auto dst = arktsConfig.ComputeDestination(src, arktsConfig.RootDir(), arktsConfig.OutDir());
-        if (!arktsConfig.Check(!dst.empty(), diagnostic::INVALID_DESTINATION_FILE, {})) {
-            return {};
-        }
-
-        compilationList.emplace_back(src.string(), dst.string());
-    }
-
-    return compilationList;
-}
 #else
-std::vector<std::pair<std::string, std::string>> FindProjectSources([[maybe_unused]] const ArkTsConfig &arktsConfig)
+std::vector<std::string> GetSourceList(const ArkTsConfig &config)
 {
-    ES2PANDA_ASSERT(false);
-    return {};
+    return config.Files();
 }
 #endif  // ARKTSCONFIG_USE_FILESYSTEM
 

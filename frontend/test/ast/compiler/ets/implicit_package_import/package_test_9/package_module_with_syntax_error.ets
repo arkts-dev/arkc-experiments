@@ -16,7 +16,5 @@
 =)
 
 
-/* @@? package_module_with_syntax_error.ets:18:1 Error Syntax error ESY0227: Unexpected token '='. */
-/* @@? package_module_with_syntax_error.ets:18:1 Error Syntax error ESY0291: Invalid package toplevel statement */
-/* @@? package_module_with_syntax_error.ets:18:2 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? package_module_with_syntax_error.ets:18:2 Error Syntax error ESY0291: Invalid package toplevel statement */
+/* @@? package_module_with_syntax_error.ets:16:1 Error Syntax error ESY0227: Unexpected token '='. */
+/* @@? package_module_with_syntax_error.ets:16:2 Error Syntax error ESY0227: Unexpected token ')'. */

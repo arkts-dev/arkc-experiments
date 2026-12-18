@@ -342,6 +342,7 @@ libes2panda_sources = [
   "parser/statementParser.cpp",
   "public/public.cpp",
   "util/arktsconfig.cpp",
+  "util/projectSources.cpp",
   "util/diagnostic.cpp",
   "util/diagnosticEngine.cpp",
   "util/dtoa_helper.cpp",

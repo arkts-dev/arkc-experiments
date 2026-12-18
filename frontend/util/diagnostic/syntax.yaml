@@ -748,10 +748,6 @@ syntax:
   id: 239
   message: "Invalid octal digit."
 
-- name: INVALID_PACKAGE_TOP_LEVEL_STMT
-  id: 291
-  message: "Invalid package toplevel statement"
-
 - name: INVALID_QUANTIFIER
   id: 88
   message: "Invalid quantifier, nothing to repeat."
@@ -834,10 +830,6 @@ syntax:
   id: 39
   message: "A try statement should contain either finally clause or at least one catch clause."
 
-- name: MISSING_INIT_FOR_CONST_PACKAGE_PROP
-  id: 294
-  message: "Missing initialization for const package property"
-
 - name: MISSING_INIT_IN_DEST_DEC
   id: 186
   message: "Missing initializer in destructuring declaration."
@@ -866,13 +858,9 @@ syntax:
   id: 107
   message: "Modifiers of getter and setter are limited to ('abstract', 'static', 'final', 'override', 'native')."
 
-- name: MODULE_FILE_NOT_LISTED
+- name: MODULE_OUTSIDE_PROJECT
   id: 1024116
-  message: "This file is missing from the list of sources for module '{}'."
-
-- name: MODULE_NAME_MISMATCH
-  id: 1024113
-  message: "This file must declare module '{}'."
+  message: "This file declares module '{}' outside its project source set."
 
 - name: MORE_INDEXER
   id: 326
@@ -1009,10 +997,6 @@ syntax:
 - name: PACKAGE_MODULE_IMPORT_OWN_PACKAGE
   id: 3
   message: "Package module cannot import from a file in it's own package."
-
-- name: PACKAGE_MULTIPLE_STATIC_BLOCK
-  id: 289
-  message: "static block cannot apply to multi-files for one package"
 
 - name: PACKAGE_REMOVED
   id: 139148
@@ -1428,9 +1412,12 @@ graveyard:
 - 285
 - 286
 - 288
+- 289
 - 290
+- 291
 - 292
 - 293
+- 294
 - 296
 - 317
 - 322
@@ -1438,4 +1425,5 @@ graveyard:
 - 324
 - 325
 - 18871
+- 1024113
 # See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

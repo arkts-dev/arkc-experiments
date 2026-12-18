@@ -785,33 +785,6 @@ bool CheckReturnTypeNecessity(ir::MethodDefinition *node)
     return needReturnType;
 }
 
-void CheckAllConstPropertyInitialized(checker::Checker *checker, ir::Module *pkg)
-{
-    auto globalDecl = std::find_if(pkg->Statements().begin(), pkg->Statements().end(), [](ir::AstNode *node) {
-        return node->IsClassDeclaration() && node->AsClassDeclaration()->Definition()->IsGlobal();
-    });
-    if (globalDecl == pkg->Statements().end()) {
-        return;
-    }
-
-    auto const &globalClassBody = (*globalDecl)->AsClassDeclaration()->Definition()->AsClassDefinition()->Body();
-    for (auto const *prop : globalClassBody) {
-        if (!prop->IsClassProperty()) {
-            continue;
-        }
-
-        auto *classProp = prop->AsClassProperty();
-        if (classProp->Key()->Variable() == nullptr) {
-            continue;
-        }
-
-        if (classProp->Key()->Variable()->HasFlag(varbinder::VariableFlags::INIT_IN_STATIC_BLOCK) &&
-            !classProp->Key()->Variable()->HasFlag(varbinder::VariableFlags::INITIALIZED)) {
-            checker->LogError(diagnostic::MISSING_INIT_FOR_CONST_PACKAGE_PROP, {}, prop->Start());
-        }
-    }
-}
-
 // NOLINTBEGIN(readability-else-after-return)
 bool IsBigIntZeroLiteral(const ir::Expression *expr)
 {

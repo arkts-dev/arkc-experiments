@@ -179,9 +179,12 @@ void GlobalClassHandler::SetupInitializerBlock(ArenaVector<ArenaVector<ir::State
     }
 
     ArenaVector<ir::Statement *> blockStmts(allocator_->Adapter());
-    for (auto iBlock : initializerBlock) {
+    for (auto &iBlock : initializerBlock) {
         if (iBlock.empty()) {
             continue;
+        }
+        for (auto *statement : iBlock) {
+            statement->SetParent(nullptr);
         }
         auto *block = NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator_, allocator_, std::move(iBlock));
         block->SetRange({block->Statements().front()->Start(), block->Statements().back()->End()});
@@ -191,16 +194,6 @@ void GlobalClassHandler::SetupInitializerBlock(ArenaVector<ArenaVector<ir::State
     if (!blockStmts.empty()) {
         AddInitializerBlockToStaticBlock(globalClass, std::move(blockStmts));
     }
-}
-
-void GlobalClassHandler::SetupGlobalMethods(ArenaVector<ir::Statement *> &&initStatements,
-                                            ir::ClassDefinition *globalClass, bool isDeclare)
-{
-    if (isDeclare) {
-        return;
-    }
-
-    AddInitStatementsToStaticBlock(globalClass, std::move(initStatements));
 }
 
 void GlobalClassHandler::MergeNamespace(ArenaVector<ir::Module *> &namespaces, public_lib::Context *ctx)
@@ -265,25 +258,18 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::Module *ns)
     ES2PANDA_ASSERT(globalDecl != nullptr);
     ir::ClassDefinition *const globalClass = globalDecl->Definition();
 
-    ArenaVector<GlobalStmts> immediateInitializers(allocator_->Adapter());
-    ArenaVector<GlobalStmts> initializerBlock(allocator_->Adapter());
     ArenaVector<ir::Module *> namespaces(allocator_->Adapter());
 
     SetupClassStaticBlocksInModule(ns);
 
     auto &body = ns->StatementsForUpdates();
-    auto stmts = CollectProgramGlobalStatements(globalClass, ns, false);
-    immediateInitializers.emplace_back(GlobalStmts {globalProgram_, std::move(stmts.immediateInit)});
-    for (auto &initBlock : stmts.initializerBlocks) {
-        initializerBlock.emplace_back(GlobalStmts {globalProgram_, std::move(initBlock)});
-    }
+    auto stmts = CollectProgramGlobalStatements(globalClass, ns);
     AddStaticBlockToClass(globalClass);
-    auto immediateInitStatements = FormInitMethodStatements(std::move(immediateInitializers));
-    auto initializerBlockStatements = FormInitStaticBlockMethodStatements(std::move(initializerBlock));
-    SetupGlobalMethods(std::move(immediateInitStatements), globalClass, ns->HasAnyModifier(ir::ModifierFlags::DECLARE));
-    SetupInitializerBlock(std::move(initializerBlockStatements), globalClass);
+    if (!ns->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
+        AddInitStatementsToStaticBlock(globalClass, std::move(stmts.immediateInit));
+    }
+    SetupInitializerBlock(std::move(stmts.initializerBlocks), globalClass);
 
-    // remove namespaceDecl from orginal node
     EjectNamespacesFromStatementsVector(&body, &namespaces);
     auto globalClasses = TransformNamespaces(namespaces);
     for (auto *cls : globalClasses) {
@@ -311,21 +297,6 @@ void GlobalClassHandler::CollectProgramGlobalClasses(ArenaVector<ir::Module *> &
     }
 }
 
-void GlobalClassHandler::CheckPackageMultiInitializerBlock(
-    util::StringView packageName, const ArenaVector<ArenaVector<ir::Statement *>> &initializerBlocks)
-{
-    if (initializerBlocks.empty()) {
-        return;
-    }
-
-    if (packageInitializerBlockCount_.count(packageName) != 0) {
-        parser_->LogError(diagnostic::PACKAGE_MULTIPLE_STATIC_BLOCK, {}, initializerBlocks[0][0]->Start());
-    } else {
-        packageInitializerBlockCount_.insert(packageName);
-    }
-}
-
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 void GlobalClassHandler::SetupGlobalClass(parser::Program *program)
 {
     SetGlobalProgram(program);
@@ -335,31 +306,12 @@ void GlobalClassHandler::SetupGlobalClass(parser::Program *program)
     ES2PANDA_ASSERT(globalDecl != nullptr);
     ir::ClassDefinition *const globalClass = globalDecl->Definition();
 
-    ArenaVector<GlobalStmts> immediateInitializers(allocator_->Adapter());
-    ArenaVector<GlobalStmts> initializerBlock(allocator_->Adapter());
     ArenaVector<ir::Module *> namespaces(allocator_->Adapter());
 
-    program->MaybeIteratePackage([this, globalClass, &immediateInitializers, &initializerBlock,
-                                  &namespaces](auto *prog, bool isPackageFraction) {
-        SetupClassStaticBlocksInModule(prog->Ast()->AsModule());
-        auto &body = prog->Ast()->StatementsForUpdates();
-        auto stmts = CollectProgramGlobalStatements(globalClass, prog->Ast(), isPackageFraction);
-
-        EjectNamespacesFromStatementsVector(&body, &namespaces);
-        CheckPackageMultiInitializerBlock(prog->ModuleName(), stmts.initializerBlocks);
-        immediateInitializers.emplace_back(GlobalStmts {prog, std::move(stmts.immediateInit)});
-        for (auto &initBlock : stmts.initializerBlocks) {
-            initializerBlock.emplace_back(GlobalStmts {prog, std::move(initBlock)});
-        }
-        prog->SetGlobalClass(globalClass);
-    });
-
-    if (globalProgram_->Is<util::ModuleKind::PACKAGE>() &&
-        !globalProgram_->As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms().empty()) {
-        program->SetGlobalClass(globalClass);
-        globalProgram_ = globalProgram_->As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms()[0];
-        ES2PANDA_ASSERT(globalProgram_ != nullptr);
-    }
+    SetupClassStaticBlocksInModule(program->Ast()->AsModule());
+    auto stmts = CollectProgramGlobalStatements(globalClass, program->Ast());
+    EjectNamespacesFromStatementsVector(&program->Ast()->StatementsForUpdates(), &namespaces);
+    program->SetGlobalClass(globalClass);
     globalProgram_->Ast()->AddStatement(globalDecl);
     globalDecl->SetParent(globalProgram_->Ast());
     // A batch compilation has a root scope for binding, but no top-level
@@ -372,17 +324,14 @@ void GlobalClassHandler::SetupGlobalClass(parser::Program *program)
 
     CollectProgramGlobalClasses(namespaces);
     TransformBrokenNamespace(globalProgram_->Ast());
-    auto initializerBlockStmts = FormInitStaticBlockMethodStatements(std::move(initializerBlock));
 
     CollectExportedClasses(globalProgram_, globalClass, globalProgram_->Ast()->Statements());
 
     AddStaticBlockToClass(globalClass);
-    // NOTE(vpukhov): stdlib checks are to be removed - do not extend the existing logic
-    if (context_->config->options->GetCompilationMode() != CompilationMode::GEN_STD_LIB) {
-        auto initStatements = FormInitMethodStatements(std::move(immediateInitializers));
-        SetupGlobalMethods(std::move(initStatements));
+    if (!program->IsDeclarationModule()) {
+        AddInitStatementsToStaticBlock(globalClass, std::move(stmts.immediateInit));
     }
-    SetupInitializerBlock(std::move(initializerBlockStmts), globalClass);
+    SetupInitializerBlock(std::move(stmts.initializerBlocks), globalClass);
 }
 
 static std::pair<lexer::SourcePosition, lexer::SourcePosition> GetBoundInBody(parser::Program *program,
@@ -429,6 +378,8 @@ void GlobalClassHandler::AddInitStatementsToStaticBlock(ir::ClassDefinition *glo
 
     auto *blockBody = staticBlock->Function()->Body()->AsBlockStatement();
     for (auto &stmt : initStatements) {
+        TransformBrokenNamespace(stmt);
+        stmt->SetParent(nullptr);
         blockBody->AddStatement(stmt);
     }
 
@@ -439,33 +390,6 @@ void GlobalClassHandler::AddInitStatementsToStaticBlock(ir::ClassDefinition *glo
     staticBlock->SetRange({minBound, maxBound});
 
     globalClass->SetInitInCctor();
-}
-
-ArenaVector<ArenaVector<ir::Statement *>> GlobalClassHandler::FormInitStaticBlockMethodStatements(
-    ArenaVector<GlobalStmts> &&initStatements)
-{
-    // Note: will create method body for initializer block one by one, don't merge them.
-    ArenaVector<ArenaVector<ir::Statement *>> staticBlocks(allocator_->Adapter());
-    for (const auto &[p, ps] : initStatements) {
-        ArenaVector<ir::Statement *> statements(allocator_->Adapter());
-        statements.insert(statements.end(), ps.begin(), ps.end());
-        std::for_each(statements.begin(), statements.end(), [](auto stmt) { stmt->SetParent(nullptr); });
-        staticBlocks.emplace_back(std::move(statements));
-    }
-    return staticBlocks;
-}
-
-ArenaVector<ir::Statement *> GlobalClassHandler::FormInitMethodStatements(ArenaVector<GlobalStmts> &&initStatements)
-{
-    ArenaVector<ir::Statement *> statements(allocator_->Adapter());
-    for (const auto &[p, ps] : initStatements) {
-        statements.insert(statements.end(), ps.begin(), ps.end());
-    }
-    for (auto st : statements) {
-        TransformBrokenNamespace(st);
-        st->SetParent(nullptr);
-    }
-    return statements;
 }
 
 ir::ClassStaticBlock *GlobalClassHandler::CreateStaticBlock(ir::ClassDefinition *classDef)
@@ -510,11 +434,10 @@ ir::ClassStaticBlock *GlobalClassHandler::CreateStaticBlock(ir::ClassDefinition 
 }
 
 GlobalDeclTransformer::ResultT GlobalClassHandler::CollectProgramGlobalStatements(ir::ClassDefinition *classDef,
-                                                                                  ir::BlockStatement *stmt,
-                                                                                  bool isPackageFraction)
+                                                                                  ir::BlockStatement *stmt)
 {
     auto &stmts = stmt->StatementsForUpdates();
-    auto globalDecl = GlobalDeclTransformer(allocator_, stmt, isPackageFraction, parser_);
+    auto globalDecl = GlobalDeclTransformer(allocator_, stmt, parser_);
     auto statements = globalDecl.TransformStatements(stmts);
     if (globalDecl.IsMultiInitializer() && stmt->IsModule() && stmt->AsModule()->IsNamespace()) {
         auto fristStaticBlock =
@@ -523,15 +446,6 @@ GlobalDeclTransformer::ResultT GlobalClassHandler::CollectProgramGlobalStatement
         parser_->LogError(diagnostic::MULTIPLE_STATIC_BLOCK, {}, (*fristStaticBlock)->Start());
     }
 
-    if (isPackageFraction) {
-        const auto &immInitsOfPackage = statements.immediateInit;
-        std::for_each(immInitsOfPackage.begin(), immInitsOfPackage.end(), [this](auto immInit) {
-            if (immInit->IsExpressionStatement() &&
-                !immInit->AsExpressionStatement()->GetExpression()->IsAssignmentExpression()) {
-                this->parser_->LogError(diagnostic::INVALID_PACKAGE_TOP_LEVEL_STMT, {}, immInit->Start());
-            }
-        });
-    }
     classDef->AddProperties(util::Helpers::ConvertVector<ir::AstNode>(statements.classProperties));
     /*
     initializers consists of two parts:
@@ -570,12 +484,6 @@ ir::ClassDeclaration *GlobalClassHandler::CreateGlobalClass()
     globalProgram_->SetGlobalClass(classDef);
 
     return classDecl;
-}
-
-void GlobalClassHandler::SetupGlobalMethods(ArenaVector<ir::Statement *> &&initStatements)
-{
-    ir::ClassDefinition *const globalClass = globalProgram_->GlobalClass();
-    SetupGlobalMethods(std::move(initStatements), globalClass, globalProgram_->IsDeclarationModule());
 }
 
 }  // namespace ark::es2panda::compiler

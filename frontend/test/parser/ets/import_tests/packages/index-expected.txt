@@ -1,0 +1,302 @@
+{
+  "type": "Program",
+  "statements": [
+    {
+      "type": "ReExportDeclaration",
+      "ets_import_declarations": {
+        "type": "ImportDeclaration",
+        "source": {
+          "type": "StringLiteral",
+          "value": "./package_module_1",
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 24,
+              "program": "index.ets"
+            },
+            "end": {
+              "line": 17,
+              "column": 44,
+              "program": "index.ets"
+            }
+          }
+        },
+        "specifiers": [
+          {
+            "type": "ImportSpecifier",
+            "local": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 9,
+                  "program": "index.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 12,
+                  "program": "index.ets"
+                }
+              }
+            },
+            "imported": {
+              "type": "Identifier",
+              "name": "foo",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 9,
+                  "program": "index.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 12,
+                  "program": "index.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 9,
+                "program": "index.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 12,
+                "program": "index.ets"
+              }
+            }
+          },
+          {
+            "type": "ImportSpecifier",
+            "local": {
+              "type": "Identifier",
+              "name": "dbl",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 14,
+                  "program": "index.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 17,
+                  "program": "index.ets"
+                }
+              }
+            },
+            "imported": {
+              "type": "Identifier",
+              "name": "dbl",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 14,
+                  "program": "index.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 17,
+                  "program": "index.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 14,
+                "program": "index.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 17,
+                "program": "index.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 1,
+            "program": "index.ets"
+          },
+          "end": {
+            "line": 17,
+            "column": 45,
+            "program": "index.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "index.ets"
+        },
+        "end": {
+          "line": 17,
+          "column": 45,
+          "program": "index.ets"
+        }
+      }
+    },
+    {
+      "type": "ReExportDeclaration",
+      "ets_import_declarations": {
+        "type": "ImportDeclaration",
+        "source": {
+          "type": "StringLiteral",
+          "value": "./package_module_2",
+          "loc": {
+            "start": {
+              "line": 18,
+              "column": 19,
+              "program": "index.ets"
+            },
+            "end": {
+              "line": 18,
+              "column": 39,
+              "program": "index.ets"
+            }
+          }
+        },
+        "specifiers": [
+          {
+            "type": "ImportSpecifier",
+            "local": {
+              "type": "Identifier",
+              "name": "flt",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 9,
+                  "program": "index.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 12,
+                  "program": "index.ets"
+                }
+              }
+            },
+            "imported": {
+              "type": "Identifier",
+              "name": "flt",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 9,
+                  "program": "index.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 12,
+                  "program": "index.ets"
+                }
+              }
+            },
+            "loc": {
+              "start": {
+                "line": 18,
+                "column": 9,
+                "program": "index.ets"
+              },
+              "end": {
+                "line": 18,
+                "column": 12,
+                "program": "index.ets"
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 18,
+            "column": 1,
+            "program": "index.ets"
+          },
+          "end": {
+            "line": 18,
+            "column": 40,
+            "program": "index.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 18,
+          "column": 1,
+          "program": "index.ets"
+        },
+        "end": {
+          "line": 18,
+          "column": 40,
+          "program": "index.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "#module",
+          "loc": {
+            "start": {
+              "line": 1,
+              "column": 1,
+              "program": "index.ets"
+            },
+            "end": {
+              "line": 1,
+              "column": 1,
+              "program": "index.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [],
+        "loc": {
+          "start": {
+            "line": 1,
+            "column": 1,
+            "program": "index.ets"
+          },
+          "end": {
+            "line": 1,
+            "column": 1,
+            "program": "index.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 1,
+          "column": 1,
+          "program": "index.ets"
+        },
+        "end": {
+          "line": 1,
+          "column": 1,
+          "program": "index.ets"
+        }
+      }
+    }
+  ],
+  "loc": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "program": "index.ets"
+    },
+    "end": {
+      "line": 19,
+      "column": 1,
+      "program": "index.ets"
+    }
+  }
+}

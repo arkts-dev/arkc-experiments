@@ -135,8 +135,7 @@ void Parser::ParseGlobalImpl()
 
 ir::ExpressionStatement *Parser::ParseFileHeaderFlag()
 {
-    if (Lexer()->GetToken().KeywordType() != lexer::TokenType::LITERAL_STRING ||
-        Lexer()->GetToken().String() != compiler::Signatures::STATIC_PROGRAM_FLAG) {
+    if (!Lexer()->IsStaticDirective()) {
         return nullptr;
     }
 
@@ -250,7 +249,7 @@ void Parser::ParseNotParsed(util::ImportPathManager::ParseInfo *notParsedElement
     ParseSource(notParsedElement->program);
 }
 
-void Parser::ParseModuleHeader(std::string_view expectedName)
+void Parser::ParseModuleHeader()
 {
     auto *program = GetProgram();
     const auto start = Lexer()->GetToken().Start();
@@ -261,38 +260,32 @@ void Parser::ParseModuleHeader(std::string_view expectedName)
         return;
     }
     if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_MODULE)) {
-        auto name = ParseQualifiedName()->ToString();
+        auto name = Lexer()->ScanModuleName();
         if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON) && !Lexer()->GetToken().NewLine() &&
             Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
             LogUnexpectedToken(Lexer()->GetToken());
         }
-        if (!expectedName.empty() && name != expectedName) {
-            LogError(diagnostic::MODULE_NAME_MISMATCH, {expectedName}, start);
-        } else if (expectedName.empty() && !program->IsDeclarationModule() &&
-                   GetImportPathManager()->ArkTSConfig().Modules().count(name) != 0) {
-            LogError(diagnostic::MODULE_FILE_NOT_LISTED, {name}, start);
-        } else if (!name.empty()) {
+        if (!name.empty()) {
             program->SetDeclaredModuleName(name);
         }
-    } else if (!expectedName.empty() && !program->IsPackageFraction()) {
-        LogError(diagnostic::MODULE_NAME_MISMATCH, {expectedName}, start);
     } else if ((program == GetGlobalProgram() || program->IsBuiltSimultaneously()) &&
                !GetOptions().IsGenStdlib() && GetOptions().IsWarnImplicitModuleName()) {
         LogError(diagnostic::IMPLICIT_MODULE_NAME, {program->ModuleName(), program->FileNameWithExtension()}, start);
     }
 }
 
-void Parser::ParseModuleFile(Program *program, std::string_view expectedName)
+void Parser::ParseModuleFile(Program *program)
 {
     auto esp = ExternalSourceParser(this, program);
     auto lexer = InitLexer();
     auto start = Lexer()->GetToken().Start();
     Lexer()->NextToken();
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
-    if (auto *header = ParseFileHeaderFlag(); header != nullptr && expectedName.empty()) {
+    auto *header = ParseFileHeaderFlag();
+    ParseModuleHeader();
+    if (header != nullptr && !program->HasModuleDeclaration()) {
         statements.push_back(header);
     }
-    ParseModuleHeader(expectedName);
     program->SetAst(ParseGlobalScript(start, statements));
 }
 
@@ -300,26 +293,30 @@ void Parser::ParseSource(Program *program)
 {
     auto *imports = GetImportPathManager();
     const auto path = program->GetImportInfo().ResolvedSource();
-    auto *module = imports->ArkTSConfig().ModuleForFile(path);
+    auto *module = imports->ModuleForFile(path);
     if (module == nullptr) {
-        ParseModuleFile(program, program->IsPackageFraction() ? program->ModuleName() : std::string_view {});
+        ParseModuleFile(program);
+        if (program->HasModuleDeclaration() && !program->IsDeclarationModule() &&
+            imports->FindModule(program->ModuleName()) != nullptr) {
+            LogError(diagnostic::MODULE_OUTSIDE_PROJECT, {program->ModuleName()}, program->Ast()->Start());
+        }
     } else {
         // Resolve imports relative to each source, then bind all declarations in one scope.
         ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
         for (const auto &file : module->second) {
             auto *part = file == path ? program : imports->LoadModuleFile(file);
             if (part != program) {
+                program->AddModuleSource(part);
                 imports->AddFileDependencies(path, file);
             }
-            ParseModuleFile(part, module->first);
+            ParseModuleFile(part);
+            ES2PANDA_ASSERT(part->HasModuleDeclaration() && part->ModuleName() == module->first);
             const auto &body = part->Ast()->Statements();
             statements.insert(statements.end(), body.begin(), body.end());
         }
         program->Ast()->SetStatements(std::move(statements));
     }
-    if (!program->IsPackageFraction()) {
-        imports->RegisterModule(program);
-    }
+    imports->RegisterModule(program);
 }
 
 ir::Statement *Parser::ParseIdentKeyword()

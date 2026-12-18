@@ -40,27 +40,14 @@ inline void EjectNamespacesFromStatementsVector(ArenaVector<ir::Statement *> *st
 
 class GlobalClassHandler final {
 public:
-    struct GlobalStmts final {
-        parser::Program *program;
-        ArenaVector<ir::Statement *> statements;
-    };
     explicit GlobalClassHandler(public_lib::Context *context)
         : context_(context),
           parser_(context->parser),
-          allocator_(context->Allocator()),
-          packageInitializerBlockCount_(context->Allocator()->Adapter()) {};
+          allocator_(context->Allocator()) {}
 
     static void MergeNamespace(ArenaVector<ir::Module *> &namespaces, public_lib::Context *ctx);
 
-    /**
-     * Each "Module" has it's own global class, which contains all top level statements across "module"
-     * Result - creation of global class and _$init$_ method
-     * @param programs - vector of files in module
-     */
-    void SetupGlobalClass(parser::Program *programs);
-
-    void CheckPackageMultiInitializerBlock(util::StringView packageName,
-                                           const ArenaVector<ArenaVector<ir::Statement *>> &initializerBlocks);
+    void SetupGlobalClass(parser::Program *program);
 
     void SetGlobalProgram(parser::Program *program)
     {
@@ -68,12 +55,6 @@ public:
     }
 
 private:
-    /**
-     * Move top level statements to _$init$_ and
-     * @param program program of module
-     * @param init_statements statements which should be executed
-     */
-    void SetupGlobalMethods(ArenaVector<ir::Statement *> &&statements);
     void AddStaticBlockToClass(ir::ClassDefinition *classDef);
     void SetupClassStaticBlocksInModule(ir::Module *module);
     void CollectProgramGlobalClasses(ArenaVector<ir::Module *> &namespaces);
@@ -85,8 +66,6 @@ private:
     void CollectReExportedClasses(parser::Program *program, ir::ClassDefinition *classDef,
                                   const ir::ReExportDeclaration *reExport);
     void CollectNamespaceExportedClasses(parser::Program *program, ir::ClassDefinition *classDef);
-    void SetupGlobalMethods(ArenaVector<ir::Statement *> &&initStatements, ir::ClassDefinition *globalClass,
-                            bool isDeclare);
     void SetupInitializerBlock(ArenaVector<ArenaVector<ir::Statement *>> &&initializerBlock,
                                ir::ClassDefinition *globalClass);
     ArenaVector<ir::Statement *> TransformNamespaces(ArenaVector<ir::Module *> &namespaces);
@@ -98,20 +77,15 @@ private:
     void AddInitializerBlockToStaticBlock(ir::ClassDefinition *globalClass,
                                           ArenaVector<ir::Statement *> &&initializerBlocks);
 
-    ArenaVector<ArenaVector<ir::Statement *>> FormInitStaticBlockMethodStatements(
-        ArenaVector<GlobalStmts> &&initStatements);
     void TransformBrokenNamespace(ir::AstNode *node);
 
-    ArenaVector<ir::Statement *> FormInitMethodStatements(ArenaVector<GlobalStmts> &&initStatements);
-
     GlobalDeclTransformer::ResultT CollectProgramGlobalStatements(ir::ClassDefinition *classDef,
-                                                                  ir::BlockStatement *stmt, bool isPackageFraction);
+                                                                  ir::BlockStatement *stmt);
 
     public_lib::Context *context_;
     parser::Parser *const parser_;
     ArenaAllocator *const allocator_;
     parser::Program *globalProgram_ {nullptr};
-    ArenaUnorderedSet<util::StringView> packageInitializerBlockCount_;
 };
 }  // namespace ark::es2panda::compiler
 

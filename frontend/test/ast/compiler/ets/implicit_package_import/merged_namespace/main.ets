@@ -13,5 +13,5 @@
  * limitations under the License.
  */
 
-import { Shared } from "./fractions";
+import { Shared } from "./fractions/b";
 function main() { new Shared.Second(); }

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+module P2
+
 export namespace NS {
     static {
         /* @@ label */a = 3

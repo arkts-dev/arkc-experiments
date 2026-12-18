@@ -27,10 +27,14 @@
 #include "util/options.h"
 #include "util/perfMetrics.h"
 #include "util/plugin.h"
+#include "util/projectSources.h"
 
+#include <fstream>
 #include <iostream>
+#include <map>
 #include <memory>
 #include <optional>
+#include <sstream>
 #include <unordered_map>
 
 namespace ark::es2panda::aot {
@@ -54,9 +58,10 @@ public:
 using RecordOwners = std::unordered_map<std::string, std::string>;
 
 static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile &input, const util::Options &options,
-                             util::DiagnosticEngine &diagnosticEngine, RecordOwners *owners = nullptr)
+                             util::DiagnosticEngine &diagnosticEngine, RecordOwners *owners = nullptr,
+                             const ProjectSources *project = nullptr)
 {
-    auto programs = compiler.Compile(input, options, diagnosticEngine);
+    auto programs = compiler.Compile(input, options, diagnosticEngine, 0, project);
     if (programs.size() == 0) {
         const auto &err = compiler.GetError();
 
@@ -100,15 +105,32 @@ static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile 
 static int CompileFromConfig(es2panda::Compiler &compiler, util::Options *options,
                              util::DiagnosticEngine &diagnosticEngine)
 {
-    auto compilationList = FindProjectSources(options->ArkTSConfig());
+    const auto &config = options->ArkTSConfig();
+    ProjectSources project;
+    if (!project.Collect(config, GetSourceList(config))) {
+        return 1;
+    }
+    const auto compilationList = project.Implementations();
     if (compilationList.empty()) {
         diagnosticEngine.LogDiagnostic(diagnostic::NO_INPUT, util::DiagnosticMessageParams {});
         return 1;
     }
 
+    std::map<std::string, std::string> outputs;
+    for (const auto &src : compilationList) {
+        const auto dst = project.Destination(config, src);
+        if (dst.empty()) {
+            return 1;
+        }
+        auto [it, inserted] = outputs.emplace(dst, src);
+        if (!config.Check(inserted, diagnostic::OUTPUT_FILE_CLASH, {it->second, src, dst})) {
+            return 1;
+        }
+    }
+
     RecordOwners owners;
     unsigned int overallRes = 0;
-    for (auto &[src, dst] : compilationList) {
+    for (const auto &[dst, src] : outputs) {
         std::ifstream inputStream(src);
         if (inputStream.fail()) {
             diagnosticEngine.LogDiagnostic(diagnostic::OPEN_FAILED, util::DiagnosticMessageParams {src});
@@ -121,7 +143,7 @@ static int CompileFromConfig(es2panda::Compiler &compiler, util::Options *option
         LOG_IF(options->IsListFiles(), INFO, ES2PANDA)
             << "> es2panda: compiling from '" << input.filePath << "' to '" << input.dest << "'";
         options->SetOutput(std::string(input.dest));
-        auto res = CompileFromSource(compiler, input, *options, diagnosticEngine, &owners);
+        auto res = CompileFromSource(compiler, input, *options, diagnosticEngine, &owners, &project);
         if (res != 0) {
             diagnosticEngine.LogDiagnostic(diagnostic::COMPILE_FAILED,
                                            util::DiagnosticMessageParams {input.filePath, input.dest});

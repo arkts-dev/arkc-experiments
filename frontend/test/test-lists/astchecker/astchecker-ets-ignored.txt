@@ -4,14 +4,8 @@ ast/compiler/ets/implicit_package_import/package_test_4/package_module_2.ets
 ast/compiler/ets/implicit_package_import/package_test_7/package_module_1_neg.ets
 ast/compiler/ets/implicit_package_import/package_test_7/package_module_2_neg.ets
 ast/compiler/ets/implicit_package_import/package_test_9/package_module_with_semantic_error.ets
-ast/compiler/ets/implicit_package_import/package_test_9/package_module_with_syntax_error.ets
 ast/compiler/ets/implicit_package_import/package_test_9/package_with_both_errors.ets
-ast/compiler/ets/import_tests/import_distant_package/master_file.ets
 ast/compiler/ets/namespace_tests/src01.ets
-ast/compiler/ets/package_namespace_static_block_multi/package/P2_01.ets
-ast/compiler/ets/package_namespace_static_block_multi/package/P2_02.ets
-ast/compiler/ets/package_namespace_static_block_multi/main_test.ets
-ast/compiler/ets/package_static_block_multi_files/main_test.ets
 ast/compiler/ets/use_static_flag/package/flag_before_package.ets
 ast/compiler/ets/use_static_flag/package/flag_before_package2.ets
 ast/compiler/ets/use_static_flag/package_neg/flag_package.ets
@@ -62,7 +56,6 @@ ast/compiler/ets/MultiPropertyWithSameName.ets
 ast/compiler/ets/objectLiteralInterface3.ets
 
 # Call to `log` is ambiguous as `2` versions of `log` are available
-ast/compiler/ets/import_tests/import_distant_package/master_file.ets
 
 # Call to ... is ambiguous
 ast/compiler/ets/FixedArray/most_specific_method_with_empty_rest_param.ets
@@ -87,8 +80,6 @@ ast/compiler/ets/annotation_new.ets
 
 # NOTE: package tests - should be removed or modified
 ast/compiler/ets/namespace_tests/src01.ets
-ast/compiler/ets/package_namespace_static_block_multi/main_test.ets
-ast/compiler/ets/package_static_block_multi_files/main_test.ets
 ast/parser/ets/typenode_clone_comprehensive.ets
 ast/parser/ets/import_tests/import_name_conflict_2.ets
 

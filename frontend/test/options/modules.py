@@ -46,7 +46,9 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     entry = root / "entry.ets"
     first.parent.mkdir()
     second.parent.mkdir()
-    first.write_text("""module my.component
+    first.write_text("""/* header */
+'use static'
+module my.component
 function hidden(): int { return 12; }
 export function render(): int { return hidden() + second(); }
 console.log("ready");
@@ -63,8 +65,8 @@ function main(): void { console.log(render(), greet()); }
 """)
     config = root / "arktsconfig.json"
     members = ["ui/view.ets", "api/view.ets"]
-    options = {"baseUrl": ".", "modules": {"my.component": members}}
-    project = {"extends": str(base_config), "compilerOptions": options}
+    options = {"baseUrl": "."}
+    project = {"extends": str(base_config), "compilerOptions": options, "files": ["entry.ets", *members]}
     config.write_text(json.dumps(project))
     args = [compiler, "--extension=ets", "--thread=0", "--arktsconfig=" + str(config)]
     lib = root / "lib.abc"
@@ -77,17 +79,41 @@ function main(): void { console.log(render(), greet()); }
         assert "module my.component\n" in declaration.read_text()
         execute(app, lib)
 
-    project["files"] = ["entry.ets", *reversed(members)]
+    # The same file can match both an include pattern and an explicit path.
+    project["files"] = ["entry.ets", "api/../ui/view.ets"]
+    project["include"] = ["**/*.ets"]
+    project["exclude"] = ["contract.d.ets", "excluded.ets"]
+    excluded = root / "excluded.ets"
+    excluded.write_text("module my.component\nfunction hidden(): int { return 7; }")
     options["outDir"] = "output"
     config.write_text(json.dumps(project))
     run(*args)
     out = root / "output"
-    assert sorted(out.rglob("*.abc")) == [out / "entry.abc", out / "ui/view.abc"]
-    execute(out / "entry.abc", out / "ui/view.abc")
+    assert sorted(out.rglob("*.abc")) == [out / "app.abc", out / "my/component.abc"]
+    execute(out / "app.abc", out / "my/component.abc")
     run(*args, "--simultaneous", "--output=" + str(app))
     execute(app)
     del options["outDir"]
-    del project["files"]
+    config.write_text(json.dumps(project))
+    incremental = root / "incremental"
+    incremental.mkdir()
+    incremental_args = [*args, "--simultaneous", "--incremental", f"--output={incremental}"]
+    run(*incremental_args)
+    assert sorted(incremental.rglob("*.abc")) == [incremental / "app.abc", incremental / "my/component.abc"]
+    execute(incremental / "app.abc", incremental / "my/component.abc")
+
+    # Adding a member changes both name and path imports without a config edit.
+    third = root / "third.ets"
+    third.write_text("module my.component\nfunction answer(): int { return 12; }")
+    original = first.read_text()
+    first.write_text(original.replace("return 12;", "return answer();"))
+    run(*incremental_args)
+    execute(incremental / "app.abc", incremental / "my/component.abc")
+    third.unlink()
+    run(*incremental_args, error="Unresolved reference answer")
+    first.write_text(original)
+    del project["include"], project["exclude"]
+    project["files"] = ["entry.ets", *reversed(members)]
     config.write_text(json.dumps(project))
 
     args.append("--output=" + str(root / "probe.abc"))
@@ -100,29 +126,40 @@ function main(): void { console.log(render(), greet()); }
     run(*args, extra, error="ESY1024116")
     extra.write_text("module my; class component {}")
     run(*args, extra, error="ESE0369")
-    members.append("api/../ui/view.ets")
-    config.write_text(json.dumps(project))
-    run(*args, first, error="EAC1024115")
-    members.pop()
-    config.write_text(json.dumps(project))
-
     body = second.read_text()
+    second.write_text(body + "export const missing: int;")
+    for mode in ([first], [second], ["--simultaneous"]):
+        errors = run(*args, *mode, error="ESE0363")
+        assert errors.count("error E") == 1, errors
+    unused = '// @SuppressWarnings("unchecked-cast")\n'
+    second.write_text(unused + body)
+    assert "W326047" in run(*args, first)
+    second.write_text(body)
+    first_body = first.read_text()
+    first.write_text(unused + first_body)
+    assert "W326047" in run(*args, second)
+    first.write_text(first_body)
     second.write_text(body + "function hidden(): int { return 7; }")
     run(*args, first, error="ESE0130")
     for statement in ["console.log(1);", "let n = 1;", "const n = hidden();", "static { console.log(2); }"]:
         second.write_text(body + statement)
         run(*args, first, error="ESY1024114")
     second.write_text(body.replace("my.component", "other"))
-    run(*args, first, error="ESY1024113")
+    run(*args, first, error="Unresolved reference second")
     second.write_text(body.replace("module my.component", ""))
-    run(*args, first, error="ESY1024113")
+    run(*args, first, error="Unresolved reference second")
     second.write_text(body.replace("module my.component", 'module my.component; import {render} from "../ui/view";'))
     run(*args, first, error="itself")
     second.write_text(body)
     consumer = entry.read_text()
     for path in ["./ui", "./api"]:
         entry.write_text(consumer.replace("my.component", path))
-        run(*args, entry, error="ESE0356")
+        run(*args, entry, error="ESE0359")
+    index = first.with_name("index.ets")
+    index.write_text('module another.name\nexport {render} from "./view";')
+    entry.write_text(consumer.replace("my.component", "./ui"))
+    run(*args, entry)
+    index.unlink()
     entry.write_text(consumer)
     helper = second.with_name("helper.ets")
     helper.write_text("module helper; export function value(): int { return 12; }")
@@ -133,11 +170,19 @@ function main(): void { console.log(render(), greet()); }
     run(*args, first, error="api/view.ets")
 
     args.pop()
-    options["modules"] = {"my.component": ["contract.d.ets"]}
+    project["files"] = ["entry.ets", "contract.d.ets"]
     config.write_text(json.dumps(project))
     entry.write_text(entry.read_text().replace("./api/view", "./contract"))
     run(*args, entry, "--output=" + str(app))
     execute(app, lib)
+
+    options["outDir"] = "consumer"
+    config.write_text(json.dumps(project))
+    run(*args)
+    assert list((root / "consumer").rglob("*.abc")) == [root / "consumer/app.abc"]
+    execute(root / "consumer/app.abc", lib)
+    del options["outDir"]
+    config.write_text(json.dumps(project))
 
     entry.write_text("function main(): void {}")
     text = run(*args, entry, "--output=" + str(app))
@@ -149,9 +194,87 @@ function main(): void { console.log(render(), greet()); }
 
     project["files"] = ["entry.ets", "extra.ets"]
     options["outDir"] = "output"
-    del options["modules"]
     config.write_text(json.dumps(project))
     entry.write_text("module isolated; export class Nested {}")
-    for name in ["isolated", "isolated.Nested"]:
-        extra.write_text(f"module {name};")
-        run(*args, error="same runtime name")
+    extra.write_text("module isolated.Nested")
+    run(*args, error="ESE0369")
+
+    entry.write_text("module ui.view")
+    first.write_text("export class Example {}")
+    project["files"] = ["entry.ets", "ui/view.ets"]
+    options.update(rootDir=".", outDir="collision")
+    config.write_text(json.dumps(project))
+    run(*args, error="EAC1024117")
+    assert not (root / "collision/ui/view.abc").exists()
+
+    # The default include pattern also applies when a member is compiled directly.
+    local = root / "local"
+    local.mkdir()
+    config = local / "arktsconfig.json"
+    config.write_text(json.dumps({"extends": str(base_config)}))
+    a, b = local / "one.ets", local / "two.ets"
+    a.write_text("module shared\nexport function read(): int { return localValue(); }")
+    b.write_text("module shared\nfunction localValue(): int { return 1; }")
+    run(compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={lib}", a)
+
+    # A relative import reads the selected file even if an unrelated binary
+    # left a declaration under the same filename in the shared cache.
+    cache = root / "cache"
+    cache.mkdir()
+    (cache / "lib.etscache").write_text("export function unrelated(): int;")
+    standalone = root / "standalone.json"
+    standalone.write_text(json.dumps({"extends": str(base_config),
+                                      "compilerOptions": {"cacheDir": str(cache)},
+                                      "files": ["entry.ets"]}))
+    source = root / "lib.ets"
+    source.write_text("module some.library\nexport function read(): int { return 7; }")
+    index = root / "index.ets"
+    index.write_text('module library.api\nexport {read} from "./lib";')
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={standalone}", f"--output={app}", entry]
+    entry.write_text('module app\nimport * as Api from "./index";\nconsole.log(Api.read());')
+    run(*args)
+    entry.write_text(entry.read_text().replace("Api.read()", "read()"))
+    run(*args, error="Unresolved reference read")
+    entry.write_text('module app\nimport {read} from "./index";\nconsole.log(read());')
+    run(*args)
+    source.write_text("module some.library")
+    run(*args, error="ESE0356")
+
+    # The AST suite compiles these imports in isolation. Selecting the full
+    # source set also checks the rules that need more than one member.
+    fixtures = Path(__file__).resolve().parents[1] / "ast/compiler/ets"
+    for folder, diagnostic in [("package_static_block_multi_files", "ESY1024114"),
+                               ("package_namespace_static_block_multi", "ESY0034")]:
+        directory = fixtures / folder
+        project = {"extends": str(base_config), "files": sorted(str(p) for p in directory.rglob("*.ets"))}
+        standalone.write_text(json.dumps(project))
+        run(*args[:-1], directory / "main_test.ets", error=diagnostic)
+
+    # An ABC can contain multiple declarations that import each other by path.
+    # A default method in a cached interface uses declaration-only syntax.
+    opts = {"baseUrl": ".", "package": "@test/lib", "cacheDir": str(cache)}
+    batch = {"extends": str(base_config), "compilerOptions": opts, "files": ["a.ets", "b.ets"]}
+    standalone.write_text(json.dumps(batch))
+    (root / "a.ets").write_text("""
+export interface I { greet(): int { return 7; } }
+export function read(): int { return 7; }
+""")
+    (root / "b.ets").write_text("""
+import {I, read} from "./a";
+export class B implements I {}
+export function twice(): int { return read() * 2; }
+""")
+    run(*args[:-2], "--emit-declaration", "--simultaneous", f"--output={lib}")
+    del opts["package"]
+    opts["dependencies"] = {"@test/lib": {"path": str(lib)}}
+    batch["files"] = ["entry.ets"]
+    standalone.write_text(json.dumps(batch))
+    entry.write_text("""module app
+import {B, twice} from "@test/lib/b";
+import {read} from "@test/lib/a";
+console.log(new B().greet() + twice() + read());
+""")
+    run(*args)
+    output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
+                 "--compiler-enable-osr=false", f"--panda-files={lib}", app, "app")
+    assert output.strip() == "28", output

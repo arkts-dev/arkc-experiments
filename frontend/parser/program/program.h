@@ -113,8 +113,7 @@ public:
     // - callback parameter type;
     // - explicitly requested metadata-based programs to include
     //     can be included either by 'WITH_METADATA_PROGRAMS' flag or by mention in 'KINDS_TO_VISIT'
-    // NOTE(dkofanov): 'SHOULD_UNPACK_PACKAGE' should be removed when packages are merged.
-    template <bool SHOULD_UNPACK_PACKAGE = true, bool WITH_METADATA_PROGRAMS = false,
+    template <bool WITH_METADATA_PROGRAMS = false,
               util::ModuleKind... KINDS_TO_VISIT, typename ProgramVisitor>
     void Visit(const ProgramVisitor &cb)
     {
@@ -122,17 +121,6 @@ public:
         auto submapVisitor = [&cb](const auto &submap) {
             // CC-OFFNXT(G.NAM.03-CPP) project codestyle
             constexpr auto CUR_SUBMAP_KIND = GetModuleKindFromSubmapType<decltype(submap)>();
-            // NOTE(dkofanov): Packages are to be removed from common externals.
-            if constexpr (SHOULD_UNPACK_PACKAGE && (CUR_SUBMAP_KIND == util::ModuleKind::PACKAGE) &&
-                          std::is_invocable_v<ProgramVisitor, SourceProgram *>) {
-                // "Unpack" package and iterate contents:
-                for (auto *pkg : submap) {
-                    // As this is to be removed, do not handle variant with passing a key.
-                    pkg->MaybeIteratePackage(cb);
-                }
-                return;
-            }
-
             for (auto *prog : submap) {
                 ES2PANDA_ASSERT(prog->GetModuleKind() == CUR_SUBMAP_KIND);
                 if constexpr (INVOCABLE<ProgramVisitor, CUR_SUBMAP_KIND>) {
@@ -197,7 +185,7 @@ protected:
 public:
     using ModuleKind = util::ModuleKind;
 
-    using ExternalDecls = ExternalDeclsImpl<ModuleKind::MODULE, ModuleKind::SOURCE_DECL, ModuleKind::PACKAGE,
+    using ExternalDecls = ExternalDeclsImpl<ModuleKind::MODULE, ModuleKind::SOURCE_DECL,
                                             ModuleKind::CACHE_DECL, ModuleKind::METADATA_DECL>;
 
     using NolintsCollectionMap = ArenaUnorderedMap<const ir::AstNode *, ArenaSet<Warnings>>;
@@ -225,9 +213,6 @@ public:
     {
         return importInfo_;
     }
-
-    template <typename CB>
-    void MaybeIteratePackage(const CB &cb);
 
     std::string_view SourceCode() const
     {
@@ -312,6 +297,11 @@ public:
         lineIndex_.reset();
     }
 
+    void AddModuleSource(Program *source)
+    {
+        moduleSources_.push_back(source);
+    }
+
     void SetDeclaredModuleName(std::string_view name)
     {
         importInfo_.moduleName_ = name;
@@ -321,17 +311,6 @@ public:
     bool HasModuleDeclaration() const
     {
         return hasModuleDeclaration_;
-    }
-
-    void JoinPackage(std::string_view name)
-    {
-        importInfo_.moduleName_ = name;
-        isPackageFraction_ = true;
-    }
-
-    bool IsPackageFraction() const
-    {
-        return isPackageFraction_;
     }
 
     std::string_view ModuleName() const
@@ -391,14 +370,6 @@ public:
     bool IsProgramModified() const
     {
         return isModified_;
-    }
-
-    bool IsStdLib() const
-    {
-        // NOTE (hurton): temporary solution, needs rework when std sources are renamed
-        return (!HasModuleDeclaration() || IsPackageFraction()) &&
-               (ModuleName().rfind("std.", 0) == 0 || ModuleName().rfind("escompat", 0) == 0 ||
-                ModuleName().rfind("arkruntime", 0) == 0 || FileName().Is("etsstdlib"));
     }
 
     bool IsBuiltSimultaneously() const;
@@ -483,8 +454,9 @@ private:
     bool isBuiltSimultaneously_ {false};
 
     NolintsCollectionMap etsnolintCollection_;
+    // Additional files share this program's AST but retain their own source positions and suppressions.
+    ArenaVector<Program *> moduleSources_ {allocator_->Adapter()};
     bool hasModuleDeclaration_ {false};
-    bool isPackageFraction_ {false};
 
     // NOTE(dkofanov): externalSources_ are stored only in main program. This field should be moved to
     // 'public_lib::Context'.
@@ -498,13 +470,8 @@ private:
     bool isAstChecked_ {false};
 };
 
-class NonPackageProgram : public Program {
-public:
-    using Program::Program;
-};
-
 template <util::ModuleKind KIND>
-class ProgramAdapter final : public NonPackageProgram {
+class ProgramAdapter final : public Program {
 public:
     // CC-OFFNXT(G.NAM.03-CPP) project codestyle
     static constexpr auto MODULE_KIND = KIND;
@@ -513,56 +480,8 @@ public:
         return MODULE_KIND;
     }
 
-    using NonPackageProgram::NonPackageProgram;
-};
-
-template <>
-class ProgramAdapter<util::ModuleKind::PACKAGE> final : public Program {
-public:
-    static constexpr auto MODULE_KIND = util::ModuleKind::PACKAGE;
     using Program::Program;
-
-    util::ModuleKind GetModuleKind() const override
-    {
-        return MODULE_KIND;
-    }
-
-    void AppendFraction(SourceProgram *fraction)
-    {
-        fractions_.push_back(fraction);
-    }
-
-    auto &GetUnmergedPackagePrograms()
-    {
-        return fractions_;
-    }
-
-private:
-    ArenaVector<SourceProgram *> fractions_;
 };
-
-template <typename CB>
-void Program::MaybeIteratePackage(const CB &cb)
-{
-    // NOLINTNEXTLINE(misc-unused-parameters)
-    auto invokeMaybePassFlag = [&cb](auto *program, bool isPackageFraction) {
-        // CC-OFFNXT(G.NAM.03-CPP) project codestyle
-        constexpr bool SHOULD_INFORM_OF_PACKAGE_FRACTION = std::is_invocable_v<CB, Program *, bool>;
-        if constexpr (SHOULD_INFORM_OF_PACKAGE_FRACTION) {
-            cb(program, isPackageFraction);
-        } else {
-            cb(program);
-        }
-    };
-
-    if (!Is<util::ModuleKind::PACKAGE>()) {
-        invokeMaybePassFlag(this, false);
-        return;
-    }
-    for (auto *fraction : As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms()) {
-        invokeMaybePassFlag(fraction, true);
-    }
-}
 
 }  // namespace ark::es2panda::parser
 

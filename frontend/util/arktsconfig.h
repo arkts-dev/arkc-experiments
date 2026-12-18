@@ -185,17 +185,6 @@ public:
     {
         return useUrl_;
     }
-    const PathsMap &Modules() const
-    {
-        return modules_;
-    }
-
-    const PathsMap::value_type *ModuleForFile(std::string_view path) const
-    {
-        auto it = moduleByFile_.find(path);
-        return it == moduleByFile_.end() ? nullptr : &*modules_.find(it->second);
-    }
-
     const PathsMap &Paths() const
     {
         return paths_;
@@ -237,8 +226,7 @@ private:
                                             const std::string &configDir);
     std::optional<std::string> ResolveImportPath(std::string_view path, const std::string &alias,
                                                  const std::vector<std::string> &filePaths) const;
-    bool ParsePaths(const JsonObject::JsonObjPointer *options, const char *property, PathsMap &pathsMap);
-    bool IndexModules();
+    bool ParsePaths(const JsonObject::JsonObjPointer *options);
     bool ParseDependencies(const JsonObject::JsonObjPointer *options,
                            std::map<std::string, ExternalModuleData, CompareByLength> &dependenciesMap);
     template <class Collection, class Function>
@@ -280,8 +268,6 @@ private:
     std::string cacheDir_ {};
     std::string declgenV2OutPath_ {};
     PathsMap paths_ {};
-    PathsMap modules_ {};
-    std::map<std::string, std::string, std::less<>> moduleByFile_ {};
     std::map<std::string, ExternalModuleData, CompareByLength> dependencies_ {};
     std::map<std::string_view, std::string_view> sourcePathMap_ {};
     std::vector<std::string> files_ {};
@@ -292,10 +278,7 @@ private:
     util::DiagnosticEngine &diagnosticEngine_;
 };
 
-// Find source files and compute destination locations
-// Return: vector of path pairs <source file, destination abc file>
-std::vector<std::pair<std::string, std::string>> FindProjectSources(const ArkTsConfig &arktsConfig);
-
+std::vector<std::string> GetSourceList(const ArkTsConfig &config);
 std::string JoinPaths(const std::string &a, const std::string &b);
 std::string ParentPath(const std::string &path);
 

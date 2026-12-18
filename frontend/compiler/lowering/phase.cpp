@@ -95,16 +95,6 @@ class FinalizeDiagnostics final : public PhaseForProgramsToBeEmitted {
     bool PerformForProgram(parser::Program *program) override
     {
         DE()->FinalizeProgramDiagnostics(*program);
-        if (program->Is<util::ModuleKind::PACKAGE>()) {
-            // A merged package retains each source file's diagnostic positions.
-            const auto *imports = Context()->parser->GetImportPathManager();
-            for (const auto &entry : imports->GetParseQueue()) {
-                if (entry.isParsed && entry.program != program &&
-                    imports->SearchResolved(entry.program->GetImportInfo()) == program) {
-                    DE()->FinalizeProgramDiagnostics(*entry.program);
-                }
-            }
-        }
         return true;
     }
 };

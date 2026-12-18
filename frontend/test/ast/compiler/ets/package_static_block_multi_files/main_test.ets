@@ -13,6 +13,6 @@
  * limitations under the License.
  */
 
-import {nn3, nn4} from "./P1"
+import {nn3, /* @@ sibling */nn4} from "./P1/P1_0"
 
-/* @@? P1_1.ets:20:5 Error Syntax error ESY0289: static block cannot apply to multi-files for one package */
+/* @@@ sibling Error Semantic error ESE0356: Cannot find imported element 'nn4' */

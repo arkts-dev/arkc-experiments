@@ -15,6 +15,7 @@
 
 #include "util/helpers.h"
 #include "ir/ets/destructuring.h"
+#include "ir/ets/module.h"
 #include "ir/statements/tryStatement.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -129,7 +130,8 @@ void GlobalDeclTransformer::VisitVariableDeclaration(ir::VariableDeclaration *va
         field->SetIsTopLevelLexicalDecl();
         if (declarator->Init() != nullptr) {
             field->SetIsImmediateInit();
-        } else if ((modifiers & ir::ModifierFlags::CONST) != 0 && isPackageFraction_) {
+        } else if ((modifiers & ir::ModifierFlags::CONST) != 0 && currentModule_->IsModule() &&
+                   !currentModule_->AsModule()->IsNamespace()) {
             field->SetNeedInitInStaticBlock();
         }
         field->SetRange(declarator->Range());

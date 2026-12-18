@@ -13,5 +13,7 @@
  * limitations under the License.
  */
 
+module shared
+
 import { Dependency } from "../dep";
 export namespace Shared { export class Second { field: Dependency = new Dependency(); } }

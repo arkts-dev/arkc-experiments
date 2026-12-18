@@ -25,10 +25,6 @@ arkts_config_error:
   id: 9
   message: Duplicated dynamic path '{}' for key '{}'
 
-- name: DUPLICATED_MODULE_FILE
-  id: 1024115
-  message: "File '{}' occurs more than once in 'modules'."
-
 - name: EMPTY_ARRAY_SUBSTITOTIONS
   id: 5
   message: Substitutions for pattern '{}' shouldn't be an empty array
@@ -85,6 +81,10 @@ arkts_config_error:
   id: 20
   message: Entry file for binary dependency {} is not specified
 
+- name: OUTPUT_FILE_CLASH
+  id: 1024117
+  message: "Files '{}' and '{}' would both write to '{}'."
+
 - name: UNRESOLVABLE_CONFIG_PATH
   id: 1
   message: Can't resolve config path {}
@@ -97,5 +97,6 @@ arkts_config_error:
   id: 3
   message: Failed to parse base config {}
 
-graveyard: []
+graveyard:
+- 1024115
 # See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

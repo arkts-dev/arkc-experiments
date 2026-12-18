@@ -91,6 +91,8 @@ inline constexpr char const ERROR_TYPE[] = "*ERROR_TYPE*";
 inline constexpr char const INVALID_EXPRESSION[] = "...";
 // NOLINTEND(modernize-avoid-c-arrays)
 
+class ProjectSources;
+
 class Compiler final {
 public:
     Compiler();
@@ -103,7 +105,8 @@ public:
     std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compile(const SourceFile &input,
                                                                                const util::Options &options,
                                                                                util::DiagnosticEngine &diagnosticEngine,
-                                                                               uint32_t parseStatus = 0);
+                                                                               uint32_t parseStatus = 0,
+                                                                               const ProjectSources *project = nullptr);
 
     static void DumpAsm(const pandasm::Program *prog);
 

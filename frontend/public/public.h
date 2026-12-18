@@ -35,6 +35,7 @@ struct Program;
 }
 namespace ark::es2panda {
 struct SourceFile;
+class ProjectSources;
 }
 namespace ark::es2panda::parser {
 class ImportCaches;
@@ -161,6 +162,7 @@ struct Context final {
     lexer::SourcePosition errorPos;
 
     bool lazyCheck = true;
+    const ProjectSources *project = nullptr;
     std::vector<std::string> sourceFileNames;
     std::vector<uint8_t> metadata;
     // NOLINTEND(misc-non-private-member-variables-in-classes)

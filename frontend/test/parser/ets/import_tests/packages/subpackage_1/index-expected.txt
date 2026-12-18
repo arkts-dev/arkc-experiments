@@ -11,12 +11,12 @@
             "start": {
               "line": 1,
               "column": 1,
-              "program": "package_module_1.ets"
+              "program": "index.ets"
             },
             "end": {
               "line": 1,
               "column": 1,
-              "program": "package_module_1.ets"
+              "program": "index.ets"
             }
           }
         },
@@ -32,12 +32,12 @@
                 "start": {
                   "line": 18,
                   "column": 12,
-                  "program": "package_module_1.ets"
+                  "program": "index.ets"
                 },
                 "end": {
                   "line": 18,
                   "column": 15,
-                  "program": "package_module_1.ets"
+                  "program": "index.ets"
                 }
               }
             },
@@ -53,12 +53,12 @@
                 "start": {
                   "line": 18,
                   "column": 17,
-                  "program": "package_module_1.ets"
+                  "program": "index.ets"
                 },
                 "end": {
                   "line": 18,
                   "column": 20,
-                  "program": "package_module_1.ets"
+                  "program": "index.ets"
                 }
               }
             },
@@ -67,12 +67,12 @@
               "start": {
                 "line": 18,
                 "column": 12,
-                "program": "package_module_1.ets"
+                "program": "index.ets"
               },
               "end": {
                 "line": 18,
                 "column": 23,
-                "program": "package_module_1.ets"
+                "program": "index.ets"
               }
             }
           }
@@ -81,12 +81,12 @@
           "start": {
             "line": 1,
             "column": 1,
-            "program": "package_module_1.ets"
+            "program": "index.ets"
           },
           "end": {
             "line": 1,
             "column": 1,
-            "program": "package_module_1.ets"
+            "program": "index.ets"
           }
         }
       },
@@ -94,12 +94,12 @@
         "start": {
           "line": 1,
           "column": 1,
-          "program": "package_module_1.ets"
+          "program": "index.ets"
         },
         "end": {
           "line": 1,
           "column": 1,
-          "program": "package_module_1.ets"
+          "program": "index.ets"
         }
       }
     }
@@ -108,12 +108,12 @@
     "start": {
       "line": 1,
       "column": 1,
-      "program": "package_module_1.ets"
+      "program": "index.ets"
     },
     "end": {
       "line": 19,
       "column": 1,
-      "program": "package_module_1.ets"
+      "program": "index.ets"
     }
   }
 }

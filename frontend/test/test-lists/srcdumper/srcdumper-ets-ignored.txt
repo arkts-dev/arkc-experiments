@@ -10,11 +10,11 @@ ast/compiler/ets/package_static_block_multi_files/P1/P1_1.ets
 parser/ets/import_tests/import_alias_and_without_alias_2.ets
 parser/ets/import_tests/import_alias_and_without_alias_3.ets
 parser/ets/import_tests/import_all.ets
-parser/ets/import_tests/packages/aliasWithoutAlias/import1/import1.ets
-parser/ets/import_tests/packages/aliasWithoutAlias/import2/import2.ets
-parser/ets/import_tests/packages/subpackage/package_module_1.ets
-parser/ets/import_tests/packages/subpackage_1/package_module_1.ets
-parser/ets/import_tests/packages/subpackage_2/package_module_1.ets
+parser/ets/import_tests/packages/aliasWithoutAlias/import1/index.ets
+parser/ets/import_tests/packages/aliasWithoutAlias/import2/index.ets
+parser/ets/import_tests/packages/subpackage/index.ets
+parser/ets/import_tests/packages/subpackage_1/index.ets
+parser/ets/import_tests/packages/subpackage_2/index.ets
 parser/ets/import_tests/packages/var_duplication/subpackage_module_1.ets
 parser/ets/import_tests/packages/var_duplication/subpackage_module_2.ets
 

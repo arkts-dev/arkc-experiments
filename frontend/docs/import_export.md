@@ -6,10 +6,15 @@ A module has one top-level scope. A file can declare a stable binary name
 with `module my.component`. See [module configuration](../../runtime/docs/import-export.md)
 for the source list, import forms and binary descriptors.
 
-`ImportPathManager` uses the first configured path as the lookup key for
-every member of a module. Each member keeps its own source text, locations
-and base directory for relative imports.
-Binding and lowering see the combined statements in configuration order.
+`ProjectSources` groups the selected files by their declared names before
+import resolution. A declared name and the relative paths of its members
+resolve to one program. Each member keeps its own source locations and base
+directory for relative imports. Binding and lowering see the combined
+statements in canonical path order.
+
+A relative import resolves to a file. A directory needs an index file and
+never supplies a module name or a list of members.
+
 A declaration-only module follows the same naming and scope rules.
 
 ## Implicit imports
@@ -89,7 +94,7 @@ Import directive use the following form:
 
 ## 5.1. Resolving importPath
 
-The import path can be a configured module name, a dependency alias or a path.
+The import path can be a declared module name, a dependency alias or a path.
 The resolver maps imports of different members of one module to the same program.
 
 ## 5.2. Handle binding forms (allBinding|selectiveBindings|defaultBinding|typeBinding)

@@ -13,4 +13,6 @@
  * limitations under the License.
  */
 
+module shared
+
 export namespace Shared { export class First {} }

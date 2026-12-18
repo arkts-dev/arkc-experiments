@@ -617,28 +617,8 @@ bool ScopesInitPhase::Perform()
     };
 
     using Kind = util::ModuleKind;
-    Context()->parserProgram->GetExternalDecls()->Visit<true, false, Kind::MODULE, Kind::SOURCE_DECL, Kind::CACHE_DECL>(
+    Context()->parserProgram->GetExternalDecls()->Visit<false, Kind::MODULE, Kind::SOURCE_DECL, Kind::CACHE_DECL>(
         runIfNecessary);
-
-    // Directory imports bind all files in the same scope.
-    for (auto *packageProg : Context()->parserProgram->GetExternalDecls()->Get<Kind::PACKAGE>()) {
-        if (!packageProg->IsProgramModified() || packageProg->IsASTLowered()) {
-            continue;
-        }
-        packageProg->Binder()->InitTopScope();
-        AddGlobalToBinder(packageProg);
-        BindScopeNode(packageProg->Binder()->GetScope(), packageProg->Ast());
-        auto globalScope = packageProg->GlobalScope();
-        for (auto fraction : packageProg->GetUnmergedPackagePrograms()) {
-            ES2PANDA_ASSERT(fraction->GlobalClass() == packageProg->GlobalClass());
-            ES2PANDA_ASSERT(fraction->Ast() != nullptr);
-            fraction->Binder()->ResetTopScope(globalScope);
-            BindScopeNode(fraction->Binder()->GetScope(), fraction->Ast());
-            Prepare(fraction);
-            HandleModule(fraction->Ast());
-            Finalize();
-        }
-    }
 
     runIfNecessary(Context()->parserProgram);
     return true;

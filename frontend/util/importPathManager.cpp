@@ -50,7 +50,6 @@
 #endif
 
 #ifdef USE_UNIX_SYSCALL
-#include <dirent.h>
 #include <sys/types.h>
 #include <unistd.h>
 
@@ -174,7 +173,8 @@ parser::Program *ImportPathManager::GatherImportInfo(parser::Program *importer, 
     LOG(DEBUG, ES2PANDA) << "[" << importer->ModuleName() << "] " << "Import " << importPath->ToString()
                          << " resolved to " << importInfo.ResolvedSource();
     auto *importedProgram = LookupImportDataAndIntroduceProgram(&importInfo);
-    if (importedProgram != nullptr && importedProgram == SearchResolved(importer->GetImportInfo()) && !importer->IsStdLib()) {
+    if (importedProgram != nullptr && importedProgram == SearchResolved(importer->GetImportInfo()) &&
+        !ctx_.config->options->IsGenStdlib()) {
         DE()->LogDiagnostic(diagnostic::IMPORT_ITSELF, util::DiagnosticMessageParams {importInfo.ResolvedSource()},
                             srcPos_);
     }
@@ -231,6 +231,9 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
         result = ResolveAbsolutePath(importPath);
     }
 
+    if (result.resolvedPath.empty()) {
+        return {};
+    }
     return {*this, std::string(result.resolvedPath), result.resolvedIsExternalModule};
 }
 
@@ -244,6 +247,9 @@ ImportPathManager::ResolvedPathRes ImportPathManager::ResolveAbsolutePath(std::s
         return AppendExtensionOrIndexFileIfOmitted(resolvedPathPrototype);
     }
 
+    if (const auto *module = FindModule(importPath)) {
+        return {module->second.front()};
+    }
     auto resolvedPath = ArkTSConfig().ResolvePath(importPath);
     if (!resolvedPath) {
         DE()->LogDiagnostic(
@@ -255,22 +261,94 @@ ImportPathManager::ResolvedPathRes ImportPathManager::ResolveAbsolutePath(std::s
     return AppendExtensionOrIndexFileIfOmitted(resolvedPath.value());
 }
 
-parser::PackageProgram *ImportPathManager::NewEmptyPackage(const ImportInfo &importInfo)
-{
-    auto allocator = Context()->allocator;
-    auto package = parser::Program::New<ModuleKind::PACKAGE>(importInfo, Context());
-
-    auto ident = allocator->New<ir::Identifier>(compiler::Signatures::GLOBAL_CLASS, allocator);
-    ArenaVector<ir::Statement *> stmts(allocator->Adapter());
-    auto etsModule =
-        allocator->New<ir::Module>(allocator, std::move(stmts), ident, ir::ModuleFlag::SCRIPT_CLASS_NAME, package);
-    package->SetAst(etsModule);
-    return package;
-}
-
 static std::string GetRealPath(const std::string &path)
 {
     return ark::os::GetAbsolutePath(path);
+}
+
+const ProjectSources &ImportPathManager::Sources() const
+{
+    return ctx_.project != nullptr ? *ctx_.project : sources_;
+}
+
+const ProjectSources::Module *ImportPathManager::ModuleForFile(std::string_view path) const
+{
+    if (const auto *module = Sources().ModuleForFile(path)) {
+        return module;
+    }
+    return sourceLibrary_.ModuleForFile(path);
+}
+
+const ProjectSources::Module *ImportPathManager::FindModule(std::string_view name) const
+{
+    if (const auto *module = Sources().Find(name)) {
+        return module;
+    }
+    if (Helpers::IsStdLib(name)) {
+        std::string declared(name);
+        std::replace(declared.begin(), declared.end(), '/', '.');
+        return sourceLibrary_.Find(declared);
+    }
+    return sourceLibrary_.Find(name);
+}
+
+static bool UsesProjectSources(const ArkTsConfig &config, [[maybe_unused]] const std::string &source)
+{
+    if (!config.Files().empty()) {
+        return true;
+    }
+#ifdef ARKTSCONFIG_USE_FILESYSTEM
+    if (!config.Include().empty()) {
+        return true;
+    }
+    // A standalone file may use an SDK config for dependency paths. The
+    // implicit **/* source set only applies inside the config's own directory.
+    const auto path = GetRealPath(config.ConfigPath());
+    if (!path.empty() && !source.empty()) {
+        const auto relative = fs::path(source).lexically_relative(fs::path(path).parent_path());
+        return !relative.empty() && *relative.begin() != "..";
+    }
+#endif
+    return false;
+}
+
+void ImportPathManager::CollectProjectSources()
+{
+    const auto &config = ArkTSConfig();
+    const auto &options = *ctx_.config->options;
+    // A source SDK is a separate project. Its modules are imports, never output roots of the application.
+    if (options.WasSetStdlib() && !config.FindInDependencies(std::string_view {"std/core"}).has_value()) {
+        auto path = JoinPaths(options.GetStdlib(), "stdconfig.json");
+        ArkTsConfig library(path, *DE());
+        if (library.Parse()) {
+            sourceLibrary_.Collect(library, GetSourceList(library));
+        }
+    }
+    if (ctx_.project != nullptr) {
+        return;
+    }
+    const auto simultaneous = ctx_.config->options->IsSimultaneous();
+    const auto all = simultaneous && ctx_.sourceFileNames.empty();
+    const auto input = GetRealPath(ctx_.sourceFileName);
+    const bool configured = all || UsesProjectSources(config, input);
+    auto files = configured ? GetSourceList(config) : std::vector<std::string> {};
+    if (!simultaneous) {
+        if (!files.empty()) {
+            sources_.Collect(config, files, input, ctx_.input);
+        }
+        return;
+    }
+    files.insert(files.end(), ctx_.sourceFileNames.begin(), ctx_.sourceFileNames.end());
+    if (!sources_.Collect(config, files)) {
+        ctx_.sourceFileNames.clear();
+        return;
+    }
+    if (all) {
+        ctx_.sourceFileNames = sources_.Implementations();
+    }
+    if (ctx_.sourceFileNames.empty()) {
+        DE()->LogDiagnostic(diagnostic::NO_INPUT, DiagnosticMessageParams {});
+    }
 }
 
 void ImportPathManager::SetupGlobalProgram(public_lib::Context *ctx)
@@ -301,11 +379,13 @@ void ImportPathManager::SetupGlobalProgram()
 {
     if (Context()->config->options->GetCompilationMode() == CompilationMode::GEN_STD_LIB) {
         ES2PANDA_ASSERT(Context()->config->options->GetExtension() == ScriptExtension::ETS);
+        sourceLibrary_.Collect(ArkTSConfig(), GetSourceList(ArkTSConfig()));
         util::ImportInfo importInfo {*this, STDLIB_MAIN_PROG_NAME};
         importInfo.SetData<ModuleKind::MODULE, false>(STDLIB_MAIN_PROG_NAME, "");
         Context()->parserProgram = IntroduceProgram<ModuleKind::MODULE>(importInfo);
         return;
     }
+    CollectProjectSources();
     return SetupGlobalProgram(Context());
 }
 
@@ -361,99 +441,9 @@ void ImportPathManager::IntroduceMainProgramForSimult()
     Context()->parserProgram = program;
 }
 
-static bool IsPackageFraction(std::string_view fileName)
-{
-    return Helpers::EndsWith(fileName, ImportPathManager::SUFFIX) &&
-           !Helpers::EndsWith(fileName, ImportPathManager::D_SUFFIX);
-}
-
-parser::PackageProgram *ImportPathManager::RegisterSourcesForPackageFromGlobbedDirectory(const ImportInfo &importInfo)
-{
-    ES2PANDA_ASSERT(importInfo.PointsToPackage());
-
-    auto *package = NewEmptyPackage(importInfo);
-
-#ifdef USE_UNIX_SYSCALL
-    UnixRegisterSourcesForPackageFromGlobbedDirectory(package, importInfo);
-#else
-    for (auto const &entry : fs::directory_iterator(std::string(importInfo.ResolvedSource()))) {
-        if (!fs::is_regular_file(entry) || !IsPackageFraction(entry.path().filename().string())) {
-            continue;
-        }
-
-        ImportInfo globElemImportInfo {*this, entry.path().string()};
-        RegisterPackageFraction(package, &globElemImportInfo);
-    }
-#endif
-
-    return package;
-}
-
-#ifdef USE_UNIX_SYSCALL
-void ImportPathManager::UnixRegisterSourcesForPackageFromGlobbedDirectory(parser::PackageProgram *package,
-                                                                          const ImportInfo &importInfo)
-{
-    const auto directoryPath = std::string(importInfo.ResolvedSource());
-    DIR *dir = opendir(directoryPath.c_str());
-    if (dir == nullptr) {
-        DE()->LogDiagnostic(diagnostic::OPEN_FOLDER_FAILED, util::DiagnosticMessageParams {directoryPath}, srcPos_);
-        return;
-    }
-
-    struct dirent *entry;
-    while ((entry = readdir(dir)) != nullptr) {
-        if (entry->d_type != DT_REG) {
-            continue;
-        }
-
-        std::string fileName = entry->d_name;
-        if (!IsPackageFraction(fileName)) {
-            continue;
-        }
-
-        std::string filePath = directoryPath + "/" + entry->d_name;
-        ImportInfo globElemImportInfo {*this, filePath};
-        RegisterPackageFraction(package, &globElemImportInfo);
-    }
-
-    closedir(dir);
-    return;
-}
-#endif
-
 inline Span<const uint8_t> ImportInfo::GetMetadata(const panda_file::File &pf)
 {
     return pf.GetMetadata();
-}
-
-void ImportPathManager::RegisterPackageFraction(parser::PackageProgram *package, ImportInfo *importInfo)
-{
-    // A directory import must not take ownership of a configured module member.
-    if (ArkTSConfig().ModuleForFile(importInfo->ResolvedSource()) != nullptr) {
-        return;
-    }
-    auto *fraction = SearchResolved(*importInfo);
-    if (fraction == GetGlobalProgram()) {
-        return;
-    }
-    // The fraction may be previously added via direct import of it (by real path). Since the program is parsed later
-    // that step, it's impossible to decide, whether it's part of a package or just module until now. So here the
-    // already registered fraction is being aligned to the others fractions.
-    if (fraction == nullptr) {
-        ES2PANDA_ASSERT(!importInfo->ResolvedPathIsVirtual());
-        // This function shouldn't lookup program-cache or lowdecl-cache since package fractions are merged before any
-        // cache is stored.
-        importInfo->SetTextFile<ModuleKind::MODULE, false>(std::string(importInfo->ResolvedSource()), DE());
-        fraction = IntroduceProgram<ModuleKind::MODULE>(*importInfo);
-    } else {
-        // remove a package-fraction that was mistakenly added as a module without enclosing package:
-        auto &modules = GetGlobalProgram()->GetExternalDecls()->Get<ModuleKind::MODULE>();
-        auto newEndIt = std::remove(modules.begin(), modules.end(), fraction);
-        modules.erase(newEndIt, modules.end());
-    }
-
-    fraction->JoinPackage(package->ModuleName());
-    package->AppendFraction(fraction->As<ModuleKind::MODULE>());
 }
 
 // NOTE(dkofanov): #32416 revise for packages caching, etc.
@@ -490,6 +480,9 @@ std::string ImportPathManager::FormAbcFilePath([[maybe_unused]] const ImportInfo
         outputDir = fs::absolute("build").string();
     }
 
+    if (auto *module = ModuleForFile(imd.ResolvedSource())) {
+        return ProjectSources::OutputPath(module->first, outputDir);
+    }
     std::string abcFile = outputDir;
     abcFile += util::PATH_DELIMITER;
     abcFile += imd.ModuleName();
@@ -781,8 +774,6 @@ parser::Program *ImportPathManager::IntroduceProgram(const ImportInfo &importInf
             return IntroduceProgram<ModuleKind::SOURCE_DECL>(importInfo);
         case ModuleKind::CACHE_DECL:
             return IntroduceProgram<ModuleKind::CACHE_DECL>(importInfo);
-        case ModuleKind::PACKAGE:
-            return IntroduceProgram<ModuleKind::PACKAGE>(importInfo);
         case ModuleKind::METADATA_DECL:
             if (!ctx_.config->options->IsReadMetadata()) {
                 DE()->LogDiagnostic(diagnostic::UNSUPPORTED_IMPORT_WITH_METADATA,
@@ -802,13 +793,8 @@ template <ModuleKind KIND>
 parser::ProgramAdapter<KIND> *ImportPathManager::IntroduceProgram(const ImportInfo &importInfo)
 {
     ES2PANDA_ASSERT(importInfo.Data().Kind() == KIND);
-    parser::ProgramAdapter<KIND> *newProg = nullptr;
-    if constexpr (KIND == ModuleKind::PACKAGE) {
-        newProg = RegisterSourcesForPackageFromGlobbedDirectory(importInfo);
-    } else {
-        newProg = parser::Program::New<KIND>(importInfo, Context());
-        ES2PANDA_ASSERT(!importInfo.ModuleName().empty());
-    }
+    auto *newProg = parser::Program::New<KIND>(importInfo, Context());
+    ES2PANDA_ASSERT(!importInfo.ModuleName().empty());
     RegisterProgram(newProg);
     return newProg;
 }
@@ -822,9 +808,6 @@ public:
         ArenaString key {ModuleKey(program->GetImportInfo())};
         ES2PANDA_ASSERT(progsByResolvedPath_.find(key) == progsByResolvedPath_.end());
         progsByResolvedPath_[key] = program;
-        if (program->Is<ModuleKind::PACKAGE>()) {
-            progsByResolvedPath_[ArenaString {program->ModuleName()}] = program;
-        }
     }
 
     void RegisterModule(parser::Program *program, DiagnosticEngine *de)
@@ -888,7 +871,6 @@ public:
             return;
         }
 
-        ES2PANDA_ASSERT(!newProg->IsPackageFraction());
         if (auto pointedProgram = SearchResolved(newProg->GetImportInfo()); pointedProgram == newProg) {
             auto alreadyInExternalSources = [newProg, extDecls]() -> bool {
                 switch (newProg->GetModuleKind()) {
@@ -898,10 +880,6 @@ public:
                     }
                     case ModuleKind::SOURCE_DECL: {
                         const auto &programs = extDecls->Get<ModuleKind::SOURCE_DECL>();
-                        return std::find(programs.begin(), programs.end(), newProg) != programs.end();
-                    }
-                    case ModuleKind::PACKAGE: {
-                        const auto &programs = extDecls->Get<ModuleKind::PACKAGE>();
                         return std::find(programs.begin(), programs.end(), newProg) != programs.end();
                     }
                     case ModuleKind::CACHE_DECL: {
@@ -931,7 +909,7 @@ private:
     // Share program identity without sharing source text, locations or relative import roots.
     std::string_view ModuleKey(const ImportInfo &info) const
     {
-        if (auto *module = ipm_->ArkTSConfig().ModuleForFile(info.Key())) {
+        if (auto *module = ipm_->ModuleForFile(info.Key())) {
             return module->second.front();
         }
         return info.Key();
@@ -950,13 +928,16 @@ void ImportPathManager::InitParseQueueForSimult()
 {
     ES2PANDA_ASSERT(GetParseQueue().empty());
 
+    CollectProjectSources();
     IntroduceMainProgramForSimult();
     srcPos_.SetProgram(Context()->parserProgram);
 
     ES2PANDA_ASSERT(Context()->config->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS);
     ES2PANDA_ASSERT(Context()->config->options->GetExtension() == ScriptExtension::ETS);
     for (auto &sourceName : Context()->sourceFileNames) {
-        // Build of `importInfo` should be refined.
+        if (Helpers::EndsWith(sourceName, D_SUFFIX)) {
+            continue;
+        }
         util::ImportInfo importInfo {*this, GetRealPath(sourceName)};
         if (SearchResolved(importInfo) != nullptr) {
             continue;
@@ -979,12 +960,7 @@ void ImportPathManager::RegisterProgram(parser::Program *program)
     // known only after the parser consumes the module header.
     resolvedSources_.RegisterPath(program);
 
-    // Packages are "synthetic" programs (w/o text), so they can't be parsed.
-    // Mind the difference with package-fraction programs, constituting packages.
-    // Also, metadata-based programs are not source-based so no need to parse them,
-    // they are being handled further within a separate compilation phase.
     switch (program->GetModuleKind()) {
-        case ModuleKind::PACKAGE:
         case ModuleKind::SIMULT_MAIN:
         case ModuleKind::METADATA_DECL:
             RegisterModule(program);
@@ -1043,22 +1019,19 @@ parser::Program *ImportPathManager::LookupImportDataAndIntroduceProgram(ImportIn
         return resolved;
     }
 
-    if (ArkTSConfig().ModuleForFile(importInfo->ResolvedSource()) != nullptr) {
+    if (ModuleForFile(importInfo->ResolvedSource()) != nullptr) {
         // A cache for one file cannot establish the freshness of the other members.
         LookupSourceFile(importInfo);
     } else {
         LookupMemCache(importInfo);
     }
-    if (importInfo->Data().Kind() == ModuleKind::UNKNOWN) {
+    // A concrete source path identifies the input. Its filename cannot identify a cached declaration.
+    if (importInfo->Data().Kind() == ModuleKind::UNKNOWN && importInfo->ResolvedPathIsVirtual()) {
         LookupDiskData(importInfo);
     }
 
     if (importInfo->Data().Kind() == ModuleKind::UNKNOWN) {
-        if (importInfo->PointsToPackage()) {
-            importInfo->SetData<ModuleKind::PACKAGE, false>(std::string(importInfo->Key()), "");
-        } else {
-            LookupSourceFile(importInfo);
-        }
+        LookupSourceFile(importInfo);
     }
 
     auto *program = IntroduceProgram(*importInfo);
@@ -1087,7 +1060,6 @@ void ImportPathManager::LookupDiskData(ImportInfo *importInfo)
         LookupEtscacheFile(importInfo);
         return;
     }
-    ES2PANDA_ASSERT(importInfo->ResolvedPathIsVirtual());
 
     auto abcPath = importInfo->AbcPath();
     if (processedAbcFiles_.count(abcPath) != 0) {
@@ -1134,7 +1106,10 @@ void ImportPathManager::LookupSourceFile(ImportInfo *importInfo)
 {
     auto path = importInfo->HasSpecifiedDeclPath() && !importInfo->ReferencesABC() ? importInfo->DeclPath()
                                                                                   : importInfo->ResolvedSource();
-    if (Helpers::EndsWith(path, D_SUFFIX)) {
+    if (Helpers::EndsWith(path, CACHE_SUFFIX)) {
+        // Relative imports within extracted declarations resolve to concrete cache files.
+        importInfo->SetTextFile<ModuleKind::CACHE_DECL>(std::string(path), DE());
+    } else if (Helpers::EndsWith(path, D_SUFFIX)) {
         importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(path), DE());
     } else {
         importInfo->SetTextFile<ModuleKind::MODULE>(std::string(path), DE());
@@ -1155,14 +1130,13 @@ ImportPathManager::ResolvedPathRes ImportPathManager::TryResolvePath(std::string
     return {{}, false};
 }
 
-// NOTE(dkofanov): Shouldn't directory resolved by 'index'-file be globbed and added to parse list?
-std::string ImportPathManager::DirOrDirWithIndexFile(std::string resolvedPathPrototype) const
+std::string ImportPathManager::FindIndexFile(const std::string &directory) const
 {
     const auto indexFiles = {"index.ets", "index.sts", "index.ts", "index.d.ets",
                              "Index.ets", "Index.sts", "Index.ts", "Index.d.ets"};
     // Supported index files: keep this checking order
     for (auto indexFile : indexFiles) {
-        std::string indexFilePath = resolvedPathPrototype + pathDelimiter_.at(0) + indexFile;
+        std::string indexFilePath = directory + pathDelimiter_.at(0) + indexFile;
 #if defined(PANDA_TARGET_WINDOWS)
         bool fileExists = ark::os::file::File::IsRegularFileCaseSensitive(indexFilePath);
 #else
@@ -1173,7 +1147,7 @@ std::string ImportPathManager::DirOrDirWithIndexFile(std::string resolvedPathPro
         }
     }
 
-    return resolvedPathPrototype;
+    return {};
 }
 
 ImportPathManager::ResolvedPathRes ImportPathManager::AppendExtensionOrIndexFileIfOmitted(
@@ -1193,8 +1167,12 @@ ImportPathManager::ResolvedPathRes ImportPathManager::AppendExtensionOrIndexFile
         return {GetRealPath(resolvedPathPrototype)};
     }
 
-    if (ark::os::file::File::IsDirectory(resolvedPathPrototype)) {
-        return {GetRealPath(DirOrDirWithIndexFile(resolvedPathPrototype))};
+    const bool isDirectory = ark::os::file::File::IsDirectory(resolvedPathPrototype);
+    if (isDirectory) {
+        auto index = FindIndexFile(resolvedPathPrototype);
+        if (!index.empty()) {
+            return {GetRealPath(index)};
+        }
     }
 
     for (const auto &extension : supportedExtensions) {
@@ -1204,7 +1182,8 @@ ImportPathManager::ResolvedPathRes ImportPathManager::AppendExtensionOrIndexFile
         }
     }
 
-    DE()->LogDiagnostic(diagnostic::UNSUPPORTED_PATH, util::DiagnosticMessageParams {resolvedPathPrototype}, srcPos_);
+    DE()->LogDiagnostic(isDirectory ? diagnostic::MODULE_INDEX_MISSING : diagnostic::UNSUPPORTED_PATH,
+                        util::DiagnosticMessageParams {resolvedPathPrototype}, srcPos_);
     return {""};
 }
 

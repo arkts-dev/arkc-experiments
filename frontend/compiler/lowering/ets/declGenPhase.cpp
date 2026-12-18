@@ -56,37 +56,18 @@ static void CallDeclgen(public_lib::Context *ctx, parser::Program *prog)
 {
     ir::Declgen dg {ctx};
     ir::SrcDumper dumper {&dg};
-    if (prog->Is<util::ModuleKind::PACKAGE>()) {
-        for (const auto *fraction : prog->As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms()) {
-            fraction->Ast()->Dump(&dumper);
-        }
-    } else {
-        prog->Ast()->Dump(&dumper);
-    }
+    prog->Ast()->Dump(&dumper);
     dumper.GetDeclgen()->Run();
 
     auto res = dg.Header(*prog) + dumper.Str();
     GenerateAnnotation(ctx, prog->GlobalClass(), res);
 }
 
-static void HandleGenStdlib(public_lib::Context *context)
-{
-    // LEGACY: stdlib packages retain unmerged source fractions here. The
-    // ordinary module selector does not cover all of those package declarations.
-    // Keep their existing publication path until package merging is regularized.
-    for (auto *package : context->parserProgram->GetExternalDecls()->Get<util::ModuleKind::PACKAGE>()) {
-        CallDeclgen(context, package);
-    }
-}
-
 bool DeclGenPhase::Perform()
 {
     auto *context = Context();
-    if (context->config->options->IsGenStdlib()) {
-        HandleGenStdlib(context);
-        return true;
-    }
-    if (!context->config->options->IsEmitDeclaration()) {
+    const auto *options = context->config->options;
+    if (!options->IsGenStdlib() && !options->IsEmitDeclaration()) {
         return true;
     }
 
@@ -95,7 +76,8 @@ bool DeclGenPhase::Perform()
     // must neither inspect those bodies nor attach producer annotations to it.
     return ProgramsToBeEmittedSelector::Apply(context, [context](parser::Program *program) {
         // The simultaneous root only coordinates the emitting source modules.
-        if (!program->Is<util::ModuleKind::SIMULT_MAIN>()) {
+        if (!program->Is<util::ModuleKind::SIMULT_MAIN>() &&
+            (program != context->parserProgram || !context->config->options->IsGenStdlib())) {
             CallDeclgen(context, program);
         }
     });

@@ -15,7 +15,7 @@
 
 module package_with_errors
 
-import { notInit, importantInfo } from "./inner_package_with_errors"
+import { notInit, importantInfo } from "./inner_package_with_errors/distant_package"
 
 function bar(x: notInit) { (=_=) }
 

@@ -31,16 +31,13 @@ const secondsPerMinute: long = 60;
 /** Milliseconds in a second. */
 const msPerSecond: long = 1000;
 
-/** msPerMinute == 60000 */
-const msPerMinute: long = msPerSecond * secondsPerMinute;
+const msPerMinute: long = 60_000;
 
-const secPerHour: long = secondsPerMinute * minutesPerHour;
+const secPerHour: long = 3_600;
 
-/** msPerHour == 3600000 */
-const msPerHour: long = msPerMinute * minutesPerHour;
+const msPerHour: long = 3_600_000;
 
-/** msPerDay == 86400000 */
-const msPerDay: long = msPerHour * hoursPerDay;
+const msPerDay: long = 86_400_000;
 
 /** Days in a year */
 const dayCountInYear: int = 365;

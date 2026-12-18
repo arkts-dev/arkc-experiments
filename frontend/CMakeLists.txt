@@ -552,6 +552,7 @@ set(ES2PANDA_LIB_SRC
   checker/types/ets/awaitedType.cpp
   checker/types/ets/unionType.cpp
   util/arktsconfig.cpp
+  util/projectSources.cpp
   util/dtoa_helper.cpp
   util/diagnostic.cpp
   util/diagnosticEngine.cpp

@@ -363,9 +363,6 @@ public:
         const ir::ResolvedImportDeclaration *const import, const util::StringView &imported);
     std::pair<ir::ResolvedImportDeclaration *, ir::AstNode *> FindImportDeclInExports(
         const ir::ResolvedImportDeclaration *const import, const util::StringView &imported);
-    void AddImportNamespaceSpecifiersToTopBindings(parser::Program *const importedProgram,
-                                                   ir::ImportNamespaceSpecifier *namespaceSpecifier,
-                                                   const ir::ResolvedImportDeclaration *import);
     util::StringView GetAdjustedImportedName(ir::ImportSpecifier *const importSpecifier,
                                              const ir::ResolvedImportDeclaration *const import);
     bool AddImportSpecifiersToTopBindings(parser::Program *importedProgram, ir::ImportSpecifier *importSpecifier,

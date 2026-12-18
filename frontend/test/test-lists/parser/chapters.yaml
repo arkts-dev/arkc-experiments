@@ -888,10 +888,11 @@ chapters:
     - parser/ets/import_tests/import_alias_and_without_alias_3.ets
     - parser/ets/import_tests/import_interface_test_2.ets
     - parser/ets/import_tests/packages/package_module_2.ets
-    - parser/ets/import_tests/packages/aliasWithoutAlias/import1/import1.ets
-    - parser/ets/import_tests/packages/aliasWithoutAlias/import2/import2.ets
+    - parser/ets/import_tests/packages/aliasWithoutAlias/import1/index.ets
+    - parser/ets/import_tests/packages/aliasWithoutAlias/import2/index.ets
+    - parser/ets/import_tests/packages/index.ets
     - parser/ets/import_tests/packages/package_module_1.ets
-    - parser/ets/import_tests/packages/import_package_with_alias/package/package_module.ets
+    - parser/ets/import_tests/packages/import_package_with_alias/package/index.ets
     - parser/ets/import_tests/packages/import_package_with_alias/import_package_with_alias.ets
     - parser/ets/import_tests/packages/different-header/subpackage_module_2.ets
     - parser/ets/import_tests/packages/different-header/subpackage_module_1.ets
@@ -899,7 +900,7 @@ chapters:
     - parser/ets/import_tests/packages/var-duplication/subpackage_module_1.ets
     - parser/ets/import_tests/packages/subpackage-1/package_module_1.ets
     - parser/ets/import_tests/packages/subpackage-2/package_module_1.ets
-    - parser/ets/import_tests/packages/subpackage/package_module_1.ets
+    - parser/ets/import_tests/packages/subpackage/index.ets
     - parser/ets/import_tests/import_name_conflicts/imported_module_2.ets
     - parser/ets/import_tests/import_name_conflicts/imported_module_1.ets
     - parser/ets/import_tests/diamond/test1.ets

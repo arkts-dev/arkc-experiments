@@ -39,8 +39,7 @@ namespace ark::es2panda::util {
 enum class ModuleKind : uint8_t {
     UNKNOWN,
 
-    PACKAGE,
-    MODULE,
+    MODULE = 2,
     SOURCE_DECL,
     CACHE_DECL,
     // Value 5 is retired.
@@ -215,7 +214,7 @@ public:
     template <util::ModuleKind KIND>
     static constexpr bool AssertCacheType()
     {
-        return (KIND >= util::ModuleKind::PACKAGE && KIND <= util::ModuleKind::SIMULT_MAIN &&
+        return (KIND >= util::ModuleKind::MODULE && KIND <= util::ModuleKind::SIMULT_MAIN &&
                 TYPE == CacheType::SOURCES) ||
                (KIND == util::ModuleKind::METADATA_DECL && TYPE == CacheType::METADATA);
     }

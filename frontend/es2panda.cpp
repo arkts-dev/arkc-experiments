@@ -83,9 +83,10 @@ Compiler::~Compiler()
 
 std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compiler::Compile(
     const SourceFile &input, const util::Options &options, util::DiagnosticEngine &diagnosticEngine,
-    uint32_t parseStatus)
+    uint32_t parseStatus, const ProjectSources *project)
 {
     public_lib::Context context;
+    context.project = project;
 
     EHeap::Scope eHeapScope;
     auto allocator = EHeap::CreateAllocator();

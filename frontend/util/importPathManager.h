@@ -25,6 +25,7 @@
 #include "util/enumbitops.h"
 #include "util/options.h"
 #include "util/path.h"
+#include "util/projectSources.h"
 #include "util/ustring.h"
 
 namespace ark::panda_file {
@@ -67,8 +68,6 @@ template <util::ModuleKind KIND>
 class ProgramAdapter;
 class Program;
 
-using PackageProgram = ProgramAdapter<util::ModuleKind::PACKAGE>;
-class NonPackageProgram;
 
 // Source-level modules:
 using SourceProgram = ProgramAdapter<util::ModuleKind::MODULE>;
@@ -118,11 +117,6 @@ public:
     }
 
     std::string_view OhmUrl() const;
-
-    bool PointsToPackage() const
-    {
-        return !ResolvedPathIsVirtual() && ark::os::file::File::IsDirectory(std::string(resolvedSource_));
-    }
 
     bool ReferencesABC() const
     {
@@ -268,6 +262,15 @@ public:
 
     const ArkTsConfig &ArkTSConfig() const;
 
+    bool IsStdLibSource(std::string_view path) const
+    {
+        return sourceLibrary_.ModuleForFile(path) != nullptr;
+    }
+
+    const ProjectSources &Sources() const;
+    const ProjectSources::Module *ModuleForFile(std::string_view path) const;
+    const ProjectSources::Module *FindModule(std::string_view name) const;
+
     void InitParseQueueForSimult();
     void IntroduceMainProgramForSimult();
 
@@ -321,7 +324,7 @@ private:
     };
     ImportInfo ResolvePath(parser::Program *importer, std::string_view importPath) const;
     ResolvedPathRes ResolveAbsolutePath(std::string_view importPathNode) const;
-    std::string DirOrDirWithIndexFile(std::string resolvedPathPrototype) const;
+    std::string FindIndexFile(const std::string &directory) const;
     ResolvedPathRes AppendExtensionOrIndexFileIfOmitted(std::string resolvedPathPrototype) const;
     std::string TryMatchDependencies(std::string_view fixedPath) const;
     ResolvedPathRes TryResolvePath(std::string resolvedPathPrototype) const;
@@ -341,16 +344,6 @@ private:
     void LookupSourceFile(ImportInfo *importInfo);
     void RegisterSourceFile(const ImportInfo &importInfo);
 
-    void RegisterPackageFraction(parser::PackageProgram *package, ImportInfo *importInfo);
-
-    parser::PackageProgram *RegisterSourcesForPackageFromGlobbedDirectory(const ImportInfo &importInfo);
-#ifdef USE_UNIX_SYSCALL
-    void UnixRegisterSourcesForPackageFromGlobbedDirectory(parser::ProgramAdapter<ModuleKind::PACKAGE> *pkg,
-                                                           const ImportInfo &importInfo);
-#endif
-
-    parser::PackageProgram *NewEmptyPackage(const ImportInfo &importInfo);
-
     void RegisterProgram(parser::Program *program);
 
     parser::Program *GetGlobalProgram() const;
@@ -358,7 +351,11 @@ private:
     DiagnosticEngine *DE() const;
 
 private:
+    void CollectProjectSources();
+
     public_lib::Context &ctx_;
+    ProjectSources sources_;
+    ProjectSources sourceLibrary_;
     ArenaVector<ParseInfo> parseQueue_;
 
     class ResolvedSources;

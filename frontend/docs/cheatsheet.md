@@ -53,8 +53,8 @@ For more details see *./bin/ark --help*.
 
 ### How to compile a library module
 
-Pass any member file and the project configuration. For a multi-file
-module, list all members under `compilerOptions.modules`. See
+Pass any member file and the project configuration. All sources selected
+by the project with the same declared name compile together. See
 [modules and imports](../../runtime/docs/import-export.md) for an example.
 
 ```bash

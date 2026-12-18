@@ -44,7 +44,6 @@ Program::Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, 
     // NOTE(dkofanov): #32416 remove 'SourceFile' in favor of 'ImportInfo`.
     std::string_view textView {};
     switch (importInfo_.Data().Kind()) {
-        case util::ModuleKind::PACKAGE:
         case util::ModuleKind::UNKNOWN:
         case util::ModuleKind::METADATA_DECL:
             textView = "";
@@ -289,7 +288,7 @@ void ExternalDeclsImpl<KINDS...>::Add(Program *progToInsert)
 }
 
 using ModuleKind = util::ModuleKind;
-template class ExternalDeclsImpl<ModuleKind::MODULE, ModuleKind::SOURCE_DECL, ModuleKind::PACKAGE,
+template class ExternalDeclsImpl<ModuleKind::MODULE, ModuleKind::SOURCE_DECL,
                                  ModuleKind::CACHE_DECL, ModuleKind::METADATA_DECL>;
 
 }  // namespace ark::es2panda::parser

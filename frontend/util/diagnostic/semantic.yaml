@@ -969,7 +969,7 @@ semantic:
 
 - name: MODULE_INDEX_MISSING
   id: 359
-  message: "Cannot find index.[ets|ts] or package module in folder: {}"
+  message: "Directory '{}' has no index file."
 
 - name: MULTIPLE_DEFAULT_EXPORTS
   id: 374

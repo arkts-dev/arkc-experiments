@@ -73,15 +73,14 @@ bool TopLevelStatements::Perform()
     auto importsHandler = ImportExportDecls(ctx);
     importsHandler.IntroduceStdlibImportProgram();
     GlobalClassHandler globalClassIntroducer(ctx);
-    // NOTE(dkofanov): Change 'Visit<false>' to 'Visit' when packages are merged:
-    globalProgram->GetExternalDecls()->Visit<false>([&importsHandler, &globalClassIntroducer](auto *extProgram) {
+    globalProgram->GetExternalDecls()->Visit([&importsHandler, &globalClassIntroducer](auto *extProgram) {
         if (extProgram->IsASTLowered()) {
             return;
         }
         CheckFileHeaderFlag(extProgram);
         importsHandler.HandleGlobalStmts(extProgram);
         globalClassIntroducer.SetupGlobalClass(extProgram);
-        extProgram->MaybeIteratePackage([](parser::Program *prog) { DeclareNamespaceExportAdjust(prog); });
+        DeclareNamespaceExportAdjust(extProgram);
     });
 
     importsHandler.HandleGlobalStmts(globalProgram);

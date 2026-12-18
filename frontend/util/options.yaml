@@ -384,7 +384,7 @@ options:
 - name: incremental
   type: bool
   default: false
-  description: "Enable incremental build. Together with 'simultaneous' flag, the compiler produces several abc files, one for each input source file."
+  description: "Enable incremental build. Together with 'simultaneous' flag, the compiler produces several abc files, one for each input module."
 
 - name: read-metadata
   type: bool

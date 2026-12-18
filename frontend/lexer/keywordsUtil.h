@@ -44,11 +44,6 @@ public:
         return (lexer_->GetToken().flags_ & lexer::TokenFlags::HAS_ESCAPE) != 0;
     }
 
-    const parser::ParserContext *GetParserContext() const
-    {
-        return lexer_->parserContext_;
-    }
-
     void LogError(const diagnostic::DiagnosticKind &diagnostic,
                   const util::DiagnosticMessageParams &diagnosticParams = {}) const
     {

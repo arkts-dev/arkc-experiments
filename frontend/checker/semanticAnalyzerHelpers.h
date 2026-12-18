@@ -64,7 +64,6 @@ bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::T
 bool IsArrayExpressionValidInitializerForType(Checker *checker, const Type *arrayExprPreferredType);
 bool CheckReturnTypeNecessity(ir::MethodDefinition *node);
 
-void CheckAllConstPropertyInitialized(checker::Checker *checker, ir::Module *pkg);
 std::optional<bool> TryResolveConditionalTestValue(Checker *checker, const ir::Expression *test);
 // The legacy known-condition computer selects the same value arms as ordinary
 // checking. A null entry supplies no value; it does not stand for an AST type.

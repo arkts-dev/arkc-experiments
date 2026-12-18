@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { moreImportantInfo, notInit, notExist } from "./package_with_errors"
+import { moreImportantInfo, notInit, notExist } from "./package_with_errors/import_in_package_with_error"
 
 console.log(notExist)
 
@@ -25,17 +25,7 @@ console.log(notExist)
 
 /* @@? distant_package.ets:22:22 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */
 
-/* @@? package_with_errors_1.ets:19:32 Error Semantic error ESE0326: Cannot cast type 'String' to 'Double' */
-
-/* @@? package_with_errors_2.ets:19:16 Error Semantic error ESE0143: Unresolved reference foo */
-
+/* @@? master_file.ets:16:10 Error Semantic error ESE0356: Cannot find imported element 'moreImportantInfo' */
 /* @@? master_file.ets:16:38 Error Semantic error ESE0356: Cannot find imported element 'notExist' */
-/* @@? master_file.ets:18:1 Error Semantic error ESE0142: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Double): void` */
-/* @@? master_file.ets:18:1 Error Semantic error ESE0142: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Float): void` */
-/* @@? master_file.ets:18:1 Error Semantic error ESE0142: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Long): void` */
-/* @@? master_file.ets:18:1 Error Semantic error ESE0142: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Int): void` */
-/* @@? master_file.ets:18:1 Error Semantic error ESE0142: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Char): void` */
-/* @@? master_file.ets:18:1 Error Semantic error ESE0142: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Short): void` */
-/* @@? master_file.ets:18:1 Error Semantic error ESE0142: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Byte): void` */
-/* @@? master_file.ets:18:1 Error Semantic error ESE0142: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Boolean): void` */
+/* @@? master_file.ets:18:1 Error Semantic error ESE0127: No matching call signature for log(notExist) */
 /* @@? master_file.ets:18:13 Error Semantic error ESE0143: Unresolved reference notExist */

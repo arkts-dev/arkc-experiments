@@ -86,6 +86,9 @@ bool DiagnosticEngine::IsSuppressedWarning(DiagnosticBase const &diagnostic)
 
 void DiagnosticEngine::FinalizeProgramDiagnostics(const parser::Program &program)
 {
+    for (const auto *source : program.moduleSources_) {
+        FinalizeProgramDiagnostics(*source);
+    }
     if (program.warningSuppressions_.empty()) {
         return;
     }

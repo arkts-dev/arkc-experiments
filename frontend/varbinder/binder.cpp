@@ -51,7 +51,6 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "parser/program/program.h"
 #include "public/public.h"
-#include "util/arktsconfig.h"
 #include "util/helpers.h"
 #include "util/nameMangler.h"
 #include "varbinder/binder.h"
@@ -787,25 +786,8 @@ void Binder::ImportAllForeignBindings(const parser::Program *const importedProgr
             InsertForeignBinding(bindingName, var);
         }
     }
-}
-
-void Binder::AddImportNamespaceSpecifiersToTopBindings(parser::Program *const importedProgram,
-                                                       ir::ImportNamespaceSpecifier *const namespaceSpecifier,
-                                                       const ir::ResolvedImportDeclaration *const import)
-{
-    if (namespaceSpecifier->Local()->Name().Empty()) {
-        ImportAllForeignBindings(importedProgram);
-    }
-
-    const auto &reexportImports = ReExportImports()[GetExternalProgram(import)];
-    for (auto *reexp : reexportImports) {
-        for (auto it : reexp->GetResolvedImportDeclarations()->Specifiers()) {
-            if (it->IsImportNamespaceSpecifier() && !namespaceSpecifier->Local()->Name().Empty()) {
-                continue;
-            }
-
-            AddSpecifiersToTopBindings(it, reexp->GetResolvedImportDeclarations());
-        }
+    for (auto *reexport : ReExportImports()[importedProgram]) {
+        BuildImportDeclaration(reexport->GetResolvedImportDeclarations());
     }
 }
 
@@ -824,21 +806,12 @@ Variable *Binder::FindImportSpecifiersVariable(const util::StringView &imported,
         if (foundVar != staticDeclBindings.end()) {
             return foundVar->second;
         }
-        bool found = false;
-        importedProgram->MaybeIteratePackage([&found, &foundVar, imported](auto *packageFractionOrSelf) {
-            if (found) {
-                return;
-            }
-            const auto &staticFieldBindings = packageFractionOrSelf->GlobalClassScope()->StaticFieldScope()->Bindings();
-            foundVar = staticFieldBindings.find(imported);
-            if (found = foundVar != staticFieldBindings.end(); found) {
-                foundVar->second->AsLocalVariable()->AddFlag(VariableFlags::INITIALIZED);
-            }
-        });
-
-        if (!found) {
+        const auto &fields = importedProgram->GlobalClassScope()->StaticFieldScope()->Bindings();
+        foundVar = fields.find(imported);
+        if (foundVar == fields.end()) {
             return nullptr;
         }
+        foundVar->second->AsLocalVariable()->AddFlag(VariableFlags::INITIALIZED);
     }
 
     return foundVar->second;
@@ -1033,9 +1006,10 @@ Variable *Binder::AddImportSpecifierFromReExport(ir::AstNode *importSpecifier,
             AddSpecifiersToTopBindings(localSpecifier, implDecl);
             if (localSpecifier->IsImportSpecifier()) {
                 localVar = localSpecifier->AsImportSpecifier()->Imported()->Variable();
-                insertBinding(localVar);
-            } else if (localSpecifier->IsImportDefaultSpecifier()) {
+            } else {
                 localVar = localSpecifier->AsImportDefaultSpecifier()->Local()->Variable();
+            }
+            if (localVar != nullptr) {
                 insertBinding(localVar);
             }
         } else {
@@ -1263,11 +1237,7 @@ parser::Program *Binder::GetExternalProgram(const ir::ResolvedImportDeclaration 
 {
     auto importee = GetContext()->parser->GetImportPathManager()->SearchResolved(import->ImportInfo());
     if (importee == nullptr) {
-        if (ark::os::file::File::IsDirectory(std::string(import->ResolvedSource()))) {
-            ThrowError(import->Start(), diagnostic::MODULE_INDEX_MISSING, {import->ResolvedSource()});
-        } else {
-            ThrowError(import->Start(), diagnostic::IMPORT_NOT_FOUND_2, {import->ResolvedSource()});
-        }
+        ThrowError(import->Start(), diagnostic::IMPORT_NOT_FOUND_2, {import->ResolvedSource()});
     }
     return importee;
 }
@@ -1280,7 +1250,9 @@ void Binder::AddSpecifiersToTopBindings(ir::AstNode *const specifier, const ir::
     }
 
     if (specifier->IsImportNamespaceSpecifier()) {
-        AddImportNamespaceSpecifiersToTopBindings(importedProgram, specifier->AsImportNamespaceSpecifier(), import);
+        if (specifier->AsImportNamespaceSpecifier()->Local()->Name().Empty()) {
+            ImportAllForeignBindings(importedProgram);
+        }
     } else if (specifier->IsImportSpecifier()) {
         AddImportSpecifiersToTopBindings(importedProgram, specifier->AsImportSpecifier(), import);
     } else if (specifier->IsImportDefaultSpecifier()) {
@@ -1488,14 +1460,12 @@ static void TraverseAST(Binder *binder)
 static void CheckModuleNames(Binder *binder)
 {
     std::unordered_set<std::string_view> modules {binder->Program()->ModuleName()};
-    for (const auto &[name, files] : binder->GetContext()->config->options->ArkTSConfig().Modules()) {
-        modules.insert(name);
-    }
+    const auto &sources = binder->GetContext()->parser->GetImportPathManager()->Sources();
     for (const auto &[program, table] : binder->GetExternalRecordTable()) {
         modules.insert(program->ModuleName());
     }
     const auto check = [&](util::StringView name, const ir::Identifier *id) {
-        if (modules.count(name.Utf8()) != 0) {
+        if (modules.count(name.Utf8()) != 0 || sources.Find(name.Utf8()) != nullptr) {
             binder->ThrowError(id->Start(), diagnostic::ID_REDECLARED, {name});
         }
     };
@@ -1533,18 +1503,17 @@ void Binder::BuildProgram()
         BindImports(this);
     };
     const auto buildExternal = [this, &bindImports](parser::Program *program) {
-        // Package fractions share a global scope. Their merged declarations can use imports from any fraction.
-        program->MaybeIteratePackage(bindImports);
-        program->MaybeIteratePackage([this](auto *fraction) { BuildExternalProgram(fraction); });
+        bindImports(program);
+        BuildExternalProgram(program);
     };
     // A tmp solution caused by #23877, needs to check stdlib first to avoid a bug in std/math/math.ets
     // After the bug fixed, we can merge these 2 loop.
-    Program()->GetExternalDecls()->Visit<false>([&buildExternal](auto *extProg) {
+    Program()->GetExternalDecls()->Visit([&buildExternal](auto *extProg) {
         if (extProg->ModuleName().substr(0, STD_PREFIX.length()) == STD_PREFIX) {
             buildExternal(extProg);
         }
     });
-    Program()->GetExternalDecls()->Visit<false>([&buildExternal](auto *extProg) {
+    Program()->GetExternalDecls()->Visit([&buildExternal](auto *extProg) {
         if (extProg->ModuleName().substr(0, STD_PREFIX.length()) != STD_PREFIX) {
             buildExternal(extProg);
         }

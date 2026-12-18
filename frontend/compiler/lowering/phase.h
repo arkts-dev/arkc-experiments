@@ -124,7 +124,7 @@ struct ProgramsByKindSelector final {
         bool result = true;
 
         // 1. external declarations:
-        context->parserProgram->GetExternalDecls()->template Visit<true, false, PROGRAM_KINDS_TO_VISIT...>(
+        context->parserProgram->GetExternalDecls()->template Visit<false, PROGRAM_KINDS_TO_VISIT...>(
             [&cb, &result](auto *extProg) {
                 bool precondition = extProg->IsASTLowered();
                 if constexpr ((sizeof...(PROGRAM_KINDS_TO_VISIT) != 1) &&
@@ -196,17 +196,16 @@ struct ProgramsToBeEmittedSelector final {
     }
 };
 
-// NOTE(dkofanov): 'PACKAGE' is to be removed.
 using PhaseForSourcePrograms = PhaseForSelectedPrograms<
-    ProgramsByKindSelector<util::ModuleKind::PACKAGE, util::ModuleKind::MODULE, util::ModuleKind::SOURCE_DECL>>;
+    ProgramsByKindSelector<util::ModuleKind::MODULE, util::ModuleKind::SOURCE_DECL>>;
 using PhaseForAllPrograms = PhaseForSelectedPrograms<
-    ProgramsByKindSelector<util::ModuleKind::PACKAGE, util::ModuleKind::MODULE, util::ModuleKind::SOURCE_DECL,
+    ProgramsByKindSelector<util::ModuleKind::MODULE, util::ModuleKind::SOURCE_DECL,
                            util::ModuleKind::CACHE_DECL, util::ModuleKind::METADATA_DECL>>;
 
 using PhaseForProgramsToBeEmitted = PhaseForSelectedPrograms<ProgramsToBeEmittedSelector>;
 
 using PhaseForProgramsWithBodies =
-    PhaseForSelectedPrograms<ProgramsByKindSelector<util::ModuleKind::PACKAGE, util::ModuleKind::MODULE>>;
+    PhaseForSelectedPrograms<ProgramsByKindSelector<util::ModuleKind::MODULE>>;
 
 using PhaseForMetadataBasedPrograms = PhaseForSelectedPrograms<ProgramsByKindSelector<util::ModuleKind::METADATA_DECL>>;
 

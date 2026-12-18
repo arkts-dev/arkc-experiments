@@ -150,13 +150,10 @@ static bool CheckOptionsAfterPhase(const public_lib::Context &context, const std
 static void GenDeclsForStdlib(public_lib::Context *context)
 {
     ES2PANDA_ASSERT(context->config->options->IsGenStdlib());
-    context->parserProgram->GetExternalDecls()->Visit([context](parser::PackageProgram *extProgram) {
+    context->parserProgram->GetExternalDecls()->Visit([context](parser::SourceProgram *extProgram) {
         ir::Declgen dg {context};
         ir::SrcDumper dumper {&dg};
-        ES2PANDA_ASSERT(!extProgram->GetUnmergedPackagePrograms().empty());
-        for (const auto *fraction : extProgram->GetUnmergedPackagePrograms()) {
-            fraction->Ast()->Dump(&dumper);
-        }
+        extProgram->Ast()->Dump(&dumper);
         dumper.GetDeclgen()->Run();
         dumper.DumpExports();
 
@@ -280,16 +277,6 @@ static bool ParseAndRunPhases(public_lib::Context *context)
     if (context->config->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS) {
         if (!context->sourceFile->filePath.empty()) {
             context->sourceFileNames.emplace_back(os::GetAbsolutePath(context->sourceFile->filePath));
-        } else if (auto compilationList = FindProjectSources(context->config->options->ArkTSConfig());
-                   !compilationList.empty()) {
-            for (auto &[src, _] : compilationList) {
-                context->sourceFileNames.push_back(os::GetAbsolutePath(src));
-            }
-        }
-
-        if (context->sourceFileNames.empty()) {
-            context->diagnosticEngine->LogDiagnostic(diagnostic::NO_INPUT, util::DiagnosticMessageParams {});
-            return false;
         }
         context->parser->ParseInSimultMode();
     } else {

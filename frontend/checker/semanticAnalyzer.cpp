@@ -5344,12 +5344,6 @@ checker::Type *NodeChecker::Check(ir::BlockStatement *st)
             }
         }
     }
-
-    // Note: Guarantee all the const property need to be initialized in initializer block is initialized.
-    if (st->IsModule() && st->AsModule()->Program()->Is<util::ModuleKind::PACKAGE>() &&
-        st->AsModule()->Program() == checker->Binder()->GetContext()->parserProgram) {
-        CheckAllConstPropertyInitialized(checker, st->AsModule());
-    }
     return nullptr;
 }
 

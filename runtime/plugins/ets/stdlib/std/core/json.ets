@@ -2214,8 +2214,8 @@ class EscapeStringBuilder {
 }
 
 const INDENT_CACHE_SIZE: int = 20
-let indentCache: FixedArray<string | undefined> | undefined = undefined
-let indentCacheUnit: string | undefined = undefined
+let indentCache: FixedArray<string | undefined> | undefined
+let indentCacheUnit: string | undefined
 
 function buildIndentCache(unit: string): FixedArray<string | undefined> {
     const cache = new FixedArray<string | undefined>(INDENT_CACHE_SIZE)

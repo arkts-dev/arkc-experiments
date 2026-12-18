@@ -4,8 +4,9 @@
 
 A module owns a single top-level scope and a single binary namespace. Put its
 name before imports and declarations, after the optional `'use static'` directive.
-The name consists of identifiers separated by dots. End the header with a newline, the end of the file, or a semicolon.
-Use a semicolon if another declaration follows on the same line. `module` is reserved. The `package` declaration is no longer accepted.
+The name consists of identifiers separated by dots. A newline or the end of
+the file ends the header. Use a semicolon if another declaration follows on
+the same line. `module` is reserved. The `package` declaration is no longer accepted.
 
 ```typescript
 module my.component
@@ -20,27 +21,29 @@ names from paths can use `--warn-implicit-module-name=false`.
 
 ## 2. Source files and imports
 
-A single file can declare a module without a configuration entry. To import
-by name or build a module from several files, list its members under
-`compilerOptions.modules`. Paths are relative to `baseUrl`. For example, a
-project can add this mapping to its compiler settings.
+The project selects source files with the usual `files`, `include` and
+`exclude` settings. The compiler reads their headers to determine membership.
+For example, the following configuration selects two source trees.
 
 ```json
 {
-  "compilerOptions": {
-    "baseUrl": ".",
-    "modules": {
-      "my.component": ["src/button.ets", "views/render.ets"]
-    }
-  }
+  "compilerOptions": { "outDir": "out" },
+  "include": ["src/**/*.ets", "views/**/*.ets"]
 }
 ```
 
-Both files must declare `module my.component`. Each file can occur only once.
-Compiling either member compiles them all. A project build emits one ABC at the
-output path of the first listed member. Unlisted files in the same directory
-do not join the module. Importing the directory itself does not include
-files assigned to a module. Use its name or a member file path.
+If `src/button.ets` and `views/render.ets` both declare `module my.component`,
+a project build produces one `out/my/component.abc`. Passing either file to
+the compiler with the project configuration compiles both. A file selected
+by several patterns participates once. A directory import such as `"./views"` resolves
+through an index file such as `views/index.ets`. Its header determines the
+module. Other files in that directory join it only if the project selects
+them and they declare the same name.
+
+A standalone source can declare its own name. The compiler does not search
+arbitrary sibling directories for additional members. Pass the project's
+configuration to use its source set, or pass all inputs together in
+simultaneous mode.
 
 Each file resolves relative imports from its own directory. All imports and
 declarations then share a scope, including names without `export`. Other
@@ -67,8 +70,10 @@ top-level functions. Launch `my.component` to initialize the class and call
 `my.component.Button` would collide with that class and is rejected.
 
 A declaration file can specify the same module name as its implementation.
-For a declaration-only dependency, map its name to the corresponding
-`.d.ets` file or files. A single mapping cannot mix source and declaration files.
+For a declaration-only dependency, select its `.d.ets` files in the project
+or use an external dependency mapping. Declarations with a common name form
+one contract and produce no ABC. A named import prefers the implementation
+when both sources and declarations are selected.
 The consumer resolves references to the implementation's binary names even
 when the declaration filenames differ.
 
@@ -139,8 +144,8 @@ Import directive use the following form:
 ## 5.1. Resolving importPath
 
 The import path is a string literal. `ImportPathManager` resolves file paths,
-configured module names and dependency aliases. It registers the program under
-the first configured member path before parsing any imports. Every member path
+declared module names and dependency aliases. It registers a single program
+for each group of sources before parsing its imports. Every member path
 resolves to this same program, including during cyclic imports.
 
 ## 5.2. Handle binding forms (allBinding|selectiveBindings|defaultBinding|typeBinding)

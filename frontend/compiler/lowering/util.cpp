@@ -246,10 +246,6 @@ static varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::Binder *v
         auto program = node->AsModule()->Program();
         ES2PANDA_ASSERT(program == phaseManager->Context()->parserProgram);
 
-        if (program->Is<util::ModuleKind::PACKAGE>()) {
-            return nullptr;
-        }
-
         program->GetExternalDecls()->Visit([](auto *extProg) { ClearHelper(extProg); });
 
         ClearHelper(program);
@@ -280,31 +276,9 @@ static varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::Binder *v
     return scope;
 }
 
-// If any of package fractions is modified, whole package modified
-static void ExtendModifiedFlagOnPackagePrograms(parser::Program *globalProg)
-{
-    for (auto *package : globalProg->GetExternalDecls()->Get<util::ModuleKind::PACKAGE>()) {
-        const auto &fractions = package->GetUnmergedPackagePrograms();
-        if (fractions.empty()) {
-            continue;
-        }
-        bool modified = std::any_of(fractions.begin(), fractions.end(), [](auto *fraction) {
-            return fraction->IsProgramModified();
-        });
-        package->SetProgramModified(modified);
-        if (modified) {
-            for (auto *fraction : fractions) {
-                fraction->SetProgramModified(true);
-            }
-        }
-    }
-}
-
 static bool ExtendModifiedFlagOnDependentPrograms(public_lib::Context *ctx, parser::Program *program)
 {
     auto *globalProg = ctx->parserProgram;
-
-    ExtendModifiedFlagOnPackagePrograms(globalProg);
 
     std::map<std::string_view, parser::Program *> programsByPath;
     programsByPath.emplace(program->AbsoluteName().Utf8(), program);
@@ -358,16 +332,6 @@ static bool ExtendModifiedFlagOnDependentPrograms(public_lib::Context *ctx, pars
     return program->IsProgramModified();
 }
 
-template <typename CB>
-static void VisitExternalPrograms(parser::Program *program, const CB &cb)
-{
-    program->GetExternalDecls()->Visit(cb);
-    // Visit package roots as well as the fractions visited above.
-    for (auto *packageProg : program->GetExternalDecls()->Get<util::ModuleKind::PACKAGE>()) {
-        cb(packageProg);
-    }
-}
-
 static varbinder::Binder *RebindPrograms(public_lib::Context *ctx, parser::Program *program,
                                         varbinder::Binder *oldBinder)
 {
@@ -375,7 +339,7 @@ static varbinder::Binder *RebindPrograms(public_lib::Context *ctx, parser::Progr
     binder->SetProgram(program);
     program->SetBinder(binder);
     oldBinder->CopyTo(binder);
-    VisitExternalPrograms(program, [binder](parser::Program *dependency) {
+    program->GetExternalDecls()->Visit([binder](parser::Program *dependency) {
         if (!dependency->IsASTLowered() && dependency->IsProgramModified()) {
             ClearHelper(dependency);
             dependency->SetBinder(binder);
@@ -394,14 +358,12 @@ static bool RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBin
     auto *checker = ctx->GetChecker();
 
     std::set<varbinder::Binder *> savedVarBinders {};
-    VisitExternalPrograms(
-        program, [&savedVarBinders](parser::Program *prog) {
-            if (!prog->IsASTLowered() && prog->IsProgramModified()) {
-                return;
-            }
-            savedVarBinders.insert(prog->Binder());
-        });
-
+    program->GetExternalDecls()->Visit([&savedVarBinders](parser::Program *prog) {
+        if (!prog->IsASTLowered() && prog->IsProgramModified()) {
+            return;
+        }
+        savedVarBinders.insert(prog->Binder());
+    });
 
     auto newVarbinder = RebindPrograms(ctx, program, varBinder);
 
@@ -424,7 +386,7 @@ static bool RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBin
             return false;
         }
     }
-    VisitExternalPrograms(program, [newVarbinder](parser::Program *prog) {
+    program->GetExternalDecls()->Visit([newVarbinder](parser::Program *prog) {
         prog->SetBinder(newVarbinder);
     });
     return true;

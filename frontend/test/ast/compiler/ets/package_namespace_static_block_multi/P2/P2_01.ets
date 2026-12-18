@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+module P2
+
 export namespace NS {
     export let a:number;
     static {

@@ -427,8 +427,6 @@ class PrecomputedMatchAllIterator implements IterableIterator<RegExpMatchArray> 
     }
 }
 
-const DEFAULT_SPLIT_LIMIT: long = Int.MAX_VALUE.toLong()
-
 class RegExpStringIterator implements IterableIterator<RegExpMatchArray> {
     private regexp: RegExp
     private string: String
@@ -811,7 +809,7 @@ export class RegExp extends Object {
         let splitter = new RegExp(this.pattern_, newFlags)
         let lim: long;
         if (limit == undefined) {
-            lim = DEFAULT_SPLIT_LIMIT
+            lim = Int.MAX_VALUE.toLong()
         } else if (limit == 0) {
             return new String[0]("")
         } else {

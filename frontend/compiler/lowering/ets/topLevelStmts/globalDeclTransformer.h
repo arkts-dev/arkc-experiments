@@ -58,11 +58,10 @@ public:
     };
 
     explicit GlobalDeclTransformer(ArenaAllocator *allocator, ir::Statement const *currentModule,
-                                   bool isPackageFraction, parser::Parser *const parser)
+                                   parser::Parser *const parser)
         : allocator_(allocator),
           result_(allocator),
           currentModule_(currentModule),
-          isPackageFraction_(isPackageFraction),
           parser_(parser)
     {
     }
@@ -103,7 +102,6 @@ private:
     ArenaAllocator *allocator_;
     ResultT result_;
     ir::Statement const *currentModule_;
-    bool isPackageFraction_;
     parser::Parser *const parser_;
     size_t initializerBlockCount_ = 0;
 };

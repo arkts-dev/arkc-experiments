@@ -164,10 +164,9 @@ public:
         return false;
     }
 
-    util::DiagnosticEngine &DiagnosticEngine()
-    {
-        return diagnosticEngine_;
-    }
+    static std::string ReadModuleName(std::string_view source);
+    bool IsStaticDirective() const;
+    std::string ScanModuleName();
 
     std::optional<Token> TryEatTokenKeyword(lexer::TokenType type)
     {
@@ -392,12 +391,15 @@ private:
                                    int32_t squareSize);
 
 private:
+    Lexer(ArenaAllocator *allocator, std::string_view source, const parser::Program *program,
+          util::DiagnosticEngine *diagnosticEngine);
+
     TemplateLiteralParserContext *tlCtx_ {};
     ArenaAllocator *allocator_;
-    const parser::ParserContext *parserContext_;
+    const parser::Program *program_;
     util::StringView source_;
     LexerPosition pos_;
-    util::DiagnosticEngine &diagnosticEngine_;
+    util::DiagnosticEngine *diagnosticEngine_;
     NextTokenFlags defaultNextTokenFlags_ = NextTokenFlags::NONE;
 
 public:

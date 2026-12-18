@@ -47,7 +47,9 @@
 #include "lexer/token/letters.h"
 #include "libarkbase/os/file.h"
 #include "libarkbase/utils/utf.h"
+#include "parser/parser.h"
 #include "parser/program/program.h"
+#include "public/public.h"
 #include "util/helpers.h"
 #include "util/importPathManager.h"
 #include "util/ustring.h"
@@ -741,31 +743,12 @@ checker::ObjectType const *Helpers::ContainingClass(const ir::AstNode *ast)
 
 bool Helpers::IsStdLib(const parser::Program *program)
 {
-    auto filePath = program->AbsoluteName().Mutf8();
-    std::replace(filePath.begin(), filePath.end(), util::Path::GetPathDelimiter(), '.');
-    if (filePath.find("stdlib") != std::string_view::npos) {
-        return true;
+    const auto path = program->GetImportInfo().ResolvedSource();
+    if (program->Is<ModuleKind::CACHE_DECL>() || program->Is<ModuleKind::METADATA_DECL>()) {
+        return IsStdLib(path);
     }
-
-    // check etscache
-    auto const &stdlib = StdLib();
-    for (const auto &stdlibPackage : stdlib) {
-        auto stdlibPackageCache = stdlibPackage + std::string(ImportPathManager::CACHE_SUFFIX);
-        std::replace(stdlibPackageCache.begin(), stdlibPackageCache.end(), '/', '.');
-        if (filePath.find(stdlibPackageCache) != std::string::npos) {
-            return true;
-        }
-    }
-
-    // NOTE(rsipka): early check: if program is not in a package then it is not part of the stdlib either
-    if (!program->Is<util::ModuleKind::PACKAGE>()) {
-        return false;
-    }
-
-    auto fileFolder = std::string(program->ModuleName());
-    std::replace(fileFolder.begin(), fileFolder.end(), *compiler::Signatures::METHOD_SEPARATOR.begin(),
-                 *compiler::Signatures::NAMESPACE_SEPARATOR.begin());
-    return std::count(stdlib.begin(), stdlib.end(), fileFolder) != 0;
+    const auto *imports = program->Binder()->GetContext()->parser->GetImportPathManager();
+    return imports->IsStdLibSource(path);
 }
 
 bool Helpers::IsStdLib(std::string_view path)

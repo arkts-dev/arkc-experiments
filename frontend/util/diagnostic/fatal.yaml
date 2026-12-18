@@ -78,10 +78,6 @@ fatal:
   id: 12
   message: "Failed to open arktsconfig: {}"
 
-- name: OPEN_FOLDER_FAILED
-  id: 17
-  message: "Cannot open folder: {}"
-
 - name: PLUGIN_LOAD_FAILED
   id: 4
   message: "Failed to load plugin {}"
@@ -127,5 +123,6 @@ fatal:
   id: 19
   message: "Not supported path: {}"
 
-graveyard: []
+graveyard:
+- 17
 # See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

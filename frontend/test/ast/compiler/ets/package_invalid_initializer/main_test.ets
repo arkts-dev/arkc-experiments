@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 
-import {nn, nn1, nn2} from "./P3"
+import {nn, nn1, nn2} from "./P3/P3"
 
 
 /* @@? P3.ets:29:18 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */
-/* @@? P3.ets:33:1 Error Syntax error ESY0291: Invalid package toplevel statement */
-/* @@? P3.ets:34:1 Error Syntax error ESY0291: Invalid package toplevel statement */
