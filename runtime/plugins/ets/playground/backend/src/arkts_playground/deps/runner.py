@@ -523,7 +523,7 @@ class Runner:
         :rtype: Dict[str, Any]
         """
         log = logger.bind(stage="run")
-        entry_point = f"{Path(abcfile_name).with_suffix('').stem}::main"
+        entry_point = Path(abcfile_name).stem
         run_cmd = [f"--boot-panda-files={self.stdlib_abc}", "--load-runtimes=ets"]
         run_cmd += [f"--verification-mode={verification_mode.value}"]
         if self._icu_data:
@@ -559,7 +559,7 @@ class Runner:
         verification_mode: VerificationMode = VerificationMode.AHEAD_OF_TIME
     ) -> list[str]:
         """Build command for running AOT compiled code"""
-        entry_point = f"{Path(abcfile).with_suffix('').stem}::main"
+        entry_point = Path(abcfile).stem
         cmd = [f"--boot-panda-files={self.stdlib_abc}", "--load-runtimes=ets", "--enable-an:force"]
         cmd.append(f"--verification-mode={verification_mode.value}")
         if self._icu_data:

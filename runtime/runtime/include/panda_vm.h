@@ -31,6 +31,7 @@
 
 namespace ark {
 
+class Class;
 class ManagedThread;
 class StringTable;
 class ThreadManager;
@@ -81,7 +82,7 @@ public:
     virtual void UninitializeThreads() = 0;
     virtual void SaveProfileInfo() {}
 
-    virtual Expected<int, Runtime::Error> InvokeEntrypoint(Method *entrypoint, const std::vector<std::string> &args);
+    Expected<int, Runtime::Error> InvokeEntrypoint(Class *cls, Method *entrypoint, const std::vector<std::string> &args);
 
     // NOLINTNEXTLINE(performance-unnecessary-value-param)
     virtual void HandleReferences([[maybe_unused]] const GCTask &task,

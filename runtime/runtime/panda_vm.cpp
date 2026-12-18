@@ -17,6 +17,7 @@
 
 #include "mem/lock_config_helper.h"
 #include "runtime/default_debugger_agent.h"
+#include "runtime/include/class_linker.h"
 #include "runtime/include/mutator_manager.h"
 #include "runtime/include/runtime.h"
 #include "runtime/include/runtime_options.h"
@@ -47,15 +48,26 @@ PandaVM::~PandaVM()
     Runtime::GetCurrent()->GetInternalAllocator()->Delete(mutatorManager_);
 }
 
-Expected<int, Runtime::Error> PandaVM::InvokeEntrypoint(Method *entrypoint, const std::vector<std::string> &args)
+Expected<int, Runtime::Error> PandaVM::InvokeEntrypoint(Class *cls, Method *entrypoint,
+                                                       const std::vector<std::string> &args)
 {
-    if (!CheckEntrypointSignature(entrypoint)) {
+    if (entrypoint != nullptr && (!entrypoint->IsStatic() || !CheckEntrypointSignature(entrypoint))) {
         LOG(ERROR, RUNTIME) << "Method '" << entrypoint->GetFullName(true) << "' has invalid signature";
         return Unexpected(Runtime::Error::INVALID_ENTRY_POINT);
     }
-    Expected<int, Runtime::Error> ret = InvokeEntrypointImpl(entrypoint, args);
-    ManagedThread *thread = ManagedThread::GetCurrent();
-    ASSERT(thread != nullptr);
+    auto *thread = ManagedThread::GetCurrent();
+    bool initialized;
+    {
+        ScopedManagedCodeThread managed(thread);
+        initialized = Runtime::GetCurrent()->GetClassLinker()->InitializeClass(thread, cls);
+    }
+    Expected<int, Runtime::Error> ret = 0;
+    if (!initialized) {
+        LOG(ERROR, RUNTIME) << "Cannot initialize class '" << cls->GetName() << "'";
+        ret = Unexpected(Runtime::Error::CLASS_NOT_INITIALIZED);
+    } else if (entrypoint != nullptr) {
+        ret = InvokeEntrypointImpl(entrypoint, args);
+    }
     bool hasException = false;
     {
         ScopedManagedCodeThread s(thread);

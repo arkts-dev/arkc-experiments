@@ -163,7 +163,7 @@ def run_ets_code(panda_root, abc_file):
         "--boot-panda-files=" + etsstdlib,
         "--load-runtimes=ets",
         abc_file,
-        Path(abc_file).stem + "::main",
+        Path(abc_file).stem,
     ]
 
     result = subprocess.run(command, capture_output=True, text=True, env=env)

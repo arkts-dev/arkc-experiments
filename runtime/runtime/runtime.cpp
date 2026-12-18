@@ -1165,73 +1165,47 @@ int Runtime::StartMemAllocDumper(const PandaString &dumpFile)
     return 0;
 }
 
-static bool GetClassAndMethod(std::string_view entryPoint, PandaString *className, PandaString *methodName)
-{
-    size_t pos = entryPoint.find_last_of("::");
-    if (pos == std::string_view::npos) {
-        return false;
-    }
-
-    *className = PandaString(entryPoint.substr(0, pos - 1));
-    *methodName = PandaString(entryPoint.substr(pos + 1));
-
-    return true;
-}
-
-static const uint8_t *GetStringArrayDescriptor(const LanguageContext &ctx, PandaString *out)
-{
-    *out = "[";
-    *out += utf::Mutf8AsCString(ctx.GetStringClassDescriptor());
-
-    return utf::CStringAsMutf8(out->c_str());
-}
-
-Expected<Method *, Runtime::Error> Runtime::ResolveEntryPoint(std::string_view entryPoint)
-{
+struct Runtime::EntryPoint {
     PandaString className;
     PandaString methodName;
+    bool optional;
 
-    if (!GetClassAndMethod(entryPoint, &className, &methodName)) {
-        LOG(ERROR, RUNTIME) << "Invalid entry point: " << entryPoint;
-        return Unexpected(Runtime::Error::INVALID_ENTRY_POINT);
-    }
-
-    PandaString descriptor;
-    auto classNameBytes = ClassHelper::GetReferenceDescriptor(className.c_str(), &descriptor);
-    auto methodNameBytes = utf::CStringAsMutf8(methodName.c_str());
-
-    Class *cls = nullptr;
-    ClassLinkerContext *context = appContext_.ctx;
-    if (context == nullptr) {
-        context = classLinker_->GetExtension(GetLanguageContext(GetRuntimeType()))->GetBootContext();
-    }
-
-    ManagedThread *thread = ManagedThread::GetCurrent();
-    ScopedManagedCodeThread sa(thread);
-    cls = classLinker_->GetClass(classNameBytes, true, context);
-    if (cls == nullptr) {
-        LOG(ERROR, RUNTIME) << "Cannot find class '" << className << "'";
-        return Unexpected(Runtime::Error::CLASS_NOT_FOUND);
-    }
-
-    LanguageContext ctx = GetLanguageContext(*cls);
-    PandaString stringArrayDescriptor;
-    GetStringArrayDescriptor(ctx, &stringArrayDescriptor);
-
-    Method::Proto proto(Method::Proto::ShortyVector {panda_file::Type(panda_file::Type::TypeId::VOID),
-                                                     panda_file::Type(panda_file::Type::TypeId::REFERENCE)},
-                        Method::Proto::RefTypeVector {stringArrayDescriptor});
-
-    auto method = cls->GetDirectMethod(methodNameBytes, proto);
-    if (method == nullptr) {
-        method = cls->GetDirectMethod(methodNameBytes);
-        if (method == nullptr) {
-            LOG(ERROR, RUNTIME) << "Entry point '" << entryPoint << "' not found";
-            return Unexpected(Runtime::Error::METHOD_NOT_FOUND);
+    static std::optional<EntryPoint> Parse(std::string_view text, StartMode mode)
+    {
+        const auto pos = text.find(':');
+        if (text.empty() || pos == 0) {
+            return std::nullopt;
         }
+        if (pos == std::string_view::npos) {
+            return EntryPoint {PandaString(text), mode == StartMode::INIT ? "" : "main", mode == StartMode::AUTO};
+        }
+        if (mode != StartMode::AUTO || text.substr(pos, 2) != "::" || pos + 2 == text.size() ||
+            text.find(':', pos + 2) != std::string_view::npos) {
+            return std::nullopt;
+        }
+        return EntryPoint {PandaString(text.substr(0, pos)), PandaString(text.substr(pos + 2)), false};
     }
+};
 
-    return method;
+static Expected<Method *, Runtime::Error> FindEntryMethod(Class *cls, const PandaString &name, bool optional)
+{
+    Method *result = nullptr;
+    auto *bytes = utf::CStringAsMutf8(name.c_str());
+    for (auto &method : cls->GetMethods()) {
+        if (!utf::IsEqual(method.GetName().data, bytes)) {
+            continue;
+        }
+        if (result != nullptr) {
+            LOG(ERROR, RUNTIME) << "Ambiguous entry point '" << cls->GetName() << "::" << name << "'";
+            return Unexpected(Runtime::Error::INVALID_ENTRY_POINT);
+        }
+        result = &method;
+    }
+    if (result == nullptr && !optional) {
+        LOG(ERROR, RUNTIME) << "Cannot find method '" << cls->GetName() << "::" << name << "'";
+        return Unexpected(Runtime::Error::METHOD_NOT_FOUND);
+    }
+    return result;
 }
 
 PandaString Runtime::GetMemoryStatistics()
@@ -1259,27 +1233,22 @@ void Runtime::NotifyAboutLoadedModules()
 }
 
 Expected<LanguageContext, Runtime::Error> Runtime::ExtractLanguageContext(const panda_file::File *pf,
-                                                                          std::string_view entryPoint)
+                                                                          const EntryPoint &entry)
 {
-    PandaString className;
-    PandaString methodName;
-    if (!GetClassAndMethod(entryPoint, &className, &methodName)) {
-        LOG(ERROR, RUNTIME) << "Invalid entry point: " << entryPoint;
-        return Unexpected(Runtime::Error::INVALID_ENTRY_POINT);
-    }
-
     PandaString descriptor;
-    auto classNameBytes = ClassHelper::GetReferenceDescriptor(className.c_str(), &descriptor);
-    auto methodNameBytes = utf::CStringAsMutf8(methodName.c_str());
-
+    auto classNameBytes = ClassHelper::GetReferenceDescriptor(entry.className.c_str(), &descriptor);
     auto classId = pf->GetClassId(classNameBytes);
     if (!classId.IsValid() || pf->IsExternal(classId)) {
-        LOG(ERROR, RUNTIME) << "Cannot find class '" << className << "'";
+        LOG(ERROR, RUNTIME) << "Cannot find class '" << entry.className << "'";
         return Unexpected(Runtime::Error::CLASS_NOT_FOUND);
     }
 
     panda_file::ClassDataAccessor cda(*pf, classId);
     LanguageContext ctx = GetLanguageContext(&cda);
+    if (entry.methodName.empty()) {
+        return ctx;
+    }
+    const auto *methodNameBytes = utf::CStringAsMutf8(entry.methodName.c_str());
     bool found = false;
     cda.EnumerateMethods([this, &pf, methodNameBytes, &found, &ctx](panda_file::MethodDataAccessor &mda) {
         if (!found && utf::IsEqual(pf->GetStringData(mda.GetNameId()).data, methodNameBytes)) {
@@ -1291,8 +1260,8 @@ Expected<LanguageContext, Runtime::Error> Runtime::ExtractLanguageContext(const 
         }
     });
 
-    if (!found) {
-        LOG(ERROR, RUNTIME) << "Cannot find method '" << entryPoint << "'";
+    if (!found && !entry.optional) {
+        LOG(ERROR, RUNTIME) << "Cannot find method '" << entry.className << "::" << entry.methodName << "'";
         return Unexpected(Runtime::Error::METHOD_NOT_FOUND);
     }
 
@@ -1300,7 +1269,7 @@ Expected<LanguageContext, Runtime::Error> Runtime::ExtractLanguageContext(const 
 }
 
 std::optional<Runtime::Error> Runtime::CreateApplicationClassLinkerContext(std::string_view filename,
-                                                                           std::string_view entryPoint)
+                                                                           const EntryPoint &entry)
 {
     bool isLoaded = false;
     classLinker_->EnumerateBootPandaFiles([&isLoaded, filename](const panda_file::File &pf) {
@@ -1320,7 +1289,7 @@ std::optional<Runtime::Error> Runtime::CreateApplicationClassLinkerContext(std::
         return Runtime::Error::PANDA_FILE_LOAD_ERROR;
     }
 
-    auto res = ExtractLanguageContext(pf.get(), entryPoint);
+    auto res = ExtractLanguageContext(pf.get(), entry);
     if (!res) {
         return res.Error();
     }
@@ -1359,8 +1328,13 @@ std::optional<Runtime::Error> Runtime::CreateApplicationClassLinkerContext(std::
 }
 
 Expected<int, Runtime::Error> Runtime::ExecutePandaFile(std::string_view filename, std::string_view entryPoint,
-                                                        const std::vector<std::string> &args)
+                                                        const std::vector<std::string> &args, StartMode mode)
 {
+    auto entry = EntryPoint::Parse(entryPoint, mode);
+    if (!entry) {
+        LOG(ERROR, RUNTIME) << "Invalid entry point: " << entryPoint;
+        return Unexpected(Error::INVALID_ENTRY_POINT);
+    }
     if (options_.IsDistributedProfiling()) {
         // Create app name from path to executable file.
         std::string_view appName = [](std::string_view path) -> std::string_view {
@@ -1370,7 +1344,7 @@ Expected<int, Runtime::Error> Runtime::ExecutePandaFile(std::string_view filenam
         StartDProfiler(appName);
     }
 
-    auto ctxErr = CreateApplicationClassLinkerContext(filename, entryPoint);
+    auto ctxErr = CreateApplicationClassLinkerContext(filename, *entry);
     if (ctxErr) {
         return Unexpected(ctxErr.value());
     }
@@ -1403,21 +1377,47 @@ Expected<int, Runtime::Error> Runtime::ExecutePandaFile(std::string_view filenam
         return 0;
     }
 
-    return Execute(entryPoint, args);
+    return Execute(*entry, args);
 }
 
 Expected<int, Runtime::Error> Runtime::Execute(std::string_view entryPoint, const std::vector<std::string> &args)
 {
-    auto resolveRes = ResolveEntryPoint(entryPoint);
-    if (!resolveRes) {
-        return Unexpected(resolveRes.Error());
+    auto entry = EntryPoint::Parse(entryPoint, StartMode::AUTO);
+    if (!entry) {
+        return Unexpected(Error::INVALID_ENTRY_POINT);
+    }
+    return Execute(*entry, args);
+}
+
+Expected<int, Runtime::Error> Runtime::Execute(const EntryPoint &entry, const std::vector<std::string> &args)
+{
+    auto *context = appContext_.ctx;
+    if (context == nullptr) {
+        context = classLinker_->GetExtension(GetLanguageContext(GetRuntimeType()))->GetBootContext();
+    }
+
+    Class *cls;
+    Method *method = nullptr;
+    {
+        ScopedManagedCodeThread managed(ManagedThread::GetCurrent());
+        PandaString descriptor;
+        auto name = ClassHelper::GetReferenceDescriptor(entry.className.c_str(), &descriptor);
+        cls = classLinker_->GetClass(name, true, context);
+        if (cls == nullptr) {
+            LOG(ERROR, RUNTIME) << "Cannot find class '" << entry.className << "'";
+            return Unexpected(Error::CLASS_NOT_FOUND);
+        }
+        if (!entry.methodName.empty()) {
+            auto result = FindEntryMethod(cls, entry.methodName, entry.optional);
+            if (!result) {
+                return Unexpected(result.Error());
+            }
+            method = result.Value();
+        }
     }
 
     NotifyAboutLoadedModules();
-
-    Method *method = resolveRes.Value();
-
-    return pandaVm_->InvokeEntrypoint(method, args);
+    return pandaVm_->InvokeEntrypoint(cls, method, args);
 }
 
 int Runtime::StartDProfiler(std::string_view appName)

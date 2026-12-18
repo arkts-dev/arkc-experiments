@@ -19,13 +19,19 @@ and execution commands will be the same and look like this:
 ./bin/es2panda --extension=ets --output=out.abc --opt-level=2 x.ets
 ./bin/es2panda --extension=ets --output=etsstdlib.abc --opt-level=2 --gen-stdlib=true
 # execution command
-./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets out.abc x::main
+./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets out.abc x
 ```
 
-For a file named `x.ets` the default entry point is `x::main` when no package or path
-mapping applies. Renaming the output ABC has no effect on that name.
-The module class initializes top-level variables and runs top-level statements
-before `main`. The compiler supplies an empty `main` when the source omits it.
+For a file named `x.ets` the module class is `x` when no package or path mapping applies.
+Renaming the output ABC has no effect on that name.
+
+- `ark out.abc x` initializes the class, then calls `main` if declared.
+- `ark --start=init out.abc x` runs only the initializer, including top-level statements.
+- `ark --start=main out.abc x` requires `main`. Use `ark out.abc x::method` to require a named method.
+
+The compiler warns about an overloaded or invalid `main`. Launching a method requires
+a unique static entry point with a supported signature. A failed launch never retries
+in initializer-only mode.
 
 ### How to execute a module
 
@@ -35,17 +41,17 @@ To execute compiled module *out.abc* we have several options:
 ```bash
 # Interpreter
 ./bin/ark --compiler-enable-jit=false --boot-panda-files=etsstdlib.abc \
---load-runtimes=ets out.abc x::main
+--load-runtimes=ets out.abc x
 
 # JIT
 ./bin/ark --compiler-enable-jit=true --boot-panda-files=etsstdlib.abc \
- --load-runtimes=ets out.abc x::main
+ --load-runtimes=ets out.abc x
 
 # AOT - 2 steps
 ./bin/ark_aot --boot-panda-files=etsstdlib.abc --load-runtimes=ets \
 --paoc-panda-files out.abc --paoc-output out.aot
 ./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets \
---aot-files=out.aot out.abc x::main
+--aot-files=out.aot out.abc x
 ```
 
 Some additional options that can be helpful:
@@ -210,5 +216,5 @@ export function foo(): int {return 54}
 ./bin/ark_link --output out.abc -- a.abc b.abc
 
 # execution command
-./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets  out.abc x::main
+./bin/ark --boot-panda-files=etsstdlib.abc --load-runtimes=ets  out.abc x
 ```

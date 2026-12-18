@@ -89,13 +89,10 @@ private:
                             bool isDeclare);
     void SetupInitializerBlock(ArenaVector<ArenaVector<ir::Statement *>> &&initializerBlock,
                                ir::ClassDefinition *globalClass);
-    void MaybeAddMainFunction();
-    void SetupInitializationMethodIfNeeded(ir::ClassDefinition *classDef);
     ArenaVector<ir::Statement *> TransformNamespaces(ArenaVector<ir::Module *> &namespaces);
 
     ir::ClassDeclaration *CreateGlobalClass();
     ir::ClassStaticBlock *CreateStaticBlock(ir::ClassDefinition *classDef);
-    ir::MethodDefinition *CreateGlobalMethod(std::string_view name, ArenaVector<ir::Statement *> &&statements);
     void AddInitStatementsToStaticBlock(ir::ClassDefinition *globalClass,
                                         ArenaVector<ir::Statement *> &&initStatements);
     void AddInitializerBlockToStaticBlock(ir::ClassDefinition *globalClass,

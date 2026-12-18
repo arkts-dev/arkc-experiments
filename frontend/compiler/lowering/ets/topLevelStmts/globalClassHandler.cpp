@@ -171,13 +171,6 @@ ir::ClassDeclaration *GlobalClassHandler::CreateTransformedClass(ir::Module *ns)
     return classDecl;
 }
 
-static void InsertInGlobal(ir::ClassDefinition *globalClass, ir::AstNode *node)
-{
-    ES2PANDA_ASSERT(node != nullptr);
-    globalClass->BodyForUpdate().insert(globalClass->Body().begin(), node);
-    node->SetParent(globalClass);
-}
-
 void GlobalClassHandler::SetupInitializerBlock(ArenaVector<ArenaVector<ir::Statement *>> &&initializerBlock,
                                                ir::ClassDefinition *globalClass)
 {
@@ -389,7 +382,6 @@ void GlobalClassHandler::SetupGlobalClass(parser::Program *program)
         SetupGlobalMethods(std::move(initStatements));
     }
     SetupInitializerBlock(std::move(initializerBlockStmts), globalClass);
-    MaybeAddMainFunction();
 }
 
 static std::pair<lexer::SourcePosition, lexer::SourcePosition> GetBoundInBody(parser::Program *program,
@@ -410,40 +402,6 @@ static std::pair<lexer::SourcePosition, lexer::SourcePosition> GetBoundInBody(pa
         }
     }
     return std::make_pair(minBound, maxBound);
-}
-
-ir::MethodDefinition *GlobalClassHandler::CreateGlobalMethod(const std::string_view name,
-                                                             ArenaVector<ir::Statement *> &&statements)
-{
-    const auto functionFlags = ir::ScriptFunctionFlags::NONE;
-    auto functionModifiers = ir::ModifierFlags::STATIC | ir::ModifierFlags::PUBLIC;
-    auto ident = NodeAllocator::Alloc<ir::Identifier>(allocator_, name, allocator_);
-    ES2PANDA_ASSERT(ident != nullptr);
-    auto body = NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator_, allocator_, std::move(statements));
-    auto funcSignature = ir::FunctionSignature(nullptr, ArenaVector<ir::Expression *>(allocator_->Adapter()), nullptr);
-
-    auto *func = NodeAllocator::Alloc<ir::ScriptFunction>(
-        allocator_, allocator_,
-        ir::ScriptFunction::ScriptFunctionData {body, std::move(funcSignature), functionFlags, {}});
-    ES2PANDA_ASSERT(func != nullptr);
-    func->SetIdent(ident);
-    func->AddModifiers(functionModifiers);
-
-    auto *funcExpr = NodeAllocator::Alloc<ir::FunctionExpression>(allocator_, func);
-    auto *identClone = ident->Clone(allocator_, nullptr);
-    ES2PANDA_ASSERT(identClone != nullptr);
-    auto *methodDef = NodeAllocator::Alloc<ir::MethodDefinition>(allocator_, ir::MethodDefinitionKind::METHOD,
-                                                                 identClone->AsExpression(), funcExpr,
-                                                                 functionModifiers, allocator_, false);
-    ES2PANDA_ASSERT(methodDef != nullptr);
-
-    auto [minBound, maxBound] = GetBoundInBody(globalProgram_, body);
-    body->SetRange({minBound, maxBound});
-    func->SetRange({minBound, maxBound});
-    funcExpr->SetRange({minBound, maxBound});
-    methodDef->SetRange({minBound, maxBound});
-
-    return methodDef;
 }
 
 void GlobalClassHandler::AddInitializerBlockToStaticBlock(ir::ClassDefinition *globalClass,
@@ -618,28 +576,10 @@ ir::ClassDeclaration *GlobalClassHandler::CreateGlobalClass()
     return classDecl;
 }
 
-static bool HasMethod(ir::ClassDefinition const *cls, const std::string_view name)
-{
-    return std::any_of(cls->Body().begin(), cls->Body().end(), [name](ir::AstNode const *node) {
-        return node->IsMethodDefinition() && node->AsMethodDefinition()->Key()->AsIdentifier()->Name().Is(name);
-    });
-}
-
 void GlobalClassHandler::SetupGlobalMethods(ArenaVector<ir::Statement *> &&initStatements)
 {
     ir::ClassDefinition *const globalClass = globalProgram_->GlobalClass();
     SetupGlobalMethods(std::move(initStatements), globalClass, globalProgram_->IsDeclarationModule());
-}
-
-void GlobalClassHandler::MaybeAddMainFunction()
-{
-    ir::ClassDefinition *const globalClass = globalProgram_->GlobalClass();
-    if (globalProgram_->Is<util::ModuleKind::MODULE>() &&
-        !HasMethod(globalClass, compiler::Signatures::MAIN)) {
-        ir::MethodDefinition *mainMethod =
-            CreateGlobalMethod(compiler::Signatures::MAIN, ArenaVector<ir::Statement *>(allocator_->Adapter()));
-        InsertInGlobal(globalClass, mainMethod);
-    }
 }
 
 }  // namespace ark::es2panda::compiler

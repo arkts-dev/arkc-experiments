@@ -22,4 +22,4 @@ function /* @@ label */main(i : FixedArray<string>): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0373: Main overload is not enabled */
+/* @@@ label Warning Warning W0373: Overloaded 'main' functions are ambiguous as entry points. */

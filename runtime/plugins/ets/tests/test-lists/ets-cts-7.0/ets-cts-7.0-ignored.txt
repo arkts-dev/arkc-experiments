@@ -1263,6 +1263,17 @@
 13.modules_and_namespaces/11.program_entry_point/main_n_8.ets
 13.modules_and_namespaces/11.program_entry_point/main_n_11.ets
 
+# Invalid entry signatures and overloaded main functions produce warnings.
+13.modules_and_namespaces/11.program_entry_point/main_n_0.ets
+13.modules_and_namespaces/11.program_entry_point/main_n_1.ets
+13.modules_and_namespaces/11.program_entry_point/main_n_10.ets
+13.modules_and_namespaces/11.program_entry_point/main_n_13.ets
+15.semantic_rules/09.overloading/main_overload_neg.ets
+
+# These tests call or explicitly launch a main function absent from the source.
+13.modules_and_namespaces/11.program_entry_point/function_foo_n_7.ets
+13.modules_and_namespaces/11.program_entry_point/multiple_entrypoints.ets
+
 # Inference joins every argument. These eight original programs compile, verify and run in both modes.
 # Rejecting different input types is obsolete; frontend inference_union_inputs checks the returned values.
 05.generics/02.generic_instantiations/03.implicit_generic_instantiations/func_n_0.ets

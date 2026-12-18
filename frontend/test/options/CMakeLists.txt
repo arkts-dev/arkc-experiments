@@ -50,6 +50,16 @@ add_custom_target(es2panda-language-profile-test
 )
 add_dependencies(es2panda_tests_options es2panda-language-profile-test)
 
+add_custom_target(es2panda-startup-test
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/startup.py
+            $<TARGET_FILE:es2panda> $<TARGET_FILE:ark_disasm> $<TARGET_FILE:ark>
+            ${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc
+            ${GENERATED_DIR}/arktsconfig.json ${CMAKE_CURRENT_BINARY_DIR}
+    DEPENDS es2panda ark_disasm ark etsstdlib
+    VERBATIM
+)
+add_dependencies(es2panda_tests_options es2panda-startup-test)
+
 add_custom_target(es2panda-static-member-bytecode-test
     COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/static_member_bytecode.py
             $<TARGET_FILE:es2panda> $<TARGET_FILE:ark_disasm>

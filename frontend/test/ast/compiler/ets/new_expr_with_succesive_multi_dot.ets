@@ -18,7 +18,7 @@ importet lock1 = new ArkTSUt../main;
 /* @@? 16:1 Error Semantic error ESE0143: Unresolved reference importet */
 /* @@? 16:10 Error Syntax error ESY0227: Unexpected token 'lock1'. */
 /* @@? 16:10 Error Semantic error ESE0143: Unresolved reference lock1 */
-/* @@? 16:18 Error Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type. */
 /* @@? 16:22 Error Semantic error ESE0371: Cannot find type 'ArkTSUt'. */
 /* @@? 16:30 Error Syntax error ESY0122: Identifier expected. */
 /* @@? 16:31 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 16:32 Error Semantic error ESE0143: Unresolved reference main */

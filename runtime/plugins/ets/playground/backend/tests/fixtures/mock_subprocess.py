@@ -16,6 +16,7 @@
 
 from dataclasses import dataclass
 from os import PathLike
+from pathlib import Path
 from typing import List
 
 
@@ -66,7 +67,7 @@ class MockAsyncSubprocess:
         if command.expected != program:
             return False
         for option in command.opts:
-            if option == "::main" and args[-1].endswith(option):
+            if option == "<module>" and args[-1] == Path(args[-2]).stem:
                 continue
             if option.endswith("="):
                 if not any(str(arg).startswith(option) for arg in args):

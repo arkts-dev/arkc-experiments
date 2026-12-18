@@ -204,8 +204,10 @@ public:
 
     void PostZygoteFork();
 
+    enum class StartMode { AUTO, MAIN, INIT };
+
     Expected<int, Error> ExecutePandaFile(std::string_view filename, std::string_view entryPoint,
-                                          const std::vector<std::string> &args);
+                                          const std::vector<std::string> &args, StartMode mode = StartMode::AUTO);
 
     int StartDProfiler(std::string_view appName);
 
@@ -329,8 +331,6 @@ public:
 
     [[noreturn]] static void Abort(const char *message = nullptr);
 
-    Expected<Method *, Error> ResolveEntryPoint(std::string_view entryPoint);
-
     void RegisterSensitiveThread() const;
 
     // Deprecated.
@@ -445,8 +445,6 @@ public:
     PandaString GetMemoryStatistics();
     PandaString GetFinalStatistics();
 
-    Expected<LanguageContext, Error> ExtractLanguageContext(const panda_file::File *pf, std::string_view entryPoint);
-
     UnwindStackFn GetUnwindStackFn() const
     {
         return unwindStackFn_;
@@ -470,7 +468,10 @@ public:
 private:
     void NotifyAboutLoadedModules();
 
-    std::optional<Error> CreateApplicationClassLinkerContext(std::string_view filename, std::string_view entryPoint);
+    struct EntryPoint;
+    Expected<int, Error> Execute(const EntryPoint &entry, const std::vector<std::string> &args);
+    Expected<LanguageContext, Error> ExtractLanguageContext(const panda_file::File *pf, const EntryPoint &entry);
+    std::optional<Error> CreateApplicationClassLinkerContext(std::string_view filename, const EntryPoint &entry);
 
     bool LoadVerificationConfig();
 

@@ -17,4 +17,4 @@ function main() {
     /* @@ result */return 0.0;
 }
 
-/* @@@ result Error Semantic error ESE0088: The return type of the main function must be either void or int. */
+/* @@@ result Warning Warning W0088: An entry point must return 'void' or 'int'. */

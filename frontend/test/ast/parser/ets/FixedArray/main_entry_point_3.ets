@@ -18,4 +18,4 @@ function main(/* @@ label */i : FixedArray<int>): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0135: Only 'FixedArray<string>' type argument is allowed. */
+/* @@@ label Warning Warning W0135: The entry point parameter must have type 'FixedArray<string>'. */

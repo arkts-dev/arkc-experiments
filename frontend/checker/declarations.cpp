@@ -208,7 +208,7 @@ SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::TSTypeParameterDeclara
 static void ValidateMainSignature(Checker *checker, ir::ScriptFunction *func)
 {
     if (func->Params().size() >= 2U) {
-        checker->LogError(diagnostic::MAIN_INVALID_ARG_COUNT, {}, func->Start());
+        checker->LogDiagnostic(diagnostic::MAIN_INVALID_ARG_COUNT, {}, func->Start());
         return;
     }
 
@@ -216,12 +216,12 @@ static void ValidateMainSignature(Checker *checker, ir::ScriptFunction *func)
         auto const *const param = func->Params()[0]->AsParameterExpression();
 
         if (param->IsRestParameter()) {
-            checker->LogError(diagnostic::MAIN_WITH_REST, {}, param->Start());
+            checker->LogDiagnostic(diagnostic::MAIN_WITH_REST, {}, param->Start());
         }
 
         const auto paramType = param->Variable()->TsType();
         if (!paramType->IsArrayType() || !paramType->AsArrayType()->ElementType()->IsStringType()) {
-            checker->LogError(diagnostic::MAIN_PARAM_NOT_ARR_OF_STRING, {}, param->Start());
+            checker->LogDiagnostic(diagnostic::MAIN_PARAM_NOT_ARR_OF_STRING, {}, param->Start());
         }
     }
 }

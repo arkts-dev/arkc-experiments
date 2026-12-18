@@ -27,6 +27,11 @@ warning:
   id: 16
   message: "Cannot assign to '{}' because it is a read-only property."
 
+- name: ASYNC_MAIN_BAD_RETURN
+  id: 1097099
+  suppression_name: async-main-bad-return
+  message: "An async entry point must return 'Promise<void>' or 'Promise<int>'."
+
 - name: AWAIT_ASYNC_USAGE
   id: 67
   suppression_name: await-sync
@@ -197,6 +202,26 @@ warning:
   message: "Narrow the union receiver before accessing this property."
   suppression_name: union-property
 
+- name: MAIN_BAD_RETURN
+  id: 88
+  suppression_name: main-bad-return
+  message: "An entry point must return 'void' or 'int'."
+
+- name: MAIN_INVALID_ARG_COUNT
+  id: 133
+  suppression_name: main-invalid-arg-count
+  message: "An entry point accepts at most one argument."
+
+- name: MAIN_PARAM_NOT_ARR_OF_STRING
+  id: 135
+  suppression_name: main-param-not-arr-of-string
+  message: "The entry point parameter must have type 'FixedArray<string>'."
+
+- name: MAIN_WITH_REST
+  id: 134
+  suppression_name: main-with-rest
+  message: "Declare the entry point parameter without '...'."
+
 - name: MAYBE_FALLTHROUGH
   id: 20
   message: "Possible fall-through into case"
@@ -238,6 +263,11 @@ warning:
   id: 14
   message: "Operand of the {} expression is 'null' or 'undefined'."
 
+
+- name: OVERLOADED_MAIN
+  id: 373
+  suppression_name: overloaded-main
+  message: "Overloaded 'main' functions are ambiguous as entry points."
 
 - name: OVERLOAD_UNREACHABLE_WARNING
   id: 2323

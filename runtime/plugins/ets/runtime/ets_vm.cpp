@@ -653,11 +653,6 @@ Expected<int, Runtime::Error> PandaEtsVM::InvokeEntrypointImpl(Method *entrypoin
     ASSERT(executionCtx != nullptr);
 
     ScopedManagedCodeThread sj(executionCtx->GetMT());
-    if (!classLinker_->InitializeClass(executionCtx, EtsClass::FromRuntimeClass(entrypoint->GetClass()))) {
-        LOG(ERROR, RUNTIME) << "Cannot initialize class '" << entrypoint->GetClass()->GetName() << "'";
-        return Unexpected(Runtime::Error::CLASS_NOT_INITIALIZED);
-    }
-
     [[maybe_unused]] EtsHandleScope scope(executionCtx);
     Value *entrypointArgs = nullptr;
     Value argValue;

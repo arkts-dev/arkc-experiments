@@ -18,4 +18,4 @@ function main(): char {
 }
 
 
-/* @@@ label Error Semantic error ESE0088: The return type of the main function must be either void or int. */
+/* @@@ label Warning Warning W0088: An entry point must return 'void' or 'int'. */

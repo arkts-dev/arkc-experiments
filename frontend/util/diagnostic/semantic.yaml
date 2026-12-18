@@ -223,10 +223,6 @@ semantic:
   message: "Return type of async function must be 'Promise'."
   code_fix_ids: [FixReturnTypeInAsyncFunction]
 
-- name: ASYNC_MAIN_BAD_RETURN
-  id: 1097099
-  message: "The return type of the async main function must be either Promise<void> or Promise<int>."
-
 - name: AWAIT_IN_NON_ASYNC_DEPRECATED
   id: 173979
   message: "Await in a non-async function is deprecated; please move it to an async function."
@@ -904,22 +900,6 @@ semantic:
   id: 278
   message: "Local class '{}' shouldn't have native methods/constructors"
 
-- name: MAIN_BAD_RETURN
-  id: 88
-  message: "The return type of the main function must be either void or int."
-
-- name: MAIN_INVALID_ARG_COUNT
-  id: 133
-  message: "0 or 1 argument are allowed"
-
-- name: MAIN_PARAM_NOT_ARR_OF_STRING
-  id: 135
-  message: "Only 'FixedArray<string>' type argument is allowed."
-
-- name: MAIN_WITH_REST
-  id: 134
-  message: "Rest parameter is not allowed in the 'main' function."
-
 - name: MAYBE_DOUBLE_INIT
   id: 193
   message: "Variable '{}' might already have been initialized"
@@ -1157,10 +1137,6 @@ semantic:
 - name: OVERLOADED_FUNCS_MUST_BE_IN_SAME_SCOPE
   id: 503573
   message: "All overloaded functions must be declared in the same module or namespace scope."
-
-- name: OVERLOADED_MAIN
-  id: 373
-  message: "Main overload is not enabled"
 
 - name: OVERLOADED_METHOD_AS_VALUE
   id: 307
@@ -1610,6 +1586,7 @@ graveyard:
 - 78
 - 85
 - 86
+- 88
 - 89
 - 90
 - 92
@@ -1621,6 +1598,9 @@ graveyard:
 - 114
 - 116
 - 119
+- 133
+- 134
+- 135
 - 138
 - 154
 - 157
@@ -1664,6 +1644,7 @@ graveyard:
 - 348
 - 352
 - 354
+- 373
 - 379
 - 383
 - 384
@@ -1685,5 +1666,6 @@ graveyard:
 
 - 602430
 - 770590
+- 1097099
 
 # See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

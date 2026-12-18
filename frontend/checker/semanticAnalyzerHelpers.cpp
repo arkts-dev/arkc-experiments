@@ -644,20 +644,20 @@ void CheckMainFunctionReturnType(Type *type, Checker *checker, ir::ScriptFunctio
 
     if (!function->IsDeclaredAsync()) {
         if (!type->IsUndefinedType() && !checker->Relation()->IsSubtypeOf(type, checker->GlobalIntBuiltinType())) {
-            checker->LogError(diagnostic::MAIN_BAD_RETURN, {}, position);
+            checker->LogDiagnostic(diagnostic::MAIN_BAD_RETURN, {}, position);
         }
         return;
     }
 
     if (!checker->IsPromiseType(type) || !type->IsObjectType()) {
-        checker->LogError(diagnostic::ASYNC_MAIN_BAD_RETURN, {}, position);
+        checker->LogDiagnostic(diagnostic::ASYNC_MAIN_BAD_RETURN, {}, position);
         return;
     }
 
     const auto rType = checker->PromiseTypeArg(type->AsObjectType());
     if (!checker->Relation()->IsSubtypeOf(rType, checker->GlobalUndefinedType()) &&
         !checker->Relation()->IsSubtypeOf(rType, checker->GlobalIntBuiltinType())) {
-        checker->LogError(diagnostic::ASYNC_MAIN_BAD_RETURN, {}, position);
+        checker->LogDiagnostic(diagnostic::ASYNC_MAIN_BAD_RETURN, {}, position);
         return;
     }
 }

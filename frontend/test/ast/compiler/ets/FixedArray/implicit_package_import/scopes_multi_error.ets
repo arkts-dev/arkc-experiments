@@ -29,7 +29,7 @@ export default function TestFunc(): void {}
 export default function TestFuncToo(): void {}
 
 
-/* @@? 20:10 Error Semantic error ESE0373: Main overload is not enabled */
-/* @@? 24:10 Error Semantic error ESE0133: 0 or 1 argument are allowed */
-/* @@? 24:10 Error Semantic error ESE0373: Main overload is not enabled */
+/* @@? 20:10 Warning Warning W0373: Overloaded 'main' functions are ambiguous as entry points. */
+/* @@? 24:10 Warning Warning W0133: An entry point accepts at most one argument. */
+/* @@? 24:10 Warning Warning W0373: Overloaded 'main' functions are ambiguous as entry points. */
 /* @@? 29:1 Error Semantic error ESE0374: Only one default export is allowed in a module */

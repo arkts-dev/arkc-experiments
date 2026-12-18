@@ -145,9 +145,9 @@ static ark::PandArgParser GetPandArgParser(ark::PandArg<bool> &help, ark::PandAr
 }
 
 static int ExecutePandaFile(Runtime &runtime, const std::string &fileName, const std::string &entry,
-                            const arg_list_t &arguments)
+                            const arg_list_t &arguments, Runtime::StartMode mode)
 {
-    auto res = runtime.ExecutePandaFile(fileName, entry, arguments);
+    auto res = runtime.ExecutePandaFile(fileName, entry, arguments, mode);
     if (!res) {
         std::cerr << "Cannot execute panda file '" << fileName << "' with entry '" << entry << "'" << std::endl;
         return -1;
@@ -175,12 +175,14 @@ int Main(int argc, const char **argv)
 
     ark::PandArg<bool> help("help", false, "Print this message and exit");
     ark::PandArg<bool> options("options", false, "Print compiler and runtime options");
+    ark::PandArg<std::string> start("start", "auto", "auto: call main if present, main: require main, init: initialize only");
     // tail arguments
     ark::PandArg<std::string> file("file", "", "path to pandafile");
-    ark::PandArg<std::string> entrypoint("entrypoint", "", "full name of entrypoint function or method");
+    ark::PandArg<std::string> entrypoint("entrypoint", "", "class name or Class::method");
 
     ark::PandArgParser paParser = GetPandArgParser(help, options, file, entrypoint);
 
+    paParser.Add(&start);
     runtimeOptions.AddOptions(&paParser);
     loggerOptions.AddOptions(&paParser);
     compiler::g_options.AddOptions(&paParser);
@@ -201,6 +203,16 @@ int Main(int argc, const char **argv)
     }
 
     if (!ark::PrepareArguments(&paParser, runtimeOptions, file, entrypoint, help)) {
+        return 1;
+    }
+
+    auto mode = Runtime::StartMode::AUTO;
+    if (start.GetValue() == "main") {
+        mode = Runtime::StartMode::MAIN;
+    } else if (start.GetValue() == "init") {
+        mode = Runtime::StartMode::INIT;
+    } else if (start.GetValue() != "auto") {
+        std::cerr << "Expected --start=auto, --start=main or --start=init" << std::endl;
         return 1;
     }
 
@@ -226,7 +238,7 @@ int Main(int argc, const char **argv)
 
     auto &runtime = *Runtime::GetCurrent();
 
-    int ret = ExecutePandaFile(runtime, file.GetValue(), entrypoint.GetValue(), paParser.GetRemainder());
+    int ret = ExecutePandaFile(runtime, file.GetValue(), entrypoint.GetValue(), paParser.GetRemainder(), mode);
     PrintStatistics(runtimeOptions, runtime);
 
     if (!Runtime::Destroy()) {

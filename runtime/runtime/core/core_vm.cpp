@@ -267,12 +267,6 @@ Expected<int, Runtime::Error> PandaCoreVM::InvokeEntrypointImpl(Method *entrypoi
     ASSERT(ctx.GetLanguage() == panda_file::SourceLang::PANDA_ASSEMBLY);
 
     ScopedManagedCodeThread sj(thread);
-    ClassLinker *classLinker = runtime->GetClassLinker();
-    if (!classLinker->InitializeClass(thread, entrypoint->GetClass())) {
-        LOG(ERROR, RUNTIME) << "Cannot initialize class '" << entrypoint->GetClass()->GetName() << "'";
-        return Unexpected(Runtime::Error::CLASS_NOT_INITIALIZED);
-    }
-
     ObjectHeader *objectHeader = nullptr;
     if (entrypoint->GetNumArgs() == 1) {
         coretypes::Array *argArray = CreateArgumentsArray(args, ctx, runtime_->GetClassLinker(), thread->GetVM());

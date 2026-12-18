@@ -96,7 +96,7 @@ class TestStandardFlow(ITestFlow, Test):
 
         self.test_cli: list[str] = self.metadata.test_cli or []
         module = self.metadata.package or test_path.stem
-        self.main_entry_point = f"{module}::{self.metadata.entry_point or 'main'}"
+        self.main_entry_point = f"{module}::{self.metadata.entry_point}" if self.metadata.entry_point else module
 
         # Defines if in dependent packages there is at least one file compile-only and negative
         self.dependent_packages: dict[str, bool] = {
