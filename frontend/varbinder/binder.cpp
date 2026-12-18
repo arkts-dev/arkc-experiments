@@ -846,7 +846,13 @@ std::pair<Variable *, const ir::AstNode *> Binder::FindExport(parser::Program *p
                     if (statement->IsResolvedImportDeclaration()) {
                         auto *edge = statement->AsResolvedImportDeclaration();
                         for (auto *spec : edge->Specifiers()) {
-                            followNamed(edge, spec, local);
+                            if (spec->IsImportDefaultSpecifier() &&
+                                spec->AsImportDefaultSpecifier()->Local()->Name() == local) {
+                                pending.push_back({GetExternalProgram(edge),
+                                                   compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY, alias});
+                            } else {
+                                followNamed(edge, spec, local);
+                            }
                         }
                     }
                 }

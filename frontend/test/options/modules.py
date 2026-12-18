@@ -507,3 +507,78 @@ export function show(): void { console.log(a, b, reads); }
     (root / "pair.ets").write_text("module pair\nexport function x(): int { return 1; }\nexport {x as y};")
     entry.write_text('module app\nimport * as Api from "pair";\nconst sum = Api.x() + Api.y();')
     run(*args, entry)
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    app = root / "app.abc"
+    entry = root / "entry.ets"
+    config = root / "arktsconfig.json"
+    config.write_text(json.dumps({"extends": str(base_config), "include": ["*.ets"]}))
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={app}"]
+    (root / "a.ets").write_text("""module lib.api
+function make(): int { return used(); }
+export {make as call};
+export class Item {}
+""")
+    (root / "b.ets").write_text("module lib.api\nfunction used(): int { return 73; }")
+    (root / "direct.ets").write_text('module direct\nexport {call as answer, Item as View} from "./b";')
+    (root / "local.ets").write_text("""module local
+import {call as task, Item} from "lib.api";
+export {task as answer, Item as View};
+""")
+    entry.write_text("""module app
+import * as Api from "./b";
+import * as Direct from "direct";
+import * as Local from "local";
+const item: Api.Item = new Local.View();
+const view: Direct.View = item;
+console.log(Api.call(), Direct.answer(), Local.answer());
+""")
+    run(*args, "--simultaneous")
+    output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
+                 "--compiler-enable-osr=false", app, "app")
+    assert output.strip() == "73 73 73", output
+    for name in ("direct", "local"):
+        entry.write_text(f'module app\nimport * as Api from "{name}";\nApi.call();')
+        run(*args, entry, error="ESE0087")
+
+    # Each layer re-exports the same two modules. There are exponentially
+    # many paths, but only one binding of Item and no binding of missing.
+    for depth in range(24):
+        exports = 'export * from "./a";' if depth == 0 else (
+            f'export * from "./left{depth - 1}"; export * from "./right{depth - 1}";'
+        )
+        for side in ("left", "right"):
+            (root / f"{side}{depth}.ets").write_text(f"module {side}{depth}\n{exports}")
+    entry.write_text('module app\nimport * as Api from "./left23";\nconst item: Api.Item = new Api.Item();')
+    run(*args, entry)
+    entry.write_text('module app\nimport * as Api from "./left23";\nApi.missing();')
+    run(*args, entry, error="ESE0087")
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    app = root / "app.abc"
+    entry = root / "entry.ets"
+    config = root / "arktsconfig.json"
+    config.write_text(json.dumps({"extends": str(base_config), "include": ["*.ets"]}))
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={app}"]
+    (root / "source.ets").write_text("""module source
+export default class Item { value: int = 9; }
+export function read(): int { return 7; }
+""")
+    (root / "first.ets").write_text('module first\nimport {default as First} from "./source";\nexport First')
+    (root / "second.ets").write_text('module second\nimport type {First as Second} from "./first";\nexport Second')
+    (root / "api.ets").write_text('module api\nexport * as Library from "./source";')
+    entry.write_text("""module app
+import * as C from "./second";
+import * as Api from "./api";
+console.log(new C.Second().value, Api.Library.read());
+""")
+    # Compiling just the consumer can visit an export before its local import is bound.
+    run(*args, entry)
+    run(*args, "--simultaneous")
+    output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
+                 "--compiler-enable-osr=false", app, "app")
+    assert output.strip() == "9 7", output
+    entry.write_text('module app\nimport * as Api from "./api";\nApi.read();')
+    run(*args, entry, error="ESE0087")

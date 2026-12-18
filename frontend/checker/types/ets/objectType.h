@@ -22,6 +22,7 @@
 #include "ir/base/classDefinition.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
+#include "libarkbase/utils/span.h"
 #include "varbinder/scope.h"
 
 namespace ark::es2panda::checker {
@@ -50,7 +51,6 @@ public:
           declNode_(declNode),
           interfaces_(nullptr),
           reExports_(nullptr),
-          reExportAlias_(nullptr),
           flags_(static_cast<ObjectFlags>(flags & ~ObjectFlags::RESOLVED_HEADER)),
           headerState_(static_cast<ObjectFlags>(flags & ObjectFlags::RESOLVED_HEADER)),
           typeArguments_(allocator->Adapter()),
@@ -270,11 +270,8 @@ public:
     ObjectType *ProcessInterfaceBaseType(std::unordered_set<Type *> *extendsSet);
     Type *AsSuper(Checker *checker, varbinder::Variable *sourceVar) override;
 
-    void AddReExports(ObjectType *reExport);
-    void AddReExportAlias(util::StringView const &value, util::StringView const &key);
-    util::StringView GetReExportAliasValue(util::StringView const &key) const;
-    bool IsReExportHaveAliasValue(util::StringView const &key) const;
-    const ArenaVector<ObjectType *> &ReExports() const;
+    void AddReExport(ObjectType *target);
+    Span<ObjectType *const> ReExports() const;
     bool IsSameBasedGeneric(TypeRelation *relation, Type const *other) const;
 
     void Iterate(const TypeTraverser &func) const override;
@@ -308,20 +305,6 @@ private:
         }
     }
 
-    void EnsureReExportsInitialized() const
-    {
-        if (reExports_ == nullptr) {
-            reExports_ = allocator_->New<ArenaVector<ObjectType *>>(allocator_->Adapter());
-        }
-    }
-
-    void EnsureReExportAliasInitialized() const
-    {
-        if (reExportAlias_ == nullptr) {
-            reExportAlias_ = allocator_->New<ArenaMap<util::StringView, util::StringView>>(allocator_->Adapter());
-        }
-    }
-
     varbinder::LocalVariable *SearchFieldsDecls(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
     varbinder::LocalVariable *SearchInterfacesProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
     varbinder::LocalVariable *SearchMethods(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
@@ -338,8 +321,7 @@ private:
     util::StringView const internalName_;
     EPtr<ir::AstNode> const declNode_;
     mutable EPtr<const ArenaVector<ObjectType *>> interfaces_;
-    mutable EPtr<ArenaVector<ObjectType *>> reExports_;
-    mutable EPtr<ArenaMap<util::StringView, util::StringView>> reExportAlias_;
+    EPtr<ArenaVector<ObjectType *>> reExports_;
     ObjectFlags const flags_;
     ObjectFlags headerState_;
     ArenaVector<Type *> typeArguments_;

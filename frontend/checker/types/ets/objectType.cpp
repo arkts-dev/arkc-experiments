@@ -610,41 +610,19 @@ ArenaVector<Signature const *> const &ObjectType::ConstructSignatures(Checker *c
     return ObjectMemberQuery(checker).Constructors(this);
 }
 
-void ObjectType::AddReExports(ObjectType *reExport)
+void ObjectType::AddReExport(ObjectType *target)
 {
-    EnsureReExportsInitialized();
-    if (std::find(reExports_->begin(), reExports_->end(), reExport) == reExports_->end()) {
-        reExports_->push_back(reExport);
+    if (reExports_ == nullptr) {
+        reExports_ = allocator_->New<ArenaVector<ObjectType *>>(allocator_->Adapter());
+    }
+    if (std::find(reExports_->begin(), reExports_->end(), target) == reExports_->end()) {
+        reExports_->push_back(target);
     }
 }
 
-void ObjectType::AddReExportAlias(util::StringView const &value, util::StringView const &key)
+Span<ObjectType *const> ObjectType::ReExports() const
 {
-    EnsureReExportAliasInitialized();
-    reExportAlias_->insert({key, value});
-}
-
-util::StringView ObjectType::GetReExportAliasValue(util::StringView const &key) const
-{
-    EnsureReExportAliasInitialized();
-    auto ret = reExportAlias_->find(key);
-    if (reExportAlias_->end() == ret) {
-        return key;
-    }
-    return ret->second;
-}
-
-bool ObjectType::IsReExportHaveAliasValue(util::StringView const &key) const
-{
-    EnsureReExportAliasInitialized();
-    return std::any_of(reExportAlias_->begin(), reExportAlias_->end(),
-                       [&](const auto &val) { return val.second == key; });
-}
-
-const ArenaVector<ObjectType *> &ObjectType::ReExports() const
-{
-    EnsureReExportsInitialized();
-    return *reExports_;
+    return reExports_ == nullptr ? Span<ObjectType *const> {} : Span<ObjectType *const> {*reExports_};
 }
 
 ir::TSTypeParameterDeclaration *ObjectType::GetTypeParams() const

@@ -2668,32 +2668,38 @@ static void CheckDerivedStaticMemberAccess(Checker *checker, const varbinder::Va
     checker->LogDiagnostic(diagnostic::STATIC_PROP_INHERITANCE, {ident->Name(), declaringType}, ident->Start());
 }
 
-static std::pair<ObjectType *, util::StringView> FindReExport(ObjectType *baseType, ir::MemberExpression *expr,
-                                                              util::StringView aliasName, Checker *checker)
+static std::pair<ObjectType *, varbinder::Variable *> FindReExport(Checker *checker, ObjectType *base,
+                                                                  ir::Expression *expr, util::StringView name,
+                                                                  PropertySearchFlags flags)
 {
-    std::pair<ObjectType *, util::StringView> ret {};
-
-    for (auto *const item : baseType->ReExports()) {
-        auto name = item->GetReExportAliasValue(aliasName);
-        if (name == aliasName && item->IsReExportHaveAliasValue(name)) {
+    std::vector<ObjectType *> pending;
+    std::unordered_set<ObjectType *> seen;
+    auto enqueue = [&](ObjectType *object) {
+        auto sources = object->ReExports();
+        for (auto i = sources.Size(); i > 0; --i) {
+            pending.push_back(sources[i - 1]);
+        }
+    };
+    enqueue(base);
+    std::pair<ObjectType *, varbinder::Variable *> result {};
+    while (!pending.empty()) {
+        auto *source = pending.back();
+        pending.pop_back();
+        if (!seen.insert(source).second) {
             continue;
         }
-
-        if (item->GetProperty(checker, name, PropertySearchFlags::SEARCH_ALL) != nullptr) {
-            if (ret.first != nullptr) {
-                checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {aliasName}, expr->Start());
-                expr->SetTsType(checker->GlobalTypeError());
-                return ret;
-            }
-            ret = {item, name};
-        }
-
-        if (auto reExportType = FindReExport(item, expr, name, checker); reExportType.first != nullptr) {
-            return reExportType;
+        auto *binding = source->GetProperty(checker, name, flags);
+        if (binding == nullptr) {
+            enqueue(source);
+        } else if (result.second == nullptr) {
+            result = {source, binding};
+        } else if (result.second != binding) {
+            checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {name}, expr->Start());
+            expr->SetTsType(checker->GlobalTypeError());
+            break;
         }
     }
-
-    return ret;
+    return result;
 }
 
 // checker->NOLINTNEXTLINE(readability-function-size)
@@ -2703,8 +2709,7 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
 {
     const auto *const targetRef = GetTargetRef(memberExpr);
     auto searchFlag = GetSearchFlags(memberExpr, targetRef, target);
-    auto searchName = target->GetReExportAliasValue(name);
-    auto *prop = target->GetProperty(checker, searchName, searchFlag);
+    auto *prop = target->GetProperty(checker, name, searchFlag);
 
     CheckAnnotationReference(checker, memberExpr, prop);
     CheckDerivedStaticMemberAccess(checker, targetRef, target, prop, memberExpr->Property()->AsIdentifier());
@@ -4102,12 +4107,12 @@ static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMembe
 {
     auto *owner = expr->ObjType();
     auto name = expr->Property()->AsIdentifier()->Name();
-    if (!owner->ReExports().empty() && owner->GetProperty(checker, name, PropertySearchFlags::SEARCH_ALL) == nullptr) {
-        if (auto [exporter, exportedName] = FindReExport(owner, expr, name, checker); exporter != nullptr) {
+    if (!owner->ReExports().Empty() && owner->GetProperty(checker, name, PropertySearchFlags::SEARCH_ALL) == nullptr) {
+        auto *exporter = FindReExport(checker, owner, expr, name, PropertySearchFlags::SEARCH_ALL).first;
+        if (exporter != nullptr) {
             // Resolution records the declaring object and binding. Keep the
             // source selector so it can resolve again during call inference.
             owner = exporter;
-            name = exportedName;
             expr->SetReceiverType(exporter);
         }
     }
@@ -4620,8 +4625,7 @@ static bool HasMemberForLookup(Checker *checker, ir::MemberExpression const *exp
                   : receiver->IsArrayType() ? checker->GlobalObjectType()
                                             : nullptr;
     return object != nullptr &&
-           object->GetProperty(checker, object->GetReExportAliasValue(name),
-                                       GetSearchFlags(expr, GetTargetRef(expr), object)) != nullptr;
+           object->GetProperty(checker, name, GetSearchFlags(expr, GetTargetRef(expr), object)) != nullptr;
 }
 
 // Compare the contracts of applicable declarations without manufacturing an
@@ -4666,7 +4670,7 @@ static Type *SelectCommonMethodReceiver(Checker *checker, ir::MemberExpression *
                                                                                   : compiler::Signatures::GET_INDEX_METHOD);
         } else {
             auto *property = object->GetProperty(
-                checker, object->GetReExportAliasValue(expression->Property()->AsIdentifier()->Name()),
+                checker, expression->Property()->AsIdentifier()->Name(),
                 GetSearchFlags(expression, GetTargetRef(expression), object));
             type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
         }
@@ -4721,8 +4725,7 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
             continue;
         }
         auto *object = receiver->AsObjectType();
-        auto *property = object->GetProperty(checker, object->GetReExportAliasValue(name),
-                                                     GetSearchFlags(expr, GetTargetRef(expr), object));
+        auto *property = object->GetProperty(checker, name, GetSearchFlags(expr, GetTargetRef(expr), object));
         auto *type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
         if (type == nullptr) {
             continue;
@@ -5309,7 +5312,7 @@ checker::Type *NodeChecker::Check(ir::ImportNamespaceSpecifier *st)
         checker->Binder(), importDecl->Parent() != nullptr ? importDecl->Parent()->AsModule()->Scope()->AsGlobalScope()
                                                            : checker->Binder()->GetScope()->AsGlobalScope());
 
-    return checker->GetImportSpecifierObjectType(importDecl, st->Local()->AsIdentifier());
+    return checker->GetImportNamespaceType(importDecl, st->Local()->AsIdentifier());
 }
 
 static void CheckStatements(SemanticAnalyzer &analyzer, const ArenaVector<ir::Statement *> &statements)
@@ -6551,55 +6554,6 @@ checker::Type *NodeChecker::Check(ir::TSThisType *node)
     return checker::TypeResolver(checker).Resolve(node);
 }
 
-static varbinder::Variable *FindInReExports(checker::Checker *checker, ObjectType *baseType, util::StringView &searchName)
-{
-    for (auto *reExport : baseType->ReExports()) {
-        PropertySearchFlags flags = PropertySearchFlags::SEARCH_STATIC_FIELD | PropertySearchFlags::SEARCH_STATIC_DECL;
-        if (auto *var = reExport->GetProperty(checker, searchName, flags); var != nullptr) {
-            return var;
-        }
-        auto *result = FindInReExports(checker, reExport, searchName);
-        if (result != nullptr) {
-            return result;
-        }
-    }
-    return nullptr;
-}
-
-static varbinder::Variable *FindNameForImportNamespace(Checker *checker, util::StringView &searchName,
-                                                       ObjectType *baseType)
-{
-    // A module may export an imported binding under another name. Such
-    // bindings live in the global scope, outside the generated class.
-    auto declNode = baseType->GetDeclNode();
-    if (!declNode->IsIdentifier()) {
-        return nullptr;
-    }
-    if (declNode->Parent() == nullptr || declNode->Parent()->Parent() == nullptr) {
-        return nullptr;
-    }
-    auto importDeclNode = declNode->Parent()->Parent();
-    if (!importDeclNode->IsResolvedImportDeclaration()) {
-        return nullptr;
-    }
-
-    auto importDecl = importDeclNode->AsResolvedImportDeclaration();
-
-    parser::Program *program = checker->Binder()->GetExternalProgram(importDecl);
-    if (program == nullptr) {
-        return nullptr;
-    }
-    const auto &aliases = program->Exports().aliases;
-    if (auto alias = aliases.find(searchName);
-        alias != aliases.end() && !alias->second.declaration->IsResolvedImportDeclaration()) {
-        const auto &bindings = program->GlobalScope()->Bindings();
-        if (auto result = bindings.find(alias->second.local); result != bindings.end()) {
-            return result->second;
-        }
-    }
-    return FindInReExports(checker, baseType, searchName);
-}
-
 checker::Type *NodeChecker::Check(ir::TSQualifiedName *expr)
 {
     if (expr->TsType() != nullptr) {
@@ -6610,14 +6564,11 @@ checker::Type *NodeChecker::Check(ir::TSQualifiedName *expr)
     checker::Type *baseType = checker->Analyzer().CheckNode(expr->Left());
     if (baseType->IsObjectType()) {
         auto searchName = expr->Right()->Name();
-        // NOTE (oeotvos) This should be done differently in the follow-up patch.
-        if (searchName.Empty()) {
-            searchName = expr->Right()->Name();
-        }
-        varbinder::Variable *prop = baseType->AsObjectType()->GetProperty(checker, searchName, PropertySearchFlags::SEARCH_DECL);
-
-        if (prop == nullptr) {
-            prop = FindNameForImportNamespace(GetChecker(), searchName, baseType->AsObjectType());
+        auto *object = baseType->AsObjectType();
+        varbinder::Variable *prop = object->GetProperty(checker, searchName, PropertySearchFlags::SEARCH_DECL);
+        if (prop == nullptr && !object->ReExports().Empty()) {
+            auto flags = PropertySearchFlags::SEARCH_STATIC_FIELD | PropertySearchFlags::SEARCH_STATIC_DECL;
+            prop = FindReExport(checker, object, expr, searchName, flags).second;
         }
         // NOTE(dslynko): in debugger evaluation mode must lazily generate module's properties here.
         if (prop == nullptr) {

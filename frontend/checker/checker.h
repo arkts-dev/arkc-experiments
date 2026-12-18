@@ -468,8 +468,7 @@ public:
     void ModifyPreferredType(ir::ArrayExpression *arrayExpr, Type *newPreferredType);
     Type *GetBitwiseOperandType(Type *type) const;
 
-    Type *GetImportSpecifierObjectType(ir::ResolvedImportDeclaration *importDecl, ir::Identifier *ident,
-                                       std::unordered_set<parser::Program *> *moduleStackCache = nullptr);
+    Type *GetImportNamespaceType(ir::ResolvedImportDeclaration *importDecl, ir::Identifier *ident);
     // Utility type handler functions
     Type *HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantiation *typeParams,
                                          const ir::Identifier *const ident);

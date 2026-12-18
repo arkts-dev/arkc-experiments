@@ -166,6 +166,9 @@
 #33474
 13.modules_and_namespaces/02.module_header/module_header_declare.ets
 
+# 'export * as ER' exposes the namespace ER. This test reads its members without ER.
+13.modules_and_namespaces/07.export_directives/04.re-export_directive/import_all_from_reexport_3.ets
+
 #33476
 13.modules_and_namespaces/09.multifile_module/multifile_module_mismatched_export_n.ets
 

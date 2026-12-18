@@ -1,6 +1,6 @@
 # Mutable state in frontend semantic types
 
-This inventory describes writable fields declared by `checker::Type` and its production descendants. The hierarchy has 14 writable fields. Inherited fields are counted once, at their declaring class.
+This inventory describes writable fields declared by `checker::Type` and its production descendants. The hierarchy has 13 writable fields. Inherited fields are counted once, at their declaring class.
 
 “Writable” means that the field itself can be assigned or its directly stored container can be modified through its non-const type. This includes `mutable EPtr<const ...>`: the pointer handle is writable even though its target is const. Static constants are excluded. The fixed reference `Type::domain_` is listed separately below; its binding cannot be reassigned.
 
@@ -34,8 +34,7 @@ Source: [Type](../checker/types/type.h), with producers in [declarations](../che
 | Field | Declared type | Writers and lifetime | Semantic/cache implication |
 | --- | --- | --- | --- |
 | `ObjectType::interfaces_` | `mutable EPtr<const ArenaVector<ObjectType *>>` | `EnsureInterfacesInitialized` lazily allocates an empty list, including from const accessors. `AddInterface` copies and replaces the list when adding a distinct interface; its assertion forbids additions after `RESOLVED_INTERFACES`. | Inheritance affects subtyping. The list is construction data until interface resolution completes. Empty-list allocation may still happen on a completed type without changing its meaning; old published list contents are not edited. |
-| `ObjectType::reExports_` | `mutable EPtr<ArenaVector<ObjectType *>>` | Lazy allocation through `EnsureReExportsInitialized`; `AddReExports` appends a previously absent target. Module/re-export resolution in `ets/helpers.cpp` is the production writer. | Namespace/import lookup metadata. No header-completion freeze is enforced; this is an actual growable collection retained on a type, rather than constructor-only state. |
-| `ObjectType::reExportAlias_` | `mutable EPtr<ArenaMap<util::StringView, util::StringView>>` | Lazy allocation even from const lookup; `AddReExportAlias` inserts an alias mapping during module resolution. `insert` does not replace an existing key. | Namespace lookup metadata. It has no publication/freeze guard and is a candidate for ownership by module/binder resolution rather than semantic types. |
+| `ObjectType::reExports_` | `EPtr<ArenaVector<ObjectType *>>` | Namespace construction records the re-export sources in source order. | Lookup reads the targets without allocating. |
 | `ObjectType::headerState_` | `ObjectFlags` | Initialized from supplied resolution bits; `MarkHeaderResolved` only ORs bits. The allowed mask is `RESOLVED_SUPER | RESOLVED_INTERFACES | RESOLVED_TYPE_PARAMS`. | Explicit completion state used by header consumers and cache validity. The mask assertion does not itself prove that each payload has been built correctly; construction owners must publish the bits at the right point. Semantic classification flags are separately const in `flags_`. |
 | `ObjectType::typeArguments_` | `ArenaVector<Type *>` | The declaration header, application initialization, or utility-view factory calls `SetTypeArguments`. It asserts an empty vector and unresolved type parameters and checks argument domains/reference types. Readers receive a const vector. Empty-to-empty assignment can repeat before completion. | Generic declaration/application identity data. Recursive reservation and fresh-binder construction require identities before the full header is ready. A non-empty argument list cannot be replaced through the setter. |
 | `ObjectType::superType_` | `EPtr<ObjectType>` | `SetSuperType` is called by declaration resolution, builtin construction, and header application completion. It permits initial publication or the same value; after full header completion only the same value is accepted. | An inheritance edge used by subtyping and runtime projection. The edge must be stable before judgments depending on a complete header are cached. |
@@ -92,7 +91,7 @@ The following table records **own writable fields only**. Every descendant also 
 | `NeverType` | `Type` | None |
 | `NullType` | `Type` | None |
 | `NumericEnumType` | `EnumType` | None |
-| `ObjectType` | `Type` | `interfaces_`, `reExports_`, `reExportAlias_`, `headerState_`, `typeArguments_`, `superType_`, `enclosingType_` |
+| `ObjectType` | `Type` | `interfaces_`, `reExports_`, `headerState_`, `typeArguments_`, `superType_`, `enclosingType_` |
 | `ResizableArrayType` | `ObjectType` | None |
 | `ReturnTypeUtilityType` | `Type` | None |
 | `ShortType` | `Type` | None |

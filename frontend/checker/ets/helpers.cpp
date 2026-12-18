@@ -91,6 +91,7 @@
 #include "util/helpers.h"
 
 #include <algorithm>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -845,91 +846,24 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
     return result;
 }
 
-static std::pair<bool, util::StringView> FindSpecifierForModuleObject(ir::ResolvedImportDeclaration *importDecl,
-                                                                      varbinder::Variable *binding)
+static void AddNamespaceBinding(Checker *checker, ObjectType *target, util::StringView name, varbinder::Variable *var)
 {
-    ES2PANDA_ASSERT(importDecl != nullptr);
-    if ((!importDecl->Specifiers().empty()) && importDecl->Specifiers()[0]->IsImportNamespaceSpecifier()) {
-        return std::make_pair(true, util::StringView());
+    if (var == nullptr) {
+        return;
     }
-
-    for (auto item : importDecl->Specifiers()) {
-        if (item->IsImportSpecifier() && (item->AsImportSpecifier()->Imported()->Variable() == binding)) {
-            util::StringView alias {};
-            auto specifier = item->AsImportSpecifier();
-            if (specifier->Imported()->Name() != specifier->Local()->Name()) {
-                alias = item->AsImportSpecifier()->Local()->Name();
-            }
-            return std::make_pair(true, alias);
-        }
-        if (item->IsImportDefaultSpecifier() && (item->AsImportDefaultSpecifier()->Local()->Variable() == binding)) {
-            return std::make_pair(true, item->AsImportDefaultSpecifier()->Local()->Name());
-        }
+    const auto *node = var->Declaration()->Node();
+    auto kind = PropertyType::STATIC_DECL;
+    if (node->IsMethodDefinition()) {
+        checker->GetTypeOfVariable(var);
+        kind = PropertyType::STATIC_METHOD;
+    } else if (node->IsClassProperty()) {
+        kind = PropertyType::STATIC_FIELD;
     }
-    return std::make_pair(false, util::StringView());
+    ObjectMemberQuery(checker).Insert(target, kind, var->AsLocalVariable(), name);
 }
 
-static void BuildExportedFunctionSignature(Checker *checker, varbinder::Variable *var)
+static void AddModuleBindings(Checker *checker, parser::Program *program, ObjectType *target)
 {
-    auto method = var->AsLocalVariable()->Declaration()->Node()->AsMethodDefinition();
-    ES2PANDA_ASSERT(method->Parent()->IsClassDefinition() &&
-                    method->Parent()->AsClassDefinition()->IsGlobal());
-    auto classDef = method->Parent()->AsClassDefinition();
-    if (classDef->TsType() == nullptr) {
-        checker->BuildBasicClassProperties(classDef);
-    }
-
-    checker::FlowScope flow(checker->Analyzer());
-    auto funcType = checker::BuildMethodSignature(checker, method);
-    if (!funcType->IsTypeError()) {
-        funcType->SetVariable(var);
-    }
-    var->SetTsType(funcType);
-    method->SetTsType(funcType);
-}
-
-template <checker::PropertyType TYPE>
-static void BindingsModuleObjectAddProperty(Checker *checker, checker::ObjectType *moduleObjType,
-                                            ir::ResolvedImportDeclaration *importDecl,
-                                            const varbinder::Scope::VariableMap &bindings,
-                                            const parser::ModuleExports::Aliases &aliases)
-{
-    ES2PANDA_ASSERT_POS(importDecl != nullptr, checker->GetPositionForDiagnostic());
-    for (auto [_, var] : bindings) {
-        (void)_;
-        auto [foundInSpecifiers, aliasedName] = FindSpecifierForModuleObject(importDecl, var);
-        auto node = var->AsLocalVariable()->Declaration()->Node();
-        auto isReExportDefault = ir::IsDefaultExported(node) && !importDecl->Specifiers().empty() &&
-                                 !importDecl->Specifiers()[0]->IsImportNamespaceSpecifier();
-        if ((ir::IsExported(node) || ir::HasExportAlias(node) || isReExportDefault) && foundInSpecifiers) {
-            if (node->IsMethodDefinition()) {
-                BuildExportedFunctionSignature(checker, var);
-            }
-
-            if (!aliasedName.Empty()) {
-                moduleObjType->AddReExportAlias(var->Declaration()->Name(), aliasedName);
-            }
-            auto *property = var->AsLocalVariable();
-            if (ir::IsExported(node) || isReExportDefault) {
-                ObjectMemberQuery(checker).Insert(moduleObjType, TYPE, property, property->Name());
-            }
-            if (ir::HasExportAlias(node)) {
-                for (const auto &[name, entry] : aliases) {
-                    if (entry.local == property->Name() && name != entry.local &&
-                        entry.declaration->IsExportNamedDeclaration()) {
-                        ObjectMemberQuery(checker).Insert(moduleObjType, TYPE, property, name);
-                    }
-                }
-            }
-        }
-    }
-}
-
-static void SetPropertiesForModuleObject(Checker *checker, parser::Program *program,
-                                         checker::ObjectType *moduleObjType, ir::ResolvedImportDeclaration *importDecl)
-{
-    // Check imported properties before assigning them to module object
-    ES2PANDA_ASSERT_POS(program != nullptr, checker->GetPositionForDiagnostic());
     if (!program->IsASTChecked()) {
         // NOTE: helps to avoid endless loop in case of recursive imports that uses all bindings
         varbinder::RecordTableContext recordTableCtx(checker->Binder(), program);
@@ -942,31 +876,33 @@ static void SetPropertiesForModuleObject(Checker *checker, parser::Program *prog
         checker->Binder()->SetProgram(savedProgram);
     }
 
-    const auto &aliases = program->Exports().aliases;
-    BindingsModuleObjectAddProperty<checker::PropertyType::STATIC_FIELD>(
-        checker, moduleObjType, importDecl, program->GlobalClassScope()->StaticFieldScope()->Bindings(), aliases);
-
-    BindingsModuleObjectAddProperty<checker::PropertyType::STATIC_METHOD>(
-        checker, moduleObjType, importDecl, program->GlobalClassScope()->StaticMethodScope()->Bindings(), aliases);
-
-    BindingsModuleObjectAddProperty<checker::PropertyType::STATIC_DECL>(
-        checker, moduleObjType, importDecl, program->GlobalClassScope()->StaticDeclScope()->Bindings(), aliases);
-
-    BindingsModuleObjectAddProperty<checker::PropertyType::STATIC_DECL>(
-        checker, moduleObjType, importDecl, program->GlobalClassScope()->InstanceDeclScope()->Bindings(), aliases);
-
-    BindingsModuleObjectAddProperty<checker::PropertyType::STATIC_DECL>(
-        checker, moduleObjType, importDecl, program->GlobalClassScope()->TypeAliasScope()->Bindings(), aliases);
-}
-
-static void SetModuleObjectType(Checker *checker, ir::Identifier *local, checker::ObjectType *moduleObjType)
-{
-    auto *binder = static_cast<varbinder::Binder *>(checker->Binder());
-
-    for (auto [bindingName, var] : binder->TopScope()->Bindings()) {
-        if (bindingName.Is(local->Name().Mutf8())) {
-            var->SetTsType(moduleObjType);
+    auto *scope = program->GlobalClassScope();
+    const varbinder::Scope *scopes[] = {scope->StaticFieldScope(), scope->StaticMethodScope(), scope->StaticDeclScope(),
+                                        scope->InstanceDeclScope(), scope->TypeAliasScope()};
+    for (const auto *members : scopes) {
+        for (auto [name, var] : members->Bindings()) {
+            if (ir::IsExported(var->Declaration()->Node())) {
+                AddNamespaceBinding(checker, target, name, var);
+            }
         }
+    }
+
+    // An export list can name either a declaration in this module or an
+    // imported binding. Only the spelling in the export list is public.
+    for (const auto &[name, entry] : program->Exports().aliases) {
+        if (!entry.declaration->IsExportNamedDeclaration() || ir::IsDefaultExported(entry.declaration)) {
+            continue;
+        }
+        auto *var = program->GlobalScope()->FindLocal(entry.local, varbinder::ResolveBindingOptions::BINDINGS);
+        if (var == nullptr) {
+            for (const auto *members : scopes) {
+                if (auto it = members->Bindings().find(entry.local); it != members->Bindings().end()) {
+                    var = it->second;
+                    break;
+                }
+            }
+        }
+        AddNamespaceBinding(checker, target, name, var);
     }
 }
 
@@ -1620,78 +1556,80 @@ void Checker::ModifyPreferredType(ir::ArrayExpression *const arrayExpr, Type *co
     }
 }
 
-static void AddImportNamespacePropertyToObjectType(Checker *checker, ir::ReExportDeclaration *reExportDecl,
-                                                   checker::ObjectType *lastObjectType)
+static ObjectType *NewImportNamespace(Checker *checker, parser::Program *program, ir::Identifier *ident)
 {
-    for (auto &import : reExportDecl->GetResolvedImportDeclarations()->Specifiers()) {
-        if (import->IsImportNamespaceSpecifier()) {
-            auto *local = import->AsImportNamespaceSpecifier()->Local();
-            if (local != nullptr && local->Variable() != nullptr) {
-                auto *var = local->Variable()->AsLocalVariable();
-                ObjectMemberQuery(checker).Insert(lastObjectType, checker::PropertyType::STATIC_FIELD, var,
-                                                  local->Name());
-                var->SetTsType(lastObjectType);
-            }
-        }
-    }
+    auto name = program->ModuleName();
+    auto *type = checker->Allocator()->New<ObjectType>(checker->Types(), checker->Allocator(), name, name, ident,
+                                                       ObjectFlags::CLASS);
+    type->SetSuperType(checker->GlobalObjectType());
+    return type;
 }
 
-static void AddReExports(Checker *checker, const parser::Program *program, ir::ResolvedImportDeclaration *importDecl,
-                         checker::ObjectType *lastObjectType, ir::Identifier *ident,
-                         std::unordered_set<parser::Program *> *moduleStackCache)
+static ObjectType *BuildImportNamespace(Checker *checker, parser::Program *program, ir::Identifier *ident,
+                                        std::unordered_map<parser::Program *, ObjectType *> &namespaces)
 {
-    for (auto *item : program->Exports().reExports) {
-        auto *reExportType =
-            checker->GetImportSpecifierObjectType(item->GetResolvedImportDeclarations(), ident, moduleStackCache);
-        if (reExportType->IsTypeError()) {
+    if (program == nullptr) {
+        return nullptr;
+    }
+    // A module may be re-exported along several paths. A null entry is
+    // on the current path. A completed entry can be shared by all paths.
+    auto [existing, inserted] = namespaces.try_emplace(program, nullptr);
+    if (!inserted) {
+        if (existing->second == nullptr) {
+            checker->LogError(diagnostic::CYCLIC_EXPORT, ident->Start());
+        }
+        return existing->second;
+    }
+
+    auto *type = NewImportNamespace(checker, program, ident);
+    for (auto *declaration : program->Exports().reExports) {
+        auto *edge = declaration->GetResolvedImportDeclarations();
+        auto *source = checker->Binder()->GetExternalProgram(edge);
+        if (source == nullptr) {
             continue;
         }
-        ES2PANDA_ASSERT_POS(lastObjectType != nullptr, checker->GetPositionForDiagnostic());
-        lastObjectType->AddReExports(reExportType->AsObjectType());
-        AddImportNamespacePropertyToObjectType(checker, item, lastObjectType);
-        for (auto node : importDecl->Specifiers()) {
-            if (node->IsImportSpecifier()) {
-                auto specifier = node->AsImportSpecifier();
-                lastObjectType->AddReExportAlias(specifier->Imported()->Name(), specifier->Local()->Name());
+        // Keep separate re-export sources for ambiguity diagnostics. Named
+        // exports already have bindings, so they expose no other source names.
+        ObjectType *selected = nullptr;
+        for (auto *spec : edge->Specifiers()) {
+            if (spec->IsImportSpecifier()) {
+                if (selected == nullptr) {
+                    selected = NewImportNamespace(checker, source, ident);
+                    type->AddReExport(selected);
+                }
+                auto *item = spec->AsImportSpecifier();
+                AddNamespaceBinding(checker, selected, item->Local()->Name(), item->Imported()->Variable());
+            } else if (spec->IsImportNamespaceSpecifier()) {
+                auto *nested = BuildImportNamespace(checker, source, ident, namespaces);
+                if (nested == nullptr) {
+                    continue;
+                }
+                auto *local = spec->AsImportNamespaceSpecifier()->Local();
+                if (local->Name().Empty()) {
+                    type->AddReExport(nested);
+                } else if (auto *var = local->Variable()) {
+                    var->SetTsType(nested);
+                    AddNamespaceBinding(checker, type, local->Name(), var);
+                }
             }
         }
     }
+    AddModuleBindings(checker, program, type);
+    namespaces.at(program) = type;
+    return type;
 }
 
-Type *Checker::GetImportSpecifierObjectType(ir::ResolvedImportDeclaration *importDecl, ir::Identifier *ident,
-                                            std::unordered_set<parser::Program *> *moduleStackCache)
+Type *Checker::GetImportNamespaceType(ir::ResolvedImportDeclaration *importDecl, ir::Identifier *ident)
 {
-    parser::Program *program = Binder()->GetExternalProgram(importDecl);
-    if (program == nullptr) {
+    std::unordered_map<parser::Program *, ObjectType *> namespaces;
+    auto *type = BuildImportNamespace(this, Binder()->GetExternalProgram(importDecl), ident, namespaces);
+    if (type == nullptr) {
         return GlobalTypeError();
     }
-    std::unordered_set<parser::Program *> localCache;
-    if (moduleStackCache == nullptr) {
-        moduleStackCache = &localCache;
+    if (auto *binding = ident->Variable()) {
+        binding->SetTsType(type);
     }
-    RecursionPreserver<parser::Program> guard(*moduleStackCache, program);
-
-    if (*guard) {
-        LogError(diagnostic::CYCLIC_EXPORT, ident->Start());
-        return GlobalTypeError();
-    }
-
-    auto const moduleName = program->ModuleName();
-    auto *moduleObjectType = Allocator()->New<ObjectType>(Types(), Allocator(), moduleName, moduleName, ident,
-                                                          checker::ObjectFlags::CLASS);
-    moduleObjectType->SetSuperType(GlobalObjectType());
-
-    auto *rootDecl = Allocator()->New<varbinder::ClassDecl>(moduleName);
-    varbinder::LocalVariable *rootVar =
-        Allocator()->New<varbinder::LocalVariable>(rootDecl, varbinder::VariableFlags::NONE);
-    ES2PANDA_ASSERT(rootVar != nullptr);
-    rootVar->SetTsType(moduleObjectType);
-
-    AddReExports(this, program, importDecl, moduleObjectType, ident, moduleStackCache);
-    SetPropertiesForModuleObject(this, program, moduleObjectType, importDecl);
-    SetModuleObjectType(this, ident, moduleObjectType);
-
-    return moduleObjectType;
+    return type;
 }
 
 using Variance = TypeParameter::Variance;
