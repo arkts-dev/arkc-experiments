@@ -26,6 +26,22 @@
 namespace ark::es2panda::compiler::test {
 class EmitterTest : public ::test::utils::AsmTest {};
 
+TEST_F(EmitterTest, integer_immediates_and_register_operands)
+{
+    using ::testing::Contains, ::testing::Field, ::testing::Not;
+    using pandasm::Opcode;
+    SetCurrentProgram(R"(
+        function calc(x: int, y: int): int { return (x + 127) * (y - 1) - (x + 128); }
+    )");
+    ASSERT_NE(program_, nullptr);
+    auto *fn = GetFunction("dummy.calc:i32;i32;i32;", program_->functionStaticTable);
+    ASSERT_NE(fn, nullptr);
+    EXPECT_THAT(fn->ins, Contains(Field(&pandasm::Ins::opcode, Opcode::ADDI)));
+    EXPECT_THAT(fn->ins, Contains(Field(&pandasm::Ins::opcode, Opcode::SUBI)));
+    EXPECT_THAT(fn->ins, Contains(Field(&pandasm::Ins::opcode, Opcode::ADD2)));
+    EXPECT_THAT(fn->ins, Not(Contains(Field(&pandasm::Ins::opcode, Opcode::MOV))));
+}
+
 TEST_F(EmitterTest, unrelated_optimized_code_keeps_only_runtime_optimizer_dependencies)
 {
     using ::testing::Contains, ::testing::Key, ::testing::Eq, ::testing::Not;

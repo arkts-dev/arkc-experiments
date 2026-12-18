@@ -596,19 +596,12 @@ void AstCompiler::Compile(const ir::BinaryExpression *expr) const
 
     auto ttctx = compiler::TargetTypeContext(etsg, expr->OperationType());
     compiler::RegScope rs(etsg);
-    compiler::VReg lhs = etsg->AllocReg();
-
     if (expr->OperatorType() == lexer::TokenType::PUNCTUATOR_PLUS && expr->OperationType()->IsStringType()) {
-        etsg->BuildString(expr, lhs);
+        etsg->BuildString(expr, etsg->AllocReg());
         return;
     }
 
-    expr->CompileOperands(etsg, lhs);
-    if (expr->OperationType()->IsIntType()) {
-        etsg->ApplyCast(expr->Right(), expr->OperationType());
-    }
-
-    etsg->Binary(expr, lhs);
+    etsg->Binary(expr);
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
 }
 

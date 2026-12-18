@@ -262,7 +262,6 @@ public:
     [[nodiscard]] IRNode *AllocMov(const ir::AstNode *node, VReg vd, VReg vs);
     [[nodiscard]] IRNode *AllocMov(const ir::AstNode *node, OutVReg vd, VReg vs);
     [[nodiscard]] IRNode *AllocSpillMov(const ir::AstNode *node, VReg vd, VReg vs, OperandType type);
-    void MoveVreg(const ir::AstNode *node, VReg vd, VReg vs);
 
     [[nodiscard]] VReg RegisterFor(const varbinder::LocalVariable *variable) const;
 
@@ -298,9 +297,7 @@ public:
         Sa().Emit<EtsNullcheck>(node);
     }
 
-    void BinaryLogic(const ir::AstNode *node, lexer::TokenType op, VReg lhs);
-    void BinaryArithmLogic(const ir::AstNode *node, lexer::TokenType op, VReg lhs);
-    void Binary(const ir::BinaryExpression *node, VReg lhs);
+    void Binary(const ir::BinaryExpression *node);
     void Unary(const ir::AstNode *node, lexer::TokenType op);
 
     void Condition(const ir::AstNode *node, lexer::TokenType op, VReg lhs, Label *ifFalse);
@@ -417,7 +414,6 @@ public:
     void ApplyConversionCast(const ir::AstNode *node, const checker::Type *targetType);
     void ApplyConversion(const ir::AstNode *node, const checker::Type *targetType);
     void ApplyCast(const ir::AstNode *node, const checker::Type *targetType);
-    void SwapBinaryOpArgs(const ir::AstNode *node, VReg lhs);
     VReg MoveAccToReg(const ir::AstNode *node);
 
     void LoadArrayLength(const ir::AstNode *node, VReg arrayReg);
@@ -635,6 +631,8 @@ private:
         Sa().Emit<Cond>(node, ifFalse);
     }
 
+    bool TryBinaryImmediate(const ir::BinaryExpression *node);
+
     template <typename Equality, typename Branch>
     void BinaryEqualityCondition(const ir::AstNode *node, VReg lhs, Label *ifFalse);
 
@@ -654,10 +652,10 @@ private:
     }
 
     template <typename IntOp, typename LongOp, typename FloatOp, typename DoubleOp>
-    void BinaryArithmetic(const ir::AstNode *node, VReg lhs);
+    void BinaryArithmetic(const ir::BinaryExpression *node, VReg reg);
 
     template <typename IntOp, typename LongOp>
-    void BinaryBitwiseArithmetic(const ir::AstNode *node, VReg lhs);
+    void BinaryBitwiseArithmetic(const ir::BinaryExpression *node, VReg reg);
 
     VReg CompileArgument(ir::Expression *argument, checker::Signature const *signature, size_t index);
 

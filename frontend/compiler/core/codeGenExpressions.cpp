@@ -340,22 +340,6 @@ IRNode *CodeGen::AllocSpillMov(const ir::AstNode *node, VReg vd, VReg vs, Operan
     return Allocator()->New<Mov>(node, vd, vs);
 }
 
-void CodeGen::MoveVreg(const ir::AstNode *const node, const VReg vd, const VReg vs)
-{
-    const auto *const sourceType = GetVRegType(vs);
-    ES2PANDA_ASSERT(sourceType != nullptr);
-
-    if (sourceType->IsReferenceType()) {
-        Ra().Emit<MovObj>(node, vd, vs);
-    } else if (IsWidePrimitiveType(sourceType)) {
-        Ra().Emit<MovWide>(node, vd, vs);
-    } else {
-        Ra().Emit<Mov>(node, vd, vs);
-    }
-
-    SetVRegType(vd, sourceType);
-}
-
 // indicates that initializer is meaningless and may lead to NPEs
 void CodeGen::LoadAccumulatorPoison(const ir::AstNode *node, const checker::Type *type)
 {
@@ -901,16 +885,6 @@ void CodeGen::ApplyCast(const ir::AstNode *node, const checker::Type *targetType
     }
 }
 
-void CodeGen::SwapBinaryOpArgs(const ir::AstNode *const node, const VReg lhs)
-{
-    const RegScope rs(this);
-    const auto tmp = AllocReg();
-
-    StoreAccumulator(node, tmp);
-    LoadAccumulator(node, lhs);
-    MoveVreg(node, lhs, tmp);
-}
-
 VReg CodeGen::MoveAccToReg(const ir::AstNode *const node)
 {
     const auto newReg = AllocReg();
@@ -1265,102 +1239,98 @@ void CodeGen::ToBinaryResult(const ir::AstNode *node, Label *ifFalse)
     SetAccumulatorType(Checker()->GlobalBooleanType());
 }
 
-void CodeGen::BinaryLogic(const ir::AstNode *node, lexer::TokenType op, VReg lhs)
+bool CodeGen::TryBinaryImmediate(const ir::BinaryExpression *node)
 {
-    switch (op) {
-        case lexer::TokenType::PUNCTUATOR_MOD:
-        case lexer::TokenType::PUNCTUATOR_MOD_EQUAL: {
-            SwapBinaryOpArgs(node, lhs);
-            BinaryArithmetic<Mod2, Mod2Wide, Fmod2, Fmod2Wide>(node, lhs);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_LEFT_SHIFT:
-        case lexer::TokenType::PUNCTUATOR_LEFT_SHIFT_EQUAL: {
-            SwapBinaryOpArgs(node, lhs);
-            BinaryBitwiseArithmetic<Shl2, Shl2Wide>(node, lhs);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT:
-        case lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT_EQUAL: {
-            SwapBinaryOpArgs(node, lhs);
-            BinaryBitwiseArithmetic<Ashr2, Ashr2Wide>(node, lhs);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT:
-        case lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT_EQUAL: {
-            SwapBinaryOpArgs(node, lhs);
-            BinaryBitwiseArithmetic<Shr2, Shr2Wide>(node, lhs);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_BITWISE_AND:
-        case lexer::TokenType::PUNCTUATOR_BITWISE_AND_EQUAL: {
-            BinaryBitwiseArithmetic<And2, And2Wide>(node, lhs);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_BITWISE_OR:
-        case lexer::TokenType::PUNCTUATOR_BITWISE_OR_EQUAL: {
-            BinaryBitwiseArithmetic<Or2, Or2Wide>(node, lhs);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_BITWISE_XOR:
-        case lexer::TokenType::PUNCTUATOR_BITWISE_XOR_EQUAL: {
-            BinaryBitwiseArithmetic<Xor2, Xor2Wide>(node, lhs);
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
+    auto const op = node->OperatorType();
+    if ((op != lexer::TokenType::PUNCTUATOR_PLUS && op != lexer::TokenType::PUNCTUATOR_MINUS) ||
+        !node->OperationType()->IsIntType() || !node->TsType()->IsIntType() || !node->Right()->IsNumberLiteral()) {
+        return false;
     }
 
-    ES2PANDA_ASSERT(node->IsAssignmentExpression() || node->IsBinaryExpression());
-    ES2PANDA_ASSERT(Checker()->Relation()->IsIdenticalTo(GetAccumulatorType(), node->AsExpression()->TsType()));
-}
-
-void CodeGen::BinaryArithmLogic(const ir::AstNode *node, lexer::TokenType op, VReg lhs)
-{
-    switch (op) {
-        case lexer::TokenType::PUNCTUATOR_PLUS:
-        case lexer::TokenType::PUNCTUATOR_PLUS_EQUAL: {
-            SwapBinaryOpArgs(node, lhs);
-            BinaryArithmetic<Add2, Add2Wide, Fadd2, Fadd2Wide>(node, lhs);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_MINUS:
-        case lexer::TokenType::PUNCTUATOR_MINUS_EQUAL: {
-            SwapBinaryOpArgs(node, lhs);
-            BinaryArithmetic<Sub2, Sub2Wide, Fsub2, Fsub2Wide>(node, lhs);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_MULTIPLY:
-        case lexer::TokenType::PUNCTUATOR_MULTIPLY_EQUAL: {
-            SwapBinaryOpArgs(node, lhs);
-            BinaryArithmetic<Mul2, Mul2Wide, Fmul2, Fmul2Wide>(node, lhs);
-            break;
-        }
-        case lexer::TokenType::PUNCTUATOR_DIVIDE:
-        case lexer::TokenType::PUNCTUATOR_DIVIDE_EQUAL: {
-            SwapBinaryOpArgs(node, lhs);
-            BinaryArithmetic<Div2, Div2Wide, Fdiv2, Fdiv2Wide>(node, lhs);
-            break;
-        }
-        default: {
-            BinaryLogic(node, op, lhs);
-            break;
-        }
+    auto const &number = node->Right()->AsNumberLiteral()->Number();
+    if (!number.IsInt() || !util::Helpers::IsTargetFitInSourceRange<int8_t>(number.GetInt())) {
+        return false;
     }
 
-    ES2PANDA_ASSERT(node->IsAssignmentExpression() || node->IsBinaryExpression());
-    ES2PANDA_ASSERT(Checker()->Relation()->IsIdenticalTo(GetAccumulatorType(), node->AsExpression()->TsType()));
+    Compile(node->Left());
+    ApplyConversionCast(node->Left(), node->OperationType());
+    if (op == lexer::TokenType::PUNCTUATOR_PLUS) {
+        Ra().Emit<Addi>(node, number.GetInt());
+    } else {
+        Ra().Emit<Subi>(node, number.GetInt());
+    }
+    SetAccumulatorType(node->TsType());
+    return true;
 }
 
-void CodeGen::Binary(const ir::BinaryExpression *node, VReg lhs)
+void CodeGen::Binary(const ir::BinaryExpression *node)
 {
+    if (TryBinaryImmediate(node)) {
+        return;
+    }
+
+    auto const lhs = AllocReg();
+    node->CompileOperands(this, lhs);
+    auto const *type = node->OperationType();
+    if (type->IsIntType()) {
+        ApplyCast(node->Right(), type);
+    }
+    auto const op = node->OperatorType();
     if (node->IsEquality() || node->IsOrderedComparison()) {
         auto *ifFalse = AllocLabel();
-        Condition(node, node->OperatorType(), lhs, ifFalse);
+        Condition(node, op, lhs, ifFalse);
         ToBinaryResult(node, ifFalse);
-    } else {
-        BinaryArithmLogic(node, node->OperatorType(), lhs);
+        return;
+    }
+
+    // Operands are evaluated left to right. The accumulator now holds the right operand.
+    // Keep it there for commutative integer operations. Preserve floating-point operand order.
+    using lexer::TokenType;
+    bool const commutative = node->IsBitwise() ||
+                             ((op == TokenType::PUNCTUATOR_PLUS || op == TokenType::PUNCTUATOR_MULTIPLY) &&
+                              !type->IsFloatType() && !type->IsDoubleType());
+    auto reg = lhs;
+    if (!commutative) {
+        reg = MoveAccToReg(node);
+        LoadAccumulator(node, lhs);
+    }
+
+    switch (op) {
+        case TokenType::PUNCTUATOR_PLUS:
+            BinaryArithmetic<Add2, Add2Wide, Fadd2, Fadd2Wide>(node, reg);
+            break;
+        case TokenType::PUNCTUATOR_MINUS:
+            BinaryArithmetic<Sub2, Sub2Wide, Fsub2, Fsub2Wide>(node, reg);
+            break;
+        case TokenType::PUNCTUATOR_MULTIPLY:
+            BinaryArithmetic<Mul2, Mul2Wide, Fmul2, Fmul2Wide>(node, reg);
+            break;
+        case TokenType::PUNCTUATOR_DIVIDE:
+            BinaryArithmetic<Div2, Div2Wide, Fdiv2, Fdiv2Wide>(node, reg);
+            break;
+        case TokenType::PUNCTUATOR_MOD:
+            BinaryArithmetic<Mod2, Mod2Wide, Fmod2, Fmod2Wide>(node, reg);
+            break;
+        case TokenType::PUNCTUATOR_LEFT_SHIFT:
+            BinaryBitwiseArithmetic<Shl2, Shl2Wide>(node, reg);
+            break;
+        case TokenType::PUNCTUATOR_RIGHT_SHIFT:
+            BinaryBitwiseArithmetic<Ashr2, Ashr2Wide>(node, reg);
+            break;
+        case TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT:
+            BinaryBitwiseArithmetic<Shr2, Shr2Wide>(node, reg);
+            break;
+        case TokenType::PUNCTUATOR_BITWISE_AND:
+            BinaryBitwiseArithmetic<And2, And2Wide>(node, reg);
+            break;
+        case TokenType::PUNCTUATOR_BITWISE_OR:
+            BinaryBitwiseArithmetic<Or2, Or2Wide>(node, reg);
+            break;
+        case TokenType::PUNCTUATOR_BITWISE_XOR:
+            BinaryBitwiseArithmetic<Xor2, Xor2Wide>(node, reg);
+            break;
+        default:
+            ES2PANDA_UNREACHABLE();
     }
 }
 
@@ -1773,38 +1743,38 @@ void CodeGen::BinaryRelationCondition(const ir::AstNode *node, VReg lhs, Label *
 }
 
 template <typename IntOp, typename LongOp, typename FloatOp, typename DoubleOp>
-void CodeGen::BinaryArithmetic(const ir::AstNode *node, VReg lhs)
+void CodeGen::BinaryArithmetic(const ir::BinaryExpression *node, VReg reg)
 {
     auto typeKind = checker::Checker::TypeKind(targetType_);
 
     switch (typeKind) {
         case checker::TypeFlag::DOUBLE: {
-            Ra().Emit<DoubleOp>(node, lhs);
+            Ra().Emit<DoubleOp>(node, reg);
             SetAccumulatorType(Checker()->GlobalDoubleType());
             break;
         }
         case checker::TypeFlag::FLOAT: {
-            Ra().Emit<FloatOp>(node, lhs);
+            Ra().Emit<FloatOp>(node, reg);
             SetAccumulatorType(Checker()->GlobalFloatType());
             break;
         }
         default: {
-            BinaryBitwiseArithmetic<IntOp, LongOp>(node, lhs);
-            break;
+            BinaryBitwiseArithmetic<IntOp, LongOp>(node, reg);
+            return;
         }
     }
 
-    ApplyCast(node, node->AsExpression()->TsType());
+    ApplyCast(node, node->TsType());
 }
 
 template <typename IntOp, typename LongOp>
-void CodeGen::BinaryBitwiseArithmetic(const ir::AstNode *node, VReg lhs)
+void CodeGen::BinaryBitwiseArithmetic(const ir::BinaryExpression *node, VReg reg)
 {
     auto typeKind = checker::Checker::TypeKind(targetType_);
 
     switch (typeKind) {
         case checker::TypeFlag::LONG: {
-            Ra().Emit<LongOp>(node, lhs);
+            Ra().Emit<LongOp>(node, reg);
             SetAccumulatorType(Checker()->GlobalLongType());
             break;
         }
@@ -1812,12 +1782,12 @@ void CodeGen::BinaryBitwiseArithmetic(const ir::AstNode *node, VReg lhs)
         case checker::TypeFlag::SHORT:
         case checker::TypeFlag::CHAR:
         case checker::TypeFlag::INT: {
-            Ra().Emit<IntOp>(node, lhs);
+            Ra().Emit<IntOp>(node, reg);
             SetAccumulatorType(Checker()->GlobalIntType());
             break;
         }
         case checker::TypeFlag::BOOLEAN: {
-            Ra().Emit<IntOp>(node, lhs);
+            Ra().Emit<IntOp>(node, reg);
             SetAccumulatorType(Checker()->GlobalBooleanType());
             break;
         }
@@ -1826,7 +1796,7 @@ void CodeGen::BinaryBitwiseArithmetic(const ir::AstNode *node, VReg lhs)
         }
     }
 
-    ApplyCast(node, node->AsExpression()->TsType());
+    ApplyCast(node, node->TsType());
 }
 
 void CodeGen::CompileStatements(const ArenaVector<ir::Statement *> &statements)
