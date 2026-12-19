@@ -181,6 +181,15 @@ void ImportExportDecls::ProcessScope(ir::Module *module)
         }
     }
     VerifyExports();
+    if (hasDefault) {
+        for (auto const &[name, node] : fieldMap_) {
+            if (ir::IsDefaultExported(node) ||
+                (node->IsVariableDeclarator() && ir::IsDefaultExported(node->Parent()))) {
+                exports_.defaultName = name;
+                break;
+            }
+        }
+    }
 }
 
 void ImportExportDecls::HandleGlobalStmts(parser::Program *program)
@@ -268,11 +277,11 @@ void ImportExportDecls::VisitResolvedImportDeclaration(ir::ResolvedImportDeclara
 {
     for (auto *spec : importDecl->Specifiers()) {
         if (spec->IsImportSpecifier()) {
-            imports_.insert(spec->AsImportSpecifier()->Local()->Name());
+            imports_.emplace(spec->AsImportSpecifier()->Local()->Name(), spec);
         } else if (spec->IsImportDefaultSpecifier()) {
-            imports_.insert(spec->AsImportDefaultSpecifier()->Local()->Name());
+            imports_.emplace(spec->AsImportDefaultSpecifier()->Local()->Name(), spec);
         } else if (spec->IsImportNamespaceSpecifier()) {
-            imports_.insert(spec->AsImportNamespaceSpecifier()->Local()->Name());
+            imports_.emplace(spec->AsImportNamespaceSpecifier()->Local()->Name(), spec);
         }
     }
 }
@@ -298,8 +307,11 @@ void ImportExportDecls::VerifyExports()
             auto start = spec->Local()->Start();
             auto field = fieldMap_.find(local);
             if (field == fieldMap_.end()) {
-                if (imports_.count(local) == 0) {
+                auto imported = imports_.find(local);
+                if (imported == imports_.end()) {
                     parser_->LogError(diagnostic::CAN_NOT_FIND_NAME_TO_EXPORT, {local}, start);
+                } else if (!imported->second->IsImportNamespaceSpecifier()) {
+                    exports_.aliases.at(name).importSpecifier = imported->second;
                 }
                 continue;
             }

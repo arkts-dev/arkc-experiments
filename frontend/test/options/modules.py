@@ -266,6 +266,15 @@ function main(): void { console.log(render(), greet()); }
     source.write_text("module some.library")
     run(*args, error="ESE0356")
 
+    # A cycle can return to the same module under a different name.
+    left, right = root / "left.ets", root / "right.ets"
+    left.write_text('module left\nexport { Y as X } from "./right"; export class Z {}')
+    right.write_text('module right\nexport { Z as Y } from "./left";')
+    entry.write_text('module app\nimport { X } from "./left"; function identity(x: X): X { return x; }')
+    run(*args)
+    right.write_text('module right\nexport { X as Y } from "./left";')
+    run(*args, error="ESE0361")
+
     # The AST suite compiles these imports in isolation. Selecting the full
     # source set also checks the rules that need more than one member.
     fixtures = Path(__file__).resolve().parents[1] / "ast/compiler/ets"

@@ -22,7 +22,6 @@
 #include "public/public.h"
 
 #include <map>
-#include <set>
 
 namespace ark::es2panda::compiler {
 
@@ -53,7 +52,7 @@ private:
     public_lib::Context *const ctx_;
     parser::ModuleExports exports_;
     std::map<util::StringView, ir::AstNode *> fieldMap_;
-    std::set<util::StringView> imports_;
+    std::map<util::StringView, const ir::AstNode *> imports_;
 };
 }  // namespace ark::es2panda::compiler
 

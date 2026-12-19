@@ -719,17 +719,8 @@ static Variable *FindModuleBinding(parser::Program *program, util::StringView na
 
 static Variable *FindDefaultExport(parser::Program *program)
 {
-    auto *global = program->GlobalClassScope();
-    const Scope *scopes[] = {global->InstanceMethodScope(), global->InstanceFieldScope(), global->InstanceDeclScope(),
-                             global->StaticMethodScope(), global->StaticFieldScope(), global->StaticDeclScope()};
-    for (const auto *scope : scopes) {
-        for (auto [_, variable] : scope->Bindings()) {
-            if (ir::IsDefaultExported(variable->Declaration()->Node())) {
-                return variable;
-            }
-        }
-    }
-    return nullptr;
+    auto name = program->Exports().defaultName;
+    return name.Empty() ? nullptr : FindModuleBinding(program, name);
 }
 
 // A re-export changes the requested name only on its own edge. Reaching the
@@ -763,38 +754,24 @@ std::pair<Variable *, const ir::AstNode *> Binder::FindExport(parser::Program *p
             return {variable, reexport != nullptr ? reexport : alias};
         }
         if (visited.emplace(program, name).second) {
-            auto followNamed = [&](auto *edge, auto *spec, util::StringView exported) {
-                if (spec->IsImportSpecifier() && spec->AsImportSpecifier()->Local()->Name() == exported) {
-                    pending.push_back({GetExternalProgram(edge), spec->AsImportSpecifier()->Imported()->Name(), spec});
+            if (forwarded) {
+                pending.push_back({GetExternalProgram(alias->AsResolvedImportDeclaration()), local, alias});
+            } else if (alias != nullptr) {
+                // In a cycle the local import may not have a binding yet.
+                auto *spec = found->second.importSpecifier;
+                if (spec != nullptr) {
+                    auto source = spec->IsImportDefaultSpecifier() ? compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY
+                                                                   : spec->AsImportSpecifier()->Imported()->Name();
+                    pending.push_back({GetExternalProgram(spec->Parent()->AsResolvedImportDeclaration()), source, alias});
                 }
-            };
-            const auto first = pending.size();
-            ForEachReExport(program, [&](auto *edge, auto *spec) {
-                if (alias == nullptr && IsWildcardExport(spec)) {
-                    pending.push_back({GetExternalProgram(edge), name, reexport});
-                } else {
-                    followNamed(edge, spec, name);
-                }
-            });
-            // The worklist is a stack. Visit wildcard exports in source order.
-            std::reverse(pending.begin() + first, pending.end());
-            // A local export can refer to an import whose binding is still
-            // being built, for example when two modules import each other.
-            if (alias != nullptr && !forwarded) {
-                for (auto *statement : program->Ast()->Statements()) {
-                    if (statement->IsResolvedImportDeclaration()) {
-                        auto *edge = statement->AsResolvedImportDeclaration();
-                        for (auto *spec : edge->Specifiers()) {
-                            if (spec->IsImportDefaultSpecifier() &&
-                                spec->AsImportDefaultSpecifier()->Local()->Name() == local) {
-                                pending.push_back({GetExternalProgram(edge),
-                                                   compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY, alias});
-                            } else {
-                                followNamed(edge, spec, local);
-                            }
-                        }
+            } else {
+                const auto first = pending.size();
+                ForEachReExport(program, [&](auto *edge, auto *spec) {
+                    if (IsWildcardExport(spec)) {
+                        pending.push_back({GetExternalProgram(edge), name, reexport});
                     }
-                }
+                });
+                std::reverse(pending.begin() + first, pending.end());
             }
         }
         if (pending.empty()) {
@@ -1110,8 +1087,6 @@ void Binder::InitImplicitThisParam()
     thisParam_ = Allocator()->New<ir::Identifier>("this", Allocator());
 }
 
-inline constexpr std::string_view STD_PREFIX = "std.";
-
 static void BindImports(Binder *binder)
 {
     for (auto *stmt : binder->Program()->Ast()->Statements()) {
@@ -1217,24 +1192,11 @@ void Binder::BuildProgram()
         CheckPreludeConflicts();
         BindImports(this);
     };
-    const auto buildExternal = [this, &bindImports](parser::Program *program) {
-        bindImports(program);
-        BuildExternalProgram(program);
-    };
-    // A tmp solution caused by #23877, needs to check stdlib first to avoid a bug in std/math/math.ets
-    // After the bug fixed, we can merge these 2 loop.
-    Program()->GetExternalDecls()->Visit([&buildExternal](auto *extProg) {
-        if (extProg->ModuleName().substr(0, STD_PREFIX.length()) == STD_PREFIX) {
-            buildExternal(extProg);
-        }
-    });
-    Program()->GetExternalDecls()->Visit([&buildExternal](auto *extProg) {
-        if (extProg->ModuleName().substr(0, STD_PREFIX.length()) != STD_PREFIX) {
-            buildExternal(extProg);
-        }
-    });
-
+    // Make every module's imports visible before resolving any signatures.
+    auto *externals = Program()->GetExternalDecls();
+    externals->Visit(bindImports);
     bindImports(Program());
+    externals->Visit([this](auto *program) { BuildExternalProgram(program); });
     TraverseAST(this);
     CheckModuleNames(this);
 

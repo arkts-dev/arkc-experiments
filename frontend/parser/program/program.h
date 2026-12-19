@@ -183,10 +183,12 @@ struct ModuleExports {
     struct Alias {
         util::StringView local;
         const ir::AstNode *declaration;
+        const ir::AstNode *importSpecifier {};
     };
     using Aliases = ArenaMap<util::StringView, Alias>;
 
     Aliases aliases;
+    util::StringView defaultName {};
     ArenaVector<const ir::ExportNamedDeclaration *> declarations;
     ArenaVector<ir::ReExportDeclaration *> reExports;
 };
