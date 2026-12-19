@@ -41,7 +41,6 @@
 #include "compiler/lowering/ets/fixedarrayLowering.h"
 #include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/ets/initModuleLowering.h"
-#include "compiler/lowering/ets/instantiateMethodsPhase.h"
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
 #include "compiler/lowering/ets/interfacePropertyDeclarations.h"
 #include "compiler/lowering/ets/internalAPICheck.h"
@@ -180,7 +179,6 @@ std::vector<Phase *> GetPhaseList()
         new MethodBridgesPhase,
         new ClassFromExpressionLowering,
         new PrimitiveConversionPhase,
-        new InstantiateMethodsPhase,
         new UnboxPhase,
         // The last AST hook must run before diagnostics are finalized.
         new PluginPhase{"plugins-after-lowering", ES2PANDA_STATE_LOWERED,

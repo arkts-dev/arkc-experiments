@@ -451,7 +451,9 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 
     BindLoweredNode(uctx->varbinder, call);
 
-    auto *methodVar = &*boxedType->AsObjectType()->InstanceMethods(uctx->checker).at(methodId->Name());
+    auto *methodVar = boxedType->AsObjectType()->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(
+        uctx->checker, methodId->Name());
+    ES2PANDA_ASSERT(methodVar != nullptr);
     methodId->SetVariable(methodVar);
 
     mexpr->SetTsType(methodVar->TsType());
@@ -486,7 +488,8 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
 
     BindLoweredNode(uctx->varbinder, call);
 
-    auto *methodVar = &*boxedExprType->StaticMethods(uctx->checker).at(name);
+    auto *methodVar = boxedExprType->GetOwnProperty<checker::PropertyType::STATIC_METHOD>(uctx->checker, name);
+    ES2PANDA_ASSERT(methodVar != nullptr);
     memberExpr->Property()->SetVariable(methodVar);
 
     memberExpr->SetTsType(methodVar->TsType());
