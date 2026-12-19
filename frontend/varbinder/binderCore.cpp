@@ -51,9 +51,8 @@ Binder::Binder(public_lib::Context *context)
     : context_(context),
       allocator_(context->Allocator()),
       functionScopes_(allocator_->Adapter()),
-      globalRecordTable_(Allocator()->New<RecordTable>(Allocator(), nullptr, RecordTableFlags::NONE)),
+      globalRecordTable_(Allocator()->New<RecordTable>(Allocator(), nullptr)),
       recordTable_(globalRecordTable_),
-      externalRecordTable_(Allocator()->Adapter()),
       defaultImports_(Allocator()->Adapter()),
       reexportedNames_(Allocator()->Adapter())
 {

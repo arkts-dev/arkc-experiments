@@ -40,6 +40,15 @@ def execute(entry, *libraries):
     assert output.strip() == "ready\n25 13", output
 
 
+def check_component_owner(abc, external):
+    listing = abc.with_suffix(".pa")
+    run(runtime.with_name("ark_disasm"), abc, listing)
+    lines = listing.read_text().splitlines()
+    for prefix in (".record my.component ", ".function i32 my.component.render() "):
+        matches = [line for line in lines if line.startswith(prefix)]
+        assert len(matches) == 1 and ("external" in matches[0]) == external, (abc, matches)
+
+
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
     first, second = root / "ui/view.ets", root / "api/view.ets"
@@ -112,6 +121,12 @@ function main(): void { console.log(render(), greet()); }
     run(*incremental_args)
     assert sorted(incremental.rglob("*.abc")) == [incremental / "app.abc", incremental / "my/component.abc"]
     execute(incremental / "app.abc", incremental / "my/component.abc")
+
+    # Both imports refer to one definition. Only the combined output and
+    # the component's own incremental output may contain its implementation.
+    check_component_owner(app, external=False)
+    check_component_owner(incremental / "app.abc", external=True)
+    check_component_owner(incremental / "my/component.abc", external=False)
 
     # Adding a member changes both name and path imports without a config edit.
     third = root / "third.ets"

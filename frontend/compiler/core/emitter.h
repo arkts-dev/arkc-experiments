@@ -190,8 +190,6 @@ public:
     void AddProgramElement(ProgramElement *programElement);
 
     static std::string NormalizePathSeparators(std::string_view path);
-    static std::string GetNormalizedSourceFilePath(const public_lib::Context *context);
-    static std::string GetNormalizedSourceFilePath(const CodeGen *cg);
     // Handle a broken dependence between annotation handling and shared emitter code
     std::vector<pandasm::AnnotationData> GenCustomAnnotations(detail::EmitterDependencies *dependencies,
         const ArenaVector<ir::AnnotationUsage *> &annotationUsages, const std::string &baseName);
@@ -202,7 +200,7 @@ public:
 
 private:
     pandasm::Program *GetOrCreatePandasmProgram(const parser::Program *prg);
-    void EmitRecordsImpl(detail::EmitterDependencies *dependencies, bool isIncrementalBuild = false);
+    void EmitRecordsImpl(parser::Program *owner);
     void EmitRecordTable(detail::EmitterDependencies *dependencies, varbinder::RecordTable *table, bool programIsExternal, bool traverseExternals);
     void GenGlobalArrayConstructor(detail::EmitterDependencies *dependencies,
                                    checker::RuntimeArrayConstructor const &constructor);

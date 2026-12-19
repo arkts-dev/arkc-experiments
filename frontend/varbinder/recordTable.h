@@ -18,7 +18,6 @@
 
 #include "util/es2pandaMacros.h"
 #include "util/ustring.h"
-#include "util/enumbitops.h"
 
 namespace ark::es2panda::parser {
 class Program;
@@ -40,29 +39,13 @@ namespace ark::es2panda::varbinder {
 class FunctionScope;
 class BoundContext;
 
-using ENUMBITOPS_OPERATORS;
-
-enum class RecordTableFlags : uint32_t {
-    NONE = 0U,
-    EXTERNAL = 1U << 0U,
-};
-
-}  // namespace ark::es2panda::varbinder
-
-template <>
-struct enumbitops::IsAllowedType<ark::es2panda::varbinder::RecordTableFlags> final : std::true_type {
-};
-
-namespace ark::es2panda::varbinder {
-
 class RecordTable final {
 public:
-    explicit RecordTable(ArenaAllocator *allocator, parser::Program *program, RecordTableFlags flags)
+    explicit RecordTable(ArenaAllocator *allocator, parser::Program *program)
         : classDefinitions_(allocator->Adapter()),
           interfaceDeclarations_(allocator->Adapter()),
           annotationDeclarations_(allocator->Adapter()),
-          program_(program),
-          flags_(flags)
+          program_(program)
     {
     }
 
@@ -70,26 +53,6 @@ public:
     NO_MOVE_SEMANTIC(RecordTable);
 
     ~RecordTable() = default;
-
-    void Merge(RecordTable *other)
-    {
-        for (auto classDef : other->classDefinitions_) {
-            classDefinitions_.insert(classDef);
-        }
-
-        for (auto interfaceDecl : other->InterfaceDeclarations()) {
-            interfaceDeclarations_.insert(interfaceDecl);
-        }
-
-        for (auto annoDecl : other->AnnotationDeclarations()) {
-            annotationDeclarations_.insert(annoDecl);
-        }
-    }
-
-    bool IsExternal() const
-    {
-        return (flags_ & RecordTableFlags::EXTERNAL) != 0;
-    }
 
     ArenaSet<ir::ClassDefinition *> &ClassDefinitions()
     {
@@ -200,7 +163,6 @@ public:
         annotationDeclarations_.clear();
         record_ = nullptr;
         boundCtx_ = nullptr;
-        flags_ = RecordTableFlags::NONE;
     }
 
 private:
@@ -214,7 +176,6 @@ private:
     RecordHolder record_ {nullptr};
     parser::Program *program_ {};
     BoundContext *boundCtx_ {};
-    RecordTableFlags flags_ {};
 };
 
 class BoundContext final {

@@ -285,17 +285,7 @@ public:
         return recordTable_;
     }
 
-    void SetRecordTable(RecordTable *table) noexcept
-    {
-        recordTable_ = table;
-    }
-
     bool CheckRecordTablesConsistency(parser::Program *program = nullptr) const;
-
-    void SetGlobalRecordTable(RecordTable *tbl) noexcept
-    {
-        globalRecordTable_ = tbl;
-    }
 
     [[nodiscard]] RecordTable *GetGlobalRecordTable() noexcept
     {
@@ -307,20 +297,9 @@ public:
         return globalRecordTable_;
     }
 
-    [[nodiscard]] ArenaMap<parser::Program *, RecordTable *> &GetExternalRecordTable() noexcept
-    {
-        return externalRecordTable_;
-    }
-
-    [[nodiscard]] const ArenaMap<parser::Program *, RecordTable *> &GetExternalRecordTable() const noexcept
-    {
-        return externalRecordTable_;
-    }
-
     void CleanScopesAndRecordTables()
     {
         this->CleanScopes();
-        externalRecordTable_.clear();
         globalRecordTable_->CleanUp();
     }
 
@@ -408,7 +387,6 @@ public:
         varScope_ = nullptr;
         functionScopes_.clear();
 
-        externalRecordTable_.clear();
         InitImplicitThisParam();
         reexportedNames_.clear();
         defaultExport_ = nullptr;
@@ -439,7 +417,6 @@ private:
     // NOTE(dkofanov): #32418.
     RecordTable *globalRecordTable_;
     RecordTable *recordTable_;
-    ArenaMap<parser::Program *, RecordTable *> externalRecordTable_;
     ArenaVector<ir::ResolvedImportDeclaration *> defaultImports_;  // 1
     ArenaSet<util::StringView> reexportedNames_;
     ir::Identifier *thisParam_ {};  // 2
@@ -450,16 +427,7 @@ private:
 
 class RecordTableContext final {
 public:
-    RecordTableContext(Binder *varBinder, parser::Program *extProgram)
-        : varBinder_(varBinder), savedRecordTable_(varBinder->recordTable_)
-    {
-        if (extProgram != nullptr &&
-            varBinder->externalRecordTable_.find(extProgram) != varBinder->externalRecordTable_.end()) {
-            varBinder->recordTable_ = varBinder->externalRecordTable_[extProgram];
-        } else if (varBinder->GetGlobalRecordTable()->Program() == extProgram) {
-            varBinder->recordTable_ = varBinder->GetGlobalRecordTable();
-        }
-    }
+    RecordTableContext(Binder *varBinder, parser::Program *extProgram);
 
     NO_COPY_SEMANTIC(RecordTableContext);
     NO_MOVE_SEMANTIC(RecordTableContext);

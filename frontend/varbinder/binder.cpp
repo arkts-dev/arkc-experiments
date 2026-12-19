@@ -1019,7 +1019,8 @@ void Binder::HandleCustomNodes(ir::AstNode *childNode)
 
 bool Binder::BuildInternalName(ir::ScriptFunction *scriptFunc)
 {
-    const bool isExternal = recordTable_->IsExternal();
+    const bool isExternal = recordTable_ != globalRecordTable_ && !IsGenStdLib() &&
+                            !recordTable_->Program()->IsBuiltSimultaneously();
     if (isExternal) {
         scriptFunc->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
     }
@@ -1153,9 +1154,8 @@ static void CheckModuleNames(Binder *binder)
 {
     std::unordered_set<std::string_view> modules {binder->Program()->ModuleName()};
     const auto &sources = binder->GetContext()->parser->GetImportPathManager()->Sources();
-    for (const auto &[program, table] : binder->GetExternalRecordTable()) {
-        modules.insert(program->ModuleName());
-    }
+    auto *externalDecls = binder->Program()->GetExternalDecls();
+    externalDecls->Visit([&modules](auto *program) { modules.insert(program->ModuleName()); });
     const auto check = [&](util::StringView name, const ir::Identifier *id) {
         if (modules.count(name.Utf8()) != 0 || sources.Find(name.Utf8()) != nullptr) {
             binder->ThrowError(id->Start(), diagnostic::ID_REDECLARED, {name});
@@ -1175,9 +1175,7 @@ static void CheckModuleNames(Binder *binder)
         }
     };
     checkTable(binder->GetGlobalRecordTable());
-    for (const auto &[program, table] : binder->GetExternalRecordTable()) {
-        checkTable(table);
-    }
+    externalDecls->Visit([&checkTable](auto *program) { checkTable(program->GetRecordTable()); });
 }
 
 void Binder::CheckPreludeConflicts()
@@ -1243,30 +1241,39 @@ void Binder::BuildProgram()
     ValidateReexports();
 }
 
+RecordTableContext::RecordTableContext(Binder *varBinder, parser::Program *extProgram)
+    : varBinder_(varBinder), savedRecordTable_(varBinder->recordTable_)
+{
+    if (extProgram == nullptr) {
+        return;
+    }
+    if (auto *table = extProgram->GetRecordTable(); table != nullptr) {
+        varBinder->recordTable_ = table;
+    } else if (varBinder->GetGlobalRecordTable()->Program() == extProgram) {
+        varBinder->recordTable_ = varBinder->GetGlobalRecordTable();
+    }
+}
+
 void Binder::BuildExternalProgram(parser::Program *extProgram)
 {
     auto *savedProgram = Program();
     auto *savedRecordTable = recordTable_;
     auto *savedTopScope = TopScope();
 
-    auto flags = Program()->Binder()->IsGenStdLib() || (extProgram->IsBuiltSimultaneously())
-                     ? RecordTableFlags::NONE
-                     : RecordTableFlags::EXTERNAL;
-    auto *extRecordTable = Allocator()->New<RecordTable>(Allocator(), extProgram, flags);
-    extRecordTable->SetClassDefinition(extProgram->GlobalClass());
-
-    // NOTE(dkofanov): 'externalRecordTable_' should be eliminated, recordTables should be stored in programs
-    // themselves.
-    externalRecordTable_.insert({extProgram, extRecordTable});
+    const bool needsTraversal = !extProgram->IsASTLowered() && extProgram->IsProgramModified();
+    if (needsTraversal) {
+        auto *table = Allocator()->New<RecordTable>(Allocator(), extProgram);
+        table->SetClassDefinition(extProgram->GlobalClass());
+        extProgram->SetRecordTable(table);
+    }
+    auto *extRecordTable = extProgram->GetRecordTable();
+    ES2PANDA_ASSERT(extRecordTable != nullptr && extRecordTable->Program() == extProgram);
 
     ResetTopScope(extProgram->GlobalScope());
     recordTable_ = extRecordTable;
-    extProgram->SetRecordTable(extRecordTable);
     SetProgram(extProgram);
 
-    if (extProgram->IsASTLowered() || !extProgram->IsProgramModified()) {
-        extRecordTable->Merge(extProgram->Binder()->GetExternalRecordTable().at(extProgram));
-    } else {
+    if (needsTraversal) {
         TraverseAST(this);
     }
 
@@ -1279,20 +1286,19 @@ void Binder::BuildExternalProgram(parser::Program *extProgram)
 
 bool Binder::CheckRecordTablesConsistency(parser::Program *program /* = nullptr */) const
 {
-    bool ok {true};
-    auto mainProg = GetContext()->parserProgram;
-    ok &= (GetExternalRecordTable().find(mainProg) == GetExternalRecordTable().cend());
-    ok &= (mainProg->GetRecordTable() == GetGlobalRecordTable());
-
-    if (program == nullptr) {
-        mainProg->GetExternalDecls()->Visit([this, &ok](auto *extProgram) {
-            ok &= (extProgram->GetRecordTable() == GetExternalRecordTable().find(extProgram)->second);
-            ok &= (extProgram->GetRecordTable() != GetGlobalRecordTable());
-        });
-    } else if (program != mainProg) {
-        ok &= (program->GetRecordTable() == GetExternalRecordTable().find(program)->second);
-        ok &= (program->GetRecordTable() != GetGlobalRecordTable());
+    auto *main = GetContext()->parserProgram;
+    if (main->GetRecordTable() != globalRecordTable_ || globalRecordTable_->Program() != main) {
+        return false;
     }
+    auto ownsTable = [](const parser::Program *owner) {
+        auto *table = owner->GetRecordTable();
+        return table != nullptr && table->Program() == owner;
+    };
+    if (program != nullptr) {
+        return ownsTable(program);
+    }
+    bool ok = true;
+    main->GetExternalDecls()->Visit([&](auto *external) { ok &= ownsTable(external); });
     return ok;
 }
 

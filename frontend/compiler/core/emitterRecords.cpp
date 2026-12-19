@@ -78,17 +78,6 @@ std::string Emitter::NormalizePathSeparators(std::string_view path)
     return normalized;
 }
 
-std::string Emitter::GetNormalizedSourceFilePath(const public_lib::Context *context)
-{
-    std::string relativePath = std::string {context->parserProgram->Binder()->Program()->RelativeFilePath(context)};
-    return NormalizePathSeparators(relativePath);
-}
-
-std::string Emitter::GetNormalizedSourceFilePath(const CodeGen *cg)
-{
-    return GetNormalizedSourceFilePath(cg->Context());
-}
-
 static uint32_t TranslateModifierFlags(ir::ModifierFlags modifierFlags)
 {
     uint32_t accessFlags = 0;
@@ -304,7 +293,7 @@ std::string const &Emitter::AddDependence(detail::EmitterDependencies *dependenc
     return dependencies->AddDependence(str);
 }
 
-static parser::Program *GetProgram(ir::AstNode *node)
+static const parser::Program *GetProgram(const ir::AstNode *node)
 {
     while (node->Parent() != nullptr) {
         node = node->Parent();
@@ -319,15 +308,8 @@ bool FunctionEmitter::IsEmissionRequired(ir::ScriptFunction *func, parser::Progr
         return false;
     }
 
-    auto varbinder = globalProgram->Binder();
-
-    // NOTE(vpukhov): #28197: remove emitter-related things from the Varbinder and Program
-    // CompileQueue::Schedule enqueues external functions for compilation, so we have to filter them out
-    auto program = GetProgram(scriptFunc->Signature()->Owner()->GetDeclNode());
-    bool programIsExternal =
-        !(varbinder->IsGenStdLib() || program->IsBuiltSimultaneously() || program == globalProgram ||
-          varbinder->GetExternalRecordTable().at(program) == varbinder->GetGlobalRecordTable());
-    return !programIsExternal;
+    auto *owner = GetProgram(scriptFunc->Signature()->Owner()->GetDeclNode());
+    return owner == globalProgram || owner->IsBuiltSimultaneously() || globalProgram->Binder()->IsGenStdLib();
 }
 
 pandasm::Function *FunctionEmitter::GenFunctionSignature()
@@ -354,7 +336,7 @@ void FunctionEmitter::GenVariableSignature(pandasm::debuginfo::LocalVariable &va
 
 void FunctionEmitter::GenSourceFileDebugInfo(pandasm::Function *func)
 {
-    auto *program = GetProgram(const_cast<ir::AstNode *>(Cg()->RootNode()));
+    auto *program = GetProgram(Cg()->RootNode());
     {
         // LEGACY: the lazy path cache allocates in the program's shared arena.
         // Record encoding runs outside instruction selection's checker lock;
@@ -430,11 +412,7 @@ std::unordered_map<std::string, std::unique_ptr<ark::pandasm::Program>> Emitter:
         auto pandasmProg = std::unique_ptr<pandasm::Program>(GetOrCreatePandasmProgram(prog));
 
         SetProgram(pandasmProg.get());
-        varbinder->SetProgram(prog);
-        varbinder->SetGlobalRecordTable(prog->GetRecordTable());
-        auto *dependencies = DependenciesForProgram(prog);
-
-        EmitRecordsImpl(dependencies, true);
+        EmitRecordsImpl(prog);
         DumpDebugInfo();
 
         auto abcPath = Context()->parser->GetImportPathManager()->FormAbcFilePath(prog->GetImportInfo());
@@ -478,33 +456,22 @@ static void EmitGeneratedCalls(detail::EmitterDependencies *dependencies, pandas
     }
 }
 
-void Emitter::EmitRecordsImpl(detail::EmitterDependencies *dependencies, bool isIncrementalBuild)
+void Emitter::EmitRecordsImpl(parser::Program *owner)
 {
-    auto *varbinder = Context()->parserProgram->Binder();
-
+    auto *main = Context()->parserProgram;
+    auto *dependencies = DependenciesForProgram(owner);
+    const bool incremental = owner != main;
+    const bool genStdLib = main->Binder()->IsGenStdLib();
     Program()->lang = EXTENSION;
-    auto const traverseRecords = [this, dependencies, varbinder, isIncrementalBuild](bool traverseExternals) {
-        EmitRecordTable(dependencies, varbinder->GetGlobalRecordTable(), false, traverseExternals);
-
-        auto *saveProgram = varbinder->Program();
-        auto *saveRecordTable = varbinder->GetRecordTable();
-
-        for (auto [extProg, recordTable] : varbinder->GetExternalRecordTable()) {
-            if (recordTable == varbinder->GetGlobalRecordTable()) {
-                continue;
+    const auto traverseRecords = [&](bool traverseExternals) {
+        EmitRecordTable(dependencies, owner->GetRecordTable(), false, traverseExternals);
+        main->GetExternalDecls()->Visit([&](auto *program) {
+            if (program == owner) {
+                return;
             }
-            bool programIsExternal = !(varbinder->IsGenStdLib());
-            if (!isIncrementalBuild) {
-                // Emit records from other programs built simultaneously as well
-                programIsExternal &= !extProg->IsBuiltSimultaneously();
-            }
-            varbinder->SetProgram(extProg);
-            varbinder->SetRecordTable(recordTable);
-            EmitRecordTable(dependencies, recordTable, programIsExternal, traverseExternals);
-        }
-
-        varbinder->SetProgram(saveProgram);
-        varbinder->SetRecordTable(saveRecordTable);
+            const bool external = !genStdLib && (incremental || !program->IsBuiltSimultaneously());
+            EmitRecordTable(dependencies, program->GetRecordTable(), external, traverseExternals);
+        });
 
         if (traverseExternals) {
             EmitGeneratedCalls(dependencies, Program());
@@ -553,7 +520,7 @@ void Emitter::EmitRecordsImpl(detail::EmitterDependencies *dependencies, bool is
 void Emitter::EmitRecords()
 {
     ES2PANDA_ASSERT(Context()->parserProgram->Binder()->CheckRecordTablesConsistency());
-    return EmitRecordsImpl(DependenciesForProgram(Context()->parserProgram));
+    EmitRecordsImpl(Context()->parserProgram);
 }
 
 void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, varbinder::RecordTable *table, bool programIsExternal, bool traverseExternals)
@@ -566,9 +533,7 @@ void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, varbind
         return;
     }
 
-    const auto *varbinder = Context()->parserProgram->Binder();
-
-    auto baseName = varbinder->GetRecordTable()->RecordName().Mutf8();
+    auto baseName = table->RecordName().Mutf8();
     for (auto *annoDecl : table->AnnotationDeclarations()) {
         auto external = programIsExternal || annoDecl->HasAnyModifier(ir::ModifierFlags::DECLARE);
         if (external != traverseExternals) {  // #28197
@@ -764,7 +729,7 @@ void Emitter::GenInterfaceRecord(detail::EmitterDependencies *dependencies, cons
     auto interfaceRecord = pandasm::Record(ToAssemblerType(interfaceDecl), Program()->lang);
 
     interfaceRecord.metadata->SetAccessFlags(ACC_PUBLIC | ACC_ABSTRACT | ACC_INTERFACE);
-    interfaceRecord.sourceFile = GetNormalizedSourceFilePath(Context());
+    interfaceRecord.sourceFile = NormalizePathSeparators(GetProgram(interfaceDecl)->GetCachedRelativeFilePath(Context()));
 
     for (const auto *prop : interfaceDecl->Body()->Body()) {
         if (prop->IsMethodDefinition()) {
@@ -831,7 +796,7 @@ void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const ir
         accessFlags |= ACC_ENUM;
     }
     classRecord.metadata->SetAccessFlags(accessFlags);
-    classRecord.sourceFile = GetNormalizedSourceFilePath(Context());
+    classRecord.sourceFile = NormalizePathSeparators(GetProgram(classDef)->GetCachedRelativeFilePath(Context()));
     for (const auto *prop : classDef->Body()) {
         if (prop->IsClassProperty()) {
             GenClassField(dependencies, prop->AsClassProperty(), classRecord, external);
@@ -1002,7 +967,7 @@ void Emitter::GenCustomAnnotationRecord(detail::EmitterDependencies *dependencie
 
     uint32_t accessFlags = ACC_PUBLIC | ACC_ABSTRACT | ACC_ANNOTATION;
     annoRecord.metadata->SetAccessFlags(accessFlags);
-    annoRecord.sourceFile = GetNormalizedSourceFilePath(Context());
+    annoRecord.sourceFile = NormalizePathSeparators(GetProgram(annoDecl)->GetCachedRelativeFilePath(Context()));
     for (auto *it : annoDecl->Properties()) {
         GenCustomAnnotationProp(dependencies, it->AsClassProperty(), baseName, annoRecord, external);
     }
