@@ -675,27 +675,6 @@ static void CheckFieldOverride(ir::ClassProperty *st, Checker *checker)
     }
 }
 
-static void TypeAnnoCheckForExportedMethod(checker::Checker *checker, ir::MethodDefinition *methodDef)
-{
-    if (!methodDef->IsConstructor() && !methodDef->Function()->IsSetter() &&
-        methodDef->Function()->ReturnTypeAnnotation() == nullptr) {
-        checker->LogError(diagnostic::EXPORTED_ENTITIES_DOESNOT_HAS_TYPEANNO, {"function", methodDef->Id()->Name()},
-                          methodDef->Start());
-    }
-}
-
-static void TypeAnnoCheckForExportedClassProp(checker::Checker *checker, ir::ClassProperty *classProp)
-{
-    if (classProp->TypeAnnotation() == nullptr && !classProp->Parent()->IsAnnotationUsage() &&
-        classProp->Id()->Name() != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
-        const std::string entityType =
-            util::Helpers::IsGlobalClass(util::Helpers::GetContainingTypeDeclaration(classProp)) ? "variable"
-                                                                                                 : "class property";
-        checker->LogError(diagnostic::EXPORTED_ENTITIES_DOESNOT_HAS_TYPEANNO, {entityType, classProp->Id()->Name()},
-                          classProp->Start());
-    }
-}
-
 checker::Type *NodeChecker::Check(ir::ClassProperty *st)
 {
     if (st->TsType() != nullptr) {
@@ -743,7 +722,6 @@ checker::Type *NodeChecker::Check(ir::ClassProperty *st)
 
     if (!st->HasAnyModifier(ir::ModifierFlags::PRIVATE) && util::Helpers::IsExported(st)) {
         CheckExport(checker, propertyType);
-        TypeAnnoCheckForExportedClassProp(checker, st);
     }
 
     return propertyType;
@@ -816,7 +794,6 @@ static checker::Type *CheckMethodDefinitionHelper(Checker *checker, ir::MethodDe
         method->Id()->Name().Utf8().find("lambda_invoke-") == std::string_view::npos) {
         CheckExport(checker, methodType);
         CheckExportForTypeParams(checker, method->Function()->TypeParams());
-        TypeAnnoCheckForExportedMethod(checker, method);
     }
 
     return methodType;

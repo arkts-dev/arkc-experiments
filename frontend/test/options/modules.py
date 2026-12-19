@@ -263,6 +263,19 @@ function main(): void { console.log(render(), greet()); }
     run(*args, error="Unresolved reference read")
     entry.write_text('module app\nimport {read} from "./index";\nconsole.log(read());')
     run(*args)
+    # Export contracts apply even when a client never requests the body.
+    source.write_text("module some.library\nexport function read() { return 7; }")
+    for path in [entry, source]:
+        output = run(*args[:-1], path, error="ESE71336")
+        assert output.count("ESE71336") == 1 and "[lib.ets:2:" in output, output
+    source.write_text("module some.library\nexport function read(): int { return 7; }\n"
+                      "export class Unused { value() { return 1; } }")
+    output = run(*args, error="ESE71336")
+    assert output.count("ESE71336") == 1 and "[lib.ets:3:" in output, output
+    source.write_text("module some.library\nexport function read(): int { return missing(); }\n"
+                      "export class C { constructor() {} private value() { return 1; } }")
+    run(*args)
+    run(*args[:-1], source, error="ESE0143")
     source.write_text("module some.library")
     run(*args, error="ESE0356")
 

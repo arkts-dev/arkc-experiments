@@ -24,13 +24,17 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
 #include "es2panda.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/typed.h"
 #include "parser/program/program.h"
@@ -165,6 +169,42 @@ bool Checker::StartChecker(varbinder::Binder *varbinder, const util::Options &op
     return !IsAnyError();
 }
 
+// A client can request a signature without ever checking its body. Validate
+// written export contracts once per declaring program, before such requests.
+static void CheckExportedMethod(Checker *checker, ir::MethodDefinition *method)
+{
+    auto *function = method->Function();
+    if (function->ReturnTypeAnnotation() == nullptr && !method->IsConstructor() && !function->IsSetter() &&
+        !method->HasAnyModifier(ir::ModifierFlags::PRIVATE) && util::Helpers::IsExported(method)) {
+        checker->LogError(diagnostic::EXPORTED_ENTITIES_DOESNOT_HAS_TYPEANNO, {"function", method->Id()->Name()},
+                          method->Start());
+    }
+}
+
+static void CheckExportAnnotations(Checker *checker, ArenaVector<ir::AstNode *> const &members)
+{
+    for (auto *member : members) {
+        if (member->IsMethodDefinition()) {
+            auto *method = member->AsMethodDefinition();
+            CheckExportedMethod(checker, method);
+            for (auto *overload : method->Overloads()) {
+                CheckExportedMethod(checker, overload);
+            }
+        } else if (member->IsClassProperty()) {
+            auto *field = member->AsClassProperty();
+            if (field->TypeAnnotation() == nullptr && !field->HasAnyModifier(ir::ModifierFlags::PRIVATE) &&
+                field->Id()->Name() != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY &&
+                util::Helpers::IsExported(field)) {
+                auto *kind = field->Parent()->IsClassDefinition() && field->Parent()->AsClassDefinition()->IsGlobal()
+                                 ? "variable"
+                                 : "class property";
+                checker->LogError(diagnostic::EXPORTED_ENTITIES_DOESNOT_HAS_TYPEANNO, {kind, field->Id()->Name()},
+                                  field->Start());
+            }
+        }
+    }
+}
+
 void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
 {
     auto *savedProgram = Program();
@@ -188,6 +228,14 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
     });
 
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
+
+    auto *records = Binder()->GetRecordTable();
+    for (auto *definition : records->ClassDefinitions()) {
+        CheckExportAnnotations(this, definition->Body());
+    }
+    for (auto *interface : records->InterfaceDeclarations()) {
+        CheckExportAnnotations(this, interface->Body()->Body());
+    }
 
     DiagnosticChecks diagnostics(this);
     if (runAnalysis) {

@@ -16,7 +16,7 @@ export class A{
     public static async checkAsyncDelay<R=number, P=never>(
         func:(()=>Promise<R>),
         tag:int,
-    ){
+    ): Promise<void> {
         let result : Promise<R> = func()
     }
 }

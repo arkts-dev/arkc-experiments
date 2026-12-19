@@ -21,4 +21,4 @@ files: [./issue_15669_01.ets, ./issue_15669_02.ets]
 ---*/
 
 export * from './issue_15669_01'
-export * from './issue_15669_02'
+export { foo as other } from './issue_15669_02'
