@@ -16,10 +16,6 @@
 #ifndef ES2PANDA_UTIL_IMPORT_PATH_MANAGER_H
 #define ES2PANDA_UTIL_IMPORT_PATH_MANAGER_H
 
-#if defined PANDA_TARGET_MOBILE
-#define USE_UNIX_SYSCALL
-#endif
-
 #include "parser/program/ImportCache.h"
 #include "util/diagnosticEngine.h"
 #include "util/enumbitops.h"
@@ -27,6 +23,9 @@
 #include "util/path.h"
 #include "util/projectSources.h"
 #include "util/ustring.h"
+
+#include <memory>
+#include <unordered_map>
 
 namespace ark::panda_file {
 class File;
@@ -237,7 +236,7 @@ public:
     NO_COPY_SEMANTIC(ImportPathManager);
     NO_MOVE_SEMANTIC(ImportPathManager);
     ImportPathManager() = delete;
-    ~ImportPathManager() = default;
+    ~ImportPathManager();
 
     [[nodiscard]] const ArenaVector<ParseInfo> &GetParseQueue() const
     {
@@ -285,8 +284,6 @@ public:
     parser::Program *FindOrIntroduceProgram(std::string_view absolutePath);
 
     static std::string FormEtscacheFilePath(std::string moduleName, const std::string &cacheDir);
-    static void ExtractEtscacheToFile(const panda_file::File &pf, const std::string &abcPath,
-                                      const std::string &cacheDir);
     std::string FormAbcFilePath(const ImportInfo &imd) const;
 
     auto *Context() const
@@ -326,8 +323,7 @@ private:
 
     template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES = true>
     parser::Program *LookupImportDataAndIntroduceProgram(ImportInfo *importInfo);
-    void LookupMemCache(ImportInfo *importInfo);
-    void LookupDiskData(ImportInfo *importInfo);
+    void LoadAbcDeclaration(ImportInfo *importInfo);
     void LookupEtscacheFile(ImportInfo *importInfo);
 
     void LookupSourceFile(ImportInfo *importInfo);
@@ -351,7 +347,8 @@ private:
     ResolvedSources &resolvedSources_;
 
     mutable lexer::SourcePosition srcPos_ {};
-    std::unordered_set<std::string> processedAbcFiles_;
+    struct AbcFile;
+    std::unordered_map<std::string, std::unique_ptr<AbcFile>> abcFiles_;
 
     FileDependenciesMap fileDependencies_;
 };

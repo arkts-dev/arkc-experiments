@@ -39,21 +39,11 @@
 #include "varbinder/binder.h"
 
 #include <algorithm>
-#include <cstdio>
 #include <memory>
 #include <string_view>
 #include <utility>
 
-#ifdef PANDA_TARGET_WINDOWS
-#include <io.h>
-
-#endif
-
-#ifdef USE_UNIX_SYSCALL
-#include <sys/types.h>
-#include <unistd.h>
-
-#else
+#ifndef PANDA_TARGET_MOBILE
 #if __has_include(<filesystem>)
 #include <filesystem>
 
@@ -63,17 +53,6 @@ namespace fs = std::filesystem;
 
 namespace fs = std::experimental::filesystem;
 #endif
-#endif
-
-#ifdef _WIN32
-#include <windows.h>
-
-#else
-#include <fcntl.h>
-#include <semaphore.h>
-#include <sys/file.h>
-#include <sys/stat.h>
-
 #endif
 
 namespace ark::es2panda::parser {
@@ -94,50 +73,6 @@ ProgramAdapter<KIND> *Program::New(const util::ImportInfo &importInfo, public_li
 }  // namespace ark::es2panda::parser
 
 namespace ark::es2panda::util {
-
-static size_t HandleSpecialSymbols(const std::string &input, std::string &output, const size_t &i)
-{
-    switch (input[i + 1]) {
-        case 'n':
-            output.push_back('\n');
-            return 1;
-        case '?':
-            output.push_back('?');
-            return 1;
-        case '\'': {
-            std::string_view pattern = "\\'use static\\'";
-            if (input.compare(i, pattern.size(), pattern) == 0) {
-                output += "'use static'";
-                return (pattern.size() - 1);
-            }
-            output.push_back('\'');
-            return 0;
-        }
-        default:
-            output.push_back(input[i]);
-            return 0;
-    }
-}
-
-static std::string DeleteEscapeSymbols(const std::string &input)
-{
-    std::string output;
-    output.reserve(input.size());
-    size_t skip = 0;
-    for (size_t i = 0; i < input.size(); ++i) {
-        if (skip > 0) {
-            --skip;
-            continue;
-        }
-        if (input[i] == '\\' && i + 1 < input.size()) {
-            size_t consumed = HandleSpecialSymbols(input, output, i);
-            skip = consumed;
-        } else {
-            output.push_back(input[i]);
-        }
-    }
-    return output;
-}
 
 static std::string ExtractMnameFromPandafile(const panda_file::File &pf, const panda_file::File::EntityId &classId)
 {
@@ -320,6 +255,17 @@ ImportInfo ImportPathManager::ResolveNamedImport(std::string_view name) const
     return {};
 }
 
+// Transform a/b/c.d.ets to a/b/c
+static std::string_view RemoveExtensionIfKnown(std::string_view relPath)
+{
+    for (const auto &ext : ImportPathManager::supportedExtensionsInversed) {
+        if (relPath.size() >= ext.size() && (relPath.substr(relPath.size() - ext.size(), ext.size()) == ext)) {
+            return relPath.substr(0, relPath.size() - ext.size());
+        }
+    }
+    return relPath;
+}
+
 ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string_view importPath) const
 {
     if (importPath.empty()) {
@@ -327,7 +273,13 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
         return {};
     }
     std::string path;
-    if (IsRelativePath(importPath)) {
+    auto const &origin = importer->GetImportInfo();
+    bool const sibling = origin.ReferencesABC() && IsRelativePath(importPath);
+    if (sibling) {
+        path = origin.ModuleName();
+        std::replace(path.begin(), path.end(), '.', PATH_DELIMITER);
+        path.resize(path.find_last_of("/\\") + 1);
+    } else if (IsRelativePath(importPath)) {
         auto source = importer->AbsoluteName().Utf8();
         path = source.substr(0, source.find_last_of("/\\") + 1);
     } else if (importPath.front() == PATH_DELIMITER) {
@@ -338,6 +290,9 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
     path += importPath;
     std::replace(path.begin(), path.end(), PATH_DELIMITER == '/' ? '\\' : '/', PATH_DELIMITER);
     path = ark::os::NormalizePath(path);
+    if (sibling) {
+        return {*this, RemoveExtensionIfKnown(path), origin.extModuleData_};
+    }
     if (auto file = FindSourceFile(path); !file.empty()) {
         return {*this, file};
     }
@@ -573,278 +528,6 @@ std::string ImportPathManager::FormAbcFilePath([[maybe_unused]] const ImportInfo
     return abcFile;
 #endif
     return "";
-}
-
-class EtscacheFileLock final {
-public:
-    NO_MOVE_SEMANTIC(EtscacheFileLock);
-    NO_COPY_SEMANTIC(EtscacheFileLock);
-    EtscacheFileLock(std::string dstDeclPath, std::string srcAbcPath)
-        : dstPath_(std::move(dstDeclPath)), abcPath_(std::move(srcAbcPath))
-    {
-        if ((!os::IsFileExists(dstPath_) || ShouldRewrite(abcPath_, dstPath_))) {
-            writer_ = ExlusiveFileWriter::Open(dstPath_);
-        } else {
-            ExlusiveFileWriter::WaitUnlockForRead(dstPath_);
-        }
-    }
-    ~EtscacheFileLock() = default;
-
-    void WriteEtscacheFile(std::string_view text) const
-    {
-        ES2PANDA_ASSERT(bool(writer_));
-        writer_->Write(text);
-    }
-
-    bool ShouldWriteDeclfile() const
-    {
-        return bool(writer_);
-    }
-
-private:
-    static bool ShouldRewrite([[maybe_unused]] const std::string &src, [[maybe_unused]] const std::string &dst)
-    {
-#ifdef USE_UNIX_SYSCALL
-        return true;
-#else
-        return fs::last_write_time(src) > fs::last_write_time(dst);
-#endif
-    }
-
-    class ExlusiveFileWriter final {
-    protected:
-#ifdef PANDA_TARGET_WINDOWS
-        using FD = HANDLE;
-#else
-        using FD = int;
-#endif
-    public:
-        using Pointer = std::unique_ptr<ExlusiveFileWriter>;
-
-        NO_COPY_SEMANTIC(ExlusiveFileWriter);
-        DEFAULT_MOVE_SEMANTIC(ExlusiveFileWriter);
-
-        static void WaitUnlockForRead(const std::string &filename)
-        {
-            FlockTrace(filename, "Waiting RO unlock");
-#ifdef PANDA_TARGET_WINDOWS
-            auto const fd =
-                ::CreateFileW(Utf8ToWString(filename).c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL_TYPE,
-                              OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL_TYPE);
-            if (fd == INVALID_HANDLE_VALUE) {
-                std::cerr << "File opening error '" << filename << "': " << GetErrorMessage(::GetLastError())
-                          << std::endl;
-                return;
-            }
-            OVERLAPPED ov = {};
-            if (::LockFileEx(fd, 0, 0, MAXDWORD, MAXDWORD, &ov)) {
-                // Waiting for another process to finish writing the file.
-                ::UnlockFileEx(fd, 0, MAXDWORD, MAXDWORD, &ov);
-                FlockTrace(filename, "Unlock");
-            } else {
-                FlockTrace(filename, std::string {"- Waiting error '"} + GetErrorMessage(::GetLastError()) + "'");
-            }
-            ::CloseHandle(fd);
-#else
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
-            auto const fd = ::open(filename.c_str(), O_RDONLY | O_CLOEXEC);
-            if (fd == -1) {
-                std::cerr << "File opening error '" << filename << "': " << ::strerror(errno) << std::endl;
-                return;
-            }
-            if (::flock(fd, LOCK_EX) != 0) {
-                FlockTrace(filename, std::string {"- Waiting error '"} + ::strerror(errno) + "'");
-            } else {
-                ::flock(fd, LOCK_UN);
-                FlockTrace(filename, "Unlock");
-            }
-            ::close(fd);
-#endif
-        }
-
-        static Pointer Open(const std::string &filename)
-        {
-#ifdef USE_UNIX_SYSCALL
-            return {};
-#else
-            const std::string absDecl = fs::absolute(filename).string();
-            fs::create_directories(fs::path(absDecl).parent_path());
-            FlockTrace(filename, "Open for write");
-#endif
-#ifdef PANDA_TARGET_WINDOWS
-            FD fd = ::CreateFileW(Utf8ToWString(filename).c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                                  NULL_TYPE, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL_TYPE);
-            if (fd == INVALID_HANDLE_VALUE) {
-                std::cerr << "File opening error '" << filename << "': " << GetErrorMessage(::GetLastError())
-                          << std::endl;
-                return {};
-            }
-            OVERLAPPED ov = {};
-            if (!::LockFileEx(fd, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, MAXDWORD, MAXDWORD, &ov)) {
-                // Waiting for another process to finish writing the file.
-                FlockTrace(filename, "- Waiting");
-                if (!::LockFileEx(fd, LOCKFILE_EXCLUSIVE_LOCK, 0, MAXDWORD, MAXDWORD, &ov)) {
-                    FlockTrace(filename, std::string {"-- Waiting error '"} + GetErrorMessage(::GetLastError()) + "'");
-                }
-                FlockTrace(filename, "Close (skip)");
-                ::UnlockFileEx(fd, 0, MAXDWORD, MAXDWORD, &ov);
-                ::CloseHandle(fd);
-                return {};
-            }
-#else
-            auto constexpr CHMOD = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
-            auto const fd = ::open(filename.c_str(), O_WRONLY | O_CREAT | O_CLOEXEC, CHMOD);
-            if (fd == -1) {
-                std::cerr << "File opening error '" << filename << "': " << ::strerror(errno) << std::endl;
-                return {};
-            }
-            if (::flock(fd, LOCK_EX | LOCK_NB) != 0) {
-                // Waiting for another process to finish writing the file.
-                FlockTrace(filename, "- Waiting");
-                if (::flock(fd, LOCK_EX) != 0) {
-                    FlockTrace(filename, std::string {"-- Waiting error '"} + ::strerror(errno) + "'");
-                }
-                FlockTrace(filename, "Close (skip)");
-                ::flock(fd, LOCK_UN);
-                ::close(fd);
-                return {};
-            }
-#endif
-            FlockTrace(filename, "- Locked");
-            return Pointer {new ExlusiveFileWriter(fd, filename)};
-        }
-
-        void Write(std::string_view text)
-        {
-            FlockTrace("- Write");
-            ES2PANDA_ASSERT(!written_);
-#ifdef PANDA_TARGET_WINDOWS
-            DWORD bytesWritten = 0;
-            if (!::WriteFile(fd_, text.data(), text.size(), &bytesWritten, NULL_TYPE)) {
-                std::cerr << "Error writing to the file '" << filename_ << "': " << GetErrorMessage(::GetLastError())
-                          << std::endl;
-            } else {
-                written_ = true;
-            }
-#else
-            if (::write(fd_, text.data(), text.size()) == -1) {
-                std::cerr << "Error writing to the file '" << filename_ << "': " << ::strerror(errno) << std::endl;
-            } else {
-                written_ = true;
-            }
-#endif
-        }
-
-        ~ExlusiveFileWriter()
-        {
-            FlockTrace("Close");
-#ifdef PANDA_TARGET_WINDOWS
-            if (written_) {
-                ::SetEndOfFile(fd_);
-            }
-            OVERLAPPED ov = {};
-            if (!::UnlockFileEx(fd_, 0, MAXDWORD, MAXDWORD, &ov)) {
-                std::cerr << "File truncate error '" << filename_ << "': " << GetErrorMessage(::GetLastError())
-                          << std::endl;
-            }
-            ::CloseHandle(fd_);
-#else
-            if (written_) {
-                auto const curPos = ::lseek(fd_, 0, SEEK_CUR);
-                if (::ftruncate(fd_, curPos) != 0) {
-                    std::cerr << "File truncate error '" << filename_ << "': " << ::strerror(errno) << std::endl;
-                }
-            }
-            ::flock(fd_, LOCK_UN);
-            ::close(fd_);
-#endif
-        }
-
-    private:
-        explicit ExlusiveFileWriter(FD fd, std::string filename) : fd_(fd), filename_(std::move(filename)) {}
-
-#ifdef PANDA_TARGET_WINDOWS
-        static std::string GetErrorMessage(DWORD errorMessageID)
-        {
-            if (errorMessageID == 0) {
-                return {};
-            }
-            LPSTR messageBuffer = nullptr;
-            size_t const size = ::FormatMessageA(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
-                                                     FORMAT_MESSAGE_IGNORE_INSERTS,
-                                                 NULL_TYPE, errorMessageID, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-                                                 reinterpret_cast<LPSTR>(&messageBuffer), 0, NULL_TYPE);
-            std::string message(messageBuffer, size);
-            ::LocalFree(messageBuffer);
-            return message;
-        }
-
-        static std::wstring Utf8ToWString(const std::string_view &str)
-        {
-            if (str.empty()) {
-                return {};
-            }
-            auto const size_needed = ::MultiByteToWideChar(CP_UTF8, 0, str.data(), int(str.size()), NULL_TYPE, 0);
-            auto result = std::wstring(size_t(size_needed), L'\0');
-            ::MultiByteToWideChar(CP_UTF8, 0, str.data(), int(str.size()), result.data(), size_needed);
-            return result;
-        }
-#endif
-        inline static void FlockTrace(const std::string &filename, const std::string &msg)
-        {
-            (void)filename;
-            (void)msg;
-#ifdef IPM_FLOCK_DEBUG_TRACE
-            auto const now = std::chrono::steady_clock::now();
-            auto const ticks = now.time_since_epoch().count();
-            std::cerr << "#FLOCK:" << '\t' << ticks << '\t' << ::getpid() << '\t' << msg << '\t' << filename
-                      << std::endl;
-#endif  // IPM_FLOCK_DEBUG_TRACE
-        }
-
-        inline void FlockTrace(const std::string &msg) const
-        {
-            FlockTrace(filename_, msg);
-        }
-
-    private:
-        FD fd_;
-        std::string filename_;
-        bool written_ = false;
-    };
-
-private:
-    std::string dstPath_;
-    std::string abcPath_;
-    ExlusiveFileWriter::Pointer writer_ = {};
-};
-
-void ImportPathManager::ExtractEtscacheToFile(const panda_file::File &pf, const std::string &abcPath,
-                                              const std::string &cacheDir)
-{
-    for (auto id : pf.GetExported()) {
-        panda_file::File::EntityId classId(id);
-        auto mname = ExtractMnameFromPandafile(pf, classId);
-        std::string dstPath {ImportPathManager::FormEtscacheFilePath(mname, cacheDir)};
-        if (EtscacheFileLock lock {dstPath, abcPath}; lock.ShouldWriteDeclfile()) {
-            std::stringstream ss;
-            panda_file::ClassDataAccessor {pf, classId}.EnumerateAnnotation(
-                ImportPathManager::ANNOTATION_MODULE_DECLARATION.data(),
-                [&pf, &ss](panda_file::AnnotationDataAccessor &annotationAccessor) {
-                    auto elemDeclaration = annotationAccessor.GetElement(0);
-                    auto valueDeclaration = elemDeclaration.GetScalarValue();
-                    const auto idAnnoDeclaration = valueDeclaration.Get<panda_file::File::EntityId>();
-                    ss << panda_file::StringDataToString(pf.GetStringData(idAnnoDeclaration));
-                    return true;
-                });
-            std::string declText = ss.str();
-            if (!declText.empty()) {
-                auto processed = DeleteEscapeSymbols(declText);
-                lock.WriteEtscacheFile(processed);
-            }
-        }
-    }
 }
 
 parser::Program *ImportPathManager::IntroduceProgram(const ImportInfo &importInfo)
@@ -1094,19 +777,18 @@ parser::Program *ImportPathManager::LookupImportDataAndIntroduceProgram(ImportIn
         return resolved;
     }
 
-    if (ModuleForFile(importInfo->ResolvedSource()) != nullptr) {
-        // A cache for one file cannot establish the freshness of the other members.
-        LookupSourceFile(importInfo);
+    if (importInfo->ReferencesABC()) {
+        LoadAbcDeclaration(importInfo);
     } else {
-        LookupMemCache(importInfo);
-    }
-    // A concrete source path identifies the input. Its filename cannot identify a cached declaration.
-    if (importInfo->Data().Kind() == ModuleKind::UNKNOWN && importInfo->ResolvedPathIsVirtual()) {
-        LookupDiskData(importInfo);
-    }
-
-    if (importInfo->Data().Kind() == ModuleKind::UNKNOWN) {
-        LookupSourceFile(importInfo);
+        if (ModuleForFile(importInfo->ResolvedSource()) == nullptr) {
+            ctx_.Imports().Get<parser::CacheType::SOURCES>().GetFromCache(importInfo);
+        }
+        if (importInfo->Kind() == ModuleKind::UNKNOWN && importInfo->ResolvedPathIsVirtual()) {
+            LookupEtscacheFile(importInfo);
+        }
+        if (importInfo->Kind() == ModuleKind::UNKNOWN) {
+            LookupSourceFile(importInfo);
+        }
     }
 
     auto *program = IntroduceProgram(*importInfo);
@@ -1119,48 +801,72 @@ parser::Program *ImportPathManager::LookupImportDataAndIntroduceProgram(ImportIn
     return program;
 }
 
-void ImportPathManager::LookupMemCache(ImportInfo *importInfo)
-{
-    if (importInfo->Kind() == ModuleKind::METADATA_DECL) {
-        ctx_.Imports().Get<parser::CacheType::METADATA>().GetFromCache(importInfo);
-    } else {
-        ctx_.Imports().Get<parser::CacheType::SOURCES>().GetFromCache(importInfo);
+struct ImportPathManager::AbcFile {
+    explicit AbcFile(const std::string &path) : file(panda_file::OpenPandaFile(path))
+    {
+        if (file != nullptr) {
+            for (auto id : file->GetExported()) {
+                modules.emplace(ExtractMnameFromPandafile(*file, panda_file::File::EntityId(id)), id);
+            }
+        }
     }
+
+    std::unique_ptr<const panda_file::File> file;
+    std::unordered_map<std::string, uint32_t> modules;
+};
+
+ImportPathManager::~ImportPathManager() = default;
+
+static std::string ReadDeclaration(const panda_file::File &file, uint32_t id)
+{
+    std::string text;
+    panda_file::ClassDataAccessor {file, panda_file::File::EntityId(id)}.EnumerateAnnotation(
+        ImportPathManager::ANNOTATION_MODULE_DECLARATION.data(),
+        [&file, &text](panda_file::AnnotationDataAccessor &annotation) {
+            auto value = annotation.GetElement(0).GetScalarValue();
+            // The annotation contains source text, including its original escapes.
+            auto data = file.GetStringData(value.Get<panda_file::File::EntityId>());
+            text = utf::Mutf8AsCString(data.data);
+            return true;
+        });
+    return text;
 }
 
-void ImportPathManager::LookupDiskData(ImportInfo *importInfo)
+void ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
 {
-    ES2PANDA_ASSERT(importInfo->Data().Kind() == ModuleKind::UNKNOWN);
-    if (!importInfo->ReferencesABC()) {
-        LookupEtscacheFile(importInfo);
+    // One snapshot per binary and compilation. Neither the timestamp nor
+    // the module name of a shared declaration file identifies its producer.
+    auto const &path = info->AbcPath();
+    auto &abc = abcFiles_[path];
+    if (abc == nullptr) {
+        abc = std::make_unique<AbcFile>(path);
+    }
+    if (abc->file == nullptr) {
+        DE()->LogDiagnostic(diagnostic::OPEN_FAILED, DiagnosticMessageParams {path});
+        return;
+    }
+    if (abc->modules.size() == 1U) {
+        info->moduleName_ = abc->modules.begin()->first;
+    }
+    if (abc->file->IsMetadataUsed()) {
+        info->SetBinFile<false>(*abc->file);
         return;
     }
 
-    auto abcPath = importInfo->AbcPath();
-    if (processedAbcFiles_.count(abcPath) != 0) {
-        LookupEtscacheFile(importInfo);
-        return;
+    // A scoped package keeps its first slash in source names (@scope/pkg).
+    // Both that slash and dots are separators in the binary descriptor.
+    std::string name {info->ModuleName()};
+    std::replace(name.begin(), name.end(), '/', '.');
+    auto module = abc->modules.find(name);
+    if (module != abc->modules.end()) {
+        auto text = ReadDeclaration(*abc->file, module->second);
+        if (!text.empty()) {
+            auto source = FormEtscacheFilePath(module->first, path);
+            info->SetData<ModuleKind::CACHE_DECL, false>(std::move(source), std::move(text));
+            return;
+        }
     }
-    processedAbcFiles_.insert(abcPath);
-
-    const auto pf = panda_file::OpenPandaFile(abcPath);
-    if (pf == nullptr) {
-        DE()->LogDiagnostic(diagnostic::OPEN_FAILED, DiagnosticMessageParams {abcPath});
-        LookupEtscacheFile(importInfo);
-        return;
-    }
-
-    if (auto modules = pf->GetExported(); modules.size() == 1U) {
-        importInfo->moduleName_ = ExtractMnameFromPandafile(*pf, panda_file::File::EntityId(modules[0]));
-    }
-    if (pf->IsMetadataUsed()) {
-        importInfo->SetBinFile(*pf);
-        return;
-    }
-
-    ExtractEtscacheToFile(*pf, abcPath, ArkTSConfig().CacheDir());
-    ES2PANDA_ASSERT(importInfo->Data().Kind() == ModuleKind::UNKNOWN);
-    LookupEtscacheFile(importInfo);
+    DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE, DiagnosticMessageParams {info->ResolvedSource()}, srcPos_);
 }
 
 void ImportPathManager::LookupEtscacheFile(ImportInfo *importInfo)
@@ -1182,24 +888,12 @@ void ImportPathManager::LookupSourceFile(ImportInfo *importInfo)
     auto path = importInfo->HasSpecifiedDeclPath() && !importInfo->ReferencesABC() ? importInfo->DeclPath()
                                                                                   : importInfo->ResolvedSource();
     if (Helpers::EndsWith(path, CACHE_SUFFIX)) {
-        // Relative imports within extracted declarations resolve to concrete cache files.
         importInfo->SetTextFile<ModuleKind::CACHE_DECL>(std::string(path), DE());
     } else if (Helpers::EndsWith(path, D_SUFFIX)) {
         importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(path), DE());
     } else {
         importInfo->SetTextFile<ModuleKind::MODULE>(std::string(path), DE());
     }
-}
-
-// Transform a/b/c.d.ets to a/b/c
-static std::string_view RemoveExtensionIfKnown(std::string_view relPath)
-{
-    for (const auto &ext : ImportPathManager::supportedExtensionsInversed) {
-        if (relPath.size() >= ext.size() && (relPath.substr(relPath.size() - ext.size(), ext.size()) == ext)) {
-            return relPath.substr(0, relPath.size() - ext.size());
-        }
-    }
-    return relPath;
 }
 
 static ArenaString ConcatOhmurl(std::string_view p1, std::string_view p2)
@@ -1313,8 +1007,12 @@ ImportInfo::ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSo
                        const ArkTsConfig::ExternalModuleData *dependency)
     : importCaches_ {&ipm.Context()->Imports()}, resolvedSource_ {resolvedSource}, extModuleData_ {dependency}
 {
-    SetKey(resolvedSource_);
     moduleName_ = dependency != nullptr ? OhmurlToMname(ResolvedSource()) : FormModuleName(ipm, *this);
+    if (ReferencesABC()) {
+        SetKey(UString(AbcPath() + "/" + std::string(ModuleName()), ipm.Context()->Allocator()).View().Utf8());
+    } else {
+        SetKey(resolvedSource_);
+    }
     CheckModuleName(ipm, *this);
 }
 
@@ -1333,7 +1031,9 @@ const ImportInfo &ImportInfo::operator=(const ImportInfo &other)
     moduleName_ = other.moduleName_;
     extModuleData_ = other.extModuleData_;
 
-    SetKey(resolvedSource_);
+    if (!ReferencesABC()) {
+        SetKey(resolvedSource_);
+    }
     return *this;
 }
 
@@ -1372,4 +1072,3 @@ ImportPathManager::ImportPathManager(public_lib::Context *context)
 }
 
 }  // namespace ark::es2panda::util
-#undef USE_UNIX_SYSCALL

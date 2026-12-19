@@ -33,11 +33,11 @@ def run(*args, error=None):
     return text
 
 
-def execute(entry, *libraries):
+def execute(entry, *libraries, expected="ready\n25 13"):
     args = ["--panda-files=" + str(lib) for lib in libraries]
     output = run(runtime, "--boot-panda-files=" + str(stdlib), "--load-runtimes=ets",
                  "--compiler-enable-jit=false", "--compiler-enable-osr=false", *args, entry, "app")
-    assert output.strip() == "ready\n25 13", output
+    assert output.strip() == expected, output
 
 
 def check_component_owner(abc, external):
@@ -330,9 +330,27 @@ import {read} from "@test/lib/a";
 console.log(new B().greet() + twice() + read());
 """)
     run(*args)
-    output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
-                 "--compiler-enable-osr=false", f"--panda-files={lib}", app, "app")
-    assert output.strip() == "28", output
+    execute(app, lib, expected="28")
+
+    # Newer cache files from a different build cannot replace either the
+    # requested module or a relative import within the chosen binary.
+    cached = cache / "@test/lib"
+    cached.mkdir(parents=True, exist_ok=True)
+    (cached / "a.etscache").write_text("export interface Unrelated {}")
+    (cached / "b.etscache").write_text("export class Unrelated {}")
+    entry.write_text("""module app
+import {B} from "@test/lib/b";
+import {I} from "@test/lib/a";
+const receiver: I = new B();
+console.log(receiver.greet());
+""")
+    run(*args)
+    execute(app, lib, expected="7")
+
+    # A cached declaration cannot supply a module absent from the ABC.
+    (cached / "absent.etscache").write_text("export class Missing {}")
+    entry.write_text('module app\nimport {Missing} from "@test/lib/absent";')
+    run(*args, error="Unresolved module name for path: '@test/lib/absent'")
 
     # Resolve each group in the producer's scope. Neither the client's
     # homonym nor the order of the calls can affect the selected prototypes.
@@ -350,18 +368,14 @@ function main(): void {{
         run(runtime.with_name("ark_disasm"), app, app.with_suffix(".pa"))
         code = app.with_suffix(".pa").read_text()
         assert "Reader.unused" not in code, code
-        output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
-                     "--compiler-enable-osr=false", f"--panda-files={lib}", app, "app")
-        assert output.strip() == ("12 2" if calls.startswith("reader.read(reader") else "2 12"), output
+        execute(app, lib, expected=expected)
 
     opts["dependencies"]["@test/lib"].update(mainFile="a", alias=["shortcut"])
     standalone.write_text(json.dumps(batch))
     for name in ("@test/lib", "shortcut"):
         entry.write_text(f'module app\nimport {{read}} from "{name}";\nconsole.log(read());')
         run(*args)
-        output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
-                     "--compiler-enable-osr=false", f"--panda-files={lib}", app, "app")
-        assert output.strip() == "7", output
+        execute(app, lib, expected="7")
 
 
 with tempfile.TemporaryDirectory(dir=work, prefix="project+[1]") as directory:
