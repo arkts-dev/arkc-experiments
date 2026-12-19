@@ -427,6 +427,23 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     text = run(*args[:-1], root / "last/sub/data.ets")
     assert "'sub.data'" in text, text
 
+    # Mapping a file with or without its extension must give the same
+    # binary name. Equal basenames in distinct packages stay distinct.
+    paths.update({"@left/contract": ["first/contract"], "@right/contract": ["last/contract.ets"]})
+    config.write_text(json.dumps({"extends": str(base_config), "files": ["entry.ets"],
+                                  "compilerOptions": {"baseUrl": ".", "paths": paths}}))
+    for directory in ("first", "last"):
+        (root / directory / "contract.ets").write_text("export class Item {}")
+    entry.write_text("""module app
+import {Item as Left} from "@left/contract";
+import {Item as Right} from "@right/contract";
+function make(x: Left): Right { return new Right(); }
+""")
+    run(*args)
+    run(runtime.with_name("ark_disasm"), root / "app.abc", root / "app.pa")
+    code = (root / "app.pa").read_text()
+    assert ".record @left.contract.Item " in code and ".record @right.contract.Item " in code, code
+
     # A partial component cannot resolve to a file outside the mapped directory.
     (root / "firstary.ets").write_text("export class T {}")
     for name in ("library", "std/coreExtra"):

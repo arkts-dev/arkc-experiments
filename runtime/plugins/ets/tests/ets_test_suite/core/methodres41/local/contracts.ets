@@ -13,9 +13,6 @@
  * limitations under the License.
  */
 
-import * as LocalImplementation from "@entry/implementation";
-import * as LocalSubclass from "@entry/subclass";
-
 export namespace test5 {
     export interface I1 {
         m(): string

@@ -965,13 +965,15 @@ static ArenaString FormModuleName(const ImportPathManager &ipm, const ImportInfo
         return OhmurlToMname(RebasePathOhmurl(source, config.BaseUrl(), config.Package()));
     }
 
-    // Prefer the most specific physical root regardless of the alias spelling.
+    // A mapped file may omit the extension supplied by FindSourceFile.
+    // Prefer that exact mapping over a containing directory.
+    const auto stem = RemoveExtensionIfKnown(source);
     std::string_view root;
     std::string_view alias;
     for (const auto &[pattern, paths] : config.Paths()) {
         for (const auto &path : paths) {
             auto base = MappingRoot(path);
-            if (base.size() > root.size() && HasPathPrefix(source, base)) {
+            if (base.size() > root.size() && (HasPathPrefix(source, base) || stem == path)) {
                 root = base;
                 alias = MappingRoot(pattern);
             }

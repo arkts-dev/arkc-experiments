@@ -17,7 +17,6 @@
 // The runtime loads the real modules; it never loads this declaration file.
 
 import * as LocalContracts from "@entry/contracts";
-import * as LocalSubclass from "@entry/subclass";
 
 export namespace test5 {
     export class A implements LocalContracts.test5.I1, LocalContracts.test5.I2 {}
