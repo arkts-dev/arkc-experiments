@@ -483,58 +483,44 @@ static void ResolveDeclaredFieldsOfObject(Checker *checker, const ObjectType *ty
     }
 }
 
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
-static void ResolveDeclaredMethodsOfObject(Checker *checker, const ObjectType *type, varbinder::ClassScope *scope)
+static void DeclareMethods(Checker *checker, ObjectType const *owner, varbinder::LocalScope *scope, PropertyType kind)
 {
-    for (auto &[_, it] : scope->InstanceMethodScope()->Bindings()) {
-        (void)_;
-        if (it->Declaration()->Node()->IsMethodDefinition()) {
-            auto *method = it->Declaration()->Node()->AsMethodDefinition();
-            auto *function = method->Function();
-            ES2PANDA_ASSERT(function != nullptr);
-            if (function->IsProxy() || method->BridgeDeclaration() != nullptr) {
-                continue;
-            }
-
-            it->AddFlag(checker->GetAccessFlagFromNode(method));
-            auto *funcType = BuildMethodSignature(checker, method);
-            if (!funcType->IsTypeError()) {
-                funcType->SetVariable(it);
-            }
-            it->SetTsType(funcType);
-            method->SetTsType(funcType);
-            ObjectMemberQuery(checker).Insert(type, PropertyType::INSTANCE_METHOD, it->AsLocalVariable());
-        } else {
-            ES2PANDA_UNREACHABLE();
+    for (auto const &[_, variable] : scope->Bindings()) {
+        auto *node = variable->Declaration()->Node();
+        if (!node->IsMethodDefinition()) {
+            continue;
+        }
+        auto *method = node->AsMethodDefinition();
+        if (method->Function()->IsProxy() || method->BridgeDeclaration() != nullptr) {
+            continue;
+        }
+        variable->AddFlag(checker->GetAccessFlagFromNode(node));
+        if (!method->IsConstructor()) {
+            ObjectMemberQuery(checker).Insert(owner, kind, variable->AsLocalVariable());
         }
     }
+}
 
-    for (auto &[_, it] : scope->StaticMethodScope()->Bindings()) {
-        (void)_;
-        if (it->Declaration()->Node()->IsMethodDefinition()) {
-            auto *method = it->Declaration()->Node()->AsMethodDefinition();
+static void ResolveDeclaredMethods(Checker *checker, ObjectType const *owner, varbinder::ClassScope *scope)
+{
+    for (auto *methods : {scope->InstanceMethodScope(), scope->StaticMethodScope()}) {
+        for (auto const &[_, variable] : methods->Bindings()) {
+            auto *node = variable->Declaration()->Node();
+            if (!node->IsMethodDefinition()) {
+                continue;
+            }
+            auto *method = node->AsMethodDefinition();
             auto *function = method->Function();
-            ES2PANDA_ASSERT(function != nullptr);
-            if (function->IsProxy()) {
+            if (function->IsProxy() || method->BridgeDeclaration() != nullptr ||
+                (!method->IsConstructor() && function->Scope() == nullptr)) {
                 continue;
             }
-
-            it->AddFlag(checker->GetAccessFlagFromNode(method));
-            auto *funcType = BuildMethodSignature(checker, method);
-            if (!funcType->IsTypeError()) {
-                funcType->SetVariable(it);
+            auto *type = BuildMethodSignature(checker, method);
+            variable->SetTsType(type);
+            method->SetTsType(type);
+            if (method->IsConstructor() && type->IsMethodType()) {
+                ObjectMemberQuery(checker).AddConstructors(owner, type->AsMethodType()->CallSignatures());
             }
-            it->SetTsType(funcType);
-            method->SetTsType(funcType);
-
-            if (method->IsConstructor() && funcType->IsMethodType()) {
-                ObjectMemberQuery(checker).AddConstructors(type, funcType->AsMethodType()->CallSignatures());
-                continue;
-            }
-
-            ObjectMemberQuery(checker).Insert(type, PropertyType::STATIC_METHOD, it->AsLocalVariable());
-        } else {
-            continue;
         }
     }
 }
@@ -590,32 +576,16 @@ static void ResolveDeclaredMembers(Checker *checker, const Type *type)
     // Publish the complete name domain to recursive signature queries before
     // resolving any individual signature. The active construction scope keeps
     // this borrowed domain distinct from a completed member collection.
-    auto *classScopeForNames = scope->AsClassScope();
-    for (auto const &[name, variable] : classScopeForNames->InstanceMethodScope()->Bindings()) {
-        (void)name;
-        auto *node = variable->Declaration()->Node();
-        if (node->IsMethodDefinition() && !node->AsMethodDefinition()->Function()->IsProxy()) {
-            variable->AddFlag(checker->GetAccessFlagFromNode(node));
-            ObjectMemberQuery(checker).Insert(objectType, PropertyType::INSTANCE_METHOD, variable->AsLocalVariable());
-        }
-    }
-    for (auto const &[name, variable] : classScopeForNames->StaticMethodScope()->Bindings()) {
-        (void)name;
-        auto *node = variable->Declaration()->Node();
-        if (node->IsMethodDefinition() && !node->AsMethodDefinition()->Function()->IsProxy() &&
-            !node->AsMethodDefinition()->IsConstructor()) {
-            variable->AddFlag(checker->GetAccessFlagFromNode(node));
-            ObjectMemberQuery(checker).Insert(objectType, PropertyType::STATIC_METHOD, variable->AsLocalVariable());
-        }
-    }
-    ResolveDeclaredDeclsOfObject(checker, objectType, scope->AsClassScope());
-    ResolveDeclaredFieldsOfObject(checker, objectType, scope->AsClassScope());
-    ResolveDeclaredMethodsOfObject(checker, objectType, scope->AsClassScope());
+    auto *classScope = scope->AsClassScope();
+    DeclareMethods(checker, objectType, classScope->InstanceMethodScope(), PropertyType::INSTANCE_METHOD);
+    DeclareMethods(checker, objectType, classScope->StaticMethodScope(), PropertyType::STATIC_METHOD);
+    ResolveDeclaredDeclsOfObject(checker, objectType, classScope);
+    ResolveDeclaredFieldsOfObject(checker, objectType, classScope);
+    ResolveDeclaredMethods(checker, objectType, classScope);
     if (!declNode->IsClassDefinition() || !declNode->AsClassDefinition()->IsFromExternal()) {
         return;
     }
     // Imported records may emit fields that are not directly referenced by a source expression.
-    auto *classScope = scope->AsClassScope();
     for (auto *fields : {classScope->InstanceFieldScope(), classScope->StaticFieldScope()}) {
         for (auto const &[name, field] : fields->Bindings()) {
             (void)name;
@@ -993,24 +963,20 @@ void ResolveMembers(Checker *checker, ObjectType const *object)
             constructors.push_back(signature->Substitute(relation, &subst));
         }
         query.AddConstructors(object, constructors);
-        auto copyGroup = [&](PropertyType type, auto mapFn) {
-            auto &srcMap = (object->baseType_->*mapFn)(checker);
-            for (auto const &[_, prop] : srcMap) {
-                (void)_;
-                auto *memberType = Checker::IsVariableGetterSetter(prop) ? prop->TsType()
-                                                                        : checker->GetTypeOfVariable(prop);
-                auto *copied = prop->Copy(checker->Allocator(), prop->Declaration());
-                ES2PANDA_ASSERT(copied != nullptr);
-                copied->SetTsType(memberType->Substitute(relation, &subst));
-                query.Insert(object, type, copied);
+        for (auto kind : {PropertyType::INSTANCE_FIELD, PropertyType::STATIC_FIELD, PropertyType::INSTANCE_METHOD,
+                          PropertyType::STATIC_METHOD, PropertyType::INSTANCE_DECL, PropertyType::STATIC_DECL}) {
+            for (auto const &[_, prop] : query.Bindings(base, kind)) {
+                auto *copy = prop->Copy(checker->Allocator(), prop->Declaration());
+                // Substituting an application must not request signatures of
+                // unrelated methods. A later lookup uses this same declaration.
+                if (prop->TsType() != nullptr || !prop->Declaration()->Node()->IsMethodDefinition()) {
+                    auto *type =
+                        Checker::IsVariableGetterSetter(prop) ? prop->TsType() : checker->GetTypeOfVariable(prop);
+                    copy->SetTsType(type->Substitute(relation, &subst));
+                }
+                query.Insert(object, kind, copy);
             }
-        };
-        copyGroup(PropertyType::INSTANCE_FIELD, &ObjectType::InstanceFields);
-        copyGroup(PropertyType::STATIC_FIELD, &ObjectType::StaticFields);
-        copyGroup(PropertyType::INSTANCE_METHOD, &ObjectType::InstanceMethods);
-        copyGroup(PropertyType::STATIC_METHOD, &ObjectType::StaticMethods);
-        copyGroup(PropertyType::INSTANCE_DECL, &ObjectType::InstanceDecls);
-        copyGroup(PropertyType::STATIC_DECL, &ObjectType::StaticDecls);
+        }
         return true;
     };
     if (resolve()) {

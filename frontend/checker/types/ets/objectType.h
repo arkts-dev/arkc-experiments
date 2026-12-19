@@ -240,16 +240,7 @@ public:
         return typeParams->Scope();
     }
 
-    template <PropertyType TYPE>
-    varbinder::LocalVariable *GetOwnProperty(Checker *checker, const util::StringView name) const
-    {
-        auto const &properties = Properties(checker, TYPE);
-        auto found = properties.find(name);
-        if (found != properties.end()) {
-            return found->second;
-        }
-        return nullptr;
-    }
+    varbinder::LocalVariable *GetOwnProperty(Checker *checker, PropertyType kind, util::StringView name) const;
 
     [[nodiscard]] bool IsGeneric() const noexcept
     {

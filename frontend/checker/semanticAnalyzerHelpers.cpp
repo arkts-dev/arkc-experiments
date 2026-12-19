@@ -141,7 +141,7 @@ static void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *
     const auto methodName = extensionFunc->Id()->Name();
 
     // check if there are class and interfaces' instance fields with the same name as extensions.
-    auto *const fieldVariable = objType->GetOwnProperty<checker::PropertyType::INSTANCE_FIELD>(checker, methodName);
+    auto *const fieldVariable = objType->GetOwnProperty(checker, checker::PropertyType::INSTANCE_FIELD, methodName);
     if (fieldVariable != nullptr) {
         checker->LogError(diagnostic::EXTENSION_NAME_CONFLICT_WITH_FIELD, {methodName, objType->Name()},
                           extensionFunc->Body()->Start());
@@ -149,7 +149,7 @@ static void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *
     }
 
     // check if there are class and interfaces' instance methods with the same name as extensions.
-    auto *const methodVariable = objType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(checker, methodName);
+    auto *const methodVariable = objType->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, methodName);
     if (methodVariable == nullptr || methodVariable->TsType()->IsTypeError()) {
         return;
     }

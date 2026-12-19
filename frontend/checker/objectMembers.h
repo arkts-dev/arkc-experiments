@@ -16,8 +16,9 @@
 #ifndef ES2PANDA_CHECKER_OBJECT_MEMBERS_H
 #define ES2PANDA_CHECKER_OBJECT_MEMBERS_H
 
-#include <memory>
 #include "checker/types/ets/objectType.h"
+
+#include <memory>
 
 namespace ark::es2panda::checker {
 class ObjectMemberStorage final {
@@ -40,7 +41,7 @@ private:
 class ObjectMemberQuery final {
 public:
     explicit ObjectMemberQuery(Checker *checker);
-    ObjectType::PropertyMap const &Properties(ObjectType const *object, PropertyType kind);
+    ObjectType::PropertyMap const &Bindings(ObjectType const *object, PropertyType kind);
     ArenaVector<Signature const *> const &Constructors(ObjectType const *object);
     bool IsComplete(ObjectType const *object) const;
     void Insert(ObjectType const *object, PropertyType kind, varbinder::LocalVariable *variable,

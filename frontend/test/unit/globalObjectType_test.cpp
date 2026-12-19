@@ -30,6 +30,7 @@
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
@@ -1441,9 +1442,40 @@ TEST_F(GlobalObjectTypeTest, ExplicitDeclarationQueryNeedsNoRetainedRelation)
     ASSERT_FALSE(checker::ObjectMemberQuery(Checker()).IsComplete(&representation));
     checker::ResolveMembers(Checker(), &representation);
     ASSERT_TRUE(checker::ObjectMemberQuery(Checker()).IsComplete(&representation));
-    auto *field = representation.GetOwnProperty<checker::PropertyType::INSTANCE_FIELD>(Checker(), util::StringView("value"));
+    auto *field =
+        representation.GetOwnProperty(Checker(), checker::PropertyType::INSTANCE_FIELD, util::StringView("value"));
     ASSERT_NE(field, nullptr);
     EXPECT_TRUE(field->TsType()->IsIntType());
+}
+
+TEST_F(GlobalObjectTypeTest, ExternalMethodLookupBindsOnlyTheRequestedOverloadGroup)
+{
+    InitializeChecker("_.ets", "type Strings = Array<string>;");
+    auto *checker = Checker();
+    auto *array = FindTypeAlias(checker, "Strings")->AsObjectType();
+    auto *scope = array->GetDeclNode()->AsClassDefinition()->Scope()->AsClassScope()->InstanceMethodScope();
+    auto method = [&](util::StringView name) {
+        return scope->Bindings().at(name)->Declaration()->Node()->AsMethodDefinition();
+    };
+    auto *other = method("toSpliced")->Function();
+    ASSERT_EQ(other->Scope(), nullptr);
+    auto *selected = array->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "lastIndexOf");
+    ASSERT_NE(selected, nullptr);
+    auto *group = method("lastIndexOf");
+    ASSERT_NE(group->Function()->Signature(), nullptr);
+    ASSERT_FALSE(group->Overloads().empty());
+    for (auto *overload : group->Overloads()) {
+        EXPECT_NE(overload->Function()->Signature(), nullptr);
+    }
+    EXPECT_EQ(other->Scope(), nullptr);
+    EXPECT_EQ(other->Signature(), nullptr);
+
+    auto *signature = selected->TsType()->AsMethodType()->CallSignatures().front();
+    EXPECT_EQ(signature->Params().front()->TsType(), checker->GlobalBuiltinStringType());
+    auto const &all = array->InstanceMethods(checker);
+    EXPECT_NE(other->Signature(), nullptr);
+    EXPECT_EQ(all.at("lastIndexOf"), selected);
+    EXPECT_EQ(array->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "lastIndexOf"), selected);
 }
 
 TEST_F(GlobalObjectTypeTest, LazyObjectConstructionNeedsOnlyStorage)
@@ -1458,8 +1490,8 @@ TEST_F(GlobalObjectTypeTest, LazyObjectConstructionNeedsOnlyStorage)
     checker::Checker consumer(types, diagnostics);
     consumer.Initialize(Checker()->Binder());
     ASSERT_FALSE(checker::ObjectMemberQuery(&consumer).IsComplete(representation));
-    auto *field = representation->GetOwnProperty<checker::PropertyType::INSTANCE_FIELD>(
-        &consumer, util::StringView("value"));
+    auto *field =
+        representation->GetOwnProperty(&consumer, checker::PropertyType::INSTANCE_FIELD, util::StringView("value"));
     ASSERT_NE(field, nullptr);
     EXPECT_TRUE(field->TsType()->IsIntType());
     EXPECT_TRUE(checker::ObjectMemberQuery(&consumer).IsComplete(representation));
@@ -3283,7 +3315,7 @@ TEST_F(GlobalObjectTypeTest, SyntheticMethodGroupRetainsDeclaredSignatureOrder)
     )");
     auto *checker = Checker();
     auto *owner = FindClassType(checker->Binder(), "Reader")->AsObjectType();
-    auto *declared = owner->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(checker, "read");
+    auto *declared = owner->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "read");
     ASSERT_NE(declared, nullptr);
     auto *group = owner->GetProperty(checker, "read", checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD);
     ASSERT_NE(group, nullptr);

@@ -155,7 +155,7 @@ void ObjectMemberQuery::Abort(ObjectType const *object)
     storage_.entries.at(object).active.reset();
 }
 
-ObjectType::PropertyMap const &ObjectMemberQuery::Properties(ObjectType const *object, PropertyType kind)
+ObjectType::PropertyMap const &ObjectMemberQuery::Bindings(ObjectType const *object, PropertyType kind)
 {
     ResolveMembers(checker_, object);
     auto found = storage_.entries.find(object);

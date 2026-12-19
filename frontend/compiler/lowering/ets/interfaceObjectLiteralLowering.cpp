@@ -366,7 +366,8 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &
         copyIfaceMethod->Function()->SetSignature(ifaceMethod->Function()->Signature());
 
         if (currentType != nullptr) {
-            auto prop = currentType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(ctx->GetChecker(), ifaceMethod->Id()->Name());
+            auto prop = currentType->GetOwnProperty(
+                ctx->GetChecker(), checker::PropertyType::INSTANCE_METHOD, ifaceMethod->Id()->Name());
             auto funcType = (prop != nullptr) ? prop->TsType() : nullptr;
             if (funcType != nullptr) {
                 ES2PANDA_ASSERT(funcType->IsMethodType());

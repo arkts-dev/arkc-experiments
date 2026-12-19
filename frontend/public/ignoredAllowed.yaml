@@ -55,7 +55,7 @@ ignored_list:
       Options: [IsEtsSemanticLint, SetEtsSemanticLint, WasSetEtsSemanticLint,
                 IsWarnImplicitModuleName, SetWarnImplicitModuleName, WasSetWarnImplicitModuleName,
                 IsWarningsAsErrors, SetWarningsAsErrors, WasSetWarningsAsErrors]
-      ObjectType: [IsHeaderComplete, MarkHeaderResolved, AddReExport, ReExports]
+      ObjectType: [GetOwnProperty, IsHeaderComplete, MarkHeaderResolved, AddReExport, ReExports]
       Identifier: [Accessors, SetAccessors, IsLabel]
       # Physical loop destinations are internal binding/lowering state.
       LabelledStatement: [ContinueTarget, SetContinueTarget]

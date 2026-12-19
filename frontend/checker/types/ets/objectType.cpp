@@ -16,10 +16,12 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/objectMembers.h"
+#include "checker/scopeContext.h"
 #include "checker/signatureRelations.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "objectType.h"
@@ -65,19 +67,19 @@ varbinder::LocalVariable *ObjectType::SearchFieldsDecls(Checker *checker, util::
 {
     varbinder::LocalVariable *res {};
     if ((flags & PropertySearchFlags::SEARCH_INSTANCE_FIELD) != 0) {
-        res = GetOwnProperty<PropertyType::INSTANCE_FIELD>(checker, name);
+        res = GetOwnProperty(checker, PropertyType::INSTANCE_FIELD, name);
     }
 
     if (res == nullptr && ((flags & PropertySearchFlags::SEARCH_STATIC_FIELD) != 0)) {
-        res = GetOwnProperty<PropertyType::STATIC_FIELD>(checker, name);
+        res = GetOwnProperty(checker, PropertyType::STATIC_FIELD, name);
     }
 
     if (res == nullptr && ((flags & PropertySearchFlags::SEARCH_INSTANCE_DECL) != 0)) {
-        res = GetOwnProperty<PropertyType::INSTANCE_DECL>(checker, name);
+        res = GetOwnProperty(checker, PropertyType::INSTANCE_DECL, name);
     }
 
     if (res == nullptr && ((flags & PropertySearchFlags::SEARCH_STATIC_DECL) != 0)) {
-        res = GetOwnProperty<PropertyType::STATIC_DECL>(checker, name);
+        res = GetOwnProperty(checker, PropertyType::STATIC_DECL, name);
     }
 
     return res;
@@ -86,13 +88,13 @@ varbinder::LocalVariable *ObjectType::SearchFieldsDecls(Checker *checker, util::
 varbinder::LocalVariable *ObjectType::SearchOwnMethod(Checker *checker, util::StringView name, PropertySearchFlags flags) const
 {
     if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) != 0) {
-        if (auto *res = GetOwnProperty<PropertyType::INSTANCE_METHOD>(checker, name); res != nullptr) {
+        if (auto *res = GetOwnProperty(checker, PropertyType::INSTANCE_METHOD, name); res != nullptr) {
             return res;
         }
     }
 
     if ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
-        if (auto *res = GetOwnProperty<PropertyType::STATIC_METHOD>(checker, name); res != nullptr) {
+        if (auto *res = GetOwnProperty(checker, PropertyType::STATIC_METHOD, name); res != nullptr) {
             return res;
         }
     }
@@ -284,12 +286,12 @@ void ObjectType::CollectSignaturesForSyntheticType(Checker *checker, std::vector
 {
 
     if ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
-        auto *found = GetOwnProperty<PropertyType::STATIC_METHOD>(checker, name);
+        auto *found = GetOwnProperty(checker, PropertyType::STATIC_METHOD, name);
         AddSignatureFromFunction(signatures, flags, checker, found);
     }
 
     if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) != 0) {
-        auto *found = GetOwnProperty<PropertyType::INSTANCE_METHOD>(checker, name);
+        auto *found = GetOwnProperty(checker, PropertyType::INSTANCE_METHOD, name);
         AddSignatureFromFunction(signatures, flags, checker, found);
     }
 
@@ -600,9 +602,44 @@ ObjectType *ObjectType::SubstituteArguments(TypeRelation *relation, ArenaVector<
     return Substitute(relation, &substitution);
 }
 
+static void ResolveMethod(Checker *checker, ObjectType const *object, varbinder::LocalVariable *binding)
+{
+    if (binding->TsType() != nullptr) {
+        return;
+    }
+    auto *method = binding->Declaration()->Node()->AsMethodDefinition();
+    ScopeContext scope(checker, method->Id()->Variable()->GetScope());
+    auto *type = BuildMethodSignature(checker, method);
+    method->SetTsType(type);
+    if (object->GetBaseType() != nullptr && object->GetBaseType() != object) {
+        auto substitution = BuildApplicationSubstitution(object);
+        type = type->Substitute(checker->Relation(), &substitution);
+    }
+    binding->SetTsType(type);
+}
+
+varbinder::LocalVariable *ObjectType::GetOwnProperty(Checker *checker, PropertyType kind, util::StringView name) const
+{
+    auto const &bindings = ObjectMemberQuery(checker).Bindings(this, kind);
+    auto found = bindings.find(name);
+    if (found == bindings.end()) {
+        return nullptr;
+    }
+    if (kind == PropertyType::INSTANCE_METHOD || kind == PropertyType::STATIC_METHOD) {
+        ResolveMethod(checker, this, found->second);
+    }
+    return found->second;
+}
+
 ObjectType::PropertyMap const &ObjectType::Properties(Checker *checker, PropertyType kind) const
 {
-    return ObjectMemberQuery(checker).Properties(this, kind);
+    auto const &bindings = ObjectMemberQuery(checker).Bindings(this, kind);
+    if (kind == PropertyType::INSTANCE_METHOD || kind == PropertyType::STATIC_METHOD) {
+        for (auto const &[_, binding] : bindings) {
+            ResolveMethod(checker, this, binding);
+        }
+    }
+    return bindings;
 }
 
 ArenaVector<Signature const *> const &ObjectType::ConstructSignatures(Checker *checker) const
