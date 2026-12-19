@@ -844,7 +844,14 @@ void ScopesInitPhase::VisitMethodDefinition(ir::MethodDefinition *method)
         Binder()->ThrowLocalRedeclaration(methodName->Start(), result->Name());
     }
 
-    Iterate(method);
+    // An ABC supplies checked signatures. Publish the entire overload group
+    // now, but build its parameter scopes when the checker requests it.
+    // Handwritten declarations and source still require ordinary validation.
+    if (!Program()->Is<util::ModuleKind::CACHE_DECL>() || !Program()->GetImportInfo().ReferencesABC() ||
+        !Binder()->GetContext()->lazyCheck || Program()->IsBuiltSimultaneously() || Binder()->IsGenStdLib() ||
+        method->Function()->HasBody()) {
+        Iterate(method);
+    }
     DeclareClassMethod(method);
 }
 

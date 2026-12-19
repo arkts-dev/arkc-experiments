@@ -458,6 +458,10 @@ void Binder::BuildMethodDefinition(ir::MethodDefinition *methodDef)
         return;
     }
     ES2PANDA_ASSERT(methodDef->Function() != nullptr);
+    if (methodDef->Function()->Scope() == nullptr) {
+        ES2PANDA_ASSERT(Program()->Is<util::ModuleKind::CACHE_DECL>());
+        return;
+    }
     if (methodDef->Function()->TypeParams() != nullptr) {
         auto scopeCtx = LexicalScope<LocalScope>::Enter(this, methodDef->Function()->TypeParams()->Scope());
         ResolveReferences(methodDef->Function()->TypeParams());

@@ -310,6 +310,13 @@ export function read(): int { return 7; }
     (root / "b.ets").write_text("""
 import {I, read} from "./a";
 export class B implements I {}
+export class Token { value: int = 12; }
+export class Reader<T> {
+    read(x: Token): int { return x.value; }
+    read(x: string): int { return x.length; }
+    echo<U extends T>(x: U): U { return x; }
+    unused(x: T): T { return x; }
+}
 export function twice(): int { return read() * 2; }
 """)
     run(*args[:-2], "--emit-declaration", "--simultaneous", f"--output={lib}")
@@ -326,6 +333,26 @@ console.log(new B().greet() + twice() + read());
     output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
                  "--compiler-enable-osr=false", f"--panda-files={lib}", app, "app")
     assert output.strip() == "28", output
+
+    # Resolve each group in the producer's scope. Neither the client's
+    # homonym nor the order of the calls can affect the selected prototypes.
+    for calls, expected in [('reader.read(reader.echo(new Item())), reader.read("ab")', "12 2"),
+                            ('reader.read("ab"), reader.read(reader.echo(new Item()))', "2 12")]:
+        entry.write_text(f"""module app
+import {{Reader, Token as Item}} from "@test/lib/b";
+class Token {{}}
+function main(): void {{
+    const reader = new Reader<Item>();
+    console.log({calls});
+}}
+""")
+        run(*args)
+        run(runtime.with_name("ark_disasm"), app, app.with_suffix(".pa"))
+        code = app.with_suffix(".pa").read_text()
+        assert "Reader.unused" not in code, code
+        output = run(runtime, f"--boot-panda-files={stdlib}", "--load-runtimes=ets", "--compiler-enable-jit=false",
+                     "--compiler-enable-osr=false", f"--panda-files={lib}", app, "app")
+        assert output.strip() == ("12 2" if calls.startswith("reader.read(reader") else "2 12"), output
 
     opts["dependencies"]["@test/lib"].update(mainFile="a", alias=["shortcut"])
     standalone.write_text(json.dumps(batch))

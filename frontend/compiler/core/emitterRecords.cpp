@@ -193,9 +193,8 @@ static pandasm::Type PandasmType(detail::EmitterDependencies *dependencies, Emit
 
 static std::string ToAssemblerSignature(ir::ScriptFunction const *func)
 {
-    auto name = func->Scope()->InternalName().Mutf8();
-    // NOTE(vpukhov): lazy property checks may result in synthethic functions with no signature set
-    return !name.empty() ? name : "##### poison #####";
+    ES2PANDA_ASSERT(func->Scope() != nullptr && !func->Scope()->InternalName().Empty());
+    return func->Scope()->InternalName().Mutf8();
 }
 
 static std::string ToAssemblerType(ir::AstNode const *node)
@@ -373,6 +372,9 @@ void Emitter::GenFunction(detail::EmitterDependencies *dependencies, ir::ScriptF
 {
     if (!external && scriptFunc->Body() != nullptr) {
         return;  // was already produced by codegen
+    }
+    if (external && scriptFunc->Signature() == nullptr) {
+        return;
     }
     auto name = ToAssemblerSignature(scriptFunc);
     if (dependencies->IsNotRequired(name, external)) {
