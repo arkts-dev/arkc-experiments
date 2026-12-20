@@ -20,11 +20,9 @@
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/binaryExpression.h"
-#include "ir/expressions/blockExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/ts/tsNonNullExpression.h"
-#include "parser/parser.h"
+#include "ir/expressions/sequenceExpression.h"
 
 #include <utility>
 
@@ -100,14 +98,13 @@ static ir::AstNode *SimplifyConditional(public_lib::Context *context, ir::Condit
     // A type-known condition can still call, initialize a class, or throw.
     // Preserve its full evaluation, but never emit the untaken arm: body checking
     // may have suppressed diagnostics there and left no valid member binding.
-    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), NearestScope(expr));
-    ArenaVector<ir::Statement *> statements(context->allocator->Adapter());
-    statements.push_back(context->parser->CreateFormattedStatement("@@E1;", expr->Test()));
-    statements.push_back(context->parser->CreateFormattedStatement("@@E1;", replacement));
-    auto *result = context->AllocNode<ir::BlockExpression>(std::move(statements));
+    ArenaVector<ir::Expression *> operands(context->Allocator()->Adapter());
+    operands.push_back(expr->Test());
+    operands.push_back(replacement);
+    auto *result = context->AllocNode<ir::SequenceExpression>(std::move(operands));
     result->SetParent(expr->Parent());
     result->SetRange(expr->Range());
-    CheckLoweredNode(checker->Binder(), checker, result);
+    result->SetTsType(replacementType);
     return result;
 }
 

@@ -741,6 +741,7 @@ void AstCompiler::Compile([[maybe_unused]] const ir::ObjectExpression *expr) con
 void AstCompiler::Compile(const ir::SequenceExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
+    compiler::RegScope rs(etsg);
     for (const auto *it : expr->Sequence()) {
         etsg->Compile(it);
     }

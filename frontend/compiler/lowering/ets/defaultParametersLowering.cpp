@@ -14,39 +14,54 @@
  */
 
 #include "checker/checker.h"
+#include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/util.h"
-#include "defaultParametersLowering.h"
+#include "generated/tokenType.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/statement.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/conditionalExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/statements/variableDeclarator.h"
 #include "ir/typeNode.h"
+
+#include <utility>
+#include <vector>
 
 namespace ark::es2panda::compiler {
 
-static ir::Statement *TransformInitializer(public_lib::Context *ctx, parser::Parser *parser,
-                                           ir::ParameterExpression *param)
+static ir::Statement *TransformInitializer(public_lib::Context *ctx, ir::ParameterExpression *param)
 {
     auto *allocator = ctx->Allocator();
-    //  NOTE (DZ): temporary solution until node history starts working properly
-    auto *oldParam = param->Clone(allocator, param);
-    param->SetOriginalNode(oldParam);
+    // Declaration emission and SDK clients read the original parameter through this link.
+    param->SetOriginalNode(param->Clone(allocator, param));
 
-    auto const ident = param->Ident();
-    auto const init = param->Initializer();
-    auto const typeAnnotation = param->TypeAnnotation();
-
-    param->SetIdent(Gensym(ctx));
-
-    param->Ident()->SetTypeAnnotation(typeAnnotation);
-
+    auto *identifier = param->Ident();
+    auto *initializer = param->Initializer();
+    auto *annotation = param->TypeAnnotation();
+    auto *incoming = Gensym(ctx);
+    incoming->SetRange(identifier->Range());
+    param->SetIdent(incoming);
+    incoming->SetTypeAnnotation(annotation);
     param->SetInitializer(nullptr);
     ES2PANDA_ASSERT(param->IsOptional());
 
-    return parser->CreateFormattedStatement("let @@I1: @@T2 = (@@I3 !== undefined) ? @@I4 : @@E5", ident,
-                                            typeAnnotation->Clone(allocator, nullptr), param->Ident()->Name(),
-                                            param->Ident()->Name(), init);
+    identifier->SetTypeAnnotation(annotation->Clone(allocator, nullptr));
+    auto *test = ctx->AllocNode<ir::BinaryExpression>(ctx->AllocNode<ir::Identifier>(incoming->Name(), allocator),
+                                                      ctx->AllocNode<ir::UndefinedLiteral>(),
+                                                      lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL);
+    auto *providedValue = ctx->AllocNode<ir::Identifier>(incoming->Name(), allocator);
+    // The memo plugin recognizes the incoming parameter reference in the consequent.
+    auto *value = ctx->AllocNode<ir::ConditionalExpression>(test, providedValue, initializer);
+    ArenaVector<ir::VariableDeclarator *> declarators(allocator->Adapter());
+    declarators.push_back(ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::LET, identifier, value));
+    return ctx->AllocNode<ir::VariableDeclaration>(ir::VariableDeclaration::VariableDeclarationKind::LET, allocator,
+                                                   std::move(declarators));
 }
 
 static void TransformDefaultParameters(public_lib::Context *ctx, ir::ScriptFunction *function,
@@ -68,17 +83,15 @@ static void TransformDefaultParameters(public_lib::Context *ctx, ir::ScriptFunct
     }
 
     auto const body = function->Body()->AsBlockStatement();
-    auto const parser = ctx->parser;
     auto &bodyStmt = body->StatementsForUpdates();
 
     bodyStmt.insert(bodyStmt.begin(), params.size(), nullptr);
 
     for (std::size_t dfltIdx = 0U; dfltIdx < params.size(); ++dfltIdx) {
         auto *const param = params[dfltIdx];
-        auto stmt = TransformInitializer(ctx, parser, param);
+        auto stmt = TransformInitializer(ctx, param);
         bodyStmt[dfltIdx] = stmt;
-        // From a developer's perspective, this locational information is more intuitive.
-        stmt->SetParent(param);
+        stmt->SetRange(param->Range());
         RefineSourceRanges(stmt);
         stmt->SetParent(body);
     }

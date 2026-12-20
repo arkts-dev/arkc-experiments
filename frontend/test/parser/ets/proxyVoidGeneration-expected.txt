@@ -155,13 +155,13 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 1,
-                          "column": 1,
+                          "line": 17,
+                          "column": 10,
                           "program": "proxyVoidGeneration.ets"
                         },
                         "end": {
-                          "line": 1,
-                          "column": 1,
+                          "line": 17,
+                          "column": 28,
                           "program": "proxyVoidGeneration.ets"
                         }
                       }

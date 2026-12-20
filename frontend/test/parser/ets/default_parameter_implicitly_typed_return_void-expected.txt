@@ -200,13 +200,13 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 1,
-                          "column": 1,
+                          "line": 16,
+                          "column": 25,
                           "program": "default_parameter_implicitly_typed_return_void.ets"
                         },
                         "end": {
-                          "line": 1,
-                          "column": 1,
+                          "line": 16,
+                          "column": 35,
                           "program": "default_parameter_implicitly_typed_return_void.ets"
                         }
                       }
@@ -277,13 +277,13 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 1,
-                          "column": 1,
+                          "line": 16,
+                          "column": 49,
                           "program": "default_parameter_implicitly_typed_return_void.ets"
                         },
                         "end": {
-                          "line": 1,
-                          "column": 1,
+                          "line": 16,
+                          "column": 58,
                           "program": "default_parameter_implicitly_typed_return_void.ets"
                         }
                       }
