@@ -26,6 +26,7 @@
 #include "compiler/lowering/phase.h"
 #include "ir/astNode.h"
 #include "panda_executable_path_getter.h"
+#include "parser/parser.h"
 #include "util/diagnosticEngine.h"
 #include "util/eheap.h"
 #include "util/options.h"
@@ -87,168 +88,33 @@ public:
 
     checker_alias::Type *FindTypeAlias(checker_alias::Checker *checker, std::string_view aliasName);
 
-    void InitializeChecker(std::string_view fileName, std::string_view src,
-                           const std::function<void(plib_alias::Context *)> &afterCheck = {},
-                           const std::function<void(plib_alias::Context *)> &beforeCheck = {})
-    {
-        auto es2pandaPathPtr = es2pandaPath_.c_str();
-        ASSERT(es2pandaPathPtr);
+    using CheckHook = std::function<void(plib_alias::Context *)>;
 
-        InitializeChecker<parser_alias::Parser, varbinder_alias::Binder, checker_alias::Checker,
-                          compiler_alias::AstCompiler, compiler_alias::CodeGen, compiler_alias::RegSpiller,
-                          compiler_alias::FunctionEmitter, compiler_alias::Emitter>(&es2pandaPathPtr, fileName, src,
-                                                                                    &checker_, afterCheck, beforeCheck);
+    void InitializeChecker(std::string_view fileName, std::string_view src, const CheckHook &afterCheck = {},
+                           const CheckHook &beforeCheck = {})
+    {
+        ASSERT_TRUE(RunPhases(fileName, src, afterCheck, beforeCheck) || diagnosticEngine_.IsAnyError());
     }
 
     template <typename CustomFunc>
     std::unique_ptr<ark::pandasm::Program> RunCheckerWithCustomFunc(std::string_view fileName, std::string_view src,
                                                                     CustomFunc customFunc)
     {
-        auto es2pandaPathPtr = es2pandaPath_.c_str();
-        ASSERT(es2pandaPathPtr);
-
-        return std::unique_ptr<ark::pandasm::Program>(
-            InitializeCheckerWithCustomFunc<parser_alias::Parser, varbinder_alias::Binder, checker_alias::Checker,
-                                            compiler_alias::AstCompiler,
-                                            compiler_alias::CodeGen, compiler_alias::RegSpiller,
-                                            compiler_alias::FunctionEmitter, compiler_alias::Emitter, CustomFunc>(
-                &es2pandaPathPtr, fileName, src, &checker_, customFunc));
-    }
-
-    template <typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter, typename AstCompiler>
-    static plib_alias::Context::CodeGenCb MakeCompileJob()
-    {
-        return [](plib_alias::Context *context, varbinder_alias::FunctionScope *scope,
-                  compiler_alias::ProgramElement *programElement) -> void {
-            RegSpiller regSpiller;
-            auto allocator = ark::es2panda::ScopedAllocatorsManager::CreateAllocator();
-            AstCompiler astcompiler;
-            CodeGen cg(&allocator, &regSpiller, context, std::make_tuple(scope, programElement, &astcompiler));
-            FunctionEmitter funcEmitter(&cg, programElement);
-            funcEmitter.Generate();
-        };
-    }
-
-    template <typename Parser, typename Binder, typename Checker, typename AstCompiler, typename CodeGen,
-              typename RegSpiller, typename FunctionEmitter, typename Emitter>
-    void InitializeChecker(char const *const *argv, std::string_view fileName, std::string_view src,
-                           checker_alias::Checker *checker,
-                           const std::function<void(plib_alias::Context *)> &afterCheck,
-                           const std::function<void(plib_alias::Context *)> &beforeCheck)
-    {
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-        auto options = std::make_unique<util_alias::Options>(argv[0], diagnosticEngine_);
-        if (!options->Parse(ark::Span(argv, 1))) {
-            return;
-        }
-
-        ark::Logger::ComponentMask mask {};
-        mask.set(ark::Logger::Component::ES2PANDA);
-        ark::Logger::InitializeStdLogging(options->LogLevel(), mask);
-
-        ark::es2panda::Compiler compiler(options->GetThread());
-        ark::es2panda::SourceFile input(fileName, src, options->IsModule());
-        compiler_alias::CompilationUnit unit {input, *options, 0, diagnosticEngine_};
-
-        auto config = plib_alias::ConfigImpl {};
-        publicContext_->config = &config;
-        publicContext_->config->options = &unit.options;
-        publicContext_->input = unit.input.source;
-        publicContext_->sourceFileName = unit.input.filePath;
-        publicContext_->sourceFile = &unit.input;
-        publicContext_->allocator = allocator_.get();
-
-        phaseManager_ = std::make_unique<compiler_alias::PhaseManager>(publicContext_.get());
-        publicContext_->phaseManager = phaseManager_.get();
-
-        auto parser = Parser(publicContext_.get(), static_cast<parser_alias::ParserStatus>(unit.rawParserStatus));
-        publicContext_->parser = &parser;
-
-        publicContext_->SetChecker(checker);
-
-        auto emitter = Emitter(publicContext_.get());
-        publicContext_->emitter = &emitter;
-        publicContext_->diagnosticEngine = &diagnosticEngine_;
-
-        parser.ParseGlobal();
-        while (auto phase = publicContext_->phaseManager->NextPhase()) {
-            if (beforeCheck && phase->Name() == "CheckerPhase") {
-                beforeCheck(publicContext_.get());
-            }
-            if (!phase->Apply(publicContext_.get())) {
-                return;
-            }
-            if (afterCheck && phase->Name() == "CheckerPhase") {
-                afterCheck(publicContext_.get());
-            }
-        }
-    }
-
-    template <typename Parser, typename Binder, typename Checker, typename AstCompiler,
-              typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter, typename CustomFunc>
-    ark::pandasm::Program *InitializeCheckerWithCustomFunc(char const *const *argv, std::string_view fileName,
-                                                           std::string_view src, checker_alias::Checker *checker,
-                                                           CustomFunc customFunc)
-    {
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-        auto options = std::make_unique<util_alias::Options>(argv[0], diagnosticEngine_);
-        if (!options->Parse(ark::Span(argv, 1))) {
+        if (!RunPhases(fileName, src, {}, {})) {
             return nullptr;
         }
-
-        if (metadataEnabled_) {
-            options->SetEmitMetadata(true);
-        }
-
-        ark::Logger::ComponentMask mask {};
-        mask.set(ark::Logger::Component::ES2PANDA);
-        ark::Logger::InitializeStdLogging(options->LogLevel(), mask);
-
-        ark::es2panda::Compiler compiler(options->GetThread());
-        ark::es2panda::SourceFile input(fileName, src, options->IsModule());
-        compiler_alias::CompilationUnit unit {input, *options, 0, diagnosticEngine_};
-
-        auto config = plib_alias::ConfigImpl {};
-        publicContext_->config = &config;
-        publicContext_->config->options = &unit.options;
-        publicContext_->input = unit.input.source;
-        publicContext_->sourceFileName = unit.input.filePath;
-        publicContext_->sourceFile = &unit.input;
-        publicContext_->allocator = allocator_.get();
-
-        phaseManager_ = std::make_unique<compiler_alias::PhaseManager>(publicContext_.get());
-        publicContext_->phaseManager = phaseManager_.get();
-
-        auto parser = Parser(publicContext_.get(), static_cast<parser_alias::ParserStatus>(unit.rawParserStatus));
-        publicContext_->parser = &parser;
-
-        publicContext_->SetChecker(checker);
-
-        auto emitter = Emitter(publicContext_.get());
-        publicContext_->emitter = &emitter;
-        publicContext_->diagnosticEngine = &diagnosticEngine_;
-
-        parser.ParseGlobal();
-        while (auto phase = publicContext_->phaseManager->NextPhase()) {
-            if (!phase->Apply(publicContext_.get())) {
-                return nullptr;
-            }
-        }
-
-        // Run custom logic in here to modify ast
         Program()->Ast()->IterateRecursively(customFunc);
-
-        publicContext_->codeGenCb = MakeCompileJob<CodeGen, RegSpiller, FunctionEmitter, Emitter, AstCompiler>();
-        ark::es2panda::compiler::CompilerImpl compilerImpl(options->GetThread(), {});
-
-        compilerImpl.CompileFunctions(publicContext_.get());
-        publicContext_->emitter->EmitRecords();
-        return publicContext_->emitter->DumpDebugInfo();
+        return EmitProgram();
     }
+
     NO_COPY_SEMANTIC(CheckerTest);
     NO_MOVE_SEMANTIC(CheckerTest);
 
 private:
+    bool RunPhases(std::string_view fileName, std::string_view src, const CheckHook &afterCheck,
+                   const CheckHook &beforeCheck);
+    std::unique_ptr<ark::pandasm::Program> EmitProgram();
+
     ark::es2panda::EHeap::Scope eheapScope_;
     std::unique_ptr<ark::es2panda::ArenaAllocator> allocator_;
     std::unique_ptr<plib_alias::Context> publicContext_;
@@ -256,6 +122,14 @@ private:
     std::string es2pandaPath_;
     util_alias::DiagnosticEngine diagnosticEngine_;
     checker_alias::Checker checker_;
+    // Tests can request declarations after RunPhases has returned.
+    std::string fileName_;
+    std::string source_;
+    plib_alias::ConfigImpl config_;
+    std::unique_ptr<util_alias::Options> options_;
+    std::unique_ptr<ark::es2panda::SourceFile> input_;
+    std::unique_ptr<parser_alias::Parser> parser_;
+    std::unique_ptr<compiler_alias::Emitter> emitter_;
     bool metadataEnabled_ = false;
 };
 
