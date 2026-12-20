@@ -42,6 +42,10 @@ class Checker;
 struct ReferenceCastCheck;
 }
 
+namespace ark::es2panda::tir {
+struct Call;
+}
+
 namespace ark::es2panda::compiler {
 class CatchTable;
 class LabelPair;
@@ -114,7 +118,6 @@ public:
 
     [[nodiscard]] Label *AllocLabel();
     [[nodiscard]] std::uint32_t AddLiteralBuffer(LiteralBuffer &&buf);
-
 
 
     void SetLabel(const ir::AstNode *node, Label *label);
@@ -437,6 +440,7 @@ public:
     void GuardUncheckedType(const ir::AstNode *node, const checker::Type *unchecked, const checker::Type *target);
 
     // Call, Construct
+    void EmitArray(const ir::AstNode *node, const checker::Type *type, Span<ir::Expression const *const> elements);
     void NewArray(const ir::AstNode *node, VReg arr, VReg dim, const checker::Type *arrType);
     void NewObject(const ir::AstNode *node, util::StringView name, VReg athis);
     void BuildString(const ir::BinaryExpression *node, VReg lhs);
@@ -445,11 +449,8 @@ public:
     void CallBigIntBinaryOperator(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
     void CallBigIntBinaryComparison(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
     void BuildTemplateString(const ir::TemplateLiteral *node);
-    void InitObject(const ir::AstNode *node, checker::Signature const *signature,
-                    const ArenaVector<ir::Expression *> &arguments)
-    {
-        CallImpl<InitobjShort, Initobj, InitobjRange>(node, signature, arguments);
-    }
+    void EmitCall(tir::Call const &call);
+
     bool IsDevirtualizedSignature(checker::Signature const *signature)
     {
         ES2PANDA_ASSERT(signature != nullptr && !signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
@@ -467,18 +468,6 @@ public:
         Ra().Emit<EtsIstrue>(node, reg);
     }
 
-    void CallExact(const ir::AstNode *node, checker::Signature const *signature,
-                   const ArenaVector<ir::Expression *> &arguments)
-    {
-        CallImpl<CallShort, Call, CallRange>(node, signature, arguments);
-    }
-
-    void CallExact(const ir::AstNode *const node, checker::Signature const *signature, const VReg arg0,
-                   const ArenaVector<ir::Expression *> &arguments)
-    {
-        CallArgStart<CallShort, Call, CallRange>(node, signature, arg0, arguments);
-    }
-
     void CallExact(const ir::AstNode *const node, const util::StringView name)
     {
         Ra().Emit<CallShort, 0>(node, AssemblerSignatureReference(name), dummyReg_, dummyReg_);
@@ -491,7 +480,7 @@ public:
 
     void CallExactDevirtual(const ir::AstNode *const node, const util::StringView name, const VReg arg0)
     {
-        Ra().EmitDevirtual<CallShort, 1>(node, AssemblerSignatureReference(name), arg0, dummyReg_);
+        Ra().Emit<CallShort, 1>(node, AssemblerSignatureReference(name), arg0, dummyReg_)->SetDevirtual();
     }
 
     void CallExact(const ir::AstNode *const node, const util::StringView name, const VReg arg0, const VReg arg1)
@@ -502,7 +491,7 @@ public:
     void CallExactDevirtual(const ir::AstNode *const node, const util::StringView name, const VReg arg0,
                             const VReg arg1)
     {
-        Ra().EmitDevirtual<CallShort>(node, AssemblerSignatureReference(name), arg0, arg1);
+        Ra().Emit<CallShort>(node, AssemblerSignatureReference(name), arg0, arg1)->SetDevirtual();
     }
 
     void CallExact(const ir::AstNode *const node, const util::StringView name, const VReg arg0, const VReg arg1,
@@ -510,10 +499,6 @@ public:
     {
         Ra().Emit<Call, 3U>(node, AssemblerSignatureReference(name), arg0, arg1, arg2, dummyReg_);
     }
-
-
-    void CallVirtual(const ir::AstNode *node, checker::Signature const *signature, VReg athis,
-                     const ArenaVector<ir::Expression *> &arguments);
 
     void CallVirtual(const ir::AstNode *const node, checker::Signature const *signature, const VReg athis)
     {
@@ -545,7 +530,6 @@ public:
     }
 
     // until a lowering for implicit super is available
-    void CallRangeFillUndefined(const ir::AstNode *const node, checker::Signature const *const signature, const VReg thisReg);
 
     void CreateBigIntObject(const ir::AstNode *node, VReg arg0,
                             std::string_view signature = Signatures::BUILTIN_BIGINT_CTOR);
@@ -647,140 +631,8 @@ private:
     template <typename IntOp, typename LongOp>
     void BinaryBitwiseArithmetic(const ir::BinaryExpression *node, VReg reg);
 
-    VReg CompileArgument(ir::Expression *argument, checker::Signature const *signature, size_t index);
-
     template <typename Short, typename General, typename Range>
-    void CallArgStart(const ir::AstNode *const node, checker::Signature const *signature, const VReg argStart,
-                      const ArenaVector<ir::Expression *> &arguments)
-    {
-        RegScope rs(this);
-        const auto name = AssemblerReference(signature);
-
-        switch (arguments.size()) {
-            case 0U: {
-                Ra().Emit<Short, 1>(node, name, argStart, dummyReg_);
-                break;
-            }
-            case 1U: {
-                auto arg0 = CompileArgument(arguments[0], signature, 0);
-                Ra().Emit<Short>(node, name, argStart, arg0);
-                break;
-            }
-            case 2U: {
-                auto arg0 = CompileArgument(arguments[0], signature, 0);
-                auto arg1 = CompileArgument(arguments[1], signature, 1);
-                Ra().Emit<General, 3U>(node, name, argStart, arg0, arg1, dummyReg_);
-                break;
-            }
-            case 3U: {
-                auto arg0 = CompileArgument(arguments[0], signature, 0);
-                auto arg1 = CompileArgument(arguments[1], signature, 1);
-                auto arg2 = CompileArgument(arguments[2], signature, 2);
-                Ra().Emit<General>(node, name, argStart, arg0, arg1, arg2);
-                break;
-            }
-            default: {
-                for (size_t idx = 0; idx < arguments.size(); idx++) {
-                    CompileArgument(arguments[idx], signature, idx);
-                }
-
-                Rra().Emit<Range>(node, argStart, arguments.size() + 1, name, argStart);
-                break;
-            }
-        }
-    }
-
-    template <typename Short, typename General, typename Range>
-    void CallArgStartDevirtual(const ir::AstNode *const node, checker::Signature const *signature, const VReg argStart,
-                               const ArenaVector<ir::Expression *> &arguments)
-    {
-        RegScope rs(this);
-        const auto name = AssemblerReference(signature);
-        switch (arguments.size()) {
-            case 0U: {
-                Ra().EmitDevirtual<Short, 1>(node, name, argStart, dummyReg_);
-                break;
-            }
-            case 1U: {
-                auto arg0 = CompileArgument(arguments[0], signature, 0);
-                Ra().EmitDevirtual<Short>(node, name, argStart, arg0);
-                break;
-            }
-            case 2U: {
-                auto arg0 = CompileArgument(arguments[0], signature, 0);
-                auto arg1 = CompileArgument(arguments[1], signature, 1);
-                Ra().EmitDevirtual<General, 3U>(node, name, argStart, arg0, arg1, dummyReg_);
-                break;
-            }
-            case 3U: {
-                auto arg0 = CompileArgument(arguments[0], signature, 0);
-                auto arg1 = CompileArgument(arguments[1], signature, 1);
-                auto arg2 = CompileArgument(arguments[2], signature, 2);
-                Ra().EmitDevirtual<General>(node, name, argStart, arg0, arg1, arg2);
-                break;
-            }
-            default: {
-                for (size_t idx = 0; idx < arguments.size(); idx++) {
-                    CompileArgument(arguments[idx], signature, idx);
-                }
-
-                Rra().EmitDevirtual<Range>(node, argStart, arguments.size() + 1, name, argStart);
-                break;
-            }
-        }
-    }
-
-    template <typename Short, typename General, typename Range>
-    void CallImpl(const ir::AstNode *node, checker::Signature const *signature,
-                  const ArenaVector<ir::Expression *> &arguments)
-    {
-        ES2PANDA_ASSERT(signature != nullptr);
-        RegScope rs(this);
-        auto name = AssemblerReference(signature);
-
-        switch (arguments.size()) {
-            case 0U: {
-                Ra().Emit<Short, 0U>(node, name, dummyReg_, dummyReg_);
-                break;
-            }
-            case 1U: {
-                auto arg0 = CompileArgument(arguments[0], signature, 0);
-                Ra().Emit<Short, 1U>(node, name, arg0, dummyReg_);
-                break;
-            }
-            case 2U: {
-                auto arg0 = CompileArgument(arguments[0], signature, 0);
-                auto arg1 = CompileArgument(arguments[1], signature, 1);
-                Ra().Emit<Short, 2U>(node, name, arg0, arg1);
-                break;
-            }
-            case 3U: {
-                auto arg0 = CompileArgument(arguments[0], signature, 0);
-                auto arg1 = CompileArgument(arguments[1], signature, 1);
-                auto arg2 = CompileArgument(arguments[2], signature, 2);
-                Ra().Emit<General, 3U>(node, name, arg0, arg1, arg2, dummyReg_);
-                break;
-            }
-            case 4U: {
-                auto arg0 = CompileArgument(arguments[0], signature, 0);
-                auto arg1 = CompileArgument(arguments[1], signature, 1);
-                auto arg2 = CompileArgument(arguments[2], signature, 2);
-                auto arg3 = CompileArgument(arguments[3], signature, 3);
-                Ra().Emit<General, 4U>(node, name, arg0, arg1, arg2, arg3);
-                break;
-            }
-            default: {
-                VReg argStart = NextReg();
-
-                for (size_t idx = 0; idx < arguments.size(); idx++) {
-                    CompileArgument(arguments[idx], signature, idx);
-                }
-
-                Rra().Emit<Range>(node, argStart, arguments.size(), name, argStart);
-                break;
-            }
-        }
-    }
+    IRNode *EmitCallInstruction(const ir::AstNode *node, util::StringView name, VReg first, size_t count);
 
     void ToBinaryResult(const ir::AstNode *node, Label *ifFalse);
 

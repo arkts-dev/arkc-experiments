@@ -50,7 +50,6 @@
 #include "compiler/lowering/ets/objectIterator.h"
 #include "compiler/lowering/ets/objectLiteralLowering.h"
 #include "compiler/lowering/ets/opAssignment.h"
-#include "compiler/lowering/ets/optionalArgumentsLowering.h"
 #include "compiler/lowering/ets/optionalLowering.h"
 #include "compiler/lowering/ets/primitiveConversionPhase.h"
 #include "compiler/lowering/ets/resizableArrayLowering.h"
@@ -168,7 +167,6 @@ std::vector<Phase *> GetPhaseList()
         new InterfaceObjectLiteralLowering,
         new ObjectLiteralLowering,
         new ConstructorInitLowering,
-        new OptionalArgumentsLowering, // #22952 could be moved to earlier phase
         new ObjectIndexLowering,
         new MethodBridgesPhase,
         new ClassFromExpressionLowering,

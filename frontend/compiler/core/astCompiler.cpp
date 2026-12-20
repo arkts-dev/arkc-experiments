@@ -34,6 +34,7 @@
 #include "compiler/core/switchBuilder.h"
 #include "compiler/core/targetTypeContext.h"
 #include "compiler/core/vReg.h"
+#include "compiler/tir/call.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/base/catchClause.h"
@@ -186,8 +187,8 @@ void AstCompiler::Compile(const ir::NewClassInstanceExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
 
-    etsg->InitObject(expr, expr->Signature(), expr->GetArguments());
-    etsg->SetAccumulatorType(expr->TsType());
+    etsg->EmitCall({tir::Call::Kind::CONSTRUCT, expr, expr->TsType(), expr->Signature(),
+                    tir::Operands(expr->GetArguments())});
 }
 
 void AstCompiler::Compile(const ir::NewMultiDimArrayInstanceExpression *expr) const
@@ -196,8 +197,8 @@ void AstCompiler::Compile(const ir::NewMultiDimArrayInstanceExpression *expr) co
     checker::RuntimeTypeQuery query(expr->TsType()->Domain());
     auto const &constructor = query.GetArrayConstructorForEmission(expr->TsType(), expr->Dimensions().size());
     ES2PANDA_ASSERT(constructor.name == expr->Signature()->InternalName());
-    etsg->InitObject(expr, expr->Signature(), expr->Dimensions());
-    etsg->SetAccumulatorType(expr->TsType());
+    etsg->EmitCall({tir::Call::Kind::CONSTRUCT, expr, expr->TsType(), expr->Signature(),
+                    tir::Operands(expr->Dimensions())});
 }
 
 void AstCompiler::Compile(const ir::ParameterExpression *expr) const
@@ -241,45 +242,9 @@ void AstCompiler::CompileTupleCreation(const ir::ArrayExpression *tupleInitializ
     CodeGen *etsg = GetCodeGen();
 
     auto const *tupleType = tupleInitializer->TsType()->AsTupleType()->GetWrapperType();
-    etsg->InitObject(tupleInitializer, tupleType->ConstructSignatures(etsg->Context()->GetChecker()).front(), tupleInitializer->Elements());
-    etsg->SetAccumulatorType(tupleType);
-}
-
-void AstCompiler::CompileArrayCreation(const ir::ArrayExpression *expr) const
-{
-    CodeGen *etsg = GetCodeGen();
-
-    const auto arr = etsg->AllocReg();
-    const auto dim = etsg->AllocReg();
-
-    const auto *const arrayExprType = expr->TsType();
-
-    const compiler::TargetTypeContext ttctx(etsg, etsg->Checker()->GlobalIntType());
-    etsg->LoadAccumulatorInt(expr, static_cast<std::int32_t>(expr->Elements().size()));
-    etsg->StoreAccumulator(expr, dim);
-    etsg->NewArray(expr, arr, dim, expr->TsType());
-
-    const auto indexReg = etsg->AllocReg();
-    auto const *const elementType = arrayExprType->AsArrayType()->ElementType();
-
-    for (std::uint32_t i = 0; i < expr->Elements().size(); ++i) {
-        const auto *const expression = expr->Elements()[i];
-        etsg->LoadAccumulatorInt(expr, i);
-        etsg->StoreAccumulator(expr, indexReg);
-
-        const compiler::TargetTypeContext ttctx2(etsg, elementType);
-        etsg->Compile(expression);
-        etsg->ApplyConversion(expression, elementType);
-
-        if (expression->TsType()->IsArrayType()) {
-            etsg->StoreArrayElement(expr, arr, indexReg, expression->TsType());
-        } else {
-            etsg->StoreArrayElement(expr, arr, indexReg, elementType);
-        }
-    }
-
-    etsg->LoadAccumulator(expr, arr);
-    ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), arrayExprType));
+    auto *constructor = tupleType->ConstructSignatures(etsg->Context()->GetChecker()).front();
+    etsg->EmitCall({tir::Call::Kind::CONSTRUCT, tupleInitializer, tupleType, constructor,
+                    tir::Operands(tupleInitializer->Elements())});
 }
 
 void AstCompiler::Compile(const ir::ArrayExpression *expr) const
@@ -290,7 +255,7 @@ void AstCompiler::Compile(const ir::ArrayExpression *expr) const
     if (expr->TsType()->IsTupleType()) {
         CompileTupleCreation(expr);
     } else {
-        CompileArrayCreation(expr);
+        etsg->EmitArray(expr, expr->TsType(), tir::Operands(expr->Elements()));
     }
 }
 
@@ -590,102 +555,19 @@ static bool IsCastCall(checker::Signature const *signature)
             (signature->Params().size() == 1) && signature->Params()[0]->TsType()->IsPrimitiveType());
 }
 
-void AstCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calleeReg,
-                           checker::Signature const *signature) const
-{
-    CodeGen *etsg = GetCodeGen();
-    if (signature->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
-        if (IsCastCall(signature)) {
-            ES2PANDA_ASSERT(expr->Arguments().size() == 1);
-            auto *param = expr->Arguments()[0];
-            etsg->Compile(param);
-
-            const auto *const targetType = expr->TsType();
-            auto ttctx = compiler::TargetTypeContext(etsg, nullptr);
-            CompileCastPrimitives(param, targetType);
-            return;
-        }
-        etsg->CallExact(expr, expr->Signature(), expr->Arguments());
-    } else if (const auto callee = expr->Callee(); callee->IsMemberExpression()) {
-        auto me = callee->AsMemberExpression();
-        auto obj = me->Object();
-        if (obj->IsSuperExpression()) {
-            etsg->CallExact(expr, signature, calleeReg, expr->Arguments());
-        } else {
-            etsg->CallVirtual(expr, signature, calleeReg, expr->Arguments());
-        }
-    } else if (expr->Callee()->IsIntrinsicNode() && expr->Callee()->AsIntrinsicNode()->Id() == "directmethod") {
-        etsg->CallExact(expr, signature, calleeReg, expr->Arguments());
-    } else {
-        etsg->CallVirtual(expr, signature, calleeReg, expr->Arguments());
-    }
-
-    etsg->GuardUncheckedType(expr, expr->UncheckedType(), expr->TsType());
-
-    ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
-}
-
 void AstCompiler::Compile(const ir::CallExpression *expr) const
 {
-    CodeGen *etsg = GetCodeGen();
-    compiler::RegScope rs(etsg);
-    compiler::VReg calleeReg = etsg->AllocReg();
-
-    auto const callee = expr->Callee();
-    checker::Signature const *const signature = expr->Signature();
-
-    ES2PANDA_ASSERT(signature != nullptr);
-
-    ES2PANDA_ASSERT(!callee->TsType()->IsArrowType());  // should have been lowered
-
-    bool const isStatic = signature->HasSignatureFlag(checker::SignatureFlags::STATIC);
-
-    if (callee->IsIdentifier()) {
-        if (!isStatic) {
-            etsg->LoadThis(expr);
-            etsg->StoreAccumulator(expr, calleeReg);
-        }
-    } else if (callee->IsMemberExpression()) {
-        if (!isStatic) {
-            etsg->Compile(callee->AsMemberExpression()->Object());
-            if (etsg->GetAccumulatorType()->IsNeverType()) {
-                return;
-            }
-            auto const *receiver = GetMemberReceiverType(callee->AsMemberExpression());
-            etsg->ApplyConversion(callee->AsMemberExpression()->Object(), receiver);
-            etsg->SetAccumulatorType(receiver);
-            etsg->StoreAccumulator(expr, calleeReg);
-        }
-    } else if (callee->IsSuperExpression() || callee->IsThisExpression()) {
-        ES2PANDA_ASSERT(expr->IsConstructorCall());
-        etsg->Compile(callee);  // ctor is not a value!
-        etsg->StoreAccumulator(expr, calleeReg);
-    } else if (callee->IsIntrinsicNode()) {
-        auto *reference = callee->AsIntrinsicNode();
-        ES2PANDA_ASSERT(reference->Id() == "directmethod" || reference->Id() == "virtualmethod");
-        auto *receiver = reference->Arguments()[2];
-        etsg->Compile(receiver);
-        if (etsg->GetAccumulatorType()->IsNeverType()) {
-            return;
-        }
-        auto *owner = reference->Arguments()[0]->TsType();
-        etsg->ApplyConversion(receiver, owner);
-        etsg->SetAccumulatorType(owner);
-        etsg->StoreAccumulator(expr, calleeReg);
-    } else {
-        ES2PANDA_UNREACHABLE();
+    auto *etsg = GetCodeGen();
+    auto call = tir::Call::From(expr);
+    if (call.kind == tir::Call::Kind::STATIC && IsCastCall(call.target)) {
+        ES2PANDA_ASSERT(call.arguments.Size() == 1);
+        auto *param = call.arguments[0];
+        etsg->Compile(param);
+        auto ttctx = compiler::TargetTypeContext(etsg, nullptr);
+        CompileCastPrimitives(param, expr->TsType());
+        return;
     }
-
-    EmitCall(expr, calleeReg, signature);
-
-    // NOTE(kurnevichstanislav): #34488
-    // BCO-workaround: a never-returning call diverts control, but the
-    // bytecode optimizer's IR builder doesn't know that and walks into the
-    // consumer ops with an undefined accumulator. Emit `throw createNeverError()`
-    // after the call so the basic block terminates cleanly. Statically dead.
-    if (signature->ReturnType()->IsNeverType()) {
-        etsg->EmitNeverError(expr);
-    }
+    etsg->EmitCall(call);
 }
 
 void AstCompiler::Compile(const ir::ConditionalExpression *expr) const

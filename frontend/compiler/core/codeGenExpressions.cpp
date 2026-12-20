@@ -30,6 +30,7 @@
 #include "compiler/core/controlFlowContext.h"
 #include "compiler/core/emitter.h"
 #include "compiler/core/regScope.h"
+#include "compiler/tir/call.h"
 #include "generated/isa.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -208,30 +209,99 @@ void CodeGen::ApplyConversionAndStoreAccumulator(const ir::AstNode *const node, 
     StoreAccumulator(node, vreg);
 }
 
-VReg CodeGen::CompileArgument(ir::Expression *argument, checker::Signature const *signature, size_t index)
+template <typename Short, typename General, typename Range>
+IRNode *CodeGen::EmitCallInstruction(const ir::AstNode *node, util::StringView name, VReg first, size_t count)
 {
-    auto parameterAt = [index](checker::Signature const *sig) {
-        return index < sig->ArgCount() ? sig->Params()[index] : sig->RestVar();
-    };
-    auto *parameter = parameterAt(signature);
-    ES2PANDA_ASSERT(parameter != nullptr);
-    auto *target = parameter->TsType();
-    TargetTypeContext context(this, target);
-    Compile(argument);
-    ApplyConversion(argument, target);
+    switch (count) {
+        case 0:
+            return Ra().Emit<Short, 0>(node, name, dummyReg_, dummyReg_);
+        case 1:
+            return Ra().Emit<Short, 1>(node, name, first, dummyReg_);
+        case 2:
+            return Ra().Emit<Short>(node, name, first, first - 1U);
+        case 3:
+            return Ra().Emit<General, 3>(node, name, first, first - 1U, first - 2U, dummyReg_);
+        case 4:
+            return Ra().Emit<General>(node, name, first, first - 1U, first - 2U, first - 3U);
+        default:
+            return Rra().Emit<Range>(node, first, count, name, first);
+    }
+}
 
-    // The verifier sees the declaration's parameter at the call instruction.
-    // For example, NonNullable<T> can arrive in a String | Null register even
-    // when it is a valid argument to a method whose parameter erases to String.
-    if (signature->HasFunction()) {
-        auto *slot = parameterAt(signature->Function()->Signature());
-        if (slot != nullptr && slot->TsType() != target && slot->TsType()->IsReferenceType()) {
-            ApplyConversion(argument, slot->TsType());
+void CodeGen::EmitCall(tir::Call const &call)
+{
+    using Kind = tir::Call::Kind;
+    auto *node = call.origin;
+    ES2PANDA_ASSERT(call.kind != Kind::VIRTUAL || call.target->IsFinal() ||
+                    !call.target->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL));
+    RegScope scope(this);
+    auto first = NextReg();
+    bool const hasReceiver = call.kind == Kind::VIRTUAL || call.kind == Kind::DIRECT;
+    if (hasReceiver) {
+        auto dest = AllocReg();
+        RegScope temps(this);
+        if (call.receiver == nullptr) {
+            LoadThis(node);
+        } else {
+            Compile(call.receiver);
+            if (GetAccumulatorType()->IsNeverType()) {
+                return;
+            }
+            ApplyConversion(call.receiver, call.receiverType);
+            SetAccumulatorType(call.receiverType);
+        }
+        StoreAccumulator(node, dest);
+    }
+
+    // Only the argument registers survive each operand. Range calls require
+    // contiguous registers even when computing an argument allocates temporaries.
+    const auto count = call.ArgumentCount();
+    for (size_t i = 0; i < count; ++i) {
+        auto dest = AllocReg();
+        RegScope temps(this);
+        auto arg = call.ArgumentAt(i);
+        if (std::holds_alternative<tir::Argument::Omitted>(arg.value)) {
+            LoadAccumulatorUndefined(node);
+            StoreAccumulator(node, dest);
+            continue;
+        }
+        TargetTypeContext context(this, arg.parameter);
+        auto *origin = node;
+        if (auto *elements = std::get_if<tir::Operands>(&arg.value)) {
+            EmitArray(node, arg.parameter, *elements);
+        } else {
+            auto *value = std::get<ir::Expression const *>(arg.value);
+            Compile(value);
+            ApplyConversion(value, arg.parameter);
+            origin = value;
+        }
+        // The verifier sees the declaration slot even when substitution
+        // changes its source type, e.g. NonNullable<T> passed to an erased T.
+        if (arg.slot != arg.parameter && arg.slot->IsReferenceType()) {
+            ApplyConversion(origin, arg.slot);
+        }
+        StoreAccumulator(origin, dest);
+    }
+
+    auto name = AssemblerReference(call.target);
+    auto argc = count + static_cast<size_t>(hasReceiver);
+    if (call.kind == Kind::CONSTRUCT) {
+        EmitCallInstruction<InitobjShort, Initobj, InitobjRange>(node, name, first, argc);
+    } else if (call.kind == Kind::VIRTUAL && !IsDevirtualizedSignature(call.target)) {
+        EmitCallInstruction<CallVirtShort, CallVirt, CallVirtRange>(node, name, first, argc);
+    } else {
+        auto *ins = EmitCallInstruction<CallShort, Call, CallRange>(node, name, first, argc);
+        if (hasReceiver) {
+            ins->SetDevirtual();
         }
     }
-    auto reg = AllocReg();
-    StoreAccumulator(argument, reg);
-    return reg;
+
+    GuardUncheckedType(node, call.unchecked, call.result);
+    // The bytecode optimizer cannot infer that the call has no successor.
+    // Terminate the block before any consumer of its absent result.
+    if (call.target->ReturnType()->IsNeverType()) {
+        EmitNeverError(node);
+    }
 }
 
 VReg CodeGen::StoreError(const ir::AstNode *node)
@@ -492,25 +562,6 @@ void CodeGen::LoadField(ir::AstNode const *node, varbinder::Variable const *fiel
     SetAccumulatorType(type);
 }
 
-void CodeGen::CallRangeFillUndefined(const ir::AstNode *const node, checker::Signature const *const signature,
-                                     const VReg thisReg)
-{
-    RegScope rs(this);
-    ES2PANDA_ASSERT(signature->MinArgCount() == 0);
-
-    auto undef = AllocReg();
-    LoadAccumulatorUndefined(node);
-    StoreAccumulator(node, undef);
-
-    VReg const argStart = NextReg();
-    Ra().Emit<MovObj>(node, AllocReg(), thisReg);
-
-    for (size_t idx = 0; idx < signature->ArgCount(); idx++) {
-        Ra().Emit<MovObj>(node, AllocReg(), undef);
-    }
-    Rra().Emit<CallRange>(node, argStart, signature->ArgCount() + 1, AssemblerReference(signature), argStart);
-}
-
 void CodeGen::LoadThis(const ir::AstNode *node)
 {
     LoadAccumulator(node, GetThisReg());
@@ -572,13 +623,12 @@ const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const ch
             LoadAccumulatorNull(node);
         } else if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
             //  Call default constructor for boxed primitive types.
-            auto const dummyArgs = ArenaVector<ir::Expression *>(checker->Allocator()->Adapter());
             auto const &signatures = type->AsObjectType()->ConstructSignatures(checker);
             auto const it = std::find_if(signatures.cbegin(), signatures.cend(), [](checker::Signature const *signature) {
                 return signature->ArgCount() == 0U && !signature->HasRestParameter();
             });
             if (it != signatures.cend()) {
-                InitObject(node, *it, dummyArgs);
+                EmitCall({tir::Call::Kind::CONSTRUCT, node, type, *it, {}});
             } else {
                 LoadAccumulatorPoison(node, type);
             }
@@ -2229,6 +2279,30 @@ void CodeGen::NewObject(const ir::AstNode *const node, const util::StringView na
     SetVRegType(athis, Checker()->GlobalObjectType());
 }
 
+void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir::Operands elements)
+{
+    RegScope scope(this);
+    auto array = AllocReg();
+    auto index = AllocReg();
+    auto *elementType = type->AsArrayType()->ElementType();
+    TargetTypeContext context(this, Checker()->GlobalIntType());
+    LoadAccumulatorInt(node, static_cast<int32_t>(elements.Size()));
+    StoreAccumulator(node, index);
+    NewArray(node, array, index, type);
+
+    for (uint32_t i = 0; i < elements.Size(); ++i) {
+        RegScope temps(this);
+        auto *value = elements[i];
+        LoadAccumulatorInt(node, i);
+        StoreAccumulator(node, index);
+        TargetTypeContext target(this, elementType);
+        Compile(value);
+        ApplyConversion(value, elementType);
+        StoreArrayElement(node, array, index, value->TsType()->IsArrayType() ? value->TsType() : elementType);
+    }
+    LoadAccumulator(node, array);
+}
+
 void CodeGen::NewArray(const ir::AstNode *const node, const VReg arr, const VReg dim,
                        const checker::Type *const arrType)
 {
@@ -2529,19 +2603,6 @@ void CodeGen::LoadAccumulatorNumber(const ir::AstNode *node, T number, checker::
 
     if (targetType_ && (targetType_->IsObjectType() || targetType_->IsUnionType())) {
         ApplyConversion(node, targetType_);
-    }
-}
-
-void CodeGen::CallVirtual(const ir::AstNode *node, checker::Signature const *signature, VReg athis,
-                          const ArenaVector<ir::Expression *> &arguments)
-{
-    ES2PANDA_ASSERT(!signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
-    ES2PANDA_ASSERT(!signature->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL) ||
-                    signature->IsFinal());
-    if (IsDevirtualizedSignature(signature)) {
-        CallArgStartDevirtual<CallShort, Call, CallRange>(node, signature, athis, arguments);
-    } else {
-        CallArgStart<CallVirtShort, CallVirt, CallVirtRange>(node, signature, athis, arguments);
     }
 }
 

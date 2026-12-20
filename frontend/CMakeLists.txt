@@ -288,6 +288,7 @@ set(ES2PANDA_LIB_SRC
   compiler/core/codeGenExpressions.cpp
   compiler/core/functionCompiler.cpp
   compiler/core/targetTypeContext.cpp
+  compiler/tir/call.cpp
   compiler/lowering/checkerPhase.cpp
   compiler/lowering/scopesInit/savedBindingsCtx.cpp
   compiler/lowering/scopesInit/scopesInitPhase.cpp
@@ -332,7 +333,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/constructorInitLowering.cpp
   compiler/lowering/ets/expandBrackets.cpp
   compiler/lowering/ets/unionLowering.cpp
-  compiler/lowering/ets/optionalArgumentsLowering.cpp
   compiler/lowering/ets/optionalLowering.cpp
   compiler/lowering/ets/mapLiteralLowering.cpp
   compiler/lowering/ets/resizableArrayLowering.cpp

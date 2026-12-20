@@ -16,8 +16,8 @@
 #ifndef ES2PANDA_COMPILER_CORE_REG_ALLOCATOR_H
 #define ES2PANDA_COMPILER_CORE_REG_ALLOCATOR_H
 
-#include "generated/isa.h"
 #include "compiler/core/regSpiller.h"
+#include "generated/isa.h"
 #include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::ir {
@@ -101,20 +101,13 @@ public:
     const constexpr static auto MAX_SPILL_MAX = std::numeric_limits<uint32_t>::max();
 
     template <typename T, uint32_t VALID_VREGS = MAX_SPILL_MAX, typename... Args>
-    void Emit(const ir::AstNode *const node, Args &&...args)
+    T *Emit(const ir::AstNode *const node, Args &&...args)
     {
         auto *const ins = Alloc<T>(node, std::forward<Args>(args)...);
         Run(ins, VALID_VREGS);
+        return ins;
     }
     void AdjustInsRegWhenHasSpill();
-
-    template <typename T, int32_t VALID_VREGS = std::numeric_limits<int32_t>::max(), typename... Args>
-    void EmitDevirtual(const ir::AstNode *const node, Args &&...args)
-    {
-        auto *const ins = Alloc<T>(node, std::forward<Args>(args)...);
-        Run(ins, VALID_VREGS);
-        ins->SetDevirtual();
-    }
 
 private:
     void Run(IRNode *ins, uint32_t realRegCount);
@@ -131,20 +124,12 @@ public:
     ~RangeRegAllocator() = default;
 
     template <typename T, typename... Args>
-    void Emit(const ir::AstNode *const node, const VReg rangeStart, const std::size_t argCount, Args &&...args)
+    T *Emit(const ir::AstNode *const node, const VReg rangeStart, const std::size_t argCount, Args &&...args)
     {
         auto *const ins = Alloc<T>(node, std::forward<Args>(args)...);
         Run(ins, rangeStart, argCount);
         ins->SetIsRangeInst();
-    }
-
-    template <typename T, typename... Args>
-    void EmitDevirtual(const ir::AstNode *const node, const VReg rangeStart, const std::size_t argCount, Args &&...args)
-    {
-        auto *const ins = Alloc<T>(node, std::forward<Args>(args)...);
-        Run(ins, rangeStart, argCount);
-        ins->SetIsRangeInst();
-        ins->SetDevirtual();
+        return ins;
     }
 
 private:

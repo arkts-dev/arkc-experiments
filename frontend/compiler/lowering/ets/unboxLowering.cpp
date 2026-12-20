@@ -33,6 +33,7 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/util.h"
+#include "generated/diagnostic.h"
 #include "generated/signatures.h"
 #include "generated/tokenType.h"
 #include "ir/astNode.h"
@@ -808,41 +809,6 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
     return expr;
 }
 
-// RestArgsLowering handles source spreads and tuple/Array construction.
-// Once each argument has its final representation, the call needs exactly
-// one rest slot, including calls generated after RestArgsLowering.
-static void PackRestArguments(UnboxContext *uctx, ir::Expression *call, checker::Signature const *signature,
-                              ArenaVector<ir::Expression *> &args)
-{
-    auto *rest = signature->RestContainer();
-    if (rest == nullptr) {
-        return;
-    }
-    const auto first = signature->ArgCount();
-    ES2PANDA_ASSERT(args.size() >= first);
-    if (first < args.size()) {
-        auto *arg = args[first];
-        if (arg->IsTSAsExpression()) {
-            arg = arg->AsTSAsExpression()->Expr();
-        }
-        if (arg->IsSpreadElement()) {
-            ES2PANDA_ASSERT(args.size() == first + 1U);
-            args[first] = arg->AsSpreadElement()->Argument();
-            args[first]->SetParent(call);
-            return;
-        }
-    }
-
-    ES2PANDA_ASSERT(rest->IsArrayType());
-    ArenaVector<ir::Expression *> elements(args.begin() + first, args.end(), uctx->allocator->Adapter());
-    auto *array = util::NodeAllocator::ForceSetParent<ir::ArrayExpression>(uctx->allocator, std::move(elements),
-                                                                         uctx->allocator);
-    array->SetTsType(rest);
-    array->SetParent(call);
-    args.resize(first);
-    args.push_back(array);
-}
-
 static void AdjustCallArgsForCallee(UnboxContext *uctx, ir::ScriptFunction *func, checker::Signature const *callSig,
                                     ArenaVector<ir::Expression *> &arguments)
 {
@@ -966,11 +932,14 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
     void VisitCallExpression(ir::CallExpression *call) override
     {
+        if (call->Signature() == nullptr) {
+            uctx_->checker->LogError(diagnostic::IMPROPER_NESTING_INTERFACE, {}, call->Start());
+            return;
+        }
         if (!call->Signature()->HasFunction()) {
             for (auto *&arg : call->Arguments()) {
                 arg = AdjustType(uctx_, arg, uctx_->checker->MaybeBoxType(arg->TsType()));
             }
-            PackRestArguments(uctx_, call, call->Signature(), call->Arguments());
             return;
         }
 
@@ -979,7 +948,6 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         HandleDeclarationNode(uctx_, func);
         call->SetSignature(LowerCallSignature(uctx_, call->Signature(), func));
         AdjustCallArgsForCallee(uctx_, func, call->Signature(), call->Arguments());
-        PackRestArguments(uctx_, call, call->Signature(), call->Arguments());
 
         if (call->Signature()->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
             // Checking already bound the receiver, including super calls. The
@@ -992,11 +960,14 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
     void VisitNewClassInstanceExpression(ir::NewClassInstanceExpression *call) override
     {
+        if (call->Signature() == nullptr) {
+            uctx_->checker->LogError(diagnostic::NO_MATCHING_SIG_2, {"constructor"}, call->Start());
+            return;
+        }
         auto *func = call->Signature()->Function();
         HandleDeclarationNode(uctx_, func);
         call->SetSignature(LowerCallSignature(uctx_, call->Signature(), func));
         AdjustCallArgsForCallee(uctx_, func, call->Signature(), call->GetArguments());
-        PackRestArguments(uctx_, call, call->Signature(), call->GetArguments());
 
         call->SetTsType(call->GetTypeRef()->TsType());
     }
