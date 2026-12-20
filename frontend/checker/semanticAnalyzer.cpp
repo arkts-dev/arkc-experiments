@@ -4676,24 +4676,11 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
         if (call == nullptr) {
             continue;
         }
-        // LEGACY argument and declaration checking still cache trial types
-        // on the source AST. Keep the trailing lambda in its source position
-        // until a receiver contract has been selected.
-        {
-            auto &analyzer = checker->Analyzer();
-            FlowScope flow(analyzer, analyzer.State().ForkForTrial());
-            InferMatchContext trial(checker, util::DiagnosticType::SEMANTIC, call->Range(), false);
-            auto match = checker->FirstMatchSignatures(
-                Span<Signature const *const>(type->AsMethodType()->CallSignatures()), call->Arguments(), call,
-                CallCheck::PROBE);
-            if (match.has_value() && trial.ValidMatchStatus()) {
-                applicable.emplace_back(receiver, match->applied);
-            }
-        }
-        // Applicability trials do not execute the argument transfers. The
-        // selected declaration checks them once in the caller's actual state.
-        for (auto *argument : call->Arguments()) {
-            DiscardExpressionTrial(checker, argument);
+        auto match = checker->FirstMatchSignatures(
+            Span<Signature const *const>(type->AsMethodType()->CallSignatures()), call->Arguments(), call,
+            CallCheck::PROBE);
+        if (match.has_value()) {
+            applicable.emplace_back(receiver, match->applied);
         }
     }
     if (!applicable.empty()) {

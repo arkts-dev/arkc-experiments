@@ -2159,37 +2159,33 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
             entry.emplace(checker->Analyzer().State().ForkForTrial());
         }
         auto match = ValidateOrderSignature(checker, sig, typeArguments, callOperands, expr->Range(), diagnostics);
-        if (match.has_value()) {
-            if (IsSignatureAccessible(sig, owner, checker->Relation())) {
-                if (check == CallCheck::SELECT) {
-                    conversions.Commit();
-                    ApplyNumberArgumentWidths(checker, operands);
-                }
-                if (trailing != nullptr && check == CallCheck::PROBE) {
-                    DiscardExpressionTrial(checker, trailing);
-                }
-                // Only the selected declaration can supply the call's result.
-                // Applicability and visibility depend on its header.
-                return check == CallCheck::SELECT
-                           ? CompleteSignatureMatch(checker, sig, match->applied, match->arguments)
-                           : SignatureMatch {sig, match->applied};
-            }
+        if (match.has_value() && !IsSignatureAccessible(sig, owner, checker->Relation())) {
             notVisibleSignature = match->applied;
+            match.reset();
+        }
+        if (match.has_value() && check == CallCheck::SELECT) {
+            conversions.Commit();
+            ApplyNumberArgumentWidths(checker, operands);
+            return CompleteSignatureMatch(checker, sig, match->applied, match->arguments);
         }
         if (entry.has_value()) {
             // A rejected contextual literal cannot be checked again without
             // the candidate's type just to explain the failed call. If no
             // candidate succeeds, keep the first candidate's field errors.
-            bool const checkedLiteral = std::any_of(operands.begin(), operands.end(), [](auto *argument) {
-                return argument->IsObjectExpression() && argument->TsType() != nullptr &&
-                       !argument->TsType()->IsTypeError();
-            });
-            diagnostics.Discard(checkedLiteral && failedLiteralDiagnostics.empty() ? &failedLiteralDiagnostics
-                                                                                    : nullptr);
+            bool const keepErrors = check == CallCheck::SELECT && failedLiteralDiagnostics.empty() &&
+                                    std::any_of(operands.begin(), operands.end(), [](auto *argument) {
+                                        return argument->IsObjectExpression() && argument->TsType() != nullptr &&
+                                               !argument->TsType()->IsTypeError();
+                                    });
+            diagnostics.Discard(keepErrors ? &failedLiteralDiagnostics : nullptr);
             for (auto *argument : operands) {
                 DiscardExpressionTrial(checker, argument);
             }
             checker->Analyzer().State() = std::move(*entry);
+            // A successful probe supplies a candidate, never the effects of a call.
+            if (match.has_value()) {
+                return SignatureMatch {sig, match->applied};
+            }
         } else if (trailingCall != nullptr && !diagnostics.ValidMatchStatus()) {
             return std::nullopt;
         }
