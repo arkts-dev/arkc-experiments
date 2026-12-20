@@ -96,6 +96,7 @@ void MetadataDeserializationPhase::SetupGlobalClass(parser::Program *program) co
 
     GlobalClassHandler(ctx, program).SetupGlobalClass();
     program->GlobalClass()->SetScope(ArenaAllocator::New<varbinder::ClassScope>(allocator, program->Ast()->Scope()));
+    program->GlobalClass()->Scope()->BindNode(program->GlobalClass());
 
     for (const auto &member : program->GlobalClass()->Body()) {
         if (member->IsClassStaticBlock()) {
@@ -139,17 +140,11 @@ ir::ClassProperty *MetadataDeserializationPhase::CreateField(const ir::ClassDefi
     const auto ctx = Context();
     const auto allocator = ctx->Allocator();
     const auto classScope = classDef->Scope()->AsClassScope();
-    const auto isStatic = (modifiers & ir::ModifierFlags::STATIC) != 0;
-
     const auto varDecl =
         ctx->AllocNode<ir::ClassProperty>(ctx->AllocNode<ir::Identifier>(fieldName, allocator), nullptr, &returnType,
                                           modifiers | ir::ModifierFlags::EXPORT, allocator, false);
 
-    const auto binderDecl = allocator->New<varbinder::PropertyDecl>(varDecl->Id()->Name());
-    binderDecl->BindNode(varDecl);
-    const auto scopeToAdd = isStatic ? classScope->StaticFieldScope() : classScope->InstanceFieldScope();
-    varDecl->Id()->SetVariable(scopeToAdd->AddDecl(allocator, binderDecl));
-
+    classScope->AddDecl(allocator, allocator->New<varbinder::LetDecl>(fieldName, varDecl));
     return varDecl;
 }
 
@@ -209,12 +204,15 @@ TypeParamsInfo MetadataDeserializationPhase::CreateTypeParams(
         const auto binderTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(id->Name());
         binderTypeParamDecl->BindNode(typeParam);
         typeParams.emplace_back(typeParam);
-        id->SetVariable(typeParamScope->AddDecl(allocator, binderTypeParamDecl));
+        auto *variable = typeParamScope->AddDecl(allocator, binderTypeParamDecl);
+        variable->SetScope(typeParamScope);
+        id->SetVariable(variable);
     }
 
     auto count = typeParams.size();
     auto typeParamsDecl = Context()->AllocNode<ir::TSTypeParameterDeclaration>(std::move(typeParams), count);
     typeParamsDecl->SetScope(typeParamScope);
+    typeParamScope->BindNode(typeParamsDecl);
 
     return {typeParamsDecl, typeParamScope};
 }
@@ -227,7 +225,6 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefini
     const auto allocator = ctx->Allocator();
     const auto checker = ctx->GetChecker();
     const auto varBinder = ctx->GetChecker()->Binder();
-    const auto currentScope = varBinder->GetScope();
     const auto classScope = classDef->Scope()->AsClassScope();
     const auto methodName = method.name()->string_view();
     const auto isStatic = method.is_static();
@@ -238,7 +235,7 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefini
     const auto fbTypeParams = method.type_params();
     const auto hasTypeParams = fbTypeParams != nullptr && fbTypeParams->size() != 0;
 
-    varBinder->ResetAllScopes(varBinder->TopScope(), varBinder->VarScope(), classScope);
+    auto lexical = varbinder::LexicalScope<varbinder::ClassScope>::Enter(varBinder, classScope);
 
     varbinder::Scope *parentScope = classScope;
     ir::TSTypeParameterDeclaration *typeParams = nullptr;
@@ -259,8 +256,6 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefini
         methodDef->Function()->SetTypeParams(std::move(typeParams));
     }
 
-    varBinder->ResetAllScopes(varBinder->TopScope(), varBinder->VarScope(), currentScope);
-
     if (primary != nullptr) {
         primary->AddOverload(methodDef);
         methodDef->SetParent(primary);
@@ -268,11 +263,11 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefini
         return methodDef;
     }
 
-    const auto binderDecl = allocator->New<varbinder::MethodDecl>(methodDef->Id()->Name());
-    binderDecl->BindNode(methodDef);
+    const auto binderDecl = allocator->New<varbinder::FunctionDecl>(methodDef->Id()->Name(), methodDef);
     const auto scopeToAdd =
         isConstructor || isStatic ? classScope->StaticMethodScope() : classScope->InstanceMethodScope();
     const auto var = scopeToAdd->AddDecl(allocator, binderDecl);
+    var->SetScope(classScope);
     var->AddFlag(varbinder::VariableFlags::METHOD);
     methodDef->Id()->SetVariable(var);
     classDef->EmplaceBody(methodDef);

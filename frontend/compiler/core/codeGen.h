@@ -273,8 +273,6 @@ public:
     void StoreStaticProperty(const ir::AstNode *node, const checker::Type *propType, const util::StringView &fullName);
 
     [[nodiscard]] util::StringView FormClassPropReference(varbinder::Variable const *var);
-    [[nodiscard]] util::StringView FormClassOwnPropReference(const checker::ObjectType *classType,
-                                                             const util::StringView &name);
 
     void StoreProperty(const ir::AstNode *node, const checker::Type *propType, VReg objReg,
                        const util::StringView &name);

@@ -16,16 +16,18 @@
 #ifndef ES2PANDA_PARSER_INCLUDE_AST_CLASS_DEFINITION_H
 #define ES2PANDA_PARSER_INCLUDE_AST_CLASS_DEFINITION_H
 
-#include "varbinder/scope.h"
-#include "ir/astNodeHelpers.h"
-#include "varbinder/variable.h"
-#include "ir/srcDump.h"
 #include "ir/annotationAllowed.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/expressions/identifier.h"
+#include "ir/srcDump.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/classDeclaration.h"
 #include "util/nameMangler.h"
+#include "varbinder/scope.h"
+#include "varbinder/variable.h"
+
+#include <vector>
 
 namespace ark::es2panda::ir {
 class ClassElement;
@@ -529,6 +531,9 @@ private:
     std::string localPrefix_ {};
     MethodReference reference_;
 };
+
+std::vector<MethodDefinition *> ConstructorsInOrder(ClassDefinition const *definition);
+
 }  // namespace ark::es2panda::ir
 
 #endif

@@ -358,6 +358,10 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
         DumpSingleOverload(this, dumper);
     }
 
+    // The class emits constructor declarations in their common source order.
+    if (dumper->IsDeclgen() && IsConstructor()) {
+        return;
+    }
     for (auto method : Overloads()) {
         method->Dump(dumper);
     }

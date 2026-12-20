@@ -40,9 +40,7 @@ namespace ark::es2panda::varbinder {
     _(INTERFACE, InterfaceDecl)              \
     _(ENUM_LITERAL, EnumLiteralDecl)         \
     _(TYPE_PARAMETER, TypeParameterDecl)     \
-    _(PROPERTY, PropertyDecl)                \
     _(CLASS, ClassDecl)                      \
-    _(METHOD, MethodDecl)                    \
     _(ENUM, EnumDecl)
 
 enum class DeclType {

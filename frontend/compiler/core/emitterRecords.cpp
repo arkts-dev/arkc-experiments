@@ -124,6 +124,9 @@ public:
     {
         return reachable_.count(std::string(name)) != 0;
     }
+    // Static and instance fields can share a qualified name.
+    std::unordered_set<ir::ClassProperty const *> fields;
+
     NO_COPY_SEMANTIC(EmitterDependencies);
     NO_MOVE_SEMANTIC(EmitterDependencies);
 
@@ -283,6 +286,11 @@ Emitter::Emitter(const public_lib::Context *context) : context_(context)
 Emitter::~Emitter()
 {
     delete prog_;
+}
+
+void Emitter::AddDependence(detail::EmitterDependencies *dependencies, ir::ClassProperty const *field)
+{
+    dependencies->fields.insert(field);
 }
 
 std::string const &Emitter::AddDependence(detail::EmitterDependencies *dependencies, std::string const &str)
@@ -599,8 +607,7 @@ void Emitter::EmitDefaultFieldValue(pandasm::Field &classField, const ir::Expres
 
 void Emitter::GenClassField(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external)
 {
-    if (dependencies->IsNotRequired(classRecord.name + '.' + prop->Id()->Name().Mutf8(), external) ||
-        prop->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
+    if ((external && dependencies->fields.count(prop) == 0) || prop->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
         return;
     }
 

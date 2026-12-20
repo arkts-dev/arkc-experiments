@@ -274,7 +274,7 @@ public:
     void LookupTypeArgumentReferences(ir::TypeReference *typeRef);
     void BuildInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
     void BuildMemberExpression(ir::MemberExpression *memberExpr);
-    bool IsDeferred(const ir::MethodDefinition *method) const;
+    bool CanDeferMembers(const Scope *scope) const;
     void BindMethod(ir::MethodDefinition *method);
     void BuildAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl);
     void BuildAnnotationUsage(ir::AnnotationUsage *annoUsage);

@@ -472,25 +472,22 @@ void Binder::BuildInterfaceDeclaration(ir::TSInterfaceDeclaration *decl)
     ResolveInterfaceDeclaration(decl);
 }
 
-bool Binder::IsDeferred(const ir::MethodDefinition *method) const
+bool Binder::CanDeferMembers(const Scope *scope) const
 {
-    if (method->Function()->Scope() != nullptr || method->Function()->HasBody() || !GetContext()->lazyCheck) {
-        return false;
-    }
     // Only the selected ABC supplies producer-checked declarations. Handwritten
     // declaration files and all sources owned by this invocation require binding.
-    const auto *program = ir::TopStatement(method)->AsModule()->Program();
-    return program->Is<util::ModuleKind::CACHE_DECL>() && program->GetImportInfo().ReferencesABC() &&
-           !GetContext()->IsCompilationInput(program);
+    auto const *program = scope->DeclaringProgram();
+    return GetContext()->lazyCheck && program != nullptr && program->Is<util::ModuleKind::CACHE_DECL>() &&
+           program->GetImportInfo().ReferencesABC() && !GetContext()->IsCompilationInput(program);
 }
 
 void Binder::BindMethod(ir::MethodDefinition *method)
 {
-    if (!IsDeferred(method)) {
-        ES2PANDA_ASSERT(method->Function()->Scope() != nullptr);
+    if (method->Function()->Scope() != nullptr) {
         return;
     }
     auto *owner = method->Id()->Variable()->GetScope()->AsClassScope();
+    ES2PANDA_ASSERT(CanDeferMembers(owner) && !method->Function()->HasBody());
     auto *program = owner->DeclaringProgram();
     GlobalScopeContext global(this, program);
     auto lexical = LexicalScope<ClassScope>::Enter(this, owner);
@@ -509,9 +506,10 @@ void Binder::BuildMethodDefinition(ir::MethodDefinition *methodDef)
         return;
     }
     ES2PANDA_ASSERT(methodDef->Function() != nullptr);
-    if (IsDeferred(methodDef)) {
+    if (!methodDef->Function()->HasBody() && CanDeferMembers(GetScope()) && methodDef->Function()->Scope() == nullptr) {
         return;
     }
+    ES2PANDA_ASSERT(methodDef->Function()->Scope() != nullptr);
     if (methodDef->Function()->TypeParams() != nullptr) {
         auto scopeCtx = LexicalScope<LocalScope>::Enter(this, methodDef->Function()->TypeParams()->Scope());
         ResolveReferences(methodDef->Function()->TypeParams());

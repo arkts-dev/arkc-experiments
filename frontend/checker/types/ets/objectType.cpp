@@ -600,42 +600,24 @@ ObjectType *ObjectType::SubstituteArguments(TypeRelation *relation, ArenaVector<
     return Substitute(relation, &substitution);
 }
 
-static void ResolveMethod(Checker *checker, ObjectType const *object, varbinder::LocalVariable *binding)
-{
-    if (binding->TsType() != nullptr) {
-        return;
-    }
-    // A namespace can expose a method before its declaring class has been checked.
-    // Resolve the original declaration before specializing a receiver's binding.
-    auto *declared = binding->Original();
-    auto *type = declared->TsType() != nullptr ? declared->TsType() : checker->GetTypeOfVariable(declared);
-    if (object->GetBaseType() != nullptr && object->GetBaseType() != object) {
-        auto substitution = BuildApplicationSubstitution(object);
-        type = type->Substitute(checker->Relation(), &substitution);
-    }
-    binding->SetTsType(type);
-}
-
 varbinder::LocalVariable *ObjectType::GetOwnProperty(Checker *checker, PropertyType kind, util::StringView name) const
 {
-    auto const &bindings = ObjectMemberQuery(checker).Bindings(this, kind);
+    ObjectMemberQuery members(checker);
+    auto const &bindings = members.Bindings(this, kind);
     auto found = bindings.find(name);
     if (found == bindings.end()) {
         return nullptr;
     }
-    if (kind == PropertyType::INSTANCE_METHOD || kind == PropertyType::STATIC_METHOD) {
-        ResolveMethod(checker, this, found->second);
-    }
+    members.ResolveBinding(this, found->second);
     return found->second;
 }
 
 ObjectType::PropertyMap const &ObjectType::Properties(Checker *checker, PropertyType kind) const
 {
-    auto const &bindings = ObjectMemberQuery(checker).Bindings(this, kind);
-    if (kind == PropertyType::INSTANCE_METHOD || kind == PropertyType::STATIC_METHOD) {
-        for (auto const &[_, binding] : bindings) {
-            ResolveMethod(checker, this, binding);
-        }
+    ObjectMemberQuery members(checker);
+    auto const &bindings = members.Bindings(this, kind);
+    for (auto const &[_, binding] : bindings) {
+        members.ResolveBinding(this, binding);
     }
     return bindings;
 }

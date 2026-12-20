@@ -418,15 +418,6 @@ util::StringView CodeGen::AssemblerReference(checker::Signature const *sig)
     return AssemblerSignatureReference(sig->InternalName());  // simplify
 }
 
-util::StringView CodeGen::FormClassOwnPropReference(const checker::ObjectType *classType, const util::StringView &name)
-{
-    ES2PANDA_ASSERT(classType != nullptr);
-    std::string ref(ToAssemblerType(classType).Utf8());
-    ref.append(Signatures::METHOD_SEPARATOR).append(name.Utf8());
-    Emitter()->AddDependence(Dependencies(), ref);
-    return util::StringView(*ProgElement()->Strings().emplace(std::move(ref)).first);
-}
-
 util::StringView CodeGen::FormClassPropReference(varbinder::Variable const *const var)
 {
     auto *node = var->Declaration()->Node();
@@ -435,8 +426,10 @@ util::StringView CodeGen::FormClassPropReference(varbinder::Variable const *cons
         ES2PANDA_ASSERT(node->AsClassProperty()->BasePropertyVar() != nullptr);
         return FormClassPropReference(node->AsClassProperty()->BasePropertyVar());
     }
-    auto containingObjectType = util::Helpers::GetContainingObjectType(var->Declaration()->Node());
-    return FormClassOwnPropReference(containingObjectType, var->Name());
+    Emitter()->AddDependence(Dependencies(), node->AsClassProperty());
+    std::string ref(ToAssemblerType(util::Helpers::GetContainingObjectType(node)).Utf8());
+    ref.append(Signatures::METHOD_SEPARATOR).append(var->Name().Utf8());
+    return util::StringView(*ProgElement()->Strings().emplace(std::move(ref)).first);
 }
 
 void CodeGen::StoreStaticProperty(const ir::AstNode *const node, const checker::Type *propType,

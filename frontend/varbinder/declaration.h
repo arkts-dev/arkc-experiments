@@ -183,26 +183,6 @@ public:
     }
 };
 
-class PropertyDecl final : public Decl {
-public:
-    explicit PropertyDecl(util::StringView name) : Decl(name) {}
-
-    DeclType Type() const override
-    {
-        return DeclType::PROPERTY;
-    }
-};
-
-class MethodDecl final : public Decl {
-public:
-    explicit MethodDecl(util::StringView name) : Decl(name) {}
-
-    DeclType Type() const override
-    {
-        return DeclType::METHOD;
-    }
-};
-
 class EnumDecl final : public Decl {
 public:
     explicit EnumDecl(util::StringView name) : Decl(name) {}

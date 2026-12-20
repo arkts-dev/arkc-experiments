@@ -13,27 +13,28 @@
  * limitations under the License.
  */
 
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/statements/expressionStatement.h"
-#include "ir/statements/blockStatement.h"
+#include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "ir/expression.h"
-#include "ir/expressions/functionExpression.h"
-#include "ir/statements/classDeclaration.h"
-#include "ir/ts/tsEnumDeclaration.h"
-#include "ir/ts/tsTypeParameterDeclaration.h"
-#include "ir/ts/tsTypeParameterInstantiation.h"
-#include "classDefinition.h"
-
-#include "ir/astDump.h"
-#include "ir/srcDump.h"
+#include "ir/astNodeHelpers.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/srcDump.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/classDeclaration.h"
+#include "ir/statements/expressionStatement.h"
 #include "ir/ts/tsClassImplements.h"
+#include "ir/ts/tsEnumDeclaration.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
+
+#include <algorithm>
 
 namespace ark::es2panda::ir {
 
@@ -373,16 +374,48 @@ void ClassDefinition::DumpGlobalClass(ir::SrcDumper *dumper) const
     }
 }
 
-// This method is needed by OHOS CI code checker
+// Binding groups methods by spelling. A new expression can select constructors
+// with different names, so declaration output and checking must restore their
+// common source order, including interleaved overloads of a single name.
+std::vector<MethodDefinition *> ConstructorsInOrder(ClassDefinition const *definition)
+{
+    std::vector<MethodDefinition *> result;
+    definition->Iterate([&](AstNode *node) {
+        if (!node->IsMethodDefinition() || !node->AsMethodDefinition()->IsConstructor()) {
+            return;
+        }
+        auto *method = node->AsMethodDefinition();
+        result.push_back(method);
+        auto const &overloads = method->Overloads();
+        result.insert(result.end(), overloads.begin(), overloads.end());
+    });
+    if (result.size() > 1) {
+        std::stable_sort(result.begin(), result.end(), [](auto *left, auto *right) {
+            return left->Start().index < right->Start().index;
+        });
+    }
+    return result;
+}
+
 void ClassDefinition::DumpBody(ir::SrcDumper *dumper) const
 {
-    auto const body = Body();
+    auto const &body = Body();
     dumper->Add(" {");
     if (!body.empty()) {
         dumper->IncrIndent();
         dumper->Endl();
-        for (auto elem : body) {
-            elem->Dump(dumper);
+        bool dumpedConstructors = false;
+        for (auto *elem : body) {
+            if (dumper->IsDeclgen() && elem->IsMethodDefinition() && elem->AsMethodDefinition()->IsConstructor()) {
+                if (!dumpedConstructors) {
+                    for (auto *ctor : ConstructorsInOrder(this)) {
+                        ctor->Dump(dumper);
+                    }
+                    dumpedConstructors = true;
+                }
+            } else {
+                elem->Dump(dumper);
+            }
             if (elem == body.back()) {
                 dumper->DecrIndent();
             }

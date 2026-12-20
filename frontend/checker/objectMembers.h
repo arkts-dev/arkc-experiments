@@ -46,13 +46,13 @@ public:
     bool IsComplete(ObjectType const *object) const;
     void Insert(ObjectType const *object, PropertyType kind, varbinder::LocalVariable *variable,
                 util::StringView name = util::StringView {});
-    void AddConstructors(ObjectType const *object, ArenaVector<Signature const *> const &signatures);
     void Invalidate();
     static void ReplaceDeclarationSignature(Signature const *previous, Signature const *current);
 
 private:
     friend class ObjectType;
     ObjectType::PropertyMap const &Bindings(ObjectType const *object, PropertyType kind);
+    void ResolveBinding(ObjectType const *object, varbinder::LocalVariable *binding);
     void DeclareMembers(ObjectType const *owner);
     void Specialize(ObjectType const *object, ObjectType const *base);
 

@@ -1578,10 +1578,7 @@ void Checker::LogSignatureMismatch(Span<Signature const *const> signatures,
 Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr)
 {
     const ArenaVector<ir::Expression *> &arguments = expr->GetArguments();
-    auto *var = type->GetProperty(this, compiler::Signatures::CONSTRUCTOR_NAME, PropertySearchFlags::SEARCH_STATIC_METHOD);
-    auto const &signatures = var != nullptr && var->TsType()->IsMethodType()
-                                 ? var->TsType()->AsMethodType()->CallSignatures()
-                                 : type->ConstructSignatures(this);
+    auto const &signatures = type->ConstructSignatures(this);
     auto match =
         MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, expr, "construct");
     return match ? match->applied : nullptr;
@@ -2041,8 +2038,9 @@ ir::MethodDefinition *Checker::CreateMethod(const util::StringView &name, ir::Mo
 
     auto *nameClone = nameId->Clone(Allocator(), nullptr);
 
+    auto kind = func->IsConstructor() ? ir::MethodDefinitionKind::CONSTRUCTOR : ir::MethodDefinitionKind::METHOD;
     auto *method = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
-        Allocator(), ir::MethodDefinitionKind::METHOD, nameClone, funcExpr, modifiers, Allocator(), false);
+        Allocator(), kind, nameClone, funcExpr, modifiers, Allocator(), false);
 
     return method;
 }

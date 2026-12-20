@@ -440,6 +440,7 @@ void ObjectMemberQuery::DeclareMembers(ObjectType const *owner)
     ScopeContext context(checker_, scope);
 
     // Every name must be visible before a signature can recursively look up a sibling.
+    bool const deferred = checker_->Binder()->CanDeferMembers(scope);
     std::vector<ir::MethodDefinition *> methods;
     auto declareMethods = [&](varbinder::LocalScope *members, PropertyType kind) {
         for (auto const &[_, variable] : members->Bindings()) {
@@ -454,11 +455,10 @@ void ObjectMemberQuery::DeclareMembers(ObjectType const *owner)
             variable->AddFlag(checker_->GetAccessFlagFromNode(node));
             if (!method->IsConstructor()) {
                 Insert(owner, kind, variable->AsLocalVariable());
-                if (checker_->Binder()->IsDeferred(method)) {
-                    continue;
-                }
             }
-            methods.push_back(method);
+            if (!deferred || method->Function()->HasBody()) {
+                methods.push_back(method);
+            }
         }
     };
     declareMethods(scope->InstanceMethodScope(), PropertyType::INSTANCE_METHOD);
@@ -482,13 +482,9 @@ void ObjectMemberQuery::DeclareMembers(ObjectType const *owner)
     declare(scope->StaticFieldScope(), PropertyType::STATIC_FIELD);
 
     for (auto *method : methods) {
-        auto *type = BuildMethodSignature(checker_, method);
-        if (method->IsConstructor() && type->IsMethodType()) {
-            AddConstructors(owner, type->AsMethodType()->CallSignatures());
-        }
+        BuildMethodSignature(checker_, method);
     }
-    // Imported records may emit fields that are not directly referenced by a source expression.
-    if (decl->IsClassDefinition() && decl->AsClassDefinition()->IsFromExternal()) {
+    if (!deferred && decl->IsClassDefinition() && decl->AsClassDefinition()->IsFromExternal()) {
         for (auto *fields : {scope->InstanceFieldScope(), scope->StaticFieldScope()}) {
             for (auto const &[_, field] : fields->Bindings()) {
                 checker_->Analyzer().CheckNode(field->Declaration()->Node());
@@ -776,9 +772,6 @@ bool IsDerivedFromDeclaration(ObjectType const *type, ir::AstNode const *declara
                        [declaration](auto *super) { return super->GetDeclNode() == declaration; });
 }
 
-// Recursive queries may borrow the active builder. Only a successful outer
-// resolution publishes a completed immutable collection; failure discards all
-// staged specializations, including constructors.
 Substitution BuildApplicationSubstitution(ObjectType const *object)
 {
     Substitution substitution;
@@ -796,25 +789,39 @@ Substitution BuildApplicationSubstitution(ObjectType const *object)
     return substitution;
 }
 
+void ObjectMemberQuery::ResolveBinding(ObjectType const *object, varbinder::LocalVariable *binding)
+{
+    if (binding->TsType() != nullptr) {
+        return;
+    }
+    auto *declared = binding->Original();
+    auto *node = declared->Declaration()->Node();
+    if (binding == declared && !node->IsMethodDefinition() &&
+        !(node->IsClassProperty() && checker_->Binder()->CanDeferMembers(declared->GetScope()))) {
+        return;
+    }
+    auto *type = declared->TsType() != nullptr ? declared->TsType() : checker_->GetTypeOfVariable(declared);
+    if (binding != declared) {
+        auto substitution = BuildApplicationSubstitution(object);
+        type = type->Substitute(checker_->Relation(), &substitution);
+    }
+    binding->SetTsType(type);
+}
+
 void ObjectMemberQuery::Specialize(ObjectType const *object, ObjectType const *base)
 {
     auto subst = BuildApplicationSubstitution(object);
-    auto *relation = checker_->Relation();
-    ArenaVector<Signature const *> constructors(checker_->Allocator()->Adapter());
-    for (auto *signature : Constructors(base)) {
-        constructors.push_back(signature->Substitute(relation, &subst));
-    }
-    AddConstructors(object, constructors);
+    auto specialize = [&](varbinder::LocalVariable *prop) {
+        auto *copy = checker_->Allocator()->New<varbinder::LocalVariable>(prop);
+        if (auto *type = prop->TsType(); type != nullptr) {
+            copy->SetTsType(type->Substitute(checker_->Relation(), &subst));
+        }
+        return copy;
+    };
     for (auto kind : {PropertyType::INSTANCE_FIELD, PropertyType::STATIC_FIELD, PropertyType::INSTANCE_METHOD,
                       PropertyType::STATIC_METHOD, PropertyType::INSTANCE_DECL, PropertyType::STATIC_DECL}) {
         for (auto const &[name, prop] : Bindings(base, kind)) {
-            auto *copy = checker_->Allocator()->New<varbinder::LocalVariable>(prop);
-            // Keep deferred methods unbound until lookup requests their overload group.
-            if (prop->TsType() != nullptr || !prop->Declaration()->Node()->IsMethodDefinition()) {
-                auto *type = Checker::IsVariableGetterSetter(prop) ? prop->TsType() : checker_->GetTypeOfVariable(prop);
-                copy->SetTsType(type->Substitute(relation, &subst));
-            }
-            Insert(object, kind, copy, name);
+            Insert(object, kind, specialize(prop), name);
         }
     }
 }

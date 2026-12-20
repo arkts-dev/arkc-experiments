@@ -798,7 +798,7 @@ void ScopesInitPhase::VisitMethodDefinition(ir::MethodDefinition *method)
     auto *existing = curScope->FindLocal(methodName->Name(), options);
     if (existing != nullptr && !existing->Declaration()->IsFunctionDecl() &&
         !existing->Declaration()->Node()->HasAnyModifier(ir::ModifierFlags::GETTER_SETTER)) {
-        Binder()->ThrowRedeclaration(methodName->Start(), methodName->Name(), varbinder::DeclType::METHOD);
+        Binder()->ThrowRedeclaration(methodName->Start(), methodName->Name(), varbinder::DeclType::FUNC);
     }
 
     auto result = curScope->FindLocal(methodName->Name(), varbinder::ResolveBindingOptions::ALL_DECLARATION);
@@ -808,7 +808,7 @@ void ScopesInitPhase::VisitMethodDefinition(ir::MethodDefinition *method)
 
     // Generated methods always need scopes. Only the initial pass may
     // publish a method group before binding its parameter lists.
-    if (Context() == nullptr || !Binder()->IsDeferred(method)) {
+    if (Context() == nullptr || method->Function()->HasBody() || !Binder()->CanDeferMembers(curScope)) {
         Iterate(method);
     }
     DeclareClassMethod(method);

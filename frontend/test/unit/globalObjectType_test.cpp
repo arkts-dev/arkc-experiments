@@ -1493,6 +1493,46 @@ TEST_F(GlobalObjectTypeTest, ExternalMethodLookupBindsOnlyTheRequestedOverloadGr
     EXPECT_EQ(array->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "lastIndexOf"), selected);
 }
 
+TEST_F(GlobalObjectTypeTest, ImportedConstructorsAndFieldsAreIndependentOfMethodLookup)
+{
+    InitializeChecker("_.ets", R"(
+        type Strings = PromiseFulfilledResult<string>;
+        type Numbers = PromiseFulfilledResult<int>;
+    )");
+    auto *checker = Checker();
+    auto *strings = FindTypeAlias(checker, "Strings")->AsObjectType();
+    auto *numbers = FindTypeAlias(checker, "Numbers")->AsObjectType();
+    auto *decl = strings->GetDeclNode()->AsClassDefinition();
+    auto *method = decl->FindChild([](ir::AstNode *node) {
+        return node->IsMethodDefinition() && node->AsMethodDefinition()->IsConstructor();
+    });
+    ASSERT_NE(method, nullptr);
+    auto *ctor = method->AsMethodDefinition()->Function();
+    auto *fields = decl->Scope()->AsClassScope()->InstanceFieldScope();
+    auto *field = fields->FindLocal("value", varbinder::ResolveBindingOptions::BINDINGS);
+    ASSERT_NE(field, nullptr);
+
+    EXPECT_EQ(strings->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "absent"), nullptr);
+    EXPECT_EQ(ctor->Scope(), nullptr);
+    EXPECT_EQ(field->TsType(), nullptr);
+    auto *ints = numbers->GetOwnProperty(checker, checker::PropertyType::INSTANCE_FIELD, "value");
+    ASSERT_NE(ints, nullptr);
+    EXPECT_EQ(ints->Original(), field);
+    EXPECT_EQ(ctor->Scope(), nullptr);
+    EXPECT_EQ(numbers->InstanceFields(checker).at("value"), ints);
+    varbinder::LocalVariable *text = strings->InstanceFields(checker).at("value");
+    EXPECT_EQ(text->Original(), field);
+    EXPECT_EQ(text->TsType(), checker->GlobalBuiltinStringType());
+    EXPECT_EQ(ints->TsType(), numbers->TypeArguments().front());
+
+    auto const &group = strings->ConstructSignatures(checker);
+    ASSERT_NE(ctor->Scope(), nullptr);
+    ASSERT_FALSE(group.empty());
+    EXPECT_EQ(group.front()->Function(), ctor);
+    EXPECT_EQ(&group, &strings->ConstructSignatures(checker));
+    EXPECT_EQ(group.size(), numbers->ConstructSignatures(checker).size());
+}
+
 TEST_F(GlobalObjectTypeTest, LazyObjectConstructionNeedsOnlyStorage)
 {
     InitializeChecker("_.ets", "class A { value: int = 1; }\n");
@@ -3617,6 +3657,29 @@ TEST_F(GlobalObjectTypeTest, RecheckKeepsCompletedMemberRecordsForEarlierTypeIde
             checked = true;
         });
     EXPECT_TRUE(checked);
+}
+
+TEST_F(GlobalObjectTypeTest, ColdConstructorLookupUsesTheOriginalGenericDeclaration)
+{
+    InitializeChecker(
+        "constructor_recheck.ets", "class Boxed<T> { constructor(value: T) {} }", [&](public_lib::Context *context) {
+            auto *checker = context->GetChecker();
+            auto *program = context->parserProgram;
+            auto *base = FindClassType(checker->Binder(), "Boxed")->AsObjectType();
+            ArenaVector<checker::Type *> arguments({checker->GlobalBuiltinStringType()}, Allocator()->Adapter());
+            auto *box = checker::InstantiateType(checker, base, std::move(arguments), base->GetDeclNode()->Start())
+                            ->AsObjectType();
+            checker::ObjectMemberQuery(checker).Resolve(box);
+            program->SetProgramModified(true);
+            ASSERT_TRUE(compiler::Recheck(context->phaseManager, program->Binder(), checker, program->Ast()));
+            auto *current = FindClassType(checker->Binder(), "Boxed")->AsObjectType();
+            ASSERT_NE(base, current);
+            auto const &constructors = box->ConstructSignatures(checker);
+            ASSERT_EQ(constructors.size(), 1U);
+            ASSERT_EQ(constructors.front()->ArgCount(), 1U);
+            EXPECT_EQ(constructors.front()->Params()[0]->TsType(), checker->GlobalBuiltinStringType());
+            EXPECT_FALSE(checker->IsAnyError());
+        });
 }
 
 TEST_F(GlobalObjectTypeTest, UnrelatedSubstitutionSharesTheFunctionalInterface)

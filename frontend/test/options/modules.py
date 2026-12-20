@@ -786,3 +786,61 @@ console.log(new C.Second().value, Api.Library.read());
     assert output.strip() == "9 7", output
     entry.write_text('module app\nimport * as Api from "./api";\nApi.read();')
     run(*args, entry, error="ESE0087")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "library.ets", root / "app.ets"
+    lib, app = root / "library.abc", root / "app.abc"
+    source.write_text("""module library
+export class Pick<T> {
+    value: T;
+    constructor make(x: int, v: T) { this.value = v; }
+    constructor other(x: Object, v: T) { this.value = v; }
+    constructor make(x: string, v: T) { throw new Error("unreachable"); }
+}
+""")
+    entry.write_text("""module app
+import { Pick } from "library";
+function main(): void {
+    console.log(new Pick<string>("a", "text").value, new Pick<int>("b", 7).value);
+}
+""")
+    args = [compiler, "--extension=ets", "--thread=0"]
+    run(*args, f"--arktsconfig={base_config}", "--emit-declaration", source, f"--output={lib}")
+    config = root / "arktsconfig.json"
+    for binary in (False, True):
+        # Both forms must keep the middle constructor ahead of the second make overload.
+        options = {"dependencies": {"library": {"path": str(lib)}}} if binary else {}
+        sources = ["app.ets"] if binary else ["app.ets", "library.ets"]
+        config.write_text(json.dumps({"extends": str(base_config), "compilerOptions": options, "files": sources}))
+        run(*args, f"--arktsconfig={config}", entry, f"--output={app}")
+        execute(app, lib, expected="text 7")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "library.ets", root / "app.ets"
+    lib, app = root / "library.abc", root / "app.abc"
+    source.write_text("""module library
+export class Pair {
+    static value: int = 1;
+    value: string = "ok";
+}
+""")
+    args = [compiler, "--extension=ets", "--thread=0"]
+    run(*args, f"--arktsconfig={base_config}", "--emit-declaration", source, f"--output={lib}")
+    config = root / "arktsconfig.json"
+    config.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets"],
+                                  "compilerOptions": {"dependencies": {"library": {"path": str(lib)}}}}))
+    cases = [("Pair.value", "1", ["i32"]),
+             ("new Pair().value", "ok", ["std.core.String"]),
+             ("Pair.value, new Pair().value", "1 ok", ["i32", "std.core.String"])]
+    for expression, expected, types in cases:
+        entry.write_text(f'module app\nimport {{ Pair }} from "library";\nconsole.log({expression});')
+        run(*args, f"--arktsconfig={config}", entry, f"--output={app}")
+        execute(app, lib, expected=expected)
+        listing = app.with_suffix(".pa")
+        run(runtime.with_name("ark_disasm"), app, listing)
+        fields = [line for line in listing.read_text().splitlines() if " value <" in line]
+        assert sorted(line.split()[0] for line in fields) == types, fields
