@@ -19,6 +19,7 @@
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/flowState.h"
+#include "checker/objectMembers.h"
 #include "checker/queryCacheScope.h"
 #include "checker/scopeContext.h"
 #include "checker/typeCreation.h"
@@ -276,10 +277,8 @@ static Type *GetTypeFromVariableDeclaration(Checker *checker, varbinder::Variabl
 
         case varbinder::DeclType::FUNC: {
             auto *node = var->Declaration()->Node();
-            variableType = node->IsMethodDefinition()
-                               ? node->AsMethodDefinition()->SetTsType(
-                                     checker::BuildMethodSignature(checker, node->AsMethodDefinition()))
-                               : checker->Analyzer().CheckNode(node);
+            variableType = node->IsMethodDefinition() ? checker::BuildMethodSignature(checker, node->AsMethodDefinition())
+                                                      : checker->Analyzer().CheckNode(node);
             break;
         }
         case varbinder::DeclType::IMPORT:
@@ -329,7 +328,7 @@ Type *Checker::GetTypeOfVariable(varbinder::Variable *const var)
     if (owner != nullptr && owner->IsClassDefinition() && util::Helpers::GetContainingObjectType(owner) == nullptr) {
         auto *classType = BuildBasicClassProperties(const_cast<ir::ClassDefinition *>(owner->AsClassDefinition()));
         if (classType->IsObjectType()) {
-            checker::ResolveMembers(this, classType->AsObjectType());
+            ObjectMemberQuery(this).Resolve(classType->AsObjectType());
         }
     }
 

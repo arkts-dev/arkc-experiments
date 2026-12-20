@@ -1818,7 +1818,7 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
     checker::ScopeContext scopeCtx(this, classDef->Scope());
     FlowScope flow(Analyzer());
 
-    checker::ResolveMembers(this, classType);
+    ObjectMemberQuery(this).Resolve(classType);
 
     auto const &position = ident != nullptr ? ident->Start() : classDef->Start();
     if (!CheckInheritedInterfaceApplications(this, classType, position)) {

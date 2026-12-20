@@ -13,13 +13,15 @@
  * limitations under the License.
  */
 
-#include "checker/objectMembers.h"
 #include "checker/checker.h"
 #include "checker/declarations.h"
+#include "checker/objectMembers.h"
 #include "checker/typeContext.h"
+#include "generated/diagnostic.h"
+#include "ir/astNode.h"
 
-#include <unordered_map>
 #include <algorithm>
+#include <unordered_map>
 
 namespace ark::es2panda::checker {
 class ObjectMemberStorage::Impl final {
@@ -43,17 +45,38 @@ public:
         {
         }
     };
+    struct Builder;
+    struct Entry final {
+        Record const *record {nullptr};
+        Builder *active {nullptr};
+    };
+
+    // Recursive lookups borrow the current declaration's names. Only the
+    // completed record survives this scope, even when checking throws.
     struct Builder final {
+        Entry &entry;
         ArenaVector<Signature const *> constructors;
         Maps maps {};
         std::array<Map *, COUNT> writable {};
-        Builder(ArenaAllocator *allocator, Record const *record) : constructors(allocator->Adapter())
+        Builder(ArenaAllocator *allocator, Entry &target, Record const *record)
+            : entry(target), constructors(allocator->Adapter())
         {
+            ES2PANDA_ASSERT(entry.active == nullptr);
             if (record != nullptr) {
                 constructors = record->constructors;
                 maps = record->maps;
             }
+            entry.active = this;
         }
+
+        ~Builder()
+        {
+            entry.active = nullptr;
+        }
+
+        NO_COPY_SEMANTIC(Builder);
+        NO_MOVE_SEMANTIC(Builder);
+
         Map &Write(ArenaAllocator *arena, PropertyType kind)
         {
             auto index = static_cast<size_t>(kind);
@@ -66,10 +89,6 @@ public:
             }
             return *writable[index];
         }
-    };
-    struct Entry final {
-        Record const *record {nullptr};
-        std::unique_ptr<Builder> active;
     };
     explicit Impl(ArenaAllocator *arena) : allocator(arena), empty(arena->Adapter()), noConstructors(arena->Adapter())
     {
@@ -87,7 +106,7 @@ public:
             change(*entry.active);
             return;
         }
-        Builder builder(allocator, entry.record);
+        Builder builder(allocator, entry, entry.record);
         change(builder);
         auto *previous = entry.record;
         entry.record = allocator->New<Record>(
@@ -102,12 +121,6 @@ ObjectMemberStorage::~ObjectMemberStorage() = default;
 ObjectMemberQuery::ObjectMemberQuery(Checker *checker)
     : checker_(checker), storage_(*checker->Types().objectMembers_->impl_)
 {
-}
-
-bool ObjectMemberQuery::IsActive(ObjectType const *object) const
-{
-    auto found = storage_.entries.find(object);
-    return found != storage_.entries.end() && found->second.active != nullptr;
 }
 
 bool ObjectMemberQuery::IsComplete(ObjectType const *object) const
@@ -126,38 +139,56 @@ bool ObjectMemberQuery::IsComplete(ObjectType const *object) const
            base->second.record == record->dependency;
 }
 
-bool ObjectMemberQuery::Begin(ObjectType const *object)
+void ObjectMemberQuery::Resolve(ObjectType const *object)
 {
     auto &entry = storage_.entries[object];
     if (entry.active != nullptr) {
-        return false;
+        return;
     }
-    // A changed dependency requires fresh specialization, not accumulation over
-    // the obsolete constructor/member collection.
-    auto *initial = entry.record != nullptr && entry.record->base == nullptr ? entry.record : nullptr;
-    entry.active = std::make_unique<ObjectMemberStorage::Impl::Builder>(storage_.allocator, initial);
-    return true;
-}
+    auto *base = object->GetBaseType();
+    if (base == object) {
+        base = nullptr;
+    }
+    if (base != nullptr) {
+        Resolve(base);
+        if (!IsComplete(base)) {
+            return;
+        }
+    }
 
-void ObjectMemberQuery::Publish(ObjectType const *object, ObjectType const *base)
-{
-    auto &entry = storage_.entries.at(object);
-    auto &builder = *entry.active;
+    if (IsComplete(object)) {
+        return;
+    }
+
+    auto *decl = object->GetDeclNode();
+    if (decl == nullptr && object->HasObjectFlag(ObjectFlags::BUILTIN_TYPE)) {
+        decl = object->SuperType()->GetDeclNode();
+    }
+    if (decl == nullptr) {
+        ES2PANDA_ASSERT(checker_->IsAnyError());
+        return;
+    }
+    TypeStackElement recursion(checker_, object, {{diagnostic::CIRCULAR_DEPENDENCY, {object->Name()}}}, decl->Start());
+    if (recursion.HasTypeError()) {
+        return;
+    }
+
+    // Rebuild an application from its base, never from a stale specialization.
+    auto *initial = entry.record != nullptr && entry.record->base == nullptr ? entry.record : nullptr;
+    ObjectMemberStorage::Impl::Builder builder(storage_.allocator, entry, initial);
+    if (base == nullptr) {
+        DeclareMembers(object);
+    } else {
+        Specialize(object, base);
+    }
     auto *dependency = base == nullptr ? nullptr : storage_.entries.at(base).record;
-    ES2PANDA_ASSERT(base == nullptr || IsComplete(base));
     entry.record = storage_.allocator->New<ObjectMemberStorage::Impl::Record>(std::move(builder.constructors),
                                                                               builder.maps, true, base, dependency);
-    entry.active.reset();
-}
-
-void ObjectMemberQuery::Abort(ObjectType const *object)
-{
-    storage_.entries.at(object).active.reset();
 }
 
 ObjectType::PropertyMap const &ObjectMemberQuery::Bindings(ObjectType const *object, PropertyType kind)
 {
-    ResolveMembers(checker_, object);
+    Resolve(object);
     auto found = storage_.entries.find(object);
     if (found == storage_.entries.end()) {
         return storage_.empty;
@@ -171,7 +202,7 @@ ObjectType::PropertyMap const &ObjectMemberQuery::Bindings(ObjectType const *obj
 
 ArenaVector<Signature const *> const &ObjectMemberQuery::Constructors(ObjectType const *object)
 {
-    ResolveMembers(checker_, object);
+    Resolve(object);
     auto found = storage_.entries.find(object);
     if (found == storage_.entries.end()) {
         return storage_.noConstructors;

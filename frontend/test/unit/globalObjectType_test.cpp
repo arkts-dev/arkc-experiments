@@ -22,6 +22,7 @@
 #include "checker/objectMembers.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/semanticAnalyzerHelpers.h"
+#include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
@@ -1440,7 +1441,7 @@ TEST_F(GlobalObjectTypeTest, ExplicitDeclarationQueryNeedsNoRetainedRelation)
                                        checker::RuntimeTypeQuery(source->Domain()).Get(source).name,
                                        source->GetDeclNode(), source->GetObjectFlags());
     ASSERT_FALSE(checker::ObjectMemberQuery(Checker()).IsComplete(&representation));
-    checker::ResolveMembers(Checker(), &representation);
+    checker::ObjectMemberQuery(Checker()).Resolve(&representation);
     ASSERT_TRUE(checker::ObjectMemberQuery(Checker()).IsComplete(&representation));
     auto *field =
         representation.GetOwnProperty(Checker(), checker::PropertyType::INSTANCE_FIELD, util::StringView("value"));
@@ -1472,6 +1473,11 @@ TEST_F(GlobalObjectTypeTest, ExternalMethodLookupBindsOnlyTheRequestedOverloadGr
 
     auto *signature = selected->TsType()->AsMethodType()->CallSignatures().front();
     EXPECT_EQ(signature->Params().front()->TsType(), checker->GlobalBuiltinStringType());
+    auto selectedMethod = checker::FindSelectedMethod(checker, array, {signature, signature});
+    EXPECT_EQ(selectedMethod.signature, signature);
+    EXPECT_EQ(other->Scope(), nullptr);
+    EXPECT_EQ(other->Signature(), nullptr);
+
     auto const &all = array->InstanceMethods(checker);
     EXPECT_NE(other->Signature(), nullptr);
     EXPECT_EQ(all.at("lastIndexOf"), selected);

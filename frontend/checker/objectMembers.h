@@ -41,7 +41,7 @@ private:
 class ObjectMemberQuery final {
 public:
     explicit ObjectMemberQuery(Checker *checker);
-    ObjectType::PropertyMap const &Bindings(ObjectType const *object, PropertyType kind);
+    void Resolve(ObjectType const *object);
     ArenaVector<Signature const *> const &Constructors(ObjectType const *object);
     bool IsComplete(ObjectType const *object) const;
     void Insert(ObjectType const *object, PropertyType kind, varbinder::LocalVariable *variable,
@@ -51,12 +51,11 @@ public:
     static void ReplaceDeclarationSignature(Signature const *previous, Signature const *current);
 
 private:
-    friend class ObjectMemberConstruction;
-    friend void ResolveMembers(Checker *checker, ObjectType const *object);
-    bool Begin(ObjectType const *object);
-    void Publish(ObjectType const *object, ObjectType const *base);
-    void Abort(ObjectType const *object);
-    bool IsActive(ObjectType const *object) const;
+    friend class ObjectType;
+    ObjectType::PropertyMap const &Bindings(ObjectType const *object, PropertyType kind);
+    void DeclareMembers(ObjectType const *owner);
+    void Specialize(ObjectType const *object, ObjectType const *base);
+
     Checker *const checker_;
     ObjectMemberStorage::Impl &storage_;
 };

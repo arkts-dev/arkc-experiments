@@ -892,11 +892,7 @@ checker::Type *NodeChecker::Check(ir::MethodDefinition *node)
         return returnErrorType();
     }
 
-    if (node->TsType() == nullptr) {
-        node->SetTsType(checker::BuildMethodSignature(checker, node));
-    }
-
-    if (node->TsType() != nullptr && node->TsType()->IsTypeError()) {
+    if (checker::BuildMethodSignature(checker, node)->IsTypeError()) {
         return node->TsType();
     }
 

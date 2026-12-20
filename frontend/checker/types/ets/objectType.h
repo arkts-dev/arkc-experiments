@@ -274,7 +274,6 @@ private:
     friend class Checker;
     friend class RuntimeTypeQuery;
     friend class TypeRelation;
-    friend void ResolveMembers(Checker *checker, ObjectType const *object);
 
     varbinder::LocalVariable *CreateSyntheticVarFromEverySignature(Checker *checker, const util::StringView &name,
                                                                    PropertySearchFlags flags) const;

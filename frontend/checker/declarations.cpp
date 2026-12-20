@@ -374,55 +374,51 @@ static void CheckOverload(Checker *checker, MethodType const *method, Signature 
     }
 }
 
-// Note: checker function is extracted to reduce the size of `BuildMethodSignature`
-static bool CollectOverload(checker::Checker *checker, ir::MethodDefinition *method, MethodType *&funcType)
+static MethodType *BuildOverloadGroup(Checker *checker, ir::MethodDefinition *method)
 {
-    for (ir::MethodDefinition *const currentFunc : method->Overloads()) {
-        // Runtime adapters retain their own checked signature on the AST, but
-        // do not become source overloads of the declaration they implement.
-        if (currentFunc->BridgeDeclaration() != nullptr) {
+    auto *function = method->Function();
+    function->Id()->SetVariable(method->Id()->Variable());
+    BuildFunctionSignature(checker, function);
+    if (function->Signature() == nullptr) {
+        return nullptr;
+    }
+    auto *group = BuildMethodType(checker, function);
+    if (method->BridgeDeclaration() != nullptr) {
+        return group;
+    }
+    for (auto *overload : method->Overloads()) {
+        // Runtime adapters have their own checked signature, outside the source overload group.
+        if (overload->BridgeDeclaration() != nullptr) {
             continue;
         }
-        currentFunc->Function()->Id()->SetVariable(currentFunc->Id()->Variable());
-        BuildFunctionSignature(checker, currentFunc->Function());
-        if (currentFunc->Function()->Signature() == nullptr) {
-            auto *methodId = method->Id();
-            ES2PANDA_ASSERT(methodId != nullptr);
-            methodId->Variable()->SetTsType(checker->GlobalTypeError());
-            return false;
+        auto *other = overload->Function();
+        other->Id()->SetVariable(overload->Id()->Variable());
+        BuildFunctionSignature(checker, other);
+        auto *signature = other->Signature();
+        if (signature == nullptr) {
+            return nullptr;
         }
-
-        auto *const overloadType = BuildMethodType(checker, currentFunc->Function());
-        CheckOverload(checker, funcType, currentFunc->Function()->Signature(), currentFunc->Start());
-
-        if (currentFunc->TsType() == nullptr) {
-            currentFunc->SetTsType(overloadType);
+        CheckOverload(checker, group, signature, overload->Start());
+        if (overload->TsType() == nullptr) {
+            overload->SetTsType(BuildMethodType(checker, other));
         }
-
-        auto overloadSig = currentFunc->Function()->Signature();
-        funcType = funcType->WithAddedSignature(overloadSig);
+        group = group->WithAddedSignature(signature);
     }
-    return true;
+    return group;
 }
 
-checker::Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method)
+Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method)
 {
-    if (method->TsType() != nullptr) {
-        return method->TsType();
+    if (method->TsType() == nullptr) {
+        checker->Binder()->BindMethod(method);
+        Type *group = BuildOverloadGroup(checker, method);
+        if (group == nullptr) {
+            group = checker->GlobalTypeError();
+        }
+        method->Id()->Variable()->SetTsType(group);
+        method->SetTsType(group);
     }
-    checker->Binder()->BindMethod(method);
-    auto *methodId = method->Id();
-    method->Function()->Id()->SetVariable(methodId->Variable());
-    BuildFunctionSignature(checker, method->Function());
-    if (method->Function()->Signature() == nullptr) {
-        return methodId->Variable()->SetTsType(checker->GlobalTypeError());
-    }
-    auto *funcType = BuildMethodType(checker, method->Function());
-    if (method->BridgeDeclaration() == nullptr && !CollectOverload(checker, method, funcType)) {
-        return checker->GlobalTypeError();
-    }
-
-    return methodId->Variable()->SetTsType(funcType);
+    return method->TsType();
 }
 
 void CheckAmbientInitializer(Checker *checker, ir::Identifier *ident, ir::Expression *init, ir::ModifierFlags flags)
@@ -433,134 +429,70 @@ void CheckAmbientInitializer(Checker *checker, ir::Identifier *ident, ir::Expres
     }
 }
 
-static void ResolveDeclaredFieldsOfObject(Checker *checker, const ObjectType *type, varbinder::ClassScope *scope)
+void ObjectMemberQuery::DeclareMembers(ObjectType const *owner)
 {
-    for (auto &[_, it] : scope->InstanceFieldScope()->Bindings()) {
-        (void)_;
-        ES2PANDA_ASSERT(it->Declaration()->Node()->IsClassProperty());
-        auto *classProp = it->Declaration()->Node()->AsClassProperty();
-        CheckAmbientInitializer(checker, classProp->Id(), classProp->Value(), classProp->Modifiers());
-        it->AddFlag(checker->GetAccessFlagFromNode(classProp));
-        ObjectMemberQuery(checker).Insert(type, PropertyType::INSTANCE_FIELD, it->AsLocalVariable());
+    auto *decl = owner->GetDeclNode();
+    if (decl == nullptr || !(decl->IsClassDefinition() || decl->IsTSInterfaceDeclaration())) {
+        return;
     }
+    auto *scope = decl->IsTSInterfaceDeclaration() ? decl->AsTSInterfaceDeclaration()->Scope()->AsClassScope()
+                                                   : decl->AsClassDefinition()->Scope()->AsClassScope();
+    ScopeContext context(checker_, scope);
 
-    for (auto &[_, it] : scope->StaticFieldScope()->Bindings()) {
-        (void)_;
-        ES2PANDA_ASSERT(it->Declaration()->Node()->IsClassProperty());
-        auto *classProp = it->Declaration()->Node()->AsClassProperty();
-        CheckAmbientInitializer(checker, classProp->Id(), classProp->Value(), classProp->Modifiers());
-        it->AddFlag(checker->GetAccessFlagFromNode(classProp));
-        ObjectMemberQuery(checker).Insert(type, PropertyType::STATIC_FIELD, it->AsLocalVariable());
-    }
-}
-
-static void DeclareMethods(Checker *checker, ObjectType const *owner, varbinder::LocalScope *scope, PropertyType kind)
-{
-    for (auto const &[_, variable] : scope->Bindings()) {
-        auto *node = variable->Declaration()->Node();
-        if (!node->IsMethodDefinition()) {
-            continue;
-        }
-        auto *method = node->AsMethodDefinition();
-        if (method->Function()->IsProxy() || method->BridgeDeclaration() != nullptr) {
-            continue;
-        }
-        variable->AddFlag(checker->GetAccessFlagFromNode(node));
-        if (!method->IsConstructor()) {
-            ObjectMemberQuery(checker).Insert(owner, kind, variable->AsLocalVariable());
-        }
-    }
-}
-
-static void ResolveDeclaredMethods(Checker *checker, ObjectType const *owner, varbinder::ClassScope *scope)
-{
-    for (auto *methods : {scope->InstanceMethodScope(), scope->StaticMethodScope()}) {
-        for (auto const &[_, variable] : methods->Bindings()) {
+    // Every name must be visible before a signature can recursively look up a sibling.
+    std::vector<ir::MethodDefinition *> methods;
+    auto declareMethods = [&](varbinder::LocalScope *members, PropertyType kind) {
+        for (auto const &[_, variable] : members->Bindings()) {
             auto *node = variable->Declaration()->Node();
             if (!node->IsMethodDefinition()) {
                 continue;
             }
             auto *method = node->AsMethodDefinition();
-            auto *function = method->Function();
-            if (function->IsProxy() || method->BridgeDeclaration() != nullptr ||
-                (!method->IsConstructor() && checker->Binder()->IsDeferred(method))) {
+            if (method->Function()->IsProxy() || method->BridgeDeclaration() != nullptr) {
                 continue;
             }
-            auto *type = BuildMethodSignature(checker, method);
-            variable->SetTsType(type);
-            method->SetTsType(type);
-            if (method->IsConstructor() && type->IsMethodType()) {
-                ObjectMemberQuery(checker).AddConstructors(owner, type->AsMethodType()->CallSignatures());
+            variable->AddFlag(checker_->GetAccessFlagFromNode(node));
+            if (!method->IsConstructor()) {
+                Insert(owner, kind, variable->AsLocalVariable());
+                if (checker_->Binder()->IsDeferred(method)) {
+                    continue;
+                }
             }
+            methods.push_back(method);
+        }
+    };
+    declareMethods(scope->InstanceMethodScope(), PropertyType::INSTANCE_METHOD);
+    declareMethods(scope->StaticMethodScope(), PropertyType::STATIC_METHOD);
+
+    auto declare = [&](varbinder::LocalScope *members, PropertyType kind) {
+        for (auto const &[_, variable] : members->Bindings()) {
+            auto *node = variable->Declaration()->Node();
+            if (node->IsClassProperty()) {
+                auto *field = node->AsClassProperty();
+                CheckAmbientInitializer(checker_, field->Id(), field->Value(), field->Modifiers());
+            }
+            variable->AddFlag(checker_->GetAccessFlagFromNode(node));
+            Insert(owner, kind, variable->AsLocalVariable());
+        }
+    };
+    declare(scope->InstanceDeclScope(), PropertyType::INSTANCE_DECL);
+    declare(scope->StaticDeclScope(), PropertyType::STATIC_DECL);
+    declare(scope->TypeAliasScope(), PropertyType::STATIC_DECL);
+    declare(scope->InstanceFieldScope(), PropertyType::INSTANCE_FIELD);
+    declare(scope->StaticFieldScope(), PropertyType::STATIC_FIELD);
+
+    for (auto *method : methods) {
+        auto *type = BuildMethodSignature(checker_, method);
+        if (method->IsConstructor() && type->IsMethodType()) {
+            AddConstructors(owner, type->AsMethodType()->CallSignatures());
         }
     }
-}
-
-static void ResolveDeclaredDeclsOfObject(Checker *checker, const ObjectType *type, varbinder::ClassScope *scope)
-{
-    for (auto &[_, it] : scope->InstanceDeclScope()->Bindings()) {
-        (void)_;
-        it->AddFlag(checker->GetAccessFlagFromNode(it->Declaration()->Node()));
-        ObjectMemberQuery(checker).Insert(type, PropertyType::INSTANCE_DECL, it->AsLocalVariable());
-    }
-
-    for (auto &[_, it] : scope->StaticDeclScope()->Bindings()) {
-        (void)_;
-        it->AddFlag(checker->GetAccessFlagFromNode(it->Declaration()->Node()));
-        ObjectMemberQuery(checker).Insert(type, PropertyType::STATIC_DECL, it->AsLocalVariable());
-    }
-    for (auto &[_, it] : scope->TypeAliasScope()->Bindings()) {
-        (void)_;
-        it->AddFlag(checker->GetAccessFlagFromNode(it->Declaration()->Node()));
-        ObjectMemberQuery(checker).Insert(type, PropertyType::STATIC_DECL, it->AsLocalVariable());
-    }
-}
-
-static void ResolveDeclaredMembers(Checker *checker, const Type *type)
-{
-    if (!type->IsObjectType() || ObjectMemberQuery(checker).IsComplete(type->AsObjectType())) {
-        return;
-    }
-
-    auto *objectType = type->AsObjectType();
-    auto *declNode = objectType->GetDeclNode();
-
-    if (declNode == nullptr ||
-        !(declNode->IsClassDefinition() || declNode->IsTSInterfaceDeclaration())) {
-        return;
-    }
-
-    if (objectType->IsGeneric() && objectType != objectType->GetOriginalBaseType()) {
-        const auto *baseType = objectType->GetOriginalBaseType();
-        auto *baseDeclNode = baseType->GetDeclNode();
-        auto baseScope = baseDeclNode->IsTSInterfaceDeclaration() ? baseDeclNode->AsTSInterfaceDeclaration()->Scope()
-                                                                  : baseDeclNode->AsClassDefinition()->Scope();
-        checker::ScopeContext scopeCtx(checker, baseScope);
-        ResolveMembers(checker, baseType);
-        return;
-    }
-
-    auto *scope = declNode->IsTSInterfaceDeclaration() ? declNode->AsTSInterfaceDeclaration()->Scope()
-                                                       : declNode->AsClassDefinition()->Scope();
-    checker::ScopeContext scopeCtx(checker, scope);
-
-    // Publish the complete name domain to recursive signature queries before
-    // resolving any individual signature. The active construction scope keeps
-    // this borrowed domain distinct from a completed member collection.
-    auto *classScope = scope->AsClassScope();
-    DeclareMethods(checker, objectType, classScope->InstanceMethodScope(), PropertyType::INSTANCE_METHOD);
-    DeclareMethods(checker, objectType, classScope->StaticMethodScope(), PropertyType::STATIC_METHOD);
-    ResolveDeclaredDeclsOfObject(checker, objectType, classScope);
-    ResolveDeclaredFieldsOfObject(checker, objectType, classScope);
-    ResolveDeclaredMethods(checker, objectType, classScope);
-    if (!declNode->IsClassDefinition() || !declNode->AsClassDefinition()->IsFromExternal()) {
-        return;
-    }
     // Imported records may emit fields that are not directly referenced by a source expression.
-    for (auto *fields : {classScope->InstanceFieldScope(), classScope->StaticFieldScope()}) {
-        for (auto const &[name, field] : fields->Bindings()) {
-            (void)name;
-            checker->Analyzer().CheckNode(field->Declaration()->Node());
+    if (decl->IsClassDefinition() && decl->AsClassDefinition()->IsFromExternal()) {
+        for (auto *fields : {scope->InstanceFieldScope(), scope->StaticFieldScope()}) {
+            for (auto const &[_, field] : fields->Bindings()) {
+                checker_->Analyzer().CheckNode(field->Declaration()->Node());
+            }
         }
     }
 }
@@ -677,12 +609,11 @@ bool MethodCanOverride(Checker *checker, Signature const *base, Signature const 
 
 static Signature const *FindPublishedMethod(Checker *checker, ObjectType const *owner, ir::ScriptFunction const *function)
 {
-    auto const &methods = owner->InstanceMethods(checker);
-    auto member = methods.find(function->Id()->Name());
-    if (member == methods.end() || !member->second->TsType()->IsMethodType()) {
+    auto *member = owner->GetOwnProperty(checker, PropertyType::INSTANCE_METHOD, function->Id()->Name());
+    if (member == nullptr || !member->TsType()->IsMethodType()) {
         return nullptr;
     }
-    auto const &group = member->second->TsType()->AsMethodType()->CallSignatures();
+    auto const &group = member->TsType()->AsMethodType()->CallSignatures();
     auto it = std::find_if(group.begin(), group.end(),
                            [function](auto *sig) { return sig->HasFunction() && sig->Function() == function; });
     return it == group.end() ? nullptr : *it;
@@ -776,12 +707,11 @@ std::vector<MethodDeclaration> MostSpecificInterfaceMethods(Checker *checker, Sp
         if (!owner->IsInterface() || !checker->Relation()->IsSubtypeOf(owner, declaringInterface)) {
             continue;
         }
-        auto const &methods = owner->InstanceMethods(checker);
-        auto found = methods.find(required->Function()->Id()->Name());
-        if (found == methods.end() || !found->second->TsType()->IsMethodType()) {
+        auto *member = owner->GetOwnProperty(checker, PropertyType::INSTANCE_METHOD, required->Function()->Id()->Name());
+        if (member == nullptr || !member->TsType()->IsMethodType()) {
             continue;
         }
-        for (auto *method : found->second->TsType()->AsMethodType()->CallSignatures()) {
+        for (auto *method : member->TsType()->AsMethodType()->CallSignatures()) {
             if (method->HasFunction() && method->Owner()->GetDeclNode() == owner->GetDeclNode() &&
                 !method->HasSignatureFlag(SignatureFlags::STATIC | SignatureFlags::PRIVATE | SignatureFlags::BRIDGE |
                                           SignatureFlags::CONSTRUCTOR) &&
@@ -849,28 +779,6 @@ bool IsDerivedFromDeclaration(ObjectType const *type, ir::AstNode const *declara
 // Recursive queries may borrow the active builder. Only a successful outer
 // resolution publishes a completed immutable collection; failure discards all
 // staged specializations, including constructors.
-class ObjectMemberConstruction final {
-public:
-    ObjectMemberConstruction(ObjectMemberQuery &query, ObjectType const *object)
-        : query_(query), object_(object), entered_(query.Begin(object))
-    {
-    }
-    ~ObjectMemberConstruction()
-    {
-        if (entered_)
-            query_.Abort(object_);
-    }
-    bool Entered() const
-    {
-        return entered_;
-    }
-
-private:
-    ObjectMemberQuery &query_;
-    ObjectType const *const object_;
-    bool const entered_;
-};
-
 Substitution BuildApplicationSubstitution(ObjectType const *object)
 {
     Substitution substitution;
@@ -888,70 +796,26 @@ Substitution BuildApplicationSubstitution(ObjectType const *object)
     return substitution;
 }
 
-void ResolveMembers(Checker *checker, ObjectType const *object)
+void ObjectMemberQuery::Specialize(ObjectType const *object, ObjectType const *base)
 {
-    ObjectMemberQuery query(checker);
-    if (query.IsActive(object)) {
-        return;
+    auto subst = BuildApplicationSubstitution(object);
+    auto *relation = checker_->Relation();
+    ArenaVector<Signature const *> constructors(checker_->Allocator()->Adapter());
+    for (auto *signature : Constructors(base)) {
+        constructors.push_back(signature->Substitute(relation, &subst));
     }
-    auto *base = object->GetBaseType();
-    if (base != nullptr && base != object) {
-        ResolveMembers(checker, base);
-    }
-    if (query.IsComplete(object)) {
-        return;
-    }
-    ObjectMemberConstruction construction(query, object);
-    if (!construction.Entered()) {
-        return;
-    }
-    auto *relation = checker->Relation();
-    auto resolve = [&]() -> bool {
-        auto *declNode = object->GetDeclNode();
-        if (object->HasObjectFlag(ObjectFlags::BUILTIN_TYPE) && declNode == nullptr) {
-            declNode = object->SuperType()->GetDeclNode();
-        }
-        if (declNode == nullptr) {
-            ES2PANDA_ASSERT(checker->IsAnyError());
-            return false;
-        }
-        TypeStackElement tse {
-            checker, object, {{diagnostic::CIRCULAR_DEPENDENCY, {object->Name()}}}, declNode->Start()};
-        if (tse.HasTypeError()) {
-            return false;
-        }
-        ES2PANDA_ASSERT(checker != nullptr && relation != nullptr);
-        if (object->baseType_ == nullptr || object->baseType_ == object) {
-            ResolveDeclaredMembers(checker, object);
-            return true;
-        }
-        if (!query.IsComplete(base)) {
-            return false;
-        }
-        auto subst = BuildApplicationSubstitution(object);
-        ArenaVector<Signature const *> constructors(checker->Allocator()->Adapter());
-        for (auto *signature : base->ConstructSignatures(checker)) {
-            constructors.push_back(signature->Substitute(relation, &subst));
-        }
-        query.AddConstructors(object, constructors);
-        for (auto kind : {PropertyType::INSTANCE_FIELD, PropertyType::STATIC_FIELD, PropertyType::INSTANCE_METHOD,
-                          PropertyType::STATIC_METHOD, PropertyType::INSTANCE_DECL, PropertyType::STATIC_DECL}) {
-            for (auto const &[name, prop] : query.Bindings(base, kind)) {
-                auto *copy = checker->Allocator()->New<varbinder::LocalVariable>(prop);
-                // Substituting an application must not request signatures of
-                // unrelated methods. A later lookup uses this same declaration.
-                if (prop->TsType() != nullptr || !prop->Declaration()->Node()->IsMethodDefinition()) {
-                    auto *type =
-                        Checker::IsVariableGetterSetter(prop) ? prop->TsType() : checker->GetTypeOfVariable(prop);
-                    copy->SetTsType(type->Substitute(relation, &subst));
-                }
-                query.Insert(object, kind, copy, name);
+    AddConstructors(object, constructors);
+    for (auto kind : {PropertyType::INSTANCE_FIELD, PropertyType::STATIC_FIELD, PropertyType::INSTANCE_METHOD,
+                      PropertyType::STATIC_METHOD, PropertyType::INSTANCE_DECL, PropertyType::STATIC_DECL}) {
+        for (auto const &[name, prop] : Bindings(base, kind)) {
+            auto *copy = checker_->Allocator()->New<varbinder::LocalVariable>(prop);
+            // Keep deferred methods unbound until lookup requests their overload group.
+            if (prop->TsType() != nullptr || !prop->Declaration()->Node()->IsMethodDefinition()) {
+                auto *type = Checker::IsVariableGetterSetter(prop) ? prop->TsType() : checker_->GetTypeOfVariable(prop);
+                copy->SetTsType(type->Substitute(relation, &subst));
             }
+            Insert(object, kind, copy, name);
         }
-        return true;
-    };
-    if (resolve()) {
-        query.Publish(object, base != object ? base : nullptr);
     }
 }
 
