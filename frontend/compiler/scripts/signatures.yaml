@@ -545,6 +545,12 @@ signatures:
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_NULLPOINTER_ERROR_CTOR
 
+  - callee: BUILTIN_STRING
+    method_name: compareTo
+    params: [BUILTIN_STRING]
+    return_type: PRIMITIVE_INT
+    ref: BUILTIN_STRING_COMPARE_TO
+
   - callee: BUILTIN_STRING_BUILDER
     method_name: $CTOR
     params: []

@@ -180,7 +180,6 @@ libes2panda_sources = [
   "compiler/lowering/ets/setJumpTarget.cpp",
   "compiler/lowering/ets/setterLowering.cpp",
   "compiler/lowering/ets/spreadLowering.cpp",
-  "compiler/lowering/ets/stringComparison.cpp",
   "compiler/lowering/ets/stringConstantsLowering.cpp",
   "compiler/lowering/ets/stringConstructorLowering.cpp",
   "compiler/lowering/ets/topLevelStmts/globalClassHandler.cpp",

@@ -543,14 +543,7 @@ becomes
 s = "const string"
 ```
 
-- `StringComparisonLowering` replaces comparison operators for strings with explicit calls to `String.compareTo()`
-```
-s > "test"
-```
-becomes
-```
-s.compareTo("test") > 0
-```
+Ordered string comparisons remain binary expressions through lowering. Code generation calls `String.compareTo` once and compares its result with zero. String equality still uses the equality instruction.
 
 - `AnnotationCopyLowering` and `AnnotationCopyPostLowering` handle copying of annotation properties. These phases ensure that annotation properties are properly copied and processed during the lowering phase. The phases work together to:
   1. Copy annotation properties from annotation declarations to their usages

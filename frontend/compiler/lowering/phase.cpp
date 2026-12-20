@@ -58,7 +58,6 @@
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/ets/setterLowering.h"
 #include "compiler/lowering/ets/spreadLowering.h"
-#include "compiler/lowering/ets/stringComparison.h"
 #include "compiler/lowering/ets/stringConstantsLowering.h"
 #include "compiler/lowering/ets/stringConstructorLowering.h"
 #include "compiler/lowering/ets/switchLowering.h"
@@ -163,7 +162,6 @@ std::vector<Phase *> GetPhaseList()
         new ArrayLiteralLowering,
         new ExpandBracketsPhase,
         new StringConstructorLowering,
-        new StringComparisonLowering,
         new InterfaceObjectLiteralLowering,
         new ObjectLiteralLowering,
         new ConstructorInitLowering,

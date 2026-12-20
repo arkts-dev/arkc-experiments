@@ -1746,6 +1746,15 @@ template <typename IntCompare, typename CondCompare>
 void CodeGen::BinaryRelationCondition(const ir::AstNode *node, VReg lhs, Label *ifFalse)
 {
     auto typeKind = checker::Checker::TypeKind(targetType_);
+    if (targetType_->IsStringType()) {
+        RegScope scope(this);
+        auto rhs = MoveAccToReg(node);
+        CallExactDevirtual(node, Signatures::BUILTIN_STRING_COMPARE_TO, lhs, rhs);
+        SetAccumulatorType(Checker()->GlobalIntType());
+        StoreAccumulator(node, lhs);
+        LoadAccumulatorInt(node, 0);
+        typeKind = checker::TypeFlag::INT;
+    }
 
     switch (typeKind) {
         case checker::TypeFlag::DOUBLE: {

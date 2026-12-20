@@ -65,16 +65,24 @@ void BinaryExpression::CompileOperands(compiler::CodeGen *etsg, compiler::VReg l
 {
     // Comparison lowering has already selected each primitive operand's
     // representation. Converting both to the operation type would round long.
-    bool converted = (IsEquality() || IsOrderedComparison()) && operationType_->IsPrimitiveType();
+    const bool converted = (IsEquality() || IsOrderedComparison()) && operationType_->IsPrimitiveType();
+    const bool stringOrdering = IsOrderedComparison() && operationType_->IsStringType();
+    auto convert = [this, etsg, converted, stringOrdering](const Expression *operand) {
+        if (stringOrdering) {
+            // String ordering invokes compareTo. Check each concrete String
+            // slot as its operand is evaluated, just like an ordinary call.
+            etsg->ApplyConversion(operand, operationType_);
+        } else if (!converted) {
+            etsg->ApplyConversionCast(operand, operationType_);
+        }
+    };
     etsg->Compile(left_);
-    if (!converted && operator_ != lexer::TokenType::KEYW_INSTANCEOF) {
-        etsg->ApplyConversionCast(left_, operationType_);
+    if (operator_ != lexer::TokenType::KEYW_INSTANCEOF) {
+        convert(left_);
     }
     etsg->StoreAccumulator(left_, lhs);
     etsg->Compile(right_);
-    if (!converted) {
-        etsg->ApplyConversionCast(right_, operationType_);
-    }
+    convert(right_);
 }
 
 BinaryExpression *BinaryExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
