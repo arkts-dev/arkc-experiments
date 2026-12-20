@@ -19,6 +19,8 @@
 #include "lexer/token/sourceLocation.h"
 #include "scope.h"
 
+#include <map>
+
 namespace ark::es2panda::parser {
 class Program;
 }  // namespace ark::es2panda::parser
@@ -323,14 +325,13 @@ public:
     void BuildAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl);
     void BuildAnnotationUsage(ir::AnnotationUsage *annoUsage);
     void BuildImportDeclaration(ir::ResolvedImportDeclaration *decl);
-    void ValidateReexportDeclaration(ir::ReExportDeclaration *decl);
     void ValidateReexports();
     void BuildNewClassInstanceExpression(ir::NewClassInstanceExpression *classInstance);
     [[nodiscard]] bool DetectNameConflict(const util::StringView localName, Variable *const var,
                                           Variable *const otherVar, ir::Identifier const *local);
     parser::Program *GetExternalProgram(const ir::ResolvedImportDeclaration *import);
 
-    std::pair<Variable *, const ir::AstNode *> FindExport(parser::Program *program, util::StringView name);
+    std::map<util::StringView, Variable *> GetNamedExports(parser::Program *program);
     bool AddImportSpecifiersToTopBindings(parser::Program *importedProgram, ir::ImportSpecifier *importSpecifier,
                                           const ir::ResolvedImportDeclaration *import);
     void AddImportDefaultSpecifiersToTopBindings(parser::Program *const importedProgram,
@@ -365,16 +366,6 @@ public:
         defaultImports_ = std::move(defaultImports);
     }
 
-    [[nodiscard]] const ir::AstNode *DefaultExport() noexcept
-    {
-        return defaultExport_;
-    }
-
-    void SetDefaultExport(ir::AstNode *defaultExport) noexcept
-    {
-        defaultExport_ = defaultExport;
-    }
-
     void ResolveReferenceForScope(ir::AstNode *node, Scope *scope);
     void ResolveReferencesForScope(ir::AstNode const *parent, Scope *scope);
 
@@ -388,8 +379,6 @@ public:
         functionScopes_.clear();
 
         InitImplicitThisParam();
-        reexportedNames_.clear();
-        defaultExport_ = nullptr;
         globalRecordTable_->CleanUp();
     }
 
@@ -407,20 +396,17 @@ public:
 private:
     void BuildClassDefinitionImpl(ir::ClassDefinition *classDef);
     void InitImplicitThisParam();
-    void HandleStarImport(ir::TSQualifiedName *importName, util::StringView fullPath);
+    std::pair<Variable *, const ir::AstNode *> FindExport(parser::Program *program, util::StringView name);
     void CheckPreludeConflicts();
     void ImportAllForeignBindings(const parser::Program *importedProgram);
     void ThrowRedeclarationError(const lexer::SourcePosition &pos, const Variable *const var,
                                  const Variable *const variable, util::StringView localName);
-    void ThrowReexportError(const parser::Program *importedProgram, const ir::ResolvedImportDeclaration *const import);
 
     // NOTE(dkofanov): #32418.
     RecordTable *globalRecordTable_;
     RecordTable *recordTable_;
     ArenaVector<ir::ResolvedImportDeclaration *> defaultImports_;  // 1
-    ArenaSet<util::StringView> reexportedNames_;
     ir::Identifier *thisParam_ {};  // 2
-    ir::AstNode *defaultExport_ {};
 
     friend class RecordTableContext;
 };

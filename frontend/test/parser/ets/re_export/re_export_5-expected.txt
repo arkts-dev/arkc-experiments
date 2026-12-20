@@ -221,3 +221,4 @@
     }
   }
 }
+[re_export_5.ets:17:1] Semantic error ESE685267: Entity named 'foo' is already exported

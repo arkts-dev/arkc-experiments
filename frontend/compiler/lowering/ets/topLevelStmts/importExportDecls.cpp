@@ -137,6 +137,11 @@ void ImportExportDecls::AddAlias(util::StringView name, const ir::Identifier *lo
     if (inserted) {
         return;
     }
+    // Two forwarding declarations can reach the same binding under different
+    // names, or different bindings under the same name. The binder compares them.
+    if (declaration->IsResolvedImportDeclaration() && it->second.declaration->IsResolvedImportDeclaration()) {
+        return;
+    }
     if (it->second.local == local->Name()) {
         parser_->DiagnosticEngine().LogDiagnostic(diagnostic::DUPLICATE_EXPORT_ALIASES, util::DiagnosticMessageParams {name},
                                                   local->Start());

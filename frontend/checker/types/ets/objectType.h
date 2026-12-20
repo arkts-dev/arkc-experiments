@@ -50,7 +50,6 @@ public:
           internalName_(internalName),
           declNode_(declNode),
           interfaces_(nullptr),
-          reExports_(nullptr),
           flags_(static_cast<ObjectFlags>(flags & ~ObjectFlags::RESOLVED_HEADER)),
           headerState_(static_cast<ObjectFlags>(flags & ObjectFlags::RESOLVED_HEADER)),
           typeArguments_(allocator->Adapter()),
@@ -261,8 +260,6 @@ public:
     ObjectType *ProcessInterfaceBaseType(std::unordered_set<Type *> *extendsSet);
     Type *AsSuper(Checker *checker, varbinder::Variable *sourceVar) override;
 
-    void AddReExport(ObjectType *target);
-    Span<ObjectType *const> ReExports() const;
     bool IsSameBasedGeneric(TypeRelation *relation, Type const *other) const;
 
     void Iterate(const TypeTraverser &func) const override;
@@ -312,7 +309,6 @@ private:
     util::StringView const internalName_;
     EPtr<ir::AstNode> const declNode_;
     mutable EPtr<const ArenaVector<ObjectType *>> interfaces_;
-    EPtr<ArenaVector<ObjectType *>> reExports_;
     ObjectFlags const flags_;
     ObjectFlags headerState_;
     ArenaVector<Type *> typeArguments_;

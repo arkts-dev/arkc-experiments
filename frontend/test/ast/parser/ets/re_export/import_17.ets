@@ -17,8 +17,7 @@ import * as A from "./re_export_12"
 
 function main() : void
 {
-    /* @@ label */A.foo();
+    A.foo();
 }
 
-
-/* @@@ label Error Semantic error ESE0061: Ambiguous reference to 'foo' */
+/* @@? re_export_12.ets:17:1 Error Semantic error ESE685267: Entity named 'foo' is already exported */

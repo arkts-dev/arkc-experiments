@@ -279,8 +279,24 @@ function main(): void { console.log(render(), greet()); }
     source.write_text("module some.library")
     run(*args, error="ESE0356")
 
-    # A cycle can return to the same module under a different name.
+    # Wildcard conflicts depend on the declarations reached, even if a
+    # forwarding module renames a class or the client never mentions it.
     left, right = root / "left.ets", root / "right.ets"
+    for origin in ("one", "two"):
+        (root / f"{origin}.ets").write_text(f"module {origin}\nexport class Item {{}}")
+    left.write_text('module left\nexport { Item as X } from "./one";')
+    for first_path, second_path in [("left", "right"), ("right", "left")]:
+        index.write_text(f'module gateway\nexport * from "./{first_path}";\n'
+                         f'export * from "./{second_path}";\nexport class Other {{}}')
+        right.write_text('module right\nimport { Item as Y } from "./one"; export { Y as X };')
+        entry.write_text('module app\nimport { X } from "./index"; function identity(x: X): X { return x; }')
+        run(*args)
+        right.write_text('module right\nexport { Item as X } from "./two";')
+        run(*args, error="ESE685267")
+        entry.write_text('module app\nimport { Other } from "./index";')
+        run(*args, error="ESE685267")
+
+    # A cycle can return to the same module under a different name.
     left.write_text('module left\nexport { Y as X } from "./right"; export class Z {}')
     right.write_text('module right\nexport { Z as Y } from "./left";')
     entry.write_text('module app\nimport { X } from "./left"; function identity(x: X): X { return x; }')
@@ -488,11 +504,13 @@ console.log(y(), z(), first(), second());
 
     config.write_text(json.dumps({"extends": str(base_config), "files": ["entry.ets"]}))
     left, right = root / "left.ets", root / "right.ets"
-    # A nested wildcard must not shadow the first public definition.
+    # A nested wildcard also contributes to conflicts between functions.
     left.write_text('module left\nexport * from "./values";\nexport * from "./right";')
     right.write_text('module right\nexport * from "./generated";')
     (root / "generated.ets").write_text('module generated\nexport function x(s: string): string { return s; }')
     entry.write_text('module app\nimport {x} from "./left";\nconst result: int = x();')
+    run(*args, error="ESE685267")
+    right.write_text('module right\nexport * from "./values";')
     run(*args)
 
     left.write_text('module left\nexport * from "./right";')
@@ -669,6 +687,55 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     config = root / "arktsconfig.json"
     config.write_text(json.dumps({"extends": str(base_config), "include": ["*.ets"]}))
     args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={app}"]
+    left, right, index = (root / name for name in ("left.ets", "right.ets", "index.ets"))
+    # Explicit public names win independently of the order of the stars.
+    # Neither a private declaration nor a default contributes the name X.
+    entry.write_text("""module app
+import { X } from "./index";
+import * as ns from "./index";
+function check(x: ns.X): string { return x.selected(); }
+function main(): void { console.log(check(new X()), new ns.X().selected()); }
+""")
+    selected = 'class X { selected(): string { return "right"; } }'
+    left.write_text('module left\nexport class X {}')
+    right.write_text('module right\nexport ' + selected)
+    stars = 'export * from "./left"; export * from "./right";'
+    named = 'export { X } from "./right";'
+    for exports in (named + stars, stars + named, 'export ' + selected + stars,
+                    'import { X as Y } from "./right"; export { Y as X };' + stars,
+                    'class X {} export * from "./right";',
+                    'export default class X {} export * from "./right";'):
+        index.write_text('module gateway\n' + exports)
+        run(*args, entry)
+        run(*args, "--simultaneous")
+        execute(app, expected="right right")
+    index.write_text('module gateway\n' + stars + 'export { X as Y } from "./right";')
+    run(*args, entry, error="ESE685267")
+    index.write_text('module gateway\nexport class X {}' + named)
+    run(*args, entry, error="ESE0362")
+
+    left.write_text('module left\nexport function read(): int { return 11; }')
+    right.write_text('module right\nexport function read(): int { return 22; }')
+    index.write_text('module gateway\n' + stars + 'export { read } from "./right";')
+    entry.write_text("""module app
+import { read } from "./index";
+import * as ns from "./index";
+console.log(read(), ns.read());
+""")
+    run(*args, "--simultaneous")
+    execute(app, expected="22 22")
+    index.write_text('module gateway\nexport { read } from "./right"; export { read } from "./right";')
+    output = run(*args, entry)
+    assert output.count("W0073") == 1, output
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    app = root / "app.abc"
+    entry = root / "entry.ets"
+    config = root / "arktsconfig.json"
+    config.write_text(json.dumps({"extends": str(base_config), "include": ["*.ets"]}))
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={app}"]
+
     (root / "source.ets").write_text("""module source
 export default class Item { value: int = 9; }
 export function read(): int { return 7; }

@@ -1,6 +1,6 @@
 # Mutable state in frontend semantic types
 
-This inventory describes writable fields declared by `checker::Type` and its production descendants. The hierarchy has 13 writable fields. Inherited fields are counted once, at their declaring class.
+This inventory describes writable fields declared by `checker::Type` and its production descendants. Inherited fields are counted once, at their declaring class.
 
 “Writable” means that the field itself can be assigned or its directly stored container can be modified through its non-const type. This includes `mutable EPtr<const ...>`: the pointer handle is writable even though its target is const. Static constants are excluded. The fixed reference `Type::domain_` is listed separately below; its binding cannot be reassigned.
 
@@ -29,20 +29,19 @@ Sources: [extension helper](../checker/types/ets/extensionFuncHelperType.h), [pa
 
 Source: [Type](../checker/types/type.h), with producers in [declarations](../checker/declarations.cpp), [object construction](../checker/ets/typeCreation.cpp), and individual type implementations. There is no reset/retarget operation on this field.
 
-### ObjectType: seven fields inherited by its descendants
+### ObjectType: fields inherited by its descendants
 
 | Field | Declared type | Writers and lifetime | Semantic/cache implication |
 | --- | --- | --- | --- |
 | `ObjectType::interfaces_` | `mutable EPtr<const ArenaVector<ObjectType *>>` | `EnsureInterfacesInitialized` lazily allocates an empty list, including from const accessors. `AddInterface` copies and replaces the list when adding a distinct interface; its assertion forbids additions after `RESOLVED_INTERFACES`. | Inheritance affects subtyping. The list is construction data until interface resolution completes. Empty-list allocation may still happen on a completed type without changing its meaning; old published list contents are not edited. |
-| `ObjectType::reExports_` | `EPtr<ArenaVector<ObjectType *>>` | Namespace construction records the re-export sources in source order. | Lookup reads the targets without allocating. |
 | `ObjectType::headerState_` | `ObjectFlags` | Initialized from supplied resolution bits; `MarkHeaderResolved` only ORs bits. The allowed mask is `RESOLVED_SUPER | RESOLVED_INTERFACES | RESOLVED_TYPE_PARAMS`. | Explicit completion state used by header consumers and cache validity. The mask assertion does not itself prove that each payload has been built correctly; construction owners must publish the bits at the right point. Semantic classification flags are separately const in `flags_`. |
 | `ObjectType::typeArguments_` | `ArenaVector<Type *>` | The declaration header, application initialization, or utility-view factory calls `SetTypeArguments`. It asserts an empty vector and unresolved type parameters and checks argument domains/reference types. Readers receive a const vector. Empty-to-empty assignment can repeat before completion. | Generic declaration/application identity data. Recursive reservation and fresh-binder construction require identities before the full header is ready. A non-empty argument list cannot be replaced through the setter. |
 | `ObjectType::superType_` | `EPtr<ObjectType>` | `SetSuperType` is called by declaration resolution, builtin construction, and header application completion. It permits initial publication or the same value; after full header completion only the same value is accepted. | An inheritance edge used by subtyping and runtime projection. The edge must be stable before judgments depending on a complete header are cached. |
 | `ObjectType::enclosingType_` | `EPtr<ObjectType>` | `SetEnclosingType` publishes lexical ownership during declaration reservation and copies it into applications/views. It has the same initial/same-value and completion guards as the superclass setter. | Lexical lookup and visibility metadata. It must describe declaration ownership, not whichever checker context first requested the type. |
 
-Sources: [ObjectType fields and guards](../checker/types/ets/objectType.h), [interface/superclass and re-export writers](../checker/types/ets/objectType.cpp), [declaration headers](../checker/ets/object.cpp), [header applications](../checker/objectHeaderConstruction.cpp), [nominal reservation](../checker/ets/typeCreation.cpp), [utility views](../checker/ets/utilityTypeHandlers.cpp), [module resolution](../checker/ets/helpers.cpp).
+Sources: [ObjectType fields and guards](../checker/types/ets/objectType.h), [interface and superclass setters](../checker/types/ets/objectType.cpp), [declaration headers](../checker/ets/object.cpp), [header applications](../checker/objectHeaderConstruction.cpp), [nominal reservation](../checker/ets/typeCreation.cpp), [utility views](../checker/ets/utilityTypeHandlers.cpp).
 
-`StringType`, `EnumType`, `NumericEnumType`, `StringEnumType`, and `ResizableArrayType` inherit all seven fields, as well as `Type::variable_`. None declares a writable field of its own.
+`StringType`, `EnumType`, `NumericEnumType`, `StringEnumType`, and `ResizableArrayType` inherit these fields, as well as `Type::variable_`. None declares a writable field of its own.
 
 ### TypeParameter: two fields
 
@@ -68,7 +67,7 @@ Sources: [alias fields and guards](../checker/types/ets/typeAliasType.h), [insta
 
 ## Coverage: every Type class
 
-The following table records **own writable fields only**. Every descendant also inherits `Type::variable_`; object descendants additionally inherit the seven ObjectType fields above. “None” is not a claim of deep graph immutability.
+The following table records **own writable fields only**. Every descendant also inherits `Type::variable_`; object descendants additionally inherit the ObjectType fields above. “None” is not a claim of deep graph immutability.
 
 | Class | Base | Own writable fields |
 | --- | --- | --- |
@@ -91,7 +90,7 @@ The following table records **own writable fields only**. Every descendant also 
 | `NeverType` | `Type` | None |
 | `NullType` | `Type` | None |
 | `NumericEnumType` | `EnumType` | None |
-| `ObjectType` | `Type` | `interfaces_`, `reExports_`, `headerState_`, `typeArguments_`, `superType_`, `enclosingType_` |
+| `ObjectType` | `Type` | `interfaces_`, `headerState_`, `typeArguments_`, `superType_`, `enclosingType_` |
 | `ResizableArrayType` | `ObjectType` | None |
 | `ReturnTypeUtilityType` | `Type` | None |
 | `ShortType` | `Type` | None |

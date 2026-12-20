@@ -29,4 +29,7 @@ export * from "./FrameData"
 export * from "./objectUtils"
 
 export * from "./generated"
+export { Cursor } from "./cursor"
+export { Key } from "./key"
+export { CPU, OS } from "./platform"
 export * from "./extensions"

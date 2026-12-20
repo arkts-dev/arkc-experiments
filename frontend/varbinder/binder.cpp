@@ -58,6 +58,7 @@
 #include "varbinder/variable.h"
 
 #include <algorithm>
+#include <map>
 #include <set>
 #include <unordered_set>
 #include <vector>
@@ -739,6 +740,9 @@ std::pair<Variable *, const ir::AstNode *> Binder::FindExport(parser::Program *p
     };
     std::vector<Request> pending;
     std::set<std::pair<parser::Program *, util::StringView>> visited;
+    // A private or default declaration is useful for a missing import diagnostic,
+    // but does not hide a public name forwarded by a wildcard.
+    Variable *hidden = nullptr;
     const ir::AstNode *reexport = nullptr;
     while (program != nullptr) {
         const auto &aliases = program->Exports().aliases;
@@ -750,12 +754,14 @@ std::pair<Variable *, const ir::AstNode *> Binder::FindExport(parser::Program *p
         if (variable == nullptr && !forwarded && local == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
             variable = FindDefaultExport(program);
         }
-        // Keep a private local for the direct import's visibility diagnostic.
-        // A wildcard must skip it and keep looking in the other modules.
-        if (variable != nullptr &&
-            (visited.empty() || alias != nullptr || ir::IsExported(variable->Declaration()->Node()) ||
-             ir::IsDefaultExported(variable->Declaration()->Node()))) {
-            return {variable, reexport != nullptr ? reexport : alias};
+        if (variable != nullptr) {
+            if (alias != nullptr || ir::IsExported(variable->Declaration()->Node()) ||
+                name == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
+                return {variable, reexport != nullptr ? reexport : alias};
+            }
+            if (visited.empty()) {
+                hidden = variable;
+            }
         }
         if (visited.emplace(program, name).second) {
             if (forwarded) {
@@ -786,7 +792,7 @@ std::pair<Variable *, const ir::AstNode *> Binder::FindExport(parser::Program *p
         reexport = pending.back().specifier;
         pending.pop_back();
     }
-    return {};
+    return {hidden, nullptr};
 }
 
 void Binder::ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode,
@@ -1289,65 +1295,103 @@ void Binder::BuildImportDeclaration(ir::ResolvedImportDeclaration *decl)
     }
 }
 
-void Binder::ValidateReexports()
+// Only wildcard validation and namespace imports need all names. Enumerate
+// each spelling once, then use the same lookup as a named import.
+std::map<util::StringView, Variable *> Binder::GetNamedExports(parser::Program *target)
 {
-    // This will throw syntax error if the reexport is incorrect
-    // This will also set variables and check for ambiguous reexports
-    for (auto *reexport : Program()->Exports().reExports) {
-        ValidateReexportDeclaration(reexport);
+    std::vector<parser::Program *> pending {target};
+    std::unordered_set<parser::Program *> visited;
+    std::map<util::StringView, Variable *> names;
+    while (!pending.empty()) {
+        auto *program = pending.back();
+        pending.pop_back();
+        if (program == nullptr || !visited.insert(program).second) {
+            continue;
+        }
+        ForEachExportedType(program, [&](auto name, auto *) { names.try_emplace(name); });
+        auto *global = program->GlobalClassScope();
+        for (auto *scope : {global->StaticFieldScope(), global->StaticMethodScope()}) {
+            for (auto const &[name, variable] : scope->Bindings()) {
+                auto *node = variable->Declaration()->Node();
+                if (ir::IsExported(node) && !ir::IsDefaultExported(node)) {
+                    names.try_emplace(name);
+                }
+            }
+        }
+        for (auto const &[name, alias] : program->Exports().aliases) {
+            if (name != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY && !ir::IsDefaultExported(alias.declaration)) {
+                names.try_emplace(name);
+            }
+        }
+        ForEachReExport(program, [&](auto *edge, auto *spec) {
+            if (IsWildcardExport(spec)) {
+                pending.push_back(GetExternalProgram(edge));
+            }
+        });
     }
 
-    reexportedNames_.clear();
+    for (auto it = names.begin(); it != names.end();) {
+        auto [variable, alias] = FindExport(target, it->first);
+        if (variable == nullptr || (alias == nullptr && !ir::IsExported(variable->Declaration()->Node()))) {
+            it = names.erase(it);
+        } else {
+            it->second = variable;
+            ++it;
+        }
+    }
+    return names;
 }
 
-void Binder::ThrowReexportError(const parser::Program *importedProgram,
-                                const ir::ResolvedImportDeclaration *const import)
+void Binder::ValidateReexports()
 {
-    ForEachExportedType(importedProgram, [&](auto name, auto *) {
-        if (!reexportedNames_.insert(name).second) {
-            ThrowError(import->Start(), diagnostic::ALREADY_EXPORTED, {name});
+    std::map<util::StringView, Variable *> exported;
+    std::vector<ir::ResolvedImportDeclaration *> wildcards;
+    ForEachReExport(Program(), [&](auto *edge, auto *spec) {
+        if (IsWildcardExport(spec)) {
+            wildcards.push_back(edge);
+            return;
+        }
+        if (!spec->IsImportSpecifier()) {
+            return;
+        }
+        auto *imported = spec->AsImportSpecifier()->Imported();
+        auto *local = spec->AsImportSpecifier()->Local();
+        auto [var, alias] = FindExport(GetExternalProgram(edge), imported->Name());
+        if (var == nullptr) {
+            ThrowError(edge->Start(), diagnostic::EXPORT_INCORRECT, {imported->Name()});
+            return;
+        }
+        auto *node = var->Declaration()->Node();
+        ValidateImportVariable(alias != nullptr ? alias : node, node, imported->Name(), edge);
+        imported->SetVariable(var);
+        local->SetVariable(var);
+        auto name = local->Name();
+        auto *own = FindModuleBinding(Program(), name);
+        auto [it, inserted] = exported.emplace(name, var);
+        if ((!inserted && it->second != var) ||
+            (own != nullptr && own != var && ir::IsExported(own->Declaration()->Node()))) {
+            ThrowError(edge->Start(), diagnostic::AMBIGUOUS_EXPORT, {name});
+        } else if (!inserted) {
+            GetContext()->diagnosticEngine->LogDiagnostic(diagnostic::DUPLICATE_EXPORT_ALIASES,
+                                                          util::DiagnosticMessageParams {name}, imported->Start());
         }
     });
-}
 
-void Binder::ValidateReexportDeclaration(ir::ReExportDeclaration *decl)
-{
-    ES2PANDA_ASSERT(Program() == decl->Program());
-
-    const auto *const import = decl->GetResolvedImportDeclarations();
-    const auto &specifiers = import->Specifiers();
-    for (auto const specifier : specifiers) {
-        // Example: export {foo} from "./A"
-        if (specifier->IsImportSpecifier()) {
-            auto importSpecifier = specifier->AsImportSpecifier();
-            auto imported = importSpecifier->Imported();
-            auto local = importSpecifier->Local();
-
-            auto [var, alias] = FindExport(GetExternalProgram(import), imported->Name());
-            if (var == nullptr) {
-                ThrowError(import->Start(), diagnostic::EXPORT_INCORRECT, {imported->Name()});
+    // Explicit exports take precedence regardless of source order. Only
+    // competing wildcards can make a remaining name ambiguous.
+    if (wildcards.size() < 2) {
+        return;
+    }
+    for (auto *edge : wildcards) {
+        for (auto [name, variable] : GetNamedExports(GetExternalProgram(edge))) {
+            auto [it, inserted] = exported.emplace(name, variable);
+            if (inserted || it->second == variable || Program()->Exports().aliases.count(name) != 0) {
                 continue;
             }
-
-            auto *node = var->Declaration()->Node();
-            ValidateImportVariable(alias != nullptr ? alias : node, node, imported->Name(), import);
-            imported->SetVariable(var);
-            local->SetVariable(var);
-
-            // Remember reexported name to check for ambiguous reexports
-            if (!reexportedNames_.insert(local->Name()).second) {
-                ThrowError(import->Start(), diagnostic::AMBIGUOUS_EXPORT, {local->Name()});
-                continue;
+            auto *local = FindModuleBinding(Program(), name);
+            if (local == nullptr || !ir::IsExported(local->Declaration()->Node())) {
+                ThrowError(edge->Start(), diagnostic::ALREADY_EXPORTED, {name});
             }
-        }
-
-        if (specifier->IsImportNamespaceSpecifier()) {
-            // NOTE: See issue #1122
-            auto *importedProgram = GetExternalProgram(import);
-            if (importedProgram == nullptr || !specifier->AsImportNamespaceSpecifier()->Local()->Name().Empty()) {
-                continue;
-            }
-            ThrowReexportError(importedProgram, import);
         }
     }
 }

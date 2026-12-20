@@ -16,5 +16,6 @@
 import * as a from './cyclic_export_file1.ets'
 import * as b from './cyclic_export_file2.ets'
 
-/* @@? cyclic_export_test.ets:16:13 Error Semantic error ESE67633: Cyclic export detected re-exports */
-/* @@? cyclic_export_test.ets:17:13 Error Semantic error ESE67633: Cyclic export detected re-exports */
+function sum(): int {
+    return a.fromA + a.fromB + b.fromA + b.fromB;
+}

@@ -15,3 +15,5 @@
 
 export * from "./export"
 export * from "./export_2"
+
+/* @@? re_export_5.ets:17:1 Error Semantic error ESE685267: Entity named 'foo' is already exported */

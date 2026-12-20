@@ -18,6 +18,3 @@ import {foo} from "./re_export_4"
 function main() : void
 {
 }
-
-/* @@? 17:22 Error Warning: Duplicated export aliases for 'foo'. */
-/* @@? 16:23 Error TypeError: Ambiguous export 'foo' */

@@ -53,8 +53,7 @@ Binder::Binder(public_lib::Context *context)
       functionScopes_(allocator_->Adapter()),
       globalRecordTable_(Allocator()->New<RecordTable>(Allocator(), nullptr)),
       recordTable_(globalRecordTable_),
-      defaultImports_(Allocator()->Adapter()),
-      reexportedNames_(Allocator()->Adapter())
+      defaultImports_(Allocator()->Adapter())
 {
     InitImplicitThisParam();
 }

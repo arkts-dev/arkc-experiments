@@ -16,7 +16,6 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/objectMembers.h"
-#include "checker/scopeContext.h"
 #include "checker/signatureRelations.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/globalTypesHolder.h"
@@ -607,10 +606,10 @@ static void ResolveMethod(Checker *checker, ObjectType const *object, varbinder:
     if (binding->TsType() != nullptr) {
         return;
     }
-    auto *method = binding->Declaration()->Node()->AsMethodDefinition();
-    ScopeContext scope(checker, method->Id()->Variable()->GetScope());
-    auto *type = BuildMethodSignature(checker, method);
-    method->SetTsType(type);
+    // A namespace can expose a method before its declaring class has been checked.
+    // Resolve the original declaration before specializing a receiver's binding.
+    auto *declared = binding->Declaration()->Node()->AsMethodDefinition()->Id()->Variable();
+    auto *type = declared->TsType() != nullptr ? declared->TsType() : checker->GetTypeOfVariable(declared);
     if (object->GetBaseType() != nullptr && object->GetBaseType() != object) {
         auto substitution = BuildApplicationSubstitution(object);
         type = type->Substitute(checker->Relation(), &substitution);
@@ -645,21 +644,6 @@ ObjectType::PropertyMap const &ObjectType::Properties(Checker *checker, Property
 ArenaVector<Signature const *> const &ObjectType::ConstructSignatures(Checker *checker) const
 {
     return ObjectMemberQuery(checker).Constructors(this);
-}
-
-void ObjectType::AddReExport(ObjectType *target)
-{
-    if (reExports_ == nullptr) {
-        reExports_ = allocator_->New<ArenaVector<ObjectType *>>(allocator_->Adapter());
-    }
-    if (std::find(reExports_->begin(), reExports_->end(), target) == reExports_->end()) {
-        reExports_->push_back(target);
-    }
-}
-
-Span<ObjectType *const> ObjectType::ReExports() const
-{
-    return reExports_ == nullptr ? Span<ObjectType *const> {} : Span<ObjectType *const> {*reExports_};
 }
 
 ir::TSTypeParameterDeclaration *ObjectType::GetTypeParams() const

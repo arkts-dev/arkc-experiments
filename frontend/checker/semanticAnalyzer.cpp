@@ -2645,40 +2645,6 @@ static void CheckDerivedStaticMemberAccess(Checker *checker, const varbinder::Va
     checker->LogDiagnostic(diagnostic::STATIC_PROP_INHERITANCE, {ident->Name(), declaringType}, ident->Start());
 }
 
-static std::pair<ObjectType *, varbinder::Variable *> FindReExport(Checker *checker, ObjectType *base,
-                                                                  ir::Expression *expr, util::StringView name,
-                                                                  PropertySearchFlags flags)
-{
-    std::vector<ObjectType *> pending;
-    std::unordered_set<ObjectType *> seen;
-    auto enqueue = [&](ObjectType *object) {
-        auto sources = object->ReExports();
-        for (auto i = sources.Size(); i > 0; --i) {
-            pending.push_back(sources[i - 1]);
-        }
-    };
-    enqueue(base);
-    std::pair<ObjectType *, varbinder::Variable *> result {};
-    while (!pending.empty()) {
-        auto *source = pending.back();
-        pending.pop_back();
-        if (!seen.insert(source).second) {
-            continue;
-        }
-        auto *binding = source->GetProperty(checker, name, flags);
-        if (binding == nullptr) {
-            enqueue(source);
-        } else if (result.second == nullptr) {
-            result = {source, binding};
-        } else if (result.second != binding) {
-            checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {name}, expr->Start());
-            expr->SetTsType(checker->GlobalTypeError());
-            break;
-        }
-    }
-    return result;
-}
-
 // checker->NOLINTNEXTLINE(readability-function-size)
 static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
                                                            ir::MemberExpression const *memberExpr, ObjectType *target,
@@ -4084,15 +4050,6 @@ static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMembe
 {
     auto *owner = expr->ObjType();
     auto name = expr->Property()->AsIdentifier()->Name();
-    if (!owner->ReExports().Empty() && owner->GetProperty(checker, name, PropertySearchFlags::SEARCH_ALL) == nullptr) {
-        auto *exporter = FindReExport(checker, owner, expr, name, PropertySearchFlags::SEARCH_ALL).first;
-        if (exporter != nullptr) {
-            // Resolution records the declaring object and binding. Keep the
-            // source selector so it can resolve again during call inference.
-            owner = exporter;
-            expr->SetReceiverType(exporter);
-        }
-    }
     auto resolveRes = ResolveMemberReference(checker, expr, owner, name, extracted);
     switch (resolveRes.size()) {
         case 0U: {
@@ -6543,10 +6500,6 @@ checker::Type *NodeChecker::Check(ir::TSQualifiedName *expr)
         auto searchName = expr->Right()->Name();
         auto *object = baseType->AsObjectType();
         varbinder::Variable *prop = object->GetProperty(checker, searchName, PropertySearchFlags::SEARCH_DECL);
-        if (prop == nullptr && !object->ReExports().Empty()) {
-            auto flags = PropertySearchFlags::SEARCH_STATIC_FIELD | PropertySearchFlags::SEARCH_STATIC_DECL;
-            prop = FindReExport(checker, object, expr, searchName, flags).second;
-        }
         // NOTE(dslynko): in debugger evaluation mode must lazily generate module's properties here.
         if (prop == nullptr) {
             checker->LogError(diagnostic::NONEXISTENT_TYPE, {expr->Right()->Name()}, expr->Right()->Start());

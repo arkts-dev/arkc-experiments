@@ -247,11 +247,10 @@
       "program": "re_export_4.ets"
     },
     "end": {
-      "line": 21,
+      "line": 18,
       "column": 1,
       "program": "re_export_4.ets"
     }
   }
 }
 [re_export_4.ets:17:1] Semantic error ESE0362: Ambiguous export 'foo'
-[re_export_4.ets:17:9] Warning W0073: Duplicated export aliases for 'foo'.

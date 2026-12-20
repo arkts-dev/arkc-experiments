@@ -91,7 +91,6 @@
 #include "util/helpers.h"
 
 #include <algorithm>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -846,66 +845,6 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
     return result;
 }
 
-static void AddNamespaceBinding(Checker *checker, ObjectType *target, util::StringView name, varbinder::Variable *var)
-{
-    if (var == nullptr) {
-        return;
-    }
-    const auto *node = var->Declaration()->Node();
-    auto kind = PropertyType::STATIC_DECL;
-    if (node->IsMethodDefinition()) {
-        checker->GetTypeOfVariable(var);
-        kind = PropertyType::STATIC_METHOD;
-    } else if (node->IsClassProperty()) {
-        kind = PropertyType::STATIC_FIELD;
-    }
-    ObjectMemberQuery(checker).Insert(target, kind, var->AsLocalVariable(), name);
-}
-
-static void AddModuleBindings(Checker *checker, parser::Program *program, ObjectType *target)
-{
-    if (!program->IsASTChecked()) {
-        // NOTE: helps to avoid endless loop in case of recursive imports that uses all bindings
-        varbinder::RecordTableContext recordTableCtx(checker->Binder(), program);
-        checker::FlowScope flow(checker->Analyzer());
-        auto *savedProgram = checker->Binder()->Program();
-        auto topScopeCtx = varbinder::TopScopeContext(checker->Binder(), program->GlobalScope());
-        checker->Binder()->SetProgram(program);
-        program->SetASTChecked();
-        checker->Analyzer().CheckNode(program->Ast());
-        checker->Binder()->SetProgram(savedProgram);
-    }
-
-    auto *scope = program->GlobalClassScope();
-    const varbinder::Scope *scopes[] = {scope->StaticFieldScope(), scope->StaticMethodScope(), scope->StaticDeclScope(),
-                                        scope->InstanceDeclScope(), scope->TypeAliasScope()};
-    for (const auto *members : scopes) {
-        for (auto [name, var] : members->Bindings()) {
-            if (ir::IsExported(var->Declaration()->Node())) {
-                AddNamespaceBinding(checker, target, name, var);
-            }
-        }
-    }
-
-    // An export list can name either a declaration in this module or an
-    // imported binding. Only the spelling in the export list is public.
-    for (const auto &[name, entry] : program->Exports().aliases) {
-        if (!entry.declaration->IsExportNamedDeclaration() || ir::IsDefaultExported(entry.declaration)) {
-            continue;
-        }
-        auto *var = program->GlobalScope()->FindLocal(entry.local, varbinder::ResolveBindingOptions::BINDINGS);
-        if (var == nullptr) {
-            for (const auto *members : scopes) {
-                if (auto it = members->Bindings().find(entry.local); it != members->Bindings().end()) {
-                    var = it->second;
-                    break;
-                }
-            }
-        }
-        AddNamespaceBinding(checker, target, name, var);
-    }
-}
-
 Type *Checker::GetReferencedTypeFromBase([[maybe_unused]] Type *baseType, [[maybe_unused]] ir::Expression *name)
 {
     return TypeError(name, diagnostic::INVALID_TYPE_REF, name->Start());
@@ -1556,78 +1495,27 @@ void Checker::ModifyPreferredType(ir::ArrayExpression *const arrayExpr, Type *co
     }
 }
 
-static ObjectType *NewImportNamespace(Checker *checker, parser::Program *program, ir::Identifier *ident)
-{
-    auto name = program->ModuleName();
-    auto *type = checker->Allocator()->New<ObjectType>(checker->Types(), checker->Allocator(), name, name, ident,
-                                                       ObjectFlags::CLASS);
-    type->SetSuperType(checker->GlobalObjectType());
-    return type;
-}
-
-static ObjectType *BuildImportNamespace(Checker *checker, parser::Program *program, ir::Identifier *ident,
-                                        std::unordered_map<parser::Program *, ObjectType *> &namespaces)
-{
-    if (program == nullptr) {
-        return nullptr;
-    }
-    // A module may be re-exported along several paths. A null entry is
-    // on the current path. A completed entry can be shared by all paths.
-    auto [existing, inserted] = namespaces.try_emplace(program, nullptr);
-    if (!inserted) {
-        if (existing->second == nullptr) {
-            checker->LogError(diagnostic::CYCLIC_EXPORT, ident->Start());
-        }
-        return existing->second;
-    }
-
-    auto *type = NewImportNamespace(checker, program, ident);
-    for (auto *declaration : program->Exports().reExports) {
-        auto *edge = declaration->GetResolvedImportDeclarations();
-        auto *source = checker->Binder()->GetExternalProgram(edge);
-        if (source == nullptr) {
-            continue;
-        }
-        // Keep separate re-export sources for ambiguity diagnostics. Named
-        // exports already have bindings, so they expose no other source names.
-        ObjectType *selected = nullptr;
-        for (auto *spec : edge->Specifiers()) {
-            if (spec->IsImportSpecifier()) {
-                if (selected == nullptr) {
-                    selected = NewImportNamespace(checker, source, ident);
-                    type->AddReExport(selected);
-                }
-                auto *item = spec->AsImportSpecifier();
-                AddNamespaceBinding(checker, selected, item->Local()->Name(), item->Imported()->Variable());
-            } else if (spec->IsImportNamespaceSpecifier()) {
-                auto *nested = BuildImportNamespace(checker, source, ident, namespaces);
-                if (nested == nullptr) {
-                    continue;
-                }
-                auto *local = spec->AsImportNamespaceSpecifier()->Local();
-                if (local->Name().Empty()) {
-                    type->AddReExport(nested);
-                } else if (auto *var = local->Variable()) {
-                    var->SetTsType(nested);
-                    AddNamespaceBinding(checker, type, local->Name(), var);
-                }
-            }
-        }
-    }
-    AddModuleBindings(checker, program, type);
-    namespaces.at(program) = type;
-    return type;
-}
-
 Type *Checker::GetImportNamespaceType(ir::ResolvedImportDeclaration *importDecl, ir::Identifier *ident)
 {
-    std::unordered_map<parser::Program *, ObjectType *> namespaces;
-    auto *type = BuildImportNamespace(this, Binder()->GetExternalProgram(importDecl), ident, namespaces);
-    if (type == nullptr) {
+    auto *program = Binder()->GetExternalProgram(importDecl);
+    if (program == nullptr) {
         return GlobalTypeError();
     }
+    auto name = program->ModuleName();
+    auto *type = Allocator()->New<ObjectType>(Types(), Allocator(), name, name, ident, ObjectFlags::CLASS);
+    type->SetSuperType(GlobalObjectType());
     if (auto *binding = ident->Variable()) {
         binding->SetTsType(type);
+    }
+    for (auto [exported, variable] : Binder()->GetNamedExports(program)) {
+        auto *node = variable->Declaration()->Node();
+        auto kind = PropertyType::STATIC_DECL;
+        if (node->IsMethodDefinition()) {
+            kind = PropertyType::STATIC_METHOD;
+        } else if (node->IsClassProperty()) {
+            kind = PropertyType::STATIC_FIELD;
+        }
+        ObjectMemberQuery(this).Insert(type, kind, variable->AsLocalVariable(), exported);
     }
     return type;
 }
