@@ -17,8 +17,6 @@
 #include "ast_verifier/ASTVerifier.h"
 #include "checker/checker.h"
 #include "checker/semanticAnalyzer.h"
-#include "compiler/core/astCompiler.h"
-#include "compiler/core/codeGen.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/compilerImpl.h"
 #include "compiler/core/emitter.h"
@@ -38,48 +36,6 @@
 #include <vector>
 
 namespace ark::es2panda::compiler {
-
-void CompilerImpl::HandleContextLiterals(public_lib::Context *context)
-{
-    auto *emitter = context->emitter;
-
-    uint32_t index = 0;
-    for (const auto &buff : context->contextLiterals) {
-        emitter->AddLiteralBuffer(buff, index++);
-    }
-
-    emitter->LiteralBufferIndex() += context->contextLiterals.size();
-}
-
-void CompilerImpl::CompileFunctions(public_lib::Context *context)
-{
-    HandleContextLiterals(context);
-
-    queue_.Schedule(context);
-
-    auto *emitter = context->emitter;
-    /* Main thread can also be used instead of idling */
-    queue_.Consume();
-    queue_.Wait([emitter](CompileJob *job) { emitter->AddProgramElement(job->GetProgramElement()); });
-}
-
-static public_lib::Context::CodeGenCb MakeCompileJob()
-{
-    return [](public_lib::Context *context, varbinder::FunctionScope *scope,
-              compiler::ProgramElement *programElement) -> void {
-        {
-            if (!compiler::FunctionEmitter::IsEmissionRequired(scope->Node()->AsScriptFunction(), context)) {
-                return;
-            }
-        }
-        compiler::RegSpiller regSpiller;
-        auto allocator = ScopedAllocatorsManager::CreateAllocator();
-        AstCompiler astcompiler;
-        compiler::CodeGen cg(&allocator, &regSpiller, context, std::make_tuple(scope, programElement, &astcompiler));
-        compiler::FunctionEmitter funcEmitter(&cg, programElement);
-        funcEmitter.Generate();
-    };
-}
 
 static bool CheckOptionsBeforePhase(const public_lib::Context &context, const std::string &name)
 {
@@ -250,13 +206,12 @@ static void MarkAsLowered(public_lib::Context *ctx)
     });
 }
 
-static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitProgram(CompilerImpl *compilerImpl,
-                                                                                      public_lib::Context *context)
+std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitProgram(public_lib::Context *context)
 {
     ES2PANDA_PERF_SCOPE("@EmitProgram");
-    compilerImpl->CompileFunctions(context);
+    context->queue->CompileFunctions(context);
 
-    if ((context->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL)) {
+    if (context->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
         return context->emitter->EmitRecordsSimultIncMode();
     }
 
@@ -338,7 +293,6 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
 
     context->diagnosticEngine = &unit.diagnosticEngine;
     context->SetChecker(context->CreateChecker());
-    context->codeGenCb = MakeCompileJob();
 
     auto emitter = compiler::Emitter(context);
     context->emitter = &emitter;
@@ -347,7 +301,7 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     try {
         if (ParseAndRunPhases(context)) {
             MarkAsLowered(context);
-            res = EmitProgram(compilerImpl, context);
+            res = EmitProgram(context);
         }
     } catch (util::ThrowableDiagnostic &e) {
         context->diagnosticEngine->FinishCompilation(*context);

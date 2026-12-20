@@ -129,10 +129,6 @@ private:
     const CodeGen *cg_;
     ProgramElement *programElement_;
 
-public:
-    static bool IsEmissionRequired(ir::ScriptFunction *func, const public_lib::Context *context);
-
-private:
     pandasm::Function *GenFunctionSignature();
 
     void GenFunctionAnnotations(pandasm::Function *func);

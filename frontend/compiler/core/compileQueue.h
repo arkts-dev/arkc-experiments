@@ -16,19 +16,16 @@
 #ifndef ES2PANDA_COMPILER_CORE_COMPILE_QUEUE_H
 #define ES2PANDA_COMPILER_CORE_COMPILE_QUEUE_H
 
-#include "util/es2pandaMacros.h"
-#include "libarkbase/os/thread.h"
-#include "es2panda.h"
 #include "compiler/core/compileJob.h"
-#include "util/diagnostic.h"
+#include "es2panda.h"
+#include "libarkbase/os/thread.h"
+#include "util/es2pandaMacros.h"
 
 #include <condition_variable>
-#include <functional>
+#include <deque>
+#include <exception>
 #include <mutex>
-
-namespace ark::es2panda::varbinder {
-class FunctionScope;
-}  // namespace ark::es2panda::varbinder
+#include <vector>
 
 namespace ark::es2panda::public_lib {
 struct Context;
@@ -38,28 +35,24 @@ namespace ark::es2panda::compiler {
 
 class CompileQueue final {
 public:
-    using JobsFinishedCb = std::function<void(CompileJob *)>;
-
     explicit CompileQueue(size_t threadCount);
     NO_COPY_SEMANTIC(CompileQueue);
     NO_MOVE_SEMANTIC(CompileQueue);
     ~CompileQueue();
 
-    void Schedule(public_lib::Context *context);
-    void Consume();
-    void Wait(const JobsFinishedCb &onFinishedCb);
+    void CompileFunctions(public_lib::Context *context);
 
 private:
+    void Consume();
     static void Worker(CompileQueue *queue);
 
     std::vector<os::thread::NativeHandleType> threads_;
-    std::vector<util::ThrowableDiagnostic> errors_;
+    std::exception_ptr error_;
     std::mutex m_;
     std::condition_variable jobsAvailable_;
     std::condition_variable jobsFinished_;
-    CompileJob *jobs_ {};
+    std::deque<CompileJob> jobs_;
     size_t jobsCount_ {0};
-    size_t totalJobsCount_ {0};
     size_t activeWorkers_ {0};
     bool terminate_ {};
 };

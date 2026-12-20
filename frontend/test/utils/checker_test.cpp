@@ -82,16 +82,8 @@ bool CheckerTest::RunPhases(std::string_view fileName, std::string_view src, con
 
 std::unique_ptr<ark::pandasm::Program> CheckerTest::EmitProgram()
 {
-    publicContext_->codeGenCb = [](plib_alias::Context *ctx, varbinder_alias::FunctionScope *scope,
-                                   compiler_alias::ProgramElement *element) {
-        compiler_alias::RegSpiller regSpiller;
-        auto allocator = ark::es2panda::ScopedAllocatorsManager::CreateAllocator();
-        compiler_alias::AstCompiler astCompiler;
-        compiler_alias::CodeGen cg(&allocator, &regSpiller, ctx, std::make_tuple(scope, element, &astCompiler));
-        compiler_alias::FunctionEmitter(&cg, element).Generate();
-    };
-    compiler_alias::CompilerImpl compiler(options_->GetThread(), {});
-    compiler.CompileFunctions(publicContext_.get());
+    compiler_alias::CompileQueue queue(options_->GetThread());
+    queue.CompileFunctions(publicContext_.get());
     emitter_->EmitRecords();
     return std::unique_ptr<ark::pandasm::Program>(emitter_->DumpDebugInfo());
 }

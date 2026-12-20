@@ -22,7 +22,6 @@
 #include "util/generatedNames.h"
 #include "util/nodeAllocator.h"
 
-#include <functional>
 #include <list>
 #include <memory>
 #include <string>
@@ -48,9 +47,6 @@ class GlobalTypeContext;
 class ObjectType;
 class MethodType;
 }  // namespace ark::es2panda::checker
-namespace ark::es2panda::varbinder {
-class FunctionScope;
-}
 namespace ark::es2panda::ir {
 class AstNode;
 }
@@ -65,7 +61,6 @@ namespace ark::es2panda::compiler {
 class PhaseManager;
 class CompileQueue;
 class Emitter;
-class ProgramElement;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::public_lib {
@@ -89,9 +84,6 @@ struct Context final {
     NO_MOVE_SEMANTIC(Context);
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    using CodeGenCb =
-        std::function<void(public_lib::Context *context, varbinder::FunctionScope *, compiler::ProgramElement *)>;
-
     parser::ImportCaches &Imports()
     {
         return *importCaches;
@@ -142,7 +134,6 @@ struct Context final {
     // Finalizer blocks with no normal completion and returns whose pending
     // value cannot reach a function exit. Computed on the lowered bodies.
     std::unordered_set<ir::AstNode const *> unreachableExits;
-    CodeGenCb codeGenCb;
     compiler::PhaseManager *phaseManager = nullptr;
 
     // NOTE(dkofanov)): The "main" program.

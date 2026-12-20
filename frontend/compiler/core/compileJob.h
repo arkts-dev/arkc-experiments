@@ -16,11 +16,8 @@
 #ifndef ES2PANDA_COMPILER_CORE_COMPILE_JOB_H
 #define ES2PANDA_COMPILER_CORE_COMPILE_JOB_H
 
-#include "util/es2pandaMacros.h"
 #include "compiler/core/programElement.h"
-
-#include <condition_variable>
-#include <mutex>
+#include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::varbinder {
 class FunctionScope;
@@ -31,43 +28,25 @@ struct Context;
 }  // namespace ark::es2panda::public_lib
 
 namespace ark::es2panda::compiler {
-class ProgramElement;
-
 class CompileJob final {
 public:
-    CompileJob() = default;
+    CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope) : context_(context), scope_(scope) {}
+
     NO_COPY_SEMANTIC(CompileJob);
     NO_MOVE_SEMANTIC(CompileJob);
     ~CompileJob() = default;
 
-    const ProgramElement *GetProgramElement() const
-    {
-        return &programElement_;
-    }
+    void Run();
 
     ProgramElement *GetProgramElement()
     {
         return &programElement_;
     }
 
-    void SetContext(public_lib::Context *context, varbinder::FunctionScope *scope)
-    {
-        context_ = context;
-        scope_ = scope;
-    }
-
-    void Run();
-    void DependsOn(CompileJob *job);
-    void Signal();
-
 private:
-    std::mutex m_;
-    std::condition_variable cond_;
-    public_lib::Context *context_ {};
-    varbinder::FunctionScope *scope_ {};
+    public_lib::Context *const context_;
+    varbinder::FunctionScope *const scope_;
     ProgramElement programElement_;
-    CompileJob *dependant_ {};
-    size_t dependencies_ {0};
 };
 }  // namespace ark::es2panda::compiler
 

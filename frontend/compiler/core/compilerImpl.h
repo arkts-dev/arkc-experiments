@@ -25,6 +25,7 @@ struct Program;
 
 namespace ark::es2panda::compiler {
 
+std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitProgram(public_lib::Context *context);
 void HandleGenerateDecl(public_lib::Context *context, const parser::Program *program, const std::string &outputPath);
 
 class CompilationUnit final {
@@ -64,16 +65,12 @@ public:
     static void DumpAsm(const ark::pandasm::Program *prog);
     static std::string GetPhasesList();
 
-    void CompileFunctions(public_lib::Context *context);
-
     CompileQueue *Queue()
     {
         return &queue_;
     }
 
 private:
-    static void HandleContextLiterals(public_lib::Context *context);
-
     std::shared_ptr<parser::ImportCaches> importCaches_ = std::make_shared<parser::ImportCaches>();
     CompileQueue queue_;
     std::vector<util::Plugin> const *plugins_;

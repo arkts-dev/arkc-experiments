@@ -77,7 +77,8 @@ function main(): void { console.log(render(), greet()); }
     options = {"baseUrl": "."}
     project = {"extends": str(base_config), "compilerOptions": options, "files": ["entry.ets", *members]}
     config.write_text(json.dumps(project))
-    args = [compiler, "--extension=ets", "--thread=0", "--arktsconfig=" + str(config)]
+    project_args = [compiler, "--extension=ets", "--arktsconfig=" + str(config)]
+    args = [*project_args, "--thread=0"]
     lib = root / "lib.abc"
     app = root / "app.abc"
     run(*args, entry, "--output=" + str(app))
@@ -119,6 +120,10 @@ function main(): void { console.log(render(), greet()); }
     execute(out / "app.abc", out / "my/component.abc")
     run(*args, "--simultaneous", "--output=" + str(app))
     execute(app)
+    # Parallel workers must emit the same definitions in the same order.
+    serial = app.read_bytes()
+    run(*project_args, "--thread=3", "--simultaneous", "--output=" + str(app))
+    assert app.read_bytes() == serial
     del options["outDir"]
     config.write_text(json.dumps(project))
     incremental = root / "incremental"

@@ -16,12 +16,9 @@
 #include "assembler/assembly-program.h"
 #include "checker/checker.h"
 #include "checker/semanticAnalyzer.h"
-#include "compiler/core/astCompiler.h"
-#include "compiler/core/codeGen.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/compilerImpl.h"
 #include "compiler/core/emitter.h"
-#include "compiler/core/regSpiller.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/util.h"
@@ -239,20 +236,6 @@ extern "C" const es2panda_Options *ConfigGetOptions(es2panda_Config *config)
     return reinterpret_cast<const es2panda_Options *>(options);
 }
 
-static void CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope,
-                       compiler::ProgramElement *programElement)
-{
-    if (!compiler::FunctionEmitter::IsEmissionRequired(scope->Node()->AsScriptFunction(), context)) {
-        return;
-    }
-    compiler::RegSpiller regSpiller;
-    auto allocator = ScopedAllocatorsManager::CreateAllocator();
-    compiler::AstCompiler astCompiler {};
-    compiler::CodeGen cg {&allocator, &regSpiller, context, std::make_tuple(scope, programElement, &astCompiler)};
-    compiler::FunctionEmitter funcEmitter {&cg, programElement};
-    funcEmitter.Generate();
-}
-
 static void InitializeContext(Context *res)
 {
     res->importCaches = res->config->importCaches;
@@ -263,7 +246,6 @@ static void InitializeContext(Context *res)
 
     res->SetChecker(res->CreateChecker());
 
-    res->codeGenCb = CompileJob;
     res->emitter = new compiler::Emitter(res);
     res->state = ES2PANDA_STATE_NEW;
 }
@@ -504,32 +486,7 @@ extern "C" void FreeCompilerPartMemory(es2panda_Context *context)
 
     ES2PANDA_ASSERT(ctx->state == ES2PANDA_STATE_LOWERED);
 
-    ES2PANDA_PERF_SCOPE("@EmitProgram");
-    auto *emitter = ctx->emitter;
-
-    // Handle context literals.
-    uint32_t index = 0;
-    for (const auto &buff : ctx->contextLiterals) {
-        emitter->AddLiteralBuffer(buff, index++);
-    }
-
-    emitter->LiteralBufferIndex() += ctx->contextLiterals.size();
-
-    /* Main thread can also be used instead of idling */
-    ctx->queue->Schedule(ctx);
-    ctx->queue->Consume();
-    ctx->queue->Wait([emitter](compiler::CompileJob *job) { emitter->AddProgramElement(job->GetProgramElement()); });
-
-    if (ctx->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
-        ctx->output = emitter->EmitRecordsSimultIncMode();
-    } else {
-        emitter->EmitRecords();
-        std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> res;
-        auto &imd = ctx->parserProgram->GetImportInfo();
-        res.emplace(ctx->parser->GetImportPathManager()->FormAbcFilePath(imd),
-                    std::unique_ptr<pandasm::Program>(emitter->DumpDebugInfo()));
-        ctx->output = std::move(res);
-    }
+    ctx->output = compiler::EmitProgram(ctx);
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_ASM_GENERATED : ES2PANDA_STATE_ERROR;
     return ctx;
 }

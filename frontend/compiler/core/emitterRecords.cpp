@@ -300,15 +300,6 @@ static const parser::Program *GetProgram(const ir::AstNode *node)
     return node->AsModule()->Program();
 }
 
-bool FunctionEmitter::IsEmissionRequired(ir::ScriptFunction *func, const public_lib::Context *context)
-{
-    if (func->IsExternal()) {
-        return false;
-    }
-    auto *owner = func->Signature()->Owner()->GetDeclNode();
-    return !owner->HasAnyModifier(ir::ModifierFlags::DECLARE) && context->IsCompilationInput(GetProgram(owner));
-}
-
 pandasm::Function *FunctionEmitter::GenFunctionSignature()
 {
     auto *emitter = Cg()->Context()->emitter;

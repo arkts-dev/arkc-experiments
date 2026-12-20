@@ -13,36 +13,23 @@
  * limitations under the License.
  */
 
-#include "compileQueue.h"
+#include "compiler/core/astCompiler.h"
+#include "compiler/core/codeGen.h"
+#include "compiler/core/compileJob.h"
+#include "compiler/core/emitter.h"
+#include "compiler/core/regSpiller.h"
 #include "public/public.h"
+#include "util/eheap.h"
 
 namespace ark::es2panda::compiler {
 
 void CompileJob::Run()
 {
-    std::unique_lock<std::mutex> lock(m_);
-    cond_.wait(lock, [this] { return dependencies_ == 0; });
-
-    context_->codeGenCb(context_, scope_, &programElement_);
-
-    if (dependant_ != nullptr) {
-        dependant_->Signal();
-    }
+    RegSpiller regSpiller;
+    auto allocator = ScopedAllocatorsManager::CreateAllocator();
+    AstCompiler compiler;
+    CodeGen cg(&allocator, &regSpiller, context_, std::make_tuple(scope_, &programElement_, &compiler));
+    FunctionEmitter(&cg, &programElement_).Generate();
 }
 
-void CompileJob::DependsOn(CompileJob *job)
-{
-    job->dependant_ = this;
-    dependencies_++;
-}
-
-void CompileJob::Signal()
-{
-    {
-        std::lock_guard<std::mutex> lock(m_);
-        dependencies_--;
-    }
-
-    cond_.notify_one();
-}
 }  // namespace ark::es2panda::compiler
