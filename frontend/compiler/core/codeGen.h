@@ -405,6 +405,7 @@ public:
             ApplyConversion(node, targetType_);
         }
     }
+    void ApplyReadType(const ir::AstNode *node, const checker::Type *slot, const checker::Type *type);
     void ApplyConversionCast(const ir::AstNode *node, const checker::Type *targetType);
     void ApplyConversion(const ir::AstNode *node, const checker::Type *targetType);
     void ApplyCast(const ir::AstNode *node, const checker::Type *targetType);

@@ -15,9 +15,13 @@
 
 #include "assembler/assembly-program.h"  // IWYU pragma: keep (Context destroys owned Program objects.)
 #include "checker/checker.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/signature.h"
+#include "ir/base/scriptFunction.h"
 #include "parser/program/ImportCache.h"
 #include "parser/program/program.h"
 #include "public/public.h"
+#include "varbinder/scope.h"
 
 namespace ark::es2panda::public_lib {
 
@@ -31,6 +35,16 @@ Context::~Context() = default;
 bool Context::IsCompilationInput(const parser::Program *program) const
 {
     return program == parserProgram || program->IsBuiltSimultaneously() || config->options->IsGenStdlib();
+}
+
+bool Context::ShouldEmit(const ir::ScriptFunction *function) const
+{
+    if (function->IsExternal()) {
+        return false;
+    }
+    const auto *owner = function->Signature()->Owner()->GetDeclNode();
+    return !owner->HasAnyModifier(ir::ModifierFlags::DECLARE) &&
+           IsCompilationInput(function->Scope()->DeclaringProgram());
 }
 
 checker::Checker *Context::CreateChecker()

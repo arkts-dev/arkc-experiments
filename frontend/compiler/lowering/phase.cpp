@@ -66,6 +66,7 @@
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/metadata/deserialization.h"
 #include "compiler/metadata/serialization.h"
+#include "compiler/tir/build.h"
 #include "generated/diagnostic.h"
 #include "lexer/token/sourceLocation.h"
 #include "parser/parser.h"
@@ -129,6 +130,7 @@ std::vector<Phase *> GetPhaseList()
         // A plugin that transforms a callback must see every argument, including a trailing lambda.
         new CallTargetPhase,
         new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
+        new BuildTypedBodies,
         new SwitchLoweringPhase,
         new FixedArrayLowering,
         new OpAssignmentLowering,

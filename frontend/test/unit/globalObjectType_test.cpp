@@ -54,6 +54,7 @@
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/util.h"
 #include "compiler/tir/call.h"
+#include "compiler/tir/value.h"
 #include "es2panda.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
@@ -66,6 +67,7 @@
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
+#include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/continueStatement.h"
 #include "ir/statements/forOfStatement.h"
@@ -2239,6 +2241,48 @@ TEST_F(GlobalObjectTypeTest, FunctionBodiesSeeParametersWithoutOwningTheirBindin
     });
     ASSERT_NE(output, nullptr);
     EXPECT_EQ(visited, 2U);
+}
+
+TEST_F(GlobalObjectTypeTest, TypedBodyKeepsTheAppliedTargetAndTheSourceLocal)
+{
+    public_lib::Context *context = nullptr;
+    ir::ScriptFunction *owner = nullptr;
+    ir::ScriptFunction *target = nullptr;
+    ir::AstNode *source = nullptr;
+    InitializeChecker("typed_body.ets", R"(
+        function keep<T>(input: T): T { return input; }
+        function forward(input: string): string {
+            const saved = input;
+            return keep<string>(saved);
+        }
+    )", [&](public_lib::Context *ctx) {
+        context = ctx;
+        ctx->parserProgram->Ast()->IterateRecursively([&](ir::AstNode *node) {
+            if (node->IsScriptFunction() && node->AsScriptFunction()->Id() != nullptr &&
+                node->AsScriptFunction()->Id()->Name() == "forward") {
+                owner = node->AsScriptFunction();
+                source = owner->Body();
+            }
+            if (node->IsCallExpression()) {
+                target = node->AsCallExpression()->Signature()->Function();
+            }
+        });
+    });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    ASSERT_NE(owner, nullptr);
+    ASSERT_NE(target, nullptr);
+    ASSERT_EQ(context->bodies.count(owner), 1U);
+    auto const &body = *context->bodies.at(owner);
+    EXPECT_EQ(body.source, source);
+    EXPECT_EQ(owner->Body(), source);
+    ASSERT_EQ(body.bindings.size(), 1U);
+    ASSERT_TRUE(std::holds_alternative<tir::Call>(body.result->operation));
+    auto const &call = std::get<tir::Call>(body.result->operation);
+    EXPECT_EQ(call.site.target->Function(), target);
+    EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(call.site.result, Checker()->GlobalBuiltinStringType()));
+    ASSERT_EQ(call.inputs.size(), 1U);
+    EXPECT_EQ(std::get<varbinder::LocalVariable const *>(call.inputs[0]->operation),
+              body.bindings.front().declaration->Id()->Variable());
 }
 
 TEST_F(GlobalObjectTypeTest, RestSlotIsSelectedWithoutRewritingSourceArguments)

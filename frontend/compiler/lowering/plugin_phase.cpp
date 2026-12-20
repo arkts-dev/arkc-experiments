@@ -30,7 +30,9 @@ bool PluginPhase::Perform()
     for (auto &plugin : *(Context()->plugins)) {
         (plugin.*methodCall_)(reinterpret_cast<es2panda_Context *>(Context()));
         if (Context()->state == ES2PANDA_STATE_ERROR) {
-            Context()->GetChecker()->LogTypeError(Context()->errorMessage, Context()->errorPos);
+            if (!DE()->IsAnyError()) {
+                Context()->GetChecker()->LogTypeError(Context()->errorMessage, Context()->errorPos);
+            }
             return false;
         }
     }

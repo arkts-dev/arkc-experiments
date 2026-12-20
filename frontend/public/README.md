@@ -4,6 +4,15 @@
 
 Automatic export of ArkTS public classes and methods into C API.
 
+## Plugin stages
+
+A native plugin borrows the compiler context for the duration of a hook. Only the driver may advance or release it.
+For clients that create their own context, `ProceedToState` advances the compiler to at least the requested stage. Earlier stages are never replayed.
+Complete source edits by the checked stage. From `ES2PANDA_STATE_LOWERED` onward the AST is an inspection view.
+A function can retain its original source even when the compiler emits a separate typed body.
+Constructing or updating syntax, changing links, inserting imports or requesting a recheck at this stage
+reports an error and prevents further emission. Read access and diagnostic queries remain available.
+
 ## Frontend Review Guardrails
 
 - Keep plugin API changes minimal; prefer existing API when possible.

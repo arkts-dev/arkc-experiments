@@ -170,6 +170,9 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
 ", " + "[[maybe_unused]] " + arg.lib_args_to_str end }&.join("") %><%=
 ", [[maybe_unused]] char *multilineString" if className + constructor["overload"] == "TemplateLiteral" %>)
 {
+    if (!CanModifyAst(context)) {
+        return nullptr;
+    }
 % constructor["args"]&.each do |arg|
     <%= arg.lib_cast["expression"] %>
 % end
@@ -199,12 +202,13 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
 <%= constructor["args"]&.map { |arg|  if arg.lib_args_to_str.strip() != "" then
 ", " + "[[maybe_unused]] " + arg.lib_args_to_str end }&.join("") %>)
 {
-{
+    if (!CanModifyAst(context, original)) {
+        return nullptr;
+    }
     auto *prog = const_cast<parser::Program *>(reinterpret_cast<ir::AstNode *>(original)->Program());
-    if(prog != nullptr) {
+    if (prog != nullptr) {
         prog->SetProgramModified(true);
     }
-}
 % constructor["args"]&.each do |arg|
     <%= arg.lib_cast["expression"] %>
 % end
@@ -262,13 +266,19 @@ then ", " + classData.call_cast["call_var_str"] end %><%=
 method_info["args"]&.map { |arg| if arg.lib_args_to_str.strip() != "" then
 ", " + "[[maybe_unused]] " + arg.lib_args_to_str end}&.join("") %>/*return_args:*/<%= method_info["return_arg_to_str"] %>)
 {
+% # Inspection permits const queries and nullary getters returning a value.
+% # Dirty tracking is separate. Even an update to a parent link is an edit.
+% returns_void = method_info['return_type'].lib_type_to_str.strip == 'void'
+% if method_info['const'].empty? && (returns_void || !method_info['args'].empty?)
+    if (!CanModifyAst(context)) {
+        return<%= returns_void ? '' : ' {}' %>;
+    }
+% end
 % if method_info['get_modifier'] == 'set' && classData.updater_allowed()
-{
     auto *prog = const_cast<parser::Program *>(reinterpret_cast<ir::AstNode *>(<%= classData.call_cast['call_var']['name'] %>)->Program());
     if (prog != nullptr) {
         prog->SetProgramModified(true);
     }
-}
 % end
 % method_info["args"]&.each do |arg|
     <%= arg.lib_cast["expression"] %>

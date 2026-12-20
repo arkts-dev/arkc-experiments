@@ -26,7 +26,13 @@ class TypeRelation;
 }
 
 namespace ark::es2panda::ir {
+class BlockStatement;
 class ScriptFunction;
+class VariableDeclarator;
+}
+
+namespace ark::es2panda::public_lib {
+struct Context;
 }
 
 namespace ark::es2panda::varbinder {
@@ -56,7 +62,22 @@ struct Value {
     checker::Type const *Type() const;
 };
 
-bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Value const &body);
+struct Binding {
+    ir::VariableDeclarator *declaration;
+    Value const *initializer;
+};
+
+// A source block supplies locations for the entire body. It stays outside
+// AST lowering while its operations are lowered here.
+struct Body {
+    ir::BlockStatement *source;
+    ArenaVector<Binding> bindings;
+    Value const *result;
+};
+
+void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, ArenaVector<Binding> &&bindings,
+                 Value const *result);
+bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body);
 
 }  // namespace ark::es2panda::tir
 

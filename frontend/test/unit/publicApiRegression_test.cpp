@@ -15,6 +15,7 @@
 
 #include "generated/diagnostic.h"
 #include "gtest/gtest.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/statements/variableDeclarator.h"
@@ -23,10 +24,12 @@
 #include "public/public.h"
 #include "test/utils/panda_executable_path_getter.h"
 #include "util/diagnosticEngine.h"
+#include "util/plugin.h"
 
 #include <algorithm>
 #include <array>
 #include <filesystem>
+#include <vector>
 
 namespace ark::es2panda::checker::test {
 
@@ -68,6 +71,29 @@ protected:
             }
         }
         return nullptr;
+    }
+
+    es2panda_AstNode *PickBody() const
+    {
+        auto *source = SourceProgram();
+        if (source == nullptr) {
+            return nullptr;
+        }
+        auto *function = source->Ast()->FindChild([](ir::AstNode *node) {
+            if (!node->IsScriptFunction()) {
+                return false;
+            }
+            auto *id = node->AsScriptFunction()->Id();
+            return id != nullptr && id->Name() == "pick";
+        });
+        return function == nullptr
+                   ? nullptr
+                   : api_->ScriptFunctionBody(context_, reinterpret_cast<es2panda_AstNode *>(function));
+    }
+
+    bool HasErrorDiagnostic() const
+    {
+        return reinterpret_cast<public_lib::Context *>(context_)->diagnosticEngine->IsAnyError();
     }
 
     const es2panda_Impl *api_ = nullptr;
@@ -143,6 +169,118 @@ TEST_F(PublicApiRegressionTest, RebindClassCall)
     ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_CHECKED);
     context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
     EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ASM_GENERATED);
+}
+
+class ReturnEditTest : public PublicApiRegressionTest {
+protected:
+    void SetUp() override
+    {
+        ASSERT_NO_FATAL_FAILURE(PublicApiRegressionTest::SetUp());
+        body = PickBody();
+        ASSERT_NE(body, nullptr);
+        size_t count = 0;
+        auto **statements = api_->BlockStatementStatements(context_, body, &count);
+        ASSERT_EQ(count, 2U);
+        returnStatement = statements[1];
+        auto **declarators = api_->VariableDeclarationDeclarators(context_, statements[0], &count);
+        ASSERT_EQ(count, 1U);
+        auto *second = api_->VariableDeclaratorInit(context_, declarators[0]);
+        replacement = api_->AstNodeClone(context_, second, returnStatement);
+        ASSERT_NE(replacement, nullptr);
+    }
+
+    es2panda_AstNode *body = nullptr;
+    es2panda_AstNode *returnStatement = nullptr;
+    es2panda_AstNode *replacement = nullptr;
+};
+
+TEST_F(ReturnEditTest, CheckedReturnCanBeEditedAndRechecked)
+{
+    api_->ReturnStatementSetArgument(context_, returnStatement, replacement);
+    ASSERT_EQ(api_->ReturnStatementArgument(context_, returnStatement), replacement);
+    api_->AstNodeRecheck(context_, replacement);
+    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_CHECKED);
+    ASSERT_FALSE(HasErrorDiagnostic());
+    EXPECT_STREQ(api_->AstNodeDumpEtsSrcConst(context_, returnStatement), "return second;");
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ASM_GENERATED);
+}
+
+TEST_F(ReturnEditTest, LoweredReturnRejectsEditingAndRemainsReadable)
+{
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_LOWERED);
+    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_LOWERED);
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_LOWERED);
+    ASSERT_EQ(PickBody(), body);
+    ASSERT_FALSE(HasErrorDiagnostic());
+    auto *original = api_->ReturnStatementArgument(context_, returnStatement);
+    ASSERT_NE(original, nullptr);
+    ASSERT_STREQ(api_->AstNodeDumpEtsSrcConst(context_, returnStatement), "return first;");
+
+    api_->ReturnStatementSetArgument(context_, returnStatement, replacement);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
+    EXPECT_TRUE(HasErrorDiagnostic());
+    EXPECT_EQ(api_->ReturnStatementArgument(context_, returnStatement), original);
+    EXPECT_STREQ(api_->AstNodeDumpEtsSrcConst(context_, returnStatement), "return first;");
+}
+
+TEST_F(PublicApiRegressionTest, LoweredSubtreeRejectsRecheck)
+{
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_LOWERED);
+    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_LOWERED);
+    auto *body = PickBody();
+    ASSERT_NE(body, nullptr);
+    size_t count = 0;
+    auto **statements = api_->BlockStatementStatements(context_, body, &count);
+    ASSERT_EQ(count, 2U);
+    auto *returnStatement = statements[1];
+    auto *argument = api_->ReturnStatementArgument(context_, returnStatement);
+    ASSERT_NE(argument, nullptr);
+    ASSERT_FALSE(HasErrorDiagnostic());
+
+    api_->AstNodeRecheck(context_, argument);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
+    EXPECT_TRUE(HasErrorDiagnostic());
+    EXPECT_EQ(api_->ReturnStatementArgument(context_, returnStatement), argument);
+    EXPECT_STREQ(api_->AstNodeDumpEtsSrcConst(context_, returnStatement), "return first;");
+
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
+    EXPECT_TRUE(reinterpret_cast<public_lib::Context *>(context_)->output.empty());
+}
+
+TEST_F(PublicApiRegressionTest, BorrowedContextCannotRunAssembly)
+{
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_LOWERED);
+    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_LOWERED);
+    auto *context = reinterpret_cast<public_lib::Context *>(context_);
+    const std::vector<util::Plugin> plugins;
+    auto const *previousPlugins = context->plugins;
+    context->plugins = &plugins;
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
+    context->plugins = previousPlugins;
+
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
+    EXPECT_TRUE(HasErrorDiagnostic());
+    EXPECT_TRUE(context->output.empty());
+    EXPECT_NE(PickBody(), nullptr);
+}
+
+TEST_F(PublicApiRegressionTest, AssembledContextCanReleaseCompilerMemory)
+{
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
+    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ASM_GENERATED);
+    auto *context = reinterpret_cast<public_lib::Context *>(context_);
+    ASSERT_FALSE(context->output.empty());
+
+    api_->FreeCompilerPartMemory(context_);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ASM_GENERATED);
+    EXPECT_FALSE(context->output.empty());
+    EXPECT_EQ(api_->ContextProgram(context_), nullptr);
+    api_->FreeCompilerPartMemory(context_);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ASM_GENERATED);
+    EXPECT_FALSE(HasErrorDiagnostic());
 }
 
 TEST_F(PublicApiRegressionTest, BlockStatementArrayRoundTripsInOrder)

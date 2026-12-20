@@ -291,6 +291,7 @@ void CodeGen::EmitValue(tir::Value const &value)
 {
     if (auto *local = std::get_if<varbinder::LocalVariable const *>(&value.operation)) {
         LoadAccumulator(value.origin, RegisterFor(*local));
+        ApplyReadType(value.origin, (*local)->TsType(), value.Type());
         return;
     }
     if (auto *cast = std::get_if<tir::Cast>(&value.operation)) {
@@ -806,6 +807,22 @@ static bool IsInvocationInterface(checker::Type const *source, checker::Type con
     }
     checker::RuntimeTypeQuery runtime(source->Domain());
     return runtime.Get(source) == runtime.Get(target);
+}
+
+void CodeGen::ApplyReadType(const ir::AstNode *node, const checker::Type *slot, const checker::Type *type)
+{
+    if (type->IsReferenceType()) {
+        SetAccumulatorType(slot);
+        // A refinement can have a wider declaration slot. An undefined
+        // read still needs its carrier check even for identical source types.
+        auto *relation = Checker()->Relation();
+        if (type->IsUndefinedType() || !relation->IsSubtypeOf(slot, type) || !relation->IsRuntimeSubtypeOf(slot, type)) {
+            CheckedReferenceNarrowing(node, type);
+        }
+    } else if (type->IsPrimitiveType()) {
+        ApplyConversionCast(node, type);
+    }
+    SetAccumulatorType(type);
 }
 
 void CodeGen::CheckedReferenceNarrowing(const ir::AstNode *node, const checker::Type *target)

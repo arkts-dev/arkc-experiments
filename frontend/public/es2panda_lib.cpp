@@ -423,9 +423,28 @@ extern __attribute__((unused)) es2panda_Context *CreateContextGenerateAbcForExte
     return ctx;
 }
 
-extern "C" void FreeCompilerPartMemory(es2panda_Context *context)
+static bool CanDriveContext(Context *ctx)
 {
-    auto *ctx = reinterpret_cast<Context *>(context);
+    if (ctx == nullptr) {
+        return false;
+    }
+    // Only the CLI installs a plug-in list. Native hooks borrow that
+    // compilation context while the CLI owns its phase cursor and storage.
+    if (ctx->plugins == nullptr) {
+        return true;
+    }
+    if (ctx->state != ES2PANDA_STATE_ERROR) {
+        ctx->GetChecker()->LogTypeError("A native plugin cannot drive or destroy its compiler context.", lexer::SourcePosition {});
+        ctx->state = ES2PANDA_STATE_ERROR;
+    }
+    return false;
+}
+
+static void ReleaseCompilerMemory(Context *ctx)
+{
+    if (ctx->emitter == nullptr) {
+        return;
+    }
     if (ctx->diagnosticEngine != nullptr) {
         ctx->diagnosticEngine->FinishCompilation(*ctx);
     }
@@ -438,11 +457,21 @@ extern "C" void FreeCompilerPartMemory(es2panda_Context *context)
     delete ctx->sourceFile;
     ctx->sourceFile = nullptr;
     delete ctx->phaseManager;
+    ctx->phaseManager = nullptr;
+    ctx->parserProgram = nullptr;
     ctx->ClearChecker();
     delete ctx->allocator;
     ctx->allocator = nullptr;
     delete ctx->eheapScope;
     ctx->eheapScope = nullptr;
+}
+
+extern "C" void FreeCompilerPartMemory(es2panda_Context *context)
+{
+    auto *ctx = reinterpret_cast<Context *>(context);
+    if (CanDriveContext(ctx)) {
+        ReleaseCompilerMemory(ctx);
+    }
 }
 
 [[maybe_unused]] static Context *Lower(Context *ctx)
@@ -515,9 +544,17 @@ extern "C" __attribute__((unused)) es2panda_Context *ProceedToState(es2panda_Con
                                                                     es2panda_ContextState state)
 {
     auto *ctx = reinterpret_cast<Context *>(context);
+    // A completed stage cannot be replayed. In particular a request for
+    // CHECKED must never make the lowered tree writable again.
+    if (!CanDriveContext(ctx) || ctx->state == ES2PANDA_STATE_ERROR || ctx->state >= state) {
+        return context;
+    }
+    if (ctx->allocator == nullptr && ctx->state < ES2PANDA_STATE_ASM_GENERATED) {
+        ctx->state = ES2PANDA_STATE_ERROR;
+        ctx->errorMessage = "The compiler context has been released.";
+        return context;
+    }
     switch (state) {
-        case ES2PANDA_STATE_NEW:
-            break;
         case ES2PANDA_STATE_PARSED:
             ctx = Parse(ctx);
             break;
@@ -552,9 +589,10 @@ extern "C" __attribute__((unused)) es2panda_Context *ProceedToState(es2panda_Con
 extern "C" __attribute__((unused)) void DestroyContext(es2panda_Context *context)
 {
     auto *ctx = reinterpret_cast<Context *>(context);
-    if (ctx->emitter != nullptr) {
-        FreeCompilerPartMemory(context);
+    if (!CanDriveContext(ctx)) {
+        return;
     }
+    ReleaseCompilerMemory(ctx);
     delete ctx;
 }
 
@@ -613,9 +651,35 @@ extern "C" void AstNodeForEach(es2panda_AstNode *ast, void (*func)(es2panda_AstN
     node->IterateRecursively([=](ir::AstNode *child) { func(reinterpret_cast<es2panda_AstNode *>(child), arg); });
 }
 
+// After lowering, source nodes are available for inspection, but emission
+// can already depend on a verified typed body. Rechecking an edit here
+// cannot replay the consumed lowering phases.
+static bool CanModifyAst(es2panda_Context *context, es2panda_AstNode *modified = nullptr)
+{
+    auto *ctx = reinterpret_cast<Context *>(context);
+    if (ctx == nullptr || ctx->state == ES2PANDA_STATE_ERROR) {
+        return false;
+    }
+    if (ctx->allocator == nullptr) {
+        ctx->state = ES2PANDA_STATE_ERROR;
+        ctx->errorMessage = "The compiler context has been released.";
+        return false;
+    }
+    if (ctx->state >= ES2PANDA_STATE_LOWERED) {
+        ctx->state = ES2PANDA_STATE_ERROR;
+        auto pos = modified != nullptr ? reinterpret_cast<ir::AstNode *>(modified)->Start() : lexer::SourcePosition {};
+        ctx->GetChecker()->LogTypeError("The syntax tree is read-only after lowering.", pos);
+        return false;
+    }
+    return true;
+}
+
 template <typename T>
 static es2panda_AstNode *CreateNumberLiteral(es2panda_Context *ctx, T value)
 {
+    if (!CanModifyAst(ctx)) {
+        return nullptr;
+    }
     auto number = ark::es2panda::lexer::Number(value);
     auto allocator = reinterpret_cast<Context *>(ctx)->allocator;
     auto node = allocator->New<ir::NumberLiteral>(number);
@@ -636,6 +700,9 @@ extern "C" const es2panda_DiagnosticStorage *GetPluginWarnings(es2panda_Context 
 
 extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
 {
+    if (!CanModifyAst(ctx, node)) {
+        return;
+    }
     ES2PANDA_PERF_SCOPE("@Recheck");
     auto E2pNode = reinterpret_cast<ir::AstNode *>(node);
     auto context = reinterpret_cast<Context *>(ctx);
@@ -679,6 +746,9 @@ extern "C" es2panda_Signature *ScriptFunctionSignature([[maybe_unused]] es2panda
 extern "C" void CallExpressionSetTrailingBlock(es2panda_Context *context, es2panda_AstNode *classInstance,
                                                 es2panda_AstNode *block)
 {
+    if (!CanModifyAst(context, classInstance)) {
+        return;
+    }
     auto *call = reinterpret_cast<ir::CallExpression *>(classInstance);
     if (auto *program = const_cast<parser::Program *>(call->Program()); program != nullptr) {
         program->SetProgramModified(true);
@@ -802,6 +872,9 @@ extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es
                                                    es2panda_AstNode *importDeclaration)
 {
     auto *ctx = reinterpret_cast<Context *>(context);
+    if (!CanModifyAst(context, importDeclaration)) {
+        return;
+    }
     auto *parserProgram = reinterpret_cast<parser::Program *>(program);
     auto *importDeclE2p = reinterpret_cast<ir::ResolvedImportDeclaration *>(importDeclaration);
 

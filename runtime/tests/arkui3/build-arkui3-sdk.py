@@ -68,8 +68,15 @@ def adapt_static_frontend(sdk):
             body = body.replace(anchor, anchor + adapter)
         if template_adapter not in body:
             body = body.replace(lines[0] + '\n', lines[0] + '\n' + template_adapter, 1)
-        if body != original:
-            path.write_text(text[:begin] + body + text[end:])
+        # The native helper sets parents using a cached context populated only
+        # by a previous whole-tree traversal. Use the live context for each edit.
+        old = 'global$1.es2panda._AstNodeSetChildrenParentPtr(global$1.context, this.peer);'
+        new = 'for (const child of this.getChildren()) child.parent = this;'
+        updated = (text[:begin] + body + text[end:]).replace(old, new)
+        if updated.count(new) != 2:
+            raise RuntimeError('Unexpected pinned SDK parent setters: ' + str(path))
+        if updated != text:
+            path.write_text(updated)
         patched.append(str(path.relative_to(sdk)))
     if not patched:
         raise RuntimeError('Pinned SDK libarkts bindings not found')

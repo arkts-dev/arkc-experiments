@@ -173,8 +173,13 @@ becomes
     tempArrayVar});
 ```
 
-- `plugins-after-check`:  call compiler plugins that work after checking types, if any.
-(This phase should come immediately after `CheckerPhase`, its current position is a bug)
+- `plugins-after-check` runs after call normalization so plugins see trailing lambdas in the argument list.
+
+- `BuildTypedBodies` translates complete straight-line functions with local reads, initializers, static calls and a return.
+  The typed body retains the selected signature and its applied types. Other bodies still use the AST pipeline.
+  While AST lowerings run, intermediate AST dumps omit bodies owned by typed IR.
+  `Unbox` assigns physical slots and verifies typed operations before making the original syntax visible again.
+  Emission uses the verified body. Method bridges enter this path directly with their selected virtual target.
 
 - `BigIntLowering`: convert bigint constants in field initializer to constructor calls; convert strict equality for bigints to normal equality.
 
@@ -520,5 +525,6 @@ Ordered string comparisons remain binary expressions through lowering. Code gene
   2. Process and validate annotation properties
   3. Ensure proper handling of annotation metadata in the generated code
 
-- `plugins-after-lowering` call compiler plugins that work at the end of the lowering process, if any.
+- `plugins-after-lowering` permits inspection only. Complete all AST edits by the checked hook.
+  Mutating the tree or requesting a recheck at this stage puts the context in the error state.
 

@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-#include "checker/types/ets/objectType.h"
-#include "checker/types/signature.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/emitter.h"
 #include "ir/base/scriptFunction.h"
@@ -51,16 +49,6 @@ CompileQueue::~CompileQueue()
     }
 }
 
-static bool ShouldEmit(const public_lib::Context *context, const ir::ScriptFunction *function)
-{
-    if (function->IsExternal()) {
-        return false;
-    }
-    const auto *owner = function->Signature()->Owner()->GetDeclNode();
-    return !owner->HasAnyModifier(ir::ModifierFlags::DECLARE) &&
-           context->IsCompilationInput(function->Scope()->DeclaringProgram());
-}
-
 void CompileQueue::CompileFunctions(public_lib::Context *context)
 {
     auto *emitter = context->emitter;
@@ -72,7 +60,7 @@ void CompileQueue::CompileFunctions(public_lib::Context *context)
 
     ES2PANDA_ASSERT(jobs_.empty());
     for (auto *scope : context->parserProgram->Binder()->FunctionScopes()) {
-        if (!ShouldEmit(context, scope->Node()->AsScriptFunction())) {
+        if (!context->ShouldEmit(scope->Node()->AsScriptFunction())) {
             continue;
         }
         jobs_.emplace_back(context, scope);

@@ -288,6 +288,7 @@ set(ES2PANDA_LIB_SRC
   compiler/core/codeGenExpressions.cpp
   compiler/core/functionCompiler.cpp
   compiler/core/targetTypeContext.cpp
+  compiler/tir/build.cpp
   compiler/tir/call.cpp
   compiler/tir/value.cpp
   compiler/lowering/checkerPhase.cpp

@@ -1627,16 +1627,24 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
                 declarations.push_back(node);
             }
         });
+    std::vector<std::pair<ir::ScriptFunction *, ir::BlockStatement *>> sources;
     for (auto *declaration : declarations) {
         HandleDeclarationNode(&uctx_, declaration);
         if (!declaration->IsScriptFunction()) {
             continue;
         }
         auto *function = declaration->AsScriptFunction();
-        auto &bodies = Context()->expressionBodies;
+        auto &bodies = Context()->bodies;
         if (auto it = bodies.find(function); it != bodies.end()) {
-            it->second = ConvertValue(&uctx_, LowerValue(&uctx_, it->second), function->Signature()->ReturnType());
-            if (!tir::VerifyBody(uctx_.checker->Relation(), function, *it->second)) {
+            auto &body = *it->second;
+            sources.emplace_back(function, body.source);
+            for (auto &binding : body.bindings) {
+                HandleDeclarationNode(&uctx_, binding.declaration);
+                auto *slot = binding.declaration->Id()->Variable()->TsType();
+                binding.initializer = ConvertValue(&uctx_, LowerValue(&uctx_, binding.initializer), slot);
+            }
+            body.result = ConvertValue(&uctx_, LowerValue(&uctx_, body.result), function->Signature()->ReturnType());
+            if (!tir::VerifyBody(uctx_.checker->Relation(), function, body)) {
                 uctx_.checker->LogError(diagnostic::POSTCOND_FAILED, {"typed function body"}, function->Start());
                 return false;
             }
@@ -1652,6 +1660,12 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
 
     for (auto *stmt : program->Ast()->Statements()) {
         RefineSourceRanges(stmt);
+    }
+
+    // Publish the original syntax to source consumers once AST rewriting
+    // has finished. Emission uses the verified body exclusively.
+    for (auto [function, source] : sources) {
+        function->SetBody(source);
     }
 
     return true;

@@ -21,3 +21,8 @@ function absent(x: null): undefined { return x?.absentMember; }
 function stringify(value: Object): string { return String(value); }
 
 function redundantCast(value: string): string { return value as string; }
+
+function pick(first: int, second: int): int {
+    const saved = second;
+    return first;
+}

@@ -19,7 +19,7 @@
 #include "compiler/base/catchTable.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/functionCompiler.h"
-#include "compiler/tir/call.h"
+#include "compiler/tir/value.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -30,6 +30,7 @@
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
+#include "ir/statements/variableDeclarator.h"
 #include "public/public.h"
 #include "util/options.h"
 #include "varbinder/scope.h"
@@ -145,6 +146,29 @@ void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg, const ir::BlockStatem
     }
 }
 
+static void CompileTypedBody(CodeGen *etsg, tir::Body const &body)
+{
+    auto const &statements = body.source->Statements();
+    etsg->SetFirstStmt(statements.empty() ? body.source : statements.front());
+    for (auto const &binding : body.bindings) {
+        etsg->EmitValue(*binding.initializer);
+        if (etsg->GetAccumulatorType()->IsNeverType()) {
+            return;
+        }
+        etsg->StoreVar(binding.declaration->Id()->AsIdentifier());
+    }
+    etsg->EmitValue(*body.result);
+    if (etsg->GetAccumulatorType()->IsNeverType()) {
+        return;
+    }
+    auto const *exit = statements.empty() ? body.source : statements.back();
+    if (etsg->ReturnType()->IsVoidType()) {
+        etsg->EmitReturnVoid(exit);
+    } else {
+        etsg->ReturnAcc(exit);
+    }
+}
+
 void FunctionCompiler::CompileFunction(CodeGen *etsg)
 {
     const auto *decl = etsg->RootNode()->AsScriptFunction();
@@ -160,17 +184,9 @@ void FunctionCompiler::CompileFunction(CodeGen *etsg)
             return;
         }
     }
-    auto const &bodies = etsg->Context()->expressionBodies;
+    auto const &bodies = etsg->Context()->bodies;
     if (auto it = bodies.find(decl); it != bodies.end()) {
-        etsg->SetFirstStmt(decl->Body()->AsBlockStatement());
-        etsg->EmitValue(*it->second);
-        if (!etsg->GetAccumulatorType()->IsNeverType()) {
-            if (etsg->ReturnType()->IsVoidType()) {
-                etsg->EmitReturnVoid(decl);
-            } else {
-                etsg->ReturnAcc(decl);
-            }
-        }
+        CompileTypedBody(etsg, *it->second);
         return;
     }
     if (auto *const body = decl->Body(); body != nullptr && body->IsBlockStatement()) {

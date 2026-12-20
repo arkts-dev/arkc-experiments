@@ -606,22 +606,7 @@ void AstCompiler::Compile(const ir::Identifier *expr) const
         etsg->LoadVar(expr);
     }
 
-    if (smartType->IsReferenceType()) {
-        auto checker = etsg->Checker();
-        etsg->SetAccumulatorType(expr->Variable()->TsType());
-        // A source refinement can still have a wider declaration slot.
-        // Establish its runtime representation before publishing the lookup
-        // view as the accumulator type; a source subtype proof alone is insufficient.
-        if (!checker->Relation()->IsSubtypeOf(etsg->GetAccumulatorType(), smartType) ||
-            !checker->Relation()->IsRuntimeSubtypeOf(etsg->GetAccumulatorType(), smartType)) {
-            etsg->CheckedReferenceNarrowing(expr, smartType);
-        } else if (smartType->IsUndefinedType()) {  // #31356
-            etsg->CheckedReferenceNarrowing(expr, smartType);
-        }
-    } else if (smartType->IsPrimitiveType()) {
-        etsg->ApplyConversionCast(expr, smartType);
-    }
-    etsg->SetAccumulatorType(smartType);
+    etsg->ApplyReadType(expr, expr->Variable()->TsType(), smartType);
 }
 
 static void LoadArrayElement(CodeGen *etsg, const ir::MemberExpression *expr, VReg array)
