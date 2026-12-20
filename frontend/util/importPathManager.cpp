@@ -99,7 +99,7 @@ parser::Program *ImportPathManager::GatherImportInfo(parser::Program *importer, 
     srcPos_ = importPath->Start();
 
     auto importInfo = ResolvePath(importer, *importPath);
-    if (importInfo.ResolvedSource().empty() || !importInfo.IsValid()) {
+    if (!importInfo.IsValid()) {
         ES2PANDA_ASSERT(DE()->IsAnyError());
         return nullptr;
     }
@@ -409,7 +409,6 @@ void ImportPathManager::SetupGlobalProgram(public_lib::Context *ctx)
 }
 
 static constexpr auto STDLIB_MAIN_PROG_NAME = "etsstdlib.ets";
-static constexpr auto STDLIB_IMPORTS_MAIN_PROG_NAME = "<default_import>.ets";
 static constexpr auto SIMULT_MAIN_PROG_NAME = "<simult>";
 
 void ImportPathManager::SetupGlobalProgram()
@@ -450,14 +449,30 @@ static ArenaString OhmurlToMname(std::string_view ohmurl)
     return OhmurlToMname(ArenaString {ohmurl});
 }
 
-parser::Program *ImportPathManager::IntroduceStdlibImportProgram(std::string &&contents)
+void ImportPathManager::LoadStandardLibrary()
 {
-    util::ImportInfo importInfo {*this, STDLIB_IMPORTS_MAIN_PROG_NAME};
-    importInfo.SetData<ModuleKind::MODULE>(STDLIB_IMPORTS_MAIN_PROG_NAME, std::move(contents));
-    if (auto *existing = SearchResolved(importInfo); existing != nullptr) {
-        return existing;
+    const bool building = ctx_.config->options->IsGenStdlib();
+    srcPos_ = lexer::SourcePosition {};
+    prelude_.clear();
+    for (auto [name, prelude] : Helpers::StdLib()) {
+        if (!building && !prelude) {
+            continue;
+        }
+        auto info = ResolveNamedImport(name);
+        if (!info.IsValid()) {
+            continue;
+        }
+        auto *program = LookupImportDataAndIntroduceProgram(&info);
+        if (program == nullptr) {
+            continue;
+        }
+        if (building && program->Is<ModuleKind::CACHE_DECL>()) {
+            DE()->LogDiagnostic(diagnostic::GEN_STDLIB_DECLS, DiagnosticMessageParams {info.ResolvedSource()}, srcPos_);
+        }
+        if (prelude) {
+            prelude_.push_back(program);
+        }
     }
-    return IntroduceProgram<ModuleKind::MODULE>(importInfo);
 }
 
 void ImportPathManager::IntroduceMainProgramForSimult()
@@ -928,9 +943,6 @@ static std::optional<ArenaString> CheckSpecialModuleName(const ImportInfo &imd)
     if (imd.ResolvedSource() == STDLIB_MAIN_PROG_NAME) {
         return compiler::Signatures::STDLIB_MODULE_NAME.data();
     }
-    if (imd.ResolvedSource() == STDLIB_IMPORTS_MAIN_PROG_NAME) {
-        return compiler::Signatures::STDLIB_IMPORTS_MODULE_NAME.data();
-    }
     if (imd.ResolvedSource() == SIMULT_MAIN_PROG_NAME) {
         return compiler::Signatures::SIMULT_MODULE_NAME.data();
     }
@@ -1069,6 +1081,7 @@ bool ImportInfo::IsValid() const
 ImportPathManager::ImportPathManager(public_lib::Context *context)
     : ctx_(*context),
       parseQueue_(context->Allocator()->Adapter()),
+      prelude_(context->Allocator()->Adapter()),
       resolvedSources_(*ArenaAllocator::New<ResolvedSources>(this))
 {
 }

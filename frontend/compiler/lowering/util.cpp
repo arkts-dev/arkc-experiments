@@ -332,13 +332,11 @@ static bool ExtendModifiedFlagOnDependentPrograms(public_lib::Context *ctx, pars
     return program->IsProgramModified();
 }
 
-static varbinder::Binder *RebindPrograms(public_lib::Context *ctx, parser::Program *program,
-                                        varbinder::Binder *oldBinder)
+static varbinder::Binder *RebindPrograms(public_lib::Context *ctx, parser::Program *program)
 {
     auto *binder = ctx->Allocator()->New<varbinder::Binder>(ctx);
     binder->SetProgram(program);
     program->SetBinder(binder);
-    oldBinder->CopyTo(binder);
     program->GetExternalDecls()->Visit([binder](parser::Program *dependency) {
         if (!dependency->IsASTLowered() && dependency->IsProgramModified()) {
             ClearHelper(dependency);
@@ -348,7 +346,7 @@ static varbinder::Binder *RebindPrograms(public_lib::Context *ctx, parser::Progr
     return binder;
 }
 
-static bool RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBinder, parser::Program *program)
+static bool RecheckProgram(PhaseManager *phaseManager, parser::Program *program)
 {
     auto ctx = phaseManager->Context();
     if (!ExtendModifiedFlagOnDependentPrograms(ctx, program)) {
@@ -365,7 +363,7 @@ static bool RecheckProgram(PhaseManager *phaseManager, varbinder::Binder *varBin
         savedVarBinders.insert(prog->Binder());
     });
 
-    auto newVarbinder = RebindPrograms(ctx, program, varBinder);
+    auto newVarbinder = RebindPrograms(ctx, program);
 
     ClearHelper(program);
 
@@ -398,7 +396,7 @@ bool Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::
 {
     RefineSourceRanges(node);
     if (node->IsProgram()) {
-        return RecheckProgram(phaseManager, varBinder, node->AsModule()->Program());
+        return RecheckProgram(phaseManager, node->AsModule()->Program());
     }
 
     auto *scope = Rebind(phaseManager, varBinder, node);

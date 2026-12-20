@@ -14,9 +14,7 @@
  */
 
 #include "compiler/lowering/ets/topLevelStmts/importExportDecls.h"
-#include "compiler/lowering/util.h"
 #include "generated/diagnostic.h"
-#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/astNodeHelpers.h"
@@ -44,62 +42,6 @@
 #include <algorithm>
 
 namespace ark::es2panda::compiler {
-
-static std::string GetArkruntimeImports()
-{
-    std::string importString = "import {stub, annotation";
-    for (auto name : Signatures::ARKRUNTIME_CLASS_IMPORTS) {
-        importString.append(", ").append(name);
-    }
-    importString += "} from 'arkruntime';";
-    return importString;
-}
-
-void ImportExportDecls::IntroduceStdlibImportProgram()
-{
-    std::string importStdlibFile;
-    for (const auto &path : util::Helpers::StdLib()) {
-        if (path == "arkruntime") {
-            importStdlibFile += GetArkruntimeImports();
-            continue;
-        }
-        if (!util::Helpers::IsPreludePackage(path) && !ctx_->config->options->IsGenStdlib()) {
-            continue;
-        }
-        importStdlibFile += "import * from \"" + path + "\";";
-    }
-    auto stdlibImportProgram = parser_->IntroduceStdlibImportProgram(std::move(importStdlibFile));
-    ArenaVector<ir::ResolvedImportDeclaration *> imports(ctx_->allocator->Adapter());
-    const auto *importManager = parser_->GetImportPathManager();
-    for (auto *statement : stdlibImportProgram->Ast()->Statements()) {
-        if (!statement->IsResolvedImportDeclaration()) {
-            continue;
-        }
-        auto *import = statement->AsResolvedImportDeclaration();
-        if (import->Source()->Str().Is("arkruntime")) {
-            for (auto *specifier : import->Specifiers()) {
-                auto *named = specifier->AsImportSpecifier();
-                named->Local()->SetName(ArkruntimeImportName(named->Imported()->Name(), ctx_->Allocator()));
-            }
-        }
-        imports.push_back(import);
-    }
-
-    if (UNLIKELY(ctx_->config->options->IsGenStdlib())) {
-        for (const auto *import : imports) {
-            auto prog = importManager->SearchResolved(import->ImportInfo());
-            if (prog != nullptr && prog->GetModuleKind() == util::ModuleKind::CACHE_DECL) {
-                auto resolved = import->ResolvedSource();
-                ctx_->diagnosticEngine->LogDiagnostic(diagnostic::GEN_STDLIB_DECLS,
-                                                      util::DiagnosticMessageParams {resolved}, import->Start());
-            }
-        }
-    }
-    imports.erase(std::remove_if(imports.begin(), imports.end(),
-                                 [](const auto *import) { return !util::Helpers::IsPreludePackage(import->Source()->Str().Utf8()); }),
-                  imports.end());
-    ctx_->parserProgram->Binder()->SetDefaultImports(std::move(imports));
-}
 
 // All parts of a namespace must be joined before visiting its nested scopes.
 static void MergeNamespaces(ir::Module *module, public_lib::Context *ctx)

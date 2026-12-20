@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "checker/types/globalTypesHolder.h"
 #include "compiler/lowering/scopesInit/savedBindingsCtx.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
@@ -1042,7 +1041,6 @@ void ScopesInitPhase::ParseGlobalClass(ir::ClassDefinition *global)
 void ScopesInitPhase::AddGlobalDeclaration(ir::AstNode *node)
 {
     ir::Identifier *ident = nullptr;
-    bool isBuiltin = false;
     switch (node->Type()) {
         case ir::AstNodeType::CLASS_DECLARATION: {
             auto def = node->AsClassDeclaration()->Definition();
@@ -1050,22 +1048,18 @@ void ScopesInitPhase::AddGlobalDeclaration(ir::AstNode *node)
                 return;
             }
             ident = def->Ident();
-            isBuiltin = def->IsFromExternal();
             break;
         }
         case ir::AstNodeType::ANNOTATION_DECLARATION: {
             ident = node->AsAnnotationDeclaration()->GetBaseName();
-            isBuiltin = false;
             break;
         }
         case ir::AstNodeType::STRUCT_DECLARATION: {
             ident = node->AsStructDeclaration()->Definition()->Ident();
-            isBuiltin = node->AsStructDeclaration()->Definition()->IsFromExternal();
             break;
         }
         case ir::AstNodeType::TS_INTERFACE_DECLARATION: {
             ident = node->AsTSInterfaceDeclaration()->Id();
-            isBuiltin = node->AsTSInterfaceDeclaration()->IsFromExternal();
             break;
         }
         case ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION: {
@@ -1078,15 +1072,6 @@ void ScopesInitPhase::AddGlobalDeclaration(ir::AstNode *node)
     }
     if (ident != nullptr && ident->Variable() != nullptr) {
         Binder()->TopScope()->InsertBinding(ident->Name(), ident->Variable());
-        if (isBuiltin) {
-            // RecordTable assigns this same qualified name during identifier resolution.
-            std::string name(Program()->ModuleName());
-            name.append(compiler::Signatures::METHOD_SEPARATOR);
-            name.append(ident->Name().Utf8());
-            if (Context()->GetChecker()->GetGlobalTypesHolder()->NameToId(util::StringView(name)).has_value()) {
-                ident->Variable()->AddFlag(varbinder::VariableFlags::BUILTIN_TYPE);
-            }
-        }
     }
 }
 

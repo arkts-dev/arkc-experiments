@@ -20,8 +20,6 @@ defines:
     ref: GLOBAL_CLASS
   - name: "#simult"
     ref: SIMULT_MODULE_NAME
-  - name: "#stdlib_imports"
-    ref: STDLIB_IMPORTS_MODULE_NAME
   - name: "#stdlib"
     ref: STDLIB_MODULE_NAME
   - name: _$init$_

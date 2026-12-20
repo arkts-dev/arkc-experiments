@@ -17,6 +17,7 @@
 #define ES2PANDA_UTIL_HELPERS_H
 
 #include "libarkbase/os/filesystem.h"
+#include "libarkbase/utils/span.h"
 #include "util/nodeAllocator.h"
 
 #include <string>
@@ -176,8 +177,7 @@ public:
         std::string_view name;
         bool prelude;
     };
-    static std::vector<std::string> const &StdLib();
-    static bool IsPreludePackage(std::string_view path);
+    static Span<const StdlibPackage> StdLib();
     static bool IsStdLib(const parser::Program *program);
     static bool IsStdLib(std::string_view path);
     [[nodiscard]] static checker::Type *CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNode *const node,

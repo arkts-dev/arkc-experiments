@@ -20,6 +20,7 @@
 #include "ir/ets/module.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/statements/expressionStatement.h"
+#include "parser/parser.h"
 
 namespace ark::es2panda::compiler {
 
@@ -38,7 +39,8 @@ static void RemoveStaticDirective(ir::Module *module)
 bool TopLevelStatements::Perform()
 {
     auto *ctx = Context();
-    ImportExportDecls(ctx).IntroduceStdlibImportProgram();
+    ctx->parser->GetImportPathManager()->LoadStandardLibrary();
+    ctx->parser->ParseSources();
     auto lower = [ctx](parser::Program *program) {
         if (program->IsASTLowered()) {
             return;

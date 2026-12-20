@@ -293,8 +293,6 @@ public:
                                                  const ir::ResolvedImportDeclaration *import);
     void ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode, const util::StringView &imported,
                                 const ir::ResolvedImportDeclaration *import);
-    void BindImportSpecifier(parser::Program *program, ir::AstNode *specifier,
-                             const ir::ResolvedImportDeclaration *import);
 
     void ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
     LocalScope *ResolvePropertyReference(ir::ClassProperty *prop, ClassScope *scope);
@@ -314,11 +312,6 @@ public:
                     const util::DiagnosticMessageParams &params) const;
     bool IsGlobalIdentifier(const util::StringView &str) const;
 
-    void SetDefaultImports(ArenaVector<ir::ResolvedImportDeclaration *> defaultImports) noexcept
-    {
-        defaultImports_ = std::move(defaultImports);
-    }
-
     void ResolveReferenceForScope(ir::AstNode *node, Scope *scope);
     void ResolveReferencesForScope(ir::AstNode const *parent, Scope *scope);
 
@@ -328,16 +321,6 @@ public:
     {
         CleanScopes();
         InitImplicitThisParam();
-    }
-
-    void CopyTo(Binder *target)
-    {
-        target->defaultImports_ = defaultImports_;
-        InitImplicitThisParam();
-
-        target->program_ = program_;
-        target->allocator_ = allocator_;
-        target->context_ = context_;
     }
 
 private:
@@ -351,11 +334,10 @@ private:
     void InitImplicitThisParam();
     std::pair<Variable *, const ir::AstNode *> FindExport(parser::Program *program, util::StringView name);
     void CheckPreludeConflicts();
-    void ImportAllForeignBindings(const parser::Program *importedProgram);
+    GlobalScope *BuildPrelude();
     void ThrowRedeclarationError(const lexer::SourcePosition &pos, const Variable *const var,
                                  const Variable *const variable, util::StringView localName);
 
-    ArenaVector<ir::ResolvedImportDeclaration *> defaultImports_;
     ir::Identifier *thisParam_ {};
 };
 
@@ -484,7 +466,6 @@ std::tuple<T *, varbinder::Variable *> Binder::NewVarDecl(const lexer::SourcePos
 class GlobalScopeContext final {
 public:
     GlobalScopeContext(Binder *binder, parser::Program *program);
-    GlobalScopeContext(Binder *binder, GlobalScope *scope);
     ~GlobalScopeContext();
 
     NO_COPY_SEMANTIC(GlobalScopeContext);

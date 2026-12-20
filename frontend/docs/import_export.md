@@ -31,7 +31,8 @@ function main() {
 }
 ```
 
-It is ensured currently via the *Parser::IntroduceStdlibImportProgram* method, which parse an internally created ets file  named "<default_import>.ets".
+The binder builds one shared prelude scope from the named exports of these modules.
+Generated code refers to selected runtime declarations through internal aliases.
 
 ## 4. How variables are stored
 

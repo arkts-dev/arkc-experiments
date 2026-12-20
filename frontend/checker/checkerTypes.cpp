@@ -97,13 +97,15 @@ void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
         return;
     }
     for (const auto &[name, var] : prelude->Bindings()) {
-        if (!var->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE)) {
+        auto *decl = var->Declaration()->Node();
+        if (!(decl->IsClassDefinition() && decl->AsClassDefinition()->IsFromExternal()) &&
+            !(decl->IsTSInterfaceDeclaration() && decl->AsTSInterfaceDeclaration()->IsFromExternal())) {
             continue;
         }
-        auto *decl = var->Declaration()->Node();
         auto internalName = decl->IsClassDefinition() ? decl->AsClassDefinition()->InternalName()
                                                       : decl->AsTSInterfaceDeclaration()->InternalName();
         if (auto id = globals->NameToId(internalName)) {
+            var->AddFlag(varbinder::VariableFlags::BUILTIN_TYPE);
             declarations[static_cast<size_t>(*id)] = decl;
         }
     }

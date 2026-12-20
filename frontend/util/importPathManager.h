@@ -276,7 +276,12 @@ public:
 
     void SetupGlobalProgram();
 
-    parser::Program *IntroduceStdlibImportProgram(std::string &&contents);
+    void LoadStandardLibrary();
+
+    const ArenaVector<parser::Program *> &Prelude() const
+    {
+        return prelude_;
+    }
 
     parser::Program *SearchResolved(const ImportInfo &importInfo) const;
 
@@ -342,6 +347,7 @@ private:
     ProjectSources sources_;
     ProjectSources sourceLibrary_;
     ArenaVector<ParseInfo> parseQueue_;
+    ArenaVector<parser::Program *> prelude_;
 
     class ResolvedSources;
     ResolvedSources &resolvedSources_;

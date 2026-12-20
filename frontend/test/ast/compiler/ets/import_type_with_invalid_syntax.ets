@@ -15,10 +15,13 @@
 
 import type * /* @@ label1 */from './export_type.ets'
 
-let a = new A();
-class C implements B /* @@ label2 */{};
+// A malformed namespace import introduces no local bindings.
+let a = new /* @@ label2 */A();
+class C implements /* @@ label3 */B {}
 let c = new C()
 
 
 /* @@@ label1 Error Syntax error ESY0228: Unexpected token, expected 'as'. */
-/* @@@ label2 Error Semantic error ESE0349: Class 'C' is already defined. */
+/* @@@ label2 Error Semantic error ESE0371: Cannot find type 'A'. */
+/* @@@ label3 Error Semantic error ESE0371: Cannot find type 'B'. */
+/* @@@ label3 Error Semantic error ESE0179: Interface expected here. */

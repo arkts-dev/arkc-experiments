@@ -29,7 +29,6 @@ class ImportExportDecls final : ir::visitor::EmptyAstVisitor {
 public:
     explicit ImportExportDecls(public_lib::Context *ctx) : parser_(ctx->parser), ctx_(ctx) {}
 
-    void IntroduceStdlibImportProgram();
     void HandleGlobalStmts(parser::Program *program);
 
 private:

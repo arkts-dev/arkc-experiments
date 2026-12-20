@@ -50,8 +50,7 @@ namespace ark::es2panda::varbinder {
 Binder::Binder(public_lib::Context *context)
     : context_(context),
       allocator_(context->Allocator()),
-      functionScopes_(allocator_->Adapter()),
-      defaultImports_(Allocator()->Adapter())
+      functionScopes_(allocator_->Adapter())
 {
     InitImplicitThisParam();
 }

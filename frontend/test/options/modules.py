@@ -91,6 +91,12 @@ function main(): void { console.log(render(), greet()); }
     # Implicit imports are visible in every module, but cannot leak through
     # another module's exports or be replaced by a conflicting declaration.
     original = entry.read_text()
+    entry.write_text('module app\nimport { Date as D } from "std/core";\n'
+                     'function f(x: Date): D { return x; }\n'
+                     'function g(x: D): Date { return x; }\n')
+    run(*args, entry, "--output=" + str(app))
+    entry.write_text('module app\nfunction f(): Object { return new Box<int>(1); }\n')
+    run(*args, entry, "--output=" + str(app), error="Cannot find type 'Box'")
     entry.write_text('module app\nimport { Date as D } from "my.component";\n')
     run(*args, "--simultaneous", "--output=" + str(app), error="Cannot find imported element 'Date'")
     entry.write_text(original)

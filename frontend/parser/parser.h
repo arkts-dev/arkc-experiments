@@ -517,7 +517,6 @@ public:
 
     [[nodiscard]] bool IsValidIdentifierName(const lexer::Token &token) const noexcept;
     void AddDirectImportsToDirectExternalDecls(const std::vector<Program *> &directImportsFromMainSource) const;
-    Program *IntroduceStdlibImportProgram(std::string &&importSrc);
 
 public:
     //============================================================================================//

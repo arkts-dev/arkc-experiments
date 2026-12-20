@@ -178,22 +178,6 @@ ir::Module *Parser::ParseGlobalScript(lexer::SourcePosition startLoc, ArenaVecto
     return etsModule;
 }
 
-parser::Program *Parser::IntroduceStdlibImportProgram(std::string &&importSrc)
-{
-    auto *stdlibImportProgram = GetImportPathManager()->IntroduceStdlibImportProgram(std::move(importSrc));
-    if (stdlibImportProgram->Ast() != nullptr) {
-        return stdlibImportProgram;
-    }
-    ES2PANDA_ASSERT(GetImportPathManager()->GetParseQueue().back().program == stdlibImportProgram);
-    ES2PANDA_ASSERT(!GetImportPathManager()->GetParseQueue().back().isParsed);
-
-    GetContext().Status() |= ParserStatus::IN_DEFAULT_IMPORTS;
-    ParseSources();
-    GetContext().Status() &= ~ParserStatus::IN_DEFAULT_IMPORTS;
-
-    return stdlibImportProgram;
-}
-
 void Parser::AddDirectImportsToDirectExternalDecls(
     const std::vector<parser::Program *> &directImportsFromMainSource) const
 {
@@ -1327,10 +1311,7 @@ void Parser::ParseNameSpaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, boo
 
     CheckModuleAsModifier();
 
-    // Note (oeotvos) As a temporary solution we allow the stdlib to use namespace import without an alias, but this
-    // should be handled at some point.
-    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_FROM && !isReExport &&
-        (GetContext().Status() & ParserStatus::IN_DEFAULT_IMPORTS) == 0) {
+    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_FROM && !isReExport) {
         LogExpectedToken(lexer::TokenType::KEYW_AS);  // invalid_namespace_import.ets
     }
 

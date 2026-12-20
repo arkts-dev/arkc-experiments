@@ -66,22 +66,17 @@
 
 namespace ark::es2panda::varbinder {
 
-GlobalScopeContext::GlobalScopeContext(Binder *binder, GlobalScope *scope)
+GlobalScopeContext::GlobalScopeContext(Binder *binder, parser::Program *program)
     : binder_(binder),
       program_(binder->Program()),
       top_(binder->TopScope()),
       scope_(binder->GetScope()),
       varScope_(binder->VarScope())
 {
-    binder_->topScope_ = scope;
-    binder_->scope_ = scope;
-    binder_->varScope_ = scope;
-}
-
-GlobalScopeContext::GlobalScopeContext(Binder *binder, parser::Program *program)
-    : GlobalScopeContext(binder, program->GlobalScope())
-{
     binder_->SetProgram(program);
+    binder_->topScope_ = program->GlobalScope();
+    binder_->scope_ = binder_->topScope_;
+    binder_->varScope_ = binder_->topScope_;
 }
 
 GlobalScopeContext::~GlobalScopeContext()
@@ -350,9 +345,11 @@ void Binder::LookupIdentReference(ir::Identifier *ident)
         return;
     }
 
+    // Module traversal order says nothing about when an imported value is initialized.
     if (ident->IsReference() && res.variable->Declaration()->IsLetOrConstDecl() &&
         !res.variable->HasFlag(VariableFlags::INITIALIZED) &&
-        !res.variable->HasFlag(VariableFlags::INIT_IN_STATIC_BLOCK)) {
+        !res.variable->HasFlag(VariableFlags::INIT_IN_STATIC_BLOCK) &&
+        ir::TopStatement(res.variable->Declaration()->Node()) == Program()->Ast()) {
         ThrowTDZ(ident->Start(), name);
     }
 
@@ -712,27 +709,6 @@ static void ForEachExportedType(const parser::Program *program, Visitor visit)
     }
 }
 
-void Binder::ImportAllForeignBindings(const parser::Program *importedProgram)
-{
-    ForEachExportedType(importedProgram, [this](auto name, auto *var) {
-        auto [it, inserted] = TopScope()->InsertForeignBinding(name, var);
-        if (!inserted && it != TopScope()->Bindings().end() && it->second != var && !TopScope()->IsForeignBinding(name)) {
-            auto *local = it->second;
-            ThrowRedeclarationError(local->Declaration()->Node()->Start(), var, local, name);
-        }
-    });
-
-    auto *global = importedProgram->GlobalClassScope();
-    const Scope *scopes[] = {global->StaticMethodScope(), global->StaticFieldScope()};
-    for (auto *scope : scopes) {
-        for (const auto [bindingName, var] : scope->Bindings()) {
-            if (!ir::IsDefaultExported(var->Declaration()->Node())) {
-                TopScope()->InsertForeignBinding(bindingName, var);
-            }
-        }
-    }
-}
-
 template <class Visitor>
 static void ForEachReExport(const parser::Program *program, Visitor visit)
 {
@@ -764,9 +740,6 @@ static Variable *FindModuleBinding(parser::Program *program, util::StringView na
         if (auto it = bindings.find(name); it != bindings.end()) {
             if (scope == program->GlobalScope() && program->GlobalScope()->IsForeignBinding(name)) {
                 continue;
-            }
-            if (scope == global->StaticFieldScope()) {
-                it->second->AsLocalVariable()->AddFlag(VariableFlags::INITIALIZED);
             }
             return it->second;
         }
@@ -955,7 +928,6 @@ void Binder::AddImportDefaultSpecifiersToTopBindings(parser::Program *const impo
 
     if (auto var = FindDefaultExport(importedProgram); var != nullptr) {
         local->SetVariable(var);
-        var->AsLocalVariable()->AddFlag(VariableFlags::INITIALIZED);
         auto varInGlobalClassScope = Program()->GlobalClassScope()->FindLocal(localName, ResolveBindingOptions::ALL);
         auto previouslyImportedVariable = TopScope()->FindLocal(localName, ResolveBindingOptions::ALL);
         if (DetectNameConflict(localName, var, varInGlobalClassScope, local) ||
@@ -975,39 +947,6 @@ parser::Program *Binder::GetExternalProgram(const ir::ResolvedImportDeclaration 
         ThrowError(import->Start(), diagnostic::IMPORT_NOT_FOUND_2, {import->ResolvedSource()});
     }
     return importee;
-}
-
-void Binder::BindImportSpecifier(parser::Program *importedProgram, ir::AstNode *specifier,
-                                 const ir::ResolvedImportDeclaration *import)
-{
-    if (importedProgram == nullptr || importedProgram->Ast() == nullptr || importedProgram->Ast()->Scope() == nullptr) {
-        return;
-    }
-    if (IsWildcardExport(specifier)) {
-        // The implicit prelude imports all bindings, including wildcard
-        // re-exports. Each module contributes its bindings at most once.
-        std::vector<parser::Program *> pending {importedProgram};
-        std::unordered_set<parser::Program *> visited;
-        while (!pending.empty()) {
-            auto *program = pending.back();
-            pending.pop_back();
-            if (program == nullptr || !visited.insert(program).second) {
-                continue;
-            }
-            ImportAllForeignBindings(program);
-            ForEachReExport(program, [&](auto *edge, auto *spec) {
-                if (IsWildcardExport(spec)) {
-                    pending.push_back(GetExternalProgram(edge));
-                } else {
-                    BindImportSpecifier(GetExternalProgram(edge), spec, edge);
-                }
-            });
-        }
-    } else if (specifier->IsImportSpecifier()) {
-        AddImportSpecifiersToTopBindings(importedProgram, specifier->AsImportSpecifier(), import);
-    } else if (specifier->IsImportDefaultSpecifier()) {
-        AddImportDefaultSpecifiersToTopBindings(importedProgram, specifier->AsImportDefaultSpecifier(), import);
-    }
 }
 
 void Binder::HandleCustomNodes(ir::AstNode *childNode)
@@ -1217,16 +1156,38 @@ void Binder::CheckPreludeConflicts()
     }
 }
 
+GlobalScope *Binder::BuildPrelude()
+{
+    auto *scope = Allocator()->New<GlobalScope>(Allocator());
+    for (auto *program : GetContext()->parser->GetImportPathManager()->Prelude()) {
+        if (program->ModuleName() != "arkruntime") {
+            for (auto [name, variable] : GetNamedExports(program)) {
+                scope->InsertForeignBinding(name, variable);
+            }
+            continue;
+        }
+        // Only generated code can name these runtime bindings.
+        auto add = [&](util::StringView name) {
+            auto *variable = FindExport(program, name).first;
+            if (variable == nullptr) {
+                ThrowError(program->Ast()->Start(), diagnostic::IMPORT_NOT_FOUND, {name});
+                return;
+            }
+            scope->InsertForeignBinding(compiler::ArkruntimeImportName(name, Allocator()), variable);
+        };
+        add("stub");
+        add("annotation");
+        for (auto name : compiler::Signatures::ARKRUNTIME_CLASS_IMPORTS) {
+            add(util::StringView(name));
+        }
+    }
+    return scope;
+}
+
 void Binder::BuildProgram()
 {
     Program()->Records().Clear();
-    auto *prelude = Allocator()->New<GlobalScope>(Allocator());
-    {
-        GlobalScopeContext scope(this, prelude);
-        for (auto *import : defaultImports_) {
-            BuildImportDeclaration(import);
-        }
-    }
+    auto *prelude = BuildPrelude();
     const auto bindImports = [this, prelude](parser::Program *program) {
         if (program->IsASTLowered() || !program->IsProgramModified()) {
             return;
@@ -1273,13 +1234,19 @@ void Binder::BuildImportDeclaration(ir::ResolvedImportDeclaration *decl)
     }
 
     auto *program = GetExternalProgram(decl);
+    if (program == nullptr || program->Ast() == nullptr || program->Ast()->Scope() == nullptr) {
+        return;
+    }
     for (auto *specifier : decl->Specifiers()) {
-        BindImportSpecifier(program, specifier, decl);
+        if (specifier->IsImportSpecifier()) {
+            AddImportSpecifiersToTopBindings(program, specifier->AsImportSpecifier(), decl);
+        } else if (specifier->IsImportDefaultSpecifier()) {
+            AddImportDefaultSpecifiersToTopBindings(program, specifier->AsImportDefaultSpecifier(), decl);
+        }
     }
 }
 
-// Only wildcard validation and namespace imports need all names. Enumerate
-// each spelling once, then use the same lookup as a named import.
+// Enumerate each spelling once, then use the same lookup as a named import.
 std::map<util::StringView, Variable *> Binder::GetNamedExports(parser::Program *target)
 {
     std::vector<parser::Program *> pending {target};

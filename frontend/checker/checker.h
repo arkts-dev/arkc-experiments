@@ -56,7 +56,6 @@ class FunctionDecl;
 class LocalVariable;
 class Scope;
 class Variable;
-class RecordTable;
 class FunctionParamScope;
 }  // namespace ark::es2panda::varbinder
 
