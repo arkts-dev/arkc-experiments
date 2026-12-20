@@ -1106,7 +1106,7 @@ static bool CheckArrayClass(Checker *checker, Type *type, ir::Expression const *
     return false;
 }
 
-static bool CheckRestArrayClass(Checker *checker, Signature const *signature, ir::Expression const *expr)
+bool CheckRestArrayClass(Checker *checker, Signature const *signature, ir::Expression const *expr)
 {
     if (!signature->HasRestParameter() || !checker->IsCheckingSource()) {
         return true;

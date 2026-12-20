@@ -26,7 +26,6 @@
 #include "compiler/lowering/ets/classFromExpressionLowering.h"
 #include "compiler/lowering/ets/conditionalSimplifyLowering.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
-#include "compiler/lowering/ets/constructorInitLowering.h"
 #include "compiler/lowering/ets/declGenPhase.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/destructuringPhase.h"
@@ -131,7 +130,6 @@ std::vector<Phase *> GetPhaseList()
         new CallTargetPhase,
         new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
         new SwitchLoweringPhase,
-        new ConstructorInitLowering,
         new FixedArrayLowering,
         new OpAssignmentLowering,
         new AnnotationCopyPostLowering,
@@ -159,7 +157,6 @@ std::vector<Phase *> GetPhaseList()
         new StringConstructorLowering,
         new InterfaceObjectLiteralLowering,
         new ObjectLiteralLowering,
-        new ConstructorInitLowering,
         new ObjectIndexLowering,
         new MethodBridgesPhase,
         new ClassFromExpressionLowering,

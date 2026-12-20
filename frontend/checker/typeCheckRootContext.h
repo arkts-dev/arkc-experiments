@@ -29,10 +29,14 @@
 namespace ark::es2panda::parser {
 class Program;
 }
+namespace ark::es2panda::ir {
+class ScriptFunction;
+}
 namespace ark::es2panda::varbinder {
 class Scope;
 }
 namespace ark::es2panda::checker {
+class Signature;
 class TypeRelation;
 class FunctionBodyCheck;
 class AliasTargetConstruction;
@@ -73,6 +77,7 @@ private:
     parser::Program *program_ {};
     varbinder::Scope *scope_ {};
     std::unordered_map<const void *, Type *> typeStack_;
+    std::unordered_map<ir::ScriptFunction const *, Signature const *> implicitSuperConstructors_;
     FunctionBodyCheck *bodyCheck_ {nullptr};
     AliasTargetConstruction *aliasTargetConstruction_ {nullptr};
     std::array<std::unordered_map<Type *, Type *>, static_cast<std::size_t>(UtilityType::TOTAL)> cachedUtilityTypes_ {};

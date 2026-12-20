@@ -53,9 +53,11 @@
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/util.h"
+#include "compiler/tir/call.h"
 #include "es2panda.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/base/spreadElement.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/unionType.h"
 #include "ir/expressions/arrayExpression.h"
@@ -2239,11 +2241,15 @@ TEST_F(GlobalObjectTypeTest, FunctionBodiesSeeParametersWithoutOwningTheirBindin
     EXPECT_EQ(visited, 2U);
 }
 
-TEST_F(GlobalObjectTypeTest, RestArgumentsAreFinalBeforeEmission)
+TEST_F(GlobalObjectTypeTest, RestSlotIsSelectedWithoutRewritingSourceArguments)
 {
-    std::vector<std::pair<ir::AstNode *, ir::Expression *>> slots;
+    std::vector<std::pair<ir::AstNode *, std::vector<ir::Expression *>>> inputs;
+    size_t empty = 0;
+    size_t pairs = 0;
+    size_t forwarded = 0;
     auto output = RunCheckerWithCustomFunc("rest_slots.ets", R"(
         class Values { constructor(...xs: FixedArray<int>) {} }
+        class Derived extends Values {}
         function consume(...xs: FixedArray<int>): void {}
         function run(xs: FixedArray<int>) {
             consume();
@@ -2252,6 +2258,16 @@ TEST_F(GlobalObjectTypeTest, RestArgumentsAreFinalBeforeEmission)
             new Values(3, 4);
         }
     )", [&](ir::AstNode *node) {
+        if (node->IsScriptFunction()) {
+            auto *base = Checker()->ImplicitSuperConstructor(node->AsScriptFunction());
+            if (base != nullptr && base->HasRestParameter()) {
+                tir::Call call {tir::Call::Kind::DIRECT, node, base->ReturnType(), base, {}};
+                ASSERT_EQ(call.ArgumentCount(), 1U);
+                EXPECT_TRUE(std::get<tir::Operands>(call.ArgumentAt(0).value).Empty());
+                ++empty;
+            }
+            return;
+        }
         if (!node->IsCallExpression() && !node->IsNewClassInstanceExpression()) {
             return;
         }
@@ -2262,19 +2278,41 @@ TEST_F(GlobalObjectTypeTest, RestArgumentsAreFinalBeforeEmission)
         }
         auto const &args = node->IsCallExpression() ? node->AsCallExpression()->Arguments()
                                                     : node->AsNewClassInstanceExpression()->GetArguments();
-        ASSERT_EQ(args.size(), 1U);
-        EXPECT_FALSE(args.front()->IsSpreadElement());
-        EXPECT_EQ(args.front()->Parent(), node);
-        EXPECT_TRUE(args.front()->TsType()->IsArrayType());
-        slots.emplace_back(node, args.front());
+        inputs.emplace_back(node, std::vector<ir::Expression *>(args.begin(), args.end()));
+        auto call = node->IsCallExpression() ? tir::Call::From(node->AsCallExpression())
+                     : tir::Call {tir::Call::Kind::CONSTRUCT, node, node->AsNewClassInstanceExpression()->TsType(),
+                                  signature, tir::Operands(args)};
+        ASSERT_EQ(call.ArgumentCount(), 1U);
+        auto slot = call.ArgumentAt(0);
+        ASSERT_TRUE(slot.parameter->IsArrayType());
+        if (auto *elements = std::get_if<tir::Operands>(&slot.value)) {
+            EXPECT_EQ(elements->Size(), args.size());
+            if (elements->Empty()) {
+                ++empty;
+            } else {
+                ASSERT_EQ(elements->Size(), 2U);
+                EXPECT_EQ((*elements)[0], args[0]);
+                EXPECT_EQ((*elements)[1], args[1]);
+                ++pairs;
+            }
+        } else {
+            ASSERT_EQ(args.size(), 1U);
+            ASSERT_TRUE(args.front()->IsSpreadElement());
+            EXPECT_EQ(std::get<ir::Expression const *>(slot.value), args.front()->AsSpreadElement()->Argument());
+            ++forwarded;
+        }
     });
     ASSERT_NE(output, nullptr);
-    ASSERT_EQ(slots.size(), 4U);
-    for (auto [node, slot] : slots) {
+    EXPECT_EQ(empty, 2U);
+    EXPECT_EQ(pairs, 2U);
+    EXPECT_EQ(forwarded, 1U);
+    for (auto const &[node, saved] : inputs) {
         auto const &args = node->IsCallExpression() ? node->AsCallExpression()->Arguments()
                                                     : node->AsNewClassInstanceExpression()->GetArguments();
-        ASSERT_EQ(args.size(), 1U);
-        EXPECT_EQ(args.front(), slot);
+        EXPECT_TRUE(std::equal(args.begin(), args.end(), saved.begin(), saved.end()));
+        for (auto *arg : args) {
+            EXPECT_EQ(arg->Parent(), node);
+        }
     }
 }
 

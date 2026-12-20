@@ -45,8 +45,7 @@ enum class ClassDefinitionModifiers : uint32_t {
     DECLARATION = 1U << 0U,
     ID_REQUIRED = 1U << 1U,
     GLOBAL = 1U << 2U,
-    HAS_SUPER = 1U << 3U,
-    SET_CTOR_ID = 1U << 4U,
+    // Bits 3 and 4 are retired.
     EXTERN = 1U << 5U,
     ANONYMOUS = 1U << 6U,
     GLOBAL_INITIALIZED = 1U << 7U,

@@ -214,6 +214,14 @@ void Checker::ResetForRecheck()
     Queries().intersectionInstantiationCacheMap_.clear();
     Queries().differences_.clear();
     Queries().cachedComputedAbstracts_.clear();
+    auto &constructors = root_.implicitSuperConstructors_;
+    for (auto it = constructors.begin(); it != constructors.end();) {
+        if (invalidated(it->first)) {
+            it = constructors.erase(it);
+        } else {
+            ++it;
+        }
+    }
     auto &overrides = Queries().overrides_;
     for (auto it = overrides.begin(); it != overrides.end();) {
         if (invalidated(it->first)) {

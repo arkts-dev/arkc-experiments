@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,23 +13,14 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_CONSTRUCTOR_INIT_LOWERING_H
-#define ES2PANDA_COMPILER_LOWERING_CONSTRUCTOR_INIT_LOWERING_H
+module implicit_super_promise_executor
 
-#include "compiler/lowering/phase.h"
+function makePromise(seed: int): Promise<int> {
+    return new Promise<int>((resolve) => {
+        resolve(seed + 1);
+    });
+}
 
-namespace ark::es2panda::compiler {
-
-class ConstructorInitLowering final : public PhaseForProgramsToBeEmitted {
-public:
-    std::string_view Name() const override
-    {
-        return "ConstructorInitLowering";
-    }
-
-    bool PerformForProgram(parser::Program *program) override;
-};
-
-}  // namespace ark::es2panda::compiler
-
-#endif  // ES2PANDA_COMPILER_LOWERING_CONSTRUCTOR_INIT_LOWERING_H
+async function main(): Promise<void> {
+    arktest.assertEQ(await makePromise(22), 23);
+}

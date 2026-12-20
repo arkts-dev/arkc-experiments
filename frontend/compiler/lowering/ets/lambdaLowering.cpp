@@ -786,8 +786,7 @@ static void CreateLambdaClassConstructor(public_lib::Context *ctx, ir::ClassDefi
     auto *func = util::NodeAllocator::ForceSetParent<ir::ScriptFunction>(
         allocator, allocator,
         ir::ScriptFunction::ScriptFunctionData {body, ir::FunctionSignature(nullptr, std::move(params), nullptr),
-                                                ir::ScriptFunctionFlags::CONSTRUCTOR |
-                                                    ir::ScriptFunctionFlags::IMPLICIT_SUPER_CALL_NEEDED});
+                                                ir::ScriptFunctionFlags::CONSTRUCTOR});
     ES2PANDA_ASSERT(func);
     func->SetIdent(constructorId);
     auto *funcExpr = util::NodeAllocator::ForceSetParent<ir::FunctionExpression>(allocator, func);

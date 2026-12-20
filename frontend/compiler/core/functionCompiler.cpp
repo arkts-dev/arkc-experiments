@@ -17,64 +17,80 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/base/catchTable.h"
-#include "compiler/base/lreference.h"
 #include "compiler/core/codeGen.h"
-#include "functionCompiler.h"
+#include "compiler/core/functionCompiler.h"
+#include "compiler/tir/call.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/base/spreadElement.h"
-#include "ir/ets/parameterExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
-#include "ir/ts/tsEnumDeclaration.h"
-#include "ir/ts/tsEnumMember.h"
 #include "public/public.h"
-#include "util/helpers.h"
-#include "varbinder/binder.h"
+#include "util/options.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler {
 
-void FunctionCompiler::CompileConstructorWithExplicitSuper(CodeGen *etsg,
-                                                           const ArenaVector<ir::Statement *> &statements)
+static void CompileInstanceFieldInitializers(CodeGen *etsg)
 {
-    bool fieldsInitialized = false;
-    for (const auto *stmt : statements) {
-        etsg->Compile(stmt);
-        if (!fieldsInitialized && stmt->IsExpressionStatement() &&
-            stmt->AsExpressionStatement()->GetExpression()->IsCallExpression() &&
-            stmt->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsSuperExpression()) {
-            CompileInstanceFieldInitializers(etsg);
-            fieldsInitialized = true;
+    const auto *classDef = etsg->ContainingObjectType()->GetDeclNode()->AsClassDefinition();
+
+    for (const auto *prop : classDef->Body()) {
+        if (prop->IsClassProperty() && !prop->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+            etsg->Compile(prop->AsClassProperty());
         }
     }
-    ES2PANDA_ASSERT(fieldsInitialized);
+}
+
+static void CompileConstructor(CodeGen *etsg, ir::ScriptFunction const *function,
+                               ArenaVector<ir::Statement *> const &statements)
+{
+    // An implicit super call precedes the body, including parameter defaults.
+    // An explicit call executes at its written position. A delegated this()
+    // leaves field initialization to the constructor it invokes.
+    auto *base = etsg->Checker()->ImplicitSuperConstructor(function);
+    if (base != nullptr) {
+        etsg->EmitCall({tir::Call::Kind::DIRECT, function, base->ReturnType(), base, {}});
+    }
+    if (base != nullptr || etsg->ContainingObjectType()->SuperType() == nullptr) {
+        CompileInstanceFieldInitializers(etsg);
+        etsg->CompileStatements(statements);
+        return;
+    }
+    [[maybe_unused]] bool delegated = false;
+    for (auto *statement : statements) {
+        etsg->Compile(statement);
+        if (!statement->IsExpressionStatement()) {
+            continue;
+        }
+        auto *expr = statement->AsExpressionStatement()->GetExpression();
+        if (expr->IsCallExpression() && expr->AsCallExpression()->IsConstructorCall()) {
+            ES2PANDA_ASSERT(!delegated);
+            delegated = true;
+            if (expr->AsCallExpression()->Callee()->IsSuperExpression()) {
+                CompileInstanceFieldInitializers(etsg);
+            }
+        }
+    }
+    ES2PANDA_ASSERT(delegated);
 }
 
 void FunctionCompiler::CompileSourceBlock(CodeGen *etsg, const ir::BlockStatement *block)
 {
     auto *scriptFunc = etsg->RootNode()->AsScriptFunction();
-
-    if (scriptFunc->IsEnum()) {
-        // NOTE: add enum methods
-    } else if (scriptFunc->IsConstructor()) {
-        CompileAsConstructor(etsg, scriptFunc);
-    }
-
     const auto &statements = block->Statements();
     etsg->SetFirstStmt(statements.empty() ? static_cast<const ir::Statement *>(block) : statements.front());
 
     if (scriptFunc->IsStaticBlock()) {
         CompileAsStaticBlock(etsg, block);
-    } else if (scriptFunc->IsConstructor() && scriptFunc->IsExplicitSuperCall()) {
-        CompileConstructorWithExplicitSuper(etsg, statements);
+    } else if (scriptFunc->IsConstructor()) {
+        CompileConstructor(etsg, scriptFunc, statements);
     } else {
         etsg->CompileStatements(statements);
     }
@@ -127,33 +143,6 @@ void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg, const ir::BlockStatem
     if (!compiledBlock) {
         etsg->CompileStatements(block->Statements());
     }
-}
-
-void FunctionCompiler::CompileInstanceFieldInitializers(CodeGen *etsg)
-{
-    if (etsg->RootNode()->AsScriptFunction()->IsExplicitThisCall()) {
-        return;
-    }
-
-    const auto *classDef = etsg->ContainingObjectType()->GetDeclNode()->AsClassDefinition();
-
-    for (const auto *prop : classDef->Body()) {
-        if (prop->IsClassProperty() && !prop->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-            etsg->Compile(prop->AsClassProperty());
-        }
-    }
-}
-
-void FunctionCompiler::CompileAsConstructor(CodeGen *etsg, const ir::ScriptFunction *scriptFunc)
-{
-    ES2PANDA_ASSERT(!scriptFunc->IsImplicitSuperCallNeeded());
-    ES2PANDA_ASSERT(!scriptFunc->IsExplicitThisCall() || !scriptFunc->IsExplicitSuperCall());
-
-    if (scriptFunc->IsExplicitSuperCall()) {
-        return;
-    }
-
-    CompileInstanceFieldInitializers(etsg);
 }
 
 void FunctionCompiler::CompileFunction(CodeGen *etsg)

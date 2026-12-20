@@ -82,30 +82,12 @@ ir::Statement *CreateFormattedClassDeclaration(std::string_view sourceCode, bool
 }
 
 template <typename... Args>
-ir::AstNode *CreateFormattedClassElement(std::string_view sourceCode, ir::ClassDefinition *classDefinition,
-                                         Args &&...args)
-{
-    return CreateFormattedClassElement(sourceCode, classDefinition->Body(), classDefinition->Modifiers(),
-                                       std::forward<Args...>(args...));
-}
-
-template <typename... Args>
 ir::AstNode *CreateFormattedClassFieldDefinition(std::string_view const sourceCode, Args &&...args)
 {
     std::vector<ir::AstNode *> insertingNodes {};
     insertingNodes.reserve(sizeof...(Args));
     (ProcessFormattedArg(insertingNodes, std::forward<Args>(args)), ...);
     return CreateFormattedClassFieldDefinition(sourceCode, insertingNodes);
-}
-
-template <typename... Args>
-ir::AstNode *CreateFormattedClassElement(std::string_view sourceCode, const ArenaVector<ir::AstNode *> &properties,
-                                         ir::ClassDefinitionModifiers modifiers, Args &&...args)
-{
-    std::vector<ir::AstNode *> insertingNodes {};
-    insertingNodes.reserve(sizeof...(Args));
-    (ProcessFormattedArg(insertingNodes, std::forward<Args>(args)), ...);
-    return CreateFormattedClassElement(sourceCode, insertingNodes, properties, modifiers);
 }
 
 template <typename... Args>

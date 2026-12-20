@@ -147,7 +147,6 @@ libes2panda_sources = [
   "compiler/lowering/ets/classFromExpressionLowering.cpp",
   "compiler/lowering/ets/conditionalSimplifyLowering.cpp",
   "compiler/lowering/ets/constantExpressionLowering.cpp",
-  "compiler/lowering/ets/constructorInitLowering.cpp",
   "compiler/lowering/ets/declGenPhase.cpp",
   "compiler/lowering/ets/defaultParametersLowering.cpp",
   "compiler/lowering/ets/destructuringPhase.cpp",

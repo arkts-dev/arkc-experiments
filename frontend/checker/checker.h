@@ -277,6 +277,7 @@ public:
     TypeParameter *SetUpParameterType(ir::TSTypeParameter *param);
     std::vector<MethodType *> const &ValidateOverriding(ObjectType *classType, const lexer::SourcePosition &pos);
     void CheckClassDefinition(ir::ClassDefinition *classDef);
+    [[nodiscard]] Signature const *ImplicitSuperConstructor(ir::ScriptFunction const *constructor) const;
     void CheckClassElement(ir::ClassDefinition *classDef);
     void CheckClassAnnotations(ir::ClassDefinition *classDef);
     void CheckInterfaceAnnotations(ir::TSInterfaceDeclaration *interfaceDecl);
@@ -518,6 +519,8 @@ public:
     }
 
 private:
+    void CheckConstructors(ir::ClassDefinition *classDef, ObjectType *classType);
+    void CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig, bool superclassAccessible);
     bool CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir::Expression *init,
                    checker::Type *annotationType, varbinder::Variable *const bindingVar);
 

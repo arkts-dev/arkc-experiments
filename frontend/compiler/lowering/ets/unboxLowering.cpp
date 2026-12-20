@@ -1574,6 +1574,12 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
         });
     for (auto *declaration : declarations) {
         HandleDeclarationNode(&uctx_, declaration);
+        if (declaration->IsScriptFunction() && declaration->AsScriptFunction()->IsConstructor()) {
+            if (auto *target = uctx_.checker->ImplicitSuperConstructor(declaration->AsScriptFunction())) {
+                // Imported bodies stay with their producer. Only the selected entry needs a physical prototype.
+                HandleDeclarationNode(&uctx_, target->Function());
+            }
+        }
     }
 
     UnboxVisitor visitor(&uctx_);

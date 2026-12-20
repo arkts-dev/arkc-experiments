@@ -87,7 +87,7 @@ enum class ScriptFunctionFlags : uint32_t {
     METHOD = 1U << 6U,
     STATIC_BLOCK = 1U << 7U,
     HIDDEN = 1U << 8U,
-    IMPLICIT_SUPER_CALL_NEEDED = 1U << 9U,
+    // Bit 9 is retired.
     ENUM = 1U << 10U,
     EXTERNAL = 1U << 11U,
     PROXY = 1U << 12U,
@@ -100,8 +100,6 @@ enum class ScriptFunctionFlags : uint32_t {
     ASYNC_IMPL = 1U << 19U,
     HAS_THROW = 1U << 21U,
     SYNTHETIC = 1U << 24U,
-    EXPLICIT_THIS_CALL = 1U << 26U,
-    EXPLICIT_SUPER_CALL = 1U << 27U,
     INTERFACE_PROPERTY = 1U << 28U,
 };
 

@@ -499,12 +499,11 @@ bool Parser::CheckAccessorDeclaration(ir::ModifierFlags memberModifiers)
     return false;
 }
 
-ir::AstNode *Parser::ParseInnerRest(const ArenaVector<ir::AstNode *> &properties,
-                                    ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags memberModifiers,
+ir::AstNode *Parser::ParseInnerRest(const ArenaVector<ir::AstNode *> &properties, ir::ModifierFlags memberModifiers,
                                     const lexer::SourcePosition &startLoc, bool isDefault)
 {
     if (CheckAccessorDeclaration(memberModifiers)) {
-        return ParseClassGetterSetterMethod(properties, modifiers, memberModifiers, isDefault);
+        return ParseClassGetterSetterMethod(properties, memberModifiers, isDefault);
     }
 
     auto parseClassMethod = [&memberModifiers, isDefault, this](ir::Identifier *methodName) {

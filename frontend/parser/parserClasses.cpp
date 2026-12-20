@@ -623,8 +623,7 @@ std::tuple<bool, bool, bool> Parser::HandleClassElementModifiers(ir::ModifierFla
     return {seenStatic, isStepToken, isDefault};
 }
 
-ir::AstNode *Parser::ParseClassElement(const ArenaVector<ir::AstNode *> &properties,
-                                       ir::ClassDefinitionModifiers modifiers, [[maybe_unused]] ir::ModifierFlags flags)
+ir::AstNode *Parser::ParseClassElement(const ArenaVector<ir::AstNode *> &properties, ir::ModifierFlags flags)
 {
     auto startLoc = Lexer()->GetToken().Start();
 
@@ -658,7 +657,7 @@ ir::AstNode *Parser::ParseClassElement(const ArenaVector<ir::AstNode *> &propert
             } else if (IsNamespaceDecl()) {
                 result = ParseNamespace(flags);
             } else {
-                result = ParseInnerRest(properties, modifiers, memberModifiers, startLoc, isDefault);
+                result = ParseInnerRest(properties, memberModifiers, startLoc, isDefault);
             }
             break;
         }
@@ -673,7 +672,7 @@ ir::AstNode *Parser::ParseClassElement(const ArenaVector<ir::AstNode *> &propert
             return AllocBrokenStatement(delcStartLoc);
         }
         default: {
-            result = ParseInnerRest(properties, modifiers, memberModifiers, startLoc, isDefault);
+            result = ParseInnerRest(properties, memberModifiers, startLoc, isDefault);
             break;
         }
     }
@@ -710,7 +709,6 @@ void *Parser::ApplyAnnotationsToClassElement(ir::AstNode *property, ArenaVector<
 }
 
 ir::MethodDefinition *Parser::ParseClassGetterSetterMethod(const ArenaVector<ir::AstNode *> &properties,
-                                                           const ir::ClassDefinitionModifiers modifiers,
                                                            const ir::ModifierFlags memberModifiers, bool isDefault)
 {
     ClassElementDescriptor desc;
@@ -727,7 +725,6 @@ ir::MethodDefinition *Parser::ParseClassGetterSetterMethod(const ArenaVector<ir:
     }
 
     desc.newStatus = ParserStatus::ALLOW_SUPER;
-    desc.hasSuperClass = (modifiers & ir::ClassDefinitionModifiers::HAS_SUPER) != 0U;
     desc.modifiers = memberModifiers;
 
     lexer::SourcePosition propEnd = methodName->End();
@@ -846,7 +843,6 @@ ir::ClassDefinition *Parser::ParseClassDefinition(ir::ClassDefinitionModifiers m
     auto [superClass, superTypeParams] = ParseSuperClass();
 
     if (superClass != nullptr) {
-        modifiers |= ir::ClassDefinitionModifiers::HAS_SUPER;
         GetContext().Status() |= ParserStatus::ALLOW_SUPER;
     }
 
@@ -1283,10 +1279,8 @@ void Parser::CheckPredefinedMethods(ir::ScriptFunction const *function, const le
     }
 }
 
-void Parser::CreateImplicitConstructor([[maybe_unused]] ir::MethodDefinition *&ctor,
-                                       ArenaVector<ir::AstNode *> &properties,
-                                       [[maybe_unused]] ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags flags,
-                                       const lexer::SourcePosition &startLoc)
+void Parser::CreateImplicitConstructor(ArenaVector<ir::AstNode *> &properties, ir::ClassDefinitionModifiers modifiers,
+                                       ir::ModifierFlags flags, const lexer::SourcePosition &startLoc)
 {
     if (std::any_of(properties.cbegin(), properties.cend(), [](ir::AstNode *prop) {
             return prop->IsMethodDefinition() && prop->AsMethodDefinition()->IsConstructor();
@@ -1300,7 +1294,7 @@ void Parser::CreateImplicitConstructor([[maybe_unused]] ir::MethodDefinition *&c
 
     ir::ModifierFlags ctorFlags {flags & ir::ModifierFlags::DECLARE};
     ctorFlags |= ir::ModifierFlags::CONSTRUCTOR;
-    auto *methodDef = BuildImplicitConstructor(ir::ClassDefinitionModifiers::SET_CTOR_ID, startLoc, ctorFlags);
+    auto *methodDef = BuildImplicitConstructor(startLoc, ctorFlags);
     ES2PANDA_ASSERT(methodDef != nullptr);
     if ((flags & ir::ModifierFlags::DECLARE) != 0) {
         auto func = methodDef->Function();

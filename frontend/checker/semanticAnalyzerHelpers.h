@@ -33,6 +33,7 @@ bool MayLosePrecision(const Type *source, const Type *target);
 Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *literal, Type *expected);
 Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr);
 Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpression *expr, ObjectType *calleeObj);
+bool CheckRestArrayClass(Checker *checker, Signature const *signature, ir::Expression const *expr);
 PropertySearchFlags GetInitialSearchFlags(const ir::Expression *expr);
 ir::ScriptFunction const *FindExtensionReceiverFunction(ir::AstNode const *use);
 bool IsInstanceThis(ir::AstNode const *use);

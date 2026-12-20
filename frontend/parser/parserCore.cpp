@@ -30,7 +30,6 @@
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/callExpression.h"
 #include "ir/expressions/dummyNode.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
@@ -38,10 +37,8 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/objectExpression.h"
-#include "ir/expressions/superExpression.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/statements/expressionStatement.h"
 #include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
@@ -169,34 +166,14 @@ ir::ClassElement *Parser::ParseClassStaticBlock()
     return staticBlock;
 }
 
-ir::MethodDefinition *Parser::BuildImplicitConstructor(ir::ClassDefinitionModifiers modifiers,
-                                                       const lexer::SourcePosition &startLoc, ir::ModifierFlags flags)
+ir::MethodDefinition *Parser::BuildImplicitConstructor(const lexer::SourcePosition &startLoc, ir::ModifierFlags flags)
 {
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
 
-    const bool hasSuper = (modifiers & ir::ClassDefinitionModifiers::HAS_SUPER) != 0U;
     const bool isDeclare = (flags & ir::ModifierFlags::DECLARE) != 0U;
-
-    if (hasSuper) {
-        util::StringView argsStr = "args";
-        params.push_back(AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, Allocator(),
-                                                      AllocNode<ir::Identifier>(argsStr, Allocator())));
-
-        if (!isDeclare) {
-            ArenaVector<ir::Expression *> callArgs(Allocator()->Adapter());
-            auto *superExpr = AllocNode<ir::SuperExpression>();
-            callArgs.push_back(AllocNode<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, Allocator(),
-                                                            AllocNode<ir::Identifier>(argsStr, Allocator())));
-
-            auto *callExpr = AllocNode<ir::CallExpression>(superExpr, std::move(callArgs), nullptr, false);
-            statements.push_back(AllocNode<ir::ExpressionStatement>(callExpr));
-        }
-    }
-
     ir::BlockStatement *body = isDeclare ? nullptr : AllocNode<ir::BlockStatement>(Allocator(), std::move(statements));
-    auto sfFlags = ir::ScriptFunctionFlags::CONSTRUCTOR | ir::ScriptFunctionFlags::IMPLICIT_SUPER_CALL_NEEDED |
-                   ir::ScriptFunctionFlags::SYNTHETIC;
+    auto sfFlags = ir::ScriptFunctionFlags::CONSTRUCTOR | ir::ScriptFunctionFlags::SYNTHETIC;
     auto *func = AllocNode<ir::ScriptFunction>(
         Allocator(), ir::ScriptFunction::ScriptFunctionData {
                          body, ir::FunctionSignature(nullptr, std::move(params), nullptr), sfFlags, flags});
@@ -204,10 +181,7 @@ ir::MethodDefinition *Parser::BuildImplicitConstructor(ir::ClassDefinitionModifi
     auto *funcExpr = AllocNode<ir::FunctionExpression>(func);
     auto *key = AllocNode<ir::Identifier>("constructor", Allocator());
 
-    if ((modifiers & ir::ClassDefinitionModifiers::SET_CTOR_ID) != 0U) {
-        ES2PANDA_ASSERT(key != nullptr);
-        func->SetIdent(key->Clone(Allocator(), nullptr));
-    }
+    func->SetIdent(key->Clone(Allocator(), nullptr));
 
     auto *ctor = AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR, key, funcExpr, flags,
                                                  Allocator(), false);
@@ -249,7 +223,7 @@ Parser::ClassBody Parser::ParseClassBody(ir::ClassDefinitionModifiers modifiers,
             }
 
             util::ErrorRecursionGuard infiniteLoopBlocker(Lexer());
-            ir::AstNode *property = ParseClassElement(properties, modifiers, flags);
+            ir::AstNode *property = ParseClassElement(properties, flags);
             if (property->IsEmptyStatement()) {  // Error processing.
                 continue;
             }
@@ -271,7 +245,7 @@ Parser::ClassBody Parser::ParseClassBody(ir::ClassDefinitionModifiers modifiers,
         }
     }
 
-    CreateImplicitConstructor(ctor, properties, modifiers, flags, startOfInnerBody);
+    CreateImplicitConstructor(properties, modifiers, flags, startOfInnerBody);
     const bool hasRightBrace = lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE;
     lexer::SourcePosition endLoc = lexer_->GetToken().End();
     ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE);

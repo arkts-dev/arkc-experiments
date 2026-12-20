@@ -105,7 +105,6 @@ public:
     lexer::SourcePosition methodStart {};
     lexer::SourcePosition propStart {};
     bool isPrivateIdent {};
-    bool hasSuperClass {};
     bool isGenerator {};
     bool invalidComputedProperty {};
     bool isComputed {};

@@ -316,8 +316,7 @@ private:
     ir::Statement *ParseLabelledStatement(const lexer::LexerPosition &pos);
     bool InAmbientContext() const;
 
-    ir::MethodDefinition *BuildImplicitConstructor(ir::ClassDefinitionModifiers modifiers,
-                                                   const lexer::SourcePosition &startLoc, ir::ModifierFlags flags);
+    ir::MethodDefinition *BuildImplicitConstructor(const lexer::SourcePosition &startLoc, ir::ModifierFlags flags);
     ir::Identifier *ParseNamedImport(lexer::Token *importedToken);
     void ConsumeSemicolon(ir::Statement *statement);
     ir::ExportNamedDeclaration *ParseExportNamedSpecifiers(const lexer::SourcePosition &startLoc);
@@ -552,9 +551,6 @@ public:
     ir::Statement *CreateFormattedClassDeclaration(std::string_view sourceCode,
                                                    std::vector<ir::AstNode *> &insertingNodes,
                                                    bool allowStatic = false);
-    ir::AstNode *CreateFormattedClassElement(std::string_view sourceCode, std::vector<ir::AstNode *> &insertingNodes,
-                                             const ArenaVector<ir::AstNode *> &properties,
-                                             ir::ClassDefinitionModifiers modifiers);
     ir::AstNode *CreateFormattedClassFieldDefinition(std::string_view sourceCode,
                                                      std::vector<ir::AstNode *> &insertingNodes);
     ir::AstNode *CreateFormattedClassMethodDefinition(std::string_view sourceCode,
@@ -594,8 +590,7 @@ private:
     ir::Statement *CreateStatement(std::string_view sourceCode);
     ir::MethodDefinition *CreateConstructorDefinition(ir::ModifierFlags modifiers, std::string_view sourceCode);
     ir::Statement *CreateClassDeclaration(std::string_view sourceCode, bool allowStatic = false);
-    ir::AstNode *CreateClassElement(std::string_view sourceCode, const ArenaVector<ir::AstNode *> &properties,
-                                    ir::ClassDefinitionModifiers modifiers);
+    ir::AstNode *CreateClassElement(std::string_view sourceCode, const ArenaVector<ir::AstNode *> &properties);
     ir::TypeNode *CreateTypeAnnotation(TypeAnnotationParsingOptions *options, std::string_view sourceCode);
     // NOLINTNEXTLINE(google-default-arguments)
     void ValidateGetterSetter(ir::MethodDefinitionKind methodDefinition, const ir::ScriptFunction *func,
@@ -652,7 +647,6 @@ private:
     void *ApplyAnnotationsToClassElement(ir::AstNode *property, ArenaVector<ir::AnnotationUsage *> &&annotations,
                                          lexer::SourcePosition pos);
     ir::MethodDefinition *ParseClassGetterSetterMethod(const ArenaVector<ir::AstNode *> &properties,
-                                                       ir::ClassDefinitionModifiers modifiers,
                                                        ir::ModifierFlags memberModifiers, bool isDefault);
     ir::MethodDefinition *ParseInterfaceGetterSetterMethod(const ir::ModifierFlags modifiers);
     ir::Statement *ParseIdentKeyword();
@@ -785,7 +779,7 @@ private:
     ir::Statement *ParseInterfaceStatement(StatementParsingFlags flags);
     ir::Statement *ParseEnumStatement(StatementParsingFlags flags);
     ir::Statement *ParseTypeAliasStatement();
-    ir::AstNode *ParseClassElement(const ArenaVector<ir::AstNode *> &properties, ir::ClassDefinitionModifiers modifiers,
+    ir::AstNode *ParseClassElement(const ArenaVector<ir::AstNode *> &properties,
                                    ir::ModifierFlags flags);
     std::tuple<bool, bool, bool> HandleClassElementModifiers(ir::ModifierFlags &memberModifiers);
     void UpdateMemberModifiers(ir::ModifierFlags &memberModifiers, bool &seenStatic);
@@ -808,9 +802,8 @@ private:
                                            bool isStepToken, bool seenStatic);
     ir::AstNode *ParseInnerConstructorDeclaration(ir::ModifierFlags memberModifiers,
                                                   const lexer::SourcePosition &startLoc, bool isDefault);
-    ir::AstNode *ParseInnerRest(const ArenaVector<ir::AstNode *> &properties, ir::ClassDefinitionModifiers modifiers,
-                                ir::ModifierFlags memberModifiers, const lexer::SourcePosition &startLoc,
-                                bool isDefault);
+    ir::AstNode *ParseInnerRest(const ArenaVector<ir::AstNode *> &properties, ir::ModifierFlags memberModifiers,
+                                const lexer::SourcePosition &startLoc, bool isDefault);
     bool CheckAccessorDeclaration(ir::ModifierFlags memberModifiers);
     ir::AstNode *ParseAmbientSignature(const lexer::SourcePosition &startPosAmbient);
     util::StringView ParseIndexName();
@@ -855,9 +848,8 @@ private:
     bool ValidateContinueLabel(util::StringView label);
     void CheckPredefinedMethods(ir::ScriptFunction const *function, const lexer::SourcePosition &position);
     bool CheckClassElement(ir::AstNode *property, ir::MethodDefinition *&ctor, ArenaVector<ir::AstNode *> &properties);
-    void CreateImplicitConstructor(ir::MethodDefinition *&ctor, ArenaVector<ir::AstNode *> &properties,
-                                   ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags flags,
-                                   const lexer::SourcePosition &startLoc);
+    void CreateImplicitConstructor(ArenaVector<ir::AstNode *> &properties, ir::ClassDefinitionModifiers modifiers,
+                                   ir::ModifierFlags flags, const lexer::SourcePosition &startLoc);
     bool ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, ir::Expression **returnExpression,
                                            const lexer::SourcePosition &startLoc, bool ignoreCallExpression);
     bool ParsePotentialNonNullExpression(ir::Expression **expression, lexer::SourcePosition startLoc);
