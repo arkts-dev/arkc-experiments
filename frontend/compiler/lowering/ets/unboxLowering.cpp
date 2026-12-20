@@ -45,9 +45,7 @@
 #include "ir/base/spreadElement.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/ets/module.h"
-#include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -1316,32 +1314,6 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             cexpr->SetAlternate(AdjustType(uctx_, cexpr->Alternate(), primTp));
             cexpr->SetTsType(primTp);
         }
-    }
-
-    void VisitNewArrayInstanceExpression(ir::NewArrayInstanceExpression *nexpr) override
-    {
-        auto unboxedType = MaybeRecursivelyUnboxType(uctx_, nexpr->TsType());
-        nexpr->SetTsType(unboxedType);
-        nexpr->TypeReference()->SetTsType(GetArrayElementType(unboxedType));
-
-        nexpr->SetDimension(
-            AdjustType(uctx_, nexpr->Dimension(), uctx_->checker->MaybeUnboxType(nexpr->Dimension()->TsType())));
-    }
-
-    void VisitNewMultiDimArrayInstanceExpression(ir::NewMultiDimArrayInstanceExpression *nexpr) override
-    {
-        auto *unboxedType = MaybeRecursivelyUnboxType(uctx_, nexpr->TsType());
-        nexpr->SetTsType(unboxedType);
-
-        auto toUnbox = unboxedType;
-        for (auto &dim : nexpr->Dimensions()) {
-            dim = AdjustType(uctx_, dim, uctx_->checker->MaybeUnboxType(dim->TsType()));
-            toUnbox = GetArrayElementType(toUnbox);
-        }
-
-        nexpr->TypeReference()->SetTsType(toUnbox);
-        nexpr->SetSignature(
-            uctx_->checker->CreateBuiltinArraySignature(unboxedType->AsArrayType(), nexpr->Dimensions().size()));
     }
 
     void VisitBlockExpression(ir::BlockExpression *bexpr) override

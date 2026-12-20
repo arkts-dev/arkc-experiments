@@ -304,7 +304,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/expressionLambdaLowering.cpp
   compiler/lowering/ets/extensionAccessorLowering.cpp
   compiler/lowering/ets/methodBridgesLowering.cpp
-  compiler/lowering/ets/arrayLiteralLowering.cpp
   compiler/lowering/ets/boxingForLocals.cpp
   compiler/lowering/ets/destructuringPhase.cpp
   compiler/lowering/ets/constantExpressionLowering.cpp
@@ -331,7 +330,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/asyncMethodLowering.cpp
   compiler/lowering/ets/bigintLowering.cpp
   compiler/lowering/ets/constructorInitLowering.cpp
-  compiler/lowering/ets/expandBrackets.cpp
   compiler/lowering/ets/unionLowering.cpp
   compiler/lowering/ets/optionalLowering.cpp
   compiler/lowering/ets/mapLiteralLowering.cpp

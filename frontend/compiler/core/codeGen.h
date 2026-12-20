@@ -529,8 +529,6 @@ public:
         Ra().Emit<CallVirtShort>(node, AssemblerSignatureReference(name), athis, arg0);
     }
 
-    // until a lowering for implicit super is available
-
     void CreateBigIntObject(const ir::AstNode *node, VReg arg0,
                             std::string_view signature = Signatures::BUILTIN_BIGINT_CTOR);
 

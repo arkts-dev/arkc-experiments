@@ -44,7 +44,6 @@
 #include "ir/ets/functionType.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
@@ -191,16 +190,6 @@ void AstCompiler::Compile(const ir::NewClassInstanceExpression *expr) const
                     tir::Operands(expr->GetArguments())});
 }
 
-void AstCompiler::Compile(const ir::NewMultiDimArrayInstanceExpression *expr) const
-{
-    CodeGen *etsg = GetCodeGen();
-    checker::RuntimeTypeQuery query(expr->TsType()->Domain());
-    auto const &constructor = query.GetArrayConstructorForEmission(expr->TsType(), expr->Dimensions().size());
-    ES2PANDA_ASSERT(constructor.name == expr->Signature()->InternalName());
-    etsg->EmitCall({tir::Call::Kind::CONSTRUCT, expr, expr->TsType(), expr->Signature(),
-                    tir::Operands(expr->Dimensions())});
-}
-
 void AstCompiler::Compile(const ir::ParameterExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
@@ -237,26 +226,9 @@ void AstCompiler::Compile(const ir::OpaqueTypeNode *node) const
     GetCodeGen()->SetAccumulatorType(node->TsType());
 }
 
-void AstCompiler::CompileTupleCreation(const ir::ArrayExpression *tupleInitializer) const
-{
-    CodeGen *etsg = GetCodeGen();
-
-    auto const *tupleType = tupleInitializer->TsType()->AsTupleType()->GetWrapperType();
-    auto *constructor = tupleType->ConstructSignatures(etsg->Context()->GetChecker()).front();
-    etsg->EmitCall({tir::Call::Kind::CONSTRUCT, tupleInitializer, tupleType, constructor,
-                    tir::Operands(tupleInitializer->Elements())});
-}
-
 void AstCompiler::Compile(const ir::ArrayExpression *expr) const
 {
-    CodeGen *etsg = GetCodeGen();
-    const compiler::RegScope rs(etsg);
-
-    if (expr->TsType()->IsTupleType()) {
-        CompileTupleCreation(expr);
-    } else {
-        etsg->EmitArray(expr, expr->TsType(), tir::Operands(expr->Elements()));
-    }
+    GetCodeGen()->EmitArray(expr, expr->TsType(), tir::Operands(expr->Elements()));
 }
 
 void AstCompiler::Compile(const ir::AssignmentExpression *expr) const

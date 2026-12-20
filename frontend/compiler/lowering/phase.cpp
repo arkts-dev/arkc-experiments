@@ -20,7 +20,6 @@
 #include "compiler/lowering/ets/annotationCopyPostLowering.h"
 #include "compiler/lowering/ets/arrayConversionLowering.h"
 #include "compiler/lowering/ets/arrayForOfLowering.h"
-#include "compiler/lowering/ets/arrayLiteralLowering.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
 #include "compiler/lowering/ets/bigintLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
@@ -32,7 +31,6 @@
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/destructuringPhase.h"
 #include "compiler/lowering/ets/enumLowering.h"
-#include "compiler/lowering/ets/expandBrackets.h"
 #include "compiler/lowering/ets/exportAnonymousConst.h"
 #include "compiler/lowering/ets/expressionLambdaLowering.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
@@ -158,9 +156,6 @@ std::vector<Phase *> GetPhaseList()
         new SetterLowering,  // must be put before ExtensionAccessorPhase and ObjectIndexLowering
         new ExtensionAccessorPhase,
         new LambdaConversionPhase,
-        // Lambda bodies create checked tuple/array literals; materialize them here too.
-        new ArrayLiteralLowering,
-        new ExpandBracketsPhase,
         new StringConstructorLowering,
         new InterfaceObjectLiteralLowering,
         new ObjectLiteralLowering,

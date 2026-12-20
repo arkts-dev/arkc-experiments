@@ -425,6 +425,12 @@ signatures:
     ref: BUILTIN_ARRAY_CREATE
     static: true
 
+  - callee: BUILTIN_ARRAY
+    method_name: $SET_INDEX_METHOD
+    params: [PRIMITIVE_INT, ANY_ASSEMBLY_TYPE]
+    return_type: PRIMITIVE_VOID
+    ref: BUILTIN_ARRAY_SET
+
   - callee: BUILTIN_BIGINT
     method_name: $CTOR
     params: [BUILTIN_STRING]

@@ -2290,15 +2290,32 @@ void CodeGen::NewObject(const ir::AstNode *const node, const util::StringView na
 
 void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir::Operands elements)
 {
+    if (type->IsTupleType()) {
+        auto *wrapper = type->AsTupleType()->GetWrapperType();
+        auto *constructor = wrapper->ConstructSignatures(Context()->GetChecker()).front();
+        EmitCall({tir::Call::Kind::CONSTRUCT, node, wrapper, constructor, elements});
+        return;
+    }
+
     RegScope scope(this);
     auto array = AllocReg();
     auto index = AllocReg();
-    auto *elementType = type->AsArrayType()->ElementType();
+    auto *elementType = Checker()->GetElementTypeOfArray(type);
     TargetTypeContext context(this, Checker()->GlobalIntType());
     LoadAccumulatorInt(node, static_cast<int32_t>(elements.Size()));
     StoreAccumulator(node, index);
-    NewArray(node, array, index, type);
+    if (type->IsArrayType()) {
+        NewArray(node, array, index, type);
+    } else {
+        RegScope temps(this);
+        LoadAccumulatorUndefined(node);
+        CallExact(node, Signatures::BUILTIN_ARRAY_CREATE, index, MoveAccToReg(node));
+        SetAccumulatorType(type);
+        StoreAccumulator(node, array);
+    }
 
+    // Only the fresh container is written during initialization, including
+    // when the consumer sees it through a readonly rest parameter.
     for (uint32_t i = 0; i < elements.Size(); ++i) {
         RegScope temps(this);
         auto *value = elements[i];
@@ -2307,7 +2324,13 @@ void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir:
         TargetTypeContext target(this, elementType);
         Compile(value);
         ApplyConversion(value, elementType);
-        StoreArrayElement(node, array, index, value->TsType()->IsArrayType() ? value->TsType() : elementType);
+        if (type->IsArrayType()) {
+            StoreArrayElement(node, array, index, value->TsType()->IsArrayType() ? value->TsType() : elementType);
+        } else {
+            auto item = MoveAccToReg(value);
+            Ra().Emit<CallVirt, 3>(value, AssemblerSignatureReference(Signatures::BUILTIN_ARRAY_SET), array, index,
+                                   item, dummyReg_);
+        }
     }
     LoadAccumulator(node, array);
 }

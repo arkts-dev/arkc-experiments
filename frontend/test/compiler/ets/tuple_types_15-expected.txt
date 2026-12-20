@@ -1400,13 +1400,13 @@
                                   "name": "Array",
                                   "loc": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 1,
+                                      "line": 32,
+                                      "column": 27,
                                       "program": "tuple_types_15.ets"
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 3,
+                                      "line": 32,
+                                      "column": 29,
                                       "program": "tuple_types_15.ets"
                                     }
                                   }
@@ -1423,39 +1423,39 @@
                                           "name": "array_tuple",
                                           "loc": {
                                             "start": {
-                                              "line": 1,
-                                              "column": 3,
+                                              "line": 32,
+                                              "column": 16,
                                               "program": "tuple_types_15.ets"
                                             },
                                             "end": {
-                                              "line": 1,
-                                              "column": 3,
+                                              "line": 32,
+                                              "column": 27,
                                               "program": "tuple_types_15.ets"
                                             }
                                           }
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 1,
-                                            "column": 3,
+                                            "line": 32,
+                                            "column": 16,
                                             "program": "tuple_types_15.ets"
                                           },
                                           "end": {
-                                            "line": 1,
-                                            "column": 3,
+                                            "line": 32,
+                                            "column": 27,
                                             "program": "tuple_types_15.ets"
                                           }
                                         }
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 1,
-                                          "column": 3,
+                                          "line": 32,
+                                          "column": 16,
                                           "program": "tuple_types_15.ets"
                                         },
                                         "end": {
-                                          "line": 1,
-                                          "column": 3,
+                                          "line": 32,
+                                          "column": 27,
                                           "program": "tuple_types_15.ets"
                                         }
                                       }
@@ -1463,26 +1463,26 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 3,
+                                      "line": 32,
+                                      "column": 16,
                                       "program": "tuple_types_15.ets"
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 3,
+                                      "line": 32,
+                                      "column": 29,
                                       "program": "tuple_types_15.ets"
                                     }
                                   }
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 1,
-                                    "column": 1,
+                                    "line": 32,
+                                    "column": 16,
                                     "program": "tuple_types_15.ets"
                                   },
                                   "end": {
-                                    "line": 1,
-                                    "column": 3,
+                                    "line": 32,
+                                    "column": 29,
                                     "program": "tuple_types_15.ets"
                                   }
                                 }
@@ -1490,7 +1490,7 @@
                               "loc": {
                                 "start": {
                                   "line": 32,
-                                  "column": 27,
+                                  "column": 16,
                                   "program": "tuple_types_15.ets"
                                 },
                                 "end": {

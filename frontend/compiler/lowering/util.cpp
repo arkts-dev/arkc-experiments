@@ -566,33 +566,4 @@ ir::Expression *CreateUninitializedResizableArray(public_lib::Context *ctx, ir::
     return resultExpr;
 }
 
-ir::Expression *CreateInitializedArray(public_lib::Context *context,
-                                       ArenaVector<ir::Expression *> const &elements, checker::Type *arrayType,
-                                       lexer::SourceRange const &range)
-{
-    auto *allocator = context->allocator;
-    auto *parser = context->parser;
-    auto *array = Gensym(context);
-    auto *length = parser->CreateFormattedExpression(std::to_string(elements.size()));
-    auto *storage = arrayType->IsArrayType() ? CreateUninitializedFixedArray(context, length, arrayType)
-                                             : CreateUninitializedResizableArray(context, length, arrayType);
-    // The initialized array becomes visible only after the final store.
-    ArenaVector<ir::Statement *> statements(allocator->Adapter());
-    statements.push_back(parser->CreateFormattedStatement("let @@I1: @@T2 = @@E3;", array, arrayType, storage));
-    for (size_t i = 0; i < elements.size(); ++i) {
-        // The literal has already selected each element's type. For Array,
-        // lower directly to its indexed setter so integer literals in an inferred
-        // Int|Long array keep their type through the generated call.
-        auto index = std::to_string(i);
-        auto store = arrayType->IsArrayType() ? "@@I1[" + index + "] = @@E2;"
-                                              : "@@I1.$_set(" + index + ", @@E2);";
-        statements.push_back(parser->CreateFormattedStatement(store, array->CloneReference(allocator, nullptr),
-                                                              elements[i]));
-    }
-    statements.push_back(parser->CreateFormattedStatement("@@I1", array->CloneReference(allocator, nullptr)));
-    auto *loweringResult = util::NodeAllocator::ForceSetParent<ir::BlockExpression>(allocator, std::move(statements));
-    loweringResult->SetRange(range);
-    return loweringResult;
-}
-
 }  // namespace ark::es2panda::compiler

@@ -80,7 +80,6 @@ private:
     void CompileCast(const ir::TSAsExpression *expr, checker::Type const *targetType) const;
     bool HandleTopLevelGetter(const ir::Identifier *expr, CodeGen *etsg) const;
     bool HandleStaticProperties(const ir::MemberExpression *expr, CodeGen *etsg) const;
-    void CompileTupleCreation(const ir::ArrayExpression *tupleInitializer) const;
 };
 
 // Invalid or already lowered nodes must never reach this stage.
@@ -139,6 +138,7 @@ DEFINE_UNREACHABLE_COMPILE(TSTypeParameterInstantiation)
 DEFINE_UNREACHABLE_COMPILE(DummyNode)
 DEFINE_UNREACHABLE_COMPILE(TSEnumDeclaration)
 DEFINE_UNREACHABLE_COMPILE(NewArrayInstanceExpression)
+DEFINE_UNREACHABLE_COMPILE(NewMultiDimArrayInstanceExpression)
 
 #undef DEFINE_UNREACHABLE_COMPILE
 }  // namespace ark::es2panda::compiler

@@ -26,9 +26,7 @@
 #include "ir/astNode.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/property.h"
-#include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -262,18 +260,6 @@ static void LowerImplicitConversions(public_lib::Context *ctx, ir::AstNode *node
         }
         case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION:
             AdjustConstructArguments(ctx, node->AsNewClassInstanceExpression());
-            break;
-        case ir::AstNodeType::NEW_ARRAY_INSTANCE_EXPRESSION: {
-            auto *array = node->AsNewArrayInstanceExpression();
-            if (array->Dimension() != nullptr) {
-                array->SetDimension(AdjustDimension(ctx, array->Dimension()));
-            }
-            break;
-        }
-        case ir::AstNodeType::NEW_MULTI_DIM_ARRAY_INSTANCE_EXPRESSION:
-            for (auto *&dimension : node->AsNewMultiDimArrayInstanceExpression()->Dimensions()) {
-                dimension = AdjustDimension(ctx, dimension);
-            }
             break;
         case ir::AstNodeType::PARAMETER_EXPRESSION: {
             auto *parameter = node->AsParameterExpression();

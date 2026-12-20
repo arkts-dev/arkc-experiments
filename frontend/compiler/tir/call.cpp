@@ -94,8 +94,7 @@ Argument Call::ArgumentAt(size_t index) const
             return {first->AsSpreadElement()->Argument(), type, storage};
         }
     }
-    ES2PANDA_ASSERT(type->IsArrayType());
-    return {rest, type, storage};
+    return {rest, target->RestContainer(), storage};
 }
 
 }  // namespace ark::es2panda::tir

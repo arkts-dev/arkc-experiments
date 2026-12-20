@@ -79,13 +79,13 @@
                       "name": "Array",
                       "loc": {
                         "start": {
-                          "line": 1,
-                          "column": 1,
+                          "line": 16,
+                          "column": 20,
                           "program": "array_type_from_literal.ets"
                         },
                         "end": {
-                          "line": 1,
-                          "column": 3,
+                          "line": 16,
+                          "column": 22,
                           "program": "array_type_from_literal.ets"
                         }
                       }
@@ -97,13 +97,13 @@
                           "type": "PrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 1,
-                              "column": 3,
+                              "line": 16,
+                              "column": 17,
                               "program": "array_type_from_literal.ets"
                             },
                             "end": {
-                              "line": 1,
-                              "column": 3,
+                              "line": 16,
+                              "column": 20,
                               "program": "array_type_from_literal.ets"
                             }
                           }
@@ -111,26 +111,26 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 1,
-                          "column": 3,
+                          "line": 16,
+                          "column": 17,
                           "program": "array_type_from_literal.ets"
                         },
                         "end": {
-                          "line": 1,
-                          "column": 3,
+                          "line": 16,
+                          "column": 22,
                           "program": "array_type_from_literal.ets"
                         }
                       }
                     },
                     "loc": {
                       "start": {
-                        "line": 1,
-                        "column": 1,
+                        "line": 16,
+                        "column": 17,
                         "program": "array_type_from_literal.ets"
                       },
                       "end": {
-                        "line": 1,
-                        "column": 3,
+                        "line": 16,
+                        "column": 22,
                         "program": "array_type_from_literal.ets"
                       }
                     }
@@ -138,7 +138,7 @@
                   "loc": {
                     "start": {
                       "line": 16,
-                      "column": 20,
+                      "column": 17,
                       "program": "array_type_from_literal.ets"
                     },
                     "end": {
@@ -292,13 +292,13 @@
                       "name": "Array",
                       "loc": {
                         "start": {
-                          "line": 1,
-                          "column": 1,
+                          "line": 20,
+                          "column": 20,
                           "program": "array_type_from_literal.ets"
                         },
                         "end": {
-                          "line": 1,
-                          "column": 3,
+                          "line": 20,
+                          "column": 22,
                           "program": "array_type_from_literal.ets"
                         }
                       }
@@ -310,13 +310,13 @@
                           "type": "PrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 1,
-                              "column": 3,
+                              "line": 20,
+                              "column": 17,
                               "program": "array_type_from_literal.ets"
                             },
                             "end": {
-                              "line": 1,
-                              "column": 3,
+                              "line": 20,
+                              "column": 20,
                               "program": "array_type_from_literal.ets"
                             }
                           }
@@ -324,26 +324,26 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 1,
-                          "column": 3,
+                          "line": 20,
+                          "column": 17,
                           "program": "array_type_from_literal.ets"
                         },
                         "end": {
-                          "line": 1,
-                          "column": 3,
+                          "line": 20,
+                          "column": 22,
                           "program": "array_type_from_literal.ets"
                         }
                       }
                     },
                     "loc": {
                       "start": {
-                        "line": 1,
-                        "column": 1,
+                        "line": 20,
+                        "column": 17,
                         "program": "array_type_from_literal.ets"
                       },
                       "end": {
-                        "line": 1,
-                        "column": 3,
+                        "line": 20,
+                        "column": 22,
                         "program": "array_type_from_literal.ets"
                       }
                     }
@@ -351,7 +351,7 @@
                   "loc": {
                     "start": {
                       "line": 20,
-                      "column": 20,
+                      "column": 17,
                       "program": "array_type_from_literal.ets"
                     },
                     "end": {
@@ -393,13 +393,13 @@
                               "name": "Array",
                               "loc": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 1,
+                                  "line": 21,
+                                  "column": 21,
                                   "program": "array_type_from_literal.ets"
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 3,
+                                  "line": 21,
+                                  "column": 23,
                                   "program": "array_type_from_literal.ets"
                                 }
                               }
@@ -411,13 +411,13 @@
                                   "type": "PrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 1,
-                                      "column": 3,
+                                      "line": 21,
+                                      "column": 18,
                                       "program": "array_type_from_literal.ets"
                                     },
                                     "end": {
-                                      "line": 1,
-                                      "column": 3,
+                                      "line": 21,
+                                      "column": 21,
                                       "program": "array_type_from_literal.ets"
                                     }
                                   }
@@ -425,26 +425,26 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 1,
-                                  "column": 3,
+                                  "line": 21,
+                                  "column": 18,
                                   "program": "array_type_from_literal.ets"
                                 },
                                 "end": {
-                                  "line": 1,
-                                  "column": 3,
+                                  "line": 21,
+                                  "column": 23,
                                   "program": "array_type_from_literal.ets"
                                 }
                               }
                             },
                             "loc": {
                               "start": {
-                                "line": 1,
-                                "column": 1,
+                                "line": 21,
+                                "column": 18,
                                 "program": "array_type_from_literal.ets"
                               },
                               "end": {
-                                "line": 1,
-                                "column": 3,
+                                "line": 21,
+                                "column": 23,
                                 "program": "array_type_from_literal.ets"
                               }
                             }
@@ -452,7 +452,7 @@
                           "loc": {
                             "start": {
                               "line": 21,
-                              "column": 21,
+                              "column": 18,
                               "program": "array_type_from_literal.ets"
                             },
                             "end": {

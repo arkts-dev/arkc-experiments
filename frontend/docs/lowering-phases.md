@@ -82,23 +82,6 @@ is replaced by
   ((gensym$_1 == null) ? undefined : gensym$_1.f())})
 ```
 
-- `PromiseVoidInferencePhase`: return `undefined` instead of void from async functions
-```
-class C {
-  public async f() {
-    return;
-  }
-}
-```
-converts to
-```
-class C {
-  public async f() {
-    return undefined;
-  }
-}
-```
-
 - `StructLowering`: something to do with struct definitions, but those are not supported by the parser yet
 
 - `ExpressionLambdaConstruction`: handle lambdas with expression bodies
@@ -413,20 +396,7 @@ function foo(x: string|int) {
 ```
 It will return the value of `x` by virtual call if `x` is an instance of `Numeric` type and will throw RTE in the other cases.
 
-- `ExpandBracketsPhase`: support for floats used as dimensions for array constructors
-```
-  let v = 4.0
-  let a = new int[v]
-```
-changes to
-```
-    let v = 4;
-    let a = ({let gensym$_2: double = v;
-    if (!isSafeInteger(gensym$_2)) {
-      throw new TypeError("Fractional part of index expression should be zero.");
-    }
-    new int[gensym$_2 as int]});
-```
+- Array and tuple literals retain their checked element types through code generation. Rest arguments use the same construction operations. A source spread requires a fresh copy. Only its generated copy expression needs checking, and the original call keeps its selected overload.
 
 - `LocalClassConstructionPhase`: support for local classes and captured variables in them.
 ```
