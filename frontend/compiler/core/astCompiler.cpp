@@ -186,7 +186,7 @@ void AstCompiler::Compile(const ir::NewClassInstanceExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
 
-    etsg->EmitCall({tir::Call::Kind::CONSTRUCT, expr, expr->TsType(), expr->Signature(),
+    etsg->EmitCall({{tir::CallSite::Kind::CONSTRUCT, expr, expr->TsType(), expr->Signature()},
                     tir::Operands(expr->GetArguments())});
 }
 
@@ -530,8 +530,8 @@ static bool IsCastCall(checker::Signature const *signature)
 void AstCompiler::Compile(const ir::CallExpression *expr) const
 {
     auto *etsg = GetCodeGen();
-    auto call = tir::Call::From(expr);
-    if (call.kind == tir::Call::Kind::STATIC && IsCastCall(call.target)) {
+    auto call = tir::SourceCall::From(expr);
+    if (call.site.kind == tir::CallSite::Kind::STATIC && IsCastCall(call.site.target)) {
         ES2PANDA_ASSERT(call.arguments.Size() == 1);
         auto *param = call.arguments[0];
         etsg->Compile(param);

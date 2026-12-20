@@ -56,7 +56,7 @@ static void CompileConstructor(CodeGen *etsg, ir::ScriptFunction const *function
     // leaves field initialization to the constructor it invokes.
     auto *base = etsg->Checker()->ImplicitSuperConstructor(function);
     if (base != nullptr) {
-        etsg->EmitCall({tir::Call::Kind::DIRECT, function, base->ReturnType(), base, {}});
+        etsg->EmitCall({{tir::CallSite::Kind::DIRECT, function, base->ReturnType(), base}, {}});
     }
     if (base != nullptr || etsg->ContainingObjectType()->SuperType() == nullptr) {
         CompileInstanceFieldInitializers(etsg);
@@ -159,6 +159,19 @@ void FunctionCompiler::CompileFunction(CodeGen *etsg)
             etsg->EmitNeverError(decl);
             return;
         }
+    }
+    auto const &bodies = etsg->Context()->expressionBodies;
+    if (auto it = bodies.find(decl); it != bodies.end()) {
+        etsg->SetFirstStmt(decl->Body()->AsBlockStatement());
+        etsg->EmitValue(*it->second);
+        if (!etsg->GetAccumulatorType()->IsNeverType()) {
+            if (etsg->ReturnType()->IsVoidType()) {
+                etsg->EmitReturnVoid(decl);
+            } else {
+                etsg->ReturnAcc(decl);
+            }
+        }
+        return;
     }
     if (auto *const body = decl->Body(); body != nullptr && body->IsBlockStatement()) {
         if (!decl->IsAsyncFunc() || !etsg->Context()->config->options->IsStacklessCoros()) {

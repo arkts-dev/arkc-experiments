@@ -32,6 +32,7 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/util.h"
+#include "compiler/tir/value.h"
 #include "generated/diagnostic.h"
 #include "generated/signatures.h"
 #include "generated/tokenType.h"
@@ -81,6 +82,7 @@
 
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace ark::es2panda::compiler {
@@ -399,7 +401,7 @@ static std::string_view GetUnboxerMethodName(const checker::Type *unboxedType)
 // retain their source signatures; the lowered prototype belongs to the function.
 static checker::Signature const *PrimitiveImplementation(
     UnboxContext *uctx, Span<checker::Signature const *const> declarations,
-    std::initializer_list<checker::Type *> parameters, checker::Type *resultType = nullptr)
+    std::initializer_list<checker::Type const *> parameters, checker::Type const *resultType = nullptr)
 {
     checker::Signature const *selected = nullptr;
     for (auto *source : declarations) {
@@ -424,6 +426,24 @@ static checker::Signature const *PrimitiveImplementation(
     return selected;
 }
 
+static checker::Signature const *BoxConstructor(UnboxContext *ctx, checker::Type const *primitive)
+{
+    auto *box = ctx->checker->MaybeBoxType(primitive)->AsObjectType();
+    auto const &constructors = box->ConstructSignatures(ctx->checker);
+    return PrimitiveImplementation(ctx, Span<checker::Signature const *const>(constructors), {primitive});
+}
+
+static std::pair<varbinder::LocalVariable *, checker::Signature const *> UnboxMethod(
+    UnboxContext *ctx, checker::Type const *primitive)
+{
+    auto *box = ctx->checker->MaybeBoxType(primitive)->AsObjectType();
+    auto *method = box->GetOwnProperty(ctx->checker, checker::PropertyType::INSTANCE_METHOD,
+                                       GetUnboxerMethodName(primitive));
+    ES2PANDA_ASSERT(method != nullptr);
+    auto const &methods = method->TsType()->AsMethodType()->CallSignatures();
+    return {method, PrimitiveImplementation(ctx, Span<checker::Signature const *const>(methods), {}, primitive)};
+}
+
 static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 {
     auto *boxedType = const_cast<checker::Type *>(uctx->checker->Relation()->GetConversionBound(expr->TsType()));
@@ -442,9 +462,8 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
         return ret;
     }
 
-    const std::string_view unboxerName = GetUnboxerMethodName(unboxedType);
-
-    auto *methodId = allocator->New<ir::Identifier>(unboxerName, allocator);
+    auto [methodVar, method] = UnboxMethod(uctx, unboxedType);
+    auto *methodId = allocator->New<ir::Identifier>(methodVar->Name(), allocator);
     auto *mexpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
         allocator, expr, methodId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
     auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(
@@ -453,17 +472,12 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 
     call->SetRange(expr->Range());
 
-    auto *methodVar = boxedType->AsObjectType()->GetOwnProperty(
-        uctx->checker, checker::PropertyType::INSTANCE_METHOD, methodId->Name());
-    ES2PANDA_ASSERT(methodVar != nullptr);
     methodId->SetVariable(methodVar);
 
     mexpr->SetTsType(methodVar->TsType());
     mexpr->SetReceiverType(boxedType->AsObjectType());
     call->SetTsType(unboxedType);
-    call->SetSignature(PrimitiveImplementation(uctx,
-        Span<checker::Signature const *const>(methodVar->TsType()->AsMethodType()->CallSignatures()), {}, unboxedType));
-
+    call->SetSignature(method);
     return call;
 }
 
@@ -550,12 +564,8 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
     constrCall->SetParent(parent);
     constrCall->SetRange(expr->Range());
 
-    auto const &constructors = boxedType->AsObjectType()->ConstructSignatures(uctx->checker);
-    auto *signature = PrimitiveImplementation(uctx, Span<checker::Signature const *const>(constructors), {unboxedType});
-    ES2PANDA_ASSERT(signature != nullptr);
     constrCall->SetTsType(boxedType);
-    constrCall->SetSignature(signature);
-
+    constrCall->SetSignature(BoxConstructor(uctx, unboxedType));
     return constrCall;
 }
 
@@ -845,6 +855,87 @@ static checker::Signature const *LowerCallSignature(UnboxContext *uctx, checker:
                        ? declaration->ReturnType()
                        : NormalizeType(uctx, type);
         });
+}
+
+// A checked reference cast and a change of storage are distinct. For example,
+// a parameter entering through an erased slot must pass the Int check before
+// the primitive implementation can read its payload.
+static tir::Value const *ConvertValue(UnboxContext *ctx, tir::Value const *input, checker::Type const *type)
+{
+    auto *source = input->Type();
+    auto *relation = ctx->checker->Relation();
+    if (source->IsNeverType() || type->IsVoidType() || source == type) {
+        return input;
+    }
+
+    auto *origin = input->origin;
+    auto cast = [&](tir::Value const *value, checker::Type const *target) {
+        return ctx->allocator->New<tir::Value>(tir::Value {origin, tir::Cast {value, target}});
+    };
+    if (source->IsVoidType()) {
+        return cast(input, type);
+    }
+
+    using Kind = tir::CallSite::Kind;
+    auto invoke = [&](Kind kind, checker::Signature const *method, checker::Type const *result) {
+        ArenaVector<tir::Value const *> args(ctx->allocator->Adapter());
+        args.push_back(input);
+        tir::Call call {{kind, origin, result, method}, std::move(args)};
+        return ctx->allocator->New<tir::Value>(tir::Value {origin, std::move(call)});
+    };
+    if (source->IsPrimitiveType()) {
+        ES2PANDA_ASSERT(type->IsReferenceType());
+        auto *box = ctx->checker->MaybeBoxType(source)->AsObjectType();
+        input = invoke(Kind::CONSTRUCT, BoxConstructor(ctx, source), box);
+    } else if (type->IsPrimitiveType()) {
+        auto *box = ctx->checker->MaybeBoxType(type)->AsObjectType();
+        if (!relation->IsRuntimeSubtypeOf(source, box)) {
+            input = cast(input, box);
+        }
+        return invoke(Kind::VIRTUAL, UnboxMethod(ctx, type).second, type);
+    }
+    return relation->IsRuntimeSubtypeOf(input->Type(), type) ? input : cast(input, type);
+}
+
+static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
+{
+    if (std::holds_alternative<varbinder::LocalVariable const *>(value->operation)) {
+        return value;
+    }
+    if (auto *cast = std::get_if<tir::Cast>(&value->operation)) {
+        auto *operand = LowerValue(ctx, cast->operand);
+        // A source cast can check undefined or function arity even when
+        // both sides erase to the same VM class.
+        if (operand->Type()->IsReferenceType() && cast->type->IsReferenceType()) {
+            return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::Cast {operand, cast->type}});
+        }
+        return ConvertValue(ctx, operand, cast->type);
+    }
+
+    auto const &call = std::get<tir::Call>(value->operation);
+    auto site = call.site;
+    auto *function = site.target->Function();
+    HandleDeclarationNode(ctx, function);
+    site.target = LowerCallSignature(ctx, site.target, function);
+    if (site.kind != tir::CallSite::Kind::CONSTRUCT) {
+        site.result = site.target->ReturnType();
+        site.unchecked = ctx->checker->GuaranteedTypeForUncheckedCast(function->Signature()->ReturnType(),
+                                                                     site.target->ReturnType());
+    }
+    size_t const offset = site.HasReceiver() ? 1U : 0U;
+    ES2PANDA_ASSERT(call.inputs.size() == site.ParameterCount() + offset);
+    ArenaVector<tir::Value const *> inputs(ctx->allocator->Adapter());
+    inputs.reserve(call.inputs.size());
+    if (site.HasReceiver()) {
+        inputs.push_back(LowerValue(ctx, call.inputs.front()));
+    }
+    for (size_t i = 0; i < site.ParameterCount(); ++i) {
+        auto [type, storage] = site.ParameterAt(i);
+        auto *input = LowerValue(ctx, call.inputs[i + offset]);
+        auto *argument = ConvertValue(ctx, input, type);
+        inputs.push_back(ConvertValue(ctx, argument, storage));
+    }
+    return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::Call {site, std::move(inputs)}});
 }
 
 static void ReplaceInParent(ir::AstNode *from, ir::AstNode *to)
@@ -1538,11 +1629,21 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
         });
     for (auto *declaration : declarations) {
         HandleDeclarationNode(&uctx_, declaration);
-        if (declaration->IsScriptFunction() && declaration->AsScriptFunction()->IsConstructor()) {
-            if (auto *target = uctx_.checker->ImplicitSuperConstructor(declaration->AsScriptFunction())) {
-                // Imported bodies stay with their producer. Only the selected entry needs a physical prototype.
-                HandleDeclarationNode(&uctx_, target->Function());
+        if (!declaration->IsScriptFunction()) {
+            continue;
+        }
+        auto *function = declaration->AsScriptFunction();
+        auto &bodies = Context()->expressionBodies;
+        if (auto it = bodies.find(function); it != bodies.end()) {
+            it->second = ConvertValue(&uctx_, LowerValue(&uctx_, it->second), function->Signature()->ReturnType());
+            if (!tir::VerifyBody(uctx_.checker->Relation(), function, *it->second)) {
+                uctx_.checker->LogError(diagnostic::POSTCOND_FAILED, {"typed function body"}, function->Start());
+                return false;
             }
+        }
+        if (auto *base = uctx_.checker->ImplicitSuperConstructor(function)) {
+            // Imported bodies stay with their producer. Only the selected entry needs a physical prototype.
+            HandleDeclarationNode(&uctx_, base->Function());
         }
     }
 

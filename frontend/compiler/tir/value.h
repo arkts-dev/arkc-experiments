@@ -1,0 +1,63 @@
+/**
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef ES2PANDA_COMPILER_TIR_VALUE_H
+#define ES2PANDA_COMPILER_TIR_VALUE_H
+
+#include "compiler/tir/call.h"
+#include "util/eheap.h"
+
+#include <variant>
+
+namespace ark::es2panda::checker {
+class TypeRelation;
+}
+
+namespace ark::es2panda::ir {
+class ScriptFunction;
+}
+
+namespace ark::es2panda::varbinder {
+class LocalVariable;
+}
+
+namespace ark::es2panda::tir {
+
+struct Value;
+
+struct Cast {
+    Value const *operand;
+    checker::Type const *type;
+};
+
+// The receiver, if any, is the first input. Rest parameters already have
+// their container. Inputs are evaluated once in order.
+struct Call {
+    CallSite site;
+    ArenaVector<Value const *> inputs;
+};
+
+struct Value {
+    ir::AstNode const *origin;
+    std::variant<varbinder::LocalVariable const *, Cast, Call> operation;
+
+    checker::Type const *Type() const;
+};
+
+bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Value const &body);
+
+}  // namespace ark::es2panda::tir
+
+#endif

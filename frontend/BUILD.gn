@@ -134,6 +134,7 @@ libes2panda_sources = [
   "compiler/core/regSpiller.cpp",
   "compiler/core/targetTypeContext.cpp",
   "compiler/tir/call.cpp",
+  "compiler/tir/value.cpp",
   "compiler/lowering/checkerPhase.cpp",
   "compiler/lowering/ets/ambientLowering.cpp",
   "compiler/lowering/ets/annotationCopyLowering.cpp",

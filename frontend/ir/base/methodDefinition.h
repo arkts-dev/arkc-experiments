@@ -28,8 +28,8 @@ namespace ark::es2panda::ir {
 class Expression;
 class ScriptFunction;
 
-// Source contracts selected before constructing and checking an adapter AST.
-// Keep these identities separate from its normally checked, then lowered header.
+// The source contracts remain stable when lowering changes the physical
+// signatures of both the bridge and its implementation.
 struct MethodBridge final {
     checker::Signature const *const requirement;
     checker::Signature const *const implementation;
@@ -110,7 +110,7 @@ public:
     void SetDefaultAccessModifier(bool isDefault);
 
     // A generated adapter implements this declaration's calling convention.
-    // Its own signature and body are still produced by ordinary method checking.
+    // Its declaration is checked normally. Its typed body calls the selected implementation.
     [[nodiscard]] checker::Signature const *BridgeDeclaration() const noexcept;
 
     [[nodiscard]] MethodBridge const *Bridge() const noexcept

@@ -43,7 +43,9 @@ struct ReferenceCastCheck;
 }
 
 namespace ark::es2panda::tir {
-struct Call;
+struct SourceCall;
+struct CallSite;
+struct Value;
 }
 
 namespace ark::es2panda::compiler {
@@ -449,7 +451,8 @@ public:
     void CallBigIntBinaryOperator(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
     void CallBigIntBinaryComparison(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
     void BuildTemplateString(const ir::TemplateLiteral *node);
-    void EmitCall(tir::Call const &call);
+    void EmitCall(tir::SourceCall const &call);
+    void EmitValue(tir::Value const &value);
 
     bool IsDevirtualizedSignature(checker::Signature const *signature)
     {
@@ -629,6 +632,7 @@ private:
     template <typename IntOp, typename LongOp>
     void BinaryBitwiseArithmetic(const ir::BinaryExpression *node, VReg reg);
 
+    void EmitInvocation(tir::CallSite const &call, VReg first, size_t argc);
     template <typename Short, typename General, typename Range>
     IRNode *EmitCallInstruction(const ir::AstNode *node, util::StringView name, VReg first, size_t count);
 

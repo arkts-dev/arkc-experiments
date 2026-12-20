@@ -22,18 +22,20 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsAsExpression.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::tir {
 
-Call Call::From(ir::CallExpression const *expr)
+SourceCall SourceCall::From(ir::CallExpression const *expr)
 {
+    using Kind = CallSite::Kind;
     auto *signature = expr->Signature();
     auto *callee = expr->Callee();
     ES2PANDA_ASSERT(signature != nullptr && !callee->TsType()->IsArrowType());
     auto build = [expr, signature](Kind kind, ir::Expression const *receiver = nullptr,
                                    checker::Type const *receiverType = nullptr) {
-        return Call {kind, expr, expr->TsType(), signature, Operands(expr->Arguments()), expr->UncheckedType(),
-                     receiver, receiverType};
+        return SourceCall {{kind, expr, expr->TsType(), signature, expr->UncheckedType()}, Operands(expr->Arguments()),
+                           receiver, receiverType};
     };
     if (signature->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
         return build(Kind::STATIC);
@@ -53,29 +55,32 @@ Call Call::From(ir::CallExpression const *expr)
         return build(ref->Id() == "directmethod" ? Kind::DIRECT : Kind::VIRTUAL, ref->Arguments()[2],
                      ref->Arguments()[0]->TsType());
     }
-    ES2PANDA_ASSERT(expr->IsConstructorCall() && (callee->IsSuperExpression() || callee->IsThisExpression()));
+    ES2PANDA_ASSERT(expr->IsConstructorCall());
     return build(Kind::DIRECT, callee, callee->TsType());
 }
 
-size_t Call::ArgumentCount() const
+size_t CallSite::ParameterCount() const
 {
-    ES2PANDA_ASSERT(arguments.Size() >= target->MinArgCount());
-    ES2PANDA_ASSERT(target->HasRestParameter() || arguments.Size() <= target->ArgCount());
     return target->ArgCount() + static_cast<size_t>(target->HasRestParameter());
 }
 
-Argument Call::ArgumentAt(size_t index) const
+Parameter CallSite::ParameterAt(size_t index) const
 {
-    ES2PANDA_ASSERT(index < ArgumentCount());
-    auto *declaration = target->HasFunction() ? target->Function()->Signature() : target;
+    ES2PANDA_ASSERT(index < ParameterCount());
     auto parameterAt = [index](checker::Signature const *signature) {
         return index < signature->ArgCount() ? signature->Params()[index] : signature->RestVar();
     };
+    auto *declaration = target->HasFunction() ? target->Function()->Signature() : target;
     auto *parameter = parameterAt(target);
     auto *slot = parameterAt(declaration);
-    ES2PANDA_ASSERT(parameter != nullptr);
-    auto *type = parameter->TsType();
-    auto *storage = slot != nullptr ? slot->TsType() : type;
+    ES2PANDA_ASSERT(parameter != nullptr && slot != nullptr);
+    return {parameter->TsType(), slot->TsType()};
+}
+
+Argument SourceCall::ArgumentAt(size_t index) const
+{
+    auto *target = site.target;
+    auto [type, storage] = site.ParameterAt(index);
     if (index < target->ArgCount()) {
         if (index >= arguments.Size()) {
             return {Argument::Omitted {}, type, storage};

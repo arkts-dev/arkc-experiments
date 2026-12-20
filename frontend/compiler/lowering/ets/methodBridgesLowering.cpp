@@ -25,22 +25,21 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "compiler/lowering/util.h"
+#include "compiler/tir/value.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/base/scriptFunctionSignature.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/expressions/sequenceExpression.h"
-#include "ir/expressions/thisExpression.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/statements/expressionStatement.h"
-#include "ir/statements/returnStatement.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
-#include "parser/parser.h"
 #include "parser/program/program.h"
 #include "varbinder/binder.h"
 
@@ -48,7 +47,6 @@
 #include <cstddef>
 #include <map>
 #include <optional>
-#include <sstream>
 #include <utility>
 #include <vector>
 
@@ -369,57 +367,59 @@ void BridgePlanner::CheckEntry(DeclarationPlan &plan, ObjectType const *type, Me
 static ir::MethodDefinition *BuildAdapterHeader(public_lib::Context *context, ir::AstNode *definition,
                                                 BridgePlan const &plan, bool hasBody)
 {
+    auto *allocator = context->Allocator();
     auto *required = plan.requirement;
+    auto *requiredFunction = required->Function();
     auto implementation = plan.implementation;
     auto *header = plan.annotations;
-    std::vector<ir::AstNode *> nodes;
-    auto type = [&](checker::Type *value) {
-        nodes.push_back(context->AllocNode<ir::OpaqueTypeNode>(value, context->Allocator()));
-        return nodes.size();
-    };
-    std::ostringstream source;
-    if (!hasBody) {
-        source << "abstract ";
-    }
-    auto *function = required->Function();
-    if (function->IsGetter()) {
-        source << "get ";
-    } else if (function->IsSetter()) {
-        source << "set ";
-    }
-    ArenaVector<ir::Expression *> parameterNodes(context->Allocator()->Adapter());
+    ArenaVector<ir::Expression *> parameterNodes(allocator->Adapter());
     for (size_t index = 0; index < header->ArgCount(); ++index) {
         auto *identifier = Gensym(context);
-        auto *parameter = context->AllocNode<ir::ParameterExpression>(identifier, index >= header->MinArgCount(),
-                                                                      context->Allocator());
-        parameter->SetTypeAnnotation(
-            context->AllocNode<ir::OpaqueTypeNode>(header->Params()[index]->TsType(), context->Allocator()));
-        parameter->TypeAnnotation()->SetParent(identifier);
-        parameterNodes.push_back(parameter);
+        identifier->SetTypeAnnotation(
+            context->AllocNode<ir::OpaqueTypeNode>(header->Params()[index]->TsType(), allocator));
+        parameterNodes.push_back(
+            context->AllocNode<ir::ParameterExpression>(identifier, index >= header->MinArgCount(), allocator));
     }
     if (header->HasRestParameter()) {
-        auto *rest = Gensym(context);
-        auto *spread = context->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, context->Allocator(), rest);
-        auto *parameter = context->AllocNode<ir::ParameterExpression>(spread, false, context->Allocator());
-        parameter->SetTypeAnnotation(
-            context->AllocNode<ir::OpaqueTypeNode>(header->RestVar()->TsType(), context->Allocator()));
-        parameter->TypeAnnotation()->SetParent(spread);
-        parameterNodes.push_back(parameter);
+        auto *rest = context->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, Gensym(context));
+        rest->SetTypeAnnotation(context->AllocNode<ir::OpaqueTypeNode>(header->RestVar()->TsType(), allocator));
+        parameterNodes.push_back(context->AllocNode<ir::ParameterExpression>(rest, false, allocator));
     }
-    nodes.push_back(context->AllocNode<ir::SequenceExpression>(std::move(parameterNodes)));
-    nodes.push_back(context->AllocNode<ir::Identifier>(function->Id()->Name(), context->Allocator()));
-    source << "@@I" << nodes.size() << "(@@[E" << nodes.size() - 1 << ')';
-    if (!function->IsSetter()) {
-        source << ": @@T" << type(header->ReturnType());
+
+    auto *name = context->AllocNode<ir::Identifier>(requiredFunction->Id()->Name(), allocator);
+    auto kind = ir::MethodDefinitionKind::METHOD;
+    auto functionFlags = ir::ScriptFunctionFlags::NONE;
+    if (requiredFunction->IsGetter()) {
+        kind = ir::MethodDefinitionKind::GET;
+        functionFlags = ir::ScriptFunctionFlags::METHOD | ir::ScriptFunctionFlags::GETTER;
+        name->SetAccessor();
+    } else if (requiredFunction->IsSetter()) {
+        kind = ir::MethodDefinitionKind::SET;
+        functionFlags = ir::ScriptFunctionFlags::METHOD | ir::ScriptFunctionFlags::SETTER;
+        name->SetMutator();
     }
-    source << (hasBody ? " {}" : ";");
-    auto *method = context->parser->CreateFormattedClassMethodDefinition(source.str(), nodes)->AsMethodDefinition();
-    auto modifiers = static_cast<ir::ModifierFlags>(required->Function()->Modifiers() &
-                                                    (ir::ModifierFlags::PUBLIC | ir::ModifierFlags::PROTECTED));
-    method->AddModifiers(modifiers);
-    method->Function()->AddModifiers(modifiers);
-    method->SetBridge(
-        context->Allocator()->New<ir::MethodBridge>(ir::MethodBridge {required, implementation.signature}));
+
+    bool const isProtected = requiredFunction->HasAnyModifier(ir::ModifierFlags::PROTECTED);
+    auto modifiers = isProtected ? ir::ModifierFlags::PROTECTED : ir::ModifierFlags::PUBLIC;
+    if (!hasBody) {
+        modifiers |= ir::ModifierFlags::ABSTRACT;
+    }
+    auto *returnType = requiredFunction->IsSetter()
+                           ? nullptr
+                           : context->AllocNode<ir::OpaqueTypeNode>(header->ReturnType(), allocator);
+    auto *body =
+        hasBody ? context->AllocNode<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()))
+                : nullptr;
+    auto *function = context->AllocNode<ir::ScriptFunction>(
+        allocator,
+        ir::ScriptFunction::ScriptFunctionData {
+            body, ir::FunctionSignature(nullptr, std::move(parameterNodes), returnType), functionFlags, modifiers});
+    function->SetIdent(name);
+    auto *method = context->AllocNode<ir::MethodDefinition>(kind, name->Clone(allocator, nullptr),
+                                                            context->AllocNode<ir::FunctionExpression>(function),
+                                                            modifiers, allocator, false);
+    method->SetDefaultAccessModifier(!isProtected);
+    method->SetBridge(allocator->New<ir::MethodBridge>(ir::MethodBridge {required, implementation.signature}));
     if (!implementation.signature->TypeParams().empty()) {
         ArenaVector<ir::TSTypeParameter *> parameters(context->Allocator()->Adapter());
         size_t requiredCount = 0;
@@ -438,8 +438,9 @@ static ir::MethodDefinition *BuildAdapterHeader(public_lib::Context *context, ir
         }
         method->Function()->SetTypeParams(declaration);
     }
-    method->SetParent(definition->IsTSInterfaceDeclaration() ? definition->AsTSInterfaceDeclaration()->Body()
-                                                             : definition);
+    auto *parent = definition->IsTSInterfaceDeclaration() ? definition->AsTSInterfaceDeclaration()->Body() : definition;
+    method->SetParent(parent);
+    SetSourceRangesRecursively(method, parent->Range());
     return method;
 }
 
@@ -451,7 +452,7 @@ static ir::MethodDefinition *BuildAdapterHeader(public_lib::Context *context, ir
 // Only syntax and normal declaration metadata are constructed here. Bounds and
 // defaults become AST annotations and still pass ordinary signature checking.
 // No provisional Any bound is published. The caller holds the normal constraint
-// construction barrier until all bounds are checked, before checking the body.
+// construction barrier until all bounds are checked, before applying the implementation signature.
 static checker::Substitution BindAdapterTypeParameters(public_lib::Context *context, ir::MethodDefinition *method,
                                                        Signature const *implementation)
 {
@@ -486,68 +487,28 @@ static checker::Substitution BindAdapterTypeParameters(public_lib::Context *cont
     return substitution;
 }
 
-static void BuildAdapterBody(public_lib::Context *context, ir::MethodDefinition *method, BridgePlan const &plan,
-                             Signature const *target)
+static tir::Value const *BuildAdapterBody(public_lib::Context *context, ir::ScriptFunction *function,
+                                          Signature const *target)
 {
-    auto *checker = context->GetChecker();
-    auto implementation = plan.implementation;
-    auto *function = method->Function();
-    auto *header = plan.annotations;
-    std::vector<ir::AstNode *> nodes;
-    auto type = [&](checker::Type *value) {
-        nodes.push_back(context->AllocNode<ir::OpaqueTypeNode>(value, context->Allocator()));
-        return nodes.size();
-    };
-    auto identifier = [&](size_t index) {
-        auto *parameter = function->Params()[index]->AsParameterExpression()->Ident();
-        nodes.push_back(parameter->CloneReference(context->Allocator(), nullptr));
-        return nodes.size();
-    };
-    nodes.push_back(CreateMethodReference(context, MethodInvocation::VIRTUAL, implementation.owner,
-                                          implementation.signature,
-                                          context->AllocNode<ir::ThisExpression>()));
-    std::ostringstream forwarding;
-    forwarding << "@@E" << nodes.size();
-    if (!function->Signature()->TypeParams().empty()) {
-        forwarding << '<';
-        for (size_t index = 0; index < function->Signature()->TypeParams().size(); ++index) {
-            if (index != 0) {
-                forwarding << ", ";
-            }
-            forwarding << "@@T" << type(function->Signature()->TypeParams()[index]);
+    auto *allocator = context->Allocator();
+    auto const &parameters = function->Scope()->ParamScope()->Params();
+    ES2PANDA_ASSERT(!parameters.empty() && parameters.front()->Name() == varbinder::Binder::MANDATORY_PARAM_THIS);
+    tir::CallSite site {tir::CallSite::Kind::VIRTUAL, function, target->ReturnType(), target};
+    ES2PANDA_ASSERT(IsInstanceEntry(target) && parameters.size() == 1 + site.ParameterCount());
+    ArenaVector<tir::Value const *> inputs(allocator->Adapter());
+    inputs.reserve(parameters.size());
+    inputs.push_back(allocator->New<tir::Value>(tir::Value {function, parameters.front()}));
+    for (size_t i = 0; i < site.ParameterCount(); ++i) {
+        auto *parameter = function->Params()[i];
+        auto *local = allocator->New<tir::Value>(tir::Value {parameter, parameters[i + 1]});
+        auto *type = site.ParameterAt(i).type;
+        if (context->GetChecker()->Relation()->IsIdenticalTo(local->Type(), type)) {
+            inputs.push_back(local);
+        } else {
+            inputs.push_back(allocator->New<tir::Value>(tir::Value {parameter, tir::Cast {local, type}}));
         }
-        forwarding << '>';
     }
-    forwarding << '(';
-    for (size_t index = 0; index < header->ArgCount(); ++index) {
-        if (index != 0) {
-            forwarding << ", ";
-        }
-        forwarding << "@@I" << identifier(index) << " as @@T" << type(target->Params()[index]->TsType());
-    }
-    if (header->HasRestParameter()) {
-        if (header->ArgCount() != 0) {
-            forwarding << ", ";
-        }
-        forwarding << "...(@@I" << identifier(header->ArgCount()) << " as @@T" << type(target->RestVar()->TsType())
-                   << ')';
-    }
-    forwarding << ')';
-    auto *forwarded = context->parser->CreateFormattedExpression(forwarding.str(), nodes);
-    nodes.push_back(forwarded);
-    if (!function->IsSetter() && header->ReturnType()->IsReferenceType()) {
-        std::ostringstream cast;
-        cast << "@@E" << nodes.size() << " as @@T" << type(header->ReturnType());
-        forwarded = context->parser->CreateFormattedExpression(cast.str(), nodes);
-    }
-    ir::Statement *call = function->IsSetter()
-                              ? static_cast<ir::Statement *>(context->AllocNode<ir::ExpressionStatement>(forwarded))
-                              : static_cast<ir::Statement *>(context->AllocNode<ir::ReturnStatement>(forwarded));
-    forwarded->SetParent(call);
-    auto *body = function->Body()->AsBlockStatement();
-    body->AddStatement(call);
-    auto lexical = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), body->Scope());
-    BindLoweredNode(checker->Binder(), call);
+    return allocator->New<tir::Value>(tir::Value {function, tir::Call {site, std::move(inputs)}});
 }
 
 static void CreateAdapter(public_lib::Context *context, ir::AstNode *definition, BridgePlan const &plan)
@@ -565,23 +526,24 @@ static void CreateAdapter(public_lib::Context *context, ir::AstNode *definition,
     auto *scope = definition->Scope();
     auto entered = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, scope);
     BindLoweredNode(binder, method);
-    checker::FlowScope flow(checker->Analyzer());
     checker::ScopeContext checkerScope(checker, scope);
     checker::ConstraintCheckScope constraints(checker);
     auto substitution = BindAdapterTypeParameters(context, method, plan.implementation.signature);
     if (checker->IsAnyError()) {
         return;
     }
-    method->SetTsType(checker::BuildMethodSignature(checker, method));
+    checker::BuildMethodSignature(checker, method);
     constraints.TryCheckConstraints();
     if (checker->IsAnyError()) {
         return;
     }
     if (hasBody) {
         auto *target = implementation->ApplyTypeArguments(checker->Relation(), &substitution);
-        BuildAdapterBody(context, method, plan, target);
+        auto *function = method->Function();
+        [[maybe_unused]] auto const inserted =
+            context->expressionBodies.emplace(function, BuildAdapterBody(context, function, target));
+        ES2PANDA_ASSERT(inserted.second);
     }
-    checker->Analyzer().CheckNode(method);
     ES2PANDA_ASSERT(checker->IsAnyError() || checker::RuntimeSignatureIsIdenticalTo(method->BridgeDeclaration(),
                                                                                 method->Function()->Signature()));
 }

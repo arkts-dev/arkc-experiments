@@ -31,6 +31,7 @@
 #include "compiler/core/emitter.h"
 #include "compiler/core/regScope.h"
 #include "compiler/tir/call.h"
+#include "compiler/tir/value.h"
 #include "generated/isa.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -228,15 +229,15 @@ IRNode *CodeGen::EmitCallInstruction(const ir::AstNode *node, util::StringView n
     }
 }
 
-void CodeGen::EmitCall(tir::Call const &call)
+void CodeGen::EmitCall(tir::SourceCall const &call)
 {
-    using Kind = tir::Call::Kind;
-    auto *node = call.origin;
-    ES2PANDA_ASSERT(call.kind != Kind::VIRTUAL || call.target->IsFinal() ||
-                    !call.target->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL));
+    auto const &site = call.site;
+    auto *node = site.origin;
     RegScope scope(this);
     auto first = NextReg();
-    bool const hasReceiver = call.kind == Kind::VIRTUAL || call.kind == Kind::DIRECT;
+    ES2PANDA_ASSERT(call.arguments.Size() >= site.target->MinArgCount());
+    ES2PANDA_ASSERT(site.target->HasRestParameter() || call.arguments.Size() <= site.target->ArgCount());
+    bool const hasReceiver = site.HasReceiver();
     if (hasReceiver) {
         auto dest = AllocReg();
         RegScope temps(this);
@@ -255,7 +256,7 @@ void CodeGen::EmitCall(tir::Call const &call)
 
     // Only the argument registers survive each operand. Range calls require
     // contiguous registers even when computing an argument allocates temporaries.
-    const auto count = call.ArgumentCount();
+    const auto count = site.ParameterCount();
     for (size_t i = 0; i < count; ++i) {
         auto dest = AllocReg();
         RegScope temps(this);
@@ -283,15 +284,59 @@ void CodeGen::EmitCall(tir::Call const &call)
         StoreAccumulator(origin, dest);
     }
 
+    EmitInvocation(site, first, count + static_cast<size_t>(hasReceiver));
+}
+
+void CodeGen::EmitValue(tir::Value const &value)
+{
+    if (auto *local = std::get_if<varbinder::LocalVariable const *>(&value.operation)) {
+        LoadAccumulator(value.origin, RegisterFor(*local));
+        return;
+    }
+    if (auto *cast = std::get_if<tir::Cast>(&value.operation)) {
+        EmitValue(*cast->operand);
+        if (GetAccumulatorType()->IsNeverType()) {
+            return;
+        }
+        // A void invocation leaves the accumulator undefined. Materialize
+        // the language value when a reference slot consumes its result.
+        if (GetAccumulatorType()->IsVoidType()) {
+            LoadAccumulatorUndefined(value.origin);
+        }
+        CheckedReferenceNarrowing(value.origin, cast->type);
+        return;
+    }
+
+    auto const &call = std::get<tir::Call>(value.operation);
+    RegScope scope(this);
+    auto first = NextReg();
+    for (auto *input : call.inputs) {
+        auto dest = AllocReg();
+        RegScope temps(this);
+        EmitValue(*input);
+        if (GetAccumulatorType()->IsNeverType()) {
+            return;
+        }
+        StoreAccumulator(input->origin, dest);
+    }
+    EmitInvocation(call.site, first, call.inputs.size());
+}
+
+void CodeGen::EmitInvocation(tir::CallSite const &call, VReg first, size_t argc)
+{
+    using Kind = tir::CallSite::Kind;
+    auto *node = call.origin;
+    ES2PANDA_ASSERT(call.kind != Kind::VIRTUAL || call.target->IsFinal() ||
+                    !call.target->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL));
+    ES2PANDA_ASSERT(argc == call.ParameterCount() + static_cast<size_t>(call.HasReceiver()));
     auto name = AssemblerReference(call.target);
-    auto argc = count + static_cast<size_t>(hasReceiver);
     if (call.kind == Kind::CONSTRUCT) {
         EmitCallInstruction<InitobjShort, Initobj, InitobjRange>(node, name, first, argc);
     } else if (call.kind == Kind::VIRTUAL && !IsDevirtualizedSignature(call.target)) {
         EmitCallInstruction<CallVirtShort, CallVirt, CallVirtRange>(node, name, first, argc);
     } else {
         auto *ins = EmitCallInstruction<CallShort, Call, CallRange>(node, name, first, argc);
-        if (hasReceiver) {
+        if (call.HasReceiver()) {
             ins->SetDevirtual();
         }
     }
@@ -628,7 +673,7 @@ const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const ch
                 return signature->ArgCount() == 0U && !signature->HasRestParameter();
             });
             if (it != signatures.cend()) {
-                EmitCall({tir::Call::Kind::CONSTRUCT, node, type, *it, {}});
+                EmitCall({{tir::CallSite::Kind::CONSTRUCT, node, type, *it}, {}});
             } else {
                 LoadAccumulatorPoison(node, type);
             }
@@ -2293,7 +2338,7 @@ void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir:
     if (type->IsTupleType()) {
         auto *wrapper = type->AsTupleType()->GetWrapperType();
         auto *constructor = wrapper->ConstructSignatures(Context()->GetChecker()).front();
-        EmitCall({tir::Call::Kind::CONSTRUCT, node, wrapper, constructor, elements});
+        EmitCall({{tir::CallSite::Kind::CONSTRUCT, node, wrapper, constructor}, elements});
         return;
     }
 

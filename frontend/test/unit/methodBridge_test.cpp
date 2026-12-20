@@ -20,16 +20,14 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/signature.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
+#include "compiler/tir/value.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/intrinsicNode.h"
-#include "ir/expressions/callExpression.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
-#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "test/utils/checker_test.h"
 
 #include <algorithm>
@@ -100,24 +98,15 @@ TEST_F(MethodBridgeTest, RecursiveBoundsBelongToTheBridgeBinderScope)
                               EXPECT_EQ(arguments[0]->AsTypeParameter()->GetDeclNode(), first->GetDeclNode());
                               EXPECT_EQ(second->GetConstraintType(), first);
                               EXPECT_EQ(second->GetDefaultType(), first);
-                              std::size_t calls = 0;
-                              function->Body()->IterateRecursively([&](ir::AstNode *node) {
-                                  if (!node->IsCallExpression()) {
-                                      return;
-                                  }
-                                  ++calls;
-                                  auto *call = node->AsCallExpression();
-                                  ASSERT_NE(call->TypeParams(), nullptr);
-                                  ASSERT_EQ(call->TypeParams()->Params().size(), parameters.size());
-                                  for (std::size_t index = 0; index < parameters.size(); ++index) {
-                                      auto *argument = call->TypeParams()->Params()[index];
-                                      ASSERT_NE(argument->TsType(), nullptr);
-                                      ASSERT_TRUE(argument->TsType()->IsTypeParameter());
-                                      EXPECT_EQ(argument->TsType()->AsTypeParameter()->GetDeclNode(),
-                                                parameters[index]->AsTypeParameter()->GetDeclNode());
-                                  }
-                              });
-                              EXPECT_EQ(calls, 1U);
+                              auto *body = context->expressionBodies.at(function);
+                              auto const &call = std::get<tir::Call>(body->operation);
+                              auto *target = call.site.target;
+                              EXPECT_EQ(target->Function(), original->Function());
+                              ASSERT_EQ(call.inputs.size(), 3U);
+                              auto *argument = std::get<tir::Cast>(call.inputs[2]->operation).type;
+                              EXPECT_EQ(argument, second);
+                              EXPECT_EQ(target->Params()[1]->TsType(), second);
+                              EXPECT_EQ(target->ReturnType(), second);
                           }
                           EXPECT_EQ(bridges, 1U);
                           definition->IterateRecursively([](ir::AstNode *node) {
@@ -178,16 +167,10 @@ TEST_F(MethodBridgeTest, InterfaceBridgesKeepSourceGroupsAndInheritedBodies)
             }
             ASSERT_NE(adapter, nullptr);
             EXPECT_EQ(adapter->Bridge()->implementation, original);
-            std::size_t references = 0;
-            adapter->Function()->Body()->IterateRecursively([&](ir::AstNode *node) {
-                if (node->IsIntrinsicNode() && node->AsIntrinsicNode()->Id() == "virtualmethod") {
-                    ++references;
-                    auto *method = node->AsIntrinsicNode()->Arguments()[1]->AsTypeNode()->TsType()->AsMethodType();
-                    ASSERT_EQ(method->CallSignatures().size(), 1U);
-                    EXPECT_EQ(method->CallSignatures().front(), original);
-                }
-            });
-            EXPECT_EQ(references, 1U);
+            auto *body = context->expressionBodies.at(adapter->Function());
+            auto const &call = std::get<tir::Call>(body->operation);
+            EXPECT_EQ(call.site.kind, tir::CallSite::Kind::VIRTUAL);
+            EXPECT_EQ(call.site.target->Function(), original->Function());
             for (auto name : {"Reader", "Child"}) {
                 auto *type = FindClassType(checker->Binder(), name)->AsObjectType();
                 EXPECT_EQ(type->InstanceMethods(checker).at("read")->TsType()->AsMethodType()->CallSignatures().size(),
@@ -205,6 +188,31 @@ TEST_F(MethodBridgeTest, InterfaceBridgesKeepSourceGroupsAndInheritedBodies)
             });
             visited = true;
         });
+    EXPECT_TRUE(visited);
+}
+
+TEST_F(MethodBridgeTest, VerifyAdapterOperandsBeforeEmission)
+{
+    bool visited = false;
+    InitializeChecker("bridge_operands.ets", R"(
+        interface Source { read(): Object; }
+        class Reader implements Source { read(): string { return "ok"; } }
+    )", [&](public_lib::Context *context) {
+        auto *checker = context->GetChecker();
+        ASSERT_FALSE(checker->IsAnyError()) << GetAnyError().Message();
+        compiler::MethodBridgesPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        ASSERT_EQ(context->expressionBodies.size(), 1U);
+        auto const &[function, body] = *context->expressionBodies.begin();
+        auto *relation = checker->Relation();
+        ASSERT_TRUE(tir::VerifyBody(relation, function, *body));
+        auto const &call = std::get<tir::Call>(body->operation);
+        EXPECT_FALSE(tir::VerifyBody(relation, call.site.target->Function(), *body));
+        ArenaVector<tir::Value const *> empty(context->Allocator()->Adapter());
+        tir::Value missingReceiver {function, tir::Call {call.site, std::move(empty)}};
+        EXPECT_FALSE(tir::VerifyBody(relation, function, missingReceiver));
+        visited = true;
+    });
     EXPECT_TRUE(visited);
 }
 

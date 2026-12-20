@@ -2261,8 +2261,8 @@ TEST_F(GlobalObjectTypeTest, RestSlotIsSelectedWithoutRewritingSourceArguments)
         if (node->IsScriptFunction()) {
             auto *base = Checker()->ImplicitSuperConstructor(node->AsScriptFunction());
             if (base != nullptr && base->HasRestParameter()) {
-                tir::Call call {tir::Call::Kind::DIRECT, node, base->ReturnType(), base, {}};
-                ASSERT_EQ(call.ArgumentCount(), 1U);
+                tir::SourceCall call {{tir::CallSite::Kind::DIRECT, node, base->ReturnType(), base}, {}};
+                ASSERT_EQ(call.site.ParameterCount(), 1U);
                 EXPECT_TRUE(std::get<tir::Operands>(call.ArgumentAt(0).value).Empty());
                 ++empty;
             }
@@ -2279,10 +2279,10 @@ TEST_F(GlobalObjectTypeTest, RestSlotIsSelectedWithoutRewritingSourceArguments)
         auto const &args = node->IsCallExpression() ? node->AsCallExpression()->Arguments()
                                                     : node->AsNewClassInstanceExpression()->GetArguments();
         inputs.emplace_back(node, std::vector<ir::Expression *>(args.begin(), args.end()));
-        auto call = node->IsCallExpression() ? tir::Call::From(node->AsCallExpression())
-                     : tir::Call {tir::Call::Kind::CONSTRUCT, node, node->AsNewClassInstanceExpression()->TsType(),
-                                  signature, tir::Operands(args)};
-        ASSERT_EQ(call.ArgumentCount(), 1U);
+        auto call = node->IsCallExpression() ? tir::SourceCall::From(node->AsCallExpression())
+                     : tir::SourceCall {{tir::CallSite::Kind::CONSTRUCT, node,
+                                   node->AsNewClassInstanceExpression()->TsType(), signature}, tir::Operands(args)};
+        ASSERT_EQ(call.site.ParameterCount(), 1U);
         auto slot = call.ArgumentAt(0);
         ASSERT_TRUE(slot.parameter->IsArrayType());
         if (auto *elements = std::get_if<tir::Operands>(&slot.value)) {

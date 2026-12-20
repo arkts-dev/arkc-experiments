@@ -36,8 +36,13 @@ namespace ark::es2panda::tir {
 using Operands = Span<ir::Expression const *const>;
 
 // The applied parameter and the declared slot may require distinct conversions.
-// An omitted argument supplies undefined without manufacturing a literal.
+struct Parameter {
+    checker::Type const *type;
+    checker::Type const *storage;
+};
+
 struct Argument {
+    // An omitted argument supplies undefined without manufacturing a literal.
     struct Omitted {};
     // A spread has already produced a container. Unpacked rest operands,
     // including the empty sequence, require a fresh array at this call.
@@ -46,22 +51,35 @@ struct Argument {
     checker::Type const *slot;
 };
 
-// LEGACY operands still borrow lowered expressions until their bodies use typed
-// operations. Consume this view before any further mutation of the arguments.
-struct Call {
+// Operand lowering may change the register layout but must retain the
+// selected declaration, dispatch and applied result type.
+struct CallSite {
     enum class Kind { STATIC, DIRECT, VIRTUAL, CONSTRUCT };
 
     Kind kind;
     ir::AstNode const *origin;
     checker::Type const *result;
     checker::Signature const *target;
-    Operands arguments;
     checker::Type const *unchecked {};
+
+    bool HasReceiver() const
+    {
+        return kind == Kind::VIRTUAL || kind == Kind::DIRECT;
+    }
+
+    size_t ParameterCount() const;
+    Parameter ParameterAt(size_t index) const;
+};
+
+// LEGACY operands still borrow lowered expressions until their bodies use typed
+// operations. Consume this view before any further mutation of the arguments.
+struct SourceCall {
+    CallSite site;
+    Operands arguments;
     ir::Expression const *receiver {};
     checker::Type const *receiverType {};
 
-    static Call From(ir::CallExpression const *expr);
-    size_t ArgumentCount() const;
+    static SourceCall From(ir::CallExpression const *expr);
     Argument ArgumentAt(size_t index) const;
 };
 }  // namespace ark::es2panda::tir
