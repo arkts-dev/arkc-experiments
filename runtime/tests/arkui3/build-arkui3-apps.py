@@ -438,6 +438,15 @@ def main():
     results=[]
     def save():
         (out/'results.json').write_text(json.dumps({'packages':len(inventory),'results':results,'ark_unchanged':None},indent=2)+'\n')
+    if args.run_tests and not args.package:
+        key='memo-binary'
+        log=out/'logs'/(key+'.log')
+        test_env=dict(env, LLVM_PROFILE_FILE=profile(key))
+        script=pathlib.Path(__file__).with_name('test-memo-binary.py')
+        cmd=[sys.executable,script,REPO/'.arkts_tool/package_config.json',ark_build]
+        code=call(cmd,out,test_env,log,timeout=args.test_timeout)
+        results.append({'package':'@koalaui/runtime','target':key,'status':'passed' if code==0 else 'failed',
+                        'exit_code':code,'log':str(log.relative_to(out))});save()
     for pkg in inventory:
         directory=REPO/pkg['dir']; safe=re.sub(r'[^a-zA-Z0-9]','_',pkg['name'])
         artifact_dir=out/'artifacts'/safe;artifact_dir.mkdir(parents=True,exist_ok=True)

@@ -194,7 +194,17 @@ def adapt_diagnostic_failure(sdk):
             body = body.replace(original, single)
         if body.count(single) != 1 or args in body:
             raise RuntimeError('Unexpected pinned SDK source arguments: ' + str(path))
+        # Forward the option only for producers that publish binary declarations.
+        flag = "    if (process.argv.includes('--emit-declaration')) cmd.push('--emit-declaration');"
+        if flag not in body:
+            body = body.replace(single, single + '\n' + flag)
         adapted = text[:begin] + body + text[end:]
+        option = ".option('--emit-declaration', 'Embed source declarations in the output ABC')"
+        if option not in adapted:
+            anchor = ".option('--simultaneous',"
+            if adapted.count(anchor) != 1:
+                raise RuntimeError('Unexpected pinned SDK driver options: ' + str(path))
+            adapted = adapted.replace(anchor, option + '\n        ' + anchor)
         adapted = adapted.replace('libarkts.Context.createFromFile(filePaths[0])',
                                   'libarkts.Context.createContextSimultaneousMode(filePaths)')
         if adapted.count('libarkts.Context.createContextSimultaneousMode(filePaths)') != 1:
