@@ -331,7 +331,6 @@ static void HandleClassProperty(UnboxContext *uctx, ir::ClassProperty *prop)
     }
     if (IsUnboxingApplicable(propType) && prop->Key()->IsIdentifier()) {
         propType = MaybeRecursivelyUnboxType(uctx, propType);
-        prop->Key()->Variable()->SetTsType(propType);
     }
     prop->SetTsType(propType);
 }
@@ -357,7 +356,12 @@ static void HandleDeclarationNode(UnboxContext *uctx, ir::AstNode *ast)
     if (ast->IsScriptFunction()) {
         HandleScriptFunctionHeader(uctx, ast->AsScriptFunction());
     } else if (ast->IsClassProperty()) {
-        HandleClassProperty(uctx, ast->AsClassProperty());
+        auto *property = ast->AsClassProperty();
+        // An override initializes its inherited slot, possibly in an imported class.
+        if (auto *base = property->BasePropertyVar(); base != nullptr) {
+            HandleDeclarationNode(uctx, base->Declaration()->Node());
+        }
+        HandleClassProperty(uctx, property);
     } else if (ast->IsVariableDeclarator()) {
         HandleVariableDeclarator(uctx, ast->AsVariableDeclarator());
     }
@@ -1211,8 +1215,6 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
                 return;
             }
             propType = GetHandledGetterSetterType(mexpr, propType);
-        } else if (mexpr->Property()->Variable() != nullptr) {
-            mexpr->Property()->Variable()->SetTsType(propType);
         }
         if (IsRecursivelyUnboxed(propType)) {
             mexpr->Property()->SetTsType(propType);
@@ -1420,7 +1422,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         if (declNode->IsClassDeclaration() || declNode->IsTSEnumDeclaration() || declNode->IsTSInterfaceDeclaration()) {
             return;
         }
-        auto *bindingType = var->TsType();
+        auto *bindingType = declNode->IsClassProperty() ? declNode->AsClassProperty()->TsType() : var->TsType();
         if (bindingType->IsMethodType()) {
             // Declaration references (including lowered accessor callees) do
             // not evaluate the property. Only checked value uses have a slot.

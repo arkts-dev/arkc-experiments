@@ -101,7 +101,7 @@ FunctionRegScope::FunctionRegScope(CodeGen *cg) : RegScope(cg)
     VReg paramReg = VReg(VReg::PARAM_START);
     for (auto *param : funcScope->ParamScope()->Params()) {
         ES2PANDA_ASSERT(!param->LexicalBound());
-        cg_->SetVRegType(paramReg, cg_->TypeForVar(param));
+        cg_->SetVRegType(paramReg, param->TsType());
         cg_->localRegs_.insert_or_assign(param, paramReg);
         paramReg++;
     }

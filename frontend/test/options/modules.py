@@ -826,6 +826,7 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
 export class Pair {
     static value: int = 1;
     value: string = "ok";
+    count: int = 1;
 }
 """)
     args = [compiler, "--extension=ets", "--thread=0"]
@@ -844,3 +845,15 @@ export class Pair {
         run(runtime.with_name("ark_disasm"), app, listing)
         fields = [line for line in listing.read_text().splitlines() if " value <" in line]
         assert sorted(line.split()[0] for line in fields) == types, fields
+
+    # The override writes the inherited slot. Its owner supplies the field type.
+    entry.write_text("""module app
+import { Pair } from "library";
+class Child extends Pair { override count: int = 2; }
+const child = new Child();
+console.log(child.count);
+child.count = 3;
+console.log(child.count);
+""")
+    run(*args, f"--arktsconfig={config}", entry, f"--output={app}")
+    execute(app, lib, expected="2\n3")

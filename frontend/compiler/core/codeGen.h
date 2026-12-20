@@ -35,6 +35,7 @@
 #include <tuple>
 #include <type_traits>
 #include <unordered_map>
+#include <utility>
 
 namespace ark::es2panda::checker {
 class Checker;
@@ -264,20 +265,11 @@ public:
 
     [[nodiscard]] VReg RegisterFor(const varbinder::LocalVariable *variable) const;
 
-    [[nodiscard]] checker::Type const *TypeForVar(varbinder::Variable const *var) const noexcept;
-
     void LoadVar(const ir::Identifier *node);
     void StoreVar(const ir::Identifier *node);
 
-    void LoadStaticProperty(const ir::AstNode *node, const checker::Type *propType, const util::StringView &fullName);
-    void StoreStaticProperty(const ir::AstNode *node, const checker::Type *propType, const util::StringView &fullName);
-
-    [[nodiscard]] util::StringView FormClassPropReference(varbinder::Variable const *var);
-
-    void StoreProperty(const ir::AstNode *node, const checker::Type *propType, VReg objReg,
-                       const util::StringView &name);
-    void LoadProperty(const ir::AstNode *node, const checker::Type *propType, VReg objReg,
-                      const util::StringView &fullName);
+    void LoadField(const ir::AstNode *node, const varbinder::Variable *field, VReg receiver = VReg::Invalid());
+    void StoreField(const ir::AstNode *node, const varbinder::Variable *field, VReg receiver = VReg::Invalid());
 
     void LoadThis(const ir::AstNode *node);
     [[nodiscard]] VReg GetThisReg() const;
@@ -584,6 +576,7 @@ private:
 
     const VReg dummyReg_ = VReg::RegStart();
 
+    std::pair<util::StringView, checker::Type const *> FieldReference(varbinder::Variable const *field, VReg receiver);
     util::StringView AssemblerReference(util::StringView ref);
 
     util::StringView AssemblerSignatureReference(util::StringView ref);

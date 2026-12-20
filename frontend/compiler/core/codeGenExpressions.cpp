@@ -300,11 +300,6 @@ IRNode *CodeGen::AllocMov(const ir::AstNode *const node, OutVReg vd, const VReg 
     return AllocSpillMov(node, *vd.reg, vs, vd.type);
 }
 
-checker::Type const *CodeGen::TypeForVar(varbinder::Variable const *var) const noexcept
-{
-    return var->TsType();
-}
-
 IRNode *CodeGen::AllocSpillMov(const ir::AstNode *node, VReg vd, VReg vs, OperandType type)
 {
     ES2PANDA_ASSERT(type != OperandType::ANY);
@@ -358,10 +353,10 @@ void CodeGen::LoadVar(const ir::Identifier *node)
     auto *var = node->Variable();
     switch (VariableStorage(var)) {
         case Storage::STATIC_FIELD:
-            LoadStaticProperty(node, var->TsType(), FormClassPropReference(var));
+            LoadField(node, var);
             break;
         case Storage::FIELD:
-            LoadProperty(node, var->TsType(), GetThisReg(), FormClassPropReference(var));
+            LoadField(node, var, GetThisReg());
             break;
         case Storage::NONE:
             SetAccumulatorType(var->TsType());
@@ -378,15 +373,15 @@ void CodeGen::LoadVar(const ir::Identifier *node)
 void CodeGen::StoreVar(const ir::Identifier *node)
 {
     auto *var = node->Variable();
-    ApplyConversion(node, var->TsType());
     switch (VariableStorage(var)) {
         case Storage::STATIC_FIELD:
-            StoreStaticProperty(node, var->TsType(), FormClassPropReference(var));
+            StoreField(node, var);
             break;
         case Storage::FIELD:
-            StoreProperty(node, var->TsType(), GetThisReg(), FormClassPropReference(var));
+            StoreField(node, var, GetThisReg());
             break;
         case Storage::LOCAL: {
+            ApplyConversion(node, var->TsType());
             auto reg = RegisterFor(var->AsLocalVariable());
             StoreAccumulator(node, reg);
             SetVRegType(reg, GetAccumulatorType());
@@ -418,29 +413,40 @@ util::StringView CodeGen::AssemblerReference(checker::Signature const *sig)
     return AssemblerSignatureReference(sig->InternalName());  // simplify
 }
 
-util::StringView CodeGen::FormClassPropReference(varbinder::Variable const *const var)
+std::pair<util::StringView, checker::Type const *> CodeGen::FieldReference(varbinder::Variable const *field,
+                                                                         [[maybe_unused]] VReg receiver)
 {
-    auto *node = var->Declaration()->Node();
-    ES2PANDA_ASSERT(node->IsClassProperty());
-    if (node->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
-        ES2PANDA_ASSERT(node->AsClassProperty()->BasePropertyVar() != nullptr);
-        return FormClassPropReference(node->AsClassProperty()->BasePropertyVar());
+    // A receiver substitution changes the source type, never the field slot.
+    auto const *property = field->Declaration()->Node()->AsClassProperty();
+    while (property->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
+        property = property->BasePropertyVar()->Declaration()->Node()->AsClassProperty();
     }
-    Emitter()->AddDependence(Dependencies(), node->AsClassProperty());
-    std::string ref(ToAssemblerType(util::Helpers::GetContainingObjectType(node)).Utf8());
-    ref.append(Signatures::METHOD_SEPARATOR).append(var->Name().Utf8());
-    return util::StringView(*ProgElement()->Strings().emplace(std::move(ref)).first);
+    ES2PANDA_ASSERT(receiver.IsInvalid() == property->HasAnyModifier(ir::ModifierFlags::STATIC));
+    ES2PANDA_ASSERT(property->TsType() != nullptr);
+    Emitter()->AddDependence(Dependencies(), property);
+    std::string ref(ToAssemblerType(util::Helpers::GetContainingObjectType(property)).Utf8());
+    ref.append(Signatures::METHOD_SEPARATOR).append(property->Id()->Name().Utf8());
+    return {util::StringView(*ProgElement()->Strings().emplace(std::move(ref)).first), property->TsType()};
 }
 
-void CodeGen::StoreStaticProperty(const ir::AstNode *const node, const checker::Type *propType,
-                                  const util::StringView &fullName)
+void CodeGen::StoreField(ir::AstNode const *node, varbinder::Variable const *field, VReg receiver)
 {
-    if (propType->IsReferenceType()) {
-        Sa().Emit<StstaticObj>(node, fullName);
-    } else if (IsWidePrimitiveType(propType)) {
-        Sa().Emit<StstaticWide>(node, fullName);
+    auto const [name, type] = FieldReference(field, receiver);
+    ApplyConversion(node, type);
+    if (receiver.IsInvalid()) {
+        if (type->IsReferenceType()) {
+            Sa().Emit<StstaticObj>(node, name);
+        } else if (IsWidePrimitiveType(type)) {
+            Sa().Emit<StstaticWide>(node, name);
+        } else {
+            Sa().Emit<Ststatic>(node, name);
+        }
+    } else if (type->IsReferenceType()) {
+        Ra().Emit<StobjObj>(node, receiver, name);
+    } else if (IsWidePrimitiveType(type)) {
+        Ra().Emit<StobjWide>(node, receiver, name);
     } else {
-        Sa().Emit<Ststatic>(node, fullName);
+        Ra().Emit<Stobj>(node, receiver, name);
     }
 }
 
@@ -460,52 +466,30 @@ static bool StaticAccessRequiresReferenceSafetyCheck(checker::TypeRelation *rela
     return true;
 }
 
-void CodeGen::LoadStaticProperty(const ir::AstNode *const node, const checker::Type *propType,
-                                 const util::StringView &fullName)
+void CodeGen::LoadField(ir::AstNode const *node, varbinder::Variable const *field, VReg receiver)
 {
-    ES2PANDA_ASSERT(propType != nullptr);
-    if (Checker()->Relation()->IsSubtypeOf(propType, Checker()->GlobalNeverType())) {
+    auto const [name, type] = FieldReference(field, receiver);
+    if (Checker()->Relation()->IsSubtypeOf(type, Checker()->GlobalNeverType())) {
         EmitNeverError(node);
-    } else if (propType->IsReferenceType()) {
-        Sa().Emit<LdstaticObj>(node, fullName);
-        if (StaticAccessRequiresReferenceSafetyCheck(Checker()->Relation(), node, propType)) {
-            EmitNullcheck(node);
+    } else if (receiver.IsInvalid()) {
+        if (type->IsReferenceType()) {
+            Sa().Emit<LdstaticObj>(node, name);
+            if (StaticAccessRequiresReferenceSafetyCheck(Checker()->Relation(), node, type)) {
+                EmitNullcheck(node);
+            }
+        } else if (IsWidePrimitiveType(type)) {
+            Sa().Emit<LdstaticWide>(node, name);
+        } else {
+            Sa().Emit<Ldstatic>(node, name);
         }
-    } else if (IsWidePrimitiveType(propType)) {
-        Sa().Emit<LdstaticWide>(node, fullName);
+    } else if (type->IsReferenceType()) {
+        Ra().Emit<LdobjObj>(node, receiver, name);
+    } else if (IsWidePrimitiveType(type)) {
+        Ra().Emit<LdobjWide>(node, receiver, name);
     } else {
-        Sa().Emit<Ldstatic>(node, fullName);
+        Ra().Emit<Ldobj>(node, receiver, name);
     }
-
-    SetAccumulatorType(propType);
-}
-
-void CodeGen::StoreProperty(const ir::AstNode *const node, const checker::Type *propType, const VReg objReg,
-                            const util::StringView &fullName)
-{
-    if (propType->IsReferenceType()) {
-        Ra().Emit<StobjObj>(node, objReg, fullName);
-    } else if (IsWidePrimitiveType(propType)) {
-        Ra().Emit<StobjWide>(node, objReg, fullName);
-    } else {
-        Ra().Emit<Stobj>(node, objReg, fullName);
-    }
-}
-
-void CodeGen::LoadProperty(const ir::AstNode *const node, const checker::Type *propType, const VReg objReg,
-                           const util::StringView &fullName)
-{
-    if (Checker()->Relation()->IsSubtypeOf(propType, Checker()->GlobalNeverType())) {
-        EmitNeverError(node);
-    } else if (propType->IsReferenceType()) {
-        Ra().Emit<LdobjObj>(node, objReg, fullName);
-    } else if (IsWidePrimitiveType(propType)) {
-        Ra().Emit<LdobjWide>(node, objReg, fullName);
-    } else {
-        Ra().Emit<Ldobj>(node, objReg, fullName);
-    }
-
-    SetAccumulatorType(propType);
+    SetAccumulatorType(type);
 }
 
 void CodeGen::CallRangeFillUndefined(const ir::AstNode *const node, checker::Signature const *const signature,
@@ -780,7 +764,7 @@ void CodeGen::ApplyConversionCast(const ir::AstNode *node, const checker::Type *
 
     auto *accType = GetAccumulatorType();
     if (accType != nullptr && accType->IsVoidType()) {
-        auto *checker = const_cast<checker::Checker *>(Checker());
+        auto *checker = Checker();
         if (checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), targetType) ||
             targetType->IsBooleanType()) {
             LoadAccumulatorUndefined(node);

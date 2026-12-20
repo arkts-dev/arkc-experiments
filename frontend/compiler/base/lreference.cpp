@@ -149,16 +149,8 @@ void LReference::SetValue() const
         return;
     }
 
-    const util::StringView fullName = etsg_->FormClassPropReference(memberExpr->Property()->Variable());
-
-    if (memberExpr->PropVar()->HasFlag(varbinder::VariableFlags::STATIC)) {
-        etsg_->StoreStaticProperty(node_, memberExprTsType, fullName);
-        return;
-    }
-
-    const auto *type = memberExpr->PropVar()->TsType();
-
-    etsg_->StoreProperty(node_, type, baseReg_, fullName);
+    auto *field = memberExpr->PropVar();
+    etsg_->StoreField(node_, field, checker::Checker::IsVariableStatic(field) ? VReg::Invalid() : baseReg_);
 }
 
 }  // namespace ark::es2panda::compiler

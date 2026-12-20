@@ -1449,7 +1449,8 @@ TEST_F(GlobalObjectTypeTest, ExplicitDeclarationQueryNeedsNoRetainedRelation)
     auto *field =
         representation.GetOwnProperty(Checker(), checker::PropertyType::INSTANCE_FIELD, util::StringView("value"));
     ASSERT_NE(field, nullptr);
-    EXPECT_TRUE(field->TsType()->IsIntType());
+    EXPECT_EQ(field->TsType(), Checker()->GlobalIntBuiltinType());
+    EXPECT_TRUE(field->Declaration()->Node()->AsClassProperty()->TsType()->IsIntType());
 }
 
 TEST_F(GlobalObjectTypeTest, ExternalMethodLookupBindsOnlyTheRequestedOverloadGroup)
@@ -1548,7 +1549,8 @@ TEST_F(GlobalObjectTypeTest, LazyObjectConstructionNeedsOnlyStorage)
     auto *field =
         representation->GetOwnProperty(&consumer, checker::PropertyType::INSTANCE_FIELD, util::StringView("value"));
     ASSERT_NE(field, nullptr);
-    EXPECT_TRUE(field->TsType()->IsIntType());
+    EXPECT_EQ(field->TsType(), Checker()->GlobalIntBuiltinType());
+    EXPECT_TRUE(field->Declaration()->Node()->AsClassProperty()->TsType()->IsIntType());
     EXPECT_TRUE(checker::ObjectMemberQuery(&consumer).IsComplete(representation));
 }
 
@@ -2437,6 +2439,38 @@ TEST_F(GlobalObjectTypeTest, LoweringLeavesUnusedBuiltinMethodsUnchanged)
     for (auto [method, signature] : methods) {
         EXPECT_EQ(method->Signature(), signature);
     }
+}
+
+TEST_F(GlobalObjectTypeTest, UnboxingPreservesDeclaredAndSpecializedFieldTypes)
+{
+    InitializeChecker("field_slots.ets", R"(
+        class Cell<T> {
+            value: T;
+            count: int = 0;
+            constructor(value: T) { this.value = value; }
+        }
+        function read(cell: Cell<int>): int { return cell.value + cell.count; }
+    )", [&](public_lib::Context *context) {
+        auto *checker = context->GetChecker();
+        auto *cell = FindClassType(checker->Binder(), "Cell")->AsObjectType();
+        varbinder::LocalVariable *count = cell->InstanceFields(checker).at("count");
+        auto *source = count->TsType();
+        ASSERT_TRUE(source->IsObjectType());
+        auto *read = context->parserProgram->Ast()->FindChild([](ir::AstNode *node) {
+            return node->IsMemberExpression() && node->AsMemberExpression()->Property()->IsIdentifier() &&
+                   node->AsMemberExpression()->Property()->AsIdentifier()->Name() == "value" &&
+                   node->AsMemberExpression()->Object()->IsIdentifier();
+        });
+        ASSERT_NE(read, nullptr);
+        auto *receiver = read->AsMemberExpression()->Object()->TsType()->AsObjectType();
+        ASSERT_EQ(receiver->InstanceFields(checker).at("value")->TsType(), source);
+        compiler::UnboxPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        EXPECT_TRUE(count->Declaration()->Node()->AsClassProperty()->TsType()->IsIntType());
+        EXPECT_EQ(count->TsType(), source);
+        EXPECT_EQ(receiver->InstanceFields(checker).at("value")->TsType(), source);
+        EXPECT_EQ(receiver->InstanceFields(checker).at("count")->TsType(), source);
+    });
 }
 
 TEST_F(GlobalObjectTypeTest, LoweringReplacesSignaturesWithoutEditingSharedRecords)

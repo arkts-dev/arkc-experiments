@@ -134,15 +134,9 @@ void AstCompiler::Compile(const ir::ClassProperty *st) const
         if (st->Value()->TsType()->IsNeverType()) {
             return;
         }
-        etsg->ApplyConversion(st->Value(), st->TsType());
     }
-
-    auto fullName = etsg->FormClassPropReference(st->Key()->Variable());
-    if (st->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        etsg->StoreStaticProperty(st, st->TsType(), fullName);
-    } else {
-        etsg->StoreProperty(st, st->TsType(), etsg->GetThisReg(), fullName);
-    }
+    auto receiver = st->HasAnyModifier(ir::ModifierFlags::STATIC) ? VReg::Invalid() : etsg->GetThisReg();
+    etsg->StoreField(st, st->Key()->Variable(), receiver);
 }
 
 void AstCompiler::Compile(const ir::TemplateElement *expr) const
@@ -829,7 +823,7 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
             etsg->CallVirtual(expr, signature, objReg);
         }
     } else {
-        etsg->LoadProperty(expr, variableType, objReg, etsg->FormClassPropReference(expr->PropVar()));
+        etsg->LoadField(expr, expr->PropVar(), objReg);
     }
 
     etsg->GuardUncheckedType(expr, expr->UncheckedType(), expr->TsType());
@@ -856,8 +850,7 @@ bool AstCompiler::HandleStaticProperties(const ir::MemberExpression *expr, CodeG
             etsg->CallExact(expr, sig->InternalName());
             etsg->SetAccumulatorType(expr->TsType());
         } else {
-            util::StringView const fullName = etsg->FormClassPropReference(variable);
-            etsg->LoadStaticProperty(expr, varType, fullName);
+            etsg->LoadField(expr, variable);
             etsg->ApplyConversion(expr, expr->TsType());
         }
 
