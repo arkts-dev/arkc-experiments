@@ -338,7 +338,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/resizableArrayLowering.cpp
   compiler/lowering/ets/restArgsLowering.cpp
   compiler/lowering/ets/fieldAccessorConstruction.cpp
-  compiler/lowering/ets/promiseVoid.cpp
   compiler/lowering/ets/objectLiteralLowering.cpp
   compiler/lowering/ets/interfaceObjectLiteralLowering.cpp
   compiler/lowering/ets/stringComparison.cpp

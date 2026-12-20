@@ -53,7 +53,6 @@
 #include "compiler/lowering/ets/optionalArgumentsLowering.h"
 #include "compiler/lowering/ets/optionalLowering.h"
 #include "compiler/lowering/ets/primitiveConversionPhase.h"
-#include "compiler/lowering/ets/promiseVoid.h"
 #include "compiler/lowering/ets/resizableArrayLowering.h"
 #include "compiler/lowering/ets/restArgsLowering.h"
 #include "compiler/lowering/ets/semanticLint.h"
@@ -114,7 +113,6 @@ std::vector<Phase *> GetPhaseList()
         new AmbientLowering,
         new ScopesInitPhase,
         new OptionalLowering,
-        new PromiseVoidInferencePhase,
         new DeclarationLint,
         new InterfacePropertyDeclarationsPhase,  // NOTE(dkofanov): #32419 should be a PhaseForSourcePrograms.
         new ConstantExpressionLowering,
