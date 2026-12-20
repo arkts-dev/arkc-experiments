@@ -18,8 +18,6 @@
 #include "checker/types/type.h"
 #include "varbinder/scope.h"
 
-#include <utility>
-
 namespace ark::es2panda::varbinder {
 
 LocalVariable::LocalVariable(Decl *decl, VariableFlags flags) : Variable(decl, flags)
@@ -38,12 +36,10 @@ const util::StringView &Variable::Name() const
     return decl_->Name();
 }
 
-LocalVariable *LocalVariable::Copy(ArenaAllocator *allocator, Decl *decl) const
+LocalVariable::LocalVariable(LocalVariable *member)
+    : Variable(member->Declaration(), member->Flags()), original_(member->Original())
 {
-    auto *var = allocator->New<LocalVariable>(decl, flags_);
-    ES2PANDA_ASSERT(var != nullptr);
-    var->lexIdx_ = lexIdx_;
-    return var;
+    SetScope(original_->GetScope());
 }
 
 void LocalVariable::SetLexical(Scope *scope)

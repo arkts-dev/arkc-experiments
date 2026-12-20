@@ -28,6 +28,7 @@ ignored_list:
       - name: Type
       - name: ObjectType
       - name: Binder
+      - name: LocalVariable
       - name: CheckerContext
       - name: BoundContext
         namespace: varbinder
@@ -51,6 +52,7 @@ ignored_list:
     # Legacy copy adaptation is implemented at the plugin boundary.
     members:
       GlobalScope: [SetPrelude, Prelude]
+      LocalVariable: [Original]
       Type: [Clone]
       Options: [IsEtsSemanticLint, SetEtsSemanticLint, WasSetEtsSemanticLint,
                 IsWarnImplicitModuleName, SetWarnImplicitModuleName, WasSetWarnImplicitModuleName,

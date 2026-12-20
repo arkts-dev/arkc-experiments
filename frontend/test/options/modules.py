@@ -328,6 +328,7 @@ import {I, read} from "./a";
 export class B implements I {}
 export class Token { value: int = 12; }
 export class Reader<T> {
+    saved: T | undefined;
     read(x: Token): int { return x.value; }
     read(x: string): int { return x.length; }
     echo<U extends T>(x: U): U { return x; }
@@ -384,6 +385,24 @@ function main(): void {{
         run(runtime.with_name("ark_disasm"), app, app.with_suffix(".pa"))
         code = app.with_suffix(".pa").read_text()
         assert "Reader.unused" not in code, code
+        execute(app, lib, expected=expected)
+
+    # The named and namespace bindings share a declaration. Each application
+    # substitutes its own argument for both the field and the method.
+    for first, second, expected in [("r.saved!.value", "s.saved!.length", "12 3"),
+                                    ("s.saved!.length", "r.saved!.value", "3 12")]:
+        entry.write_text(f"""module app
+import {{Reader as R, Token}} from "@test/lib/b";
+import * as lib from "@test/lib/b";
+function main(): void {{
+    const r = new R<Token>();
+    const s = new lib.Reader<string>();
+    r.saved = r.echo(new Token());
+    s.saved = s.echo("abc");
+    console.log({first}, {second});
+}}
+""")
+        run(*args)
         execute(app, lib, expected=expected)
 
     opts["dependencies"]["@test/lib"].update(mainFile="a", alias=["shortcut"])

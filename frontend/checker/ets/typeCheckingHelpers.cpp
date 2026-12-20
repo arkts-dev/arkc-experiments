@@ -364,9 +364,7 @@ Type *Checker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *con
 
     switch (auto node = prop->Declaration()->Node(); node->Type()) {
         case ir::AstNodeType::CLASS_PROPERTY: {
-            auto *id = node->AsClassProperty()->Id();
-            ES2PANDA_ASSERT(id != nullptr);
-            auto baseProp = id->Variable();
+            auto *baseProp = prop->AsLocalVariable()->Original();
             if (baseProp == prop) {
                 return nullptr;
             }

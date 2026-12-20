@@ -20,7 +20,6 @@
 #include "checker/types/ets/methodType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
-#include "ir/base/methodDefinition.h"
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "objectType.h"
@@ -608,7 +607,7 @@ static void ResolveMethod(Checker *checker, ObjectType const *object, varbinder:
     }
     // A namespace can expose a method before its declaring class has been checked.
     // Resolve the original declaration before specializing a receiver's binding.
-    auto *declared = binding->Declaration()->Node()->AsMethodDefinition()->Id()->Variable();
+    auto *declared = binding->Original();
     auto *type = declared->TsType() != nullptr ? declared->TsType() : checker->GetTypeOfVariable(declared);
     if (object->GetBaseType() != nullptr && object->GetBaseType() != object) {
         auto substitution = BuildApplicationSubstitution(object);

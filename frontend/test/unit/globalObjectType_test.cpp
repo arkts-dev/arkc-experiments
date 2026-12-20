@@ -3428,12 +3428,15 @@ TEST_F(GlobalObjectTypeTest, MemberSnapshotsAndWarmApplicationsFollowDeclaration
     ASSERT_NE(before.find("value"), before.end());
     auto const &sourceBefore = source->InstanceFields(checker);
     varbinder::LocalVariable *original = sourceBefore.at("value");
-    auto *replacement = original->Copy(Allocator(), original->Declaration());
+    auto *replacement = Allocator()->New<varbinder::LocalVariable>(original->Declaration(), original->Flags());
     replacement->SetTsType(checker->GlobalIntType());
     checker::ObjectMemberQuery(checker).Insert(source, checker::PropertyType::INSTANCE_FIELD, replacement);
     EXPECT_NE(before.find("value"), before.end());
     EXPECT_NE(sourceBefore.find("value"), sourceBefore.end());
     EXPECT_EQ(warm->InstanceFields(checker).at("value")->TsType(), checker->GlobalIntType());
+    EXPECT_EQ(before.at("value")->Original(), original);
+    EXPECT_EQ(before.at("value")->GetScope(), original->GetScope());
+    EXPECT_EQ(warm->InstanceFields(checker).at("value")->Original(), replacement);
     EXPECT_NE(before.at("value")->TsType(), checker->GlobalIntType());
     EXPECT_EQ(sourceBefore.at("value"), original);
     auto *cold =

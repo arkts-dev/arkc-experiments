@@ -16,9 +16,9 @@
 #ifndef ES2PANDA_COMPILER_SCOPES_VARIABLE_H
 #define ES2PANDA_COMPILER_SCOPES_VARIABLE_H
 
+#include "ir/irnode.h"
 #include "varbinder/enumMemberResult.h"
 #include "varbinder/variableFlags.h"
-#include "ir/irnode.h"
 
 namespace ark::es2panda::checker {
 class Type;
@@ -174,9 +174,17 @@ public:
     }
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
-    LocalVariable *Copy(ArenaAllocator *allocator, Decl *decl) const;
+
+    // An applied member has its own type, but resolves in the original declaration's scope.
+    explicit LocalVariable(LocalVariable *member);
+
+    LocalVariable *Original() const
+    {
+        return original_;
+    }
 
 private:
+    LocalVariable *const original_ {this};
     uint32_t lexIdx_ {};
 };
 

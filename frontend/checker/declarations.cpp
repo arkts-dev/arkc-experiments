@@ -965,8 +965,8 @@ void ResolveMembers(Checker *checker, ObjectType const *object)
         query.AddConstructors(object, constructors);
         for (auto kind : {PropertyType::INSTANCE_FIELD, PropertyType::STATIC_FIELD, PropertyType::INSTANCE_METHOD,
                           PropertyType::STATIC_METHOD, PropertyType::INSTANCE_DECL, PropertyType::STATIC_DECL}) {
-            for (auto const &[_, prop] : query.Bindings(base, kind)) {
-                auto *copy = prop->Copy(checker->Allocator(), prop->Declaration());
+            for (auto const &[name, prop] : query.Bindings(base, kind)) {
+                auto *copy = checker->Allocator()->New<varbinder::LocalVariable>(prop);
                 // Substituting an application must not request signatures of
                 // unrelated methods. A later lookup uses this same declaration.
                 if (prop->TsType() != nullptr || !prop->Declaration()->Node()->IsMethodDefinition()) {
@@ -974,7 +974,7 @@ void ResolveMembers(Checker *checker, ObjectType const *object)
                         Checker::IsVariableGetterSetter(prop) ? prop->TsType() : checker->GetTypeOfVariable(prop);
                     copy->SetTsType(type->Substitute(relation, &subst));
                 }
-                query.Insert(object, kind, copy);
+                query.Insert(object, kind, copy, name);
             }
         }
         return true;
