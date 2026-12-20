@@ -49,12 +49,13 @@ module Signatures
         Signatures::BUILTINS[builtin.ref] = [sig, builtin.name]
     end
 
+    type_name = ->(type) { type.end_with?('[]') ? refs.fetch(type.delete_suffix('[]')) + '[]' : refs.fetch(type) }
     data.signatures.each do |signature|
         method_name = signature.method_name
         method_name = refs.fetch(method_name[1..-1]) if method_name.start_with?('$')
         owner = refs.fetch(signature.callee)
-        params = signature.params.map { |param| refs.fetch(param) }
-        result = refs.fetch(signature.return_type)
+        params = signature.params.map(&type_name)
+        result = type_name.call(signature.return_type)
         name = "#{owner}.#{method_name}:#{(params + [result]).join(';')};"
         # The receiver is a bytecode parameter but is absent from the method name.
         params.unshift(owner) unless signature.static

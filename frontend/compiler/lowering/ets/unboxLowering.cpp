@@ -1049,7 +1049,12 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         auto *func = call->Signature()->Function();
         HandleDeclarationNode(uctx_, func);
         call->SetSignature(LowerCallSignature(uctx_, call->Signature(), func));
-        AdjustCallArgsForCallee(uctx_, func, call->Signature(), call->GetArguments());
+        // String(Any) stringifies its operand directly. Passing it through
+        // an erased parameter would allocate a box just to read it back.
+        if (!call->TsType()->IsStringType() || call->Signature()->ArgCount() != 1 ||
+            !call->Signature()->Params().front()->TsType()->IsAnyType()) {
+            AdjustCallArgsForCallee(uctx_, func, call->Signature(), call->GetArguments());
+        }
 
         call->SetTsType(call->GetTypeRef()->TsType());
     }

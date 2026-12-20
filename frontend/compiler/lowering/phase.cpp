@@ -56,7 +56,6 @@
 #include "compiler/lowering/ets/setterLowering.h"
 #include "compiler/lowering/ets/spreadLowering.h"
 #include "compiler/lowering/ets/stringConstantsLowering.h"
-#include "compiler/lowering/ets/stringConstructorLowering.h"
 #include "compiler/lowering/ets/switchLowering.h"
 #include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
 #include "compiler/lowering/ets/unboxLowering.h"
@@ -156,7 +155,6 @@ std::vector<Phase *> GetPhaseList()
         new SetterLowering,  // must be put before ExtensionAccessorPhase and ObjectIndexLowering
         new ExtensionAccessorPhase,
         new LambdaConversionPhase,
-        new StringConstructorLowering,
         new InterfaceObjectLiteralLowering,
         new ObjectLiteralLowering,
         new ObjectIndexLowering,

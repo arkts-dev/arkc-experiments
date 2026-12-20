@@ -13,11 +13,12 @@
  * limitations under the License.
  */
 
-#include "checker/typeNarrowing.h"
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
 #include "checker/typeErasure.h"
+#include "checker/typeNarrowing.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/byteType.h"
 #include "checker/types/ets/intType.h"
 #include "checker/types/ets/methodType.h"
@@ -186,6 +187,13 @@ void AstCompiler::Compile(const ir::NewClassInstanceExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
 
+    if (expr->TsType()->IsStringType() && expr->Signature()->ArgCount() == 1) {
+        auto *parameter = expr->Signature()->Params().front()->TsType();
+        if (!parameter->IsArrayType() || !parameter->AsArrayType()->IsValueArray()) {
+            etsg->EmitStringConversion(expr->GetArguments().front(), parameter);
+            return;
+        }
+    }
     etsg->EmitCall({{tir::CallSite::Kind::CONSTRUCT, expr, expr->TsType(), expr->Signature()},
                     tir::Operands(expr->GetArguments())});
 }

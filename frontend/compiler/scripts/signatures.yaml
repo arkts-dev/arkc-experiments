@@ -551,6 +551,20 @@ signatures:
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_NULLPOINTER_ERROR_CTOR
 
+  - callee: BUILTIN_STUB
+    method_name: toValueArray
+    params: ["BUILTIN_CHAR[]"]
+    return_type: "PRIMITIVE_CHAR[]"
+    ref: BUILTIN_TO_CHAR_ARRAY
+    static: true
+
+  - callee: BUILTIN_STRING
+    method_name: $CTOR
+    params: ["PRIMITIVE_CHAR[]"]
+    return_type: PRIMITIVE_VOID
+    ref: BUILTIN_STRING_CTOR_CHARS
+    native: true
+
   - callee: BUILTIN_STRING
     method_name: compareTo
     params: [BUILTIN_STRING]

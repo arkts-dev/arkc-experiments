@@ -448,6 +448,7 @@ public:
     void NewObject(const ir::AstNode *node, util::StringView name, VReg athis);
     void BuildString(const ir::BinaryExpression *node, VReg lhs);
     void ConcatStrings(const ir::BinaryExpression *node, VReg lhs);
+    void EmitStringConversion(const ir::Expression *argument, const checker::Type *parameter);
     void ToString(const ir::Expression *node, VReg arg);
     void CallBigIntBinaryOperator(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
     void CallBigIntBinaryComparison(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);

@@ -2095,6 +2095,33 @@ void CodeGen::ConcatStrings(const ir::BinaryExpression *node, VReg lhs)
     SetAccumulatorType(node->TsType());
 }
 
+void CodeGen::EmitStringConversion(const ir::Expression *argument, const checker::Type *parameter)
+{
+    RegScope scope(this);
+    Compile(argument);
+    if (GetAccumulatorType()->IsNeverType() || parameter->IsStringType()) {
+        return;
+    }
+    if (GetAccumulatorType()->IsVoidType()) {
+        LoadAccumulatorUndefined(argument);
+    }
+    auto value = AllocReg();
+    StoreAccumulator(argument, value);
+    if (parameter->IsAnyType()) {
+        ToString(argument, value);
+        return;
+    }
+
+    // The VM constructor takes unboxed characters. The FixedArray overload
+    // must unwrap the elements in order, preserving failures on missing values.
+    ES2PANDA_ASSERT(parameter->IsArrayType() && !parameter->AsArrayType()->IsValueArray());
+    CallExact(argument, Signatures::BUILTIN_TO_CHAR_ARRAY, value);
+    Ra().Emit<StaObj>(argument, value);
+    Ra().Emit<InitobjShort>(argument, AssemblerSignatureReference(Signatures::BUILTIN_STRING_CTOR_CHARS), value,
+                            dummyReg_);
+    SetAccumulatorType(Checker()->GlobalBuiltinStringType());
+}
+
 void CodeGen::ToString(const ir::Expression *node, VReg arg)
 {
     const auto regType = GetVRegType(arg);

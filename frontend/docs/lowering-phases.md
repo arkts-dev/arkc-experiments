@@ -509,14 +509,7 @@ let o: C = ({let gensym$_2: C = new C();
 }
 ```
 
-- `StringConstructorLowering` removes superfluous calls to string constructors
-```
-s = new string("const string");
-```
-becomes
-```
-s = "const string"
-```
+String construction evaluates the operand once. Code generation reuses strings directly, converts a fixed array of boxed characters to a value array for the native constructor, and uses the ordinary string conversion for the `Any` overload.
 
 Ordered string comparisons remain binary expressions through lowering. Code generation calls `String.compareTo` once and compares its result with zero. String equality still uses the equality instruction.
 
