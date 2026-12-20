@@ -21,6 +21,7 @@
 #include <variant>
 
 namespace ark::es2panda::checker {
+class Checker;
 class Signature;
 class Type;
 }  // namespace ark::es2panda::checker
@@ -70,6 +71,10 @@ struct CallSite {
     size_t ParameterCount() const;
     Parameter ParameterAt(size_t index) const;
 };
+
+// A boxed primitive can expose a static operation on its unboxed value.
+// Only a matching complete prototype can replace the selected instance entry.
+checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpression const *call);
 
 // LEGACY operands still borrow lowered expressions until their bodies use typed
 // operations. Consume this view before any further mutation of the arguments.

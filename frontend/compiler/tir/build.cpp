@@ -23,10 +23,12 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
+#include "varbinder/binder.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
@@ -35,45 +37,89 @@
 namespace ark::es2panda::compiler {
 
 static tir::Value const *BuildValue(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                    ir::Expression *expr, checker::Type const *expected)
+                                    ir::Expression const *expr, checker::Type const *expected);
+
+static tir::Value const *ReadThis(public_lib::Context *context, varbinder::FunctionScope *scope, ir::AstNode const *origin)
 {
-    auto *relation = context->GetChecker()->Relation();
-    if (expr == nullptr || (!expr->IsIdentifier() && !expr->IsCallExpression()) || expr->TsType() == nullptr ||
-        !relation->IsSubtypeOf(expr->TsType(), expected)) {
-        // Numeric promotions and enum conversions still require their source lowering.
+    auto const &parameters = scope->ParamScope()->Params();
+    if (parameters.empty() || parameters.front()->Name() != varbinder::Binder::MANDATORY_PARAM_THIS) {
         return nullptr;
     }
-    auto *allocator = context->Allocator();
-    if (expr->IsIdentifier()) {
-        auto *variable = expr->Variable();
-        // Fields and imported constants can also be represented by LocalVariable.
-        if (variable == nullptr || !variable->IsLocalVariable() || variable->LexicalBound() ||
-            (variable->GetScope() != scope && variable->GetScope() != scope->ParamScope()) ||
-            !relation->IsIdenticalTo(variable->TsType(), expr->TsType())) {
+    return context->Allocator()->New<tir::Value>(tir::Value {origin, parameters.front()});
+}
+
+static tir::Value const *BuildCall(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                   ir::CallExpression const *call)
+{
+    auto *target = call->Signature();
+    auto *callee = call->Callee();
+    if (target == nullptr || !target->HasFunction() || callee->TsType() == nullptr ||
+        !callee->TsType()->IsMethodType() || target->HasRestParameter() ||
+        call->Arguments().size() != target->ArgCount() ||
+        !context->GetChecker()->Relation()->IsIdenticalTo(call->TsType(), target->ReturnType())) {
+        return nullptr;
+    }
+    if (!callee->IsIdentifier()) {
+        // A union member can have several selected targets. It still needs
+        // dispatch lowering, even if they happen to have identical signatures.
+        if (!callee->IsMemberExpression() || callee->AsMemberExpression()->IsComputed() ||
+            !callee->AsMemberExpression()->GetComponentTypeMemberAccessors().empty() ||
+            target->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
             return nullptr;
         }
-        return allocator->New<tir::Value>(tir::Value {expr, variable->AsLocalVariable()});
     }
-
-    auto *call = expr->AsCallExpression();
-    auto *target = call->Signature();
-    if (target == nullptr || !target->HasFunction() || !target->HasSignatureFlag(checker::SignatureFlags::STATIC) ||
-        !call->Callee()->IsIdentifier() || call->Callee()->TsType() == nullptr ||
-        !call->Callee()->TsType()->IsMethodType() ||
-        target->HasRestParameter() || call->Arguments().size() != target->ArgCount() ||
-        !relation->IsIdenticalTo(call->TsType(), target->ReturnType())) {
-        return nullptr;
-    }
-    auto site = tir::SourceCall::From(call).site;
+    auto source = tir::SourceCall::From(call);
+    auto *allocator = context->Allocator();
     ArenaVector<tir::Value const *> inputs(allocator->Adapter());
-    for (auto *argument : call->Arguments()) {
-        auto *input = BuildValue(context, scope, argument, site.ParameterAt(inputs.size()).type);
+    if (source.site.HasReceiver()) {
+        auto *object = source.receiver;
+        auto *receiver = object == nullptr || object->IsSuperExpression()
+                             ? ReadThis(context, scope, callee)
+                             : BuildValue(context, scope, object, source.receiverType);
+        if (receiver == nullptr) {
+            return nullptr;
+        }
+        inputs.push_back(receiver);
+        if (auto *entry = tir::PrimitiveEntry(context->GetChecker(), call)) {
+            source.site = {tir::CallSite::Kind::STATIC, call, call->TsType(), entry};
+        }
+    }
+    for (size_t i = 0; i < call->Arguments().size(); ++i) {
+        auto *input = BuildValue(context, scope, call->Arguments()[i], source.site.ParameterAt(i).type);
         if (input == nullptr) {
             return nullptr;
         }
         inputs.push_back(input);
     }
-    return allocator->New<tir::Value>(tir::Value {expr, tir::Call {site, std::move(inputs)}});
+    return allocator->New<tir::Value>(tir::Value {call, tir::Call {source.site, std::move(inputs)}});
+}
+
+static tir::Value const *BuildValue(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                    ir::Expression const *expr, checker::Type const *expected)
+{
+    if (expr == nullptr || expr->TsType() == nullptr ||
+        (!expr->IsIdentifier() && !expr->IsCallExpression() && !expr->IsThisExpression())) {
+        return nullptr;
+    }
+    auto *relation = context->GetChecker()->Relation();
+    if (!relation->IsSubtypeOf(expr->TsType(), expected)) {
+        // Numeric promotions and enum conversions still require their source lowering.
+        return nullptr;
+    }
+    if (expr->IsCallExpression()) {
+        return BuildCall(context, scope, expr->AsCallExpression());
+    }
+    if (expr->IsThisExpression()) {
+        return ReadThis(context, scope, expr);
+    }
+    auto *variable = expr->Variable();
+    // Fields and imported constants can also be represented by LocalVariable.
+    if (variable == nullptr || !variable->IsLocalVariable() || variable->LexicalBound() ||
+        (variable->GetScope() != scope && variable->GetScope() != scope->ParamScope()) ||
+        !relation->IsIdenticalTo(variable->TsType(), expr->TsType())) {
+        return nullptr;
+    }
+    return context->Allocator()->New<tir::Value>(tir::Value {expr, variable->AsLocalVariable()});
 }
 
 // Convert only complete bodies before any lowering can rewrite their operands.

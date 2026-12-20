@@ -50,9 +50,52 @@ function nested(first: int, second: int): int {
     return combine(record(first), record(second));
 }
 
+interface Reader<T> {
+    read(value: T): T;
+}
+
+class Base implements Reader<string> {
+    read(value: string): string { return "base:" + value; }
+}
+
+class Child extends Base {
+    override read(value: string): string { return "child:" + value; }
+    throughBase(value: string): string { return super.read(value); }
+    throughThis(value: string): string { return this.read(value); }
+}
+
+function reader(value: Reader<string>): Reader<string> {
+    record(1);
+    return value;
+}
+
+function read(value: Reader<string>, input: string): string {
+    return reader(value).read(keep(input));
+}
+
+function render(value: int): string { return value.toString(); }
+function asDouble(value: long): double { return value.toDouble(); }
+function upper(value: char): char { return value.toUpperCase(); }
+
+class Label {
+    toDouble(): double { return 11.0; }
+    static toDouble(value: Label): double { return 22.0; }
+}
+
+function custom(value: Label): double { return value.toDouble(); }
+
 function main(): void {
     arktest.assertEQ(nested(3, 5), 8);
     arktest.assertEQ(order, 35);
+    const child = new Child();
+    arktest.assertEQ(read(child, "abc"), "child:abc");
+    arktest.assertEQ(order, 351);
+    arktest.assertEQ(child.throughBase("abc"), "base:abc");
+    arktest.assertEQ(child.throughThis("abc"), "child:abc");
+    arktest.assertEQ(render(17), "17");
+    arktest.assertEQ(asDouble(12345), 12345.0);
+    arktest.assertEQ(upper(c'a'), c'A');
+    arktest.assertEQ(custom(new Label()), 11.0);
     arktest.assertTrue(absent(undefined) === undefined);
     arktest.assertEQ(forwarded(23456), 23456);
     arktest.assertEQ(selected("input"), "string");

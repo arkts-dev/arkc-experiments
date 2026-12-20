@@ -13,18 +13,53 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
+#include "checker/types/typeRelation.h"
 #include "compiler/base/lreference.h"
 #include "compiler/tir/call.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsAsExpression.h"
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::tir {
+
+checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpression const *call)
+{
+    auto *target = call->Signature();
+    if (target == nullptr || !call->Arguments().empty() || !call->Callee()->IsMemberExpression() ||
+        target->HasSignatureFlag(checker::SignatureFlags::STATIC) || target->ArgCount() != 0 ||
+        target->HasRestParameter() || target->Owner() == nullptr || !target->Owner()->IsBoxedPrimitive()) {
+        return nullptr;
+    }
+    auto *member = call->Callee()->AsMemberExpression();
+    auto *owner = target->Owner();
+    if (member->Kind() != ir::MemberExpressionKind::PROPERTY_ACCESS || !member->Property()->IsIdentifier() ||
+        member->Object()->TsType() != owner) {
+        return nullptr;
+    }
+    auto *group = owner->GetOwnProperty(checker, checker::PropertyType::STATIC_METHOD,
+                                        member->Property()->AsIdentifier()->Name());
+    if (group == nullptr) {
+        return nullptr;
+    }
+    auto *relation = checker->Relation();
+    for (auto *entry : group->TsType()->AsMethodType()->CallSignatures()) {
+        if (entry->ArgCount() == 1 && !entry->HasRestParameter() &&
+            relation->IsIdenticalTo(entry->Params()[0]->TsType(), owner) &&
+            relation->IsIdenticalTo(entry->ReturnType(), call->TsType())) {
+            return entry;
+        }
+    }
+    return nullptr;
+}
 
 SourceCall SourceCall::From(ir::CallExpression const *expr)
 {

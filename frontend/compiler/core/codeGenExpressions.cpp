@@ -229,8 +229,35 @@ IRNode *CodeGen::EmitCallInstruction(const ir::AstNode *node, util::StringView n
     }
 }
 
+static bool IsPrimitiveCast(tir::CallSite const &site)
+{
+    if (site.kind != tir::CallSite::Kind::STATIC || site.target->ArgCount() != 1 || site.target->HasRestParameter() ||
+        !site.target->HasFunction() || !site.target->Params().front()->TsType()->IsPrimitiveType() ||
+        !site.target->Owner()->IsBoxedPrimitive()) {
+        return false;
+    }
+    auto name = site.target->Function()->Id()->Name();
+    return name == Signatures::BYTE_CAST || name == Signatures::SHORT_CAST || name == Signatures::INT_CAST ||
+           name == Signatures::LONG_CAST || name == Signatures::FLOAT_CAST || name == Signatures::DOUBLE_CAST ||
+           name == Signatures::CHAR_CAST;
+}
+
+static void EmitPrimitiveCast(CodeGen *codegen, ir::AstNode const *origin, checker::Type const *result)
+{
+    if (!codegen->GetAccumulatorType()->IsNeverType()) {
+        TargetTypeContext context(codegen, nullptr);
+        codegen->ApplyCast(origin, result);
+        codegen->SetAccumulatorType(result);
+    }
+}
+
 void CodeGen::EmitCall(tir::SourceCall const &call)
 {
+    if (IsPrimitiveCast(call.site)) {
+        auto *operand = call.arguments[0];
+        Compile(operand);
+        return EmitPrimitiveCast(this, operand, call.site.result);
+    }
     auto const &site = call.site;
     auto *node = site.origin;
     RegScope scope(this);
@@ -309,6 +336,11 @@ void CodeGen::EmitValue(tir::Value const &value)
     }
 
     auto const &call = std::get<tir::Call>(value.operation);
+    if (IsPrimitiveCast(call.site)) {
+        auto *operand = call.inputs.front();
+        EmitValue(*operand);
+        return EmitPrimitiveCast(this, operand->origin, call.site.result);
+    }
     RegScope scope(this);
     auto first = NextReg();
     for (auto *input : call.inputs) {
@@ -886,41 +918,7 @@ void CodeGen::ApplyConversionCast(const ir::AstNode *node, const checker::Type *
 
     auto ttctx = TargetTypeContext(this, targetType);
 
-    switch (checker::Checker::TypeKind(targetType)) {
-        case checker::TypeFlag::DOUBLE: {
-            CastToDouble(node);
-            break;
-        }
-        case checker::TypeFlag::FLOAT: {
-            CastToFloat(node);
-            break;
-        }
-        case checker::TypeFlag::LONG: {
-            CastToLong(node);
-            break;
-        }
-        case checker::TypeFlag::INT: {
-            CastToInt(node);
-            break;
-        }
-        case checker::TypeFlag::CHAR: {
-            CastToChar(node);
-            break;
-        }
-        case checker::TypeFlag::SHORT: {
-            CastToShort(node);
-            break;
-        }
-        case checker::TypeFlag::BYTE: {
-            CastToByte(node);
-            break;
-        }
-        case checker::TypeFlag::ARRAY:
-        case checker::TypeFlag::OBJECT:
-        default: {
-            break;
-        }
-    }
+    ApplyCast(node, targetType);
 }
 
 void CodeGen::ApplyConversion(const ir::AstNode *node, const checker::Type *targetType)

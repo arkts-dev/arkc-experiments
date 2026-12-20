@@ -2285,6 +2285,44 @@ TEST_F(GlobalObjectTypeTest, TypedBodyKeepsTheAppliedTargetAndTheSourceLocal)
               body.bindings.front().declaration->Id()->Variable());
 }
 
+TEST_F(GlobalObjectTypeTest, TypedCallsKeepReceiverAndDispatch)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("dispatch.ets", R"(
+        class Base {
+            read(value: string): string { return value; }
+        }
+        class Child extends Base {
+            override read(value: string): string { return super.read(value); }
+            forward(value: string): string { return this.read(value); }
+        }
+        function invoke(reader: Base, value: string): string { return reader.read(value); }
+        function asDouble(value: long): double { return value.toDouble(); }
+    )", [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t calls = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto const *call = std::get_if<tir::Call>(&body->result->operation);
+        if (call == nullptr) {
+            continue;
+        }
+        ++calls;
+        auto name = function->Id()->Name();
+        if (name == "asDouble") {
+            EXPECT_EQ(call->site.kind, tir::CallSite::Kind::STATIC);
+            ASSERT_EQ(call->inputs.size(), 1U);
+            EXPECT_TRUE(call->inputs.front()->Type()->IsLongType());
+            EXPECT_TRUE(call->site.result->IsDoubleType());
+            continue;
+        }
+        EXPECT_EQ(call->site.kind, name == "read" ? tir::CallSite::Kind::DIRECT : tir::CallSite::Kind::VIRTUAL);
+        ASSERT_EQ(call->inputs.size(), 2U);
+        auto const &params = function->Scope()->ParamScope()->Params();
+        EXPECT_EQ(std::get<varbinder::LocalVariable const *>(call->inputs[0]->operation), params.front());
+    }
+    EXPECT_EQ(calls, 4U);
+}
+
 TEST_F(GlobalObjectTypeTest, RestSlotIsSelectedWithoutRewritingSourceArguments)
 {
     std::vector<std::pair<ir::AstNode *, std::vector<ir::Expression *>>> inputs;

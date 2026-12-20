@@ -519,35 +519,9 @@ void AstCompiler::Compile(const ir::BlockExpression *expr) const
     etsg->CompileStatements(expr->Statements());
 }
 
-static bool IsCastCallName(util::StringView name)
-{
-    return name == Signatures::BYTE_CAST || name == Signatures::SHORT_CAST || name == Signatures::INT_CAST ||
-           name == Signatures::LONG_CAST || name == Signatures::FLOAT_CAST || name == Signatures::DOUBLE_CAST ||
-           name == Signatures::CHAR_CAST;
-}
-
-static bool IsCastCall(checker::Signature const *signature)
-{
-    ES2PANDA_ASSERT(signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
-    auto *func = signature->Function();
-    return (func->Parent()->Parent()->IsMethodDefinition() && IsCastCallName(func->Id()->Name()) &&
-            util::Helpers::ContainingClass(func)->AsObjectType()->IsBoxedPrimitive() &&
-            (signature->Params().size() == 1) && signature->Params()[0]->TsType()->IsPrimitiveType());
-}
-
 void AstCompiler::Compile(const ir::CallExpression *expr) const
 {
-    auto *etsg = GetCodeGen();
-    auto call = tir::SourceCall::From(expr);
-    if (call.site.kind == tir::CallSite::Kind::STATIC && IsCastCall(call.site.target)) {
-        ES2PANDA_ASSERT(call.arguments.Size() == 1);
-        auto *param = call.arguments[0];
-        etsg->Compile(param);
-        auto ttctx = compiler::TargetTypeContext(etsg, nullptr);
-        CompileCastPrimitives(param, expr->TsType());
-        return;
-    }
-    etsg->EmitCall(call);
+    GetCodeGen()->EmitCall(tir::SourceCall::From(expr));
 }
 
 void AstCompiler::Compile(const ir::ConditionalExpression *expr) const
@@ -1255,50 +1229,6 @@ void AstCompiler::Compile(const ir::TSArrayType *node) const
     etsg->LoadAccumulatorPoison(node, node->TsType());
 }
 
-void AstCompiler::CompileCastPrimitives(const ir::Expression *expr, checker::Type const *targetType) const
-{
-    CodeGen *etsg = GetCodeGen();
-
-    switch (checker::Checker::TypeKind(targetType)) {
-        case checker::TypeFlag::BOOLEAN: {
-            etsg->CastToBoolean(expr);
-            break;
-        }
-        case checker::TypeFlag::CHAR: {
-            etsg->CastToChar(expr);
-            break;
-        }
-        case checker::TypeFlag::BYTE: {
-            etsg->CastToByte(expr);
-            break;
-        }
-        case checker::TypeFlag::SHORT: {
-            etsg->CastToShort(expr);
-            break;
-        }
-        case checker::TypeFlag::INT: {
-            etsg->CastToInt(expr);
-            break;
-        }
-        case checker::TypeFlag::LONG: {
-            etsg->CastToLong(expr);
-            break;
-        }
-        case checker::TypeFlag::FLOAT: {
-            etsg->CastToFloat(expr);
-            break;
-        }
-        case checker::TypeFlag::DOUBLE: {
-            etsg->CastToDouble(expr);
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-    etsg->SetAccumulatorType(targetType);
-}
-
 void AstCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type const *targetType) const
 {
     CodeGen *etsg = GetCodeGen();
@@ -1317,7 +1247,12 @@ void AstCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type cons
     if (targetType->IsReferenceType() || targetType->IsVoidType()) {
         etsg->CheckedReferenceNarrowing(expr, targetType);
     } else {
-        CompileCastPrimitives(expr, targetType);
+        if (targetType->IsBooleanType()) {
+            etsg->CastToBoolean(expr);
+        } else {
+            etsg->ApplyCast(expr, targetType);
+        }
+        etsg->SetAccumulatorType(targetType);
     }
 }
 

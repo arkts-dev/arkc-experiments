@@ -175,7 +175,10 @@ becomes
 
 - `plugins-after-check` runs after call normalization so plugins see trailing lambdas in the argument list.
 
-- `BuildTypedBodies` translates complete straight-line functions with local reads, initializers, static calls and a return.
+- `BuildTypedBodies` translates complete straight-line functions with local reads, initializers, calls and a return.
+  Virtual calls evaluate their receiver before any arguments. Calls through `super` retain the selected direct target.
+  For built-in primitive wrappers, a parameterless instance operation can have a matching static implementation
+  taking its receiver as the only argument. Both lowering paths use the full signature to select that implementation.
   The typed body retains the selected signature and its applied types. Other bodies still use the AST pipeline.
   While AST lowerings run, intermediate AST dumps omit bodies owned by typed IR.
   `Unbox` assigns physical slots and verifies typed operations before making the original syntax visible again.

@@ -19,7 +19,6 @@
 #include "checker/signatureMatch.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
-#include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
@@ -232,8 +231,29 @@ static checker::Type *NormalizeType(UnboxContext *uctx, checker::Type *t)
     return t;
 }
 
+static void LowerPrimitiveCall(UnboxContext *ctx, ir::CallExpression *call)
+{
+    auto *entry = tir::PrimitiveEntry(ctx->checker, call);
+    if (entry == nullptr) {
+        return;
+    }
+    auto *member = call->Callee()->AsMemberExpression();
+    auto *binding = entry->OwnerVar();
+    auto *callee = ctx->allocator->New<ir::Identifier>(binding->Name(), ctx->allocator);
+    callee->SetRange(member->Property()->Range());
+    callee->SetVariable(binding);
+    callee->SetTsType(binding->TsType());
+    call->SetCallee(callee);
+    call->SetSignature(entry);
+    call->Arguments().push_back(member->Object());
+    member->Object()->SetParent(call);
+}
+
 static ir::AstNode *NormalizeNodeType(UnboxContext *uctx, ir::AstNode *child)
 {
+    if (child->IsCallExpression()) {
+        LowerPrimitiveCall(uctx, child->AsCallExpression());
+    }
     if (child->IsExpression() && child->AsExpression()->IsTypeNode()) {
         // Avoid dealing with annotation usages.
         // TypeReferenceParts only appear within TypeReference, the only way to get one is
@@ -488,10 +508,9 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
     ES2PANDA_ASSERT(IsIntrinsicConvertiblePrimitive(exprType));
 
     auto *parent = expr->Parent();
-    auto *boxedToType = uctx->checker->MaybeBoxType(toType)->AsObjectType();
     auto *boxedExprType = uctx->checker->MaybeBoxType(exprType)->AsObjectType();
     auto args = ArenaVector<ir::Expression *>(allocator->Adapter());
-    auto name = util::UString("to" + checker::TypePrinter::ToString(boxedToType), allocator).View();
+    auto name = GetUnboxerMethodName(toType);
 
     auto *memberExpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(boxedExprType, allocator),
@@ -927,7 +946,8 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     ArenaVector<tir::Value const *> inputs(ctx->allocator->Adapter());
     inputs.reserve(call.inputs.size());
     if (site.HasReceiver()) {
-        inputs.push_back(LowerValue(ctx, call.inputs.front()));
+        auto *receiver = LowerValue(ctx, call.inputs.front());
+        inputs.push_back(ConvertValue(ctx, receiver, site.target->Owner()));
     }
     for (size_t i = 0; i < site.ParameterCount(); ++i) {
         auto [type, storage] = site.ParameterAt(i);
