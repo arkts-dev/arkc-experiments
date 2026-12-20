@@ -26,7 +26,6 @@
 #include "checker/types/typeRelation.h"
 #include "codeGen-inl.h"  // IWYU pragma: keep; MoveImmediateToRegister template definitions.
 #include "compiler/base/catchTable.h"
-#include "compiler/base/lreference.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/controlFlowContext.h"
 #include "compiler/core/emitter.h"
@@ -348,60 +347,67 @@ void CodeGen::LoadAccumulatorPoison(const ir::AstNode *node, const checker::Type
     SetAccumulatorType(type);
 }
 
-void CodeGen::LoadVar(const ir::Identifier *node, varbinder::Variable const *const var)
-{
-    auto *local = var->AsLocalVariable();
+enum class Storage { LOCAL, FIELD, STATIC_FIELD, NONE };
 
-    switch (LReference::ResolveReferenceKind(var)) {
-        case ReferenceKind::STATIC_FIELD: {
+static Storage VariableStorage(const varbinder::Variable *var)
+{
+    if (var->HasFlag(varbinder::VariableFlags::SYNTHETIC)) {
+        return Storage::NONE;
+    }
+    if (var->HasFlag(varbinder::VariableFlags::LOCAL)) {
+        return Storage::LOCAL;
+    }
+    const auto *decl = var->Declaration()->Node();
+    if (decl->IsClassProperty()) {
+        return decl->HasAnyModifier(ir::ModifierFlags::STATIC) ? Storage::STATIC_FIELD : Storage::FIELD;
+    }
+    if (decl->IsClassDefinition() || decl->IsMethodDefinition() || decl->IsTSInterfaceDeclaration()) {
+        return Storage::NONE;
+    }
+    return Storage::LOCAL;
+}
+
+void CodeGen::LoadVar(const ir::Identifier *node)
+{
+    auto *var = node->Variable();
+    switch (VariableStorage(var)) {
+        case Storage::STATIC_FIELD:
             LoadStaticProperty(node, var->TsType(), FormClassPropReference(var));
             break;
-        }
-        case ReferenceKind::FIELD: {
-            ES2PANDA_ASSERT(GetVRegType(GetThisReg()) != nullptr);
+        case Storage::FIELD:
             LoadProperty(node, var->TsType(), GetThisReg(), FormClassPropReference(var));
             break;
-        }
-        case ReferenceKind::METHOD:
-        case ReferenceKind::STATIC_METHOD:
-        case ReferenceKind::CLASS:
-        case ReferenceKind::STATIC_CLASS: {
+        case Storage::NONE:
             SetAccumulatorType(var->TsType());
             break;
-        }
-        case ReferenceKind::LOCAL: {
-            LoadAccumulator(node, RegisterFor(local));
-            SetAccumulatorType(GetVRegType(RegisterFor(local)));
+        case Storage::LOCAL: {
+            auto reg = RegisterFor(var->AsLocalVariable());
+            LoadAccumulator(node, reg);
+            SetAccumulatorType(GetVRegType(reg));
             break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
         }
     }
 }
 
-void CodeGen::StoreVar(const ir::Identifier *node, const varbinder::ConstScopeFindResult &result)
+void CodeGen::StoreVar(const ir::Identifier *node)
 {
-    auto *local = result.variable->AsLocalVariable();
-    ApplyConversion(node, local->TsType());
-
-    switch (LReference::ResolveReferenceKind(result.variable)) {
-        case ReferenceKind::STATIC_FIELD: {
-            StoreStaticProperty(node, result.variable->TsType(), FormClassPropReference(result.variable));
+    auto *var = node->Variable();
+    ApplyConversion(node, var->TsType());
+    switch (VariableStorage(var)) {
+        case Storage::STATIC_FIELD:
+            StoreStaticProperty(node, var->TsType(), FormClassPropReference(var));
+            break;
+        case Storage::FIELD:
+            StoreProperty(node, var->TsType(), GetThisReg(), FormClassPropReference(var));
+            break;
+        case Storage::LOCAL: {
+            auto reg = RegisterFor(var->AsLocalVariable());
+            StoreAccumulator(node, reg);
+            SetVRegType(reg, GetAccumulatorType());
             break;
         }
-        case ReferenceKind::FIELD: {
-            StoreProperty(node, result.variable->TsType(), GetThisReg(), FormClassPropReference(result.variable));
-            break;
-        }
-        case ReferenceKind::LOCAL: {
-            StoreAccumulator(node, RegisterFor(local));
-            SetVRegType(RegisterFor(local), GetAccumulatorType());
-            break;
-        }
-        default: {
+        case Storage::NONE:
             ES2PANDA_UNREACHABLE();
-        }
     }
 }
 
@@ -585,8 +591,9 @@ void CodeGen::EmitEtsAsyncReject([[maybe_unused]] const ir::AstNode *node, [[may
 
 VReg CodeGen::GetThisReg() const
 {
-    const auto res = Scope()->Find(varbinder::Binder::MANDATORY_PARAM_THIS);
-    return RegisterFor(res.variable->AsLocalVariable());
+    const auto &params = TopScope()->ParamScope()->Params();
+    ES2PANDA_ASSERT(!params.empty() && params.front()->Name() == varbinder::Binder::MANDATORY_PARAM_THIS);
+    return RegisterFor(params.front());
 }
 
 const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const checker::Type *type)

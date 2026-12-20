@@ -38,7 +38,6 @@
 #include "ir/astNode.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classProperty.h"
-#include "ir/base/spreadElement.h"
 #include "ir/base/templateElement.h"
 #include "ir/ets/classLiteral.h"
 #include "ir/ets/functionType.h"
@@ -109,22 +108,12 @@
 
 namespace ark::es2panda::compiler {
 
-static checker::Type const *GetMemberReceiverType(ir::MemberExpression const *member)
-{
-    if (auto *receiver = member->ReceiverType(); receiver != nullptr) {
-        return receiver;
-    }
-    // LEGACY manually bound lowering/plugin nodes can omit this metadata.
-    return member->Object()->TsType();
-}
-
 void AstCompiler::Compile(const ir::CatchClause *st) const
 {
     CodeGen *etsg = GetCodeGen();
     compiler::LocalRegScope lrs(etsg, st->Scope()->ParamScope());
     etsg->SetAccumulatorType(st->TsType());
-    auto lref = compiler::LReference::Create(etsg, st->Param(), true);
-    lref.SetValue();
+    etsg->StoreVar(st->Param()->AsIdentifier());
     etsg->Compile(st->Body());
 }
 
@@ -199,48 +188,10 @@ void AstCompiler::Compile(const ir::FunctionType *node) const
     etsg->LoadAccumulatorPoison(node, node->TsType());
 }
 
-static void ConvertRestArguments(checker::Checker *const checker, ir::Expression *expr,
-                                 checker::Signature const *signature, ArenaVector<ir::Expression *> &arguments)
-{
-    if (signature->RestVar() == nullptr) {
-        return;
-    }
-
-    auto *restType = signature->RestContainer();
-    if (restType->IsArrayType() || restType->IsTupleType() || restType->IsResizableArrayType() ||
-        restType->IsReadonlyArrayType()) {
-        std::size_t const argumentCount = arguments.size();
-        std::size_t const parameterCount = signature->Params().size();
-        ES2PANDA_ASSERT(argumentCount >= parameterCount);
-
-        std::size_t i = parameterCount;
-        if (i < argumentCount && arguments[i]->IsSpreadElement()) {
-            arguments[i] = arguments[i]->AsSpreadElement()->Argument();
-        } else if (i < argumentCount && arguments[i]->IsTSAsExpression() &&
-                   arguments[i]->AsTSAsExpression()->Expr()->Type() == ir::AstNodeType::SPREAD_ELEMENT) {
-            arguments[i] = arguments[i]->AsTSAsExpression()->Expr()->AsSpreadElement()->Argument();
-        } else if (!restType->IsTupleType() && !restType->IsResizableArrayType()) {
-            ArenaVector<ir::Expression *> elements(checker->Allocator()->Adapter());
-            for (; i < argumentCount; ++i) {
-                elements.emplace_back(arguments[i]);
-            }
-            auto *arrayExpression = checker->AllocNode<ir::ArrayExpression>(std::move(elements), checker->Allocator());
-            arrayExpression->SetParent(expr);
-            arrayExpression->SetTsType(restType);
-            arrayExpression->SetPreferredType(checker->GetElementTypeOfArray(restType));
-            arguments.erase(arguments.begin() + parameterCount, arguments.end());
-            arguments.emplace_back(arrayExpression);
-        }
-    }
-}
-
 void AstCompiler::Compile(const ir::NewClassInstanceExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
 
-    auto *nonConstExpr = const_cast<ir::NewClassInstanceExpression *>(expr);
-    ConvertRestArguments(const_cast<checker::Checker *>(etsg->Checker()), nonConstExpr, expr->Signature(),
-                         nonConstExpr->GetArguments());
     etsg->InitObject(expr, expr->Signature(), expr->GetArguments());
     etsg->SetAccumulatorType(expr->TsType());
 }
@@ -357,7 +308,7 @@ void AstCompiler::Compile(const ir::AssignmentExpression *expr) const
     const auto *const exprType = expr->TsType();
 
     compiler::RegScope rs(etsg);
-    auto lref = compiler::LReference::Create(etsg, expr->Left(), false);
+    LReference lref(etsg, expr->Left());
     auto ttctx = compiler::TargetTypeContext(etsg, exprType);
 
     etsg->Compile(expr->Right());
@@ -609,17 +560,8 @@ void AstCompiler::Compile(const ir::BlockExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
 
-    // Nasty hack: current sccope may not be expr's parent scope.
-    // For example. when expr is a field initializer, the current scope will
-    // be a constructor's scope, not the class scope where the field definition resides.
-    auto *oldParent = expr->Scope()->Parent();
-    expr->Scope()->SetParent(const_cast<varbinder::Scope *>(etsg->Scope()));
-
     compiler::LocalRegScope lrs(etsg, expr->Scope());
-
     etsg->CompileStatements(expr->Statements());
-
-    expr->Scope()->SetParent(oldParent);
 }
 
 static bool IsCastCallName(util::StringView name)
@@ -687,10 +629,6 @@ void AstCompiler::Compile(const ir::CallExpression *expr) const
     ES2PANDA_ASSERT(!callee->TsType()->IsArrowType());  // should have been lowered
 
     bool const isStatic = signature->HasSignatureFlag(checker::SignatureFlags::STATIC);
-
-    auto *nonConstExpr = const_cast<ir::CallExpression *>(expr);
-    ConvertRestArguments(const_cast<checker::Checker *>(etsg->Checker()), nonConstExpr, signature,
-                         nonConstExpr->Arguments());
 
     if (callee->IsIdentifier()) {
         if (!isStatic) {
@@ -801,7 +739,7 @@ void AstCompiler::Compile(const ir::Identifier *expr) const
         return;
     }
     if (!expr->Variable()->HasFlag(varbinder::VariableFlags::TYPE_ALIAS)) {
-        etsg->LoadVar(expr, expr->Variable());
+        etsg->LoadVar(expr);
     }
 
     if (smartType->IsReferenceType()) {
@@ -1400,19 +1338,18 @@ void AstCompiler::Compile(const ir::TryStatement *st) const
 void AstCompiler::Compile(const ir::VariableDeclarator *st) const
 {
     CodeGen *etsg = GetCodeGen();
-    auto lref = compiler::LReference::Create(etsg, st->Id(), true);
+    auto *ident = st->Id()->AsIdentifier();
     auto ttctx = compiler::TargetTypeContext(etsg, st->TsType());
 
     if (st->Init() != nullptr) {
         etsg->Compile(st->Init());
-        etsg->ApplyConversion(st->Init(), st->Id()->AsIdentifier()->Variable()->TsType());
+        etsg->ApplyConversion(st->Init(), ident->Variable()->TsType());
     } else {
-        etsg->LoadDefaultValue(st, st->Id()->AsIdentifier()->Variable()->TsType());
+        etsg->LoadDefaultValue(st, ident->Variable()->TsType());
     }
 
-    // ????????????????????????????????????? is this meaningfull????
     etsg->ApplyConversion(st, st->TsType());
-    lref.SetValue();
+    etsg->StoreVar(ident);
 }
 
 void AstCompiler::Compile(const ir::VariableDeclaration *st) const

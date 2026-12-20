@@ -55,7 +55,9 @@
 #include "es2panda.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/unionType.h"
+#include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/literals/booleanLiteral.h"
@@ -2156,6 +2158,45 @@ TEST_F(GlobalObjectTypeTest, RecheckDiscardsExecutionButPreservesStorage)
     std::stringstream assembly;
     assembly << checker::RuntimeTypeQuery(array->Domain()).Get(array).name;
     EXPECT_EQ(assembly.str(), "i32[]");
+}
+
+TEST_F(GlobalObjectTypeTest, RestArgumentsAreFinalBeforeEmission)
+{
+    std::vector<std::pair<ir::AstNode *, ir::Expression *>> slots;
+    auto output = RunCheckerWithCustomFunc("rest_slots.ets", R"(
+        class Values { constructor(...xs: FixedArray<int>) {} }
+        function consume(...xs: FixedArray<int>): void {}
+        function run(xs: FixedArray<int>) {
+            consume();
+            consume(1, 2);
+            consume(...xs);
+            new Values(3, 4);
+        }
+    )", [&](ir::AstNode *node) {
+        if (!node->IsCallExpression() && !node->IsNewClassInstanceExpression()) {
+            return;
+        }
+        auto *signature = node->IsCallExpression() ? node->AsCallExpression()->Signature()
+                                                   : node->AsNewClassInstanceExpression()->Signature();
+        if (!signature->HasRestParameter()) {
+            return;
+        }
+        auto const &args = node->IsCallExpression() ? node->AsCallExpression()->Arguments()
+                                                    : node->AsNewClassInstanceExpression()->GetArguments();
+        ASSERT_EQ(args.size(), 1U);
+        EXPECT_FALSE(args.front()->IsSpreadElement());
+        EXPECT_EQ(args.front()->Parent(), node);
+        EXPECT_TRUE(args.front()->TsType()->IsArrayType());
+        slots.emplace_back(node, args.front());
+    });
+    ASSERT_NE(output, nullptr);
+    ASSERT_EQ(slots.size(), 4U);
+    for (auto [node, slot] : slots) {
+        auto const &args = node->IsCallExpression() ? node->AsCallExpression()->Arguments()
+                                                    : node->AsNewClassInstanceExpression()->GetArguments();
+        ASSERT_EQ(args.size(), 1U);
+        EXPECT_EQ(args.front(), slot);
+    }
 }
 
 TEST_F(GlobalObjectTypeTest, BackendRegistersBelongToEachJob)

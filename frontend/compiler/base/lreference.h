@@ -16,106 +16,37 @@
 #ifndef ES2PANDA_COMPILER_BASE_LREFERENCE_H
 #define ES2PANDA_COMPILER_BASE_LREFERENCE_H
 
-#include "ir/irnode.h"
-#include "varbinder/scope.h"
+#include "compiler/core/vReg.h"
 
 namespace ark::es2panda::ir {
 class AstNode;
+class MemberExpression;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::checker {
-class ObjectType;
+class Type;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
-enum class ReferenceKind {
-    MEMBER,
-    PRIVATE,
-    SUPER,
-    VAR_OR_GLOBAL,
-    DESTRUCTURING,
-    LOCAL,
-    STATIC_FIELD,
-    FIELD,
-    CLASS,
-    STATIC_CLASS,
-    METHOD,
-    STATIC_METHOD,
-};
-
-class CodeGen;
 class CodeGen;
 
+checker::Type const *GetMemberReceiverType(ir::MemberExpression const *member);
+
+// Evaluate the receiver and index before evaluating the right-hand side.
 class LReference final {
 public:
-    LReference(CodeGen *cg, const ir::AstNode *node, ReferenceKind refKind, varbinder::ConstScopeFindResult res,
-               bool isDeclaration);
-    ~LReference() = default;
-    NO_COPY_SEMANTIC(LReference);
-    DEFAULT_MOVE_SEMANTIC(LReference);
-
-    ReferenceKind Kind() const
-    {
-        return refKind_;
-    }
-
-    void SetKind(ReferenceKind refKind)
-    {
-        refKind_ = refKind;
-    }
-
-    varbinder::Variable *Variable() const
-    {
-        return res_.variable;
-    }
-
-    const ir::AstNode *Node() const
-    {
-        return node_;
-    }
-
-    varbinder::ConstScopeFindResult &Result()
-    {
-        return res_;
-    }
-
-    const varbinder::ConstScopeFindResult &Result() const
-    {
-        return res_;
-    }
-
-    bool IsDeclaration() const
-    {
-        return isDeclaration_;
-    }
-
-private:
-    using LReferenceBase =
-        std::tuple<CodeGen *, const ir::AstNode *, ReferenceKind, varbinder::ConstScopeFindResult, bool>;
-    static LReferenceBase CreateBase(CodeGen *cg, const ir::AstNode *node, bool isDeclaration);
-
-private:
-    const ir::AstNode *node_;
-    ReferenceKind refKind_;
-    varbinder::ConstScopeFindResult res_;
-    bool isDeclaration_;
-
-public:
-    void GetValue() const;
+    LReference(CodeGen *cg, const ir::AstNode *target);
     void SetValue() const;
-
-    static LReference Create(CodeGen *const cg, const ir::AstNode *const node, const bool isDeclaration);
-    static ReferenceKind ResolveReferenceKind(const varbinder::Variable *variable);
 
 private:
     void SetValueComputed(const ir::MemberExpression *memberExpr) const;
     void SetValueGetterSetter(const ir::MemberExpression *memberExpr) const;
 
-    CodeGen *etsg_;
+    CodeGen *const etsg_;
+    const ir::AstNode *const node_;
     VReg baseReg_ {};
     VReg propReg_ {};
 };
-
 }  // namespace ark::es2panda::compiler
 
 #endif

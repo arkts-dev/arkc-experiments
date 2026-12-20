@@ -267,8 +267,8 @@ public:
 
     [[nodiscard]] checker::Type const *TypeForVar(varbinder::Variable const *var) const noexcept;
 
-    void LoadVar(const ir::Identifier *node, varbinder::Variable const *var);
-    void StoreVar(const ir::Identifier *node, const varbinder::ConstScopeFindResult &result);
+    void LoadVar(const ir::Identifier *node);
+    void StoreVar(const ir::Identifier *node);
 
     void LoadStaticProperty(const ir::AstNode *node, const checker::Type *propType, const util::StringView &fullName);
     void StoreStaticProperty(const ir::AstNode *node, const checker::Type *propType, const util::StringView &fullName);
