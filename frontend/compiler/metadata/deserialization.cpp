@@ -72,6 +72,7 @@ ir::Module *MetadataDeserializationPhase::CreateModule(parser::Program *program)
     const auto module = ctx->AllocNode<ir::Module>(allocator, ArenaVector<ir::Statement *> {allocator->Adapter()},
                                                    moduleId, ir::ModuleFlag::SCRIPT_CLASS_NAME, program);
     module->SetScope(ArenaAllocator::New<varbinder::ModuleScope>(allocator));
+    module->Scope()->BindNode(module);
     return module;
 }
 

@@ -518,7 +518,7 @@ LocalVariable *Binder::AddMandatoryParam(const std::string_view &name)
     auto &funcParams = scope_->AsFunctionParamScope()->Params();
 
     funcParams.insert(funcParams.begin(), param);
-    scope_->AsFunctionParamScope()->GetFunctionScope()->InsertBinding(decl->Name(), param);
+    param->SetScope(scope_);
     scope_->InsertBinding(decl->Name(), param);
 
     return param;

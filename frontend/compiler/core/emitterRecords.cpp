@@ -34,7 +34,6 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/module.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -292,14 +291,6 @@ std::string const &Emitter::AddDependence(detail::EmitterDependencies *dependenc
     return dependencies->AddDependence(str);
 }
 
-static const parser::Program *GetProgram(const ir::AstNode *node)
-{
-    while (node->Parent() != nullptr) {
-        node = node->Parent();
-    }
-    return node->AsModule()->Program();
-}
-
 pandasm::Function *FunctionEmitter::GenFunctionSignature()
 {
     auto *emitter = cg_->Context()->emitter;
@@ -315,7 +306,7 @@ pandasm::Function *FunctionEmitter::GenFunctionSignature()
 
 void FunctionEmitter::GenSourceFileDebugInfo(pandasm::Function *func)
 {
-    auto *program = GetProgram(cg_->RootNode());
+    auto *program = cg_->TopScope()->DeclaringProgram();
     func->sourceFile = Emitter::NormalizePathSeparators(program->GetCachedRelativeFilePath(cg_->Context()));
 
     if (!cg_->IsDebug()) {
@@ -693,7 +684,8 @@ void Emitter::GenInterfaceRecord(detail::EmitterDependencies *dependencies, cons
     auto interfaceRecord = pandasm::Record(ToAssemblerType(interfaceDecl), Program()->lang);
 
     interfaceRecord.metadata->SetAccessFlags(ACC_PUBLIC | ACC_ABSTRACT | ACC_INTERFACE);
-    interfaceRecord.sourceFile = NormalizePathSeparators(GetProgram(interfaceDecl)->GetCachedRelativeFilePath(Context()));
+    interfaceRecord.sourceFile =
+        NormalizePathSeparators(interfaceDecl->Scope()->DeclaringProgram()->GetCachedRelativeFilePath(Context()));
 
     for (const auto *prop : interfaceDecl->Body()->Body()) {
         if (prop->IsMethodDefinition()) {
@@ -760,7 +752,8 @@ void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const ir
         accessFlags |= ACC_ENUM;
     }
     classRecord.metadata->SetAccessFlags(accessFlags);
-    classRecord.sourceFile = NormalizePathSeparators(GetProgram(classDef)->GetCachedRelativeFilePath(Context()));
+    classRecord.sourceFile =
+        NormalizePathSeparators(classDef->Scope()->DeclaringProgram()->GetCachedRelativeFilePath(Context()));
     for (const auto *prop : classDef->Body()) {
         if (prop->IsClassProperty()) {
             GenClassField(dependencies, prop->AsClassProperty(), classRecord, external);
@@ -931,7 +924,8 @@ void Emitter::GenCustomAnnotationRecord(detail::EmitterDependencies *dependencie
 
     uint32_t accessFlags = ACC_PUBLIC | ACC_ABSTRACT | ACC_ANNOTATION;
     annoRecord.metadata->SetAccessFlags(accessFlags);
-    annoRecord.sourceFile = NormalizePathSeparators(GetProgram(annoDecl)->GetCachedRelativeFilePath(Context()));
+    annoRecord.sourceFile =
+        NormalizePathSeparators(annoDecl->Scope()->DeclaringProgram()->GetCachedRelativeFilePath(Context()));
     for (auto *it : annoDecl->Properties()) {
         GenCustomAnnotationProp(dependencies, it->AsClassProperty(), baseName, annoRecord, external);
     }
@@ -1136,9 +1130,7 @@ void Emitter::AddProgramElement(ProgramElement *programElement)
         return Emitter::AddProgramElementImpl(programElement);
     }
 
-    auto *m = util::Helpers::FindAncestorGivenByType(programElement->SrcFunction(), ir::AstNodeType::MODULE);
-    ES2PANDA_ASSERT(m != nullptr);
-    auto *parserProg = m->AsModule()->Program();
+    auto *parserProg = programElement->SrcFunction()->Scope()->DeclaringProgram();
     auto *savedProg = Program();
     auto *newProg = GetOrCreatePandasmProgram(parserProg);
     SetProgram(newProg);

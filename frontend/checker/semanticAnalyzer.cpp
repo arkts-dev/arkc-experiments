@@ -5267,9 +5267,9 @@ checker::Type *NodeChecker::Check(ir::BlockStatement *st)
     }
 
     if (!scope->IsGlobalScope()) {
-        for (auto const *const decl : scope->Decls()) {
-            if (decl->IsLetOrConstDecl() && decl->Node() != nullptr && decl->Node()->IsIdentifier()) {
-                checker->Analyzer().State().RemoveSmartCast(decl->Node()->AsIdentifier()->Variable());
+        for (auto const &[_, variable] : scope->Bindings()) {
+            if (variable->GetScope() == scope && variable->Declaration()->IsLetOrConstDecl()) {
+                checker->Analyzer().State().RemoveSmartCast(variable);
             }
         }
     }

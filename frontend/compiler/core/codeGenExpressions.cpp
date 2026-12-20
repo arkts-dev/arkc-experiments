@@ -100,10 +100,7 @@ CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Co
     astCompiler_->SetCodeGen(this);
     const auto *emissionProgram = context->parserProgram;
     if (context->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
-        // Each job borrows the dependencies of its output program.
-        auto *m = util::Helpers::FindAncestorGivenByType(RootNode(), ir::AstNodeType::MODULE);
-        ES2PANDA_ASSERT(m != nullptr);
-        emissionProgram = m->AsModule()->Program();
+        emissionProgram = topScope_->DeclaringProgram();
     }
     dependencies_ = Emitter()->DependenciesForProgram(emissionProgram);
     FunctionCompiler::Compile(this);

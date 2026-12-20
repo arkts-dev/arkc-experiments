@@ -212,10 +212,7 @@ void FunctionEmitter::GenScopeVariableInfoEnd(pandasm::Function *func, const var
                                  std::make_tuple(scopeStart, varsLength, cg_->TotalRegsNum()), 0U);
         }
     }
-    const auto &unsortedBindings = scope->Bindings();
-    std::map<util::StringView, es2panda::varbinder::Variable *> bindings(unsortedBindings.begin(),
-                                                                         unsortedBindings.end());
-    for (const auto &[_, variable] : bindings) {
+    for (const auto &[_, variable] : scope->CodegenOrderedBindings()) {
         (void)_;
         const auto *decl = variable->Declaration();
         // Type declarations have no runtime local-variable debug information.

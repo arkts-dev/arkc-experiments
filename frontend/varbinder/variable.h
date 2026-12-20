@@ -122,12 +122,6 @@ public:
         flags_ &= ~flag;
     }
 
-    void Reset(Decl *decl, VariableFlags flags) noexcept
-    {
-        decl_ = decl;
-        flags_ = flags;
-    }
-
     [[nodiscard]] bool LexicalBound() const noexcept
     {
         return HasFlag(VariableFlags::LEXICAL_BOUND);
@@ -141,7 +135,7 @@ protected:
     explicit Variable(VariableFlags flags) : flags_(flags) {}
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    EPtr<Decl> decl_ {};
+    const EPtr<Decl> decl_ {};
     VariableFlags flags_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
@@ -256,8 +250,6 @@ public:
     {
         backReference_ = true;
     }
-
-    void ResetDecl(Decl *decl);
 
     void SetLexical([[maybe_unused]] Scope *scope) override;
 

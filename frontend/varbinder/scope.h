@@ -20,6 +20,10 @@
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
 
+namespace ark::es2panda::parser {
+class Program;
+}  // namespace ark::es2panda::parser
+
 namespace ark::es2panda::public_lib {
 struct Context;
 }  // namespace ark::es2panda::public_lib
@@ -154,15 +158,7 @@ public:
         return (flags_ & flag) != 0;
     }
 
-    [[nodiscard]] ArenaVector<Decl *> &Decls() noexcept
-    {
-        return decls_;
-    }
-
-    [[nodiscard]] const ArenaVector<Decl *> &Decls() const noexcept
-    {
-        return decls_;
-    }
+    [[nodiscard]] parser::Program *DeclaringProgram() const noexcept;
 
     void SetParent(Scope *parent) noexcept
     {
@@ -197,21 +193,13 @@ public:
     Variable *AddDecl(ArenaAllocator *allocator, Decl *decl)
     {
         ES2PANDA_ASSERT(decl != nullptr);
-        auto *var = AddBinding(allocator, FindLocal(decl->Name(), varbinder::ResolveBindingOptions::BINDINGS), decl);
-        if (var != nullptr) {
-            decls_.emplace_back(decl);
-        }
-        return var;
+        return AddBinding(allocator, FindLocal(decl->Name(), ResolveBindingOptions::BINDINGS), decl);
     }
 
     Variable *AddTsDecl(ArenaAllocator *allocator, Decl *decl)
     {
-        decls_.emplace_back(decl);
         return AddBinding(allocator, FindLocal(decl->Name(), ResolveBindingOptions::ALL), decl);
     }
-
-    template <typename T, typename... Args>
-    T *NewDecl(ArenaAllocator *allocator, Args &&...args);
 
     template <typename DeclType, typename VariableType>
     std::pair<varbinder::Variable *, bool> AddDecl(ArenaAllocator *allocator, util::StringView name,
@@ -221,12 +209,8 @@ public:
     static VariableType *CreateVar(ArenaAllocator *allocator, util::StringView name, VariableFlags flags,
                                    ir::AstNode *node);
 
-    template <typename T, typename... Args>
-    Variable *PropagateBinding(ArenaAllocator *allocator, util::StringView name, Args &&...args);
-
     InsertResult InsertBinding(const util::StringView &name, Variable *var);
     InsertResult InsertOrAssignBinding(const util::StringView &name, Variable *const var);
-    InsertResult TryInsertBinding(const util::StringView &name, Variable *var);
     virtual void MergeBindings(VariableMap const &bindings);
     virtual VariableMap::size_type EraseBinding(const util::StringView &name);
     [[nodiscard]] const VariableMap &Bindings() const noexcept
@@ -258,16 +242,14 @@ public:
     ConstScopeFindResult FindInFunctionScope(const util::StringView &name,
                                              ResolveBindingOptions options = ResolveBindingOptions::BINDINGS) const;
 
-    [[nodiscard]] Decl *FindDecl(const util::StringView &name) const noexcept;
-
 protected:
     explicit Scope(ArenaAllocator *allocator, Scope *parent)
-        : parent_(parent), decls_(allocator->Adapter()), bindings_(allocator->Adapter())
+        : parent_(parent), bindings_(allocator->Adapter())
     {
     }
 
     explicit Scope(ArenaAllocator *allocator, Scope *parent, ScopeFlags flags)
-        : parent_(parent), decls_(allocator->Adapter()), bindings_(allocator->Adapter()), flags_(flags)
+        : parent_(parent), bindings_(allocator->Adapter()), flags_(flags)
     {
     }
 
@@ -343,7 +325,9 @@ private:
     }
 
     Scope *parent_ {};
-    ArenaVector<Decl *> decls_;
+    // Moving a block during lowering changes lexical lookup, never the
+    // module that declared its symbols. The prelude has no owning module.
+    Scope *const root_ {parent_ == nullptr ? this : parent_->root_};
     VariableMap bindings_;
     ir::AstNode *node_ {};
     ScopeFlags flags_ {};
@@ -468,13 +452,15 @@ public:
     {
     }
 
-    void BindParamScope(T *paramScope)
+    // Parameters participate in body lookup and redeclaration checks, but
+    // have their own scope so default arguments cannot see body locals.
+    Variable *FindLocal(const util::StringView &name, ResolveBindingOptions options) const override
     {
-        AssignParamScope(paramScope);
-        this->MergeBindings(paramScope->Bindings());
+        auto *local = E::FindLocal(name, options);
+        return local != nullptr || paramScope_ == nullptr ? local : paramScope_->FindLocal(name, options);
     }
 
-    void AssignParamScope(T *paramScope)
+    void BindParamScope(T *paramScope)
     {
         ES2PANDA_ASSERT(this->Parent() == paramScope);
         paramScope_ = paramScope;
@@ -736,7 +722,6 @@ public:
     }
 
     Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
-    Variable *FindLocal(const util::StringView &name, ResolveBindingOptions options) const override;
 };
 
 class LoopScope;
@@ -912,15 +897,6 @@ private:
     LocalExportNameMap localExports_;
 };
 
-template <typename T, typename... Args>
-T *Scope::NewDecl(ArenaAllocator *allocator, Args &&...args)
-{
-    T *decl = allocator->New<T>(std::forward<Args>(args)...);
-    decls_.push_back(decl);
-
-    return decl;
-}
-
 template <typename DeclType, typename VariableType>
 std::pair<varbinder::Variable *, bool> Scope::AddDecl(ArenaAllocator *allocator, util::StringView name,
                                                       VariableFlags flags)
@@ -933,7 +909,6 @@ std::pair<varbinder::Variable *, bool> Scope::AddDecl(ArenaAllocator *allocator,
     auto *decl = allocator->New<DeclType>(name);
     variable = allocator->New<VariableType>(decl, flags);
     ES2PANDA_ASSERT(variable != nullptr);
-    decls_.emplace_back(decl);
     bindings_.insert({decl->Name(), variable});
     variable->SetScope(this);
 

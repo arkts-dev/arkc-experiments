@@ -385,13 +385,11 @@ using ParamsAndVarMap =
     std::pair<ArenaVector<ir::Expression *>, ArenaMap<varbinder::Variable *, varbinder::Variable *>>;
 
 inline static varbinder::Variable *InitNewParameterVariable(varbinder::Binder *varBinder,
-                                                            ir::ParameterExpression *param, checker::Type *newParamType,
-                                                            varbinder::ParamScope *paramScope)
+                                                            ir::ParameterExpression *param, checker::Type *newParamType)
 {
     ES2PANDA_ASSERT(param != nullptr);
     auto *var = varBinder->AddParamDecl(param);
     var->SetTsType(newParamType);
-    var->SetScope(paramScope);
     param->SetVariable(var);
     param->SetTsType(newParamType);
     return var;
@@ -416,7 +414,7 @@ static ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir
         auto newId = util::NodeAllocator::ForceSetParent<ir::Identifier>(
             allocator, capturedVar->Name(), allocator->New<ir::OpaqueTypeNode>(newType, allocator), allocator);
         auto param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, newId, false, allocator);
-        auto *var = InitNewParameterVariable(varBinder, param, newType, paramScope);
+        auto *var = InitNewParameterVariable(varBinder, param, newType);
         resParams.push_back(param);
         varMap[capturedVar] = var;
     }
@@ -433,7 +431,7 @@ static ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir
         }
 
         newParam->SetTypeAnnotation(allocator->New<ir::OpaqueTypeNode>(newParamType, allocator));
-        auto *var = InitNewParameterVariable(varBinder, newParam, newParamType, paramScope);
+        auto *var = InitNewParameterVariable(varBinder, newParam, newParamType);
         newParam->Ident()->SetTsType(newParamType);
         if (newParam->IsRestParameter()) {
             newParam->TypeAnnotation()->SetParent(newParam->Spread());
@@ -531,7 +529,7 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     }
 
     auto *var =
-        std::get<1>(varBinder->NewVarDecl<varbinder::FunctionDecl>(func->Start(), allocator, cmInfo->calleeName, func));
+        std::get<1>(varBinder->NewVarDecl<varbinder::FunctionDecl>(func->Start(), cmInfo->calleeName, func));
     var->AddFlag(varbinder::VariableFlags::METHOD);
     var->SetScope(scopeForMethod);
     func->Id()->SetVariable(var);
@@ -622,17 +620,8 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
     // Bind the scopes
     funcScope->BindNode(func);
     paramScope->BindNode(func);
-    funcScope->AssignParamScope(paramScope);
+    funcScope->BindParamScope(paramScope);
     paramScope->BindFunctionScope(funcScope);
-
-    /* NOTE(gogabr): Why does function scope need to replicate bindings from param scope?.
-       Keeping it for now.
-    */
-    for (auto [ov, nv] : varMap) {
-        ES2PANDA_ASSERT(ov->Name() == nv->Name());
-        funcScope->EraseBinding(ov->Name());
-        funcScope->InsertBinding(ov->Name(), nv);
-    }
 
     return SetUpCalleeMethod(ctx, info, cmInfo, func, scopeForMethod);
 }

@@ -50,6 +50,7 @@ ignored_list:
     # Legacy copy adaptation is implemented at the plugin boundary.
     members:
       GlobalScope: [SetPrelude, Prelude]
+      Scope: [DeclaringProgram]
       LocalVariable: [Original]
       Type: [Clone]
       Options: [IsEtsSemanticLint, SetEtsSemanticLint, WasSetEtsSemanticLint,

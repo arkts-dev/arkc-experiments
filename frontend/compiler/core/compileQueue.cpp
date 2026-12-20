@@ -17,9 +17,7 @@
 #include "checker/types/signature.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/emitter.h"
-#include "ir/astNodeHelpers.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/module.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "util/diagnostic.h"
@@ -60,7 +58,7 @@ static bool ShouldEmit(const public_lib::Context *context, const ir::ScriptFunct
     }
     const auto *owner = function->Signature()->Owner()->GetDeclNode();
     return !owner->HasAnyModifier(ir::ModifierFlags::DECLARE) &&
-           context->IsCompilationInput(ir::TopStatement(owner)->AsModule()->Program());
+           context->IsCompilationInput(function->Scope()->DeclaringProgram());
 }
 
 void CompileQueue::CompileFunctions(public_lib::Context *context)

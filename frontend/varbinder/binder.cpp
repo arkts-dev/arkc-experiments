@@ -349,7 +349,7 @@ void Binder::LookupIdentReference(ir::Identifier *ident)
     if (ident->IsReference() && res.variable->Declaration()->IsLetOrConstDecl() &&
         !res.variable->HasFlag(VariableFlags::INITIALIZED) &&
         !res.variable->HasFlag(VariableFlags::INIT_IN_STATIC_BLOCK) &&
-        ir::TopStatement(res.variable->Declaration()->Node()) == Program()->Ast()) {
+        res.variable->GetScope()->DeclaringProgram() == Program()) {
         ThrowTDZ(ident->Start(), name);
     }
 
@@ -490,9 +490,9 @@ void Binder::BindMethod(ir::MethodDefinition *method)
         ES2PANDA_ASSERT(method->Function()->Scope() != nullptr);
         return;
     }
-    auto *program = ir::TopStatement(method)->AsModule()->Program();
-    GlobalScopeContext global(this, program);
     auto *owner = method->Id()->Variable()->GetScope()->AsClassScope();
+    auto *program = owner->DeclaringProgram();
+    GlobalScopeContext global(this, program);
     auto lexical = LexicalScope<ClassScope>::Enter(this, owner);
     compiler::ScopesInitPhase::RunExternalNode(method->Function(), program);
     for (auto *overload : method->Overloads()) {

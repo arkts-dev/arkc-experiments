@@ -23,8 +23,6 @@
 
 namespace ark::es2panda::ir {
 class AstNode;
-class ScriptFunction;
-class TSInterfaceDeclaration;
 class ImportDeclaration;
 class ResolvedImportDeclaration;
 }  // namespace ark::es2panda::ir
@@ -88,6 +86,7 @@ public:
 
     void BindNode(ir::AstNode *node)
     {
+        ES2PANDA_ASSERT(node_ == nullptr || node_ == node);
         node_ = node;
     }
 
@@ -105,37 +104,9 @@ protected:
     explicit Decl(util::StringView name) : name_(name) {}
     explicit Decl(util::StringView name, ir::AstNode *declNode) : name_(name), node_(declNode) {}
 
-    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    util::StringView name_;
-    ir::AstNode *node_ {};
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
-};
-
-template <typename T>
-class MultiDecl : public Decl {
-public:
-    explicit MultiDecl(ArenaAllocator *allocator, util::StringView name)
-        : Decl(name), declarations_(allocator->Adapter())
-    {
-    }
-
-    explicit MultiDecl(ArenaAllocator *allocator, util::StringView name, ir::AstNode *declNode)
-        : Decl(name, declNode), declarations_(allocator->Adapter())
-    {
-    }
-
-    const ArenaVector<T *> &Decls() const
-    {
-        return declarations_;
-    }
-
-    void Add(T *decl)
-    {
-        declarations_.push_back(decl);
-    }
-
 private:
-    ArenaVector<T *> declarations_;
+    const util::StringView name_;
+    ir::AstNode *node_ {};
 };
 
 class EnumLiteralDecl final : public Decl {
@@ -171,13 +142,9 @@ private:
     bool isConst_ {};
 };
 
-class InterfaceDecl final : public MultiDecl<ir::TSInterfaceDeclaration> {
+class InterfaceDecl final : public Decl {
 public:
-    explicit InterfaceDecl(ArenaAllocator *allocator, util::StringView name) : MultiDecl(allocator, name) {}
-    explicit InterfaceDecl(ArenaAllocator *allocator, util::StringView name, ir::AstNode *declNode)
-        : MultiDecl(allocator, name, declNode)
-    {
-    }
+    explicit InterfaceDecl(util::StringView name, ir::AstNode *node) : Decl(name, node) {}
 
     DeclType Type() const override
     {
@@ -196,13 +163,9 @@ public:
     }
 };
 
-class FunctionDecl final : public MultiDecl<ir::ScriptFunction> {
+class FunctionDecl final : public Decl {
 public:
-    explicit FunctionDecl(ArenaAllocator *allocator, util::StringView name, ir::AstNode *node)
-        : MultiDecl(allocator, name)
-    {
-        node_ = node;
-    }
+    explicit FunctionDecl(util::StringView name, ir::AstNode *node) : Decl(name, node) {}
 
     DeclType Type() const override
     {
@@ -366,7 +329,7 @@ public:
 
     const util::StringView &LocalName() const
     {
-        return name_;
+        return Name();
     }
 
     DeclType Type() const override
@@ -375,7 +338,7 @@ public:
     }
 
 private:
-    util::StringView importName_;
+    const util::StringView importName_;
 };
 
 class ExportDecl final : public Decl {
@@ -398,7 +361,7 @@ public:
 
     const util::StringView &LocalName() const
     {
-        return name_;
+        return Name();
     }
 
     DeclType Type() const override
@@ -407,7 +370,7 @@ public:
     }
 
 private:
-    util::StringView exportName_;
+    const util::StringView exportName_;
 };
 }  // namespace ark::es2panda::varbinder
 

@@ -14,7 +14,6 @@
  */
 
 #include "generated/signatures.h"
-#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
@@ -25,6 +24,7 @@
 #include "public/public.h"
 #include "varbinder/binder.h"
 #include "varbinder/recordTable.h"
+#include "varbinder/scope.h"
 
 namespace ark::es2panda::varbinder {
 // A generated or deferred member may be bound while visiting a different class.
@@ -60,7 +60,7 @@ static util::StringView RecordName(const ir::AstNode *node, const ir::Identifier
 
 void Binder::RegisterRecord(ir::ClassDefinition *definition)
 {
-    auto *program = ir::TopStatement(definition)->AsModule()->Program();
+    auto *program = definition->Scope()->DeclaringProgram();
     if (definition->InternalName().Empty()) {
         definition->SetInternalName(definition->IsGlobal() ? util::StringView(program->ModuleName())
                                                            : RecordName(definition, definition->Ident(), Allocator()));
@@ -73,7 +73,7 @@ void Binder::RegisterRecord(ir::TSInterfaceDeclaration *declaration)
     if (declaration->InternalName().Empty()) {
         declaration->SetInternalName(RecordName(declaration, declaration->Id(), Allocator()));
     }
-    ir::TopStatement(declaration)->AsModule()->Program()->Records().interfaces_.insert(declaration);
+    declaration->Scope()->DeclaringProgram()->Records().interfaces_.insert(declaration);
 }
 
 void Binder::RegisterRecord(ir::AnnotationDeclaration *declaration)
@@ -81,12 +81,12 @@ void Binder::RegisterRecord(ir::AnnotationDeclaration *declaration)
     if (declaration->InternalName().Empty()) {
         declaration->SetInternalName(RecordName(declaration, declaration->GetBaseName(), Allocator()));
     }
-    ir::TopStatement(declaration)->AsModule()->Program()->Records().annotations_.insert(declaration);
+    declaration->Scope()->DeclaringProgram()->Records().annotations_.insert(declaration);
 }
 
 bool Binder::BuildInternalName(ir::ScriptFunction *function)
 {
-    auto *program = ir::TopStatement(function)->AsModule()->Program();
+    auto *program = function->Scope()->DeclaringProgram();
     const bool external = !GetContext()->IsCompilationInput(program);
     if (external) {
         function->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);

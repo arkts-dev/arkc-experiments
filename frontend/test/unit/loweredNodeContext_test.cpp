@@ -76,6 +76,7 @@ TEST_F(GlobalObjectTypeTest, GeneratedInterfaceMethodsUseTheirDeclarationContext
                 ASSERT_FALSE(checker->IsAnyError()) << GetAnyError().Message();
                 ASSERT_NE(method->Function()->Signature(), nullptr);
                 EXPECT_EQ(method->Function()->Scope()->Name(), owner->InternalName());
+                EXPECT_EQ(method->Function()->Scope()->DeclaringProgram(), context->parserProgram);
                 auto *signature = method->Function()->Signature();
                 EXPECT_EQ(signature->Owner()->GetDeclNode(), owner);
                 EXPECT_TRUE(checker->Relation()->IsIdenticalTo(signature->ReturnType(), type->TypeArguments().front()));

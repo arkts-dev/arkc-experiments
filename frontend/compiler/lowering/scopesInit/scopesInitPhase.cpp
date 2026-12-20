@@ -267,7 +267,6 @@ void ScopesInitPhase::VisitCatchClause(ir::CatchClause *catchClause)
     if (param != nullptr) {
         auto *const var = Binder()->AddParamDecl(param, false);
         if (param->IsIdentifier()) {
-            var->SetScope(catchParamScope);
             param->AsIdentifier()->SetVariable(var);
         }
     }
@@ -278,7 +277,7 @@ void ScopesInitPhase::VisitCatchClause(ir::CatchClause *catchClause)
     auto catchCtx = LexicalScopeCreateOrEnter<varbinder::CatchScope>(Binder(), catchClause);
     auto *catchScope = catchCtx.GetScope();
 
-    catchScope->AssignParamScope(catchParamScope);
+    catchScope->BindParamScope(catchParamScope);
     auto body = catchClause->Body();
     HandleBlockStmt(body, catchScope);
 
@@ -425,8 +424,8 @@ void ScopesInitPhase::LogDiagnostic(const diagnostic::DiagnosticKind &kind, cons
 
 void ScopesInitPhase::CreateFuncDecl(ir::ScriptFunction *func)
 {
-    AddOrGetDecl<varbinder::FunctionDecl>(Binder(), func->Id()->Name(), func, func->Id()->Start(), Allocator(),
-                                          func->Id()->Name(), func);
+    auto *id = func->Id();
+    AddOrGetDecl<varbinder::FunctionDecl>(Binder(), id->Name(), func, id->Start(), id->Name(), func);
 }
 
 void ScopesInitPhase::BindFunctionScopes(varbinder::FunctionScope *scope, varbinder::FunctionParamScope *paramScope)
@@ -473,11 +472,8 @@ std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVa
 
     switch (flag) {
         case ir::VariableDeclaratorFlag::LET:
+        case ir::VariableDeclaratorFlag::VAR:
             return Binder()->NewVarDecl<varbinder::LetDecl>(id->Start(), name);
-        case ir::VariableDeclaratorFlag::VAR: {
-            return Binder()->NewVarDecl<varbinder::LetDecl>(id->Start(), name);
-        }
-            return Binder()->NewVarDecl<varbinder::VarDecl>(id->Start(), name);
         case ir::VariableDeclaratorFlag::CONST:
             return Binder()->NewVarDecl<varbinder::ConstDecl>(id->Start(), name);
         default:
@@ -519,51 +515,19 @@ void ScopesInitPhase::VisitTSTypeParameterDeclaration(ir::TSTypeParameterDeclara
     Iterate(paramDecl);
 }
 
-static auto *DeduceContainingProgramForRunExternalNode(ir::AstNode *node, varbinder::Binder *varbinder)
+void ScopesInitPhase::RunExternalNode(ir::AstNode *node, varbinder::Binder *binder)
 {
-    const auto *program = varbinder->Program();
-    if (program != nullptr) {
-        return program;
+    if (node != nullptr) {
+        // Generated syntax can carry a source range from a different module.
+        // The target scope determines where its names are bound.
+        auto *program = binder->GetScope()->DeclaringProgram();
+        ES2PANDA_ASSERT(program != nullptr);
+        RunExternalNode(node, program);
     }
-    auto parent = node->Parent();
-    if (parent == nullptr) {
-        auto *scope = varbinder->GetScope();
-
-        ES2PANDA_ASSERT(scope != nullptr);
-        while ((scope->Node() == nullptr) && (scope->Parent() != nullptr)) {
-            scope = scope->Parent();
-        }
-        ES2PANDA_ASSERT(scope != nullptr);
-
-        parent = scope->Node();
-    }
-
-    ES2PANDA_ASSERT(parent != nullptr);
-    while ((parent->Program() == nullptr) && (parent->Parent() != nullptr)) {
-        parent = parent->Parent();
-    }
-    ES2PANDA_ASSERT(parent != nullptr);
-    return (parent->Program() != nullptr) ? parent->Program() : parent->AsModule()->Program();
-}
-
-void ScopesInitPhase::RunExternalNode(ir::AstNode *node, varbinder::Binder *varbinder)
-{
-    // NOTE(dkofanov): node shouldn't be nullptr.
-    if (node == nullptr) {
-        return;
-    }
-    // NOTE(dkofanov): enforce assert node->Program()->Binder() equals to varbinder
-    auto program = node->Program();
-    if (program == nullptr) {
-        program = DeduceContainingProgramForRunExternalNode(node, varbinder);
-    }
-    ES2PANDA_ASSERT(program != nullptr);
-    RunExternalNode(node, const_cast<parser::Program *>(program));
 }
 
 void ScopesInitPhase::RunExternalNode(ir::AstNode *node, parser::Program *ctx)
 {
-    // NOTE(dkofanov): enforce assert node->Program() equals to ctx
     auto scopesPhase = ScopesInitPhase();
     scopesPhase.SetProgram(ctx);
     scopesPhase.CallNode(node);
@@ -644,8 +608,8 @@ void ScopesInitPhase::VisitClassStaticBlock(ir::ClassStaticBlock *staticBlock)
     varbinder::Variable *var;
     if (var = Binder()->GetScope()->FindLocal(func->Id()->Name(), varbinder::ResolveBindingOptions::STATIC_METHODS);
         var == nullptr) {
-        var = std::get<1>(Binder()->NewVarDecl<varbinder::FunctionDecl>(func->Id()->Start(), Allocator(),
-                                                                        func->Id()->Name(), staticBlock));
+        var = std::get<1>(
+            Binder()->NewVarDecl<varbinder::FunctionDecl>(func->Id()->Start(), func->Id()->Name(), staticBlock));
         var->AddFlag(varbinder::VariableFlags::METHOD);
     }
 
@@ -688,7 +652,7 @@ void ScopesInitPhase::DeclareClassMethod(ir::MethodDefinition *method)
         // Runtime adapters have real declarations and checked bodies, but do
         // not enter source lookup or mutate the source method's overload group.
         auto *name = method->Id();
-        auto *declaration = Allocator()->New<varbinder::FunctionDecl>(Allocator(), name->Name(), method);
+        auto *declaration = Allocator()->New<varbinder::FunctionDecl>(name->Name(), method);
         auto *variable = Allocator()->New<varbinder::LocalVariable>(declaration, varbinder::VariableFlags::METHOD);
         variable->SetScope(Binder()->GetScope());
         name->SetVariable(variable);
@@ -734,8 +698,8 @@ void ScopesInitPhase::MaybeAddOverload(ir::MethodDefinition *method, ir::Identif
 
         auto *var = methodName->Variable();
         if (var == nullptr) {
-            var = std::get<1>(Binder()->NewVarDecl<varbinder::FunctionDecl>(methodName->Start(), Allocator(),
-                                                                            methodName->Name(), method));
+            var = std::get<1>(
+                Binder()->NewVarDecl<varbinder::FunctionDecl>(methodName->Start(), methodName->Name(), method));
             var->SetScope(clsScope);
             if (targetScope->HasFlag(varbinder::ScopeFlags::STATIC)) {
                 var->AddFlag(varbinder::VariableFlags::STATIC);
@@ -780,7 +744,6 @@ void ScopesInitPhase::VisitParameterExpression(ir::ParameterExpression *paramExp
 {
     auto *const var = Binder()->AddParamDecl(paramExpr);
     paramExpr->SetVariable(var);
-    var->SetScope(Binder()->GetScope());
     var->AddFlag(varbinder::VariableFlags::INITIALIZED);
     Iterate(paramExpr);
 }
@@ -898,11 +861,7 @@ void ScopesInitPhase::VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *in
         BindScopeNode(localScope.GetScope(), interfaceDecl);
     }
     auto name = interfaceDecl->Id()->Name();
-    if (auto *decl = AddOrGetDecl<varbinder::InterfaceDecl>(Binder(), name, interfaceDecl, interfaceDecl->Start(),
-                                                            Allocator(), name, interfaceDecl);
-        decl != nullptr) {
-        decl->AsInterfaceDecl()->Add(interfaceDecl);
-    }
+    AddOrGetDecl<varbinder::InterfaceDecl>(Binder(), name, interfaceDecl, interfaceDecl->Start(), name, interfaceDecl);
 }
 
 void ScopesInitPhase::VisitTSEnumDeclaration(ir::TSEnumDeclaration *enumDecl)

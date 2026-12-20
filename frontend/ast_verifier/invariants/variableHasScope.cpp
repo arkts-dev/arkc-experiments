@@ -65,7 +65,8 @@ bool VariableHasScope::ScopeEncloseVariable(const varbinder::LocalVariable *var)
     }
 
     bool isOk = true;
-    if (scope->Bindings().count(var->Name()) == 0) {
+    auto binding = scope->Bindings().find(var->Name());
+    if (binding == scope->Bindings().end()) {
         AddCheckMessage("SCOPE_DO_NOT_ENCLOSE_LOCAL_VAR", *node);
         isOk = false;
     }
@@ -78,9 +79,7 @@ bool VariableHasScope::ScopeEncloseVariable(const varbinder::LocalVariable *var)
         isOk = false;
     }
 
-    const auto &decls = scope->Decls();
-    const auto declDominate = std::count(decls.begin(), decls.end(), var->Declaration());
-    if (declDominate == 0) {
+    if (binding != scope->Bindings().end() && binding->second->Declaration() != var->Declaration()) {
         AddCheckMessage("SCOPE_DECL_DONT_DOMINATE_VAR_DECL", *node);
         isOk = false;
     }

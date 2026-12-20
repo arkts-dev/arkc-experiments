@@ -1466,9 +1466,15 @@ TEST_F(GlobalObjectTypeTest, ExternalMethodLookupBindsOnlyTheRequestedOverloadGr
     auto *selected = array->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "lastIndexOf");
     ASSERT_NE(selected, nullptr);
     auto *group = method("lastIndexOf");
+    auto *owner = scope->DeclaringProgram();
+    ASSERT_NE(owner, nullptr);
+    EXPECT_NE(owner, Program());
+    EXPECT_EQ(group->Function()->Scope()->DeclaringProgram(), owner);
+    EXPECT_EQ(selected->GetScope()->DeclaringProgram(), owner);
     ASSERT_NE(group->Function()->Signature(), nullptr);
     ASSERT_FALSE(group->Overloads().empty());
     for (auto *overload : group->Overloads()) {
+        EXPECT_EQ(overload->Function()->Scope()->DeclaringProgram(), owner);
         EXPECT_NE(overload->Function()->Signature(), nullptr);
     }
     EXPECT_EQ(other->Scope(), nullptr);
@@ -2159,6 +2165,36 @@ TEST_F(GlobalObjectTypeTest, RecheckDiscardsExecutionButPreservesStorage)
     std::stringstream assembly;
     assembly << checker::RuntimeTypeQuery(array->Domain()).Get(array).name;
     EXPECT_EQ(assembly.str(), "i32[]");
+}
+
+TEST_F(GlobalObjectTypeTest, FunctionBodiesSeeParametersWithoutOwningTheirBindings)
+{
+    size_t visited = 0;
+    auto output = RunCheckerWithCustomFunc("params.ets", R"(
+        class C {
+            read(input: int): int {
+                let local = input;
+                const f = (delta: int): int => local + delta;
+                return f(1);
+            }
+        }
+    )", [&](ir::AstNode *node) {
+        if (!node->IsScriptFunction()) {
+            return;
+        }
+        auto *scope = node->AsScriptFunction()->Scope();
+        auto *params = scope->ParamScope();
+        for (auto *param : params->Params()) {
+            EXPECT_EQ(param->GetScope(), params);
+            EXPECT_EQ(scope->Bindings().count(param->Name()), 0U);
+            EXPECT_EQ(scope->FindLocal(param->Name(), varbinder::ResolveBindingOptions::BINDINGS), param);
+            if (param->Name() == "input" || param->Name() == "delta") {
+                ++visited;
+            }
+        }
+    });
+    ASSERT_NE(output, nullptr);
+    EXPECT_EQ(visited, 2U);
 }
 
 TEST_F(GlobalObjectTypeTest, RestArgumentsAreFinalBeforeEmission)

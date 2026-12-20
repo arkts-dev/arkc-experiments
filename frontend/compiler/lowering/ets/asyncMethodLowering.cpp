@@ -45,7 +45,6 @@ std::string_view AsyncMethodLowering::Name() const
 
 static void CreateFuncDecl(checker::Checker *checker, ir::MethodDefinition *func, varbinder::LocalScope *scope)
 {
-    auto *allocator = checker->Allocator();
     auto *varBinder = checker->Binder();
     // Add the function declarations to the lambda class scope
     auto ctx = varbinder::LexicalScope<varbinder::LocalScope>::Enter(varBinder, scope);
@@ -53,7 +52,7 @@ static void CreateFuncDecl(checker::Checker *checker, ir::MethodDefinition *func
     varbinder::Variable *var = scope->FindLocal(func->Id()->Name(), varbinder::ResolveBindingOptions::ALL_DECLARATION);
     if (var == nullptr) {
         var = std::get<1>(
-            varBinder->NewVarDecl<varbinder::FunctionDecl>(func->Id()->Start(), allocator, func->Id()->Name(), func));
+            varBinder->NewVarDecl<varbinder::FunctionDecl>(func->Id()->Start(), func->Id()->Name(), func));
     }
     var->AddFlag(varbinder::VariableFlags::METHOD);
     var->SetScope(ctx.GetScope());
@@ -108,7 +107,6 @@ static varbinder::FunctionParamScope *CopyAsyncParameters(
         varbinder::Variable *var = checker->Binder()->AddParamDecl(paramNew);
         auto *paramType = paramOld->Variable()->TsType();
         var->SetTsType(paramType);
-        var->SetScope(paramCtx.GetScope());
 
         paramNew->SetVariable(var);
         paramNew->SetTsType(paramType);
@@ -221,13 +219,12 @@ static ir::MethodDefinition *CreateAsyncProxy(checker::Checker *checker, ir::Met
     ir::MethodDefinition *implMethod = CreateAsyncImplMethod(checker, asyncMethod, classDef);
     ES2PANDA_ASSERT(implMethod != nullptr && implMethod->Function() != nullptr && implMethod->Id() != nullptr);
     varbinder::FunctionScope *implFuncScope = implMethod->Function()->Scope();
-    for (auto *decl : asyncFunc->Scope()->Decls()) {
-        auto res = asyncFunc->Scope()->Bindings().find(decl->Name());
-        ES2PANDA_ASSERT(res != asyncFunc->Scope()->Bindings().end());
-        auto *const var = std::get<1>(*res);
+    auto *source = asyncFunc->Scope();
+    for (auto it = source->Bindings().begin(); it != source->Bindings().end();) {
+        auto [name, var] = *it++;
         var->SetScope(implFuncScope);
-        implFuncScope->Decls().push_back(decl);
-        implFuncScope->InsertBinding(decl->Name(), var);
+        implFuncScope->InsertBinding(name, var);
+        source->EraseBinding(name);
     }
 
     ReparentAsyncBodyScopes(implMethod->Function()->Body(), asyncFunc->Scope(), implFuncScope);

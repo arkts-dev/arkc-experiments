@@ -20,6 +20,7 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classElement.h"
 #include "ir/base/classProperty.h"
+#include "ir/ets/module.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"
@@ -28,10 +29,16 @@
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
-#include "scope.h"
 #include "util/helpers.h"
+#include "varbinder/scope.h"
 
 namespace ark::es2panda::varbinder {
+parser::Program *Scope::DeclaringProgram() const noexcept
+{
+    auto *node = root_->Node();
+    return node != nullptr && node->IsModule() ? node->AsModule()->Program() : nullptr;
+}
+
 VariableScope *Scope::EnclosingVariableScope() noexcept
 {
     return const_cast<VariableScope *>(const_cast<Scope const *>(this)->EnclosingVariableScope());
@@ -58,7 +65,7 @@ bool Scope::IsSuperscopeOf(const varbinder::Scope *subscope) const noexcept
         if (subscope == this) {
             return true;
         }
-        subscope = ir::EnclosingScope(subscope->Node()->Parent());
+        subscope = subscope->Parent();
     }
     return false;
 }
@@ -76,27 +83,13 @@ Variable *Scope::FindLocal(const util::StringView &name, [[maybe_unused]] Resolv
 Scope::InsertResult Scope::InsertBinding(const util::StringView &name, Variable *const var)
 {
     ES2PANDA_ASSERT(var != nullptr);
-    auto insertResult = bindings_.emplace(name, var);
-    if (insertResult.second) {
-        decls_.emplace_back(var->Declaration());
-    }
-    return insertResult;
+    return bindings_.try_emplace(name, var);
 }
 
 Scope::InsertResult Scope::InsertOrAssignBinding(const util::StringView &name, Variable *const var)
 {
     ES2PANDA_ASSERT(var != nullptr);
-    auto insertResult = bindings_.insert_or_assign(name, var);
-    if (insertResult.second) {
-        decls_.emplace_back(var->Declaration());
-    }
-    return insertResult;
-}
-
-Scope::InsertResult Scope::TryInsertBinding(const util::StringView &name, Variable *const var)
-{
-    ES2PANDA_ASSERT(var != nullptr);
-    return bindings_.try_emplace(name, var);
+    return bindings_.insert_or_assign(name, var);
 }
 
 void Scope::MergeBindings(VariableMap const &bindings)
@@ -164,17 +157,6 @@ ConstScopeFindResult Scope::Find(const util::StringView &name, const ResolveBind
     return FindImpl<ConstScopeFindResult>(this, name, options);
 }
 
-Decl *Scope::FindDecl(const util::StringView &name) const noexcept
-{
-    for (auto *it : decls_) {
-        if (it->Name() == name) {
-            return it;
-        }
-    }
-
-    return nullptr;
-}
-
 std::tuple<Scope *, bool> Scope::IterateShadowedVariables(const util::StringView &name, const VariableVisitor &visitor)
 {
     auto *iter = this;
@@ -210,7 +192,7 @@ Variable *Scope::AddLocalVar(ArenaAllocator *allocator, Decl *newDecl)
         return scope->InsertBinding(newDecl->Name(), allocator->New<GlobalVariable>(newDecl, varFlags)).first->second;
     }
 
-    return PropagateBinding<LocalVariable>(allocator, newDecl->Name(), newDecl, varFlags);
+    return InsertBinding(newDecl->Name(), allocator->New<LocalVariable>(newDecl, varFlags)).first->second;
 }
 
 Variable *Scope::AddLocalInterfaceVariable(ArenaAllocator *allocator, Decl *newDecl)
@@ -314,10 +296,7 @@ Variable *VariableScope::AddVar(ArenaAllocator *allocator, Variable *currentVari
     }
 
     switch (currentVariable->Declaration()->Type()) {
-        case DeclType::VAR: {
-            currentVariable->Reset(newDecl, VariableFlags::HOIST_VAR);
-            [[fallthrough]];
-        }
+        case DeclType::VAR:
         case DeclType::PARAM:
         case DeclType::FUNC: {
             return currentVariable;
@@ -390,7 +369,7 @@ std::tuple<Variable *, ir::Expression *> ParamScope::AddParamDecl(ArenaAllocator
         std::vector<ir::Identifier *> bindings = util::Helpers::CollectBindingNames(vb, parameter);
 
         for (auto *binding : bindings) {
-            auto *varDecl = NewDecl<VarDecl>(allocator, binding->Name());
+            auto *varDecl = allocator->New<VarDecl>(binding->Name());
             varDecl->BindNode(binding);
 
             if (variable = FindLocal(varDecl->Name(), varbinder::ResolveBindingOptions::BINDINGS);
@@ -399,11 +378,12 @@ std::tuple<Variable *, ir::Expression *> ParamScope::AddParamDecl(ArenaAllocator
             }
 
             auto *paramVar = allocator->New<LocalVariable>(varDecl, VariableFlags::VAR | VariableFlags::LOCAL);
-            TryInsertBinding(varDecl->Name(), paramVar);
+            paramVar->SetScope(this);
+            InsertBinding(varDecl->Name(), paramVar);
         }
     }
 
-    auto *const decl = NewDecl<ParameterDecl>(allocator, name);
+    auto *const decl = allocator->New<ParameterDecl>(name);
     variable = AddParameter(allocator, decl, VariableFlags::VAR | VariableFlags::LOCAL);
     decl->BindNode(parameter);
 
@@ -884,7 +864,7 @@ void LoopDeclarationScope::ConvertToVariableScope(ArenaAllocator *allocator)
         auto flags = var->Flags();
         flags &= ~VariableFlags::LEXICAL_BOUND;
         auto *copiedVar = allocator->New<LocalVariable>(var->Declaration(), flags);
-        ES2PANDA_ASSERT(copiedVar != nullptr);
+        copiedVar->SetScope(loopScope_);
         copiedVar->BindLexEnvSlot(var->AsLocalVariable()->LexIdx());
         copiedVar->AddFlag(VariableFlags::INITIALIZED | VariableFlags::PER_ITERATION);
         var->AddFlag(VariableFlags::LOOP_DECL);
@@ -937,27 +917,6 @@ Variable *CatchScope::AddBinding(ArenaAllocator *allocator, Variable *currentVar
     }
 
     return AddLocal(allocator, currentVariable, newDecl);
-}
-
-Variable *CatchScope::FindLocal(const util::StringView &name, ResolveBindingOptions options) const
-{
-    auto res = Bindings().find(name);
-    if (res == Bindings().end()) {
-        return paramScope_->FindLocal(name, options);
-    }
-    return res->second;
-}
-
-template <typename T, typename... Args>
-Variable *Scope::PropagateBinding(ArenaAllocator *allocator, util::StringView name, Args &&...args)
-{
-    auto res = bindings_.find(name);
-    if (res == bindings_.end()) {
-        return bindings_.insert({name, allocator->New<T>(std::forward<Args>(args)...)}).first->second;
-    }
-
-    res->second->Reset(std::forward<Args>(args)...);
-    return res->second;
 }
 
 ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *root) noexcept

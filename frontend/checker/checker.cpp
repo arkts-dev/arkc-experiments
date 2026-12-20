@@ -20,7 +20,6 @@
 #include "checker/typeErasure.h"
 #include "checker/types/typeRelation.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/module.h"
 #include "parser/program/program.h"
 #include "varbinder/binder.h"
 #include "varbinder/variable.h"
@@ -103,10 +102,9 @@ ScopeContext::ScopeContext(Checker *checker, varbinder::Scope *newScope)
     : checker_(checker), prevScope_(checker_->root_.scope_), prevProgram_(checker_->Program())
 {
     checker_->root_.scope_ = newScope;
-    if (newScope != nullptr && newScope->Node() != nullptr) {
-        auto *topStatement = ir::TopStatement(newScope->Node());
-        if (topStatement->IsModule()) {
-            checker_->SetProgram(topStatement->AsModule()->Program());
+    if (newScope != nullptr) {
+        if (auto *program = newScope->DeclaringProgram(); program != nullptr) {
+            checker_->SetProgram(program);
         }
     }
 }
