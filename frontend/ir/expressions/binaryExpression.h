@@ -125,7 +125,9 @@ public:
                operator_ == lexer::TokenType::PUNCTUATOR_MINUS_EQUAL ||
                operator_ == lexer::TokenType::PUNCTUATOR_MULTIPLY_EQUAL ||
                operator_ == lexer::TokenType::PUNCTUATOR_DIVIDE_EQUAL ||
-               operator_ == lexer::TokenType::PUNCTUATOR_MOD_EQUAL || IsBitwise();
+               operator_ == lexer::TokenType::PUNCTUATOR_MOD_EQUAL ||
+               operator_ == lexer::TokenType::PUNCTUATOR_EXPONENTIATION ||
+               operator_ == lexer::TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL || IsBitwise();
     }
 
     void SetLeft(Expression *expr) noexcept

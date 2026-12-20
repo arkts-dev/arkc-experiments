@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,23 +13,27 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_AWAIT_LOWERING_H
-#define ES2PANDA_COMPILER_LOWERING_AWAIT_LOWERING_H
 
-#include "compiler/lowering/phase.h"
+module exponentiation_math_shadowing
 
-namespace ark::es2panda::compiler {
-
-class AwaitLoweringPhase final : public PhaseForProgramsToBeEmitted {
-public:
-    std::string_view Name() const override
-    {
-        return "AwaitLowering";
+class LocalMath {
+    pow(base: double, exponent: double): double {
+        return base + exponent;
     }
+}
 
-    bool PerformForProgram(parser::Program *program) override;
-};
+function checkExponentiation(base: double, exponent: double): void {
+    const Math = new LocalMath();
+    arktest.assertEQ(Math.pow(base, exponent), 5.0);
+    arktest.assertEQ(base ** exponent, 8.0);
 
-}  // namespace ark::es2panda::compiler
+    const powers: double[] = [base];
+    let index = 0;
+    powers[index++] **= exponent;
+    arktest.assertEQ(index, 1);
+    arktest.assertEQ(powers[0], 8.0);
+}
 
-#endif
+function main(): void {
+    checkExponentiation(2.0, 3.0);
+}

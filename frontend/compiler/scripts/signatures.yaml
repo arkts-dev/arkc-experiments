@@ -237,6 +237,9 @@ builtins:
   - name: Double
     package: PKG_STD_CORE
     ref: BUILTIN_DOUBLE
+  - name: Math
+    package: PKG_STD_CORE
+    ref: BUILTIN_MATH
   - name: Promise
     package: PKG_STD_CORE
     ref: BUILTIN_PROMISE
@@ -681,6 +684,20 @@ signatures:
     params: [PRIMITIVE_DOUBLE]
     return_type: PRIMITIVE_BOOLEAN
     ref: BUILTIN_DOUBLE_IS_NAN
+    static: true
+
+  - callee: BUILTIN_MATH
+    method_name: pow
+    params: [PRIMITIVE_DOUBLE, PRIMITIVE_DOUBLE]
+    return_type: PRIMITIVE_DOUBLE
+    ref: BUILTIN_MATH_POW
+    static: true
+
+  - callee: BUILTIN_PROMISE
+    method_name: resolve
+    params: [ANY_ASSEMBLY_TYPE]
+    return_type: BUILTIN_PROMISE
+    ref: BUILTIN_PROMISE_RESOLVE
     static: true
 
   - callee: BUILTIN_PROMISE

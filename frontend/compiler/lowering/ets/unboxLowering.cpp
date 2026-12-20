@@ -51,6 +51,7 @@
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/awaitExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -1095,6 +1096,13 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         }
         bexpr->SetTsType(resultType);
         bexpr->SetOperationType(resultType);
+    }
+
+    void VisitAwaitExpression(ir::AwaitExpression *expr) override
+    {
+        expr->TransformChildren([this](ir::AstNode *argument) {
+            return AdjustType(uctx_, argument->AsExpression(), uctx_->checker->GlobalAnyType());
+        });
     }
 
     void VisitBinaryExpression(ir::BinaryExpression *bexpr) override

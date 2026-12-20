@@ -1266,6 +1266,12 @@ void CodeGen::Binary(const ir::BinaryExpression *node)
         return;
     }
 
+    if (op == lexer::TokenType::PUNCTUATOR_EXPONENTIATION) {
+        CallExact(node, Signatures::BUILTIN_MATH_POW, lhs, MoveAccToReg(node));
+        SetAccumulatorType(type);
+        return;
+    }
+
     // Operands are evaluated left to right. The accumulator now holds the right operand.
     // Keep it there for commutative integer operations. Preserve floating-point operand order.
     using lexer::TokenType;

@@ -22,9 +22,7 @@
 #include "compiler/lowering/ets/arrayForOfLowering.h"
 #include "compiler/lowering/ets/arrayLiteralLowering.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
-#include "compiler/lowering/ets/awaitLowering.h"
 #include "compiler/lowering/ets/bigintLowering.h"
-#include "compiler/lowering/ets/binaryExpressionLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/classFromExpressionLowering.h"
 #include "compiler/lowering/ets/conditionalSimplifyLowering.h"
@@ -140,7 +138,6 @@ std::vector<Phase *> GetPhaseList()
         new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
         new SwitchLoweringPhase,
         new ConstructorInitLowering,
-        new AwaitLoweringPhase,
         new FixedArrayLowering,
         new OpAssignmentLowering,
         new AnnotationCopyPostLowering,
@@ -152,7 +149,6 @@ std::vector<Phase *> GetPhaseList()
         new RestArgsLowering,
         new DestructuringPhase,
         new BigIntLowering,
-        new BinaryExpressionLowering, // should be after BigIntLowering and OpAssignmentLowering
         new LateInitializationConvert,
         new ObjectIteratorLowering,
         new ArrayForOfLowering,

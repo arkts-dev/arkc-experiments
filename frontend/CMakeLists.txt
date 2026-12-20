@@ -329,7 +329,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/arrayForOfLowering.cpp
   compiler/lowering/ets/asyncMethodLowering.cpp
   compiler/lowering/ets/bigintLowering.cpp
-  compiler/lowering/ets/binaryExpressionLowering.cpp
   compiler/lowering/ets/constructorInitLowering.cpp
   compiler/lowering/ets/expandBrackets.cpp
   compiler/lowering/ets/unionLowering.cpp
@@ -352,7 +351,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/setterLowering.cpp
   compiler/lowering/ets/primitiveConversionPhase.cpp
   compiler/lowering/ets/unboxLowering.cpp
-  compiler/lowering/ets/awaitLowering.cpp
   compiler/metadata/serialization.cpp
   compiler/metadata/deserialization.cpp
   compiler/lowering/ets/internalAPICheck.cpp

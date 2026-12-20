@@ -16,7 +16,6 @@
 #include "checker/checker.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/type.h"
-#include "compiler/lowering/ets/binaryExpressionLowering.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "enumLowering.h"
