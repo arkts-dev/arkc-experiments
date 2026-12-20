@@ -23,7 +23,7 @@ export class AbstractDaoSession{
     }
 }
 
-/* @@? 1:4 Error Semantic error ESE0070: 'ValueType' type does not exist. */
-/* @@? 1:4 Error Semantic error ESE0371: Cannot find type 'dataRdb'. */
+/* @@? 19:80 Error Semantic error ESE0371: Cannot find type 'dataRdb'. */
+/* @@? 19:88 Error Semantic error ESE0070: 'ValueType' type does not exist. */
 /* @@? 21:17 Error Semantic error ESE0371: Cannot find type 'AbstractDao'. */
 /* @@? 21:17 Error Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic. */

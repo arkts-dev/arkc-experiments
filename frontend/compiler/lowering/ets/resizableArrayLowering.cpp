@@ -13,44 +13,58 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
-#include "ir/srcDump.h"
-#include "ir/astNodeFlags.h"
-#include "ir/ts/tsArrayType.h"
-#include "ir/typeNode.h"
 #include "resizableArrayLowering.h"
-#include "compiler/lowering/util.h"
+
+#include "generated/signatures.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/ts/tsArrayType.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
 
 namespace ark::es2panda::compiler {
 
-using AstNodePtr = ir::AstNode *;
-
-static ir::AstNode *ConvertToResizableArrayType(ir::TSArrayType *node, public_lib::Context *ctx)
+static ir::TypeReference *ConvertToResizableArrayType(ir::TSArrayType *node, public_lib::Context *ctx)
 {
-    std::stringstream typeAnnotationSrc;
-    typeAnnotationSrc << (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER) ? "ReadonlyArray" : "Array") << "<"
-                      << ir::SrcDumper::DumpEtsSrc(node->ElementType()) << ">";
+    auto *allocator = ctx->Allocator();
+    auto *elementType = node->ElementType();
+    auto range = node->Range();
+    if (elementType->Start().index < range.start.index) {
+        range.start = elementType->Start();
+    }
 
-    auto *parser = ctx->parser;
-    ir::TypeNode *typeAnnotation = parser->CreateFormattedTypeAnnotation(typeAnnotationSrc.str());
-    ES2PANDA_ASSERT(typeAnnotation != nullptr);
-    if (node->HasAnnotations()) {
-        typeAnnotation->SetAnnotations(node->Annotations());
-    }
+    // LEGACY: Array and ReadonlyArray here use lexical type lookup. A same-named
+    // type in a namespace can capture bracket syntax as well as a written reference.
+    const bool readonly = node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER);
+    auto *name = ctx->AllocNode<ir::Identifier>(readonly ? "ReadonlyArray" : Signatures::ARRAY, allocator);
+    name->SetRange(node->Range());
+
+    ArenaVector<ir::TypeNode *> arguments {allocator->Adapter()};
+    arguments.push_back(elementType);
+    auto *params = ctx->AllocNode<ir::TSTypeParameterInstantiation>(std::move(arguments));
+    params->SetRange(range);
+    auto *part = ctx->AllocNode<ir::TypeReferencePart>(name, params, nullptr, allocator);
+    part->SetRange(range);
+    auto *typeAnnotation = ctx->AllocNode<ir::TypeReference>(part, allocator);
     typeAnnotation->SetParent(node->Parent());
-    typeAnnotation->SetRange(node->Range());
-    RefineSourceRanges(node);
-    auto modifier = node->Modifiers();
-    if (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER)) {
-        modifier &= ~ir::ModifierFlags::READONLY_PARAMETER;
+    if (node->HasAnnotations()) {
+        const auto &annotationStart = node->Annotations().front()->Start();
+        if (annotationStart.index < range.start.index) {
+            range.start = annotationStart;
+        }
+        typeAnnotation->SetAnnotations(std::move(node->Annotations()));
     }
-    typeAnnotation->AddModifiers(modifier);
+    typeAnnotation->SetRange(range);
+    auto modifiers = node->Modifiers();
+    modifiers &= ~ir::ModifierFlags::READONLY_PARAMETER;
+    typeAnnotation->AddModifiers(modifiers);
     return typeAnnotation;
 }
 
 bool ResizableArrayConvert::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->TransformChildrenRecursivelyPreorder([ctx = Context()](ir::AstNode *node) -> AstNodePtr {
+    program->Ast()->TransformChildrenRecursively([ctx = Context()](ir::AstNode *node) -> ir::AstNode * {
         if (node->IsTSArrayType() && !node->AsTSArrayType()->IsAnnotationField()) {
             return ConvertToResizableArrayType(node->AsTSArrayType(), ctx);
         }

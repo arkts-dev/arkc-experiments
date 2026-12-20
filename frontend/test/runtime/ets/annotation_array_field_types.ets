@@ -38,6 +38,7 @@ function main(): void {
     const name = owner.getName();
     const fields = owner.getLinker().loadClass(name.substring(0, name.lastIndexOf(".") + 1) + "Fields");
     arktest.assertEQ(fields.getInstanceField("counts")!.getType().getFixedArrayComponentType(), Type.PRIMITIVE_INT);
+    arktest.assertFalse(Type.from<Count[]>().isFixedArray());
     arktest.assertEQ(fields.getInstanceField("longs")!.getType().getFixedArrayComponentType(), Type.PRIMITIVE_LONG);
     arktest.assertEQ(fields.getInstanceField("chars")!.getType().getFixedArrayComponentType(), Type.PRIMITIVE_CHAR);
     arktest.assertEQ(fields.getInstanceField("words")!.getType().getFixedArrayComponentType(), Type.from<string>());

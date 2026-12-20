@@ -23,10 +23,12 @@ class A<T> {
     static foo5(a0: (a1: T) => T): void { }
 }
 
-/* @@? 1:3 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 1:3 Error Semantic error ESE0371: Cannot find type 'T'. */
 /* @@? 18:23 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
 /* @@? 18:23 Error Semantic error ESE0371: Cannot find type 'T'. */
+/* @@? 19:21 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
+/* @@? 19:21 Error Semantic error ESE0371: Cannot find type 'T'. */
+/* @@? 20:24 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
+/* @@? 20:24 Error Semantic error ESE0371: Cannot find type 'T'. */
 /* @@? 21:22 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
 /* @@? 21:22 Error Semantic error ESE0371: Cannot find type 'T'. */
 /* @@? 22:21 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */

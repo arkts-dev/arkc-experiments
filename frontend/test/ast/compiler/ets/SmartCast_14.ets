@@ -49,4 +49,4 @@ arktest.assertEQ(a.A(undefined), "undefined");
 arktest.assertEQ(a.A(1), "Generic");
 arktest.assertEQ(a.A([1, 2, 3]), "number[]")
 
-/* @@? 22:39 Error Semantic error ESE18871: Cannot check for an instance of erased type 'Array<Double>'. */
+/* @@? 22:33 Error Semantic error ESE18871: Cannot check for an instance of erased type 'Array<Double>'. */
