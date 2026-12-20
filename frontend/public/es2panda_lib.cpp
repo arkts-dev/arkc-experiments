@@ -242,7 +242,7 @@ extern "C" const es2panda_Options *ConfigGetOptions(es2panda_Config *config)
 static void CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope,
                        compiler::ProgramElement *programElement)
 {
-    if (!compiler::FunctionEmitter::IsEmissionRequired(scope->Node()->AsScriptFunction(), context->parserProgram)) {
+    if (!compiler::FunctionEmitter::IsEmissionRequired(scope->Node()->AsScriptFunction(), context)) {
         return;
     }
     compiler::RegSpiller regSpiller;

@@ -214,15 +214,11 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
         if (extProg->IsASTLowered() || !extProg->IsProgramModified()) {
             return;
         }
-        auto *savedProgram2 = Binder()->Program();
-        Binder()->SetProgram(extProg);
-        Binder()->ResetTopScope(extProg->GlobalScope());
+        varbinder::GlobalScopeContext global(Binder(), extProg);
         FlowScope flow(Analyzer());
 
-        CheckProgram(extProg, Binder()->IsGenStdLib() || extProg->IsBuiltSimultaneously() ||
+        CheckProgram(extProg, Binder()->GetContext()->IsCompilationInput(extProg) ||
                                   extProg->template Is<util::ModuleKind::METADATA_DECL>());
-        Binder()->SetProgram(savedProgram2);
-        Binder()->ResetTopScope(savedProgram2->GlobalScope());
         extProg->SetProgramModified(false);
     });
 

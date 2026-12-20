@@ -115,7 +115,7 @@ static bool CanChangeBases(TypeRelation &relation, ObjectType const *type)
     auto *program = decl != nullptr ? decl->Program() : nullptr;
     auto *binder = relation.GetChecker()->Binder();
     return program == nullptr || binder == nullptr || program->IsDeclarationModule() ||
-           (program != binder->GetContext()->parserProgram && !binder->IsGenStdLib());
+           (program != binder->GetContext()->parserProgram && !binder->GetContext()->config->options->IsGenStdlib());
 }
 
 static bool CanGainSuperclass(TypeRelation &relation, ObjectType const *type, ObjectType const *candidate)

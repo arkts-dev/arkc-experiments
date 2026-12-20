@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/typeErasure.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "es2panda.h"
 #include "generated/signatures.h"
@@ -64,6 +65,32 @@
 #include <vector>
 
 namespace ark::es2panda::varbinder {
+
+GlobalScopeContext::GlobalScopeContext(Binder *binder, GlobalScope *scope)
+    : binder_(binder),
+      program_(binder->Program()),
+      top_(binder->TopScope()),
+      scope_(binder->GetScope()),
+      varScope_(binder->VarScope())
+{
+    binder_->topScope_ = scope;
+    binder_->scope_ = scope;
+    binder_->varScope_ = scope;
+}
+
+GlobalScopeContext::GlobalScopeContext(Binder *binder, parser::Program *program)
+    : GlobalScopeContext(binder, program->GlobalScope())
+{
+    binder_->SetProgram(program);
+}
+
+GlobalScopeContext::~GlobalScopeContext()
+{
+    binder_->SetProgram(program_);
+    binder_->topScope_ = top_;
+    binder_->scope_ = scope_;
+    binder_->varScope_ = varScope_;
+}
 
 void Binder::IdentifierAnalysis()
 {
@@ -448,6 +475,35 @@ void Binder::BuildInterfaceDeclaration(ir::TSInterfaceDeclaration *decl)
     ResolveInterfaceDeclaration(decl);
 }
 
+bool Binder::IsDeferred(const ir::MethodDefinition *method) const
+{
+    if (method->Function()->Scope() != nullptr || method->Function()->HasBody() || !GetContext()->lazyCheck) {
+        return false;
+    }
+    // Only the selected ABC supplies producer-checked declarations. Handwritten
+    // declaration files and all sources owned by this invocation require binding.
+    const auto *program = ir::TopStatement(method)->AsModule()->Program();
+    return program->Is<util::ModuleKind::CACHE_DECL>() && program->GetImportInfo().ReferencesABC() &&
+           !GetContext()->IsCompilationInput(program);
+}
+
+void Binder::BindMethod(ir::MethodDefinition *method)
+{
+    if (!IsDeferred(method)) {
+        ES2PANDA_ASSERT(method->Function()->Scope() != nullptr);
+        return;
+    }
+    auto *program = ir::TopStatement(method)->AsModule()->Program();
+    GlobalScopeContext global(this, program);
+    auto *owner = method->Id()->Variable()->GetScope()->AsClassScope();
+    auto lexical = LexicalScope<ClassScope>::Enter(this, owner);
+    compiler::ScopesInitPhase::RunExternalNode(method->Function(), program);
+    for (auto *overload : method->Overloads()) {
+        compiler::ScopesInitPhase::RunExternalNode(overload->Function(), program);
+    }
+    BuildMethodDefinition(method);
+}
+
 void Binder::BuildMethodDefinition(ir::MethodDefinition *methodDef)
 {
     if (methodDef->BaseOverloadMethod() != nullptr &&
@@ -456,8 +512,7 @@ void Binder::BuildMethodDefinition(ir::MethodDefinition *methodDef)
         return;
     }
     ES2PANDA_ASSERT(methodDef->Function() != nullptr);
-    if (methodDef->Function()->Scope() == nullptr) {
-        ES2PANDA_ASSERT(Program()->Is<util::ModuleKind::CACHE_DECL>());
+    if (IsDeferred(methodDef)) {
         return;
     }
     if (methodDef->Function()->TypeParams() != nullptr) {
@@ -1167,7 +1222,7 @@ void Binder::BuildProgram()
     Program()->Records().Clear();
     auto *prelude = Allocator()->New<GlobalScope>(Allocator());
     {
-        GlobalScopeContext scope(this, Program(), prelude);
+        GlobalScopeContext scope(this, prelude);
         for (auto *import : defaultImports_) {
             BuildImportDeclaration(import);
         }
@@ -1176,7 +1231,7 @@ void Binder::BuildProgram()
         if (program->IsASTLowered() || !program->IsProgramModified()) {
             return;
         }
-        GlobalScopeContext scope(this, program, program->GlobalScope());
+        GlobalScopeContext scope(this, program);
         TopScope()->SetPrelude(prelude);
         CheckPreludeConflicts();
         BindImports(this);
@@ -1194,8 +1249,7 @@ void Binder::BuildProgram()
 
 void Binder::BuildExternalProgram(parser::Program *extProgram)
 {
-    GlobalScopeContext global(this, extProgram, extProgram->GlobalScope());
-    TopScopeContext scope(this, extProgram->GlobalScope());
+    GlobalScopeContext global(this, extProgram);
     if (!extProgram->IsASTLowered() && extProgram->IsProgramModified()) {
         extProgram->Records().Clear();
         TraverseAST(this);

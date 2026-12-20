@@ -68,8 +68,7 @@ static public_lib::Context::CodeGenCb MakeCompileJob()
     return [](public_lib::Context *context, varbinder::FunctionScope *scope,
               compiler::ProgramElement *programElement) -> void {
         {
-            if (!compiler::FunctionEmitter::IsEmissionRequired(scope->Node()->AsScriptFunction(),
-                                                               context->parserProgram)) {
+            if (!compiler::FunctionEmitter::IsEmissionRequired(scope->Node()->AsScriptFunction(), context)) {
                 return;
             }
         }

@@ -5242,10 +5242,6 @@ checker::Type *NodeChecker::Check(ir::ImportNamespaceSpecifier *st)
         ES2PANDA_UNREACHABLE();
     }
 
-    auto topScopeCtx = varbinder::TopScopeContext(
-        checker->Binder(), importDecl->Parent() != nullptr ? importDecl->Parent()->AsModule()->Scope()->AsGlobalScope()
-                                                           : checker->Binder()->GetScope()->AsGlobalScope());
-
     return checker->GetImportNamespaceType(importDecl, st->Local()->AsIdentifier());
 }
 

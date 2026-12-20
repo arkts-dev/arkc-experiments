@@ -153,42 +153,24 @@ struct ProgramsToBeEmittedSelector final {
         bool result = true;
         auto mode = context->config->options->GetCompilationMode();
 
-        parser::Program *program = context->parserProgram;
-
-        if (mode == CompilationMode::GEN_STD_LIB) {
-            program->GetExternalDecls()->Visit([&cb, &result](auto *extProg) {
-                if (extProg->IsASTLowered()) {
-                    return;
-                }
-                result &= ApplyProgramCallback(cb, extProg);
-            });
-        } else if (mode == CompilationMode::SIMULTANEOUS) {
-            program->GetExternalDecls()->Visit([&cb, &result](auto *extProg) {
-                if (extProg->IsASTLowered() || !extProg->IsBuiltSimultaneously()) {
-                    return;
-                }
-                result &= ApplyProgramCallback(cb, extProg);
-            });
-        } else if (mode == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
-            program->GetExternalDecls()->Visit([&cb, &result, context](auto *extProg) {
-                if (extProg->IsASTLowered() || !extProg->IsBuiltSimultaneously()) {
-                    return;
-                }
-                // NOTE(mshimenkov): Since some lowerings may create new class/interface decls and add them to the
-                // program, the right program and corresponding data structures should be set
-                auto *checker = context->GetChecker();
-                auto *binder = context->parserProgram->Binder();
-                if (binder->TopScope() == nullptr) {
-                    // Phases before InitScopesPhase, there are no scopes yet
-                    result &= ApplyProgramCallback(cb, extProg);
-                } else {
-                    checker::ScopeContext checkerScopeCtx(checker, extProg->GlobalScope());
-                    varbinder::GlobalScopeContext binderScopeCtx(binder, extProg, extProg->GlobalScope());
-                    varbinder::TopScopeContext binderTopScopeCtx(binder, extProg->GlobalScope());
-                    result &= ApplyProgramCallback(cb, extProg);
-                }
-            });
+        auto *program = context->parserProgram;
+        if (mode == CompilationMode::SINGLE_FILE || mode == CompilationMode::PROJECT) {
+            return ApplyProgramCallback(cb, program);
         }
+
+        auto *binder = program->Binder();
+        program->GetExternalDecls()->Visit([&](auto *input) {
+            if (input->IsASTLowered() || !context->IsCompilationInput(input)) {
+                return;
+            }
+            if (mode == CompilationMode::SIMULTANEOUS_INCREMENTAL && binder->TopScope() != nullptr) {
+                checker::ScopeContext checkerScope(context->GetChecker(), input->GlobalScope());
+                varbinder::GlobalScopeContext binderScope(binder, input);
+                result &= ApplyProgramCallback(cb, input);
+            } else {
+                result &= ApplyProgramCallback(cb, input);
+            }
+        });
 
         result &= ApplyProgramCallback(cb, program);
         return result;

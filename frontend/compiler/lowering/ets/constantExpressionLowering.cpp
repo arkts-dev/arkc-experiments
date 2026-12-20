@@ -1335,11 +1335,9 @@ bool ConstantExpressionLoweringImpl::CalculateAndCheck(DAGNode *user)
     auto *expression = user->Ir();
     const auto &position = expression->Start();
     auto const *options = context_->config->options;
-    const auto mode = options->GetCompilationMode();
     auto const *program = position.Program();
     if (options->IsEtsSemanticLint() && !options->IsParseOnly() && program != nullptr &&
-        (program == context_->parserProgram || mode == CompilationMode::GEN_STD_LIB ||
-         program->IsBuiltSimultaneously())) {
+        context_->IsCompilationInput(program)) {
         const auto token = expression->IsUnaryExpression()    ? expression->AsUnaryExpression()->OperatorType()
                            : expression->IsBinaryExpression() ? expression->AsBinaryExpression()->OperatorType()
                                                               : lexer::TokenType::EOS;

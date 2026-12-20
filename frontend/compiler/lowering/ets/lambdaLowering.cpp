@@ -1496,7 +1496,7 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
 bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
 {
     auto *varBinder = Context()->GetChecker()->Binder();
-    varbinder::GlobalScopeContext global(varBinder, program, program->GlobalScope());
+    varbinder::GlobalScopeContext global(varBinder, program);
     parser::SavedFormattingFileName savedFormattingName(Context()->parser, "lambda-conversion");
 
     // For reproducibility of results when several compilation sessions are executed during

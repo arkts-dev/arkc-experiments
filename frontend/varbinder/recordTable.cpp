@@ -87,7 +87,7 @@ void Binder::RegisterRecord(ir::AnnotationDeclaration *declaration)
 bool Binder::BuildInternalName(ir::ScriptFunction *function)
 {
     auto *program = ir::TopStatement(function)->AsModule()->Program();
-    const bool external = program != GetContext()->parserProgram && !IsGenStdLib() && !program->IsBuiltSimultaneously();
+    const bool external = !GetContext()->IsCompilationInput(program);
     if (external) {
         function->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
     }

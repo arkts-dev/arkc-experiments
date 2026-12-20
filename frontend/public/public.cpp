@@ -16,6 +16,7 @@
 #include "assembler/assembly-program.h"  // IWYU pragma: keep (Context destroys owned Program objects.)
 #include "checker/checker.h"
 #include "parser/program/ImportCache.h"
+#include "parser/program/program.h"
 #include "public/public.h"
 
 namespace ark::es2panda::public_lib {
@@ -25,6 +26,12 @@ ConfigImpl::ConfigImpl() : importCaches(std::make_shared<parser::ImportCaches>()
 Context::Context() : importCaches(std::make_shared<parser::ImportCaches>()) {}
 
 Context::~Context() = default;
+
+// An incremental compilation checks every input but emits each module separately.
+bool Context::IsCompilationInput(const parser::Program *program) const
+{
+    return program == parserProgram || program->IsBuiltSimultaneously() || config->options->IsGenStdlib();
+}
 
 checker::Checker *Context::CreateChecker()
 {

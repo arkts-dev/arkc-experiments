@@ -59,7 +59,6 @@ bool ResolveIdentifiers::Perform()
         return true;
     }
 
-    varbinder->SetGenStdLib(Options()->GetCompilationMode() == CompilationMode::GEN_STD_LIB);
     varbinder->IdentifierAnalysis();
 
     return true;

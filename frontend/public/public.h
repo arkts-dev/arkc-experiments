@@ -113,6 +113,8 @@ struct Context final {
         return util::NodeAllocator::ForceSetParent<T>(Allocator(), std::forward<Args>(args)...);
     }
 
+    bool IsCompilationInput(const parser::Program *program) const;
+
     checker::Checker *CreateChecker();
     checker::Checker *GetChecker() const;
 

@@ -300,15 +300,13 @@ static const parser::Program *GetProgram(const ir::AstNode *node)
     return node->AsModule()->Program();
 }
 
-bool FunctionEmitter::IsEmissionRequired(ir::ScriptFunction *func, parser::Program *globalProgram)
+bool FunctionEmitter::IsEmissionRequired(ir::ScriptFunction *func, const public_lib::Context *context)
 {
-    auto *scriptFunc = func;
-    if (scriptFunc->IsExternal() || scriptFunc->Signature()->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
+    if (func->IsExternal()) {
         return false;
     }
-
-    auto *owner = GetProgram(scriptFunc->Signature()->Owner()->GetDeclNode());
-    return owner == globalProgram || owner->IsBuiltSimultaneously() || globalProgram->Binder()->IsGenStdLib();
+    auto *owner = func->Signature()->Owner()->GetDeclNode();
+    return !owner->HasAnyModifier(ir::ModifierFlags::DECLARE) && context->IsCompilationInput(GetProgram(owner));
 }
 
 pandasm::Function *FunctionEmitter::GenFunctionSignature()
@@ -463,7 +461,6 @@ void Emitter::EmitRecordsImpl(parser::Program *owner)
     auto *main = Context()->parserProgram;
     auto *dependencies = DependenciesForProgram(owner);
     const bool incremental = owner != main;
-    const bool genStdLib = main->Binder()->IsGenStdLib();
     Program()->lang = EXTENSION;
     const auto traverseRecords = [&](bool traverseExternals) {
         EmitRecordTable(dependencies, owner, false, traverseExternals);
@@ -471,7 +468,7 @@ void Emitter::EmitRecordsImpl(parser::Program *owner)
             if (program == owner) {
                 return;
             }
-            const bool external = !genStdLib && (incremental || !program->IsBuiltSimultaneously());
+            const bool external = incremental || !Context()->IsCompilationInput(program);
             EmitRecordTable(dependencies, program, external, traverseExternals);
         });
 

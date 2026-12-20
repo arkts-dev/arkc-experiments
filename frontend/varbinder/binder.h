@@ -114,16 +114,6 @@ public:
         return context_;
     }
 
-    void SetGenStdLib(bool genStdLib) noexcept
-    {
-        genStdLib_ = genStdLib;
-    }
-
-    [[nodiscard]] bool IsGenStdLib() noexcept
-    {
-        return genStdLib_;
-    }
-
     [[nodiscard]] Scope *GetScope() const noexcept
     {
         return scope_;
@@ -142,11 +132,6 @@ public:
         topScope_ = topScope;
         varScope_ = topScope_;
         scope_ = topScope_;
-    }
-
-    void SetTopScope(GlobalScope *topScope) noexcept
-    {
-        topScope_ = topScope;
     }
 
     [[nodiscard]] GlobalScope *TopScope() const noexcept
@@ -176,7 +161,7 @@ public:
 
     template <typename T>
     friend class LexicalScope;
-    friend class TopScopeContext;
+    friend class GlobalScopeContext;
 
     [[nodiscard]] ArenaAllocator *Allocator() const noexcept
     {
@@ -260,7 +245,6 @@ private:
     Scope *scope_ {};
     VariableScope *varScope_ {};
     ArenaVector<FunctionScope *> functionScopes_;
-    bool genStdLib_ {false};
 
 private:
     void BuildSignatureDeclarationBaseParams(ir::AstNode *typeNode);
@@ -290,7 +274,8 @@ public:
     void LookupTypeArgumentReferences(ir::TypeReference *typeRef);
     void BuildInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
     void BuildMemberExpression(ir::MemberExpression *memberExpr);
-    void BuildMethodDefinition(ir::MethodDefinition *methodDef);
+    bool IsDeferred(const ir::MethodDefinition *method) const;
+    void BindMethod(ir::MethodDefinition *method);
     void BuildAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl);
     void BuildAnnotationUsage(ir::AnnotationUsage *annoUsage);
     void BuildImportDeclaration(ir::ResolvedImportDeclaration *decl);
@@ -312,7 +297,6 @@ public:
                              const ir::ResolvedImportDeclaration *import);
 
     void ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
-    void ResolveMethodDefinition(ir::MethodDefinition *methodDef);
     LocalScope *ResolvePropertyReference(ir::ClassProperty *prop, ClassScope *scope);
     void ResolveEnumDeclaration(ir::TSEnumDeclaration *enumDecl);
     void InitializeInterfaceIdent(ir::TSInterfaceDeclaration *decl);
@@ -354,7 +338,6 @@ public:
         target->program_ = program_;
         target->allocator_ = allocator_;
         target->context_ = context_;
-        target->genStdLib_ = genStdLib_;
     }
 
 private:
@@ -362,6 +345,8 @@ private:
     void RegisterRecord(ir::ClassDefinition *definition);
     void RegisterRecord(ir::TSInterfaceDeclaration *declaration);
     void RegisterRecord(ir::AnnotationDeclaration *declaration);
+    void BuildMethodDefinition(ir::MethodDefinition *method);
+    void ResolveMethodDefinition(ir::MethodDefinition *method);
     void BuildClassDefinitionImpl(ir::ClassDefinition *classDef);
     void InitImplicitThisParam();
     std::pair<Variable *, const ir::AstNode *> FindExport(parser::Program *program, util::StringView name);
@@ -494,56 +479,23 @@ std::tuple<T *, varbinder::Variable *> Binder::NewVarDecl(const lexer::SourcePos
     return {decl, var};
 }
 
-// NOLINTNEXTLINE(cppcoreguidelines-special-member-functions)
-class TopScopeContext final {
-public:
-    TopScopeContext(Binder *varbinder, GlobalScope *globalScope)
-        : varbinder_(varbinder),
-          prevTopscope_(varbinder->TopScope()),
-          prevScope_(varbinder->GetScope()),
-          prevVarScope_(varbinder->VarScope())
-    {
-        varbinder->topScope_ = globalScope;
-        varbinder->scope_ = globalScope;
-        varbinder->varScope_ = globalScope;
-    }
-
-    ~TopScopeContext()
-    {
-        varbinder_->topScope_ = prevTopscope_;
-        varbinder_->scope_ = prevScope_;
-        varbinder_->varScope_ = prevVarScope_;
-    }
-
-private:
-    Binder *varbinder_ {};
-    GlobalScope *prevTopscope_ {};
-    Scope *prevScope_ {};
-    VariableScope *prevVarScope_ {};
-};
-
+// Binding a declaration can recursively enter another module. Its program,
+// lookup root and lexical scopes must change and be restored together.
 class GlobalScopeContext final {
 public:
-    GlobalScopeContext(Binder *varbinder, parser::Program *extProgram, GlobalScope *globalScope)
-        : varbinder_(varbinder), savedProgram_(varbinder->Program()), prevTopscope_(varbinder->TopScope())
-    {
-        varbinder_->SetProgram(extProgram);
-        varbinder_->SetTopScope(globalScope);
-    }
+    GlobalScopeContext(Binder *binder, parser::Program *program);
+    GlobalScopeContext(Binder *binder, GlobalScope *scope);
+    ~GlobalScopeContext();
 
     NO_COPY_SEMANTIC(GlobalScopeContext);
     NO_MOVE_SEMANTIC(GlobalScopeContext);
 
-    ~GlobalScopeContext()
-    {
-        varbinder_->SetProgram(savedProgram_);
-        varbinder_->SetTopScope(prevTopscope_);
-    }
-
 private:
-    Binder *varbinder_ {};
-    parser::Program *savedProgram_ {};
-    GlobalScope *prevTopscope_ {};
+    Binder *const binder_;
+    parser::Program *const program_;
+    GlobalScope *const top_;
+    Scope *const scope_;
+    VariableScope *const varScope_;
 };
 
 }  // namespace ark::es2panda::varbinder

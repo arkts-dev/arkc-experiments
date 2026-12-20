@@ -895,8 +895,7 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
         if (owner->IsASTLowered()) {
             continue;
         }
-        varbinder::GlobalScopeContext global(binder, owner, owner->GlobalScope());
-        varbinder::TopScopeContext scope(binder, owner->GlobalScope());
+        varbinder::GlobalScopeContext global(binder, owner);
         if (node->IsTSInterfaceDeclaration() &&
             CheckInterfaceShouldGenerateAnonClass(checker, node->AsTSInterfaceDeclaration())) {
             GenerateAnonClassFromInterface(ctx, node->AsTSInterfaceDeclaration(), node);
@@ -916,8 +915,7 @@ bool InterfaceObjectLiteralLowering::Perform()
 
     return ProgramsToBeEmittedSelector::Apply(ctx, [ctx, this](parser::Program *program) {
         auto *binder = ctx->GetChecker()->Binder();
-        varbinder::GlobalScopeContext global(binder, program, program->GlobalScope());
-        varbinder::TopScopeContext scope(binder, program->GlobalScope());
+        varbinder::GlobalScopeContext global(binder, program);
         program->Ast()->IterateRecursivelyPostorder([ctx, this](ir::AstNode *node) {
             if (NeedsObjectLiteralClass(node) && (!methodOnly_ || node->AsObjectExpression()->HasMethodDefinition())) {
                 HandleInterfaceLowering(ctx, node->AsObjectExpression());

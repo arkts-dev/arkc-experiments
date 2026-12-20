@@ -131,20 +131,17 @@ void DiagnosticChecks::Drain()
         if (!task.has_value()) {
             continue;
         }
-        auto *savedProgram = binder->Program();
         auto *boundScope = ir::EnclosingScope(task->node);
         auto *root = ir::TopStatement(task->node);
         ES2PANDA_ASSERT(boundScope != nullptr && root->IsModule());
         auto *program = root->AsModule()->Program();
-        auto top = varbinder::TopScopeContext(binder, program->GlobalScope());
+        varbinder::GlobalScopeContext global(binder, program);
         auto binding = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, boundScope);
         auto scope = ScopeContext(checker, boundScope);
-        binder->SetProgram(program);
         FlowScope flow(analyzer_);
         auto &facts = *task->facts;
         analyzer_.State().RestoreFlowFacts(task->facts.use_count() == 1 ? std::move(facts) : facts);
         analyzer_.CheckDiagnosticNow(task->node, task->warnAtEntry);
-        binder->SetProgram(savedProgram);
     }
 }
 }  // namespace ark::es2panda::checker

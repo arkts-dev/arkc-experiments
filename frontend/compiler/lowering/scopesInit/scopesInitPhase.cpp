@@ -844,12 +844,9 @@ void ScopesInitPhase::VisitMethodDefinition(ir::MethodDefinition *method)
         Binder()->ThrowLocalRedeclaration(methodName->Start(), result->Name());
     }
 
-    // An ABC supplies checked signatures. Publish the entire overload group
-    // now, but build its parameter scopes when the checker requests it.
-    // Handwritten declarations and source still require ordinary validation.
-    if (!Program()->Is<util::ModuleKind::CACHE_DECL>() || !Program()->GetImportInfo().ReferencesABC() ||
-        !Binder()->GetContext()->lazyCheck || Program()->IsBuiltSimultaneously() || Binder()->IsGenStdLib() ||
-        method->Function()->HasBody()) {
+    // Generated methods always need scopes. Only the initial pass may
+    // publish a method group before binding its parameter lists.
+    if (Context() == nullptr || !Binder()->IsDeferred(method)) {
         Iterate(method);
     }
     DeclareClassMethod(method);

@@ -130,7 +130,7 @@ private:
     ProgramElement *programElement_;
 
 public:
-    static bool IsEmissionRequired(ir::ScriptFunction *func, parser::Program *globalProgram);
+    static bool IsEmissionRequired(ir::ScriptFunction *func, const public_lib::Context *context);
 
 private:
     pandasm::Function *GenFunctionSignature();
