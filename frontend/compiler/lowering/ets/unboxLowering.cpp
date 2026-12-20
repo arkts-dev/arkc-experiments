@@ -1663,12 +1663,17 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
         if (auto it = bodies.find(function); it != bodies.end()) {
             auto &body = *it->second;
             sources.emplace_back(function, body.source);
-            for (auto &binding : body.bindings) {
-                HandleDeclarationNode(&uctx_, binding.declaration);
-                auto *slot = binding.declaration->Id()->Variable()->TsType();
-                binding.initializer = ConvertValue(&uctx_, LowerValue(&uctx_, binding.initializer), slot);
+            for (auto &statement : body.statements) {
+                statement.value = LowerValue(&uctx_, statement.value);
+                if (statement.destination != nullptr) {
+                    HandleDeclarationNode(&uctx_, statement.destination);
+                    auto *slot = statement.destination->Id()->Variable()->TsType();
+                    statement.value = ConvertValue(&uctx_, statement.value, slot);
+                }
             }
-            body.result = ConvertValue(&uctx_, LowerValue(&uctx_, body.result), function->Signature()->ReturnType());
+            if (body.result != nullptr) {
+                body.result = ConvertValue(&uctx_, LowerValue(&uctx_, body.result), function->Signature()->ReturnType());
+            }
             if (!tir::VerifyBody(uctx_.checker->Relation(), function, body)) {
                 uctx_.checker->LogError(diagnostic::POSTCOND_FAILED, {"typed function body"}, function->Start());
                 return false;

@@ -175,7 +175,8 @@ becomes
 
 - `plugins-after-check` runs after call normalization so plugins see trailing lambdas in the argument list.
 
-- `BuildTypedBodies` translates complete straight-line functions with local reads, initializers, calls and a return.
+- `BuildTypedBodies` translates complete straight-line functions with local reads, initializers, calls and returns.
+  A statement may discard its result. Checks on an erased result still run before the next statement.
   Virtual calls evaluate their receiver before any arguments. Calls through `super` retain the selected direct target.
   For built-in primitive wrappers, a parameterless instance operation can have a matching static implementation
   taking its receiver as the only argument. Both lowering paths use the full signature to select that implementation.

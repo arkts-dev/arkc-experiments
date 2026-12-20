@@ -62,20 +62,22 @@ struct Value {
     checker::Type const *Type() const;
 };
 
-struct Binding {
-    ir::VariableDeclarator *declaration;
-    Value const *initializer;
+struct Statement {
+    Value const *value;
+    // Without a destination the value is still evaluated, including any
+    // runtime check at the read or call that produced it.
+    ir::VariableDeclarator *destination {};
 };
 
 // A source block supplies locations for the entire body. It stays outside
 // AST lowering while its operations are lowered here.
 struct Body {
     ir::BlockStatement *source;
-    ArenaVector<Binding> bindings;
-    Value const *result;
+    ArenaVector<Statement> statements;
+    Value const *result;  // Null for a return without an operand.
 };
 
-void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, ArenaVector<Binding> &&bindings,
+void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, ArenaVector<Statement> &&statements,
                  Value const *result);
 bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body);
 

@@ -25,6 +25,7 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/statements/expressionStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
@@ -136,15 +137,28 @@ static void BuildBody(public_lib::Context *context, ir::ScriptFunction *function
     if (!owner->IsClassDefinition() || owner->AsClassDefinition()->IsLocal()) {
         return;
     }
-    auto const &statements = block->AsBlockStatement()->Statements();
-    if (statements.empty() || !statements.back()->IsReturnStatement()) {
-        return;
-    }
-
-    ArenaVector<tir::Binding> bindings(context->Allocator()->Adapter());
-    for (auto *statement : statements) {
-        if (statement == statements.back()) {
+    auto const &source = block->AsBlockStatement()->Statements();
+    auto *resultType = function->Signature()->ReturnType();
+    tir::Value const *result = nullptr;
+    ArenaVector<tir::Statement> statements(context->Allocator()->Adapter());
+    for (auto *statement : source) {
+        if (statement->IsReturnStatement() && statement == source.back()) {
+            if (auto *argument = statement->AsReturnStatement()->Argument()) {
+                result = BuildValue(context, function->Scope(), argument, resultType);
+                if (result == nullptr) {
+                    return;
+                }
+            }
             break;
+        }
+        if (statement->IsExpressionStatement()) {
+            auto *expr = statement->AsExpressionStatement()->GetExpression();
+            auto *value = BuildValue(context, function->Scope(), expr, expr->TsType());
+            if (value == nullptr) {
+                return;
+            }
+            statements.push_back({value});
+            continue;
         }
         if (!statement->IsVariableDeclaration()) {
             return;
@@ -157,13 +171,11 @@ static void BuildBody(public_lib::Context *context, ir::ScriptFunction *function
             if (value == nullptr) {
                 return;
             }
-            bindings.push_back({decl, value});
+            statements.push_back({value, decl});
         }
     }
-    auto *result = BuildValue(context, function->Scope(), statements.back()->AsReturnStatement()->Argument(),
-                              function->Signature()->ReturnType());
-    if (result != nullptr) {
-        tir::InstallBody(context, function, std::move(bindings), result);
+    if (result != nullptr || resultType->IsVoidType() || resultType->IsUndefinedType()) {
+        tir::InstallBody(context, function, std::move(statements), result);
     }
 }
 

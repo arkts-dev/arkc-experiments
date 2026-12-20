@@ -2275,14 +2275,43 @@ TEST_F(GlobalObjectTypeTest, TypedBodyKeepsTheAppliedTargetAndTheSourceLocal)
     auto const &body = *context->bodies.at(owner);
     EXPECT_EQ(body.source, source);
     EXPECT_EQ(owner->Body(), source);
-    ASSERT_EQ(body.bindings.size(), 1U);
+    ASSERT_EQ(body.statements.size(), 1U);
     ASSERT_TRUE(std::holds_alternative<tir::Call>(body.result->operation));
     auto const &call = std::get<tir::Call>(body.result->operation);
     EXPECT_EQ(call.site.target->Function(), target);
     EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(call.site.result, Checker()->GlobalBuiltinStringType()));
     ASSERT_EQ(call.inputs.size(), 1U);
     EXPECT_EQ(std::get<varbinder::LocalVariable const *>(call.inputs[0]->operation),
-              body.bindings.front().declaration->Id()->Variable());
+              body.statements.front().destination->Id()->Variable());
+}
+
+TEST_F(GlobalObjectTypeTest, TypedStatementsRespectBindingOrderAndDiscardedResults)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("discard.ets", R"(
+        function keep<T>(value: T): T { return value; }
+        function discard(value: string): void {
+            const saved = value;
+            keep(saved);
+            return;
+        }
+    )", [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "discard") {
+            continue;
+        }
+        ASSERT_EQ(body->statements.size(), 2U);
+        EXPECT_NE(body->statements[0].destination, nullptr);
+        EXPECT_EQ(body->statements[1].destination, nullptr);
+        EXPECT_EQ(body->result, nullptr);
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        std::swap(body->statements[0], body->statements[1]);
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        std::swap(body->statements[0], body->statements[1]);
+        return;
+    }
+    FAIL() << "Missing typed body for discard";
 }
 
 TEST_F(GlobalObjectTypeTest, TypedCallsKeepReceiverAndDispatch)
@@ -2302,6 +2331,9 @@ TEST_F(GlobalObjectTypeTest, TypedCallsKeepReceiverAndDispatch)
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
     size_t calls = 0;
     for (auto const &[function, body] : context->bodies) {
+        if (body->result == nullptr) {
+            continue;
+        }
         auto const *call = std::get_if<tir::Call>(&body->result->operation);
         if (call == nullptr) {
             continue;

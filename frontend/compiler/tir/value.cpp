@@ -25,6 +25,7 @@
 #include "varbinder/variable.h"
 
 #include <algorithm>
+#include <unordered_set>
 #include <utility>
 
 namespace ark::es2panda::tir {
@@ -79,17 +80,14 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
 }
 
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
-                        Span<Binding const> locals, Value const &value)
+                        std::unordered_set<varbinder::Variable const *> const &locals, Value const &value)
 {
     if (value.origin == nullptr) {
         return false;
     }
     if (auto *local = std::get_if<varbinder::LocalVariable const *>(&value.operation)) {
         auto const &params = function->Scope()->ParamScope()->Params();
-        return std::find(params.begin(), params.end(), *local) != params.end() ||
-               std::any_of(locals.begin(), locals.end(), [local](auto const &binding) {
-                   return binding.declaration->Id()->Variable() == *local;
-               });
+        return std::find(params.begin(), params.end(), *local) != params.end() || locals.count(*local) != 0;
     }
     if (auto *cast = std::get_if<Cast>(&value.operation)) {
         return cast->type->IsReferenceType() && VerifyValue(relation, function, locals, *cast->operand) &&
@@ -104,11 +102,11 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     return VerifyCall(relation, call);
 }
 
-void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, ArenaVector<Binding> &&bindings,
+void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, ArenaVector<Statement> &&statements,
                  Value const *result)
 {
     auto *source = function->Body()->AsBlockStatement();
-    auto *body = context->Allocator()->New<Body>(Body {source, std::move(bindings), result});
+    auto *body = context->Allocator()->New<Body>(Body {source, std::move(statements), result});
     [[maybe_unused]] auto const inserted = context->bodies.emplace(function, body);
     ES2PANDA_ASSERT(inserted.second);
     function->SetBody(nullptr);
@@ -116,17 +114,23 @@ void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Are
 
 bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body)
 {
-    Span<Binding const> locals(body.bindings);
-    size_t index = 0;
-    for (auto const &binding : body.bindings) {
-        auto *slot = binding.declaration->Id()->Variable();
-        if (slot->GetScope() != function->Scope() ||
-            !VerifyValue(relation, function, locals.SubSpan(0, index++), *binding.initializer) ||
-            !Fits(relation, binding.initializer->Type(), slot->TsType())) {
+    std::unordered_set<varbinder::Variable const *> locals;
+    for (auto const &statement : body.statements) {
+        if (statement.value == nullptr || !VerifyValue(relation, function, locals, *statement.value)) {
             return false;
+        }
+        if (statement.destination != nullptr) {
+            auto *slot = statement.destination->Id()->Variable();
+            if (slot->GetScope() != function->Scope() || !locals.insert(slot).second ||
+                !Fits(relation, statement.value->Type(), slot->TsType())) {
+                return false;
+            }
         }
     }
     auto *result = function->Signature()->ReturnType();
+    if (body.result == nullptr) {
+        return result->IsVoidType();
+    }
     return VerifyValue(relation, function, locals, *body.result) &&
            (result->IsVoidType() || Fits(relation, body.result->Type(), result));
 }

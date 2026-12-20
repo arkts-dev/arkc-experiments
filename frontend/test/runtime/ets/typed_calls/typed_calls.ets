@@ -84,6 +84,17 @@ class Label {
 
 function custom(value: Label): double { return value.toDouble(); }
 
+interface Source<T> { get(): T; }
+class Produce implements Source<Object> {
+    get(): Object { return new Object(); }
+}
+
+function ignoreResult(source: Source<string>, value: int): void {
+    record(value);
+    source.get();
+    record(value);
+}
+
 function main(): void {
     arktest.assertEQ(nested(3, 5), 8);
     arktest.assertEQ(order, 35);
@@ -99,4 +110,15 @@ function main(): void {
     arktest.assertTrue(absent(undefined) === undefined);
     arktest.assertEQ(forwarded(23456), 23456);
     arktest.assertEQ(selected("input"), "string");
+
+    order = 0;
+    let caught = false;
+    try {
+        // @SuppressWarnings("unchecked-cast")
+        ignoreResult(new Produce() as Source<string>, 7);
+    } catch (e) {
+        caught = e instanceof ClassCastError;
+    }
+    arktest.assertTrue(caught);
+    arktest.assertEQ(order, 7);
 }

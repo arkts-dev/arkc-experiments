@@ -210,7 +210,7 @@ TEST_F(MethodBridgeTest, VerifyAdapterOperandsBeforeEmission)
         EXPECT_FALSE(tir::VerifyBody(relation, call.site.target->Function(), *body));
         ArenaVector<tir::Value const *> empty(context->Allocator()->Adapter());
         tir::Value missingReceiver {function, tir::Call {call.site, std::move(empty)}};
-        tir::Body invalid {body->source, ArenaVector<tir::Binding>(context->Allocator()->Adapter()), &missingReceiver};
+        tir::Body invalid {body->source, ArenaVector<tir::Statement>(context->Allocator()->Adapter()), &missingReceiver};
         EXPECT_FALSE(tir::VerifyBody(relation, function, invalid));
         visited = true;
     });

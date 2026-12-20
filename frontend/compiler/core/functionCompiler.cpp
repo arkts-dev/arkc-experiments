@@ -150,16 +150,20 @@ static void CompileTypedBody(CodeGen *etsg, tir::Body const &body)
 {
     auto const &statements = body.source->Statements();
     etsg->SetFirstStmt(statements.empty() ? body.source : statements.front());
-    for (auto const &binding : body.bindings) {
-        etsg->EmitValue(*binding.initializer);
+    for (auto const &statement : body.statements) {
+        etsg->EmitValue(*statement.value);
         if (etsg->GetAccumulatorType()->IsNeverType()) {
             return;
         }
-        etsg->StoreVar(binding.declaration->Id()->AsIdentifier());
+        if (statement.destination != nullptr) {
+            etsg->StoreVar(statement.destination->Id()->AsIdentifier());
+        }
     }
-    etsg->EmitValue(*body.result);
-    if (etsg->GetAccumulatorType()->IsNeverType()) {
-        return;
+    if (body.result != nullptr) {
+        etsg->EmitValue(*body.result);
+        if (etsg->GetAccumulatorType()->IsNeverType()) {
+            return;
+        }
     }
     auto const *exit = statements.empty() ? body.source : statements.back();
     if (etsg->ReturnType()->IsVoidType()) {

@@ -541,7 +541,7 @@ static void CreateAdapter(public_lib::Context *context, ir::AstNode *definition,
         auto *target = implementation->ApplyTypeArguments(checker->Relation(), &substitution);
         auto *function = method->Function();
         auto *result = BuildAdapterBody(context, function, target);
-        tir::InstallBody(context, function, ArenaVector<tir::Binding>(context->Allocator()->Adapter()), result);
+        tir::InstallBody(context, function, ArenaVector<tir::Statement>(context->Allocator()->Adapter()), result);
     }
     ES2PANDA_ASSERT(checker->IsAnyError() || checker::RuntimeSignatureIsIdenticalTo(method->BridgeDeclaration(),
                                                                                 method->Function()->Signature()));
