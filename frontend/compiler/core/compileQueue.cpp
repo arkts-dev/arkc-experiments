@@ -72,13 +72,31 @@ void CompileQueue::CompileFunctions(public_lib::Context *context)
     }
     emitter->LiteralBufferIndex() += index;
 
-    std::unique_lock<std::mutex> lock(m_);
     ES2PANDA_ASSERT(jobs_.empty());
     for (auto *scope : context->parserProgram->Binder()->FunctionScopes()) {
-        if (ShouldEmit(context, scope->Node()->AsScriptFunction())) {
-            jobs_.emplace_back(context, scope);
+        if (!ShouldEmit(context, scope->Node()->AsScriptFunction())) {
+            continue;
+        }
+        jobs_.emplace_back(context, scope);
+        // Keep at most one instruction arena per encoder, including the caller.
+        if (jobs_.size() == threads_.size() + 1U) {
+            EncodeBatch(emitter);
         }
     }
+    if (!jobs_.empty()) {
+        EncodeBatch(emitter);
+    }
+}
+
+void CompileQueue::EncodeBatch(Emitter *emitter)
+{
+    if (jobs_.size() == 1U) {
+        jobs_.front().Run();
+        emitter->AddProgramElement(jobs_.front().GetProgramElement());
+        jobs_.clear();
+        return;
+    }
+    std::unique_lock<std::mutex> lock(m_);
     jobsCount_ = jobs_.size();
     lock.unlock();
     jobsAvailable_.notify_all();

@@ -28,7 +28,6 @@
 #include "util/ustring.h"
 
 #include <cstddef>
-#include <mutex>
 
 namespace ark::es2panda::util {
 class Options;
@@ -490,12 +489,6 @@ public:
     // Covariant and contravariant
     void CheckTypeParameterVariance(ir::ClassDefinition *classDef);
     void CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl);
-
-
-    std::recursive_mutex *Mutex()
-    {
-        return &root_.mtx_;
-    }
 
     template <typename T, typename... Args>
     T *AllocNode(Args &&...args)

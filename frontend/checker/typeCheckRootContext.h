@@ -23,7 +23,6 @@
 
 #include <array>
 #include <memory>
-#include <mutex>
 #include <unordered_map>
 #include <vector>
 
@@ -79,7 +78,6 @@ private:
     std::array<std::unordered_map<Type *, Type *>, static_cast<std::size_t>(UtilityType::TOTAL)> cachedUtilityTypes_ {};
     std::vector<ConstraintCheckRecord> pendingConstraintCheckRecords_ {};
     size_t constraintCheckScopesCount_ {0};
-    std::recursive_mutex mtx_;
 };
 }  // namespace ark::es2panda::checker
 

@@ -33,23 +33,16 @@
 namespace ark::pandasm {
 struct Program;
 class Function;
-class Ins;
-namespace debuginfo {
-struct LocalVariable;
-}  // namespace debuginfo
 }  // namespace ark::pandasm
 
 namespace ark::es2panda::varbinder {
 class Scope;
-class LocalVariable;
 class Variable;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::public_lib {
 struct Context;
 }  // namespace ark::es2panda::public_lib
-
-
 
 namespace ark::es2panda::parser {
 class Program;
@@ -61,32 +54,23 @@ class ClassDefinition;
 
 namespace ark::es2panda::checker {
 class ObjectType;
-class ArrayType;
 struct RuntimeType;
 struct RuntimeArrayConstructor;
-class Signature;
 }  // namespace ark::es2panda::checker
 
 namespace ark::pandasm {
 struct Field;
 struct Record;
-class ItemMetadata;
 class AnnotationData;
 }  // namespace ark::pandasm
 
 namespace ark::es2panda::compiler {
-
-
 namespace detail {
 class EmitterDependencies;
 }
 
 class CodeGen;
-class DebugInfo;
-class Label;
-class IRNode;
 class ProgramElement;
-class RegSpiller;
 class Emitter;
 
 class FunctionEmitter final {
@@ -105,36 +89,16 @@ public:
 private:
     using VariablesStartsMap = std::unordered_map<const varbinder::Variable *, uint32_t>;
 
-private:
-    void GenInstructionDebugInfo(const IRNode *ins, ark::pandasm::Ins *pandaIns);
-    void GenFunctionInstructions(pandasm::Function *func);
     void GenScopeVariableInfo(pandasm::Function *func, const varbinder::Scope *scope) const;
     void GenScopeVariableInfoEnd(pandasm::Function *func, const varbinder::Scope *scope, uint32_t count,
                                  uint32_t scopeStart, const VariablesStartsMap &starts) const;
     void GenFunctionCatchTables(ark::pandasm::Function *func);
     void GenVariablesDebugInfo(pandasm::Function *func);
-    util::StringView SourceCode() const;
-
-    const CodeGen *Cg() const
-    {
-        return cg_;
-    }
-
-    ProgramElement *GetProgramElement() const
-    {
-        return programElement_;
-    }
-
-private:
-    const CodeGen *cg_;
-    ProgramElement *programElement_;
-
     pandasm::Function *GenFunctionSignature();
-
-    void GenFunctionAnnotations(pandasm::Function *func);
-    void GenVariableSignature(pandasm::debuginfo::LocalVariable &variableDebug,
-                              varbinder::LocalVariable *variable) const;
     void GenSourceFileDebugInfo(pandasm::Function *func);
+
+    const CodeGen *const cg_;
+    ProgramElement *const programElement_;
 };
 
 class Emitter final {

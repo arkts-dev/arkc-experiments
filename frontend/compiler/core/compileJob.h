@@ -17,7 +17,12 @@
 #define ES2PANDA_COMPILER_CORE_COMPILE_JOB_H
 
 #include "compiler/core/programElement.h"
+#include "util/eheap.h"
 #include "util/es2pandaMacros.h"
+
+namespace ark::es2panda::ir {
+class Statement;
+}  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::varbinder {
 class FunctionScope;
@@ -28,9 +33,13 @@ struct Context;
 }  // namespace ark::es2panda::public_lib
 
 namespace ark::es2panda::compiler {
+class IRNode;
+
+// The compiler thread selects instructions and records dependencies. Workers
+// encode the resulting instructions into a private program element.
 class CompileJob final {
 public:
-    CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope) : context_(context), scope_(scope) {}
+    CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope);
 
     NO_COPY_SEMANTIC(CompileJob);
     NO_MOVE_SEMANTIC(CompileJob);
@@ -44,8 +53,10 @@ public:
     }
 
 private:
-    public_lib::Context *const context_;
-    varbinder::FunctionScope *const scope_;
+    SArenaAllocator arena_ {ScopedAllocatorsManager::CreateAllocator()};
+    SArenaList<IRNode *> instructions_ {arena_.Adapter()};
+    const ir::Statement *firstStatement_ {};
+    uint32_t totalRegs_ {};
     ProgramElement programElement_;
 };
 }  // namespace ark::es2panda::compiler

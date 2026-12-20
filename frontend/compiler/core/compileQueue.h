@@ -33,6 +33,8 @@ struct Context;
 
 namespace ark::es2panda::compiler {
 
+class Emitter;
+
 class CompileQueue final {
 public:
     explicit CompileQueue(size_t threadCount);
@@ -43,6 +45,7 @@ public:
     void CompileFunctions(public_lib::Context *context);
 
 private:
+    void EncodeBatch(Emitter *emitter);
     void Consume();
     static void Worker(CompileQueue *queue);
 

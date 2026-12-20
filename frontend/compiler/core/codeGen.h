@@ -238,7 +238,6 @@ public:
                      std::tuple<varbinder::FunctionScope *, ProgramElement *, AstCompiler *> toCompile) noexcept;
 
     [[nodiscard]] const checker::Checker *Checker() const noexcept;
-    [[nodiscard]] const varbinder::Binder *Binder() const noexcept;
     [[nodiscard]] const checker::Type *ReturnType() const noexcept;
     [[nodiscard]] bool IsAsync() const noexcept;
     [[nodiscard]] const checker::ObjectType *ContainingObjectType() const noexcept;

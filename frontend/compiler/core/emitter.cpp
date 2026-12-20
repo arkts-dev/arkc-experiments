@@ -130,53 +130,9 @@ static LiteralPair TransformLiteral(const compiler::Literal *literal)
 void FunctionEmitter::Generate()
 {
     auto *func = GenFunctionSignature();
-    if (func == nullptr) {
-        return;
-    }
-    GenFunctionInstructions(func);
     GenVariablesDebugInfo(func);
     GenSourceFileDebugInfo(func);
     GenFunctionCatchTables(func);
-    GenFunctionAnnotations(func);
-}
-
-util::StringView FunctionEmitter::SourceCode() const
-{
-    return cg_->Binder()->Program()->SourceCode();
-}
-
-void FunctionEmitter::GenInstructionDebugInfo(const IRNode *ins, pandasm::Ins *pandaIns)
-{
-    constexpr auto INVALID_LINE_NO = static_cast<std::uint32_t>(-1);
-    const ir::AstNode *astNode = ins->Node();
-
-    ES2PANDA_ASSERT(astNode != nullptr);
-
-    if (astNode == FIRST_NODE_OF_FUNCTION) {
-        astNode = cg_->Debuginfo().FirstStatement();
-        if (astNode == nullptr) {
-            return;
-        }
-    }
-
-    auto nodeRange = astNode->Range();
-    pandaIns->insDebug.SetLineNumber(nodeRange.start.line == 0 ? INVALID_LINE_NO : nodeRange.start.line + 1U);
-}
-
-void FunctionEmitter::GenFunctionInstructions(pandasm::Function *func)
-{
-    const size_t insCount = cg_->Insns().size();
-
-    func->ins.resize(insCount);
-
-    uint32_t totalRegs = cg_->TotalRegsNum();
-    size_t index = 0;
-
-    for (const auto *ins : cg_->Insns()) {
-        auto &pandaIns = func->ins[index++];
-        ins->Transform(&pandaIns, programElement_, totalRegs);
-        GenInstructionDebugInfo(ins, &pandaIns);
-    }
 }
 
 void FunctionEmitter::GenFunctionCatchTables(pandasm::Function *func)
@@ -188,6 +144,7 @@ void FunctionEmitter::GenFunctionCatchTables(pandasm::Function *func)
 
         auto &pandaCatchBlock = func->catchBlocks.emplace_back();
         pandaCatchBlock.exceptionRecord = catchBlock->Exception();
+        cg_->Emitter()->AddDependence(cg_->Dependencies(), catchBlock->Exception());
         pandaCatchBlock.tryBeginLabel = labelSet.TryBegin()->Id();
         pandaCatchBlock.tryEndLabel = labelSet.TryEnd()->Id();
         pandaCatchBlock.catchBeginLabel = labelSet.CatchBegin()->Id();

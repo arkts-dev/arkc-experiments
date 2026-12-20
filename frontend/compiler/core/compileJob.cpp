@@ -13,23 +13,43 @@
  * limitations under the License.
  */
 
+#include "assembler/assembly-program.h"
 #include "compiler/core/astCompiler.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/compileJob.h"
 #include "compiler/core/emitter.h"
 #include "compiler/core/regSpiller.h"
+#include "ir/irnode.h"
+#include "ir/statement.h"
 #include "public/public.h"
 #include "util/eheap.h"
 
 namespace ark::es2panda::compiler {
 
-void CompileJob::Run()
+CompileJob::CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope)
 {
     RegSpiller regSpiller;
-    auto allocator = ScopedAllocatorsManager::CreateAllocator();
     AstCompiler compiler;
-    CodeGen cg(&allocator, &regSpiller, context_, std::make_tuple(scope_, &programElement_, &compiler));
+    CodeGen cg(&arena_, &regSpiller, context, std::make_tuple(scope, &programElement_, &compiler));
     FunctionEmitter(&cg, &programElement_).Generate();
+    firstStatement_ = cg.Debuginfo().FirstStatement();
+    totalRegs_ = cg.TotalRegsNum();
+    instructions_.swap(cg.Insns());
 }
 
+void CompileJob::Run()
+{
+    auto &output = programElement_.Function()->ins;
+    output.resize(instructions_.size());
+    size_t index = 0;
+    for (const auto *ins : instructions_) {
+        auto &encoded = output[index++];
+        ins->Transform(&encoded, &programElement_, totalRegs_);
+        const auto *node = ins->Node() == FIRST_NODE_OF_FUNCTION ? firstStatement_ : ins->Node();
+        if (node != nullptr) {
+            const auto line = node->Start().line;
+            encoded.insDebug.SetLineNumber(line == 0 ? static_cast<uint32_t>(-1) : line + 1U);
+        }
+    }
+}
 }  // namespace ark::es2panda::compiler

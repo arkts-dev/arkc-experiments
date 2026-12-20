@@ -302,58 +302,32 @@ static const parser::Program *GetProgram(const ir::AstNode *node)
 
 pandasm::Function *FunctionEmitter::GenFunctionSignature()
 {
-    auto *emitter = Cg()->Context()->emitter;
-    auto *dependencies = Cg()->Dependencies();
-    auto func = GenScriptFunction(dependencies, Cg()->RootNode()->AsScriptFunction(), emitter, false);
-
-    auto *funcElement = new pandasm::Function(func.name, func.language);
-    *funcElement = std::move(func);
-    GetProgramElement()->SetSrcFunction(const_cast<ir::ScriptFunction *>(Cg()->RootNode()->AsScriptFunction()));
-    GetProgramElement()->SetFunction(funcElement);
-    funcElement->regsNum = VReg::REG_START - Cg()->TotalRegsNum();
+    auto *emitter = cg_->Context()->emitter;
+    auto *dependencies = cg_->Dependencies();
+    auto *funcElement = new pandasm::Function(
+        GenScriptFunction(dependencies, cg_->RootNode()->AsScriptFunction(), emitter, false));
+    programElement_->SetSrcFunction(const_cast<ir::ScriptFunction *>(cg_->RootNode()->AsScriptFunction()));
+    programElement_->SetFunction(funcElement);
+    funcElement->regsNum = VReg::REG_START - cg_->TotalRegsNum();
 
     return funcElement;
 }
 
-void FunctionEmitter::GenVariableSignature(pandasm::debuginfo::LocalVariable &variableDebug,
-                                           [[maybe_unused]] varbinder::LocalVariable *variable) const
-{
-    variableDebug.signature = Signatures::ANY;
-    variableDebug.signatureType = Signatures::ANY;
-}
-
 void FunctionEmitter::GenSourceFileDebugInfo(pandasm::Function *func)
 {
-    auto *program = GetProgram(Cg()->RootNode());
-    {
-        // LEGACY: the lazy path cache allocates in the program's shared arena.
-        // Record encoding runs outside instruction selection's checker lock;
-        // concurrent cache misses can corrupt that arena or read a partially
-        // constructed string. Use the same lock as other checking-arena users,
-        // including for the cache read. The rest of record encoding stays local.
-        std::lock_guard<std::recursive_mutex> lock(*Cg()->Context()->GetChecker()->Mutex());
-        func->sourceFile = Emitter::NormalizePathSeparators(program->GetCachedRelativeFilePath(Cg()->Context()));
-    }
+    auto *program = GetProgram(cg_->RootNode());
+    func->sourceFile = Emitter::NormalizePathSeparators(program->GetCachedRelativeFilePath(cg_->Context()));
 
-    if (!Cg()->IsDebug()) {
+    if (!cg_->IsDebug()) {
         return;
     }
 
-    ES2PANDA_ASSERT(Cg()->RootNode()->IsScriptFunction());
-    auto *fn = Cg()->RootNode()->AsScriptFunction();
+    ES2PANDA_ASSERT(cg_->RootNode()->IsScriptFunction());
+    auto *fn = cg_->RootNode()->AsScriptFunction();
     bool isInitMethod = fn->Id()->Name().Is(compiler::Signatures::INIT_METHOD);
     // Write source code of whole file into debug-info of init method
     if (isInitMethod) {
-        func->sourceCode = SourceCode().Utf8();
-    }
-}
-
-void FunctionEmitter::GenFunctionAnnotations([[maybe_unused]] pandasm::Function *func)
-{
-    auto emitter = static_cast<const CodeGen *>(Cg())->Emitter();
-    auto *dependencies = Cg()->Dependencies();
-    for (const auto *catchBlock : Cg()->CatchList()) {
-        emitter->AddDependence(dependencies, catchBlock->Exception());
+        func->sourceCode = util::StringView(program->SourceCode()).Utf8();
     }
 }
 

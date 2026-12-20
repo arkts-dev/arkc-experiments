@@ -40,6 +40,7 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/core/astCompiler.h"
 #include "compiler/core/codeGen.h"
+#include "compiler/core/compileJob.h"
 #include "compiler/core/emitter.h"
 #include "compiler/core/programElement.h"
 #include "compiler/core/regSpiller.h"
@@ -2251,19 +2252,19 @@ TEST_F(GlobalObjectTypeTest, ConcurrentEmissionRetainsGenericAndFinalizerProtoco
         auto *scope = node->AsScriptFunction()->Scope();
         std::array<std::size_t, 4> instructionCounts {};
         std::array<std::thread, 4> workers;
+        std::array<std::unique_ptr<compiler::CompileJob>, 4> jobs;
+        for (auto &job : jobs) {
+            job = std::make_unique<compiler::CompileJob>(context, scope);
+        }
         std::atomic<std::size_t> ready {0};
         for (std::size_t i = 0; i < workers.size(); ++i) {
             workers[i] = std::thread([&, i] {
-                auto arena = ScopedAllocatorsManager::CreateAllocator();
-                compiler::RegSpiller spiller;
-                compiler::AstCompiler compiler;
-                compiler::ProgramElement element;
                 ready.fetch_add(1);
                 while (ready.load() != workers.size()) {
                     std::this_thread::yield();
                 }
-                compiler::CodeGen generator(&arena, &spiller, context, std::make_tuple(scope, &element, &compiler));
-                instructionCounts[i] = generator.Insns().size();
+                jobs[i]->Run();
+                instructionCounts[i] = jobs[i]->GetProgramElement()->Function()->ins.size();
             });
         }
         for (auto &worker : workers) {

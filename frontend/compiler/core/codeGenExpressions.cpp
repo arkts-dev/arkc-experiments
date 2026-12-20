@@ -60,7 +60,6 @@
 #include "varbinder/variable.h"
 
 #include <cmath>
-#include <mutex>
 #include <type_traits>
 #include <utility>
 
@@ -107,11 +106,6 @@ CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Co
         emissionProgram = m->AsModule()->Program();
     }
     dependencies_ = Emitter()->DependenciesForProgram(emissionProgram);
-    // LEGACY: instruction selection still uses the checker's source relation.
-    // Concurrent queries on one checker can interleave pushes and pops on the
-    // same proof stack. Keep selection serialized until it can consume read-only
-    // query results. Function record and instruction encoding run outside the lock.
-    std::lock_guard<std::recursive_mutex> lock(*context->GetChecker()->Mutex());
     FunctionCompiler::Compile(this);
 }
 
@@ -174,11 +168,6 @@ void CodeGen::CompileAndCheck(const ir::Expression *expr)
 const checker::Checker *CodeGen::Checker() const noexcept
 {
     return Context()->GetChecker();
-}
-
-const varbinder::Binder *CodeGen::Binder() const noexcept
-{
-    return Context()->parserProgram->Binder();
 }
 
 const checker::Type *CodeGen::ReturnType() const noexcept
