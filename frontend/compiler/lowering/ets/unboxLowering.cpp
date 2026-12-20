@@ -16,7 +16,6 @@
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
-#include "checker/scopeContext.h"
 #include "checker/signatureMatch.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
@@ -65,7 +64,6 @@
 #include "ir/expressions/unaryExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/statements/emptyStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/ifStatement.h"
 #include "ir/statements/returnStatement.h"
@@ -453,7 +451,7 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
         allocator, mexpr, ArenaVector<ir::Expression *>(allocator->Adapter()), nullptr, false);
     call->SetParent(parent);
 
-    BindLoweredNode(uctx->varbinder, call);
+    call->SetRange(expr->Range());
 
     auto *methodVar = boxedType->AsObjectType()->GetOwnProperty(
         uctx->checker, checker::PropertyType::INSTANCE_METHOD, methodId->Name());
@@ -490,7 +488,7 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
         util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, memberExpr, std::move(args), nullptr, false);
     call->SetParent(parent);
 
-    BindLoweredNode(uctx->varbinder, call);
+    call->SetRange(expr->Range());
 
     auto *methodVar = boxedExprType->GetOwnProperty(uctx->checker, checker::PropertyType::STATIC_METHOD, name);
     ES2PANDA_ASSERT(methodVar != nullptr);
@@ -550,6 +548,7 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
     auto *constrCall = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator), std::move(args));
     constrCall->SetParent(parent);
+    constrCall->SetRange(expr->Range());
 
     auto const &constructors = boxedType->AsObjectType()->ConstructSignatures(uctx->checker);
     auto *signature = PrimitiveImplementation(uctx, Span<checker::Signature const *const>(constructors), {unboxedType});
@@ -656,12 +655,7 @@ static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir:
     }
     auto *toConvertUnboxed = checker->MaybeUnboxType(toConvert);
 
-    auto *res = CreateToIntrinsicCallExpression(uctx, toConvertUnboxed, actualType, expr);
-    auto range = expr->Range();
-    SetSourceRangesRecursively(res, range);
-    res->SetRange(range);
-
-    return res;
+    return CreateToIntrinsicCallExpression(uctx, toConvertUnboxed, actualType, expr);
 }
 
 // CC-OFFNXT(huge_cyclomatic_complexity, huge_cca_cyclomatic_complexity[C++], G.FUN.01-CPP) solid logic
@@ -741,7 +735,6 @@ static ir::Expression *InsertConversionBetweenPrimitivesIfNeeded(UnboxContext *u
         res->SetRange(range);
     } else {
         res = CreateToIntrinsicCallExpression(uctx, expectedType, oldType, expr);
-        SetSourceRangesRecursively(res, range);
     }
 
     res->SetParent(parent);
@@ -780,7 +773,7 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
     // Admission compares completed union normal forms. Use the same source
     // view to select value conversion; the original expression and its generic
     // declaration slot still retain their own types and required runtime guards.
-    checker::Type *actualType = uctx->checker->Analyzer().CheckNode(expr);
+    auto *actualType = uctx->checker->GetNormalizedType(expr->TsType());
     auto *boxedSource = uctx->checker->Relation()->GetConversionBound(actualType);
 
     if (actualType->IsVoidType()) {
@@ -871,7 +864,7 @@ static void ReplaceInParent(ir::AstNode *from, ir::AstNode *to)
 
 namespace {
 struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
-    explicit UnboxVisitor(UnboxContext *uctx) : uctx_(uctx) {}
+    UnboxVisitor(UnboxContext *uctx, public_lib::Context const *context) : uctx_(uctx), context_(context) {}
 
     inline checker::Type *GetArrayElementType(checker::Type *arrType)
     {
@@ -880,7 +873,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
     void VisitReturnStatement(ir::ReturnStatement *retStmt) override
     {
-        if (retStmt->Argument() == nullptr) {
+        if (retStmt->Argument() == nullptr || context_->deadReturns.count(retStmt) != 0) {
             return;
         }
         auto const *nearestScriptFunction = util::Helpers::GetContainingFunction(retStmt);
@@ -1463,20 +1456,20 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         nnexpr->SetTsType(uctx_->checker->GetNonNullishType(nnexpr->Expr()->TsType()));
     }
 
-    // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes, readability-identifier-naming, G.NAM.03-CPP)
+private:
     UnboxContext *uctx_;
+    public_lib::Context const *context_;
 };
 }  // namespace
 
 void UnboxPhase::Setup()
 {
     uctx_.Setup(Context());
+    Context()->deadReturns.clear();
     Context()->unreachableExits.clear();
 }
 
-static void CollectUnreachableExits(checker::ControlFlowGraph const &graph,
-                                    std::unordered_set<ir::AstNode const *> &unreachable,
-                                    std::unordered_set<ir::AstNode const *> &unreachableExits)
+static void CollectLoweredExits(checker::ControlFlowGraph const &graph, public_lib::Context *context)
 {
     std::unordered_map<ir::AstNode const *, bool> resumes;
     for (checker::FlowPoint index = 0; index < graph.Nodes().size(); ++index) {
@@ -1489,11 +1482,11 @@ static void CollectUnreachableExits(checker::ControlFlowGraph const &graph,
             continue;
         }
         if (!graph.IsReachable(point.source, checker::FlowOperation::STATEMENT)) {
-            unreachable.insert(point.source);
+            context->deadReturns.insert(point.source);
         } else if (!graph.IsReachable(point.source, checker::FlowOperation::RETURN_EXIT)) {
-            // The operand still executes. Only the return instruction
-            // after the crossed finalizers is unreachable.
-            unreachableExits.insert(point.source);
+            // Entered returns still use their own checked operand contract,
+            // even when a finalizer prevents the result from escaping.
+            context->unreachableExits.insert(point.source);
         }
     }
 
@@ -1501,20 +1494,18 @@ static void CollectUnreachableExits(checker::ControlFlowGraph const &graph,
     // through that finalizer replaces its pending completion.
     for (auto const &[finalizer, reachable] : resumes) {
         if (!reachable) {
-            unreachableExits.insert(finalizer);
+            context->unreachableExits.insert(finalizer);
         }
     }
 }
 
-static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root,
-                                   std::unordered_set<ir::AstNode const *> &unreachableExits)
+static void RecordLoweredExits(public_lib::Context *context, ir::AstNode const *root)
 {
-    std::unordered_set<ir::AstNode const *> unreachable;
     std::unordered_set<ir::ScriptFunction const *> analyzed;
-    root->TransformChildrenRecursively([&](ir::AstNode *node) -> ir::AstNode * {
+    root->IterateRecursivelyPostorder([&](ir::AstNode *node) {
         bool const hasFinally = node->IsTryStatement() && node->AsTryStatement()->FinallyBlock() != nullptr;
         if (!node->IsReturnStatement() && !hasFinally) {
-            return node;
+            return;
         }
         auto const *function = util::Helpers::GetContainingFunction(node);
         ES2PANDA_ASSERT(function != nullptr);
@@ -1523,44 +1514,17 @@ static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root,
         // A later or nested return may be dead even if its type matches.
         if (node->IsReturnStatement() && node->Parent() == body && body->IsBlockStatement() &&
             body->AsBlockStatement()->Statements().front() == node) {
-            return node;
+            return;
         }
         if (analyzed.insert(function).second) {
-            CollectUnreachableExits(checker::ControlFlowGraph(uctx->checker, body), unreachable, unreachableExits);
+            CollectLoweredExits(checker::ControlFlowGraph(context->GetChecker(), body), context);
         }
-        if (unreachable.count(node) == 0) {
-            return node;
-        }
-        // A dead return may have a checked operand unrelated to its function's
-        // result. Remove the completion, retaining the operand and nested scopes
-        // for the remaining lowerings. RETURN_EXIT reachability is insufficient:
-        // a finalizer can replace a return whose operand really does execute.
-        auto *statement = node->AsReturnStatement();
-        auto *argument = statement->Argument();
-        statement->SetArgument(nullptr);
-        ir::Statement *replacement;
-        if (argument == nullptr) {
-            replacement = uctx->allocator->New<ir::EmptyStatement>();
-        } else {
-            ES2PANDA_ASSERT(argument->TsType() != nullptr);
-            replacement = uctx->allocator->New<ir::ExpressionStatement>(argument);
-            argument->SetParent(replacement);
-        }
-        replacement->SetParent(node->Parent());
-        replacement->SetRange(node->Range());
-        // The wrapper introduces no binding or scope. Check that real statement
-        // against its already checked input; rebinding the input would corrupt
-        // its existing nested declarations. Keep completion effects disposable.
-        checker::FlowScope flow(uctx->checker->Analyzer());
-        checker::ScopeContext scope(uctx->checker, NearestScope(replacement));
-        uctx->checker->Analyzer().CheckNode(replacement);
-        return replacement;
     });
 }
 
 bool UnboxPhase::PerformForProgram(parser::Program *program)
 {
-    LowerUnreachableReturns(&uctx_, program->Ast(), Context()->unreachableExits);
+    RecordLoweredExits(Context(), program->Ast());
     // Replace type annotations before visiting their children. Declarations
     // need the fully normalized tree and are lowered inside out.
     std::vector<ir::AstNode *> declarations;
@@ -1582,7 +1546,7 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
         }
     }
 
-    UnboxVisitor visitor(&uctx_);
+    UnboxVisitor visitor(&uctx_, Context());
     program->Ast()->IterateRecursivelyPostorder([&visitor](ir::AstNode *ast) { ast->Accept(&visitor); });
 
     for (auto *stmt : program->Ast()->Statements()) {

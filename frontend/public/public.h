@@ -131,8 +131,9 @@ struct Context final {
     compiler::CompileQueue *queue = nullptr;
     std::vector<util::Plugin> const *plugins = nullptr;
     std::vector<compiler::LiteralBuffer> contextLiterals;
-    // Finalizer blocks with no normal completion and returns whose pending
-    // value cannot reach a function exit. Computed on the lowered bodies.
+    // A dead return is never entered. An entered return can still lose
+    // its continuation when a finally block replaces the pending exit.
+    std::unordered_set<ir::AstNode const *> deadReturns;
     std::unordered_set<ir::AstNode const *> unreachableExits;
     compiler::PhaseManager *phaseManager = nullptr;
 

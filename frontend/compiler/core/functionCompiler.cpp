@@ -95,9 +95,9 @@ void FunctionCompiler::CompileSourceBlock(CodeGen *etsg, const ir::BlockStatemen
         etsg->CompileStatements(statements);
     }
 
-    if (statements.empty() || !statements.back()->IsReturnStatement()) {
-        ExtendWithDefaultReturn(etsg, statements.empty() ? static_cast<const ir::AstNode *>(block) : statements.back(),
-                                scriptFunc);
+    auto const *last = statements.empty() ? static_cast<ir::Statement const *>(block) : statements.back();
+    if (!last->IsReturnStatement() || etsg->Context()->deadReturns.count(last) != 0) {
+        ExtendWithDefaultReturn(etsg, last, scriptFunc);
     }
 }
 
