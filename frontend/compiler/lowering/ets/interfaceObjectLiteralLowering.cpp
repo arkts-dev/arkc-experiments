@@ -150,9 +150,6 @@ static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringV
     program->Ast()->AddStatement(classDecl);
     classDecl->SetParent(program->Ast());
 
-    ES2PANDA_ASSERT(varBinder->CheckRecordTablesConsistency(program));
-    varbinder::BoundContext boundCtx(program->GetRecordTable(), classDef);
-
     ArenaVector<ir::AstNode *> classBody(allocator->Adapter());
     builder(classBody);
 
@@ -898,7 +895,6 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
         if (owner->IsASTLowered()) {
             continue;
         }
-        varbinder::RecordTableContext records(binder, owner);
         varbinder::GlobalScopeContext global(binder, owner, owner->GlobalScope());
         varbinder::TopScopeContext scope(binder, owner->GlobalScope());
         if (node->IsTSInterfaceDeclaration() &&
@@ -920,7 +916,6 @@ bool InterfaceObjectLiteralLowering::Perform()
 
     return ProgramsToBeEmittedSelector::Apply(ctx, [ctx, this](parser::Program *program) {
         auto *binder = ctx->GetChecker()->Binder();
-        varbinder::RecordTableContext records(binder, program);
         varbinder::GlobalScopeContext global(binder, program, program->GlobalScope());
         varbinder::TopScopeContext scope(binder, program->GlobalScope());
         program->Ast()->IterateRecursivelyPostorder([ctx, this](ir::AstNode *node) {

@@ -203,7 +203,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/varbinder/scope.h
     ${ES2PANDA_ROOT}/varbinder/binder.h
     ${ES2PANDA_ROOT}/varbinder/declaration.h
-    ${ES2PANDA_ROOT}/varbinder/recordTable.h
     ${ES2PANDA_ROOT}/checker/checker.h
     ${ES2PANDA_ROOT}/checker/verifiedType.h
     ${ES2PANDA_ROOT}/parser/parser.h

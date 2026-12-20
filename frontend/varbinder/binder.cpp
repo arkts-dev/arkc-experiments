@@ -71,12 +71,9 @@ void Binder::IdentifierAnalysis()
     ES2PANDA_ASSERT(GetScope() == TopScope());
     ES2PANDA_ASSERT(VarScope() == TopScope());
 
-    recordTable_->SetProgram(Program());
-    globalRecordTable_->SetClassDefinition(Program()->GlobalClass());
-
     BuildProgram();
-
-    ES2PANDA_ASSERT(globalRecordTable_->ClassDefinition() == Program()->GlobalClass());
+    ES2PANDA_ASSERT(Program()->Is<util::ModuleKind::SIMULT_MAIN>() ||
+                    Program()->Records().ClassDefinitions().count(Program()->GlobalClass()) != 0);
 }
 
 void Binder::LookupTypeArgumentReferences(ir::TypeReference *typeRef)
@@ -402,7 +399,7 @@ void Binder::ResolveEnumDeclaration(ir::TSEnumDeclaration *enumDecl)
 
 void Binder::ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl)
 {
-    auto boundCtx = BoundContext(recordTable_, decl);
+    RegisterRecord(decl);
 
     for (auto *extend : decl->Extends()) {
         ResolveReference(extend);
@@ -472,7 +469,7 @@ void Binder::BuildMethodDefinition(ir::MethodDefinition *methodDef)
 
 void Binder::BuildAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl)
 {
-    auto boundCtx = BoundContext(recordTable_, annoDecl);
+    RegisterRecord(annoDecl);
     if (annoDecl->Expr()->IsIdentifier()) {
         LookupTypeReference(annoDecl->AsAnnotationDeclaration()->Expr()->AsIdentifier());
     } else {
@@ -540,7 +537,7 @@ void Binder::BuildMemberExpression(ir::MemberExpression *memberExpr)
 
 void Binder::BuildClassDefinition(ir::ClassDefinition *classDef)
 {
-    auto boundCtx = BoundContext(recordTable_, classDef);
+    RegisterRecord(classDef);
 
     if (classDef->TypeParams() != nullptr) {
         auto scopeCtx = LexicalScope<LocalScope>::Enter(this, classDef->TypeParams()->Scope());
@@ -1004,24 +1001,6 @@ void Binder::HandleCustomNodes(ir::AstNode *childNode)
     }
 }
 
-bool Binder::BuildInternalName(ir::ScriptFunction *scriptFunc)
-{
-    const bool isExternal = recordTable_ != globalRecordTable_ && !IsGenStdLib() &&
-                            !recordTable_->Program()->IsBuiltSimultaneously();
-    if (isExternal) {
-        scriptFunc->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
-    }
-
-    if (scriptFunc->IsArrow()) {
-        return true;
-    }
-
-    auto *funcScope = scriptFunc->Scope();
-    funcScope->BindName(recordTable_->RecordName());
-
-    return scriptFunc->Body() != nullptr && !isExternal;
-}
-
 void Binder::AddCompilableFunction(ir::ScriptFunction *func)
 {
     /*
@@ -1109,7 +1088,7 @@ static void BindImports(Binder *binder)
 static void TraverseAST(Binder *binder)
 {
     auto &stmts = binder->Program()->Ast()->StatementsForUpdates();
-    if (binder->Program()->GetImportInfo().ModuleName() == compiler::Signatures::SIMULT_MODULE_NAME) {
+    if (binder->Program()->Is<util::ModuleKind::SIMULT_MAIN>()) {
         stmts.clear();
         return;
     }
@@ -1146,21 +1125,21 @@ static void CheckModuleNames(Binder *binder)
             binder->ThrowError(id->Start(), diagnostic::ID_REDECLARED, {name});
         }
     };
-    const auto checkTable = [&](const RecordTable *table) {
-        for (auto *cls : table->ClassDefinitions()) {
+    const auto checkTable = [&](const RecordTable &table) {
+        for (auto *cls : table.ClassDefinitions()) {
             if (!cls->IsGlobal()) {
                 check(cls->InternalName(), cls->Ident());
             }
         }
-        for (auto *iface : table->InterfaceDeclarations()) {
+        for (auto *iface : table.InterfaceDeclarations()) {
             check(iface->InternalName(), iface->Id());
         }
-        for (auto *annotation : table->AnnotationDeclarations()) {
+        for (auto *annotation : table.AnnotationDeclarations()) {
             check(annotation->InternalName(), annotation->GetBaseName());
         }
     };
-    checkTable(binder->GetGlobalRecordTable());
-    externalDecls->Visit([&checkTable](auto *program) { checkTable(program->GetRecordTable()); });
+    checkTable(binder->Program()->Records());
+    externalDecls->Visit([&checkTable](auto *program) { checkTable(program->Records()); });
 }
 
 void Binder::CheckPreludeConflicts()
@@ -1185,7 +1164,7 @@ void Binder::CheckPreludeConflicts()
 
 void Binder::BuildProgram()
 {
-    Program()->SetRecordTable(globalRecordTable_);
+    Program()->Records().Clear();
     auto *prelude = Allocator()->New<GlobalScope>(Allocator());
     {
         GlobalScopeContext scope(this, Program(), prelude);
@@ -1213,65 +1192,15 @@ void Binder::BuildProgram()
     ValidateReexports();
 }
 
-RecordTableContext::RecordTableContext(Binder *varBinder, parser::Program *extProgram)
-    : varBinder_(varBinder), savedRecordTable_(varBinder->recordTable_)
-{
-    if (extProgram == nullptr) {
-        return;
-    }
-    if (auto *table = extProgram->GetRecordTable(); table != nullptr) {
-        varBinder->recordTable_ = table;
-    } else if (varBinder->GetGlobalRecordTable()->Program() == extProgram) {
-        varBinder->recordTable_ = varBinder->GetGlobalRecordTable();
-    }
-}
-
 void Binder::BuildExternalProgram(parser::Program *extProgram)
 {
-    auto *savedProgram = Program();
-    auto *savedRecordTable = recordTable_;
-    auto *savedTopScope = TopScope();
-
-    const bool needsTraversal = !extProgram->IsASTLowered() && extProgram->IsProgramModified();
-    if (needsTraversal) {
-        auto *table = Allocator()->New<RecordTable>(Allocator(), extProgram);
-        table->SetClassDefinition(extProgram->GlobalClass());
-        extProgram->SetRecordTable(table);
-    }
-    auto *extRecordTable = extProgram->GetRecordTable();
-    ES2PANDA_ASSERT(extRecordTable != nullptr && extRecordTable->Program() == extProgram);
-
-    ResetTopScope(extProgram->GlobalScope());
-    recordTable_ = extRecordTable;
-    SetProgram(extProgram);
-
-    if (needsTraversal) {
+    GlobalScopeContext global(this, extProgram, extProgram->GlobalScope());
+    TopScopeContext scope(this, extProgram->GlobalScope());
+    if (!extProgram->IsASTLowered() && extProgram->IsProgramModified()) {
+        extProgram->Records().Clear();
         TraverseAST(this);
     }
-
     ValidateReexports();
-
-    SetProgram(savedProgram);
-    recordTable_ = savedRecordTable;
-    ResetTopScope(savedTopScope);
-}
-
-bool Binder::CheckRecordTablesConsistency(parser::Program *program /* = nullptr */) const
-{
-    auto *main = GetContext()->parserProgram;
-    if (main->GetRecordTable() != globalRecordTable_ || globalRecordTable_->Program() != main) {
-        return false;
-    }
-    auto ownsTable = [](const parser::Program *owner) {
-        auto *table = owner->GetRecordTable();
-        return table != nullptr && table->Program() == owner;
-    };
-    if (program != nullptr) {
-        return ownsTable(program);
-    }
-    bool ok = true;
-    main->GetExternalDecls()->Visit([&](auto *external) { ok &= ownsTable(external); });
-    return ok;
 }
 
 void Binder::BuildNewClassInstanceExpression(ir::NewClassInstanceExpression *classInstance)

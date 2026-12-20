@@ -215,7 +215,6 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
             return;
         }
         auto *savedProgram2 = Binder()->Program();
-        varbinder::RecordTableContext recordTableCtx(Binder(), extProg);
         Binder()->SetProgram(extProg);
         Binder()->ResetTopScope(extProg->GlobalScope());
         FlowScope flow(Analyzer());
@@ -229,11 +228,11 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
 
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
 
-    auto *records = Binder()->GetRecordTable();
-    for (auto *definition : records->ClassDefinitions()) {
+    const auto &records = program->Records();
+    for (auto *definition : records.ClassDefinitions()) {
         CheckExportAnnotations(this, definition->Body());
     }
-    for (auto *interface : records->InterfaceDeclarations()) {
+    for (auto *interface : records.InterfaceDeclarations()) {
         CheckExportAnnotations(this, interface->Body()->Body());
     }
 
@@ -253,7 +252,7 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
         diagnostics.Drain();
     }
 
-    ES2PANDA_ASSERT(Binder()->CheckRecordTablesConsistency(program));
+    ES2PANDA_ASSERT(Program() == program);
 
     SetProgram(savedProgram);
 }

@@ -16,7 +16,13 @@
 #ifndef ES2PANDA_VARBINDER_VARBINDER_H
 #define ES2PANDA_VARBINDER_VARBINDER_H
 
+#include "ir/ets/reExportDeclaration.h"
+#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/expressions/identifier.h"
+#include "ir/module/importSpecifier.h"
+#include "ir/statements/annotationDeclaration.h"
 #include "lexer/token/sourceLocation.h"
+#include "parser/parser.h"
 #include "scope.h"
 
 #include <map>
@@ -47,14 +53,6 @@ class ClassProperty;
 namespace ark::es2panda::public_lib {
 struct Context;
 }  // namespace ark::es2panda::public_lib
-
-#include "varbinder/recordTable.h"
-#include "ir/ets/resolvedImportDeclaration.h"
-#include "ir/ets/reExportDeclaration.h"
-#include "ir/expressions/identifier.h"
-#include "ir/module/importSpecifier.h"
-#include "ir/statements/annotationDeclaration.h"
-#include "parser/parser.h"
 
 namespace ark::es2panda::ir {
 class ResolvedImportDeclaration;
@@ -277,34 +275,6 @@ public:
         return ResolveBindingOptions::BINDINGS;
     }
 
-    [[nodiscard]] RecordTable *GetRecordTable() noexcept
-    {
-        return recordTable_;
-    }
-
-    [[nodiscard]] const RecordTable *GetRecordTable() const noexcept
-    {
-        return recordTable_;
-    }
-
-    bool CheckRecordTablesConsistency(parser::Program *program = nullptr) const;
-
-    [[nodiscard]] RecordTable *GetGlobalRecordTable() noexcept
-    {
-        return globalRecordTable_;
-    }
-
-    [[nodiscard]] const RecordTable *GetGlobalRecordTable() const noexcept
-    {
-        return globalRecordTable_;
-    }
-
-    void CleanScopesAndRecordTables()
-    {
-        this->CleanScopes();
-        globalRecordTable_->CleanUp();
-    }
-
     void HandleCustomNodes(ir::AstNode *childNode);
 
     void IdentifierAnalysis();
@@ -313,7 +283,6 @@ public:
     void BuildTypeReference(ir::TypeReference *typeRef);
     void BuildClassProperty(const ir::ClassProperty *prop);
     void LookupIdentReference(ir::Identifier *ident);
-    [[nodiscard]] bool BuildInternalName(ir::ScriptFunction *scriptFunc);
     void AddCompilableFunction(ir::ScriptFunction *func);
 
     static bool IsSpecialName(const util::StringView &name);
@@ -373,13 +342,8 @@ public:
 
     void CleanUp()
     {
-        topScope_ = nullptr;
-        scope_ = nullptr;
-        varScope_ = nullptr;
-        functionScopes_.clear();
-
+        CleanScopes();
         InitImplicitThisParam();
-        globalRecordTable_->CleanUp();
     }
 
     void CopyTo(Binder *target)
@@ -394,6 +358,10 @@ public:
     }
 
 private:
+    [[nodiscard]] bool BuildInternalName(ir::ScriptFunction *scriptFunc);
+    void RegisterRecord(ir::ClassDefinition *definition);
+    void RegisterRecord(ir::TSInterfaceDeclaration *declaration);
+    void RegisterRecord(ir::AnnotationDeclaration *declaration);
     void BuildClassDefinitionImpl(ir::ClassDefinition *classDef);
     void InitImplicitThisParam();
     std::pair<Variable *, const ir::AstNode *> FindExport(parser::Program *program, util::StringView name);
@@ -402,30 +370,8 @@ private:
     void ThrowRedeclarationError(const lexer::SourcePosition &pos, const Variable *const var,
                                  const Variable *const variable, util::StringView localName);
 
-    // NOTE(dkofanov): #32418.
-    RecordTable *globalRecordTable_;
-    RecordTable *recordTable_;
-    ArenaVector<ir::ResolvedImportDeclaration *> defaultImports_;  // 1
-    ir::Identifier *thisParam_ {};  // 2
-
-    friend class RecordTableContext;
-};
-
-class RecordTableContext final {
-public:
-    RecordTableContext(Binder *varBinder, parser::Program *extProgram);
-
-    NO_COPY_SEMANTIC(RecordTableContext);
-    NO_MOVE_SEMANTIC(RecordTableContext);
-
-    ~RecordTableContext()
-    {
-        varBinder_->recordTable_ = savedRecordTable_;
-    }
-
-private:
-    Binder *varBinder_;
-    RecordTable *savedRecordTable_;
+    ArenaVector<ir::ResolvedImportDeclaration *> defaultImports_;
+    ir::Identifier *thisParam_ {};
 };
 
 template <typename T>

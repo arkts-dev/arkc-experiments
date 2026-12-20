@@ -564,35 +564,26 @@ static void CreateAdapter(public_lib::Context *context, ir::AstNode *definition,
     auto *binder = checker->Binder();
     auto *scope = definition->Scope();
     auto entered = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, scope);
-    auto check = [&]() {
-        BindLoweredNode(binder, method);
-        checker::FlowScope flow(checker->Analyzer());
-        checker::ScopeContext checkerScope(checker, scope);
-        checker::ConstraintCheckScope constraints(checker);
-        auto substitution = BindAdapterTypeParameters(context, method, plan.implementation.signature);
-        if (checker->IsAnyError()) {
-            return;
-        }
-        method->SetTsType(checker::BuildMethodSignature(checker, method));
-        constraints.TryCheckConstraints();
-        if (checker->IsAnyError()) {
-            return;
-        }
-        if (hasBody) {
-            auto *target = implementation->ApplyTypeArguments(checker->Relation(), &substitution);
-            BuildAdapterBody(context, method, plan, target);
-        }
-        checker->Analyzer().CheckNode(method);
-        ES2PANDA_ASSERT(checker->IsAnyError() || checker::RuntimeSignatureIsIdenticalTo(method->BridgeDeclaration(),
-                                                                                    method->Function()->Signature()));
-    };
-    if (definition->IsClassDefinition()) {
-        varbinder::BoundContext binding {binder->GetRecordTable(), definition->AsClassDefinition(), true};
-        check();
-    } else {
-        varbinder::BoundContext binding {binder->GetRecordTable(), definition->AsTSInterfaceDeclaration(), true};
-        check();
+    BindLoweredNode(binder, method);
+    checker::FlowScope flow(checker->Analyzer());
+    checker::ScopeContext checkerScope(checker, scope);
+    checker::ConstraintCheckScope constraints(checker);
+    auto substitution = BindAdapterTypeParameters(context, method, plan.implementation.signature);
+    if (checker->IsAnyError()) {
+        return;
     }
+    method->SetTsType(checker::BuildMethodSignature(checker, method));
+    constraints.TryCheckConstraints();
+    if (checker->IsAnyError()) {
+        return;
+    }
+    if (hasBody) {
+        auto *target = implementation->ApplyTypeArguments(checker->Relation(), &substitution);
+        BuildAdapterBody(context, method, plan, target);
+    }
+    checker->Analyzer().CheckNode(method);
+    ES2PANDA_ASSERT(checker->IsAnyError() || checker::RuntimeSignatureIsIdenticalTo(method->BridgeDeclaration(),
+                                                                                method->Function()->Signature()));
 }
 
 // Emitted class methods must not replace ancestor methods that they do not

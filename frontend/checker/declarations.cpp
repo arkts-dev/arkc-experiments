@@ -413,23 +413,13 @@ static void BindExternalMethod(varbinder::Binder *binder, ir::MethodDefinition *
     auto *program = ir::TopStatement(method)->AsModule()->Program();
     ES2PANDA_ASSERT(program->Is<util::ModuleKind::CACHE_DECL>());
     auto *scope = method->Id()->Variable()->GetScope()->AsClassScope();
-    varbinder::RecordTableContext records(binder, program);
     varbinder::GlobalScopeContext global(binder, program, program->GlobalScope());
     auto lexical = varbinder::LexicalScope<varbinder::ClassScope>::Enter(binder, scope);
-    auto bind = [&](auto *owner) {
-        varbinder::BoundContext record(program->GetRecordTable(), owner, true);
-        compiler::ScopesInitPhase::RunExternalNode(method->Function(), program);
-        for (auto *overload : method->Overloads()) {
-            compiler::ScopesInitPhase::RunExternalNode(overload->Function(), program);
-        }
-        binder->BuildMethodDefinition(method);
-    };
-    auto *owner = scope->Node();
-    if (owner->IsClassDefinition()) {
-        bind(owner->AsClassDefinition());
-    } else {
-        bind(owner->AsTSInterfaceDeclaration());
+    compiler::ScopesInitPhase::RunExternalNode(method->Function(), program);
+    for (auto *overload : method->Overloads()) {
+        compiler::ScopesInitPhase::RunExternalNode(overload->Function(), program);
     }
+    binder->BuildMethodDefinition(method);
 }
 
 checker::Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method)

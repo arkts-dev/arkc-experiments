@@ -236,8 +236,7 @@ namespace <%= namespaceName %> {
 [Entity=Class<%=
     classData.ast_node_type_value ? ", Es2pandaAstNodeType=#{classData.ast_node_type_value}" : ''
 %><%= classData.class_c_type %>] interface <%= className == "Parser" ? "ETSParser" : SourceNames.public_name(className) %><%=
-    ": #{classData.extends_classname}" if classData && classData.extends_classname &&
-    !Es2pandaLibApi::idl_remove_extends.include?(classData.extends_classname)
+    ": #{classData.extends_classname}" if classData && classData.extends_classname
 %> {
 %     if namespaceName == 'ir' && className == 'CallExpression'
     [set] void SetTrailingBlock(es2panda_Context context, ir.BlockStatement block);

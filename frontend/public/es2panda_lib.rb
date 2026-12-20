@@ -577,8 +577,6 @@ module Es2pandaLibApi
         'es2panda_CheckerContext' => 'checker.CheckerContext',
         'es2panda_Variable' => 'varbinder.Variable',
         'es2panda_Scope' => 'varbinder.Scope',
-        'es2panda_RecordTable' => 'varbinder.RecordTable',
-        'es2panda_BoundContext' => 'varbinder.BoundContext',
         'es2panda_ImportPathManager' => 'util.ImportPathManager',
         'es2panda_Path' => 'util.Path',
         'es2panda_Options' => 'util.Options',
@@ -1328,12 +1326,9 @@ module Es2pandaLibApi
       Signature
       Binder
       Binder
-      RecordTable
-      BoundContext
       Parser
       ASTVerifier
       CheckMessage
-      RecordTableHolder
       Program
       ImportPathManager
       Options
@@ -1362,11 +1357,7 @@ module Es2pandaLibApi
   end
 
   def template_extends_classes
-    %w[Annotated Typed AnnotationAllowed RecordTableHolder]
-  end
-
-  def idl_remove_extends
-    %w[RecordTableHolder]
+    %w[Annotated Typed AnnotationAllowed]
   end
 
   def primitive_types
@@ -1391,7 +1382,6 @@ module Es2pandaLibApi
       int32_t
       int64_t
       es2panda_Program
-      es2panda_RecordTableHolder
       es2panda_ExternalSource
       es2panda_AstNode
       es2panda_FunctionSignature
@@ -1415,7 +1405,6 @@ module Es2pandaLibApi
       es2panda_Variable
       es2panda_Scope
       es2panda_Declaration
-      es2panda_RecordTable
       es2panda_CodeGen
       es2panda_VReg
       NodeTraverser
@@ -1433,7 +1422,6 @@ module Es2pandaLibApi
       es2panda_IRNode
       es2panda_ScopeFindResult
       es2panda_BindingProps
-      es2panda_BoundContext
       es2panda_ErrorLogger
       es2panda_ArkTsConfig
       es2panda_VerificationContext
@@ -1593,8 +1581,7 @@ module Es2pandaLibApi
                   :additional_classes_to_generate, :ast_type_additional_children, :scopes, :ast_variables, :deep_to_h,
                   :no_usings_replace_info, :declarations, :check_template_type_presents, :structs,
                   :additional_containers, :stat_add_constructor_type, :stat_add_method_type, :check_class_type,
-                  :extends_to_idl, :template_extends, :template_extends_classes, :extract_classes_in_namespace,
-                  :idl_remove_extends
+                  :extends_to_idl, :template_extends, :template_extends_classes, :extract_classes_in_namespace
 end
 
 def Gen.on_require(data)

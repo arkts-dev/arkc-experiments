@@ -56,22 +56,6 @@ constexpr uint32_t POISON_VALUE {0x12346789};
 template <util::ModuleKind KIND>
 class ProgramAdapter;
 
-class RecordTableHolder {
-public:
-    void SetRecordTable(varbinder::RecordTable *recordTable)
-    {
-        recordTable_ = recordTable;
-    }
-
-    auto *GetRecordTable() const
-    {
-        return recordTable_;
-    }
-
-private:
-    varbinder::RecordTable *recordTable_ {};
-};
-
 template <util::ModuleKind... KINDS>
 class ExternalDeclsImpl final {
 public:
@@ -193,7 +177,7 @@ struct ModuleExports {
     ArenaVector<ir::ReExportDeclaration *> reExports;
 };
 
-class Program : public RecordTableHolder {
+class Program {
 protected:
     Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, varbinder::Binder *varbinder);
     friend ArenaAllocator;
@@ -217,6 +201,16 @@ public:
     ArenaAllocator *Allocator() const
     {
         return allocator_;
+    }
+
+    varbinder::RecordTable &Records()
+    {
+        return records_;
+    }
+
+    const varbinder::RecordTable &Records() const
+    {
+        return records_;
     }
 
     const ModuleExports &Exports() const
@@ -491,6 +485,7 @@ private:
 private:
     varbinder::Binder *binder_ {};
     ModuleExports exports_;
+    varbinder::RecordTable records_ {allocator_};
 #ifndef NDEBUG
     uint32_t poisonValue_ {POISON_VALUE};
 #endif

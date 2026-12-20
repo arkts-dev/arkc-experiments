@@ -466,13 +466,13 @@ void Emitter::EmitRecordsImpl(parser::Program *owner)
     const bool genStdLib = main->Binder()->IsGenStdLib();
     Program()->lang = EXTENSION;
     const auto traverseRecords = [&](bool traverseExternals) {
-        EmitRecordTable(dependencies, owner->GetRecordTable(), false, traverseExternals);
+        EmitRecordTable(dependencies, owner, false, traverseExternals);
         main->GetExternalDecls()->Visit([&](auto *program) {
             if (program == owner) {
                 return;
             }
             const bool external = !genStdLib && (incremental || !program->IsBuiltSimultaneously());
-            EmitRecordTable(dependencies, program->GetRecordTable(), external, traverseExternals);
+            EmitRecordTable(dependencies, program, external, traverseExternals);
         });
 
         if (traverseExternals) {
@@ -521,11 +521,11 @@ void Emitter::EmitRecordsImpl(parser::Program *owner)
 
 void Emitter::EmitRecords()
 {
-    ES2PANDA_ASSERT(Context()->parserProgram->Binder()->CheckRecordTablesConsistency());
     EmitRecordsImpl(Context()->parserProgram);
 }
 
-void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, varbinder::RecordTable *table, bool programIsExternal, bool traverseExternals)
+void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, const parser::Program *owner,
+                              bool programIsExternal, bool traverseExternals)
 {
     // #28197: We should just bailout if programIsExternal is not equal to traverseExternals, but there are
     // some sources which have declare* entities inside non-declare programs
@@ -535,18 +535,18 @@ void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, varbind
         return;
     }
 
-    auto baseName = table->RecordName().Mutf8();
-    for (auto *annoDecl : table->AnnotationDeclarations()) {
+    const auto &records = owner->Records();
+    for (auto *annoDecl : records.AnnotationDeclarations()) {
         auto external = programIsExternal || annoDecl->HasAnyModifier(ir::ModifierFlags::DECLARE);
         if (external != traverseExternals) {  // #28197
             continue;
         }
         std::string newBaseName = util::NameMangler::CreateMangledNameForAnnotation(
-            baseName, annoDecl->GetBaseName()->Name().Mutf8());
+            util::StringView(owner->ModuleName()).Mutf8(), annoDecl->GetBaseName()->Name().Mutf8());
         GenCustomAnnotationRecord(dependencies, annoDecl, newBaseName, external);
     }
 
-    for (auto *classDecl : table->ClassDefinitions()) {
+    for (auto *classDecl : records.ClassDefinitions()) {
         if (classDecl->IsGlobal() && !classDecl->IsGlobalInitialized()) {
             continue;
         }
@@ -557,7 +557,7 @@ void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, varbind
         GenClassRecord(dependencies, classDecl, external);
     }
 
-    for (auto *interfaceDecl : table->InterfaceDeclarations()) {
+    for (auto *interfaceDecl : records.InterfaceDeclarations()) {
         auto external = programIsExternal || interfaceDecl->HasAnyModifier(ir::ModifierFlags::DECLARE);
         if (external != traverseExternals) {  // #28197
             continue;

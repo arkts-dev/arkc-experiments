@@ -136,7 +136,6 @@ void DiagnosticChecks::Drain()
         auto *root = ir::TopStatement(task->node);
         ES2PANDA_ASSERT(boundScope != nullptr && root->IsModule());
         auto *program = root->AsModule()->Program();
-        auto table = varbinder::RecordTableContext(binder, program);
         auto top = varbinder::TopScopeContext(binder, program->GlobalScope());
         auto binding = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, boundScope);
         auto scope = ScopeContext(checker, boundScope);

@@ -29,7 +29,6 @@
 #include "test/utils/checker_test.h"
 #include "util/diagnostic.h"
 #include "varbinder/binder.h"
-#include "varbinder/recordTable.h"
 #include "varbinder/scope.h"
 
 #include <gtest/gtest.h>
@@ -67,7 +66,6 @@ TEST_F(GlobalObjectTypeTest, GeneratedInterfaceMethodsUseTheirDeclarationContext
             checker::ScopeContext caller(checker, callerScope);
             auto *callerFlow = &checker->Analyzer().State();
             auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, owner->Scope());
-            varbinder::BoundContext binding {binder->GetRecordTable(), owner, true};
             for (auto const *source : {"generatedDefault(value: T): T { return this.identity(value); }",
                                        "generatedAbstract(value: T): T;"}) {
                 SCOPED_TRACE(source);
@@ -77,6 +75,7 @@ TEST_F(GlobalObjectTypeTest, GeneratedInterfaceMethodsUseTheirDeclarationContext
                 compiler::CheckLoweredNode(binder, checker, method);
                 ASSERT_FALSE(checker->IsAnyError()) << GetAnyError().Message();
                 ASSERT_NE(method->Function()->Signature(), nullptr);
+                EXPECT_EQ(method->Function()->Scope()->Name(), owner->InternalName());
                 auto *signature = method->Function()->Signature();
                 EXPECT_EQ(signature->Owner()->GetDeclNode(), owner);
                 EXPECT_TRUE(checker->Relation()->IsIdenticalTo(signature->ReturnType(), type->TypeArguments().front()));

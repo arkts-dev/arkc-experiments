@@ -178,7 +178,6 @@ struct ProgramsToBeEmittedSelector final {
                 // program, the right program and corresponding data structures should be set
                 auto *checker = context->GetChecker();
                 auto *binder = context->parserProgram->Binder();
-                varbinder::RecordTableContext recordTableCtx(binder, extProg);
                 if (binder->TopScope() == nullptr) {
                     // Phases before InitScopesPhase, there are no scopes yet
                     result &= ApplyProgramCallback(cb, extProg);

@@ -150,7 +150,7 @@ TEST_F(MethodBridgeTest, InterfaceBridgesKeepSourceGroupsAndInheritedBodies)
         [&](public_lib::Context *context) {
             auto *checker = context->GetChecker();
             ASSERT_FALSE(checker->IsAnyError()) << GetAnyError().Message();
-            auto const &interfaces = checker->Binder()->GetRecordTable()->InterfaceDeclarations();
+            auto const &interfaces = context->parserProgram->Records().InterfaceDeclarations();
             auto found = std::find_if(interfaces.begin(), interfaces.end(),
                                       [](auto *declaration) { return declaration->Id()->Name() == "Specialized"; });
             ASSERT_NE(found, interfaces.end());

@@ -140,8 +140,6 @@ static void BuildFieldAccessors(Checker *checker, ObjectType *owner, varbinder::
                                 ObjectType *storageOwner, bool getterOverride, bool setterOverride)
 {
     auto *definition = owner->GetDeclNode()->AsClassDefinition();
-    varbinder::RecordTableContext records(checker->Binder(), ir::TopStatement(definition)->AsModule()->Program());
-    varbinder::BoundContext record(checker->Binder()->GetRecordTable(), definition, true);
     auto *scope = definition->Scope()->AsClassScope();
     auto lexical = varbinder::LexicalScope<varbinder::ClassScope>::Enter(checker->Binder(), scope);
     checker::ScopeContext checkingScope(checker, scope);

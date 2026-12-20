@@ -33,7 +33,7 @@ void CheckerTest::SetUpTestCase()
 
 checker_alias::Type *CheckerTest::FindClassType(varbinder_alias::Binder *varbinder, std::string_view className)
 {
-    auto classDefs = varbinder->GetRecordTable()->ClassDefinitions();
+    const auto &classDefs = varbinder->Program()->Records().ClassDefinitions();
     auto baseClass = std::find_if(classDefs.begin(), classDefs.end(), [className](ark::es2panda::ir::ClassDefinition *cdef) {
         return cdef->Ident()->Name().Is(className);
     });

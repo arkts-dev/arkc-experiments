@@ -30,8 +30,6 @@ ignored_list:
       - name: Binder
       - name: LocalVariable
       - name: CheckerContext
-      - name: BoundContext
-        namespace: varbinder
       - name: Checker
       - name: Parser
       - name: Program

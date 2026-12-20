@@ -55,10 +55,6 @@ namespace ark::es2panda::parser {
 class Program;
 }  // namespace ark::es2panda::parser
 
-namespace ark::es2panda::varbinder {
-class RecordTable;
-}  // namespace ark::es2panda::varbinder
-
 namespace ark::es2panda::ir {
 class ClassDefinition;
 }  // namespace ark::es2panda::ir
@@ -201,7 +197,8 @@ public:
 private:
     pandasm::Program *GetOrCreatePandasmProgram(const parser::Program *prg);
     void EmitRecordsImpl(parser::Program *owner);
-    void EmitRecordTable(detail::EmitterDependencies *dependencies, varbinder::RecordTable *table, bool programIsExternal, bool traverseExternals);
+    void EmitRecordTable(detail::EmitterDependencies *dependencies, const parser::Program *owner,
+                         bool programIsExternal, bool traverseExternals);
     void GenGlobalArrayConstructor(detail::EmitterDependencies *dependencies,
                                    checker::RuntimeArrayConstructor const &constructor);
     void GenGlobalArrayRecord(detail::EmitterDependencies *dependencies, checker::RuntimeType const &view);

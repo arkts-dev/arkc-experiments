@@ -499,19 +499,6 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker
     });
 }
 
-static ir::MethodDefinition *CheckCalleeMethod(public_lib::Context *ctx, LambdaInfo const *info,
-                                                  ir::ScriptFunction *func, ir::MethodDefinition *method)
-{
-    auto *varBinder = ctx->GetChecker()->Binder();
-    auto bctx = info->calleeClass != nullptr
-                    ? varbinder::BoundContext {varBinder->GetRecordTable(), info->calleeClass->Definition(), true}
-                    : varbinder::BoundContext {varBinder->GetRecordTable(), info->calleeInterface, true};
-    varBinder->ResolveReferencesForScopeWithContext(func, func->Scope());
-    checker::FlowScope flow(ctx->GetChecker()->Analyzer());
-    ctx->GetChecker()->Analyzer().CheckNode(method);
-    return method;
-}
-
 static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaInfo const *info,
                                                CalleeMethodInfo const *cmInfo, ir::ScriptFunction *func,
                                                varbinder::Scope *scopeForMethod)
@@ -560,7 +547,10 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
             .Insert(objType, checker::PropertyType::STATIC_METHOD, var->AsLocalVariable());
     }
 
-    return CheckCalleeMethod(ctx, info, func, method);
+    varBinder->ResolveReferencesForScopeWithContext(func, func->Scope());
+    checker::FlowScope flow(ctx->GetChecker()->Analyzer());
+    ctx->GetChecker()->Analyzer().CheckNode(method);
+    return method;
 }
 
 static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneTypeParameters(
@@ -1045,7 +1035,7 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
         newTypeParams->SetParent(classDefinition);
     }
 
-    auto *program = varBinder->GetRecordTable()->Program();
+    auto *program = varBinder->Program();
     program->Ast()->AddStatement(classDeclaration);
     classDeclaration->SetParent(program->Ast());
 
@@ -1058,11 +1048,11 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     auto *checker = ctx->GetChecker();
     auto *varBinder = ctx->GetChecker()->Binder();
 
-    auto [newTypeParams, substitution] = CloneTypeParameters(ctx, info, ctx->parserProgram->GlobalClassScope());
+    auto [newTypeParams, substitution] = CloneTypeParameters(ctx, info, varBinder->Program()->GlobalClassScope());
 
     auto signature = fntype->ArrowSignature();
     auto *fnInterface = InvocationInterface(checker, signature->InvocationArity());
-    auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, ctx->parserProgram->GlobalClassScope());
+    auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, varBinder->Program()->GlobalClassScope());
     auto *classDeclaration = CreateEmptyLambdaClassDeclaration(ctx, info, newTypeParams, fnInterface);
     auto classDefinition = classDeclaration->Definition();
     classDefinition->SetReferencedMethod(info->reference);
@@ -1506,7 +1496,7 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
 bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
 {
     auto *varBinder = Context()->GetChecker()->Binder();
-    varbinder::RecordTableContext bctx {varBinder, program == Context()->parserProgram ? nullptr : program};
+    varbinder::GlobalScopeContext global(varBinder, program, program->GlobalScope());
     parser::SavedFormattingFileName savedFormattingName(Context()->parser, "lambda-conversion");
 
     // For reproducibility of results when several compilation sessions are executed during

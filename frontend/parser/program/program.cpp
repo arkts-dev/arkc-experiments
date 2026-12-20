@@ -245,7 +245,8 @@ void Program::Clear()
     RemoveASTLowered();
     SetProgramModified(true);
     exports_ = {};
-    Binder()->CleanScopesAndRecordTables();
+    records_.Clear();
+    Binder()->CleanScopes();
     GetExternalDecls()->Direct().clear();
     GetExternalDecls()->Get<ModuleKind::MODULE>().clear();
     GetExternalDecls()->Get<ModuleKind::SOURCE_DECL>().clear();

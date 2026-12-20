@@ -13,116 +13,88 @@
  * limitations under the License.
  */
 
-#include "recordTable.h"
-
-#include "public/public.h"
-#include "parser/program/program.h"
-#include "varbinder/binder.h"
+#include "generated/signatures.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/module.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statements/annotationDeclaration.h"
-#include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "generated/signatures.h"
+#include "parser/program/program.h"
+#include "public/public.h"
+#include "varbinder/binder.h"
+#include "varbinder/recordTable.h"
 
 namespace ark::es2panda::varbinder {
-BoundContext::BoundContext(RecordTable *recordTable, ir::ClassDefinition *classDef, bool force)
-    : prev_(recordTable->boundCtx_),
-      recordTable_(recordTable),
-      currentRecord_(classDef),
-      savedRecord_(recordTable->record_)
+// A generated or deferred member may be bound while visiting a different class.
+// The enclosing declaration already has its binary name when we bind its members.
+static util::StringView EnclosingRecordName(const ir::AstNode *node)
 {
-    if (classDef == nullptr || (!force && !recordTable_->classDefinitions_.insert(classDef).second)) {
-        return;
-    }
-
-    recordTable_->boundCtx_ = this;
-    recordTable_->record_ = classDef;
-    recordIdent_ = classDef->Ident();
-    if (classDef->InternalName().Empty()) {
-        classDef->SetInternalName(FormRecordName());
-    }
-}
-
-BoundContext::BoundContext(RecordTable *recordTable, ir::TSInterfaceDeclaration *interfaceDecl, bool force)
-    : prev_(recordTable->boundCtx_),
-      recordTable_(recordTable),
-      currentRecord_(interfaceDecl),
-      savedRecord_(recordTable->record_)
-{
-    if (interfaceDecl == nullptr || (!force && !recordTable_->interfaceDeclarations_.insert(interfaceDecl).second)) {
-        return;
-    }
-
-    recordTable_->boundCtx_ = this;
-    recordTable_->record_ = interfaceDecl;
-    recordIdent_ = interfaceDecl->Id();
-    if (interfaceDecl->InternalName().Empty()) {
-        interfaceDecl->SetInternalName(FormRecordName());
-    }
-}
-
-BoundContext::BoundContext(RecordTable *recordTable, ir::AnnotationDeclaration *annotationDecl, bool force)
-    : prev_(recordTable->boundCtx_),
-      recordTable_(recordTable),
-      currentRecord_(annotationDecl),
-      savedRecord_(recordTable->record_)
-{
-    if (annotationDecl == nullptr || (!force && !recordTable_->annotationDeclarations_.insert(annotationDecl).second)) {
-        return;
-    }
-
-    recordTable_->boundCtx_ = this;
-    recordTable_->record_ = annotationDecl;
-    recordIdent_ = annotationDecl->GetBaseName();
-    if (annotationDecl->InternalName().Empty()) {
-        annotationDecl->SetInternalName(FormRecordName());
-    }
-}
-
-BoundContext::~BoundContext()
-{
-    recordTable_->record_ = savedRecord_;
-    recordTable_->boundCtx_ = prev_;
-}
-
-util::StringView BoundContext::FormRecordName() const
-{
-    auto *program = recordTable_->Program();
-    if (const auto *cls = std::get_if<ir::ClassDefinition *>(&currentRecord_); cls != nullptr && (*cls)->IsGlobal()) {
-        return util::StringView(program->ModuleName());
-    }
-
-    util::UString recordName(program->Allocator());
-    if (prev_ == nullptr) {
-        recordName.Append(program->ModuleName());
-        recordName.Append(compiler::Signatures::METHOD_SEPARATOR);
-        recordName.Append(recordIdent_->Name());
-        return recordName.View();
-    }
-
-    recordName.Append(prev_->FormRecordName());
-    recordName.Append(compiler::Signatures::METHOD_SEPARATOR);
-    if (std::holds_alternative<ir::ClassDefinition *>(currentRecord_)) {
-        const auto *classDef = std::get<ir::ClassDefinition *>(currentRecord_);
-        if (classDef->IsLocal()) {
-            recordName.Append(classDef->LocalPrefix());
+    for (auto *owner = node->Parent(); owner != nullptr; owner = owner->Parent()) {
+        if (owner->IsClassDefinition()) {
+            return owner->AsClassDefinition()->InternalName();
+        }
+        if (owner->IsTSInterfaceDeclaration()) {
+            return owner->AsTSInterfaceDeclaration()->InternalName();
+        }
+        if (owner->IsModule()) {
+            return util::StringView(owner->AsModule()->Program()->ModuleName());
         }
     }
-
-    recordName.Append(recordIdent_->Name());
-    return recordName.View();
+    ES2PANDA_UNREACHABLE();
 }
 
-util::StringView RecordTable::RecordName() const
+static util::StringView RecordName(const ir::AstNode *node, const ir::Identifier *id, ArenaAllocator *allocator)
 {
-    if (std::holds_alternative<ir::ClassDefinition *>(record_)) {
-        return std::get<ir::ClassDefinition *>(record_)->InternalName();
+    auto owner = EnclosingRecordName(node);
+    ES2PANDA_ASSERT(!owner.Empty());
+    util::UString name(owner, allocator);
+    name.Append(compiler::Signatures::METHOD_SEPARATOR);
+    if (node->IsClassDefinition() && node->AsClassDefinition()->IsLocal()) {
+        name.Append(node->AsClassDefinition()->LocalPrefix());
     }
-
-    ES2PANDA_ASSERT(std::holds_alternative<ir::TSInterfaceDeclaration *>(record_));
-    return std::get<ir::TSInterfaceDeclaration *>(record_)->InternalName();
+    name.Append(id->Name());
+    return name.View();
 }
 
+void Binder::RegisterRecord(ir::ClassDefinition *definition)
+{
+    auto *program = ir::TopStatement(definition)->AsModule()->Program();
+    if (definition->InternalName().Empty()) {
+        definition->SetInternalName(definition->IsGlobal() ? util::StringView(program->ModuleName())
+                                                           : RecordName(definition, definition->Ident(), Allocator()));
+    }
+    program->Records().classes_.insert(definition);
+}
+
+void Binder::RegisterRecord(ir::TSInterfaceDeclaration *declaration)
+{
+    if (declaration->InternalName().Empty()) {
+        declaration->SetInternalName(RecordName(declaration, declaration->Id(), Allocator()));
+    }
+    ir::TopStatement(declaration)->AsModule()->Program()->Records().interfaces_.insert(declaration);
+}
+
+void Binder::RegisterRecord(ir::AnnotationDeclaration *declaration)
+{
+    if (declaration->InternalName().Empty()) {
+        declaration->SetInternalName(RecordName(declaration, declaration->GetBaseName(), Allocator()));
+    }
+    ir::TopStatement(declaration)->AsModule()->Program()->Records().annotations_.insert(declaration);
+}
+
+bool Binder::BuildInternalName(ir::ScriptFunction *function)
+{
+    auto *program = ir::TopStatement(function)->AsModule()->Program();
+    const bool external = program != GetContext()->parserProgram && !IsGenStdLib() && !program->IsBuiltSimultaneously();
+    if (external) {
+        function->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
+    }
+    if (function->IsArrow()) {
+        return true;
+    }
+    function->Scope()->BindName(EnclosingRecordName(function));
+    return function->Body() != nullptr && !external;
+}
 }  // namespace ark::es2panda::varbinder
