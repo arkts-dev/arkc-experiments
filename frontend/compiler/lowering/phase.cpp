@@ -27,7 +27,6 @@
 #include "compiler/lowering/ets/exportAnonymousConst.h"
 #include "compiler/lowering/ets/expressionLambdaLowering.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
-#include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/ets/initModuleLowering.h"
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
 #include "compiler/lowering/ets/interfacePropertyDeclarations.h"
@@ -104,7 +103,6 @@ std::vector<Phase *> GetPhaseList()
         new AnnotationCopyLowering,
         new CheckerPhase,
         new SemanticLint,
-        // Checked-tree consumers require bound selectors, including on optional chains.
         new LowerCheckedOptionalChains,
         new MetadataSerializationPhase,
         new DeclGenPhase,
@@ -115,7 +113,6 @@ std::vector<Phase *> GetPhaseList()
         new BuildTypedBodies,
         new OpAssignmentLowering,
         new AsyncMethodLowering,
-        new ImplicitConversionLowering,
         new BoxingForLocals,
         new InterfaceObjectLiteralLowering(true),
         new UnionLowering,

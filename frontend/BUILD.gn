@@ -150,7 +150,6 @@ libes2panda_sources = [
   "compiler/lowering/ets/declGenPhase.cpp",
   "compiler/lowering/ets/defaultParametersLowering.cpp",
   "compiler/lowering/ets/enumLowering.cpp",
-  "compiler/lowering/ets/implicitConversionLowering.cpp",
   "compiler/lowering/ets/exportAnonymousConst.cpp",
   "compiler/lowering/ets/expressionLambdaLowering.cpp",
   "compiler/lowering/ets/extensionAccessorLowering.cpp",

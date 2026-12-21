@@ -24,6 +24,7 @@ namespace ark::es2panda::compiler::ast_verifier {
 
 bool IsImportLike(const ir::AstNode *ast);
 bool IsExportLike(const ir::AstNode *ast);
+bool IsSkippedOptionalChain(const ir::AstNode *ast);
 bool IsBooleanType(const ir::AstNode *ast);
 bool IsValidTypeForBinaryOp(const ir::AstNode *ast, bool isBitwise);
 bool IsStringType(const ir::AstNode *ast);

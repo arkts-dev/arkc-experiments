@@ -88,7 +88,7 @@ CheckResult NodeHasType::operator()(const ir::AstNode *ast)
 {
     type_ = nullptr;
 
-    if (ExceptionsMatcher {ast}.ShouldSkipSubtree()) {
+    if (IsSkippedOptionalChain(ast) || ExceptionsMatcher {ast}.ShouldSkipSubtree()) {
         return {CheckDecision::CORRECT, CheckAction::SKIP_SUBTREE};
     }
 

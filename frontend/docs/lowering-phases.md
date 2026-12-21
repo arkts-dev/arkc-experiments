@@ -120,7 +120,8 @@ interface I {
 - `CheckerPhase`: assign types to all nodes that need to have a type. Subsequent phases are started under the assumption that all
 nodes have appropriate type
 
-- `ImplicitConversionLowering` applies enum value conversions and propagates assignment targets to conditional branches before boxing.
+- Typed body construction applies enum payload conversions and converts conditional arms before merging their results.
+- Checked plugin and native API clients retain the normalized optional selector tree. Plugin-free compilation lowers the checked chain in typed bodies.
 
 ```
 enum Commands {

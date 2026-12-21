@@ -30,6 +30,7 @@
 #include "ir/ts/tsNonNullExpression.h"
 #include "optionalLowering.h"
 #include "parser/parser.h"
+#include "util/plugin.h"
 #include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
@@ -133,6 +134,13 @@ bool OptionalLowering::PostconditionForProgram(const parser::Program *program)
 
 bool LowerCheckedOptionalChains::PerformForProgram(parser::Program *program)
 {
+    // LEGACY: the checked AST exposed to native clients contains bound
+    // selectors only. Plugin-free compiler invocations consume the checked
+    // chain directly when building typed bodies.
+    auto const *plugins = Context()->plugins;
+    if (plugins != nullptr && plugins->empty()) {
+        return true;
+    }
     auto *checker = Context()->GetChecker();
     program->Ast()->TransformChildrenRecursivelyPreorder([checker](ir::AstNode *node) -> ir::AstNode * {
         if (!node->IsConditionalExpression()) {

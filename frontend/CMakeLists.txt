@@ -323,7 +323,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/interfaceObjectLiteralLowering.cpp
   compiler/lowering/ets/stringConstantsLowering.cpp
   compiler/lowering/ets/enumLowering.cpp
-  compiler/lowering/ets/implicitConversionLowering.cpp
   compiler/lowering/ets/setJumpTarget.cpp
   compiler/lowering/ets/unboxLowering.cpp
   compiler/metadata/serialization.cpp

@@ -18,6 +18,7 @@
 #include "checker/types/type.h"
 #include "checker/types/typeFlag.h"
 #include "ir/astNode.h"
+#include "ir/expressions/chainExpression.h"
 #include "ir/typed.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
@@ -31,6 +32,17 @@ bool IsImportLike(const ir::AstNode *ast)
 bool IsExportLike(const ir::AstNode *ast)
 {
     return (ast->IsExportSpecifier() || ast->IsExportNamedDeclaration() || ast->IsReExportDeclaration());
+}
+
+bool IsSkippedOptionalChain(const ir::AstNode *ast)
+{
+    if (!ast->IsChainExpression()) {
+        return false;
+    }
+    auto *chain = ast->AsChainExpression();
+    // A nullish-only receiver leaves the skipped selector unbound. The
+    // checker still visits its arguments for source diagnostics.
+    return chain->TsType() != nullptr && chain->TsType()->IsNeverType() && chain->GetExpression()->TsType() == nullptr;
 }
 
 bool IsBooleanType(const ir::AstNode *ast)

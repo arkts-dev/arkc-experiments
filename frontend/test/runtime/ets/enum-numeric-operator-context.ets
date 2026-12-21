@@ -16,3 +16,14 @@
 enum Color { Red=3, Green=45, Blue=2  }
 let i : int = 3 + Color.Green;
 arktest.assertEQ(i, 48)
+
+function checkIndex(color: Color): void {
+    const slots: FixedArray<int> = [3, 5, 7];
+    arktest.assertEQ(-color, -2);
+    arktest.assertEQ(slots[color], 7);
+    const filled = new FixedArray<int>(color, 42);
+    arktest.assertEQ(filled.length, 2);
+    arktest.assertEQ(filled[1], 42);
+}
+
+checkIndex(Color.Blue);

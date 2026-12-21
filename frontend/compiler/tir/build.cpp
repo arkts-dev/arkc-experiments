@@ -24,6 +24,7 @@
 #include "checker/signatureRelations.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/enumType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/resizableArrayType.h"
@@ -35,7 +36,6 @@
 #include "compiler/base/memberAccess.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
-#include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/unionLowering.h"
 #include "compiler/tir/build.h"
@@ -61,6 +61,7 @@
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/chainExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/bigIntLiteral.h"
@@ -1571,15 +1572,53 @@ static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::
     return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
 }
 
+static tir::Value const *ReadEnumValue(BodyBuilder const &body, checker::Type const *source, tir::Value const *value)
+{
+    if (value == nullptr || value->Type()->IsNeverType()) {
+        return value;
+    }
+    auto *checker = body.ctx->GetChecker();
+    auto *bound = checker->Relation()->GetConversionBound(source);
+    ES2PANDA_ASSERT(bound != nullptr && bound->IsEnumType());
+    // Resolve the payload entry on the enum itself. The same-named static
+    // entry looks up a constant by name.
+    auto *method = bound->AsEnumType()->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD,
+                                                       checker::EnumType::VALUE_OF_METHOD_NAME);
+    ES2PANDA_ASSERT(method != nullptr);
+    auto const &entries = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
+    ES2PANDA_ASSERT(entries.size() == 1U);
+    return tir::ValueBuilder(body.ctx, value->origin).VirtualCall(entries.front(), value);
+}
+
+static tir::Value const *BuildScalarOperand(BodyBuilder const &body, ir::Expression const *expr)
+{
+    auto *source = expr->TsType();
+    auto *value = body.Operand(expr, source);
+    if (value == nullptr || value->Type()->IsNeverType()) {
+        return value;
+    }
+    if (source->IsNumericEnumType()) {
+        value = ReadEnumValue(body, source, value);
+        if (value == nullptr) {
+            return nullptr;
+        }
+    }
+    auto *type = body.ctx->GetChecker()->MaybeUnboxInRelation(value->Type());
+    if (type == nullptr ||
+        !type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR | checker::TypeFlag::BOOLEAN)) {
+        return nullptr;
+    }
+    return PrimitiveOperand(body, value, type);
+}
+
 static tir::Value const *BuildArrayIndex(BodyBuilder const &body, ir::Expression const *expr)
 {
     if (expr == nullptr || expr->TsType() == nullptr) {
         return nullptr;
     }
-    auto *primitive = body.ctx->GetChecker()->MaybeUnboxType(expr->TsType());
-    return tir::ArrayAccess::IsIndexType(primitive)
-               ? PrimitiveOperand(body, body.Operand(expr, expr->TsType()), primitive)
-               : nullptr;
+    auto *index = BuildScalarOperand(body, expr);
+    return index != nullptr && (index->Type()->IsNeverType() || tir::ArrayAccess::IsIndexType(index->Type())) ? index
+                                                                                                              : nullptr;
 }
 
 static tir::Value const *BuildConstruction(BodyBuilder const &body, ir::NewClassInstanceExpression const *expr)
@@ -2118,17 +2157,19 @@ static bool CanDiscardKnownTest(ir::Expression const *test)
            (isNullishLiteral(comparison->Right()) && isLocalRead(comparison->Left()));
 }
 
-static tir::Value const *BuildConditional(BodyBuilder const &body, ir::ConditionalExpression const *expr)
+static tir::Value const *BuildConditional(BodyBuilder const &body, ir::ConditionalExpression const *expr,
+                                          checker::Type const *expected = nullptr)
 {
     auto *checker = body.ctx->GetChecker();
     auto *allocator = body.ctx->Allocator();
     auto *test = expr->Test();
-    auto *type = expr->TsType();
+    auto *type = expected != nullptr ? expected : expr->TsType();
     // LEGACY the checker can leave a statically skipped arm without bindings.
     // Preserve the selected arm even when reflection violates the tested type.
     if (auto known = checker::TryResolveConditionalTestValue(checker, test)) {
         auto *selected = *known ? expr->Consequent() : expr->Alternate();
-        if (selected->TsType() != nullptr && checker->Relation()->IsIdenticalTo(type, selected->TsType())) {
+        if (selected->TsType() != nullptr &&
+            (expected != nullptr || checker->Relation()->IsIdenticalTo(type, selected->TsType()))) {
             if (CanDiscardKnownTest(test)) {
                 return body.Operand(selected, type);
             }
@@ -2182,16 +2223,6 @@ static tir::Value const *BuildCoalesce(BodyBuilder const &body, ir::BinaryExpres
         return nullptr;
     }
     return tir::ValueBuilder(body.ctx, expr).Coalesce(body.Scope(), left, right, expr->TsType());
-}
-
-static tir::Value const *BuildScalarOperand(BodyBuilder const &body, ir::Expression const *expr)
-{
-    auto *type = body.ctx->GetChecker()->MaybeUnboxInRelation(expr->TsType());
-    if (type == nullptr ||
-        !type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR | checker::TypeFlag::BOOLEAN)) {
-        return nullptr;
-    }
-    return PrimitiveOperand(body, body.Operand(expr, expr->TsType()), type);
 }
 
 static tir::Value const *BuildArithmetic(BodyBuilder const &body, ir::BinaryExpression const *expr)
@@ -2263,18 +2294,6 @@ LocalBinding BodyBuilder::Binding(ir::Expression const *expr) const
         }
     }
     return {adaptation == nullptr ? LocalSlot(function, expr) : nullptr};
-}
-
-static tir::Value const *ReadEnumValue(BodyBuilder const &body, checker::Type const *source, tir::Value const *value)
-{
-    if (value == nullptr || value->Type()->IsNeverType()) {
-        return value;
-    }
-    auto *checker = body.ctx->GetChecker();
-    auto *method = EnumValueMethod(checker, source);
-    auto const &entries = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
-    ES2PANDA_ASSERT(entries.size() == 1U);
-    return tir::ValueBuilder(body.ctx, value->origin).VirtualCall(entries.front(), value);
 }
 
 static tir::Value const *BuildStringConcat(BodyBuilder const &body, ir::Expression const *expr,
@@ -2697,7 +2716,18 @@ static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpress
         if (argument->IsSpreadElement()) {
             return nullptr;
         }
-        auto *input = body.Operand(argument, argument->TsType());
+        // Union checking has established a common argument conversion.
+        // Apply conversions that must happen while the source argument is
+        // evaluated: conditional arms and enum payload extraction.
+        auto *parameter = checker::GetCallParameterType(checker, call->Signature(), i, false);
+        if (parameter == nullptr) {
+            return nullptr;
+        }
+        auto *type = argument->TsType();
+        auto *relation = checker->Relation();
+        auto *expected =
+            argument->IsConditionalExpression() && !relation->IsAssignableTo(type, parameter) ? parameter : type;
+        auto *input = body.Operand(argument, expected);
         if (input == nullptr) {
             return nullptr;
         }
@@ -2705,15 +2735,7 @@ static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpress
             sequence.result = input;
             return allocator->New<tir::Value>(tir::Value {call, std::move(sequence)});
         }
-
-        // Union checking has established a common argument conversion.
-        // Payload extraction precedes the following source argument. Keep
-        // width and representation conversions at the selected invocation.
-        auto *parameter = checker::GetCallParameterType(checker, call->Signature(), i, false);
-        if (parameter == nullptr) {
-            return nullptr;
-        }
-        auto *bound = checker->Relation()->GetConversionBound(argument->TsType());
+        auto *bound = relation->GetConversionBound(type);
         if (bound != nullptr && bound->IsEnumType() && !checker->Relation()->IsSubtypeOf(bound, parameter)) {
             input = ReadEnumValue(body, argument->TsType(), input);
             if (input == nullptr) {
@@ -2979,24 +3001,12 @@ static tir::Value const *BuildUnary(BodyBuilder const &body, ir::UnaryExpression
     auto *source = expr->Argument();
     auto *type = checker->MaybeUnboxType(expr->TsType());
     auto op = expr->OperatorType();
-    auto *input = body.Operand(source, source->TsType());
+    auto *input = type->IsBigIntType() ? body.Operand(source, source->TsType()) : BuildScalarOperand(body, source);
     if (input == nullptr || input->Type()->IsNeverType()) {
         return input;
     }
-    if (!tir::Unary::Supports(op, type)) {
+    if (!tir::Unary::Supports(op, type) || (type->IsBigIntType() && !input->Type()->IsBigIntType())) {
         return nullptr;
-    }
-    if (type->IsBigIntType()) {
-        if (!input->Type()->IsBigIntType()) {
-            return nullptr;
-        }
-    } else {
-        auto *from = checker->MaybeUnboxInRelation(source->TsType());
-        if (from == nullptr) {
-            // Numeric enums require their checked value conversion first.
-            return nullptr;
-        }
-        input = PrimitiveOperand(body, input, from);
     }
     return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::Unary {op, input, type}});
 }
@@ -3197,7 +3207,11 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         }
         auto const conversion = relation->CheckAssignment(expr->TsType(), expected);
         if (conversion.result != checker::AssignmentResult::ACCEPTED) {
-            return nullptr;
+            // The checker can admit a conditional by checking its value arms
+            // against the destination. Convert before the arms merge.
+            return expr->IsConditionalExpression() && conversion.result == checker::AssignmentResult::REJECTED
+                       ? BuildConditional(*this, expr->AsConditionalExpression(), expected)
+                       : nullptr;
         }
         auto *input = Operand(expr, expr->TsType(), discarded);
         return ConvertAssignedValue(*this, input, expr->TsType(), conversion.destination);
@@ -3313,6 +3327,11 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     }
     if (expr->IsConditionalExpression()) {
         return BuildConditional(*this, expr->AsConditionalExpression());
+    }
+    if (expr->IsChainExpression()) {
+        // The pre-check normalizer supplies the saved receiver and nullish
+        // branch. The marker still distinguishes the checked selector.
+        return Operand(expr->AsChainExpression()->GetExpression(), expected, discarded);
     }
     if (expr->IsUnaryExpression()) {
         return IsLogicalNot(expr) ? BuildBoolean(*this, expr) : BuildUnary(*this, expr->AsUnaryExpression());

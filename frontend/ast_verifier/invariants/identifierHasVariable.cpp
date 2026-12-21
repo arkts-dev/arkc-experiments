@@ -14,6 +14,7 @@
  */
 
 #include "ast_verifier/invariants/identifierHasVariable.h"
+#include "ast_verifier/helpers.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/base/scriptFunction.h"
@@ -90,6 +91,9 @@ CheckResult IdentifierHasVariable::operator()(const ir::AstNode *ast)
 {
     if (ast->IsScriptFunction() && ast->AsScriptFunction()->IsExternal()) {
         // Identifiers in external functions' definitions are not resolved, so skip it
+        return {CheckDecision::CORRECT, CheckAction::SKIP_SUBTREE};
+    }
+    if (IsSkippedOptionalChain(ast)) {
         return {CheckDecision::CORRECT, CheckAction::SKIP_SUBTREE};
     }
     if (!ast->IsIdentifier()) {
