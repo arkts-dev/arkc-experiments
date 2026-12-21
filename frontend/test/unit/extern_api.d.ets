@@ -20,3 +20,4 @@ export class WithStaticField { static x: double; }
 export class Explicit { constructor(); }
 export class Implicit {}
 export interface MyInterface { foo(arg?: int): void; }
+export interface Options { value: int; }

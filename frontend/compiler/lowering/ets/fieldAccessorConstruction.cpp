@@ -87,12 +87,10 @@ static ir::AstNode *CreateFieldAccessorBody(Checker *checker, ObjectType *storag
     return checker->ProgramAllocNode<ir::BlockStatement>(allocator, std::move(statements));
 }
 
-static ir::MethodDefinition *CreateFieldAccessor(Checker *checker, ObjectType *owner, varbinder::LocalVariable *storage,
-                                                 ObjectType *storageOwner, bool setter, bool overrides)
+ir::MethodDefinition *CreateFieldAccessor(Checker *checker, ir::ClassProperty *field, checker::Type *type, bool setter,
+                                          ObjectType *storageOwner, bool overrides)
 {
     auto *allocator = checker->Allocator();
-    auto *field = storage->Declaration()->Node()->AsClassProperty();
-    auto *type = checker->GetTypeOfVariable(storage);
     auto name = field->Id()->Name();
     auto modifiers = setter && field->HasAnyModifier(ir::ModifierFlags::READONLY) ? ir::ModifierFlags::PRIVATE
                                                                                   : ir::ModifierFlags::PUBLIC;
@@ -129,7 +127,6 @@ static ir::MethodDefinition *CreateFieldAccessor(Checker *checker, ObjectType *o
         checker->ProgramAllocNode<ir::Identifier>(name, allocator),
         checker->ProgramAllocNode<ir::FunctionExpression>(function), modifiers, allocator, false);
     method->SetOriginalNode(field);
-    method->SetParent(owner->GetDeclNode());
     method->IterateRecursively(
         [](ir::AstNode *node) { node->Iterate([node](ir::AstNode *child) { child->SetParent(node); }); });
     SetSourceRangesRecursively(method, field->Range());
@@ -148,13 +145,16 @@ static void BuildFieldAccessors(Checker *checker, ObjectType *owner, varbinder::
     auto *group = existing == nullptr || existing->TsType() == nullptr || !existing->TsType()->IsMethodType()
                       ? nullptr
                       : existing->TsType()->AsMethodType();
+    auto *field = storage->Declaration()->Node()->AsClassProperty();
+    auto *type = checker->GetTypeOfVariable(storage);
     std::vector<ir::MethodDefinition *> added;
     for (bool setter : {false, true}) {
         if (group != nullptr && (setter ? group->HasSetter() : group->HasGetter())) {
             continue;
         }
-        auto *method = CreateFieldAccessor(checker, owner, storage, storageOwner, setter,
+        auto *method = CreateFieldAccessor(checker, field, type, setter, storageOwner,
                                            setter ? setterOverride : getterOverride);
+        method->SetParent(definition);
         ScopesInitPhase::RunExternalNode(method, checker->Binder());
         if (method->Parent() == definition) {
             definition->EmplaceBody(method);
@@ -175,8 +175,7 @@ static void BuildFieldAccessors(Checker *checker, ObjectType *owner, varbinder::
     for (auto *method : added) {
         checker->Binder()->ResolveReferencesForScopeWithContext(method, scope);
     }
-    auto *type = checker::BuildMethodSignature(checker, root);
-    root->SetTsType(type);
+    root->SetTsType(checker::BuildMethodSignature(checker, root));
     checker::ObjectMemberQuery(checker).Insert(owner, checker::PropertyType::INSTANCE_METHOD,
                                                binding->AsLocalVariable());
     for (auto *method : added) {

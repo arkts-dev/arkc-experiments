@@ -13,9 +13,11 @@
  * limitations under the License.
  */
 
-import { MyClass, MyInterface, WithStaticField, Explicit, Implicit } from "./extern_api";
+import { MyClass, MyInterface, WithStaticField, Explicit, Implicit, Options } from "./extern_api";
 function callMethod(my: MyClass): string { return my.foo(); }
 function callInterface(my: MyInterface): void { my.foo(); }
 let a = new WithStaticField();
 let b = new Explicit();
 let c = new Implicit();
+export interface DerivedOptions extends Options { other: int; }
+function makeOptions(): Options { return { value: 7 }; }

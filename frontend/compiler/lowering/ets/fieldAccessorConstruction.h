@@ -20,15 +20,19 @@ namespace ark::es2panda {
 namespace checker {
 class Checker;
 class ObjectType;
+class Type;
 }  // namespace checker
 namespace ir {
 class ClassDefinition;
 class ClassProperty;
+class MethodDefinition;
 }  // namespace ir
 namespace varbinder {
 class LocalVariable;
 }
 namespace compiler {
+ir::MethodDefinition *CreateFieldAccessor(checker::Checker *checker, ir::ClassProperty *field, checker::Type *type,
+                                          bool setter, checker::ObjectType *storageOwner = nullptr, bool overrides = false);
 bool HasInterfaceFieldAccessors(ir::ClassDefinition const *owner, ir::ClassProperty const *field);
 void MaterializeInheritedFieldAccessors(checker::Checker *checker, checker::ObjectType *owner,
                                         checker::ObjectType *storageOwner, varbinder::LocalVariable *field, bool getter,
