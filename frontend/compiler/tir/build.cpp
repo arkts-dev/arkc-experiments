@@ -1781,21 +1781,70 @@ static tir::Value const *BuildBoolean(BodyBuilder const &body, ir::Expression co
     return allocator->New<tir::Value>(tir::Value {expr, result});
 }
 
+static bool CanDiscardKnownTest(ir::Expression const *test)
+{
+    auto isLocalRead = [](ir::Expression const *expr) {
+        if (!expr->IsIdentifier() || expr->AsIdentifier()->Accessors() != nullptr) {
+            return false;
+        }
+        auto *variable = expr->Variable();
+        auto *decl = variable != nullptr ? variable->Declaration() : nullptr;
+        auto *node = decl != nullptr ? decl->Node() : nullptr;
+        return node != nullptr && node->IsIdentifier() && node->Parent() != nullptr &&
+               node->Parent()->IsVariableDeclarator();
+    };
+    if (test->IsLiteral() || isLocalRead(test)) {
+        return true;
+    }
+    if (!test->IsBinaryExpression() || !test->AsBinaryExpression()->IsEquality()) {
+        return false;
+    }
+    auto isNullishLiteral = [](ir::Expression const *expr) {
+        return expr->IsNullLiteral() || expr->IsUndefinedLiteral();
+    };
+    auto *comparison = test->AsBinaryExpression();
+    return (isNullishLiteral(comparison->Left()) && isLocalRead(comparison->Right())) ||
+           (isNullishLiteral(comparison->Right()) && isLocalRead(comparison->Left()));
+}
+
 static tir::Value const *BuildConditional(BodyBuilder const &body, ir::ConditionalExpression const *expr)
 {
-    auto condition = BuildCondition(body, expr->Test());
-    if (condition && condition->NeverCompletes()) {
-        auto *allocator = body.ctx->Allocator();
-        auto *type = body.ctx->GetChecker()->GlobalNeverType();
-        auto *trap = allocator->New<tir::Value>(tir::Value {expr, tir::Trap {type}});
-        return allocator->New<tir::Value>(tir::Value {expr, tir::Conditional {*condition, trap, trap, type}});
+    auto *checker = body.ctx->GetChecker();
+    auto *allocator = body.ctx->Allocator();
+    auto *test = expr->Test();
+    auto *type = expr->TsType();
+    // LEGACY the checker can leave a statically skipped arm without bindings.
+    // Preserve the selected arm even when reflection violates the tested type.
+    if (auto known = checker::TryResolveConditionalTestValue(checker, test)) {
+        auto *selected = *known ? expr->Consequent() : expr->Alternate();
+        if (selected->TsType() != nullptr && checker->Relation()->IsIdenticalTo(type, selected->TsType())) {
+            if (CanDiscardKnownTest(test)) {
+                return body.Operand(selected, type);
+            }
+            auto *effect = body.Operand(test, test->TsType(), true);
+            if (effect == nullptr || effect->Type()->IsNeverType()) {
+                return effect;
+            }
+            auto *value = body.Operand(selected, type);
+            if (value == nullptr) {
+                return nullptr;
+            }
+            tir::Sequence sequence {allocator};
+            sequence.code.statements.emplace_back(tir::Evaluate {effect});
+            sequence.result = value;
+            return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
+        }
     }
-    // LEGACY conditional simplification can leave a statically skipped arm
-    // unbound. Keep its treatment of type-known nullish tests on one path.
-    if (!condition || checker::TryResolveConditionalTestValue(body.ctx->GetChecker(), expr->Test()).has_value()) {
+
+    auto condition = BuildCondition(body, test);
+    if (condition && condition->NeverCompletes()) {
+        auto *never = checker->GlobalNeverType();
+        auto *trap = allocator->New<tir::Value>(tir::Value {expr, tir::Trap {never}});
+        return allocator->New<tir::Value>(tir::Value {expr, tir::Conditional {*condition, trap, trap, never}});
+    }
+    if (!condition) {
         return nullptr;
     }
-    auto *type = expr->TsType();
     auto *consequent = body.Operand(expr->Consequent(), type);
     if (consequent == nullptr) {
         return nullptr;

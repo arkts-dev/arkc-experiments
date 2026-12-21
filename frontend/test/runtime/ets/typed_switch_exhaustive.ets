@@ -41,7 +41,19 @@ function exhaustWithBreak(value: boolean, stop: boolean): int {
     return 300;
 }
 
+function captureSwitch(offset: int): (flag: boolean) => int {
+    return (flag: boolean): int => {
+        switch (flag) {
+            case false: return offset + 1;
+            case true: return offset + 2;
+        }
+    };
+}
+
 function main(): void {
+    const read = captureSwitch(40);
+    arktest.assertEQ(read(false), 41);
+    arktest.assertEQ(read(true), 42);
     arktest.assertEQ(exhaustive(Letter.A), 10);
     arktest.assertEQ(exhaustive(Letter.B), 20);
     arktest.assertEQ(byFlag(false), 1);

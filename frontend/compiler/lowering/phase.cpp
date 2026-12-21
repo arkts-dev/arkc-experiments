@@ -22,7 +22,6 @@
 #include "compiler/lowering/ets/arrayForOfLowering.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
-#include "compiler/lowering/ets/conditionalSimplifyLowering.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
 #include "compiler/lowering/ets/declGenPhase.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
@@ -48,7 +47,6 @@
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/ets/spreadLowering.h"
 #include "compiler/lowering/ets/stringConstantsLowering.h"
-#include "compiler/lowering/ets/switchLowering.h"
 #include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/ets/unionLowering.h"
@@ -122,7 +120,6 @@ std::vector<Phase *> GetPhaseList()
         new CallTargetPhase,
         new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
         new BuildTypedBodies,
-        new SwitchLoweringPhase,
         new OpAssignmentLowering,
         new AnnotationCopyPostLowering,
         new AsyncMethodLowering,
@@ -136,7 +133,6 @@ std::vector<Phase *> GetPhaseList()
         new ArrayForOfLowering,
         // Iteration and destructuring must expose their stores before capture boxing.
         new BoxingForLocals,
-        new ConditionalSimplifyLowering,
         new InterfaceObjectLiteralLowering(true),
         // Iterator lowering creates union operations. Dispatch them before
         // accessor, arrow and primitive representation lowerings.

@@ -16,8 +16,13 @@
 let calls = 0;
 function nilValue(): null { calls = calls + 1; return null; }
 function other(): int { calls = calls + 1; return 2; }
+function defer(value: int): () => int {
+    return (): int => nilValue() === null ? value : other();
+}
 function main(): void {
     let value = nilValue() === null ? 1 : other();
     arktest.assertEQ(value, 1);
     arktest.assertEQ(calls, 1);
+    arktest.assertEQ(defer(7)(), 7);
+    arktest.assertEQ(calls, 2);
 }
