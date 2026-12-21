@@ -98,6 +98,11 @@ VReg CodeGen::AllocRegWithType(const checker::Type *const type)
     return vreg;
 }
 
+void CodeGen::AllocateLocal(varbinder::LocalVariable const *variable)
+{
+    localRegs_.insert_or_assign(variable, AllocReg());
+}
+
 VReg CodeGen::RegisterFor(const varbinder::LocalVariable *variable) const
 {
     auto found = localRegs_.find(variable);

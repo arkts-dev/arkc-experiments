@@ -374,13 +374,21 @@ static void HandleClassProperty(UnboxContext *uctx, ir::ClassProperty *prop)
     prop->SetTsType(propType);
 }
 
+static bool LowerLocalSlot(UnboxContext *ctx, varbinder::Variable *slot)
+{
+    if (!IsUnboxingApplicable(slot->TsType())) {
+        return false;
+    }
+    slot->SetTsType(MaybeRecursivelyUnboxType(ctx, slot->TsType()));
+    return true;
+}
+
 static void HandleVariableDeclarator(UnboxContext *uctx, ir::VariableDeclarator *vdecl)
 {
-    if (IsUnboxingApplicable(vdecl->Id()->Variable()->TsType())) {
-        auto *unboxedType = MaybeRecursivelyUnboxType(uctx, vdecl->Id()->Variable()->TsType());
-        vdecl->SetTsType(unboxedType);
-        vdecl->Id()->SetTsType(unboxedType);
-        vdecl->Id()->Variable()->SetTsType(unboxedType);
+    auto *slot = vdecl->Id()->Variable();
+    if (LowerLocalSlot(uctx, slot)) {
+        vdecl->SetTsType(slot->TsType());
+        vdecl->Id()->SetTsType(slot->TsType());
     }
 }
 
@@ -1910,9 +1918,10 @@ static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const
         }
         auto &statement = std::get<tir::Evaluate>(operation);
         statement.value = LowerValue(ctx, statement.value);
-        if (auto *decl = std::get_if<ir::VariableDeclarator *>(&statement.destination)) {
-            HandleDeclarationNode(ctx, *decl);
-            statement.value = ConvertValue(ctx, statement.value, (*decl)->Id()->Variable()->TsType());
+        if (auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination)) {
+            auto *slot = *local;
+            LowerLocalSlot(ctx, slot);
+            statement.value = ConvertValue(ctx, statement.value, slot->TsType());
         } else if (auto *field = std::get_if<tir::Field>(&statement.destination)) {
             *field = LowerField(ctx, *field);
             auto *slot = tir::FieldStorage(field->variable);

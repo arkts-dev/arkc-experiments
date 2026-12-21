@@ -758,9 +758,7 @@ void CodeGen::StoreVar(const ir::Identifier *node)
             break;
         case Storage::LOCAL: {
             ApplyConversion(node, var->TsType());
-            auto reg = RegisterFor(var->AsLocalVariable());
-            StoreAccumulator(node, reg);
-            SetVRegType(reg, GetAccumulatorType());
+            StoreAccumulator(node, RegisterFor(var->AsLocalVariable()));
             break;
         }
         case Storage::NONE:

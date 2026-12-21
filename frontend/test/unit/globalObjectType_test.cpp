@@ -2292,9 +2292,7 @@ TEST_F(GlobalObjectTypeTest, TypedBodyKeepsTheAppliedTargetAndTheSourceLocal)
     EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(call.site.result, Checker()->GlobalBuiltinStringType()));
     ASSERT_EQ(call.inputs.size(), 1U);
     EXPECT_EQ(std::get<tir::LocalRead>(call.inputs[0]->operation).variable,
-              std::get<ir::VariableDeclarator *>(std::get<tir::Evaluate>(body.code.statements.front()).destination)
-                  ->Id()
-                  ->Variable());
+              std::get<varbinder::LocalVariable *>(std::get<tir::Evaluate>(body.code.statements.front()).destination));
 }
 
 TEST_F(GlobalObjectTypeTest, TypedStatementsRespectBindingOrderAndDiscardedResults)
@@ -2314,7 +2312,7 @@ TEST_F(GlobalObjectTypeTest, TypedStatementsRespectBindingOrderAndDiscardedResul
             continue;
         }
         ASSERT_EQ(body->code.statements.size(), 3U);
-        EXPECT_TRUE(std::holds_alternative<ir::VariableDeclarator *>(
+        EXPECT_TRUE(std::holds_alternative<varbinder::LocalVariable *>(
             std::get<tir::Evaluate>(body->code.statements[0]).destination));
         EXPECT_TRUE(
             std::holds_alternative<std::monostate>(std::get<tir::Evaluate>(body->code.statements[1]).destination));
@@ -2375,9 +2373,9 @@ TEST_F(GlobalObjectTypeTest, TypedLocalUpdatesPreserveTheResultAndSlot)
         auto const *write = std::get_if<tir::LocalWrite>(&ReturnedValue(*body)->operation);
         ASSERT_NE(write, nullptr);
         EXPECT_TRUE(write->postfix);
-        auto *decl =
-            std::get<ir::VariableDeclarator *>(std::get<tir::Evaluate>(body->code.statements.front()).destination);
-        EXPECT_EQ(write->variable, decl->Id()->Variable());
+        auto *slot =
+            std::get<varbinder::LocalVariable *>(std::get<tir::Evaluate>(body->code.statements.front()).destination);
+        EXPECT_EQ(write->variable, slot);
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         return;
     }
@@ -2845,14 +2843,15 @@ TEST_F(GlobalObjectTypeTest, TypedUnsafeCallPacksOnceAndInvokesItsOwnAdapter)
         ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         ASSERT_EQ(body->code.statements.size(), 2U);
         auto const &init = std::get<tir::Evaluate>(body->code.statements.front());
-        auto *store = std::get_if<tir::LocalWrite>(&init.value->operation);
-        ASSERT_NE(store, nullptr);
-        auto *const packed = std::get_if<tir::Call>(&store->value->operation);
+        auto *local = std::get<varbinder::LocalVariable *>(init.destination);
+        ASSERT_NE(local, nullptr);
+        EXPECT_EQ(local->Declaration(), nullptr);
+        auto *const packed = std::get_if<tir::Call>(&init.value->operation);
         ASSERT_NE(packed, nullptr);
         EXPECT_EQ(packed->site.kind, tir::CallSite::Kind::STATIC);
         EXPECT_EQ(packed->site.target->Function()->Id()->Name(), "packArguments");
         EXPECT_EQ(packed->inputs.size(), 4U);
-        auto *const local = store->variable;
+        EXPECT_NE(local, std::get<tir::LocalRead>(packed->inputs.front()->operation).variable);
         auto const &result = std::get<tir::Return>(body->code.statements.back());
         auto *const invoked = std::get_if<tir::Call>(&result.value->operation);
         ASSERT_NE(invoked, nullptr);

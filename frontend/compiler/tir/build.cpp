@@ -269,14 +269,17 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
     if (arityGetter != nullptr) {
         BuildArityGetter(ctx, arityGetter, arity);
         call.inputs.push_back(packed);
+    } else if (arity == 0U) {
+        // Packing validates the arguments even when invoke takes no inputs.
+        code.statements.emplace_back(tir::Evaluate {packed});
     } else {
-        // The original arguments are dead after packing. Reuse the parameter
-        // slot for the result, without modifying the caller's array.
-        auto *slot = std::get<tir::LocalRead>(arguments->operation).variable;
-        auto *store = allocator->New<tir::Value>(tir::Value {function, tir::LocalWrite {slot, packed}});
-        code.statements.emplace_back(tir::Evaluate {store});
+        auto *slot = allocator->New<varbinder::LocalVariable>(varbinder::VariableFlags::LOCAL);
+        slot->SetScope(scope);
+        slot->SetTsType(packer->ReturnType());
+        code.statements.emplace_back(tir::Evaluate {packed, slot});
+        auto *array = allocator->New<tir::Value>(tir::Value {function, tir::LocalRead {slot}});
         for (size_t i = 0; i < arity; ++i) {
-            call.inputs.push_back(ReadArgument(ctx, arguments, i));
+            call.inputs.push_back(ReadArgument(ctx, array, i));
         }
     }
     InstallForwarder(ctx, function, std::move(code), std::move(call));
@@ -881,14 +884,16 @@ static bool BuildStatement(public_lib::Context *ctx, ir::ScriptFunction *functio
         return false;
     }
     for (auto *decl : statement->AsVariableDeclaration()->Declarators()) {
-        if (!decl->Id()->IsIdentifier() || decl->Id()->Variable()->GetScope() != block.scope) {
+        auto *slot = decl->Id()->Variable();
+        if (!decl->Id()->IsIdentifier() || slot == nullptr || !slot->IsLocalVariable() ||
+            slot->GetScope() != block.scope) {
             return false;
         }
-        auto *value = BuildValue(ctx, scope, decl->Init(), decl->Id()->Variable()->TsType());
+        auto *value = BuildValue(ctx, scope, decl->Init(), slot->TsType());
         if (value == nullptr) {
             return false;
         }
-        block.statements.emplace_back(tir::Evaluate {value, decl});
+        block.statements.emplace_back(tir::Evaluate {value, slot->AsLocalVariable()});
     }
     return true;
 }

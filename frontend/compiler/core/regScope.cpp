@@ -65,7 +65,7 @@ LocalRegScope::LocalRegScope(CodeGen *cg, varbinder::Scope *scope) : RegScope(cg
     for (const auto &[_, var] : scope->CodegenOrderedBindings()) {
         (void)_;
         if (!var->LexicalBound() && var->IsLocalVariable()) {
-            cg_->localRegs_.insert_or_assign(var->AsLocalVariable(), cg_->AllocReg());
+            cg_->AllocateLocal(var->AsLocalVariable());
         }
     }
 
@@ -113,8 +113,7 @@ FunctionRegScope::FunctionRegScope(CodeGen *cg) : RegScope(cg)
         }
 
         if (!var->LexicalBound() && var->IsLocalVariable()) {
-            const auto vreg = cg_->AllocReg();
-            cg_->localRegs_.insert_or_assign(var->AsLocalVariable(), vreg);
+            cg_->AllocateLocal(var->AsLocalVariable());
         }
     }
 

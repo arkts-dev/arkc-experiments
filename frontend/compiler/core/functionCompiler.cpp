@@ -30,7 +30,6 @@
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
-#include "ir/statements/variableDeclarator.h"
 #include "public/public.h"
 #include "util/options.h"
 #include "varbinder/scope.h"
@@ -132,6 +131,12 @@ void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg, const ir::BlockStatem
 
 static void CompileEvaluation(CodeGen *etsg, tir::Evaluate const &statement)
 {
+    auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination);
+    if (local != nullptr && (*local)->Declaration() == nullptr) {
+        // Source locals are allocated on scope entry. Reserve an unnamed
+        // slot in the block before opening the initializer's temporary scope.
+        etsg->AllocateLocal(*local);
+    }
     RegScope scope(etsg);
     auto *field = std::get_if<tir::Field>(&statement.destination);
     VReg receiver;
@@ -148,8 +153,9 @@ static void CompileEvaluation(CodeGen *etsg, tir::Evaluate const &statement)
     }
     if (field != nullptr) {
         etsg->StoreField(statement.value->origin, field->variable, receiver);
-    } else if (auto *decl = std::get_if<ir::VariableDeclarator *>(&statement.destination)) {
-        etsg->StoreVar((*decl)->Id()->AsIdentifier());
+    } else if (local != nullptr) {
+        auto *decl = (*local)->Declaration();
+        etsg->StoreAccumulator(decl != nullptr ? decl->Node() : statement.value->origin, etsg->RegisterFor(*local));
     }
 }
 

@@ -27,7 +27,6 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
-#include "ir/statements/variableDeclarator.h"
 #include "lexer/token/number.h"
 #include "public/public.h"
 #include "util/helpers.h"
@@ -556,13 +555,10 @@ static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction cons
                 !Fits(relation, statement.value->Type(), FieldStorage(field->variable)->TsType())) {
                 return false;
             }
-        } else if (auto *decl = std::get_if<ir::VariableDeclarator *>(&statement.destination)) {
-            if (*decl == nullptr) {
-                return false;
-            }
-            auto *slot = (*decl)->Id()->Variable();
-            if (slot == nullptr || slot->GetScope() != block.scope || !locals.insert(slot).second ||
-                !Fits(relation, statement.value->Type(), slot->TsType())) {
+        } else if (auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination)) {
+            auto *slot = *local;
+            if (slot == nullptr || slot->TsType() == nullptr || slot->GetScope() != block.scope ||
+                !locals.insert(slot).second || !Fits(relation, statement.value->Type(), slot->TsType())) {
                 return false;
             }
         }
@@ -570,8 +566,8 @@ static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (locals.size() != outerCount) {
         for (auto const &operation : block.statements) {
             if (auto *eval = std::get_if<Evaluate>(&operation)) {
-                if (auto *decl = std::get_if<ir::VariableDeclarator *>(&eval->destination)) {
-                    locals.erase((*decl)->Id()->Variable());
+                if (auto *local = std::get_if<varbinder::LocalVariable *>(&eval->destination)) {
+                    locals.erase(*local);
                 }
             }
         }

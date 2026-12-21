@@ -276,6 +276,7 @@ public:
     [[nodiscard]] IRNode *AllocMov(const ir::AstNode *node, OutVReg vd, VReg vs);
     [[nodiscard]] IRNode *AllocSpillMov(const ir::AstNode *node, VReg vd, VReg vs, OperandType type);
 
+    void AllocateLocal(varbinder::LocalVariable const *variable);
     [[nodiscard]] VReg RegisterFor(const varbinder::LocalVariable *variable) const;
 
     void LoadVar(const ir::Identifier *node);

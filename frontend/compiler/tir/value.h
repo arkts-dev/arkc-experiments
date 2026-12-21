@@ -34,7 +34,6 @@ namespace ark::es2panda::ir {
 class BlockStatement;
 class ClassProperty;
 class ScriptFunction;
-class VariableDeclarator;
 }
 
 namespace ark::es2panda::lexer {
@@ -187,7 +186,9 @@ struct Evaluate {
     Value const *value;
     // Without a destination the value is still evaluated, including any
     // runtime check at the read or call that produced it.
-    std::variant<std::monostate, ir::VariableDeclarator *, Field> destination {};
+    // A local destination introduces the binding. Generated locals have
+    // the same identity and lifetime rules without a source declaration.
+    std::variant<std::monostate, varbinder::LocalVariable *, Field> destination {};
 };
 
 struct Return {
