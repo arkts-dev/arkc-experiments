@@ -21,6 +21,7 @@
 #include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
+#include "generated/signatures.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
@@ -42,6 +43,38 @@
 namespace ark::es2panda::compiler {
 using checker::Checker;
 using checker::ObjectType;
+
+ir::MethodDefinition *CreateFieldConstructor(checker::Checker *checker, std::vector<ir::ClassProperty *> const &fields)
+{
+    auto *allocator = checker->Allocator();
+    ArenaVector<ir::Statement *> statements(allocator->Adapter());
+    ArenaVector<ir::Expression *> params(allocator->Adapter());
+    for (auto *property : fields) {
+        auto name = property->Id()->Name();
+        auto *parameter = checker->ProgramAllocNode<ir::Identifier>(name, allocator);
+        parameter->SetTypeAnnotation(property->TypeAnnotation()->Clone(allocator, parameter));
+        params.push_back(checker->ProgramAllocNode<ir::ParameterExpression>(parameter, false, allocator));
+
+        auto *field = checker->ProgramAllocNode<ir::MemberExpression>(
+            checker->ProgramAllocNode<ir::ThisExpression>(), checker->ProgramAllocNode<ir::Identifier>(name, allocator),
+            ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+        auto *write = checker->ProgramAllocNode<ir::AssignmentExpression>(
+            field, checker->ProgramAllocNode<ir::Identifier>(name, allocator),
+            lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+        statements.push_back(checker->ProgramAllocNode<ir::ExpressionStatement>(write));
+    }
+    auto *body = checker->ProgramAllocNode<ir::BlockStatement>(allocator, std::move(statements));
+    auto *id = checker->ProgramAllocNode<ir::Identifier>(Signatures::CTOR, allocator);
+    auto signature = ir::FunctionSignature(nullptr, std::move(params), nullptr);
+    auto flags = ir::ScriptFunctionFlags::CONSTRUCTOR | ir::ScriptFunctionFlags::EXPRESSION;
+    auto *func = checker->ProgramAllocNode<ir::ScriptFunction>(
+        allocator,
+        ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), flags, ir::ModifierFlags::PUBLIC});
+    func->SetIdent(id);
+    return checker->ProgramAllocNode<ir::MethodDefinition>(
+        ir::MethodDefinitionKind::CONSTRUCTOR, id->Clone(allocator, nullptr),
+        checker->ProgramAllocNode<ir::FunctionExpression>(func), ir::ModifierFlags::NONE, allocator, false);
+}
 
 bool HasInterfaceFieldAccessors(ir::ClassDefinition const *owner, ir::ClassProperty const *field)
 {

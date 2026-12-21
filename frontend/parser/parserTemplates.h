@@ -82,15 +82,6 @@ ir::Statement *CreateFormattedClassDeclaration(std::string_view sourceCode, bool
 }
 
 template <typename... Args>
-ir::AstNode *CreateFormattedClassFieldDefinition(std::string_view const sourceCode, Args &&...args)
-{
-    std::vector<ir::AstNode *> insertingNodes {};
-    insertingNodes.reserve(sizeof...(Args));
-    (ProcessFormattedArg(insertingNodes, std::forward<Args>(args)), ...);
-    return CreateFormattedClassFieldDefinition(sourceCode, insertingNodes);
-}
-
-template <typename... Args>
 ir::AstNode *CreateFormattedClassMethodDefinition(std::string_view const sourceCode, Args &&...args)
 {
     std::vector<ir::AstNode *> insertingNodes {};

@@ -383,32 +383,17 @@ ArenaVector<ir::Statement *> Parser::CreateFormattedStatements(std::string_view 
     return statements;
 }
 
-//  NOTE: this method returns only a single (the first) class filed definition.
-//  It seems that it is possible to have several of them be parsed at a time but nobody knows how...
-ir::AstNode *Parser::CreateFormattedClassFieldDefinition(std::string_view sourceCode,
-                                                         std::vector<ir::AstNode *> &insertingNodes)
-{
-    ArenaVector<ir::AstNode *> const emptyProperties {Allocator()->Adapter()};
-    insertingNodes_.swap(insertingNodes);
-
-    auto *const property = CreateClassElement(sourceCode, emptyProperties);
-    ES2PANDA_ASSERT(property != nullptr);
-    if (!property->IsTSInterfaceBody() || property->AsTSInterfaceBody()->Body().empty()) {
-        LogError(diagnostic::INVALID_CLASS_FIELD, {}, Lexer()->GetToken().Start());
-        ES2PANDA_UNREACHABLE();
-    }
-
-    insertingNodes_.swap(insertingNodes);
-    return property->AsTSInterfaceBody()->Body().front();
-}
-
 ir::AstNode *Parser::CreateFormattedClassMethodDefinition(std::string_view sourceCode,
                                                           std::vector<ir::AstNode *> &insertingNodes)
 {
-    ArenaVector<ir::AstNode *> const emptyProperties {Allocator()->Adapter()};
     insertingNodes_.swap(insertingNodes);
+    auto const isp = InnerSourceParser(this);
+    auto const lexer = InitFormattedLexer(GetContext().FormattingFileName(), sourceCode);
+    auto savedCtx = SavedStatusContext<ParserStatus::IN_CLASS_BODY>(&GetContext());
+    lexer->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
 
-    auto *const property = CreateClassElement(sourceCode, emptyProperties);
+    auto *const property =
+        ParseClassElement(ArenaVector<ir::AstNode *> {Allocator()->Adapter()}, ir::ModifierFlags::NONE);
     ES2PANDA_ASSERT(property != nullptr);
     if (!property->IsMethodDefinition()) {
         LogError(diagnostic::INVALID_CLASS_METHOD, {}, Lexer()->GetToken().Start());
@@ -417,21 +402,6 @@ ir::AstNode *Parser::CreateFormattedClassMethodDefinition(std::string_view sourc
 
     insertingNodes_.swap(insertingNodes);
     return property;
-}
-
-//  NOTE: the method has limited functionality - it returns 'ir::TSInterfaceBody' placeholder for the field
-//  declaration(s) (properties themselves are in ->Body() member) and does not perform any check of the node returned.
-//  Also the node isn't placed in the providing properties container.
-ir::AstNode *Parser::CreateClassElement(std::string_view sourceCode, const ArenaVector<ir::AstNode *> &properties)
-{
-    auto const isp = InnerSourceParser(this);
-    auto const lexer = InitFormattedLexer(GetContext().FormattingFileName(), sourceCode);
-
-    auto savedCtx = SavedStatusContext<ParserStatus::IN_CLASS_BODY>(&GetContext());
-
-    lexer->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
-
-    return ParseClassElement(properties, ir::ModifierFlags::NONE);
 }
 
 ir::Statement *Parser::CreateFormattedClassDeclaration(std::string_view sourceCode,

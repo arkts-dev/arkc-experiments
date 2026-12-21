@@ -551,8 +551,6 @@ public:
     ir::Statement *CreateFormattedClassDeclaration(std::string_view sourceCode,
                                                    std::vector<ir::AstNode *> &insertingNodes,
                                                    bool allowStatic = false);
-    ir::AstNode *CreateFormattedClassFieldDefinition(std::string_view sourceCode,
-                                                     std::vector<ir::AstNode *> &insertingNodes);
     ir::AstNode *CreateFormattedClassMethodDefinition(std::string_view sourceCode,
                                                       std::vector<ir::AstNode *> &insertingNodes);
     ir::Statement *CreateFormattedTopLevelStatement(std::string_view sourceCode,
@@ -590,7 +588,6 @@ private:
     ir::Statement *CreateStatement(std::string_view sourceCode);
     ir::MethodDefinition *CreateConstructorDefinition(ir::ModifierFlags modifiers, std::string_view sourceCode);
     ir::Statement *CreateClassDeclaration(std::string_view sourceCode, bool allowStatic = false);
-    ir::AstNode *CreateClassElement(std::string_view sourceCode, const ArenaVector<ir::AstNode *> &properties);
     ir::TypeNode *CreateTypeAnnotation(TypeAnnotationParsingOptions *options, std::string_view sourceCode);
     // NOLINTNEXTLINE(google-default-arguments)
     void ValidateGetterSetter(ir::MethodDefinitionKind methodDefinition, const ir::ScriptFunction *func,

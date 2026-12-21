@@ -16,6 +16,8 @@
 #ifndef ES2PANDA_COMPILER_LOWERING_ETS_FIELD_ACCESSOR_CONSTRUCTION_H
 #define ES2PANDA_COMPILER_LOWERING_ETS_FIELD_ACCESSOR_CONSTRUCTION_H
 
+#include <vector>
+
 namespace ark::es2panda {
 namespace checker {
 class Checker;
@@ -31,6 +33,7 @@ namespace varbinder {
 class LocalVariable;
 }
 namespace compiler {
+ir::MethodDefinition *CreateFieldConstructor(checker::Checker *checker, std::vector<ir::ClassProperty *> const &fields);
 ir::MethodDefinition *CreateFieldAccessor(checker::Checker *checker, ir::ClassProperty *field, checker::Type *type,
                                           bool setter, checker::ObjectType *storageOwner = nullptr, bool overrides = false);
 bool HasInterfaceFieldAccessors(ir::ClassDefinition const *owner, ir::ClassProperty const *field);

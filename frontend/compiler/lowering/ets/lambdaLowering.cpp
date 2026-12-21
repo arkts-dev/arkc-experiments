@@ -25,8 +25,9 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
+#include "compiler/lowering/ets/fieldAccessorConstruction.h"
+#include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "compiler/tir/call.h"
@@ -709,95 +710,37 @@ static util::StringView AvoidMandatoryThis(util::StringView name)
     return (name == varbinder::Binder::MANDATORY_PARAM_THIS) ? "$extensionThis" : name;
 }
 
-static void CreateLambdaClassFields(public_lib::Context *ctx, ir::ClassDefinition *classDefinition,
-                                    LambdaInfo const *info, checker::Substitution *substitution)
+static void CreateLambdaStorage(public_lib::Context *ctx, ir::ClassDefinition *definition, LambdaInfo const *info,
+                                checker::Substitution *substitution)
 {
-    auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser;
+    auto *allocator = ctx->Allocator();
     auto *checker = ctx->GetChecker();
-    auto props = ArenaVector<ir::AstNode *>(allocator->Adapter());
-
-    checker::Type *objectType = info->objType != nullptr
-                                    ? info->objType
-                                    : (info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType()
-                                                                    : info->calleeInterface->TsType());
-
-    if (info->callReceiver != nullptr) {
-        auto *outerThisDeclaration = parser->CreateFormattedClassFieldDefinition(
-            "@@I1: @@T2", "$this", objectType->Substitute(checker->Relation(), substitution));
-        outerThisDeclaration->SetRange(info->callReceiver->Range());
-        props.push_back(outerThisDeclaration);
-    }
-
-    for (auto *captured : *info->capturedVars) {
-        auto *varDeclaration = parser->CreateFormattedClassFieldDefinition(
-            "@@I1: @@T2", AvoidMandatoryThis(captured->Name()),
-            captured->TsType()->Substitute(checker->Relation(), substitution));
-        varDeclaration->SetRange(captured->Declaration()->Node()->Range());
-        props.push_back(varDeclaration);
-    }
-
-    classDefinition->AddProperties(std::move(props));
-}
-
-static void CreateLambdaClassConstructor(public_lib::Context *ctx, ir::ClassDefinition *classDefinition,
-                                         LambdaInfo const *info, checker::Substitution *substitution)
-{
-    auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser;
-    auto *checker = ctx->GetChecker();
-
-    auto params = ArenaVector<ir::Expression *>(allocator->Adapter());
-    auto makeParam = [checker, allocator, substitution, &params](util::StringView name, checker::Type *type) {
-        auto *substitutedType = type->Substitute(checker->Relation(), substitution);
-        auto *id = util::NodeAllocator::ForceSetParent<ir::Identifier>(
-            allocator, name, allocator->New<ir::OpaqueTypeNode>(substitutedType, allocator), allocator);
-        auto *param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, id, false, allocator);
-        params.push_back(param);
-    };
-
-    checker::Type *objectType = info->objType != nullptr
-                                    ? info->objType
-                                    : (info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType()
-                                                                    : info->calleeInterface->TsType());
-
-    if (info->callReceiver != nullptr) {
-        makeParam("$this", objectType);
-    }
-    for (auto *var : *info->capturedVars) {
-        makeParam(AvoidMandatoryThis(var->Name()), var->TsType());
-    }
-
-    auto bodyStmts = ArenaVector<ir::Statement *>(allocator->Adapter());
-    auto makeStatement = [&parser, &bodyStmts](util::StringView name) {
-        auto adjustedName = AvoidMandatoryThis(name);
-        bodyStmts.push_back(parser->CreateFormattedStatement("this.@@I1 = @@I2", adjustedName, adjustedName));
+    std::vector<ir::ClassProperty *> fields;
+    auto capture = [&](util::StringView name, checker::Type *type, ir::AstNode const *origin) {
+        auto *id = ctx->AllocNode<ir::Identifier>(name, allocator);
+        auto *applied = type->Substitute(checker->Relation(), substitution);
+        auto *annotation = ctx->AllocNode<ir::OpaqueTypeNode>(applied, allocator);
+        auto *field =
+            ctx->AllocNode<ir::ClassProperty>(id, nullptr, annotation, ir::ModifierFlags::PUBLIC, allocator, false);
+        SetSourceRangesRecursively(field, origin->Range());
+        definition->EmplaceBody(field);
+        field->SetParent(definition);
+        fields.push_back(field);
     };
     if (info->callReceiver != nullptr) {
-        makeStatement("$this");
+        checker::Type *owner = info->objType;
+        if (owner == nullptr) {
+            owner = info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType()
+                                                 : info->calleeInterface->TsType();
+        }
+        capture("$this", owner, info->callReceiver);
     }
     for (auto *var : *info->capturedVars) {
-        makeStatement(var->Name());
+        capture(AvoidMandatoryThis(var->Name()), var->TsType(), var->Declaration()->Node());
     }
-
-    auto *body = util::NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator, allocator, std::move(bodyStmts));
-
-    auto *constructorId = allocator->New<ir::Identifier>("constructor", allocator);
-
-    auto *func = util::NodeAllocator::ForceSetParent<ir::ScriptFunction>(
-        allocator, allocator,
-        ir::ScriptFunction::ScriptFunctionData {body, ir::FunctionSignature(nullptr, std::move(params), nullptr),
-                                                ir::ScriptFunctionFlags::CONSTRUCTOR});
-    ES2PANDA_ASSERT(func);
-    func->SetIdent(constructorId);
-    auto *funcExpr = util::NodeAllocator::ForceSetParent<ir::FunctionExpression>(allocator, func);
-
-    auto *ctor = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
-        allocator, ir::MethodDefinitionKind::CONSTRUCTOR, constructorId->Clone(allocator, nullptr), funcExpr,
-        ir::ModifierFlags::NONE, allocator, false);
-
-    classDefinition->EmplaceBody(ctor);
-    ctor->SetParent(classDefinition);
+    auto *ctor = CreateFieldConstructor(checker, fields);
+    definition->EmplaceBody(ctor);
+    ctor->SetParent(definition);
 }
 
 // An open rest occupies one invocation argument. The body needs storage for
@@ -1038,8 +981,7 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     auto classDefinition = classDeclaration->Definition();
     classDefinition->SetReferencedMethod(info->reference);
 
-    CreateLambdaClassFields(ctx, classDefinition, info, &substitution);
-    CreateLambdaClassConstructor(ctx, classDefinition, info, &substitution);
+    CreateLambdaStorage(ctx, classDefinition, info, &substitution);
 
     LambdaClassInvokeInfo invoke {signature, callee, classDefinition, &substitution};
     CreateLambdaClassInvokeMethod(ctx, info, &invoke);

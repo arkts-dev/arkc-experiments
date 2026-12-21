@@ -615,10 +615,6 @@ syntax:
   id: 258
   message: "Invalid character escape sequence."
 
-- name: INVALID_CLASS_FIELD
-  id: 12
-  message: "Cannot parse class field definition property."
-
 - name: INVALID_CLASS_METHOD
   id: 13
   message: "Cannot parse class method definition property."
@@ -1384,6 +1380,7 @@ syntax:
 
 graveyard:
 - 2
+- 12
 - 29
 - 37
 - 41

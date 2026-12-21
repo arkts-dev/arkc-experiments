@@ -39,10 +39,8 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
 #include "ir/ets/module.h"
-#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
-#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
@@ -52,9 +50,7 @@
 #include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
 #include "ir/statements/annotationUsage.h"
-#include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
-#include "ir/statements/expressionStatement.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsInterfaceBody.h"
@@ -75,7 +71,7 @@ namespace ark::es2panda::compiler {
 
 static constexpr std::string_view OBJECT_LITERAL_SUFFIX = "$ObjectLiteral";
 
-using ReadonlyFields = std::vector<std::pair<util::StringView, checker::Type *>>;
+using ReadonlyFields = std::vector<ir::ClassProperty *>;
 
 using CapturedVariable = std::tuple<varbinder::Variable const *, util::StringView const, ir::Identifier *>;
 
@@ -99,35 +95,6 @@ static bool NeedsObjectLiteralClass(ir::AstNode *node)
            type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::INTERFACE | checker::ObjectFlags::ABSTRACT);
 }
 
-static ir::MethodDefinition *CreateAnonClassImplCtor(public_lib::Context *ctx, ReadonlyFields const &fields)
-{
-    auto *allocator = ctx->Allocator();
-    ArenaVector<ir::Statement *> statements(allocator->Adapter());
-    ArenaVector<ir::Expression *> params(allocator->Adapter());
-    for (auto [name, type] : fields) {
-        auto *parameter = ctx->AllocNode<ir::Identifier>(name, allocator);
-        parameter->SetTypeAnnotation(ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator));
-        params.push_back(ctx->AllocNode<ir::ParameterExpression>(parameter, false, allocator));
-
-        auto *field = ctx->AllocNode<ir::MemberExpression>(
-            ctx->AllocNode<ir::ThisExpression>(), ctx->AllocNode<ir::Identifier>(name, allocator),
-            ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-        auto *write = ctx->AllocNode<ir::AssignmentExpression>(field, ctx->AllocNode<ir::Identifier>(name, allocator),
-                                                              lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
-        statements.push_back(ctx->AllocNode<ir::ExpressionStatement>(write));
-    }
-    auto *body = ctx->AllocNode<ir::BlockStatement>(allocator, std::move(statements));
-    auto *id = ctx->AllocNode<ir::Identifier>(Signatures::CTOR, allocator);
-    auto signature = ir::FunctionSignature(nullptr, std::move(params), nullptr);
-    auto flags = ir::ScriptFunctionFlags::CONSTRUCTOR | ir::ScriptFunctionFlags::EXPRESSION;
-    auto *func = ctx->AllocNode<ir::ScriptFunction>(
-        allocator, ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), flags, ir::ModifierFlags::PUBLIC});
-    func->SetIdent(id);
-    return ctx->AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR, id->Clone(allocator, nullptr),
-                                                ctx->AllocNode<ir::FunctionExpression>(func), ir::ModifierFlags::NONE,
-                                                allocator, false);
-}
-
 static void AddAnonClassFieldAndAccessors(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &classBody,
                                           ReadonlyFields &readonlyFields, ir::MethodDefinition *ifaceMethod,
                                           checker::Signature const *signature)
@@ -138,7 +105,6 @@ static void AddAnonClassFieldAndAccessors(public_lib::Context *ctx, ArenaVector<
     auto flags = ir::ModifierFlags::PUBLIC | ir::ModifierFlags::GETTER_SETTER;
     if (ifaceMethod->Overloads().empty() && !isSetter) {
         flags |= ir::ModifierFlags::READONLY;
-        readonlyFields.emplace_back(name, fieldType);
     }
     if (ifaceMethod->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
         flags |= ir::ModifierFlags::OPTIONAL;
@@ -147,6 +113,9 @@ static void AddAnonClassFieldAndAccessors(public_lib::Context *ctx, ArenaVector<
     auto *annotation = ctx->AllocNode<ir::OpaqueTypeNode>(fieldType, ctx->Allocator());
     auto *field = ctx->AllocNode<ir::ClassProperty>(id, nullptr, annotation, flags, ctx->Allocator(), false);
     classBody.emplace_back(field);
+    if (field->HasAnyModifier(ir::ModifierFlags::READONLY)) {
+        readonlyFields.push_back(field);
+    }
     SetSourceRangesRecursively(field, ifaceMethod->Range());
 
     classBody.emplace_back(CreateFieldAccessor(ctx->GetChecker(), field, fieldType, isSetter));
@@ -499,7 +468,7 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
     if (literal != nullptr) {
         AddMethodsFromLiteral(ctx, classBody, literal);
     }
-    classBody.emplace_back(CreateAnonClassImplCtor(ctx, readonlyFields));
+    classBody.emplace_back(CreateFieldConstructor(checker, readonlyFields));
 
     classDef->AddProperties(std::move(classBody));
 
