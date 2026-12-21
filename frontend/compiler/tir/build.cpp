@@ -769,12 +769,83 @@ static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *
     return allocator->New<tir::Value>(tir::Value {origin, tir::ArrayLiteral {layout, std::move(values)}});
 }
 
+static tir::Value const *BuildTuple(BodyBuilder const &body, ir::AstNode const *origin, checker::TupleType const *tuple,
+                                    tir::Operands elements)
+{
+    auto *checker = body.ctx->GetChecker();
+    auto *wrapper = tuple->GetWrapperType();
+    auto const &constructors = wrapper->ConstructSignatures(checker);
+    auto const count = tuple->GetTupleSize();
+    if (constructors.size() != 1U || constructors.front()->ArgCount() != count) {
+        return nullptr;
+    }
+    auto *allocator = body.ctx->Allocator();
+    bool const spread = std::any_of(elements.begin(), elements.end(),
+                                    [](auto *element) { return element != nullptr && element->IsSpreadElement(); });
+    tir::Sequence sequence {allocator};
+    tir::ValueBuilder values {body.ctx, origin};
+    ArenaVector<tir::Value const *> inputs(allocator->Adapter());
+    inputs.reserve(count);
+    auto append = [&](tir::Value const *value) {
+        if (value == nullptr) {
+            return false;
+        }
+        inputs.push_back(spread ? values.Read(values.Bind(sequence.code, value)) : value);
+        return true;
+    };
+    for (auto *element : elements) {
+        if (element == nullptr) {
+            return nullptr;
+        }
+        if (!element->IsSpreadElement()) {
+            if (inputs.size() == count || !append(body.Operand(element, tuple->GetTypeAtIndex(inputs.size())))) {
+                return nullptr;
+            }
+            continue;
+        }
+        auto *operand = element->AsSpreadElement();
+        auto *source = operand->GetResolvedSpreadSourceType();
+        if (source == nullptr || operand->GetResolvedSpreadKind() != ir::SpreadElement::ResolvedSpreadKind::TUPLE) {
+            return nullptr;
+        }
+        auto *view = checker->NormalizeSpreadType(source);
+        if (!view->IsTupleType() || view->AsTupleType()->GetTupleSize() > count - inputs.size()) {
+            return nullptr;
+        }
+        auto *input = body.Operand(operand->Argument(), view);
+        if (input == nullptr || input->Type()->IsNeverType()) {
+            return nullptr;
+        }
+        auto *saved = values.Read(values.Bind(sequence.code, ForwardAs(body.ctx, input, view)));
+        auto *spreadTuple = view->AsTupleType();
+        for (size_t i = 0; i < spreadTuple->GetTupleSize(); ++i) {
+            auto *type = spreadTuple->GetTypeAtIndex(i);
+            auto const conversion = checker->Relation()->CheckAssignment(type, tuple->GetTypeAtIndex(inputs.size()));
+            if (conversion.result != checker::AssignmentResult::ACCEPTED) {
+                return nullptr;
+            }
+            tir::Field read {saved, GetTupleField(checker, spreadTuple, i), type};
+            auto *value = allocator->New<tir::Value>(tir::Value {element, read});
+            if (!append(ConvertAssignedValue(body, value, type, conversion.destination))) {
+                return nullptr;
+            }
+        }
+    }
+    if (inputs.size() != count) {
+        return nullptr;
+    }
+    tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, origin, wrapper, constructors.front()};
+    auto *result = allocator->New<tir::Value>(tir::Value {origin, tir::Call {site, std::move(inputs)}});
+    sequence.result = result;
+    return spread ? allocator->New<tir::Value>(tir::Value {origin, std::move(sequence)}) : result;
+}
+
 static bool HasTypedCallLayout(checker::Signature const *target, size_t supplied)
 {
     if (target == nullptr || !target->HasFunction() || supplied < target->MinArgCount()) {
         return false;
     }
-    return target->HasRestParameter() ? target->HasOpenRest() : supplied <= target->ArgCount();
+    return target->HasRestParameter() || supplied <= target->ArgCount();
 }
 
 static tir::Value const *CopyAssignmentInput(public_lib::Context *context, tir::Value const *value)
@@ -806,7 +877,7 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
     auto *allocator = body.ctx->Allocator();
     auto *checker = body.ctx->GetChecker();
     auto *source = arrow != nullptr ? arrow : site.target;
-    auto const fixed = source->FixedParameterCount();
+    auto const fixed = arrow != nullptr ? source->FixedParameterCount() : source->ArgCount();
     bool const packed = arrow != nullptr && arrow->InvocationArity() >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
     if (packed && plan != nullptr) {
         return nullptr;
@@ -848,12 +919,14 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
         }
         inputs.push_back(input);
     }
-    if (source->HasOpenRest()) {
+    if (source->HasOpenRest() || (arrow == nullptr && source->HasRestParameter())) {
         auto elements = supplied == arguments.Size() ? tir::Operands {} : arguments.SubSpan(supplied);
-        // An arrow receives a single erased array. Validate each expression
-        // against the source element type before choosing its storage.
+        auto *container = source->RestContainer();
+        // An arrow receives a single erased array for an open rest. A
+        // method receives the container described by its declaration.
         auto *storage = arrow != nullptr ? checker->CreateArrayType(checker->GlobalAnyType()) : nullptr;
-        auto *rest = BuildArray(body, site.origin, source->RestContainer(), elements, storage);
+        auto *rest = container->IsTupleType() ? BuildTuple(body, site.origin, container->AsTupleType(), elements)
+                                              : BuildArray(body, site.origin, container, elements, storage);
         if (rest == nullptr) {
             return nullptr;
         }
@@ -2299,13 +2372,7 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         auto elements = tir::Operands(expr->AsArrayExpression()->Elements());
         auto *type = expr->TsType();
         if (type->IsTupleType()) {
-            auto *wrapper = type->AsTupleType()->GetWrapperType();
-            auto const &constructors = wrapper->ConstructSignatures(ctx->GetChecker());
-            if (constructors.size() != 1U || constructors.front()->ArgCount() != elements.Size()) {
-                return nullptr;
-            }
-            return BuildCallOperands(*this, {tir::CallSite::Kind::CONSTRUCT, expr, wrapper, constructors.front()},
-                                     elements);
+            return BuildTuple(*this, expr, type->AsTupleType(), elements);
         }
         return BuildArray(*this, expr, type, elements);
     }

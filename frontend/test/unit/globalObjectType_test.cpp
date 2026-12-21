@@ -4723,6 +4723,40 @@ TEST_F(GlobalObjectTypeTest, TypedLogicalExpressionCanYieldItsLeftValue)
     FAIL() << "Missing typed logical value";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedMethodRestRebuildsTheSpreadTuple)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("method_tuple_rest.ets", R"(
+        class Reader {
+            read(...values: [int, string]): string { return values[1]; }
+        }
+        function copy(reader: Reader, tuple: [int, string]): string {
+            return reader.read(...tuple);
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "copy") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const *call = std::get_if<tir::Call>(&result->operation);
+        ASSERT_NE(call, nullptr);
+        ASSERT_EQ(call->inputs.size(), 2U);
+        auto const *rest = std::get_if<tir::Sequence>(&call->inputs[1]->operation);
+        ASSERT_NE(rest, nullptr);
+        ASSERT_EQ(rest->code.statements.size(), 3U);
+        auto const &tuple = std::get<tir::Call>(rest->result->operation);
+        EXPECT_EQ(tuple.site.kind, tir::CallSite::Kind::CONSTRUCT);
+        EXPECT_EQ(tuple.inputs.size(), 2U);
+        return;
+    }
+    FAIL() << "Missing typed tuple rest";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedFunctionNPacksTheErasedArguments)
 {
     public_lib::Context *context = nullptr;
