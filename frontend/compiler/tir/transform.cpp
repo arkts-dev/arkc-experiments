@@ -169,14 +169,28 @@ static std::optional<PreparedClosure> PrepareNestedClosure(public_lib::Context *
 }
 
 tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
-                                             LocalBindings const &outer, Span<varbinder::LocalVariable *const> inputs)
+                                             LocalBindings const *outer, Span<varbinder::LocalVariable *const> inputs)
 {
-    auto prepared = PrepareNestedClosure(ctx, *this, source, {}, &outer, inputs);
+    auto prepared = PrepareNestedClosure(ctx, *this, source, {}, outer, inputs);
     if (!prepared || !ctx->GetChecker()->Relation()->IsSubtypeOf(prepared->physical, source->TsType())) {
         return nullptr;
     }
     auto *value = ctx->Allocator()->New<tir::Value>(tir::Value {source, tir::ClosureAllocation {source->TsType()}});
     return QueueClosure(ctx, std::move(*prepared), *this, value) ? value : nullptr;
+}
+
+bool PlannedCalls::InstallClosures(public_lib::Context *context)
+{
+    for (auto &item : closures) {
+        if (!item.Install(context)) {
+            if (!context->GetChecker()->IsAnyError()) {
+                context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"typed closure"},
+                                                item.closure.source->Start());
+            }
+            return false;
+        }
+    }
+    return true;
 }
 
 static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &arg, ir::Expression *expr,
@@ -629,14 +643,8 @@ bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls
 
     // Only now can generated declarations become visible. A rejected plan
     // consumes neither closure names nor slots in an imported entry.
-    for (auto &item : requested.closures) {
-        if (!item.Install(context)) {
-            if (!context->GetChecker()->IsAnyError()) {
-                context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"typed closure"},
-                                                item.closure.source->Start());
-            }
-            return false;
-        }
+    if (!requested.InstallClosures(context)) {
+        return false;
     }
     context->entryLayouts = std::move(entries);
     for (auto &[function, code] : bodies) {

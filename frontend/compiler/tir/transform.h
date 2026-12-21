@@ -57,7 +57,8 @@ struct PlannedCalls {
     std::unordered_set<ir::ScriptFunction const *> capturesInputs;
 
     tir::Value const *BuildClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
-                                   LocalBindings const &outer, Span<varbinder::LocalVariable *const> inputs);
+                                   LocalBindings const *outer, Span<varbinder::LocalVariable *const> inputs);
+    bool InstallClosures(public_lib::Context *ctx);
 };
 
 bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source, tir::Block &code, PlannedCalls &calls,

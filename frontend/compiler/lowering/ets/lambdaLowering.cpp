@@ -1136,12 +1136,12 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
         return std::nullopt;
     }
     auto *program = enclosing->Scope()->DeclaringProgram();
-    auto *owner = program == nullptr ? nullptr : program->GlobalClass();
+    auto *owner = util::Helpers::GetContainingClassDefinition(source);
     auto count = leadingTypes.Size() + sourceSignature->ArgCount();
-    if (owner == nullptr || !ctx->IsCompilationInput(program) || program->IsASTLowered() ||
-        owner != util::Helpers::GetContainingClassDefinition(source) || sourceSignature->HasRestParameter() ||
-        sourceSignature->IsExtensionFunction() || sourceSignature->ReturnType()->IsTypeError() ||
-        count >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
+    if (owner == nullptr || owner->IsLocal() || owner->TypeParams() != nullptr ||
+        !owner->Parent()->IsClassDeclaration() || program == nullptr || !ctx->IsCompilationInput(program) ||
+        program->IsASTLowered() || sourceSignature->HasRestParameter() || sourceSignature->IsExtensionFunction() ||
+        sourceSignature->ReturnType()->IsTypeError()) {
         return std::nullopt;
     }
 
@@ -1290,7 +1290,8 @@ static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedCl
     checker::ScopeContext checking(checker, program->GlobalScope());
     varbinder::GlobalScopeContext global(checker->Binder(), program);
 
-    info.calleeClass = program->GlobalClass()->Parent()->AsClassDeclaration();
+    info.calleeClass = const_cast<ir::ClassDeclaration *>(
+        util::Helpers::GetContainingClassDefinition(source)->Parent()->AsClassDeclaration());
     info.captures = {prepared.captures.data(), prepared.captures.size()};
     // The ordinary lambda sequence resets at its phase boundary. Use the
     // compilation's reserved temporary namespace for pre-lowering adapters.

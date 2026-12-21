@@ -2695,8 +2695,11 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     if (expr->IsLiteral()) {
         return BuildLiteral(ctx, expr);
     }
-    if (expr->IsArrowFunctionExpression() && adaptation != nullptr && calls != nullptr) {
-        return calls->BuildClosure(ctx, expr->AsArrowFunctionExpression(), adaptation->locals, adaptation->leading);
+    if (expr->IsArrowFunctionExpression() && calls != nullptr) {
+        auto *outer = adaptation == nullptr ? nullptr : &adaptation->locals;
+        return calls->BuildClosure(ctx, expr->AsArrowFunctionExpression(), outer,
+                                   adaptation == nullptr ? Span<varbinder::LocalVariable *const> {}
+                                                         : adaptation->leading);
     }
     if (expr->IsCallExpression()) {
         auto *value = BuildCall(*this, expr->AsCallExpression());
@@ -3509,7 +3512,8 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
 
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
 {
-    if (auto code = TryBuildBody(context, function)) {
+    PlannedCalls calls;
+    if (auto code = TryBuildBody(context, function, &calls); code && calls.InstallClosures(context)) {
         tir::InstallBody(context, function, std::move(*code));
     }
 }
@@ -3699,8 +3703,12 @@ bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const
 bool BuildTypedBodies::Perform()
 {
     auto *context = Context();
-    for (auto *scope : context->parserProgram->Binder()->FunctionScopes()) {
-        auto *function = scope->Node()->AsScriptFunction();
+    auto const &scopes = context->parserProgram->Binder()->FunctionScopes();
+    // Installing closures can append generated entries. Their constructor,
+    // invoke and implementation bodies are already supplied by lowering.
+    auto const count = scopes.size();
+    for (size_t i = 0; i < count; ++i) {
+        auto *function = scopes[i]->Node()->AsScriptFunction();
         if (context->bodies.count(function) != 0) {
             // Checked plugins inspect source until the typed phase takes ownership.
             function->SetBody(nullptr);

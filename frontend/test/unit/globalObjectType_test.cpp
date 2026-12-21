@@ -2715,7 +2715,8 @@ TEST_F(GlobalObjectTypeTest, LiftedLambdaReadsItsCaptureAndParameterFromDistinct
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
     for (auto const &[function, body] : context->bodies) {
         auto const &slots = function->Scope()->ParamScope()->Params();
-        if (slots.size() != 2U || slots.front()->Name() != "offset" || slots.back()->Name() != "n") {
+        if (slots.size() != 2U || function->Signature()->Owner()->GetDeclNode() != Program()->GlobalClass() ||
+            !function->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             continue;
         }
         ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
@@ -3711,8 +3712,9 @@ TEST_F(GlobalObjectTypeTest, TypedClosureConstructionKeepsSourceAndAllocatedType
         auto *call = std::get_if<tir::Call>(&result->operation);
         ASSERT_NE(call, nullptr);
         EXPECT_EQ(call->site.kind, tir::CallSite::Kind::CONSTRUCT);
-        ASSERT_TRUE(call->site.origin->IsNewClassInstanceExpression());
-        auto *source = call->site.origin->AsNewClassInstanceExpression();
+        ASSERT_TRUE(name == "bound" ? call->site.origin->IsNewClassInstanceExpression()
+                                    : call->site.origin->IsArrowFunctionExpression());
+        auto *source = call->site.origin->AsExpression();
         EXPECT_TRUE(source->TsType()->IsArrowType());
         EXPECT_TRUE(Checker()->Relation()->IsRuntimeSubtypeOf(call->site.result, source->TsType()));
         EXPECT_EQ(call->site.result, call->site.target->Owner());
