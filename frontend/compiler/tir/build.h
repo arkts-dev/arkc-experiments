@@ -34,6 +34,9 @@ namespace ark::es2panda::compiler {
 void BuildBridgeBody(public_lib::Context *ctx, ir::ScriptFunction *function, checker::Signature const *target);
 void BuildInvokeBody(public_lib::Context *ctx, ir::ScriptFunction *function, checker::Signature const *target,
                      std::vector<ir::ClassProperty *> const &captures, size_t arity);
+void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *function, ir::ScriptFunction *arityGetter,
+                           checker::Signature const *source, checker::Signature const *invoke,
+                           checker::Signature const *packer);
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 
 class BuildTypedBodies final : public Phase {

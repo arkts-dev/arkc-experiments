@@ -2727,6 +2727,49 @@ TEST_F(GlobalObjectTypeTest, TypedConstructionAndThrowKeepPhysicalContracts)
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedUnsafeCallPacksOnceAndInvokesItsOwnAdapter)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("typed_unsafe_call.ets", R"(
+        function run(): Any {
+            const f = (a: int = 7, b: int = 8): int => a + b;
+            return f.unsafeCall(2);
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "unsafeCall") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        ASSERT_EQ(body->code.statements.size(), 2U);
+        auto const &init = std::get<tir::Evaluate>(body->code.statements.front());
+        auto *store = std::get_if<tir::LocalWrite>(&init.value->operation);
+        ASSERT_NE(store, nullptr);
+        auto *const packed = std::get_if<tir::Call>(&store->value->operation);
+        ASSERT_NE(packed, nullptr);
+        EXPECT_EQ(packed->site.kind, tir::CallSite::Kind::STATIC);
+        EXPECT_EQ(packed->site.target->Function()->Id()->Name(), "packArguments");
+        EXPECT_EQ(packed->inputs.size(), 4U);
+        auto *const local = store->variable;
+        auto const &result = std::get<tir::Return>(body->code.statements.back());
+        auto *const invoked = std::get_if<tir::Call>(&result.value->operation);
+        ASSERT_NE(invoked, nullptr);
+        EXPECT_EQ(invoked->site.kind, tir::CallSite::Kind::VIRTUAL);
+        EXPECT_EQ(invoked->site.target->Owner(), function->Signature()->Owner());
+        EXPECT_EQ(invoked->site.target->Function()->Id()->Name(), "invoke");
+        ASSERT_EQ(invoked->inputs.size(), 3U);
+        for (size_t i = 1; i < invoked->inputs.size(); ++i) {
+            auto *const element = std::get_if<tir::ArrayAccess>(&invoked->inputs[i]->operation);
+            ASSERT_NE(element, nullptr);
+            EXPECT_EQ(std::get<tir::LocalRead>(element->receiver->operation).variable, local);
+        }
+        return;
+    }
+    FAIL() << "Missing typed unsafeCall body";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedBranchesKeepLocalsInTheirOwnScopes)
 {
     public_lib::Context *context = nullptr;

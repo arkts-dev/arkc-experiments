@@ -80,7 +80,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <sstream>
 #include <string>
 #include <vector>
 
@@ -741,6 +740,31 @@ static std::vector<ir::ClassProperty *> CreateLambdaStorage(public_lib::Context 
     return fields;
 }
 
+static ir::ScriptFunction *AddClosureMethod(public_lib::Context *ctx, ir::ClassDefinition *definition,
+                                            util::StringView name, ir::FunctionSignature &&signature,
+                                            ir::MethodDefinitionKind kind)
+{
+    auto *allocator = ctx->Allocator();
+    auto *id = ctx->AllocNode<ir::Identifier>(name, allocator);
+    auto flags = ir::ScriptFunctionFlags::METHOD;
+    if (kind == ir::MethodDefinitionKind::GET) {
+        id->SetAccessor();
+        flags |= ir::ScriptFunctionFlags::GETTER;
+    }
+    auto *block = ctx->AllocNode<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()));
+    auto modifiers = ir::ModifierFlags::PUBLIC;
+    auto *function = ctx->AllocNode<ir::ScriptFunction>(
+        allocator, ir::ScriptFunction::ScriptFunctionData {block, std::move(signature), flags, modifiers});
+    function->SetIdent(id);
+    auto *method = ctx->AllocNode<ir::MethodDefinition>(kind, id->Clone(allocator, nullptr),
+                                                        ctx->AllocNode<ir::FunctionExpression>(function), modifiers,
+                                                        allocator, false);
+    method->SetDefaultAccessModifier(true);
+    method->SetParent(definition);
+    definition->EmplaceBody(method);
+    return function;
+}
+
 static ir::ScriptFunction *CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo const *info,
                                                          LambdaClassInvokeInfo *lciInfo)
 {
@@ -750,7 +774,6 @@ static ir::ScriptFunction *CreateLambdaClassInvokeMethod(public_lib::Context *ct
     auto *typeParams = CloneTypeParamsForSignature(ctx, lciInfo, info->funcRefTypeParams != nullptr);
     auto *signature = lciInfo->lambdaSignature;
     ArenaVector<ir::Expression *> params(allocator->Adapter());
-    ArenaVector<ir::Statement *> body(allocator->Adapter());
     auto parameter = [&](checker::Type *type) {
         auto name = GenName(ctx).View();
         auto *id = ctx->AllocNode<ir::Identifier>(name, ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator), allocator);
@@ -768,58 +791,64 @@ static ir::ScriptFunction *CreateLambdaClassInvokeMethod(public_lib::Context *ct
 
     // An extension receiver is one ordinary argument here. Only the source
     // method binds it as 'this'. The invocation method owns its own receiver.
-    auto *block = ctx->AllocNode<ir::BlockStatement>(allocator, std::move(body));
     auto *returnType = ctx->AllocNode<ir::OpaqueTypeNode>(anyType, allocator);
-    auto *func = ctx->AllocNode<ir::ScriptFunction>(
-        allocator, ir::ScriptFunction::ScriptFunctionData {
-                       block, ir::FunctionSignature(typeParams, std::move(params), returnType, false),
-                       ir::ScriptFunctionFlags::METHOD});
-    auto *invokeId = ctx->AllocNode<ir::Identifier>("invoke", allocator);
-    func->SetIdent(invokeId);
-    auto *funcExpr = util::NodeAllocator::ForceSetParent<ir::FunctionExpression>(allocator, func);
-
-    auto *invokeIdClone = invokeId->Clone(allocator, nullptr);
-    auto *invokeMethod = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
-        allocator, ir::MethodDefinitionKind::METHOD, invokeIdClone, funcExpr, ir::ModifierFlags::NONE, allocator,
-        false);
-    ES2PANDA_ASSERT(!invokeMethod->HasAnyModifier(ir::ModifierFlags::STATIC));
-
-    lciInfo->classDefinition->EmplaceBody(invokeMethod);
-    invokeMethod->SetParent(lciInfo->classDefinition);
-    return func;
+    return AddClosureMethod(ctx, lciInfo->classDefinition, "invoke",
+                            ir::FunctionSignature(typeParams, std::move(params), returnType, false),
+                            ir::MethodDefinitionKind::METHOD);
 }
 
-static void AddUnsafeCall(public_lib::Context *ctx, ir::ClassDefinition *definition,
-                          checker::Signature const *signature)
+struct UnsafeCallMembers {
+    ir::ScriptFunction *call {};
+    ir::ScriptFunction *arity {};
+};
+
+static UnsafeCallMembers AddUnsafeCall(public_lib::Context *ctx, ir::ClassDefinition *definition,
+                                       checker::Signature const *signature)
 {
     auto arity = signature->InvocationArity();
-    auto minimum = signature->MinimumParameterCount();
     bool packed = arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
-    if (!packed && minimum == arity) {
-        return;  // Fixed arities use the default implementation on the interface.
+    if (!packed && signature->MinimumParameterCount() == arity) {
+        return {};  // Fixed required arities use the implementation on the interface.
     }
-    auto addMethod = [definition](ir::AstNode *method) {
-        definition->EmplaceBody(method);
-        method->SetParent(definition);
-    };
+    auto *checker = ctx->GetChecker();
+    auto *allocator = ctx->Allocator();
+    UnsafeCallMembers methods;
     if (packed) {
-        addMethod(ctx->parser->CreateFormattedClassMethodDefinition("get arity(): int { return " +
-                                                                    std::to_string(arity) + "; }"));
+        auto *type = ctx->AllocNode<ir::OpaqueTypeNode>(checker->GlobalIntBuiltinType(), allocator);
+        methods.arity =
+            AddClosureMethod(ctx, definition, "arity",
+                             ir::FunctionSignature(nullptr, ArenaVector<ir::Expression *>(allocator->Adapter()), type),
+                             ir::MethodDefinitionKind::GET);
     }
-    std::ostringstream method;
-    method << "unsafeCall(...args: FixedArray<Any>): Any {" << "let values = @@I1.packArguments(args, " << minimum
-           << ", " << signature->FixedParameterCount() << ", " << (signature->HasOpenRest() ? "true" : "false")
-           << "); return this.invoke(";
-    if (packed) {
-        method << "values";
-    } else {
-        for (size_t i = 0; i < arity; ++i) {
-            method << (i == 0 ? "" : ", ") << "values[" << i << "]";
-        }
-    }
-    method << "); }";
-    addMethod(
-        ctx->parser->CreateFormattedClassMethodDefinition(method.str(), ArkruntimeImportName("stub", ctx->allocator)));
+    auto *any = checker->GlobalAnyType();
+    auto *name = ctx->AllocNode<ir::Identifier>("args", allocator);
+    auto *rest = ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, name);
+    rest->SetTypeAnnotation(ctx->AllocNode<ir::OpaqueTypeNode>(checker->CreateArrayType(any), allocator));
+    ArenaVector<ir::Expression *> params(allocator->Adapter());
+    params.push_back(ctx->AllocNode<ir::ParameterExpression>(rest, false, allocator));
+    auto *result = ctx->AllocNode<ir::OpaqueTypeNode>(any, allocator);
+    methods.call =
+        AddClosureMethod(ctx, definition, "unsafeCall", ir::FunctionSignature(nullptr, std::move(params), result),
+                         ir::MethodDefinitionKind::METHOD);
+    return methods;
+}
+
+static checker::Signature const *PackArgumentsSignature(public_lib::Context *ctx)
+{
+    auto *checker = ctx->GetChecker();
+    // The prelude owns this reserved binding in both source and ABC builds.
+    // Starting there avoids any module, import, or local named stub.
+    auto *prelude = checker->Binder()->TopScope()->Prelude();
+    ES2PANDA_ASSERT(prelude != nullptr);
+    auto const name = ArkruntimeImportName("stub", ctx->Allocator());
+    auto *stub = prelude->FindLocal(name, varbinder::ResolveBindingOptions::ALL);
+    ES2PANDA_ASSERT(stub != nullptr);
+    auto *owner = checker->GetTypeOfVariable(stub)->AsObjectType();
+    auto *member = owner->GetOwnProperty(checker, checker::PropertyType::STATIC_METHOD, "packArguments");
+    ES2PANDA_ASSERT(member != nullptr);
+    auto const &entries = checker->GetTypeOfVariable(member)->AsMethodType()->CallSignatures();
+    ES2PANDA_ASSERT(entries.size() == 1U && entries.front()->ArgCount() == 4U);
+    return entries.front();
 }
 
 static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Context *ctx, LambdaInfo const *info,
@@ -901,7 +930,7 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
 
     LambdaClassInvokeInfo invoke {signature, callee, classDefinition, &substitution};
     auto *invokeFunction = CreateLambdaClassInvokeMethod(ctx, info, &invoke);
-    AddUnsafeCall(ctx, classDefinition, signature);
+    auto const unsafe = AddUnsafeCall(ctx, classDefinition, signature);
     // Constructing and invoking the adapter belongs to the closure expression.
     // The declaration of a captured variable may be in another source file.
     SetSourceRangesRecursively(classDeclaration, range);
@@ -912,6 +941,10 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     if (!checker->IsAnyError()) {
         auto *target = InvokeTarget(checker, invoke);
         BuildInvokeBody(ctx, invokeFunction, target, captures, signature->InvocationArity());
+        if (unsafe.call != nullptr) {
+            BuildUnsafeCallBodies(ctx, unsafe.call, unsafe.arity, signature, invokeFunction->Signature(),
+                                  PackArgumentsSignature(ctx));
+        }
     }
     return classDeclaration;
 }
@@ -1263,7 +1296,6 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
 {
     auto *varBinder = Context()->GetChecker()->Binder();
     varbinder::GlobalScopeContext global(varBinder, program);
-    parser::SavedFormattingFileName savedFormattingName(Context()->parser, "lambda-conversion");
 
     // For reproducibility of results when several compilation sessions are executed during
     // the same process's lifetime.

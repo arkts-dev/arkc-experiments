@@ -225,6 +225,59 @@ void BuildInvokeBody(public_lib::Context *ctx, ir::ScriptFunction *function, che
     InstallForwarder(ctx, function, std::move(code), std::move(call));
 }
 
+static void BuildArityGetter(public_lib::Context *ctx, ir::ScriptFunction *function, size_t arity)
+{
+    auto *allocator = ctx->Allocator();
+    auto *value = allocator->New<tir::Value>(
+        tir::Value {function, tir::Constant {ctx->GetChecker()->GlobalIntType(), static_cast<int64_t>(arity)}});
+    tir::Block code {function->Scope(), ArenaVector<tir::Statement>(allocator->Adapter())};
+    code.statements.emplace_back(tir::Return {function, value});
+    tir::InstallBody(ctx, function, std::move(code));
+}
+
+void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *function, ir::ScriptFunction *arityGetter,
+                           checker::Signature const *source, checker::Signature const *invoke,
+                           checker::Signature const *packer)
+{
+    using Kind = tir::CallSite::Kind;
+    auto *allocator = ctx->Allocator();
+    auto *checker = ctx->GetChecker();
+    auto *scope = function->Scope();
+    auto integer = [&](size_t value) {
+        return allocator->New<tir::Value>(
+            tir::Value {function, tir::Constant {checker->GlobalIntType(), static_cast<int64_t>(value)}});
+    };
+    ArenaVector<tir::Value const *> args(allocator->Adapter());
+    auto *arguments = ReadParameter(ctx, function, 0);
+    args.push_back(arguments);
+    args.push_back(integer(source->MinimumParameterCount()));
+    args.push_back(integer(source->FixedParameterCount()));
+    args.push_back(allocator->New<tir::Value>(
+        tir::Value {function, tir::Constant {checker->GlobalBooleanType(), source->HasOpenRest()}}));
+    tir::CallSite pack {Kind::STATIC, function, packer->ReturnType(), packer};
+    auto *packed = allocator->New<tir::Value>(tir::Value {function, tir::Call {pack, std::move(args)}});
+
+    auto arity = source->InvocationArity();
+    tir::Block code {scope, ArenaVector<tir::Statement>(allocator->Adapter())};
+    tir::CallSite dispatch {Kind::VIRTUAL, function, invoke->ReturnType(), invoke};
+    tir::Call call {dispatch, ArenaVector<tir::Value const *>(allocator->Adapter())};
+    call.inputs.push_back(ReadThis(ctx, scope, function));
+    if (arityGetter != nullptr) {
+        BuildArityGetter(ctx, arityGetter, arity);
+        call.inputs.push_back(packed);
+    } else {
+        // The original arguments are dead after packing. Reuse the parameter
+        // slot for the result, without modifying the caller's array.
+        auto *slot = std::get<tir::LocalRead>(arguments->operation).variable;
+        auto *store = allocator->New<tir::Value>(tir::Value {function, tir::LocalWrite {slot, packed}});
+        code.statements.emplace_back(tir::Evaluate {store});
+        for (size_t i = 0; i < arity; ++i) {
+            call.inputs.push_back(ReadArgument(ctx, arguments, i));
+        }
+    }
+    InstallForwarder(ctx, function, std::move(code), std::move(call));
+}
+
 static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expression const *expr)
 {
     auto *type = expr->TsType();
