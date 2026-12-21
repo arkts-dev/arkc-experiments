@@ -43,6 +43,8 @@ struct CallSite;
 struct Block;
 struct Value;
 
+varbinder::LocalVariable *NewLocal(public_lib::Context *ctx, varbinder::Scope *scope, checker::Type const *type);
+
 // Keep allocation and the operation variant inside the compiler. An
 // out-of-tree adapter only needs opaque references to the operands it builds.
 class ValueBuilder final {

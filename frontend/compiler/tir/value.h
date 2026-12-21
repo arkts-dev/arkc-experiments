@@ -27,6 +27,7 @@
 
 namespace ark::es2panda::checker {
 class Checker;
+class ObjectType;
 class TypeRelation;
 }
 
@@ -219,10 +220,23 @@ struct Sequence {
     Value const *result;
 };
 
+// Shared implementation classes are emitted after closure conversion. Until
+// then, retain the checked inputs in the scope that will evaluate them.
+struct ObjectLiteral {
+    struct Property {
+        util::StringView name;
+        Value const *input;
+    };
+    checker::ObjectType const *type;
+    varbinder::Scope *scope;
+    ArenaVector<Property> properties;
+    Value *next;
+};
+
 struct Value {
     ir::AstNode const *origin;
     std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
-                 Arithmetic, Cast, Call, Conditional, Sequence>
+                 Arithmetic, Cast, Call, Conditional, Sequence, ObjectLiteral>
         operation;
 
     checker::Type const *Type() const;
@@ -269,6 +283,9 @@ using Statement = std::variant<Evaluate, Return, Throw, InitializeField, Block *
 struct Block {
     varbinder::Scope *scope;
     ArenaVector<Statement> statements;
+    // The function's root block owns this work list. Speculative bodies
+    // cannot publish implementation requests to the enclosing program.
+    Value *objectLiterals {};
 
     bool FallsThrough() const;
 };

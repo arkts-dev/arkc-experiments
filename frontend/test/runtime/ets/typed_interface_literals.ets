@@ -1,0 +1,52 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+module typed_interface_literals
+
+interface Pair<T> {
+    readonly first: T;
+    second: T;
+}
+
+interface Outer {
+    readonly pair: Pair<int>;
+    title: string;
+}
+
+let order = 0;
+function mark(n: int): int {
+    order = order * 10 + n;
+    return n;
+}
+
+function build(): Outer {
+    return { pair: { first: mark(1), second: mark(2) }, title: mark(3).toString() };
+}
+
+function text(value: string): Pair<string> {
+    return { first: value, second: value };
+}
+
+function main() {
+    const outer = build();
+    arktest.assertEQ(order, 123);
+    arktest.assertEQ(outer.pair.first, 1);
+    arktest.assertEQ(outer.pair.second, 2);
+    arktest.assertEQ(outer.title, "3");
+    const words = text("one");
+    words.second = "two";
+    arktest.assertEQ(words.first, "one");
+    arktest.assertEQ(words.second, "two");
+}

@@ -34,7 +34,7 @@ function stableBias(): int { return 7; }
 function drawFrame(tone: int, pass: int): int {
     if (pass < 0) { return -1; }
     const bias = stableBias();
-    return draw(mark(1, pass), new Style(mark(2, 10 * tone + bias)), mark(3, pass + 10), new Style(mark(4, 1)));
+    return draw(mark(1, pass), { value: mark(2, 10 * tone + bias) }, mark(3, pass + 10), new Style(mark(4, 1)));
 }
 
 @memo_entry

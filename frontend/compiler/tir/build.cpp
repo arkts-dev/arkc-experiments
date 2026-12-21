@@ -80,7 +80,7 @@ Value const *ValueBuilder::Read(varbinder::LocalVariable const *variable, checke
     return ctx_->Allocator()->New<Value>(Value {origin_, LocalRead {variable, refinement}});
 }
 
-static varbinder::LocalVariable *NewLocal(public_lib::Context *ctx, varbinder::Scope *scope, checker::Type const *type)
+varbinder::LocalVariable *NewLocal(public_lib::Context *ctx, varbinder::Scope *scope, checker::Type const *type)
 {
     auto *slot = ctx->Allocator()->New<varbinder::LocalVariable>(varbinder::VariableFlags::LOCAL);
     slot->SetScope(scope);
@@ -196,6 +196,7 @@ namespace ark::es2panda::compiler {
 struct BodyBuilder {
     public_lib::Context *ctx;
     ir::ScriptFunction *function;
+    tir::Block &root;
     PlannedCalls *calls {};
 
     struct LoopScope {
@@ -648,13 +649,38 @@ static std::optional<tir::Evaluate> BuildPropertyInitializer(BodyBuilder const &
     return call == nullptr ? std::nullopt : std::optional {tir::Evaluate {call}};
 }
 
+static tir::Value const *BuildInterfaceLiteral(BodyBuilder const &body, ir::ObjectExpression const *expr)
+{
+    auto *allocator = body.ctx->Allocator();
+    ArenaVector<tir::ObjectLiteral::Property> properties(allocator->Adapter());
+    for (auto *element : expr->Properties()) {
+        auto *property = element->AsProperty();
+        auto *input = BuildStoredValue(body, property->Value(), property->TsType());
+        if (input == nullptr) {
+            return nullptr;
+        }
+        auto *key = property->Key();
+        auto name = key->IsIdentifier() ? key->AsIdentifier()->Name() : key->AsStringLiteral()->Str();
+        properties.push_back({name, input});
+    }
+    auto &head = body.root.objectLiterals;
+    tir::ObjectLiteral literal {expr->TsType()->AsObjectType(), body.Scope(), std::move(properties), head};
+    head = allocator->New<tir::Value>(tir::Value {expr, std::move(literal)});
+    return head;
+}
+
 static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::ObjectExpression const *expr)
 {
+    if (expr->HasMethodDefinition() || !expr->TsType()->IsObjectType()) {
+        return nullptr;
+    }
+    auto *type = expr->TsType()->AsObjectType();
+    if (type->HasObjectFlag(checker::ObjectFlags::INTERFACE)) {
+        return BuildInterfaceLiteral(body, expr);
+    }
     auto *constructor = expr->ConstructorSignature();
-    if (!HasTypedCallLayout(constructor, 0) || constructor->HasRestParameter() || expr->HasMethodDefinition() ||
-        !expr->TsType()->IsObjectType() ||
-        expr->TsType()->AsObjectType()->HasObjectFlag(checker::ObjectFlags::ABSTRACT |
-                                                      checker::ObjectFlags::INTERFACE)) {
+    if (type->HasObjectFlag(checker::ObjectFlags::ABSTRACT) || !HasTypedCallLayout(constructor, 0) ||
+        constructor->HasRestParameter()) {
         return nullptr;
     }
     auto *construction =
@@ -1251,7 +1277,7 @@ bool BodyBuilder::Loop(tir::Block &block, ir::LoopStatement *source, ir::Express
     auto *allocator = ctx->Allocator();
     auto *loop = allocator->New<tir::Loop>(tir::Loop {source, position, condition, NewBlock(source->Scope()), step});
     LoopScope scope {loop, loops};
-    if (!BodyBuilder {ctx, function, calls, &scope, adaptation}.FillBlock(loop->body, body)) {
+    if (!BodyBuilder {ctx, function, root, calls, &scope, adaptation}.FillBlock(loop->body, body)) {
         return false;
     }
     block.statements.emplace_back(loop);
@@ -1430,7 +1456,7 @@ static bool BuildInitializers(public_lib::Context *ctx, ir::ScriptFunction *func
         if (field->TsType() == nullptr) {
             return false;
         }
-        auto *value = BodyBuilder {ctx, function}.Operand(field->Value(), field->TsType());
+        auto *value = BodyBuilder {ctx, function, code}.Operand(field->Value(), field->TsType());
         if (field->Value() != nullptr && value == nullptr) {
             return false;
         }
@@ -1448,7 +1474,7 @@ static bool BuildConstructor(public_lib::Context *ctx, ir::ScriptFunction *funct
         if (!HasTypedCallLayout(base, 0) || self == nullptr) {
             return false;
         }
-        auto *call = BuildCallOperands({ctx, function},
+        auto *call = BuildCallOperands({ctx, function, code},
                                        {tir::CallSite::Kind::DIRECT, function, base->ReturnType(), base}, {}, self);
         if (call == nullptr) {
             return false;
@@ -1460,7 +1486,7 @@ static bool BuildConstructor(public_lib::Context *ctx, ir::ScriptFunction *funct
         if (plan.fieldIndex == i && !BuildInitializers(ctx, function, code)) {
             return false;
         }
-        if (i < statements.size() && !BodyBuilder {ctx, function}.Statement(code, statements[i])) {
+        if (i < statements.size() && !BodyBuilder {ctx, function, code}.Statement(code, statements[i])) {
             return false;
         }
     }
@@ -1574,7 +1600,7 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(context->Allocator()->Adapter())};
     bool built = function->IsConstructor()
                      ? BuildConstructor(context, function, code)
-                     : BodyBuilder {context, function, calls}.FillBlock(code, block->AsBlockStatement());
+                     : BodyBuilder {context, function, code, calls}.FillBlock(code, block->AsBlockStatement());
     if (!built) {
         return std::nullopt;
     }
@@ -1598,7 +1624,7 @@ bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, ti
     closure.BindCaptures(locals);
     FunctionBody::ReturnMapper const map;
     BodyBuilder::Adaptation adaptation {locals, map, {}, code.scope};
-    BodyBuilder builder {ctx, closure.implementation, nullptr, nullptr, &adaptation};
+    BodyBuilder builder {ctx, closure.implementation, code, nullptr, nullptr, &adaptation};
     auto *value = builder.Operand(closure.source, closure.physical->ArrowSignature()->ReturnType());
     if (value == nullptr) {
         return false;
@@ -1633,7 +1659,7 @@ bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const
         }
         adaptation.locals.emplace(checker::GetParameterBinding(param), binding);
     }
-    if (!BodyBuilder {ctx, source_, &calls_, nullptr, &adaptation}.FillBlock(code_, body->AsBlockStatement())) {
+    if (!BodyBuilder {ctx, source_, code_, &calls_, nullptr, &adaptation}.FillBlock(code_, body->AsBlockStatement())) {
         return false;
     }
     if (!code_.FallsThrough()) {

@@ -27,6 +27,7 @@
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "compiler/tir/build.h"
+#include "compiler/tir/value.h"
 #include "generated/signatures.h"
 #include "interfaceObjectLiteralLowering.h"
 #include "ir/astNode.h"
@@ -513,16 +514,10 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
     return classDecl;
 }
 
-static checker::Type *ProcessDeclNode(public_lib::Context *ctx, checker::ObjectType *targetType,
-                                      ir::ObjectExpression *objExpr)
+static checker::Type *SharedImplementation(checker::Checker *checker, checker::ObjectType const *target,
+                                           ir::AstNode const *origin)
 {
-    auto *checker = ctx->GetChecker();
-    auto *declNode = targetType->GetDeclNode();
-
-    if (objExpr->HasMethodDefinition()) {
-        auto *type = GenerateImplementation(ctx, declNode, objExpr)->Definition()->TsType();
-        return type->IsObjectType() ? type : checker->GlobalTypeError();
-    }
+    auto *declNode = target->GetDeclNode();
     if (declNode->IsTSInterfaceDeclaration()) {
         auto *interface = declNode->AsTSInterfaceDeclaration();
         // Only a literal with its own methods has a use-site implementation.
@@ -545,7 +540,7 @@ static checker::Type *ProcessDeclNode(public_lib::Context *ctx, checker::ObjectT
 
             ES2PANDA_ASSERT(it->AsMethodDefinition()->Id());
             checker->LogError(diagnostic::ABSTRACT_METH_IN_ABSTRACT_CLASS, {it->AsMethodDefinition()->Id()->Name()},
-                              objExpr->Start());
+                              origin->Start());
             return checker->GlobalTypeError();
         }
         ES2PANDA_UNREACHABLE();
@@ -553,34 +548,57 @@ static checker::Type *ProcessDeclNode(public_lib::Context *ctx, checker::ObjectT
     return classDef->GetAnonClass()->Definition()->TsType();
 }
 
+static checker::Type *LiteralImplementation(checker::Checker *checker, checker::ObjectType const *target,
+                                            ir::AstNode const *origin)
+{
+    auto *type = SharedImplementation(checker, target, origin);
+    if (type->IsTypeError() || type->AsObjectType()->TypeArguments().empty()) {
+        return type;
+    }
+    return checker::InstantiateType(checker, type->AsObjectType(),
+                                    ArenaVector<checker::Type *>(target->TypeArguments()), origin->Start());
+}
+
+struct LiteralLayout {
+    checker::ObjectType *type;
+    checker::Signature const *constructor;
+    std::unordered_map<util::StringView, size_t> parameters;
+
+    LiteralLayout(checker::Checker *checker, checker::ObjectType *implementation) : type(implementation)
+    {
+        auto const &constructors = type->ConstructSignatures(checker);
+        ES2PANDA_ASSERT(constructors.size() == 1U);
+        constructor = constructors.front();
+        for (auto *parameter : constructor->Params()) {
+            parameters.emplace(parameter->Declaration()->Name(), parameters.size());
+        }
+    }
+
+    varbinder::LocalVariable *Field(checker::Checker *checker, util::StringView name, ir::AstNode const *origin) const
+    {
+        auto *field = type->GetProperty(checker, name,
+                                        checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
+                                            checker::PropertySearchFlags::SEARCH_IN_BASE);
+        if (field == nullptr) {
+            checker->LogError(diagnostic::UNDEFINED_PROPERTY, {type->Name(), name}, origin->Start());
+        }
+        return field;
+    }
+};
+
 static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpression *objExpr)
 {
     auto *checker = ctx->GetChecker();
-    auto *targetType = objExpr->TsType()->AsObjectType();
-
-    checker::Type *resultType = ProcessDeclNode(ctx, targetType, objExpr);
-
+    auto *target = objExpr->TsType()->AsObjectType();
+    auto *resultType = objExpr->HasMethodDefinition()
+                           ? GenerateImplementation(ctx, target->GetDeclNode(), objExpr)->Definition()->TsType()
+                           : LiteralImplementation(checker, target, objExpr);
+    objExpr->SetTsType(resultType);
     if (resultType->IsTypeError()) {
-        objExpr->SetTsType(resultType);
         return;
     }
-
-    if (!resultType->AsObjectType()->TypeArguments().empty()) {
-        ArenaVector<checker::Type *> typeArgTypes(targetType->TypeArguments());
-        resultType =
-            checker::InstantiateType(checker, resultType->AsObjectType(), std::move(typeArgTypes), objExpr->Start());
-    }
-
-    auto *implementation = resultType->AsObjectType();
-    auto const &constructors = implementation->ConstructSignatures(checker);
-    ES2PANDA_ASSERT(constructors.size() == 1U);
-    objExpr->SetConstructorSignature(constructors.front());
-    // Each literal has its own selected target. In particular, different
-    // elements of a union array can implement different interfaces.
-    std::unordered_map<util::StringView, size_t> parameters;
-    for (auto *parameter : constructors.front()->Params()) {
-        parameters.emplace(parameter->Declaration()->Name(), parameters.size());
-    }
+    LiteralLayout layout(checker, resultType->AsObjectType());
+    objExpr->SetConstructorSignature(layout.constructor);
     for (auto *element : objExpr->Properties()) {
         // An inherited class member already has a checked assignment target.
         // Only the generated implementation's own members need binding here.
@@ -589,14 +607,12 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
         }
         auto *key = element->AsProperty()->Key();
         auto name = key->IsIdentifier() ? key->AsIdentifier()->Name() : key->AsStringLiteral()->Str();
-        if (auto it = parameters.find(name); it != parameters.end()) {
+        if (auto it = layout.parameters.find(name); it != layout.parameters.end()) {
             element->AsProperty()->SetInitTarget(it->second);
             continue;
         }
-        auto *field = implementation->GetProperty(checker, name, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
-                                                                 checker::PropertySearchFlags::SEARCH_IN_BASE);
+        auto *field = layout.Field(checker, name, key);
         if (field == nullptr) {
-            checker->LogError(diagnostic::UNDEFINED_PROPERTY, {implementation->Name(), name}, key->Start());
             continue;
         }
         if (key->IsIdentifier() && key->Variable() == nullptr) {
@@ -606,7 +622,53 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
         }
         element->AsProperty()->SetInitTarget(field);
     }
-    objExpr->SetTsType(resultType);
+}
+
+static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value *value)
+{
+    auto &literal = std::get<tir::ObjectLiteral>(value->operation);
+    auto *type = LiteralImplementation(ctx->GetChecker(), literal.type, value->origin);
+    if (type->IsTypeError()) {
+        return;
+    }
+    auto *checker = ctx->GetChecker();
+    LiteralLayout layout(checker, type->AsObjectType());
+    auto *allocator = ctx->Allocator();
+    tir::Value const *receiver = nullptr;
+    // LEGACY: the constructor evaluates readonly inputs in parameter order
+    // before any mutable field is written, even for interleaved initializers.
+    ArenaVector<tir::Value const *> arguments(layout.constructor->ArgCount(), nullptr, allocator->Adapter());
+    ArenaVector<tir::Evaluate> steps(allocator->Adapter());
+    for (auto const &property : literal.properties) {
+        if (auto it = layout.parameters.find(property.name); it != layout.parameters.end()) {
+            arguments[it->second] = property.input;
+            continue;
+        }
+        auto *field = layout.Field(checker, property.name, property.input->origin);
+        if (field == nullptr) {
+            return;
+        }
+        if (receiver == nullptr) {
+            auto *slot = tir::NewLocal(ctx, literal.scope, type);
+            receiver = tir::ValueBuilder(ctx, value->origin).Read(slot);
+            steps.push_back({nullptr, slot});
+        }
+        steps.push_back({property.input, tir::Field {receiver, field, field->TsType()}});
+    }
+    for (auto &argument : arguments) {
+        if (argument == nullptr) {
+            tir::Constant omitted {checker->GlobalUndefinedType(), std::monostate {}};
+            argument = allocator->New<tir::Value>(tir::Value {value->origin, omitted});
+        }
+    }
+    tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, value->origin, type, layout.constructor};
+    tir::Call call {site, std::move(arguments)};
+    if (steps.empty()) {
+        value->operation = std::move(call);
+        return;
+    }
+    steps.front().value = allocator->New<tir::Value>(tir::Value {value->origin, std::move(call)});
+    value->operation = tir::Sequence {std::move(steps), receiver};
 }
 
 static bool CheckAbstractClassShouldGenerateAnonClass(checker::Checker *checker, ir::ClassDefinition *classDef)
@@ -651,6 +713,21 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
         });
     });
 
+    std::vector<tir::Value *> literals;
+    for (auto *scope : ctx->parserProgram->Binder()->FunctionScopes()) {
+        auto it = ctx->bodies.find(scope->Node()->AsScriptFunction());
+        if (it == ctx->bodies.end()) {
+            continue;
+        }
+        auto &head = it->second->code.objectLiterals;
+        while (head != nullptr) {
+            auto &literal = std::get<tir::ObjectLiteral>(head->operation);
+            requireClass(literal.type->GetDeclNode());
+            literals.push_back(head);
+            head = literal.next;
+        }
+    }
+
     auto *checker = ctx->GetChecker();
     auto *binder = checker->Binder();
     for (auto *node : declarations) {
@@ -672,6 +749,9 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
                    CheckAbstractClassShouldGenerateAnonClass(checker, node->AsClassDefinition())) {
             node->AsClassDefinition()->SetAnonClass(GenerateImplementation(ctx, node));
         }
+    }
+    for (auto *literal : literals) {
+        LowerObjectLiteral(ctx, literal);
     }
 }
 

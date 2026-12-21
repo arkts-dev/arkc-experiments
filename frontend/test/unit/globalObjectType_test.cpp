@@ -3052,6 +3052,36 @@ TEST_F(GlobalObjectTypeTest, TypedArrayAllocationChecksLengthAndFillStorage)
     EXPECT_EQ(seen, 4U);
 }
 
+TEST_F(GlobalObjectTypeTest, SharedLiteralClassHasAppliedConstructorAndField)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("typed_interface.ets", R"(
+        interface Pair<T> { readonly first: T; second: T; }
+        function pair(s: string): Pair<string> { return { first: s, second: s }; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "pair") {
+            continue;
+        }
+        EXPECT_EQ(body->code.objectLiterals, nullptr);
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = std::get<tir::Return>(body->code.statements.back()).value;
+        auto const &steps = std::get<tir::Sequence>(result->operation).steps;
+        ASSERT_EQ(steps.size(), 2U);
+        auto const &ctor = std::get<tir::Call>(steps.front().value->operation);
+        EXPECT_EQ(ctor.site.kind, tir::CallSite::Kind::CONSTRUCT);
+        ASSERT_EQ(ctor.inputs.size(), 1U);
+        EXPECT_TRUE(ctor.inputs[0]->Type()->IsStringType());
+        auto const &field = std::get<tir::Field>(steps.back().destination);
+        EXPECT_EQ(field.variable->Name(), "second");
+        EXPECT_TRUE(field.type->IsStringType());
+        return;
+    }
+    FAIL() << "Missing typed interface literal";
+}
+
 TEST_F(GlobalObjectTypeTest, ObjectLiteralUsesCheckedInitializers)
 {
     public_lib::Context *context = nullptr;

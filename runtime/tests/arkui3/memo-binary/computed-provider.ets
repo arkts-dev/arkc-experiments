@@ -17,12 +17,16 @@ module memo_computed_provider
 
 import { memo, memo_wrap } from 'arkui.incremental.runtime.annotations';
 
+export interface TextStyle {
+    readonly value: int;
+}
+
 export class Style {
     readonly value: int;
     constructor(value: int) { this.value = value; }
 }
 
 @memo
-export function draw(before: int, @memo_wrap style: Style, after: int, @memo_wrap margin: Style): int {
+export function draw(before: int, @memo_wrap style: TextStyle, after: int, @memo_wrap margin: Style): int {
     return before * 10000 + style.value * 100 + after + margin.value;
 }

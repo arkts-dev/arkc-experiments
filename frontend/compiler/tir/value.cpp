@@ -562,6 +562,9 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
                VerifyValue(relation, function, locals, *cast->operand) &&
                (cast->operand->Type()->IsReferenceType() || cast->operand->Type()->IsVoidType());
     }
+    if (!std::holds_alternative<Call>(value.operation)) {
+        return false;
+    }
     auto const &call = std::get<Call>(value.operation);
     for (auto *input : call.inputs) {
         if (input == nullptr || !VerifyValue(relation, function, locals, *input)) {
