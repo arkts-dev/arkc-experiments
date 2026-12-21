@@ -15,7 +15,7 @@
 
 module memo_callable_provider
 
-import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
+import { memo, memo_entry, memo_skip } from 'arkui.incremental.runtime.annotations';
 import { StateContext } from 'arkui.incremental.runtime.state';
 
 let runs = 0;
@@ -78,4 +78,76 @@ function calculate(value: int): int {
 @memo_entry
 export function renderLocals(__memo_context: StateContext, __memo_id: int, value: int): int {
     return calculate(value);
+}
+
+let missingCalls = 0;
+
+export function missing(): undefined {
+    ++missingCalls;
+    return undefined;
+}
+
+export function missingCount(): int { return missingCalls; }
+
+@memo
+export function choose(value: int, @memo callback?: (arg: int) => int): int {
+    if (callback === undefined) {
+        return value + 1;
+    }
+    return callback(value);
+}
+
+@memo
+function chooseAlias(value: int, @memo callback?: (arg: int) => int): int {
+    const saved = callback;
+    if (saved === undefined) {
+        return value + 1;
+    }
+    return saved(value) + saved(value + 1);
+}
+
+let optionalArguments = 0;
+export function optionalArgumentCount(): int { return optionalArguments; }
+
+function observedArgument(value: int): int {
+    ++optionalArguments;
+    return value;
+}
+
+@memo
+function forward(value: int, @memo content: (value: int) => int): int {
+    return content(value);
+}
+
+@memo
+function chooseChained(value: int, @memo callback?: (arg: int) => int): int {
+    return forward(value, (outer: int): int => {
+        return forward(outer, (inner: int): int => {
+            return callback?.(observedArgument(inner)) ?? inner + 1;
+        });
+    });
+}
+
+@memo
+function chooseUntracked(value: int, @memo_skip @memo callback: (arg: int) => int): int {
+    return forward(value, (outer: int): int => {
+        return forward(outer, (inner: int): int => {
+            return callback(observedArgument(inner));
+        });
+    });
+}
+
+@memo
+function applyOptionalOwned(value: int): int {
+    const present = chooseAlias(value, (arg: int): int => { return arg * 10; });
+    const chained = chooseChained(value, (arg: int): int => { return arg * 10; });
+    const omitted = chooseChained(value);
+    const explicit = choose(value, missing());
+    const untracked = chooseUntracked(value, (arg: int): int => { return arg * 1000; });
+    return present + chained + omitted + explicit + untracked;
+}
+
+@memo_entry
+export function renderOptional(__memo_context: StateContext, __memo_id: int, value: int): int {
+    return applyOptionalOwned(value);
 }

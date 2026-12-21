@@ -84,6 +84,10 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
                                              std::vector<ir::ClassProperty *> const &fields);
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 
+// A projected callback slot may include undefined. The invocation view is
+// the single checked arrow constituent, with any other alternative rejected.
+checker::ArrowType *PresentCallbackArrow(checker::Checker *checker, checker::Type *slot);
+
 // A lifted body captures the storage, then applies the same read operation
 // at each source use. Reading through a getter at capture time can change
 // both the value seen by the closure and which updates it observes.
@@ -91,8 +95,10 @@ struct LocalBinding {
     varbinder::LocalVariable const *slot;
     checker::Signature const *getter {};
     // The source binding keeps its checked type until layouts are committed.
-    checker::ArrowType *projected {};
+    checker::Type *projected {};
 
+    checker::Type *StorageType() const;
+    tir::Value const *ReadStorage(tir::ValueBuilder const &values) const;
     checker::Type *Type() const;
     tir::Value const *Read(tir::ValueBuilder const &values) const;
 };

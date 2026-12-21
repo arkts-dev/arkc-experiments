@@ -18,7 +18,9 @@ module memo_callable_client
 import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
 import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode, testTick } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
-import { allocationCount, apply, callbackRuns, render, renderLocals } from 'memo_callable_provider';
+import {
+    allocationCount, apply, callbackRuns, choose, missing, missingCount, optionalArgumentCount, render, renderLocals, renderOptional
+} from 'memo_callable_provider';
 
 function join(value: string, suffix: string): string { return value + suffix; }
 
@@ -30,6 +32,19 @@ function draw(value: string): string {
 @memo_entry
 function renderImported(__memo_context: StateContext, __memo_id: int, value: string): string {
     return draw(value);
+}
+
+@memo
+function applyOptionalImported(value: int): int {
+    const present = choose(value, (arg: int): int => { return arg * 100; });
+    const omitted = choose(value);
+    const explicit = choose(value, missing());
+    return present + omitted + explicit;
+}
+
+@memo_entry
+function renderOptionalImported(__memo_context: StateContext, __memo_id: int, value: int): int {
+    return applyOptionalImported(value);
 }
 
 function main(): void {
@@ -45,6 +60,10 @@ function main(): void {
         arktest.assertEQ(renderLocals(context, 307, -1), -1);
         arktest.assertEQ(renderLocals(context, 311, localInput), pulse.value < 2 ? 711 : 812);
         arktest.assertEQ(allocationCount(), pulse.value < 2 ? 1 : 2);
+        arktest.assertEQ(renderOptional(context, 401, localInput), localInput * 1032 + 12);
+        arktest.assertEQ(renderOptionalImported(context, 411, localInput), localInput * 102 + 2);
+        arktest.assertEQ(missingCount(), pulse.value < 2 ? 2 : 4);
+        arktest.assertEQ(optionalArgumentCount(), pulse.value < 2 ? 2 : 4);
         ++renders;
     });
     testTick(root);

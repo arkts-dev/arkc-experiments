@@ -805,6 +805,18 @@ static tir::Value const *BuildSourceCall(BodyBuilder const &body, tir::SourceCal
     return BuildCallOperands(body, source.site, source.arguments, receiver, nullptr, plan);
 }
 
+checker::ArrowType *PresentCallbackArrow(checker::Checker *checker, checker::Type *slot)
+{
+    if (slot == nullptr) {
+        return nullptr;
+    }
+    if (slot->IsArrowType()) {
+        return slot->AsArrowType();
+    }
+    auto *present = checker->GetNormalizedType(checker->RemoveUndefinedType(slot));
+    return present->IsArrowType() ? present->AsArrowType() : nullptr;
+}
+
 static tir::Value const *BuildInvocation(BodyBuilder const &body, ir::CallExpression const *expr)
 {
     auto *arrow = expr->ArrowView();
@@ -822,14 +834,22 @@ static tir::Value const *BuildInvocation(BodyBuilder const &body, ir::CallExpres
         if (body.adaptation == nullptr || !callee->IsIdentifier() || !plan->edit->callbacks.empty()) {
             return nullptr;
         }
-        auto binding = body.adaptation->Lookup(callee->Variable());
-        auto *relation = body.ctx->GetChecker()->Relation();
-        if (binding.slot == nullptr || binding.projected == nullptr || callee->Variable() == nullptr ||
-            !relation->IsIdenticalTo(callee->Variable()->TsType(), arrow)) {
+        auto *variable = callee->Variable();
+        auto binding = body.adaptation->Lookup(variable);
+        auto *checker = body.ctx->GetChecker();
+        auto *source = variable == nullptr ? nullptr : PresentCallbackArrow(checker, variable->TsType());
+        auto *physical = PresentCallbackArrow(checker, binding.projected);
+        auto *relation = checker->Relation();
+        if (binding.slot == nullptr || physical == nullptr || source == nullptr ||
+            !relation->IsIdenticalTo(source, arrow) || !relation->IsIdenticalTo(callee->TsType(), arrow)) {
             return nullptr;
         }
-        arity = binding.projected->ArrowSignature()->InvocationArity();
-        receiver = binding.Read({body.ctx, callee});
+        arity = physical->ArrowSignature()->InvocationArity();
+        tir::ValueBuilder values {body.ctx, callee};
+        receiver = binding.Read(values);
+        if (!relation->IsIdenticalTo(binding.Type(), physical)) {
+            receiver = values.Cast(receiver, physical);
+        }
     }
     if (receiver == nullptr) {
         return nullptr;
@@ -1059,19 +1079,27 @@ static std::optional<tir::Condition> BuildComparison(BodyBuilder const &body, ir
     if (!tir::Comparison::Supports(test->OperatorType(), type)) {
         return std::nullopt;
     }
-    auto operand = [&](ir::Expression const *expr) {
+    auto operand = [&](ir::Expression const *expr, ir::Expression const *other) {
         if (type->IsReferenceType()) {
+            // A nullish test reads the callback slot without invoking it.
+            if (body.adaptation != nullptr && expr->IsIdentifier() &&
+                (other->IsNullLiteral() || other->IsUndefinedLiteral())) {
+                auto binding = body.adaptation->Lookup(expr->Variable());
+                if (binding.projected != nullptr) {
+                    return binding.Read({body.ctx, expr});
+                }
+            }
             return body.Operand(expr, expr->TsType());
         }
         // Primitive promotion happens after each operand is unboxed at its own width.
         auto *primitive = body.ctx->GetChecker()->MaybeUnboxInRelation(expr->TsType());
         return primitive == nullptr ? nullptr : BuildPrimitiveOperand(body, expr, primitive);
     };
-    auto *left = operand(test->Left());
+    auto *left = operand(test->Left(), test->Right());
     if (left == nullptr) {
         return std::nullopt;
     }
-    auto *right = operand(test->Right());
+    auto *right = operand(test->Right(), test->Left());
     if (right == nullptr) {
         return std::nullopt;
     }
@@ -1576,7 +1604,26 @@ bool BodyBuilder::Evaluate(ArenaVector<T> &steps, varbinder::Scope *scope, ir::S
             (adaptation == nullptr && slot->GetScope() != scope)) {
             return false;
         }
-        auto *value = Operand(decl->Init(), slot->TsType());
+        auto *init = decl->Init();
+        auto input = adaptation != nullptr && init != nullptr && init->IsIdentifier()
+                         ? adaptation->Lookup(init->Variable())
+                         : LocalBinding {};
+        auto *type = slot->TsType();
+        tir::Value const *value;
+        if (input.projected == nullptr) {
+            value = Operand(init, type);
+        } else {
+            // Preserve the storage type for a checked local copy. Evaluation
+            // reads the incoming value once, even when it came from a getter.
+            // Writes and unadapted uses of the new binding still decline.
+            auto *relation = ctx->GetChecker()->Relation();
+            if (!relation->IsIdenticalTo(init->TsType(), type) ||
+                !relation->IsIdenticalTo(init->Variable()->TsType(), type)) {
+                return false;
+            }
+            type = input.projected;
+            value = input.Read({ctx, init});
+        }
         if (value == nullptr) {
             return false;
         }
@@ -1584,8 +1631,8 @@ bool BodyBuilder::Evaluate(ArenaVector<T> &steps, varbinder::Scope *scope, ir::S
         if (adaptation != nullptr) {
             // The transformed body may live in a different function. Keep
             // its storage independent of the source scope.
-            binding = tir::NewLocal(ctx, scope, slot->TsType());
-            adaptation->locals.emplace(slot, LocalBinding {binding});
+            binding = tir::NewLocal(ctx, scope, type);
+            adaptation->locals.emplace(slot, LocalBinding {binding, nullptr, input.projected});
         }
         steps.emplace_back(tir::Evaluate {value, binding});
     }
@@ -1780,17 +1827,28 @@ bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, ti
     return true;
 }
 
+checker::Type *LocalBinding::StorageType() const
+{
+    // A tracked parameter captures its state handle. An untracked parameter
+    // captures the value, including any physical callback projection.
+    return getter == nullptr && projected != nullptr ? projected : slot->TsType();
+}
+
+tir::Value const *LocalBinding::ReadStorage(tir::ValueBuilder const &values) const
+{
+    auto *type = StorageType();
+    return values.Read(slot, type == slot->TsType() ? nullptr : type);
+}
+
 checker::Type *LocalBinding::Type() const
 {
-    if (getter != nullptr) {
-        return getter->ReturnType();
-    }
-    return projected == nullptr ? slot->TsType() : projected;
+    return getter == nullptr ? StorageType() : getter->ReturnType();
 }
 
 tir::Value const *LocalBinding::Read(tir::ValueBuilder const &values) const
 {
-    return getter == nullptr ? values.Read(slot, projected) : values.VirtualCall(getter, values.Read(slot));
+    auto *storage = ReadStorage(values);
+    return getter == nullptr ? storage : values.VirtualCall(getter, storage);
 }
 
 FunctionBody::FunctionBody(BodyBuilder const &builder, Span<Parameter const> params,
@@ -1817,7 +1875,10 @@ static bool InitializeParameter(BodyBuilder const &builder, ir::ParameterExpress
         original->AsParameterExpression()->Initializer() == nullptr) {
         return param->Initializer() == nullptr;
     }
-    if (statements.Empty() || statements[0]->OriginalNode() != param || !statements[0]->IsVariableDeclaration()) {
+    // A callback default must itself produce the projected callable. The
+    // ordinary source initializer binds the unprojected type.
+    if (binding.input.projected != nullptr || statements.Empty() || statements[0]->OriginalNode() != param ||
+        !statements[0]->IsVariableDeclaration()) {
         return false;
     }
     auto const &decls = statements[0]->AsVariableDeclaration()->Declarators();
@@ -1869,10 +1930,7 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
             return false;
         }
         auto *projected = layout == nullptr ? nullptr : layout->CallbackSlot(i);
-        if (projected != nullptr && !projected->IsArrowType()) {
-            return false;
-        }
-        LocalBinding input {slot, nullptr, projected == nullptr ? nullptr : projected->AsArrowType()};
+        LocalBinding input {slot, nullptr, projected};
         if (!adaptation.locals.emplace(formal, input).second) {
             return false;
         }

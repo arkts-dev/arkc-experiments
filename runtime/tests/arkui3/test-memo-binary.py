@@ -159,6 +159,10 @@ def main(package_config, ark_build):
                     client = compile_module(driver, work, fixture / 'callable-client.ets', config, (),
                                             expect_no_recheck=True)
                     run_modules(ark_build, stdlib, work, 'memo_callable_client', producer, owned, client)
+                rewritten = compile_module(driver, directory / 'callable-write',
+                                           fixture / 'callback-assignment.ets', options, ())
+                run_modules(ark_build, stdlib, directory / 'callable-write', 'memo_callback_assignment',
+                            producer, rewritten)
                 with_owned = {**options, 'dependencies': {
                     **dependencies, 'memo_owned_declaration': {'path': str(owned)},
                 }}

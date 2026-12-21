@@ -741,7 +741,7 @@ static std::vector<ir::ClassProperty *> CreateLambdaStorage(public_lib::Context 
         // Field identity follows the capture order and cannot collide with an
         // inherited method or with another lexically distinct binding.
         util::UString name("$" + std::to_string(fields.size()), allocator);
-        capture(name.View(), entry.binding.slot->TsType());
+        capture(name.View(), entry.binding.StorageType());
     }
     return fields;
 }
@@ -1120,7 +1120,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
     if (outer != nullptr) {
         for (auto &capture : captures) {
             auto it = outer->find(capture.source);
-            if (it == outer->end() || it->second.projected != nullptr) {
+            if (it == outer->end() || it->second.slot == nullptr) {
                 return std::nullopt;
             }
             capture.binding = it->second;
@@ -1143,7 +1143,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
         AppendParameter(binder, parameters, name.View(), type);
     };
     for (auto const &capture : captures) {
-        addSlot(capture.binding.slot->TsType());
+        addSlot(capture.binding.StorageType());
     }
     for (auto *type : leadingTypes) {
         addSlot(type);
@@ -1227,7 +1227,9 @@ void PreparedClosure::BindCaptures(LocalBindings &locals) const
     auto const &slots = implementation->Scope()->ParamScope()->Params();
     size_t index = 0;
     for (auto const &capture : captures) {
-        locals.emplace(capture.source, LocalBinding {slots[index++], capture.binding.getter});
+        auto binding = capture.binding;
+        binding.slot = slots[index++];
+        locals.emplace(capture.source, binding);
     }
 }
 
@@ -1269,7 +1271,11 @@ static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedCl
 bool InstallCallback(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
                      ir::Expression *&argument)
 {
-    if (argument != prepared.source) {
+    if (argument != prepared.source ||
+        std::any_of(prepared.captures.begin(), prepared.captures.end(), [](auto const &capture) {
+            return capture.binding.slot != capture.source || capture.binding.getter != nullptr ||
+                   capture.binding.projected != nullptr;
+        })) {
         return false;
     }
     LambdaInfo info;
@@ -1294,7 +1300,7 @@ tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const 
         !std::equal(captureOperands.begin(), captureOperands.end(), prepared.captures.begin(),
                     [relation = checker->Relation()](auto *operand, auto const &capture) {
                         return operand != nullptr && operand->Type() != nullptr &&
-                               relation->IsSubtypeOf(operand->Type(), capture.binding.slot->TsType());
+                               relation->IsSubtypeOf(operand->Type(), capture.binding.StorageType());
                     })) {
         return nullptr;
     }

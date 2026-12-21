@@ -70,7 +70,7 @@ bool DeferredClosure::Install(public_lib::Context *ctx)
     tir::ValueBuilder values(ctx, closure.source);
     std::vector<tir::Value const *> captures;
     for (auto const &entry : closure.captures) {
-        captures.push_back(values.Read(entry.binding.slot));
+        captures.push_back(entry.binding.ReadStorage(values));
     }
     auto *operand = CommitClosure(ctx, closure, std::move(code), {captures.data(), captures.size()});
     if (operand == nullptr) {
@@ -107,20 +107,26 @@ static bool CanProjectCallback(checker::Signature const *signature, size_t leadi
            signature->InvocationArity() + leading < checker::GlobalTypesHolder::FUNCTION_N_ARITY;
 }
 
-static checker::Type *ProjectCallbackSlot(checker::Checker *checker, checker::Type *type, size_t leading)
+static checker::Type *ProjectCallbackSlot(checker::Checker *checker, checker::Type *type, size_t leading,
+                                          tir::EntryLayout const *implementation = nullptr)
 {
+    auto *arrow = PresentCallbackArrow(checker, type);
+    if (arrow == nullptr || !CanProjectCallback(arrow->ArrowSignature(), leading)) {
+        return nullptr;
+    }
+    auto *signature = arrow->ArrowSignature();
+    // An owned body needs the exact physical arrow for invocation. Imported
+    // generic declarations have one erased slot shared by all applied calls.
+    checker::Type *slot;
+    if (implementation == nullptr) {
+        slot = tir::InvocationInterface(checker, signature->InvocationArity() + leading);
+    } else {
+        slot = checker->CreateArrowType(
+            tir::PrependParameters(signature, {implementation->leading.data(), implementation->leading.size()}));
+    }
     auto *undefined = checker->GlobalUndefinedType();
-    bool const optional = checker->Relation()->IsSubtypeOf(undefined, type);
-    auto *arrow = checker->GetNormalizedType(optional ? checker->RemoveUndefinedType(type) : type);
-    if (!arrow->IsArrowType()) {
-        return nullptr;
-    }
-    auto *signature = arrow->AsArrowType()->ArrowSignature();
-    if (!CanProjectCallback(signature, leading)) {
-        return nullptr;
-    }
-    auto *slot = tir::InvocationInterface(checker, signature->InvocationArity() + leading);
-    return optional ? checker::CreateUnionType(checker, {slot, undefined}) : slot;
+    return checker->Relation()->IsSubtypeOf(undefined, type) ? checker::CreateUnionType(checker, {slot, undefined})
+                                                             : slot;
 }
 
 static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, PlannedCalls &calls,
@@ -159,7 +165,7 @@ tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::Arrow
 }
 
 static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &arg, ir::Expression *expr,
-                            PlannedCall const &plan, size_t inputIndex, checker::Type const *slot, PlannedCalls &calls)
+                            PlannedCall const &plan, size_t inputIndex, checker::Type *slot, PlannedCalls &calls)
 {
     auto bindings = calls.bindings.find(plan.edit->caller);
     auto *outer = bindings == calls.bindings.end() ? nullptr : &bindings->second;
@@ -183,7 +189,8 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
             return false;
         }
         if (!relation->IsRuntimeSubtypeOf(physical, slot) ||
-            ((arg.leading.empty() || slot->IsArrowType()) && !relation->IsSubtypeOf(physical, slot))) {
+            ((arg.leading.empty() || PresentCallbackArrow(ctx->GetChecker(), slot) != nullptr) &&
+             !relation->IsSubtypeOf(physical, slot))) {
             return false;
         }
     }
@@ -286,16 +293,14 @@ static bool PrepareFunction(public_lib::Context *ctx, FunctionAdaptation const &
     auto *checker = ctx->GetChecker();
     for (auto index : edit.callbackSlots) {
         if (index >= signature->ArgCount() || index >= function->Params().size() ||
-            function->Params()[index]->AsParameterExpression()->IsOptional() || layout.CallbackSlot(index) != nullptr) {
+            layout.CallbackSlot(index) != nullptr) {
             return false;
         }
-        auto *type = signature->Params()[index]->TsType();
-        if (!type->IsArrowType() || !CanProjectCallback(type->AsArrowType()->ArrowSignature(), layout.leading.size())) {
+        auto *slot = ProjectCallbackSlot(checker, signature->Params()[index]->TsType(), layout.leading.size(), &layout);
+        if (slot == nullptr) {
             return false;
         }
-        auto *physical = tir::PrependParameters(type->AsArrowType()->ArrowSignature(),
-                                                {layout.leading.data(), layout.leading.size()});
-        layout.callbacks.emplace_back(index, checker->CreateArrowType(physical));
+        layout.callbacks.emplace_back(index, slot);
     }
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
     if (!BuildAdaptedBody(ctx, function, code, calls, {layout.leading.data(), layout.leading.size()}, edit.transform,
@@ -383,7 +388,7 @@ static checker::Type *ResolveCallbackSlot(checker::Checker *checker, tir::EntryL
     }
     // A caller cannot change the callback prefix chosen by the implementation.
     auto *slot = layout.CallbackSlot(arg.index);
-    if (slot == nullptr || !slot->IsArrowType() || arg.leading.size() != layout.leading.size() ||
+    if (PresentCallbackArrow(checker, slot) == nullptr || arg.leading.size() != layout.leading.size() ||
         !relation->IsIdenticalTo(declaration, signature->Params()[arg.index]->TsType()) ||
         !MatchesPrefix(relation, layout.leading, Span<checker::Type *const>(arg.leading))) {
         return nullptr;
