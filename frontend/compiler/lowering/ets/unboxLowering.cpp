@@ -1048,6 +1048,16 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     if (auto *field = std::get_if<tir::Field>(&value->operation)) {
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, LowerField(ctx, *field)});
     }
+    if (auto *literal = std::get_if<tir::ArrayLiteral>(&value->operation)) {
+        auto *element = tir::ArrayElementType(ctx->checker, literal->type);
+        ArenaVector<tir::Value const *> inputs(ctx->allocator->Adapter());
+        inputs.reserve(literal->elements.size());
+        for (auto *input : literal->elements) {
+            inputs.push_back(ConvertValue(ctx, LowerValue(ctx, input), element));
+        }
+        return ctx->allocator->New<tir::Value>(
+            tir::Value {value->origin, tir::ArrayLiteral {literal->type, std::move(inputs)}});
+    }
     if (auto *array = std::get_if<tir::ArrayAccess>(&value->operation)) {
         return LowerArrayAccess(ctx, value->origin, *array);
     }

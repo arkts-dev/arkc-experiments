@@ -425,6 +425,16 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (auto *field = std::get_if<Field>(&value.operation)) {
         return VerifyField(relation, function, locals, *field);
     }
+    if (auto *literal = std::get_if<ArrayLiteral>(&value.operation)) {
+        if (literal->type == nullptr || (!literal->type->IsArrayType() && !literal->type->IsResizableArrayType())) {
+            return false;
+        }
+        auto *element = ArrayElementType(relation->GetChecker(), literal->type);
+        return std::all_of(literal->elements.begin(), literal->elements.end(), [&](auto *input) {
+            return input != nullptr && VerifyValue(relation, function, locals, *input) &&
+                   Fits(relation, input->Type(), element);
+        });
+    }
     if (auto *array = std::get_if<ArrayAccess>(&value.operation)) {
         return VerifyArrayAccess(relation, function, locals, *array);
     }

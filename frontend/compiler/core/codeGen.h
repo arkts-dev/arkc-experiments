@@ -652,6 +652,8 @@ private:
     void LoadNumber(const ir::AstNode *node, checker::TypeFlag typeKind, T number);
     void InitializeContainingClass();
 
+    template <class Element>
+    void EmitArrayElements(ir::AstNode const *node, checker::Type const *type, Span<Element const *const> elements);
     void AllocateArrayStorage(const ir::AstNode *node, VReg array, VReg length, const checker::Type *type);
     void InitializeArrayElement(const ir::AstNode *node, VReg array, VReg index, const checker::Type *element);
     void EmitRestArray(const ir::AstNode *node, tir::RestArray const &rest);

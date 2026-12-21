@@ -16,6 +16,7 @@
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/semanticAnalyzerHelpers.h"
+#include "checker/signatureMatch.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/objectType.h"
@@ -33,6 +34,7 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
+#include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -309,30 +311,89 @@ static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expressi
     return nullptr;
 }
 
-static bool HasTypedCallLayout(checker::Signature const *target, size_t supplied)
+static tir::Value const *BuildArray(public_lib::Context *ctx, varbinder::FunctionScope *scope,
+                                    ir::AstNode const *origin, checker::Type const *type, tir::Operands elements,
+                                    checker::Type const *storage = nullptr)
 {
-    return target != nullptr && target->HasFunction() && !target->HasRestParameter() &&
-           supplied >= target->MinArgCount() && supplied <= target->ArgCount();
+    if (!type->IsArrayType() && !type->IsResizableArrayType()) {
+        return nullptr;
+    }
+    auto *allocator = ctx->Allocator();
+    auto *elementType = ctx->GetChecker()->GetElementTypeOfArray(type);
+    ArenaVector<tir::Value const *> values(allocator->Adapter());
+    values.reserve(elements.Size());
+    for (auto *element : elements) {
+        // A spread needs iteration or a copy, even if it is the only argument.
+        if (element == nullptr || element->IsSpreadElement()) {
+            return nullptr;
+        }
+        auto *value = BuildValue(ctx, scope, element, elementType);
+        if (value == nullptr) {
+            return nullptr;
+        }
+        values.push_back(value);
+    }
+    return allocator->New<tir::Value>(
+        tir::Value {origin, tir::ArrayLiteral {storage != nullptr ? storage : type, std::move(values)}});
 }
 
-static tir::Value const *BuildFixedCall(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                        tir::CallSite site, tir::Operands arguments,
-                                        tir::Value const *receiver = nullptr)
+static bool HasTypedCallLayout(checker::Signature const *target, size_t supplied)
 {
-    auto *allocator = context->Allocator();
+    if (target == nullptr || !target->HasFunction() || supplied < target->MinArgCount()) {
+        return false;
+    }
+    return target->HasRestParameter() ? target->HasOpenRest() : supplied <= target->ArgCount();
+}
+
+static tir::Value const *BuildCallOperands(public_lib::Context *ctx, varbinder::FunctionScope *scope,
+                                           tir::CallSite site, tir::Operands arguments,
+                                           tir::Value const *receiver = nullptr,
+                                           checker::Signature const *arrow = nullptr)
+{
+    auto *allocator = ctx->Allocator();
+    auto *checker = ctx->GetChecker();
+    auto *source = arrow != nullptr ? arrow : site.target;
+    auto fixed = source->FixedParameterCount();
     ArenaVector<tir::Value const *> inputs(allocator->Adapter());
-    inputs.reserve(arguments.Size() + static_cast<size_t>(receiver != nullptr));
+    inputs.reserve(site.ParameterCount() + static_cast<size_t>(site.HasReceiver()));
     if (receiver != nullptr) {
         inputs.push_back(receiver);
     }
     // A primitive static entry takes the original receiver as its first argument.
-    auto const first = receiver != nullptr && !site.HasReceiver() ? 1U : 0U;
-    for (size_t i = 0; i < arguments.Size(); ++i) {
-        auto *input = BuildValue(context, scope, arguments[i], site.ParameterAt(i + first).type);
+    size_t const first = receiver != nullptr && !site.HasReceiver() ? 1U : 0U;
+    size_t supplied = 0;
+    for (size_t i = first; i < fixed; ++i) {
+        if (supplied == arguments.Size()) {
+            if (arrow == nullptr && !source->HasRestParameter()) {
+                break;  // Ordinary trailing omissions are part of the call layout.
+            }
+            auto omitted = tir::Constant {checker->GlobalUndefinedType(), std::monostate {}};
+            inputs.push_back(allocator->New<tir::Value>(tir::Value {site.origin, omitted}));
+            continue;
+        }
+        auto *argument = arguments[supplied++];
+        auto *type = checker::GetCallParameterType(checker, source, i, false);
+        if (argument == nullptr || argument->IsSpreadElement() || type == nullptr) {
+            return nullptr;
+        }
+        auto *input = BuildValue(ctx, scope, argument, type);
         if (input == nullptr) {
             return nullptr;
         }
         inputs.push_back(input);
+    }
+    if (source->HasOpenRest()) {
+        auto elements = supplied == arguments.Size() ? tir::Operands {} : arguments.SubSpan(supplied);
+        // An arrow receives a single erased array. Validate each expression
+        // against the source element type before choosing its storage.
+        auto *storage = arrow != nullptr ? checker->CreateArrayType(checker->GlobalAnyType()) : nullptr;
+        auto *rest = BuildArray(ctx, scope, site.origin, source->RestContainer(), elements, storage);
+        if (rest == nullptr) {
+            return nullptr;
+        }
+        inputs.push_back(rest);
+    } else if (supplied != arguments.Size()) {
+        return nullptr;
     }
     return allocator->New<tir::Value>(tir::Value {site.origin, tir::Call {site, std::move(inputs)}});
 }
@@ -349,7 +410,7 @@ static tir::Value const *BuildConstruction(public_lib::Context *context, varbind
         !target->Function()->IsConstructor()) {
         return nullptr;
     }
-    return BuildFixedCall(context, scope, {tir::CallSite::Kind::CONSTRUCT, expr, type, target}, arguments);
+    return BuildCallOperands(context, scope, {tir::CallSite::Kind::CONSTRUCT, expr, type, target}, arguments);
 }
 
 static tir::Value const *BuildSourceCall(public_lib::Context *context, varbinder::FunctionScope *scope,
@@ -371,7 +432,7 @@ static tir::Value const *BuildSourceCall(public_lib::Context *context, varbinder
             }
         }
     }
-    return BuildFixedCall(context, scope, source.site, source.arguments, receiver);
+    return BuildCallOperands(context, scope, source.site, source.arguments, receiver);
 }
 
 static tir::Value const *BuildInvocation(public_lib::Context *context, varbinder::FunctionScope *scope,
@@ -380,38 +441,18 @@ static tir::Value const *BuildInvocation(public_lib::Context *context, varbinder
     auto *arrow = expr->ArrowView();
     auto *signature = arrow->ArrowSignature();
     auto arity = signature->InvocationArity();
-    // Packed and spread calls still need argument array construction.
-    if (signature->HasRestParameter() || arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY ||
-        expr->Arguments().size() > arity || !expr->TsType()->IsReferenceType()) {
+    if (arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY || !expr->TsType()->IsReferenceType()) {
         return nullptr;
     }
     auto *receiver = BuildValue(context, scope, expr->Callee(), arrow);
     if (receiver == nullptr) {
         return nullptr;
     }
-    auto *allocator = context->Allocator();
-    auto *checker = context->GetChecker();
-    ArenaVector<tir::Value const *> inputs(allocator->Adapter());
-    inputs.reserve(arity + 1U);
-    inputs.push_back(receiver);
-    // Check each operand against the source slot before erasing the call to
-    // invoke(Any, ...). Conversions that still require syntax stay together.
-    for (auto *arg : expr->Arguments()) {
-        auto *input = BuildValue(context, scope, arg, signature->Params()[inputs.size() - 1U]->TsType());
-        if (input == nullptr) {
-            return nullptr;
-        }
-        inputs.push_back(input);
-    }
-    while (inputs.size() <= arity) {
-        auto omitted = tir::Constant {checker->GlobalUndefinedType(), std::monostate {}};
-        inputs.push_back(allocator->New<tir::Value>(tir::Value {expr, omitted}));
-    }
-
-    auto *entry = tir::InvocationEntry(checker, arity);
+    auto *entry = tir::InvocationEntry(context->GetChecker(), arity);
     tir::CallSite site {tir::CallSite::Kind::VIRTUAL, expr, entry->ReturnType(), entry};
-    auto *call = allocator->New<tir::Value>(tir::Value {expr, tir::Call {site, std::move(inputs)}});
-    return allocator->New<tir::Value>(tir::Value {expr, tir::Cast {call, expr->TsType()}});
+    auto *call = BuildCallOperands(context, scope, site, tir::Operands(expr->Arguments()), receiver, signature);
+    return call == nullptr ? nullptr
+                           : context->Allocator()->New<tir::Value>(tir::Value {expr, tir::Cast {call, expr->TsType()}});
 }
 
 static tir::Value const *BuildCall(public_lib::Context *context, varbinder::FunctionScope *scope,
@@ -771,6 +812,9 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
     if (expr->IsAssignmentExpression() || expr->IsUpdateExpression()) {
         return BuildLocalWrite(context, scope, expr);
     }
+    if (expr->IsArrayExpression()) {
+        return BuildArray(context, scope, expr, expr->TsType(), tir::Operands(expr->AsArrayExpression()->Elements()));
+    }
     if (expr->IsLiteral()) {
         return BuildLiteral(context, expr);
     }
@@ -927,8 +971,11 @@ static bool BuildConstructor(public_lib::Context *ctx, ir::ScriptFunction *funct
         if (!HasTypedCallLayout(base, 0) || self == nullptr) {
             return false;
         }
-        auto *call = BuildFixedCall(ctx, function->Scope(),
-                                    {tir::CallSite::Kind::DIRECT, function, base->ReturnType(), base}, {}, self);
+        auto *call = BuildCallOperands(ctx, function->Scope(),
+                                       {tir::CallSite::Kind::DIRECT, function, base->ReturnType(), base}, {}, self);
+        if (call == nullptr) {
+            return false;
+        }
         code.statements.emplace_back(tir::Evaluate {call});
     }
     auto const &statements = body->Statements();

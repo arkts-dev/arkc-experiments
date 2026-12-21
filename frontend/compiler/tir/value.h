@@ -99,6 +99,11 @@ struct Field {
 
 checker::Type const *ArrayElementType(checker::Checker const *checker, checker::Type const *array);
 
+struct ArrayLiteral {
+    checker::Type const *type;
+    ArenaVector<Value const *> elements;
+};
+
 struct ArrayAccess {
     struct Length {};
 
@@ -176,7 +181,8 @@ struct Conditional {
 
 struct Value {
     ir::AstNode const *origin;
-    std::variant<LocalRead, LocalWrite, Field, ArrayAccess, RestArray, Constant, Arithmetic, Cast, Call, Conditional>
+    std::variant<LocalRead, LocalWrite, Field, ArrayLiteral, ArrayAccess, RestArray, Constant, Arithmetic, Cast, Call,
+                 Conditional>
         operation;
 
     checker::Type const *Type() const;

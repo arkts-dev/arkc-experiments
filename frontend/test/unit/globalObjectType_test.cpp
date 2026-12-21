@@ -2825,6 +2825,52 @@ TEST_F(GlobalObjectTypeTest, TypedConstructionAndThrowKeepPhysicalContracts)
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedArrayConstructionUsesElementStorage)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("typed_arrays.ets", R"(
+        function values(i: int): ValueArray<int> { return [i]; }
+        function collect(...xs: FixedArray<int>): FixedArray<int> { return xs; }
+        function direct(i: int): FixedArray<int> { return collect(i); }
+        function indirect(f: (...xs: ValueArray<int>) => int, i: int): int { return f(i); }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto name = function->Id()->Name();
+        if (name != "values" && name != "direct" && name != "indirect") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *value = ReturnedValue(*body);
+        ASSERT_NE(value, nullptr);
+        if (name != "values") {
+            if (name == "indirect") {
+                auto *unbox = std::get_if<tir::Call>(&value->operation);
+                ASSERT_NE(unbox, nullptr);
+                ASSERT_EQ(unbox->inputs.size(), 1U);
+                auto *checked = std::get_if<tir::Cast>(&unbox->inputs.front()->operation);
+                ASSERT_NE(checked, nullptr);
+                value = checked->operand;
+            }
+            auto *call = std::get_if<tir::Call>(&value->operation);
+            ASSERT_NE(call, nullptr);
+            ASSERT_FALSE(call->inputs.empty());
+            value = call->inputs.back();
+        }
+        auto *array = std::get_if<tir::ArrayLiteral>(&value->operation);
+        ASSERT_NE(array, nullptr) << name;
+        ASSERT_EQ(array->elements.size(), 1U);
+        auto *element = tir::ArrayElementType(Checker(), array->type);
+        EXPECT_EQ(element->IsPrimitiveType(), name == "values");
+        EXPECT_EQ(element->IsAnyType(), name == "indirect");
+        EXPECT_EQ(array->elements.front()->Type()->IsPrimitiveType(), name == "values");
+        ++seen;
+    }
+    EXPECT_EQ(seen, 3U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedUnsafeCallPacksOnceAndInvokesItsOwnAdapter)
 {
     public_lib::Context *context = nullptr;

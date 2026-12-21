@@ -533,6 +533,10 @@ void CodeGen::EmitValue(tir::Value const &value)
         ApplyReadType(value.origin, GetAccumulatorType(), read->type);
         return;
     }
+    if (auto *literal = std::get_if<tir::ArrayLiteral>(&value.operation)) {
+        return EmitArrayElements<tir::Value>(value.origin, literal->type,
+                                             {literal->elements.data(), literal->elements.size()});
+    }
     if (auto *array = std::get_if<tir::ArrayAccess>(&value.operation)) {
         return EmitArrayAccess(this, value.origin, *array);
     }
@@ -2641,10 +2645,16 @@ void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir:
         return;
     }
 
+    EmitArrayElements(node, type, elements);
+}
+
+template <class Element>
+void CodeGen::EmitArrayElements(ir::AstNode const *node, checker::Type const *type, Span<Element const *const> elements)
+{
     RegScope scope(this);
     auto array = AllocReg();
     auto index = AllocReg();
-    auto *elementType = Checker()->GetElementTypeOfArray(type);
+    auto *elementType = tir::ArrayElementType(Checker(), type);
     TargetTypeContext context(this, Checker()->GlobalIntType());
     LoadNumber(node, checker::TypeFlag::INT, static_cast<int32_t>(elements.Size()));
     StoreAccumulator(node, index);
@@ -2657,10 +2667,20 @@ void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir:
         auto *value = elements[i];
         LoadNumber(node, checker::TypeFlag::INT, i);
         StoreAccumulator(node, index);
-        TargetTypeContext target(this, elementType);
-        Compile(value);
-        ApplyConversion(value, elementType);
-        InitializeArrayElement(value, array, index, value->TsType()->IsArrayType() ? value->TsType() : elementType);
+        ir::AstNode const *origin;
+        if constexpr (std::is_same_v<Element, tir::Value>) {
+            EmitValue(*value);
+            origin = value->origin;
+        } else {
+            TargetTypeContext target(this, elementType);
+            Compile(value);
+            ApplyConversion(value, elementType);
+            origin = value;
+        }
+        if (GetAccumulatorType()->IsNeverType()) {
+            return;
+        }
+        InitializeArrayElement(origin, array, index, elementType);
     }
     LoadAccumulator(node, array);
 }
