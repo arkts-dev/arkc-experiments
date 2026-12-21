@@ -17,10 +17,12 @@ module typed_union_calls
 
 class A {
     call(x: string, y: Object): int { return 1 }
+    self(): this { return this }
 }
 
 class B {
     call(x: Object, y: string): int { return 2 }
+    self(): this { return this }
 }
 
 let trace = 0
@@ -40,10 +42,19 @@ function dispatch(value: A | B): int {
     return receiver(value).call(argument(2), argument(3))
 }
 
+function self(value: A | B): A | B {
+    // @SuppressWarnings("union-call")
+    return value.self()
+}
+
 function main(): void {
-    arktest.assertEQ(dispatch(new A()), 1)
+    const a = new A()
+    const b = new B()
+    arktest.assertTrue(self(a) === a)
+    arktest.assertTrue(self(b) === b)
+    arktest.assertEQ(dispatch(a), 1)
     arktest.assertEQ(trace, 123)
     trace = 0
-    arktest.assertEQ(dispatch(new B()), 2)
+    arktest.assertEQ(dispatch(b), 2)
     arktest.assertEQ(trace, 123)
 }

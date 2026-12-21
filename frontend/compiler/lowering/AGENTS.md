@@ -55,7 +55,7 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
   bodies reach the instruction emitter through typed IR.
 - **Execution**: Precondition → Perform → Postcondition. Ensures the phase can run and its output is valid for the next phase or compiler/core.
 - **Timing**: **Pre-checker phases** (scope/identifier setup, some desugaring) and **post-checker phases** (code injection and restructuring using type info).
-- **By role**: Core (TopLevelStatements, ScopesInitPhase, ResolveIdentifiers, CheckerPhase); desugaring (DefaultParametersLowering, OptionalLowering); code injection (ObjectLiteralLowering, UnboxPhase, UnionLowering, …); restructuring (StackfulClosureLowering, AsyncMethodLowering, GenericBridgesPhase, …).
+- **By role**: Core (TopLevelStatements, ScopesInitPhase, ResolveIdentifiers, CheckerPhase); desugaring (DefaultParametersLowering, OptionalLowering); code injection (ObjectLiteralLowering, UnboxPhase, …); restructuring (StackfulClosureLowering, AsyncMethodLowering, GenericBridgesPhase, …).
 - **Plugins**: plugins-after-parse, plugins-after-bind, plugins-after-check, plugins-after-lowering.
 - **Debug helper**: `--dump-ets-src-before-phases=PhaseId`, `--dump-ets-src-after-phases=PhaseId`;
 
@@ -74,7 +74,7 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
 
 **1. Core**: TopLevelStatements, ScopesInitPhase, ResolveIdentifiers, CheckerPhase.
 **2. Desugaring**: DefaultParametersLowering, OptionalLowering, OpAssignmentLowering.
-**3. Code injection**: UnboxPhase, BoxingForLocals, ObjectLiteralLowering, InterfaceObjectLiteralLowering, UnionLowering.
+**3. Code injection**: UnboxPhase, BoxingForLocals, ObjectLiteralLowering, InterfaceObjectLiteralLowering.
 **4. Restructuring**: StackfulClosureLowering, AsyncMethodLowering, EnumLoweringPhase, GenericBridgesPhase.
 **5. Special/optimization**: ConstantExpressionLowering, ResizableArrayConvert, StringConstantsLowering.
 **6. Typed bodies**: BuildTypedBodies, MethodBridgesPhase, UnboxPhase.

@@ -367,27 +367,9 @@ the `for of` loop converts to
     }
 ```
 
-- `UnionLowering` does two things:
-  1. processes field access to union
-  1. cast to primitive type
-
-Union member reads, writes, and calls are lowered to branches that select the applicable receiver type.
+Union member reads, writes, and calls use typed branches that select the applicable receiver.
 Each branch uses the field, accessor, or method resolved by the checker for that type. The receiver
 and any operands shared by the branches are evaluated only once.
-
-Union cast to primitive will be updated soon and will look like this:
-```
-function foo(x: string|int) {
-  console.log(x as int)
-}
-```
-will be transformed to:
-```
-function foo(x: string|int) {
-  console.log((x as Numeric).intValue())
-}
-```
-It will return the value of `x` by virtual call if `x` is an instance of `Numeric` type and will throw RTE in the other cases.
 
 - Array and tuple literals retain their checked element types through code generation. Rest arguments use the same construction operations. A source spread requires a fresh copy. Only its generated copy expression needs checking, and the original call keeps its selected overload.
 

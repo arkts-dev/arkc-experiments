@@ -41,7 +41,6 @@
 #include "compiler/lowering/ets/stringConstantsLowering.h"
 #include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
 #include "compiler/lowering/ets/unboxLowering.h"
-#include "compiler/lowering/ets/unionLowering.h"
 #include "compiler/lowering/plugin_phase.h"
 #include "compiler/lowering/resolveIdentifiers.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
@@ -115,7 +114,6 @@ std::vector<Phase *> GetPhaseList()
         new AsyncMethodLowering,
         new BoxingForLocals,
         new InterfaceObjectLiteralLowering(true),
-        new UnionLowering,
         new StackfulClosureLowering,
         new InterfaceObjectLiteralLowering,
         // Pending bodies have concrete entries for closures, dispatch, and literal construction.

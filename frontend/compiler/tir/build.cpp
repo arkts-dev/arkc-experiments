@@ -37,10 +37,10 @@
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
-#include "compiler/lowering/ets/unionLowering.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/stringConcat.h"
 #include "compiler/tir/transform.h"
+#include "compiler/tir/unionDispatch.h"
 #include "compiler/tir/value.h"
 #include "generated/signatures.h"
 #include "ir/base/catchClause.h"
@@ -2478,6 +2478,28 @@ static tir::Value const *BuildLogicalValue(BodyBuilder const &body, ir::BinaryEx
     return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
 }
 
+static std::optional<tir::Field> ResolveUnionField(checker::Checker *checker, ir::MemberExpression const *member,
+                                                   UnionDispatchArm const &arm, tir::Value const *receiver)
+{
+    auto const &[facet, operation] = member->GetComponentTypeMemberAccessors()[arm.binding];
+    auto *field = std::get_if<varbinder::LocalVariable *>(&operation);
+    varbinder::LocalVariable const *slot = field != nullptr ? *field : nullptr;
+    auto *type = slot != nullptr ? slot->TsType() : nullptr;
+    if (member->IsComputed() && facet->IsTupleType()) {
+        auto position = static_cast<size_t>(member->Property()->AsNumberLiteral()->Number().GetLong());
+        slot = GetTupleField(checker, facet->AsTupleType(), position);
+        type = facet->AsTupleType()->GetTypeAtIndex(position);
+    }
+    if (slot == nullptr || tir::FieldStorage(slot) == nullptr || checker::Checker::IsVariableStatic(slot)) {
+        return std::nullopt;
+    }
+    // A common receiver can cover several applications of one declaration.
+    // The first facet locates the field. Its instantiation cannot refine a
+    // value read through the common representation.
+    auto *result = arm.receiver == facet ? type : member->TsType();
+    return tir::Field {receiver, slot, result};
+}
+
 static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberExpression const *member,
                                            UnionDispatchArm const &arm, tir::Value const *object,
                                            tir::Value const *index)
@@ -2523,22 +2545,8 @@ static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberEx
         }
         return values.VirtualCall(getter, receiver);
     }
-    auto *field = std::get_if<varbinder::LocalVariable *>(&operation);
-    varbinder::LocalVariable const *slot = field != nullptr ? *field : nullptr;
-    auto *type = slot != nullptr ? slot->TsType() : nullptr;
-    if (member->IsComputed() && facet->IsTupleType()) {
-        auto position = static_cast<size_t>(member->Property()->AsNumberLiteral()->Number().GetLong());
-        slot = GetTupleField(checker, facet->AsTupleType(), position);
-        type = facet->AsTupleType()->GetTypeAtIndex(position);
-    }
-    if (slot == nullptr || tir::FieldStorage(slot) == nullptr || checker::Checker::IsVariableStatic(slot)) {
-        return nullptr;
-    }
-    // A common receiver can cover several applications of one declaration.
-    // The first facet locates the field. Its instantiation cannot refine a
-    // value read through the common representation.
-    auto *result = arm.receiver == facet ? type : member->TsType();
-    return allocator->New<tir::Value>(tir::Value {member, tir::Field {receiver, slot, result}});
+    auto field = ResolveUnionField(checker, member, arm, receiver);
+    return field ? allocator->New<tir::Value>(tir::Value {member, *field}) : nullptr;
 }
 
 template <class Build>
@@ -2573,6 +2581,89 @@ static tir::Value const *BuildUnionDispatch(BodyBuilder const &body, ir::AstNode
             allocator->New<tir::Value>(tir::Value {origin, tir::Conditional {guard, branch, sequence.result, type}});
     }
     return allocator->New<tir::Value>(tir::Value {origin, std::move(sequence)});
+}
+
+static tir::Value const *BuildUnionStoreArm(BodyBuilder const &body, ir::AssignmentExpression const *assignment,
+                                            ir::MemberExpression const *member, UnionDispatchArm const &arm,
+                                            tir::Value const *object, tir::Value const *input)
+{
+    auto *checker = body.ctx->GetChecker();
+    auto *allocator = body.ctx->Allocator();
+    auto const &[facet, operation] = member->GetComponentTypeMemberAccessors()[arm.binding];
+    tir::ValueBuilder values {body.ctx, assignment};
+    auto *receiver = values.Cast(object, arm.receiver);
+    if (receiver == nullptr) {
+        return nullptr;
+    }
+    tir::Sequence branch {allocator};
+    if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
+        auto *setter = (*accessors)->Setter();
+        if (setter == nullptr || setter->IsExtensionAccessor()) {
+            return nullptr;
+        }
+        if (arm.receiver != facet) {
+            auto application = checker::BuildApplicationSubstitution(arm.receiver->AsObjectType());
+            setter = setter->Function()->Signature()->Substitute(checker->Relation(), &application);
+        }
+        auto *store = values.VirtualCall(setter, receiver, {&input, 1});
+        if (store == nullptr) {
+            return nullptr;
+        }
+        branch.code.statements.emplace_back(tir::Evaluate {store});
+    } else {
+        auto field = ResolveUnionField(checker, member, arm, receiver);
+        if (!field) {
+            return nullptr;
+        }
+        branch.code.statements.emplace_back(tir::Evaluate {input, *field});
+    }
+    branch.result = input;
+    return allocator->New<tir::Value>(tir::Value {assignment, std::move(branch)});
+}
+
+static std::optional<std::vector<UnionDispatchArm>> PlanMemberDispatch(checker::Checker *checker,
+                                                                       ir::MemberExpression const *member, bool store)
+{
+    auto *source = member->Object()->TsType();
+    auto plan = PlanUnionDispatch(checker, source, member->GetComponentTypeMemberAccessors(), store);
+    if (!plan) {
+        auto name = member->IsComputed() ? util::StringView {"index"} : member->Property()->AsIdentifier()->Name();
+        checker->LogError(diagnostic::UNRESOLVED_UNION_MEMBER, {name, source}, member->Start());
+    }
+    return plan;
+}
+
+static tir::Value const *BuildUnionStore(BodyBuilder const &body, ir::AssignmentExpression const *assignment,
+                                         ir::MemberExpression const *member)
+{
+    auto *checker = body.ctx->GetChecker();
+    auto *source = member->Object();
+    auto plan = PlanMemberDispatch(checker, member, true);
+    if (!plan) {
+        return nullptr;
+    }
+    auto *object = body.Operand(source, source->TsType());
+    if (object == nullptr || object->Type()->IsNeverType()) {
+        return object;
+    }
+    auto *allocator = body.ctx->Allocator();
+    tir::Sequence sequence {allocator};
+    object = BindSequenceValue(body, sequence, object);
+    auto *type = assignment->TsType();
+    auto *input = BuildStoredValue(body, assignment->Right(), type);
+    if (input == nullptr) {
+        return nullptr;
+    }
+    if (input->Type()->IsNeverType()) {
+        sequence.result = input;
+        return allocator->New<tir::Value>(tir::Value {assignment, std::move(sequence)});
+    }
+    // A named property or tuple slot admits one common conversion. Evaluate
+    // both source expressions once before selecting the receiver entry.
+    input = BindSequenceValue(body, sequence, input);
+    return BuildUnionDispatch(body, assignment, type, *plan, object, std::move(sequence), [&](auto const &arm) {
+        return BuildUnionStoreArm(body, assignment, member, arm, object, input);
+    });
 }
 
 static tir::Value const *OpenIterator(BodyBuilder const &body, ir::AstNode const *origin,
@@ -2612,10 +2703,9 @@ static tir::Value const *BuildUnionRead(BodyBuilder const &body, ir::MemberExpre
         return nullptr;
     }
     auto *checker = body.ctx->GetChecker();
-    auto plan =
-        PlanUnionDispatch(checker, member->Object()->TsType(), member->GetComponentTypeMemberAccessors(), false);
+    auto plan = PlanMemberDispatch(checker, member, false);
     if (!plan) {
-        return nullptr;  // Remaining AST clients still report the dispatch diagnostic.
+        return nullptr;
     }
     auto *object = body.Operand(member->Object(), member->Object()->TsType());
     if (object == nullptr || object->Type()->IsNeverType()) {
@@ -2630,6 +2720,12 @@ static tir::Value const *BuildUnionRead(BodyBuilder const &body, ir::MemberExpre
         })) {
         auto *key = member->Property();
         index = body.Operand(key, key->TsType());
+        if (key->TsType()->IsNumericEnumType() &&
+            std::any_of(plan->begin(), plan->end(), [](auto const &arm) { return arm.receiver->IsArrayType(); })) {
+            // A native array consumes the payload. Union index checking
+            // requires the same conversion for each nominal indexer here.
+            index = ReadEnumValue(body, key->TsType(), index);
+        }
         if (index == nullptr) {
             return nullptr;
         }
@@ -2653,9 +2749,8 @@ static tir::Value const *BuildUnionCallArm(BodyBuilder const &body, ir::CallExpr
         return nullptr;
     }
     auto const &selection = arm.projectedMethod ? *arm.projectedMethod : **match;
-    auto *target = selection.applied;
-    if (!HasTypedCallLayout(target, arguments.Size()) || target->HasRestParameter() ||
-        target->HasSignatureFlag(checker::SignatureFlags::STATIC | checker::SignatureFlags::THIS_RETURN_TYPE)) {
+    auto *target = checker::BindMethodResult(selection.applied, arm.receiver);
+    if (!HasTypedCallLayout(target, arguments.Size()) || target->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
         return nullptr;
     }
 
@@ -2670,7 +2765,7 @@ static tir::Value const *BuildUnionCallArm(BodyBuilder const &body, ir::CallExpr
     inputs.push_back(receiver);
     for (size_t i = 0; i < arguments.Size(); ++i) {
         auto *argument = arguments[i];
-        auto *parameter = checker::GetCallParameterType(checker, target, i, false);
+        auto *parameter = i < target->ArgCount() ? target->Params()[i]->TsType() : target->RestContainer();
         if (parameter == nullptr) {
             return nullptr;
         }
@@ -2692,15 +2787,15 @@ static tir::Value const *BuildUnionCallArm(BodyBuilder const &body, ir::CallExpr
 static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpression const *call,
                                         ir::MemberExpression const *member)
 {
+    auto *signature = call->Signature();
     if (member->IsComputed() || member->IsOptional() || FindCallPlan(body, call) != nullptr ||
-        call->Signature() == nullptr || call->Signature()->HasRestParameter()) {
+        !HasTypedCallLayout(signature, call->Arguments().size())) {
         return nullptr;
     }
     auto *checker = body.ctx->GetChecker();
-    auto plan =
-        PlanUnionDispatch(checker, member->Object()->TsType(), member->GetComponentTypeMemberAccessors(), false);
+    auto plan = PlanMemberDispatch(checker, member, false);
     if (!plan) {
-        return nullptr;  // Remaining AST clients still report the dispatch diagnostic.
+        return nullptr;
     }
     auto *object = body.Operand(member->Object(), member->Object()->TsType());
     if (object == nullptr || object->Type()->IsNeverType()) {
@@ -2711,7 +2806,8 @@ static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpress
     tir::Sequence sequence {allocator};
     object = BindSequenceValue(body, sequence, object);
     ArenaVector<tir::Value const *> arguments(allocator->Adapter());
-    for (size_t i = 0; i < call->Arguments().size(); ++i) {
+    auto const fixed = std::min<size_t>(call->Arguments().size(), signature->ArgCount());
+    for (size_t i = 0; i < fixed; ++i) {
         auto *argument = call->Arguments()[i];
         if (argument->IsSpreadElement()) {
             return nullptr;
@@ -2746,6 +2842,27 @@ static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpress
             input = ForwardAs(body.ctx, input, checker->GlobalUndefinedType());
         }
         arguments.push_back(BindSequenceValue(body, sequence, input));
+    }
+    if (signature->HasRestParameter()) {
+        // Union checking has established one applied rest container for
+        // every receiver. Pack it once using its ordinary call semantics.
+        while (arguments.size() < signature->ArgCount()) {
+            arguments.push_back(allocator->New<tir::Value>(
+                tir::Value {call, tir::Constant {checker->GlobalUndefinedType(), std::monostate {}}}));
+        }
+        auto operands = tir::Operands(call->Arguments());
+        auto tail = fixed == operands.Size() ? tir::Operands {} : operands.SubSpan(fixed);
+        auto *container = signature->RestContainer();
+        auto *rest = container->IsTupleType() ? BuildTuple(body, call, container->AsTupleType(), tail)
+                                              : BuildArray(body, call, container, tail);
+        if (rest == nullptr) {
+            return nullptr;
+        }
+        if (rest->Type()->IsNeverType()) {
+            sequence.result = rest;
+            return allocator->New<tir::Value>(tir::Value {call, std::move(sequence)});
+        }
+        arguments.push_back(BindSequenceValue(body, sequence, rest));
     }
     return BuildUnionDispatch(body, call, call->TsType(), *plan, object, std::move(sequence), [&](auto const &arm) {
         return BuildUnionCallArm(body, call, member, arm, object, {arguments.data(), arguments.size()});
@@ -3222,6 +3339,10 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         if (assignment != nullptr && assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
             if (target->IsDestructuring()) {
                 return BuildDestructuringAssignment(*this, assignment);
+            }
+            if (target->IsMemberExpression() &&
+                !target->AsMemberExpression()->GetComponentTypeMemberAccessors().empty()) {
+                return BuildUnionStore(*this, assignment, target->AsMemberExpression());
             }
             if (Accessors(target) != nullptr) {
                 return BuildAccessor(*this, target, assignment, discarded);

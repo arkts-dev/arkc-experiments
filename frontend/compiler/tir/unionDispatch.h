@@ -13,11 +13,10 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_UNION_LOWERING_H
-#define ES2PANDA_COMPILER_LOWERING_UNION_LOWERING_H
+#ifndef ES2PANDA_COMPILER_TIR_UNION_DISPATCH_H
+#define ES2PANDA_COMPILER_TIR_UNION_DISPATCH_H
 
 #include "checker/signatureMatch.h"
-#include "compiler/lowering/phase.h"
 #include "ir/expressions/memberExpression.h"
 
 #include <optional>
@@ -35,17 +34,6 @@ struct UnionDispatchArm {
 std::optional<std::vector<UnionDispatchArm>> PlanUnionDispatch(checker::Checker *checker, checker::Type const *source,
                                                                ir::MemberExpression::ComponentAccessorView bindings,
                                                                bool store);
-
-class UnionLowering final : public PhaseForProgramsToBeEmitted {
-public:
-    std::string_view Name() const override
-    {
-        return "UnionLowering";
-    }
-
-    bool PerformForProgram(parser::Program *program) override;
-    bool PostconditionForProgram(const parser::Program *program) override;
-};
 
 }  // namespace ark::es2panda::compiler
 

@@ -22,29 +22,13 @@
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/types/ets/arrayType.h"
-#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
-#include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/base/memberAccess.h"
-#include "compiler/lowering/ets/unionLowering.h"
-#include "compiler/lowering/util.h"
+#include "compiler/tir/unionDispatch.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/base/spreadElement.h"
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/binaryExpression.h"
-#include "ir/expressions/blockExpression.h"
-#include "ir/expressions/callExpression.h"
-#include "ir/expressions/conditionalExpression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/opaqueTypeNode.h"
-#include "ir/statements/expressionStatement.h"
-#include "ir/ts/tsAsExpression.h"
-#include "util/nodeAllocator.h"
 #include "util/perfMetrics.h"
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
@@ -52,22 +36,10 @@
 #include <algorithm>
 #include <cstddef>
 #include <optional>
-#include <string>
+#include <variant>
 #include <vector>
 
 namespace ark::es2panda::compiler {
-
-static ir::MemberExpression *UnionMember(ir::AstNode *node)
-{
-    if (!node->IsMemberExpression()) {
-        return nullptr;
-    }
-    auto *member = node->AsMemberExpression();
-    return member->ReceiverType() != nullptr && member->ReceiverType()->IsUnionType() &&
-                   !member->GetComponentTypeMemberAccessors().empty()
-               ? member
-               : nullptr;
-}
 
 // Declaration identity is independent of the receiver application. A common
 // operation still needs its complete applied contract checked below; equal
@@ -165,9 +137,9 @@ static std::optional<UnionDispatchArm> CommonOperation(checker::Checker *checker
     auto substitution = checker::BuildApplicationSubstitution(receiver->AsObjectType());
     auto const &first = bindings[candidates.front()].second;
     auto *method = std::get_if<checker::SignatureMatch const *>(&first);
-    UnionDispatchArm arm {candidates.front(), receiver, nullptr,
-                          method != nullptr ? checker::ProjectSelectedMethod(checker, receiver->AsObjectType(), **method)
-                                            : std::nullopt};
+    UnionDispatchArm arm {
+        candidates.front(), receiver, nullptr,
+        method != nullptr ? checker::ProjectSelectedMethod(checker, receiver->AsObjectType(), **method) : std::nullopt};
     if (method != nullptr && !arm.projectedMethod) {
         return std::nullopt;
     }
@@ -327,198 +299,6 @@ std::optional<std::vector<UnionDispatchArm>> PlanUnionDispatch(checker::Checker 
         remaining = checker->GetNormalizedType(CreateDifferenceType(checker, remaining, bindings[selected].first));
     }
     return std::nullopt;  // No unconditional tail was established by completed source proofs.
-}
-
-static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberExpression *member,
-                                          UnionDispatchArm const &branch, checker::SignatureMatch const *match,
-                                          ir::Identifier *receiver, std::vector<ir::Identifier *> const &arguments,
-                                          ir::CallExpression *call, ir::Identifier *storedValue)
-{
-    auto *allocator = ctx->Allocator();
-    auto *ref = receiver->CloneReference(allocator, nullptr);
-    auto *object = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
-        allocator, ref, ctx->AllocNode<ir::OpaqueTypeNode>(branch.receiver, allocator), false);
-    auto *checker = ctx->GetChecker();
-    if (match != nullptr) {
-        ES2PANDA_ASSERT(!match->source->HasSignatureFlag(checker::SignatureFlags::STATIC));
-        // Check the generated arguments against the selected virtual slot.
-        // Resolving a method name again can change selection once earlier
-        // lowerings have converted the source operands.
-        auto *receiverType = checker->GetMemberLookupType(branch.receiver)->AsObjectType();
-        auto selected = branch.projectedMethod
-                            ? checker::MethodDeclaration {receiverType, branch.projectedMethod->source}
-                            : checker::FindSelectedMethod(checker, receiverType, *match);
-        auto *callee =
-            CreateMethodReference(ctx, MethodInvocation::VIRTUAL, selected.owner, selected.signature, object);
-        ArenaVector<ir::Expression *> operands(allocator->Adapter());
-        operands.reserve(arguments.size());
-        for (size_t i = 0; i < arguments.size(); ++i) {
-            ir::Expression *operand = arguments[i]->CloneReference(allocator, nullptr);
-            if (call != nullptr && call->Arguments()[i]->IsSpreadElement()) {
-                operand = util::NodeAllocator::ForceSetParent<ir::SpreadElement>(
-                    allocator, ir::AstNodeType::SPREAD_ELEMENT, allocator, operand);
-            }
-            operands.push_back(operand);
-        }
-        return CreateCallExpression(ctx, callee, std::move(operands), match->typeArguments);
-    }
-    auto *source = member->GetComponentTypeMemberAccessors()[branch.binding].first;
-    bool const indexed = member->IsComputed() && !source->IsTupleType();
-    ir::Expression *key = nullptr;
-    if (indexed) {
-        key = arguments.front()->CloneReference(allocator, nullptr);
-    } else if (member->IsComputed()) {
-        // Equal-length tuples can share a wrapper even when their element
-        // types differ. That wrapper has fields, not an indexing operator.
-        auto index = member->Property()->AsNumberLiteral()->Number().GetLong();
-        auto *slot = GetTupleField(checker, source->AsTupleType(), static_cast<size_t>(index));
-        key = ctx->AllocNode<ir::Identifier>(slot->Name(), allocator);
-    } else {
-        key = member->Property()->AsIdentifier()->Clone(allocator, nullptr);
-    }
-    using Kind = ir::MemberExpressionKind;
-    auto *access = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
-        allocator, object, key, indexed ? Kind::ELEMENT_ACCESS : Kind::PROPERTY_ACCESS, indexed, false);
-    access->SetRange(member->Property()->Range());
-    if (storedValue == nullptr) {
-        return access;
-    }
-    return util::NodeAllocator::ForceSetParent<ir::AssignmentExpression>(
-        allocator, access, storedValue->CloneReference(allocator, nullptr), lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
-}
-
-static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *original, ir::MemberExpression *member,
-                                        ir::CallExpression *call, ir::AssignmentExpression *assignment)
-{
-    auto *allocator = ctx->Allocator();
-    auto *checker = ctx->GetChecker();
-    auto bindings = member->GetComponentTypeMemberAccessors();
-    auto plan = PlanUnionDispatch(checker, member->Object()->TsType(), member->GetComponentTypeMemberAccessors(),
-                                  assignment != nullptr);
-    if (!plan.has_value()) {
-        auto name = member->IsComputed() ? util::StringView {"index"} : member->Property()->AsIdentifier()->Name();
-        checker->LogError(diagnostic::UNRESOLVED_UNION_MEMBER, {name, member->Object()->TsType()}, member->Start());
-        return original;
-    }
-    ArenaVector<ir::Statement *> statements(allocator->Adapter());
-    CheckedInitializers initializers;
-    auto *receiver = CaptureLoweredInput(ctx, member->Object(), statements, initializers);
-    std::vector<ir::Identifier *> arguments;
-    if (member->IsComputed()) {
-        arguments.push_back(CaptureLoweredInput(ctx, member->Property(), statements, initializers));
-    }
-    if (call != nullptr) {
-        for (auto *argument : call->Arguments()) {
-            auto *input = argument->IsSpreadElement() ? argument->AsSpreadElement()->Argument() : argument;
-            arguments.push_back(CaptureLoweredInput(ctx, input, statements, initializers));
-        }
-    }
-    auto *storedValue =
-        assignment == nullptr ? nullptr : CaptureLoweredInput(ctx, assignment->Right(), statements, initializers);
-    ir::Expression *dispatch = nullptr;
-    std::vector<std::pair<ir::CallExpression *, checker::Signature const *>> invocations;
-    for (size_t i = plan->size(); i > 0; --i) {
-        auto const &branch = (*plan)[i - 1];
-        auto const &operation = bindings[branch.binding].second;
-        auto *match = std::get_if<checker::SignatureMatch const *>(&operation);
-        auto *arm = CreateArmOperation(ctx, member, branch, match == nullptr ? nullptr : *match, receiver, arguments,
-                                       call, storedValue);
-        auto *resultType = original->AsTyped()->TsType();
-        checker::Type *branchType = nullptr;
-        if (match != nullptr) {
-            auto *signature = branch.projectedMethod ? branch.projectedMethod->applied : (*match)->applied;
-            invocations.emplace_back(arm->AsCallExpression(), signature);
-            if (!(*match)->applied->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
-                branchType = signature->ReturnType();
-            }
-        } else if (member->IsComputed()) {
-            auto *source = bindings[branch.binding].first;
-            branchType = source->IsTupleType() ? source->AsTupleType()->GetTypeAtIndex(static_cast<size_t>(
-                                                     member->Property()->AsNumberLiteral()->Number().GetLong()))
-                                               : source->AsArrayType()->ElementType();
-        } else if (assignment == nullptr) {
-            if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
-                branchType = (*accessors)->Getter()->ReturnType();
-            } else if (auto *field = std::get<varbinder::LocalVariable *>(operation); field != nullptr) {
-                branchType = field->TsType();
-            } else {
-                branchType = checker->GlobalIntBuiltinType();  // Array.length
-            }
-        }
-        // A conditional can promote a numeric result. A common generic receiver
-        // can also hide the declared result type of this same field or method.
-        // Preserve the result established at the source access in either case.
-        if (branchType != nullptr && !branchType->IsNeverType() &&
-            (branch.receiver != bindings[branch.binding].first ||
-             !checker->Relation()->IsIdenticalTo(branchType, resultType))) {
-            arm = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
-                allocator, arm, ctx->AllocNode<ir::OpaqueTypeNode>(resultType, allocator), false);
-        }
-        if (dispatch == nullptr) {
-            ES2PANDA_ASSERT(branch.test == nullptr);
-            dispatch = arm;
-            continue;
-        }
-        ES2PANDA_ASSERT(branch.test != nullptr);
-        auto *test = util::NodeAllocator::ForceSetParent<ir::BinaryExpression>(
-            allocator, receiver->CloneReference(allocator, nullptr),
-            ctx->AllocNode<ir::OpaqueTypeNode>(branch.test, allocator), lexer::TokenType::KEYW_INSTANCEOF);
-        dispatch = util::NodeAllocator::ForceSetParent<ir::ConditionalExpression>(allocator, test, arm, dispatch);
-    }
-    ES2PANDA_ASSERT(dispatch != nullptr);
-    statements.push_back(util::NodeAllocator::ForceSetParent<ir::ExpressionStatement>(allocator, dispatch));
-    auto *result = ctx->AllocNode<ir::BlockExpression>(std::move(statements));
-    result->SetParent(original->Parent());
-    result->SetRange(original->Range());
-    // Every source alternative admitted this operation. The plan separately
-    // proves that each emitted guard selects a valid source facet and that its
-    // residual input reaches a valid unconditional tail. Ordinary checking of
-    // these real member expressions then establishes each declaration's actual
-    // field/call protocol; no synthetic field, class or signature is installed.
-    {
-        ES2PANDA_PERF_SCOPE("@union dispatch checking");
-        CheckLoweredNode(checker->Binder(), checker, result, initializers);
-    }
-    for (auto [invocation, expected] : invocations) {
-        ES2PANDA_ASSERT(invocation->Signature() != nullptr);
-        ES2PANDA_ASSERT(invocation->Signature()->Function() == expected->Function());
-        ES2PANDA_ASSERT(checker::SignatureIsIdenticalTo(checker->Relation(), invocation->Signature(), expected));
-    }
-    ES2PANDA_ASSERT(checker->Relation()->IsSubtypeOf(result->TsType(), original->AsTyped()->TsType()));
-    return result;
-}
-
-bool UnionLowering::PerformForProgram(parser::Program *program)
-{
-    program->Ast()->TransformChildrenRecursively([ctx = Context()](ir::AstNode *node) -> ir::AstNode * {
-        if (node->IsCallExpression()) {
-            auto *call = node->AsCallExpression();
-            auto *member = UnionMember(call->Callee());
-            if (member != nullptr && member->TsType()->IsMethodType()) {
-                return LowerUnionOperation(ctx, node, member, call, nullptr);
-            }
-        } else if (node->IsAssignmentExpression()) {
-            auto *assignment = node->AsAssignmentExpression();
-            if (auto *member = UnionMember(assignment->Left()); member != nullptr) {
-                return LowerUnionOperation(ctx, node, member, nullptr, assignment);
-            }
-        } else if (auto *member = UnionMember(node); member != nullptr) {
-            auto *parent = member->Parent();
-            if ((parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == member) ||
-                (parent->IsCallExpression() && parent->AsCallExpression()->Callee() == member &&
-                 member->TsType()->IsMethodType())) {
-                return node;
-            }
-            return LowerUnionOperation(ctx, node, member, nullptr, nullptr);
-        }
-        return node;
-    });
-    return !Context()->GetChecker()->IsAnyError();
-}
-
-bool UnionLowering::PostconditionForProgram(const parser::Program *program)
-{
-    return !program->Ast()->IsAnyChild([](ir::AstNode *node) { return UnionMember(node) != nullptr; });
 }
 
 }  // namespace ark::es2panda::compiler
