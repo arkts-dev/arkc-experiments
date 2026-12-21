@@ -15,13 +15,18 @@
 
 #include "checker/checker.h"
 #include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/objectType.h"
 #include "checker/types/ets/resizableArrayType.h"
+#include "checker/types/ets/tupleType.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/codeGen.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
 #include "varbinder/variable.h"
+
+#include <string>
 
 namespace ark::es2panda::compiler {
 
@@ -32,6 +37,26 @@ checker::Type const *GetMemberReceiverType(ir::MemberExpression const *member)
     }
     // LEGACY manually bound lowering/plugin nodes can omit this metadata.
     return member->Object()->TsType();
+}
+
+varbinder::LocalVariable *GetTupleField(checker::Checker *checker, checker::TupleType const *tuple, size_t index)
+{
+    ES2PANDA_ASSERT(index < tuple->GetTupleSize());
+    auto *field = tuple->GetWrapperType()->GetOwnProperty(checker, checker::PropertyType::INSTANCE_FIELD,
+                                                          util::StringView("$" + std::to_string(index)));
+    ES2PANDA_ASSERT(field != nullptr);
+    return field;
+}
+
+varbinder::LocalVariable *GetTupleField(checker::Checker *checker, ir::MemberExpression const *member)
+{
+    auto *receiver = GetMemberReceiverType(member);
+    if (!member->IsComputed() || receiver == nullptr || !receiver->IsTupleType()) {
+        return nullptr;
+    }
+    auto const &index = member->Property()->AsNumberLiteral()->Number();
+    ES2PANDA_ASSERT(index.IsInteger() && index.GetLong() >= 0);
+    return GetTupleField(checker, receiver->AsTupleType(), static_cast<size_t>(index.GetLong()));
 }
 
 LReference::LReference(CodeGen *cg, const ir::AstNode *target) : etsg_(cg), node_(target)

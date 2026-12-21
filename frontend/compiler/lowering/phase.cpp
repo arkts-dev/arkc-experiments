@@ -43,7 +43,6 @@
 #include "compiler/lowering/ets/lateInitialization.h"
 #include "compiler/lowering/ets/mapLiteralLowering.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
-#include "compiler/lowering/ets/objectIndexAccess.h"
 #include "compiler/lowering/ets/objectIterator.h"
 #include "compiler/lowering/ets/opAssignment.h"
 #include "compiler/lowering/ets/optionalLowering.h"
@@ -152,7 +151,6 @@ std::vector<Phase *> GetPhaseList()
         new ExtensionAccessorPhase,
         new LambdaConversionPhase,
         new InterfaceObjectLiteralLowering,
-        new ObjectIndexLowering,
         new MethodBridgesPhase,
         new ClassFromExpressionLowering,
         new UnboxPhase,

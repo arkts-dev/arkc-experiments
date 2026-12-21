@@ -31,6 +31,7 @@
 #include "checker/types/type.h"
 #include "checker/types/typeFlag.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/base/lreference.h"
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/util.h"
 #include "compiler/tir/value.h"
@@ -855,9 +856,7 @@ static tir::Invocation *BindInvocation(UnboxContext *ctx, checker::Signature con
     if (auto *rest = signature->RestContainer(); rest != nullptr && rest->IsTupleType()) {
         auto *tuple = rest->AsTupleType();
         for (size_t i = 0; i < tuple->GetTupleSize(); ++i) {
-            auto *field = tuple->GetWrapperType()->GetOwnProperty(checker, checker::PropertyType::INSTANCE_FIELD,
-                                                                  util::StringView("$" + std::to_string(i)));
-            ES2PANDA_ASSERT(field != nullptr);
+            auto *field = GetTupleField(checker, tuple, i);
             HandleDeclarationNode(ctx, field->Declaration()->Node());
             fields.push_back(field);
         }
@@ -1449,24 +1448,6 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         return checker::Checker::IsVariableStatic(mexpr->PropVar());
     }
 
-    static int GetNumberLiteral(ir::Expression *expr)  // NOTE(gogabr): should use code from ConstantExpressionLowering
-    {
-        if (expr->IsNumberLiteral()) {
-            return static_cast<int>(expr->AsNumberLiteral()->Number().GetDouble());
-        }
-        // References to temp variables can appear in lowerings
-        if (expr->IsIdentifier()) {
-            auto *declNode = expr->Variable()->Declaration()->Node()->Parent()->AsVariableDeclarator();
-            auto *initVal = declNode->Init();
-            while (initVal->IsTSAsExpression()) {
-                initVal = initVal->AsTSAsExpression()->Expr();
-            }
-            ES2PANDA_ASSERT(initVal->IsNumberLiteral());
-            return initVal->AsNumberLiteral()->Number().GetInt();
-        }
-        ES2PANDA_UNREACHABLE();
-    }
-
     checker::Type *GetHandledGetterSetterType(ir::Expression *expr, checker::Type *propType)
     {
         if (!propType->IsMethodType()) {
@@ -1574,6 +1555,23 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         if (LowerMemberCall(mexpr)) {
             return;
         }
+        if (auto *field = GetTupleField(uctx_->checker, mexpr); field != nullptr) {
+            HandleDeclarationNode(uctx_, field->Declaration()->Node());
+            // The tuple key is a checked integer literal. Selecting its field
+            // has no effect of its own. Preserve the receiver and use the same
+            // bound property operation for reads and assignments.
+            auto *key = context_->AllocNode<ir::Identifier>(field->Name(), uctx_->allocator);
+            key->SetRange(mexpr->Property()->Range());
+            key->SetVariable(field);
+            key->SetTsType(field->TsType());
+            auto *access = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
+                uctx_->allocator, mexpr->Object(), key, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+            access->SetRange(key->Range());
+            access->SetReceiverType(receiver->AsTupleType()->GetWrapperType());
+            access->SetTsType(NormalizeType(uctx_, mexpr->TsType()));
+            ReplaceInParent(mexpr, access);
+            return;
+        }
         if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS ||
             /* Workaround for memo plugin */
             mexpr->Kind() == ir::MemberExpressionKind::NONE || mexpr->Kind() == ir::MemberExpressionKind::GETTER ||
@@ -1599,17 +1597,12 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
                 mexpr->SetObject(InsertBoxing(uctx_, mexpr->Object()));
             }
         } else if (mexpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS) {
-            // Array and tuple indexing consume a primitive index.
+            // Array indexing consumes a primitive index.
             if (TypeIsBoxedPrimitive(mexpr->Property()->TsType())) {
                 mexpr->SetProperty(InsertUnboxing(uctx_, mexpr->Property()));
             }
 
-            if (receiver->IsTupleType()) {
-                auto *tupType = receiver->AsTupleType();
-                auto index = GetNumberLiteral(mexpr->Property());
-                ES2PANDA_ASSERT(index >= 0 && (size_t)index < tupType->GetTupleSize());
-                mexpr->SetTsType(tupType->GetTupleTypesList()[index]);
-            } else if (receiver->IsArrayType()) {
+            if (receiver->IsArrayType()) {
                 mexpr->SetTsType(GetArrayElementType(receiver));
             }
             /* mexpr->Object() may also have never type; nothing needs to be done in that case */

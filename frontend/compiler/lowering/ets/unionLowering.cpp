@@ -27,19 +27,23 @@
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/lowering/ets/objectIndexAccess.h"
+#include "compiler/base/lreference.h"
 #include "compiler/lowering/ets/unionLowering.h"
 #include "compiler/lowering/util.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
+#include "ir/statements/expressionStatement.h"
+#include "ir/ts/tsAsExpression.h"
 #include "util/nodeAllocator.h"
 #include "util/perfMetrics.h"
 #include "varbinder/declaration.h"
@@ -339,20 +343,8 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
 {
     auto *allocator = ctx->Allocator();
     auto *ref = receiver->CloneReference(allocator, nullptr);
-    if (member->IsComputed() && match == nullptr) {
-        auto *object = ctx->parser->CreateFormattedExpression("(@@I1 as @@T2)", ref, branch.receiver);
-        auto bindings = member->GetComponentTypeMemberAccessors();
-        if (bindings[branch.binding].first->IsTupleType()) {
-            auto *slot = CreateTupleAccess(ctx, object, member->Property()->AsNumberLiteral()->Number().GetInt());
-            if (storedValue != nullptr) {
-                return ctx->parser->CreateFormattedExpression("@@E1 = @@I2", slot,
-                                                              storedValue->CloneReference(allocator, nullptr));
-            }
-            return slot;
-        }
-        return ctx->parser->CreateFormattedExpression("@@E1[@@I2]", object,
-                                                      arguments.front()->CloneReference(allocator, nullptr));
-    }
+    auto *object = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
+        allocator, ref, ctx->AllocNode<ir::OpaqueTypeNode>(branch.receiver, allocator), false);
     auto *checker = ctx->GetChecker();
     if (match != nullptr) {
         ES2PANDA_ASSERT(!match->source->HasSignatureFlag(checker::SignatureFlags::STATIC));
@@ -363,7 +355,6 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
         auto selected = branch.projectedMethod
                             ? checker::MethodDeclaration {receiverType, branch.projectedMethod->source}
                             : checker::FindSelectedMethod(checker, receiverType, *match);
-        auto *object = ctx->parser->CreateFormattedExpression("(@@I1 as @@T2)", ref, branch.receiver);
         auto *callee =
             CreateMethodReference(ctx, MethodInvocation::VIRTUAL, selected.owner, selected.signature, object);
         ArenaVector<ir::Expression *> operands(allocator->Adapter());
@@ -378,12 +369,29 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
         }
         return CreateCallExpression(ctx, callee, std::move(operands), match->typeArguments);
     }
-    auto *name = member->Property()->AsIdentifier()->Clone(allocator, nullptr);
-    if (storedValue != nullptr) {
-        return ctx->parser->CreateFormattedExpression("(@@I1 as @@T2).@@I3 = @@I4", ref, branch.receiver, name,
-                                                      storedValue->CloneReference(allocator, nullptr));
+    auto *source = member->GetComponentTypeMemberAccessors()[branch.binding].first;
+    bool const indexed = member->IsComputed() && !source->IsTupleType();
+    ir::Expression *key = nullptr;
+    if (indexed) {
+        key = arguments.front()->CloneReference(allocator, nullptr);
+    } else if (member->IsComputed()) {
+        // Equal-length tuples can share a wrapper even when their element
+        // types differ. That wrapper has fields, not an indexing operator.
+        auto index = member->Property()->AsNumberLiteral()->Number().GetLong();
+        auto *slot = GetTupleField(checker, source->AsTupleType(), static_cast<size_t>(index));
+        key = ctx->AllocNode<ir::Identifier>(slot->Name(), allocator);
+    } else {
+        key = member->Property()->AsIdentifier()->Clone(allocator, nullptr);
     }
-    return ctx->parser->CreateFormattedExpression("(@@I1 as @@T2).@@I3", ref, branch.receiver, name);
+    using Kind = ir::MemberExpressionKind;
+    auto *access = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
+        allocator, object, key, indexed ? Kind::ELEMENT_ACCESS : Kind::PROPERTY_ACCESS, indexed, false);
+    access->SetRange(member->Property()->Range());
+    if (storedValue == nullptr) {
+        return access;
+    }
+    return util::NodeAllocator::ForceSetParent<ir::AssignmentExpression>(
+        allocator, access, storedValue->CloneReference(allocator, nullptr), lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
 }
 
 static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *original, ir::MemberExpression *member,
@@ -431,10 +439,9 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
             }
         } else if (member->IsComputed()) {
             auto *source = bindings[branch.binding].first;
-            branchType =
-                source->IsTupleType()
-                    ? source->AsTupleType()->GetTypeAtIndex(member->Property()->AsNumberLiteral()->Number().GetInt())
-                    : source->AsArrayType()->ElementType();
+            branchType = source->IsTupleType() ? source->AsTupleType()->GetTypeAtIndex(static_cast<size_t>(
+                                                     member->Property()->AsNumberLiteral()->Number().GetLong()))
+                                               : source->AsArrayType()->ElementType();
         } else if (assignment == nullptr) {
             if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
                 branchType = (*accessors)->Getter()->ReturnType();
@@ -450,8 +457,8 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
         if (branchType != nullptr && !branchType->IsNeverType() &&
             (branch.receiver != bindings[branch.binding].first ||
              !checker->Relation()->IsIdenticalTo(branchType, resultType))) {
-            arm = ctx->parser->CreateFormattedExpression("(@@E1 as @@T2)", arm,
-                                                         ctx->AllocNode<ir::OpaqueTypeNode>(resultType, allocator));
+            arm = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
+                allocator, arm, ctx->AllocNode<ir::OpaqueTypeNode>(resultType, allocator), false);
         }
         if (dispatch == nullptr) {
             ES2PANDA_ASSERT(branch.test == nullptr);
@@ -459,12 +466,13 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
             continue;
         }
         ES2PANDA_ASSERT(branch.test != nullptr);
-        dispatch = ctx->parser->CreateFormattedExpression(
-            "(@@I1 instanceof @@T2) ? (@@E3) : (@@E4)", receiver->CloneReference(allocator, nullptr),
-            ctx->AllocNode<ir::OpaqueTypeNode>(branch.test, allocator), arm, dispatch);
+        auto *test = util::NodeAllocator::ForceSetParent<ir::BinaryExpression>(
+            allocator, receiver->CloneReference(allocator, nullptr),
+            ctx->AllocNode<ir::OpaqueTypeNode>(branch.test, allocator), lexer::TokenType::KEYW_INSTANCEOF);
+        dispatch = util::NodeAllocator::ForceSetParent<ir::ConditionalExpression>(allocator, test, arm, dispatch);
     }
     ES2PANDA_ASSERT(dispatch != nullptr);
-    statements.push_back(ctx->parser->CreateFormattedStatement("@@E1;", dispatch));
+    statements.push_back(util::NodeAllocator::ForceSetParent<ir::ExpressionStatement>(allocator, dispatch));
     auto *result = ctx->AllocNode<ir::BlockExpression>(std::move(statements));
     result->SetParent(original->Parent());
     result->SetRange(original->Range());

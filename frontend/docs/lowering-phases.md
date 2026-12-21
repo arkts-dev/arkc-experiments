@@ -317,7 +317,6 @@ converts to
       gensym$_2});
 ```
 
-- `ObjectIndexLowering`: convert object index access into getter and setter calls
 In
 ```
 class C {

@@ -685,14 +685,13 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
         } else {
             etsg->CallVirtual(expr, signature, objReg);
         }
+        etsg->GuardUncheckedType(expr, expr->UncheckedType(), expr->TsType());
+        if (expr->TsType()->IsUndefinedType()) {
+            etsg->CheckedReferenceNarrowing(expr, expr->TsType());
+        }
     } else {
         etsg->LoadField(expr, expr->PropVar(), objReg);
-    }
-
-    etsg->GuardUncheckedType(expr, expr->UncheckedType(), expr->TsType());
-
-    if (expr->TsType()->IsUndefinedType()) {
-        etsg->CheckedReferenceNarrowing(expr, expr->TsType());
+        etsg->ApplyReadType(expr, etsg->GetAccumulatorType(), expr->TsType());
     }
 
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));

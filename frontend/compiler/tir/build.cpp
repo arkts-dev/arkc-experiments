@@ -440,25 +440,30 @@ static tir::Value const *BuildCall(public_lib::Context *context, varbinder::Func
     return BuildSourceCall(context, scope, tir::SourceCall::From(call));
 }
 
-static tir::Value const *BuildFieldReceiver(public_lib::Context *context, varbinder::FunctionScope *scope,
+static std::optional<tir::Field> BuildField(public_lib::Context *context, varbinder::FunctionScope *scope,
                                             ir::MemberExpression const *member)
 {
-    if (member->IsComputed() || member->IsOptional() || !member->GetComponentTypeMemberAccessors().empty()) {
-        return nullptr;
+    if (member->IsOptional() || !member->GetComponentTypeMemberAccessors().empty()) {
+        return std::nullopt;
     }
-    auto *field = member->PropVar();
+    auto *field = member->IsComputed() ? GetTupleField(context->GetChecker(), member) : member->PropVar();
     if (field == nullptr || checker::Checker::IsVariableStatic(field)) {
-        return nullptr;
+        return std::nullopt;
     }
-    // Bound method groups are values, but have no storage declaration.
-    // Definite assignment fields still acquire a guard in late initialization.
+    // Bound method groups have no storage. Definite assignment fields still
+    // acquire a guard in late initialization.
     auto *slot = tir::FieldStorage(field);
     if (slot == nullptr || slot->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
-        return nullptr;
+        return std::nullopt;
     }
     auto *object = member->Object();
-    return object->IsSuperExpression() ? ReadThis(context, scope, object)
-                                        : BuildValue(context, scope, object, GetMemberReceiverType(member));
+    auto *receiver = object->IsSuperExpression() ? ReadThis(context, scope, object)
+                                                 : BuildValue(context, scope, object, GetMemberReceiverType(member));
+    if (receiver == nullptr) {
+        return std::nullopt;
+    }
+    auto *type = member->TsType();
+    return tir::Field {receiver, field, type == slot->Id()->Variable()->TsType() ? nullptr : type};
 }
 
 static tir::Value const *BuildAccessor(public_lib::Context *context, varbinder::FunctionScope *scope,
@@ -480,15 +485,6 @@ static tir::Value const *BuildAccessor(public_lib::Context *context, varbinder::
     }
     tir::AccessorCall operation(member, target, assignment);
     return BuildSourceCall(context, scope, operation.View());
-}
-
-static tir::Field MemberField(ir::MemberExpression const *member, tir::Value const *receiver)
-{
-    auto *field = member->PropVar();
-    auto *declaration = tir::FieldStorage(field);
-    auto *declared = declaration->Id()->Variable()->TsType();
-    auto *type = member->TsType();
-    return {receiver, field, type == declared ? nullptr : type};
 }
 
 static tir::Value const *BuildArrayAccess(public_lib::Context *context, varbinder::FunctionScope *scope,
@@ -533,11 +529,12 @@ static tir::Value const *BuildMemberRead(public_lib::Context *context, varbinder
     if (member->Accessors() != nullptr) {
         return BuildAccessor(context, scope, member);
     }
-    auto *receiver = BuildFieldReceiver(context, scope, member);
-    if (receiver == nullptr) {
+    auto field = BuildField(context, scope, member);
+    if (!field) {
         return nullptr;
     }
-    return context->Allocator()->New<tir::Value>(tir::Value {member, MemberField(member, receiver)});
+    auto *origin = member->IsComputed() ? property : static_cast<ir::Expression const *>(member);
+    return context->Allocator()->New<tir::Value>(tir::Value {origin, *field});
 }
 
 static std::optional<tir::Statement> BuildStore(public_lib::Context *context, varbinder::FunctionScope *scope,
@@ -553,15 +550,15 @@ static std::optional<tir::Statement> BuildStore(public_lib::Context *context, va
         auto *call = BuildAccessor(context, scope, member, assignment);
         return call != nullptr ? std::optional<tir::Statement> {tir::Evaluate {call}} : std::nullopt;
     }
-    auto *receiver = BuildFieldReceiver(context, scope, member);
-    if (receiver == nullptr) {
+    auto field = BuildField(context, scope, member);
+    if (!field) {
         return std::nullopt;
     }
     auto *value = BuildValue(context, scope, assignment->Right(), member->TsType());
     if (value == nullptr) {
         return std::nullopt;
     }
-    return tir::Evaluate {value, MemberField(member, receiver)};
+    return tir::Evaluate {value, *field};
 }
 
 static std::optional<tir::Condition> BuildNumericComparison(public_lib::Context *context,
