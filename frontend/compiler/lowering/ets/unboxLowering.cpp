@@ -16,6 +16,7 @@
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
+#include "checker/ets/reachability.h"
 #include "checker/signatureMatch.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
@@ -1329,7 +1330,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
     void VisitReturnStatement(ir::ReturnStatement *retStmt) override
     {
-        if (retStmt->Argument() == nullptr || context_->deadReturns.count(retStmt) != 0) {
+        if (retStmt->Argument() == nullptr || context_->unreachableStatements.count(retStmt) != 0) {
             return;
         }
         auto const *nearestScriptFunction = util::Helpers::GetContainingFunction(retStmt);
@@ -2038,38 +2039,8 @@ private:
 void UnboxPhase::Setup()
 {
     uctx_.Setup(Context());
-    Context()->deadReturns.clear();
+    Context()->unreachableStatements.clear();
     Context()->unreachableExits.clear();
-}
-
-static void CollectLoweredExits(checker::ControlFlowGraph const &graph, public_lib::Context *context)
-{
-    std::unordered_map<ir::AstNode const *, bool> resumes;
-    for (checker::FlowPoint index = 0; index < graph.Nodes().size(); ++index) {
-        auto const &point = graph.Nodes()[index];
-        if (point.operation == checker::FlowOperation::FINALLY_EXIT) {
-            resumes[point.source] |= graph.IsReachable(index);
-            continue;
-        }
-        if (point.operation != checker::FlowOperation::STATEMENT || !point.source->IsReturnStatement()) {
-            continue;
-        }
-        if (!graph.IsReachable(point.source, checker::FlowOperation::STATEMENT)) {
-            context->deadReturns.insert(point.source);
-        } else if (!graph.IsReachable(point.source, checker::FlowOperation::RETURN_EXIT)) {
-            // Entered returns still use their own checked operand contract,
-            // even when a finalizer prevents the result from escaping.
-            context->unreachableExits.insert(point.source);
-        }
-    }
-
-    // Codegen can discard a finalizer's continuation only when every route
-    // through that finalizer replaces its pending completion.
-    for (auto const &[finalizer, reachable] : resumes) {
-        if (!reachable) {
-            context->unreachableExits.insert(finalizer);
-        }
-    }
 }
 
 static void RecordLoweredExits(public_lib::Context *context, ir::AstNode const *root)
@@ -2090,7 +2061,7 @@ static void RecordLoweredExits(public_lib::Context *context, ir::AstNode const *
             return;
         }
         if (analyzed.insert(function).second) {
-            CollectLoweredExits(checker::ControlFlowGraph(context->GetChecker(), body), context);
+            checker::RecordReachability(context, checker::ControlFlowGraph(context->GetChecker(), body), body);
         }
     });
 }
@@ -2145,7 +2116,8 @@ static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const
         if (auto *ret = std::get_if<tir::Return>(&operation)) {
             ES2PANDA_ASSERT(resultType != nullptr);
             if (ret->value != nullptr) {
-                ret->value = ConvertValue(ctx, LowerValue(ctx, ret->value), resultType);
+                auto *value = LowerValue(ctx, ret->value);
+                ret->value = ret->resultEscapes ? ConvertValue(ctx, value, resultType) : value;
             }
             continue;
         }

@@ -975,7 +975,7 @@ void AstCompiler::Compile(const ir::ReturnStatement *st) const
 {
     CodeGen *etsg = GetCodeGen();
     auto *const argument = st->Argument();
-    if (etsg->Context()->deadReturns.count(st) != 0) {
+    if (etsg->Context()->unreachableStatements.count(st) != 0) {
         // The verifier can still see this path. Emit the operand inside its
         // current scopes and handlers, then discard its result.
         if (argument != nullptr) {

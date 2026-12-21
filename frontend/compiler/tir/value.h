@@ -311,6 +311,8 @@ struct Evaluate {
 struct Return {
     ir::AstNode const *origin;
     Value const *value;
+    // A finalizer can replace the pending return. The operand still executes.
+    bool resultEscapes {true};
 };
 
 struct Throw {

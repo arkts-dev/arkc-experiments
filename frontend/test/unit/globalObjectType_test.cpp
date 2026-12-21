@@ -5037,6 +5037,36 @@ TEST_F(GlobalObjectTypeTest, TypedObjectLiteralUsesItsMaterializedReadonlyConstr
     FAIL() << "Missing typed materialized constructor";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedReturnEffectsFollowTheCheckedFinallyPaths)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("checked_exits.ets", R"(
+        function choose() { try { return 7; } finally { return "changed"; } }
+        function guarded(x: Error): string { if (x instanceof Error) { return x.message; } }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() == "choose") {
+            auto const &region = *std::get<tir::Try *>(body->code.statements.front());
+            auto const &replaced = std::get<tir::Return>(region.body.statements.front());
+            EXPECT_FALSE(replaced.resultEscapes);
+            ASSERT_NE(replaced.value, nullptr);
+            EXPECT_TRUE(Checker()->MaybeUnboxType(replaced.value->Type())->IsIntType());
+        } else if (function->Id()->Name() == "guarded") {
+            auto const &effect = std::get<tir::Evaluate>(body->code.statements.back());
+            EXPECT_TRUE(std::holds_alternative<tir::Trap>(effect.value->operation));
+            EXPECT_FALSE(body->code.FallsThrough());
+        } else {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        ++seen;
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

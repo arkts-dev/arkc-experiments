@@ -2553,6 +2553,9 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     }
     auto *relation = ctx->GetChecker()->Relation();
     if (!relation->IsSubtypeOf(expr->TsType(), expected)) {
+        if (!checker::CanCompleteNormally(ctx->GetChecker(), expr, expr->TsType())) {
+            return Operand(expr, expr->TsType(), discarded);
+        }
         auto const conversion = relation->CheckAssignment(expr->TsType(), expected);
         if (conversion.result != checker::AssignmentResult::ACCEPTED) {
             return nullptr;
@@ -3040,6 +3043,12 @@ bool BodyBuilder::Statements(tir::Block &block, ArenaVector<ir::Statement *> con
 
 bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
 {
+    if (ctx->unreachableStatements.count(statement) != 0) {
+        auto *trap =
+            ctx->Allocator()->New<tir::Value>(tir::Value {statement, tir::Trap {ctx->GetChecker()->GlobalNeverType()}});
+        block.statements.emplace_back(tir::Evaluate {trap});
+        return true;
+    }
     while (statement->IsLabelledStatement()) {
         statement = statement->AsLabelledStatement()->Body();
     }
@@ -3080,20 +3089,21 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
     if (statement->IsReturnStatement()) {
         auto *ret = statement->AsReturnStatement();
         auto *argument = ret->Argument();
-        auto *type = function->IsDeclaredAsync() ? ret->ReturnType() : function->Signature()->ReturnType();
+        bool const escapes = ctx->unreachableExits.count(ret) == 0;
+        auto *type = function->IsDeclaredAsync() || !escapes ? ret->ReturnType() : function->Signature()->ReturnType();
         auto *result = Operand(argument, type);
-        if (result == nullptr && (argument != nullptr ||
-                                  (!function->IsDeclaredAsync() && !type->IsVoidType() && !type->IsUndefinedType()))) {
+        if (result == nullptr && (argument != nullptr || (escapes && !function->IsDeclaredAsync() &&
+                                                          !type->IsVoidType() && !type->IsUndefinedType()))) {
             return false;
         }
-        if (adaptation != nullptr && adaptation->map) {
+        if (escapes && adaptation != nullptr && adaptation->map) {
             result = adaptation->map(result);
             if (result == nullptr ||
                 !ctx->GetChecker()->Relation()->IsSubtypeOf(result->Type(), ctx->GetChecker()->MaybeBoxType(type))) {
                 return false;
             }
         }
-        block.statements.emplace_back(tir::Return {statement, result});
+        block.statements.emplace_back(tir::Return {statement, result, escapes});
         return true;
     }
     if (statement->IsThrowStatement()) {
@@ -3368,7 +3378,20 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
         resultType->IsUndefinedType()) {
         return code;
     }
-    return std::nullopt;
+    auto *allocator = context->Allocator();
+    auto *checker = context->GetChecker();
+    if (context->unreachableExits.count(block) != 0) {
+        auto *trap = allocator->New<tir::Value>(tir::Value {block, tir::Trap {checker->GlobalNeverType()}});
+        code.statements.emplace_back(tir::Evaluate {trap});
+        return code;
+    }
+    if (!checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), resultType)) {
+        return std::nullopt;
+    }
+    auto *undefined = allocator->New<tir::Value>(
+        tir::Value {block, tir::Constant {checker->GlobalUndefinedType(), std::monostate {}}});
+    code.statements.emplace_back(tir::Return {block, undefined});
+    return code;
 }
 
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)

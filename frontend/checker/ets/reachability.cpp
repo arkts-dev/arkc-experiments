@@ -29,8 +29,11 @@
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/statements/switchStatement.h"
 #include "ir/statements/tryStatement.h"
+#include "public/public.h"
+#include "varbinder/binder.h"
 
 #include <algorithm>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace ark::es2panda::checker {
@@ -152,6 +155,38 @@ static void DiagnoseStatements(Checker *checker, ir::AstNode const *node, Contro
     node->Iterate([&](auto *child) { DiagnoseStatements(checker, child, graph, within); });
 }
 
+void RecordReachability(public_lib::Context *context, ControlFlowGraph const &graph, ir::AstNode const *body)
+{
+    auto record = [](auto &set, auto *node, bool condition) {
+        if (condition) {
+            set.insert(node);
+        } else {
+            set.erase(node);
+        }
+    };
+    record(context->unreachableExits, body, !graph.IsReachable(graph.NormalExit()));
+    std::unordered_map<ir::AstNode const *, bool> resumes;
+    for (FlowPoint index = 0; index < graph.Nodes().size(); ++index) {
+        auto const &point = graph.Nodes()[index];
+        if (point.operation == FlowOperation::FINALLY_EXIT) {
+            resumes[point.source] |= graph.IsReachable(index);
+            continue;
+        }
+        if (point.operation != FlowOperation::STATEMENT) {
+            continue;
+        }
+        bool const entered = graph.IsReachable(index) || graph.IsReachable(point.source, FlowOperation::STATEMENT);
+        record(context->unreachableStatements, point.source, !entered);
+        if (point.source->IsReturnStatement()) {
+            record(context->unreachableExits, point.source,
+                   entered && !graph.IsReachable(point.source, FlowOperation::RETURN_EXIT));
+        }
+    }
+    for (auto const &[finalizer, reachable] : resumes) {
+        record(context->unreachableExits, finalizer, !reachable);
+    }
+}
+
 static void CheckFunction(Checker *checker, ControlFlowGraphs *graphs, ir::ScriptFunction const *function)
 {
     ES2PANDA_ASSERT(function != nullptr);
@@ -171,6 +206,7 @@ static void CheckFunction(Checker *checker, ControlFlowGraphs *graphs, ir::Scrip
     auto const &errorPosition =
         parent != nullptr && parent->IsArrowFunctionExpression() ? parent->Start() : function->Start();
     auto const &graph = graphs->For(function->Body());
+    RecordReachability(checker->Binder()->GetContext(), graph, function->Body());
     DiagnoseStatements(checker, function->Body(), graph);
     auto *result = function->Signature()->ReturnType();
     bool acceptsUndefined = checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), result);

@@ -984,9 +984,10 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
         if (auto *ret = std::get_if<Return>(&operation)) {
             auto *type = targets.returnType;
             if (type == nullptr || ret->origin == nullptr ||
-                (ret->value == nullptr && !function->IsDeclaredAsync() && !type->IsVoidType()) ||
-                (ret->value != nullptr && (!VerifyValue(relation, function, locals, *ret->value) ||
-                                           (!type->IsVoidType() && !Fits(relation, ret->value->Type(), type))))) {
+                (ret->resultEscapes && ret->value == nullptr && !function->IsDeclaredAsync() && !type->IsVoidType()) ||
+                (ret->value != nullptr &&
+                 (!VerifyValue(relation, function, locals, *ret->value) ||
+                  (ret->resultEscapes && !type->IsVoidType() && !Fits(relation, ret->value->Type(), type))))) {
                 return false;
             }
             continue;

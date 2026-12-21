@@ -85,7 +85,7 @@ void FunctionCompiler::CompileSourceBlock(CodeGen *etsg, const ir::BlockStatemen
     }
 
     auto const *last = statements.empty() ? static_cast<ir::Statement const *>(block) : statements.back();
-    if (!last->IsReturnStatement() || etsg->Context()->deadReturns.count(last) != 0) {
+    if (!last->IsReturnStatement() || etsg->Context()->unreachableStatements.count(last) != 0) {
         ExtendWithDefaultReturn(etsg, last, scriptFunc);
     }
 }
@@ -130,6 +130,7 @@ struct PendingExit {
     tir::Jump const *jump;
     checker::Type const *result;
     Label *entry;
+    bool resultEscapes {true};
 };
 
 struct JumpLabels {
@@ -253,7 +254,9 @@ static void CompileExit(CodeGen *etsg, PendingExit exit, JumpLabels const *targe
         }
     }
     ES2PANDA_ASSERT(exit.jump == nullptr);
-    if (etsg->ReturnType()->IsVoidType()) {
+    if (!exit.resultEscapes) {
+        etsg->EmitNeverError(exit.origin);
+    } else if (etsg->ReturnType()->IsVoidType()) {
         etsg->EmitReturnVoid(exit.origin);
     } else {
         etsg->ReturnAcc(exit.origin);
@@ -449,11 +452,11 @@ static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> co
                 return false;
             }
         }
-        if (ret.value == nullptr && etsg->IsAsync()) {
+        if (ret.resultEscapes && ret.value == nullptr && etsg->IsAsync()) {
             etsg->LoadAccumulatorUndefined(ret.origin);
         }
-        auto *result = etsg->ReturnType()->IsVoidType() ? nullptr : etsg->GetAccumulatorType();
-        CompileExit(etsg, {ret.origin, nullptr, result, nullptr}, targets);
+        auto *result = !ret.resultEscapes || etsg->ReturnType()->IsVoidType() ? nullptr : etsg->GetAccumulatorType();
+        CompileExit(etsg, {ret.origin, nullptr, result, nullptr, ret.resultEscapes}, targets);
         return false;
     }
     return true;

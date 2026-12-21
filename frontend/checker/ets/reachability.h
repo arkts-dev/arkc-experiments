@@ -19,12 +19,17 @@
 namespace ark::es2panda::ir {
 class AstNode;
 }
+namespace ark::es2panda::public_lib {
+struct Context;
+}
 namespace ark::es2panda::checker {
 class Checker;
+class ControlFlowGraph;
 class ControlFlowGraphs;
 
 // Reachability diagnostics use the same execution edges as definite assignment.
 void CheckReachability(Checker *checker, ControlFlowGraphs *graphs, ir::AstNode const *node);
+void RecordReachability(public_lib::Context *context, ControlFlowGraph const &graph, ir::AstNode const *body);
 }  // namespace ark::es2panda::checker
 
 #endif

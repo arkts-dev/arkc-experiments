@@ -147,9 +147,11 @@ struct Context final {
     // same source arrow type need not have the same invocation interface.
     std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout *> entryLayouts;
     std::unordered_map<checker::ArrowType const *, tir::Invocation *> invocations;
-    // A dead return is never entered. An entered return can still lose
-    // its continuation when a finally block replaces the pending exit.
-    std::unordered_set<ir::AstNode const *> deadReturns;
+    // Source checking records completion facts for typed construction.
+    // AST emission recomputes them after its remaining source rewrites.
+    // An unreachable exit is a body, finalizer, or entered return with
+    // no normal continuation.
+    std::unordered_set<ir::AstNode const *> unreachableStatements;
     std::unordered_set<ir::AstNode const *> unreachableExits;
     compiler::PhaseManager *phaseManager = nullptr;
 
