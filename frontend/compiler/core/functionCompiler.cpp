@@ -161,22 +161,21 @@ static bool CompileLoop(CodeGen *etsg, tir::Loop const &loop, JumpLabels const *
     bool const postTest = loop.test == tir::Loop::Test::AFTER_BODY;
     auto *start = postTest || loop.update != nullptr ? etsg->AllocLabel() : next;
     etsg->SetLabel(loop.origin, start);
-    if (!postTest && loop.condition) {
-        etsg->EmitCondition(*loop.condition, exit);
+    if (!postTest && loop.condition && !etsg->EmitCondition(*loop.condition, exit)) {
+        return false;
     }
-    bool const repeats = CompileBlock(etsg, loop.body, &current);
+    bool repeats = CompileBlock(etsg, loop.body, &current);
     if (next != start) {
         etsg->SetLabel(loop.origin, next);
         if (postTest) {
-            if (loop.condition) {
-                etsg->EmitCondition(*loop.condition, exit);
-            }
+            repeats = !loop.condition || etsg->EmitCondition(*loop.condition, exit);
         } else {
             RegScope temps(etsg);
             etsg->EmitValue(*loop.update);
+            repeats = !etsg->GetAccumulatorType()->IsNeverType();
         }
     }
-    if (next != start || repeats) {
+    if (repeats) {
         etsg->Branch(loop.origin, start);
     }
     etsg->SetLabel(loop.origin, exit);

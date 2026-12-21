@@ -459,7 +459,7 @@ struct Loop {
 
     bool FallsThrough() const
     {
-        return hasBreak || condition.has_value();
+        return hasBreak || (condition && !condition->NeverCompletes());
     }
 };
 

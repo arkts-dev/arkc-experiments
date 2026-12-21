@@ -276,7 +276,7 @@ struct BodyBuilder {
 static tir::Value const *PrimitiveOperand(BodyBuilder const &body, tir::Value const *input,
                                           checker::Type const *primitive)
 {
-    if (input == nullptr || input->Type() == primitive) {
+    if (input == nullptr || input->Type() == primitive || input->Type()->IsNeverType()) {
         return input;
     }
     return body.ctx->Allocator()->New<tir::Value>(tir::Value {input->origin, tir::Cast {input, primitive}});
@@ -2531,18 +2531,19 @@ bool BodyBuilder::Loop(tir::Block &block, ir::LoopStatement *source, ir::Express
     std::optional<tir::Condition> condition;
     if (test != nullptr && !(test->IsBooleanLiteral() && test->AsBooleanLiteral()->Value())) {
         condition = BuildCondition(*this, test);
-        if (!condition || condition->NeverCompletes()) {
+        if (!condition) {
             return false;
         }
     }
-    auto *step = update != nullptr ? Operand(update, update->TsType(), true) : nullptr;
-    if (update != nullptr && step == nullptr) {
+    bool const enters = position == tir::Loop::Test::AFTER_BODY || !condition || !condition->NeverCompletes();
+    auto *step = enters && update != nullptr ? Operand(update, update->TsType(), true) : nullptr;
+    if (enters && update != nullptr && step == nullptr) {
         return false;
     }
     auto *allocator = ctx->Allocator();
     auto *loop = allocator->New<tir::Loop>(tir::Loop {source, position, condition, NewBlock(source->Scope()), step});
     JumpScope scope {source, targets, loop->hasBreak};
-    if (!BodyBuilder {ctx, function, root, calls, &scope, adaptation}.FillBlock(loop->body, body)) {
+    if (enters && !BodyBuilder {ctx, function, root, calls, &scope, adaptation}.FillBlock(loop->body, body)) {
         return false;
     }
     block.statements.emplace_back(loop);
@@ -2663,8 +2664,12 @@ bool BodyBuilder::Switch(tir::Block &block, ir::SwitchStatement *statement) cons
 {
     auto *source = statement->Discriminant();
     auto *tag = Operand(source, source->TsType());
-    if (tag == nullptr || tag->Type()->IsNeverType() || statement->Scope() == nullptr) {
+    if (tag == nullptr || statement->Scope() == nullptr) {
         return false;
+    }
+    if (tag->Type()->IsNeverType()) {
+        block.statements.emplace_back(tir::Evaluate {tag});
+        return true;
     }
 
     auto *allocator = ctx->Allocator();
@@ -2684,7 +2689,7 @@ bool BodyBuilder::Switch(tir::Block &block, ir::SwitchStatement *statement) cons
         auto &entry = selection->cases.emplace_back(tir::Switch::Case {clause, std::nullopt, NewBlock(scope)});
         if (auto *test = clause->Test()) {
             auto *value = Operand(test, test->TsType());
-            if (value == nullptr || value->Type()->IsNeverType()) {
+            if (value == nullptr) {
                 return false;
             }
             // Each case compares against the original value. A preceding
@@ -2744,8 +2749,11 @@ bool BodyBuilder::Jump(tir::Block &block, ir::Statement *statement) const
 {
     auto isBreak = statement->IsBreakStatement();
     auto *target = isBreak ? statement->AsBreakStatement()->Target() : statement->AsContinueStatement()->Target();
-    if (target != nullptr && target->IsLabelledStatement()) {
-        target = target->AsLabelledStatement()->ContinueTarget();
+    while (target != nullptr && target->IsLabelledStatement()) {
+        auto *label = target->AsLabelledStatement();
+        // A labelled switch can break. For a lowered loop the continue
+        // destination may lie inside a wrapper surrounding the loop.
+        target = isBreak ? label->Body() : label->ContinueTarget();
     }
     for (auto *scope = targets; scope != nullptr; scope = scope->parent) {
         if (scope->target == target) {
@@ -2775,9 +2783,7 @@ bool BodyBuilder::FillBlock(tir::Block &block, ir::Statement *source) const
 
 bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
 {
-    if (statement->IsLabelledStatement()) {
-        // Source labels name loops. Both forms of jump use the checked loop
-        // destination even when the binder named the enclosing label.
+    while (statement->IsLabelledStatement()) {
         statement = statement->AsLabelledStatement()->Body();
     }
     if (statement->IsSwitchStatement()) {

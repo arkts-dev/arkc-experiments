@@ -4493,6 +4493,42 @@ TEST_F(GlobalObjectTypeTest, TypedLabelledBreaksAndInfiniteLoopsKeepTheirExitEdg
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedLoopAndSwitchKeepTheirActualDestinations)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("control_destinations.ets", R"(
+        function fail(): never { throw new Error("stop"); }
+        function loop(): never { while (fail()) { new Object(); } }
+        function select(x: int): int {
+            result: switch (x) { case 1: break result; case fail(): return 2; default: return 3; }
+            return 4;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() == "loop") {
+            auto *loop = std::get<tir::Loop *>(body->code.statements.front());
+            ASSERT_TRUE(loop->condition.has_value());
+            EXPECT_TRUE(loop->condition->NeverCompletes());
+            EXPECT_TRUE(loop->body.statements.empty());
+            EXPECT_FALSE(loop->FallsThrough());
+        } else if (function->Id()->Name() == "select") {
+            auto *selection = std::get<tir::Switch *>(body->code.statements.front());
+            EXPECT_TRUE(selection->hasBreak);
+            auto const &jump = std::get<tir::Jump>(selection->cases.front().body.statements.front());
+            EXPECT_EQ(jump.target, selection->origin);
+            EXPECT_TRUE(selection->cases[1].miss->NeverCompletes());
+        } else {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        ++seen;
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedLiteralInputsConvertBeforeEnteringAnErasedField)
 {
     public_lib::Context *context = nullptr;
