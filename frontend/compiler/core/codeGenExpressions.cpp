@@ -321,7 +321,7 @@ void CodeGen::EmitCall(tir::SourceCall const &call, std::optional<VReg> receiver
                 return;
             }
             ApplyConversion(value, arg.parameter);
-            if (call.assignmentType != nullptr && i + 1U == count) {
+            if (site.assignmentType != nullptr && i + 1U == count) {
                 CopyAssignedBigInt(node, value);
             }
             origin = value;
@@ -358,10 +358,6 @@ void CodeGen::EmitCall(tir::SourceCall const &call, std::optional<VReg> receiver
         PackFunctionArguments(node, inputs, count, invoke->array);
     }
     EmitInvocation(site, first, site.ParameterCount() + static_cast<size_t>(hasReceiver));
-    if (call.assignmentType != nullptr) {
-        LoadAccumulator(node, inputs - (count - 1U));
-        SetAccumulatorType(call.assignmentType);
-    }
 }
 
 void CodeGen::PackFunctionArguments(ir::AstNode const *origin, VReg first, size_t count, checker::Type const *arrayType)
@@ -492,6 +488,19 @@ static void EmitArrayAccess(CodeGen *codegen, ir::AstNode const *origin, tir::Ar
         codegen->EmitValue(*read->index);
         if (!codegen->GetAccumulatorType()->IsNeverType()) {
             codegen->LoadArrayElement(origin, receiver, array.type, read->unchecked);
+        }
+        return;
+    }
+    if (auto *store = std::get_if<tir::ArrayAccess::Store>(&array.operation)) {
+        codegen->EmitValue(*store->index);
+        if (codegen->GetAccumulatorType()->IsNeverType()) {
+            return;
+        }
+        auto index = codegen->MoveAccToReg(store->index->origin);
+        codegen->EmitValue(*store->value);
+        if (!codegen->GetAccumulatorType()->IsNeverType()) {
+            auto *element = tir::ArrayElementType(codegen->Checker(), array.arrayType);
+            codegen->StoreArrayElement(origin, receiver, index, element);
         }
         return;
     }
@@ -663,6 +672,10 @@ void CodeGen::EmitInvocation(tir::CallSite const &call, VReg first, size_t argc)
     // Terminate the block before any consumer of its absent result.
     if (call.target->ReturnType()->IsNeverType()) {
         EmitNeverError(node);
+    } else if (call.assignmentType != nullptr) {
+        ES2PANDA_ASSERT(call.ParameterCount() != 0U);
+        LoadAccumulator(node, first - (argc - 1U));
+        SetAccumulatorType(call.assignmentType);
     }
 }
 

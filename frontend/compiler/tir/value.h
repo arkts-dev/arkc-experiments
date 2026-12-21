@@ -128,10 +128,17 @@ struct ArrayAccess {
         checker::Type const *unchecked;
     };
 
+    // Visit receiver, index and value in order, then store and yield the
+    // converted input. A checked BigInt assignment supplies an explicit copy.
+    struct Store {
+        Value const *index;
+        Value const *value;
+    };
+
     Value const *receiver;
     checker::Type const *arrayType;
     checker::Type const *type;
-    std::variant<Length, Element> operation;
+    std::variant<Length, Element, Store> operation;
 
     static bool IsIndexType(checker::Type const *type);
 };

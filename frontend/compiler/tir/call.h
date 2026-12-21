@@ -79,6 +79,8 @@ struct CallSite {
     checker::Type const *result;
     checker::Signature const *target;
     checker::Type const *unchecked {};
+    // Assignment returns the converted last argument, even when the setter returns void.
+    checker::Type const *assignmentType {};
 
     bool HasReceiver() const
     {
@@ -108,8 +110,6 @@ struct SourceCall {
     ir::Expression const *receiver {};
     checker::Type const *receiverType {};
     Invocation const *invocation {};
-    // Assignment returns the converted last argument, even when the setter returns void.
-    checker::Type const *assignmentType {};
 
     static SourceCall From(ir::CallExpression const *expr);
     Argument ArgumentAt(size_t index) const;
@@ -128,7 +128,6 @@ private:
     std::array<ir::Expression const *, 2U> arguments_ {};
     size_t count_ {};
     ir::MemberExpression const *member_;
-    ir::AssignmentExpression const *assignment_;
 };
 
 }  // namespace ark::es2panda::tir

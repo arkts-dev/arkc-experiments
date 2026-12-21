@@ -475,6 +475,34 @@ static bool HasTypedCallLayout(checker::Signature const *target, size_t supplied
     return target->HasRestParameter() ? target->HasOpenRest() : supplied <= target->ArgCount();
 }
 
+static tir::Value const *CopyAssignmentInput(public_lib::Context *context, tir::Value const *value)
+{
+    if (value == nullptr || !value->Type()->IsBigIntType()) {
+        return value;
+    }
+    return ConstructBigInt(context, value);
+}
+
+static tir::Value const *BuildStoredValue(BodyBuilder const &body, ir::Expression const *source,
+                                          checker::Type const *result)
+{
+    auto *checker = body.ctx->GetChecker();
+    if (checker->Relation()->IsSubtypeOf(source->TsType(), result)) {
+        return CopyAssignmentInput(body.ctx, body.Operand(source, result));
+    }
+    // The checked result determines the conversion before storing into
+    // an erased parameter or a wider reference slot. Unbox at source width.
+    auto *from = checker->MaybeUnboxInRelation(source->TsType());
+    auto *to = checker->MaybeUnboxType(result);
+    if (from == nullptr || !from->HasTypeFlag(checker::TypeFlag::NUMERIC) ||
+        !to->HasTypeFlag(checker::TypeFlag::NUMERIC)) {
+        return nullptr;
+    }
+    auto *input = BuildPrimitiveOperand(body, source, from);
+    return input == nullptr ? nullptr
+                            : body.ctx->Allocator()->New<tir::Value>(tir::Value {source, tir::Cast {input, to}});
+}
+
 static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site, tir::Operands arguments,
                                      tir::Value const *receiver = nullptr, checker::Signature const *arrow = nullptr,
                                      Span<CallbackArgument const> deferred = {})
@@ -511,7 +539,9 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
             inputs.push_back(nullptr);
             continue;
         }
-        auto *input = body.Operand(argument, type);
+        auto *input = site.assignmentType != nullptr && i + 1U == fixed
+                          ? BuildStoredValue(body, argument, site.assignmentType)
+                          : body.Operand(argument, type);
         if (input == nullptr) {
             return nullptr;
         }
@@ -529,6 +559,9 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
         inputs.push_back(rest);
     } else if (supplied != arguments.Size()) {
         return nullptr;
+    }
+    if (site.assignmentType != nullptr && site.origin->Parent()->IsExpressionStatement()) {
+        site.assignmentType = nullptr;
     }
     return allocator->New<tir::Value>(tir::Value {site.origin, tir::Call {site, std::move(inputs)}});
 }
@@ -799,28 +832,39 @@ static tir::Value const *BuildMemberRead(BodyBuilder const &body, ir::MemberExpr
     return body.ctx->Allocator()->New<tir::Value>(tir::Value {origin, *field});
 }
 
-static tir::Value const *CopyAssignmentInput(public_lib::Context *context, tir::Value const *value)
+static tir::Value const *BuildArrayStore(BodyBuilder const &body, ir::AssignmentExpression const *assignment)
 {
-    if (value == nullptr || !value->Type()->IsBigIntType()) {
-        return value;
+    auto *member = assignment->Left()->AsMemberExpression();
+    auto *array = member->ReceiverType();
+    if (array == nullptr || !array->IsArrayType() || array->HasTypeFlag(checker::TypeFlag::READONLY) ||
+        !member->IsComputed() || member->IsOptional() || member->Accessors() != nullptr ||
+        !member->GetComponentTypeMemberAccessors().empty()) {
+        return nullptr;
     }
-    return ConstructBigInt(context, value);
+    auto *receiver = body.Operand(member->Object(), array);
+    auto *index = receiver == nullptr ? nullptr : BuildArrayIndex(body, member->Property());
+    if (index == nullptr) {
+        return nullptr;
+    }
+    auto *input = BuildStoredValue(body, assignment->Right(), assignment->TsType());
+    if (input == nullptr) {
+        return nullptr;
+    }
+    return body.ctx->Allocator()->New<tir::Value>(tir::Value {
+        assignment, tir::ArrayAccess {receiver, array, assignment->TsType(), tir::ArrayAccess::Store {index, input}}});
 }
 
-static std::optional<tir::Statement> BuildStore(BodyBuilder const &body, ir::AssignmentExpression const *assignment)
+static std::optional<tir::Statement> BuildFieldStore(BodyBuilder const &body,
+                                                     ir::AssignmentExpression const *assignment)
 {
     if (assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION ||
         !assignment->Left()->IsMemberExpression()) {
         return std::nullopt;
     }
     auto *member = assignment->Left()->AsMemberExpression();
-    if (member->Accessors() != nullptr) {
-        // Setter emission applies the parameter conversion before copying.
-        if (assignment->Right()->TsType()->IsBigIntType()) {
-            return std::nullopt;
-        }
-        auto *call = BuildAccessor(body, member, assignment);
-        return call != nullptr ? std::optional<tir::Statement> {tir::Evaluate {call}} : std::nullopt;
+    if (member->Accessors() != nullptr ||
+        (member->ReceiverType() != nullptr && member->ReceiverType()->IsArrayType())) {
+        return std::nullopt;
     }
     auto field = BuildField(body, member);
     if (!field) {
@@ -1041,6 +1085,15 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         // Numeric promotions and enum conversions still require their source lowering.
         return nullptr;
     }
+    if (expr->IsAssignmentExpression() && expr->AsAssignmentExpression()->Left()->IsMemberExpression()) {
+        auto *assignment = expr->AsAssignmentExpression();
+        if (assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+            return nullptr;
+        }
+        auto *member = assignment->Left()->AsMemberExpression();
+        return member->Accessors() != nullptr ? BuildAccessor(*this, member, assignment)
+                                              : BuildArrayStore(*this, assignment);
+    }
     if (expr->IsAssignmentExpression() || expr->IsUpdateExpression()) {
         return BuildLocalWrite(*this, expr);
     }
@@ -1259,20 +1312,19 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
     }
     if (statement->IsExpressionStatement()) {
         auto *expr = statement->AsExpressionStatement()->GetExpression();
+        if (auto *value = Operand(expr, expr->TsType()); value != nullptr) {
+            block.statements.emplace_back(tir::Evaluate {value});
+            return true;
+        }
         if (expr->IsAssignmentExpression() && expr->AsAssignmentExpression()->Left()->IsMemberExpression()) {
-            auto store = BuildStore(*this, expr->AsAssignmentExpression());
+            auto store = BuildFieldStore(*this, expr->AsAssignmentExpression());
             if (!store) {
                 return false;
             }
             block.statements.push_back(*store);
             return true;
         }
-        auto *value = Operand(expr, expr->TsType());
-        if (value == nullptr) {
-            return false;
-        }
-        block.statements.emplace_back(tir::Evaluate {value});
-        return true;
+        return false;
     }
     if (!statement->IsVariableDeclaration()) {
         return false;

@@ -2984,6 +2984,51 @@ TEST_F(GlobalObjectTypeTest, TypedArrayAllocationChecksLengthAndFillStorage)
     EXPECT_EQ(seen, 4U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedStoresReturnTheConvertedValue)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("typed_stores.ets", R"(
+        class Sink {
+            $_set(key: int, value: long): void {}
+        }
+        function indexed(s: Sink, n: int): long { return s[0] = n; }
+        function primitive(xs: ValueArray<long>, n: int): long { return xs[0] = n; }
+        function nominal(xs: Array<Object | undefined>, s: string): string { return xs[0] = s; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto name = function->Id()->Name();
+        if (name != "indexed" && name != "primitive" && name != "nominal") {
+            continue;
+        }
+        ++seen;
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body)) << name;
+        auto copy = *body;
+        auto &result = std::get<tir::Return>(copy.code.statements.back());
+        auto value = *result.value;
+        result.value = &value;
+        if (name == "primitive") {
+            auto *access = std::get_if<tir::ArrayAccess>(&value.operation);
+            ASSERT_NE(access, nullptr);
+            auto &store = std::get<tir::ArrayAccess::Store>(access->operation);
+            EXPECT_TRUE(store.value->Type()->IsLongType());
+            store.value = store.index;
+        } else {
+            auto *call = std::get_if<tir::Call>(&value.operation);
+            ASSERT_NE(call, nullptr) << name;
+            ASSERT_NE(call->site.assignmentType, nullptr);
+            EXPECT_TRUE(call->site.result->IsVoidType());
+            EXPECT_EQ(value.Type(), call->inputs.back()->Type());
+            EXPECT_EQ(value.Type()->IsLongType(), name == "indexed");
+            call->site.assignmentType = Checker()->GlobalIntType();
+        }
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, copy));
+    }
+    EXPECT_EQ(seen, 3U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedArrayConstructionUsesElementStorage)
 {
     public_lib::Context *context = nullptr;

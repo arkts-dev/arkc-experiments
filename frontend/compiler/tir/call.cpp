@@ -154,11 +154,13 @@ checker::Signature const *ProjectSourceCall(public_lib::Context *ctx, ir::CallEx
 
 AccessorCall::AccessorCall(ir::MemberExpression const *member, checker::Signature const *target,
                            ir::AssignmentExpression const *assignment)
-    : site_ {CallSite::Kind::STATIC, assignment != nullptr ? static_cast<ir::AstNode const *>(assignment) : member,
-             assignment == nullptr ? member->TsType() : target->ReturnType(), target,
-             assignment == nullptr ? member->UncheckedType() : nullptr},
-      member_(member),
-      assignment_(assignment)
+    : site_ {CallSite::Kind::STATIC,
+             assignment != nullptr ? static_cast<ir::AstNode const *>(assignment) : member,
+             assignment == nullptr ? member->TsType() : target->ReturnType(),
+             target,
+             assignment == nullptr ? member->UncheckedType() : nullptr,
+             assignment == nullptr ? nullptr : assignment->TsType()},
+      member_(member)
 {
     auto *object = member != nullptr ? member->Object() : nullptr;
     if (!target->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
@@ -182,9 +184,7 @@ SourceCall AccessorCall::View() const
 {
     auto *receiver = site_.HasReceiver() ? member_->Object() : nullptr;
     auto *receiverType = site_.HasReceiver() ? compiler::GetMemberReceiverType(member_) : nullptr;
-    return {site_,    {arguments_.data(), count_},
-            receiver, receiverType,
-            nullptr,  assignment_ != nullptr ? assignment_->TsType() : nullptr};
+    return {site_, {arguments_.data(), count_}, receiver, receiverType};
 }
 
 SourceCall SourceCall::From(ir::CallExpression const *expr)

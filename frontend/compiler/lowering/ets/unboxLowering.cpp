@@ -493,6 +493,17 @@ static std::pair<varbinder::LocalVariable *, checker::Signature const *> UnboxMe
     return {method, PrimitiveImplementation(ctx, Span<checker::Signature const *const>(methods), {}, primitive)};
 }
 
+static std::pair<varbinder::LocalVariable *, checker::Signature const *> PrimitiveConversion(UnboxContext *ctx,
+                                                                                             checker::Type const *from,
+                                                                                             checker::Type const *to)
+{
+    auto *box = ctx->checker->MaybeBoxType(from)->AsObjectType();
+    auto *method = box->GetOwnProperty(ctx->checker, checker::PropertyType::STATIC_METHOD, GetUnboxerMethodName(to));
+    ES2PANDA_ASSERT(method != nullptr);
+    auto const &methods = method->TsType()->AsMethodType()->CallSignatures();
+    return {method, PrimitiveImplementation(ctx, Span<checker::Signature const *const>(methods), {from}, to)};
+}
+
 static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 {
     auto *boxedType = const_cast<checker::Type *>(uctx->checker->Relation()->GetConversionBound(expr->TsType()));
@@ -552,15 +563,13 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
 
     call->SetRange(expr->Range());
 
-    auto *methodVar = boxedExprType->GetOwnProperty(uctx->checker, checker::PropertyType::STATIC_METHOD, name);
-    ES2PANDA_ASSERT(methodVar != nullptr);
+    auto [methodVar, signature] = PrimitiveConversion(uctx, exprType, toType);
     memberExpr->Property()->SetVariable(methodVar);
 
     memberExpr->SetTsType(methodVar->TsType());
     memberExpr->SetReceiverType(boxedExprType);
     call->SetTsType(toType);
-    call->SetSignature(PrimitiveImplementation(uctx,
-        Span<checker::Signature const *const>(methodVar->TsType()->AsMethodType()->CallSignatures()), {exprType}, toType));
+    call->SetSignature(signature);
     return call;
 }
 
@@ -951,6 +960,12 @@ static tir::Value const *ConvertValue(UnboxContext *ctx, tir::Value const *input
         tir::Call call {{kind, origin, result, method}, std::move(args)};
         return ctx->allocator->New<tir::Value>(tir::Value {origin, std::move(call)});
     };
+    if (source->IsPrimitiveType() && type->IsPrimitiveType()) {
+        if (relation->IsIdenticalTo(source, type)) {
+            return input;
+        }
+        return invoke(Kind::STATIC, PrimitiveConversion(ctx, source, type).second, type);
+    }
     if (source->IsPrimitiveType()) {
         ES2PANDA_ASSERT(type->IsReferenceType());
         auto *box = ctx->checker->MaybeBoxType(source)->AsObjectType();
@@ -1012,6 +1027,11 @@ static tir::Value const *LowerArrayAccess(UnboxContext *ctx, ir::AstNode const *
         read->index = LowerValue(ctx, read->index);
         access.type = read->index->Type()->IsNeverType() ? ctx->checker->GlobalNeverType()
                                                          : tir::ArrayElementType(ctx->checker, access.arrayType);
+    } else if (auto *store = std::get_if<tir::ArrayAccess::Store>(&access.operation)) {
+        store->index = LowerValue(ctx, store->index);
+        auto *element = tir::ArrayElementType(ctx->checker, access.arrayType);
+        store->value = ConvertValue(ctx, LowerValue(ctx, store->value), element);
+        access.type = store->index->Type()->IsNeverType() ? ctx->checker->GlobalNeverType() : store->value->Type();
     } else {
         access.type = ctx->checker->GlobalIntType();
     }
@@ -1164,6 +1184,9 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         auto *input = LowerValue(ctx, call.inputs[i]);
         auto *argument = ConvertValue(ctx, input, type);
         inputs.push_back(ConvertValue(ctx, argument, storage));
+    }
+    if (site.assignmentType != nullptr) {
+        site.assignmentType = site.result->IsNeverType() ? nullptr : inputs.back()->Type();
     }
     return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::Call {site, std::move(inputs)}});
 }

@@ -170,7 +170,7 @@ checker::Type const *Value::Type() const
             } else if constexpr (std::is_same_v<Op, Sequence>) {
                 return op.result->Type();
             } else if constexpr (std::is_same_v<Op, Call>) {
-                return op.site.result;
+                return op.site.assignmentType != nullptr ? op.site.assignmentType : op.site.result;
             } else {
                 return op.type;
             }
@@ -215,6 +215,11 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
             return false;
         }
     } else if (site.result != target->ReturnType()) {
+        return false;
+    }
+    if (site.assignmentType != nullptr &&
+        (supplied == 0 || supplied != count || site.kind == CallSite::Kind::CONSTRUCT ||
+         !relation->IsIdenticalTo(site.assignmentType, call.inputs.back()->Type()))) {
         return false;
     }
     if (site.HasReceiver() && !Fits(relation, call.inputs.front()->Type(), target->Owner())) {
@@ -295,19 +300,29 @@ static bool VerifyArrayAccess(checker::TypeRelation *relation, ir::ScriptFunctio
         return false;
     }
     bool const receiverStops = array.receiver->Type()->IsNeverType();
-    auto *read = std::get_if<ArrayAccess::Element>(&array.operation);
-    if (read == nullptr) {
+    if (std::holds_alternative<ArrayAccess::Length>(array.operation)) {
         return receiverStops ? array.type->IsNeverType() : array.type->IsIntType();
     }
-    if (read->index == nullptr || !VerifyValue(relation, function, locals, *read->index)) {
+    auto *read = std::get_if<ArrayAccess::Element>(&array.operation);
+    auto *store = std::get_if<ArrayAccess::Store>(&array.operation);
+    auto *index = read != nullptr ? read->index : store->index;
+    if (index == nullptr || !VerifyValue(relation, function, locals, *index)) {
         return false;
     }
-    auto *indexType = read->index->Type();
-    bool const indexStops = indexType->IsNeverType();
+    auto *indexType = index->Type();
+    if (!indexType->IsNeverType() && !ArrayAccess::IsIndexType(indexType)) {
+        return false;
+    }
+    bool const stops = receiverStops || indexType->IsNeverType();
     auto *element = ArrayElementType(relation->GetChecker(), array.arrayType);
-    return (indexStops || ArrayAccess::IsIndexType(indexType)) &&
-           (read->unchecked == nullptr || (element->IsReferenceType() && read->unchecked->IsReferenceType())) &&
-           ((receiverStops || indexStops) ? array.type->IsNeverType() : relation->IsIdenticalTo(array.type, element));
+    if (store != nullptr) {
+        return !array.arrayType->HasTypeFlag(checker::TypeFlag::READONLY) && store->value != nullptr &&
+               VerifyValue(relation, function, locals, *store->value) &&
+               Fits(relation, store->value->Type(), element) &&
+               (stops ? array.type->IsNeverType() : relation->IsIdenticalTo(array.type, store->value->Type()));
+    }
+    return (read->unchecked == nullptr || (element->IsReferenceType() && read->unchecked->IsReferenceType())) &&
+           (stops ? array.type->IsNeverType() : relation->IsIdenticalTo(array.type, element));
 }
 
 static bool VerifyRestArray(checker::TypeRelation *relation, ir::ScriptFunction const *function,
