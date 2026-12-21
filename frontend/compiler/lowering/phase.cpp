@@ -143,9 +143,9 @@ std::vector<Phase *> GetPhaseList()
         new UnionLowering,
         new ExtensionAccessorPhase,
         new LambdaConversionPhase,
-        // Pending bodies can now consume the same operations with concrete closure and dispatch entries.
-        new BuildTypedBodies("BuildLoweredBodies"),
         new InterfaceObjectLiteralLowering,
+        // Pending bodies have concrete entries for closures, dispatch, and literal construction.
+        new BuildTypedBodies("BuildLoweredBodies"),
         new MethodBridgesPhase,
         new UnboxPhase,
         // The last AST hook must run before diagnostics are finalized.

@@ -5011,6 +5011,32 @@ TEST_F(GlobalObjectTypeTest, TypedReadonlyArrowRestStillUsesAnErasedArray)
     FAIL() << "Missing typed readonly rest";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedObjectLiteralUsesItsMaterializedReadonlyConstructor)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("literal_constructor.ets", R"(
+        interface Item { readonly name: string; read(): int; }
+        function make(): Item { return { name: "item", read(): int { return 7; } }; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "make") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const *call = std::get_if<tir::Call>(&result->operation);
+        ASSERT_NE(call, nullptr);
+        EXPECT_EQ(call->site.kind, tir::CallSite::Kind::CONSTRUCT);
+        ASSERT_EQ(call->inputs.size(), 1U);
+        EXPECT_EQ(std::get<util::StringView>(std::get<tir::Constant>(call->inputs.front()->operation).data), "item");
+        return;
+    }
+    FAIL() << "Missing typed materialized constructor";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

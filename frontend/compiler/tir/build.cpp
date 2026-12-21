@@ -1022,7 +1022,18 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
         }
         auto *argument = arguments[supplied++];
         auto *type = checker::GetCallParameterType(checker, source, i, false);
-        if (argument == nullptr || argument->IsSpreadElement() || type == nullptr) {
+        if (type == nullptr) {
+            return nullptr;
+        }
+        if (argument == nullptr) {
+            auto *undefined = checker->GlobalUndefinedType();
+            if (!checker->Relation()->IsSubtypeOf(undefined, type)) {
+                return nullptr;
+            }
+            append(allocator->New<tir::Value>(tir::Value {site.origin, tir::Constant {undefined, std::monostate {}}}));
+            continue;
+        }
+        if (argument->IsSpreadElement()) {
             return nullptr;
         }
         // Lifted callbacks are materialized only after the provider's
@@ -1135,6 +1146,14 @@ static std::optional<tir::Evaluate> BuildPropertyInitializer(BodyBuilder const &
         }
         return tir::Evaluate {input, tir::Field {receiver, *field, property->TsType()}};
     }
+    if (auto *entry = std::get_if<ir::Property::EntryInitializer>(&target)) {
+        auto *method = entry->method;
+        auto *key = body.Operand(property->Key(), method->Params()[0]->TsType());
+        std::array<tir::Value const *, 2U> arguments {key, input};
+        auto *call =
+            tir::ValueBuilder(body.ctx, property).VirtualCall(method, receiver, {arguments.data(), arguments.size()});
+        return call == nullptr ? std::nullopt : std::optional {tir::Evaluate {call}};
+    }
     auto *setter = std::get_if<checker::Signature const *>(&target);
     if (setter == nullptr || (*setter)->IsExtensionAccessor()) {
         return std::nullopt;
@@ -1173,16 +1192,41 @@ static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::
         return BuildInterfaceLiteral(body, expr);
     }
     auto *constructor = expr->ConstructorSignature();
-    if (type->HasObjectFlag(checker::ObjectFlags::ABSTRACT) || !HasTypedCallLayout(constructor, 0) ||
+    if (type->HasObjectFlag(checker::ObjectFlags::ABSTRACT) || constructor == nullptr ||
         constructor->HasRestParameter()) {
         return nullptr;
     }
-    auto *construction =
-        BuildCallOperands(body, {tir::CallSite::Kind::CONSTRUCT, expr, expr->TsType(), constructor}, {});
-    if (construction == nullptr || expr->Properties().empty()) {
+    auto *allocator = body.ctx->Allocator();
+    auto *owner = constructor->Owner()->GetDeclNode()->AsClassDefinition();
+    ArenaVector<ir::Expression const *> arguments(allocator->Adapter());
+    if (owner->IsAnonymous()) {
+        arguments.resize(constructor->ArgCount(), nullptr);
+    }
+    bool hasWrites = false;
+    for (auto *element : expr->Properties()) {
+        if (!element->IsProperty()) {
+            return nullptr;
+        }
+        auto *property = element->AsProperty();
+        if (auto *index = std::get_if<size_t>(&property->InitTarget())) {
+            if (*index >= arguments.size() || arguments[*index] != nullptr) {
+                return nullptr;
+            }
+            arguments[*index] = property->Value();
+        } else {
+            hasWrites = true;
+        }
+    }
+    if (!HasTypedCallLayout(constructor, arguments.size())) {
+        return nullptr;
+    }
+    // LEGACY: the anonymous constructor evaluates readonly inputs in its
+    // parameter order before the mutable fields are initialized.
+    auto *construction = BuildCallOperands(body, {tir::CallSite::Kind::CONSTRUCT, expr, expr->TsType(), constructor},
+                                           tir::Operands(arguments));
+    if (construction == nullptr || !hasWrites) {
         return construction;
     }
-    auto *allocator = body.ctx->Allocator();
     auto *slot = tir::NewLocal(body.ctx, body.Scope(), expr->TsType());
     auto *receiver = tir::ValueBuilder(body.ctx, expr).Read(slot);
     tir::Sequence sequence {allocator};
@@ -1190,10 +1234,11 @@ static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::
     steps.reserve(expr->Properties().size() + 1U);
     steps.emplace_back(tir::Evaluate {construction, slot});
     for (auto *element : expr->Properties()) {
-        if (!element->IsProperty()) {
-            return nullptr;
+        auto *property = element->AsProperty();
+        if (std::holds_alternative<size_t>(property->InitTarget())) {
+            continue;
         }
-        auto init = BuildPropertyInitializer(body, element->AsProperty(), receiver);
+        auto init = BuildPropertyInitializer(body, property, receiver);
         if (!init) {
             return nullptr;
         }
