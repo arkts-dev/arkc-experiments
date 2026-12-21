@@ -2457,66 +2457,6 @@ static void CheckCyclicConstructorCall(Checker *checker, Signature const *signat
     }
 }
 
-namespace {
-
-static const ir::AstNode *FindEnclosingGetterOrSetterMethod(const ir::AstNode *node)
-{
-    while (node != nullptr && (!node->IsMethodDefinition() || node->AsMethodDefinition()->Function() == nullptr ||
-                               (!node->AsMethodDefinition()->Function()->IsGetter() &&
-                                !node->AsMethodDefinition()->Function()->IsSetter()))) {
-        node = node->Parent();
-    }
-    return node;
-}
-
-static varbinder::Variable *ResolveMemberAccessPropertyVariable(checker::Checker *checker, const ir::Identifier *ident,
-                                                                const ir::AstNode *accessorParent)
-{
-    if (ident->Variable() != nullptr) {
-        return ident->Variable();
-    }
-    if (accessorParent == nullptr) {
-        return nullptr;
-    }
-    auto *classDef = accessorParent->Parent();
-    if (accessorParent->AsMethodDefinition()->Function() != nullptr &&
-        accessorParent->AsMethodDefinition()->Function()->IsSetter() && classDef != nullptr) {
-        classDef = classDef->Parent();
-    }
-    if (classDef == nullptr || !classDef->IsClassDefinition() || classDef->AsClassDefinition()->TsType() == nullptr) {
-        return nullptr;
-    }
-    auto *classType = classDef->AsClassDefinition()->TsType()->AsObjectType();
-    constexpr auto SEARCH_FLAGS = PropertySearchFlags::SEARCH_INSTANCE_FIELD | PropertySearchFlags::SEARCH_IN_BASE |
-                                  PropertySearchFlags::SEARCH_IN_INTERFACES;
-    return static_cast<varbinder::Variable *>(classType->GetProperty(checker, ident->Name(), SEARCH_FLAGS));
-}
-
-}  // namespace
-
-void Checker::WarnForEndlessLoopInGetterSetter(const ir::MemberExpression *const memberExpr)
-{
-    if (!IsInstanceThis(memberExpr->Object()) || memberExpr->Property() == nullptr ||
-        !memberExpr->Property()->IsIdentifier()) {
-        return;
-    }
-    auto *ident = memberExpr->Property()->AsIdentifier();
-    auto *parent = FindEnclosingGetterOrSetterMethod(memberExpr->Parent());
-    auto *resolved = ResolveMemberAccessPropertyVariable(this, ident, parent);
-    // Skip loop warning for synthetic getter/setter class-property accesses generated from interface properties.
-    if (IsVariableGetterSetterClassProperty(resolved)) {
-        return;
-    }
-    if (parent != nullptr && parent->AsMethodDefinition()->Function() != nullptr &&
-        ident->Name() == parent->AsMethodDefinition()->Function()->Id()->Name()) {
-        if (parent->AsMethodDefinition()->Function()->IsGetter()) {
-            LogDiagnostic(diagnostic::GETTER_LOOP, ident->Start());
-        } else {
-            LogDiagnostic(diagnostic::SETTER_LOOP, ident->Start());
-        }
-    }
-}
-
 static std::unordered_set<util::StringView> CollectInstancePropsTransitive(checker::Checker *checker, ObjectType *classType)
 {
     std::unordered_set<util::StringView> transitivePropNames;

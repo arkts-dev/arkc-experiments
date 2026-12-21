@@ -280,7 +280,6 @@ public:
     void CheckClassElement(ir::ClassDefinition *classDef);
     void CheckClassAnnotations(ir::ClassDefinition *classDef);
     void CheckInterfaceAnnotations(ir::TSInterfaceDeclaration *interfaceDecl);
-    void WarnForEndlessLoopInGetterSetter(const ir::MemberExpression *const memberExpr);
 
     bool CheckSuperMemberBeforeCtorCall(const ir::MemberExpression *expr);
     bool ReportInterfaceAccessorTypeMismatchIfNeeded(MethodType *propType, util::StringView propName,
