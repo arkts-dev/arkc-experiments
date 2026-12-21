@@ -56,21 +56,6 @@ function getDeclResolveGensymForParametesWithDefaultValue(node: arkts.Identifier
     return decl
 }
 
-export function memoInternalCall(node: arkts.AstNode) {
-    if (!arkts.isCallExpression(node) || !arkts.isIdentifier(node.callee)) {
-        return undefined
-    }
-    const name = node.callee.name
-    switch (name) {
-        case RuntimeNames.__CONTEXT:
-        case RuntimeNames.__ID:
-        case RuntimeNames.__KEY:
-            return name
-        default:
-            return undefined
-    }
-}
-
 export class BodiesTransformer extends arkts.AbstractVisitor {
     constructor(
         private memoPluginContext: MemoPluginContext,
@@ -145,7 +130,7 @@ export class BodiesTransformer extends arkts.AbstractVisitor {
         }
 
         if (options.transformInternals) {
-            switch (memoInternalCall(node)) {
+            switch (this.memoPluginContext.internalCalls?.get(node.peer)) {
                 case RuntimeNames.__CONTEXT:
                     return arkts.factory.createIdentifier(RuntimeNames.CONTEXT)
                 case RuntimeNames.__ID:

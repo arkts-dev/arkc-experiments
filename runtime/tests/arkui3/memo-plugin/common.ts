@@ -164,7 +164,10 @@ export type MemoCallsiteDescriptor = {
     readonly argumentsInfo: ArgumentsToWrapInfo
 }
 
+export type MemoInternal = RuntimeNames.__CONTEXT | RuntimeNames.__ID | RuntimeNames.__KEY
+
 export class GlobalMemoPluginContext {
+    readonly internals = new Map<arkts.KNativePointer, MemoInternal>()
     // Module identity comes from the compiler. Several modules in an ABC can have an empty filename.
     readonly PerProgramContexts = new Map<arkts.KNativePointer, MemoPluginContext>()
     private readonly descriptors = new Map<arkts.KNativePointer, ShortFunctionDescriptor>()
@@ -221,6 +224,7 @@ export class MemoPluginContext {
     UnmarkedAssignmentExpressions?: arkts.AssignmentExpression[]
     UnmarkedProperties?: arkts.Property[]
     CallExpressionDescriptors?: Map<arkts.KNativePointer, MemoCallsiteDescriptor>
+    internalCalls?: Map<arkts.KNativePointer, MemoInternal>
     ParamRewrites?: Map<arkts.KNativePointer, () => arkts.MemberExpression>
 
     registerScriptFunction(node: arkts.ScriptFunction, kind: MemoFunctionKind, paramsInfo: ParamsInfo): void {

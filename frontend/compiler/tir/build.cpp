@@ -211,6 +211,7 @@ struct BodyBuilder {
         FunctionBody::ReturnMapper const &map;
         Span<varbinder::LocalVariable *const> leading;
         varbinder::Scope *scope;
+        FunctionBody::CallReplacements *replacements {};
 
         LocalBinding Lookup(varbinder::Variable const *source) const
         {
@@ -838,10 +839,12 @@ static tir::Value const *BuildInvocation(BodyBuilder const &body, ir::CallExpres
     return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::Cast {value, expr->TsType()}});
 }
 
-static bool IsClassQualifier(ir::Expression const *expr)
+static bool IsStaticQualifier(ir::Expression const *expr)
 {
     auto *binding = expr->IsIdentifier() ? expr->AsIdentifier()->Variable() : nullptr;
-    return binding != nullptr && binding->Declaration() != nullptr && binding->Declaration()->IsClassDecl();
+    auto *decl = binding != nullptr ? binding->Declaration() : nullptr;
+    return decl != nullptr &&
+           (decl->IsClassDecl() || (decl->Node() != nullptr && decl->Node()->IsImportNamespaceSpecifier()));
 }
 
 static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression const *call)
@@ -870,8 +873,22 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
         if (!callee->IsMemberExpression() || callee->AsMemberExpression()->IsComputed() ||
             !callee->AsMemberExpression()->GetComponentTypeMemberAccessors().empty() ||
             (target->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
-             !IsClassQualifier(callee->AsMemberExpression()->Object()))) {
+             !IsStaticQualifier(callee->AsMemberExpression()->Object()))) {
             return nullptr;
+        }
+    }
+    if (body.adaptation != nullptr && body.adaptation->replacements != nullptr) {
+        auto replacement = body.adaptation->replacements->extract(call);
+        if (!replacement.empty()) {
+            auto *value = replacement.mapped();
+            auto *checker = body.ctx->GetChecker();
+            if (value == nullptr || !call->Arguments().empty() ||
+                !target->HasSignatureFlag(checker::SignatureFlags::STATIC) || !target->Params().empty() ||
+                !checker->Relation()->IsIdenticalTo(checker->MaybeBoxType(value->Type()),
+                                                    checker->MaybeBoxType(call->TsType()))) {
+                return nullptr;
+            }
+            return value;
         }
     }
     auto source = tir::SourceCall::From(call);
@@ -1768,7 +1785,8 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction *source, tir:
     return transform ? transform(body) : body.EmitSource();
 }
 
-bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const &map) const
+bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const &map,
+                              CallReplacements replacements) const
 {
     if (!code_.FallsThrough() || (!reads.Empty() && reads.Size() != parameters.Size())) {
         return false;
@@ -1787,12 +1805,16 @@ bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const
         locals.insert_or_assign(param.source, binding);
     }
     auto *body = builder_.function->Body();
-    BodyBuilder::Adaptation adaptation {locals, map, leading, code_.scope};
+    BodyBuilder::Adaptation adaptation {locals, map, leading, code_.scope,
+                                        replacements.empty() ? nullptr : &replacements};
     BodyBuilder builder {ctx, builder_.function, code_, builder_.calls, nullptr, &adaptation};
     for (auto *statement : statements_) {
         if (!builder.Statement(code_, statement)) {
             return false;
         }
+    }
+    if (!replacements.empty()) {
+        return false;
     }
     if (!code_.FallsThrough()) {
         return true;

@@ -205,6 +205,13 @@ function descriptorFromCallee(
         return globalMemoPluginContext.getDescriptor(callee.function)
     }
     const decl = getDeclResolveGensym(callee)
+    const internal = decl && globalMemoPluginContext.internals.get(decl.peer)
+    if (internal && node.arguments.length === 0 && (arkts.isIdentifier(callee) ||
+        (arkts.isMemberExpression(callee) && arkts.isIdentifier(callee.object) &&
+            arkts.isImportNamespaceSpecifier(arkts.getDecl(callee.object))))) {
+        (memoPluginContext.internalCalls ??= new Map()).set(node.peer, internal)
+        return undefined
+    }
     if (!isMemoizable(decl)) {
         return undefined
     }

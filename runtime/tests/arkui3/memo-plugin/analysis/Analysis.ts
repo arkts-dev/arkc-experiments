@@ -20,6 +20,7 @@ import {
     GlobalMemoPluginContext,
     globalMemoPluginContextFromContext,
     MemoInferenceInfo,
+    RuntimeNames,
 } from "../common";
 import { resolveType } from "./utils";
 
@@ -43,6 +44,7 @@ export function checkedAnalysis(): arkts.ProgramTransformer {
         const globalMemoPluginContext = globalMemoPluginContextFromContext(context)
         const memoPluginContext = globalMemoPluginContext.getOrCreatePerProgramContext(program.peer)
 
+        const internals = program.moduleName === "arkui.incremental.runtime.internals"
         memoPluginContext.NativeFilteringResult?.forEach((node) => {
             if (arkts.isCallExpression(node)) {
                 memoPluginContext.registerUnmarkedCallExpression(node)
@@ -60,6 +62,14 @@ export function checkedAnalysis(): arkts.ProgramTransformer {
                 }
             }
             if (arkts.isScriptFunction(node)) {
+                if (internals) {
+                    const name = node.id?.name
+                    const method = node.parent?.parent
+                    if ((name === RuntimeNames.__CONTEXT || name === RuntimeNames.__ID || name === RuntimeNames.__KEY) &&
+                        arkts.isMethodDefinition(method) && method.isStatic && node.getParamsCasted().length === 0) {
+                        globalMemoPluginContext.internals.set(method.peer, name)
+                    }
+                }
                 const memoInferenceInfo = buildMemoInferenceInfo(globalMemoPluginContext, node.getParamsCasted())
                 if (memoInferenceInfo.some(it => it != undefined)) {
                     memoPluginContext.updateScriptFunctionByInferenceInfo(node, memoInferenceInfo)

@@ -170,6 +170,26 @@ struct MemoFrame {
     std::unordered_set<int32_t> slots;
     varbinder::LocalVariable const *array {};
     Type *element {};
+    struct Read {
+        ir::CallExpression const *call;
+        int32_t key;
+    };
+    std::vector<Read> reads;
+
+    bool Emit(compiler::FunctionBody const &body, ark::Span<compiler::LocalBinding const> params = {},
+              compiler::FunctionBody::ReturnMapper const &map = {}) const
+    {
+        compiler::FunctionBody::CallReplacements replacements;
+        for (auto [call, key] : reads) {
+            tir::ValueBuilder values(body.ctx, call);
+            auto name = call->Signature()->Function()->Id()->Name();
+            auto *value = name == "__key" ? values.Int32(key) : values.Read(body.leading[name == "__id" ? 1 : 0]);
+            if (!replacements.emplace(call, value).second) {
+                return false;
+            }
+        }
+        return body.EmitSource(params, map, std::move(replacements));
+    }
 
     bool Open(compiler::FunctionBody const &body, Type *owner, tir::Value const *frame)
     {
@@ -257,7 +277,7 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache)
         return false;
     }
     return body.ReturnIf(values.VirtualCall(unchanged, frame), values.VirtualCall(cached, frame)) &&
-           body.EmitSource({reads.data(), reads.size()}, [&](auto *value) {
+           cache.Emit(body, {reads.data(), reads.size()}, [&](auto *value) {
                return value == nullptr ? values.VirtualCall(recache, frame)
                                        : values.VirtualCall(recache, frame, {&value, 1});
            });
@@ -376,6 +396,49 @@ static bool ReadWrapped(napi_env env, public_lib::Context *ctx, napi_value recip
     });
 }
 
+static bool ReadInternals(napi_env env, Sites const &sites, napi_value recipe, ir::ScriptFunction const *fn,
+                          MemoFrame &frame)
+{
+    napi_value reads;
+    if (napi_get_named_property(env, recipe, "reads", &reads) != napi_ok) {
+        return false;
+    }
+    return ReadArray(env, reads, [&](napi_value read) {
+        napi_value site;
+        uint32_t length;
+        if (napi_get_array_length(env, read, &length) != napi_ok || napi_get_element(env, read, 0, &site) != napi_ok) {
+            return false;
+        }
+        auto it = sites.find(ReadPeer(env, site));
+        if (it == sites.end() || !it->second->IsCallExpression()) {
+            return false;
+        }
+        auto *call = it->second->AsCallExpression();
+        auto *target = call->Signature();
+        if (util::Helpers::GetContainingFunction(call) != fn || target == nullptr || !target->HasFunction() ||
+            target->Function()->Id() == nullptr || target->Function()->Scope() == nullptr || !target->Owner()) {
+            return false;
+        }
+        auto *owner = target->Function()->Scope()->DeclaringProgram();
+        if (owner == nullptr || owner->ModuleName() != "arkui.incremental.runtime.internals" ||
+            owner->GlobalClass() != target->Owner()->GetDeclNode()) {
+            return false;
+        }
+        auto name = target->Function()->Id()->Name();
+        int32_t key = 0;
+        if (name == "__key") {
+            napi_value value;
+            if (length != 2 || napi_get_element(env, read, 1, &value) != napi_ok || !ReadInt(env, value, key)) {
+                return false;
+            }
+        } else if (length != 1 || (name != "__id" && name != "__context")) {
+            return false;
+        }
+        frame.reads.push_back({call, key});
+        return true;
+    });
+}
+
 static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &sites, napi_value recipe,
                            MemoEdits &edits)
 {
@@ -394,19 +457,23 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
         return false;
     }
     napi_value number;
-    int32_t offset;
-    if (napi_get_named_property(env, recipe, "position", &number) != napi_ok || !ReadInt(env, number, offset)) {
+    bool intrinsic;
+    int32_t offset = 0;
+    if (napi_has_named_property(env, recipe, "intrinsic", &intrinsic) != napi_ok ||
+        (!intrinsic &&
+         (napi_get_named_property(env, recipe, "position", &number) != napi_ok || !ReadInt(env, number, offset)))) {
         return false;
     }
     auto *intType = ctx->GetChecker()->GlobalIntType();
     bool hasCall;
-    if (napi_has_named_property(env, recipe, "call", &hasCall) != napi_ok) {
+    if (napi_has_named_property(env, recipe, "call", &hasCall) != napi_ok || (intrinsic && hasCall)) {
         return false;
     }
     auto readFrame = [&](ir::ScriptFunction const *fn, Type *type) -> MemoFrame * {
         auto [it, inserted] = edits.frames.try_emplace(fn);
         auto &frame = it->second;
-        if (!inserted || type == nullptr || napi_get_named_property(env, recipe, "lambdaCount", &number) != napi_ok ||
+        if (!inserted || type == nullptr || !ReadInternals(env, sites, recipe, fn, frame) ||
+            napi_get_named_property(env, recipe, "lambdaCount", &number) != napi_ok ||
             !ReadInt(env, number, frame.count) || frame.count < 0) {
             return nullptr;
         }
@@ -431,8 +498,9 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
         if (frame == nullptr) {
             return false;
         }
-        edits.functions.push_back(
-            {function, {frame->contextType, intType}, [frame](auto const &body) { return Memoize(body, *frame); }});
+        edits.functions.push_back({function, {frame->contextType, intType}, [frame, intrinsic](auto const &body) {
+                                       return intrinsic ? frame->Emit(body) : Memoize(body, *frame);
+                                   }});
         return true;
     }
     auto site = sites.find(peer("call"));

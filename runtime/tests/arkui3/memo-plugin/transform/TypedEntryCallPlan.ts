@@ -21,13 +21,13 @@ import {
     MemoCallsiteDescriptor,
     MemoFunctionDescriptor,
     MemoInferenceInfo,
+    MemoInternal,
     MemoFunctionKind,
     MemoPluginContext,
     memoPluginOptionsFromContext,
     RuntimeNames,
     selectTrackableParams,
 } from '../common'
-import { memoInternalCall } from './BodiesTransformer'
 import { PositionalIdTracker } from './utils'
 
 export interface CheckedProgramVisit {
@@ -64,8 +64,15 @@ interface PendingArgument {
 type ArgumentWrap = readonly [index: number, slot: number, position?: number]
 type FrameSite = RecipeOwner | MemoEntryCall | MemoCallbackCall
 type RecipeSite = MemoCall | MemoEntryCall | (FrameSite & FrameParameters)
-type PendingRecipe = RecipeSite & {readonly wrapped?: PendingArgument[]}
-export type MemoEntryCallRecipe = RecipeSite & {readonly wrapped: ArgumentWrap[], readonly position: number}
+type PendingRecipe = RecipeSite & {
+    readonly wrapped?: PendingArgument[]
+    readonly reads?: [arkts.KNativePointer, MemoInternal][]
+}
+export type MemoEntryCallRecipe = RecipeSite & {
+    readonly wrapped: ArgumentWrap[]
+    readonly reads?: [call: arkts.KNativePointer, key?: number][]
+    readonly position?: number
+}
 
 interface MemoSignatures {
     readonly changed: arkts.KNativePointer[]
@@ -92,17 +99,14 @@ interface ProgramPlan {
 }
 
 interface FrameParameters {
+    readonly intrinsic?: boolean
     readonly lambdaCount: number
     readonly tracked: boolean[]
 }
 
 interface FramePlan extends FrameParameters {
     site: FrameSite | undefined
-}
-
-function needsMemoBodyRewrite(node: arkts.AstNode): boolean {
-    return memoInternalCall(node) !== undefined ||
-        node.getChildren().some(needsMemoBodyRewrite)
+    reads?: [arkts.KNativePointer, MemoInternal][]
 }
 
 function checkedEntry(peer: arkts.KNativePointer, descriptor: MemoFunctionDescriptor): Entry | undefined {
@@ -112,7 +116,7 @@ function checkedEntry(peer: arkts.KNativePointer, descriptor: MemoFunctionDescri
     }
     const fn = new arkts.ScriptFunction(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_SCRIPT_FUNCTION)
     const body = fn.body
-    if (!arkts.isBlockStatement(body) || needsMemoBodyRewrite(body)) {
+    if (!arkts.isBlockStatement(body)) {
         return undefined
     }
     const context = descriptor.paramsInfo.params.filter(it => it.name === RuntimeNames.CONTEXT)
@@ -130,7 +134,7 @@ function canPlanDeclaration(fn: arkts.ScriptFunction): boolean {
     const body = fn.body
     return arkts.isMethodDefinition(method) && method.isStatic &&
         arkts.isClassDefinition(owner) &&
-        arkts.isBlockStatement(body) && !needsMemoBodyRewrite(body)
+        arkts.isBlockStatement(body)
 }
 
 function callerOf(call: arkts.CallExpression): arkts.KNativePointer | undefined {
@@ -239,7 +243,7 @@ function planTypedEntries(
                 }
                 let site: FrameSite | undefined
                 if (arkts.isArrowFunctionExpression(arrow)) {
-                    if (!arkts.isBlockStatement(fn.body) || needsMemoBodyRewrite(fn.body)) {
+                    if (!arkts.isBlockStatement(fn.body)) {
                         return undefined
                     }
                     site = directCallback(program.peer, arrow, info)
@@ -255,11 +259,29 @@ function planTypedEntries(
                 })
                 continue
             }
+            if (descriptor.kind === MemoFunctionKind.INTRINSIC && !descriptor.paramsInfo.implicitThis &&
+                !descriptor.memoInferenceInfo?.some(Boolean) && descriptor.lambdaCount === 0) {
+                const fn = new arkts.ScriptFunction(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_SCRIPT_FUNCTION)
+                if (!canPlanDeclaration(fn)) {
+                    return undefined
+                }
+                scopes.set(peer, {site: {program: program.peer, caller: peer}, intrinsic: true, lambdaCount: 0, tracked: []})
+                continue
+            }
             const entry = checkedEntry(peer, descriptor)
             if (!entry) {
                 return undefined
             }
             entries.set(peer, entry)
+        }
+        for (const [peer, internal] of info.internalCalls ?? []) {
+            const call = new arkts.CallExpression(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_CALL_EXPRESSION)
+            const caller = callerOf(call)
+            const frame = caller === undefined ? undefined : scopes.get(caller)
+            if (!frame) {
+                return undefined
+            }
+            (frame.reads ??= []).push([peer, internal])
         }
         const calls: PendingRecipe[] = []
         for (const [peer, descriptor] of info.CallExpressionDescriptors ?? []) {
@@ -276,14 +298,14 @@ function planTypedEntries(
             }
             const site = {program: program.peer, caller, call: peer}
             const entry = entries.get(caller)
-            const frame = descriptor.enclosingKind === MemoFunctionKind.MEMO ? scopes.get(caller) : undefined
+            const frame = scopes.get(caller)
             if (!frame && (descriptor.enclosingKind !== MemoFunctionKind.ENTRY || !entry)) {
                 return undefined
             }
             // A nested call reads the leading parameters of its physical entry.
             // At a source entry they belong to the explicit parameter list.
             if (descriptor.kind === MemoFunctionKind.INTRINSIC || descriptor.kind === MemoFunctionKind.MEMO) {
-                const wraps = argumentWraps(call, descriptor, frame)
+                const wraps = argumentWraps(call, descriptor, frame?.intrinsic ? undefined : frame)
                 if (!wraps) {
                     return undefined
                 }
@@ -399,18 +421,23 @@ export function tryRewriteTypedEntries(
     }
 
     const signatures = memoSignatures(contexts)
-    // The body pass allocates scope IDs first. The call pass allocates each
-    // compute ID in source argument order, before its enclosing call ID.
+    // Body reads of __key precede scope IDs. Intrinsics have no cache scope.
+    // Each compute ID precedes the enclosing call ID.
     const firstId = PositionalIdTracker.callCount
     let installed = false
     try {
         const recipes = plans.flatMap(({filename, recipes}) => {
             const tracker = new PositionalIdTracker(filename)
-            return recipes.map(({wrapped = [], ...site}) => ({
+            const bodies = recipes.map(({reads, ...site}) => ({
+                ...site,
+                reads: (reads ?? []).map<[arkts.KNativePointer, number?]>(([call, name]) =>
+                    name === RuntimeNames.__KEY ? [call, tracker.numericId(name)] : [call]),
+            }))
+            return bodies.map(({wrapped = [], ...site}) => ({
                 ...site,
                 wrapped: wrapped.map<ArgumentWrap>(({index, slot, compute}) =>
                     compute ? [index, slot, tracker.numericId()] : [index, slot]),
-                position: tracker.numericId(),
+                position: "intrinsic" in site && site.intrinsic ? undefined : tracker.numericId(),
             }))
         })
         installed = adapter._ApplyMemoPlan(arkts.global.context, recipes, signatures)

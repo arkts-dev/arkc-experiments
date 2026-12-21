@@ -104,6 +104,8 @@ struct BodyBuilder;
 // same unpublished body. Only returns from the source need to be wrapped.
 class FunctionBody final {
 public:
+    // Only direct calls without inputs can be substituted by a value.
+    using CallReplacements = std::unordered_map<ir::CallExpression const *, tir::Value const *>;
     using ReturnMapper = std::function<tir::Value const *(tir::Value const *)>;
     using Transform = std::function<bool(FunctionBody const &)>;
     struct Parameter {
@@ -126,7 +128,8 @@ public:
     }
 
     bool ReturnIf(tir::Value const *condition, tir::Value const *value) const;
-    bool EmitSource(Span<LocalBinding const> parameters = {}, ReturnMapper const &map = {}) const;
+    bool EmitSource(Span<LocalBinding const> parameters = {}, ReturnMapper const &map = {},
+                    CallReplacements replacements = {}) const;
 
 private:
     BodyBuilder const &builder_;

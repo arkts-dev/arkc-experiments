@@ -115,9 +115,10 @@ def main(package_config, ark_build):
                 # Neither use has an explicit memo argument. Only the second
                 # calls a provider whose omitted parameter changes its entry.
                 compile_module(driver, directory / 'plain', fixture / 'plain.ets', options, (), expect_no_recheck=True)
-                omitted = compile_module(driver, directory / 'omitted', fixture / 'mixed.ets', options, (),
-                                         expect_no_recheck=False)
+                omitted = compile_module(driver, directory / 'omitted', fixture / 'mixed.ets', options,
+                                         (fixture / 'internals.ets',), expect_no_recheck=False)
                 run_modules(ark_build, stdlib, directory / 'omitted', 'memo_mixed', producer, omitted)
+                run_modules(ark_build, stdlib, directory / 'omitted', 'memo_internals', producer, omitted)
                 cached_source = {**options,
                                  'paths': {**client_paths, 'memo_cached_provider':
                                            [str(fixture / 'cached-provider.ets')],
@@ -126,6 +127,9 @@ def main(package_config, ark_build):
                                                   if key not in ('memo_cached_provider', 'memo_omitted_provider')}}
                 compile_module(driver, directory / 'cached-source', fixture / 'cached-declaration.ets',
                                cached_source, (fixture / 'owned-declaration.ets',), expect_no_recheck=True)
+                internals = compile_module(driver, directory / 'internals', fixture / 'internals.ets', options, (),
+                                           expect_no_recheck=True)
+                run_modules(ark_build, stdlib, directory / 'internals', 'memo_internals', producer, internals)
                 # The key callback and the memo callback occupy distinct cache
                 # slots and have different physical invocation signatures.
                 repeated = compile_module(driver, directory / 'repeat', fixture / 'repeat.ets', options, (),
