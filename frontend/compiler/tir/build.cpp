@@ -3033,8 +3033,7 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
     auto *bound = checker->GetMemberLookupType(source->TsType());
     auto *protocol = statement->Iterator();
     auto *decls = statement->Scope()->DeclScope();
-    if (adaptation != nullptr || statement->IsAwait() || decls->NeedLexEnv() ||
-        (!bound->IsArrayType() && protocol == nullptr)) {
+    if (adaptation != nullptr || decls->NeedLexEnv() || (!bound->IsArrayType() && protocol == nullptr)) {
         return false;
     }
     auto *input = Operand(source, bound);

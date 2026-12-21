@@ -18,8 +18,7 @@ for await (/* @@ label1 */;/* @@ label2 */;/* @@ label3 */i < /* @@ label4 */cou
 }
 for (let i? /* @@ label11 */: Number = 1;;)  { break; }
 
-/* @@? 16:27 Error Syntax error ESY0227: Unexpected token ';'. */
-/* @@? 16:43 Error Syntax error ESY0227: Unexpected token ';'. */
+/* @@? 16:5 Error Syntax error ESY413048: 'for await' is not supported. */
 /* @@? 16:59 Error Semantic error ESE0143: Unresolved reference i */
 /* @@? 16:78 Error Semantic error ESE0143: Unresolved reference count */
 /* @@? 16:98 Error Syntax error ESY0230: Expected ')', got ';'. */

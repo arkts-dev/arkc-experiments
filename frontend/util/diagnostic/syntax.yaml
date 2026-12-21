@@ -385,9 +385,9 @@ syntax:
   id: 121
   message: "Field type annotation expected."
 
-- name: FOR_AWAIT_OF_VAR_NOT_INIT
-  id: 97
-  message: "for-await-of loop variable declaration may not have an initializer."
+- name: FOR_AWAIT_UNSUPPORTED
+  id: 413048
+  message: "'for await' is not supported."
 
 - name: FOR_IN_LOOP_HAS_INIT
   id: 164
@@ -1385,6 +1385,7 @@ graveyard:
 - 37
 - 41
 - 74
+- 97
 - 103
 - 109
 - 110

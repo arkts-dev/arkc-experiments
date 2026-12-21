@@ -29,6 +29,7 @@ ignored_list:
       - name: ObjectType
       - name: Binder
       - name: LocalVariable
+      - name: ForOfStatement
       - name: CheckerContext
       - name: Checker
       - name: Parser
@@ -60,6 +61,7 @@ ignored_list:
       Identifier: [Accessors, SetAccessors, IsLabel]
       # Physical loop destinations are internal binding/lowering state.
       LabelledStatement: [ContinueTarget, SetContinueTarget]
+      ForOfStatement: [Iterator, SetIterator]
       MemberExpression: [Accessors, SetAccessors, ReceiverType, SetReceiverType]
       CallExpression: [ArrowView, SetArrowView, TrailingLambda, SetTrailingLambda]
       # Checked predicate evidence and type mutation are internal semantic state.

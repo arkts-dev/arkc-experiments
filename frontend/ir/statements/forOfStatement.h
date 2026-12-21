@@ -44,8 +44,8 @@ public:
     NO_COPY_SEMANTIC(ForOfStatement);
     NO_MOVE_SEMANTIC(ForOfStatement);
 
-    explicit ForOfStatement(AstNode *left, Expression *right, Statement *body, bool const isAwait)
-        : LoopStatement(AstNodeType::FOR_OF_STATEMENT), left_(left), right_(right), body_(body), isAwait_(isAwait)
+    explicit ForOfStatement(AstNode *left, Expression *right, Statement *body)
+        : LoopStatement(AstNodeType::FOR_OF_STATEMENT), left_(left), right_(right), body_(body)
     {
     }
 
@@ -106,11 +106,6 @@ public:
         }
     }
 
-    [[nodiscard]] bool IsAwait() const noexcept
-    {
-        return isAwait_;
-    }
-
     [[nodiscard]] checker::IteratorProtocol const *Iterator() const noexcept
     {
         return iterator_;
@@ -139,7 +134,6 @@ private:
     Expression *right_;
     Statement *body_;
     checker::IteratorProtocol const *iterator_ {};
-    bool isAwait_;
 };
 }  // namespace ark::es2panda::ir
 

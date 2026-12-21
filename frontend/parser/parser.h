@@ -187,18 +187,17 @@ private:
     std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> ParseIsForInOf(
         ir::Expression *leftNode, ExpressionParseFlags exprFlags);
     std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> ParseForInOf(
-        ir::Expression *leftNode, ExpressionParseFlags exprFlags, bool isAwait, bool leftParenthesized);
+        ir::Expression *leftNode, ExpressionParseFlags exprFlags, bool leftParenthesized);
     std::tuple<ForStatementKind, ir::Expression *, ir::Expression *> ParseForInOf(ir::AstNode *initNode,
-                                                                                  ExpressionParseFlags exprFlags,
-                                                                                  bool isAwait);
-    std::tuple<ir::Expression *, ir::Expression *> ParseForUpdate(bool isAwait);
+                                                                                  ExpressionParseFlags exprFlags);
+    std::tuple<ir::Expression *, ir::Expression *> ParseForUpdate();
     std::tuple<ir::Expression *, ir::Statement *> ParseForLoopInitializer(bool &leftParenthesized);
     ir::SwitchCaseStatement *ParseSwitchCaseStatement(bool *seenDefault);
     ir::CatchClause *ParseCatchClause();
     ir::VariableDeclaration *ParseContextualLet(VariableParsingFlags flags,
                                                 StatementParsingFlags stmFlags = StatementParsingFlags::ALLOW_LEXICAL);
     ir::Statement *CreateForStatement(struct ForStatementNodes &&nodes, ForStatementKind forKind,
-                                      const lexer::SourcePosition &startLoc, bool isAwait);
+                                      const lexer::SourcePosition &startLoc);
 
     friend class Lexer;
     friend class SavedParserContext;

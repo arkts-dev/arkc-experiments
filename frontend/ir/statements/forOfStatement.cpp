@@ -48,18 +48,14 @@ void ForOfStatement::Iterate(const NodeTraverser &cb) const
 
 void ForOfStatement::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ForOfStatement"}, {"await", isAwait_}, {"left", left_}, {"right", right_}, {"body", body_}});
+    dumper->Add({{"type", "ForOfStatement"}, {"left", left_}, {"right", right_}, {"body", body_}});
 }
 
 void ForOfStatement::Dump(ir::SrcDumper *dumper) const
 {
     ES2PANDA_ASSERT(left_ != nullptr);
     ES2PANDA_ASSERT(right_ != nullptr);
-    dumper->Add("for ");
-    if (isAwait_) {
-        dumper->Add("await ");
-    }
-    dumper->Add("(");
+    dumper->Add("for (");
     left_->Dump(dumper);
     dumper->Add(" of ");
     right_->Dump(dumper);
@@ -79,7 +75,7 @@ ForOfStatement *ForOfStatement::Clone(ArenaAllocator *const allocator, AstNode *
     auto *const left = left_ != nullptr ? left_->Clone(allocator, nullptr) : nullptr;
     auto *const right = right_ != nullptr ? right_->Clone(allocator, nullptr)->AsExpression() : nullptr;
     auto *const body = body_ != nullptr ? body_->Clone(allocator, nullptr)->AsStatement() : nullptr;
-    auto *const clone = allocator->New<ForOfStatement>(left, right, body, isAwait_);
+    auto *const clone = allocator->New<ForOfStatement>(left, right, body);
     ES2PANDA_ASSERT(clone != nullptr);
 
     if (left != nullptr) {

@@ -58,6 +58,11 @@ module Es2pandaLibApi
              'es2panda_Context *context, es2panda_AstNode *classInstance, es2panda_AstNode *block')
     add.call('CallExpressionTrailingBlockConst', 'es2panda_AstNode *',
              'es2panda_Context *context, es2panda_AstNode *classInstance')
+    # The for-of adapter keeps the published signatures after removing for-await syntax.
+    add.call('CreateForOfStatement', 'es2panda_AstNode *',
+             'es2panda_Context *context, es2panda_AstNode *left, es2panda_AstNode *right, es2panda_AstNode *body, bool isAwait')
+    add.call('ForOfStatementIsAwaitConst', 'bool ',
+             'es2panda_Context *context, es2panda_AstNode *classInstance')
     add.call('TypeClone', 'es2panda_Type *',
              'es2panda_Context *context, es2panda_Type *classInstance')
     add.call('AstNodeName', 'char const *', 'es2panda_AstNode *ast')

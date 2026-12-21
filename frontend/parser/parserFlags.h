@@ -36,7 +36,6 @@ enum class VariableParsingFlags : uint32_t {
     NO_OPTS = 0U,
     NO_SKIP_VAR_KIND = 1U << 0U,
     ACCEPT_CONST_NO_INIT = 1U << 1U,
-    DISALLOW_INIT = 1U << 2U,
     VAR = 1U << 3U,
     LET = 1U << 4U,
     CONST = 1U << 5U,

@@ -27,7 +27,7 @@ export class MathSpectralNorm {
 
 
 /* @@? 19:16 Error Semantic error ESE0143: Unresolved reference i */
-/* @@? 19:18 Error Syntax error ESY0227: Unexpected token '='. */
+/* @@? 19:9 Error Syntax error ESY413048: 'for await' is not supported. */
 /* @@? 19:29 Error Syntax error ESY0230: Expected ';', got ':'. */
 /* @@? 19:29 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 19:31 Error Syntax error ESY0230: Expected ')', got 'identification literal'. */

@@ -271,7 +271,6 @@
                     },
                     {
                       "type": "ForOfStatement",
-                      "await": false,
                       "left": {
                         "type": "VariableDeclaration",
                         "declarations": [
@@ -433,7 +432,6 @@
                     },
                     {
                       "type": "ForOfStatement",
-                      "await": false,
                       "left": {
                         "type": "VariableDeclaration",
                         "declarations": [
@@ -794,7 +792,6 @@
                   "statements": [
                     {
                       "type": "ForOfStatement",
-                      "await": false,
                       "left": {
                         "type": "VariableDeclaration",
                         "declarations": [

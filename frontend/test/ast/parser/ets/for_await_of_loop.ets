@@ -13,11 +13,10 @@
  * limitations under the License.
  */
 
-for await (let k: int /* @@ label1 */= 0; /* @@ label2 */k < d.length; k++) {
-    this.$_set_unsafe(k + 1, d[k])
+function consume(items: int[]): void {
+    for await (const item of items) {
+        item.toString();
+    }
 }
 
-/* @@? 16:38 Error Syntax error ESY0097: for-await-of loop variable declaration may not have an initializer. */
-/* @@? 16:58 Error Syntax error ESY0227: Unexpected token 'k'. */
-/* @@? 16:62 Error Semantic error ESE0143: Unresolved reference d */
-/* @@? 17:5 Error Semantic error ESE0202: 'this' cannot be referenced from a static context */
+/* @@? 17:9 Error Syntax error ESY413048: 'for await' is not supported. */

@@ -1746,3 +1746,13 @@ does?
 spread uses the string iterator for its string constituent. Preserve both
 behaviors until the decision. `string_spread_code_points.ets` records the
 uniform behavior and is on the runtime suite's ignored list.
+
+## 84. Is asynchronous iteration syntax supported?
+
+**Decision.** Reject `for await (... of ...)`. Use `for ... of` to visit the
+values of a synchronous iterable. If it contains promises, the loop variable
+receives the promise. A separate `await` expression can wait for it.
+
+**Implementation.** The parser diagnoses `for await` at the `await` keyword.
+The native plugin adapter rejects requests for an asynchronous `for ... of`
+node.

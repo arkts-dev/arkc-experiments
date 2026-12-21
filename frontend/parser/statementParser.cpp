@@ -720,8 +720,7 @@ static std::string const INVALID_TYPE_ANNOTATION_IN_FOR =
 // NOLINTEND(cert-err58-cpp)
 
 std::tuple<ForStatementKind, ir::Expression *, ir::Expression *> Parser::ParseForInOf(ir::AstNode *initNode,
-                                                                                      ExpressionParseFlags exprFlags,
-                                                                                      bool isAwait)
+                                                                                      ExpressionParseFlags exprFlags)
 {
     ForStatementKind forKind = ForStatementKind::UPDATE;
     ir::Expression *updateNode = nullptr;
@@ -759,9 +758,6 @@ std::tuple<ForStatementKind, ir::Expression *, ir::Expression *> Parser::ParseFo
     } else {
         {
             ExpectToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
-        }
-        if (isAwait) {
-            LogUnexpectedToken(Lexer()->GetToken());
         }
 
         if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
@@ -828,7 +824,7 @@ std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> 
 }
 
 std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> Parser::ParseForInOf(
-    ir::Expression *leftNode, ExpressionParseFlags exprFlags, bool isAwait, bool leftParenthesized)
+    ir::Expression *leftNode, ExpressionParseFlags exprFlags, bool leftParenthesized)
 {
     ES2PANDA_ASSERT(lexer_ != nullptr);
     ES2PANDA_ASSERT(leftNode != nullptr);
@@ -836,10 +832,6 @@ std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> 
     ir::Expression *rightNode = nullptr;
     if (lexer_->GetToken().IsForInOf()) {
         return ParseIsForInOf(leftNode, exprFlags);
-    }
-
-    if (isAwait) {
-        LogUnexpectedToken(Lexer()->GetToken());
     }
 
     ir::Expression *expr = ParseAssignmentExpression(leftNode, exprFlags, leftParenthesized);
@@ -883,12 +875,8 @@ std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> 
     return {ForStatementKind::UPDATE, initNode, rightNode, updateNode};
 }
 
-std::tuple<ir::Expression *, ir::Expression *> Parser::ParseForUpdate(bool isAwait)
+std::tuple<ir::Expression *, ir::Expression *> Parser::ParseForUpdate()
 {
-    if (isAwait) {
-        LogUnexpectedToken(Lexer()->GetToken());
-    }
-
     ir::Expression *updateNode = nullptr;
     ir::Expression *rightNode = nullptr;
 
@@ -909,11 +897,6 @@ std::tuple<ir::Expression *, ir::Expression *> Parser::ParseForUpdate(bool isAwa
 std::tuple<ir::Expression *, ir::Statement *> Parser::ParseForLoopInitializer(bool &leftParenthesized)
 {
     VariableParsingFlags varFlags = VariableParsingFlags::IN_FOR;
-
-    if (lexer_->GetToken().Type() == lexer::TokenType::KEYW_AWAIT) {
-        varFlags |= VariableParsingFlags::DISALLOW_INIT;
-        lexer_->NextToken();
-    }
 
     ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
 
@@ -945,9 +928,6 @@ std::tuple<ir::Expression *, ir::Statement *> Parser::ParseForLoopInitializer(bo
                                                       VariableParsingFlags::ACCEPT_CONST_NO_INIT)};
         }
         case lexer::TokenType::PUNCTUATOR_SEMI_COLON:
-            if ((varFlags & VariableParsingFlags::DISALLOW_INIT) != 0 /*isAsync*/) {
-                LogUnexpectedToken(Lexer()->GetToken());
-            }
             lexer_->NextToken();
             return {nullptr, nullptr};
         default:
@@ -982,7 +962,7 @@ struct ForStatementNodes final {
 };
 
 ir::Statement *Parser::CreateForStatement(ForStatementNodes &&nodes, ForStatementKind forKind,
-                                          const lexer::SourcePosition &startLoc, bool isAwait)
+                                          const lexer::SourcePosition &startLoc)
 {
     ES2PANDA_ASSERT(nodes.body != nullptr);
     ir::Statement *forStatement = nullptr;
@@ -998,7 +978,7 @@ ir::Statement *Parser::CreateForStatement(ForStatementNodes &&nodes, ForStatemen
         if (forKind == ForStatementKind::IN) {
             forStatement = AllocNode<ir::ForInStatement>(nodes.init, nodes.right, nodes.body);
         } else {
-            forStatement = AllocNode<ir::ForOfStatement>(nodes.init, nodes.right, nodes.body, isAwait);
+            forStatement = AllocNode<ir::ForOfStatement>(nodes.init, nodes.right, nodes.body);
         }
     }
 
@@ -1018,7 +998,10 @@ ir::Statement *Parser::ParseForStatement()
     ir::Expression *rightNode = nullptr;
 
     lexer_->NextToken();
-    bool isAwait = lexer_->GetToken().Type() == lexer::TokenType::KEYW_AWAIT;
+    if (lexer_->GetToken().Type() == lexer::TokenType::KEYW_AWAIT) {
+        LogError(diagnostic::FOR_AWAIT_UNSUPPORTED);
+        lexer_->NextToken();
+    }
     bool leftParenthesized = false;
     std::tie(leftNode, initNode) = ParseForLoopInitializer(leftParenthesized);
 
@@ -1026,7 +1009,7 @@ ir::Statement *Parser::ParseForStatement()
 
     // VariableDeclaration->DeclarationSize > 1 or seen semi_colon
     if (!GetCanBeForInOf(leftNode, initNode)) {
-        std::tie(rightNode, updateNode) = ParseForUpdate(isAwait);
+        std::tie(rightNode, updateNode) = ParseForUpdate();
     } else if (leftNode != nullptr) {
         // initNode was parsed as LHS
         if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
@@ -1034,10 +1017,10 @@ ir::Statement *Parser::ParseForStatement()
             lexer_->NextToken();  // eat ':'
         }
         std::tie(forKind, initNode, rightNode, updateNode) =
-            ParseForInOf(leftNode, ExpressionParseFlags::NO_OPTS, isAwait, leftParenthesized);
+            ParseForInOf(leftNode, ExpressionParseFlags::NO_OPTS, leftParenthesized);
     } else if (initNode != nullptr) {
         // initNode was parsed as VariableDeclaration and declaration size = 1
-        std::tie(forKind, rightNode, updateNode) = ParseForInOf(initNode, ExpressionParseFlags::NO_OPTS, isAwait);
+        std::tie(forKind, rightNode, updateNode) = ParseForInOf(initNode, ExpressionParseFlags::NO_OPTS);
     }
 
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
@@ -1050,7 +1033,7 @@ ir::Statement *Parser::ParseForStatement()
         return AllocBrokenStatement(Lexer()->GetToken().Loc());
     }
 
-    return CreateForStatement({initNode, rightNode, updateNode, bodyNode}, forKind, startLoc, isAwait);
+    return CreateForStatement({initNode, rightNode, updateNode, bodyNode}, forKind, startLoc);
 }
 
 void Parser::ReportIfBodyEmptyError([[maybe_unused]] ir::Statement *consequent) {}

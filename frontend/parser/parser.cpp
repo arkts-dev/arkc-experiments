@@ -1623,10 +1623,6 @@ ir::Expression *Parser::ParseVariableDeclaratorKey(VariableParsingFlags flags)
 ir::VariableDeclarator *Parser::ParseVariableDeclaratorInitializer(ir::Expression *init, VariableParsingFlags flags,
                                                                    const lexer::SourcePosition &startLoc)
 {
-    if ((flags & VariableParsingFlags::DISALLOW_INIT) != 0) {
-        LogError(diagnostic::FOR_AWAIT_OF_VAR_NOT_INIT);
-    }
-
     Lexer()->NextToken();
 
     ir::Expression *initializer = ParseExpression();

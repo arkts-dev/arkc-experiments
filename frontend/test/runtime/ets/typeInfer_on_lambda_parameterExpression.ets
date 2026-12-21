@@ -16,7 +16,7 @@
 let nums = [1, 2, 3].map((n) => Promise.resolve(n).finally(() => { }))
 
 function main() {
-    for await (let n of nums) {
+    for (let n of nums) {
         arktest.assertTrue(n instanceof Promise);
     }
 }

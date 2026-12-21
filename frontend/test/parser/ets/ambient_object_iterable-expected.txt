@@ -361,7 +361,6 @@
                     },
                     {
                       "type": "ForOfStatement",
-                      "await": false,
                       "left": {
                         "type": "VariableDeclaration",
                         "declarations": [

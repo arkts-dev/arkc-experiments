@@ -45,6 +45,7 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/srcDump.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/statements/forOfStatement.h"
 #include "ir/statements/ifStatement.h"
 #include "ir/ts/tsAsExpression.h"
 #include "parser/context/parserContext.h"
@@ -725,6 +726,33 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
 }
 
 #include "generated/es2panda_lib/es2panda_lib_impl.inc"
+
+// Keep the pinned plugin's for-of ABI. The syntax tree has only synchronous loops.
+extern "C" es2panda_AstNode *CreateForOfStatement(es2panda_Context *context, es2panda_AstNode *left,
+                                                  es2panda_AstNode *right, es2panda_AstNode *body, bool isAwait)
+{
+    if (!CanModifyAst(context)) {
+        return nullptr;
+    }
+    auto *ctx = reinterpret_cast<Context *>(context);
+    if (isAwait) {
+        auto position = left != nullptr ? reinterpret_cast<ir::AstNode *>(left)->Start() : lexer::SourcePosition {};
+        ctx->diagnosticEngine->LogDiagnostic(diagnostic::FOR_AWAIT_UNSUPPORTED, util::DiagnosticMessageParams {},
+                                             position);
+        ctx->state = ES2PANDA_STATE_ERROR;
+        return nullptr;
+    }
+    auto *node = ctx->Allocator()->New<ir::ForOfStatement>(reinterpret_cast<ir::AstNode *>(left),
+                                                           reinterpret_cast<ir::Expression *>(right),
+                                                           reinterpret_cast<ir::Statement *>(body));
+    return reinterpret_cast<es2panda_AstNode *>(node);
+}
+
+extern "C" bool ForOfStatementIsAwaitConst([[maybe_unused]] es2panda_Context *context,
+                                           [[maybe_unused]] es2panda_AstNode *classInstance)
+{
+    return false;
+}
 
 // Opaque annotations retain semantic terms. The legacy clone slot shares the
 // term; compiler-owned type construction is not a plugin copy operation.
