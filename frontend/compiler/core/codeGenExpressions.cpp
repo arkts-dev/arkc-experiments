@@ -455,6 +455,25 @@ static void EmitConditional(CodeGen *codegen, ir::AstNode const *origin, tir::Co
     codegen->SetAccumulatorType(conditional.type);
 }
 
+static void EmitArrayAccess(CodeGen *codegen, ir::AstNode const *origin, tir::ArrayAccess const &array)
+{
+    RegScope scope(codegen);
+    codegen->EmitValue(*array.receiver);
+    if (codegen->GetAccumulatorType()->IsNeverType()) {
+        return;
+    }
+    codegen->SetAccumulatorType(array.arrayType);
+    auto receiver = codegen->MoveAccToReg(array.receiver->origin);
+    if (auto *read = std::get_if<tir::ArrayAccess::Element>(&array.operation)) {
+        codegen->EmitValue(*read->index);
+        if (!codegen->GetAccumulatorType()->IsNeverType()) {
+            codegen->LoadArrayElement(origin, receiver, array.type, read->unchecked);
+        }
+        return;
+    }
+    codegen->LoadArrayLength(origin, receiver);
+}
+
 void CodeGen::EmitValue(tir::Value const &value)
 {
     if (auto *constant = std::get_if<tir::Constant>(&value.operation)) {
@@ -498,6 +517,9 @@ void CodeGen::EmitValue(tir::Value const &value)
         LoadField(value.origin, read->variable, reg);
         ApplyReadType(value.origin, GetAccumulatorType(), read->type);
         return;
+    }
+    if (auto *array = std::get_if<tir::ArrayAccess>(&value.operation)) {
+        return EmitArrayAccess(this, value.origin, *array);
     }
     if (auto *binary = std::get_if<tir::Arithmetic>(&value.operation)) {
         return EmitArithmetic(value.origin, *binary);
@@ -2609,10 +2631,10 @@ void CodeGen::LoadArrayLength(const ir::AstNode *node, VReg arrayReg)
     SetAccumulatorType(Checker()->GlobalIntType());
 }
 
-void CodeGen::LoadArrayElement(const ir::AstNode *node, VReg objectReg)
+void CodeGen::LoadArrayElement(const ir::AstNode *node, VReg objectReg, const checker::Type *type,
+                               const checker::Type *unchecked)
 {
-    ES2PANDA_ASSERT(GetVRegType(objectReg) != nullptr);
-    auto *elementType = GetVRegType(objectReg)->AsArrayType()->ElementType();
+    auto *elementType = tir::ArrayElementType(Checker(), GetVRegType(objectReg));
     if (elementType->IsReferenceType()) {
         Ra().Emit<LdarrObj>(node, objectReg);
         // A reference array can contain an undefined slot even when viewed as
@@ -2620,7 +2642,7 @@ void CodeGen::LoadArrayElement(const ir::AstNode *node, VReg objectReg)
         if (Checker()->Relation()->IsDisjointFromUndefined(elementType)) {
             EmitNullcheck(node);
         }
-        SetAccumulatorType(elementType);
+        GuardUncheckedType(node, unchecked, type);
         return;
     }
     switch (checker::Checker::TypeKind(elementType)) {

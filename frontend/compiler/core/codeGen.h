@@ -405,7 +405,8 @@ public:
     VReg MoveAccToReg(const ir::AstNode *node);
 
     void LoadArrayLength(const ir::AstNode *node, VReg arrayReg);
-    void LoadArrayElement(const ir::AstNode *node, VReg objectReg);
+    void LoadArrayElement(const ir::AstNode *node, VReg objectReg, const checker::Type *type,
+                          const checker::Type *unchecked);
     void StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg index, const checker::Type *elementType);
 
     template <typename T>

@@ -54,6 +54,16 @@ namespace ark::es2panda::compiler {
 static tir::Value const *BuildValue(public_lib::Context *context, varbinder::FunctionScope *scope,
                                     ir::Expression const *expr, checker::Type const *expected);
 
+static tir::Value const *BuildPrimitiveOperand(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                               ir::Expression const *expr, checker::Type const *primitive)
+{
+    auto *input = BuildValue(context, scope, expr, expr->TsType());
+    if (input == nullptr || input->Type() == primitive) {
+        return input;
+    }
+    return context->Allocator()->New<tir::Value>(tir::Value {expr, tir::Cast {input, primitive}});
+}
+
 static tir::Value const *ReadThis(public_lib::Context *context, varbinder::FunctionScope *scope, ir::AstNode const *origin)
 {
     auto const &parameters = scope->ParamScope()->Params();
@@ -226,9 +236,45 @@ static tir::Field MemberField(ir::MemberExpression const *member, tir::Value con
     return {receiver, field, type == declared ? nullptr : type};
 }
 
+static tir::Value const *BuildArrayAccess(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                          ir::MemberExpression const *member, checker::Type const *arrayType)
+{
+    if (member->IsOptional()) {
+        return nullptr;
+    }
+    auto *receiver = BuildValue(context, scope, member->Object(), arrayType);
+    if (receiver == nullptr) {
+        return nullptr;
+    }
+    tir::ArrayAccess access {receiver, arrayType, member->TsType(), tir::ArrayAccess::Length {}};
+    if (member->IsComputed()) {
+        auto *index = member->Property();
+        auto *type = index->TsType();
+        if (type == nullptr) {
+            return nullptr;
+        }
+        auto *primitive = context->GetChecker()->MaybeUnboxType(type);
+        if (!tir::ArrayAccess::IsIndexType(primitive)) {
+            return nullptr;
+        }
+        auto *input = BuildPrimitiveOperand(context, scope, index, primitive);
+        if (input == nullptr) {
+            return nullptr;
+        }
+        access.operation = tir::ArrayAccess::Element {input, member->UncheckedType()};
+    }
+    return context->Allocator()->New<tir::Value>(tir::Value {member, access});
+}
+
 static tir::Value const *BuildMemberRead(public_lib::Context *context, varbinder::FunctionScope *scope,
                                          ir::MemberExpression const *member)
 {
+    auto *array = member->ReceiverType();
+    auto *property = member->Property();
+    if (array != nullptr && array->IsArrayType() &&
+        (member->IsComputed() || (property->IsIdentifier() && property->AsIdentifier()->Name() == "length"))) {
+        return BuildArrayAccess(context, scope, member, array);
+    }
     auto *receiver = BuildMemberReceiver(context, scope, member);
     if (receiver == nullptr) {
         return nullptr;
@@ -285,20 +331,12 @@ static std::optional<tir::Condition> BuildNumericComparison(public_lib::Context 
     if (checker::PrimitiveNumericComparisonType(checker, lhs, rhs) != test->OperationType()) {
         return std::nullopt;
     }
-    auto operand = [&](ir::Expression const *expr, checker::Type *primitive) -> tir::Value const * {
-        auto *input = BuildValue(context, scope, expr, expr->TsType());
-        if (input == nullptr || input->Type() == primitive) {
-            return input;
-        }
-        // An erased parameter constrained by Long must enter the comparison
-        // as a long, even when the comparison also consumes a double.
-        return context->Allocator()->New<tir::Value>(tir::Value {expr, tir::Cast {input, primitive}});
-    };
-    auto *left = operand(test->Left(), lhs);
+    // Convert each operand to its own primitive width before comparison promotion.
+    auto *left = BuildPrimitiveOperand(context, scope, test->Left(), lhs);
     if (left == nullptr) {
         return std::nullopt;
     }
-    auto *right = operand(test->Right(), rhs);
+    auto *right = BuildPrimitiveOperand(context, scope, test->Right(), rhs);
     if (right == nullptr) {
         return std::nullopt;
     }

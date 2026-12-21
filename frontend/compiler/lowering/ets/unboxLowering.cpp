@@ -984,6 +984,23 @@ static tir::Field LowerField(UnboxContext *ctx, tir::Field const &field)
     return {receiver, field.variable, type};
 }
 
+static tir::Value const *LowerArrayAccess(UnboxContext *ctx, ir::AstNode const *origin, tir::ArrayAccess access)
+{
+    auto *receiver = LowerValue(ctx, access.receiver);
+    if (receiver->Type()->IsNeverType()) {
+        return receiver;
+    }
+    access.receiver = ConvertValue(ctx, receiver, access.arrayType);
+    if (auto *read = std::get_if<tir::ArrayAccess::Element>(&access.operation)) {
+        read->index = LowerValue(ctx, read->index);
+        access.type = read->index->Type()->IsNeverType() ? ctx->checker->GlobalNeverType()
+                                                         : tir::ArrayElementType(ctx->checker, access.arrayType);
+    } else {
+        access.type = ctx->checker->GlobalIntType();
+    }
+    return ctx->allocator->New<tir::Value>(tir::Value {origin, access});
+}
+
 static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
 {
     if (auto *read = std::get_if<tir::LocalRead>(&value->operation)) {
@@ -1003,6 +1020,9 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     }
     if (auto *field = std::get_if<tir::Field>(&value->operation)) {
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, LowerField(ctx, *field)});
+    }
+    if (auto *array = std::get_if<tir::ArrayAccess>(&value->operation)) {
+        return LowerArrayAccess(ctx, value->origin, *array);
     }
     if (auto *binary = std::get_if<tir::Arithmetic>(&value->operation)) {
         auto *type = ctx->checker->MaybeUnboxType(binary->type);

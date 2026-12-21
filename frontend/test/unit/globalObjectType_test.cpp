@@ -2578,6 +2578,59 @@ TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
     EXPECT_EQ(seen, 3U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedArraysKeepPhysicalReadSlots)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("array_access.ets", R"(
+        function item<T>(array: FixedArray<T>, index: byte): T { return array[index]; }
+        function size<T extends FixedArray<Int>>(array: T): int { return array.length; }
+        function discard(array: FixedArray<Int>, index: int): void { array[index]; }
+        function value(array: ValueArray<char>, index: short): char { return array[index]; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto const name = function->Id()->Name();
+        if (name != "item" && name != "size" && name != "discard" && name != "value") {
+            continue;
+        }
+        ++seen;
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto copy = *body;
+        auto &statement = copy.code.statements.front();
+        auto &operand =
+            name == "discard" ? std::get<tir::Evaluate>(statement).value : std::get<tir::Return>(statement).value;
+        ASSERT_NE(operand, nullptr);
+        auto result = *operand;
+        operand = &result;
+        auto *array = std::get_if<tir::ArrayAccess>(&result.operation);
+        ASSERT_NE(array, nullptr);
+        EXPECT_TRUE(array->arrayType->IsArrayType());
+        if (name == "size") {
+            EXPECT_TRUE(std::holds_alternative<tir::ArrayAccess::Length>(array->operation));
+            continue;
+        }
+        auto *read = std::get_if<tir::ArrayAccess::Element>(&array->operation);
+        ASSERT_NE(read, nullptr);
+        ASSERT_NE(read->index, nullptr);
+        if (name == "item") {
+            EXPECT_TRUE(array->type->IsTypeParameter());
+            EXPECT_TRUE(read->index->Type()->IsByteType());
+        } else if (name == "value") {
+            EXPECT_TRUE(array->type->IsCharType());
+            EXPECT_TRUE(read->index->Type()->IsShortType());
+        } else {
+            EXPECT_TRUE(array->type->IsReferenceType());
+            EXPECT_TRUE(read->index->Type()->IsIntType());
+        }
+        tir::Value badIndex {result.origin, tir::Constant {Checker()->GlobalBooleanType(), true}};
+        read->index = &badIndex;
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, copy));
+    }
+    EXPECT_EQ(seen, 4U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedBranchesKeepLocalsInTheirOwnScopes)
 {
     public_lib::Context *context = nullptr;

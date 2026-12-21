@@ -611,8 +611,7 @@ static void LoadArrayElement(CodeGen *etsg, const ir::MemberExpression *expr, VR
     etsg->ApplyConversion(index, index->TsType());
 
     auto elementContext = TargetTypeContext(etsg, expr->TsType());
-    etsg->LoadArrayElement(expr, array);
-    etsg->GuardUncheckedType(expr, expr->UncheckedType(), expr->TsType());
+    etsg->LoadArrayElement(expr, array, expr->TsType(), expr->UncheckedType());
     etsg->ApplyConversion(expr);
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
 }

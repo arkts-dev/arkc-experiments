@@ -13,7 +13,9 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
 #include "checker/semanticAnalyzerHelpers.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
@@ -58,6 +60,18 @@ ir::ClassProperty const *FieldStorage(varbinder::Variable const *field)
         property = property->BasePropertyVar()->Declaration()->Node()->AsClassProperty();
     }
     return property;
+}
+
+checker::Type const *ArrayElementType(checker::Checker const *checker, checker::Type const *array)
+{
+    auto *view = array->AsArrayType();
+    auto *element = view->ElementType();
+    return view->IsValueArray() ? checker->MaybeUnboxType(element) : element;
+}
+
+bool ArrayAccess::IsIndexType(checker::Type const *type)
+{
+    return type->IsByteType() || type->IsShortType() || type->IsIntType();
 }
 
 lexer::TokenType Arithmetic::UpdateOperator(lexer::TokenType op)
@@ -236,6 +250,30 @@ static bool VerifyField(checker::TypeRelation *relation, ir::ScriptFunction cons
            (type->IsReferenceType() ? field.type->IsReferenceType() : relation->IsIdenticalTo(type, field.type));
 }
 
+static bool VerifyArrayAccess(checker::TypeRelation *relation, ir::ScriptFunction const *function,
+                              std::unordered_set<varbinder::Variable const *> const &locals, ArrayAccess const &array)
+{
+    if (array.receiver == nullptr || array.arrayType == nullptr || !array.arrayType->IsArrayType() ||
+        array.type == nullptr || !VerifyValue(relation, function, locals, *array.receiver) ||
+        !Fits(relation, array.receiver->Type(), array.arrayType)) {
+        return false;
+    }
+    bool const receiverStops = array.receiver->Type()->IsNeverType();
+    auto *read = std::get_if<ArrayAccess::Element>(&array.operation);
+    if (read == nullptr) {
+        return receiverStops ? array.type->IsNeverType() : array.type->IsIntType();
+    }
+    if (read->index == nullptr || !VerifyValue(relation, function, locals, *read->index)) {
+        return false;
+    }
+    auto *indexType = read->index->Type();
+    bool const indexStops = indexType->IsNeverType();
+    auto *element = ArrayElementType(relation->GetChecker(), array.arrayType);
+    return (indexStops || ArrayAccess::IsIndexType(indexType)) &&
+           (read->unchecked == nullptr || (element->IsReferenceType() && read->unchecked->IsReferenceType())) &&
+           ((receiverStops || indexStops) ? array.type->IsNeverType() : relation->IsIdenticalTo(array.type, element));
+}
+
 bool NumericComparison::Supports(lexer::TokenType op)
 {
     using lexer::TokenType;
@@ -346,6 +384,9 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     }
     if (auto *field = std::get_if<Field>(&value.operation)) {
         return VerifyField(relation, function, locals, *field);
+    }
+    if (auto *array = std::get_if<ArrayAccess>(&value.operation)) {
+        return VerifyArrayAccess(relation, function, locals, *array);
     }
     if (auto *binary = std::get_if<Arithmetic>(&value.operation)) {
         auto valid = [&](Value const *input) {

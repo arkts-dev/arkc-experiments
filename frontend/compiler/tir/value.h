@@ -96,6 +96,24 @@ struct Field {
     checker::Type const *type {};
 };
 
+checker::Type const *ArrayElementType(checker::Checker const *checker, checker::Type const *array);
+
+struct ArrayAccess {
+    struct Length {};
+
+    struct Element {
+        Value const *index;
+        checker::Type const *unchecked;
+    };
+
+    Value const *receiver;
+    checker::Type const *arrayType;
+    checker::Type const *type;
+    std::variant<Length, Element> operation;
+
+    static bool IsIndexType(checker::Type const *type);
+};
+
 struct Arithmetic {
     lexer::TokenType op;
     Value const *left;
@@ -150,7 +168,7 @@ struct Conditional {
 
 struct Value {
     ir::AstNode const *origin;
-    std::variant<LocalRead, LocalWrite, Field, Constant, Arithmetic, Cast, Call, Conditional> operation;
+    std::variant<LocalRead, LocalWrite, Field, ArrayAccess, Constant, Arithmetic, Cast, Call, Conditional> operation;
 
     checker::Type const *Type() const;
 };

@@ -16,6 +16,7 @@
 type RecursiveValue = string | FixedArray<RecursiveValue>;
 function wrap(value: RecursiveValue): FixedArray<RecursiveValue> { return [value]; }
 function read(values: FixedArray<RecursiveValue>): RecursiveValue { return values[0]; }
+function discard(values: FixedArray<RecursiveValue>): void { values[0]; }
 function overwrite(values: FixedArray<Object>): void { values[0] = new Object(); }
 function main(): void {
     let values = wrap("valid");
@@ -29,4 +30,5 @@ function main(): void {
         caught = true;
     }
     arktest.assertTrue(caught);
+    arktest.expectThrow(() => { discard(values); }, (error) => error instanceof ClassCastError);
 }
