@@ -193,6 +193,12 @@ struct Unary {
     static bool Supports(lexer::TokenType op, checker::Type const *type);
 };
 
+struct StringConversion {
+    Value const *operand;
+    checker::Type const *parameter;
+    checker::Type const *type;
+};
+
 struct NonNull {
     Value const *operand;
     checker::Type const *type;
@@ -292,8 +298,8 @@ struct ClosureAllocation {
 struct Value {
     ir::AstNode const *origin;
     std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
-                 Arithmetic, Unary, InstanceOf, TypeOf, NonNull, Cast, Call, Conditional, Sequence, ObjectLiteral,
-                 ClosureAllocation, StringConcat>
+                 Arithmetic, Unary, InstanceOf, TypeOf, StringConversion, NonNull, Cast, Call, Conditional, Sequence,
+                 ObjectLiteral, ClosureAllocation, StringConcat>
         operation;
 
     checker::Type const *Type() const;

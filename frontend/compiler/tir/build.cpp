@@ -771,14 +771,23 @@ static tir::Value const *BuildConstruction(BodyBuilder const &body, ir::NewClass
         }
         return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::ArrayAllocation {type, length, fill}});
     }
-    // String and primitive construction have their own lowering.
-    if (!type->IsObjectType() || type->IsStringType() || type->IsResizableArrayType() ||
-        type->AsObjectType()->IsBoxedPrimitive() || !HasTypedCallLayout(target, arguments.Size()) ||
+    if (!type->IsObjectType() || !HasTypedCallLayout(target, arguments.Size()) ||
         !target->Function()->IsConstructor()) {
         return nullptr;
     }
     if (view->IsArrowType() && !body.ctx->GetChecker()->Relation()->IsRuntimeSubtypeOf(type, view)) {
         return nullptr;
+    }
+    if (type->IsStringType() && target->ArgCount() == 1U && arguments.Size() == 1U) {
+        auto *parameter = target->Params().front()->TsType();
+        if (!parameter->IsArrayType() || !parameter->AsArrayType()->IsValueArray()) {
+            auto *input = body.Operand(arguments[0], parameter);
+            if (input == nullptr || input->Type()->IsNeverType() || parameter->IsStringType()) {
+                return input;
+            }
+            return body.ctx->Allocator()->New<tir::Value>(
+                tir::Value {expr, tir::StringConversion {input, parameter, type}});
+        }
     }
     return BuildCallOperands(body, {tir::CallSite::Kind::CONSTRUCT, expr, type, target}, arguments);
 }

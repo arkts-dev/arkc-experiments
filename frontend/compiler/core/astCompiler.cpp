@@ -191,7 +191,10 @@ void AstCompiler::Compile(const ir::NewClassInstanceExpression *expr) const
     if (expr->TsType()->IsStringType() && expr->Signature()->ArgCount() == 1) {
         auto *parameter = expr->Signature()->Params().front()->TsType();
         if (!parameter->IsArrayType() || !parameter->AsArrayType()->IsValueArray()) {
-            etsg->EmitStringConversion(expr->GetArguments().front(), parameter);
+            auto *argument = expr->GetArguments().front();
+            RegScope scope(etsg);
+            etsg->Compile(argument);
+            etsg->EmitStringConversion(argument, parameter);
             return;
         }
     }

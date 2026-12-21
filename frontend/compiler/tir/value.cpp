@@ -601,6 +601,13 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         return tag->type != nullptr && tag->type->IsStringType() && validOperand(tag->operand) &&
                (tag->operand->Type()->IsPrimitiveType() || tag->operand->Type()->IsReferenceType());
     }
+    if (auto *conversion = std::get_if<StringConversion>(&value.operation)) {
+        auto *parameter = conversion->parameter;
+        return conversion->type != nullptr && conversion->type->IsStringType() && parameter != nullptr &&
+               validOperand(conversion->operand) &&
+               (parameter->IsAnyType() || (parameter->IsArrayType() && !parameter->AsArrayType()->IsValueArray() &&
+                                           Fits(relation, conversion->operand->Type(), parameter)));
+    }
     if (auto *text = std::get_if<StringConcat>(&value.operation)) {
         if (text->operation == StringOperation::ADDITION && text->parts.size() < 2U) {
             return false;

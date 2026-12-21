@@ -3138,16 +3138,12 @@ TEST_F(GlobalObjectTypeTest, TypedConstructionAndThrowKeepPhysicalContracts)
         }
         function allocate<T>(value: T): void { new Payload<T>(value); }
         function raise(message: string): never { throw new RangeError(message); }
-        function specialString(value: Object): string { return new String(value); }
-        function specialBox(value: int): Int { return new Int(value); }
     )",
                       [&](public_lib::Context *ctx) { context = ctx; });
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
     size_t seen = 0;
     for (auto const &[function, body] : context->bodies) {
         auto const name = function->Id()->Name();
-        EXPECT_NE(name, "specialString");
-        EXPECT_NE(name, "specialBox");
         if (name != "allocate" && name != "raise") {
             continue;
         }
@@ -4097,6 +4093,39 @@ TEST_F(GlobalObjectTypeTest, TypedStaticInitializerKeepsFieldAndBlockOrder)
         return;
     }
     FAIL() << "Missing typed static initializer";
+}
+
+TEST_F(GlobalObjectTypeTest, TypedConstructionRetainsStringAndArrayContracts)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("construct.ets", R"(
+        function text(value: Any): string { return new String(value); }
+        function array(): Array<int> { return new Array<int>(5, 6, 7); }
+        function box(value: int): Object { return new Int(value); }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto const name = function->Id()->Name();
+        if (name != "text" && name != "array" && name != "box") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        if (name == "text") {
+            auto *conversion = std::get_if<tir::StringConversion>(&result->operation);
+            ASSERT_NE(conversion, nullptr);
+            EXPECT_TRUE(conversion->parameter->IsAnyType());
+        } else {
+            auto *call = std::get_if<tir::Call>(&result->operation);
+            ASSERT_NE(call, nullptr);
+            EXPECT_EQ(call->site.kind, tir::CallSite::Kind::CONSTRUCT);
+        }
+        ++seen;
+    }
+    EXPECT_EQ(seen, 3U);
 }
 
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)

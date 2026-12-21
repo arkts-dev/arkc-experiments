@@ -453,7 +453,7 @@ public:
     void NewArray(const ir::AstNode *node, VReg arr, VReg dim, const checker::Type *arrType);
     void NewObject(const ir::AstNode *node, util::StringView name, VReg athis);
     void BuildString(const ir::Expression *node);
-    void EmitStringConversion(const ir::Expression *argument, const checker::Type *parameter);
+    void EmitStringConversion(ir::AstNode const *origin, checker::Type const *parameter);
     void ToString(const ir::AstNode *node, VReg arg);
     bool EmitBigIntBinary(ir::BinaryExpression const *node, Label *ifFalse = nullptr);
     void EmitCall(tir::SourceCall const &call, std::optional<VReg> receiver = std::nullopt);

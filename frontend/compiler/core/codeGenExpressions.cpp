@@ -664,6 +664,12 @@ void CodeGen::EmitValue(tir::Value const &value)
         }
         return;
     }
+    if (auto *text = std::get_if<tir::StringConversion>(&value.operation)) {
+        RegScope scope(this);
+        EmitValue(*text->operand);
+        EmitStringConversion(value.origin, text->parameter);
+        return;
+    }
     if (auto *text = std::get_if<tir::StringConcat>(&value.operation)) {
         return EmitStringParts(value.origin, text->type, text->operation, Span<tir::Value const *const>(text->parts));
     }
@@ -2469,29 +2475,28 @@ void CodeGen::UnaryTilde(const ir::AstNode *node)
     }
 }
 
-void CodeGen::EmitStringConversion(const ir::Expression *argument, const checker::Type *parameter)
+void CodeGen::EmitStringConversion(ir::AstNode const *origin, checker::Type const *parameter)
 {
     RegScope scope(this);
-    Compile(argument);
     if (GetAccumulatorType()->IsNeverType() || parameter->IsStringType()) {
         return;
     }
     if (GetAccumulatorType()->IsVoidType()) {
-        LoadAccumulatorUndefined(argument);
+        LoadAccumulatorUndefined(origin);
     }
     auto value = AllocReg();
-    StoreAccumulator(argument, value);
+    StoreAccumulator(origin, value);
     if (parameter->IsAnyType()) {
-        ToString(argument, value);
+        ToString(origin, value);
         return;
     }
 
     // The VM constructor takes unboxed characters. The FixedArray overload
     // must unwrap the elements in order, preserving failures on missing values.
     ES2PANDA_ASSERT(parameter->IsArrayType() && !parameter->AsArrayType()->IsValueArray());
-    CallExact(argument, Signatures::BUILTIN_TO_CHAR_ARRAY, value);
-    Ra().Emit<StaObj>(argument, value);
-    Ra().Emit<InitobjShort>(argument, AssemblerSignatureReference(Signatures::BUILTIN_STRING_CTOR_CHARS), value,
+    CallExact(origin, Signatures::BUILTIN_TO_CHAR_ARRAY, value);
+    Ra().Emit<StaObj>(origin, value);
+    Ra().Emit<InitobjShort>(origin, AssemblerSignatureReference(Signatures::BUILTIN_STRING_CTOR_CHARS), value,
                             dummyReg_);
     SetAccumulatorType(Checker()->GlobalBuiltinStringType());
 }

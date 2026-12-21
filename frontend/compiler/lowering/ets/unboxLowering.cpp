@@ -1161,6 +1161,10 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         auto *boolean = ctx->checker->GlobalBooleanType();
         return lowerOperand(*test, ctx->checker->GlobalAnyType(), boolean);
     }
+    if (auto *text = std::get_if<tir::StringConversion>(&value->operation)) {
+        auto *storage = text->parameter->IsAnyType() ? nullptr : text->parameter;
+        return lowerOperand(*text, storage, text->type);
+    }
     if (auto *tag = std::get_if<tir::TypeOf>(&value->operation)) {
         auto *storage = tag->operand->Type()->IsVoidType() ? ctx->checker->GlobalUndefinedType() : nullptr;
         return lowerOperand(*tag, storage, tag->type);
