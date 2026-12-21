@@ -21,12 +21,16 @@
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/tir/value.h"
+#include "generated/signatures.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/typeNode.h"
 #include "lexer/token/number.h"
 #include "public/public.h"
 #include "util/helpers.h"
@@ -39,6 +43,23 @@
 #include <utility>
 
 namespace ark::es2panda::tir {
+
+std::optional<Constant> Constant::ReflectedType(checker::Checker const *checker, ir::CallExpression const *call)
+{
+    auto *arguments = call->TypeParams();
+    if (arguments == nullptr || arguments->Params().size() != 1 || !call->Arguments().empty()) {
+        return std::nullopt;
+    }
+    auto *target = call->Signature();
+    if (target == nullptr || !target->HasFunction() || !target->HasSignatureFlag(checker::SignatureFlags::STATIC) ||
+        target->Owner() != checker->GlobalBuiltinClassType() || target->Function()->Id() == nullptr ||
+        !target->Function()->Id()->Name().Is(compiler::Signatures::FROM)) {
+        return std::nullopt;
+    }
+    // Type.from<T>() observes the checked argument, including any erasure
+    // inside it. The standard library entry throws if invoked directly.
+    return Constant {checker->GlobalBuiltinClassType(), arguments->Params()[0]->TsType()};
+}
 
 Constant Constant::Number(checker::Type const *type, lexer::Number const &number)
 {
@@ -211,7 +232,7 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
     return true;
 }
 
-static bool VerifyConstant(Constant const &constant)
+static bool VerifyConstant(checker::Checker const *checker, Constant const &constant)
 {
     auto *type = constant.type;
     if (type == nullptr) {
@@ -225,6 +246,10 @@ static bool VerifyConstant(Constant const &constant)
     }
     if (std::holds_alternative<char16_t>(constant.data)) {
         return type->IsCharType();
+    }
+    if (auto *reflected = std::get_if<checker::Type const *>(&constant.data)) {
+        return type == checker->GlobalBuiltinClassType() && *reflected != nullptr &&
+               &(*reflected)->Domain() == &type->Domain();
     }
     if (std::holds_alternative<util::StringView>(constant.data)) {
         return type->IsStringType();
@@ -406,7 +431,7 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         return false;
     }
     if (auto *constant = std::get_if<Constant>(&value.operation)) {
-        return VerifyConstant(*constant);
+        return VerifyConstant(relation->GetChecker(), *constant);
     }
     if (auto *read = std::get_if<LocalRead>(&value.operation)) {
         if (!IsLocal(function, locals, read->variable)) {

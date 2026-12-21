@@ -544,6 +544,9 @@ void AstCompiler::Compile(const ir::CallExpression *expr) const
                             codegen->Checker()->GlobalAnyType()};
         return codegen->EmitCall({site, tir::Operands(expr->Arguments()), expr->Callee(), layout->entry->Owner(), layout});
     }
+    if (auto type = tir::Constant::ReflectedType(codegen->Checker(), expr)) {
+        return codegen->EmitConstant(expr, *type);
+    }
     codegen->EmitCall(tir::SourceCall::From(expr));
 }
 

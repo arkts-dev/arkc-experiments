@@ -391,6 +391,9 @@ void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constan
         LoadAccumulatorChar(node, *character);
     } else if (auto *boolean = std::get_if<bool>(&data)) {
         LoadAccumulatorBoolean(node, *boolean);
+    } else if (auto *reflected = std::get_if<checker::Type const *>(&data)) {
+        EmitLdaType(node, checker::RuntimeTypeQuery((*reflected)->Domain()).GetForEmission(*reflected).name);
+        SetAccumulatorType(constant.type);
     } else if (constant.type->IsNullType()) {
         LoadAccumulatorNull(node);
     } else {

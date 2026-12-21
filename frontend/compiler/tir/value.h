@@ -73,8 +73,9 @@ struct Invocation {
 struct Constant {
     checker::Type const *type;
     // The type distinguishes null from undefined and selects numeric width.
-    std::variant<std::monostate, bool, char16_t, int64_t, double, util::StringView> data;
+    std::variant<std::monostate, bool, char16_t, int64_t, double, util::StringView, checker::Type const *> data;
 
+    static std::optional<Constant> ReflectedType(checker::Checker const *checker, ir::CallExpression const *call);
     static Constant Number(checker::Type const *type, lexer::Number const &number);
 };
 

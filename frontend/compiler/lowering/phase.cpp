@@ -23,7 +23,6 @@
 #include "compiler/lowering/ets/asyncMethodLowering.h"
 #include "compiler/lowering/ets/bigintLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
-#include "compiler/lowering/ets/classFromExpressionLowering.h"
 #include "compiler/lowering/ets/conditionalSimplifyLowering.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
 #include "compiler/lowering/ets/declGenPhase.h"
@@ -148,7 +147,6 @@ std::vector<Phase *> GetPhaseList()
         new LambdaConversionPhase,
         new InterfaceObjectLiteralLowering,
         new MethodBridgesPhase,
-        new ClassFromExpressionLowering,
         new UnboxPhase,
         // The last AST hook must run before diagnostics are finalized.
         new PluginPhase{"plugins-after-lowering", ES2PANDA_STATE_LOWERED,

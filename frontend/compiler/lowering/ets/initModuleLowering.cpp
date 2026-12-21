@@ -62,7 +62,6 @@ static ir::AstNode *TransformInitModuleCallExpression(ir::CallExpression *callEx
     auto moduleName = util::NodeAllocator::Alloc<ir::StringLiteral>(allocator, util::StringView(dependentProg->ModuleName()));
 
     params.emplace_back(moduleName);
-    // Note (daizihan): #27086, we should not use stringLiteral as argument in IntrinsicNode, should be TypeNode.
     auto moduleNode = util::NodeAllocator::Alloc<ir::IntrinsicNode>(allocator, "typereference", std::move(params));
     auto initIdent =
         util::NodeAllocator::Alloc<ir::Identifier>(allocator, compiler::Signatures::CLASS_INITIALIZE_METHOD, allocator);

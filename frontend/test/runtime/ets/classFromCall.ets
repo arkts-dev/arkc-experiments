@@ -16,7 +16,16 @@
 
 import { Type } from "arkruntime";
 
+class Factory {
+  static from<T>(): int { return 7; }
+}
+
+function reflected(): Type { return Type.from<C>(); }
+function ordinary(): int { return Factory.from<C>(); }
+
 function main(){
+  arktest.assertEQ(reflected(), Type.of(new C()))
+  arktest.assertEQ(ordinary(), 7)
   foo(Type.from<Int| String | null | undefined >());
   foo(Type.from<String>());
   foo(Type.from<int>());

@@ -15,7 +15,6 @@
 
 #include "checker/checker.h"
 #include "checker/declarations.h"
-#include "checker/typeErasure.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
@@ -128,8 +127,7 @@ public:
     checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const override
     {
         CheckParams(checker, intrin);
-        if (intrin->Arguments().size() != 1 ||
-            (!intrin->Arguments()[0]->IsStringLiteral() && !intrin->Arguments()[0]->IsTypeNode())) {
+        if (intrin->Arguments().size() != 1 || !intrin->Arguments()[0]->IsStringLiteral()) {
             return InvalidateIntrinsic(checker, intrin);
         }
         return intrin->SetTsType(checker->GlobalBuiltinClassType());
@@ -137,13 +135,7 @@ public:
 
     void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
     {
-        if (intrin->Arguments()[0]->IsStringLiteral()) {
-            etsg->EmitLdaType(intrin, intrin->Arguments()[0]->AsStringLiteral()->Str());
-            return;
-        }
-
-        auto *type = intrin->Arguments()[0]->TsType();
-        etsg->EmitLdaType(intrin, checker::RuntimeTypeQuery(type->Domain()).GetForEmission(type).name);
+        etsg->EmitLdaType(intrin, intrin->Arguments()[0]->AsStringLiteral()->Str());
     }
 };
 

@@ -595,10 +595,19 @@ static tir::Value const *BuildInvocation(BodyBuilder const &body, ir::CallExpres
                : body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::Cast {call, expr->TsType()}});
 }
 
+static bool IsClassQualifier(ir::Expression const *expr)
+{
+    auto *binding = expr->IsIdentifier() ? expr->AsIdentifier()->Variable() : nullptr;
+    return binding != nullptr && binding->Declaration() != nullptr && binding->Declaration()->IsClassDecl();
+}
+
 static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression const *call)
 {
     if (call->ArrowView() != nullptr) {
         return BuildInvocation(body, call);
+    }
+    if (auto type = tir::Constant::ReflectedType(body.ctx->GetChecker(), call)) {
+        return body.ctx->Allocator()->New<tir::Value>(tir::Value {call, *type});
     }
     auto *target = call->Signature();
     auto *callee = call->Callee();
@@ -617,7 +626,8 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
         // dispatch lowering, even if they happen to have identical signatures.
         if (!callee->IsMemberExpression() || callee->AsMemberExpression()->IsComputed() ||
             !callee->AsMemberExpression()->GetComponentTypeMemberAccessors().empty() ||
-            target->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
+            (target->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
+             !IsClassQualifier(callee->AsMemberExpression()->Object()))) {
             return nullptr;
         }
     }

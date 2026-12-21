@@ -2256,6 +2256,34 @@ static tir::Value const *ReturnedValue(tir::Body const &body)
     return ret != nullptr ? ret->value : nullptr;
 }
 
+TEST_F(GlobalObjectTypeTest, ReflectedTypeKeepsTheCheckedArgument)
+{
+    public_lib::Context *context = nullptr;
+    ir::ScriptFunction const *owner = nullptr;
+    InitializeChecker("reflected_type.ets", R"(
+        import { Type } from "arkruntime";
+        class Item {}
+        function reflected(): Type { return Type.from<Item>(); }
+    )", [&](public_lib::Context *ctx) {
+        context = ctx;
+        auto *call = Program()->Ast()->FindChild([](auto *node) {
+            return node->IsCallExpression() && node->AsCallExpression()->TypeParams() != nullptr;
+        });
+        ASSERT_NE(call, nullptr);
+        owner = util::Helpers::GetContainingFunction(call);
+    });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    ASSERT_EQ(context->bodies.count(owner), 1U);
+    auto const &body = *context->bodies.at(owner);
+    ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), owner, body));
+    auto *value = ReturnedValue(body);
+    ASSERT_NE(value, nullptr);
+    auto *constant = std::get_if<tir::Constant>(&value->operation);
+    ASSERT_NE(constant, nullptr);
+    EXPECT_EQ(constant->type, Checker()->GlobalBuiltinClassType());
+    EXPECT_EQ(std::get<checker::Type const *>(constant->data), FindClassType(Checker()->Binder(), "Item"));
+}
+
 TEST_F(GlobalObjectTypeTest, TypedBodyKeepsTheAppliedTargetAndTheSourceLocal)
 {
     public_lib::Context *context = nullptr;
