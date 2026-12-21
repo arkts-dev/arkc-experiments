@@ -1382,7 +1382,10 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
     if (call->IsConstructorCall()) {
         return BuildSourceCall(body, tir::SourceCall::From(call));
     }
-    if (!callee->TsType()->IsMethodType() ||
+    auto *calleeType = callee->TsType();
+    // A selector can expose both a method group and extensions. The checker
+    // has already selected the entry, and the selector type is not an operand.
+    if ((!calleeType->IsMethodType() && !calleeType->IsExtensionFuncHelperType()) ||
         !body.ctx->GetChecker()->Relation()->IsSubtypeOf(call->TsType(), target->ReturnType())) {
         return nullptr;
     }

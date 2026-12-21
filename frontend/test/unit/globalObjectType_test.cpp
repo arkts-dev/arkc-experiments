@@ -4956,6 +4956,34 @@ TEST_F(GlobalObjectTypeTest, TypedIterableSpreadTestsDoneBeforeReadingTheValue)
     FAIL() << "Missing typed iterator spread";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedCallsUseTheSelectedEntryFromAMixedMethodGroup)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("method_and_extension.ets", R"(
+        class Reader { read(): string { return "member"; } }
+        function read(this: Reader, x: int): string { return "extension"; }
+        function select(reader: Reader): string { return reader.read(); }
+        function extend(reader: Reader): string { return reader.read(1); }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto const name = function->Id()->Name();
+        if (name != "select" && name != "extend") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const &call = std::get<tir::Call>(result->operation);
+        EXPECT_EQ(call.site.kind, name == "select" ? tir::CallSite::Kind::VIRTUAL : tir::CallSite::Kind::STATIC);
+        EXPECT_EQ(call.inputs.size(), name == "select" ? 1U : 2U);
+        ++seen;
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;
