@@ -4261,6 +4261,34 @@ TEST_F(GlobalObjectTypeTest, TypedDefaultMethodRetainsInterfaceOwner)
     FAIL() << "Missing typed default method on the interface";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedArithmeticRetainsMixedOperandPromotions)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("numeric_operations.ets", R"(
+        function width(a: int, b: double): double { return a + b; }
+        function shift(a: long, b: int): long { return a >>> b; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto const name = function->Id()->Name();
+        if (name != "width" && name != "shift") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const *operation = std::get_if<tir::Arithmetic>(&result->operation);
+        ASSERT_NE(operation, nullptr);
+        EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(operation->left->Type(), operation->type));
+        EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(operation->right->Type(), operation->type));
+        EXPECT_TRUE(name == "width" ? operation->type->IsDoubleType() : operation->type->IsLongType());
+        ++seen;
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

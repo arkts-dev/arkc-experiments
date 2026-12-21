@@ -1257,23 +1257,29 @@ static tir::Value const *BuildCoalesce(BodyBuilder const &body, ir::BinaryExpres
     return tir::ValueBuilder(body.ctx, expr).Coalesce(body.Scope(), left, right, expr->TsType());
 }
 
+static tir::Value const *BuildNumericOperand(BodyBuilder const &body, ir::Expression const *expr)
+{
+    auto *type = body.ctx->GetChecker()->MaybeUnboxInRelation(expr->TsType());
+    if (type == nullptr || !(type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR))) {
+        return nullptr;
+    }
+    return PrimitiveOperand(body, body.Operand(expr, expr->TsType()), type);
+}
+
 static tir::Value const *BuildArithmetic(BodyBuilder const &body, ir::BinaryExpression const *expr)
 {
     auto *checker = body.ctx->GetChecker();
     auto *type = checker->MaybeUnboxType(expr->TsType());
     auto op = expr->OperatorType();
-    // Mixed operands still need the promotion chosen by the source checker.
     if (!tir::Arithmetic::Supports(op, type) || expr->OperationType() == nullptr ||
-        checker->MaybeUnboxType(expr->OperationType()) != type ||
-        checker->MaybeUnboxType(expr->Left()->TsType()) != type ||
-        checker->MaybeUnboxType(expr->Right()->TsType()) != type) {
+        checker->MaybeUnboxType(expr->OperationType()) != type) {
         return nullptr;
     }
-    auto *left = body.Operand(expr->Left(), expr->TsType());
-    if (left == nullptr) {
-        return nullptr;
+    auto *left = BuildNumericOperand(body, expr->Left());
+    if (left == nullptr || left->Type()->IsNeverType()) {
+        return left;
     }
-    auto *right = body.Operand(expr->Right(), expr->TsType());
+    auto *right = BuildNumericOperand(body, expr->Right());
     if (right == nullptr) {
         return nullptr;
     }
@@ -1351,17 +1357,20 @@ static tir::Value const *BuildUpdateValue(BodyBuilder const &body, ir::Expressio
         assignment->OperationType()->IsStringType()) {
         return BuildStringConcat(body, assignment, previous);
     }
-    if (!tir::Arithmetic::Supports(op, width)) {
+    auto *checked = assignment == nullptr ? type : assignment->OperationType();
+    auto *operation = checked == nullptr ? nullptr : checker->MaybeUnboxType(checked);
+    if (operation == nullptr || !tir::Arithmetic::Supports(op, operation) ||
+        !width->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR)) {
         return nullptr;
     }
+    auto *from = checker->MaybeUnboxInRelation(previous->Type());
+    if (from == nullptr) {
+        return nullptr;
+    }
+    auto *left = PrimitiveOperand(body, previous, from);
     tir::Value const *input;
     if (assignment != nullptr) {
-        auto *right = assignment->Right();
-        if (assignment->OperationType() == nullptr || checker->MaybeUnboxType(assignment->OperationType()) != width ||
-            checker->MaybeUnboxType(right->TsType()) != width) {
-            return nullptr;
-        }
-        input = body.Operand(right, right->TsType());
+        input = BuildNumericOperand(body, assignment->Right());
         if (input == nullptr) {
             return nullptr;
         }
@@ -1372,7 +1381,8 @@ static tir::Value const *BuildUpdateValue(BodyBuilder const &body, ir::Expressio
         }
         input = body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, one});
     }
-    return tir::ValueBuilder(body.ctx, expr).Binary(op, previous, input, type);
+    auto *result = tir::ValueBuilder(body.ctx, expr).Binary(op, left, input, operation);
+    return PrimitiveOperand(body, result, width);
 }
 
 static bool ReturnsPrevious(ir::Expression const *expr, bool discarded)
@@ -1403,8 +1413,7 @@ static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression
     } else {
         // The operation still uses the checked read width, which may be
         // narrower than the variable's storage type after flow analysis.
-        if (type != slot->TsType() || expr->TsType() != type || type->IsBigIntType() ||
-            (assignment != nullptr && assignment->OperationType() != type)) {
+        if (type != slot->TsType() || expr->TsType() != type || type->IsBigIntType()) {
             return nullptr;
         }
         input = BuildUpdateValue(body, expr, tir::ValueBuilder(body.ctx, target).Read(slot));
@@ -1600,8 +1609,21 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     }
     auto *relation = ctx->GetChecker()->Relation();
     if (!relation->IsSubtypeOf(expr->TsType(), expected)) {
-        // Numeric promotions and enum conversions still require their source lowering.
-        return nullptr;
+        auto conversion = relation->CheckAssignment(expr->TsType(), expected);
+        if (conversion.result != checker::AssignmentResult::ACCEPTED || conversion.destination == nullptr) {
+            return nullptr;
+        }
+        auto *checker = ctx->GetChecker();
+        auto *from = checker->MaybeUnboxInRelation(expr->TsType());
+        auto *to = checker->MaybeUnboxType(conversion.destination);
+        if (from == nullptr || !from->HasTypeFlag(checker::TypeFlag::NUMERIC) ||
+            !to->HasTypeFlag(checker::TypeFlag::NUMERIC)) {
+            return nullptr;
+        }
+        // Unbox an erased argument at its source width before applying the
+        // conversion admitted for the selected parameter or destination.
+        auto *value = PrimitiveOperand(*this, Operand(expr, expr->TsType(), discarded), from);
+        return PrimitiveOperand(*this, value, to);
     }
     if (expr->IsAssignmentExpression() || expr->IsUpdateExpression()) {
         auto *assignment = expr->IsAssignmentExpression() ? expr->AsAssignmentExpression() : nullptr;

@@ -143,7 +143,7 @@ bool Arithmetic::Supports(lexer::TokenType op, checker::Type const *type)
         case TokenType::PUNCTUATOR_MULTIPLY:
         case TokenType::PUNCTUATOR_DIVIDE:
         case TokenType::PUNCTUATOR_MOD:
-            return type->IsIntType() || type->IsLongType() || type->IsFloatType() || type->IsDoubleType();
+            return type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR);
         case TokenType::PUNCTUATOR_EXPONENTIATION:
             return type->IsDoubleType();
         case TokenType::PUNCTUATOR_BITWISE_AND:
@@ -585,7 +585,7 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (auto *binary = std::get_if<Arithmetic>(&value.operation)) {
         auto valid = [&](Value const *input) {
             return input != nullptr && VerifyValue(relation, function, locals, *input) &&
-                   input->Type() == binary->type;
+                   (input->Type()->IsNeverType() || relation->IsIdenticalTo(input->Type(), binary->type));
         };
         return binary->type != nullptr && Arithmetic::Supports(binary->op, binary->type) && valid(binary->left) &&
                valid(binary->right);

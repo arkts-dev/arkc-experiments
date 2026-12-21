@@ -1778,6 +1778,9 @@ void CodeGen::EmitArithmetic(ir::AstNode const *origin, tir::Arithmetic const &b
 {
     RegScope scope(this);
     EmitValue(*binary.left);
+    if (GetAccumulatorType()->IsNeverType()) {
+        return;
+    }
     auto *constant = std::get_if<tir::Constant>(&binary.right->operation);
     if (constant != nullptr && binary.type->IsIntType()) {
         auto *value = std::get_if<int64_t>(&constant->data);
@@ -1787,7 +1790,9 @@ void CodeGen::EmitArithmetic(ir::AstNode const *origin, tir::Arithmetic const &b
     }
     auto lhs = MoveAccToReg(binary.left->origin);
     EmitValue(*binary.right);
-    EmitArithmetic(origin, binary.op, binary.type, binary.type, lhs);
+    if (!GetAccumulatorType()->IsNeverType()) {
+        EmitArithmetic(origin, binary.op, binary.type, binary.type, lhs);
+    }
 }
 
 void CodeGen::Binary(const ir::BinaryExpression *node)
