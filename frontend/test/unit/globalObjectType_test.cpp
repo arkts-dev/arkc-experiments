@@ -2581,6 +2581,35 @@ TEST_F(GlobalObjectTypeTest, TypedCallsDistinguishOmittedAndExplicitUndefined)
     EXPECT_EQ(calls, 4U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedCoalescingTestsAndReturnsTheSameValue)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("coalesce.ets", R"(
+        function source(s: string | null | undefined): string | null | undefined { return s; }
+        function choose(s: string | null | undefined): string { return source(s) ?? "fallback"; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "choose") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = std::get<tir::Return>(body->code.statements.back()).value;
+        auto const &sequence = std::get<tir::Sequence>(result->operation);
+        ASSERT_EQ(sequence.steps.size(), 1U);
+        EXPECT_TRUE(std::holds_alternative<tir::Call>(sequence.steps.front().value->operation));
+        auto *slot = std::get<varbinder::LocalVariable *>(sequence.steps.front().destination);
+        auto const &choice = std::get<tir::Conditional>(sequence.result->operation);
+        auto const &test = std::get<tir::Condition::Predicate>(choice.condition.operation);
+        EXPECT_EQ(test.kind, tir::Condition::Kind::IS_NOT_NULLISH);
+        EXPECT_EQ(std::get<tir::LocalRead>(test.operand->operation).variable, slot);
+        EXPECT_EQ(std::get<tir::LocalRead>(choice.consequent->operation).variable, slot);
+        return;
+    }
+    FAIL() << "Missing typed body for choose";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
 {
     public_lib::Context *context = nullptr;

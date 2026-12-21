@@ -401,6 +401,7 @@ static bool VerifyCondition(checker::TypeRelation *relation, ir::ScriptFunction 
             return test->IsBooleanType() || test->IsNeverType();
         case Condition::Kind::IS_UNDEFINED:
         case Condition::Kind::IS_NOT_UNDEFINED:
+        case Condition::Kind::IS_NOT_NULLISH:
             return test->IsReferenceType();
     }
     return false;

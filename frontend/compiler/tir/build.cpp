@@ -168,6 +168,11 @@ struct BodyBuilder {
     Adaptation *adaptation {};
 
     tir::Value const *Operand(ir::Expression const *expr, checker::Type const *expected) const;
+    varbinder::Scope *Scope() const
+    {
+        return adaptation == nullptr ? function->Scope() : adaptation->scope;
+    }
+
     tir::Block NewBlock(varbinder::Scope *scope) const
     {
         return {adaptation == nullptr ? scope : adaptation->scope,
@@ -543,8 +548,7 @@ static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::
         return construction;
     }
     auto *allocator = body.ctx->Allocator();
-    auto *scope = body.adaptation == nullptr ? body.function->Scope() : body.adaptation->scope;
-    auto *slot = tir::NewLocal(body.ctx, scope, expr->TsType());
+    auto *slot = tir::NewLocal(body.ctx, body.Scope(), expr->TsType());
     auto *receiver = tir::ValueBuilder(body.ctx, expr).Read(slot);
     ArenaVector<tir::Evaluate> steps(allocator->Adapter());
     steps.reserve(expr->Properties().size() + 1U);
@@ -911,6 +915,38 @@ static tir::Value const *BuildConditional(BodyBuilder const &body, ir::Condition
     return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, conditional});
 }
 
+static tir::Value const *BuildCoalesce(BodyBuilder const &body, ir::BinaryExpression const *expr)
+{
+    auto *checker = body.ctx->GetChecker();
+    auto *type = expr->Left()->TsType();
+    auto *left = body.Operand(expr->Left(), type);
+    if (left == nullptr || type->IsNeverType() ||
+        (!type->IsVoidType() && checker->Relation()->IsDisjointFromNullish(type))) {
+        return left;
+    }
+    auto *right = body.Operand(expr->Right(), expr->TsType());
+    if (right == nullptr) {
+        return nullptr;
+    }
+    auto *allocator = body.ctx->Allocator();
+    ArenaVector<tir::Evaluate> steps(allocator->Adapter());
+    if (type->IsVoidType() || checker->Relation()->IsNullishOnly(type)) {
+        steps.push_back({left});
+        return allocator->New<tir::Value>(tir::Value {expr, tir::Sequence {std::move(steps), right}});
+    }
+
+    // Test the value produced by the left operand once. A getter, a captured
+    // slot or a state read may return a different value on a second access.
+    auto *slot = tir::NewLocal(body.ctx, body.Scope(), type);
+    steps.push_back({left, slot});
+    tir::ValueBuilder values(body.ctx, expr->Left());
+    auto *present = values.Read(slot, checker->GetNonNullishType(slot->TsType()));
+    tir::Condition test {expr, tir::Condition::Predicate {tir::Condition::Kind::IS_NOT_NULLISH, values.Read(slot)}};
+    auto *result =
+        allocator->New<tir::Value>(tir::Value {expr, tir::Conditional {test, present, right, expr->TsType()}});
+    return allocator->New<tir::Value>(tir::Value {expr, tir::Sequence {std::move(steps), result}});
+}
+
 static tir::Value const *BuildArithmetic(BodyBuilder const &body, ir::BinaryExpression const *expr)
 {
     auto *checker = body.ctx->GetChecker();
@@ -1035,7 +1071,10 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         return BuildConditional(*this, expr->AsConditionalExpression());
     }
     if (expr->IsBinaryExpression()) {
-        return BuildArithmetic(*this, expr->AsBinaryExpression());
+        auto *binary = expr->AsBinaryExpression();
+        return binary->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING
+                   ? BuildCoalesce(*this, binary)
+                   : BuildArithmetic(*this, binary);
     }
     if (!expr->IsIdentifier()) {
         return nullptr;

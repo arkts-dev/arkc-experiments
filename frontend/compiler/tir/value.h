@@ -175,7 +175,7 @@ struct NumericComparison {
 };
 
 struct Condition {
-    enum class Kind { BOOLEAN, IS_UNDEFINED, IS_NOT_UNDEFINED };
+    enum class Kind { BOOLEAN, IS_UNDEFINED, IS_NOT_UNDEFINED, IS_NOT_NULLISH };
 
     struct Predicate {
         Kind kind;

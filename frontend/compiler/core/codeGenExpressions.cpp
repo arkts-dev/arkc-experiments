@@ -448,6 +448,9 @@ void CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
         case Kind::IS_NOT_UNDEFINED:
             BranchIfUndefined(condition.origin, ifFalse);
             break;
+        case Kind::IS_NOT_NULLISH:
+            BranchIfNullish(condition.origin, ifFalse);
+            break;
     }
 }
 
