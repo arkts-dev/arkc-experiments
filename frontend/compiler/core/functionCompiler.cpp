@@ -421,10 +421,16 @@ void CodeGen::EmitSequence(tir::Sequence const &sequence)
 
 static void CompileTypedBody(CodeGen *etsg, tir::Body const &body)
 {
-    auto const &statements = body.source->Statements();
-    etsg->SetFirstStmt(statements.empty() ? body.source : statements.front());
+    auto const *first = etsg->RootNode();
+    auto const *last = first;
+    if (body.source != nullptr) {
+        auto const &statements = body.source->Statements();
+        first = statements.empty() ? body.source : statements.front();
+        last = statements.empty() ? body.source : statements.back();
+    }
+    etsg->SetEntryOrigin(first);
     if (CompileBlock(etsg, body.code, nullptr)) {
-        auto *origin = statements.empty() ? body.source : statements.back();
+        auto const *origin = last;
         if (etsg->IsAsync()) {
             etsg->LoadAccumulatorUndefined(origin);
             etsg->ReturnAcc(origin);
@@ -446,7 +452,7 @@ static void CompileFunction(CodeGen *etsg, tir::Body const &body)
 
     // Source handlers have priority over the outer promise rejection handler.
     auto const &labels = etsg->CreateCatchTable()->LabelSet();
-    auto *origin = body.source;
+    auto const *origin = body.source == nullptr ? etsg->RootNode() : static_cast<ir::AstNode const *>(body.source);
     etsg->SetLabel(origin, labels.TryBegin());
     etsg->EmitEtsAsyncDispatch(origin);
     CompileTypedBody(etsg, body);

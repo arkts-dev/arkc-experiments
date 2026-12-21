@@ -479,6 +479,7 @@ struct Loop {
 
 // The source stays outside AST lowering while its operations are lowered here.
 struct Body {
+    // Declarations generated with typed code have no source body to restore.
     ir::BlockStatement *source;
     Block code;
 };

@@ -79,16 +79,16 @@ public:
         return variableDebugInfo_;
     }
 
-    const ir::Statement *FirstStatement() const
+    const ir::AstNode *EntryOrigin() const
     {
-        return firstStmt_;
+        return entryOrigin_;
     }
 
 private:
     friend class CodeGen;
 
     SArenaVector<const varbinder::Scope *> variableDebugInfo_;
-    const ir::Statement *firstStmt_ {};
+    const ir::AstNode *entryOrigin_ {};
 };
 
 class CodeGen final {
@@ -137,7 +137,7 @@ public:
     [[nodiscard]] CatchTable *CreateCatchTable(LabelPair tryLabelPair, util::StringView exceptionType = "");
     void SortCatchTables();
 
-    void SetFirstStmt(const ir::Statement *stmt) noexcept;
+    void SetEntryOrigin(const ir::AstNode *origin) noexcept;
 
     [[noreturn]] static void Unimplemented();
 

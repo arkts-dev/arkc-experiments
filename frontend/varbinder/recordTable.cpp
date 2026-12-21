@@ -95,7 +95,8 @@ bool Binder::RegisterFunction(ir::ScriptFunction *function)
         return true;
     }
     function->Scope()->BindName(EnclosingRecordName(function));
-    if (external || function->Body() == nullptr) {
+    bool const hasSource = function->Body() != nullptr;
+    if (external || (!hasSource && GetContext()->bodies.count(function) == 0)) {
         return false;
     }
     // A stackful async function has a separate implementation method.
@@ -103,6 +104,6 @@ bool Binder::RegisterFunction(ir::ScriptFunction *function)
         (!function->IsAsyncFunc() || GetContext()->config->options->IsStacklessCoros())) {
         functionScopes_.push_back(function->Scope());
     }
-    return true;
+    return hasSource;
 }
 }  // namespace ark::es2panda::varbinder

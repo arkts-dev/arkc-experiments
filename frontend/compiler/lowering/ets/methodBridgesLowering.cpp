@@ -407,13 +407,10 @@ static ir::MethodDefinition *BuildAdapterHeader(public_lib::Context *context, ir
     auto *returnType = requiredFunction->IsSetter()
                            ? nullptr
                            : context->AllocNode<ir::OpaqueTypeNode>(header->ReturnType(), allocator);
-    auto *body =
-        hasBody ? context->AllocNode<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()))
-                : nullptr;
     auto *function = context->AllocNode<ir::ScriptFunction>(
         allocator,
         ir::ScriptFunction::ScriptFunctionData {
-            body, ir::FunctionSignature(nullptr, std::move(parameterNodes), returnType), functionFlags, modifiers});
+            nullptr, ir::FunctionSignature(nullptr, std::move(parameterNodes), returnType), functionFlags, modifiers});
     function->SetIdent(name);
     auto *method = context->AllocNode<ir::MethodDefinition>(kind, name->Clone(allocator, nullptr),
                                                             context->AllocNode<ir::FunctionExpression>(function),

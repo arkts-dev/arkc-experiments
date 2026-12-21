@@ -873,11 +873,15 @@ bool HasUninhabitedParameter(checker::TypeRelation *relation, checker::Signature
 
 void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
 {
-    auto *source = function->Body()->AsBlockStatement();
+    auto *source = function->Body() == nullptr ? nullptr : function->Body()->AsBlockStatement();
     auto *body = context->Allocator()->New<Body>(Body {source, std::move(code)});
     [[maybe_unused]] auto const inserted = context->bodies.emplace(function, body);
     ES2PANDA_ASSERT(inserted.second);
-    function->SetBody(nullptr);
+    if (source == nullptr) {
+        context->GetChecker()->Binder()->RegisterFunction(function);
+    } else {
+        function->SetBody(nullptr);
+    }
 }
 
 static bool VerifySwitch(checker::TypeRelation *relation, ir::ScriptFunction const *function, Switch const &selection,

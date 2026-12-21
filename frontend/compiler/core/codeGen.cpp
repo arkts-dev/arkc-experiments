@@ -206,9 +206,9 @@ void CodeGen::SortCatchTables()
                      [](const CatchTable *a, const CatchTable *b) { return b->Depth() < a->Depth(); });
 }
 
-void CodeGen::SetFirstStmt(const ir::Statement *stmt) noexcept
+void CodeGen::SetEntryOrigin(const ir::AstNode *origin) noexcept
 {
-    debugInfo_.firstStmt_ = stmt;
+    debugInfo_.entryOrigin_ = origin;
 }
 
 void CodeGen::Unimplemented()

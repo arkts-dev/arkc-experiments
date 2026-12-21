@@ -32,7 +32,7 @@ CompileJob::CompileJob(public_lib::Context *context, varbinder::FunctionScope *s
     CodeGen cg(&arena_, &regSpiller, context, scope, &programElement_);
     FunctionCompiler::Compile(&cg, body);
     FunctionEmitter(&cg, &programElement_).Generate();
-    firstStatement_ = cg.Debuginfo().FirstStatement();
+    entryOrigin_ = cg.Debuginfo().EntryOrigin();
     totalRegs_ = cg.TotalRegsNum();
     instructions_.swap(cg.Insns());
 }
@@ -45,7 +45,7 @@ void CompileJob::Run()
     for (const auto *ins : instructions_) {
         auto &encoded = output[index++];
         ins->Transform(&encoded, &programElement_, totalRegs_);
-        const auto *node = ins->Node() == FIRST_NODE_OF_FUNCTION ? firstStatement_ : ins->Node();
+        const auto *node = ins->Node() == FIRST_NODE_OF_FUNCTION ? entryOrigin_ : ins->Node();
         if (node != nullptr) {
             const auto line = node->Start().line;
             encoded.insDebug.SetLineNumber(line == 0 ? static_cast<uint32_t>(-1) : line + 1U);

@@ -21,7 +21,7 @@
 #include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::ir {
-class Statement;
+class AstNode;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::varbinder {
@@ -59,7 +59,7 @@ public:
 private:
     SArenaAllocator arena_ {ScopedAllocatorsManager::CreateAllocator()};
     SArenaList<IRNode *> instructions_ {arena_.Adapter()};
-    const ir::Statement *firstStatement_ {};
+    const ir::AstNode *entryOrigin_ {};
     uint32_t totalRegs_ {};
     ProgramElement programElement_;
 };

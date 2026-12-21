@@ -214,7 +214,7 @@ static std::string ToAssemblerType(ir::AstNode const *node)
     ES2PANDA_UNREACHABLE();
 }
 
-static uint32_t ComputeAccessFlags(const ir::ScriptFunction *scriptFunc)
+static uint32_t ComputeAccessFlags(const ir::ScriptFunction *scriptFunc, bool hasImplementation)
 {
     uint32_t accessFlags = 0;
     if (!scriptFunc->IsStaticBlock()) {
@@ -228,13 +228,15 @@ static uint32_t ComputeAccessFlags(const ir::ScriptFunction *scriptFunc)
     if (scriptFunc->BridgeDeclaration() != nullptr) {
         accessFlags |= ACC_BRIDGE;
     }
-    if (!scriptFunc->HasBody() && scriptFunc->Signature()->Owner()->HasObjectFlag(checker::ObjectFlags::INTERFACE)) {
+    if (!hasImplementation && scriptFunc->Signature()->Owner()->HasObjectFlag(checker::ObjectFlags::INTERFACE)) {
         accessFlags |= ACC_ABSTRACT;
     }
     return accessFlags;
 }
 
-static pandasm::Function GenScriptFunction(detail::EmitterDependencies *dependencies, const ir::ScriptFunction *scriptFunc, Emitter *emitter, bool external)
+static pandasm::Function GenScriptFunction(detail::EmitterDependencies *dependencies,
+                                           ir::ScriptFunction const *scriptFunc, Emitter *emitter, bool external,
+                                           bool hasImplementation)
 {
     auto *paramScope = scriptFunc->Scope()->ParamScope();
     auto func = pandasm::Function(ToAssemblerSignature(scriptFunc), EXTENSION);
@@ -256,7 +258,7 @@ static pandasm::Function GenScriptFunction(detail::EmitterDependencies *dependen
             PandasmType(dependencies, emitter, scriptFunc->Signature()->ReturnType(), checker::RuntimeTypeUse::RETURN);
     }
 
-    func.metadata->SetAccessFlags(ComputeAccessFlags(scriptFunc));
+    func.metadata->SetAccessFlags(ComputeAccessFlags(scriptFunc, hasImplementation));
 
     if (scriptFunc->IsConstructor()) {
         func.metadata->SetAttribute(Signatures::CONSTRUCTOR);
@@ -305,7 +307,7 @@ pandasm::Function *FunctionEmitter::GenFunctionSignature()
     auto *emitter = cg_->Context()->emitter;
     auto *dependencies = cg_->Dependencies();
     auto *funcElement = new pandasm::Function(
-        GenScriptFunction(dependencies, cg_->RootNode()->AsScriptFunction(), emitter, false));
+        GenScriptFunction(dependencies, cg_->RootNode()->AsScriptFunction(), emitter, false, true));
     programElement_->SetSrcFunction(const_cast<ir::ScriptFunction *>(cg_->RootNode()->AsScriptFunction()));
     programElement_->SetFunction(funcElement);
     funcElement->regsNum = VReg::REG_START - cg_->TotalRegsNum();
@@ -333,8 +335,9 @@ void FunctionEmitter::GenSourceFileDebugInfo(pandasm::Function *func)
 
 void Emitter::GenFunction(detail::EmitterDependencies *dependencies, ir::ScriptFunction const *scriptFunc, bool external)
 {
-    if (!external && scriptFunc->Body() != nullptr) {
-        return;  // was already produced by codegen
+    bool const hasImplementation = scriptFunc->HasBody() || Context()->bodies.count(scriptFunc) != 0;
+    if (!external && hasImplementation) {
+        return;
     }
     if (external && scriptFunc->Signature() == nullptr) {
         return;
@@ -344,7 +347,9 @@ void Emitter::GenFunction(detail::EmitterDependencies *dependencies, ir::ScriptF
         return;
     }
 
-    auto func = GenScriptFunction(dependencies, scriptFunc, this, external || scriptFunc->HasAnyModifier(ir::ModifierFlags::DECLARE));  // #28197
+    auto func =
+        GenScriptFunction(dependencies, scriptFunc, this,
+                          external || scriptFunc->HasAnyModifier(ir::ModifierFlags::DECLARE), hasImplementation);
     if (scriptFunc->Signature()->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
         Program()->functionStaticTable.find(name) != Program()->functionStaticTable.cend()) {
         return;
