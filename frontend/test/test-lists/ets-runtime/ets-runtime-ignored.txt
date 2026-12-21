@@ -113,3 +113,6 @@ map_shortened_source.ets
 # Array search and key lookup disagree with numeric equality across widths.
 numeric_array_search.ets
 numeric_collection_keys.ets
+
+# Direct string spread counts UTF-16 code units. See question 83.
+string_spread_code_points.ets

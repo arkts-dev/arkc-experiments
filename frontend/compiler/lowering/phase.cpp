@@ -42,10 +42,8 @@
 #include "compiler/lowering/ets/opAssignment.h"
 #include "compiler/lowering/ets/optionalLowering.h"
 #include "compiler/lowering/ets/resizableArrayLowering.h"
-#include "compiler/lowering/ets/restArgsLowering.h"
 #include "compiler/lowering/ets/semanticLint.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
-#include "compiler/lowering/ets/spreadLowering.h"
 #include "compiler/lowering/ets/stringConstantsLowering.h"
 #include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
 #include "compiler/lowering/ets/unboxLowering.h"
@@ -123,11 +121,8 @@ std::vector<Phase *> GetPhaseList()
         new OpAssignmentLowering,
         new AnnotationCopyPostLowering,
         new AsyncMethodLowering,
-        // Expand tuple positions before applying conversions to their destination slots.
-        new SpreadConstructionPhase,
         new MapLiteralLowering,
         new ImplicitConversionLowering,
-        new RestArgsLowering,
         new DestructuringPhase,
         new ObjectIteratorLowering,
         new ArrayForOfLowering,

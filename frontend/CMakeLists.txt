@@ -310,7 +310,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/defaultParametersLowering.cpp
   compiler/lowering/ets/exportAnonymousConst.cpp
   compiler/lowering/ets/lambdaLowering.cpp
-  compiler/lowering/ets/spreadLowering.cpp
   compiler/lowering/ets/semanticLint.cpp
   compiler/lowering/ets/objectIterator.cpp
   compiler/lowering/ets/initModuleLowering.cpp
@@ -326,7 +325,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/optionalLowering.cpp
   compiler/lowering/ets/mapLiteralLowering.cpp
   compiler/lowering/ets/resizableArrayLowering.cpp
-  compiler/lowering/ets/restArgsLowering.cpp
   compiler/lowering/ets/fieldAccessorConstruction.cpp
   compiler/lowering/ets/interfaceObjectLiteralLowering.cpp
   compiler/lowering/ets/stringConstantsLowering.cpp

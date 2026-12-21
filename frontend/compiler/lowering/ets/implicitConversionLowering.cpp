@@ -150,6 +150,11 @@ static void AdjustArrayElements(public_lib::Context *ctx, ir::ArrayExpression *a
     }
     auto &elements = array->Elements();
     if (type->IsTupleType()) {
+        // Typed tuple construction expands the spread and converts each
+        // value at its final position. The syntax has fewer operands.
+        if (std::any_of(elements.begin(), elements.end(), [](auto *element) { return element->IsSpreadElement(); })) {
+            return;
+        }
         auto const *tuple = type->AsTupleType();
         ES2PANDA_ASSERT(elements.size() == tuple->GetTupleSize());
         for (size_t i = 0; i < elements.size(); ++i) {

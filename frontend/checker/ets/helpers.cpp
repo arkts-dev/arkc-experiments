@@ -1159,6 +1159,33 @@ IteratorProtocol Checker::ResolveIterator(ObjectType *sourceType, const ir::Expr
     return ResolveIteratorNext(this, signature, searchFlags, owner, position, reportDiagnostics);
 }
 
+IteratorProtocol SelectCommonIterator(Checker *checker, Type *receiver, Type *element, ir::Expression const *use)
+{
+    if (receiver->IsUnionType()) {
+        auto const &members = receiver->AsUnionType()->ConstituentTypes();
+        std::vector<Type *> objects;
+        std::copy_if(members.begin(), members.end(), std::back_inserter(objects),
+                     [](auto *member) { return !member->IsArrayType(); });
+        if (objects.empty()) {
+            return {element};
+        }
+        if (objects.size() != members.size()) {
+            receiver = CreateUnionType(checker, std::move(objects));
+        }
+    }
+    ArenaVector<Type *> arguments({element}, checker->Allocator()->Adapter());
+    auto *iterable = checker->GlobalBuiltinIterableType()->SubstituteArguments(checker->Relation(), arguments);
+    if (!checker->Relation()->IsSubtypeOf(receiver, iterable)) {
+        return {element};
+    }
+    auto protocol = checker->ResolveIterator(iterable, use, false);
+    if (protocol.open == nullptr) {
+        return {element};
+    }
+    protocol.receiverView = iterable;
+    return protocol;
+}
+
 static bool CollectSpreadElements(Checker *checker, Type *type, ir::Expression const *use,
                                   std::vector<Type *> &elements, bool allowTuple, IteratorProtocol *direct)
 {

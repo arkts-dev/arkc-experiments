@@ -144,7 +144,7 @@ function f(d: Commands): boolean {
 }
 ```
 
-- `SpreadConstructionPhase` deals with spread elements in array literals.
+- Typed body construction expands array spreads and packs rest arguments using the checked operand types.
 ```
     let a = [1, 2, 3];
     let b = [-1, -2, ...a, -3, -4];

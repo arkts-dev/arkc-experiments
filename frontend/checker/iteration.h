@@ -16,12 +16,17 @@
 #ifndef ES2PANDA_CHECKER_ITERATION_H
 #define ES2PANDA_CHECKER_ITERATION_H
 
+namespace ark::es2panda::ir {
+class Expression;
+}
+
 namespace ark::es2panda::varbinder {
 class LocalVariable;
 }
 
 namespace ark::es2panda::checker {
 
+class Checker;
 class Signature;
 class Type;
 
@@ -32,7 +37,12 @@ struct IteratorProtocol {
     Signature const *next {};
     varbinder::LocalVariable const *done {};
     varbinder::LocalVariable const *value {};
+    Type *receiverView {};  // An Iterable view shared by several receiver types.
 };
+
+// Use the common Iterable entry when its applied contract covers every
+// receiver. This has the same virtual dispatch as reading through Iterable.
+IteratorProtocol SelectCommonIterator(Checker *checker, Type *receiver, Type *element, ir::Expression const *use);
 
 struct SpreadInfo {
     Type *element;

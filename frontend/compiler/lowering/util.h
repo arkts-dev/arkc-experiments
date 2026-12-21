@@ -84,11 +84,6 @@ void BindLoweredNode(varbinder::Binder *varBinder, ir::AstNode *node,
 void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, ir::AstNode *node,
                       const CheckedInitializers &initializers = {});
 
-ir::Expression *CreateUninitializedFixedArray(public_lib::Context *ctx, ir::Expression *arraySize,
-                                              checker::Type *arrayType);
-
-ir::Expression *CreateUninitializedResizableArray(public_lib::Context *ctx, ir::Expression *arraySize,
-                                                  checker::Type *arrayType);
 }  // namespace ark::es2panda::compiler
 
 #endif  // ES2PANDA_COMPILER_LOWERING_UTIL_H

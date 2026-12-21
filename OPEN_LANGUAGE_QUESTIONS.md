@@ -1729,3 +1729,20 @@ A catch parameter has type `Throwable`. A cause must be a `Throwable` or
 `throw`. A single untyped catch handles both branches. Promise rejection
 handlers receive the original throwable. The VM uses the same base class
 for native exceptions and their causes.
+
+## 83. Should spreading a string use its iterator?
+
+```ets
+function widened(text: string): string | string[] { return text; }
+const text = "😀";
+const direct: string[] = [...text];             // Two elements today
+const throughUnion: string[] = [...widened(text)]; // One element today
+```
+
+**Open.** Should both spreads produce one element, as `for (const part of text)`
+does?
+
+**Implementation.** Direct string spread indexes UTF-16 code units. A union
+spread uses the string iterator for its string constituent. Preserve both
+behaviors until the decision. `string_spread_code_points.ets` records the
+uniform behavior and is on the runtime suite's ignored list.

@@ -953,22 +953,23 @@ checker::Type *NodeChecker::Check([[maybe_unused]] ir::Property *expr)
     return checker->GlobalTypeError();
 }
 
-static ir::SpreadElement::ResolvedSpreadKind GetResolvedSpreadKind(Checker *checker, Type *type)
+static ir::SpreadElement::ResolvedSpreadKind GetResolvedSpreadKind(Type *type)
 {
-    auto *const normalizedType = checker->NormalizeSpreadType(type);
-    if (normalizedType->IsTypeError()) {
+    if (type->IsTypeError()) {
         return ir::SpreadElement::ResolvedSpreadKind::INVALID;
     }
 
-    if (normalizedType->IsTupleType()) {
+    if (type->IsTupleType()) {
         return ir::SpreadElement::ResolvedSpreadKind::TUPLE;
     }
 
-    if (normalizedType->IsUnionType()) {
+    if (type->IsUnionType()) {
+        // LEGACY: a string in a union uses its iterator. Direct string
+        // spread below indexes code units. See the open string-spread rule.
         return ir::SpreadElement::ResolvedSpreadKind::ITERABLE;
     }
 
-    if (normalizedType->IsStringType() || util::Helpers::IsArrayType(normalizedType)) {
+    if (type->IsStringType() || util::Helpers::IsArrayType(type)) {
         return ir::SpreadElement::ResolvedSpreadKind::INDEXABLE;
     }
 
@@ -981,7 +982,11 @@ static bool CheckSpreadOperand(Checker *checker, ir::SpreadElement *expr, Type *
     if (spread.element->IsTypeError()) {
         return false;
     }
-    auto const kind = GetResolvedSpreadKind(checker, sourceType);
+    auto *normalized = checker->NormalizeSpreadType(sourceType);
+    auto const kind = GetResolvedSpreadKind(normalized);
+    if (normalized->IsUnionType()) {
+        spread.iterator = SelectCommonIterator(checker, normalized, spread.element, expr);
+    }
     auto *iterator =
         spread.iterator.next != nullptr ? checker->Allocator()->New<IteratorProtocol>(spread.iterator) : nullptr;
     expr->SetResolvedSpread(kind, sourceType, spread.element, iterator);
@@ -5508,7 +5513,9 @@ static Type *CheckIteratorStore(Checker *checker, Type *elemType, ir::ForOfState
 static IteratorProtocol SelectIteration(Checker *checker, Type *type, ir::Expression const *source)
 {
     if (type->IsStringType()) {
-        return {checker->GlobalBuiltinStringType()};
+        auto *string = checker->GlobalBuiltinStringType();
+        auto protocol = checker->ResolveIterator(string, source, false);
+        return protocol.open == nullptr ? IteratorProtocol {string} : protocol;
     }
     if (type->IsArrayType()) {
         return {type->AsArrayType()->ElementType()};
@@ -5534,9 +5541,9 @@ static IteratorProtocol SelectIteration(Checker *checker, Type *type, ir::Expres
     return {checker->GlobalTypeError()};
 }
 
-static IteratorProtocol CheckIterationSource(Checker *checker, Type *sourceType, ir::Expression const *source)
+static IteratorProtocol CheckIterationSource(Checker *checker, Type *receiver, ir::Expression const *source)
 {
-    auto selection = SelectIteration(checker, checker->GetMemberLookupType(sourceType), source);
+    auto selection = SelectIteration(checker, receiver, source);
     if (selection.element->IsTypeError()) {
         checker->LogError(diagnostic::FOROF_SOURCE_NONITERABLE, {}, source->Start());
     }
@@ -5545,7 +5552,7 @@ static IteratorProtocol CheckIterationSource(Checker *checker, Type *sourceType,
 
 Type *GetForOfElementType(Checker *checker, Type *sourceType, ir::Expression const *source)
 {
-    return CheckIterationSource(checker, sourceType, source).element;
+    return CheckIterationSource(checker, checker->GetMemberLookupType(sourceType), source).element;
 }
 
 Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)
@@ -5555,12 +5562,16 @@ Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)
             return *checked;
         }
     }
-    auto selection = CheckIterationSource(checker_, loop->Right()->TsType(), loop->Right());
-    loop->SetIterator(selection.open == nullptr ? nullptr : checker_->Allocator()->New<IteratorProtocol>(selection));
+    auto *receiver = checker_->GetMemberLookupType(loop->Right()->TsType());
+    auto selection = CheckIterationSource(checker_, receiver, loop->Right());
     auto *element = selection.element;
     if (element->IsTypeError()) {
         return element;
     }
+    if (receiver->IsUnionType()) {
+        selection = SelectCommonIterator(checker_, receiver, element, loop->Right());
+    }
+    loop->SetIterator(selection.open == nullptr ? nullptr : checker_->Allocator()->New<IteratorProtocol>(selection));
     // This is the ordinary iteration-binding operation, not an estimate of an
     // unchecked declaration's default value. The surrounding loop owns zero
     // iterations and executes the source expression only once.

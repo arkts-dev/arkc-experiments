@@ -535,31 +535,4 @@ void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, i
     checker->Analyzer().CheckNode(node);
 }
 
-ir::Expression *CreateUninitializedFixedArray(public_lib::Context *ctx, ir::Expression *arraySize,
-                                              checker::Type *arrayType)
-{
-    auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker();
-    ArenaVector<ir::Expression *> params(allocator->Adapter());
-    params.emplace_back(arraySize);
-    params.emplace_back(checker->AllocNode<ir::OpaqueTypeNode>(arrayType, allocator));
-    auto resultExpr =
-        util::NodeAllocator::ForceSetParent<ir::IntrinsicNode>(allocator, "createrawfixedarray", std::move(params));
-    return resultExpr;
-}
-
-ir::Expression *CreateUninitializedResizableArray(public_lib::Context *ctx, ir::Expression *arraySize,
-                                                  checker::Type *arrayType)
-{
-    auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker();
-    ArenaVector<ir::Expression *> params(allocator->Adapter());
-    params.emplace_back(arraySize);
-    params.emplace_back(allocator->New<ir::UndefinedLiteral>());
-    params.emplace_back(checker->AllocNode<ir::OpaqueTypeNode>(arrayType, allocator));
-    auto resultExpr =
-        util::NodeAllocator::ForceSetParent<ir::IntrinsicNode>(allocator, "createrawresizablearray", std::move(params));
-    return resultExpr;
-}
-
 }  // namespace ark::es2panda::compiler

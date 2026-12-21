@@ -28,6 +28,7 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/unionType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
@@ -731,6 +732,13 @@ static tir::Value const *BuildIteratorLoop(BodyBuilder const &body, tir::Block &
                                            checker::IteratorProtocol const &protocol, tir::Value const *input)
 {
     tir::ValueBuilder values {body.ctx, loop.origin};
+    if (protocol.receiverView != nullptr && input != nullptr) {
+        auto *relation = body.ctx->GetChecker()->Relation();
+        if (!relation->IsSubtypeOf(input->Type(), protocol.receiverView)) {
+            return nullptr;
+        }
+        input = ForwardAs(body.ctx, input, protocol.receiverView);
+    }
     auto *open = values.VirtualCall(protocol.open, input);
     if (open == nullptr) {
         return nullptr;
@@ -758,28 +766,126 @@ static tir::Value const *BuildIteratorLoop(BodyBuilder const &body, tir::Block &
         loop.origin, tir::Cast {read(protocol.value), protocol.element, tir::Cast::Mode::SOURCE_ASSERTION}});
 }
 
+static tir::Value const *BuildIndexedLoop(BodyBuilder const &body, tir::Block &entry, tir::Loop &loop,
+                                          tir::Value const *input, checker::Type const *array)
+{
+    auto *allocator = body.ctx->Allocator();
+    auto *checker = body.ctx->GetChecker();
+    auto *origin = loop.origin;
+    tir::ValueBuilder values {body.ctx, origin};
+    auto *receiver = values.Read(values.Bind(entry, input));
+    auto *width = checker->GlobalIntType();
+    auto *length = allocator->New<tir::Value>(
+        tir::Value {origin, tir::ArrayAccess {receiver, array, width, tir::ArrayAccess::Length {}}});
+    auto *end = values.Read(values.Bind(entry, length));
+    auto *cursor = values.Bind(entry, values.Int32(0));
+    auto *index = values.Read(cursor);
+    using lexer::TokenType;
+    loop.condition = tir::Condition {origin, tir::Comparison {TokenType::PUNCTUATOR_LESS_THAN, index, end, width}};
+    auto *advance = values.Binary(TokenType::PUNCTUATOR_PLUS, index, values.Int32(1), width);
+    loop.update = allocator->New<tir::Value>(tir::Value {origin, tir::LocalWrite {cursor, advance}});
+    return allocator->New<tir::Value>(
+        tir::Value {origin, tir::ArrayAccess {receiver, array, tir::ArrayElementType(checker, array),
+                                              tir::ArrayAccess::Element {index, nullptr}}});
+}
+
+struct SpreadArrayView {
+    checker::Type *arrayType;
+    checker::Type *guardType;
+};
+
+static std::vector<SpreadArrayView> SpreadArrayViews(checker::Checker *checker, checker::UnionType const *source)
+{
+    std::vector<SpreadArrayView> views;
+    std::vector<checker::Type *> elements;
+    for (auto *member : source->ConstituentTypes()) {
+        if (member->IsArrayType()) {
+            if (member->AsArrayType()->IsValueArray()) {
+                views.push_back({member, member});
+            } else {
+                elements.push_back(member->AsArrayType()->ElementType());
+            }
+        }
+    }
+    if (!elements.empty()) {
+        auto *element = checker::CreateUnionType(checker, std::move(elements));
+        // Reference arrays share their length and load instructions. The
+        // merged source element determines the guard applied after each read.
+        views.push_back({checker->CreateArrayType(element, false, true),
+                         checker->CreateArrayType(checker->GlobalAnyType(), false, true)});
+    }
+    return views;
+}
+
 template <class Append>
 static bool AppendIterableSpread(BodyBuilder const &body, tir::Block &block, ir::SpreadElement const *spread,
                                  Append append)
 {
     auto *protocol = spread->Iterator();
-    if (protocol == nullptr) {
-        return false;
-    }
-    auto *input = body.Operand(spread->Argument(), spread->GetResolvedSpreadSourceType());
-    if (input == nullptr) {
-        return false;
-    }
+    auto *checker = body.ctx->GetChecker();
     auto *allocator = body.ctx->Allocator();
-    tir::Block iteration {nullptr, ArenaVector<tir::Statement>(allocator->Adapter())};
-    tir::Loop loop {spread, tir::Loop::Test::BEFORE_BODY, std::nullopt, std::move(iteration), nullptr};
-    auto *value = BuildIteratorLoop(body, block, loop, *protocol, input);
-    auto *insert = value == nullptr ? nullptr : append(value);
-    if (insert == nullptr) {
+    auto *source = checker->NormalizeSpreadType(spread->GetResolvedSpreadSourceType());
+    auto *input = body.Operand(spread->Argument(), source);
+    if (input == nullptr || input->Type()->IsNeverType()) {
         return false;
     }
-    loop.body.statements.emplace_back(tir::Evaluate {insert});
-    block.statements.emplace_back(body.ctx->Allocator()->New<tir::Loop>(std::move(loop)));
+    auto empty = [&] { return tir::Block {nullptr, ArenaVector<tir::Statement>(allocator->Adapter())}; };
+    auto appendLoop = [&](tir::Block &entry, auto read) {
+        tir::Loop loop {spread, tir::Loop::Test::BEFORE_BODY, std::nullopt, empty(), nullptr};
+        auto *value = read(entry, loop);
+        auto *insert = value == nullptr ? nullptr : append(value);
+        if (insert == nullptr) {
+            return false;
+        }
+        loop.body.statements.emplace_back(tir::Evaluate {insert});
+        entry.statements.emplace_back(allocator->New<tir::Loop>(std::move(loop)));
+        return true;
+    };
+    auto iterate = [&](tir::Block &entry, tir::Value const *receiver) {
+        return protocol != nullptr && appendLoop(entry, [&](tir::Block &start, tir::Loop &loop) {
+                   return BuildIteratorLoop(body, start, loop, *protocol, receiver);
+               });
+    };
+    if (!source->IsUnionType()) {
+        return iterate(block, input);
+    }
+    auto views = SpreadArrayViews(checker, source->AsUnionType());
+    if (views.empty()) {
+        return iterate(block, input);
+    }
+    // A structural object constituent still uses the source iterator
+    // lowering until its checked method selections can be dispatched here.
+    bool const hasObjects =
+        source->AsUnionType()->AnyOfConstituentTypes([](auto *type) { return !type->IsArrayType(); });
+    if (hasObjects && (protocol == nullptr || protocol->receiverView == nullptr)) {
+        return false;
+    }
+    tir::ValueBuilder values {body.ctx, spread};
+    auto *receiver = values.Read(values.Bind(block, input));
+    auto alternatives = empty();
+    if (hasObjects && !iterate(alternatives, values.Cast(receiver, protocol->receiverView))) {
+        return false;
+    }
+    for (auto it = views.rbegin(); it != views.rend(); ++it) {
+        auto branch = empty();
+        if (!appendLoop(branch, [&](tir::Block &entry, tir::Loop &loop) {
+                return BuildIndexedLoop(body, entry, loop, values.Cast(receiver, it->arrayType), it->arrayType);
+            })) {
+            return false;
+        }
+        if (alternatives.statements.empty()) {
+            alternatives = std::move(branch);
+            continue;
+        }
+        auto *test = allocator->New<tir::Value>(
+            tir::Value {spread, tir::InstanceOf {receiver, it->guardType, checker->GlobalBooleanType()}});
+        tir::Condition guard {spread, tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, test}};
+        auto joined = empty();
+        joined.statements.emplace_back(
+            allocator->New<tir::If>(tir::If {guard, std::move(branch), std::move(alternatives)}));
+        alternatives = std::move(joined);
+    }
+    block.statements.emplace_back(allocator->New<tir::Block>(std::move(alternatives)));
     return true;
 }
 
@@ -2918,29 +3024,6 @@ bool BodyBuilder::For(tir::Block &block, ir::ForUpdateStatement *statement) cons
     }
     block.statements.emplace_back(region);
     return true;
-}
-
-static tir::Value const *BuildIndexedLoop(BodyBuilder const &body, tir::Block &entry, tir::Loop &loop,
-                                          tir::Value const *input, checker::Type const *array)
-{
-    auto *allocator = body.ctx->Allocator();
-    auto *checker = body.ctx->GetChecker();
-    auto *origin = loop.origin;
-    tir::ValueBuilder values {body.ctx, origin};
-    auto *receiver = values.Read(values.Bind(entry, input));
-    auto *width = checker->GlobalIntType();
-    auto *length = allocator->New<tir::Value>(
-        tir::Value {origin, tir::ArrayAccess {receiver, array, width, tir::ArrayAccess::Length {}}});
-    auto *end = values.Read(values.Bind(entry, length));
-    auto *cursor = values.Bind(entry, values.Int32(0));
-    auto *index = values.Read(cursor);
-    using lexer::TokenType;
-    loop.condition = tir::Condition {origin, tir::Comparison {TokenType::PUNCTUATOR_LESS_THAN, index, end, width}};
-    auto *advance = values.Binary(TokenType::PUNCTUATOR_PLUS, index, values.Int32(1), width);
-    loop.update = allocator->New<tir::Value>(tir::Value {origin, tir::LocalWrite {cursor, advance}});
-    return allocator->New<tir::Value>(
-        tir::Value {origin, tir::ArrayAccess {receiver, array, tir::ArrayElementType(checker, array),
-                                              tir::ArrayAccess::Element {index, nullptr}}});
 }
 
 bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
