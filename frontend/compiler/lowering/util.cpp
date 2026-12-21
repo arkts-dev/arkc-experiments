@@ -323,12 +323,25 @@ static varbinder::Binder *RebindPrograms(public_lib::Context *ctx, parser::Progr
     auto *binder = ctx->Allocator()->New<varbinder::Binder>(ctx);
     binder->SetProgram(program);
     program->SetBinder(binder);
-    program->GetExternalDecls()->Visit([binder](parser::Program *dependency) {
+    std::set<varbinder::Binder *> previous;
+    program->GetExternalDecls()->Visit([&](parser::Program *dependency) {
         if (!dependency->IsASTLowered() && dependency->IsProgramModified()) {
             ClearHelper(dependency);
-            dependency->SetBinder(binder);
+        } else {
+            previous.insert(dependency->Binder());
         }
+        // A previously untouched method can first be requested during recheck.
+        // Its parameter scope must use the binder that entered its owner's scope.
+        dependency->SetBinder(binder);
     });
+    for (auto *old : previous) {
+        for (auto *scope : old->FunctionScopes()) {
+            auto *owner = scope->Node()->Program();
+            if (owner != nullptr && !owner->IsProgramModified()) {
+                binder->FunctionScopes().push_back(scope);
+            }
+        }
+    }
     return binder;
 }
 
@@ -340,30 +353,12 @@ static bool RecheckProgram(PhaseManager *phaseManager, parser::Program *program)
         return true;
     }
 
-    auto *checker = ctx->GetChecker();
-
-    std::set<varbinder::Binder *> savedVarBinders {};
-    program->GetExternalDecls()->Visit([&savedVarBinders](parser::Program *prog) {
-        if (!prog->IsASTLowered() && prog->IsProgramModified()) {
-            return;
-        }
-        savedVarBinders.insert(prog->Binder());
-    });
-
-    auto newVarbinder = RebindPrograms(ctx, program);
-
+    auto *binder = RebindPrograms(ctx, program);
     ClearHelper(program);
 
+    auto *checker = ctx->GetChecker();
     checker->ResetForRecheck();
-    checker->Initialize(newVarbinder);
-
-    for (auto *savedVarBinder : savedVarBinders) {
-        for (auto func : savedVarBinder->FunctionScopes()) {
-            if (func->Node()->Program() != nullptr && !func->Node()->Program()->IsProgramModified()) {
-                newVarbinder->FunctionScopes().push_back(func);
-            }
-        }
-    }
+    checker->Initialize(binder);
 
     for (auto *phase : phaseManager->RecheckPhases()) {
         if (!phase->Apply(ctx)) {
@@ -371,9 +366,6 @@ static bool RecheckProgram(PhaseManager *phaseManager, parser::Program *program)
             return false;
         }
     }
-    program->GetExternalDecls()->Visit([newVarbinder](parser::Program *prog) {
-        prog->SetBinder(newVarbinder);
-    });
     return true;
 }
 

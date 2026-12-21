@@ -15,8 +15,12 @@
 
 #include "assembler/assembly-emitter.h"
 #include "assembler/assembly-program.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/expressions/identifier.h"
 #include "libarkfile/method_data_accessor.h"
 #include "libarkfile/modifiers.h"
+#include "parser/program/program.h"
+#include "public/public.h"
 #include "test/utils/asm_test.h"
 
 #include <array>
@@ -27,6 +31,7 @@
 #include <fstream>
 #include <gtest/gtest.h>
 #include <map>
+#include <memory>
 #include <string>
 #include <string_view>
 
@@ -119,6 +124,21 @@ protected:
         std::filesystem::remove_all(directory_);
     }
 
+    void CompileProducer(std::string_view producerSource)
+    {
+        auto binary = directory_ / "producer.abc";
+        auto sourcePath = directory_ / "producer.ets";
+        std::array producerArgs {ES2PANDA_BIN_PATH, "--thread=0", "--emit-declaration"};
+        {
+            std::ofstream file(sourcePath);
+            ASSERT_TRUE(file.good());
+            file << producerSource;
+        }
+        auto producer = GetProgram({producerArgs.data(), producerArgs.size()}, sourcePath.string(), producerSource);
+        ASSERT_NE(producer, nullptr);
+        ASSERT_TRUE(pandasm::AsmEmitter::Emit(binary.string(), *producer)) << pandasm::AsmEmitter::GetLastError();
+    }
+
     std::filesystem::path directory_;
 };
 
@@ -159,12 +179,9 @@ TEST_F(MethodBridgeImportTest, EmbeddedDeclarationsExposeOnlySourceMethods)
 TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
 {
     auto baseConfig = std::filesystem::path(ES2PANDA_BIN_PATH).parent_path() / "arktsconfig.json";
-    auto binary = directory_ / "producer.abc";
-    auto sourcePath = directory_ / "producer.ets";
     auto consumerDirectory = directory_ / "consumer";
     ASSERT_TRUE(std::filesystem::create_directory(consumerDirectory));
     auto configPath = consumerDirectory / "arktsconfig.json";
-    std::array producerArgs {ES2PANDA_BIN_PATH, "--thread=0", "--emit-declaration"};
     constexpr std::string_view producerSource = R"(
         module bridge.api
         export class A {}
@@ -174,14 +191,7 @@ TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
         export interface Specialized extends Input<B> { read(value: B): int { return 11; } }
         export class Plain implements Specialized {}
     )";
-    {
-        std::ofstream file(sourcePath);
-        ASSERT_TRUE(file.good());
-        file << producerSource;
-    }
-    auto producer = GetProgram({producerArgs.data(), producerArgs.size()}, sourcePath.string(), producerSource);
-    ASSERT_NE(producer, nullptr);
-    ASSERT_TRUE(pandasm::AsmEmitter::Emit(binary.string(), *producer)) << pandasm::AsmEmitter::GetLastError();
+    ASSERT_NO_FATAL_FAILURE(CompileProducer(producerSource));
     auto configOption = "--arktsconfig=" + configPath.string();
     std::array consumerArgs {ES2PANDA_BIN_PATH, "--thread=0", "--emit-declaration", configOption.c_str()};
     constexpr std::string_view consumerSource = R"(
@@ -230,6 +240,79 @@ TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
         EXPECT_GT(importedMethods, 0U);
         EXPECT_EQ(localEntries, 1U);
     }
+}
+
+TEST_F(MethodBridgeImportTest, RecheckBindsPreviouslyUnusedBinaryMembers)
+{
+    ASSERT_NO_FATAL_FAILURE(CompileProducer(R"(
+        module cold.provider
+        export class Payload {}
+        export interface Cold { fetch(value: Payload): int; }
+    )"));
+    ASSERT_TRUE(std::filesystem::remove(directory_ / "producer.ets"));
+
+    auto configPath = directory_ / "arktsconfig.json";
+    auto baseConfig = std::filesystem::path(ES2PANDA_BIN_PATH).parent_path() / "arktsconfig.json";
+    std::ofstream(configPath) << R"({"extends":)" << baseConfig
+                              << R"(,"compilerOptions":{"baseUrl":".",)"
+                              << R"("dependencies":{"@provider":{"path":"producer.abc"}}}})";
+    auto consumerPath = (directory_ / "client.ets").string();
+    std::ofstream(consumerPath) << R"(
+        module cold.client
+        import { Cold } from "@provider";
+        export function accept(): int { return 7; }
+    )";
+
+    auto *api = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
+    ASSERT_NE(api, nullptr);
+    auto configOption = "--arktsconfig=" + configPath.string();
+    auto const *path = consumerPath.c_str();
+    std::array args {ES2PANDA_BIN_PATH, "--simultaneous", "--thread=0", configOption.c_str(), path};
+    std::unique_ptr<es2panda_Config, decltype(api->DestroyConfig)> config(
+        api->CreateConfig(args.size(), args.data()), api->DestroyConfig);
+    ASSERT_NE(config, nullptr);
+    std::unique_ptr<es2panda_Context, decltype(api->DestroyContext)> context(
+        api->CreateContextSimultaneousMode(config.get(), 1, &path), api->DestroyContext);
+    ASSERT_NE(context, nullptr);
+    api->ProceedToState(context.get(), ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(api->ContextState(context.get()), ES2PANDA_STATE_CHECKED);
+
+    auto *program = reinterpret_cast<public_lib::Context *>(context.get())->parserProgram;
+    const auto &sources = program->GetExternalDecls()->Direct();
+    ASSERT_EQ(sources.size(), 1U);
+    auto findFunction = [](parser::Program *owner, std::string_view name) {
+        auto *node = owner->Ast()->FindChild([name](auto *child) {
+            return child->IsScriptFunction() && child->AsScriptFunction()->Id() != nullptr &&
+                   child->AsScriptFunction()->Id()->Name().Is(name);
+        });
+        return node == nullptr ? nullptr : node->AsScriptFunction();
+    };
+    ir::ScriptFunction *fetch = nullptr;
+    program->GetExternalDecls()->Visit<false, util::ModuleKind::CACHE_DECL>([&](auto *dependency) {
+        if (dependency->ModuleName() == "cold.provider") {
+            fetch = findFunction(dependency, "fetch");
+        }
+    });
+    ASSERT_NE(fetch, nullptr);
+    ASSERT_EQ(fetch->Scope(), nullptr);
+    auto *accept = findFunction(sources.begin()->second, "accept");
+    ASSERT_NE(accept, nullptr);
+
+    char cold[] = "Cold";
+    char input[] = "input";
+    auto *name = api->CreateIdentifier2(context.get(), cold, nullptr);
+    auto *part = api->CreateETSTypeReferencePart(context.get(), name, nullptr, nullptr);
+    auto *type = api->CreateETSTypeReference(context.get(), part);
+    auto *parameter = api->CreateETSParameterExpression(context.get(), api->CreateIdentifier2(context.get(), input, type),
+                                                       false);
+    api->ScriptFunctionSetParams(context.get(), reinterpret_cast<es2panda_AstNode *>(accept), &parameter, 1);
+    api->AstNodeRecheck(context.get(), api->ProgramAst(context.get(), api->ContextProgram(context.get())));
+
+    ASSERT_EQ(api->ContextState(context.get()), ES2PANDA_STATE_CHECKED);
+    EXPECT_NE(fetch->Scope(), nullptr);
+    EXPECT_NE(fetch->Signature(), nullptr);
+    api->ProceedToState(context.get(), ES2PANDA_STATE_ASM_GENERATED);
+    EXPECT_EQ(api->ContextState(context.get()), ES2PANDA_STATE_ASM_GENERATED);
 }
 
 }  // namespace ark::es2panda::compiler::test
