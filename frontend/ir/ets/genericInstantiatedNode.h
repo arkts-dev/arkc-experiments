@@ -43,6 +43,16 @@ public:
         return expression_;
     }
 
+    TSTypeParameterInstantiation const *TypeParams() const
+    {
+        return typeParams_;
+    }
+
+    Expression const *GetExpression() const
+    {
+        return expression_;
+    }
+
     void Iterate(const NodeTraverser &cb) const override;
     void TransformChildren(const NodeTransformer &cb) override;
     void Dump(ir::AstDumper *dumper) const override;

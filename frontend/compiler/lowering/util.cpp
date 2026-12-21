@@ -134,14 +134,6 @@ std::vector<varbinder::ClassScope *> DiffClassScopes(varbinder::Scope *base, var
     return result;
 }
 
-checker::ObjectType const *ContainingClass(const ir::AstNode *ast)
-{
-    ast = util::Helpers::FindAncestorGivenByType(ast, ir::AstNodeType::CLASS_DEFINITION);
-    return ast == nullptr || ast->AsClassDefinition()->TsType() == nullptr
-               ? nullptr
-               : ast->AsClassDefinition()->TsType()->AsObjectType();
-}
-
 ir::Identifier *Gensym(public_lib::Context *context)
 {
     util::UString const s = GenName(context);

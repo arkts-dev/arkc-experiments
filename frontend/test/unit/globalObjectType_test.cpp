@@ -3505,7 +3505,7 @@ TEST_F(GlobalObjectTypeTest, TypedClosureConstructionKeepsSourceAndAllocatedType
         auto *call = std::get_if<tir::Call>(&result->operation);
         ASSERT_NE(call, nullptr);
         EXPECT_EQ(call->site.kind, tir::CallSite::Kind::CONSTRUCT);
-        ASSERT_TRUE(name == "bound" ? call->site.origin->IsNewClassInstanceExpression()
+        ASSERT_TRUE(name == "bound" ? call->site.origin->IsGenericInstantiatedNode()
                                     : call->site.origin->IsArrowFunctionExpression());
         auto *source = call->site.origin->AsExpression();
         EXPECT_TRUE(source->TsType()->IsArrowType());
@@ -3513,6 +3513,12 @@ TEST_F(GlobalObjectTypeTest, TypedClosureConstructionKeepsSourceAndAllocatedType
         EXPECT_EQ(call->site.result, call->site.target->Owner());
         ASSERT_EQ(call->inputs.size(), 1U);
         if (name == "bound") {
+            auto *closure = call->site.result->AsObjectType()->GetDeclNode()->AsClassDefinition();
+            auto *selected = source->TsType()->AsArrowType()->ArrowSignature()->OwnerVar();
+            ASSERT_NE(selected, nullptr);
+            ASSERT_NE(selected->Declaration(), nullptr);
+            ir::MethodDefinition const *referenced = closure->ReferencedMethod().method;
+            EXPECT_EQ(referenced, selected->Declaration()->Node());
             auto *receiver = std::get_if<tir::Call>(&call->inputs.front()->operation);
             ASSERT_NE(receiver, nullptr);
             EXPECT_EQ(receiver->site.target->Function()->Id()->Name(), "receiver");

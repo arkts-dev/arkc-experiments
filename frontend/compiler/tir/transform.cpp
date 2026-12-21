@@ -26,6 +26,7 @@
 #include "compiler/tir/transform.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
 #include "ir/expressions/arrowFunctionExpression.h"
@@ -150,28 +151,28 @@ static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, P
     if (code.FallsThrough()) {
         return false;
     }
-    calls.closures.push_back({std::move(prepared), std::move(code), destination});
+    calls.closures.emplace_back(DeferredClosure {std::move(prepared), std::move(code), destination});
     return true;
 }
 
-static std::optional<PreparedClosure> PrepareNestedClosure(public_lib::Context *ctx, PlannedCalls const &calls,
-                                                           ir::ArrowFunctionExpression const *source,
-                                                           Span<checker::Type *const> leadingTypes,
-                                                           LocalBindings const *outer,
-                                                           Span<varbinder::LocalVariable *const> inputs)
+static std::optional<PreparedClosure> PrepareNestedClosure(
+    public_lib::Context *ctx, PlannedCalls const &calls, ir::ArrowFunctionExpression const *source,
+    Span<checker::Type *const> leadingTypes, LocalBindings const *outer, Span<varbinder::LocalVariable *const> inputs,
+    ir::ScriptFunction const *enclosing = nullptr, varbinder::LocalVariable *receiver = nullptr)
 {
     if (calls.capturesInputs.count(source->Function()) == 0) {
         inputs = {};
     } else if (inputs.Empty()) {
         return std::nullopt;
     }
-    return PrepareClosure(ctx, source, leadingTypes, outer, inputs);
+    return PrepareClosure(ctx, source, leadingTypes, outer, inputs, enclosing, receiver);
 }
 
 tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
-                                             LocalBindings const *outer, Span<varbinder::LocalVariable *const> inputs)
+                                             LocalBindings const *outer, Span<varbinder::LocalVariable *const> inputs,
+                                             ir::ScriptFunction const *enclosing, varbinder::LocalVariable *receiver)
 {
-    auto prepared = PrepareNestedClosure(ctx, *this, source, {}, outer, inputs);
+    auto prepared = PrepareNestedClosure(ctx, *this, source, {}, outer, inputs, enclosing, receiver);
     if (!prepared || !ctx->GetChecker()->Relation()->IsSubtypeOf(prepared->physical, source->TsType())) {
         return nullptr;
     }
@@ -179,16 +180,31 @@ tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::Arrow
     return QueueClosure(ctx, std::move(*prepared), *this, value) ? value : nullptr;
 }
 
-bool PlannedCalls::InstallClosures(public_lib::Context *context)
+bool PlannedCalls::InstallClosures(public_lib::Context *context, EntryParameters const &entries)
 {
     for (auto &item : closures) {
-        if (!item.Install(context)) {
-            if (!context->GetChecker()->IsAnyError()) {
-                context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"typed closure"},
-                                                item.closure.source->Start());
+        ir::AstNode const *origin;
+        if (auto *closure = std::get_if<DeferredClosure>(&item)) {
+            if (closure->Install(context)) {
+                continue;
             }
-            return false;
+            origin = closure->closure.source;
+        } else {
+            auto &reference = std::get<DeferredMethodReference>(item);
+            origin = reference.value->origin;
+            auto layout = entries.find(reference.target->Function());
+            auto *allocation =
+                BuildMethodReference(context, reference.program, origin->AsExpression(), reference.target,
+                                     reference.receiver, layout == entries.end() ? nullptr : layout->second);
+            if (allocation != nullptr) {
+                reference.value->operation = allocation->operation;
+                continue;
+            }
         }
+        if (!context->GetChecker()->IsAnyError()) {
+            context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"typed closure"}, origin->Start());
+        }
+        return false;
     }
     return true;
 }
@@ -643,7 +659,7 @@ bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls
 
     // Only now can generated declarations become visible. A rejected plan
     // consumes neither closure names nor slots in an imported entry.
-    if (!requested.InstallClosures(context)) {
+    if (!requested.InstallClosures(context, entries)) {
         return false;
     }
     context->entryLayouts = std::move(entries);

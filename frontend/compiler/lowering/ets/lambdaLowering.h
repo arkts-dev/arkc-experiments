@@ -28,7 +28,9 @@ class Type;
 
 namespace ark::es2panda::ir {
 class ArrowFunctionExpression;
+class ClassDefinition;
 class Expression;
+class MethodDefinition;
 class ScriptFunction;
 }  // namespace ark::es2panda::ir
 
@@ -55,6 +57,8 @@ struct PreparedClosure {
     ir::Expression const *source;
     ir::ScriptFunction *implementation;
     checker::ArrowType *physical;
+    ir::ClassDefinition *owner;
+    varbinder::LocalVariable *receiver;
     // Hidden inputs used by the body. An adapted arrow receives these
     // through invoke. An ordinary nested arrow captures them instead.
     Span<varbinder::LocalVariable *const> bodyInputs;
@@ -68,7 +72,9 @@ struct PreparedClosure {
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
                                               Span<checker::Type *const> leadingTypes,
                                               LocalBindings const *outer = nullptr,
-                                              Span<varbinder::LocalVariable *const> inherited = {});
+                                              Span<varbinder::LocalVariable *const> inherited = {},
+                                              ir::ScriptFunction const *enclosing = nullptr,
+                                              varbinder::LocalVariable *receiver = nullptr);
 std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression const *source,
                                             checker::ArrowType *type, LocalBindings const &outer);
 tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
@@ -76,6 +82,11 @@ tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const 
 
 bool InstallCallback(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
                      ir::Expression *&argument);
+
+ir::MethodDefinition *ReferencedMethod(ir::Expression const *expression);
+tir::Value const *BuildMethodReference(public_lib::Context *ctx, parser::Program *program,
+                                       ir::Expression const *expression, ir::MethodDefinition *target,
+                                       tir::Value const *receiver, tir::EntryLayout const *layout);
 
 class LambdaConversionPhase final : public PhaseForProgramsToBeEmitted {
 public:

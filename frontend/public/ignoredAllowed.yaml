@@ -64,6 +64,7 @@ ignored_list:
       ForOfStatement: [Iterator, SetIterator]
       MemberExpression: [Accessors, SetAccessors, ReceiverType, SetReceiverType]
       CallExpression: [ArrowView, SetArrowView, TrailingLambda, SetTrailingLambda]
+      GenericInstantiatedNode: [TypeParams, GetExpression]
       # Checked predicate evidence and type mutation are internal semantic state.
       Expression: [SetTsType, ConditionValue, SetConditionValue]
       AssignmentExpression: [OperationType]

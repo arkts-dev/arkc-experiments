@@ -46,10 +46,12 @@
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/destructuring.h"
+#include "ir/ets/genericInstantiatedNode.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
@@ -245,6 +247,7 @@ struct BodyBuilder {
         Span<varbinder::LocalVariable *const> leading;
         varbinder::Scope *scope;
         FunctionBody::CallReplacements *replacements {};
+        varbinder::LocalVariable *receiver {};
 
         LocalBinding Lookup(varbinder::Variable const *source) const
         {
@@ -321,7 +324,7 @@ tir::Value const *BodyBuilder::Receiver(ir::AstNode const *origin) const
     if (adaptation == nullptr) {
         return nullptr;
     }
-    auto binding = adaptation->Lookup(LexicalReceiver(function));
+    auto binding = adaptation->Lookup(adaptation->receiver);
     return binding.slot == nullptr ? nullptr : binding.Read({ctx, origin});
 }
 
@@ -2931,6 +2934,27 @@ static tir::Value const *BuildDestructuringAssignment(BodyBuilder const &body, i
     return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
 }
 
+static tir::Value const *QueueMethodReference(BodyBuilder const &body, ir::Expression const *expr,
+                                              ir::MethodDefinition *target)
+{
+    tir::Value const *receiver = nullptr;
+    if (!target->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+        auto *source = expr->IsGenericInstantiatedNode() ? expr->AsGenericInstantiatedNode()->GetExpression() : expr;
+        if (!source->IsMemberExpression()) {
+            return nullptr;
+        }
+        auto *member = source->AsMemberExpression();
+        receiver = body.Operand(member->Object(), GetMemberReceiverType(member));
+        if (receiver == nullptr || receiver->Type()->IsNeverType()) {
+            return receiver;
+        }
+    }
+    auto *value = body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::ClosureAllocation {expr->TsType()}});
+    body.calls->closures.emplace_back(
+        DeferredMethodReference {body.function->Scope()->DeclaringProgram(), value, target, receiver});
+    return value;
+}
+
 tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type const *expected, bool discarded) const
 {
     if (expr == nullptr || expr->TsType() == nullptr) {
@@ -2996,10 +3020,16 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     if (expr->IsLiteral()) {
         return BuildLiteral(ctx, expr);
     }
+    if (calls != nullptr && expr->TsType()->IsArrowType()) {
+        if (auto *reference = ReferencedMethod(expr)) {
+            return QueueMethodReference(*this, expr, reference);
+        }
+    }
     if (expr->IsArrowFunctionExpression() && calls != nullptr) {
-        return calls->BuildClosure(ctx, expr->AsArrowFunctionExpression(), Bindings(),
-                                   adaptation == nullptr ? Span<varbinder::LocalVariable *const> {}
-                                                         : adaptation->leading);
+        auto inputs = adaptation == nullptr ? Span<varbinder::LocalVariable *const> {} : adaptation->leading;
+        auto *receiver =
+            function->IsArrow() && adaptation != nullptr ? adaptation->receiver : LexicalReceiver(function);
+        return calls->BuildClosure(ctx, expr->AsArrowFunctionExpression(), Bindings(), inputs, function, receiver);
     }
     if (expr->IsCallExpression()) {
         auto *value = BuildCall(*this, expr->AsCallExpression());
@@ -3901,7 +3931,8 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
 {
     PlannedCalls calls;
-    if (auto code = TryBuildBody(context, function, &calls); code && calls.InstallClosures(context)) {
+    if (auto code = TryBuildBody(context, function, &calls);
+        code && calls.InstallClosures(context, context->entryLayouts)) {
         tir::InstallBody(context, function, std::move(*code));
     }
 }
@@ -4015,6 +4046,7 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
     BodyBuilder builder {ctx, source, code, &calls, nullptr, &adaptation};
     if (closure != nullptr) {
         closure->BindCaptures(adaptation.locals);
+        adaptation.receiver = closure->receiver;
     }
     Span<ir::Statement *const> statements(source->Body()->AsBlockStatement()->Statements());
     std::vector<FunctionBody::Parameter> bindings;
@@ -4067,8 +4099,12 @@ bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const
         locals.insert_or_assign(param.source, binding);
     }
     auto *body = builder_.function->Body();
-    BodyBuilder::Adaptation adaptation {locals, map, leading, code_.scope,
-                                        replacements.empty() ? nullptr : &replacements};
+    BodyBuilder::Adaptation adaptation {locals,
+                                        map,
+                                        leading,
+                                        code_.scope,
+                                        replacements.empty() ? nullptr : &replacements,
+                                        builder_.adaptation->receiver};
     BodyBuilder builder {ctx, builder_.function, code_, builder_.calls, nullptr, &adaptation};
     for (auto *statement : statements_) {
         if (!builder.Statement(code_, statement)) {

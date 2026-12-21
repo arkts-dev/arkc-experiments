@@ -49,17 +49,27 @@ struct DeferredClosure {
     bool Install(public_lib::Context *ctx);
 };
 
+struct DeferredMethodReference {
+    parser::Program *program;
+    tir::Value *value;
+    ir::MethodDefinition *target;
+    tir::Value const *receiver;
+};
+
+using EntryParameters = std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout *>;
+
 struct PlannedCalls {
     std::unordered_map<ir::CallExpression const *, PlannedCall> sites;
     std::vector<PlannedCall *> ready;
     std::unordered_map<ir::ScriptFunction const *, LocalBindings> bindings;
     std::unordered_set<varbinder::Variable const *> shared;
-    std::vector<DeferredClosure> closures;
+    std::vector<std::variant<DeferredClosure, DeferredMethodReference>> closures;
     std::unordered_set<ir::ScriptFunction const *> capturesInputs;
 
     tir::Value const *BuildClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
-                                   LocalBindings const *outer, Span<varbinder::LocalVariable *const> inputs);
-    bool InstallClosures(public_lib::Context *ctx);
+                                   LocalBindings const *outer, Span<varbinder::LocalVariable *const> inputs,
+                                   ir::ScriptFunction const *enclosing, varbinder::LocalVariable *receiver);
+    bool InstallClosures(public_lib::Context *ctx, EntryParameters const &entries);
 };
 
 bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source, tir::Block &code, PlannedCalls &calls,

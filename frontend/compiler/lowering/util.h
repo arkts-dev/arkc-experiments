@@ -38,7 +38,6 @@ ir::AstNode *RefineSourceRanges(ir::AstNode *node);
 bool HasGlobalClassParent(const ir::AstNode *node);
 varbinder::Scope *NearestScope(const ir::AstNode *ast);
 std::vector<varbinder::ClassScope *> DiffClassScopes(varbinder::Scope *base, varbinder::Scope *findFrom);
-checker::ObjectType const *ContainingClass(const ir::AstNode *ast);
 ir::Identifier *Gensym(public_lib::Context *context);
 util::UString GenName(public_lib::Context *context);
 [[nodiscard]] std::string GenNameString(public_lib::Context *context);
