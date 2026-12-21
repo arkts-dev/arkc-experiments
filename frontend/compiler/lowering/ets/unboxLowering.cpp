@@ -2141,6 +2141,32 @@ static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const
     }
 }
 
+static void LowerUninhabitedEntry(public_lib::Context *context, ir::ScriptFunction *function)
+{
+    auto &bodies = context->bodies;
+    auto existing = bodies.find(function);
+    auto *source = function->Body();
+    if (existing == bodies.end() && (source == nullptr || !source->IsBlockStatement() ||
+                                     function->Signature() == nullptr || !context->ShouldEmit(function))) {
+        return;
+    }
+    auto *checker = context->GetChecker();
+    if (!tir::HasUninhabitedParameter(checker->Relation(), function->Signature())) {
+        return;
+    }
+    auto *allocator = context->Allocator();
+    auto *trap = allocator->New<tir::Value>(tir::Value {function, tir::Trap {checker->GlobalNeverType()}});
+    if (existing == bodies.end()) {
+        tir::Block code {function->Scope(), ArenaVector<tir::Statement>(allocator->Adapter())};
+        code.statements.emplace_back(tir::Evaluate {trap});
+        tir::InstallBody(context, function, std::move(code));
+    } else {
+        auto &statements = existing->second->code.statements;
+        statements.clear();
+        statements.emplace_back(tir::Evaluate {trap});
+    }
+}
+
 bool UnboxPhase::PerformForProgram(parser::Program *program)
 {
     RecordLoweredExits(Context(), program->Ast());
@@ -2162,7 +2188,8 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
             continue;
         }
         auto *function = declaration->AsScriptFunction();
-        auto &bodies = Context()->bodies;
+        LowerUninhabitedEntry(Context(), function);
+        auto const &bodies = Context()->bodies;
         if (auto it = bodies.find(function); it != bodies.end()) {
             auto &body = *it->second;
             sources.emplace_back(function, body.source);

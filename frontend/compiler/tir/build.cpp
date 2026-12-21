@@ -3141,9 +3141,18 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
         bool const escapes = ctx->unreachableExits.count(ret) == 0;
         auto *type = function->IsDeclaredAsync() || !escapes ? ret->ReturnType() : function->Signature()->ReturnType();
         auto *result = Operand(argument, type);
-        if (result == nullptr && (argument != nullptr || (escapes && !function->IsDeclaredAsync() &&
-                                                          !type->IsVoidType() && !type->IsUndefinedType()))) {
+        if (argument != nullptr && result == nullptr) {
             return false;
+        }
+        if (argument == nullptr && escapes && !function->IsDeclaredAsync() && !type->IsVoidType() &&
+            !type->IsUndefinedType()) {
+            auto *checker = ctx->GetChecker();
+            auto *undefined = checker->GlobalUndefinedType();
+            if (!checker->Relation()->IsSubtypeOf(undefined, type)) {
+                return false;
+            }
+            result =
+                ctx->Allocator()->New<tir::Value>(tir::Value {statement, tir::Constant {undefined, std::monostate {}}});
         }
         if (escapes && adaptation != nullptr && adaptation->map) {
             result = adaptation->map(result);
@@ -3202,7 +3211,11 @@ bool BodyBuilder::Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope 
         auto *type = slot->TsType();
         tir::Value const *value;
         if (init == nullptr) {
-            if (type->IsVoidType() || type->IsNeverType()) {
+            // An uninhabited local has no default value and no reachable read.
+            if (type->IsNeverType()) {
+                continue;
+            }
+            if (type->IsVoidType()) {
                 return false;
             }
             value = ctx->Allocator()->New<tir::Value>(tir::Value {decl, tir::DefaultValue {type}});
@@ -3401,7 +3414,7 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
 {
     auto *block = function->Body();
     if (block == nullptr || !block->IsBlockStatement() || function->IsArrow() ||
-        (function->IsDeclaredAsync() && (!function->IsAsyncFunc() || !context->config->options->IsStacklessCoros())) ||
+        (function->IsAsyncFunc() && !context->config->options->IsStacklessCoros()) ||
         function->Signature() == nullptr || !context->ShouldEmit(function)) {
         return std::nullopt;
     }

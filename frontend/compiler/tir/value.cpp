@@ -485,7 +485,7 @@ bool Comparison::Supports(lexer::TokenType op, checker::Type const *type)
         case TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
         case TokenType::PUNCTUATOR_GREATER_THAN:
         case TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
-            return type->IsBigIntType() || type->IsStringType() ||
+            return type->IsBigIntType() || type->IsStringType() || type->IsBooleanType() ||
                    type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR);
         default:
             return false;
@@ -858,6 +858,14 @@ bool Block::FallsThrough() const
     return std::all_of(statements.begin(), statements.end(), tir::FallsThrough);
 }
 
+bool HasUninhabitedParameter(checker::TypeRelation *relation, checker::Signature const *signature)
+{
+    auto *never = relation->GetChecker()->GlobalNeverType();
+    auto const &parameters = signature->Params();
+    return std::any_of(parameters.begin(), parameters.end(),
+                       [&](auto *parameter) { return relation->IsSubtypeOf(parameter->TsType(), never); });
+}
+
 void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
 {
     auto *source = function->Body()->AsBlockStatement();
@@ -1088,8 +1096,16 @@ bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *funct
     auto *result =
         function->IsDeclaredAsync() ? relation->GetChecker()->GlobalAnyType() : function->Signature()->ReturnType();
     ControlTargets targets {result, {}};
-    return body.code.scope == function->Scope() && VerifyBlock(relation, function, body.code, locals, targets) &&
-           (!function->IsConstructor() || VerifyConstructor(function, body.code)) &&
+    if (body.code.scope != function->Scope() || !VerifyBlock(relation, function, body.code, locals, targets)) {
+        return false;
+    }
+    if (HasUninhabitedParameter(relation, function->Signature())) {
+        // An impossible entry traps before executing any initializer or handler.
+        auto const &statements = body.code.statements;
+        auto *entry = statements.size() == 1U ? std::get_if<Evaluate>(&statements.front()) : nullptr;
+        return entry != nullptr && std::holds_alternative<Trap>(entry->value->operation);
+    }
+    return (!function->IsConstructor() || VerifyConstructor(function, body.code)) &&
            (function->IsDeclaredAsync() || function->Signature()->ReturnType()->IsVoidType() ||
             !body.code.FallsThrough());
 }

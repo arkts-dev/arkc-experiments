@@ -481,6 +481,7 @@ struct Body {
     Block code;
 };
 
+bool HasUninhabitedParameter(checker::TypeRelation *relation, checker::Signature const *signature);
 void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code);
 bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body);
 

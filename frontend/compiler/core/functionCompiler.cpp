@@ -508,12 +508,6 @@ void FunctionCompiler::CompileFunction(CodeGen *etsg)
     if (decl->Signature()->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         return;  // AST inconsistency!
     }
-    for (auto *param : decl->Signature()->Params()) {
-        if (etsg->Checker()->Relation()->IsSubtypeOf(param->TsType(), etsg->Checker()->GlobalNeverType())) {
-            etsg->EmitNeverError(decl);
-            return;
-        }
-    }
     auto const &bodies = etsg->Context()->bodies;
     auto it = bodies.find(decl);
     auto *source = decl->Body();
@@ -530,7 +524,8 @@ void FunctionCompiler::CompileFunction(CodeGen *etsg)
             CompileSourceBlock(etsg, body);
         }
     };
-    if (!decl->IsAsyncFunc() || !etsg->Context()->config->options->IsStacklessCoros()) {
+    if (!decl->IsAsyncFunc() || !etsg->Context()->config->options->IsStacklessCoros() ||
+        tir::HasUninhabitedParameter(etsg->Checker()->Relation(), decl->Signature())) {
         emit();
         return;
     }

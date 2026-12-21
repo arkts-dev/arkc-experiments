@@ -5137,6 +5137,56 @@ TEST_F(GlobalObjectTypeTest, TypedNestedArrayIndexExposesTheCapturedResult)
     FAIL() << "Missing typed nested array index";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedUninhabitedEntriesTrapBeforeExecutingTheBody)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("uninhabited_entries.ets", R"(
+        class Impossible {
+            marker: int = 1;
+            constructor(input: never) {}
+        }
+        function read(input: never): int { return 7; }
+        async function wait(input: never): Promise<int> { return 8; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t entries = 0;
+    for (auto const &[function, body] : context->bodies) {
+        if (!tir::HasUninhabitedParameter(Checker()->Relation(), function->Signature())) {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        ASSERT_EQ(body->code.statements.size(), 1U);
+        auto const &entry = std::get<tir::Evaluate>(body->code.statements.front());
+        EXPECT_TRUE(std::holds_alternative<tir::Trap>(entry.value->operation));
+        ++entries;
+    }
+    EXPECT_EQ(entries, 3U);
+}
+
+TEST_F(GlobalObjectTypeTest, TypedGeneratedAsyncImplementationKeepsAwait)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker(
+        "async_implementation.ets", R"(
+        async function read(input: Promise<int>): Promise<int> { return await input; }
+    )",
+        [&](public_lib::Context *ctx) { context = ctx; },
+        [](public_lib::Context *ctx) { const_cast<util::Options *>(ctx->config->options)->SetStacklessCoros(false); });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (!function->IsAsyncImplFunc()) {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        EXPECT_TRUE(std::holds_alternative<tir::Await>(result->operation));
+        return;
+    }
+    FAIL() << "Missing typed async implementation";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;
