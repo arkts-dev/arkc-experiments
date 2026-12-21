@@ -50,7 +50,28 @@ function collect(source: Source, stop: boolean): int {
     return first;
 }
 
+function compareLoopCaptures(): void {
+    const classic: Array<() => int> = [];
+    for (let i = 0; i < 4; i++) {
+        const read = (): int => i;
+        i++;
+        classic.push(read);
+    }
+    arktest.assertEQ(classic[0](), 0);
+    arktest.assertEQ(classic[1](), 2);
+
+    const iteration: Array<() => int> = [];
+    for (let value of [0, 2]) {
+        const read = (): int => value;
+        value++;
+        iteration.push(read);
+    }
+    arktest.assertEQ(iteration[0](), 1);
+    arktest.assertEQ(iteration[1](), 3);
+}
+
 function main(): void {
+    compareLoopCaptures();
     const complete = new Source();
     arktest.assertEQ(collect(complete, false), 35);
     arktest.assertEQ(complete.opens, 1);

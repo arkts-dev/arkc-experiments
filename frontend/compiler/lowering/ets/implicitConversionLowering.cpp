@@ -38,6 +38,7 @@
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/expressions/objectExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclarator.h"
@@ -295,8 +296,11 @@ static void LowerImplicitConversions(public_lib::Context *ctx, ir::AstNode *node
         }
         case ir::AstNodeType::PROPERTY: {
             auto *property = node->AsProperty();
-            if (auto *entry = std::get_if<ir::Property::EntryInitializer>(&property->InitTarget())) {
-                auto const &params = entry->method->Params();
+            auto *parent = property->Parent();
+            auto *map = parent != nullptr && parent->IsObjectExpression() ? parent->AsObjectExpression()->MapEntries()
+                                                                          : nullptr;
+            if (map != nullptr) {
+                auto const &params = map->setter->Params();
                 property->SetKey(AdjustAssignedValue(ctx, property->Key(), params[0]->TsType()));
                 property->SetValue(AdjustAssignedValue(ctx, property->Value(), params[1]->TsType()));
             } else {

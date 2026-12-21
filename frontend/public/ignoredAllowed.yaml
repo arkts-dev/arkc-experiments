@@ -71,7 +71,7 @@ ignored_list:
       BinaryExpression: [IsOrderedComparison]
       SwitchStatement: [IsExhaustive, SetExhaustive]
       MethodDefinition: [BridgeDeclaration, Bridge, SetBridge]
-      ObjectExpression: [ConstructorSignature, SetConstructorSignature]
+      ObjectExpression: [ClearInitialization, ConstructorSignature, MapEntries, SetConstructorSignature, SetMapEntries]
       Property: [InitTarget, SetInitTarget]
       ScriptFunction: [BridgeDeclaration]
       # Consuming checker-side source transfers are not plugin operations.

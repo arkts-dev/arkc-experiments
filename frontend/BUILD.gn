@@ -167,7 +167,6 @@ libes2panda_sources = [
   "compiler/lowering/ets/opAssignment.cpp",
   "compiler/lowering/ets/optionalLowering.cpp",
   "compiler/lowering/ets/overrideBridgesLowering.cpp",
-  "compiler/lowering/ets/mapLiteralLowering.cpp",
   "compiler/lowering/ets/resizableArrayLowering.cpp",
   "compiler/lowering/ets/setJumpTarget.cpp",
   "compiler/lowering/ets/stringConstantsLowering.cpp",

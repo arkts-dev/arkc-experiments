@@ -47,6 +47,7 @@
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace ark::es2panda::checker {
@@ -94,9 +95,7 @@ static bool CheckLiteralConstructor(Checker *checker, ir::ObjectExpression *expr
 
 static Signature const *CheckMapLiteralInitializer(Checker *checker, ir::ObjectExpression *expr, ObjectType *type)
 {
-    if (!std::all_of(expr->Properties().begin(), expr->Properties().end(),
-                     [](auto *entry) { return entry->IsProperty(); }) ||
-        !CheckLiteralConstructor(checker, expr, type) || expr->Properties().empty()) {
+    if (!CheckLiteralConstructor(checker, expr, type) || expr->Properties().empty()) {
         return nullptr;
     }
     auto *member = type->GetOwnProperty(checker, PropertyType::INSTANCE_METHOD, "set");
@@ -109,9 +108,40 @@ static Signature const *CheckMapLiteralInitializer(Checker *checker, ir::ObjectE
     return BindMethodResult(signature, type);
 }
 
+static Signature const *MapSpreadTraversal(Checker *checker, ObjectType *source)
+{
+    auto *member = source->GetOwnProperty(checker, PropertyType::INSTANCE_METHOD, "forEach");
+    ES2PANDA_ASSERT(member != nullptr);
+    auto *type = checker->GetTypeOfVariable(member);
+    ES2PANDA_ASSERT(type != nullptr && type->IsMethodType());
+    auto const &entries = type->AsMethodType()->CallSignatures();
+    auto const &arguments = source->TypeArguments();
+    auto *relation = checker->Relation();
+    // A spread consumes the value and key. The first matching overload
+    // can supply additional parameters, as for a contextual lambda.
+    auto selected = std::find_if(entries.begin(), entries.end(), [&](auto *entry) {
+        if (entry->ArgCount() != 1 || entry->HasRestParameter()) {
+            return false;
+        }
+        auto *callback = entry->Params().front()->TsType();
+        if (!callback->IsArrowType()) {
+            return false;
+        }
+        auto *signature = callback->AsArrowType()->ArrowSignature();
+        auto *result = signature->ReturnType();
+        return !signature->HasRestParameter() && signature->ArgCount() >= 2 &&
+               (result->IsVoidType() || result->IsUndefinedType()) &&
+               relation->IsIdenticalTo(signature->Params()[0]->TsType(), arguments[1]) &&
+               relation->IsIdenticalTo(signature->Params()[1]->TsType(), arguments[0]);
+    });
+    ES2PANDA_ASSERT(selected != entries.end());
+    return *selected;
+}
+
 static void CheckMapLiteral(Checker *checker, ir::ObjectExpression *expr, ObjectType *type)
 {
     auto *initializer = CheckMapLiteralInitializer(checker, expr, type);
+    ArenaVector<Signature const *> traversals(checker->Allocator()->Adapter());
     const auto &args = type->TypeArguments();
     auto *relation = checker->Relation();
     auto checkArgument = [&](ir::Expression *argument, size_t index) {
@@ -130,9 +160,6 @@ static void CheckMapLiteral(Checker *checker, ir::ObjectExpression *expr, Object
                 checker->LogError(diagnostic::INVALID_MAP_KEY, key->Start());
             }
             checkArgument(entry->AsProperty()->Value(), 1);
-            if (initializer != nullptr) {
-                entry->AsProperty()->SetInitTarget(ir::Property::EntryInitializer {initializer});
-            }
             continue;
         }
         if (!entry->IsSpreadElement()) {
@@ -147,6 +174,7 @@ static void CheckMapLiteral(Checker *checker, ir::ObjectExpression *expr, Object
             checker->LogError(diagnostic::INVALID_MAP_SPREAD, entry->Start());
             continue;
         }
+        traversals.push_back(MapSpreadTraversal(checker, source->AsObjectType()));
         // The generated set call converts each entry, never the source map.
         const auto &from = source->AsObjectType()->TypeArguments();
         for (size_t i = 0; i < args.size(); ++i) {
@@ -154,6 +182,10 @@ static void CheckMapLiteral(Checker *checker, ir::ObjectExpression *expr, Object
                 checker->LogError(diagnostic::TYPE_MISMATCH_AT_IDX, {from[i], args[i], i + 1}, entry->Start());
             }
         }
+    }
+    if (initializer != nullptr) {
+        expr->SetMapEntries(checker->Allocator()->New<ir::ObjectExpression::MapInitialization>(
+            ir::ObjectExpression::MapInitialization {initializer, std::move(traversals)}));
     }
 }
 

@@ -69,6 +69,10 @@ struct PreparedClosure {
     void BindCaptures(LocalBindings &locals) const;
 };
 
+std::optional<PreparedClosure> PrepareGeneratedClosure(public_lib::Context *ctx, ir::Expression const *source,
+                                                       ir::ScriptFunction const *enclosing,
+                                                       checker::ArrowType const *type, std::vector<Capture> captures);
+
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
                                               Span<checker::Type *const> leadingTypes,
                                               LocalBindings const *outer = nullptr,

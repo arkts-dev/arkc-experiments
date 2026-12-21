@@ -1756,3 +1756,20 @@ receives the promise. A separate `await` expression can wait for it.
 **Implementation.** The parser diagnoses `for await` at the `await` keyword.
 The native plugin adapter rejects requests for an asynchronous `for ... of`
 node.
+
+## 85. Should closures share a classic for loop's variable within an iteration?
+
+```ets
+const reads: Array<() => int> = [];
+for (let i = 0; i < 4; i++) {
+    reads.push((): int => i);
+    i++;
+}
+```
+
+**Open.** Should `reads[0]()` return `0`, the value when the closure is
+created, or `1`, the value after the write in the same iteration?
+
+**Implementation.** Classic `for` captures the value at closure creation.
+A mutable `for ... of` binding is shared with closures from its own
+iteration. Both behaviors are preserved when constructing typed bodies.

@@ -61,7 +61,10 @@
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
+#include "ir/statements/forOfStatement.h"
+#include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/returnStatement.h"
+#include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsClassImplements.h"
@@ -1060,6 +1063,14 @@ static std::vector<Capture> CaptureSlots(ArenaSet<varbinder::Variable *> const &
     return captures;
 }
 
+static ir::AstNode const *ChildWithin(ir::AstNode const *node, ir::AstNode const *parent)
+{
+    while (node != nullptr && node->Parent() != parent) {
+        node = node->Parent();
+    }
+    return node;
+}
+
 // A deferred callback may be prepared after its enclosing body. Its
 // capture must be initialized where the callback is created, even if a
 // later declaration already has a slot in the completed body.
@@ -1073,18 +1084,35 @@ static bool InitializedBeforeCapture(varbinder::Variable const *binding, ir::Scr
     auto *id = decl->Node();
     auto *var = id == nullptr ? nullptr : id->Parent();
     if (!decl->IsLetOrConstDecl() || var == nullptr || !var->IsVariableDeclarator() ||
-        var->AsVariableDeclarator()->Id() != id || var->AsVariableDeclarator()->Init() == nullptr) {
+        var->AsVariableDeclarator()->Id() != id) {
         return false;
     }
     auto *statement = var->Parent();
     auto *block = statement == nullptr ? nullptr : statement->Parent();
+    if (block != nullptr && block->IsForOfStatement() && block->AsForOfStatement()->Left() == statement) {
+        return ChildWithin(source, block) == block->AsForOfStatement()->Body();
+    }
+    if (var->AsVariableDeclarator()->Init() == nullptr) {
+        return false;
+    }
+    if (block != nullptr && block->IsForUpdateStatement() && block->AsForUpdateStatement()->Init() == statement) {
+        auto *use = ChildWithin(source, block);
+        if (use != statement) {
+            return use != nullptr;
+        }
+        use = ChildWithin(source, statement);
+        if (use == nullptr || use == var) {
+            return false;
+        }
+        auto const &declarators = statement->AsVariableDeclaration()->Declarators();
+        auto first = std::find_if(declarators.begin(), declarators.end(),
+                                  [&](auto *item) { return item == use || item == var; });
+        return first != declarators.end() && *first == var;
+    }
     if (block == nullptr || !block->IsBlockStatement()) {
         return false;
     }
-    ir::AstNode const *use = source;
-    while (use != nullptr && use->Parent() != block) {
-        use = use->Parent();
-    }
+    auto *use = ChildWithin(source, block);
     if (use == nullptr || use == statement) {
         return false;
     }
@@ -1114,7 +1142,12 @@ static bool CanCapture(ArenaSet<varbinder::Variable *> const &captures, ir::Scri
         if (hasCell(capture)) {
             continue;
         }
-        if (capture->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+        // LEGACY: a classic for initializer's binding is captured by value
+        // at each closure creation, even if a later operation writes it in
+        // the same iteration. A write inside the closure affects its input
+        // slot for that invocation. Preserve this during representation lowering.
+        bool const snapshot = capture->HasFlag(varbinder::VariableFlags::PER_ITERATION);
+        if (!snapshot && capture->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
             return false;
         }
         if (varbinder::EnclosingCaptureScope(capture->GetScope()) != scope) {
@@ -1128,7 +1161,7 @@ static bool CanCapture(ArenaSet<varbinder::Variable *> const &captures, ir::Scri
         if (!InitializedBeforeCapture(capture, enclosing, source)) {
             return false;
         }
-        checkWrites |= !declaration->IsConstDecl();
+        checkWrites |= !snapshot && !declaration->IsConstDecl();
     }
     // A write in the declaring function can require shared storage too.
     // Mutating a property of the captured object does not rebind the local.
@@ -1137,82 +1170,22 @@ static bool CanCapture(ArenaSet<varbinder::Variable *> const &captures, ir::Scri
             return false;
         }
         auto *identifier = node->AsIdentifier();
-        return captures.count(identifier->Variable()) != 0 && !hasCell(identifier->Variable()) &&
-               ir::IsBindingWrite(identifier);
+        return captures.count(identifier->Variable()) != 0 &&
+               !identifier->Variable()->HasFlag(varbinder::VariableFlags::PER_ITERATION) &&
+               !hasCell(identifier->Variable()) && ir::IsBindingWrite(identifier);
     });
 }
 
-static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context *ctx, ir::Expression const *source,
-                                                            checker::Signature const *sourceSignature,
-                                                            Span<checker::Type *const> leadingTypes,
-                                                            LocalBindings const *outer,
-                                                            Span<varbinder::LocalVariable *const> inherited,
-                                                            ir::ScriptFunction const *enclosing = nullptr,
-                                                            varbinder::LocalVariable *receiver = nullptr)
+static PreparedClosure CreateClosureImplementation(public_lib::Context *ctx, ir::Expression const *source,
+                                                   checker::Signature const *sourceSignature,
+                                                   ir::ClassDefinition *owner, Span<checker::Type *const> leadingTypes,
+                                                   Span<varbinder::LocalVariable *const> inherited,
+                                                   varbinder::LocalVariable *receiver, std::vector<Capture> captures)
 {
     auto *checker = ctx->GetChecker();
-    if (enclosing == nullptr) {
-        enclosing = util::Helpers::GetContainingFunction(source);
-    }
-    if (enclosing == nullptr || enclosing->Scope() == nullptr || (enclosing->IsArrow() && outer == nullptr)) {
-        return std::nullopt;
-    }
-    auto *program = enclosing->Scope()->DeclaringProgram();
-    if (program == nullptr || !ctx->IsCompilationInput(program) || program->IsASTLowered() ||
-        sourceSignature->ReturnType()->IsTypeError()) {
-        return std::nullopt;
-    }
-    auto *owner = const_cast<ir::ClassDefinition *>(util::Helpers::GetContainingClassDefinition(source));
-    auto *lexicalOwner = util::Helpers::GetContainingObjectType(source);
-    if (lexicalOwner != nullptr && lexicalOwner->HasObjectFlag(checker::ObjectFlags::INTERFACE)) {
-        // The helper captures the checked interface receiver as an operand.
-        // Its implementation entry belongs to the emitting module.
-        owner = program->GlobalClass();
-    }
-    if (owner == nullptr || owner->IsLocal() || !owner->Parent()->IsClassDeclaration()) {
-        return std::nullopt;
-    }
+    auto *allocator = ctx->Allocator();
     auto const ordinary = checker::RuntimeParameterCount(sourceSignature);
     auto const count = leadingTypes.Size() + ordinary;
-
-    auto *allocator = ctx->Allocator();
-    auto variables = varbinder::FindCaptured(allocator, source);
-    if (!CanCapture(variables, enclosing, source, outer)) {
-        return std::nullopt;
-    }
-
-    auto captures = CaptureSlots(variables);
-    if (outer != nullptr) {
-        for (auto &capture : captures) {
-            auto it = outer->find(capture.source);
-            if (it == outer->end() || it->second.slot == nullptr) {
-                return std::nullopt;
-            }
-            capture.binding = it->second;
-        }
-    }
-    if (source->IsArrowFunctionExpression() && FindIfNeedThis(source->AsArrowFunctionExpression()) != nullptr) {
-        receiver = receiver == nullptr ? LexicalReceiver(enclosing) : receiver;
-        if (receiver == nullptr) {
-            return std::nullopt;
-        }
-        LocalBinding binding {receiver};
-        if (outer != nullptr) {
-            auto slot = outer->find(receiver);
-            if (slot == outer->end() || slot->second.slot == nullptr) {
-                return std::nullopt;
-            }
-            binding = slot->second;
-        }
-        captures.push_back({receiver, binding});
-    } else {
-        receiver = nullptr;
-    }
-    // These are compiler parameters, absent from the source free variables.
-    // Keep them out of the invocation signature and ahead of ordinary arguments.
-    for (auto *input : inherited) {
-        captures.push_back({input, {input}});
-    }
     auto *binder = checker->Binder();
     auto *parentScope = owner->Scope()->AsClassScope()->StaticMethodScope();
     auto *paramScope = allocator->New<varbinder::FunctionParamScope>(allocator, parentScope);
@@ -1265,15 +1238,104 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
     auto *physical =
         checker->CreateArrowType(leading.Empty() ? sourceSignature : tir::PrependParameters(sourceSignature, leading));
     ES2PANDA_ASSERT(slots.size() == captures.size() + count);
-    return PreparedClosure {
-        source,
-        implementation,
-        physical,
-        owner,
-        receiver,
-        {slots.data() + variables.size() + (receiver != nullptr), inherited.Size() + leading.Size()},
-        {first + leading.Size(), ordinary},
-        std::move(captures)};
+    return PreparedClosure {source,
+                            implementation,
+                            physical,
+                            owner,
+                            receiver,
+                            {slots.data() + captures.size() - inherited.Size(), inherited.Size() + leading.Size()},
+                            {first + leading.Size(), ordinary},
+                            std::move(captures)};
+}
+
+static ir::ClassDefinition *ClosureOwner(ir::Expression const *source, parser::Program *program)
+{
+    auto *owner = const_cast<ir::ClassDefinition *>(util::Helpers::GetContainingClassDefinition(source));
+    auto *lexicalOwner = util::Helpers::GetContainingObjectType(source);
+    if (lexicalOwner != nullptr && lexicalOwner->HasObjectFlag(checker::ObjectFlags::INTERFACE)) {
+        // The helper captures the checked interface receiver as an operand.
+        // Its implementation entry belongs to the emitting module.
+        owner = program->GlobalClass();
+    }
+    return owner != nullptr && !owner->IsLocal() && owner->Parent()->IsClassDeclaration() ? owner : nullptr;
+}
+
+static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context *ctx, ir::Expression const *source,
+                                                            checker::Signature const *sourceSignature,
+                                                            Span<checker::Type *const> leadingTypes,
+                                                            LocalBindings const *outer,
+                                                            Span<varbinder::LocalVariable *const> inherited,
+                                                            ir::ScriptFunction const *enclosing = nullptr,
+                                                            varbinder::LocalVariable *receiver = nullptr)
+{
+    if (enclosing == nullptr) {
+        enclosing = util::Helpers::GetContainingFunction(source);
+    }
+    if (enclosing == nullptr || enclosing->Scope() == nullptr || (enclosing->IsArrow() && outer == nullptr)) {
+        return std::nullopt;
+    }
+    auto *program = enclosing->Scope()->DeclaringProgram();
+    if (program == nullptr || !ctx->IsCompilationInput(program) || program->IsASTLowered() ||
+        sourceSignature->ReturnType()->IsTypeError()) {
+        return std::nullopt;
+    }
+    auto *owner = ClosureOwner(source, program);
+    if (owner == nullptr) {
+        return std::nullopt;
+    }
+    auto *allocator = ctx->Allocator();
+    auto variables = varbinder::FindCaptured(allocator, source);
+    if (!CanCapture(variables, enclosing, source, outer)) {
+        return std::nullopt;
+    }
+
+    auto captures = CaptureSlots(variables);
+    if (outer != nullptr) {
+        for (auto &capture : captures) {
+            auto it = outer->find(capture.source);
+            if (it == outer->end() || it->second.slot == nullptr) {
+                return std::nullopt;
+            }
+            capture.binding = it->second;
+        }
+    }
+    if (source->IsArrowFunctionExpression() && FindIfNeedThis(source->AsArrowFunctionExpression()) != nullptr) {
+        receiver = receiver == nullptr ? LexicalReceiver(enclosing) : receiver;
+        if (receiver == nullptr) {
+            return std::nullopt;
+        }
+        LocalBinding binding {receiver};
+        if (outer != nullptr) {
+            auto slot = outer->find(receiver);
+            if (slot == outer->end() || slot->second.slot == nullptr) {
+                return std::nullopt;
+            }
+            binding = slot->second;
+        }
+        captures.push_back({receiver, binding});
+    } else {
+        receiver = nullptr;
+    }
+    // These are compiler parameters, absent from the source free variables.
+    // Keep them out of the invocation signature and ahead of ordinary arguments.
+    for (auto *input : inherited) {
+        captures.push_back({input, {input}});
+    }
+    return CreateClosureImplementation(ctx, source, sourceSignature, owner, leadingTypes, inherited, receiver,
+                                       std::move(captures));
+}
+
+std::optional<PreparedClosure> PrepareGeneratedClosure(public_lib::Context *ctx, ir::Expression const *source,
+                                                       ir::ScriptFunction const *enclosing,
+                                                       checker::ArrowType const *type, std::vector<Capture> captures)
+{
+    auto *program = enclosing->Scope()->DeclaringProgram();
+    auto *owner = ClosureOwner(source, program);
+    if (owner == nullptr || !ctx->IsCompilationInput(program)) {
+        return std::nullopt;
+    }
+    return CreateClosureImplementation(ctx, source, type->ArrowSignature(), owner, {}, {}, nullptr,
+                                       std::move(captures));
 }
 
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,

@@ -538,7 +538,7 @@ static void ClearTrialTypes(ir::AstNode *node)
         return;
     }
     if (node->IsObjectExpression()) {
-        node->AsObjectExpression()->SetConstructorSignature(nullptr);
+        node->AsObjectExpression()->ClearInitialization();
     } else if (node->IsProperty()) {
         node->AsProperty()->SetInitTarget({});
     }

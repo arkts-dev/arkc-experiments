@@ -1268,11 +1268,12 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
 }
 
 static std::optional<tir::Evaluate> BuildPropertyInitializer(BodyBuilder const &body, ir::Property const *property,
-                                                             tir::Value const *receiver)
+                                                             tir::Value const *receiver,
+                                                             checker::Signature const *mapSet)
 {
     auto const &target = property->InitTarget();
-    if (auto *entry = std::get_if<ir::Property::EntryInitializer>(&target)) {
-        auto *method = entry->method;
+    if (mapSet != nullptr) {
+        auto *method = mapSet;
         std::array<ir::Expression const *, 2U> arguments {property->Key(), property->Value()};
         auto *call = BuildCallOperands(body, {tir::CallSite::Kind::VIRTUAL, property, method->ReturnType(), method},
                                        tir::Operands(arguments), receiver);
@@ -1321,6 +1322,44 @@ static tir::Value const *BuildInterfaceLiteral(BodyBuilder const &body, ir::Obje
     return head;
 }
 
+static tir::Value const *BuildMapSpread(BodyBuilder const &body, ir::SpreadElement const *spread,
+                                        varbinder::LocalVariable *map, checker::Signature const *set,
+                                        checker::Signature const *forEach)
+{
+    auto *source = spread->Argument();
+    if (body.calls == nullptr) {
+        return nullptr;
+    }
+    auto *input = body.Operand(source, source->TsType());
+    if (input == nullptr || input->Type()->IsNeverType()) {
+        return input;
+    }
+    auto *callback = forEach->Params().front()->TsType()->AsArrowType();
+    auto prepared = PrepareGeneratedClosure(body.ctx, spread, body.function, callback, {{map, {map}}});
+    if (!prepared) {
+        return nullptr;
+    }
+    auto *allocator = body.ctx->Allocator();
+    auto *scope = prepared->implementation->Scope();
+    auto *receiver = scope->ParamScope()->Params().front();
+    auto const &params = prepared->parameters;
+    tir::ValueBuilder values {body.ctx, spread};
+    auto *key = ConvertForAssignment(body, values.Read(params[1]), set->Params()[0]->TsType());
+    auto *item = ConvertForAssignment(body, values.Read(params[0]), set->Params()[1]->TsType());
+    tir::Value const *arguments[] {key, item};
+    auto *store = values.VirtualCall(set, values.Read(receiver), {arguments, 2});
+    if (store == nullptr) {
+        return nullptr;
+    }
+    tir::Block code {scope, ArenaVector<tir::Statement>(allocator->Adapter())};
+    code.statements.emplace_back(tir::Evaluate {store});
+    code.statements.emplace_back(tir::Return {spread, nullptr});
+    auto *closure = allocator->New<tir::Value>(tir::Value {spread, tir::ClosureAllocation {callback}});
+    body.calls->closures.emplace_back(DeferredClosure {std::move(*prepared), std::move(code), closure});
+    tir::Value const *argument = closure;
+    return values.VirtualCall(forEach, input, {&argument, 1});
+}
+
 static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::ObjectExpression const *expr)
 {
     if (expr->HasMethodDefinition() || !expr->TsType()->IsObjectType()) {
@@ -1343,6 +1382,10 @@ static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::
     }
     bool hasWrites = false;
     for (auto *element : expr->Properties()) {
+        if (element->IsSpreadElement()) {
+            hasWrites = true;
+            continue;
+        }
         if (!element->IsProperty()) {
             return nullptr;
         }
@@ -1372,12 +1415,26 @@ static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::
     auto &steps = sequence.code.statements;
     steps.reserve(expr->Properties().size() + 1U);
     steps.emplace_back(tir::Evaluate {construction, slot});
+    auto *map = expr->MapEntries();
+    auto *mapSet = map != nullptr ? map->setter : nullptr;
+    size_t traversal = 0;
     for (auto *element : expr->Properties()) {
+        if (element->IsSpreadElement()) {
+            if (map == nullptr || traversal == map->traversals.size()) {
+                return nullptr;
+            }
+            auto *spread = BuildMapSpread(body, element->AsSpreadElement(), slot, mapSet, map->traversals[traversal++]);
+            if (spread == nullptr) {
+                return nullptr;
+            }
+            steps.emplace_back(tir::Evaluate {spread});
+            continue;
+        }
         auto *property = element->AsProperty();
         if (std::holds_alternative<size_t>(property->InitTarget())) {
             continue;
         }
-        auto init = BuildPropertyInitializer(body, property, receiver);
+        auto init = BuildPropertyInitializer(body, property, receiver, mapSet);
         if (!init) {
             return nullptr;
         }
@@ -3250,6 +3307,12 @@ bool BodyBuilder::For(tir::Block &block, ir::ForUpdateStatement *statement) cons
     return true;
 }
 
+static varbinder::LocalVariable *DeclareStorage(BodyBuilder const &body, varbinder::Scope *scope,
+                                                varbinder::LocalVariable *source, checker::Type *projected = nullptr);
+static bool DeclareLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &steps, varbinder::Scope *scope,
+                         varbinder::LocalVariable *binding, ir::AstNode const *origin, tir::Value const *input,
+                         checker::Type *projected = nullptr);
+
 bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
 {
     auto *checker = ctx->GetChecker();
@@ -3257,7 +3320,7 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
     auto *bound = checker->GetMemberLookupType(source->TsType());
     auto *protocol = statement->Iterator();
     auto *decls = statement->Scope()->DeclScope();
-    if (adaptation != nullptr || decls->NeedLexEnv() || (!bound->IsArrayType() && protocol == nullptr)) {
+    if (decls->NeedLexEnv() || (!bound->IsArrayType() && protocol == nullptr)) {
         return false;
     }
     auto *input = Operand(source, bound);
@@ -3272,21 +3335,26 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
     if (!lhs->IsIdentifier()) {
         return false;
     }
-    auto *binding = LocalSlot(function, lhs->AsIdentifier());
-    if (binding == nullptr || (declares && calls != nullptr && calls->shared.count(binding) != 0)) {
+    auto *variable = lhs->Variable();
+    if (variable == nullptr || !variable->IsLocalVariable() || checker::Checker::IsVariableStatic(variable) ||
+        (declares && variable->LexicalBound())) {
+        return false;
+    }
+    LocalBinding target = declares ? LocalBinding {} : Binding(lhs->AsExpression());
+    if (!declares && (target.slot == nullptr || target.projected != nullptr)) {
         return false;
     }
 
     auto *allocator = ctx->Allocator();
     auto *region = allocator->New<tir::Block>(NewBlock(decls));
-    auto iteration = NewBlock(declares ? binding->GetScope() : statement->Scope());
+    auto iteration = NewBlock(declares ? variable->GetScope() : statement->Scope());
     tir::Loop loop {statement, tir::Loop::Test::BEFORE_BODY, std::nullopt, std::move(iteration), nullptr};
     auto *element = protocol == nullptr ? BuildIndexedLoop(*this, *region, loop, input, bound)
                                         : BuildIteratorLoop(*this, *region, loop, *protocol, input);
     if (element == nullptr) {
         return false;
     }
-    auto conversion = checker->Relation()->CheckAssignment(element->Type(), binding->TsType());
+    auto conversion = checker->Relation()->CheckAssignment(element->Type(), variable->TsType());
     if (conversion.result != checker::AssignmentResult::ACCEPTED) {
         return false;
     }
@@ -3295,9 +3363,11 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
         return false;
     }
     if (declares) {
-        loop.body.statements.emplace_back(tir::Evaluate {element, lhs->Variable()->AsLocalVariable()});
+        if (!DeclareLocal(*this, loop.body.statements, loop.body.scope, variable->AsLocalVariable(), lhs, element)) {
+            return false;
+        }
     } else {
-        auto *write = StoreLocal(*this, statement, Binding(lhs->AsExpression()), CopyAssignmentInput(ctx, element));
+        auto *write = StoreLocal(*this, statement, target, CopyAssignmentInput(ctx, element));
         if (write == nullptr) {
             return false;
         }
@@ -3361,12 +3431,6 @@ bool BodyBuilder::Switch(tir::Block &block, ir::SwitchStatement *statement) cons
     block.statements.emplace_back(selection);
     return true;
 }
-
-static varbinder::LocalVariable *DeclareStorage(BodyBuilder const &body, varbinder::Scope *scope,
-                                                varbinder::LocalVariable *source, checker::Type *projected = nullptr);
-static bool DeclareLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &steps, varbinder::Scope *scope,
-                         varbinder::LocalVariable *binding, ir::AstNode const *origin, tir::Value const *input,
-                         checker::Type *projected = nullptr);
 
 bool BodyBuilder::Try(tir::Block &block, ir::TryStatement *statement) const
 {
@@ -4053,7 +4117,11 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
     bindings.reserve(count);
     for (size_t i = 0; i < count; ++i) {
         auto *parameter = i < signature->ArgCount() ? signature->Params()[i] : signature->RestVar();
-        auto *formal = checker::GetParameterBinding(parameter);
+        // A contextual signature may borrow parameter entries. The
+        // materialized parameter owns the binding used by this body.
+        auto *materialized = source->Params()[i]->AsParameterExpression();
+        auto *binding = materialized->Variable();
+        auto *formal = binding != nullptr && binding->IsLocalVariable() ? binding->AsLocalVariable() : nullptr;
         auto *slot = closure == nullptr ? formal : closure->parameters[i];
         if (formal == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(parameter->TsType(), slot->TsType())) {
             return false;
@@ -4071,7 +4139,7 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
             input = adaptation.Lookup(formal);
         }
         bindings.push_back({formal, input});
-        if (!InitializeParameter(builder, source->Params()[i]->AsParameterExpression(), statements, bindings.back())) {
+        if (!InitializeParameter(builder, materialized, statements, bindings.back())) {
             return false;
         }
     }

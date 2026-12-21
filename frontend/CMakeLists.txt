@@ -321,7 +321,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/asyncMethodLowering.cpp
   compiler/lowering/ets/unionLowering.cpp
   compiler/lowering/ets/optionalLowering.cpp
-  compiler/lowering/ets/mapLiteralLowering.cpp
   compiler/lowering/ets/resizableArrayLowering.cpp
   compiler/lowering/ets/fieldAccessorConstruction.cpp
   compiler/lowering/ets/interfaceObjectLiteralLowering.cpp

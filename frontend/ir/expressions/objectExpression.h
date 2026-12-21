@@ -53,6 +53,21 @@ public:
         constructor_ = signature;
     }
 
+    struct MapInitialization {
+        checker::Signature const *setter;
+        ArenaVector<checker::Signature const *> traversals;
+    };
+
+    MapInitialization const *MapEntries() const noexcept
+    {
+        return mapEntries_;
+    }
+
+    void SetMapEntries(MapInitialization const *entries) noexcept
+    {
+        mapEntries_ = entries;
+    }
+
     [[nodiscard]] const ArenaVector<Expression *> &Properties() const noexcept
     {
         return properties_;
@@ -103,14 +118,21 @@ public:
     {
         AstNode::CleanUp();
         SetPreferredType(nullptr);
-        constructor_ = nullptr;
+        ClearInitialization();
     }
 
     void CleanCheckInformation() override;
 
+    void ClearInitialization() noexcept
+    {
+        constructor_ = nullptr;
+        mapEntries_ = nullptr;
+    }
+
 private:
     ArenaVector<Expression *> properties_;
     checker::Signature const *constructor_ {};
+    MapInitialization const *mapEntries_ {};
     bool isDeclaration_ {};
     bool trailingComma_ {};
     bool optional_ {};

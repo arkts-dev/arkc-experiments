@@ -32,6 +32,7 @@ ObjectExpression::ObjectExpression([[maybe_unused]] Tag const tag, ObjectExpress
 {
     SetPreferredType(other.PreferredType());
     constructor_ = other.constructor_;
+    mapEntries_ = other.mapEntries_;
     isDeclaration_ = other.isDeclaration_;
     trailingComma_ = other.trailingComma_;
     optional_ = other.optional_;
@@ -181,7 +182,7 @@ void ObjectExpression::CleanCheckInformation()
 {
     std::function<void(ir::AstNode *)> clearType = [&](ir::AstNode *node) {
         if (node->IsObjectExpression()) {
-            node->AsObjectExpression()->SetConstructorSignature(nullptr);
+            node->AsObjectExpression()->ClearInitialization();
         } else if (node->IsProperty()) {
             node->AsProperty()->SetInitTarget({});
         }

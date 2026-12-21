@@ -34,7 +34,6 @@
 #include "compiler/lowering/ets/interfacePropertyDeclarations.h"
 #include "compiler/lowering/ets/internalAPICheck.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
-#include "compiler/lowering/ets/mapLiteralLowering.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "compiler/lowering/ets/objectIterator.h"
 #include "compiler/lowering/ets/opAssignment.h"
@@ -118,7 +117,6 @@ std::vector<Phase *> GetPhaseList()
         new BuildTypedBodies,
         new OpAssignmentLowering,
         new AsyncMethodLowering,
-        new MapLiteralLowering,
         new ImplicitConversionLowering,
         new ObjectIteratorLowering,
         new ArrayForOfLowering,
