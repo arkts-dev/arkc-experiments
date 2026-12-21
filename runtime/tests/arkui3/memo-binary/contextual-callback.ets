@@ -18,7 +18,11 @@ module memo_contextual_callback
 import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode, testTick } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import { memo } from 'arkui.incremental.runtime.annotations';
-import { run, runMeasure, measure, measurementCount, measurementValue } from 'memo_method_reference_provider';
+import { MeasureBase, run, runMeasure, measure, measurementCount, measurementValue } from 'memo_method_reference_provider';
+
+class Measure extends MeasureBase {
+    override width(): int { return 2; }
+}
 
 @memo
 function twice(n: int): int { return n * 2; }
@@ -34,7 +38,7 @@ function main(): void {
     initCurrentStateManager(true);
     const tick = mutableState<int>(0);
     const root = getCurrentStateManager().updatableNode<TestNode>(new TestNode(), (context: StateContext): void => {
-        render(context, tick.value < 2 ? 40 : 41, 2, 7);
+        render(context, tick.value < 2 ? 40 : 41, new Measure().width(), 7);
     });
     testTick(root);
     arktest.assertEQ(measurementValue(), 4027);

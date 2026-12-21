@@ -785,6 +785,11 @@ private:
         }
         auto *decl = base->GetDeclNode();
         auto changed = [&](auto *member) {
+            // Static members have no override slots. Check their selected
+            // declarations at each use, including uses through a subclass.
+            if (member->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+                return false;
+            }
             if (member->IsClassProperty()) {
                 return signatures_.ChangesType(member->AsClassProperty()->TypeAnnotation());
             }

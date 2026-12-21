@@ -34,7 +34,13 @@ function stableBias(): int { return 7; }
 function drawFrame(tone: int, pass: int): int {
     if (pass < 0) { return -1; }
     const bias = stableBias();
-    return draw(mark(1, pass), { value: mark(2, 10 * tone + bias) }, mark(3, pass + 10), new Style(mark(4, 1)));
+    return draw(mark(1, pass), {
+        value: mark(2, 10 * tone + bias),
+        format: (offset: int): int => {
+            const total = (increment: int): int => { return offset + increment + pass * 10; };
+            return total(tone + bias);
+        }
+    }, mark(3, pass + 10), new Style(mark(4, 1)));
 }
 
 @memo_entry
@@ -43,7 +49,9 @@ export function renderComputed(__memo_context: StateContext, __memo_id: int, ton
 }
 
 export function checkComputed(result: int, renderIndex: int): void {
-    const results: FixedArray<int> = [-1, 4711, 14712, 25713];
+    // The second positive render keeps the computed literal and must still
+    // see the current tracked pass through its two nested closures.
+    const results: FixedArray<int> = [-1, 4722, 14733, 25745];
     const effects: FixedArray<int> = [0, 1234, 13, 123];
     const counts: FixedArray<int> = [0, 1, 1, 2];
     arktest.assertEQ(result, results[renderIndex]);

@@ -136,7 +136,7 @@ static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, P
     auto *argument = std::get_if<DeferredClosure::Argument>(&destination);
     tir::Block code {prepared.implementation->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
     if (argument != nullptr && argument->edit.thunk != nullptr) {
-        if (!BuildThunkBody(ctx, prepared, code)) {
+        if (!BuildThunkBody(ctx, prepared, code, calls)) {
             return false;
         }
     } else {

@@ -1880,13 +1880,15 @@ void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
     }
 }
 
-bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, tir::Block &code)
+bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, tir::Block &code, PlannedCalls &calls)
 {
     LocalBindings locals;
     closure.BindCaptures(locals);
     FunctionBody::ReturnMapper const map;
     BodyBuilder::Adaptation adaptation {locals, map, {}, code.scope};
-    BodyBuilder builder {ctx, closure.implementation, code, nullptr, nullptr, &adaptation};
+    // A compute thunk uses its captured local storage. Ordinary closures
+    // created here are part of the same unpublished group.
+    BodyBuilder builder {ctx, closure.implementation, code, &calls, nullptr, &adaptation};
     auto *value = builder.Operand(closure.source, closure.physical->ArrowSignature()->ReturnType());
     if (value == nullptr) {
         return false;

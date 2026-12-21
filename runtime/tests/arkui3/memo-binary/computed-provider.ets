@@ -19,6 +19,7 @@ import { memo, memo_wrap } from 'arkui.incremental.runtime.annotations';
 
 export interface TextStyle {
     readonly value: int;
+    readonly format: (offset: int) => int;
 }
 
 export class Style {
@@ -28,5 +29,5 @@ export class Style {
 
 @memo
 export function draw(before: int, @memo_wrap style: TextStyle, after: int, @memo_wrap margin: Style): int {
-    return before * 10000 + style.value * 100 + after + margin.value;
+    return before * 10000 + style.value * 100 + style.format(after) + margin.value;
 }

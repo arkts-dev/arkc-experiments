@@ -63,7 +63,7 @@ struct PlannedCalls {
 bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source, tir::Block &code, PlannedCalls &calls,
                       Span<varbinder::LocalVariable *const> leading, FunctionBody::Transform const &transform,
                       PreparedClosure const *closure = nullptr, tir::EntryLayout const *layout = nullptr);
-bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, tir::Block &code);
+bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, tir::Block &code, PlannedCalls &calls);
 std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function,
                                        PlannedCalls *calls = nullptr);
 

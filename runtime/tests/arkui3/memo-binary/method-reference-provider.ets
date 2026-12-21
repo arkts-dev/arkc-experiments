@@ -19,6 +19,13 @@ import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import { memoEntry1 } from 'arkui.incremental.runtime';
 
+export class MeasureBase {
+    @memo
+    static action(value: int): int { return value + 1; }
+
+    width(): int { return 1; }
+}
+
 @memo
 export function action(value: int): int { return value + 1; }
 
