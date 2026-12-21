@@ -290,6 +290,7 @@ set(ES2PANDA_LIB_SRC
   compiler/core/targetTypeContext.cpp
   compiler/tir/build.cpp
   compiler/tir/call.cpp
+  compiler/tir/transform.cpp
   compiler/tir/value.cpp
   compiler/lowering/checkerPhase.cpp
   compiler/lowering/scopesInit/savedBindingsCtx.cpp

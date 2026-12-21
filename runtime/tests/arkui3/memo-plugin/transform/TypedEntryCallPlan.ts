@@ -37,6 +37,7 @@ export interface MemoEntryCallRecipe {
     readonly call: arkts.KNativePointer
     readonly contextParameter: arkts.KNativePointer
     readonly idParameter: arkts.KNativePointer
+    readonly callback?: arkts.KNativePointer
     readonly position: number
 }
 
@@ -59,7 +60,7 @@ interface ProgramPlan {
 }
 
 function needsEntryBodyRewrite(node: arkts.AstNode): boolean {
-    return arkts.isScriptFunction(node) || memoInternalCall(node) !== undefined ||
+    return memoInternalCall(node) !== undefined ||
         node.getChildren().some(needsEntryBodyRewrite)
 }
 
@@ -121,17 +122,23 @@ function planTypedEntries(context: arkts.PluginContext, visits: readonly Checked
             return undefined
         }
         const entries = new Map<arkts.KNativePointer, Entry>()
+        const callbacks = new Map<arkts.KNativePointer, number>()
         for (const [peer, descriptor] of info.ScriptFunctionDescriptors ?? []) {
+            if (descriptor.kind === MemoFunctionKind.MEMO && !descriptor.paramsInfo.implicitThis &&
+                !descriptor.paramsInfo.params.length && !descriptor.lambdaCount && !descriptor.memoInferenceInfo?.some(Boolean)) {
+                callbacks.set(peer, callbacks.size)
+                continue
+            }
             const entry = checkedEntry(peer, descriptor)
             if (!entry) {
                 return undefined
             }
             entries.set(peer, entry)
         }
+        const frames: PendingRecipe[] = new Array(callbacks.size)
         const calls: PendingRecipe[] = []
         for (const [peer, descriptor] of info.CallExpressionDescriptors ?? []) {
-            if (descriptor.kind !== MemoFunctionKind.INTRINSIC || descriptor.enclosingKind !== MemoFunctionKind.ENTRY ||
-                descriptor.argumentsInfo.some(Boolean)) {
+            if (descriptor.enclosingKind !== MemoFunctionKind.ENTRY || descriptor.argumentsInfo.some(Boolean)) {
                 return undefined
             }
             const call = new arkts.CallExpression(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_CALL_EXPRESSION)
@@ -139,11 +146,34 @@ function planTypedEntries(context: arkts.PluginContext, visits: readonly Checked
             if (!entry) {
                 return undefined
             }
-            calls.push({program: program.peer, caller: entry.fn.peer, call: peer,
-                contextParameter: entry.contextParameter, idParameter: entry.idParameter})
+            const recipe = {program: program.peer, caller: entry.fn.peer, call: peer,
+                contextParameter: entry.contextParameter, idParameter: entry.idParameter}
+            if (descriptor.kind === MemoFunctionKind.INTRINSIC) {
+                calls.push(recipe)
+                continue
+            }
+            if (descriptor.kind !== MemoFunctionKind.ENTRY) {
+                return undefined
+            }
+            const arrows = call.arguments.filter(arkts.isArrowFunctionExpression)
+            if (arrows.length !== 1) {
+                return undefined
+            }
+            const callback = arrows[0]
+            const index = callbacks.get(callback.function.peer)
+            if (index === undefined) {
+                return undefined
+            }
+            callbacks.delete(callback.function.peer)
+            frames[index] = {...recipe, callback: callback.peer}
         }
-        if (calls.length > 0) {
-            plans.push({filename: path.basename(program.relativeFilePath), calls})
+        if (callbacks.size) {
+            return undefined
+        }
+        if (frames.length || calls.length) {
+            // The body pass assigns scope IDs before the call pass assigns
+            // intrinsic IDs, even if an intrinsic appears earlier in source.
+            plans.push({filename: path.basename(program.relativeFilePath), calls: [...frames, ...calls]})
         }
     }
     return plans.length > 0 && [...contexts.keys()].every(peer => visited.has(peer)) ? plans : undefined

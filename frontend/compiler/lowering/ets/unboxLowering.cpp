@@ -330,10 +330,19 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
             }
             return normalizeSlot(type, declaration->ReturnType(), checker::RuntimeTypeUse::DECLARATION_RETURN);
         });
+    auto const &entries = uctx->varbinder->GetContext()->externalEntries;
+    size_t leading = 0;
+    if (auto it = entries.find(func); it != entries.end()) {
+        auto const &slots = it->second->leading;
+        auto &params = func->Scope()->ParamScope()->Params();
+        params.insert(params.begin(), slots.begin(), slots.end());
+        leading = slots.size();
+        lowered = it->second->Apply(lowered);
+    }
     func->SetSignature(lowered);
-    for (size_t index = 0; index < lowered->ArgCount(); ++index) {
+    for (size_t index = 0; index < lowered->ArgCount() - leading; ++index) {
         auto *parameter = func->Params()[index]->AsParameterExpression();
-        auto *type = lowered->Params()[index]->TsType();
+        auto *type = lowered->Params()[index + leading]->TsType();
         parameter->SetTsType(type);
         parameter->Ident()->SetTsType(type);
         parameter->Variable()->SetTsType(type);
@@ -343,13 +352,6 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
         ES2PANDA_ASSERT(parameter->IsRestParameter());
         parameter->Ident()->SetTsType(lowered->RestVar()->TsType());
         parameter->Variable()->SetTsType(lowered->RestVar()->TsType());
-    }
-    auto const &entries = uctx->varbinder->GetContext()->externalParameters;
-    if (auto it = entries.find(func); it != entries.end()) {
-        auto const &slots = it->second;
-        auto &params = func->Scope()->ParamScope()->Params();
-        params.insert(params.begin(), slots.begin(), slots.end());
-        func->SetSignature(tir::PrependParameters(lowered, {slots.data(), slots.size()}));
     }
     uctx->varbinder->BuildFunctionName(func);
 }

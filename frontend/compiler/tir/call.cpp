@@ -50,6 +50,23 @@ checker::Signature const *PrependParameters(checker::Signature const *source,
                                               source->Owner(), source->OwnerVar());
 }
 
+checker::Signature const *EntryLayout::Apply(checker::Signature const *signature) const
+{
+    if (!callbacks.empty()) {
+        signature = signature->MapTypes(
+            [&](checker::Type *type, size_t index) {
+                for (auto [argument, physical] : callbacks) {
+                    if (index == argument) {
+                        return physical;
+                    }
+                }
+                return type;
+            },
+            [](checker::Type *type) { return type; });
+    }
+    return leading.empty() ? signature : PrependParameters(signature, {leading.data(), leading.size()});
+}
+
 checker::ObjectType *InvocationInterface(checker::Checker *checker, size_t arity)
 {
     auto *type = checker->GetGlobalTypesHolder()->GlobalFunctionBuiltinType(arity)->AsObjectType();

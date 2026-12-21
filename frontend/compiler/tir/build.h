@@ -21,6 +21,7 @@
 #include "libarkbase/utils/span.h"
 
 #include <cstdint>
+#include <functional>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -37,6 +38,7 @@ class CallExpression;
 
 namespace ark::es2panda::tir {
 struct CallSite;
+struct Block;
 struct Value;
 
 // Keep allocation and the operation variant inside the compiler. An
@@ -46,6 +48,9 @@ public:
     ValueBuilder(public_lib::Context *ctx, ir::AstNode const *origin) : ctx_(ctx), origin_(origin) {}
 
     Value const *Read(varbinder::LocalVariable const *variable, checker::Type const *refinement = nullptr) const;
+    Value const *VirtualCall(checker::Signature const *method, Value const *receiver,
+                             Span<Value const *const> arguments = {}) const;
+    Value const *Bind(Block &block, checker::Type *type, Value const *initializer) const;
     Value const *Int32(int32_t value) const;
     Value const *Binary(lexer::TokenType op, Value const *left, Value const *right, checker::Type const *type) const;
 
@@ -69,15 +74,48 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
                                              std::vector<ir::ClassProperty *> const &fields);
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 
-// A plugin can supply extra leading inputs to a selected binary implementation.
-// The source parameters and their substitutions still belong to the checked call.
-struct CallPrefix {
+// Both the prologue and the return transformation operate on an unpublished
+// body. An early return added here bypasses the mapping of source returns.
+class ClosureBody final {
+public:
+    ClosureBody(public_lib::Context *context, ir::AstNode const *origin, Span<varbinder::LocalVariable *const> slots,
+                checker::Type *type, tir::Block &prologue, tir::Block &code)
+        : ctx(context), values(context, origin), leading(slots), result(type), prologue_(prologue), code_(code)
+    {
+    }
+
+    public_lib::Context *const ctx;
+    tir::ValueBuilder const values;
+    Span<varbinder::LocalVariable *const> const leading;
+    checker::Type *const result;
+
+    tir::Value const *Bind(checker::Type *type, tir::Value const *initializer) const
+    {
+        return values.Bind(prologue_, type, initializer);
+    }
+
+    bool ReturnIf(tir::Value const *condition, tir::Value const *value) const;
+    bool MapReturns(std::function<tir::Value const *(tir::Value const *)> const &map) const;
+
+private:
+    tir::Block &prologue_;
+    tir::Block &code_;
+};
+
+struct CallbackArgument {
+    size_t index;
+    std::vector<checker::Type *> leading;
+    std::function<bool(ClosureBody const &)> transform;
+};
+
+struct CallAdaptation {
     ir::ScriptFunction *caller;
     ir::CallExpression const *call;
     std::vector<std::pair<checker::Type *, tir::Value const *>> inputs;
+    std::vector<CallbackArgument> callbacks;
 };
 
-bool AdaptExternalCalls(public_lib::Context *context, Span<CallPrefix const> calls);
+bool AdaptExternalCalls(public_lib::Context *context, Span<CallAdaptation const> calls);
 
 class BuildTypedBodies final : public Phase {
 public:

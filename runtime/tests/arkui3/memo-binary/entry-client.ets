@@ -18,7 +18,7 @@ module memo_entry_client
 import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode, testTick } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import { selected, again } from 'memo_entries';
-import { invokeInferred, callbackRuns } from 'memo_inferred_entry';
+import { invokeInferred, invokeText, callbackRuns } from 'memo_inferred_entry';
 import { invokeReference } from 'memo_method_reference';
 
 function main(): void {
@@ -31,6 +31,7 @@ function main(): void {
         arktest.assertTrue(selected(context, 23) === node);
         arktest.assertTrue(again(context, -7) === node);
         arktest.assertEQ(invokeInferred(context, 31), 41);
+        arktest.assertEQ(invokeText(context, 31), "text");
         arktest.assertEQ(invokeReference(context), 42);
         renders++;
     });

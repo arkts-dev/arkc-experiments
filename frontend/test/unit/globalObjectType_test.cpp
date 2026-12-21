@@ -53,6 +53,7 @@
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/util.h"
+#include "compiler/tir/build.h"
 #include "compiler/tir/call.h"
 #include "compiler/tir/value.h"
 #include "es2panda.h"
@@ -62,6 +63,7 @@
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/unionType.h"
 #include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/literals/booleanLiteral.h"
@@ -3102,6 +3104,76 @@ TEST_F(GlobalObjectTypeTest, TypedClosureConstructionKeepsSourceAndAllocatedType
         ++seen;
     }
     EXPECT_EQ(seen, 2U);
+}
+
+TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysicalEntry)
+{
+    public_lib::Context *context = nullptr;
+    ASSERT_TRUE(CheckSource("physical_callback.ets", R"(
+        function source(captured: int): void {
+            const rejected = (): int => captured;
+            const accepted = (): int => 7;
+        }
+    )",
+                            [&](public_lib::Context *ctx) { context = ctx; }));
+    context->state = ES2PANDA_STATE_CHECKED;
+    std::vector<ir::ArrowFunctionExpression *> arrows;
+    Program()->Ast()->IterateRecursively([&](ir::AstNode *node) {
+        if (node->IsArrowFunctionExpression()) {
+            arrows.push_back(node->AsArrowFunctionExpression());
+        }
+    });
+    ASSERT_EQ(arrows.size(), 2U);
+    auto *source = arrows[1];
+    auto *sourceType = source->TsType();
+    auto *sourceSignature = source->Function()->Signature();
+    auto *sourceBody = source->Function()->Body();
+    auto *sourceScope = source->Function()->Scope();
+
+    std::array<checker::Type *, 2U> prefix {Checker()->GlobalBuiltinStringType(), Checker()->GlobalIntType()};
+    auto *binder = Checker()->Binder();
+    auto const functions = binder->FunctionScopes().size();
+    auto const members = Program()->GlobalClass()->Body().size();
+    auto const temporary = context->Names().NextTemporary();
+    EXPECT_FALSE(compiler::PrepareClosure(context, arrows[0], {prefix.data(), prefix.size()}));
+    auto prepared = compiler::PrepareClosure(context, source, {prefix.data(), prefix.size()});
+    ASSERT_TRUE(prepared);
+    ASSERT_EQ(prepared->leading.Size(), 2U);
+    EXPECT_EQ(prepared->physical->ArrowSignature()->InvocationArity(), 2U);
+    EXPECT_EQ(prepared->leading[0]->TsType(), prefix[0]);
+    EXPECT_EQ(prepared->leading[1]->TsType(), prefix[1]);
+
+    tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
+    EXPECT_EQ(compiler::CommitClosure(context, *prepared, std::move(code)), nullptr);
+    EXPECT_EQ(context->Names().NextTemporary(), temporary + 1U);
+    EXPECT_EQ(binder->FunctionScopes().size(), functions);
+    EXPECT_EQ(Program()->GlobalClass()->Body().size(), members);
+    EXPECT_TRUE(context->bodies.empty());
+
+    auto *id = tir::ValueBuilder(context, source).Read(prepared->leading[1]);
+    code.statements.emplace_back(tir::Return {source, id});
+    auto *closure = compiler::CommitClosure(context, *prepared, std::move(code));
+    ASSERT_NE(closure, nullptr);
+    auto *allocation = std::get_if<tir::Call>(&closure->operation);
+    ASSERT_NE(allocation, nullptr);
+    EXPECT_EQ(allocation->site.kind, tir::CallSite::Kind::CONSTRUCT);
+    EXPECT_TRUE(Checker()->Relation()->IsRuntimeSubtypeOf(closure->Type(), prepared->physical));
+    EXPECT_EQ(binder->Program(), Program());
+    EXPECT_EQ(source->TsType(), sourceType);
+    EXPECT_EQ(source->Function()->Signature(), sourceSignature);
+    EXPECT_EQ(source->Function()->Body(), sourceBody);
+    EXPECT_EQ(source->Function()->Scope(), sourceScope);
+    EXPECT_EQ(prepared->implementation->Signature()->ArgCount(), 2U);
+    EXPECT_EQ(ReturnedValue(*context->bodies.at(prepared->implementation)), id);
+
+    varbinder::LocalVariable *invoke = closure->Type()->AsObjectType()->InstanceMethods(Checker()).at("invoke");
+    auto *adapter = invoke->Declaration()->Node()->AsMethodDefinition()->Function();
+    auto *result = ReturnedValue(*context->bodies.at(adapter));
+    ASSERT_NE(result, nullptr);
+    auto *forwarding = std::get_if<tir::Call>(&result->operation);
+    ASSERT_NE(forwarding, nullptr);
+    EXPECT_EQ(forwarding->site.target->Function(), prepared->implementation);
+    EXPECT_EQ(forwarding->inputs.size(), 2U);
 }
 
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)

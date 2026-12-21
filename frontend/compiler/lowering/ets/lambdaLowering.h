@@ -17,9 +17,44 @@
 #define ES2PANDA_COMPILER_LOWERING_LAMDBA_LOWERING_H
 
 #include "compiler/lowering/phase.h"
+#include "libarkbase/utils/span.h"
+
+#include <optional>
+
+namespace ark::es2panda::checker {
+class ArrowType;
+class Type;
+}  // namespace ark::es2panda::checker
+
+namespace ark::es2panda::ir {
+class ArrowFunctionExpression;
+class ScriptFunction;
+}  // namespace ark::es2panda::ir
+
+namespace ark::es2panda::tir {
+struct Block;
+struct Value;
+}  // namespace ark::es2panda::tir
+
+namespace ark::es2panda::varbinder {
+class LocalVariable;
+}
 
 namespace ark::es2panda::compiler {
 
+// Preparation only allocates an isolated declaration and its bound slots.
+// The source arrow keeps its checked signature. The physical arrow describes
+// the interface and implementation accepted by the adapted call.
+struct PreparedClosure {
+    ir::ArrowFunctionExpression *source;
+    ir::ScriptFunction *implementation;
+    checker::ArrowType *physical;
+    Span<varbinder::LocalVariable *const> leading;
+};
+
+std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,
+                                              Span<checker::Type *const> leadingTypes);
+tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code);
 
 class LambdaConversionPhase final : public PhaseForProgramsToBeEmitted {
 public:

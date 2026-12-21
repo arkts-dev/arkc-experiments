@@ -16,8 +16,12 @@
 #include "checker/checker.h"
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/typeParameter.h"
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
+#include "checker/types/typeRelation.h"
 #include "compiler/tir/build.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/parameterExpression.h"
@@ -31,6 +35,8 @@
 
 #include <node_api.h>
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <unordered_map>
@@ -81,10 +87,78 @@ static varbinder::LocalVariable *Parameter(ir::ScriptFunction *function, void *p
     return nullptr;
 }
 
+static checker::Signature const *InstanceMethod(checker::Checker *checker, Type *owner, util::StringView name,
+                                                bool getter = false)
+{
+    if (!owner->IsObjectType()) {
+        return nullptr;
+    }
+    auto *member = owner->AsObjectType()->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, name);
+    if (member == nullptr) {
+        return nullptr;
+    }
+    // A property read returns the getter's result. The generated call needs
+    // the applied getter signature itself.
+    if (member->TsType() == nullptr) {
+        checker->GetTypeOfVariable(member);
+    }
+    auto *type = member->TsType();
+    if (type == nullptr || !type->IsMethodType()) {
+        return nullptr;
+    }
+    auto const &methods = type->AsMethodType()->CallSignatures();
+    if (methods.size() != 1 || methods.front()->HasSignatureFlag(checker::SignatureFlags::GETTER) != getter) {
+        return nullptr;
+    }
+    return methods.front();
+}
+
+static tir::Value const *AddPosition(tir::ValueBuilder const &values, varbinder::LocalVariable *key, int32_t position,
+                                     Type *intType)
+{
+    return values.Binary(lexer::TokenType::PUNCTUATOR_PLUS, values.Read(key), values.Int32(position), intType);
+}
+
+// A memo callback owns a scope even when it has no tracked parameters.
+// Read the cache on an unchanged frame and record the result on each normal exit.
+static bool Memoize(compiler::ClosureBody const &body, int32_t position)
+{
+    auto *checker = body.ctx->GetChecker();
+    auto *context = body.leading[0];
+    auto *scope = InstanceMethod(checker, context->TsType(), "scope");
+    if (scope == nullptr || scope->TypeParams().size() != 1 || body.result->IsVoidType() ||
+        body.result->IsNeverType()) {
+        return false;
+    }
+    auto *parameter = scope->TypeParams().front()->AsTypeParameter();
+    if (!checker->Relation()->IsSubtypeOf(body.result, parameter->GetConstraintType())) {
+        return false;
+    }
+    checker::Substitution substitution {{parameter, body.result}};
+    scope = scope->ApplyTypeArguments(checker->Relation(), &substitution);
+    auto *owner = scope->ReturnType();
+    auto *unchanged = InstanceMethod(checker, owner, "unchanged", true);
+    auto *cached = InstanceMethod(checker, owner, "cached", true);
+    auto *recache = InstanceMethod(checker, owner, "recache");
+    if (unchanged == nullptr || cached == nullptr || recache == nullptr) {
+        return false;
+    }
+    auto const &values = body.values;
+    auto *id = AddPosition(values, body.leading[1], position, checker->GlobalIntType());
+    std::array args {id, values.Int32(0), values.Int32(0)};
+    auto *open = values.VirtualCall(scope, values.Read(context), {args.data(), args.size()});
+    if (open == nullptr) {
+        return false;
+    }
+    auto *frame = body.Bind(owner, open);
+    return body.ReturnIf(values.VirtualCall(unchanged, frame), values.VirtualCall(cached, frame)) &&
+           body.MapReturns([&](auto *value) { return values.VirtualCall(recache, frame, {&value, 1}); });
+}
+
 using Callers = std::unordered_map<void const *, ir::ScriptFunction *>;
 
 static bool ReadCall(napi_env env, public_lib::Context *ctx, Callers const &owners, napi_value recipe,
-                     std::vector<compiler::CallPrefix> &calls)
+                     std::vector<compiler::CallAdaptation> &calls)
 {
     auto peer = [&](char const *key) -> void * {
         napi_value value;
@@ -118,10 +192,33 @@ static bool ReadCall(napi_env env, public_lib::Context *ctx, Callers const &owne
         return false;
     }
     auto *call = node->AsCallExpression();
-    tir::ValueBuilder builder(ctx, call);
-    auto *offset = builder.Int32(static_cast<int32_t>(position));
-    auto *sum = builder.Binary(lexer::TokenType::PUNCTUATOR_PLUS, builder.Read(key), offset, intType);
-    calls.push_back({function, call, {{context->TsType(), builder.Read(context)}, {intType, sum}}});
+    auto offset = static_cast<int32_t>(position);
+    if (auto *callback = peer("callback"); callback != nullptr) {
+        auto const &args = call->Arguments();
+        auto it = std::find(args.begin(), args.end(), callback);
+        if (it == args.end() || !(*it)->IsArrowFunctionExpression()) {
+            return false;
+        }
+        // The callback receives the provider's context. A more specific
+        // context visible to the caller cannot narrow that input contract.
+        auto *target = call->Signature();
+        if (target == nullptr || !target->HasFunction() || target->Function()->Signature() == nullptr) {
+            return false;
+        }
+        auto const &params = target->Function()->Signature()->Params();
+        if (params.size() < 2 || params[0]->Name() != "__memo_context" || params[1]->Name() != "__memo_id" ||
+            ctx->GetChecker()->MaybeUnboxType(params[1]->TsType()) != intType) {
+            return false;
+        }
+        compiler::CallbackArgument adaptation {static_cast<size_t>(it - args.begin()),
+                                               {params[0]->TsType(), intType},
+                                               [offset](auto const &body) { return Memoize(body, offset); }};
+        calls.push_back({function, call, {}, {std::move(adaptation)}});
+    } else {
+        tir::ValueBuilder builder(ctx, call);
+        auto *sum = AddPosition(builder, key, offset, intType);
+        calls.push_back({function, call, {{context->TsType(), builder.Read(context)}, {intType, sum}}, {}});
+    }
     return true;
 }
 
@@ -150,16 +247,20 @@ static napi_value ApplyMemoEntryCalls(napi_env env, napi_callback_info info)
             owners.emplace(function, function);
         }
     }
-    std::vector<compiler::CallPrefix> calls;
+    std::vector<compiler::CallAdaptation> calls;
     for (uint32_t i = 0; i < count; ++i) {
         napi_value recipe;
         if (napi_get_element(env, args[1], i, &recipe) != napi_ok || !ReadCall(env, ctx, owners, recipe, calls)) {
             break;
         }
     }
+    bool installed = calls.size() == count && compiler::AdaptExternalCalls(ctx, {calls.data(), calls.size()});
+    if (ctx->GetChecker()->IsAnyError()) {
+        napi_throw_error(env, nullptr, "Failed to generate a checked callback implementation");
+        return nullptr;
+    }
     napi_value result;
-    napi_get_boolean(env, calls.size() == count && compiler::AdaptExternalCalls(ctx, {calls.data(), calls.size()}),
-                     &result);
+    napi_get_boolean(env, installed, &result);
     return result;
 }
 

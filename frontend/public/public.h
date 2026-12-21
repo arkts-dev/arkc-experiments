@@ -53,6 +53,7 @@ class LocalVariable;
 }
 namespace ark::es2panda::tir {
 struct Body;
+struct EntryLayout;
 struct Invocation;
 }
 namespace ark::es2panda::ir {
@@ -142,9 +143,9 @@ struct Context final {
     std::vector<util::Plugin> const *plugins = nullptr;
     std::vector<compiler::LiteralBuffer> contextLiterals;
     std::unordered_map<ir::ScriptFunction const *, tir::Body *> bodies;
-    // Extra leading slots on imported implementations. Their published
-    // declarations retain the parameter list used for source checking.
-    std::unordered_map<ir::ScriptFunction const *, std::vector<varbinder::LocalVariable *>> externalParameters;
+    // Physical entries are keyed by declaration. Two parameters with the
+    // same source arrow type need not have the same invocation interface.
+    std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout *> externalEntries;
     std::unordered_map<checker::ArrowType const *, tir::Invocation *> invocations;
     // A dead return is never entered. An entered return can still lose
     // its continuation when a finally block replaces the pending exit.

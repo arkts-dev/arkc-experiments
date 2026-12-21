@@ -27,3 +27,15 @@ export function callbackRuns(): int { return runs; }
 export function invokeInferred(__memo_context: StateContext, __memo_id: int): int {
     return memoEntry<int>(__memo_context, __memo_id, (): int => complete());
 }
+
+let reads = 0;
+function firstRender(): boolean { return ++reads == 1; }
+
+// Both calls use one erased entry. Their cached values need different checks.
+@memo_entry
+export function invokeText(__memo_context: StateContext, __memo_id: int): string {
+    return memoEntry<string>(__memo_context, __memo_id, (): string => {
+        if (firstRender()) return "text";
+        return "unexpected";
+    });
+}

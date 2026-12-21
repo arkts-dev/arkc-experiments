@@ -54,6 +54,13 @@ namespace ark::es2panda::tir {
 
 struct Value;
 
+struct EntryLayout {
+    ArenaVector<varbinder::LocalVariable *> leading;
+    ArenaVector<std::pair<size_t, checker::Type *>> callbacks;
+
+    checker::Signature const *Apply(checker::Signature const *signature) const;
+};
+
 // All calls checked against an arrow share one invocation layout. An open
 // rest occupies one array slot. A finite tuple rest occupies positional slots.
 struct Invocation {

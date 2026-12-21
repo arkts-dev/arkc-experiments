@@ -30,6 +30,7 @@
 #include "compiler/lowering/util.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/call.h"
+#include "compiler/tir/value.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -496,7 +497,7 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker
 
 static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaInfo const *info,
                                                CalleeMethodInfo const *cmInfo, ir::ScriptFunction *func,
-                                               varbinder::Scope *scopeForMethod)
+                                               varbinder::Scope *scopeForMethod, tir::Block *code = nullptr)
 {
     auto *allocator = ctx->allocator;
     auto *varBinder = ctx->GetChecker()->Binder();
@@ -547,7 +548,11 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     varBinder->RegisterFunction(func);
     checker::ScopeContext scope(ctx->GetChecker(), scopeForMethod);
     checker::BuildMethodSignature(ctx->GetChecker(), method);
-    BuildTypedBody(ctx, func);
+    if (code != nullptr) {
+        tir::InstallBody(ctx, func, std::move(*code));
+    } else {
+        BuildTypedBody(ctx, func);
+    }
     return method;
 }
 
@@ -956,6 +961,25 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     return classDeclaration;
 }
 
+static checker::Signature const *SelectClosureConstructor(checker::Checker *checker, ir::AstNode *origin,
+                                                          checker::ObjectType *type, tir::Operands arguments)
+{
+    auto const &constructors = type->ConstructSignatures(checker);
+    // The generated class has one field constructor. Its applied owner
+    // determines the operand types without another overload resolution.
+    if (constructors.size() != 1U || constructors.front()->HasRestParameter() ||
+        constructors.front()->ArgCount() != arguments.Size() ||
+        !std::equal(arguments.begin(), arguments.end(), constructors.front()->Params().begin(),
+                    [&](auto *argument, auto *parameter) {
+                        return checker->Relation()->IsSubtypeOf(argument->TsType(), parameter->TsType());
+                    })) {
+        checker->LogError(diagnostic::POSTCOND_FAILED, {"closure constructor operands"}, origin->Start());
+        return nullptr;
+    }
+    checker->ValidateSignatureAccessibility(type, constructors.front(), origin);
+    return constructors.front();
+}
+
 static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context *ctx, ir::AstNode *origin,
                                                              checker::ArrowType *view,
                                                              ir::ClassDeclaration *lambdaClass, const LambdaInfo *info)
@@ -986,30 +1010,149 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
                 ? info->calleeClass->Definition()->TsType()->AsObjectType()->TypeArguments()
                 : info->enclosingFunction->Signature()->TypeParams());
     }
-    auto const &constructors = constructedType->ConstructSignatures(checker);
-    // The generated class has exactly one field constructor. Substitution
-    // determines its parameter types without another overload resolution.
-    if (constructors.size() != 1U || constructors.front()->HasRestParameter() ||
-        constructors.front()->ArgCount() != args.size() ||
-        !std::equal(args.begin(), args.end(), constructors.front()->Params().begin(),
-                    [&](auto *argument, auto *parameter) {
-                        return checker->Relation()->IsSubtypeOf(argument->TsType(), parameter->TsType());
-                    })) {
-        checker->LogError(diagnostic::POSTCOND_FAILED, {"closure constructor operands"}, origin->Start());
+    auto *constructor = SelectClosureConstructor(checker, origin, constructedType, tir::Operands(args));
+    if (constructor == nullptr) {
         return nullptr;
     }
-    checker->ValidateSignatureAccessibility(constructedType, constructors.front(), origin);
 
     auto *newExpr = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(constructedType, allocator), std::move(args));
     auto *parent = origin->Parent();
     newExpr->SetParent(parent);
     newExpr->SetRange(parent != nullptr ? parent->Range() : origin->Range());
-    newExpr->SetSignature(constructors.front());
+    newExpr->SetSignature(constructor);
     // The source value still has its checked arrow view. The type reference
     // records the distinct class allocated for it when Unbox lowers the call.
     newExpr->SetTsType(view);
     return newExpr;
+}
+
+static ir::ClassDefinition *CallbackOwner(public_lib::Context *ctx, ir::ArrowFunctionExpression *source)
+{
+    if (source == nullptr || source->TsType() == nullptr || !source->TsType()->IsArrowType()) {
+        return nullptr;
+    }
+    auto *function = source->Function();
+    auto *scope = function->Scope();
+    auto *program = scope == nullptr ? nullptr : scope->DeclaringProgram();
+    auto *body = function->Body();
+    auto *signature = source->TsType()->AsArrowType()->ArrowSignature();
+    auto *declared = function->Signature();
+    auto const *enclosing = util::Helpers::GetContainingFunction(source);
+    auto *owner = program == nullptr ? nullptr : program->GlobalClass();
+    if (program == nullptr || !ctx->IsCompilationInput(program) || program->IsASTLowered() || owner == nullptr ||
+        owner != util::Helpers::GetContainingClassDefinition(source) || enclosing == nullptr || enclosing->IsArrow() ||
+        enclosing->TypeParams() != nullptr || function->IsDeclaredAsync() || function->TypeParams() != nullptr ||
+        !function->Params().empty() || signature->ArgCount() != 0U || signature->HasRestParameter() ||
+        signature->IsExtensionFunction() || body == nullptr || !body->IsBlockStatement() || declared == nullptr ||
+        !declared->HasFunction() || signature->ReturnType()->IsTypeError() ||
+        !ctx->GetChecker()->Relation()->IsIdenticalTo(declared->ReturnType(), signature->ReturnType()) ||
+        FindIfNeedThis(source, ctx->GetChecker()) != nullptr ||
+        !varbinder::FindCaptured(ctx->Allocator(), source).empty()) {
+        return nullptr;
+    }
+    return owner;
+}
+
+std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,
+                                              Span<checker::Type *const> leadingTypes)
+{
+    if (ctx->state != ES2PANDA_STATE_CHECKED || leadingTypes.Size() == 0U ||
+        leadingTypes.Size() >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
+        return std::nullopt;
+    }
+    auto *checker = ctx->GetChecker();
+    auto *owner = CallbackOwner(ctx, source);
+    if (owner == nullptr || std::any_of(leadingTypes.begin(), leadingTypes.end(), [checker](auto *type) {
+            return type == nullptr || &type->Domain() != &checker->Types() || type->IsTypeError() ||
+                   type->IsNeverType() || type->IsVoidType();
+        })) {
+        return std::nullopt;
+    }
+
+    auto *allocator = ctx->Allocator();
+    auto *binder = checker->Binder();
+    auto *parentScope = owner->Scope()->AsClassScope()->StaticMethodScope();
+    auto *paramScope = allocator->New<varbinder::FunctionParamScope>(allocator, parentScope);
+    auto *scope = allocator->New<varbinder::FunctionScope>(allocator, paramScope);
+    scope->BindParamScope(paramScope);
+    paramScope->BindFunctionScope(scope);
+    auto lexicalScope = varbinder::LexicalScope<varbinder::FunctionParamScope>::Enter(binder, paramScope);
+
+    ArenaVector<ir::Expression *> parameters(allocator->Adapter());
+    parameters.reserve(leadingTypes.Size());
+    for (auto *type : leadingTypes) {
+        // This scope owns only physical parameters. Their names are positional
+        // and preparing a rejected batch consumes no generated names.
+        util::UString name(std::string(GENSYM_CORE) + std::to_string(parameters.size()), allocator);
+        auto *id = util::NodeAllocator::ForceSetParent<ir::Identifier>(
+            allocator, name.View(), allocator->New<ir::OpaqueTypeNode>(type, allocator), allocator);
+        auto *parameter = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, id, false, allocator);
+        InitNewParameterVariable(binder, parameter, type);
+        parameters.push_back(parameter);
+    }
+    auto *anchor = allocator->New<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()));
+    anchor->SetScope(scope);
+    auto *sourceSignature = source->Function()->Signature();
+    auto *result = allocator->New<ir::OpaqueTypeNode>(sourceSignature->ReturnType(), allocator);
+    auto *implementation = util::NodeAllocator::ForceSetParent<ir::ScriptFunction>(
+        allocator, allocator,
+        ISS {anchor, ir::FunctionSignature(nullptr, std::move(parameters), result), ir::ScriptFunctionFlags::METHOD,
+             ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC});
+    implementation->SetScope(scope);
+    scope->BindNode(implementation);
+    paramScope->BindNode(implementation);
+    SetSourceRangesRecursively(implementation, source->Range());
+
+    auto const &slots = paramScope->Params();
+    Span<varbinder::LocalVariable *const> leading {slots.data(), slots.size()};
+    auto *physical = checker->CreateArrowType(tir::PrependParameters(sourceSignature, leading));
+    return PreparedClosure {source, implementation, physical, leading};
+}
+
+tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code)
+{
+    auto *checker = ctx->GetChecker();
+    auto *source = prepared.source;
+    auto *function = prepared.implementation;
+    if (code.scope != function->Scope() || code.FallsThrough() || !function->HasBody()) {
+        return nullptr;
+    }
+
+    auto *program = source->Function()->Scope()->DeclaringProgram();
+    checker::ScopeContext checking(checker, program->GlobalScope());
+    varbinder::GlobalScopeContext global(checker->Binder(), program);
+
+    auto captures = ArenaSet<varbinder::Variable *> {ctx->Allocator()->Adapter()};
+    LambdaInfo info;
+    info.calleeClass = program->GlobalClass()->Parent()->AsClassDeclaration();
+    info.capturedVars = &captures;
+    // The ordinary lambda sequence resets at its phase boundary. Use the
+    // compilation's reserved temporary namespace for pre-lowering adapters.
+    info.name = GenName(ctx).View();
+    CalleeMethodInfo method;
+    method.calleeName = info.name;
+    auto *scope = function->Scope()->ParamScope()->Parent();
+    auto lexicalScope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
+    auto *callee = SetUpCalleeMethod(ctx, &info, &method, function, scope, &code);
+    auto *closure = CreateLambdaClass(ctx, prepared.physical, callee, &info, source->Range());
+    if (checker->IsAnyError()) {
+        return nullptr;
+    }
+
+    auto *type = closure->Definition()->TsType()->AsObjectType();
+    auto *constructor = SelectClosureConstructor(checker, source, type, {});
+    if (constructor == nullptr) {
+        return nullptr;
+    }
+    if (!checker->Relation()->IsRuntimeSubtypeOf(type, prepared.physical)) {
+        checker->LogError(diagnostic::POSTCOND_FAILED, {"physical closure interface"}, source->Start());
+        return nullptr;
+    }
+    auto *allocator = ctx->Allocator();
+    tir::CallSite allocation {tir::CallSite::Kind::CONSTRUCT, source, type, constructor};
+    return allocator->New<tir::Value>(
+        tir::Value {source, tir::Call {allocation, ArenaVector<tir::Value const *>(allocator->Adapter())}});
 }
 
 static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda)
