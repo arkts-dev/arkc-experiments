@@ -661,8 +661,8 @@ private:
     template <class Element>
     void EmitArrayAllocation(ir::AstNode const *node, checker::Type const *type, Element const *length,
                              Element const *fill);
-    template <class Load>
-    void InitializeArray(ir::AstNode const *node, checker::Type const *type, VReg array, VReg length, Load load);
+    template <class Limit, class Load>
+    void InitializeArray(ir::AstNode const *node, checker::Type const *type, VReg array, Limit limit, Load load);
     template <class Element>
     void EmitArrayElements(ir::AstNode const *node, checker::Type const *type, Span<Element const *const> elements);
     void AllocateArrayStorage(const ir::AstNode *node, VReg array, VReg length, const checker::Type *type);

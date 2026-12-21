@@ -169,10 +169,16 @@ struct ArrayAccess {
 // Evaluate the source once and construct fresh storage. The element binding
 // is local to the conversion executed after each checked read.
 struct ArrayCopy {
+    struct Calls {
+        CallSite length;
+        CallSite element;
+    };
+
     Value const *input;
     checker::Type const *type;
     varbinder::LocalVariable *element;
     Value const *converted;
+    std::optional<Calls> calls {};
 };
 
 struct Arithmetic {

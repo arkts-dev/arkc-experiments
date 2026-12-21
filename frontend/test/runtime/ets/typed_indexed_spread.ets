@@ -39,6 +39,25 @@ function construct(values: ValueArray<int>): Copy {
     return new Copy(...input(values))
 }
 
+class Observed extends Array<string> {
+    reads: int = 0
+
+    override get length(): int {
+        ++this.reads
+        return super.length
+    }
+}
+
+function collect(...values: FixedArray<string>): FixedArray<string> { return values }
+
+function fromArray(source: Array<string>): FixedArray<string> {
+    return collect(...source)
+}
+
+function fromText(source: string): FixedArray<string> {
+    return [...source]
+}
+
 function main(): void {
     const source: ValueArray<int> = [2, 5]
     const first = repack(source)
@@ -50,4 +69,14 @@ function main(): void {
     arktest.assertEQ(source[0], 2)
     arktest.assertEQ(source[1], 5)
     arktest.assertEQ(evaluated, 2)
+
+    const observed = new Observed()
+    observed.push("item")
+    observed.reads = 0
+    const copy = fromArray(observed)
+    arktest.assertEQ(copy[0], "item")
+    arktest.assertEQ(observed.reads, 3)
+    const chars = fromText("ab")
+    arktest.assertEQ(chars[0], "a")
+    arktest.assertEQ(chars[1], "b")
 }

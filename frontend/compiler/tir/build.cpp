@@ -326,17 +326,19 @@ static tir::Value const *ForwardAs(public_lib::Context *ctx, tir::Value const *i
 
 template <class Convert>
 static tir::Value const *BuildArrayCopy(public_lib::Context *ctx, varbinder::Scope *scope, ir::AstNode const *origin,
-                                        tir::Value const *input, checker::Type const *type, Convert convert)
+                                        tir::Value const *input, checker::Type const *type, Convert convert,
+                                        std::optional<tir::ArrayCopy::Calls> calls = std::nullopt)
 {
     if (input == nullptr || input->Type()->IsNeverType()) {
         return input;
     }
-    auto *element = tir::NewLocal(ctx, scope, tir::ArrayElementType(ctx->GetChecker(), input->Type()));
+    auto *elementType = calls ? calls->element.result : tir::ArrayElementType(ctx->GetChecker(), input->Type());
+    auto *element = tir::NewLocal(ctx, scope, elementType);
     auto *read = tir::ValueBuilder(ctx, origin).Read(element);
     auto *value = convert(read);
-    return value == nullptr
-               ? nullptr
-               : ctx->Allocator()->New<tir::Value>(tir::Value {origin, tir::ArrayCopy {input, type, element, value}});
+    return value == nullptr ? nullptr
+                            : ctx->Allocator()->New<tir::Value>(
+                                  tir::Value {origin, tir::ArrayCopy {input, type, element, value, calls}});
 }
 
 static tir::Value const *ReadParameter(public_lib::Context *ctx, ir::ScriptFunction *function, size_t index)
@@ -540,6 +542,54 @@ static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expressi
 static tir::Value const *ConvertAssignedValue(BodyBuilder const &body, tir::Value const *value,
                                               checker::Type const *source, checker::Type const *destination);
 
+static checker::Signature const *IndexedReadEntry(checker::Checker *checker, checker::ObjectType *owner,
+                                                  util::StringView name, size_t count)
+{
+    auto *member = owner->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, name);
+    if (member == nullptr) {
+        return nullptr;
+    }
+    // A variable type query on an accessor returns the property's value.
+    // The published method group supplies the entry that reads it.
+    auto *type =
+        checker::Checker::IsVariableGetterSetter(member) ? member->TsType() : checker->GetTypeOfVariable(member);
+    if (type == nullptr || !type->IsMethodType()) {
+        return nullptr;
+    }
+    checker::Signature const *selected = nullptr;
+    for (auto *entry : type->AsMethodType()->CallSignatures()) {
+        if (entry->ArgCount() != count || entry->HasRestParameter() ||
+            entry->HasSignatureFlag(checker::SignatureFlags::STATIC) || entry->MinArgCount() != count) {
+            continue;
+        }
+        if (selected != nullptr) {
+            return nullptr;
+        }
+        selected = entry;
+    }
+    return selected;
+}
+
+static std::optional<tir::ArrayCopy::Calls> IndexedReadCalls(checker::Checker *checker, checker::Type *source,
+                                                             ir::SpreadElement const *spread)
+{
+    // These built-in contracts have unique length and integer index entries.
+    // Preserve their virtual dispatch on the actual receiver.
+    if (!source->IsResizableArrayType() && !source->IsReadonlyArrayType() && !source->IsStringType()) {
+        return std::nullopt;
+    }
+    auto *owner = source->AsObjectType();
+    auto *length = IndexedReadEntry(checker, owner, "length", 0);
+    auto *element = IndexedReadEntry(checker, owner, Signatures::GET_INDEX_METHOD, 1);
+    using Kind = tir::CallSite::Kind;
+    if (length == nullptr || element == nullptr || !checker->MaybeUnboxType(length->ReturnType())->IsIntType() ||
+        !checker->MaybeUnboxType(element->Params()[0]->TsType())->IsIntType()) {
+        return std::nullopt;
+    }
+    return tir::ArrayCopy::Calls {{Kind::VIRTUAL, spread, length->ReturnType(), length},
+                                  {Kind::VIRTUAL, spread, element->ReturnType(), element}};
+}
+
 static tir::Value const *BuildIndexedSpread(BodyBuilder const &body, ir::SpreadElement const *spread,
                                             checker::Type const *element, checker::Type const *storage)
 {
@@ -548,9 +598,13 @@ static tir::Value const *BuildIndexedSpread(BodyBuilder const &body, ir::SpreadE
     }
     auto *source = spread->GetResolvedSpreadSourceType();
     auto *checker = body.ctx->GetChecker();
-    if (source == nullptr || !source->IsArrayType() ||
+    if (source == nullptr ||
         (storage->IsArrayType() &&
          !checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(storage->AsArrayType()))) {
+        return nullptr;
+    }
+    auto calls = source->IsArrayType() ? std::nullopt : IndexedReadCalls(checker, source, spread);
+    if (!source->IsArrayType() && !calls) {
         return nullptr;
     }
     auto *sourceElement = spread->GetResolvedSpreadElementType();
@@ -569,7 +623,7 @@ static tir::Value const *BuildIndexedSpread(BodyBuilder const &body, ir::SpreadE
     auto convert = [&](tir::Value const *value) {
         return ConvertAssignedValue(body, value, sourceElement, conversion.destination);
     };
-    return BuildArrayCopy(body.ctx, body.Scope(), spread, input, storage, convert);
+    return BuildArrayCopy(body.ctx, body.Scope(), spread, input, storage, convert, calls);
 }
 
 static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *origin, checker::Type const *type,

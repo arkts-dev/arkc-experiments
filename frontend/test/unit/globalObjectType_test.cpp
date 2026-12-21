@@ -4635,6 +4635,32 @@ TEST_F(GlobalObjectTypeTest, TypedUnionCallsKeepTheCheckedAlternativesAndOneArgu
     FAIL() << "Missing typed union call";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedIndexedSpreadKeepsArrayAccessorCalls)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("indexed_array_spread.ets", R"(
+        function copy(source: Array<string>): FixedArray<string> { return [...source]; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "copy") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const &copy = std::get<tir::ArrayCopy>(result->operation);
+        ASSERT_TRUE(copy.calls.has_value());
+        EXPECT_EQ(copy.calls->length.kind, tir::CallSite::Kind::VIRTUAL);
+        EXPECT_TRUE(copy.calls->length.result->IsIntType());
+        EXPECT_EQ(copy.calls->element.kind, tir::CallSite::Kind::VIRTUAL);
+        EXPECT_TRUE(copy.element->TsType()->IsStringType());
+        return;
+    }
+    FAIL() << "Missing typed array accessor copy";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

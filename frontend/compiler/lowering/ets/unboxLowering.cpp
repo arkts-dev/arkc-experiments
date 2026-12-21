@@ -1059,13 +1059,40 @@ static tir::Value const *LowerArrayAccess(UnboxContext *ctx, ir::AstNode const *
     return ctx->allocator->New<tir::Value>(tir::Value {origin, access});
 }
 
+static tir::CallSite LowerCallSite(UnboxContext *ctx, tir::CallSite site)
+{
+    auto *function = site.target->Function();
+    bool const refined = !ctx->checker->Relation()->IsIdenticalTo(site.result, site.target->ReturnType());
+    HandleDeclarationNode(ctx, function);
+    site.target = LowerCallSignature(ctx, site.target, function);
+    if (site.kind == tir::CallSite::Kind::CONSTRUCT) {
+        site.result = MaybeRecursivelyUnboxObjectType(ctx, site.result);
+    } else {
+        // A checked use of a captured local can be narrower than the cell's
+        // get or set result. Guard that use from the physical declaration.
+        auto *result = site.target->ReturnType();
+        if (refined && result->IsReferenceType()) {
+            // The invoke still returns a reference. A primitive consumer
+            // unboxes its checked carrier as a separate typed operation.
+            result = ctx->checker->MaybeBoxType(const_cast<checker::Type *>(site.result));
+        }
+        site.result = result;
+        site.unchecked = ctx->checker->GuaranteedTypeForUncheckedCast(function->Signature()->ReturnType(), result);
+    }
+    return site;
+}
+
 static tir::Value const *LowerArrayCopy(UnboxContext *ctx, ir::AstNode const *origin, tir::ArrayCopy copy)
 {
     copy.input = LowerValue(ctx, copy.input);
     if (copy.input->Type()->IsNeverType()) {
         return copy.input;
     }
-    auto *element = tir::ArrayElementType(ctx->checker, copy.input->Type());
+    if (copy.calls) {
+        copy.calls->length = LowerCallSite(ctx, copy.calls->length);
+        copy.calls->element = LowerCallSite(ctx, copy.calls->element);
+    }
+    auto *element = copy.calls ? copy.calls->element.result : tir::ArrayElementType(ctx->checker, copy.input->Type());
     copy.element->SetTsType(const_cast<checker::Type *>(element));
     auto *result = tir::ArrayElementType(ctx->checker, copy.type);
     copy.converted = ConvertValue(ctx, LowerValue(ctx, copy.converted), result);
@@ -1257,25 +1284,7 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     }
 
     auto const &call = std::get<tir::Call>(value->operation);
-    auto site = call.site;
-    auto *function = site.target->Function();
-    bool const refined = !ctx->checker->Relation()->IsIdenticalTo(site.result, site.target->ReturnType());
-    HandleDeclarationNode(ctx, function);
-    site.target = LowerCallSignature(ctx, site.target, function);
-    if (site.kind == tir::CallSite::Kind::CONSTRUCT) {
-        site.result = MaybeRecursivelyUnboxObjectType(ctx, site.result);
-    } else {
-        // A checked use of a captured local can be narrower than the cell's
-        // get or set result. Guard that use from the physical declaration.
-        auto *result = site.target->ReturnType();
-        if (refined && result->IsReferenceType()) {
-            // The invoke still returns a reference. A primitive consumer
-            // unboxes its checked carrier as a separate typed operation.
-            result = ctx->checker->MaybeBoxType(const_cast<checker::Type *>(site.result));
-        }
-        site.result = result;
-        site.unchecked = ctx->checker->GuaranteedTypeForUncheckedCast(function->Signature()->ReturnType(), result);
-    }
+    auto site = LowerCallSite(ctx, call.site);
     size_t const offset = site.HasReceiver() ? 1U : 0U;
     ES2PANDA_ASSERT(call.inputs.size() >= offset && call.inputs.size() <= site.ParameterCount() + offset);
     ArenaVector<tir::Value const *> inputs(ctx->allocator->Adapter());

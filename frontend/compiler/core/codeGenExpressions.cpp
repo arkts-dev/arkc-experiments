@@ -2886,7 +2886,7 @@ void CodeGen::EmitArrayAllocation(ir::AstNode const *node, checker::Type const *
     }
     auto value = MoveAccToReg(node);
     NewArray(node, array, size, type);
-    InitializeArray(node, type, array, size, [&]() { LoadAccumulator(node, value); });
+    InitializeArray(node, type, array, [size]() { return size; }, [&]() { LoadAccumulator(node, value); });
 }
 
 template <class Element>
@@ -2931,31 +2931,51 @@ void CodeGen::EmitArrayCopy(ir::AstNode const *node, tir::ArrayCopy const &copy)
         return;
     }
     auto source = MoveAccToReg(copy.input->origin);
-    LoadArrayLength(node, source);
-    auto length = MoveAccToReg(node);
+    auto readLength = [&]() {
+        if (copy.calls) {
+            EmitInvocation(copy.calls->length, source, 1U);
+        } else {
+            LoadArrayLength(node, source);
+        }
+        return MoveAccToReg(node);
+    };
+    auto length = readLength();
     auto result = AllocReg();
     AllocateArrayStorage(node, result, length, copy.type);
     AllocateLocal(copy.element);
 
-    InitializeArray(node, copy.type, result, length, [&]() {
-        LoadArrayElement(node, source, copy.element->TsType(), nullptr);
+    // In a resizable array the length getter and indexed read are virtual.
+    // Preserve the original test before each copy, including the final test.
+    auto limit = [&]() { return copy.calls ? readLength() : length; };
+    InitializeArray(node, copy.type, result, limit, [&]() {
+        if (copy.calls) {
+            auto index = MoveAccToReg(node);
+            LoadAccumulator(node, source);
+            auto first = MoveAccToReg(node);
+            LoadAccumulator(node, index);
+            MoveAccToReg(node);
+            EmitInvocation(copy.calls->element, first, 2U);
+        } else {
+            LoadArrayElement(node, source, copy.element->TsType(), nullptr);
+        }
         StoreAccumulator(node, RegisterFor(copy.element));
         EmitValue(*copy.converted);
     });
 }
 
-template <class Load>
-void CodeGen::InitializeArray(ir::AstNode const *node, checker::Type const *type, VReg result, VReg length, Load load)
+template <class Limit, class Load>
+void CodeGen::InitializeArray(ir::AstNode const *node, checker::Type const *type, VReg result, Limit limit, Load load)
 {
     auto index = AllocReg();
     MoveImmediateToRegister(node, index, checker::TypeFlag::INT, int32_t {0});
     auto *next = AllocLabel();
     auto *end = AllocLabel();
     SetLabel(node, next);
-    LoadAccumulator(node, index);
-    JumpCompareRegister<Jge>(node, length, end);
     {
         RegScope temps(this);
+        auto length = limit();
+        LoadAccumulator(node, index);
+        JumpCompareRegister<Jge>(node, length, end);
         load();
         InitializeArrayElement(node, result, index, tir::ArrayElementType(Checker(), type));
     }

@@ -403,7 +403,11 @@ static bool VerifyArrayCopy(checker::TypeRelation *relation, ir::ScriptFunction 
                             std::unordered_set<varbinder::Variable const *> const &locals, ArrayCopy const &copy)
 {
     if (copy.input == nullptr || copy.type == nullptr || copy.element == nullptr || copy.converted == nullptr ||
-        !VerifyValue(relation, function, locals, *copy.input) || !copy.input->Type()->IsArrayType()) {
+        !VerifyValue(relation, function, locals, *copy.input)) {
+        return false;
+    }
+    auto *input = copy.input->Type();
+    if (copy.calls ? !input->IsObjectType() : !input->IsArrayType()) {
         return false;
     }
     auto *checker = relation->GetChecker();
@@ -414,7 +418,20 @@ static bool VerifyArrayCopy(checker::TypeRelation *relation, ir::ScriptFunction 
     } else if (!copy.type->IsResizableArrayType()) {
         return false;
     }
-    auto *source = ArrayElementType(checker, copy.input->Type());
+    if (copy.calls) {
+        auto check = [&](CallSite const &site, size_t count) {
+            return site.kind == CallSite::Kind::VIRTUAL && site.target != nullptr && site.target->HasFunction() &&
+                   !site.target->HasRestParameter() && site.ParameterCount() == count &&
+                   site.target->Owner() != nullptr && site.result == site.target->ReturnType() &&
+                   Fits(relation, input, site.target->Owner());
+        };
+        auto const &[length, element] = *copy.calls;
+        if (!check(length, 0) || !check(element, 1) || !length.result->IsIntType() ||
+            !element.ParameterAt(0).storage->IsIntType()) {
+            return false;
+        }
+    }
+    auto *source = copy.calls ? copy.calls->element.result : ArrayElementType(checker, copy.input->Type());
     if (!relation->IsIdenticalTo(copy.element->TsType(), source)) {
         return false;
     }
