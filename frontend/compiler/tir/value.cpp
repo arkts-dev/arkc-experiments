@@ -348,10 +348,13 @@ struct JumpTarget {
     bool canContinue;
 };
 
-using JumpTargets = std::unordered_map<ir::AstNode const *, JumpTarget>;
+struct ControlTargets {
+    checker::Type const *const returnType;
+    std::unordered_map<ir::AstNode const *, JumpTarget> jumps;
+};
 
 static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
-                             Locals &locals, JumpTargets &targets);
+                             Locals &locals, ControlTargets &targets);
 
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                         std::unordered_set<varbinder::Variable const *> const &locals, Value const &value);
@@ -603,7 +606,7 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     }
     if (auto *sequence = std::get_if<Sequence>(&value.operation)) {
         auto inner = locals;
-        JumpTargets targets;
+        ControlTargets targets {nullptr, {}};
         return sequence->result != nullptr && VerifyStatements(relation, function, sequence->code, inner, targets) &&
                VerifyValue(relation, function, inner, *sequence->result);
     }
@@ -858,12 +861,12 @@ void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Blo
 }
 
 static bool VerifySwitch(checker::TypeRelation *relation, ir::ScriptFunction const *function, Switch const &selection,
-                         Locals locals, JumpTargets &targets)
+                         Locals locals, ControlTargets &targets)
 {
     if (selection.origin == nullptr || selection.scope == nullptr ||
         !std::holds_alternative<varbinder::LocalVariable *>(selection.discriminant.destination) ||
         !VerifyEvaluation(relation, function, locals, selection.discriminant, selection.scope) ||
-        !targets.emplace(selection.origin, JumpTarget {selection.hasBreak, false}).second) {
+        !targets.jumps.emplace(selection.origin, JumpTarget {selection.hasBreak, false}).second) {
         return false;
     }
     bool hasDefault = false;
@@ -884,12 +887,12 @@ static bool VerifySwitch(checker::TypeRelation *relation, ir::ScriptFunction con
             return false;
         }
     }
-    targets.erase(selection.origin);
+    targets.jumps.erase(selection.origin);
     return !hasDefault || selection.exhaustive;
 }
 
 static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
-                        Locals &locals, JumpTargets &targets)
+                        Locals &locals, ControlTargets &targets)
 {
     auto const outerCount = locals.size();
     if (!VerifyStatements(relation, function, block, locals, targets)) {
@@ -908,7 +911,7 @@ static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction cons
 }
 
 static bool VerifyTry(checker::TypeRelation *relation, ir::ScriptFunction const *function, Try const &region,
-                      Locals &locals, JumpTargets &targets)
+                      Locals &locals, ControlTargets &targets)
 {
     if (region.origin == nullptr || (region.handlers.empty() && !region.finalizer) ||
         !VerifyBlock(relation, function, region.body, locals, targets)) {
@@ -928,7 +931,7 @@ static bool VerifyTry(checker::TypeRelation *relation, ir::ScriptFunction const 
 }
 
 static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
-                             Locals &locals, JumpTargets &targets)
+                             Locals &locals, ControlTargets &targets)
 {
     for (auto const &operation : block.statements) {
         if (auto *nested = std::get_if<Block *>(&operation)) {
@@ -939,14 +942,14 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
         }
         if (auto *loop = std::get_if<Loop *>(&operation)) {
             if (*loop == nullptr || (*loop)->origin == nullptr ||
-                !targets.emplace((*loop)->origin, JumpTarget {(*loop)->hasBreak, true}).second ||
+                !targets.jumps.emplace((*loop)->origin, JumpTarget {(*loop)->hasBreak, true}).second ||
                 ((*loop)->test == Loop::Test::AFTER_BODY && (*loop)->update != nullptr) ||
                 ((*loop)->condition && !VerifyCondition(relation, function, locals, *(*loop)->condition)) ||
                 ((*loop)->update != nullptr && !VerifyValue(relation, function, locals, *(*loop)->update)) ||
                 !VerifyBlock(relation, function, (*loop)->body, locals, targets)) {
                 return false;
             }
-            targets.erase((*loop)->origin);
+            targets.jumps.erase((*loop)->origin);
             continue;
         }
         if (auto *selection = std::get_if<Switch *>(&operation)) {
@@ -962,8 +965,8 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             continue;
         }
         if (auto *jump = std::get_if<Jump>(&operation)) {
-            auto target = targets.find(jump->target);
-            if (jump->origin == nullptr || target == targets.end() ||
+            auto target = targets.jumps.find(jump->target);
+            if (jump->origin == nullptr || target == targets.jumps.end() ||
                 !(jump->kind == Jump::Kind::BREAK ? target->second.hasBreak : target->second.canContinue)) {
                 return false;
             }
@@ -979,9 +982,9 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             continue;
         }
         if (auto *ret = std::get_if<Return>(&operation)) {
-            bool const isAsync = function->IsDeclaredAsync();
-            auto *type = isAsync ? relation->GetChecker()->GlobalAnyType() : function->Signature()->ReturnType();
-            if (ret->origin == nullptr || (ret->value == nullptr && !isAsync && !type->IsVoidType()) ||
+            auto *type = targets.returnType;
+            if (type == nullptr || ret->origin == nullptr ||
+                (ret->value == nullptr && !function->IsDeclaredAsync() && !type->IsVoidType()) ||
                 (ret->value != nullptr && (!VerifyValue(relation, function, locals, *ret->value) ||
                                            (!type->IsVoidType() && !Fits(relation, ret->value->Type(), type))))) {
                 return false;
@@ -999,7 +1002,7 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
         }
         if (auto *init = std::get_if<InitializeField>(&operation)) {
             bool const isStatic = function->IsStaticBlock();
-            if ((!isStatic && !function->IsConstructor()) || init->field == nullptr ||
+            if (targets.returnType == nullptr || (!isStatic && !function->IsConstructor()) || init->field == nullptr ||
                 init->field->HasAnyModifier(ir::ModifierFlags::STATIC) != isStatic ||
                 (isStatic && init->value == nullptr) ||
                 init->field->Parent() != function->Signature()->Owner()->GetDeclNode() ||
@@ -1065,7 +1068,9 @@ static bool VerifyConstructor(ir::ScriptFunction const *function, Block const &c
 bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body)
 {
     Locals locals;
-    JumpTargets targets;
+    auto *result =
+        function->IsDeclaredAsync() ? relation->GetChecker()->GlobalAnyType() : function->Signature()->ReturnType();
+    ControlTargets targets {result, {}};
     return body.code.scope == function->Scope() && VerifyBlock(relation, function, body.code, locals, targets) &&
            (!function->IsConstructor() || VerifyConstructor(function, body.code)) &&
            (function->IsDeclaredAsync() || function->Signature()->ReturnType()->IsVoidType() ||

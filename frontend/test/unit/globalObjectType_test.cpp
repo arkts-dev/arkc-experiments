@@ -4984,6 +4984,33 @@ TEST_F(GlobalObjectTypeTest, TypedCallsUseTheSelectedEntryFromAMixedMethodGroup)
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedReadonlyArrowRestStillUsesAnErasedArray)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("readonly_arrow_rest.ets", R"(
+        function run(value: (...items: readonly string[]) => string): string {
+            return value("first", "second");
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "run") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const &call = std::get<tir::Call>(std::get<tir::Cast>(result->operation).operand->operation);
+        ASSERT_EQ(call.inputs.size(), 2U);
+        auto const &storage = std::get<tir::ArrayLiteral>(call.inputs[1]->operation);
+        EXPECT_TRUE(storage.type->AsArrayType()->ElementType()->IsAnyType());
+        EXPECT_EQ(storage.elements.size(), 2U);
+        return;
+    }
+    FAIL() << "Missing typed readonly rest";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

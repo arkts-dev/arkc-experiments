@@ -602,9 +602,9 @@ static tir::Value const *BuildIndexedSpread(BodyBuilder const &body, ir::SpreadE
     if (spread->GetResolvedSpreadKind() != ir::SpreadElement::ResolvedSpreadKind::INDEXABLE) {
         return nullptr;
     }
-    auto *source = spread->GetResolvedSpreadSourceType();
     auto *checker = body.ctx->GetChecker();
-    if (source == nullptr ||
+    auto *source = checker->NormalizeSpreadType(spread->GetResolvedSpreadSourceType());
+    if (source->IsTypeError() ||
         (storage->IsArrayType() &&
          !checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(storage->AsArrayType()))) {
         return nullptr;
@@ -677,12 +677,12 @@ static bool AppendIndexedSpread(BodyBuilder const &body, tir::Block &block, ir::
     if (spread->GetResolvedSpreadKind() != ir::SpreadElement::ResolvedSpreadKind::INDEXABLE) {
         return false;
     }
-    auto *source = spread->GetResolvedSpreadSourceType();
+    auto *checker = body.ctx->GetChecker();
+    auto *source = checker->NormalizeSpreadType(spread->GetResolvedSpreadSourceType());
     auto *sourceElement = spread->GetResolvedSpreadElementType();
-    if (source == nullptr || sourceElement == nullptr) {
+    if (source->IsTypeError() || sourceElement == nullptr) {
         return false;
     }
-    auto *checker = body.ctx->GetChecker();
     auto *allocator = body.ctx->Allocator();
     auto calls = source->IsArrayType() ? std::nullopt : ArrayReadCalls(checker, source, spread);
     if (!source->IsArrayType() && !calls) {
@@ -859,12 +859,17 @@ static tir::Value const *BuildArraySpreads(BodyBuilder const &body, ir::AstNode 
 static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *origin, checker::Type const *type,
                                     tir::Operands elements, checker::Type const *storage = nullptr)
 {
-    if (!type->IsArrayType() && !type->IsResizableArrayType()) {
+    if (!type->IsArrayType() && !type->IsResizableArrayType() && !type->IsReadonlyArrayType()) {
         return nullptr;
     }
     auto *allocator = body.ctx->Allocator();
-    auto *elementType = body.ctx->GetChecker()->GetElementTypeOfArray(type);
+    auto *checker = body.ctx->GetChecker();
+    auto *elementType = checker->GetElementTypeOfArray(type);
     auto *layout = storage != nullptr ? storage : type;
+    if (layout->IsReadonlyArrayType()) {
+        // Readonly array views are backed by the same fresh mutable storage.
+        layout = checker->CreateResizableArrayType(const_cast<checker::Type *>(elementType));
+    }
     if (elements.Size() == 1U && elements[0] != nullptr && elements[0]->IsSpreadElement() &&
         elements[0]->AsSpreadElement()->GetResolvedSpreadKind() == ir::SpreadElement::ResolvedSpreadKind::INDEXABLE) {
         return BuildIndexedSpread(body, elements[0]->AsSpreadElement(), elementType, layout);
@@ -2373,12 +2378,20 @@ static tir::Value const *BuildSequence(BodyBuilder const &body, ir::BlockExpress
     auto *scope = body.adaptation == nullptr ? expr->Scope() : nullptr;
     auto *allocator = body.ctx->Allocator();
     tir::Sequence sequence {allocator, scope};
+    // LEGACY: remaining source lowerings introduce blocks for expressions
+    // such as iterable spreads. The block owns its jumps and its locals.
+    BodyBuilder builder {body.ctx, body.function, body.root, body.calls, nullptr, body.adaptation};
     for (size_t i = 0; i + 1 < statements.size(); ++i) {
-        if (!body.Evaluate(sequence.code.statements, scope != nullptr ? scope : body.Scope(), statements[i])) {
+        if (!builder.Statement(sequence.code, statements[i])) {
             return nullptr;
         }
     }
-    sequence.result = body.Operand(statements.back()->AsExpressionStatement()->GetExpression(), expr->TsType());
+    if (!sequence.code.FallsThrough()) {
+        sequence.result =
+            allocator->New<tir::Value>(tir::Value {expr, tir::Trap {body.ctx->GetChecker()->GlobalNeverType()}});
+    } else {
+        sequence.result = builder.Operand(statements.back()->AsExpressionStatement()->GetExpression(), expr->TsType());
+    }
     return sequence.result == nullptr ? nullptr : allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
 }
 
