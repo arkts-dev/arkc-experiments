@@ -40,14 +40,14 @@ class VarianceChild extends VarianceBase {
     f(x: Object): Token { return new Token(); }
 }
 
-/* @@? 18:6 Error Semantic error ESE293850: Method 'f' in 'OrdinaryChild' conflicts with an inherited method at runtime. */
-/* @@? 23:6 Error Semantic error ESE293850: Method 'f' in 'GenericChild' conflicts with an inherited method at runtime. */
-/* @@? 28:6 Error Semantic error ESE293850: Method 'f' in 'OrdinaryImplementation' conflicts with an inherited method at runtime. */
-/* @@? 33:6 Error Semantic error ESE293850: Method 'f' in 'GenericImplementation' conflicts with an inherited method at runtime. */
+/* @@? 18:5 Error Semantic error ESE293850: Method 'f' in 'OrdinaryChild' conflicts with an inherited method at runtime. */
+/* @@? 23:5 Error Semantic error ESE293850: Method 'f' in 'GenericChild' conflicts with an inherited method at runtime. */
+/* @@? 28:5 Error Semantic error ESE293850: Method 'f' in 'OrdinaryImplementation' conflicts with an inherited method at runtime. */
+/* @@? 33:5 Error Semantic error ESE293850: Method 'f' in 'GenericImplementation' conflicts with an inherited method at runtime. */
 
 class GenericArityBase { f<T>(x: T): int { return 11; } }
 class GenericArityChild extends GenericArityBase {
     f<T, U>(x: T): int { return 22; }
 }
 
-/* @@? 50:6 Error Semantic error ESE293850: Method 'f' in 'GenericArityChild' conflicts with an inherited method at runtime. */
+/* @@? 50:5 Error Semantic error ESE293850: Method 'f' in 'GenericArityChild' conflicts with an inherited method at runtime. */

@@ -16,34 +16,34 @@
 // Both parameter forms emit one Array slot, but their source input contracts differ.
 class FixedParent { read(value: int[]): int { return 11; } }
 class RestChild extends FixedParent {
-    read/* @@ fixed_to_rest */(...value: string[]): int { return value[0].length; }
+    /* @@ fixed_to_rest */read(...value: string[]): int { return value[0].length; }
 }
 class RestParent { read(...value: int[]): int { return 11; } }
 class FixedChild extends RestParent {
-    read/* @@ rest_to_fixed */(value: string[]): int { return value[0].length; }
+    /* @@ rest_to_fixed */read(value: string[]): int { return value[0].length; }
 }
 // Equal element types do not establish a source override between a fixed
 // array parameter and a rest parameter. Their different call contracts still
 // occupy the same runtime slot, so silently replacing the inherited body is
 // wrong even when the replacement happens to accept its array elements.
 class SameElementRestChild extends FixedParent {
-    read/* @@ same_element_rest */(...value: int[]): int { return value[0] + 20; }
+    /* @@ same_element_rest */read(...value: int[]): int { return value[0] + 20; }
 }
 class SameElementFixedChild extends RestParent {
-    read/* @@ same_element_fixed */(value: int[]): int { return value.length + 30; }
+    /* @@ same_element_fixed */read(value: int[]): int { return value.length + 30; }
 }
 class PrefixParent { read(prefix: int, value: int[]): int { return 11; } }
 class PrefixChild extends PrefixParent {
-    read/* @@ prefix */(prefix: int, ...value: string[]): int { return value[0].length; }
+    /* @@ prefix */read(prefix: int, ...value: string[]): int { return value[0].length; }
 }
 class GenericParent<T> { read(value: T[]): int { return 11; } }
 class AppliedChild extends GenericParent<int> {
-    read/* @@ applied */(...value: string[]): int { return value[0].length; }
+    /* @@ applied */read(...value: string[]): int { return value[0].length; }
 }
 // A tuple rest also occupies one slot: Tuple2, not two positional VM parameters.
 class TupleParent { read(value: [int, string]): int { return 11; } }
 class TupleChild extends TupleParent {
-    read/* @@ tuple */(...value: [string, int]): int { return value[0].length; }
+    /* @@ tuple */read(...value: [string, int]): int { return value[0].length; }
 }
 
 /* @@@ fixed_to_rest Error Semantic error ESE293850: Method 'read' in 'RestChild' conflicts with an inherited method at runtime. */

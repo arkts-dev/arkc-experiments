@@ -28,7 +28,6 @@ public:
     }
 
     bool PerformForProgram(parser::Program *program) override;
-    bool PostconditionForProgram(const parser::Program *program) override;
 };
 
 }  // namespace ark::es2panda::compiler

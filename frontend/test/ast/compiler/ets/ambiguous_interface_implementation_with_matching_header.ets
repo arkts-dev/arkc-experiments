@@ -20,4 +20,4 @@ class Reader implements Entry<Token> {
     read(value: Object): int { return 2; }
 }
 
-/* @@? 20:9 Error Semantic error ESE293850: Method 'read' in 'Reader' conflicts with an inherited method at runtime. */
+/* @@? 20:5 Error Semantic error ESE293850: Method 'read' in 'Reader' conflicts with an inherited method at runtime. */

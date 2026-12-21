@@ -19,7 +19,7 @@ class TupleParent {
     read(value: [Object, int]): int { return 11; }
 }
 class TupleChild extends TupleParent {
-    read/* @@ tuple */(value: [string, int]): int { return 22; }
+    /* @@ tuple */read(value: [string, int]): int { return 22; }
 }
 
 // String literals erase to String. Narrowing an inherited input contract does
@@ -37,7 +37,7 @@ class GenericParent<T, U> {
     protected read(value: T): int { return 11; }
 }
 class GenericChild<T, U> extends GenericParent<T, U> {
-    protected read/* @@ generic */(value: U): int { return 22; }
+    protected /* @@ generic */read(value: U): int { return 22; }
 }
 
 /* @@@ tuple Error Semantic error ESE293850: Method 'read' in 'TupleChild' conflicts with an inherited method at runtime. */

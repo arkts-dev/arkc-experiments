@@ -919,6 +919,20 @@ Variable *CatchScope::AddBinding(ArenaAllocator *allocator, Variable *currentVar
     return AddLocal(allocator, currentVariable, newDecl);
 }
 
+Scope const *EnclosingCaptureScope(Scope const *scope)
+{
+    for (; scope != nullptr; scope = scope->Parent()) {
+        // Parameters and a function's body have the same capture boundary.
+        if (scope->IsFunctionParamScope()) {
+            return scope->AsFunctionParamScope()->GetFunctionScope();
+        }
+        if (scope->IsFunctionScope() || scope->IsClassScope() || scope->IsGlobalScope() || scope->IsModuleScope()) {
+            return scope;
+        }
+    }
+    return nullptr;
+}
+
 ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *root) noexcept
 {
     auto result = ArenaSet<Variable *> {allocator->Adapter()};

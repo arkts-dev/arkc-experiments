@@ -277,20 +277,6 @@ void Binder::ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *scop
     ResolveReference(node);
 }
 
-static Scope const *EnclosingCaptureScope(Scope const *scope)
-{
-    for (; scope != nullptr; scope = scope->Parent()) {
-        // Parameters and a function's body have the same capture boundary.
-        if (scope->IsFunctionParamScope()) {
-            return scope->AsFunctionParamScope()->GetFunctionScope();
-        }
-        if (scope->IsFunctionScope() || scope->IsClassScope() || scope->IsGlobalScope() || scope->IsModuleScope()) {
-            return scope;
-        }
-    }
-    return nullptr;
-}
-
 static void RecordCapturedWrite(Scope const *scope, ir::Identifier const *identifier)
 {
     auto *variable = identifier->Variable();

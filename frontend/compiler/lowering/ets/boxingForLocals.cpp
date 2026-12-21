@@ -14,367 +14,236 @@
  */
 
 #include "checker/checker.h"
-#include "checker/scopeContext.h"
 #include "checker/typeCreation.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/util.h"
-#include "ir/astNode.h"
+#include "ir/base/catchClause.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/nullLiteral.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "util/nodeAllocator.h"
+#include "varbinder/scope.h"
 
+#include <algorithm>
 #include <vector>
 
 namespace ark::es2panda::compiler {
 
-static ArenaSet<varbinder::Variable *> FindCaptured(public_lib::Context *ctx, ir::ScriptFunction *func)
+// A closure can observe a write in the declaring function even if it only
+// reads the binding. CAPTURED_MODIFIED covers writes across the boundary only.
+static ArenaSet<varbinder::Variable *> FindVariablesToBox(ArenaAllocator *allocator, ir::ScriptFunction *func)
 {
-    auto *allocator = ctx->allocator;
-    auto captured = ArenaSet<varbinder::Variable *>(allocator->Adapter());
-    bool withinLambda = false;
-
-    auto innermostArrowScopes = ArenaSet<varbinder::Scope *>(allocator->Adapter());
-    innermostArrowScopes.insert(func->Scope());
-    innermostArrowScopes.insert(func->Scope()->ParamScope());
-
-    std::function<void(ir::AstNode *)> walker = [&](ir::AstNode *ast) {
-        if (ast->IsArrowFunctionExpression() || ast->IsClassDeclaration()) {
-            auto savedWL = withinLambda;
-            auto savedScopes = ArenaSet<varbinder::Scope *>(allocator->Adapter());
-            std::swap(innermostArrowScopes, savedScopes);
-            withinLambda = true;
-
-            ast->Iterate(walker);
-
-            withinLambda = savedWL;
-            std::swap(innermostArrowScopes, savedScopes);
-
-            return;
-        }
-
-        if (withinLambda && ast->IsScopeBearer()) {
-            innermostArrowScopes.insert(ast->Scope());
-            if (ast->Scope()->IsFunctionScope()) {
-                innermostArrowScopes.insert(ast->Scope()->AsFunctionScope()->ParamScope());
-            }
-            if (ast->Scope()->IsCatchScope()) {
-                innermostArrowScopes.insert(ast->Scope()->AsCatchScope()->ParamScope());
-            }
-            if (ast->Scope()->IsLoopScope()) {
-                innermostArrowScopes.insert(ast->Scope()->AsLoopScope()->DeclScope());
-            }
-        } else if (withinLambda && ast->IsIdentifier()) {
-            auto *var = ast->AsIdentifier()->Variable();
-            if (var == nullptr) {
-                return;
-            }
-            auto *scope = var->GetScope();
-            if (scope != nullptr && !scope->IsClassScope() && !scope->IsGlobalScope() &&
-                innermostArrowScopes.count(scope) == 0) {
-                captured.insert(var);
-            }
-        }
-
-        ast->Iterate(walker);
-    };
-
-    func->Iterate(walker);
-
-    return captured;
-}
-
-static ArenaSet<varbinder::Variable *> FindModified(public_lib::Context *ctx, ir::ScriptFunction *func)
-{
-    auto *allocator = ctx->allocator;
     auto modified = ArenaSet<varbinder::Variable *>(allocator->Adapter());
-
-    std::function<void(ir::AstNode *)> walker = [&](ir::AstNode *ast) -> void {
-        if (!ast->IsAssignmentExpression()) {
+    func->IterateRecursively([&](ir::AstNode *node) {
+        if (!node->IsAssignmentExpression() || !node->AsAssignmentExpression()->Left()->IsIdentifier()) {
             return;
         }
-
-        auto expr = ast->AsAssignmentExpression();
-        if (expr->Left()->IsIdentifier()) {
-            ES2PANDA_ASSERT(expr->Left()->Variable() != nullptr);
-            auto *var = expr->Left()->Variable();
-            var->AddFlag(varbinder::VariableFlags::INITIALIZED);
+        auto *var = node->AsAssignmentExpression()->Left()->Variable();
+        if (var->HasFlag(varbinder::VariableFlags::LOCAL) && !var->HasFlag(varbinder::VariableFlags::PER_ITERATION) &&
+            !var->HasFlag(varbinder::VariableFlags::PROPERTY) && !var->IsGlobalVariable()) {
             modified.insert(var);
         }
-    };
-
-    func->IterateRecursively(walker);
-    return modified;
-}
-
-static ArenaSet<varbinder::Variable *> FindVariablesToBox(public_lib::Context *ctx, ir::ScriptFunction *func)
-{
-    auto *allocator = ctx->allocator;
-    auto captured = FindCaptured(ctx, func);
-    auto modified = FindModified(ctx, func);
-
-    auto varsToBox = ArenaSet<varbinder::Variable *>(allocator->Adapter());
-    for (auto *v : captured) {
-        if (modified.find(v) == modified.end()) {
-            continue;
-        }
-        if (v->HasFlag(varbinder::VariableFlags::PER_ITERATION)) {
-            continue;  // Each iteration already owns a separate binding.
-        }
-        varsToBox.insert(v);
+    });
+    if (modified.empty()) {
+        return modified;
     }
 
-    return varsToBox;
+    auto shared = ArenaSet<varbinder::Variable *>(allocator->Adapter());
+    func->IterateRecursively([&](ir::AstNode *node) {
+        if (!node->IsIdentifier()) {
+            return;
+        }
+        auto *var = node->AsIdentifier()->Variable();
+        if (modified.count(var) != 0 &&
+            varbinder::EnclosingCaptureScope(NearestScope(node)) != varbinder::EnclosingCaptureScope(var->GetScope())) {
+            shared.insert(var);
+        }
+    });
+    return shared;
 }
 
-static ir::VariableDeclaration *CreateParameterBox(public_lib::Context *ctx, ir::ParameterExpression *param,
-                                                   ArenaMap<varbinder::Variable *, varbinder::Variable *> *varsMap)
+static ir::Identifier *Reference(public_lib::Context *ctx, varbinder::Variable *var, ir::AstNode const *source)
 {
-    auto *allocator = ctx->allocator;
+    auto *id = ctx->AllocNode<ir::Identifier>(var->Name(), ctx->allocator);
+    id->SetVariable(var);
+    id->SetTsType(var->TsType());
+    id->SetRange(source->Range());
+    return id;
+}
+
+static ir::NewClassInstanceExpression *CreateBox(public_lib::Context *ctx, ir::Identifier *id, ir::Expression *value)
+{
     auto *checker = ctx->GetChecker();
-    auto *varBinder = checker->Binder();
-
-    auto *id = param->Ident()->AsIdentifier();
-    auto *oldVar = id->Variable();
-    auto *oldType = oldVar->TsType();
-    auto *func = param->Parent()->AsScriptFunction();
-    ES2PANDA_ASSERT(func->Body()->IsBlockStatement());  // guaranteed after expressionLambdaLowering
-    auto *body = func->Body()->AsBlockStatement();
-    auto *scope = body->Scope();
-
-    auto *initId = allocator->New<ir::Identifier>(id->Name(), allocator);
-    initId->SetVariable(id->Variable());
-    initId->SetTsType(oldType);
-    initId->SetRange(id->Range());
-
-    auto *boxedType = checker->GlobalBuiltinBoxType(oldType);
-    ArenaVector<ir::Expression *> newInitArgs {allocator->Adapter()};
-    newInitArgs.push_back(initId);
-    auto *newInit = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
-        allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator), std::move(newInitArgs));
-    newInit->SetRange(param->Range());
-
-    auto const newVarName = GenName(ctx);
-    auto *newDeclarator = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(
-        allocator, ir::VariableDeclaratorFlag::CONST, allocator->New<ir::Identifier>(newVarName.View(), allocator),
-        newInit);
-    newDeclarator->SetRange(param->Range());
-    ArenaVector<ir::VariableDeclarator *> declVec {allocator->Adapter()};
-    declVec.emplace_back(newDeclarator);
-
-    auto *newDecl = allocator->New<varbinder::ConstDecl>(newVarName.View(), newDeclarator);
-    auto *newVar = allocator->New<varbinder::LocalVariable>(newDecl, oldVar->Flags());
-    newVar->SetTsType(boxedType);
-
-    newDeclarator->Id()->AsIdentifier()->SetVariable(newVar);
-    newVar->AddFlag(varbinder::VariableFlags::INITIALIZED);
-    newVar->SetScope(scope);
-    scope->InsertBinding(newVar->Name(), newVar);
-
-    auto *newDeclaration = util::NodeAllocator::ForceSetParent<ir::VariableDeclaration>(
-        allocator, ir::VariableDeclaration::VariableDeclarationKind::CONST, allocator, std::move(declVec));
-    newDeclaration->SetParent(body);
-    newDeclaration->SetRange(param->Range());
-
-    auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
-    checker::FlowScope flow(checker->Analyzer());
-    auto scopeContext = checker::ScopeContext(checker, scope);
-
-    checker->Analyzer().CheckNode(newDeclaration);
-
-    varsMap->emplace(oldVar, newVar);
-    return newDeclaration;
-}
-
-static ir::VariableDeclarator *CreateBoxedDeclarator(ArenaAllocator *allocator, ir::VariableDeclarator *declarator,
-                                                     checker::Type *boxedType, ArenaVector<ir::Expression *> &&initArgs)
-{
-    auto *newInit = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
-        allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator), std::move(initArgs));
-    auto *id = declarator->Id()->AsIdentifier();
-    auto *newDeclarator = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(
-        allocator, declarator->Flag(), allocator->New<ir::Identifier>(id->Name(), allocator), newInit);
-
-    newDeclarator->SetParent(declarator->Parent());
-    newInit->GetTypeRef()->SetRange(declarator->Range());
-    newInit->SetRange(declarator->Range());
-    newDeclarator->Id()->SetRange(declarator->Range());
-    newDeclarator->SetRange(declarator->Range());
-
-    return newDeclarator;
-}
-
-static varbinder::LocalVariable *SetupNewVariable(ArenaAllocator *allocator, ir::VariableDeclarator *newDeclarator,
-                                                  varbinder::Variable *oldVar, varbinder::Scope *scope)
-{
-    auto *newDecl = allocator->New<varbinder::ConstDecl>(oldVar->Name(), newDeclarator);
-    auto *newVar = allocator->New<varbinder::LocalVariable>(newDecl, oldVar->Flags());
-
-    newDeclarator->Id()->AsIdentifier()->SetVariable(newVar);
-    newVar->AddFlag(varbinder::VariableFlags::INITIALIZED);
-    newVar->SetScope(scope);
-
-    scope->EraseBinding(oldVar->Name());
-    scope->InsertBinding(newVar->Name(), newVar);
-
-    return newVar;
-}
-
-static ir::AstNode *HandleVariableDeclarator(public_lib::Context *ctx, ir::VariableDeclarator *declarator,
-                                             ArenaMap<varbinder::Variable *, varbinder::Variable *> *varsMap)
-{
-    auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker();
-    auto *varBinder = checker->Binder();
-
-    auto *id = declarator->Id()->AsIdentifier();
-    auto *oldVar = id->Variable();
-    auto *scope = oldVar->GetScope();
-    auto *type = oldVar->TsType();
-    auto initArgs = ArenaVector<ir::Expression *>(allocator->Adapter());
-    if (declarator->Init() != nullptr) {
-        initArgs.push_back(declarator->Init());
+    auto *type = id->Variable()->TsType();
+    auto args = ArenaVector<ir::Expression *>(ctx->allocator->Adapter());
+    if (value != nullptr) {
+        args.push_back(value);
     } else if (checker->Relation()->IsIdenticalTo(type, checker->GlobalNullType())) {
-        initArgs.push_back(ctx->AllocNode<ir::NullLiteral>());
+        value = ctx->AllocNode<ir::NullLiteral>();
+        value->SetTsType(type);
+        value->SetRange(id->Range());
+        args.push_back(value);
     } else if (!type->IsObjectType() || !type->IsUnboxableObject()) {
-        // Definite assignment checks reads against the source declaration. The
-        // shared cell exists before the first assignment and can hold undefined.
+        // Definite assignment governs reads. Until the first write, a shared
+        // reference slot can contain undefined even when the local cannot.
         type = checker::CreateUnionType(checker, {type, checker->GlobalUndefinedType()});
-        initArgs.push_back(ctx->AllocNode<ir::UndefinedLiteral>());
+        value = ctx->AllocNode<ir::UndefinedLiteral>();
+        value->SetTsType(checker->GlobalUndefinedType());
+        value->SetRange(id->Range());
+        args.push_back(value);
     }
-    if (declarator->Init() == nullptr && !initArgs.empty()) {
-        initArgs.front()->SetRange(declarator->Range());
-    }
-    auto *boxedType = checker->GlobalBuiltinBoxType(type);
-    auto *newDeclarator = CreateBoxedDeclarator(allocator, declarator, boxedType, std::move(initArgs));
-    auto *newVar = SetupNewVariable(allocator, newDeclarator, oldVar, scope);
 
-    auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
-    checker::FlowScope flow(checker->Analyzer());
-    auto scopeContext = checker::ScopeContext(checker, scope);
-
-    checker->Analyzer().CheckNode(newDeclarator);
-    varsMap->emplace(oldVar, newVar);
-
-    return newDeclarator;
+    auto *box = checker->GlobalBuiltinBoxType(type);
+    auto const &ctors = box->ConstructSignatures(checker);
+    auto ctor = std::find_if(ctors.begin(), ctors.end(), [&](auto *sig) { return sig->ArgCount() == args.size(); });
+    ES2PANDA_ASSERT(ctor != ctors.end());
+    auto *ref = ctx->AllocNode<ir::OpaqueTypeNode>(box, ctx->allocator);
+    ref->SetRange(id->Range());
+    auto *init =
+        util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(ctx->allocator, ref, std::move(args));
+    init->SetSignature(*ctor);
+    init->SetTsType(box);
+    init->SetRange(id->Range());
+    return init;
 }
 
-static bool IsBeingDeclared(ir::AstNode *ast)
+static ir::VariableDeclarator *DeclareBox(public_lib::Context *ctx, ir::Identifier *id, ir::Expression *value,
+                                          varbinder::Scope *scope, util::StringView name)
 {
-    ES2PANDA_ASSERT(ast->IsIdentifier());
-    return (ast->Parent()->IsVariableDeclarator() && ast == ast->Parent()->AsVariableDeclarator()->Id()) ||
-           (ast->Parent()->IsParameterExpression() && ast == ast->Parent()->AsParameterExpression()->Ident());
+    auto *init = CreateBox(ctx, id, value);
+    auto *allocator = ctx->allocator;
+    auto *binding = ctx->AllocNode<ir::Identifier>(name, allocator);
+    auto *decl = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(
+        allocator, ir::VariableDeclaratorFlag::CONST, binding, init);
+    auto *variable = allocator->New<varbinder::LocalVariable>(allocator->New<varbinder::ConstDecl>(name, decl),
+                                                              varbinder::VariableFlags::LOCAL |
+                                                                  varbinder::VariableFlags::INITIALIZED);
+    variable->SetScope(scope);
+    variable->SetTsType(init->TsType());
+    scope->InsertBinding(name, variable);
+    binding->SetVariable(variable);
+    binding->SetTsType(init->TsType());
+    binding->SetRange(id->Range());
+    decl->SetTsType(init->TsType());
+    decl->SetRange(id->Range());
+    return decl;
 }
 
-static bool OnLeftSideOfAssignment(ir::AstNode *ast)
+static ir::VariableDeclaration *BoxParameter(public_lib::Context *ctx, ir::Identifier *id, ir::BlockStatement *body)
 {
-    return ast->Parent()->IsAssignmentExpression() && ast->Parent()->AsAssignmentExpression()->Left() == ast;
+    auto *decl = DeclareBox(ctx, id, Reference(ctx, id->Variable(), id), body->Scope(), GenName(ctx).View());
+    ArenaVector<ir::VariableDeclarator *> decls {ctx->allocator->Adapter()};
+    decls.push_back(decl);
+    auto *statement = util::NodeAllocator::ForceSetParent<ir::VariableDeclaration>(
+        ctx->allocator, ir::VariableDeclaration::VariableDeclarationKind::CONST, ctx->allocator, std::move(decls));
+    statement->SetParent(body);
+    statement->SetRange(id->Range());
+    return statement;
 }
 
-// The cell may admit undefined before definite assignment. A source read or
-// assignment expression can also have a narrower flow type than the cell.
-static ir::Expression *CheckedBoxResult(public_lib::Context *ctx, ir::Expression *call, ir::Expression *source)
+static ir::Expression *AccessBox(public_lib::Context *ctx, varbinder::Variable *box, ir::Expression *source,
+                                 ir::Expression *value)
 {
     auto *checker = ctx->GetChecker();
-    checker::Type *actual = checker->Analyzer().CheckNode(call);
-    auto *expected = source->TsType();
-    if (checker->IsTypeIdenticalTo(actual, expected) || (source->IsAssignmentExpression() && expected->IsNeverType())) {
-        return call;
+    auto *owner = box->TsType()->AsObjectType();
+    auto *method =
+        owner->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, value == nullptr ? "get" : "set");
+    auto const &entries = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
+    ES2PANDA_ASSERT(entries.size() == 1U);
+    auto *entry = entries.front();
+    auto *member = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
+        ctx->allocator, Reference(ctx, box, source), Reference(ctx, method, source),
+        ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+    member->SetReceiverType(owner);
+    member->SetTsType(method->TsType());
+    member->SetRange(source->Range());
+    ArenaVector<ir::Expression *> args {ctx->allocator->Adapter()};
+    if (value != nullptr) {
+        args.push_back(value);
     }
-    auto *result = ctx->parser->CreateFormattedExpression("@@E1 as @@T2", call, expected);
-    result->SetParent(source->Parent());
-    checker->Analyzer().CheckNode(result);
-    ES2PANDA_ASSERT(checker->IsTypeIdenticalTo(result->TsType(), expected));
-    return result;
-}
-
-static ir::AstNode *HandleReference(public_lib::Context *ctx, ir::Identifier *id, varbinder::Variable *var)
-{
-    auto *receiver = ctx->AllocNode<ir::Identifier>(var->Name(), ctx->allocator);
-    receiver->SetVariable(var);
-    auto *call = ctx->parser->CreateFormattedExpression("@@I1.get()", receiver);
-    call->SetParent(id->Parent());
-    return CheckedBoxResult(ctx, call, id);
-}
-
-static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExpression *ass,
-                                     ArenaMap<varbinder::Variable *, varbinder::Variable *> const &varsMap)
-{
-    ES2PANDA_ASSERT(ass->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
-
-    auto *parser = ctx->parser;
-    auto *varBinder = ctx->GetChecker()->Binder();
-    auto *checker = ctx->GetChecker();
-
-    auto *oldVar = ass->Left()->Variable();
-    auto *newVar = varsMap.find(oldVar)->second;
-    auto *scope = NearestScope(ass);
-
-    auto *receiver = ctx->AllocNode<ir::Identifier>(newVar->Name(), ctx->allocator);
-    receiver->SetVariable(newVar);
-    auto *res = parser->CreateFormattedExpression("@@I1.set(@@E2)", receiver, ass->Right());
-    res->SetParent(ass->Parent());
-
-    auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
-    checker::FlowScope flow(checker->Analyzer());
-    auto scopeContext = checker::ScopeContext(checker, scope);
-
-    varBinder->ResolveReferencesForScopeWithContext(res, scope);
-    return CheckedBoxResult(ctx, res, ass);
+    auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(ctx->allocator, member, std::move(args),
+                                                                         nullptr, false);
+    call->SetParent(source->Parent());
+    call->SetRange(source->Range());
+    call->SetSignature(entry);
+    // Guard the checked use directly from the declaration slot. The cell's
+    // element type may be wider than either the read or the assigned value.
+    auto *result = source->TsType();
+    if (value != nullptr && result->IsNeverType()) {
+        result = entry->ReturnType();
+    }
+    call->SetTsType(result);
+    call->SetUncheckedType(
+        checker->GuaranteedTypeForUncheckedCast(entry->Function()->Signature()->ReturnType(), result));
+    return call;
 }
 
 static void HandleScriptFunction(public_lib::Context *ctx, ir::ScriptFunction *func)
 {
-    auto *allocator = ctx->allocator;
-    auto varsToBox = FindVariablesToBox(ctx, func);
-    if (varsToBox.empty()) {
+    auto shared = FindVariablesToBox(ctx->allocator, func);
+    if (shared.empty()) {
         return;
     }
-    auto varsMap = ArenaMap<varbinder::Variable *, varbinder::Variable *>(allocator->Adapter());
-
-    /*
-      The function relies on the following facts:
-      - TransformChildrenRecursively handles children in order
-      - local variables are never used before declaration.
-      This ensures that varsToMap has the appropriate record by the time the variable reference is processed.
-    */
-    std::vector<ir::VariableDeclaration *> parameterBoxes;
-    auto handleNode = [ctx, &varsToBox, &varsMap, &parameterBoxes](ir::AstNode *ast) {
-        if (ast->IsParameterExpression() && varsToBox.count(ast->AsParameterExpression()->Variable()) > 0) {
-            parameterBoxes.push_back(CreateParameterBox(ctx, ast->AsParameterExpression(), &varsMap));
-            return ast;
+    auto boxes = ArenaMap<varbinder::Variable *, varbinder::Variable *>(ctx->allocator->Adapter());
+    std::vector<ir::VariableDeclaration *> parameters;
+    func->TransformChildrenRecursivelyPostorder([&](ir::AstNode *node) -> ir::AstNode * {
+        if (node->IsVariableDeclarator() && node->AsVariableDeclarator()->Id()->IsIdentifier() &&
+            shared.count(node->AsVariableDeclarator()->Id()->Variable()) != 0) {
+            auto *decl = node->AsVariableDeclarator();
+            auto *id = decl->Id()->AsIdentifier();
+            auto *scope = id->Variable()->GetScope();
+            scope->EraseBinding(id->Name());
+            auto *replacement = DeclareBox(ctx, id, decl->Init(), scope, id->Name());
+            replacement->SetParent(decl->Parent());
+            replacement->SetRange(decl->Range());
+            boxes.emplace(id->Variable(), replacement->Id()->Variable());
+            return replacement;
         }
-        if (ast->IsVariableDeclarator() && ast->AsVariableDeclarator()->Id()->IsIdentifier() &&
-            varsToBox.count(ast->AsVariableDeclarator()->Id()->AsIdentifier()->Variable()) > 0) {
-            return HandleVariableDeclarator(ctx, ast->AsVariableDeclarator(), &varsMap);
+        if (node->IsAssignmentExpression() && node->AsAssignmentExpression()->Left()->IsIdentifier()) {
+            auto *assignment = node->AsAssignmentExpression();
+            auto found = boxes.find(assignment->Left()->Variable());
+            if (found != boxes.end()) {
+                ES2PANDA_ASSERT(assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+                return AccessBox(ctx, found->second, assignment, assignment->Right());
+            }
         }
-        if (ast->IsAssignmentExpression() && ast->AsAssignmentExpression()->Left()->IsIdentifier() &&
-            varsToBox.count(ast->AsAssignmentExpression()->Left()->AsIdentifier()->Variable()) > 0) {
-            return HandleAssignment(ctx, ast->AsAssignmentExpression(), varsMap);
+        if (!node->IsIdentifier() || shared.count(node->AsIdentifier()->Variable()) == 0) {
+            return node;
         }
-        if (ast->IsIdentifier() && !IsBeingDeclared(ast) && !OnLeftSideOfAssignment(ast) &&
-            varsToBox.count(ast->AsIdentifier()->Variable()) > 0) {
-            return HandleReference(ctx, ast->AsIdentifier(), varsMap.find(ast->AsIdentifier()->Variable())->second);
+        auto *id = node->AsIdentifier();
+        auto *parent = node->Parent();
+        if (parent->IsSpreadElement() && parent->Parent()->IsParameterExpression()) {
+            parent = parent->Parent();
         }
-
-        return ast;
-    };
-
-    func->TransformChildrenRecursivelyPostorder(handleNode);
-    // Each initializer reads the incoming parameter. Insert it after rewriting source uses
-    // so only expressions from the original body read through the capture box.
-    for (auto it = parameterBoxes.rbegin(); it != parameterBoxes.rend(); ++it) {
+        if ((parent->IsParameterExpression() && parent->AsParameterExpression()->Ident() == id) ||
+            (parent->IsCatchClause() && parent->AsCatchClause()->Param() == id)) {
+            auto *body = parent->IsCatchClause() ? parent->AsCatchClause()->Body()
+                                                 : parent->Parent()->AsScriptFunction()->Body()->AsBlockStatement();
+            auto *decl = BoxParameter(ctx, id, body);
+            parameters.push_back(decl);
+            boxes.emplace(id->Variable(), decl->Declarators().front()->Id()->Variable());
+        } else if (!(parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == id)) {
+            if (auto found = boxes.find(id->Variable()); found != boxes.end()) {
+                return AccessBox(ctx, found->second, id, nullptr);
+            }
+        }
+        return node;
+    });
+    // Initializers read the incoming slots directly, outside the source rewrite.
+    for (auto it = parameters.rbegin(); it != parameters.rend(); ++it) {
         auto &body = (*it)->Parent()->AsBlockStatement()->StatementsForUpdates();
         body.insert(body.begin(), *it);
     }
@@ -382,33 +251,15 @@ static void HandleScriptFunction(public_lib::Context *ctx, ir::ScriptFunction *f
 
 bool BoxingForLocals::PerformForProgram(parser::Program *program)
 {
-    parser::SavedFormattingFileName savedFormattingName(Context()->parser, "boxing-for-lambdas");
-
-    auto ctx = Context();
-    std::function<void(ir::AstNode *)> searchForFunctions = [&](ir::AstNode *ast) {
-        if (ast->IsScriptFunction()) {
-            HandleScriptFunction(ctx, ast->AsScriptFunction());  // no recursion
-            RefineSourceRanges(ast);
+    std::function<void(ir::AstNode *)> visit = [&](ir::AstNode *node) {
+        if (node->IsScriptFunction()) {
+            HandleScriptFunction(Context(), node->AsScriptFunction());
         } else {
-            ast->Iterate(searchForFunctions);
+            node->Iterate(visit);
         }
     };
-    program->Ast()->Iterate(searchForFunctions);
+    program->Ast()->Iterate(visit);
     return true;
-}
-
-bool BoxingForLocals::PostconditionForProgram(parser::Program const *program)
-{
-    return !program->Ast()->IsAnyChild([](const ir::AstNode *node) {
-        if (node->IsAssignmentExpression() && node->AsAssignmentExpression()->Left()->IsIdentifier()) {
-            auto asExpr = node->AsAssignmentExpression();
-            auto var = asExpr->Left()->AsIdentifier()->Variable();
-            if (var != nullptr && var->IsLocalVariable() && !var->HasFlag(varbinder::VariableFlags::INITIALIZED)) {
-                return true;
-            }
-        }
-        return false;
-    });
 }
 
 }  // namespace ark::es2panda::compiler
