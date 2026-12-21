@@ -158,24 +158,32 @@ checker::Signature const *ProjectSourceCall(public_lib::Context *ctx, ir::CallEx
     return layout.Apply(source);
 }
 
+static CallSite::Kind AccessorDispatch(ir::Expression const *access, checker::Signature const *target)
+{
+    if (target->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
+        return CallSite::Kind::STATIC;
+    }
+    ES2PANDA_ASSERT(access->IsMemberExpression());
+    return access->AsMemberExpression()->Object()->IsSuperExpression() ? CallSite::Kind::DIRECT
+                                                                       : CallSite::Kind::VIRTUAL;
+}
+
+CallSite AccessorCall::SetterSite(ir::Expression const *access, ir::AstNode const *origin,
+                                  checker::Signature const *target, checker::Type const *assignmentType)
+{
+    return {AccessorDispatch(access, target), origin, target->ReturnType(), target, nullptr, assignmentType};
+}
+
 AccessorCall::AccessorCall(ir::Expression const *access, checker::Signature const *target,
                            ir::AssignmentExpression const *assignment)
-    : site_ {CallSite::Kind::STATIC,
-             assignment != nullptr ? static_cast<ir::AstNode const *>(assignment) : access,
-             assignment == nullptr ? access->TsType() : target->ReturnType(),
-             target,
-             nullptr,
-             assignment == nullptr ? nullptr : assignment->TsType()},
+    : site_(assignment != nullptr ? SetterSite(access, assignment, target, assignment->TsType())
+                                  : CallSite {AccessorDispatch(access, target), access, access->TsType(), target}),
       member_(access->IsMemberExpression() ? access->AsMemberExpression() : nullptr)
 {
     if (member_ != nullptr && assignment == nullptr) {
         site_.unchecked = member_->UncheckedType();
     }
     auto *object = member_ != nullptr ? member_->Object() : nullptr;
-    if (!target->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
-        ES2PANDA_ASSERT(object != nullptr);
-        site_.kind = object->IsSuperExpression() ? CallSite::Kind::DIRECT : CallSite::Kind::VIRTUAL;
-    }
     // Extensions receive the object as an argument. An indexer receives
     // the key before a stored value. A static enum indexer has no receiver.
     if (target->IsExtensionAccessor()) {

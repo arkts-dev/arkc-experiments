@@ -121,6 +121,9 @@ public:
     AccessorCall(ir::Expression const *access, checker::Signature const *target,
                  ir::AssignmentExpression const *assignment = nullptr);
 
+    static CallSite SetterSite(ir::Expression const *access, ir::AstNode const *origin,
+                               checker::Signature const *target, checker::Type const *assignmentType);
+
     SourceCall View() const;
 
 private:

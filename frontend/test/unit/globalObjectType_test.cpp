@@ -2416,6 +2416,40 @@ TEST_F(GlobalObjectTypeTest, TypedLocalUpdatesPreserveTheResultAndSlot)
     FAIL() << "Missing typed body for change";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedUpdatesUseTheCheckedFieldAndAccessors)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("member_updates.ets", R"(
+        class Cell<T> {
+            current: T;
+            constructor(initial: T) { this.current = initial; }
+            get value(): T { return this.current; }
+            set value(item: T) { this.current = item; }
+        }
+        enum Mark { End = "!" }
+        function append(cell: Cell<string>, item: Mark): string { return cell.value += item; }
+        function advance(cell: Cell<Int>): int { return cell.value++; }
+        function increment(cell: Cell<Int>): int { return ++cell.current; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+
+    size_t updates = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto name = function->Id()->Name();
+        if (name != "append" && name != "advance" && name != "increment") {
+            continue;
+        }
+        ++updates;
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        ASSERT_NE(ReturnedValue(*body), nullptr);
+        auto const *sequence = std::get_if<tir::Sequence>(&ReturnedValue(*body)->operation);
+        ASSERT_NE(sequence, nullptr);
+        EXPECT_FALSE(sequence->steps.empty());
+    }
+    EXPECT_EQ(updates, 3U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedAssertionsPreserveTheOperandAndCheckDiscardedResults)
 {
     public_lib::Context *context = nullptr;
