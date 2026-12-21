@@ -2232,8 +2232,8 @@ bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *fun
     return true;
 }
 
-// Convert only complete bodies before any lowering can rewrite their operands.
-// A body with unsupported operations stays with the AST pipeline as a whole.
+// Publish a body only when all its operations are supported. An unsuccessful
+// attempt leaves the source available for callers that still produce AST.
 std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function, PlannedCalls *calls)
 {
     auto *block = function->Body();

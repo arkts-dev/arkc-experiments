@@ -143,6 +143,8 @@ std::vector<Phase *> GetPhaseList()
         new UnionLowering,
         new ExtensionAccessorPhase,
         new LambdaConversionPhase,
+        // Pending bodies can now consume the same operations with concrete closure and dispatch entries.
+        new BuildTypedBodies("BuildLoweredBodies"),
         new InterfaceObjectLiteralLowering,
         new MethodBridgesPhase,
         new UnboxPhase,

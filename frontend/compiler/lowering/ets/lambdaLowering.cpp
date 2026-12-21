@@ -82,7 +82,6 @@
 #include <algorithm>
 #include <cstddef>
 #include <string>
-#include <unordered_set>
 #include <vector>
 
 namespace ark::es2panda::compiler {
@@ -560,8 +559,6 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     checker::BuildMethodSignature(ctx->GetChecker(), method);
     if (code != nullptr) {
         tir::InstallBody(ctx, func, std::move(*code));
-    } else {
-        BuildTypedBody(ctx, func);
     }
     return method;
 }
@@ -1569,24 +1566,8 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
         Context()->Names().ResetLambda();
     }
 
-    // Keep source available for capture boxing. Finish the enclosing body
-    // once all the closures it constructs have concrete classes and slots.
-    std::unordered_set<ir::ScriptFunction const *> consumers;
-    program->Ast()->TransformChildrenRecursivelyPostorder([ctx = Context(), &consumers](ir::AstNode *node) {
-        if (node->IsScriptFunction() && consumers.erase(node->AsScriptFunction()) != 0U) {
-            BuildTypedBody(ctx, node->AsScriptFunction());
-            return node;
-        }
-        auto *replacement = BuildLambdaClassWhenNeeded(ctx, node);
-        if (replacement != node && replacement->IsNewClassInstanceExpression() &&
-            replacement->AsNewClassInstanceExpression()->TsType()->IsArrowType()) {
-            auto *function = util::Helpers::GetContainingFunction(node);
-            if (function != nullptr && !function->IsArrow()) {
-                consumers.insert(function);
-            }
-        }
-        return replacement;
-    });
+    program->Ast()->TransformChildrenRecursivelyPostorder(
+        [ctx = Context()](ir::AstNode *node) { return BuildLambdaClassWhenNeeded(ctx, node); });
 
     return true;
 }

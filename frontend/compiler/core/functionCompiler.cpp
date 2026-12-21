@@ -513,14 +513,8 @@ void FunctionCompiler::CompileFunction(CodeGen *etsg)
 void FunctionCompiler::Compile(CodeGen *etsg)
 {
     FunctionRegScope lrs(etsg);
-    auto *topScope = etsg->TopScope();
-
-    if (topScope->IsFunctionScope()) {
-        CompileFunction(etsg);
-    } else {
-        ES2PANDA_ASSERT(topScope->IsGlobalScope());
-        CompileSourceBlock(etsg, etsg->RootNode()->AsBlockStatement());
-    }
+    ES2PANDA_ASSERT(etsg->TopScope()->IsFunctionScope());
+    CompileFunction(etsg);
 
     etsg->FinalizeRegAllocation();
     etsg->SortCatchTables();

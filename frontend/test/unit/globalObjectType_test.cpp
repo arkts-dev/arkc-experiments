@@ -4188,6 +4188,29 @@ TEST_F(GlobalObjectTypeTest, TypedAwaitUsesReferenceOperandsAndRetainsTheResult)
     FAIL() << "Missing typed async body";
 }
 
+TEST_F(GlobalObjectTypeTest, LoweredIterationUsesTheVerifiedBackend)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("typed_iteration.ets", R"(
+        function sum(values: ValueArray<int>): int {
+            let result: int = 0;
+            for (const value of values) {
+                result += value;
+            }
+            return result;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() == "sum") {
+            EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+            return;
+        }
+    }
+    FAIL() << "Missing typed body for the array loop";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

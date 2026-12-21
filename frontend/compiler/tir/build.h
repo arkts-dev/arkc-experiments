@@ -82,7 +82,6 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
                                           ir::ClassProperty *field);
 [[nodiscard]] bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *function,
                                              std::vector<ir::ClassProperty *> const &fields);
-void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 
 // A projected callback slot may include undefined. The invocation view is
 // the single checked arrow constituent, with any other alternative rejected.
@@ -198,14 +197,21 @@ struct ReferenceArgument {
 bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls,
                   Span<FunctionAdaptation const> functions, Span<ReferenceArgument const> references);
 
+void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
+
 class BuildTypedBodies final : public Phase {
 public:
+    explicit BuildTypedBodies(std::string_view name = "BuildTypedBodies") : name_(name) {}
+
     std::string_view Name() const override
     {
-        return "BuildTypedBodies";
+        return name_;
     }
 
     bool Perform() override;
+
+private:
+    std::string_view name_;
 };
 
 }  // namespace ark::es2panda::compiler
