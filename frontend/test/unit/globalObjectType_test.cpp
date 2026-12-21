@@ -4349,6 +4349,38 @@ TEST_F(GlobalObjectTypeTest, TypedTupleLiteralCallsItsSelectedWrapperConstructor
     FAIL() << "Missing typed tuple construction";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedBigIntOrderingKeepsIntegralAndFloatingRepresentations)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("bigint_ordering.ets", R"(
+        function exact(x: bigint, y: long): boolean { return x > y; }
+        function rounded(x: bigint, y: double): boolean { return x <= y; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto const name = function->Id()->Name();
+        if (name != "exact" && name != "rounded") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const &conditional = std::get<tir::Conditional>(result->operation);
+        auto const &test = std::get<tir::Comparison>(conditional.condition.operation);
+        if (name == "exact") {
+            EXPECT_TRUE(test.type->IsBigIntType());
+            EXPECT_TRUE(std::holds_alternative<tir::Call>(test.right->operation));
+        } else {
+            EXPECT_TRUE(test.type->IsDoubleType());
+            EXPECT_TRUE(std::holds_alternative<tir::BigIntToDouble>(test.left->operation));
+        }
+        ++seen;
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

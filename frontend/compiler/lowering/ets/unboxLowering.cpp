@@ -998,7 +998,7 @@ static tir::Condition LowerCondition(UnboxContext *ctx, tir::Condition condition
         return condition;
     }
     if (auto *comparison = std::get_if<tir::Comparison>(&condition.operation)) {
-        if (comparison->type->IsReferenceType()) {
+        if (comparison->type->IsReferenceType() && !tir::Comparison::IsOrdered(comparison->op)) {
             // Reference equality accepts any two references. Each argument
             // keeps its own runtime type, including a projected callable.
             comparison->type = ctx->checker->GlobalAnyType();
@@ -1163,6 +1163,9 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     };
     if (auto *unary = std::get_if<tir::Unary>(&value->operation)) {
         return lowerOperand(*unary, unary->type, unary->type);
+    }
+    if (auto *conversion = std::get_if<tir::BigIntToDouble>(&value->operation)) {
+        return lowerOperand(*conversion, ctx->checker->GlobalBigIntType(), conversion->type);
     }
     if (auto *await = std::get_if<tir::Await>(&value->operation)) {
         return lowerOperand(*await, ctx->checker->GlobalAnyType(), await->type);

@@ -134,8 +134,52 @@ lexer::TokenType Arithmetic::UpdateOperator(lexer::TokenType op)
     }
 }
 
+std::string_view BigIntOperator(lexer::TokenType op)
+{
+    using lexer::TokenType;
+    switch (op) {
+        case TokenType::PUNCTUATOR_PLUS:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_ADD;
+        case TokenType::PUNCTUATOR_MINUS:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_SUBTRACT;
+        case TokenType::PUNCTUATOR_MULTIPLY:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_MULTIPLY;
+        case TokenType::PUNCTUATOR_DIVIDE:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_DIVIDE;
+        case TokenType::PUNCTUATOR_MOD:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_MODULE;
+        case TokenType::PUNCTUATOR_BITWISE_OR:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_BITWISE_OR;
+        case TokenType::PUNCTUATOR_BITWISE_AND:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_BITWISE_AND;
+        case TokenType::PUNCTUATOR_BITWISE_XOR:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_BITWISE_XOR;
+        case TokenType::PUNCTUATOR_LEFT_SHIFT:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_LEFT_SHIFT;
+        case TokenType::PUNCTUATOR_RIGHT_SHIFT:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_RIGHT_SHIFT;
+        case TokenType::PUNCTUATOR_GREATER_THAN:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_GREATER_THAN;
+        case TokenType::PUNCTUATOR_LESS_THAN:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_LESS_THAN;
+        case TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_GREATER_THAN_EQUAL;
+        case TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_LESS_THAN_EQUAL;
+        case TokenType::PUNCTUATOR_EXPONENTIATION:
+        case TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL:
+            return compiler::Signatures::BUILTIN_BIGINT_OPERATOR_EXPONENTIATION;
+        default:
+            return {};
+    }
+}
+
 bool Arithmetic::Supports(lexer::TokenType op, checker::Type const *type)
 {
+    if (type->IsBigIntType()) {
+        return op != lexer::TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL && !BigIntOperator(op).empty() &&
+               !Comparison::IsOrdered(op);
+    }
     using lexer::TokenType;
     switch (op) {
         case TokenType::PUNCTUATOR_PLUS:
@@ -375,6 +419,13 @@ static bool VerifyRestArray(checker::TypeRelation *relation, ir::ScriptFunction 
            relation->IsIdenticalTo(checker->MaybeBoxType(element), unbox->Owner());
 }
 
+bool Comparison::IsOrdered(lexer::TokenType op)
+{
+    using lexer::TokenType;
+    return op == TokenType::PUNCTUATOR_LESS_THAN || op == TokenType::PUNCTUATOR_LESS_THAN_EQUAL ||
+           op == TokenType::PUNCTUATOR_GREATER_THAN || op == TokenType::PUNCTUATOR_GREATER_THAN_EQUAL;
+}
+
 bool Comparison::Supports(lexer::TokenType op, checker::Type const *type)
 {
     if (type == nullptr) {
@@ -392,7 +443,8 @@ bool Comparison::Supports(lexer::TokenType op, checker::Type const *type)
         case TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
         case TokenType::PUNCTUATOR_GREATER_THAN:
         case TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
-            return type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR);
+            return type->IsBigIntType() || type->IsStringType() ||
+                   type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR);
         default:
             return false;
     }
@@ -605,6 +657,10 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (auto *tag = std::get_if<TypeOf>(&value.operation)) {
         return tag->type != nullptr && tag->type->IsStringType() && validOperand(tag->operand) &&
                (tag->operand->Type()->IsPrimitiveType() || tag->operand->Type()->IsReferenceType());
+    }
+    if (auto *conversion = std::get_if<BigIntToDouble>(&value.operation)) {
+        return conversion->type != nullptr && conversion->type->IsDoubleType() && validOperand(conversion->operand) &&
+               conversion->operand->Type()->IsBigIntType();
     }
     if (auto *await = std::get_if<Await>(&value.operation)) {
         return function->IsDeclaredAsync() && await->type != nullptr && validOperand(await->operand) &&

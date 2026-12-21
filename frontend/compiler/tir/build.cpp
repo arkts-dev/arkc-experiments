@@ -474,9 +474,10 @@ static tir::Value const *ConstructBigInt(public_lib::Context *context, tir::Valu
     auto *checker = context->GetChecker();
     auto *type = checker->GlobalBuiltinBigIntType();
     auto const &constructors = type->ConstructSignatures(checker);
-    auto ctor = std::find_if(constructors.begin(), constructors.end(), [checker, value](auto *signature) {
+    auto *argument = checker->MaybeBoxType(value->Type());
+    auto ctor = std::find_if(constructors.begin(), constructors.end(), [checker, argument](auto *signature) {
         return signature->ArgCount() == 1U && signature->MinArgCount() == 1U && !signature->HasRestParameter() &&
-               checker->Relation()->IsIdenticalTo(signature->Params()[0]->TsType(), value->Type());
+               checker->Relation()->IsIdenticalTo(checker->MaybeBoxType(signature->Params()[0]->TsType()), argument);
     });
     if (ctor == constructors.end()) {
         return nullptr;
@@ -1132,13 +1133,53 @@ static tir::Value const *BuildTestOperand(BodyBuilder const &body, ir::Expressio
     return body.Operand(expr, expr->TsType());
 }
 
+static tir::Value const *BuildBigIntOperand(BodyBuilder const &body, ir::Expression const *expr, bool floating)
+{
+    auto *checker = body.ctx->GetChecker();
+    auto *input = body.Operand(expr, expr->TsType());
+    if (input == nullptr || input->Type()->IsNeverType()) {
+        return input;
+    }
+    if (expr->TsType()->IsBigIntType()) {
+        if (!floating) {
+            return input;
+        }
+        // LEGACY comparisons with floating-point operands round the bigint
+        // to double. Keep that behavior when emitting the checked operation.
+        return body.ctx->Allocator()->New<tir::Value>(
+            tir::Value {expr, tir::BigIntToDouble {input, checker->GlobalDoubleType()}});
+    }
+    auto *from = checker->MaybeUnboxInRelation(expr->TsType());
+    if (from == nullptr || !from->HasTypeFlag(checker::TypeFlag::NUMERIC)) {
+        return nullptr;
+    }
+    input = PrimitiveOperand(body, input, from);
+    if (floating) {
+        return PrimitiveOperand(body, input, checker->GlobalDoubleType());
+    }
+    if (from->IsDoubleType() || from->IsFloatType()) {
+        return nullptr;
+    }
+    return ConstructBigInt(body.ctx, PrimitiveOperand(body, input, checker->GlobalLongType()));
+}
+
 static std::optional<tir::Condition> BuildComparison(BodyBuilder const &body, ir::BinaryExpression const *test)
 {
     auto *type = test->OperationType();
     if (!tir::Comparison::Supports(test->OperatorType(), type)) {
         return std::nullopt;
     }
+    auto *checker = body.ctx->GetChecker();
+    bool const orderedBigInt = test->IsOrderedComparison() && type->IsBigIntType();
+    auto isFloating = [checker](ir::Expression const *expr) {
+        auto *primitive = checker->MaybeUnboxInRelation(expr->TsType());
+        return primitive != nullptr && (primitive->IsFloatType() || primitive->IsDoubleType());
+    };
+    bool const floating = orderedBigInt && (isFloating(test->Left()) || isFloating(test->Right()));
     auto operand = [&](ir::Expression const *expr, ir::Expression const *other) {
+        if (orderedBigInt) {
+            return BuildBigIntOperand(body, expr, floating);
+        }
         if (type->IsReferenceType()) {
             return other->IsNullLiteral() || other->IsUndefinedLiteral() ? BuildTestOperand(body, expr)
                                                                          : body.Operand(expr, expr->TsType());
@@ -1155,7 +1196,8 @@ static std::optional<tir::Condition> BuildComparison(BodyBuilder const &body, ir
     if (right == nullptr) {
         return std::nullopt;
     }
-    return tir::Condition {test, tir::Comparison {test->OperatorType(), left, right, test->OperationType()}};
+    return tir::Condition {
+        test, tir::Comparison {test->OperatorType(), left, right, floating ? checker->GlobalDoubleType() : type}};
 }
 
 static bool IsLogicalNot(ir::Expression const *expr)
@@ -1277,11 +1319,14 @@ static tir::Value const *BuildArithmetic(BodyBuilder const &body, ir::BinaryExpr
         checker->MaybeUnboxType(expr->OperationType()) != type) {
         return nullptr;
     }
-    auto *left = BuildNumericOperand(body, expr->Left());
+    auto operand = [&](ir::Expression const *source) {
+        return type->IsBigIntType() ? BuildBigIntOperand(body, source, false) : BuildNumericOperand(body, source);
+    };
+    auto *left = operand(expr->Left());
     if (left == nullptr || left->Type()->IsNeverType()) {
         return left;
     }
-    auto *right = BuildNumericOperand(body, expr->Right());
+    auto *right = operand(expr->Right());
     if (right == nullptr) {
         return nullptr;
     }

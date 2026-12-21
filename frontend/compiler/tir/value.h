@@ -23,6 +23,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -230,6 +231,13 @@ struct Call {
     ArenaVector<Value const *> inputs;
 };
 
+std::string_view BigIntOperator(lexer::TokenType op);
+
+struct BigIntToDouble {
+    Value const *operand;
+    checker::Type const *type;
+};
+
 struct Comparison {
     lexer::TokenType op;
     Value const *left;
@@ -237,6 +245,7 @@ struct Comparison {
     checker::Type const *type;
 
     static bool Supports(lexer::TokenType op, checker::Type const *type);
+    static bool IsOrdered(lexer::TokenType op);
 };
 
 struct Condition {
@@ -307,8 +316,8 @@ struct ClosureAllocation {
 struct Value {
     ir::AstNode const *origin;
     std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
-                 DefaultValue, Arithmetic, Unary, InstanceOf, TypeOf, StringConversion, Await, NonNull, Cast, Call,
-                 Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>
+                 DefaultValue, Arithmetic, Unary, BigIntToDouble, InstanceOf, TypeOf, StringConversion, Await, NonNull,
+                 Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>
         operation;
 
     checker::Type const *Type() const;

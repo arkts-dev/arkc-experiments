@@ -650,6 +650,13 @@ void CodeGen::EmitValue(tir::Value const &value)
         SetAccumulatorType(unary->type);
         return;
     }
+    if (auto *conversion = std::get_if<tir::BigIntToDouble>(&value.operation)) {
+        RegScope scope(this);
+        EmitValue(*conversion->operand);
+        CallExactDevirtual(value.origin, Signatures::BUILTIN_BIGINT_DOUBLE_VALUE, MoveAccToReg(value.origin));
+        SetAccumulatorType(conversion->type);
+        return;
+    }
     if (auto *await = std::get_if<tir::Await>(&value.operation)) {
         RegScope scope(this);
         EmitValue(*await->operand);
@@ -1790,9 +1797,15 @@ void CodeGen::EmitArithmetic(ir::AstNode const *origin, tir::Arithmetic const &b
     }
     auto lhs = MoveAccToReg(binary.left->origin);
     EmitValue(*binary.right);
-    if (!GetAccumulatorType()->IsNeverType()) {
-        EmitArithmetic(origin, binary.op, binary.type, binary.type, lhs);
+    if (GetAccumulatorType()->IsNeverType()) {
+        return;
     }
+    if (binary.type->IsBigIntType()) {
+        CallExact(origin, tir::BigIntOperator(binary.op), lhs, MoveAccToReg(origin));
+        SetAccumulatorType(binary.type);
+        return;
+    }
+    EmitArithmetic(origin, binary.op, binary.type, binary.type, lhs);
 }
 
 void CodeGen::Binary(const ir::BinaryExpression *node)
@@ -1887,6 +1900,12 @@ void CodeGen::EmitArithmetic(ir::AstNode const *node, lexer::TokenType op, check
 
 void CodeGen::Condition(const ir::AstNode *node, lexer::TokenType op, VReg lhs, Label *ifFalse)
 {
+    if (targetType_->IsBigIntType() && tir::Comparison::IsOrdered(op)) {
+        CallExact(node, tir::BigIntOperator(op), lhs, MoveAccToReg(node));
+        SetAccumulatorType(Checker()->GlobalBooleanType());
+        BranchIfFalse(node, ifFalse);
+        return;
+    }
     switch (op) {
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL: {
             BinaryEqualityCondition<EtsStrictequals, Jeqz>(node, lhs, ifFalse);
@@ -2617,45 +2636,6 @@ void CodeGen::AppendAccumulatorToStringBuilder(const ir::AstNode *node, VReg bui
     SetAccumulatorType(Checker()->GetGlobalTypesHolder()->GlobalStringBuilderBuiltinType());
 }
 
-static std::string_view BigIntOperator(lexer::TokenType op)
-{
-    using lexer::TokenType;
-    switch (op) {
-        case TokenType::PUNCTUATOR_PLUS:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_ADD;
-        case TokenType::PUNCTUATOR_MINUS:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_SUBTRACT;
-        case TokenType::PUNCTUATOR_MULTIPLY:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_MULTIPLY;
-        case TokenType::PUNCTUATOR_DIVIDE:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_DIVIDE;
-        case TokenType::PUNCTUATOR_MOD:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_MODULE;
-        case TokenType::PUNCTUATOR_BITWISE_OR:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_BITWISE_OR;
-        case TokenType::PUNCTUATOR_BITWISE_AND:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_BITWISE_AND;
-        case TokenType::PUNCTUATOR_BITWISE_XOR:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_BITWISE_XOR;
-        case TokenType::PUNCTUATOR_LEFT_SHIFT:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_LEFT_SHIFT;
-        case TokenType::PUNCTUATOR_RIGHT_SHIFT:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_RIGHT_SHIFT;
-        case TokenType::PUNCTUATOR_GREATER_THAN:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_GREATER_THAN;
-        case TokenType::PUNCTUATOR_LESS_THAN:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_LESS_THAN;
-        case TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_GREATER_THAN_EQUAL;
-        case TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_LESS_THAN_EQUAL;
-        case TokenType::PUNCTUATOR_EXPONENTIATION:
-        case TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL:
-            return Signatures::BUILTIN_BIGINT_OPERATOR_EXPONENTIATION;
-        default:
-            return {};
-    }
-}
 
 bool CodeGen::EmitBigIntBinary(ir::BinaryExpression const *node, Label *ifFalse)
 {
@@ -2663,7 +2643,7 @@ bool CodeGen::EmitBigIntBinary(ir::BinaryExpression const *node, Label *ifFalse)
     if (operation == nullptr || !operation->IsBigIntType()) {
         return false;
     }
-    auto signature = BigIntOperator(node->OperatorType());
+    auto signature = tir::BigIntOperator(node->OperatorType());
     if (signature.empty()) {
         return false;
     }
