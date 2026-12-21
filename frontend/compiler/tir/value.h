@@ -197,8 +197,15 @@ struct Condition {
         Value const *operand;
     };
 
+    struct Logical {
+        enum class Op { AND, OR };
+        Op op;
+        Condition const *left;
+        Condition const *right;
+    };
+
     ir::AstNode const *origin;
-    std::variant<Predicate, NumericComparison> operation;
+    std::variant<Predicate, NumericComparison, Logical> operation;
 
     bool NeverCompletes() const;
 };

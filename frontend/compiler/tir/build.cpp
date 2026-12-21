@@ -1076,12 +1076,30 @@ static std::optional<tir::Condition> BuildCondition(BodyBuilder const &body, ir:
 {
     using Kind = tir::Condition::Kind;
     auto *checker = body.ctx->GetChecker();
+    if (test->TsType() == nullptr) {
+        return std::nullopt;
+    }
     auto const *operand = test;
     auto kind = Kind::BOOLEAN;
     if (test->IsBinaryExpression()) {
         auto const *binary = test->AsBinaryExpression();
         auto const op = binary->OperatorType();
         auto *type = binary->OperationType();
+        if (op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND || op == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
+            auto left = BuildCondition(body, binary->Left());
+            if (!left) {
+                return std::nullopt;
+            }
+            auto right = BuildCondition(body, binary->Right());
+            if (!right) {
+                return std::nullopt;
+            }
+            using Logical = tir::Condition::Logical;
+            auto logical = op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? Logical::Op::AND : Logical::Op::OR;
+            auto *allocator = body.ctx->Allocator();
+            return tir::Condition {
+                test, Logical {logical, allocator->New<tir::Condition>(*left), allocator->New<tir::Condition>(*right)}};
+        }
         if (tir::NumericComparison::Supports(op) && type != nullptr &&
             type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR)) {
             return BuildNumericComparison(body, binary);
@@ -1101,8 +1119,7 @@ static std::optional<tir::Condition> BuildCondition(BodyBuilder const &body, ir:
             return std::nullopt;
         }
         kind = op == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ? Kind::IS_UNDEFINED : Kind::IS_NOT_UNDEFINED;
-    } else if (test->TsType() == nullptr ||
-               (!checker->MaybeUnboxType(test->TsType())->IsBooleanType() && !test->TsType()->IsNeverType())) {
+    } else if (!checker->MaybeUnboxType(test->TsType())->IsBooleanType() && !test->TsType()->IsNeverType()) {
         return std::nullopt;
     }
 
@@ -1111,6 +1128,21 @@ static std::optional<tir::Condition> BuildCondition(BodyBuilder const &body, ir:
         return std::nullopt;
     }
     return tir::Condition {test, tir::Condition::Predicate {kind, value}};
+}
+
+static tir::Value const *BuildBoolean(BodyBuilder const &body, ir::BinaryExpression const *expr)
+{
+    auto condition = BuildCondition(body, expr);
+    if (!condition) {
+        return nullptr;
+    }
+    auto *allocator = body.ctx->Allocator();
+    auto *type = expr->TsType();
+    auto literal = [&](bool value) {
+        return allocator->New<tir::Value>(tir::Value {expr, tir::Constant {type, value}});
+    };
+    tir::Conditional result {*condition, literal(true), literal(false), type};
+    return allocator->New<tir::Value>(tir::Value {expr, result});
 }
 
 static tir::Value const *BuildConditional(BodyBuilder const &body, ir::ConditionalExpression const *expr)
@@ -1304,9 +1336,13 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     }
     if (expr->IsBinaryExpression()) {
         auto *binary = expr->AsBinaryExpression();
-        return binary->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING
-                   ? BuildCoalesce(*this, binary)
-                   : BuildArithmetic(*this, binary);
+        if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
+            return BuildCoalesce(*this, binary);
+        }
+        if (ctx->GetChecker()->MaybeUnboxType(expr->TsType())->IsBooleanType()) {
+            return BuildBoolean(*this, binary);
+        }
+        return BuildArithmetic(*this, binary);
     }
     if (!expr->IsIdentifier()) {
         return nullptr;

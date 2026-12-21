@@ -401,9 +401,28 @@ void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constan
     }
 }
 
-void CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
+bool CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
 {
     RegScope scope(this);
+    using Logical = tir::Condition::Logical;
+    if (auto *logical = std::get_if<Logical>(&condition.operation)) {
+        bool const conjunction = logical->op == Logical::Op::AND;
+        auto *next = conjunction ? ifFalse : AllocLabel();
+        if (!EmitCondition(*logical->left, next)) {
+            return false;
+        }
+        auto *success = conjunction ? nullptr : AllocLabel();
+        if (success != nullptr) {
+            Branch(condition.origin, success);
+            SetLabel(condition.origin, next);
+        }
+        // The left operand can bypass the right, even if the latter throws.
+        EmitCondition(*logical->right, ifFalse);
+        if (success != nullptr) {
+            SetLabel(condition.origin, success);
+        }
+        return true;
+    }
     if (auto *comparison = std::get_if<tir::NumericComparison>(&condition.operation)) {
         auto emit = [&](tir::Value const &operand) {
             EmitValue(operand);
@@ -418,20 +437,20 @@ void CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
             return true;
         };
         if (!emit(*comparison->left)) {
-            return;
+            return false;
         }
         auto lhs = MoveAccToReg(comparison->left->origin);
         if (!emit(*comparison->right)) {
-            return;
+            return false;
         }
         TargetTypeContext target(this, comparison->type);
         Condition(condition.origin, comparison->op, lhs, ifFalse);
-        return;
+        return true;
     }
     auto const &predicate = std::get<tir::Condition::Predicate>(condition.operation);
     EmitValue(*predicate.operand);
     if (GetAccumulatorType()->IsNeverType()) {
-        return;
+        return false;
     }
     using Kind = tir::Condition::Kind;
     switch (predicate.kind) {
@@ -448,6 +467,7 @@ void CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
             BranchIfNullish(condition.origin, ifFalse);
             break;
     }
+    return true;
 }
 
 static void EmitConditional(CodeGen *codegen, ir::AstNode const *origin, tir::Conditional const &conditional)
@@ -455,8 +475,7 @@ static void EmitConditional(CodeGen *codegen, ir::AstNode const *origin, tir::Co
     auto const &condition = conditional.condition;
     auto *ifFalse = codegen->AllocLabel();
     auto *end = codegen->AllocLabel();
-    codegen->EmitCondition(condition, ifFalse);
-    if (codegen->GetAccumulatorType()->IsNeverType()) {
+    if (!codegen->EmitCondition(condition, ifFalse)) {
         return;
     }
     {

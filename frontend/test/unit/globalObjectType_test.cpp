@@ -3778,6 +3778,32 @@ TEST_F(GlobalObjectTypeTest, SourceCallRejectsAnUnprojectedEntryWithLeadingOpera
     EXPECT_NE(GetAnyError().Message().find("projected source call"), std::string::npos);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedShortCircuitKeepsTheAbruptOperandConditional)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("branches.ets", R"(
+        function stop(): never { throw new Error("stop"); }
+        function check(x: int, y: int): boolean { return x < y || stop(); }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "check") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = std::get<tir::Return>(body->code.statements.back()).value;
+        auto const &test = std::get<tir::Conditional>(result->operation).condition;
+        auto const &logical = std::get<tir::Condition::Logical>(test.operation);
+        EXPECT_TRUE(std::holds_alternative<tir::NumericComparison>(logical.left->operation));
+        EXPECT_TRUE(logical.right->NeverCompletes());
+        EXPECT_FALSE(test.NeverCompletes());
+        EXPECT_TRUE(result->Type()->IsBooleanType());
+        return;
+    }
+    FAIL() << "Missing typed body for check";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

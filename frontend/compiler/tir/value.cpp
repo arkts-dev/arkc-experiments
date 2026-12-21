@@ -383,6 +383,10 @@ bool NumericComparison::Supports(lexer::TokenType op)
 
 bool Condition::NeverCompletes() const
 {
+    if (auto *logical = std::get_if<Logical>(&operation)) {
+        // The right operand can be skipped even if it always throws.
+        return logical->left->NeverCompletes();
+    }
     if (auto *predicate = std::get_if<Predicate>(&operation)) {
         return predicate->operand->Type()->IsNeverType();
     }
@@ -399,6 +403,11 @@ static bool VerifyCondition(checker::TypeRelation *relation, ir::ScriptFunction 
     auto valid = [&](Value const *operand) {
         return operand != nullptr && VerifyValue(relation, function, locals, *operand);
     };
+    if (auto *logical = std::get_if<Condition::Logical>(&condition.operation)) {
+        return logical->left != nullptr && logical->right != nullptr &&
+               VerifyCondition(relation, function, locals, *logical->left) &&
+               VerifyCondition(relation, function, locals, *logical->right);
+    }
     if (auto *comparison = std::get_if<NumericComparison>(&condition.operation)) {
         if (!NumericComparison::Supports(comparison->op) || comparison->type == nullptr || !valid(comparison->left) ||
             !valid(comparison->right)) {

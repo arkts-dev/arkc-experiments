@@ -182,8 +182,7 @@ static bool CompileBranch(CodeGen *etsg, tir::If const &branch, LoopLabels const
 {
     auto *origin = branch.condition.origin;
     auto *otherwise = etsg->AllocLabel();
-    etsg->EmitCondition(branch.condition, otherwise);
-    if (etsg->GetAccumulatorType()->IsNeverType()) {
+    if (!etsg->EmitCondition(branch.condition, otherwise)) {
         return false;
     }
     bool const thenContinues = CompileBlock(etsg, branch.consequent, loops);

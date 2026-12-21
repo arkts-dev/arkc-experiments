@@ -992,6 +992,11 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value);
 
 static tir::Condition LowerCondition(UnboxContext *ctx, tir::Condition condition)
 {
+    if (auto *logical = std::get_if<tir::Condition::Logical>(&condition.operation)) {
+        logical->left = ctx->allocator->New<tir::Condition>(LowerCondition(ctx, *logical->left));
+        logical->right = ctx->allocator->New<tir::Condition>(LowerCondition(ctx, *logical->right));
+        return condition;
+    }
     if (auto *comparison = std::get_if<tir::NumericComparison>(&condition.operation)) {
         comparison->left = LowerValue(ctx, comparison->left);
         comparison->right = LowerValue(ctx, comparison->right);

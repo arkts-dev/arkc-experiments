@@ -460,7 +460,8 @@ public:
     void EmitCall(tir::SourceCall const &call, std::optional<VReg> receiver = std::nullopt);
     void EmitEvaluation(tir::Evaluate const &statement);
     void CopyAssignedBigInt(ir::AstNode const *origin, ir::Expression const *value);
-    void EmitCondition(tir::Condition const &condition, Label *ifFalse);
+    // Returns false if evaluating the condition always exits abruptly.
+    bool EmitCondition(tir::Condition const &condition, Label *ifFalse);
     void EmitValue(tir::Value const &value);
 
     bool IsDevirtualizedSignature(checker::Signature const *signature)
