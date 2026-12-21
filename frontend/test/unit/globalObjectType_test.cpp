@@ -4289,6 +4289,32 @@ TEST_F(GlobalObjectTypeTest, TypedArithmeticRetainsMixedOperandPromotions)
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedAssertionChecksTheErasedCarrierBeforeUnboxing)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("typed_assertion.ets", R"(
+        function cast(value: Any): Object { return value as int; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "cast") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const *cast = std::get_if<tir::Cast>(&result->operation);
+        ASSERT_NE(cast, nullptr);
+        EXPECT_TRUE(cast->operand->Type()->IsAnyType());
+        EXPECT_TRUE(cast->type->IsObjectType());
+        EXPECT_TRUE(cast->type->AsObjectType()->IsBoxedPrimitive());
+        EXPECT_EQ(cast->mode, tir::Cast::Mode::SOURCE_ASSERTION);
+        return;
+    }
+    FAIL() << "Missing typed assertion";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

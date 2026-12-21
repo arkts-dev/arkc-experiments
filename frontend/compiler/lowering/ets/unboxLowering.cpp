@@ -1214,6 +1214,10 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     }
     if (auto *cast = std::get_if<tir::Cast>(&value->operation)) {
         auto *operand = LowerValue(ctx, cast->operand);
+        if (cast->mode == tir::Cast::Mode::SOURCE_ASSERTION && operand->Type()->IsPrimitiveType() &&
+            !operand->Type()->IsVoidType()) {
+            operand = ConvertValue(ctx, operand, ctx->checker->MaybeBoxType(operand->Type()));
+        }
         // A source cast can check undefined or function arity even when
         // both sides erase to the same VM class.
         if (operand->Type()->IsReferenceType() && cast->type->IsReferenceType()) {

@@ -1554,21 +1554,31 @@ static tir::Value const *BuildSequence(BodyBuilder const &body, ir::BlockExpress
     return allocator->New<tir::Value>(tir::Value {expr, tir::Sequence {std::move(steps), result, scope}});
 }
 
-static tir::Value const *BuildReferenceAssertion(BodyBuilder const &body, ir::TSAsExpression const *expr)
+static tir::Value const *BuildAssertion(BodyBuilder const &body, ir::TSAsExpression const *expr)
 {
     auto *source = expr->Expr();
     auto *type = expr->TsType();
-    auto *checker = body.ctx->GetChecker();
-    if (source->TsType() == nullptr || !source->TsType()->IsReferenceType() || !type->IsReferenceType() ||
-        checker->MaybeUnboxType(source->TsType())->IsPrimitiveType() ||
-        checker->MaybeUnboxType(type)->IsPrimitiveType()) {
+    if (source->TsType() == nullptr) {
         return nullptr;
     }
-    // The checker has already contextualized the operand, including any
-    // literal. Build its own checked type before applying the assertion.
+    // Contextualized literals already have their checked type. An erased
+    // carrier must prove membership in the target wrapper before unboxing.
+    auto *checker = body.ctx->GetChecker();
+    auto *from = checker->MaybeUnboxType(source->TsType());
+    auto *to = checker->MaybeUnboxType(type);
     auto *input = body.Operand(source, source->TsType());
     if (input == nullptr || input->Type()->IsNeverType()) {
         return input;
+    }
+    if (from->IsPrimitiveType() && to->IsPrimitiveType() && !from->IsVoidType() && !to->IsVoidType() &&
+        from->IsBooleanType() == to->IsBooleanType()) {
+        // Source checking has rejected numeric as conversions. Identical
+        // scalar assertions, including contextualized literals, need no cast.
+        return checker->Relation()->IsIdenticalTo(from, to) ? input : nullptr;
+    }
+    type = checker->MaybeBoxType(type);
+    if (!type->IsReferenceType()) {
+        return nullptr;
     }
     return body.ctx->Allocator()->New<tir::Value>(
         tir::Value {expr, tir::Cast {input, type, tir::Cast::Mode::SOURCE_ASSERTION}});
@@ -1684,7 +1694,7 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         return BuildSequence(*this, expr->AsBlockExpression());
     }
     if (expr->IsTSAsExpression()) {
-        return BuildReferenceAssertion(*this, expr->AsTSAsExpression());
+        return BuildAssertion(*this, expr->AsTSAsExpression());
     }
     if (expr->IsTSNonNullExpression()) {
         auto *source = expr->AsTSNonNullExpression()->Expr();
