@@ -1073,15 +1073,21 @@ static tir::Value const *BuildMemberRead(BodyBuilder const &body, ir::MemberExpr
     return body.ctx->Allocator()->New<tir::Value>(tir::Value {origin, *field});
 }
 
+static bool IsWritableArrayElement(ir::MemberExpression const *member)
+{
+    auto *array = member->ReceiverType();
+    return array != nullptr && array->IsArrayType() && !array->HasTypeFlag(checker::TypeFlag::READONLY) &&
+           member->IsComputed() && !member->IsOptional() && member->Accessors() == nullptr &&
+           member->GetComponentTypeMemberAccessors().empty();
+}
+
 static tir::Value const *BuildArrayStore(BodyBuilder const &body, ir::AssignmentExpression const *assignment)
 {
     auto *member = assignment->Left()->AsMemberExpression();
-    auto *array = member->ReceiverType();
-    if (array == nullptr || !array->IsArrayType() || array->HasTypeFlag(checker::TypeFlag::READONLY) ||
-        !member->IsComputed() || member->IsOptional() || member->Accessors() != nullptr ||
-        !member->GetComponentTypeMemberAccessors().empty()) {
+    if (!IsWritableArrayElement(member)) {
         return nullptr;
     }
+    auto *array = member->ReceiverType();
     auto *receiver = body.Operand(member->Object(), array);
     auto *index = receiver == nullptr ? nullptr : BuildArrayIndex(body, member->Property());
     if (index == nullptr) {
@@ -1487,6 +1493,50 @@ static tir::Value const *BindSequenceValue(BodyBuilder const &body, tir::Sequenc
     return tir::ValueBuilder(body.ctx, input->origin).Read(slot);
 }
 
+static tir::Value const *BuildArrayUpdate(BodyBuilder const &body, ir::Expression const *expr,
+                                          ir::MemberExpression const *member, bool discarded)
+{
+    if (!IsWritableArrayElement(member)) {
+        return nullptr;
+    }
+    auto *element = BuildArrayAccess(body, member, member->ReceiverType());
+    if (element == nullptr) {
+        return nullptr;
+    }
+    auto read = std::get<tir::ArrayAccess>(element->operation);
+    auto &index = std::get<tir::ArrayAccess::Element>(read.operation).index;
+    if (read.receiver->Type()->IsNeverType()) {
+        return read.receiver;
+    }
+
+    auto *allocator = body.ctx->Allocator();
+    tir::Sequence sequence {ArenaVector<tir::Evaluate>(allocator->Adapter()), nullptr};
+    // An update uses one address. Reading it can throw before the right
+    // operand is evaluated, even if the update result is discarded.
+    read.receiver = BindSequenceValue(body, sequence, read.receiver);
+    if (index->Type()->IsNeverType()) {
+        sequence.result = index;
+        return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
+    }
+    index = BindSequenceValue(body, sequence, index);
+    tir::Value const *old = allocator->New<tir::Value>(tir::Value {member, read});
+    bool const post = ReturnsPrevious(expr, discarded);
+    if (post) {
+        old = BindSequenceValue(body, sequence, old);
+    }
+    auto *value = BuildUpdateValue(body, expr, old);
+    if (value == nullptr) {
+        return nullptr;
+    }
+    auto *store = allocator->New<tir::Value>(tir::Value {
+        expr, tir::ArrayAccess {read.receiver, read.arrayType, read.type, tir::ArrayAccess::Store {index, value}}});
+    if (post) {
+        sequence.steps.push_back({store});
+    }
+    sequence.result = post ? old : store;
+    return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
+}
+
 static tir::Value const *BuildFieldWrite(BodyBuilder const &body, ir::Expression const *expr, tir::Field field,
                                          tir::Value const *input, bool discarded)
 {
@@ -1709,6 +1759,9 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         } else {
             if (auto *accessors = Accessors(target)) {
                 return BuildAccessorUpdate(*this, expr, target, *accessors, discarded);
+            }
+            if (target->IsMemberExpression() && IsWritableArrayElement(target->AsMemberExpression())) {
+                return BuildArrayUpdate(*this, expr, target->AsMemberExpression(), discarded);
             }
             if (auto field = BuildWriteField(*this, target)) {
                 if (!relation->IsIdenticalTo(target->TsType(), expr->TsType())) {

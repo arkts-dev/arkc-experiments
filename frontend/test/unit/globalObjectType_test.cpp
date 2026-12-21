@@ -4422,6 +4422,36 @@ TEST_F(GlobalObjectTypeTest, TypedQualifiedMembersUseTheirSelectedStaticEntries)
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedIndexedUpdateRetainsOneAddress)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("indexed_update.ets", R"(
+        function update(values: ValueArray<int>, index: int): int { return values[index]++; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "update") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const &update = std::get<tir::Sequence>(result->operation);
+        ASSERT_EQ(update.steps.size(), 4U);
+        auto const &read = std::get<tir::ArrayAccess>(update.steps[2].value->operation);
+        auto const &write = std::get<tir::ArrayAccess>(update.steps[3].value->operation);
+        auto const &element = std::get<tir::ArrayAccess::Element>(read.operation);
+        auto const &store = std::get<tir::ArrayAccess::Store>(write.operation);
+        EXPECT_EQ(std::get<tir::LocalRead>(read.receiver->operation).variable,
+                  std::get<tir::LocalRead>(write.receiver->operation).variable);
+        EXPECT_EQ(std::get<tir::LocalRead>(element.index->operation).variable,
+                  std::get<tir::LocalRead>(store.index->operation).variable);
+        return;
+    }
+    FAIL() << "Missing typed indexed update";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;
