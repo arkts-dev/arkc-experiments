@@ -129,16 +129,15 @@ struct FunctionAdaptation {
     std::function<bool(FunctionBody const &)> transform;
 };
 
-bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls,
-                  Span<FunctionAdaptation const> functions);
-
+// A direct callback argument of an ordinary call. A named reference
+// needs only the physical signature. A lambda also supplies its body.
 struct ReferenceArgument {
-    ir::CallExpression const *call;
-    size_t index;
-    std::vector<checker::Type *> leading;
+    ir::CallExpression *call;
+    CallbackArgument callback;
 };
 
-bool AdaptExternalReferences(public_lib::Context *context, Span<ReferenceArgument const> references);
+bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls,
+                  Span<FunctionAdaptation const> functions, Span<ReferenceArgument const> references);
 
 class BuildTypedBodies final : public Phase {
 public:

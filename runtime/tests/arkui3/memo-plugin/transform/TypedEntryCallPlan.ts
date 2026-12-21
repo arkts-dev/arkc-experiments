@@ -21,6 +21,7 @@ import {
     MemoFunctionDescriptor,
     MemoInferenceInfo,
     MemoFunctionKind,
+    MemoPluginContext,
     memoPluginOptionsFromContext,
     RuntimeNames,
     selectTrackableParams,
@@ -49,7 +50,11 @@ interface MemoEntryCall extends MemoCall {
     readonly callback?: arkts.KNativePointer
 }
 
-type PendingRecipe = RecipeOwner | MemoCall | MemoEntryCall
+interface MemoCallbackCall extends MemoCall {
+    readonly callback: arkts.KNativePointer
+}
+
+type PendingRecipe = RecipeOwner | MemoCall | MemoEntryCall | MemoCallbackCall
 export type MemoEntryCallRecipe = PendingRecipe & {readonly position: number}
 
 interface ImportedSignatures {
@@ -59,9 +64,10 @@ interface ImportedSignatures {
 }
 
 export interface MemoEntryCallAdapter {
-    _ApplyMemoReferences?(context: arkts.KNativePointer, imports: ImportedSignatures): boolean
     // False means no checked syntax or compiler-owned body was changed.
-    _ApplyMemoEntryCalls?(context: arkts.KNativePointer, recipes: readonly MemoEntryCallRecipe[]): boolean
+    _ApplyMemoPlan?(
+        context: arkts.KNativePointer, recipes: readonly MemoEntryCallRecipe[], imports: ImportedSignatures,
+    ): boolean
 }
 
 interface Entry {
@@ -70,6 +76,7 @@ interface Entry {
 }
 
 interface ProgramPlan {
+    readonly visit: number
     readonly filename: string
     readonly recipes: PendingRecipe[]
 }
@@ -117,26 +124,36 @@ function callerOf(call: arkts.CallExpression): arkts.KNativePointer | undefined 
     return undefined
 }
 
-function planTypedEntries(context: arkts.PluginContext, visits: readonly CheckedProgramVisit[]): ProgramPlan[] | undefined {
-    const contexts = globalMemoPluginContextFromContext(context).PerProgramContexts
+function ordinaryCallback(
+    program: arkts.KNativePointer, arrow: arkts.ArrowFunctionExpression, info: MemoPluginContext,
+): MemoCallbackCall | undefined {
+    const call = arrow.parent
+    if (!arkts.isCallExpression(call) || info.CallExpressionDescriptors?.has(call.peer)) {
+        return undefined
+    }
+    const caller = callerOf(call)
+    // The adapter checks the selected overload and its callback slot against imports.
+    return caller !== undefined && call.arguments.some(arg => arg.peer === arrow.peer)
+        ? {program, caller, call: call.peer, callback: arrow.peer}
+        : undefined
+}
+
+function mayAllocateIds(info: MemoPluginContext): boolean {
+    // A memo body can use __memo_key before frame and call IDs are assigned.
+    return [...info.CallExpressionDescriptors?.values() ?? []].some(descriptor => !functionIsEntry(descriptor.kind)) ||
+        [...info.ScriptFunctionDescriptors?.keys() ?? []].some(peer => {
+            const fn = new arkts.ScriptFunction(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_SCRIPT_FUNCTION)
+            return arkts.isBlockStatement(fn.body)
+        })
+}
+
+function planTypedEntries(
+    contexts: ReadonlyMap<arkts.KNativePointer, MemoPluginContext>, visits: readonly CheckedProgramVisit[],
+): ProgramPlan[] | undefined {
     const plans: ProgramPlan[] = []
-    const visited = new Set<arkts.KNativePointer>()
-    for (const {program, owned} of visits) {
-        if (visited.has(program.peer)) {
-            return undefined
-        }
-        visited.add(program.peer)
+    for (const [index, {program, owned}] of visits.entries()) {
         const info = contexts.get(program.peer)
-        if (!info) {
-            continue
-        }
-        if (!owned) {
-            // A dependency with executable memo work may allocate IDs or change
-            // behavior before an owned program. The supported provider is ABC-only.
-            if (info.CallExpressionDescriptors?.size || [...info.ScriptFunctionDescriptors?.keys() ?? []].some(peer =>
-                new arkts.ScriptFunction(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_SCRIPT_FUNCTION).body)) {
-                return undefined
-            }
+        if (!owned || !info) {
             continue
         }
         if (info.ETSFunctionTypeDescriptors?.size ||
@@ -157,8 +174,12 @@ function planTypedEntries(context: arkts.PluginContext, visits: readonly Checked
                     return undefined
                 }
                 const fn = new arkts.ScriptFunction(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_SCRIPT_FUNCTION)
-                if (arkts.isArrowFunctionExpression(fn.parent)) {
-                    scopes.set(peer, undefined)
+                const arrow = fn.parent
+                if (arkts.isArrowFunctionExpression(arrow)) {
+                    if (!arkts.isBlockStatement(fn.body) || needsMemoBodyRewrite(fn.body)) {
+                        return undefined
+                    }
+                    scopes.set(peer, ordinaryCallback(program.peer, arrow, info))
                 } else if (canPlanDeclaration(fn)) {
                     scopes.set(peer, {program: program.peer, caller: peer})
                 } else {
@@ -214,27 +235,21 @@ function planTypedEntries(context: arkts.PluginContext, visits: readonly Checked
             return undefined
         }
         if (frames.length || calls.length) {
-            plans.push({filename: path.basename(program.relativeFilePath), recipes: [...frames, ...calls]})
+            plans.push({visit: index, filename: path.basename(program.relativeFilePath), recipes: [...frames, ...calls]})
         }
     }
-    return plans.length > 0 && [...contexts.keys()].every(peer => visited.has(peer)) ? plans : undefined
+    return plans
 }
 
 // A source-only dependency can describe a callback differently from its
 // runtime entry. Even a client with no memo annotations can pass a method
 // reference to that entry. Supply declaration identities, never method names.
-function importedSignatures(context: arkts.PluginContext, visits: readonly CheckedProgramVisit[]): ImportedSignatures | undefined {
-    const contexts = globalMemoPluginContextFromContext(context).PerProgramContexts
-    const external = new Set(visits.filter(it => !it.owned).map(it => it.program.peer))
-    if (visits.some(it => it.owned && external.has(it.program.peer))) return undefined
+function importedSignatures(
+    contexts: ReadonlyMap<arkts.KNativePointer, MemoPluginContext>, owned: ReadonlyMap<arkts.KNativePointer, boolean>,
+): ImportedSignatures {
     const types = new Set<arkts.KNativePointer>()
     for (const [peer, info] of contexts) {
-        if (!external.has(peer) &&
-            (info.ScriptFunctionDescriptors?.size || info.ETSFunctionTypeDescriptors?.size ||
-             info.CallExpressionDescriptors?.size || info.ParamRewrites?.size ||
-             info.NonMemoScriptFunctionDescriptors?.size || info.NonMemoETSFunctionTypeDescriptors?.size)) {
-            return undefined
-        }
+        if (owned.get(peer)) continue
         for (const [type, desc] of info.ETSFunctionTypeDescriptors ?? []) {
             if (!functionIsEntry(desc.kind)) types.add(type)
         }
@@ -247,7 +262,8 @@ function importedSignatures(context: arkts.PluginContext, visits: readonly Check
             result.consumers.push([fn, slots])
         }
     }
-    for (const info of contexts.values()) {
+    for (const [peer, info] of contexts) {
+        if (owned.get(peer)) continue
         for (const [fn, desc] of info.ScriptFunctionDescriptors ?? []) {
             if (functionIsEntry(desc.kind)) {
                 consumer(fn, desc.memoInferenceInfo ?? [])
@@ -271,20 +287,34 @@ export function tryRewriteTypedEntries(
     adapter: MemoEntryCallAdapter,
 ): boolean {
     const opts = memoPluginOptionsFromContext(context)
-    if (opts.stableForTests || opts.addLogging || opts.keepTransformed || opts.skipDiagnostics) {
+    if (!adapter._ApplyMemoPlan || opts.stableForTests || opts.addLogging ||
+        opts.keepTransformed || opts.skipDiagnostics) {
         return false
     }
-    const plans = planTypedEntries(context, visits)
-    if (!plans && adapter._ApplyMemoReferences) {
-        const imports = importedSignatures(context, visits)
-        return imports !== undefined && adapter._ApplyMemoReferences(arkts.global.context, imports)
+    const contexts = globalMemoPluginContextFromContext(context).PerProgramContexts
+    const owned = new Map(visits.map(({program, owned}) => [program.peer, owned]))
+    if (owned.size !== visits.length || [...contexts.keys()].some(peer => !owned.has(peer))) {
+        return false
     }
-    if (!plans || !adapter._ApplyMemoEntryCalls) {
+    const plans = planTypedEntries(contexts, visits)
+    if (!plans) {
         return false
     }
 
+    // Only the single-group SDK invocation can omit dependency IDs after the
+    // last owned recipe. Other hosts may compile another group in this process.
+    const config = context.getProjectConfig() as (arkts.ProjectConfig & {simultaneous?: boolean}) | undefined
+    const end = config?.simultaneous === true ? plans[plans.length - 1]?.visit ?? 0 : visits.length
+    if (visits.slice(0, end).some(({program, owned}) => {
+        const info = contexts.get(program.peer)
+        return !owned && info !== undefined && mayAllocateIds(info)
+    })) {
+        return false
+    }
+
+    const imports = importedSignatures(contexts, owned)
     // The body pass allocates scope IDs before the normal and intrinsic call IDs
-    // within each program. Preflight excludes other work that consumes IDs.
+    // within each program. Preflight excludes other work that can shift them.
     const firstId = PositionalIdTracker.callCount
     let installed = false
     try {
@@ -292,7 +322,7 @@ export function tryRewriteTypedEntries(
             const tracker = new PositionalIdTracker(filename)
             return recipes.map(recipe => ({...recipe, position: tracker.numericId()}))
         })
-        installed = adapter._ApplyMemoEntryCalls(arkts.global.context, recipes)
+        installed = adapter._ApplyMemoPlan(arkts.global.context, recipes, imports)
         return installed
     } finally {
         if (!installed) {

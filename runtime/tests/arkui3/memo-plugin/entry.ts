@@ -75,7 +75,7 @@ function checkedTransform(context: arkts.PluginContext): boolean {
     const native = arkts.global.es2panda as typeof arkts.global.es2panda & MemoEntryCallAdapter
     const postAnalysis = checkedPostAnalysis()
     arkts.runTransformer(program, state, (current, compilation, pluginContext) => {
-        if (native._ApplyMemoEntryCalls) {
+        if (native._ApplyMemoPlan) {
             visits.push({program: current, owned: compilation.isProgramForCodegeneration})
         }
         return postAnalysis(current, compilation, pluginContext)
@@ -104,7 +104,7 @@ function checkedTransform(context: arkts.PluginContext): boolean {
 
     arkts.debugDump(context.getProjectConfig()?.cachePath, state, name, false, program);
     let timeTransformation = - Date.now()
-    const installed = native._ApplyMemoEntryCalls !== undefined &&
+    const installed = native._ApplyMemoPlan !== undefined &&
         tryRewriteTypedEntries(context, visits, native)
     if (installed && options.verbose) {
         arkts.traceGlobal(() => "Completed memo processing without recheck", true)

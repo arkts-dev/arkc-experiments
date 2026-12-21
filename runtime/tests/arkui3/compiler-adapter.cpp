@@ -16,6 +16,7 @@
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/scopeContext.h"
+#include "checker/signatureMatch.h"
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
 #include "checker/types/ets/arrowType.h"
@@ -35,6 +36,7 @@
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
+#include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
@@ -45,6 +47,7 @@
 #include "ir/typeNode.h"
 #include "parser/program/program.h"
 #include "public/public.h"
+#include "util/helpers.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
@@ -202,9 +205,14 @@ using Sites = std::unordered_map<void const *, ir::AstNode *>;
 
 static Type *MemoContext(public_lib::Context *ctx, ir::ScriptFunction const *fn);
 
+struct MemoEdits {
+    std::vector<compiler::CallAdaptation> calls;
+    std::vector<compiler::FunctionAdaptation> functions;
+    std::unordered_map<ir::Expression const *, int32_t> callbacks;
+};
+
 static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &sites, napi_value recipe,
-                           std::vector<compiler::CallAdaptation> &calls,
-                           std::vector<compiler::FunctionAdaptation> &functions)
+                           MemoEdits &edits)
 {
     auto peer = [&](char const *key) -> void * {
         napi_value value;
@@ -239,7 +247,8 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
         if (type == nullptr) {
             return false;
         }
-        functions.push_back({function, {type, intType}, [offset](auto const &body) { return Memoize(body, offset); }});
+        edits.functions.push_back(
+            {function, {type, intType}, [offset](auto const &body) { return Memoize(body, offset); }});
         return true;
     }
     auto site = sites.find(peer("call"));
@@ -247,6 +256,9 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
         return false;
     }
     auto *call = site->second->AsCallExpression();
+    if (util::Helpers::GetContainingFunction(call) != function) {
+        return false;
+    }
     auto *contextPeer = peer("contextParameter");
     auto *keyPeer = peer("idParameter");
     auto *context = Parameter(function, contextPeer);
@@ -260,8 +272,11 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
     if (auto *callback = peer("callback"); callback != nullptr) {
         auto const &args = call->Arguments();
         auto it = std::find(args.begin(), args.end(), callback);
-        if (context == nullptr || it == args.end() || !(*it)->IsArrowFunctionExpression()) {
+        if (it == args.end() || !(*it)->IsArrowFunctionExpression()) {
             return false;
+        }
+        if (context == nullptr) {
+            return edits.callbacks.emplace(*it, offset).second;
         }
         // The callback receives the provider's context. A more specific
         // context visible to the caller cannot narrow that input contract.
@@ -277,7 +292,7 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
         compiler::CallbackArgument adaptation {static_cast<size_t>(it - args.begin()),
                                                {params[0]->TsType(), intType},
                                                [offset](auto const &body) { return Memoize(body, offset); }};
-        calls.push_back({function, call, {}, {std::move(adaptation)}});
+        edits.calls.push_back({function, call, {}, {std::move(adaptation)}});
     } else {
         auto inputs = [=](auto leading) -> compiler::CallAdaptation::Inputs {
             // An entry supplies its own context and ID. A memo function
@@ -296,56 +311,9 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
             tir::ValueBuilder values(ctx, call);
             return {{receiver->TsType(), values.Read(receiver)}, {intType, AddPosition(values, base, offset, intType)}};
         };
-        calls.push_back({function, call, std::move(inputs), {}});
+        edits.calls.push_back({function, call, std::move(inputs), {}});
     }
     return true;
-}
-
-static napi_value ApplyMemoEntryCalls(napi_env env, napi_callback_info info)
-{
-    size_t argc = 2;
-    napi_value args[2];
-    uint32_t count;
-    if (napi_get_cb_info(env, info, &argc, args, nullptr, nullptr) != napi_ok || argc != 2 ||
-        napi_get_array_length(env, args[1], &count) != napi_ok) {
-        napi_throw_type_error(env, nullptr, "Expected compiler context and call list");
-        return nullptr;
-    }
-    auto *ctx = static_cast<public_lib::Context *>(ReadPeer(env, args[0]));
-    if (ctx == nullptr || ctx->state != ES2PANDA_STATE_CHECKED || ctx->allocator == nullptr) {
-        napi_throw_type_error(env, nullptr, "Expected a checked compiler context");
-        return nullptr;
-    }
-
-    // Treat node handles as identities. Only follow nodes reached through the
-    // current compilation and its checked parameter and call bindings.
-    Sites sites;
-    compiler::ProgramsToBeEmittedSelector::Apply(ctx, [&](parser::Program *program) {
-        program->Ast()->IterateRecursively([&](ir::AstNode *node) {
-            if (node->IsScriptFunction() || node->IsCallExpression()) {
-                sites.emplace(node, node);
-            }
-        });
-        return true;
-    });
-    std::vector<compiler::CallAdaptation> calls;
-    std::vector<compiler::FunctionAdaptation> functions;
-    for (uint32_t i = 0; i < count; ++i) {
-        napi_value recipe;
-        if (napi_get_element(env, args[1], i, &recipe) != napi_ok ||
-            !ReadAdaptation(env, ctx, sites, recipe, calls, functions)) {
-            break;
-        }
-    }
-    bool installed = calls.size() + functions.size() == count &&
-                     compiler::AdaptEntries(ctx, {calls.data(), calls.size()}, {functions.data(), functions.size()});
-    if (ctx->GetChecker()->IsAnyError()) {
-        napi_throw_error(env, nullptr, "Failed to generate a memo implementation");
-        return nullptr;
-    }
-    napi_value result;
-    napi_get_boolean(env, installed, &result);
-    return result;
 }
 
 // Declaration identities from the checked plugin. Only dereference a node
@@ -410,6 +378,11 @@ struct ImportedSignatures {
         return Changes(method->Function()) || std::any_of(overloads.begin(), overloads.end(), [&](auto *overload) {
                    return Changes(overload->Function());
                });
+    }
+
+    bool Changes(checker::SignatureMatch const *match) const
+    {
+        return match == nullptr || Changes(match->applied);
     }
 
     bool Changes(varbinder::Variable const *var) const
@@ -498,18 +471,36 @@ static Type *MemoContext(public_lib::Context *ctx, ir::ScriptFunction const *fn)
                : nullptr;
 }
 
-class ReferencePlan {
+class MemoPlan {
 public:
-    ReferencePlan(public_lib::Context *ctx, ImportedSignatures const &imports) : ctx_(ctx), imports_(imports) {}
+    MemoPlan(public_lib::Context *ctx, ImportedSignatures const &imports, MemoEdits &edits)
+        : ctx_(ctx), imports_(imports), edits_(edits)
+    {
+    }
 
     bool Apply()
     {
-        auto valid = compiler::ProgramsToBeEmittedSelector::Apply(ctx_, [&](parser::Program *program) {
-            return !program->Ast()->IsAnyChild([&](auto *node) { return !Accept(node); });
-        });
-        // An unaffected client needs neither an edit nor a second source check.
-        return valid && (references_.empty() ||
-                         compiler::AdaptExternalReferences(ctx_, {references_.data(), references_.size()}));
+        // A nested call can only use the inputs of its own projected
+        // callback. Verify the selected overload at both ends.
+        for (auto const &edit : edits_.calls) {
+            if (!planned_.emplace(edit.call, edit.caller).second) {
+                return false;
+            }
+        }
+        if (!compiler::ProgramsToBeEmittedSelector::Apply(ctx_,
+                                                          [&](parser::Program *program) {
+                                                              return !program->Ast()->IsAnyChild(
+                                                                  [&](auto *node) { return !Accept(node); });
+                                                          }) ||
+            !edits_.callbacks.empty()) {
+            return false;
+        }
+        if (references_.empty() && edits_.calls.empty() && edits_.functions.empty()) {
+            return true;
+        }
+        return compiler::AdaptEntries(ctx_, {edits_.calls.data(), edits_.calls.size()},
+                                      {edits_.functions.data(), edits_.functions.size()},
+                                      {references_.data(), references_.size()});
     }
 
 private:
@@ -550,7 +541,7 @@ private:
                                                             [&](auto *interface) { return AcceptBase(interface); });
     }
 
-    bool AcceptCall(ir::CallExpression const *call)
+    bool AcceptCall(ir::CallExpression *call)
     {
         if (call->ArrowView() != nullptr) {
             // Its callee is checked as a value below, including its storage
@@ -562,9 +553,32 @@ private:
             return false;
         }
         auto *consumer = signature->Function();
+        auto planned = planned_.find(call);
+        auto *owner = consumer->Scope() == nullptr ? nullptr : consumer->Scope()->DeclaringProgram();
+        if (planned != planned_.end() && owner != nullptr &&
+            (ctx_->IsCompilationInput(owner) || owner->GetImportInfo().ReferencesABC())) {
+            // The compiler requires the projected implementation in the batch
+            // or verifies its complete prototype against the imported ABC.
+            accepted_.insert(call->Callee());
+            return true;
+        }
         auto it = imports_.consumers.find(consumer);
         if (it == imports_.consumers.end()) {
-            return !imports_.Changes(signature);
+            if (!imports_.Changes(signature)) {
+                return true;
+            }
+            if (planned == planned_.end() || !imports_.references.count(consumer) || !call->Callee()->IsIdentifier() ||
+                consumer->Scope() == nullptr) {
+                return false;
+            }
+            auto frame = frames_.find(planned->second);
+            auto *context = MemoContext(ctx_, consumer);
+            if (frame == frames_.end() || context == nullptr ||
+                !ctx_->GetChecker()->Relation()->IsIdenticalTo(context, frame->second)) {
+                return false;
+            }
+            accepted_.insert(call->Callee());
+            return true;
         }
         if (!call->Callee()->IsIdentifier() || consumer->Scope() == nullptr) {
             return false;
@@ -576,6 +590,20 @@ private:
         accepted_.insert(call->Callee());
         for (auto index : it->second) {
             auto *arg = index < call->Arguments().size() ? call->Arguments()[index] : nullptr;
+            auto callback = edits_.callbacks.find(arg);
+            if (callback != edits_.callbacks.end()) {
+                auto *function = arg->AsArrowFunctionExpression()->Function();
+                if (!frames_.emplace(function, context).second) {
+                    return false;
+                }
+                auto offset = callback->second;
+                references_.push_back(
+                    {call, {index, {context, ctx_->GetChecker()->GlobalIntType()}, [offset](auto const &body) {
+                                return Memoize(body, offset);
+                            }}});
+                edits_.callbacks.erase(callback);
+                continue;
+            }
             if (arg == nullptr || !arg->IsIdentifier() || arg->TsType() == nullptr || !arg->TsType()->IsArrowType()) {
                 return false;
             }
@@ -594,12 +622,12 @@ private:
                 return false;
             }
             accepted_.insert(arg);
-            references_.push_back({call, index, {context, ctx_->GetChecker()->GlobalIntType()}});
+            references_.push_back({call, {index, {context, ctx_->GetChecker()->GlobalIntType()}, {}}});
         }
         return true;
     }
 
-    bool Accept(ir::AstNode const *node)
+    bool Accept(ir::AstNode *node)
     {
         if ((node->IsClassDefinition() && !node->AsClassDefinition()->IsGlobal()) || node->IsTSInterfaceDeclaration()) {
             auto *type = node->AsTyped()->TsType();
@@ -615,8 +643,12 @@ private:
         }
         if (node->IsMemberExpression()) {
             auto *member = node->AsMemberExpression();
-            return member->GetComponentTypeMemberAccessors().empty() && !imports_.Changes(member->PropVar()) &&
-                   !imports_.Changes(member->Accessors());
+            for (auto const &[receiver, binding] : member->GetComponentTypeMemberAccessors()) {
+                if (std::visit([&](auto *selected) { return imports_.Changes(selected); }, binding)) {
+                    return false;
+                }
+            }
+            return !imports_.Changes(member->PropVar()) && !imports_.Changes(member->Accessors());
         }
         if (node->IsNewClassInstanceExpression()) {
             auto *signature = node->AsNewClassInstanceExpression()->Signature();
@@ -635,29 +667,56 @@ private:
 
     public_lib::Context *ctx_;
     ImportedSignatures const &imports_;
+    MemoEdits &edits_;
+    std::unordered_map<ir::CallExpression const *, ir::ScriptFunction const *> planned_;
+    std::unordered_map<ir::ScriptFunction const *, Type *> frames_;
     std::unordered_set<checker::ObjectType const *> bases_;
     std::unordered_set<ir::AstNode const *> accepted_;
     std::vector<compiler::ReferenceArgument> references_;
 };
 
-static napi_value ApplyMemoReferences(napi_env env, napi_callback_info info)
+static napi_value ApplyMemoPlan(napi_env env, napi_callback_info info)
 {
-    size_t argc = 2;
-    napi_value args[2];
+    size_t argc = 3;
+    napi_value args[3];
     ImportedSignatures imports;
-    if (napi_get_cb_info(env, info, &argc, args, nullptr, nullptr) != napi_ok || argc != 2 ||
-        !ReadImports(env, args[1], imports)) {
-        napi_throw_type_error(env, nullptr, "Expected compiler context and imported signatures");
+    uint32_t count;
+    if (napi_get_cb_info(env, info, &argc, args, nullptr, nullptr) != napi_ok || argc != 3 ||
+        napi_get_array_length(env, args[1], &count) != napi_ok || !ReadImports(env, args[2], imports)) {
+        napi_throw_type_error(env, nullptr, "Expected compiler context, edits and imported signatures");
         return nullptr;
     }
     auto *ctx = static_cast<public_lib::Context *>(ReadPeer(env, args[0]));
-    if (ctx == nullptr || ctx->state != ES2PANDA_STATE_CHECKED) {
+    if (ctx == nullptr || ctx->state != ES2PANDA_STATE_CHECKED || ctx->allocator == nullptr) {
         napi_throw_type_error(env, nullptr, "Expected a checked compiler context");
         return nullptr;
     }
-    bool installed = ReferencePlan(ctx, imports).Apply();
+
+    // Treat node handles as identities. Only follow nodes reached through the
+    // current compilation and its checked parameter and call bindings.
+    Sites sites;
+    compiler::ProgramsToBeEmittedSelector::Apply(ctx, [&](parser::Program *program) {
+        program->Ast()->IterateRecursively([&](ir::AstNode *node) {
+            if (node->IsScriptFunction() || node->IsCallExpression()) {
+                sites.emplace(node, node);
+            }
+        });
+        return true;
+    });
+    MemoEdits edits;
+    uint32_t i = 0;
+    for (; i < count; ++i) {
+        napi_value recipe;
+        if (napi_get_element(env, args[1], i, &recipe) != napi_ok || !ReadAdaptation(env, ctx, sites, recipe, edits)) {
+            break;
+        }
+    }
+    for (auto const &edit : edits.functions) {
+        imports.changed.insert(edit.function);
+    }
+    bool installed = i == count && MemoPlan(ctx, imports, edits).Apply();
     if (ctx->GetChecker()->IsAnyError()) {
-        napi_throw_error(env, nullptr, "Failed to resolve imported callback types");
+        napi_throw_error(env, nullptr, "Failed to generate a memo implementation");
         return nullptr;
     }
     napi_value result;
@@ -718,8 +777,7 @@ static napi_value Rank(napi_env env, napi_callback_info info)
 static napi_value Init(napi_env env, napi_value exports)
 {
     napi_property_descriptor properties[] = {
-        {"applyMemoReferences", nullptr, ApplyMemoReferences, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"applyMemoEntryCalls", nullptr, ApplyMemoEntryCalls, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"applyMemoPlan", nullptr, ApplyMemoPlan, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"render", nullptr, Render, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"rank", nullptr, Rank, nullptr, nullptr, nullptr, napi_default, nullptr}};
     napi_define_properties(env, exports, sizeof(properties) / sizeof(properties[0]), properties);

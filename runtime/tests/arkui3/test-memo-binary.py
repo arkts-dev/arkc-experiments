@@ -36,7 +36,8 @@ def memo_paths(package_config):
     return paths
 
 
-def compile_module(driver, directory, source, options, support, emit_declaration=False, *, expect_no_recheck=None):
+def compile_module(driver, directory, source, options, support, emit_declaration=False, *,
+                   expect_no_recheck=None, simultaneous=True):
     directory.mkdir()
     copied = directory / source.name
     shutil.copyfile(source, copied)
@@ -46,7 +47,8 @@ def compile_module(driver, directory, source, options, support, emit_declaration
     inputs = directory / 'inputs.rsp'
     inputs.write_text(' '.join(map(str, (copied, *support))))
     output = copied.with_suffix('.abc')
-    command = ['node', driver, '--simultaneous', '--arktsconfig', config, '--output', output]
+    mode = ['--simultaneous'] if simultaneous else []
+    command = ['node', driver, *mode, '--arktsconfig', config, '--output', output]
     if emit_declaration:
         command.append('--emit-declaration')
     command.append('@' + str(inputs))
@@ -126,6 +128,18 @@ def main(package_config, ark_build):
                 reference_paths = {**client_paths, 'memo_method_reference_provider':
                                    [str(fixture / 'method-reference-provider.ets')]}
                 reference_options = {**options, 'paths': reference_paths}
+                # The selected overload takes a two-parameter callback, even
+                # though the contextual lambda spells only the first parameter.
+                projected = {**options, 'dependencies': {**dependencies, 'memo_method_reference_provider': binary}}
+                for name, config in (('source', reference_options), ('binary', projected)):
+                    work = directory / ('contextual-' + name)
+                    callback = compile_module(driver, work, fixture / 'contextual-callback.ets', config, (),
+                                              expect_no_recheck=True)
+                    run_modules(ark_build, stdlib, work, 'memo_contextual_callback', producer, callback)
+                # Per-file mode can reuse the same plugin for a later group.
+                # A dependency body must still consume its positional IDs.
+                compile_module(driver, directory / 'per-file', fixture / 'contextual-callback.ets',
+                               reference_options, (), expect_no_recheck=False, simultaneous=False)
                 reference_source = fixture / 'method-reference.ets'
                 reference = compile_module(driver, directory / 'method-reference', reference_source,
                                            reference_options, (), emit_declaration=True, expect_no_recheck=True)

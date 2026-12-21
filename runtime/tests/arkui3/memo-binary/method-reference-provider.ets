@@ -15,7 +15,7 @@
 
 module memo_method_reference_provider
 
-import { memo } from 'arkui.incremental.runtime.annotations';
+import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import { memoEntry1 } from 'arkui.incremental.runtime';
 
@@ -31,4 +31,29 @@ export function wider(value: Object): int {
 
 export function run(context: StateContext, @memo fn: (value: int) => int): int {
     return memoEntry1<int, int>(context, 37, fn, 41);
+}
+
+let measurements = 0;
+let result = 0;
+export function measurementCount(): int { return measurements; }
+export function measurementValue(): int { return result; }
+
+@memo
+export function measure(value: int, width: int, height: int): void {
+    ++measurements;
+    result = value * 100 + width * 10 + height;
+}
+
+@memo_entry
+function invokeMeasure(__memo_context: StateContext, __memo_id: int,
+                       @memo fn: (value: int, extra?: string) => void, value: int): void {
+    fn(value);
+}
+
+export function runMeasure(@memo fn: (value: int, extra?: string) => void, context: StateContext, value: int): void {
+    invokeMeasure(context, 47, fn, value);
+}
+
+export function runMeasure(@memo fn: (value: int) => void, context: StateContext, value: int): void {
+    throw new Error("Selected the one-parameter callback overload");
 }

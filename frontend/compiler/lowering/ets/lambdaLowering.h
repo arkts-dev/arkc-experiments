@@ -28,6 +28,7 @@ class Type;
 
 namespace ark::es2panda::ir {
 class ArrowFunctionExpression;
+class Expression;
 class ScriptFunction;
 }  // namespace ark::es2panda::ir
 
@@ -59,6 +60,9 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
                                               Span<checker::Type *const> leadingTypes);
 tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
                                 Span<tir::Value const *const> captureOperands = {});
+
+bool InstallCallback(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
+                     ir::Expression *&argument);
 
 class LambdaConversionPhase final : public PhaseForProgramsToBeEmitted {
 public:

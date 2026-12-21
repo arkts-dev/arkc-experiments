@@ -1179,27 +1179,19 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
                             std::move(variables)};
 }
 
-tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
-                                Span<tir::Value const *const> captureOperands)
+static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &code,
+                                            LambdaInfo &info)
 {
     auto *checker = ctx->GetChecker();
     auto *source = prepared.source;
     auto *function = prepared.implementation;
-    if (code.scope != function->Scope() || code.FallsThrough() || !function->HasBody() ||
-        captureOperands.Size() != prepared.captures.size() ||
-        !std::equal(captureOperands.begin(), captureOperands.end(), prepared.captures.begin(),
-                    [relation = checker->Relation()](auto *operand, auto const &capture) {
-                        return operand != nullptr && operand->Type() != nullptr &&
-                               relation->IsSubtypeOf(operand->Type(), capture->TsType());
-                    })) {
+    if (code.scope != function->Scope() || code.FallsThrough() || !function->HasBody()) {
         return nullptr;
     }
-
     auto *program = source->Function()->Scope()->DeclaringProgram();
     checker::ScopeContext checking(checker, program->GlobalScope());
     varbinder::GlobalScopeContext global(checker->Binder(), program);
 
-    LambdaInfo info;
     info.calleeClass = program->GlobalClass()->Parent()->AsClassDeclaration();
     info.capturedVars = &prepared.captures;
     // The ordinary lambda sequence resets at its phase boundary. Use the
@@ -1215,14 +1207,55 @@ tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const 
         return nullptr;
     }
 
+    if (!checker->Relation()->IsRuntimeSubtypeOf(closure->Definition()->TsType(), prepared.physical)) {
+        checker->LogError(diagnostic::POSTCOND_FAILED, {"physical closure interface"}, source->Start());
+        return nullptr;
+    }
+    return closure;
+}
+
+bool InstallCallback(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
+                     ir::Expression *&argument)
+{
+    if (argument != prepared.source) {
+        return false;
+    }
+    LambdaInfo info;
+    auto *closure = PublishClosure(ctx, prepared, code, info);
+    if (closure == nullptr) {
+        return false;
+    }
+    auto *allocation = CreateConstructorCall(ctx, prepared.source, prepared.physical, closure, &info);
+    if (allocation == nullptr) {
+        return false;
+    }
+    argument = allocation;
+    return true;
+}
+
+tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
+                                Span<tir::Value const *const> captureOperands)
+{
+    auto *checker = ctx->GetChecker();
+    auto *source = prepared.source;
+    if (captureOperands.Size() != prepared.captures.size() ||
+        !std::equal(captureOperands.begin(), captureOperands.end(), prepared.captures.begin(),
+                    [relation = checker->Relation()](auto *operand, auto const &capture) {
+                        return operand != nullptr && operand->Type() != nullptr &&
+                               relation->IsSubtypeOf(operand->Type(), capture->TsType());
+                    })) {
+        return nullptr;
+    }
+
+    LambdaInfo info;
+    auto *closure = PublishClosure(ctx, prepared, code, info);
+    if (closure == nullptr) {
+        return nullptr;
+    }
     auto *type = closure->Definition()->TsType()->AsObjectType();
     auto *constructor = SelectClosureConstructor(checker, source, type, captureOperands,
                                                  [](tir::Value const *operand) { return operand->Type(); });
     if (constructor == nullptr) {
-        return nullptr;
-    }
-    if (!checker->Relation()->IsRuntimeSubtypeOf(type, prepared.physical)) {
-        checker->LogError(diagnostic::POSTCOND_FAILED, {"physical closure interface"}, source->Start());
         return nullptr;
     }
     auto *allocator = ctx->Allocator();

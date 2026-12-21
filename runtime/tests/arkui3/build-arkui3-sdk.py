@@ -119,8 +119,7 @@ def adapt_compiler_api(sdk, build):
                          ('ToAssemblerType', 3), ('ToAssemblerTypeWithRank', 2)]:
         lines.append(f'    instance._Type{method}Const = (_context, type) => getCompilerAdapter().render(type, {mode});')
     lines += ['    instance._TypeRankConst = (_context, type) => getCompilerAdapter().rank(type);',
-              '    instance._ApplyMemoEntryCalls = (context, calls) => getCompilerAdapter().applyMemoEntryCalls(context, calls);',
-              '    instance._ApplyMemoReferences = (context, imports) => getCompilerAdapter().applyMemoReferences(context, imports);',
+              '    instance._ApplyMemoPlan = (context, calls, imports) => getCompilerAdapter().applyMemoPlan(context, calls, imports);',
               end_marker]
     adapter = '\n'.join(lines) + '\n'
     patched = []
@@ -211,6 +210,14 @@ def adapt_diagnostic_failure(sdk):
         if flag not in body:
             body = body.replace(single, single + '\n' + flag)
         adapted = text[:begin] + body + text[end:]
+        # Only a single invocation can omit trailing dependency IDs without
+        # changing the positional counter seen by a subsequent compilation.
+        anchor = '        isUi2abc: true,'
+        config = anchor + '\n        simultaneous,'
+        if config not in adapted:
+            if adapted.count(anchor) != 1:
+                raise RuntimeError('Unexpected pinned SDK project config: ' + str(path))
+            adapted = adapted.replace(anchor, config)
         option = ".option('--emit-declaration', 'Embed source declarations in the output ABC')"
         if option not in adapted:
             anchor = ".option('--simultaneous',"
