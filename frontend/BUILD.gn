@@ -139,7 +139,6 @@ libes2panda_sources = [
   "compiler/lowering/checkerPhase.cpp",
   "compiler/lowering/ets/ambientLowering.cpp",
   "compiler/lowering/ets/annotationCopyLowering.cpp",
-  "compiler/lowering/ets/annotationCopyPostLowering.cpp",
   "compiler/lowering/ets/arrayConversionLowering.cpp",
   "compiler/lowering/ets/arrayForOfLowering.cpp",
   "compiler/lowering/ets/asyncMethodLowering.cpp",

@@ -316,7 +316,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/opAssignment.cpp
   compiler/lowering/ets/ambientLowering.cpp
   compiler/lowering/ets/annotationCopyLowering.cpp
-  compiler/lowering/ets/annotationCopyPostLowering.cpp
   compiler/lowering/ets/arrayConversionLowering.cpp
   compiler/lowering/ets/arrayForOfLowering.cpp
   compiler/lowering/ets/asyncMethodLowering.cpp

@@ -20,7 +20,7 @@
 
 namespace ark::es2panda::compiler {
 
-// Store the generated declaration in an annotation on the module class.
+// Capture the checked declarations for the emitted module record.
 class DeclGenPhase final : public Phase {
 public:
     std::string_view Name() const override

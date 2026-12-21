@@ -54,6 +54,7 @@
 #include "public/public.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
+#include "util/importPathManager.h"
 #include "util/nameMangler.h"
 #include "varbinder/binder.h"
 
@@ -770,6 +771,16 @@ void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const ir
     if (classDef->HasAnnotations()) {
         annotations = GenCustomAnnotations(dependencies, classDef->Annotations(), classRecord.name);
     }
+    auto const &declarations = Context()->moduleDeclarations;
+    if (auto found = declarations.find(classDef); found != declarations.end()) {
+        auto name = pandasm::Type::FromDescriptor(util::ImportPathManager::ANNOTATION_MODULE_DECLARATION).GetName();
+        std::replace(name.begin(), name.end(), '/', '.');
+        auto text = util::StringView(found->second).Mutf8();
+        pandasm::AnnotationData annotation(AddDependence(dependencies, name));
+        annotation.AddElement({"declaration", std::make_unique<pandasm::ScalarValue>(
+                                                  pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(text))});
+        annotations.emplace_back(std::move(annotation));
+    }
     if (classDef->ReferencedMethod().method != nullptr) {
         annotations.emplace_back(GenAnnotationFunctionalReference(dependencies, classDef));
     }
@@ -913,7 +924,12 @@ void Emitter::GenCustomAnnotationRecord(detail::EmitterDependencies *dependencie
     annoRecord.sourceFile =
         NormalizePathSeparators(annoDecl->Scope()->DeclaringProgram()->GetCachedRelativeFilePath(Context()));
     for (auto *it : annoDecl->Properties()) {
-        GenCustomAnnotationProp(dependencies, it->AsClassProperty(), baseName, annoRecord, external);
+        auto *field = it->AsClassProperty();
+        // An external annotation reference needs its record identity. Its
+        // producer owns the fields, which may never be checked in this input.
+        if (!external || field->TsType() != nullptr) {
+            GenCustomAnnotationProp(dependencies, field, baseName, annoRecord, external);
+        }
     }
 
     Program()->AddToRecordTable(std::move(annoRecord));
@@ -1008,8 +1024,23 @@ pandasm::AnnotationData Emitter::GenCustomAnnotation(detail::EmitterDependencies
         Program()->AddToRecordTable(std::move(annoRecord));
     }
 
-    for (auto *prop : anno->Properties()) {
+    auto const &arguments = anno->Properties();
+    for (auto *prop : arguments) {
         annotation.AddElement(GenCustomAnnotationElement(prop->AsClassProperty(), baseName));
+    }
+    if (arguments.size() == 1 &&
+        arguments.front()->AsClassProperty()->Id()->Name() == Signatures::ANNOTATION_KEY_VALUE) {
+        return annotation;
+    }
+
+    for (auto *property : annoDecl->Properties()) {
+        auto *field = property->AsClassProperty();
+        auto name = field->Id()->Name();
+        if (field->Value() != nullptr && std::none_of(arguments.begin(), arguments.end(), [name](auto *argument) {
+                return argument->AsClassProperty()->Id()->Name() == name;
+            })) {
+            annotation.AddElement(GenCustomAnnotationElement(field, baseName));
+        }
     }
     return annotation;
 }

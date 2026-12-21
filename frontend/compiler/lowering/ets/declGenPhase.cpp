@@ -13,44 +13,11 @@
  * limitations under the License.
  */
 
-#include "checker/checker.h"
 #include "compiler/lowering/ets/declGenPhase.h"
-#include "compiler/lowering/util.h"
-#include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
-#include "ir/base/classDefinition.h"
-#include "ir/base/classProperty.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/stringLiteral.h"
 #include "ir/srcDump.h"
-#include "ir/statements/annotationUsage.h"
 #include "parser/program/program.h"
 
-#include <string>
-#include <string_view>
-#include <vector>
-
 namespace ark::es2panda::compiler {
-
-constexpr std::string_view MODULE_DECLARATION_NAME {"ModuleDeclaration"};
-constexpr std::string_view DECLARATION_STRING {"declaration"};
-
-static void GenerateAnnotation(public_lib::Context *ctx, ir::ClassDefinition *globalClass, const std::string &decls)
-{
-    auto *checker = ctx->GetChecker();
-    auto *allocator = ctx->Allocator();
-
-    auto *annotationUsage = CreateArkruntimeAnnotation(ctx, MODULE_DECLARATION_NAME);
-    auto *valueParamName = checker->AllocNode<ir::Identifier>(DECLARATION_STRING, allocator);
-    auto *declarationLiteral = checker->AllocNode<ir::StringLiteral>(util::UString(decls, allocator).View());
-    auto *valueProp = checker->AllocNode<ir::ClassProperty>(valueParamName, declarationLiteral, nullptr,
-                                                           ir::ModifierFlags::ANNOTATION_USAGE, allocator, false);
-    valueProp->SetParent(annotationUsage);
-    annotationUsage->AddProperty(valueProp);
-
-    globalClass->EmplaceAnnotation(annotationUsage);
-    CheckLoweredNode(checker->Binder(), checker, annotationUsage);
-}
 
 static void CallDeclgen(public_lib::Context *ctx, parser::Program *prog)
 {
@@ -59,8 +26,7 @@ static void CallDeclgen(public_lib::Context *ctx, parser::Program *prog)
     prog->Ast()->Dump(&dumper);
     dumper.GetDeclgen()->Run();
 
-    auto res = dg.Header(*prog) + dumper.Str();
-    GenerateAnnotation(ctx, prog->GlobalClass(), res);
+    ctx->moduleDeclarations.emplace(prog->GlobalClass(), dg.Header(*prog) + dumper.Str());
 }
 
 bool DeclGenPhase::Perform()
@@ -71,9 +37,8 @@ bool DeclGenPhase::Perform()
         return true;
     }
 
-    // An imported source module can have unchecked declarations. Its owner
-    // publishes the bridge layout when compiling that module; this consumer
-    // must neither inspect those bodies nor attach producer annotations to it.
+    // Take the declaration snapshot before executable lowering changes the
+    // checked tree. Each producer writes the snapshot for its own module.
     return ProgramsToBeEmittedSelector::Apply(context, [context](parser::Program *program) {
         // The simultaneous root only coordinates the emitting source modules.
         if (!program->Is<util::ModuleKind::SIMULT_MAIN>() &&

@@ -57,6 +57,7 @@ struct EntryLayout;
 }
 namespace ark::es2panda::ir {
 class AstNode;
+class ClassDefinition;
 class ScriptFunction;
 }
 
@@ -174,6 +175,7 @@ struct Context final {
     const ProjectSources *project = nullptr;
     std::vector<std::string> sourceFileNames;
     std::vector<uint8_t> metadata;
+    std::unordered_map<ir::ClassDefinition const *, std::string> moduleDeclarations;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:

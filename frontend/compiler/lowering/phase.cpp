@@ -17,7 +17,6 @@
 #include "compiler/lowering/checkerPhase.h"
 #include "compiler/lowering/ets/ambientLowering.h"
 #include "compiler/lowering/ets/annotationCopyLowering.h"
-#include "compiler/lowering/ets/annotationCopyPostLowering.h"
 #include "compiler/lowering/ets/arrayConversionLowering.h"
 #include "compiler/lowering/ets/arrayForOfLowering.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
@@ -118,7 +117,6 @@ std::vector<Phase *> GetPhaseList()
         new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
         new BuildTypedBodies,
         new OpAssignmentLowering,
-        new AnnotationCopyPostLowering,
         new AsyncMethodLowering,
         new MapLiteralLowering,
         new ImplicitConversionLowering,
