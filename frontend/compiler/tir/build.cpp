@@ -257,6 +257,7 @@ struct BodyBuilder {
     tir::Value const *Operand(ir::Expression const *expr, checker::Type const *expected, bool discarded = false) const;
     LocalBindings const *Bindings() const;
     LocalBinding Binding(ir::Expression const *expr) const;
+    tir::Value const *Receiver(ir::AstNode const *origin) const;
     varbinder::Scope *Scope() const
     {
         return adaptation == nullptr ? function->Scope() : adaptation->scope;
@@ -291,13 +292,37 @@ static tir::Value const *PrimitiveOperand(BodyBuilder const &body, tir::Value co
     return body.ctx->Allocator()->New<tir::Value>(tir::Value {input->origin, tir::Cast {input, primitive}});
 }
 
-static tir::Value const *ReadThis(public_lib::Context *context, varbinder::FunctionScope *scope, ir::AstNode const *origin)
+varbinder::LocalVariable *LexicalReceiver(ir::ScriptFunction const *function)
 {
-    auto const &parameters = scope->ParamScope()->Params();
-    if (parameters.empty() || parameters.front()->Name() != varbinder::Binder::MANDATORY_PARAM_THIS) {
+    while (function != nullptr && function->IsArrow()) {
+        function = util::Helpers::GetContainingFunction(function);
+    }
+    if (function == nullptr || function->Scope() == nullptr) {
         return nullptr;
     }
-    return tir::ValueBuilder(context, origin).Read(parameters.front());
+    auto const &parameters = function->Scope()->ParamScope()->Params();
+    return !parameters.empty() && parameters.front()->Name() == varbinder::Binder::MANDATORY_PARAM_THIS
+               ? parameters.front()
+               : nullptr;
+}
+
+static tir::Value const *ReadThis(public_lib::Context *context, ir::ScriptFunction const *function,
+                                  ir::AstNode const *origin)
+{
+    auto *receiver = LexicalReceiver(function);
+    return receiver == nullptr ? nullptr : tir::ValueBuilder(context, origin).Read(receiver);
+}
+
+tir::Value const *BodyBuilder::Receiver(ir::AstNode const *origin) const
+{
+    if (!function->IsArrow()) {
+        return ReadThis(ctx, function, origin);
+    }
+    if (adaptation == nullptr) {
+        return nullptr;
+    }
+    auto binding = adaptation->Lookup(LexicalReceiver(function));
+    return binding.slot == nullptr ? nullptr : binding.Read({ctx, origin});
 }
 
 // Only FunctionN has a packed outer array. Check it before any argument
@@ -425,7 +450,7 @@ void BuildBridgeBody(public_lib::Context *ctx, ir::ScriptFunction *function, che
     tir::CallSite site {tir::CallSite::Kind::VIRTUAL, function, target->ReturnType(), target};
     tir::Call call {site, ArenaVector<tir::Value const *>(allocator->Adapter())};
     call.inputs.reserve(site.ParameterCount() + 1U);
-    call.inputs.push_back(ReadThis(ctx, scope, function));
+    call.inputs.push_back(ReadThis(ctx, function, function));
     for (size_t i = 0; i < function->Params().size(); ++i) {
         call.inputs.push_back(
             ForwardAs(ctx, ReadParameter(ctx, function, i), checker::RuntimeParameterType(target, i)));
@@ -443,7 +468,7 @@ void BuildInvokeBody(public_lib::Context *ctx, ir::ScriptFunction *function, tir
     // A closure stores the bound receiver, if present, before the other captures.
     // These are also the leading inputs to the implementation.
     if (!captures.empty()) {
-        auto *self = ReadThis(ctx, scope, function);
+        auto *self = ReadThis(ctx, function, function);
         for (auto *field : captures) {
             auto *slot = field->Id()->Variable()->AsLocalVariable();
             call.inputs.push_back(allocator->New<tir::Value>(tir::Value {field, tir::Field {self, slot}}));
@@ -487,7 +512,7 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
     tir::Block code {scope, ArenaVector<tir::Statement>(allocator->Adapter())};
     tir::CallSite dispatch {Kind::VIRTUAL, function, invoke->ReturnType(), invoke};
     tir::Call call {dispatch, ArenaVector<tir::Value const *>(allocator->Adapter())};
-    call.inputs.push_back(ReadThis(ctx, scope, function));
+    call.inputs.push_back(ReadThis(ctx, function, function));
     if (arityGetter != nullptr) {
         BuildArityGetter(ctx, arityGetter, arity);
         call.inputs.push_back(packed);
@@ -1424,8 +1449,7 @@ static tir::Value const *BuildSourceCall(BodyBuilder const &body, tir::SourceCal
     tir::Value const *receiver = nullptr;
     if (source.site.HasReceiver()) {
         auto *object = source.receiver;
-        receiver = object == nullptr ? ReadThis(body.ctx, body.function->Scope(), source.site.origin)
-                                     : body.Operand(object, source.receiverType);
+        receiver = object == nullptr ? body.Receiver(source.site.origin) : body.Operand(object, source.receiverType);
         if (receiver == nullptr || receiver->Type()->IsNeverType()) {
             return receiver;
         }
@@ -3000,7 +3024,7 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     // A bound super method captures this. Its invoke entry is responsible
     // for direct dispatch to the selected base method.
     if (expr->IsThisExpression() || expr->IsSuperExpression()) {
-        return ReadThis(ctx, function->Scope(), expr);
+        return Receiver(expr);
     }
     if (expr->IsIntrinsicNode()) {
         auto const *node = expr->AsIntrinsicNode();
@@ -3678,10 +3702,9 @@ static bool BuildStaticInitializer(BodyBuilder const &builder, tir::Block &code,
     return true;
 }
 
-static bool BuildInitializers(public_lib::Context *ctx, ir::ScriptFunction *function, tir::Block &code)
+static bool BuildInitializers(BodyBuilder const &builder, tir::Block &code)
 {
-    auto *owner = function->Signature()->Owner()->GetDeclNode()->AsClassDefinition();
-    BodyBuilder builder {ctx, function, code};
+    auto *owner = builder.function->Signature()->Owner()->GetDeclNode()->AsClassDefinition();
     for (auto *node : owner->Body()) {
         if (node->IsClassProperty() && !node->HasAnyModifier(ir::ModifierFlags::STATIC) &&
             !BuildInitializer(builder, code, node->AsClassProperty())) {
@@ -3691,17 +3714,18 @@ static bool BuildInitializers(public_lib::Context *ctx, ir::ScriptFunction *func
     return true;
 }
 
-static bool BuildConstructor(public_lib::Context *ctx, ir::ScriptFunction *function, tir::Block &code)
+static bool BuildConstructor(BodyBuilder const &builder, tir::Block &code)
 {
+    auto *function = builder.function;
     auto *body = function->Body()->AsBlockStatement();
-    auto plan = tir::PlanConstructor(ctx->GetChecker(), function, body);
+    auto plan = tir::PlanConstructor(builder.ctx->GetChecker(), function, body);
     if (auto *base = plan.implicitBase) {
-        auto *self = ReadThis(ctx, function->Scope(), function);
+        auto *self = builder.Receiver(function);
         if (!HasTypedCallLayout(base, 0) || self == nullptr) {
             return false;
         }
-        auto *call = BuildCallOperands({ctx, function, code},
-                                       {tir::CallSite::Kind::DIRECT, function, base->ReturnType(), base}, {}, self);
+        auto *call =
+            BuildCallOperands(builder, {tir::CallSite::Kind::DIRECT, function, base->ReturnType(), base}, {}, self);
         if (call == nullptr) {
             return false;
         }
@@ -3709,10 +3733,10 @@ static bool BuildConstructor(public_lib::Context *ctx, ir::ScriptFunction *funct
     }
     auto const &statements = body->Statements();
     for (size_t i = 0; i <= statements.size(); ++i) {
-        if (plan.fieldIndex == i && !BuildInitializers(ctx, function, code)) {
+        if (plan.fieldIndex == i && !BuildInitializers(builder, code)) {
             return false;
         }
-        if (i < statements.size() && !BodyBuilder {ctx, function, code}.Statement(code, statements[i])) {
+        if (i < statements.size() && !builder.Statement(code, statements[i])) {
             return false;
         }
     }
@@ -3761,7 +3785,7 @@ bool BuildFieldAccessorBody(public_lib::Context *ctx, ir::ScriptFunction *functi
     if (!function->IsGetterOrSetter() || !HasFieldMethodLayout(function, function->IsGetter() ? 0U : 1U)) {
         return false;
     }
-    auto *self = ReadThis(ctx, function->Scope(), field);
+    auto *self = ReadThis(ctx, function, field);
     auto *binding = OwnField(function, field);
     if (self == nullptr || binding == nullptr) {
         return false;
@@ -3790,12 +3814,12 @@ bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *fun
     if (!function->IsConstructor() || !HasFieldMethodLayout(function, fields.size())) {
         return false;
     }
-    auto *self = ReadThis(ctx, function->Scope(), function);
+    auto *self = ReadThis(ctx, function, function);
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
     if (self == nullptr ||
         (function->Signature()->Owner()->SuperType() != nullptr &&
          ctx->GetChecker()->ImplicitSuperConstructor(function) == nullptr) ||
-        !BuildConstructor(ctx, function, code)) {
+        !BuildConstructor({ctx, function, code}, code)) {
         return false;
     }
     // The constructor parameters follow the selected fields, which can
@@ -3844,7 +3868,7 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
     }
     bool built;
     if (function->IsConstructor()) {
-        built = BuildConstructor(context, function, code);
+        built = BuildConstructor(builder, code);
     } else if (function->IsStaticBlock()) {
         built = BuildStaticInitializer(builder, code, block->AsBlockStatement());
     } else {
@@ -3977,9 +4001,9 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
                       Span<varbinder::LocalVariable *const> leading, FunctionBody::Transform const &transform,
                       PreparedClosure const *closure, tir::EntryLayout const *layout)
 {
-    auto const &params = source->Signature()->Params();
-    if (source->Params().size() != params.size() ||
-        (closure != nullptr && closure->parameters.Size() != params.size())) {
+    auto *signature = source->Signature();
+    auto const count = checker::RuntimeParameterCount(signature);
+    if (source->Params().size() != count || (closure != nullptr && closure->parameters.Size() != count)) {
         return false;
     }
     auto [it, inserted] = calls.bindings.try_emplace(source);
@@ -3994,11 +4018,12 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
     }
     Span<ir::Statement *const> statements(source->Body()->AsBlockStatement()->Statements());
     std::vector<FunctionBody::Parameter> bindings;
-    bindings.reserve(params.size());
-    for (size_t i = 0; i < params.size(); ++i) {
-        auto *formal = checker::GetParameterBinding(params[i]);
+    bindings.reserve(count);
+    for (size_t i = 0; i < count; ++i) {
+        auto *parameter = i < signature->ArgCount() ? signature->Params()[i] : signature->RestVar();
+        auto *formal = checker::GetParameterBinding(parameter);
         auto *slot = closure == nullptr ? formal : closure->parameters[i];
-        if (formal == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(params[i]->TsType(), slot->TsType())) {
+        if (formal == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(parameter->TsType(), slot->TsType())) {
             return false;
         }
         auto *projected = layout == nullptr ? nullptr : layout->CallbackSlot(i);
@@ -4056,7 +4081,7 @@ bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const
     if (!code_.FallsThrough()) {
         return true;
     }
-    if (!result->IsVoidType() && !result->IsUndefinedType()) {
+    if (!builder_.function->IsDeclaredAsync() && !result->IsVoidType() && !result->IsUndefinedType()) {
         return false;
     }
     if (!map) {

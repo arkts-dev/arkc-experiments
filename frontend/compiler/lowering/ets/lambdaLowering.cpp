@@ -17,6 +17,7 @@
 #include "checker/declarations.h"
 #include "checker/objectMembers.h"
 #include "checker/scopeContext.h"
+#include "checker/signatureRelations.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/methodType.h"
@@ -398,12 +399,24 @@ inline static varbinder::Variable *InitNewParameterVariable(varbinder::Binder *v
 }
 
 static varbinder::Variable *AppendParameter(varbinder::Binder *binder, ArenaVector<ir::Expression *> &parameters,
-                                            util::StringView name, checker::Type *type)
+                                            util::StringView name, checker::Type *type, bool rest = false)
 {
     auto *allocator = binder->Allocator();
-    auto *id = util::NodeAllocator::ForceSetParent<ir::Identifier>(
-        allocator, name, allocator->New<ir::OpaqueTypeNode>(type, allocator), allocator);
-    auto *param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, id, false, allocator);
+    auto *annotation = allocator->New<ir::OpaqueTypeNode>(type, allocator);
+    auto *id = allocator->New<ir::Identifier>(name, allocator);
+    ir::ParameterExpression *param;
+    if (rest) {
+        auto *spread = util::NodeAllocator::ForceSetParent<ir::SpreadElement>(allocator, ir::AstNodeType::REST_ELEMENT,
+                                                                              allocator, id);
+        annotation->SetParent(spread);
+        spread->SetTypeAnnotation(annotation);
+        spread->SetTsType(type);
+        param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, spread, false, allocator);
+    } else {
+        annotation->SetParent(id);
+        id->SetTsTypeAnnotation(annotation);
+        param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, id, false, allocator);
+    }
     parameters.push_back(param);
     return InitNewParameterVariable(binder, param, type);
 }
@@ -922,12 +935,12 @@ static checker::Signature const *InvokeTarget(checker::Checker *checker, LambdaC
 
 static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker::ArrowType *fntype,
                                                ir::MethodDefinition *callee, const LambdaInfo *info,
-                                               lexer::SourceRange const &range)
+                                               lexer::SourceRange const &range,
+                                               ir::TSTypeParameterDeclaration *newTypeParams,
+                                               checker::Substitution substitution)
 {
     auto *checker = ctx->GetChecker();
-    auto *varBinder = ctx->GetChecker()->Binder();
-
-    auto [newTypeParams, substitution] = CloneTypeParameters(ctx, info, varBinder->Program()->GlobalClassScope());
+    auto *varBinder = checker->Binder();
 
     auto signature = fntype->ArrowSignature();
     auto *fnInterface = tir::InvocationInterface(checker, signature->InvocationArity());
@@ -1145,16 +1158,15 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
 {
     auto *checker = ctx->GetChecker();
     auto *enclosing = util::Helpers::GetContainingFunction(source);
-    if (enclosing == nullptr || enclosing->Scope() == nullptr || enclosing->TypeParams() != nullptr ||
-        (enclosing->IsArrow() && outer == nullptr)) {
+    if (enclosing == nullptr || enclosing->Scope() == nullptr || (enclosing->IsArrow() && outer == nullptr)) {
         return std::nullopt;
     }
     auto *program = enclosing->Scope()->DeclaringProgram();
     auto *owner = util::Helpers::GetContainingClassDefinition(source);
-    auto count = leadingTypes.Size() + sourceSignature->ArgCount();
-    if (owner == nullptr || owner->IsLocal() || owner->TypeParams() != nullptr ||
-        !owner->Parent()->IsClassDeclaration() || program == nullptr || !ctx->IsCompilationInput(program) ||
-        program->IsASTLowered() || sourceSignature->HasRestParameter() || sourceSignature->IsExtensionFunction() ||
+    auto const ordinary = checker::RuntimeParameterCount(sourceSignature);
+    auto const count = leadingTypes.Size() + ordinary;
+    if (owner == nullptr || owner->IsLocal() || !owner->Parent()->IsClassDeclaration() || program == nullptr ||
+        !ctx->IsCompilationInput(program) || program->IsASTLowered() || sourceSignature->IsExtensionFunction() ||
         sourceSignature->ReturnType()->IsTypeError()) {
         return std::nullopt;
     }
@@ -1175,6 +1187,22 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
             capture.binding = it->second;
         }
     }
+    if (source->IsArrowFunctionExpression() &&
+        FindIfNeedThis(source->AsArrowFunctionExpression(), checker) != nullptr) {
+        auto *receiver = LexicalReceiver(enclosing);
+        if (receiver == nullptr) {
+            return std::nullopt;
+        }
+        LocalBinding binding {receiver};
+        if (outer != nullptr) {
+            auto slot = outer->find(receiver);
+            if (slot == outer->end() || slot->second.slot == nullptr) {
+                return std::nullopt;
+            }
+            binding = slot->second;
+        }
+        captures.push_back({receiver, binding});
+    }
     // These are compiler parameters, absent from the source free variables.
     // Keep them out of the invocation signature and ahead of ordinary arguments.
     for (auto *input : inherited) {
@@ -1190,11 +1218,11 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
 
     ArenaVector<ir::Expression *> parameters(allocator->Adapter());
     parameters.reserve(captures.size() + count);
-    auto addSlot = [&](checker::Type *type) {
+    auto addSlot = [&](checker::Type *type, bool rest = false) {
         // This scope owns only physical parameters. Their names are positional
         // and preparing a rejected batch consumes no generated names.
         util::UString name(std::string(GENSYM_CORE) + std::to_string(parameters.size()), allocator);
-        AppendParameter(binder, parameters, name.View(), type);
+        AppendParameter(binder, parameters, name.View(), type, rest);
     };
     for (auto const &capture : captures) {
         addSlot(capture.binding.StorageType());
@@ -1207,12 +1235,19 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
     for (auto *param : sourceSignature->Params()) {
         addSlot(param->TsType());
     }
+    if (auto *rest = sourceSignature->RestVar()) {
+        addSlot(rest->TsType(), true);
+    }
     auto *anchor = allocator->New<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()));
     anchor->SetScope(scope);
     auto *result = allocator->New<ir::OpaqueTypeNode>(sourceSignature->ReturnType(), allocator);
+    auto flags = ir::ScriptFunctionFlags::METHOD;
+    if (source->IsArrowFunctionExpression() && source->AsArrowFunctionExpression()->Function()->IsDeclaredAsync()) {
+        flags |= ir::ScriptFunctionFlags::ASYNC;
+    }
     auto *implementation = util::NodeAllocator::ForceSetParent<ir::ScriptFunction>(
         allocator, allocator,
-        ISS {anchor, ir::FunctionSignature(nullptr, std::move(parameters), result), ir::ScriptFunctionFlags::METHOD,
+        ISS {anchor, ir::FunctionSignature(nullptr, std::move(parameters), result), flags,
              ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC});
     implementation->SetScope(scope);
     scope->BindNode(implementation);
@@ -1229,7 +1264,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
                             implementation,
                             physical,
                             {slots.data() + variables.size(), inherited.Size() + leading.Size()},
-                            {first + leading.Size(), sourceSignature->ArgCount()},
+                            {first + leading.Size(), ordinary},
                             std::move(captures)};
 }
 
@@ -1249,12 +1284,14 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
     auto *body = function->Body();
     auto *signature = source->TsType()->AsArrowType()->ArrowSignature();
     auto *declared = function->Signature();
-    if (function->Scope() == nullptr || function->IsDeclaredAsync() || function->TypeParams() != nullptr ||
-        function->Params().size() != signature->ArgCount() || body == nullptr || !body->IsBlockStatement() ||
-        declared == nullptr || !declared->HasFunction() || declared->ArgCount() != signature->ArgCount() ||
-        signature->HasRestParameter() || declared->MinArgCount() != signature->MinArgCount() ||
+    if (function->Scope() == nullptr || (function->IsDeclaredAsync() && !ctx->config->options->IsStacklessCoros()) ||
+        function->TypeParams() != nullptr || function->Params().size() != checker::RuntimeParameterCount(signature) ||
+        body == nullptr || !body->IsBlockStatement() || declared == nullptr || !declared->HasFunction() ||
+        declared->ArgCount() != signature->ArgCount() || declared->MinArgCount() != signature->MinArgCount() ||
+        declared->HasRestParameter() != signature->HasRestParameter() ||
+        (declared->HasRestParameter() &&
+         !checker->Relation()->IsIdenticalTo(declared->RestContainer(), signature->RestContainer())) ||
         !checker->Relation()->IsIdenticalTo(declared->ReturnType(), signature->ReturnType()) ||
-        FindIfNeedThis(source, checker) != nullptr ||
         std::any_of(leadingTypes.begin(), leadingTypes.end(), [checker](auto *type) {
             return type == nullptr || &type->Domain() != &checker->Types() || type->IsTypeError() ||
                    type->IsNeverType() || type->IsVoidType();
@@ -1273,7 +1310,7 @@ std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expres
         return std::nullopt;
     }
     auto *signature = type->ArrowSignature();
-    if (signature->ArgCount() != 0 ||
+    if (checker::RuntimeParameterCount(signature) != 0 ||
         !ctx->GetChecker()->Relation()->IsIdenticalTo(signature->ReturnType(), source->TsType())) {
         return std::nullopt;
     }
@@ -1307,13 +1344,16 @@ static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedCl
     info.calleeClass = const_cast<ir::ClassDeclaration *>(
         util::Helpers::GetContainingClassDefinition(source)->Parent()->AsClassDeclaration());
     info.captures = {prepared.captures.data(), prepared.captures.size()};
+    info.isFunctionAsync = function->IsAsyncFunc();
     info.name = CreateCalleeName(ctx);
     CalleeMethodInfo method;
     method.calleeName = info.name;
     auto *scope = function->Scope()->ParamScope()->Parent();
     auto lexicalScope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
     auto *callee = SetUpCalleeMethod(ctx, &info, &method, function, scope, &code);
-    auto *closure = CreateLambdaClass(ctx, prepared.physical, callee, &info, source->Range());
+    // These private implementation entries retain the checked type terms of
+    // the source. Their emitted prototypes use the terms' erased types.
+    auto *closure = CreateLambdaClass(ctx, prepared.physical, callee, &info, source->Range(), nullptr, {});
     if (checker->IsAnyError()) {
         return nullptr;
     }
@@ -1417,7 +1457,10 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
 
     auto *callee = CreateCallee(ctx, lambda, &info);
     auto *lambdaType = lambda->TsType()->AsArrowType();
-    auto *closure = CreateLambdaClass(ctx, lambdaType, callee, &info, lambda->Range());
+    auto [typeParams, substitution] =
+        CloneTypeParameters(ctx, &info, ctx->GetChecker()->Binder()->Program()->GlobalClassScope());
+    auto *closure =
+        CreateLambdaClass(ctx, lambdaType, callee, &info, lambda->Range(), typeParams, std::move(substitution));
     auto *construction = CreateConstructorCall(ctx, lambda, lambdaType, closure, &info);
     return construction == nullptr ? static_cast<ir::AstNode *>(lambda) : construction;
 }
@@ -1491,7 +1534,10 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     }
     const LambdaInfo info = GenerateLambdaInfoForFunctionReference(ctx, funcRef, method);
 
-    auto *closure = CreateLambdaClass(ctx, physical, method, &info, funcRef->Range());
+    auto [typeParams, substitution] =
+        CloneTypeParameters(ctx, &info, ctx->GetChecker()->Binder()->Program()->GlobalClassScope());
+    auto *closure =
+        CreateLambdaClass(ctx, physical, method, &info, funcRef->Range(), typeParams, std::move(substitution));
     // Only the generated operand has the projected arrow. The checked
     // method reference and its source slot retain their original types.
     auto *construction = CreateConstructorCall(ctx, funcRef, physical, closure, &info);

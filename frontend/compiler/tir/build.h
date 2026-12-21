@@ -108,6 +108,8 @@ using LocalBindings = std::unordered_map<varbinder::Variable const *, LocalBindi
 
 struct BodyBuilder;
 
+varbinder::LocalVariable *LexicalReceiver(ir::ScriptFunction const *function);
+
 // Adaptations build a prologue and then emit the checked source into the
 // same unpublished body. Only returns from the source need to be wrapped.
 class FunctionBody final {
