@@ -16,7 +16,7 @@
 module memo_cached_declaration
 
 import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
-import { remember } from 'arkui.incremental.runtime';
+import { remember, rememberMutableState } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import { CachedValue, observeSingle, observePair } from 'memo_cached_provider';
 
@@ -34,11 +34,13 @@ function checkKept(kept: CachedValue): void {
 @memo
 function cachePass(pass: int): int {
     const kept = remember(() => create());
-    checkKept(kept);
+    const state = rememberMutableState<CachedValue>((): CachedValue => kept);
+    checkKept(state.value);
     // A cached closure reads the current parameter through its state handle.
     // The local is a snapshot from the render that created the closure.
     const snapshot = pass + 7;
-    const single = observeSingle((index: int) => new CachedValue(snapshot + pass + index), pass);
+    // The checked call supplies the callback's parameter type.
+    const single = observeSingle<CachedValue>(pass, (index): CachedValue => new CachedValue(snapshot + pass + index));
     if (pass == 0) {
         return single;
     }

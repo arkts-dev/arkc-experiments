@@ -176,10 +176,14 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
     if (!prepared) {
         return false;
     }
-    if (slot != nullptr) {
+    if (arg.thunk == nullptr) {
         auto *relation = ctx->GetChecker()->Relation();
-        if (!relation->IsRuntimeSubtypeOf(prepared->physical, slot) ||
-            (slot->IsArrowType() && !relation->IsSubtypeOf(prepared->physical, slot))) {
+        auto *physical = prepared->physical;
+        if (arg.leading.empty() && !relation->IsIdenticalTo(physical, expr->TsType())) {
+            return false;
+        }
+        if (!relation->IsRuntimeSubtypeOf(physical, slot) ||
+            ((arg.leading.empty() || slot->IsArrowType()) && !relation->IsSubtypeOf(physical, slot))) {
             return false;
         }
     }
@@ -366,6 +370,11 @@ static bool PrepareReference(public_lib::Context *ctx, EntryParameters &entries,
 static checker::Type *ResolveCallbackSlot(checker::Checker *checker, tir::EntryLayout &layout,
                                           checker::Signature const *signature, CallbackArgument const &arg, bool owned)
 {
+    if (arg.leading.empty()) {
+        // Caching preserves the checked arrow. The applied parameter may also
+        // accept other values, as in (() => T) | T.
+        return signature->Params()[arg.index]->TsType();
+    }
     auto *declaration = signature->Function()->Signature()->Params()[arg.index]->TsType();
     auto *relation = checker->Relation();
     if (!owned) {
@@ -450,14 +459,8 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
             !seen.insert(arg.index).second) {
             return false;
         }
-        auto *declaration = target->Signature()->Params()[arg.index]->TsType();
-        checker::Type *slot = nullptr;
-        if (!arg.leading.empty()) {
-            slot = ResolveCallbackSlot(checker, layout, signature, arg, owned);
-            if (slot == nullptr) {
-                return false;
-            }
-        } else if (arg.thunk == nullptr && !declaration->IsArrowType()) {
+        auto *slot = ResolveCallbackSlot(checker, layout, signature, arg, owned);
+        if (slot == nullptr || (arg.thunk != nullptr && !arg.leading.empty())) {
             return false;
         }
         if (!arg.transform && !arg.wrap) {
@@ -465,8 +468,7 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
             // still be evaluated, while an omitted slot uses normal call padding.
             auto *input = arg.index < expr->Arguments().size() ? expr->Arguments()[arg.index]->TsType()
                                                                : checker->GlobalUndefinedType();
-            if (slot == nullptr || arg.thunk != nullptr || !input->IsUndefinedType() ||
-                !relation->IsSubtypeOf(input, slot)) {
+            if (arg.thunk != nullptr || !input->IsUndefinedType() || !relation->IsSubtypeOf(input, slot)) {
                 return false;
             }
             continue;

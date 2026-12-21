@@ -40,9 +40,19 @@ function checkFactory(slot: int, make: Factory): int {
 }
 
 @memo_intrinsic
-export function observeSingle(make: Factory, pass: int): int {
+export function observeSingle<Value extends CachedValue>(
+    pass: int, make?: ((index: int) => Value) | ((label: string) => Value) | Value,
+): int {
     ++singleRuns;
-    return checkFactory(0, make) + pass;
+    if (make === undefined) {
+        return pass;
+    }
+    if (make instanceof Function) {
+        // @SuppressWarnings("unchecked-cast")
+        const factory = make as Factory;
+        return checkFactory(0, factory) + pass;
+    }
+    return make.value + pass;
 }
 
 @memo
