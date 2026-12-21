@@ -2783,6 +2783,7 @@ TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
 {
     public_lib::Context *context = nullptr;
     InitializeChecker("typed_conditionals.ets", R"(
+        function truthy(value: Any): int { return value ? 1 : 0; }
         function choose(flag: boolean, left: int, right: int): int {
             return flag ? left : right;
         }
@@ -2798,12 +2799,12 @@ TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
     size_t seen = 0;
     for (auto const &[function, body] : context->bodies) {
         auto const name = function->Id()->Name();
-        if (name != "choose" && name != "defaulted" && name != "callbackDefault") {
+        if (name != "truthy" && name != "choose" && name != "defaulted" && name != "callbackDefault") {
             continue;
         }
         ++seen;
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
-        if (name != "choose") {
+        if (name != "truthy" && name != "choose") {
             ASSERT_EQ(body->code.statements.size(), 2U);
             auto const *conditional =
                 std::get_if<tir::Conditional>(&std::get<tir::Evaluate>(body->code.statements.front()).value->operation);
@@ -2840,14 +2841,18 @@ TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
         ASSERT_NE(conditional, nullptr);
         auto *predicate = std::get_if<tir::Condition::Predicate>(&conditional->condition.operation);
         ASSERT_NE(predicate, nullptr);
-        ASSERT_EQ(predicate->kind, tir::Condition::Kind::BOOLEAN);
+        ASSERT_EQ(predicate->kind, tir::Condition::Kind::TRUTHY);
+        if (name == "truthy") {
+            EXPECT_TRUE(predicate->operand->Type()->IsReferenceType());
+            continue;
+        }
         EXPECT_TRUE(predicate->operand->Type()->IsBooleanType());
         EXPECT_TRUE(conditional->type->IsIntType());
         std::get<tir::Return>(malformed.code.statements.back()).value = &invalidResult;
 
         predicate->kind = tir::Condition::Kind::IS_NOT_NULLISH;
         EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, malformed));
-        predicate->kind = tir::Condition::Kind::BOOLEAN;
+        predicate->kind = tir::Condition::Kind::TRUTHY;
 
         auto *consequent = conditional->consequent;
         conditional->consequent = predicate->operand;
@@ -2860,10 +2865,11 @@ TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
         ASSERT_NE(read, nullptr);
         ASSERT_NE(intRead, nullptr);
         read->variable = intRead->variable;
+        read->refinement = predicate->operand->Type();
         predicate->operand = &invalidRead;
         EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, malformed));
     }
-    EXPECT_EQ(seen, 3U);
+    EXPECT_EQ(seen, 4U);
 }
 
 TEST_F(GlobalObjectTypeTest, TypedArraysKeepPhysicalReadSlots)

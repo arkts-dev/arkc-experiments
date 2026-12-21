@@ -1073,6 +1073,19 @@ static std::optional<tir::Evaluate> BuildFieldStore(BodyBuilder const &body, ir:
     return tir::Evaluate {value, *field};
 }
 
+// Truthiness and nullish comparisons can inspect a callback slot directly.
+// Its physical signature matters only when the callback is used as a function.
+static tir::Value const *BuildTestOperand(BodyBuilder const &body, ir::Expression const *expr)
+{
+    if (body.adaptation != nullptr && expr->IsIdentifier()) {
+        auto binding = body.adaptation->Lookup(expr->Variable());
+        if (binding.projected != nullptr) {
+            return binding.Read({body.ctx, expr});
+        }
+    }
+    return body.Operand(expr, expr->TsType());
+}
+
 static std::optional<tir::Condition> BuildComparison(BodyBuilder const &body, ir::BinaryExpression const *test)
 {
     auto *type = test->OperationType();
@@ -1081,15 +1094,8 @@ static std::optional<tir::Condition> BuildComparison(BodyBuilder const &body, ir
     }
     auto operand = [&](ir::Expression const *expr, ir::Expression const *other) {
         if (type->IsReferenceType()) {
-            // A nullish test reads the callback slot without invoking it.
-            if (body.adaptation != nullptr && expr->IsIdentifier() &&
-                (other->IsNullLiteral() || other->IsUndefinedLiteral())) {
-                auto binding = body.adaptation->Lookup(expr->Variable());
-                if (binding.projected != nullptr) {
-                    return binding.Read({body.ctx, expr});
-                }
-            }
-            return body.Operand(expr, expr->TsType());
+            return other->IsNullLiteral() || other->IsUndefinedLiteral() ? BuildTestOperand(body, expr)
+                                                                         : body.Operand(expr, expr->TsType());
         }
         // Primitive promotion happens after each operand is unboxed at its own width.
         auto *primitive = body.ctx->GetChecker()->MaybeUnboxInRelation(expr->TsType());
@@ -1109,7 +1115,6 @@ static std::optional<tir::Condition> BuildComparison(BodyBuilder const &body, ir
 static std::optional<tir::Condition> BuildCondition(BodyBuilder const &body, ir::Expression const *test)
 {
     using Kind = tir::Condition::Kind;
-    auto *checker = body.ctx->GetChecker();
     if (test->TsType() == nullptr) {
         return std::nullopt;
     }
@@ -1133,14 +1138,11 @@ static std::optional<tir::Condition> BuildCondition(BodyBuilder const &body, ir:
         }
         return BuildComparison(body, binary);
     }
-    if (!checker->MaybeUnboxType(test->TsType())->IsBooleanType() && !test->TsType()->IsNeverType()) {
-        return std::nullopt;
-    }
-    auto *value = body.Operand(test, test->TsType());
+    auto *value = BuildTestOperand(body, test);
     if (value == nullptr) {
         return std::nullopt;
     }
-    return tir::Condition {test, tir::Condition::Predicate {Kind::BOOLEAN, value}};
+    return tir::Condition {test, tir::Condition::Predicate {Kind::TRUTHY, value}};
 }
 
 static tir::Value const *BuildBoolean(BodyBuilder const &body, ir::BinaryExpression const *expr)
@@ -1397,18 +1399,17 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     if (binding.projected != nullptr) {
         return nullptr;
     }
-    auto *slot = binding.slot;
-    if (binding.getter != nullptr) {
-        if (slot == nullptr || !relation->IsIdenticalTo(expr->TsType(), binding.getter->ReturnType())) {
-            return nullptr;
-        }
-        return binding.Read({ctx, expr});
-    }
-    if (slot == nullptr || !relation->IsSubtypeOf(expr->TsType(), slot->TsType())) {
+    if (binding.slot == nullptr || !relation->IsSubtypeOf(expr->TsType(), binding.Type())) {
         return nullptr;
     }
-    auto *refinement = expr->TsType() == slot->TsType() ? nullptr : expr->TsType();
-    return tir::ValueBuilder(ctx, expr).Read(slot, refinement);
+    tir::ValueBuilder values {ctx, expr};
+    if (binding.getter == nullptr) {
+        return values.Read(binding.slot, expr->TsType() == binding.Type() ? nullptr : expr->TsType());
+    }
+    auto *value = binding.Read(values);
+    // The getter exposes the declared type. Keep a narrower checked use
+    // local to this read, including the guard on an erased callback.
+    return relation->IsIdenticalTo(expr->TsType(), binding.Type()) ? value : values.Cast(value, expr->TsType());
 }
 
 bool BodyBuilder::Branch(tir::Block &block, ir::IfStatement *statement) const

@@ -190,7 +190,7 @@ struct Comparison {
 };
 
 struct Condition {
-    enum class Kind { BOOLEAN, IS_NOT_NULLISH };
+    enum class Kind { TRUTHY, IS_NOT_NULLISH };
 
     struct Predicate {
         Kind kind;

@@ -437,8 +437,8 @@ static bool VerifyCondition(checker::TypeRelation *relation, ir::ScriptFunction 
     }
     auto *test = predicate.operand->Type();
     switch (predicate.kind) {
-        case Condition::Kind::BOOLEAN:
-            return test->IsBooleanType() || test->IsNeverType();
+        case Condition::Kind::TRUTHY:
+            return test->IsReferenceType() || test->IsPrimitiveType() || test->IsNeverType();
         case Condition::Kind::IS_NOT_NULLISH:
             return test->IsReferenceType();
     }

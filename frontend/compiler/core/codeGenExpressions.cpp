@@ -455,8 +455,8 @@ bool CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
     }
     using Kind = tir::Condition::Kind;
     switch (predicate.kind) {
-        case Kind::BOOLEAN:
-            BranchIfFalse(condition.origin, ifFalse);
+        case Kind::TRUTHY:
+            BranchConditionalIfFalse(condition.origin, ifFalse);
             break;
         case Kind::IS_NOT_NULLISH:
             BranchIfNullish(condition.origin, ifFalse);

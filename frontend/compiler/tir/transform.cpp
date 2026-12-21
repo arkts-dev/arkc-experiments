@@ -52,7 +52,7 @@ bool FunctionBody::ReturnIf(tir::Value const *condition, tir::Value const *value
         return false;
     }
     auto *allocator = ctx->Allocator();
-    tir::Condition test {condition->origin, tir::Condition::Predicate {tir::Condition::Kind::BOOLEAN, condition}};
+    tir::Condition test {condition->origin, tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, condition}};
     tir::Block yes {code_.scope, ArenaVector<tir::Statement>(allocator->Adapter())};
     yes.statements.emplace_back(tir::Return {value->origin, value});
     tir::Block no {code_.scope, ArenaVector<tir::Statement>(allocator->Adapter())};

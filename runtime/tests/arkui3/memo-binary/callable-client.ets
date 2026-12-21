@@ -60,7 +60,7 @@ function main(): void {
         arktest.assertEQ(renderLocals(context, 307, -1), -1);
         arktest.assertEQ(renderLocals(context, 311, localInput), pulse.value < 2 ? 711 : 812);
         arktest.assertEQ(allocationCount(), pulse.value < 2 ? 1 : 2);
-        arktest.assertEQ(renderOptional(context, 401, localInput), localInput * 1032 + 12);
+        arktest.assertEQ(renderOptional(context, 401, localInput), localInput * 1034 + 11);
         arktest.assertEQ(renderOptionalImported(context, 411, localInput), localInput * 102 + 2);
         arktest.assertEQ(missingCount(), pulse.value < 2 ? 2 : 4);
         arktest.assertEQ(optionalArgumentCount(), pulse.value < 2 ? 2 : 4);

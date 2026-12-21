@@ -138,13 +138,22 @@ function chooseUntracked(value: int, @memo_skip @memo callback: (arg: int) => in
 }
 
 @memo
+function guarded(value: int, callback?: (arg: int) => int): int {
+    if (callback) {
+        return callback(value);
+    }
+    return -1;
+}
+
+@memo
 function applyOptionalOwned(value: int): int {
     const present = chooseAlias(value, (arg: int): int => { return arg * 10; });
     const chained = chooseChained(value, (arg: int): int => { return arg * 10; });
     const omitted = chooseChained(value);
     const explicit = choose(value, missing());
     const untracked = chooseUntracked(value, (arg: int): int => { return arg * 1000; });
-    return present + chained + omitted + explicit + untracked;
+    const updated = guarded(value, (arg: int): int => { return arg * 2; });
+    return present + chained + omitted + explicit + untracked + updated + guarded(value);
 }
 
 @memo_entry

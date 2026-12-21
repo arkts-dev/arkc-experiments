@@ -1013,8 +1013,12 @@ static tir::Condition LowerCondition(UnboxContext *ctx, tir::Condition condition
     }
     auto &predicate = std::get<tir::Condition::Predicate>(condition.operation);
     auto *operand = LowerValue(ctx, predicate.operand);
-    auto *type = predicate.kind == tir::Condition::Kind::BOOLEAN ? ctx->checker->GlobalBooleanType()
-                                                                 : ctx->checker->MaybeBoxType(operand->Type());
+    auto *type = operand->Type();
+    if (predicate.kind == tir::Condition::Kind::IS_NOT_NULLISH || type->IsVoidType()) {
+        type = ctx->checker->MaybeBoxType(type);
+    } else if (ctx->checker->MaybeUnboxType(type)->IsBooleanType()) {
+        type = ctx->checker->GlobalBooleanType();
+    }
     predicate.operand = ConvertValue(ctx, operand, type);
     return condition;
 }
@@ -1096,7 +1100,15 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         if (read->refinement == nullptr) {
             return value;
         }
-        auto *type = LowerReadType(ctx, read->refinement, read->variable->TsType());
+        auto *slot = read->variable->TsType();
+        auto *type = LowerReadType(ctx, read->refinement, slot);
+        // A source refinement need not narrow the erased carrier. For example,
+        // a non-null T stored in Object can still erase to Any. Load the actual
+        // register type and check the refinement separately in that case.
+        if (slot->IsReferenceType() && !ctx->checker->Relation()->IsRuntimeSubtypeOf(type, slot)) {
+            auto *load = ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::LocalRead {read->variable}});
+            return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::Cast {load, type}});
+        }
         if (type == read->refinement) {
             return value;
         }
