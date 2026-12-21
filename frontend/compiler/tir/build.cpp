@@ -28,6 +28,7 @@
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/base/lreference.h"
+#include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/transform.h"
@@ -1902,8 +1903,8 @@ static bool InitializeParameter(BodyBuilder const &builder, ir::ParameterExpress
     }
     // A callback default must itself produce the projected callable. The
     // ordinary source initializer binds the unprojected type.
-    if (binding.input.projected != nullptr || statements.Empty() || statements[0]->OriginalNode() != param ||
-        !statements[0]->IsVariableDeclaration()) {
+    if (binding.input.projected != nullptr || statements.Empty() ||
+        ParameterForDefaultInitializer(statements[0]) != param) {
         return false;
     }
     auto const &decls = statements[0]->AsVariableDeclaration()->Declarators();

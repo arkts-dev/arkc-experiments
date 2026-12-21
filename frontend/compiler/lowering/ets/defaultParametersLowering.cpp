@@ -35,6 +35,15 @@
 
 namespace ark::es2panda::compiler {
 
+ir::ParameterExpression const *ParameterForDefaultInitializer(ir::AstNode const *statement)
+{
+    if (statement == nullptr || !statement->IsVariableDeclaration()) {
+        return nullptr;
+    }
+    auto *origin = statement->OriginalNode();
+    return origin != nullptr && origin->IsParameterExpression() ? origin->AsParameterExpression() : nullptr;
+}
+
 static ir::Statement *TransformInitializer(public_lib::Context *ctx, ir::ParameterExpression *param)
 {
     auto *allocator = ctx->Allocator();

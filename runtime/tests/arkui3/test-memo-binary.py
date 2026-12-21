@@ -163,6 +163,10 @@ def main(package_config, ark_build):
                                            fixture / 'callback-assignment.ets', options, ())
                 run_modules(ark_build, stdlib, directory / 'callable-write', 'memo_callback_assignment',
                             producer, rewritten)
+                mutable = compile_module(driver, directory / 'default-capture-mutation',
+                                         fixture / 'default-capture-mutation.ets', options, ())
+                run_modules(ark_build, stdlib, directory / 'default-capture-mutation', 'memo_default_capture_mutation',
+                            producer, mutable)
                 with_owned = {**options, 'dependencies': {
                     **dependencies, 'memo_owned_declaration': {'path': str(owned)},
                 }}

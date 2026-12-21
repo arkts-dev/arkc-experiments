@@ -19,7 +19,8 @@ import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
 import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode, testTick } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import {
-    allocationCount, apply, callbackRuns, choose, missing, missingCount, optionalArgumentCount, render, renderLocals, renderOptional
+    allocationCount, apply, callbackRuns, capture, changeDefault, checkCaptureEffects, choose, missing, missingCount,
+    optionalArgumentCount, render, renderLocals, renderOptional
 } from 'memo_callable_provider';
 
 function join(value: string, suffix: string): string { return value + suffix; }
@@ -47,6 +48,16 @@ function renderOptionalImported(__memo_context: StateContext, __memo_id: int, va
     return applyOptionalImported(value);
 }
 
+@memo
+function defaultCapture(step: int): int {
+    return step < 0 ? capture(2, 7, 9) : capture(2);
+}
+
+@memo_entry
+function renderDefaultCapture(__memo_context: StateContext, __memo_id: int, step: int): int {
+    return defaultCapture(step);
+}
+
 function main(): void {
     initCurrentStateManager(true);
     const pulse = mutableState<int>(0);
@@ -64,11 +75,19 @@ function main(): void {
         arktest.assertEQ(renderOptionalImported(context, 411, localInput), localInput * 102 + 2);
         arktest.assertEQ(missingCount(), pulse.value < 2 ? 2 : 4);
         arktest.assertEQ(optionalArgumentCount(), pulse.value < 2 ? 2 : 4);
+        const step = pulse.value;
+        arktest.assertEQ(renderDefaultCapture(context, 509, step), step < 2 ? 333 : 445);
+        checkCaptureEffects(step + 1, step < 2 ? 1 : 2);
+        if (step == 2) {
+            arktest.assertEQ(renderDefaultCapture(context, 509, -1), 711);
+            checkCaptureEffects(3, 3);
+        }
         ++renders;
     });
     testTick(root);
     pulse.value = 1;
     testTick(root);
+    changeDefault();
     pulse.value = 2;
     testTick(root);
     arktest.assertEQ(renders, 3);

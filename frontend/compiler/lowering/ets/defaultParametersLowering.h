@@ -18,7 +18,15 @@
 
 #include "compiler/lowering/phase.h"
 
+namespace ark::es2panda::ir {
+class AstNode;
+class ParameterExpression;
+}  // namespace ark::es2panda::ir
+
 namespace ark::es2panda::compiler {
+
+// The generated prologue declaration links back to the checked formal.
+ir::ParameterExpression const *ParameterForDefaultInitializer(ir::AstNode const *statement);
 
 class DefaultParametersLowering final : public PhaseForProgramsToBeEmitted {
 public:

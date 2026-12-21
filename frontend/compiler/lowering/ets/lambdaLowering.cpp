@@ -23,6 +23,7 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
@@ -1051,10 +1052,29 @@ static std::vector<Capture> CaptureSlots(ArenaSet<varbinder::Variable *> const &
     return captures;
 }
 
+static bool IsEntryParameterBinding(varbinder::Variable const *binding, ir::ScriptFunction const *function)
+{
+    auto *declaration = binding->Declaration();
+    if (declaration->IsParameterDecl()) {
+        return binding->GetScope() == function->Scope()->ParamScope();
+    }
+    auto *id = declaration->Node();
+    auto *declarator = id == nullptr ? nullptr : id->Parent();
+    if (!declaration->IsLetDecl() || declarator == nullptr || !declarator->IsVariableDeclarator() ||
+        declarator->AsVariableDeclarator()->Id() != id) {
+        return false;
+    }
+    auto *statement = declarator->Parent();
+    auto *parameter = ParameterForDefaultInitializer(statement);
+    // A defaulted parameter becomes a local initialized before the body.
+    // Other let declarations can occur after the closure that captures them.
+    return parameter != nullptr && parameter->Parent() == function && statement->Parent() == function->Body();
+}
+
 static bool CanCaptureByValue(ArenaSet<varbinder::Variable *> const &captures, ir::ScriptFunction const *enclosing,
                               LocalBindings const *outer)
 {
-    bool checkParameterWrites = false;
+    bool checkWrites = false;
     auto *scope = enclosing->Scope();
     for (auto *capture : captures) {
         auto *declaration = capture->Declaration();
@@ -1073,14 +1093,14 @@ static bool CanCaptureByValue(ArenaSet<varbinder::Variable *> const &captures, i
         if (declaration->IsConstDecl()) {
             continue;
         }
-        if (!declaration->IsParameterDecl() || capture->GetScope() != scope->ParamScope()) {
+        if (!IsEntryParameterBinding(capture, enclosing)) {
             return false;
         }
-        checkParameterWrites = true;
+        checkWrites = true;
     }
     // A write in the parameter's own function can also require a shared
     // slot. Test bound uses across the entire function, including after the arrow.
-    return !checkParameterWrites || !enclosing->IsAnyChild([&](ir::AstNode const *node) {
+    return !checkWrites || !enclosing->IsAnyChild([&](ir::AstNode const *node) {
         if (!node->IsIdentifier()) {
             return false;
         }

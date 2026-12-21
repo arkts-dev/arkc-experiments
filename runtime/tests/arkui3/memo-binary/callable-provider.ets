@@ -160,3 +160,37 @@ function applyOptionalOwned(value: int): int {
 export function renderOptional(__memo_context: StateContext, __memo_id: int, value: int): int {
     return applyOptionalOwned(value);
 }
+
+let chosen = 0;
+let skipped = 0;
+let callbacks = 0;
+let offset = 1;
+
+export function changeDefault(): void { offset = 2; }
+
+function chooseDefault(value: int): int {
+    ++chosen;
+    return value + offset;
+}
+
+function skipDefault(tracked: int): int {
+    ++skipped;
+    return tracked * 10 + skipped;
+}
+
+function observe(value: int): int {
+    ++callbacks;
+    return value;
+}
+
+@memo
+export function capture(value: int, tracked: int = chooseDefault(value), @memo_skip extra: int = skipDefault(tracked)): int {
+    const read = (input: int): int => { return observe(tracked * 100 + extra + input); };
+    return read(value);
+}
+
+export function checkCaptureEffects(defaultCalls: int, callbackCalls: int): void {
+    arktest.assertEQ(chosen, defaultCalls);
+    arktest.assertEQ(skipped, defaultCalls);
+    arktest.assertEQ(callbacks, callbackCalls);
+}
