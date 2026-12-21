@@ -236,7 +236,8 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache)
     // State slots are dense. A skipped parameter keeps its invocation
     // value and contributes neither a dependency nor a slot.
     int32_t index = 0;
-    for (auto *slot : body.parameters) {
+    for (auto const &parameter : body.parameters) {
+        auto *slot = parameter.value;
         if (!cache.tracked[reads.size()]) {
             reads.push_back({slot});
             continue;

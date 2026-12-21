@@ -36,6 +36,10 @@ struct PlannedCalls {
     std::unordered_map<ir::ScriptFunction const *, LocalBindings> bindings;
 };
 
+struct PreparedClosure;
+bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction *source, tir::Block &code, PlannedCalls &calls,
+                      Span<varbinder::LocalVariable *const> leading, FunctionBody::Transform const &transform,
+                      PreparedClosure const *closure = nullptr);
 bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, tir::Block &code);
 std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function,
                                        PlannedCalls *calls = nullptr);

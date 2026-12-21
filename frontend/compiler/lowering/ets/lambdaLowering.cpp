@@ -23,7 +23,6 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
@@ -1196,7 +1195,6 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
         function->Params().size() != signature->ArgCount() || body == nullptr || !body->IsBlockStatement() ||
         declared == nullptr || !declared->HasFunction() || declared->ArgCount() != signature->ArgCount() ||
         signature->HasRestParameter() || declared->MinArgCount() != signature->MinArgCount() ||
-        HasDefaultParameters(function) ||
         !checker->Relation()->IsIdenticalTo(declared->ReturnType(), signature->ReturnType()) ||
         FindIfNeedThis(source, checker) != nullptr ||
         std::any_of(leadingTypes.begin(), leadingTypes.end(), [checker](auto *type) {

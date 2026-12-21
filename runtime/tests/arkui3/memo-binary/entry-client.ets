@@ -25,7 +25,8 @@ import { renderPadded, renderExplicit, optionalRuns, invokeBinary, invokeNestedB
 import { invokeInferred, invokeText, callbackRuns, tracked, trackedRuns, conditional, conditionalRuns, perform, effectCount } from 'memo_inferred_entry';
 import { invokeReference } from 'memo_method_reference';
 import {
-    invokeColumn, invokeOmitted, invokeOwned, measurementRuns, ownedRuns, renderSkipped, setOwnedOffset, twiceRuns
+    checkDefaults, invokeColumn, invokeOmitted, invokeOwned, measurementRuns, ownedRuns,
+    renderDefaults, renderSkipped, setOwnedOffset, twiceRuns
 } from 'memo_owned_declaration';
 
 function main(): void {
@@ -52,6 +53,9 @@ function main(): void {
         arktest.assertEQ(invokeOmitted(context, 201, n), 2 * (n * 10 + 3));
         arktest.assertEQ(invokeColumn(context, 211, n), n * 100 + 8);
         arktest.assertEQ(measurementRuns(), 1);
+        // The second render reruns both defaults and reuses the result.
+        const pair = renderDefaults(context, 231, renders == 3);
+        arktest.assertEQ(pair, renders < 2 ? 23 : (renders == 2 ? 34 : 45));
         // Changing only the skipped input keeps the cached result. A change to
         // either tracked input must read the current value of all three.
         const skipped = renderSkipped(context, 221, renders >= 3 ? 2 : 1, renders, renders >= 2 ? 5 : 4);
@@ -94,6 +98,7 @@ function main(): void {
     pulse.value = 3;
     testTick(root);
     arktest.assertEQ(renders, 4);
+    checkDefaults();
     // Argument evaluation still runs when the callback reads its cached result.
     arktest.assertEQ(optionalRuns(), 6);
     arktest.assertEQ(undefinedReads(), 8);

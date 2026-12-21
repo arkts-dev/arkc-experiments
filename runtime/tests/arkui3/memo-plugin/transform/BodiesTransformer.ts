@@ -30,6 +30,7 @@ export interface BodiesTransformerOptions {
     transformInternals: boolean,
     transformReturns: boolean,
     transformThis: boolean,
+    initializing?: ReadonlySet<arkts.KNativePointer>,
 }
 
 export const fullBodiesTransfomerOptions = { transformParameters: true, transformInternals: true, transformReturns: true }
@@ -125,14 +126,21 @@ export class BodiesTransformer extends arkts.AbstractVisitor {
                     fallthrough.originalPeer = body.peer
                     body.addStatement(fallthrough)
                 }
-                node.setBody(this.visitor(body, newOptions))
+                node.setBody(this.visitor(body, { ...newOptions, initializing: options.initializing }))
             }
             return node
         }
 
-        // For parameters with default value, only visit alternate of initializer
+        // The default runs before this function opens its memo scope. Reads
+        // of earlier parameters use their initialized locals. A surrounding
+        // function's memo parameters remain visible through their state.
         if (arkts.isVariableDeclarator(node) && arkts.resolveGensymVariableDeclaratorForDefaultParam(node)) {
-            this.visitor((node.init! as arkts.ConditionalExpression).alternate!, options)
+            let owner = node.parent
+            while (owner && !arkts.isScriptFunction(owner)) owner = owner.parent
+            const initializing = new Set(options.initializing)
+            for (const param of owner?.getParamsCasted() ?? []) initializing.add(param.originalPeer)
+            const init = node.init! as arkts.ConditionalExpression
+            init.setAlternate(this.visitor(init.alternate!, { ...options, initializing }))
             return node
         }
 
@@ -150,7 +158,8 @@ export class BodiesTransformer extends arkts.AbstractVisitor {
         if (options.transformParameters) {
             if (arkts.isIdentifier(node)) {
                 const decl = getDeclResolveGensymForParametesWithDefaultValue(node)
-                if (decl && decl.peer != node.originalPeer && this.memoPluginContext.ParamRewrites?.has(decl.originalPeer)) {
+                if (decl && decl.peer != node.originalPeer && !options.initializing?.has(decl.originalPeer) &&
+                    this.memoPluginContext.ParamRewrites?.has(decl.originalPeer)) {
                     const replacement = this.memoPluginContext.ParamRewrites?.get(decl.originalPeer)!()
                     replacement.originalPeer = node.peer
                     return replacement

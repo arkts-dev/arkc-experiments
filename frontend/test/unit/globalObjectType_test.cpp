@@ -55,6 +55,7 @@
 #include "compiler/lowering/util.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/call.h"
+#include "compiler/tir/transform.h"
 #include "compiler/tir/value.h"
 #include "es2panda.h"
 #include "ir/base/classProperty.h"
@@ -3558,7 +3559,22 @@ TEST_F(GlobalObjectTypeTest, PreparedClosurePreservesOptionalInvocationArity)
     auto *signature = source->Function()->Signature();
     ASSERT_EQ(signature->MinArgCount(), 1U);
     ASSERT_EQ(signature->ArgCount(), 2U);
-    EXPECT_FALSE(compiler::PrepareClosure(context, arrows.back(), {prefix.data(), prefix.size()}));
+    auto defaulted = compiler::PrepareClosure(context, arrows.back(), {prefix.data(), prefix.size()});
+    ASSERT_TRUE(defaulted);
+    compiler::PlannedCalls calls;
+    tir::Block defaults {defaulted->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
+    ASSERT_TRUE(compiler::BuildAdaptedBody(
+        context, arrows.back()->Function(), defaults, calls, defaulted->leading,
+        [&](auto const &body) {
+            EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(body.parameters[1].value->TsType(),
+                                                             Checker()->GlobalBuiltinStringType()));
+            return body.EmitSource();
+        },
+        &*defaulted));
+    ASSERT_EQ(defaults.statements.size(), 2U);
+    EXPECT_TRUE(
+        std::holds_alternative<tir::Conditional>(std::get<tir::Evaluate>(defaults.statements[0]).value->operation));
+
     auto prepared = compiler::PrepareClosure(context, source, {prefix.data(), prefix.size()});
     ASSERT_TRUE(prepared);
     EXPECT_EQ(prepared->physical->ArrowSignature()->MinArgCount(), 3U);

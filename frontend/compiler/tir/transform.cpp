@@ -22,7 +22,6 @@
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/core/runtimeTypeEncoding.h"
-#include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/tir/transform.h"
 #include "ir/base/classDefinition.h"
@@ -43,28 +42,6 @@
 #include <variant>
 
 namespace ark::es2panda::compiler {
-
-FunctionBody::FunctionBody(public_lib::Context *context, ir::ScriptFunction *source, tir::Block &code,
-                           PlannedCalls &calls, Span<varbinder::LocalVariable *const> prefix,
-                           Span<varbinder::LocalVariable *const> params)
-    : ctx(context),
-      values(context, source),
-      leading(prefix),
-      parameters(params),
-      result(source->Signature()->ReturnType()),
-      source_(source),
-      code_(code),
-      calls_(calls)
-{
-}
-
-FunctionBody::FunctionBody(public_lib::Context *context, PreparedClosure const &closure, tir::Block &code,
-                           PlannedCalls &calls)
-    : FunctionBody(context, closure.source->AsArrowFunctionExpression()->Function(), code, calls, closure.leading,
-                   closure.parameters)
-{
-    closure_ = &closure;
-}
 
 bool FunctionBody::ReturnIf(tir::Value const *condition, tir::Value const *value) const
 {
@@ -151,8 +128,8 @@ static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, C
             return false;
         }
     } else {
-        FunctionBody body {ctx, prepared, code, calls};
-        if (!(arg.transform ? arg.transform(body) : body.EmitSource())) {
+        auto *source = prepared.source->AsArrowFunctionExpression()->Function();
+        if (!BuildAdaptedBody(ctx, source, code, calls, prepared.leading, arg.transform, &prepared)) {
             return false;
         }
     }
@@ -232,14 +209,19 @@ static bool IsStaticEntry(ir::ScriptFunction const *function)
 {
     auto *signature = function->Signature();
     return signature != nullptr && signature->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
-           !signature->HasRestParameter() && !function->IsDeclaredAsync() &&
-           function->ReturnTypeAnnotation() != nullptr;
+           !signature->HasRestParameter() && !function->IsDeclaredAsync() && signature->ReturnType() != nullptr;
+}
+
+static bool IsDeclaredStaticEntry(ir::ScriptFunction const *function)
+{
+    // A provider can still need its body to infer the published result.
+    return function->ReturnTypeAnnotation() != nullptr && IsStaticEntry(function);
 }
 
 static bool IsExternalStatic(public_lib::Context *ctx, ir::ScriptFunction const *function)
 {
     auto *owner = function->Scope() == nullptr ? nullptr : function->Scope()->DeclaringProgram();
-    return owner != nullptr && !ctx->IsCompilationInput(owner) && IsStaticEntry(function) &&
+    return owner != nullptr && !ctx->IsCompilationInput(owner) && IsDeclaredStaticEntry(function) &&
            function->Signature()->TypeParams().empty();
 }
 
@@ -263,24 +245,15 @@ static bool PrepareFunction(public_lib::Context *ctx, FunctionAdaptation const &
     if (owner == nullptr || owner->GetDeclNode() == nullptr || !owner->GetDeclNode()->IsClassDefinition() ||
         !owner->GetDeclNode()->AsClassDefinition()->IsGlobal() || binding == nullptr || binding->TsType() == nullptr ||
         !binding->TsType()->IsMethodType() || binding->TsType()->AsMethodType()->CallSignatures().size() != 1U ||
-        HasDefaultParameters(function) || !ctx->ShouldEmit(function)) {
+        !ctx->ShouldEmit(function)) {
         return false;
     }
     auto &layout = LayoutFor(ctx, entries, function);
     if (!BindLeading(ctx, layout, function, {edit.leading.data(), edit.leading.size()})) {
         return false;
     }
-    std::vector<varbinder::LocalVariable *> params;
-    for (auto *formal : signature->Params()) {
-        params.push_back(checker::GetParameterBinding(formal));
-    }
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
-    if (!edit.transform({ctx,
-                         function,
-                         code,
-                         calls,
-                         {layout.leading.data(), layout.leading.size()},
-                         {params.data(), params.size()}}) ||
+    if (!BuildAdaptedBody(ctx, function, code, calls, {layout.leading.data(), layout.leading.size()}, edit.transform) ||
         code.FallsThrough()) {
         return false;
     }
@@ -371,7 +344,7 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
         if (first) {
             return false;
         }
-    } else if (program->GetImportInfo().ReferencesABC() ? target->Body() != nullptr : !IsStaticEntry(target)) {
+    } else if (program->GetImportInfo().ReferencesABC() ? target->Body() != nullptr : !IsDeclaredStaticEntry(target)) {
         return false;
     }
     auto &layout = LayoutFor(ctx, entries, target);

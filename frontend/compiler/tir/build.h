@@ -36,6 +36,7 @@ class Type;
 namespace ark::es2panda::ir {
 class ClassProperty;
 class CallExpression;
+class Statement;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::tir {
@@ -91,23 +92,26 @@ struct LocalBinding {
 };
 using LocalBindings = std::unordered_map<varbinder::Variable const *, LocalBinding>;
 
-struct PlannedCalls;
-struct PreparedClosure;
+struct BodyBuilder;
 
 // Adaptations build a prologue and then emit the checked source into the
 // same unpublished body. Only returns from the source need to be wrapped.
 class FunctionBody final {
 public:
     using ReturnMapper = std::function<tir::Value const *(tir::Value const *)>;
-    FunctionBody(public_lib::Context *context, ir::ScriptFunction *source, tir::Block &code, PlannedCalls &calls,
-                 Span<varbinder::LocalVariable *const> prefix, Span<varbinder::LocalVariable *const> params);
+    using Transform = std::function<bool(FunctionBody const &)>;
+    struct Parameter {
+        varbinder::LocalVariable const *source;
+        varbinder::LocalVariable const *value;
+    };
 
-    FunctionBody(public_lib::Context *context, PreparedClosure const &closure, tir::Block &code, PlannedCalls &calls);
+    FunctionBody(BodyBuilder const &builder, Span<Parameter const> params, Span<ir::Statement *const> statements);
 
     public_lib::Context *const ctx;
     tir::ValueBuilder const values;
     Span<varbinder::LocalVariable *const> const leading;
-    Span<varbinder::LocalVariable *const> const parameters;
+    // Default initializers have run before the transformation observes these values.
+    Span<Parameter const> const parameters;
     checker::Type *const result;
 
     varbinder::LocalVariable const *Bind(tir::Value const *initializer) const
@@ -119,10 +123,9 @@ public:
     bool EmitSource(Span<LocalBinding const> parameters = {}, ReturnMapper const &map = {}) const;
 
 private:
-    ir::ScriptFunction *const source_;
+    BodyBuilder const &builder_;
     tir::Block &code_;
-    PlannedCalls &calls_;
-    PreparedClosure const *closure_ {};
+    Span<ir::Statement *const> const statements_;
 };
 
 struct CallbackArgument {
@@ -130,8 +133,7 @@ struct CallbackArgument {
     // as a newly allocated one, including any leading parameters.
     using Wrapper = std::function<tir::Value const *(tir::Value const *, checker::ArrowType *)>;
 
-    CallbackArgument(size_t index, std::vector<checker::Type *> leading,
-                     std::function<bool(FunctionBody const &)> transform)
+    CallbackArgument(size_t index, std::vector<checker::Type *> leading, FunctionBody::Transform transform)
         : index(index), leading(std::move(leading)), transform(std::move(transform))
     {
     }
@@ -144,7 +146,7 @@ struct CallbackArgument {
     size_t index;
     std::vector<checker::Type *> leading;
     // A projected slot needs a body only when the caller supplies a callback.
-    std::function<bool(FunctionBody const &)> transform;
+    FunctionBody::Transform transform;
     // Wrap the allocation at its original evaluation point, including inside
     // short-circuiting expressions. An empty prefix retains the source ABI.
     Wrapper wrap {};
@@ -165,7 +167,7 @@ struct CallAdaptation {
 struct FunctionAdaptation {
     ir::ScriptFunction *function;
     std::vector<checker::Type *> leading;
-    std::function<bool(FunctionBody const &)> transform;
+    FunctionBody::Transform transform;
 };
 
 // A direct callback argument of an ordinary call. A named reference

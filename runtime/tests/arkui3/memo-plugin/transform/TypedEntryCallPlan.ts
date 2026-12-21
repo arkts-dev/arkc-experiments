@@ -130,8 +130,7 @@ function canPlanDeclaration(fn: arkts.ScriptFunction): boolean {
     const body = fn.body
     return arkts.isMethodDefinition(method) && method.isStatic &&
         arkts.isClassDefinition(owner) &&
-        fn.returnTypeAnnotation !== undefined && arkts.isBlockStatement(body) &&
-        !needsMemoBodyRewrite(body)
+        arkts.isBlockStatement(body) && !needsMemoBodyRewrite(body)
 }
 
 function callerOf(call: arkts.CallExpression): arkts.KNativePointer | undefined {

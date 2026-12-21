@@ -37,6 +37,7 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
@@ -1635,34 +1636,115 @@ bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, ti
     return true;
 }
 
-bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const &map) const
+FunctionBody::FunctionBody(BodyBuilder const &builder, Span<Parameter const> params,
+                           Span<ir::Statement *const> statements)
+    : ctx(builder.ctx),
+      values(ctx, builder.function),
+      leading(builder.adaptation->leading),
+      parameters(params),
+      result(builder.function->Signature()->ReturnType()),
+      builder_(builder),
+      code_(builder.root),
+      statements_(statements)
 {
-    auto *body = source_->Body();
-    if (body == nullptr || !body->IsBlockStatement() || (!reads.Empty() && reads.Size() != parameters.Size())) {
+}
+
+// The caller passes undefined for an omitted argument. Execute each checked
+// initializer in parameter order, before a plugin can return a cached result.
+// A later default can read an earlier initialized parameter.
+static bool InitializeParameter(BodyBuilder const &builder, ir::ParameterExpression *param,
+                                Span<ir::Statement *const> &statements, FunctionBody::Parameter &binding)
+{
+    auto *original = param->OriginalNode();
+    if (original == nullptr || !original->IsParameterExpression() ||
+        original->AsParameterExpression()->Initializer() == nullptr) {
+        return param->Initializer() == nullptr;
+    }
+    if (statements.Empty() || statements[0]->OriginalNode() != param || !statements[0]->IsVariableDeclaration()) {
         return false;
     }
-    auto [it, inserted] = calls_.bindings.try_emplace(source_);
+    auto const &decls = statements[0]->AsVariableDeclaration()->Declarators();
+    auto first = builder.calls->ready.size();
+    if (decls.size() != 1 || !builder.Statement(builder.root, statements[0])) {
+        return false;
+    }
+    // A deferred closure would use the body's captures before its
+    // transformation has established them.
+    for (auto i = first; i < builder.calls->ready.size(); ++i) {
+        if (!builder.calls->ready[i]->edit->callbacks.empty()) {
+            return false;
+        }
+    }
+    auto *local = decls.front()->Id()->Variable();
+    binding = {local->AsLocalVariable(), builder.adaptation->Lookup(local).slot};
+    statements = statements.SubSpan(1);
+    return binding.value != nullptr;
+}
+
+bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction *source, tir::Block &code, PlannedCalls &calls,
+                      Span<varbinder::LocalVariable *const> leading, FunctionBody::Transform const &transform,
+                      PreparedClosure const *closure)
+{
+    auto const &params = source->Signature()->Params();
+    if (source->Params().size() != params.size() ||
+        (closure != nullptr && closure->parameters.Size() != params.size())) {
+        return false;
+    }
+    auto [it, inserted] = calls.bindings.try_emplace(source);
     if (!inserted) {
         return false;
     }
-    BodyBuilder::Adaptation adaptation {it->second, map, leading, code_.scope};
-    if (closure_ != nullptr) {
-        closure_->BindCaptures(adaptation.locals);
+    FunctionBody::ReturnMapper const identity;
+    BodyBuilder::Adaptation adaptation {it->second, identity, leading, code.scope};
+    BodyBuilder builder {ctx, source, code, &calls, nullptr, &adaptation};
+    if (closure != nullptr) {
+        closure->BindCaptures(adaptation.locals);
     }
-    for (size_t i = 0; i < parameters.Size(); ++i) {
-        auto *param = source_->Signature()->Params()[i];
-        auto binding = reads.Empty() ? LocalBinding {parameters[i]} : reads[i];
+    Span<ir::Statement *const> statements(source->Body()->AsBlockStatement()->Statements());
+    std::vector<FunctionBody::Parameter> bindings;
+    bindings.reserve(params.size());
+    for (size_t i = 0; i < params.size(); ++i) {
+        auto *formal = checker::GetParameterBinding(params[i]);
+        auto *slot = closure == nullptr ? formal : closure->parameters[i];
+        if (formal == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(params[i]->TsType(), slot->TsType())) {
+            return false;
+        }
+        if (!adaptation.locals.emplace(formal, LocalBinding {slot}).second) {
+            return false;
+        }
+        bindings.push_back({formal, slot});
+        if (!InitializeParameter(builder, source->Params()[i]->AsParameterExpression(), statements, bindings.back())) {
+            return false;
+        }
+    }
+    FunctionBody body {builder, {bindings.data(), bindings.size()}, statements};
+    return transform ? transform(body) : body.EmitSource();
+}
+
+bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const &map) const
+{
+    if (!code_.FallsThrough() || (!reads.Empty() && reads.Size() != parameters.Size())) {
+        return false;
+    }
+    auto &locals = builder_.adaptation->locals;
+    for (size_t i = 0; i < reads.Size(); ++i) {
+        auto binding = reads[i];
         if (binding.slot == nullptr) {
             return false;
         }
         auto *type = binding.getter == nullptr ? binding.slot->TsType() : binding.getter->ReturnType();
-        if (!ctx->GetChecker()->Relation()->IsIdenticalTo(param->TsType(), type)) {
+        if (!ctx->GetChecker()->Relation()->IsIdenticalTo(parameters[i].value->TsType(), type)) {
             return false;
         }
-        adaptation.locals.emplace(checker::GetParameterBinding(param), binding);
+        locals.insert_or_assign(parameters[i].source, binding);
     }
-    if (!BodyBuilder {ctx, source_, code_, &calls_, nullptr, &adaptation}.FillBlock(code_, body->AsBlockStatement())) {
-        return false;
+    auto *body = builder_.function->Body();
+    BodyBuilder::Adaptation adaptation {locals, map, leading, code_.scope};
+    BodyBuilder builder {ctx, builder_.function, code_, builder_.calls, nullptr, &adaptation};
+    for (auto *statement : statements_) {
+        if (!builder.Statement(code_, statement)) {
+            return false;
+        }
     }
     if (!code_.FallsThrough()) {
         return true;

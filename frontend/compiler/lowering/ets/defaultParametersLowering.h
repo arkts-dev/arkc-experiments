@@ -20,8 +20,6 @@
 
 namespace ark::es2panda::compiler {
 
-bool HasDefaultParameters(ir::ScriptFunction const *function);
-
 class DefaultParametersLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override

@@ -113,3 +113,43 @@ export function renderSkipped(__memo_context: StateContext, __memo_id: int,
                               first: int, extra: int, last: int): int {
     return skipMiddle(first, extra, last);
 }
+
+let initializations = 0;
+let observations = 0;
+let combinations = 0;
+
+function next(): int {
+    ++initializations;
+    return initializations < 3 ? 2 : 3;
+}
+
+@memo
+function increment(value: int) {
+    return value + 1;
+}
+
+function observe(value: int): int {
+    ++observations;
+    return value;
+}
+
+function combine(left: int, right: int): int {
+    ++combinations;
+    return left * 10 + right;
+}
+
+@memo
+function pair(left: int = next(), right: int = observe(increment(left))): int {
+    return combine(left, right);
+}
+
+@memo_entry
+export function renderDefaults(__memo_context: StateContext, __memo_id: int, explicit: boolean): int {
+    return explicit ? pair(4) : pair();
+}
+
+export function checkDefaults(): void {
+    arktest.assertEQ(initializations, 3);
+    arktest.assertEQ(observations, 4);
+    arktest.assertEQ(combinations, 3);
+}
