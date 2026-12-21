@@ -58,6 +58,7 @@
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/templateLiteral.h"
+#include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/expressions/updateExpression.h"
 #include "ir/statements/blockStatement.h"
@@ -1548,6 +1549,34 @@ static tir::Value const *BuildReferenceAssertion(BodyBuilder const &body, ir::TS
         tir::Value {expr, tir::Cast {input, type, tir::Cast::Mode::SOURCE_ASSERTION}});
 }
 
+static tir::Value const *BuildUnary(BodyBuilder const &body, ir::UnaryExpression const *expr)
+{
+    auto *checker = body.ctx->GetChecker();
+    auto *source = expr->Argument();
+    auto *type = checker->MaybeUnboxType(expr->TsType());
+    auto op = expr->OperatorType();
+    auto *input = body.Operand(source, source->TsType());
+    if (input == nullptr || input->Type()->IsNeverType()) {
+        return input;
+    }
+    if (!tir::Unary::Supports(op, type)) {
+        return nullptr;
+    }
+    if (type->IsBigIntType()) {
+        if (!input->Type()->IsBigIntType()) {
+            return nullptr;
+        }
+    } else {
+        auto *from = checker->MaybeUnboxInRelation(source->TsType());
+        if (from == nullptr) {
+            // Numeric enums require their checked value conversion first.
+            return nullptr;
+        }
+        input = PrimitiveOperand(body, input, from);
+    }
+    return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::Unary {op, input, type}});
+}
+
 tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type const *expected, bool discarded) const
 {
     if (expr == nullptr || expr->TsType() == nullptr) {
@@ -1638,11 +1667,28 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     if (expr->IsConditionalExpression()) {
         return BuildConditional(*this, expr->AsConditionalExpression());
     }
-    if (IsLogicalNot(expr)) {
-        return BuildBoolean(*this, expr);
+    if (expr->IsUnaryExpression()) {
+        return IsLogicalNot(expr) ? BuildBoolean(*this, expr) : BuildUnary(*this, expr->AsUnaryExpression());
+    }
+    if (expr->IsTypeofExpression()) {
+        auto *arg = expr->AsTypeofExpression()->Argument();
+        auto *input = Operand(arg, arg->TsType());
+        if (input == nullptr || input->Type()->IsNeverType()) {
+            return input;
+        }
+        return ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::TypeOf {input, expr->TsType()}});
     }
     if (expr->IsBinaryExpression()) {
         auto *binary = expr->AsBinaryExpression();
+        if (binary->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF) {
+            auto *arg = binary->Left();
+            auto *input = Operand(arg, arg->TsType());
+            if (input == nullptr || input->Type()->IsNeverType()) {
+                return input;
+            }
+            return ctx->Allocator()->New<tir::Value>(
+                tir::Value {expr, tir::InstanceOf {input, binary->Right()->TsType(), expr->TsType()}});
+        }
         if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             return BuildCoalesce(*this, binary);
         }

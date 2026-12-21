@@ -16,6 +16,7 @@
 #include "assembler/mangling.h"
 #include "checker/checker.h"
 #include "checker/typeErasure.h"
+#include "checker/typeNarrowing.h"
 #include "checker/typePrinter.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
@@ -638,6 +639,30 @@ void CodeGen::EmitValue(tir::Value const &value)
     }
     if (auto *binary = std::get_if<tir::Arithmetic>(&value.operation)) {
         return EmitArithmetic(value.origin, *binary);
+    }
+    if (auto *unary = std::get_if<tir::Unary>(&value.operation)) {
+        EmitValue(*unary->operand);
+        Unary(value.origin, unary->op);
+        SetAccumulatorType(unary->type);
+        return;
+    }
+    if (auto *test = std::get_if<tir::InstanceOf>(&value.operation)) {
+        RegScope scope(this);
+        EmitValue(*test->operand);
+        IsInstance(value.origin, MoveAccToReg(test->operand->origin), test->target);
+        return;
+    }
+    if (auto *tag = std::get_if<tir::TypeOf>(&value.operation)) {
+        RegScope scope(this);
+        EmitValue(*tag->operand);
+        auto *type = GetAccumulatorType();
+        if (type->IsPrimitiveType()) {
+            LoadAccumulatorString(value.origin, checker::PrimitiveTypeofTag(checker::Checker::TypeKind(type)));
+        } else {
+            EmitEtsTypeof(value.origin, MoveAccToReg(tag->operand->origin));
+            SetAccumulatorType(tag->type);
+        }
+        return;
     }
     if (auto *text = std::get_if<tir::StringConcat>(&value.operation)) {
         return EmitStringParts(value.origin, text->type, text->operation, Span<tir::Value const *const>(text->parts));

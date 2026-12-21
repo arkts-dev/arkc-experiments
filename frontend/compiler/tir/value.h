@@ -173,6 +173,25 @@ struct StringConcat {
     StringOperation operation;
 };
 
+struct InstanceOf {
+    Value const *operand;
+    checker::Type const *target;
+    checker::Type const *type;
+};
+
+struct TypeOf {
+    Value const *operand;
+    checker::Type const *type;
+};
+
+struct Unary {
+    lexer::TokenType op;
+    Value const *operand;
+    checker::Type const *type;
+
+    static bool Supports(lexer::TokenType op, checker::Type const *type);
+};
+
 struct NonNull {
     Value const *operand;
     checker::Type const *type;
@@ -272,7 +291,8 @@ struct ClosureAllocation {
 struct Value {
     ir::AstNode const *origin;
     std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
-                 Arithmetic, NonNull, Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>
+                 Arithmetic, Unary, InstanceOf, TypeOf, NonNull, Cast, Call, Conditional, Sequence, ObjectLiteral,
+                 ClosureAllocation, StringConcat>
         operation;
 
     checker::Type const *Type() const;

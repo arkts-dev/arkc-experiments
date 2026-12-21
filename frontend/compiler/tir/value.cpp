@@ -157,6 +157,16 @@ bool Arithmetic::Supports(lexer::TokenType op, checker::Type const *type)
     }
 }
 
+bool Unary::Supports(lexer::TokenType op, checker::Type const *type)
+{
+    using lexer::TokenType;
+    if (op == TokenType::PUNCTUATOR_TILDE) {
+        return type->IsIntType() || type->IsLongType() || type->IsBigIntType();
+    }
+    return (op == TokenType::PUNCTUATOR_MINUS || op == TokenType::PUNCTUATOR_PLUS) &&
+           (type->HasTypeFlag(checker::TypeFlag::NUMERIC) || type->IsBigIntType());
+}
+
 checker::Type const *Value::Type() const
 {
     return std::visit(
@@ -570,6 +580,22 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         };
         return binary->type != nullptr && Arithmetic::Supports(binary->op, binary->type) && valid(binary->left) &&
                valid(binary->right);
+    }
+    auto validOperand = [&](Value const *input) {
+        return input != nullptr && !input->Type()->IsNeverType() && VerifyValue(relation, function, locals, *input);
+    };
+    if (auto *unary = std::get_if<Unary>(&value.operation)) {
+        return unary->type != nullptr && Unary::Supports(unary->op, unary->type) && validOperand(unary->operand) &&
+               relation->IsIdenticalTo(unary->operand->Type(), unary->type);
+    }
+    if (auto *test = std::get_if<InstanceOf>(&value.operation)) {
+        return test->type != nullptr && test->type->IsBooleanType() && test->target != nullptr &&
+               (test->target->IsReferenceType() || test->target->IsVoidType()) && validOperand(test->operand) &&
+               test->operand->Type()->IsReferenceType();
+    }
+    if (auto *tag = std::get_if<TypeOf>(&value.operation)) {
+        return tag->type != nullptr && tag->type->IsStringType() && validOperand(tag->operand) &&
+               (tag->operand->Type()->IsPrimitiveType() || tag->operand->Type()->IsReferenceType());
     }
     if (auto *text = std::get_if<StringConcat>(&value.operation)) {
         if (text->operation == StringOperation::ADDITION && text->parts.size() < 2U) {

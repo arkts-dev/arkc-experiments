@@ -4033,6 +4033,44 @@ TEST_F(GlobalObjectTypeTest, TypedShortCircuitKeepsTheAbruptOperandConditional)
     FAIL() << "Missing typed body for check";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedTypeOperatorsRetainSelectedRuntimeOperations)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("type_operators.ets", R"(
+        function matches(value: Any): boolean { return value instanceof string | undefined; }
+        function tag(value: int): string { return typeof value; }
+        function negate<T extends long>(value: T): long { return -value; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto const name = function->Id()->Name();
+        if (name != "matches" && name != "tag" && name != "negate") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        if (name == "matches") {
+            auto *test = std::get_if<tir::InstanceOf>(&result->operation);
+            ASSERT_NE(test, nullptr);
+            EXPECT_TRUE(test->target->IsUnionType());
+            EXPECT_TRUE(test->type->IsBooleanType());
+        } else if (name == "tag") {
+            auto *tag = std::get_if<tir::TypeOf>(&result->operation);
+            ASSERT_NE(tag, nullptr);
+            EXPECT_TRUE(tag->operand->Type()->IsIntType());
+        } else {
+            auto *unary = std::get_if<tir::Unary>(&result->operation);
+            ASSERT_NE(unary, nullptr);
+            EXPECT_TRUE(unary->operand->Type()->IsLongType());
+        }
+        ++seen;
+    }
+    EXPECT_EQ(seen, 3U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

@@ -1145,6 +1145,26 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     if (auto *rest = std::get_if<tir::RestArray>(&value->operation)) {
         return LowerRestArray(ctx, value->origin, *rest);
     }
+    auto lowerOperand = [&](auto operation, auto *storage, auto *result) -> tir::Value const * {
+        auto *input = LowerValue(ctx, operation.operand);
+        if (input->Type()->IsNeverType()) {
+            return input;
+        }
+        operation.operand = storage == nullptr ? input : ConvertValue(ctx, input, storage);
+        operation.type = result;
+        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, operation});
+    };
+    if (auto *unary = std::get_if<tir::Unary>(&value->operation)) {
+        return lowerOperand(*unary, unary->type, unary->type);
+    }
+    if (auto *test = std::get_if<tir::InstanceOf>(&value->operation)) {
+        auto *boolean = ctx->checker->GlobalBooleanType();
+        return lowerOperand(*test, ctx->checker->GlobalAnyType(), boolean);
+    }
+    if (auto *tag = std::get_if<tir::TypeOf>(&value->operation)) {
+        auto *storage = tag->operand->Type()->IsVoidType() ? ctx->checker->GlobalUndefinedType() : nullptr;
+        return lowerOperand(*tag, storage, tag->type);
+    }
     if (auto *binary = std::get_if<tir::Arithmetic>(&value->operation)) {
         auto *type = ctx->checker->MaybeUnboxType(binary->type);
         auto *left = ConvertValue(ctx, LowerValue(ctx, binary->left), type);
