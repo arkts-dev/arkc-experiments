@@ -58,6 +58,7 @@
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/templateLiteral.h"
+#include "ir/expressions/unaryExpression.h"
 #include "ir/expressions/updateExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
@@ -1140,16 +1141,29 @@ static std::optional<tir::Condition> BuildComparison(BodyBuilder const &body, ir
     return tir::Condition {test, tir::Comparison {test->OperatorType(), left, right, test->OperationType()}};
 }
 
+static bool IsLogicalNot(ir::Expression const *expr)
+{
+    return expr->IsUnaryExpression() &&
+           expr->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK;
+}
+
 static std::optional<tir::Condition> BuildCondition(BodyBuilder const &body, ir::Expression const *test)
 {
     using Kind = tir::Condition::Kind;
     if (test->TsType() == nullptr) {
         return std::nullopt;
     }
+    if (IsLogicalNot(test)) {
+        auto condition = BuildCondition(body, test->AsUnaryExpression()->Argument());
+        if (condition) {
+            condition->negated = !condition->negated;
+        }
+        return condition;
+    }
     if (test->IsBinaryExpression()) {
         auto const *binary = test->AsBinaryExpression();
         auto const op = binary->OperatorType();
-        if (op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND || op == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
+        if (binary->IsLogicalExtended()) {
             auto left = BuildCondition(body, binary->Left());
             if (!left) {
                 return std::nullopt;
@@ -1164,7 +1178,9 @@ static std::optional<tir::Condition> BuildCondition(BodyBuilder const &body, ir:
             return tir::Condition {
                 test, Logical {logical, allocator->New<tir::Condition>(*left), allocator->New<tir::Condition>(*right)}};
         }
-        return BuildComparison(body, binary);
+        if (binary->IsEquality() || binary->IsOrderedComparison()) {
+            return BuildComparison(body, binary);
+        }
     }
     auto *value = BuildTestOperand(body, test);
     if (value == nullptr) {
@@ -1173,7 +1189,7 @@ static std::optional<tir::Condition> BuildCondition(BodyBuilder const &body, ir:
     return tir::Condition {test, tir::Condition::Predicate {Kind::TRUTHY, value}};
 }
 
-static tir::Value const *BuildBoolean(BodyBuilder const &body, ir::BinaryExpression const *expr)
+static tir::Value const *BuildBoolean(BodyBuilder const &body, ir::Expression const *expr)
 {
     auto condition = BuildCondition(body, expr);
     if (!condition) {
@@ -1184,7 +1200,8 @@ static tir::Value const *BuildBoolean(BodyBuilder const &body, ir::BinaryExpress
     auto literal = [&](bool value) {
         return allocator->New<tir::Value>(tir::Value {expr, tir::Constant {type, value}});
     };
-    tir::Conditional result {*condition, literal(true), literal(false), type};
+    bool const inverted = std::exchange(condition->negated, false);
+    tir::Conditional result {*condition, literal(!inverted), literal(inverted), type};
     return allocator->New<tir::Value>(tir::Value {expr, result});
 }
 
@@ -1621,12 +1638,16 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     if (expr->IsConditionalExpression()) {
         return BuildConditional(*this, expr->AsConditionalExpression());
     }
+    if (IsLogicalNot(expr)) {
+        return BuildBoolean(*this, expr);
+    }
     if (expr->IsBinaryExpression()) {
         auto *binary = expr->AsBinaryExpression();
         if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             return BuildCoalesce(*this, binary);
         }
-        if (ctx->GetChecker()->MaybeUnboxType(expr->TsType())->IsBooleanType()) {
+        if (binary->IsEquality() || binary->IsOrderedComparison() ||
+            (binary->IsLogicalExtended() && ctx->GetChecker()->MaybeUnboxType(expr->TsType())->IsBooleanType())) {
             return BuildBoolean(*this, binary);
         }
         return BuildArithmetic(*this, binary);

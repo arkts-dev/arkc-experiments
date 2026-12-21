@@ -221,6 +221,7 @@ struct Condition {
 
     ir::AstNode const *origin;
     std::variant<Predicate, Comparison, Logical> operation;
+    bool negated {};
 
     bool NeverCompletes() const;
 };

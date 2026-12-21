@@ -324,7 +324,7 @@ public:
     template <bool BEFORE_LOGICAL_NOT = false, bool FALSE_LABEL_EXISTED = true>
     void ResolveConditionalResultIfTrue(const ir::AstNode *node, Label *ifFalse = nullptr);
 
-    template <typename CondCompare, typename NegCondCompare>
+    template <typename CondCompare>
     void BranchConditional(const ir::AstNode *node, Label *endLabel);
 
     void ConditionalFloat(const ir::AstNode *node);
@@ -460,7 +460,7 @@ public:
     void EmitEvaluation(tir::Evaluate const &statement);
     void CopyAssignedBigInt(ir::AstNode const *origin, ir::Expression const *value);
     // Returns false if evaluating the condition always exits abruptly.
-    bool EmitCondition(tir::Condition const &condition, Label *ifFalse);
+    bool EmitCondition(tir::Condition const &condition, Label *target, bool branchOnTrue = false);
     void EmitValue(tir::Value const &value);
 
     bool IsDevirtualizedSignature(checker::Signature const *signature)

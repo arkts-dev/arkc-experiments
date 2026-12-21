@@ -404,25 +404,22 @@ void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constan
     }
 }
 
-bool CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
+bool CodeGen::EmitCondition(tir::Condition const &condition, Label *target, bool branchOnTrue)
 {
     RegScope scope(this);
+    bool const onTrue = branchOnTrue != condition.negated;
     using Logical = tir::Condition::Logical;
     if (auto *logical = std::get_if<Logical>(&condition.operation)) {
-        bool const conjunction = logical->op == Logical::Op::AND;
-        auto *next = conjunction ? ifFalse : AllocLabel();
-        if (!EmitCondition(*logical->left, next)) {
+        // OR skips its right operand on true, AND on false. The skip edge
+        // either reaches the requested target or falls through past the right.
+        bool const skipOnTrue = logical->op == Logical::Op::OR;
+        auto *skip = skipOnTrue == onTrue ? target : AllocLabel();
+        if (!EmitCondition(*logical->left, skip, skipOnTrue)) {
             return false;
         }
-        auto *success = conjunction ? nullptr : AllocLabel();
-        if (success != nullptr) {
-            Branch(condition.origin, success);
-            SetLabel(condition.origin, next);
-        }
-        // The left operand can bypass the right, even if the latter throws.
-        EmitCondition(*logical->right, ifFalse);
-        if (success != nullptr) {
-            SetLabel(condition.origin, success);
+        EmitCondition(*logical->right, target, onTrue);
+        if (skip != target) {
+            SetLabel(condition.origin, skip);
         }
         return true;
     }
@@ -447,8 +444,14 @@ bool CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
         if (!emit(*comparison->right)) {
             return false;
         }
-        TargetTypeContext target(this, comparison->type);
+        TargetTypeContext width(this, comparison->type);
+        // Inverting a relational operator would change its result for NaN.
+        auto *ifFalse = onTrue ? AllocLabel() : target;
         Condition(condition.origin, comparison->op, lhs, ifFalse);
+        if (onTrue) {
+            Branch(condition.origin, target);
+            SetLabel(condition.origin, ifFalse);
+        }
         return true;
     }
     auto const &predicate = std::get<tir::Condition::Predicate>(condition.operation);
@@ -459,10 +462,18 @@ bool CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
     using Kind = tir::Condition::Kind;
     switch (predicate.kind) {
         case Kind::TRUTHY:
-            BranchConditionalIfFalse(condition.origin, ifFalse);
+            if (onTrue) {
+                BranchConditionalIfTrue(condition.origin, target);
+            } else {
+                BranchConditionalIfFalse(condition.origin, target);
+            }
             break;
         case Kind::IS_NOT_NULLISH:
-            BranchIfNullish(condition.origin, ifFalse);
+            if (onTrue) {
+                BranchIfNotNullish(condition.origin, target);
+            } else {
+                BranchIfNullish(condition.origin, target);
+            }
             break;
     }
     return true;
@@ -1955,7 +1966,7 @@ void CodeGen::ResolveConditionalResultIfTrue(const ir::AstNode *node, Label *ifF
 template void CodeGen::ResolveConditionalResultIfTrue<false, true>(const ir::AstNode *node, Label *ifFalse);
 template void CodeGen::ResolveConditionalResultIfTrue<false, false>(const ir::AstNode *node, Label *ifFalse);
 
-template <typename CondCompare, typename NegCondCompare>
+template <typename CondCompare>
 void CodeGen::BranchConditional(const ir::AstNode *node, Label *endLabel)
 {
     auto type = GetAccumulatorType();
@@ -2007,12 +2018,12 @@ void CodeGen::ConditionalFloat(const ir::AstNode *node)
 
 void CodeGen::BranchConditionalIfFalse(const ir::AstNode *node, Label *endLabel)
 {
-    BranchConditional<Jeqz, Jnez>(node, endLabel);
+    BranchConditional<Jeqz>(node, endLabel);
 }
 
 void CodeGen::BranchConditionalIfTrue(const ir::AstNode *node, Label *endLabel)
 {
-    BranchConditional<Jnez, Jeqz>(node, endLabel);
+    BranchConditional<Jnez>(node, endLabel);
 }
 
 void CodeGen::BranchIfNullish(const ir::AstNode *node, Label *ifNullish)

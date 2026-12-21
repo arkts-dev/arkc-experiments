@@ -4008,7 +4008,7 @@ TEST_F(GlobalObjectTypeTest, TypedShortCircuitKeepsTheAbruptOperandConditional)
     public_lib::Context *context = nullptr;
     InitializeChecker("branches.ets", R"(
         function stop(): never { throw new Error("stop"); }
-        function check(x: int, y: int): boolean { return x < y || stop(); }
+        function check(x: int, y: int): boolean { return !(x < y || stop()); }
     )",
                       [&](public_lib::Context *ctx) { context = ctx; });
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
@@ -4018,7 +4018,11 @@ TEST_F(GlobalObjectTypeTest, TypedShortCircuitKeepsTheAbruptOperandConditional)
         }
         ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         auto *result = std::get<tir::Return>(body->code.statements.back()).value;
-        auto const &test = std::get<tir::Conditional>(result->operation).condition;
+        auto const &choice = std::get<tir::Conditional>(result->operation);
+        auto const &test = choice.condition;
+        EXPECT_FALSE(test.negated);
+        EXPECT_FALSE(std::get<bool>(std::get<tir::Constant>(choice.consequent->operation).data));
+        EXPECT_TRUE(std::get<bool>(std::get<tir::Constant>(choice.alternate->operation).data));
         auto const &logical = std::get<tir::Condition::Logical>(test.operation);
         EXPECT_TRUE(std::holds_alternative<tir::Comparison>(logical.left->operation));
         EXPECT_TRUE(logical.right->NeverCompletes());
@@ -4038,7 +4042,7 @@ TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
             return 0;
         }
         function generic<T extends long>(left: T, right: double): int {
-            if (left > right) { return 1; }
+            if (!(left > right)) { return 1; }
             return 0;
         }
         function choose(left: int, right: float): int { return left === right ? 1 : 0; }
@@ -4051,6 +4055,7 @@ TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
         tir::Condition *condition = nullptr;
         if (name == "branch" || name == "generic") {
             condition = &std::get<tir::If *>(body->code.statements.front())->condition;
+            EXPECT_EQ(condition->negated, name == "generic");
         } else if (name == "choose") {
             auto *value = ReturnedValue(*body);
             ASSERT_NE(value, nullptr);
