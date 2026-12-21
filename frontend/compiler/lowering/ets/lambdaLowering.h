@@ -50,6 +50,7 @@ struct PreparedClosure {
     ir::ScriptFunction *implementation;
     checker::ArrowType *physical;
     Span<varbinder::LocalVariable *const> leading;
+    Span<varbinder::LocalVariable *const> parameters;
 };
 
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,

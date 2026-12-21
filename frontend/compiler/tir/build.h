@@ -74,31 +74,31 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
                                              std::vector<ir::ClassProperty *> const &fields);
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 
-// Both the prologue and the return transformation operate on an unpublished
-// body. An early return added here bypasses the mapping of source returns.
+struct PreparedClosure;
+
+// Adaptations build a prologue and then emit the checked source into the
+// same unpublished body. Only returns from the source need to be wrapped.
 class ClosureBody final {
 public:
-    ClosureBody(public_lib::Context *context, ir::AstNode const *origin, Span<varbinder::LocalVariable *const> slots,
-                checker::Type *type, tir::Block &prologue, tir::Block &code)
-        : ctx(context), values(context, origin), leading(slots), result(type), prologue_(prologue), code_(code)
-    {
-    }
+    using ReturnMapper = std::function<tir::Value const *(tir::Value const *)>;
+    ClosureBody(public_lib::Context *context, PreparedClosure const &closure, tir::Block &code);
 
     public_lib::Context *const ctx;
     tir::ValueBuilder const values;
     Span<varbinder::LocalVariable *const> const leading;
+    Span<varbinder::LocalVariable *const> const parameters;
     checker::Type *const result;
 
     tir::Value const *Bind(checker::Type *type, tir::Value const *initializer) const
     {
-        return values.Bind(prologue_, type, initializer);
+        return values.Bind(code_, type, initializer);
     }
 
     bool ReturnIf(tir::Value const *condition, tir::Value const *value) const;
-    bool MapReturns(std::function<tir::Value const *(tir::Value const *)> const &map) const;
+    bool EmitSource(Span<tir::Value const *const> reads, ReturnMapper const &map) const;
 
 private:
-    tir::Block &prologue_;
+    ir::ScriptFunction *const source_;
     tir::Block &code_;
 };
 

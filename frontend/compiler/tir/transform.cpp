@@ -37,50 +37,31 @@
 
 namespace ark::es2panda::compiler {
 
+ClosureBody::ClosureBody(public_lib::Context *context, PreparedClosure const &closure, tir::Block &code)
+    : ctx(context),
+      values(context, closure.source),
+      leading(closure.leading),
+      parameters(closure.parameters),
+      result(closure.physical->ArrowSignature()->ReturnType()),
+      source_(closure.source->Function()),
+      code_(code)
+{
+}
+
 bool ClosureBody::ReturnIf(tir::Value const *condition, tir::Value const *value) const
 {
     if (condition == nullptr || value == nullptr ||
         !ctx->GetChecker()->MaybeUnboxType(condition->Type())->IsBooleanType() ||
-        !ctx->GetChecker()->Relation()->IsSubtypeOf(value->Type(), result)) {
+        !ctx->GetChecker()->Relation()->IsSubtypeOf(value->Type(), ctx->GetChecker()->MaybeBoxType(result))) {
         return false;
     }
     auto *allocator = ctx->Allocator();
     tir::Condition test {condition->origin, tir::Condition::Predicate {tir::Condition::Kind::BOOLEAN, condition}};
-    tir::Block yes {prologue_.scope, ArenaVector<tir::Statement>(allocator->Adapter())};
+    tir::Block yes {code_.scope, ArenaVector<tir::Statement>(allocator->Adapter())};
     yes.statements.emplace_back(tir::Return {value->origin, value});
-    tir::Block no {prologue_.scope, ArenaVector<tir::Statement>(allocator->Adapter())};
-    prologue_.statements.emplace_back(allocator->New<tir::If>(tir::If {test, std::move(yes), std::move(no)}));
+    tir::Block no {code_.scope, ArenaVector<tir::Statement>(allocator->Adapter())};
+    code_.statements.emplace_back(allocator->New<tir::If>(tir::If {test, std::move(yes), std::move(no)}));
     return true;
-}
-
-bool ClosureBody::MapReturns(std::function<tir::Value const *(tir::Value const *)> const &map) const
-{
-    auto visit = [&](auto &self, tir::Block &block) -> bool {
-        for (auto &statement : block.statements) {
-            if (auto *ret = std::get_if<tir::Return>(&statement)) {
-                auto *replacement = ret->value == nullptr ? nullptr : map(ret->value);
-                if (replacement == nullptr ||
-                    !ctx->GetChecker()->Relation()->IsSubtypeOf(replacement->Type(), result)) {
-                    return false;
-                }
-                ret->value = replacement;
-            } else if (auto *nested = std::get_if<tir::Block *>(&statement)) {
-                if (!self(self, **nested)) {
-                    return false;
-                }
-            } else if (auto *loop = std::get_if<tir::Loop *>(&statement)) {
-                if (!self(self, (*loop)->body)) {
-                    return false;
-                }
-            } else if (auto *branch = std::get_if<tir::If *>(&statement)) {
-                if (!self(self, (*branch)->consequent) || !self(self, (*branch)->alternate)) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    };
-    return visit(visit, code_);
 }
 
 struct DeferredClosure {
@@ -112,16 +93,11 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
         return false;
     }
 
-    auto *scope = prepared->implementation->Scope();
-    auto make = [&]() { return tir::Block {scope, ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())}; };
-    auto prologue = make();
-    auto code = make();
-    if (!BuildClosureCode(ctx, lambda->Function(), code) ||
-        !arg.transform({ctx, lambda, prepared->leading, invoke->ReturnType(), prologue, code})) {
+    tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
+    if (!arg.transform({ctx, *prepared, code}) || code.FallsThrough()) {
         return false;
     }
-    prologue.statements.insert(prologue.statements.end(), code.statements.begin(), code.statements.end());
-    pending.push_back({*prepared, std::move(prologue), &call, layout.leading.size() + arg.index});
+    pending.push_back({*prepared, std::move(code), &call, layout.leading.size() + arg.index});
     return true;
 }
 

@@ -18,7 +18,7 @@ module memo_entry_client
 import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode, testTick } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import { selected, again } from 'memo_entries';
-import { invokeInferred, invokeText, callbackRuns } from 'memo_inferred_entry';
+import { invokeInferred, invokeText, callbackRuns, tracked, trackedRuns, conditional, conditionalRuns, perform, effectCount } from 'memo_inferred_entry';
 import { invokeReference } from 'memo_method_reference';
 
 function main(): void {
@@ -33,6 +33,12 @@ function main(): void {
         arktest.assertTrue(again(context, 7) === undefined);
         arktest.assertEQ(invokeInferred(context, 31), 42);
         arktest.assertEQ(invokeText(context, 31), "text");
+        const n = renders < 2 ? 40 : 41;
+        arktest.assertEQ(tracked(context, 51, n), n + 1);
+        // The second argument is first read on the third render.
+        arktest.assertEQ(conditional(context, 61, renders >= 2, renders), renders >= 2 ? renders : 0);
+        perform(context, 71, renders < 2);
+        arktest.assertEQ(effectCount(), renders < 2 ? 1 : 3);
         arktest.assertEQ(invokeReference(context), 42);
         renders++;
     });
@@ -42,5 +48,17 @@ function main(): void {
     pulse.value = 1;
     testTick(root);
     arktest.assertEQ(renders, 2);
+    arktest.assertEQ(trackedRuns(), 1);
+    arktest.assertEQ(conditionalRuns(), 1);
+    pulse.value = 2;
+    testTick(root);
+    arktest.assertEQ(renders, 3);
+    arktest.assertEQ(trackedRuns(), 2);
+    arktest.assertEQ(conditionalRuns(), 2);
+    pulse.value = 3;
+    testTick(root);
+    arktest.assertEQ(renders, 4);
+    arktest.assertEQ(trackedRuns(), 2);
+    arktest.assertEQ(conditionalRuns(), 3);
     arktest.assertEQ(callbackRuns(), 1);
 }

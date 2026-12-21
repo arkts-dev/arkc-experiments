@@ -17,7 +17,7 @@ module memo_inferred_entry
 
 import { memo_entry } from 'arkui.incremental.runtime.annotations';
 import { StateContext } from 'arkui.incremental.runtime.state';
-import { memoEntry } from 'arkui.incremental.runtime.memo.entry';
+import { memoEntry, memoEntry1, memoEntry2 } from 'arkui.incremental.runtime.memo.entry';
 
 let runs = 0;
 function complete(): int { runs++; return 41; }
@@ -38,4 +38,43 @@ export function invokeText(__memo_context: StateContext, __memo_id: int): string
         if (firstRender()) return "text";
         return "unexpected";
     });
+}
+
+let updates = 0;
+function record(n: int): int { updates++; return n; }
+export function trackedRuns(): int { return updates; }
+
+@memo_entry
+export function tracked(__memo_context: StateContext, __memo_id: int, n: int): int {
+    return memoEntry1<int, int>(__memo_context, __memo_id, (value: int): int => {
+        let local = value;
+        if (local > 0) {
+            const delta = 1;
+            local += delta;
+        }
+        return record(local);
+    }, n);
+}
+
+let choices = 0;
+function choose(n: int): int { choices++; return n; }
+export function conditionalRuns(): int { return choices; }
+
+@memo_entry
+export function conditional(__memo_context: StateContext, __memo_id: int, read: boolean, n: int): int {
+    return memoEntry2<boolean, int, int>(__memo_context, __memo_id,
+        (enabled: boolean, value: int): int => choose(enabled ? value : 0), read, n);
+}
+
+let effects = 0;
+function effect(): void { effects++; }
+export function effectCount(): int { return effects; }
+
+@memo_entry
+export function perform(__memo_context: StateContext, __memo_id: int, stop: boolean): void {
+    memoEntry1<boolean, void>(__memo_context, __memo_id, (early: boolean): void => {
+        effect();
+        if (early) { return; }
+        effect();
+    }, stop);
 }

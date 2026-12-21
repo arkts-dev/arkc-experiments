@@ -40,6 +40,7 @@
 #include <cmath>
 #include <limits>
 #include <unordered_map>
+#include <vector>
 
 using namespace ark::es2panda;
 using checker::RuntimeType;
@@ -121,21 +122,28 @@ static tir::Value const *AddPosition(tir::ValueBuilder const &values, varbinder:
 
 // A memo callback owns a scope even when it has no tracked parameters.
 // Read the cache on an unchanged frame and record the result on each normal exit.
+static checker::Signature const *ApplyMethod(checker::Checker *checker, Type *owner, util::StringView name, Type *type)
+{
+    auto *method = InstanceMethod(checker, owner, name);
+    if (method == nullptr || method->TypeParams().size() != 1 || type->IsVoidType() || type->IsNeverType()) {
+        return nullptr;
+    }
+    auto *parameter = method->TypeParams().front()->AsTypeParameter();
+    if (!checker->Relation()->IsSubtypeOf(type, parameter->GetConstraintType())) {
+        return nullptr;
+    }
+    checker::Substitution substitution {{parameter, type}};
+    return method->ApplyTypeArguments(checker->Relation(), &substitution);
+}
+
 static bool Memoize(compiler::ClosureBody const &body, int32_t position)
 {
     auto *checker = body.ctx->GetChecker();
     auto *context = body.leading[0];
-    auto *scope = InstanceMethod(checker, context->TsType(), "scope");
-    if (scope == nullptr || scope->TypeParams().size() != 1 || body.result->IsVoidType() ||
-        body.result->IsNeverType()) {
+    auto *scope = ApplyMethod(checker, context->TsType(), "scope", checker->MaybeBoxType(body.result));
+    if (scope == nullptr) {
         return false;
     }
-    auto *parameter = scope->TypeParams().front()->AsTypeParameter();
-    if (!checker->Relation()->IsSubtypeOf(body.result, parameter->GetConstraintType())) {
-        return false;
-    }
-    checker::Substitution substitution {{parameter, body.result}};
-    scope = scope->ApplyTypeArguments(checker->Relation(), &substitution);
     auto *owner = scope->ReturnType();
     auto *unchanged = InstanceMethod(checker, owner, "unchanged", true);
     auto *cached = InstanceMethod(checker, owner, "cached", true);
@@ -145,14 +153,32 @@ static bool Memoize(compiler::ClosureBody const &body, int32_t position)
     }
     auto const &values = body.values;
     auto *id = AddPosition(values, body.leading[1], position, checker->GlobalIntType());
-    std::array args {id, values.Int32(0), values.Int32(0)};
+    std::array args {id, values.Int32(static_cast<int32_t>(body.parameters.Size())), values.Int32(0)};
     auto *open = values.VirtualCall(scope, values.Read(context), {args.data(), args.size()});
     if (open == nullptr) {
         return false;
     }
     auto *frame = body.Bind(owner, open);
+    std::vector<tir::Value const *> reads;
+    for (auto *slot : body.parameters) {
+        auto *method = ApplyMethod(checker, owner, "param", slot->TsType());
+        if (method == nullptr) {
+            return false;
+        }
+        auto *getter = InstanceMethod(checker, method->ReturnType(), "value", true);
+        std::array inputs {values.Int32(static_cast<int32_t>(reads.size())), values.Read(slot)};
+        auto *state = values.VirtualCall(method, frame, {inputs.data(), inputs.size()});
+        if (getter == nullptr || state == nullptr) {
+            return false;
+        }
+        auto *local = body.Bind(method->ReturnType(), state);
+        reads.push_back(values.VirtualCall(getter, local));
+    }
     return body.ReturnIf(values.VirtualCall(unchanged, frame), values.VirtualCall(cached, frame)) &&
-           body.MapReturns([&](auto *value) { return values.VirtualCall(recache, frame, {&value, 1}); });
+           body.EmitSource({reads.data(), reads.size()}, [&](auto *value) {
+               return value == nullptr ? values.VirtualCall(recache, frame)
+                                       : values.VirtualCall(recache, frame, {&value, 1});
+           });
 }
 
 using Callers = std::unordered_map<void const *, ir::ScriptFunction *>;

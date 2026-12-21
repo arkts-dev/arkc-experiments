@@ -1045,9 +1045,11 @@ static ir::ClassDefinition *CallbackOwner(public_lib::Context *ctx, ir::ArrowFun
     if (program == nullptr || !ctx->IsCompilationInput(program) || program->IsASTLowered() || owner == nullptr ||
         owner != util::Helpers::GetContainingClassDefinition(source) || enclosing == nullptr || enclosing->IsArrow() ||
         enclosing->TypeParams() != nullptr || function->IsDeclaredAsync() || function->TypeParams() != nullptr ||
-        !function->Params().empty() || signature->ArgCount() != 0U || signature->HasRestParameter() ||
-        signature->IsExtensionFunction() || body == nullptr || !body->IsBlockStatement() || declared == nullptr ||
-        !declared->HasFunction() || signature->ReturnType()->IsTypeError() ||
+        function->Params().size() != signature->ArgCount() || signature->MinArgCount() != signature->ArgCount() ||
+        signature->HasRestParameter() || signature->IsExtensionFunction() || body == nullptr ||
+        !body->IsBlockStatement() || declared == nullptr || !declared->HasFunction() ||
+        declared->ArgCount() != signature->ArgCount() || declared->HasRestParameter() ||
+        declared->MinArgCount() != declared->ArgCount() || signature->ReturnType()->IsTypeError() ||
         !ctx->GetChecker()->Relation()->IsIdenticalTo(declared->ReturnType(), signature->ReturnType()) ||
         FindIfNeedThis(source, ctx->GetChecker()) != nullptr ||
         !varbinder::FindCaptured(ctx->Allocator(), source).empty()) {
@@ -1059,8 +1061,7 @@ static ir::ClassDefinition *CallbackOwner(public_lib::Context *ctx, ir::ArrowFun
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,
                                               Span<checker::Type *const> leadingTypes)
 {
-    if (ctx->state != ES2PANDA_STATE_CHECKED || leadingTypes.Size() == 0U ||
-        leadingTypes.Size() >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
+    if (ctx->state != ES2PANDA_STATE_CHECKED || leadingTypes.Empty()) {
         return std::nullopt;
     }
     auto *checker = ctx->GetChecker();
@@ -1069,6 +1070,12 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
             return type == nullptr || &type->Domain() != &checker->Types() || type->IsTypeError() ||
                    type->IsNeverType() || type->IsVoidType();
         })) {
+        return std::nullopt;
+    }
+
+    auto *sourceSignature = source->Function()->Signature();
+    auto count = leadingTypes.Size() + sourceSignature->ArgCount();
+    if (count >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
         return std::nullopt;
     }
 
@@ -1082,8 +1089,8 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
     auto lexicalScope = varbinder::LexicalScope<varbinder::FunctionParamScope>::Enter(binder, paramScope);
 
     ArenaVector<ir::Expression *> parameters(allocator->Adapter());
-    parameters.reserve(leadingTypes.Size());
-    for (auto *type : leadingTypes) {
+    parameters.reserve(count);
+    auto addSlot = [&](checker::Type *type) {
         // This scope owns only physical parameters. Their names are positional
         // and preparing a rejected batch consumes no generated names.
         util::UString name(std::string(GENSYM_CORE) + std::to_string(parameters.size()), allocator);
@@ -1092,10 +1099,15 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
         auto *parameter = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, id, false, allocator);
         InitNewParameterVariable(binder, parameter, type);
         parameters.push_back(parameter);
+    };
+    for (auto *type : leadingTypes) {
+        addSlot(type);
+    }
+    for (auto *param : sourceSignature->Params()) {
+        addSlot(param->TsType());
     }
     auto *anchor = allocator->New<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()));
     anchor->SetScope(scope);
-    auto *sourceSignature = source->Function()->Signature();
     auto *result = allocator->New<ir::OpaqueTypeNode>(sourceSignature->ReturnType(), allocator);
     auto *implementation = util::NodeAllocator::ForceSetParent<ir::ScriptFunction>(
         allocator, allocator,
@@ -1107,9 +1119,11 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
     SetSourceRangesRecursively(implementation, source->Range());
 
     auto const &slots = paramScope->Params();
-    Span<varbinder::LocalVariable *const> leading {slots.data(), slots.size()};
+    Span<varbinder::LocalVariable *const> leading {slots.data(), leadingTypes.Size()};
     auto *physical = checker->CreateArrowType(tir::PrependParameters(sourceSignature, leading));
-    return PreparedClosure {source, implementation, physical, leading};
+    ES2PANDA_ASSERT(slots.size() == count);
+    return PreparedClosure {
+        source, implementation, physical, leading, {slots.data() + leadingTypes.Size(), sourceSignature->ArgCount()}};
 }
 
 tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code)

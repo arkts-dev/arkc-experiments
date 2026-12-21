@@ -32,7 +32,6 @@ using PlannedCalls = std::unordered_map<ir::CallExpression const *, PlannedCall>
 
 std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function,
                                        PlannedCalls *calls = nullptr);
-bool BuildClosureCode(public_lib::Context *ctx, ir::ScriptFunction *source, tir::Block &code);
 
 }  // namespace ark::es2panda::compiler
 

@@ -21,6 +21,7 @@ import {
     MemoFunctionKind,
     memoPluginOptionsFromContext,
     RuntimeNames,
+    selectTrackableParams,
 } from '../common'
 import { memoInternalCall } from './BodiesTransformer'
 import { PositionalIdTracker } from './utils'
@@ -117,15 +118,21 @@ function planTypedEntries(context: arkts.PluginContext, visits: readonly Checked
             }
             continue
         }
-        if (info.ParamRewrites?.size || info.ETSFunctionTypeDescriptors?.size ||
+        if (info.ETSFunctionTypeDescriptors?.size ||
             info.NonMemoScriptFunctionDescriptors?.size || info.NonMemoETSFunctionTypeDescriptors?.size) {
             return undefined
         }
         const entries = new Map<arkts.KNativePointer, Entry>()
         const callbacks = new Map<arkts.KNativePointer, number>()
+        const parameters = new Set(info.ParamRewrites?.keys())
         for (const [peer, descriptor] of info.ScriptFunctionDescriptors ?? []) {
             if (descriptor.kind === MemoFunctionKind.MEMO && !descriptor.paramsInfo.implicitThis &&
-                !descriptor.paramsInfo.params.length && !descriptor.lambdaCount && !descriptor.memoInferenceInfo?.some(Boolean)) {
+                !descriptor.lambdaCount && !descriptor.memoInferenceInfo?.some(Boolean)) {
+                const tracked = selectTrackableParams(descriptor.paramsInfo)
+                if (tracked.length !== descriptor.paramsInfo.params.length ||
+                    !tracked.every(parameter => parameters.delete(parameter.originalPeer))) {
+                    return undefined
+                }
                 callbacks.set(peer, callbacks.size)
                 continue
             }
@@ -167,7 +174,7 @@ function planTypedEntries(context: arkts.PluginContext, visits: readonly Checked
             callbacks.delete(callback.function.peer)
             frames[index] = {...recipe, callback: callback.peer}
         }
-        if (callbacks.size) {
+        if (callbacks.size || parameters.size) {
             return undefined
         }
         if (frames.length || calls.length) {
