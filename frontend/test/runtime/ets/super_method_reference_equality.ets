@@ -25,7 +25,24 @@ class Inherited extends Parent {
     parentScore(): () => int { return super.score; }
 }
 
+class GenericParent<T> {
+    id(value: T): T { return value; }
+}
+
+class GenericChild<T> extends GenericParent<T> {
+    override id(value: T): T { throw new Error("virtual override"); }
+    bound(): (x: T) => T { return super.id; }
+    nested(): () => (x: T) => T { return () => super.id; }
+}
+
 function main(): void {
+    const generic = new GenericChild<string>();
+    const direct = generic.bound();
+    const nested = generic.nested()();
+    arktest.assertEQ(direct("a"), "a");
+    arktest.assertEQ(nested("b"), "b");
+    arktest.assertTrue(direct === nested);
+
     const child = new Child();
     const first = child.parentScore();
     const second = child.parentScore();

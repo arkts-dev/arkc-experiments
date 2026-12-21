@@ -33,13 +33,14 @@ class CallExpression;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::tir {
+struct CallSite;
 struct Value;
 }
 
 namespace ark::es2panda::compiler {
 
 void BuildBridgeBody(public_lib::Context *ctx, ir::ScriptFunction *function, checker::Signature const *target);
-void BuildInvokeBody(public_lib::Context *ctx, ir::ScriptFunction *function, checker::Signature const *target,
+void BuildInvokeBody(public_lib::Context *ctx, ir::ScriptFunction *function, tir::CallSite site,
                      std::vector<ir::ClassProperty *> const &captures, size_t arity);
 void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *function, ir::ScriptFunction *arityGetter,
                            checker::Signature const *source, checker::Signature const *invoke,

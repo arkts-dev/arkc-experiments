@@ -206,14 +206,11 @@ void BuildBridgeBody(public_lib::Context *ctx, ir::ScriptFunction *function, che
     InstallForwarder(ctx, function, {scope, ArenaVector<tir::Statement>(allocator->Adapter())}, std::move(call));
 }
 
-void BuildInvokeBody(public_lib::Context *ctx, ir::ScriptFunction *function, checker::Signature const *target,
+void BuildInvokeBody(public_lib::Context *ctx, ir::ScriptFunction *function, tir::CallSite site,
                      std::vector<ir::ClassProperty *> const &captures, size_t arity)
 {
     auto *allocator = ctx->Allocator();
     auto *scope = function->Scope();
-    using Kind = tir::CallSite::Kind;
-    auto kind = target->HasSignatureFlag(checker::SignatureFlags::STATIC) ? Kind::STATIC : Kind::VIRTUAL;
-    tir::CallSite site {kind, function, target->ReturnType(), target};
     tir::Call call {site, ArenaVector<tir::Value const *>(allocator->Adapter())};
     call.inputs.reserve(site.ParameterCount() + site.HasReceiver());
     // A closure stores the bound receiver, if present, before the other captures.

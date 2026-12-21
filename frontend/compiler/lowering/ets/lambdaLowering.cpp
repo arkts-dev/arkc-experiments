@@ -58,8 +58,6 @@
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
-#include "ir/statements/expressionStatement.h"
-#include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsClassImplements.h"
@@ -939,7 +937,16 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     checker->Analyzer().CheckNode(classDeclaration);
     if (!checker->IsAnyError()) {
         auto *target = InvokeTarget(checker, invoke);
-        BuildInvokeBody(ctx, invokeFunction, target, captures, signature->InvocationArity());
+        // A bound super reference captures the same instance as a virtual
+        // reference. Its invocation and its equality metadata must both
+        // name the selected base implementation.
+        using Kind = tir::CallSite::Kind;
+        auto kind = target->HasSignatureFlag(checker::SignatureFlags::STATIC) ? Kind::STATIC : Kind::VIRTUAL;
+        if (info->reference.isSuper) {
+            kind = Kind::DIRECT;
+        }
+        tir::CallSite site {kind, invokeFunction, target->ReturnType(), target};
+        BuildInvokeBody(ctx, invokeFunction, site, captures, signature->InvocationArity());
         if (unsafe.call != nullptr) {
             BuildUnsafeCallBodies(ctx, unsafe.call, unsafe.arity, signature, invokeFunction->Signature(),
                                   PackArgumentsSignature(ctx));
@@ -1006,8 +1013,7 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
     return newExpr;
 }
 
-static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda,
-                                  ir::MethodDefinition *superMethod = nullptr)
+static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda)
 {
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker();
@@ -1041,11 +1047,6 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
         receiver->SetRange(thisOrSuper != nullptr ? lambda->Parent()->Range() : lambda->Range());
         info.callReceiver = receiver;
     }
-    if (superMethod != nullptr) {
-        // The wrapper implements the call. Equality refers to the original
-        // nonvirtual method, even at two different reference sites.
-        info.reference = {superMethod, true};
-    }
     info.isFunctionAsync = lambda->Function()->IsAsyncFunc();
 
     auto *callee = CreateCallee(ctx, lambda, &info);
@@ -1062,96 +1063,6 @@ static checker::ArrowType *MethodReferenceValueType(ir::Expression *reference)
         parent->IsGenericInstantiatedNode() ? parent->AsGenericInstantiatedNode()->TsType() : reference->TsType();
     ES2PANDA_ASSERT(type != nullptr && type->IsArrowType());
     return type->AsArrowType();
-}
-
-static ir::ScriptFunction *CreateMethodReferenceWrapperFunction(public_lib::Context *ctx, ir::Expression *funcRef,
-                                                                checker::Signature const *signature)
-{
-    auto *allocator = ctx->allocator;
-    ArenaVector<ir::Expression *> params {allocator->Adapter()};
-    for (size_t index = 0; index < signature->Params().size(); ++index) {
-        auto *parameter = signature->Params()[index];
-        params.push_back(util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(
-            allocator,
-            allocator->New<ir::Identifier>(
-                parameter->Name(), allocator->New<ir::OpaqueTypeNode>(parameter->TsType(), allocator), allocator),
-            index >= signature->MinArgCount(), allocator));
-    }
-    if (auto *rest = signature->RestVar(); rest != nullptr) {
-        auto *identifier = allocator->New<ir::Identifier>(rest->Name(), allocator);
-        auto *spread = util::NodeAllocator::ForceSetParent<ir::SpreadElement>(allocator, ir::AstNodeType::REST_ELEMENT,
-                                                                              allocator, identifier);
-        spread->SetTypeAnnotation(allocator->New<ir::OpaqueTypeNode>(rest->TsType(), allocator));
-        params.push_back(
-            util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, spread, false, allocator));
-    }
-    auto *func = util::NodeAllocator::ForceSetParent<ir::ScriptFunction>(
-        allocator, allocator,
-        ir::ScriptFunction::ScriptFunctionData {
-            nullptr,
-            ir::FunctionSignature {nullptr, std::move(params),
-                                   allocator->New<ir::OpaqueTypeNode>(signature->ReturnType(), allocator)},
-            ir::ScriptFunctionFlags::ARROW});
-    ES2PANDA_ASSERT(func != nullptr);
-    ArenaVector<ir::Statement *> bodyStmts {allocator->Adapter()};
-    ArenaVector<ir::Expression *> callArgs {allocator->Adapter()};
-
-    for (auto *source : func->Params()) {
-        auto *parameter = source->AsParameterExpression();
-        auto *argument = parameter->Ident()->CloneReference(allocator, nullptr);
-        ES2PANDA_ASSERT(argument != nullptr);
-        if (parameter->IsRestParameter()) {
-            callArgs.push_back(util::NodeAllocator::ForceSetParent<ir::SpreadElement>(
-                allocator, ir::AstNodeType::SPREAD_ELEMENT, allocator, argument));
-        } else {
-            callArgs.push_back(argument);
-        }
-    }
-    auto *parent = funcRef->Parent();
-    auto *typeArguments = parent->IsGenericInstantiatedNode()
-                              ? parent->AsGenericInstantiatedNode()->TypeParams()->Clone(allocator, nullptr)
-                              : nullptr;
-    // This node now denotes a direct source call, not a bound function value.
-    // Discard the value adaptation and let ordinary binding/checking resolve its
-    // method and dispatch again in the original lexical class.
-    ClearTypesVariablesAndScopes(funcRef);
-    if (typeArguments != nullptr) {
-        ClearTypesVariablesAndScopes(typeArguments);
-    }
-    auto *callExpr = util::NodeAllocator::ForceSetParent<ir::CallExpression>(
-        allocator, funcRef, std::move(callArgs),
-        typeArguments == nullptr ? nullptr : typeArguments->AsTSTypeParameterInstantiation(), false);
-    ir::Statement *stmt;
-    if (signature->ReturnType()->IsUndefinedType() || signature->ReturnType()->IsVoidType()) {
-        stmt = util::NodeAllocator::ForceSetParent<ir::ExpressionStatement>(allocator, callExpr);
-    } else {
-        stmt = util::NodeAllocator::ForceSetParent<ir::ReturnStatement>(allocator, callExpr);
-    }
-    bodyStmts.push_back(stmt);
-    func->SetBody(util::NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator, allocator, std::move(bodyStmts)));
-    ES2PANDA_ASSERT(func->Body());
-    func->Body()->SetParent(func);
-    return func;
-}
-
-static ir::ArrowFunctionExpression *CreateMethodReferenceWrapper(public_lib::Context *ctx, ir::Expression *funcRef)
-{
-    auto *allocator = ctx->allocator;
-    auto *varBinder = ctx->GetChecker()->Binder();
-    auto *signature = MethodReferenceValueType(funcRef)->ArrowSignature();
-
-    auto *parent = funcRef->Parent();
-    auto *func = CreateMethodReferenceWrapperFunction(ctx, funcRef, signature);
-
-    auto *lambda = util::NodeAllocator::ForceSetParent<ir::ArrowFunctionExpression>(allocator, func, allocator);
-    ES2PANDA_ASSERT(lambda);
-    lambda->SetParent(parent);
-
-    auto *nearestScope = NearestScope(lambda);
-    auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, nearestScope);
-    CheckLoweredNode(varBinder, ctx->GetChecker(), lambda);
-
-    return lambda;
 }
 
 static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ctx, ir::Expression *funcRef,
@@ -1179,6 +1090,7 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
     } else {
         ES2PANDA_ASSERT(funcRef->IsMemberExpression());
         info.callReceiver = funcRef->AsMemberExpression()->Object();
+        info.reference.isSuper = info.callReceiver->IsSuperExpression();
     }
 
     if (funcRef->IsMemberExpression()) {
@@ -1205,20 +1117,6 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     ES2PANDA_ASSERT(binding != nullptr && binding->Declaration() != nullptr &&
                     binding->Declaration()->Node()->IsMethodDefinition());
     auto *method = binding->Declaration()->Node()->AsMethodDefinition();
-
-    bool const isSuper = funcRef->IsMemberExpression() && funcRef->AsMemberExpression()->Object()->IsSuperExpression();
-    if (isSuper || method->HasAnyModifier(ir::ModifierFlags::PRIVATE) ||
-        method->HasAnyModifier(ir::ModifierFlags::PROTECTED)) {
-        // A super reference captures the base implementation. A virtual call
-        // through a Base-typed field would invoke a derived override instead.
-        // Check a lexical source wrapper and let normal lambda/proxy lowering
-        // carry its super call, including optional/rest/type arguments.
-        // LEGACY private/protected plugin references also use this route. For
-        // an arbitrary receiver expression their historical evaluation timing
-        // still needs a capture computer; ordinary source forbids those values.
-        auto *lam = CreateMethodReferenceWrapper(ctx, funcRef);
-        return lam == nullptr ? funcRef : ConvertLambda(ctx, lam, isSuper ? method : nullptr);
-    }
 
     const LambdaInfo info = GenerateLambdaInfoForFunctionReference(ctx, funcRef, method);
 
