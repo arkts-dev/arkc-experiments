@@ -638,7 +638,8 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value *value)
     // LEGACY: the constructor evaluates readonly inputs in parameter order
     // before any mutable field is written, even for interleaved initializers.
     ArenaVector<tir::Value const *> arguments(layout.constructor->ArgCount(), nullptr, allocator->Adapter());
-    ArenaVector<tir::Evaluate> steps(allocator->Adapter());
+    tir::Sequence sequence {allocator};
+    auto &steps = sequence.code.statements;
     for (auto const &property : literal.properties) {
         if (auto it = layout.parameters.find(property.name); it != layout.parameters.end()) {
             arguments[it->second] = property.input;
@@ -651,9 +652,9 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value *value)
         if (receiver == nullptr) {
             auto *slot = tir::NewLocal(ctx, literal.scope, type);
             receiver = tir::ValueBuilder(ctx, value->origin).Read(slot);
-            steps.push_back({nullptr, slot});
+            steps.emplace_back(tir::Evaluate {nullptr, slot});
         }
-        steps.push_back({property.input, tir::Field {receiver, field, field->TsType()}});
+        steps.emplace_back(tir::Evaluate {property.input, tir::Field {receiver, field, field->TsType()}});
     }
     for (auto &argument : arguments) {
         if (argument == nullptr) {
@@ -667,8 +668,10 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value *value)
         value->operation = std::move(call);
         return;
     }
-    steps.front().value = allocator->New<tir::Value>(tir::Value {value->origin, std::move(call)});
-    value->operation = tir::Sequence {std::move(steps), receiver};
+    std::get<tir::Evaluate>(steps.front()).value =
+        allocator->New<tir::Value>(tir::Value {value->origin, std::move(call)});
+    sequence.result = receiver;
+    value->operation = std::move(sequence);
 }
 
 static bool CheckAbstractClassShouldGenerateAnonClass(checker::Checker *checker, ir::ClassDefinition *classDef)

@@ -140,12 +140,17 @@ struct JumpLabels {
     Label *nonCompletingFinalizer {};
 };
 
-static bool CompileStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &statements, JumpLabels const *targets);
+static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &statements,
+                                   JumpLabels const *targets);
 
 static bool CompileBlock(CodeGen *etsg, tir::Block const &block, JumpLabels const *targets)
 {
+    if (block.scope == nullptr) {
+        RegScope scope(etsg);
+        return CompileTypedStatements(etsg, block.statements, targets);
+    }
     LocalRegScope scope(etsg, block.scope);
-    return CompileStatements(etsg, block.statements, targets);
+    return CompileTypedStatements(etsg, block.statements, targets);
 }
 
 static bool CompileLoop(CodeGen *etsg, tir::Loop const &loop, JumpLabels const *parent)
@@ -221,7 +226,7 @@ static bool CompileSwitch(CodeGen *etsg, tir::Switch const &sw, JumpLabels const
     for (size_t i = 0; i < sw.cases.size(); ++i) {
         auto const &clause = sw.cases[i];
         etsg->SetLabel(clause.origin, caseLabels[i]);
-        CompileStatements(etsg, clause.body.statements, &current);
+        CompileTypedStatements(etsg, clause.body.statements, &current);
     }
     etsg->SetLabel(origin, exit);
     return sw.FallsThrough();
@@ -370,7 +375,8 @@ static bool CompileBranch(CodeGen *etsg, tir::If const &branch, JumpLabels const
     return thenContinues || elseContinues;
 }
 
-static bool CompileStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &statements, JumpLabels const *targets)
+static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &statements,
+                                   JumpLabels const *targets)
 {
     for (auto const &statement : statements) {
         if (auto *nested = std::get_if<tir::Block *>(&statement)) {
@@ -450,6 +456,16 @@ static bool CompileStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &
         return false;
     }
     return true;
+}
+
+void CodeGen::EmitSequence(tir::Sequence const &sequence)
+{
+    LocalRegScope scope(this, sequence.code.scope != nullptr ? sequence.code.scope : scope_);
+    if (!CompileTypedStatements(this, sequence.code.statements, nullptr)) {
+        SetAccumulatorType(Checker()->GlobalNeverType());
+        return;
+    }
+    EmitValue(*sequence.result);
 }
 
 static void CompileTypedBody(CodeGen *etsg, tir::Body const &body)

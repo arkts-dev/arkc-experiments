@@ -308,12 +308,57 @@ struct Evaluate {
     std::variant<std::monostate, varbinder::LocalVariable *, Field> destination {};
 };
 
-// Steps execute in order and introduce locals visible only in this
-// expression. A step that exits abruptly also skips the result.
+struct Return {
+    ir::AstNode const *origin;
+    Value const *value;
+};
+
+struct Throw {
+    ir::AstNode const *origin;
+    Value const *value;
+};
+
+struct InitializeField {
+    ir::ClassProperty *field;
+    Value const *value;  // A missing initializer uses the field's storage default.
+};
+
+struct Block;
+struct If;
+struct Loop;
+struct Switch;
+struct Try;
+
+struct Jump {
+    enum class Kind { BREAK, CONTINUE };
+    ir::AstNode const *origin;
+    ir::AstNode const *target;
+    Kind kind;
+};
+
+using Statement = std::variant<Evaluate, Return, Throw, InitializeField, Block *, If *, Loop *, Switch *, Try *, Jump>;
+
+struct Block {
+    // Generated regions can introduce temporaries without entering a source scope.
+    varbinder::Scope *scope;
+    ArenaVector<Statement> statements;
+    // The function's root block owns this work list. Speculative bodies
+    // cannot publish implementation requests to the enclosing program.
+    Value *objectLiterals {};
+
+    bool FallsThrough() const;
+};
+
+// The block evaluates the operands in order and owns the temporary locals.
+// Its result is evaluated only along the normal continuation.
 struct Sequence {
-    ArenaVector<Evaluate> steps;
-    Value const *result;
-    varbinder::Scope *scope {};
+    explicit Sequence(ArenaAllocator *allocator, varbinder::Scope *scope = nullptr)
+        : code {scope, ArenaVector<Statement>(allocator->Adapter())}
+    {
+    }
+
+    Block code;
+    Value const *result {};
 };
 
 // Shared implementation classes are emitted after closure conversion. Until
@@ -345,16 +390,6 @@ struct Value {
     checker::Type const *Type() const;
 };
 
-struct Return {
-    ir::AstNode const *origin;
-    Value const *value;
-};
-
-struct Throw {
-    ir::AstNode const *origin;
-    Value const *value;
-};
-
 // A delegated this() initializes the fields in its target constructor.
 // An explicit super() initializes them at the next statement boundary.
 struct ConstructorPlan {
@@ -372,36 +407,6 @@ struct StaticInitializerPlan {
 };
 
 StaticInitializerPlan PlanStaticInitializer(ir::ScriptFunction const *function);
-
-struct InitializeField {
-    ir::ClassProperty *field;
-    Value const *value;  // A missing initializer uses the field's storage default.
-};
-
-struct Block;
-struct If;
-struct Loop;
-struct Switch;
-struct Try;
-
-struct Jump {
-    enum class Kind { BREAK, CONTINUE };
-    ir::AstNode const *origin;
-    ir::AstNode const *target;
-    Kind kind;
-};
-
-using Statement = std::variant<Evaluate, Return, Throw, InitializeField, Block *, If *, Loop *, Switch *, Try *, Jump>;
-
-struct Block {
-    varbinder::Scope *scope;
-    ArenaVector<Statement> statements;
-    // The function's root block owns this work list. Speculative bodies
-    // cannot publish implementation requests to the enclosing program.
-    Value *objectLiterals {};
-
-    bool FallsThrough() const;
-};
 
 struct If {
     Condition condition;

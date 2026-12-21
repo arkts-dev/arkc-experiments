@@ -572,14 +572,7 @@ void CodeGen::EmitEvaluation(tir::Evaluate const &statement)
 void CodeGen::EmitValue(tir::Value const &value)
 {
     if (auto *sequence = std::get_if<tir::Sequence>(&value.operation)) {
-        LocalRegScope scope(this, sequence->scope != nullptr ? sequence->scope : scope_);
-        for (auto const &step : sequence->steps) {
-            EmitEvaluation(step);
-            if (GetAccumulatorType()->IsNeverType()) {
-                return;
-            }
-        }
-        return EmitValue(*sequence->result);
+        return EmitSequence(*sequence);
     }
     if (auto *constant = std::get_if<tir::Constant>(&value.operation)) {
         return EmitConstant(value.origin, *constant);

@@ -55,6 +55,7 @@ struct Constant;
 struct SourceCall;
 struct CallSite;
 struct ArrayCopy;
+struct Sequence;
 struct Value;
 enum class StringOperation : uint8_t;
 }
@@ -668,6 +669,7 @@ private:
     void AllocateArrayStorage(const ir::AstNode *node, VReg array, VReg length, const checker::Type *type);
     void InitializeArrayElement(const ir::AstNode *node, VReg array, VReg index, const checker::Type *element);
     void EmitArrayCopy(const ir::AstNode *node, tir::ArrayCopy const &copy);
+    void EmitSequence(tir::Sequence const &sequence);
 
     friend class TargetTypeContext;
 

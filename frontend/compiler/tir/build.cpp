@@ -186,20 +186,22 @@ Value const *ValueBuilder::Coalesce(varbinder::Scope *scope, Value const *left, 
     auto *checker = ctx_->GetChecker();
     auto *type = left->Type();
     auto *allocator = ctx_->Allocator();
-    ArenaVector<Evaluate> steps(allocator->Adapter());
+    Sequence sequence {allocator};
+    auto &steps = sequence.code.statements;
     if (type->IsVoidType() || checker->Relation()->IsNullishOnly(type)) {
-        steps.push_back({left});
-        return allocator->New<Value>(Value {origin_, Sequence {std::move(steps), right}});
+        steps.emplace_back(Evaluate {left});
+        sequence.result = right;
+        return allocator->New<Value>(Value {origin_, std::move(sequence)});
     }
 
     // Test the value produced by the left operand once. A getter, a captured
     // slot or a state read may return a different value on a second access.
     auto *slot = NewLocal(ctx_, scope, type);
-    steps.push_back({left, slot});
+    steps.emplace_back(Evaluate {left, slot});
     auto *present = Read(slot, checker->GetNonNullishType(slot->TsType()));
     Condition test {origin_, Condition::Predicate {Condition::Kind::IS_NOT_NULLISH, Read(slot)}};
-    auto *result = allocator->New<Value>(Value {origin_, Conditional {test, present, right, resultType}});
-    return allocator->New<Value>(Value {origin_, Sequence {std::move(steps), result}});
+    sequence.result = allocator->New<Value>(Value {origin_, Conditional {test, present, right, resultType}});
+    return allocator->New<Value>(Value {origin_, std::move(sequence)});
 }
 
 Value const *ValueBuilder::Int32(int32_t value) const
@@ -259,8 +261,7 @@ struct BodyBuilder {
     }
 
     bool FillBlock(tir::Block &block, ir::Statement *source) const;
-    template <class T>
-    bool Evaluate(ArenaVector<T> &steps, varbinder::Scope *scope, ir::Statement *statement) const;
+    bool Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope *scope, ir::Statement *statement) const;
     bool Statement(tir::Block &block, ir::Statement *statement) const;
     bool Branch(tir::Block &block, ir::IfStatement *statement) const;
     bool Loop(tir::Block &block, ir::LoopStatement *source, ir::Expression *test, ir::Statement *body,
@@ -543,8 +544,8 @@ static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expressi
 static tir::Value const *ConvertAssignedValue(BodyBuilder const &body, tir::Value const *value,
                                               checker::Type const *source, checker::Type const *destination);
 
-static checker::Signature const *IndexedReadEntry(checker::Checker *checker, checker::ObjectType *owner,
-                                                  util::StringView name, size_t count)
+static checker::Signature const *ArrayMethod(checker::Checker *checker, checker::ObjectType *owner,
+                                             util::StringView name, size_t count)
 {
     auto *member = owner->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, name);
     if (member == nullptr) {
@@ -571,8 +572,8 @@ static checker::Signature const *IndexedReadEntry(checker::Checker *checker, che
     return selected;
 }
 
-static std::optional<tir::ArrayCopy::Calls> IndexedReadCalls(checker::Checker *checker, checker::Type *source,
-                                                             ir::SpreadElement const *spread)
+static std::optional<tir::ArrayCopy::Calls> ArrayReadCalls(checker::Checker *checker, checker::Type *source,
+                                                           ir::AstNode const *origin)
 {
     // These built-in contracts have unique length and integer index entries.
     // Preserve their virtual dispatch on the actual receiver.
@@ -580,15 +581,15 @@ static std::optional<tir::ArrayCopy::Calls> IndexedReadCalls(checker::Checker *c
         return std::nullopt;
     }
     auto *owner = source->AsObjectType();
-    auto *length = IndexedReadEntry(checker, owner, "length", 0);
-    auto *element = IndexedReadEntry(checker, owner, Signatures::GET_INDEX_METHOD, 1);
+    auto *length = ArrayMethod(checker, owner, "length", 0);
+    auto *element = ArrayMethod(checker, owner, Signatures::GET_INDEX_METHOD, 1);
     using Kind = tir::CallSite::Kind;
     if (length == nullptr || element == nullptr || !checker->MaybeUnboxType(length->ReturnType())->IsIntType() ||
         !checker->MaybeUnboxType(element->Params()[0]->TsType())->IsIntType()) {
         return std::nullopt;
     }
-    return tir::ArrayCopy::Calls {{Kind::VIRTUAL, spread, length->ReturnType(), length},
-                                  {Kind::VIRTUAL, spread, element->ReturnType(), element}};
+    return tir::ArrayCopy::Calls {{Kind::VIRTUAL, origin, length->ReturnType(), length},
+                                  {Kind::VIRTUAL, origin, element->ReturnType(), element}};
 }
 
 static tir::Value const *BuildIndexedSpread(BodyBuilder const &body, ir::SpreadElement const *spread,
@@ -604,7 +605,7 @@ static tir::Value const *BuildIndexedSpread(BodyBuilder const &body, ir::SpreadE
          !checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(storage->AsArrayType()))) {
         return nullptr;
     }
-    auto calls = source->IsArrayType() ? std::nullopt : IndexedReadCalls(checker, source, spread);
+    auto calls = source->IsArrayType() ? std::nullopt : ArrayReadCalls(checker, source, spread);
     if (!source->IsArrayType() && !calls) {
         return nullptr;
     }
@@ -627,6 +628,116 @@ static tir::Value const *BuildIndexedSpread(BodyBuilder const &body, ir::SpreadE
     return BuildArrayCopy(body.ctx, body.Scope(), spread, input, storage, convert, calls);
 }
 
+static bool AppendIndexedSpread(BodyBuilder const &body, tir::Block &block, ir::SpreadElement const *spread,
+                                tir::Value const *buffer, checker::Signature const *push)
+{
+    if (spread->GetResolvedSpreadKind() != ir::SpreadElement::ResolvedSpreadKind::INDEXABLE) {
+        return false;
+    }
+    auto *source = spread->GetResolvedSpreadSourceType();
+    auto *sourceElement = spread->GetResolvedSpreadElementType();
+    if (source == nullptr || sourceElement == nullptr) {
+        return false;
+    }
+    auto *checker = body.ctx->GetChecker();
+    auto *allocator = body.ctx->Allocator();
+    auto calls = source->IsArrayType() ? std::nullopt : ArrayReadCalls(checker, source, spread);
+    if (!source->IsArrayType() && !calls) {
+        return false;
+    }
+    auto *input = body.Operand(spread->Argument(), source);
+    if (input == nullptr || input->Type()->IsNeverType()) {
+        return false;
+    }
+
+    tir::ValueBuilder values {body.ctx, spread};
+    auto *receiver = values.Read(values.Bind(block, ForwardAs(body.ctx, input, source)));
+    auto *cursor = values.Bind(block, values.Int32(0));
+    auto *index = values.Read(cursor);
+    auto *width = checker->GlobalIntType();
+    auto *length = calls ? values.VirtualCall(calls->length.target, receiver)
+                         : allocator->New<tir::Value>(tir::Value {
+                               spread, tir::ArrayAccess {receiver, source, width, tir::ArrayAccess::Length {}}});
+    auto *read =
+        calls ? values.VirtualCall(calls->element.target, receiver, {&index, 1}) : values.Element(receiver, index);
+    if (length == nullptr || read == nullptr) {
+        return false;
+    }
+    auto conversion = checker->Relation()->CheckAssignment(sourceElement, push->Params()[0]->TsType());
+    if (conversion.result != checker::AssignmentResult::ACCEPTED) {
+        return false;
+    }
+    auto *value = ConvertAssignedValue(body, read, sourceElement, conversion.destination);
+    auto *append = values.VirtualCall(push, buffer, {&value, 1});
+    if (append == nullptr) {
+        return false;
+    }
+
+    // A resizable array's virtual length may change between iteration steps.
+    using lexer::TokenType;
+    tir::Condition test {
+        spread, tir::Comparison {TokenType::PUNCTUATOR_LESS_THAN, index, PrimitiveOperand(body, length, width), width}};
+    auto *advance = values.Binary(TokenType::PUNCTUATOR_PLUS, index, values.Int32(1), width);
+    auto *update = allocator->New<tir::Value>(tir::Value {spread, tir::LocalWrite {cursor, advance}});
+    tir::Block iteration {nullptr, ArenaVector<tir::Statement>(allocator->Adapter())};
+    iteration.statements.emplace_back(tir::Evaluate {append});
+    block.statements.emplace_back(allocator->New<tir::Loop>(
+        tir::Loop {spread, tir::Loop::Test::BEFORE_BODY, test, std::move(iteration), update}));
+    return true;
+}
+
+static tir::Value const *BuildIndexedSpreads(BodyBuilder const &body, ir::AstNode const *origin, tir::Operands elements,
+                                             checker::Type const *elementType, checker::Type const *layout)
+{
+    auto *checker = body.ctx->GetChecker();
+    if (layout->IsArrayType() &&
+        !checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(layout->AsArrayType())) {
+        return nullptr;
+    }
+    auto *allocator = body.ctx->Allocator();
+    auto *bufferType = checker->CreateResizableArrayType(const_cast<checker::Type *>(elementType));
+    auto *push = ArrayMethod(checker, bufferType, "push", 1);
+    if (push == nullptr) {
+        return nullptr;
+    }
+
+    tir::Sequence sequence {allocator};
+    tir::ValueBuilder values {body.ctx, origin};
+    auto *absent = allocator->New<tir::Value>(
+        tir::Value {origin, tir::Constant {checker->GlobalUndefinedType(), std::monostate {}}});
+    auto *buffer = allocator->New<tir::Value>(tir::Value {
+        origin, tir::ArrayAllocation {bufferType, values.Int32(0), absent, tir::ArrayAllocation::Kind::RAW}});
+    auto *receiver = values.Read(values.Bind(sequence.code, buffer));
+    for (auto *element : elements) {
+        if (element == nullptr) {
+            return nullptr;
+        }
+        if (element->IsSpreadElement()) {
+            if (!AppendIndexedSpread(body, sequence.code, element->AsSpreadElement(), receiver, push)) {
+                return nullptr;
+            }
+        } else {
+            auto *value = body.Operand(element, elementType);
+            auto *append = values.VirtualCall(push, receiver, {&value, 1});
+            if (append == nullptr) {
+                return nullptr;
+            }
+            sequence.code.statements.emplace_back(tir::Evaluate {append});
+        }
+    }
+
+    sequence.result = receiver;
+    if (layout->IsArrayType()) {
+        auto calls = ArrayReadCalls(checker, bufferType, origin);
+        if (!calls) {
+            return nullptr;
+        }
+        sequence.result =
+            BuildArrayCopy(body.ctx, body.Scope(), origin, receiver, layout, [](auto *value) { return value; }, calls);
+    }
+    return allocator->New<tir::Value>(tir::Value {origin, std::move(sequence)});
+}
+
 static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *origin, checker::Type const *type,
                                     tir::Operands elements, checker::Type const *storage = nullptr)
 {
@@ -639,11 +750,14 @@ static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *
     if (elements.Size() == 1U && elements[0] != nullptr && elements[0]->IsSpreadElement()) {
         return BuildIndexedSpread(body, elements[0]->AsSpreadElement(), elementType, layout);
     }
+    if (std::any_of(elements.begin(), elements.end(),
+                    [](auto *element) { return element != nullptr && element->IsSpreadElement(); })) {
+        return BuildIndexedSpreads(body, origin, elements, elementType, layout);
+    }
     ArenaVector<tir::Value const *> values(allocator->Adapter());
     values.reserve(elements.Size());
     for (auto *element : elements) {
-        // The general spread path also handles tuples and iterators.
-        if (element == nullptr || element->IsSpreadElement()) {
+        if (element == nullptr) {
             return nullptr;
         }
         auto *value = body.Operand(element, elementType);
@@ -833,9 +947,10 @@ static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::
     auto *allocator = body.ctx->Allocator();
     auto *slot = tir::NewLocal(body.ctx, body.Scope(), expr->TsType());
     auto *receiver = tir::ValueBuilder(body.ctx, expr).Read(slot);
-    ArenaVector<tir::Evaluate> steps(allocator->Adapter());
+    tir::Sequence sequence {allocator};
+    auto &steps = sequence.code.statements;
     steps.reserve(expr->Properties().size() + 1U);
-    steps.push_back({construction, slot});
+    steps.emplace_back(tir::Evaluate {construction, slot});
     for (auto *element : expr->Properties()) {
         if (!element->IsProperty()) {
             return nullptr;
@@ -846,7 +961,8 @@ static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::
         }
         steps.push_back(*init);
     }
-    return allocator->New<tir::Value>(tir::Value {expr, tir::Sequence {std::move(steps), receiver}});
+    sequence.result = receiver;
+    return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
 }
 
 static tir::Value const *BuildArrayIndex(BodyBuilder const &body, ir::Expression const *expr)
@@ -1584,7 +1700,7 @@ static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression
 static tir::Value const *BindSequenceValue(BodyBuilder const &body, tir::Sequence &sequence, tir::Value const *input)
 {
     auto *slot = tir::NewLocal(body.ctx, body.Scope(), input->Type());
-    sequence.steps.push_back({input, slot});
+    sequence.code.statements.emplace_back(tir::Evaluate {input, slot});
     return tir::ValueBuilder(body.ctx, input->origin).Read(slot);
 }
 
@@ -1599,7 +1715,7 @@ static tir::Value const *BuildLogicalValue(BodyBuilder const &body, ir::BinaryEx
         return nullptr;
     }
     auto *allocator = body.ctx->Allocator();
-    tir::Sequence sequence {ArenaVector<tir::Evaluate>(allocator->Adapter()), nullptr};
+    tir::Sequence sequence {allocator};
     auto *saved = BindSequenceValue(body, sequence, left);
     tir::Condition test {expr->Left(), tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, saved}};
     bool const isAnd = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND;
@@ -1704,7 +1820,7 @@ static tir::Value const *BuildUnionRead(BodyBuilder const &body, ir::MemberExpre
         return object;
     }
     auto *allocator = body.ctx->Allocator();
-    tir::Sequence sequence {ArenaVector<tir::Evaluate>(allocator->Adapter()), nullptr};
+    tir::Sequence sequence {allocator};
     object = BindSequenceValue(body, sequence, object);
     tir::Value const *index = nullptr;
     if (member->IsComputed() &&
@@ -1783,7 +1899,7 @@ static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpress
     }
 
     auto *allocator = body.ctx->Allocator();
-    tir::Sequence sequence {ArenaVector<tir::Evaluate>(allocator->Adapter()), nullptr};
+    tir::Sequence sequence {allocator};
     object = BindSequenceValue(body, sequence, object);
     ArenaVector<tir::Value const *> arguments(allocator->Adapter());
     for (size_t i = 0; i < call->Arguments().size(); ++i) {
@@ -1863,7 +1979,7 @@ static tir::Value const *BuildArrayUpdate(BodyBuilder const &body, ir::Expressio
     }
 
     auto *allocator = body.ctx->Allocator();
-    tir::Sequence sequence {ArenaVector<tir::Evaluate>(allocator->Adapter()), nullptr};
+    tir::Sequence sequence {allocator};
     // An update uses one address. Reading it can throw before the right
     // operand is evaluated, even if the update result is discarded.
     read.receiver = BindSequenceValue(body, sequence, read.receiver);
@@ -1884,7 +2000,7 @@ static tir::Value const *BuildArrayUpdate(BodyBuilder const &body, ir::Expressio
     auto *store = allocator->New<tir::Value>(tir::Value {
         expr, tir::ArrayAccess {read.receiver, read.arrayType, read.type, tir::ArrayAccess::Store {index, value}}});
     if (post) {
-        sequence.steps.push_back({store});
+        sequence.code.statements.emplace_back(tir::Evaluate {store});
     }
     sequence.result = post ? old : store;
     return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
@@ -1894,7 +2010,7 @@ static tir::Value const *BuildFieldWrite(BodyBuilder const &body, ir::Expression
                                          tir::Value const *input, bool discarded)
 {
     auto *allocator = body.ctx->Allocator();
-    tir::Sequence sequence {ArenaVector<tir::Evaluate>(allocator->Adapter()), nullptr};
+    tir::Sequence sequence {allocator};
     if (field.receiver != nullptr) {
         if (field.receiver->Type()->IsNeverType()) {
             return field.receiver;
@@ -1911,7 +2027,7 @@ static tir::Value const *BuildFieldWrite(BodyBuilder const &body, ir::Expression
         }
     }
     auto *stored = previous == nullptr ? BindSequenceValue(body, sequence, input) : input;
-    sequence.steps.push_back({stored, field});
+    sequence.code.statements.emplace_back(tir::Evaluate {stored, field});
     sequence.result = previous != nullptr ? previous : stored;
     return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
 }
@@ -1941,7 +2057,7 @@ static tir::Value const *BuildAccessorUpdate(BodyBuilder const &body, ir::Expres
     }
 
     auto *allocator = body.ctx->Allocator();
-    tir::Sequence sequence {ArenaVector<tir::Evaluate>(allocator->Adapter()), nullptr};
+    tir::Sequence sequence {allocator};
     auto cast = [&](tir::Value const *inputValue, checker::Type const *targetType) {
         return allocator->New<tir::Value>(tir::Value {expr, tir::Cast {inputValue, targetType}});
     };
@@ -1977,7 +2093,7 @@ static tir::Value const *BuildAccessorUpdate(BodyBuilder const &body, ir::Expres
     } else if (write.assignmentType != nullptr) {
         sequence.result = cast(store, type);
     } else {
-        sequence.steps.push_back({store});
+        sequence.code.statements.emplace_back(tir::Evaluate {store});
         if (previous != nullptr) {
             sequence.result = previous;
         } else if (expr->IsUpdateExpression()) {
@@ -1999,24 +2115,21 @@ static tir::Value const *BuildSequence(BodyBuilder const &body, ir::BlockExpress
     }
     auto *scope = body.adaptation == nullptr ? expr->Scope() : nullptr;
     auto *allocator = body.ctx->Allocator();
-    ArenaVector<tir::Evaluate> steps(allocator->Adapter());
+    tir::Sequence sequence {allocator, scope};
     for (size_t i = 0; i + 1 < statements.size(); ++i) {
-        if (!body.Evaluate(steps, scope != nullptr ? scope : body.Scope(), statements[i])) {
+        if (!body.Evaluate(sequence.code.statements, scope != nullptr ? scope : body.Scope(), statements[i])) {
             return nullptr;
         }
     }
-    auto *result = body.Operand(statements.back()->AsExpressionStatement()->GetExpression(), expr->TsType());
-    if (result == nullptr) {
-        return nullptr;
-    }
-    return allocator->New<tir::Value>(tir::Value {expr, tir::Sequence {std::move(steps), result, scope}});
+    sequence.result = body.Operand(statements.back()->AsExpressionStatement()->GetExpression(), expr->TsType());
+    return sequence.result == nullptr ? nullptr : allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
 }
 
 static tir::Value const *BuildSequence(BodyBuilder const &body, ir::SequenceExpression const *expr)
 {
     auto const &operands = expr->Sequence();
     auto *allocator = body.ctx->Allocator();
-    tir::Sequence sequence {ArenaVector<tir::Evaluate>(allocator->Adapter()), nullptr};
+    tir::Sequence sequence {allocator};
     for (size_t i = 0; i + 1U < operands.size(); ++i) {
         auto *operand = body.Operand(operands[i], operands[i]->TsType(), true);
         if (operand == nullptr) {
@@ -2026,7 +2139,7 @@ static tir::Value const *BuildSequence(BodyBuilder const &body, ir::SequenceExpr
             sequence.result = operand;
             return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
         }
-        sequence.steps.push_back({operand});
+        sequence.code.statements.emplace_back(tir::Evaluate {operand});
     }
     sequence.result = body.Operand(operands.back(), expr->TsType());
     return sequence.result == nullptr ? nullptr : allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
@@ -2647,8 +2760,7 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
     return Evaluate(block.statements, block.scope, statement);
 }
 
-template <class T>
-bool BodyBuilder::Evaluate(ArenaVector<T> &steps, varbinder::Scope *scope, ir::Statement *statement) const
+bool BodyBuilder::Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope *scope, ir::Statement *statement) const
 {
     if (statement->IsEmptyStatement()) {
         return true;

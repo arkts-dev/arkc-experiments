@@ -58,6 +58,18 @@ function fromText(source: string): FixedArray<string> {
     return [...source]
 }
 
+function modify(source: Array<string>): string {
+    source[0] = "changed"
+    return "middle"
+}
+
+function fromTwoArrays(first: Array<string>, second: FixedArray<string>): FixedArray<string> {
+    if (first.length > 0) {
+        return [...first, modify(first), ...second]
+    }
+    return []
+}
+
 function main(): void {
     const source: ValueArray<int> = [2, 5]
     const first = repack(source)
@@ -79,4 +91,14 @@ function main(): void {
     const chars = fromText("ab")
     arktest.assertEQ(chars[0], "a")
     arktest.assertEQ(chars[1], "b")
+
+    observed.reads = 0
+    const tail: FixedArray<string> = ["tail"]
+    const both = fromTwoArrays(observed, tail)
+    arktest.assertEQ(both[0], "item")
+    arktest.assertEQ(both[1], "middle")
+    arktest.assertEQ(both[2], "tail")
+    arktest.assertEQ(observed[0], "changed")
+    both[2] = "changed tail"
+    arktest.assertEQ(tail[0], "tail")
 }

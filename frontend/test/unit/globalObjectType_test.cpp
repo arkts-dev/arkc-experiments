@@ -2445,7 +2445,7 @@ TEST_F(GlobalObjectTypeTest, TypedUpdatesUseTheCheckedFieldAndAccessors)
         ASSERT_NE(ReturnedValue(*body), nullptr);
         auto const *sequence = std::get_if<tir::Sequence>(&ReturnedValue(*body)->operation);
         ASSERT_NE(sequence, nullptr);
-        EXPECT_FALSE(sequence->steps.empty());
+        EXPECT_FALSE(sequence->code.statements.empty());
     }
     EXPECT_EQ(updates, 3U);
 }
@@ -2839,9 +2839,10 @@ TEST_F(GlobalObjectTypeTest, TypedOptionalChainReadsOneScopedReceiver)
         ASSERT_NE(value, nullptr);
         auto *sequence = std::get_if<tir::Sequence>(&value->operation);
         ASSERT_NE(sequence, nullptr);
-        ASSERT_EQ(sequence->steps.size(), 1U);
-        auto *receiver = std::get<varbinder::LocalVariable *>(sequence->steps.front().destination);
-        EXPECT_EQ(receiver->GetScope(), sequence->scope);
+        ASSERT_EQ(sequence->code.statements.size(), 1U);
+        auto *receiver = std::get<varbinder::LocalVariable *>(
+            std::get<tir::Evaluate>(sequence->code.statements.front()).destination);
+        EXPECT_EQ(receiver->GetScope(), sequence->code.scope);
         auto const &choice = std::get<tir::Conditional>(sequence->result->operation);
         auto const &test = std::get<tir::Comparison>(choice.condition.operation);
         EXPECT_EQ(test.op, lexer::TokenType::PUNCTUATOR_EQUAL);
@@ -2891,9 +2892,11 @@ TEST_F(GlobalObjectTypeTest, TypedCoalescingTestsAndReturnsTheSameValue)
         ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         auto *result = std::get<tir::Return>(body->code.statements.back()).value;
         auto const &sequence = std::get<tir::Sequence>(result->operation);
-        ASSERT_EQ(sequence.steps.size(), 1U);
-        EXPECT_TRUE(std::holds_alternative<tir::Call>(sequence.steps.front().value->operation));
-        auto *slot = std::get<varbinder::LocalVariable *>(sequence.steps.front().destination);
+        ASSERT_EQ(sequence.code.statements.size(), 1U);
+        EXPECT_TRUE(std::holds_alternative<tir::Call>(
+            std::get<tir::Evaluate>(sequence.code.statements.front()).value->operation));
+        auto *slot =
+            std::get<varbinder::LocalVariable *>(std::get<tir::Evaluate>(sequence.code.statements.front()).destination);
         auto const &choice = std::get<tir::Conditional>(sequence.result->operation);
         auto const &test = std::get<tir::Condition::Predicate>(choice.condition.operation);
         EXPECT_EQ(test.kind, tir::Condition::Kind::IS_NOT_NULLISH);
@@ -3355,13 +3358,13 @@ TEST_F(GlobalObjectTypeTest, SharedLiteralClassHasAppliedConstructorAndField)
         EXPECT_EQ(body->code.objectLiterals, nullptr);
         ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         auto *result = std::get<tir::Return>(body->code.statements.back()).value;
-        auto const &steps = std::get<tir::Sequence>(result->operation).steps;
+        auto const &steps = std::get<tir::Sequence>(result->operation).code.statements;
         ASSERT_EQ(steps.size(), 2U);
-        auto const &ctor = std::get<tir::Call>(steps.front().value->operation);
+        auto const &ctor = std::get<tir::Call>(std::get<tir::Evaluate>(steps.front()).value->operation);
         EXPECT_EQ(ctor.site.kind, tir::CallSite::Kind::CONSTRUCT);
         ASSERT_EQ(ctor.inputs.size(), 1U);
         EXPECT_TRUE(ctor.inputs[0]->Type()->IsStringType());
-        auto const &field = std::get<tir::Field>(steps.back().destination);
+        auto const &field = std::get<tir::Field>(std::get<tir::Evaluate>(steps.back()).destination);
         EXPECT_EQ(field.variable->Name(), "second");
         EXPECT_TRUE(field.type->IsStringType());
         return;
@@ -3389,10 +3392,11 @@ TEST_F(GlobalObjectTypeTest, ObjectLiteralUsesCheckedInitializers)
         ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         auto *result = std::get<tir::Return>(body->code.statements.back()).value;
         auto sequence = std::get<tir::Sequence>(result->operation);
-        ASSERT_EQ(sequence.steps.size(), 3U);
-        EXPECT_TRUE(std::holds_alternative<varbinder::LocalVariable *>(sequence.steps[0].destination));
-        auto &field = std::get<tir::Field>(sequence.steps[1].destination);
-        auto &setter = std::get<tir::Call>(sequence.steps[2].value->operation);
+        ASSERT_EQ(sequence.code.statements.size(), 3U);
+        EXPECT_TRUE(std::holds_alternative<varbinder::LocalVariable *>(
+            std::get<tir::Evaluate>(sequence.code.statements[0]).destination));
+        auto &field = std::get<tir::Field>(std::get<tir::Evaluate>(sequence.code.statements[1]).destination);
+        auto &setter = std::get<tir::Call>(std::get<tir::Evaluate>(sequence.code.statements[2]).value->operation);
         EXPECT_EQ(field.receiver, sequence.result);
         EXPECT_EQ(setter.inputs.front(), sequence.result);
         EXPECT_TRUE(setter.site.target->HasSignatureFlag(checker::SignatureFlags::SETTER));
@@ -4439,9 +4443,11 @@ TEST_F(GlobalObjectTypeTest, TypedIndexedUpdateRetainsOneAddress)
         auto *result = ReturnedValue(*body);
         ASSERT_NE(result, nullptr);
         auto const &update = std::get<tir::Sequence>(result->operation);
-        ASSERT_EQ(update.steps.size(), 4U);
-        auto const &read = std::get<tir::ArrayAccess>(update.steps[2].value->operation);
-        auto const &write = std::get<tir::ArrayAccess>(update.steps[3].value->operation);
+        ASSERT_EQ(update.code.statements.size(), 4U);
+        auto const &read =
+            std::get<tir::ArrayAccess>(std::get<tir::Evaluate>(update.code.statements[2]).value->operation);
+        auto const &write =
+            std::get<tir::ArrayAccess>(std::get<tir::Evaluate>(update.code.statements[3]).value->operation);
         auto const &element = std::get<tir::ArrayAccess::Element>(read.operation);
         auto const &store = std::get<tir::ArrayAccess::Store>(write.operation);
         EXPECT_EQ(std::get<tir::LocalRead>(read.receiver->operation).variable,
@@ -4505,10 +4511,10 @@ TEST_F(GlobalObjectTypeTest, TypedLiteralInputsConvertBeforeEnteringAnErasedFiel
         auto *result = ReturnedValue(*body);
         ASSERT_NE(result, nullptr);
         auto const &init = std::get<tir::Sequence>(result->operation);
-        ASSERT_EQ(init.steps.size(), 3U);
-        auto const &gap = std::get<tir::Field>(init.steps[1].destination);
+        ASSERT_EQ(init.code.statements.size(), 3U);
+        auto const &gap = std::get<tir::Field>(std::get<tir::Evaluate>(init.code.statements[1]).destination);
         ASSERT_TRUE(gap.type->IsUnionType());
-        auto *title = std::get_if<tir::Call>(&init.steps[2].value->operation);
+        auto *title = std::get_if<tir::Call>(&std::get<tir::Evaluate>(init.code.statements[2]).value->operation);
         ASSERT_NE(title, nullptr);
         EXPECT_TRUE(title->site.target->ReturnType()->IsStringType());
         return;
@@ -4534,7 +4540,7 @@ TEST_F(GlobalObjectTypeTest, TypedUnionReadsUseCheckedDispatch)
         auto *result = ReturnedValue(*body);
         ASSERT_NE(result, nullptr);
         auto const &dispatch = std::get<tir::Sequence>(result->operation);
-        ASSERT_EQ(dispatch.steps.size(), 1U);
+        ASSERT_EQ(dispatch.code.statements.size(), 1U);
         auto const &guarded = std::get<tir::Conditional>(dispatch.result->operation);
         auto const &guard = std::get<tir::Condition::Predicate>(guarded.condition.operation);
         EXPECT_TRUE(std::holds_alternative<tir::InstanceOf>(guard.operand->operation));
@@ -4623,7 +4629,7 @@ TEST_F(GlobalObjectTypeTest, TypedUnionCallsKeepTheCheckedAlternativesAndOneArgu
         auto *result = ReturnedValue(*body);
         ASSERT_NE(result, nullptr);
         auto const &dispatch = std::get<tir::Sequence>(result->operation);
-        ASSERT_EQ(dispatch.steps.size(), 3U);
+        ASSERT_EQ(dispatch.code.statements.size(), 3U);
         auto const &cases = std::get<tir::Conditional>(dispatch.result->operation);
         auto const &first = std::get<tir::Call>(cases.consequent->operation);
         auto const &second = std::get<tir::Call>(cases.alternate->operation);
@@ -4661,6 +4667,35 @@ TEST_F(GlobalObjectTypeTest, TypedIndexedSpreadKeepsArrayAccessorCalls)
     FAIL() << "Missing typed array accessor copy";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedSpreadCopiesEachOperandBeforeTheNextOne)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("indexed_spreads.ets", R"(
+        function copy(first: Array<string>, second: FixedArray<string>): FixedArray<string> {
+            return [...first, "middle", ...second];
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "copy") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const &sequence = std::get<tir::Sequence>(result->operation);
+        auto const &statements = sequence.code.statements;
+        ASSERT_EQ(statements.size(), 8U);
+        EXPECT_TRUE(std::holds_alternative<tir::Loop *>(statements[3]));
+        EXPECT_TRUE(std::holds_alternative<tir::Evaluate>(statements[4]));
+        EXPECT_TRUE(std::holds_alternative<tir::Loop *>(statements[7]));
+        EXPECT_TRUE(std::holds_alternative<tir::ArrayCopy>(sequence.result->operation));
+        return;
+    }
+    FAIL() << "Missing typed spread copy";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedLogicalExpressionCanYieldItsLeftValue)
 {
     public_lib::Context *context = nullptr;
@@ -4677,7 +4712,7 @@ TEST_F(GlobalObjectTypeTest, TypedLogicalExpressionCanYieldItsLeftValue)
         auto *result = ReturnedValue(*body);
         ASSERT_NE(result, nullptr);
         auto const &sequence = std::get<tir::Sequence>(result->operation);
-        ASSERT_EQ(sequence.steps.size(), 1U);
+        ASSERT_EQ(sequence.code.statements.size(), 1U);
         auto const &value = std::get<tir::Conditional>(sequence.result->operation);
         auto const &predicate = std::get<tir::Condition::Predicate>(value.condition.operation);
         EXPECT_EQ(predicate.kind, tir::Condition::Kind::TRUTHY);

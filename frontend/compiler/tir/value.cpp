@@ -340,6 +340,17 @@ static bool IsLocal(ir::ScriptFunction const *function, std::unordered_set<varbi
            (locals.count(variable) != 0 || std::find(params.begin(), params.end(), variable) != params.end());
 }
 
+using Locals = std::unordered_set<varbinder::Variable const *>;
+struct JumpTarget {
+    bool hasBreak;
+    bool canContinue;
+};
+
+using JumpTargets = std::unordered_map<ir::AstNode const *, JumpTarget>;
+
+static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
+                             Locals &locals, JumpTargets &targets);
+
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                         std::unordered_set<varbinder::Variable const *> const &locals, Value const &value);
 
@@ -590,12 +601,9 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     }
     if (auto *sequence = std::get_if<Sequence>(&value.operation)) {
         auto inner = locals;
-        for (auto const &step : sequence->steps) {
-            if (!VerifyEvaluation(relation, function, inner, step, sequence->scope)) {
-                return false;
-            }
-        }
-        return sequence->result != nullptr && VerifyValue(relation, function, inner, *sequence->result);
+        JumpTargets targets;
+        return sequence->result != nullptr && VerifyStatements(relation, function, sequence->code, inner, targets) &&
+               VerifyValue(relation, function, inner, *sequence->result);
     }
     if (auto *constant = std::get_if<Constant>(&value.operation)) {
         return VerifyConstant(relation->GetChecker(), *constant);
@@ -847,17 +855,6 @@ void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Blo
     function->SetBody(nullptr);
 }
 
-using Locals = std::unordered_set<varbinder::Variable const *>;
-struct JumpTarget {
-    bool hasBreak;
-    bool canContinue;
-};
-
-using JumpTargets = std::unordered_map<ir::AstNode const *, JumpTarget>;
-
-static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
-                             Locals &locals, JumpTargets &targets);
-
 static bool VerifySwitch(checker::TypeRelation *relation, ir::ScriptFunction const *function, Switch const &selection,
                          Locals locals, JumpTargets &targets)
 {
@@ -931,9 +928,6 @@ static bool VerifyTry(checker::TypeRelation *relation, ir::ScriptFunction const 
 static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
                              Locals &locals, JumpTargets &targets)
 {
-    if (block.scope == nullptr) {
-        return false;
-    }
     for (auto const &operation : block.statements) {
         if (auto *nested = std::get_if<Block *>(&operation)) {
             if (*nested == nullptr || !VerifyBlock(relation, function, **nested, locals, targets)) {

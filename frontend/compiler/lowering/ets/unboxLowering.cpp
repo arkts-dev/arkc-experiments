@@ -989,6 +989,7 @@ static Type *LowerReadType(UnboxContext *ctx, Type *checked, checker::Type *slot
 }
 
 static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value);
+static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const *resultType);
 
 static tir::Condition LowerCondition(UnboxContext *ctx, tir::Condition condition)
 {
@@ -1124,13 +1125,10 @@ static void LowerEvaluation(UnboxContext *ctx, tir::Evaluate &statement)
 static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
 {
     if (auto *sequence = std::get_if<tir::Sequence>(&value->operation)) {
-        auto steps = sequence->steps;
-        for (auto &step : steps) {
-            LowerEvaluation(ctx, step);
-        }
-        auto *result = LowerValue(ctx, sequence->result);
-        return ctx->allocator->New<tir::Value>(
-            tir::Value {value->origin, tir::Sequence {std::move(steps), result, sequence->scope}});
+        auto result = *sequence;
+        LowerBlock(ctx, result.code, nullptr);
+        result.result = LowerValue(ctx, result.result);
+        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, std::move(result)});
     }
     if (auto *read = std::get_if<tir::LocalRead>(&value->operation)) {
         if (read->refinement == nullptr) {
@@ -2145,6 +2143,7 @@ static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const
             continue;
         }
         if (auto *ret = std::get_if<tir::Return>(&operation)) {
+            ES2PANDA_ASSERT(resultType != nullptr);
             if (ret->value != nullptr) {
                 ret->value = ConvertValue(ctx, LowerValue(ctx, ret->value), resultType);
             }
