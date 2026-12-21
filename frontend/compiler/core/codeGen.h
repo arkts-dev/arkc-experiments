@@ -269,12 +269,10 @@ public:
     [[nodiscard]] VReg RegisterFor(const varbinder::LocalVariable *variable) const;
 
 
-    void InitializeDefaultField(ir::ClassProperty const *field);
     void StoreField(const ir::AstNode *node, const varbinder::Variable *field, VReg receiver = VReg::Invalid());
 
     [[nodiscard]] VReg GetThisReg() const;
 
-    const checker::Type *LoadDefaultValue(const ir::AstNode *node, const checker::Type *type);
     void EmitReturnVoid(const ir::AstNode *node);
     void ReturnAcc(const ir::AstNode *node);
 
@@ -360,8 +358,6 @@ public:
     void LoadAccumulatorUndefined(const ir::AstNode *node);
 
     void LoadAccumulatorNull([[maybe_unused]] const ir::AstNode *node);
-
-    void LoadAccumulatorPoison(const ir::AstNode *node, const checker::Type *type);
 
     void LoadAccumulatorChar(const ir::AstNode *node, char16_t value);
 

@@ -413,8 +413,9 @@ void CodeGen::EmitValue(tir::Value const &value)
         SetAccumulatorType(trap->type);
         return EmitNeverError(value.origin);
     }
-    if (auto *initial = std::get_if<tir::DefaultValue>(&value.operation)) {
-        LoadDefaultValue(value.origin, initial->type);
+    if (auto *initial = std::get_if<tir::UninitializedReference>(&value.operation)) {
+        LoadAccumulatorUndefined(value.origin);
+        SetAccumulatorType(initial->type);
         return;
     }
     if (auto *read = std::get_if<tir::LocalRead>(&value.operation)) {
@@ -667,14 +668,6 @@ IRNode *CodeGen::AllocSpillMov(const ir::AstNode *node, VReg vd, VReg vs, Operan
     return Allocator()->New<Mov>(node, vd, vs);
 }
 
-// indicates that initializer is meaningless and may lead to NPEs
-void CodeGen::LoadAccumulatorPoison(const ir::AstNode *node, const checker::Type *type)
-{
-    ES2PANDA_ASSERT(type->IsReferenceType());
-    LoadAccumulatorUndefined(node);
-    SetAccumulatorType(type);
-}
-
 util::StringView CodeGen::AssemblerReference(util::StringView ref)
 {
     Emitter()->AddDependence(Dependencies(), ref.Mutf8());
@@ -853,52 +846,6 @@ VReg CodeGen::GetThisReg() const
     const auto &params = TopScope()->ParamScope()->Params();
     ES2PANDA_ASSERT(!params.empty() && params.front()->Name() == varbinder::Binder::MANDATORY_PARAM_THIS);
     return RegisterFor(params.front());
-}
-
-void CodeGen::InitializeDefaultField(ir::ClassProperty const *field)
-{
-    if (field->TsType()->IsPrimitiveType() || field->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
-        return;
-    }
-    LoadDefaultValue(field, field->TsType());
-    StoreField(field, field->Key()->Variable(),
-               field->HasAnyModifier(ir::ModifierFlags::STATIC) ? VReg::Invalid() : GetThisReg());
-}
-
-const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const checker::Type *type)
-{
-    auto const checker = const_cast<checker::Checker *>(Checker());
-
-    if (type->IsReferenceType()) {
-        if (checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type)) {
-            LoadAccumulatorUndefined(node);
-        } else if (checker->Relation()->IsIdenticalTo(type, checker->GlobalNullType())) {
-            // The checker admits an exact-null default. Undefined poison is not
-            // a value of that type, including through an equivalent alias.
-            LoadAccumulatorNull(node);
-        } else if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
-            //  Call default constructor for boxed primitive types.
-            auto const &signatures = type->AsObjectType()->ConstructSignatures(checker);
-            auto const it = std::find_if(signatures.cbegin(), signatures.cend(), [](checker::Signature const *signature) {
-                return signature->ArgCount() == 0U && !signature->HasRestParameter();
-            });
-            if (it != signatures.cend()) {
-                EmitInvocation({tir::CallSite::Kind::CONSTRUCT, node, type, *it}, NextReg(), 0);
-            } else {
-                LoadAccumulatorPoison(node, type);
-            }
-        } else {
-            LoadAccumulatorPoison(node, type);
-        }
-        return type;
-    }
-
-    if (type->IsBooleanType()) {
-        LoadAccumulatorBoolean(node, false);
-    } else {
-        LoadNumber(node, checker::Checker::TypeKind(type), 0);
-    }
-    return type;
 }
 
 void CodeGen::EmitReturnVoid(const ir::AstNode *node)

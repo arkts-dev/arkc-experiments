@@ -1113,14 +1113,52 @@ static tir::Value const *LowerArrayCopy(UnboxContext *ctx, ir::AstNode const *or
     return ctx->allocator->New<tir::Value>(tir::Value {origin, copy});
 }
 
+static tir::Value const *LowerStorageDefault(UnboxContext *ctx, ir::AstNode const *origin, checker::Type const *slot)
+{
+    auto *checker = ctx->checker;
+    auto *relation = checker->Relation();
+    if (slot->IsReferenceType()) {
+        auto *undefined = checker->GlobalUndefinedType();
+        if (relation->IsSubtypeOf(undefined, slot)) {
+            return ctx->allocator->New<tir::Value>(tir::Value {origin, tir::Constant {undefined, std::monostate {}}});
+        }
+        auto *null = checker->GlobalNullType();
+        if (relation->IsIdenticalTo(null, slot)) {
+            return ctx->allocator->New<tir::Value>(tir::Value {origin, tir::Constant {null, std::monostate {}}});
+        }
+        if (slot->IsObjectType() && slot->AsObjectType()->IsBoxedPrimitive()) {
+            auto const &constructors = slot->AsObjectType()->ConstructSignatures(checker);
+            auto const ctor = std::find_if(constructors.begin(), constructors.end(), [](auto *signature) {
+                return signature->ArgCount() == 0U && !signature->HasRestParameter();
+            });
+            if (ctor != constructors.end()) {
+                tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, origin, slot, *ctor};
+                return ctx->allocator->New<tir::Value>(
+                    tir::Value {origin, tir::Call {LowerCallSite(ctx, site),
+                                                   ArenaVector<tir::Value const *>(ctx->allocator->Adapter())}});
+            }
+        }
+        return ctx->allocator->New<tir::Value>(tir::Value {origin, tir::UninitializedReference {slot}});
+    }
+
+    tir::Constant zero {slot, int64_t {0}};
+    if (slot->IsBooleanType()) {
+        zero.data = false;
+    } else if (slot->IsCharType()) {
+        zero.data = char16_t {0};
+    } else if (slot->IsDoubleType() || slot->IsFloatType()) {
+        zero.data = 0.0;
+    }
+    return ctx->allocator->New<tir::Value>(tir::Value {origin, zero});
+}
+
 static void LowerEvaluation(UnboxContext *ctx, tir::Evaluate &statement)
 {
     if (auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination)) {
         auto *slot = *local;
         LowerLocalSlot(ctx, slot);
         if (std::holds_alternative<tir::DefaultValue>(statement.value->operation)) {
-            statement.value = ctx->allocator->New<tir::Value>(
-                tir::Value {statement.value->origin, tir::DefaultValue {slot->TsType()}});
+            statement.value = LowerStorageDefault(ctx, statement.value->origin, slot->TsType());
         } else {
             statement.value = ConvertValue(ctx, LowerValue(ctx, statement.value), slot->TsType());
         }
@@ -2140,8 +2178,11 @@ static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const
         }
         if (auto *init = std::get_if<tir::InitializeField>(&operation)) {
             HandleDeclarationNode(ctx, init->field);
+            auto *slot = init->field->TsType();
             if (init->value != nullptr) {
-                init->value = ConvertValue(ctx, LowerValue(ctx, init->value), init->field->TsType());
+                init->value = ConvertValue(ctx, LowerValue(ctx, init->value), slot);
+            } else if (slot->IsReferenceType() && !init->field->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
+                init->value = LowerStorageDefault(ctx, init->field, slot);
             }
             continue;
         }

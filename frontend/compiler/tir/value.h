@@ -79,7 +79,14 @@ struct Constant {
     static Constant Number(checker::Type const *type, lexer::Number const &number);
 };
 
+// The local's storage layout is selected before its default is lowered.
 struct DefaultValue {
+    checker::Type const *type;
+};
+
+// Undefined stored before a reference slot has been initialized.
+// The source checker and the runtime read checks govern its use.
+struct UninitializedReference {
     checker::Type const *type;
 };
 
@@ -316,7 +323,7 @@ struct Throw {
 
 struct InitializeField {
     ir::ClassProperty *field;
-    Value const *value;  // A missing initializer uses the field's storage default.
+    Value const *value;  // Lowering fills in any default that requires a store.
 };
 
 struct Block;
@@ -383,8 +390,9 @@ struct ClosureAllocation {
 struct Value {
     ir::AstNode const *origin;
     std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, ArrayCopy, Constant,
-                 DefaultValue, Trap, Arithmetic, Unary, BigIntToDouble, InstanceOf, TypeOf, StringConversion, Await,
-                 NonNull, Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>
+                 DefaultValue, UninitializedReference, Trap, Arithmetic, Unary, BigIntToDouble, InstanceOf, TypeOf,
+                 StringConversion, Await, NonNull, Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation,
+                 StringConcat>
         operation;
 
     checker::Type const *Type() const;

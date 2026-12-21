@@ -627,10 +627,8 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (auto *trap = std::get_if<Trap>(&value.operation)) {
         return trap->type != nullptr && trap->type->IsNeverType();
     }
-    if (auto *initial = std::get_if<DefaultValue>(&value.operation)) {
-        auto *type = initial->type;
-        return type != nullptr && !type->IsVoidType() && !type->IsNeverType() &&
-               (type->IsPrimitiveType() || type->IsReferenceType());
+    if (auto *initial = std::get_if<UninitializedReference>(&value.operation)) {
+        return initial->type != nullptr && initial->type->IsReferenceType();
     }
     if (auto *read = std::get_if<LocalRead>(&value.operation)) {
         if (!IsLocal(function, locals, read->variable)) {
@@ -1036,11 +1034,19 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             bool const isStatic = function->IsStaticBlock();
             if (targets.returnType == nullptr || (!isStatic && !function->IsConstructor()) || init->field == nullptr ||
                 init->field->HasAnyModifier(ir::ModifierFlags::STATIC) != isStatic ||
-                (isStatic && init->value == nullptr) ||
-                init->field->Parent() != function->Signature()->Owner()->GetDeclNode() ||
-                (init->value == nullptr) != (init->field->Value() == nullptr) ||
-                (init->value != nullptr && (!VerifyValue(relation, function, locals, *init->value) ||
-                                            !Fits(relation, init->value->Type(), init->field->TsType())))) {
+                init->field->Parent() != function->Signature()->Owner()->GetDeclNode()) {
+                return false;
+            }
+            auto *slot = init->field->TsType();
+            if (slot == nullptr) {
+                return false;
+            }
+            bool const needsStore =
+                isStatic || init->field->Value() != nullptr ||
+                (slot->IsReferenceType() && !init->field->HasAnyModifier(ir::ModifierFlags::OVERRIDE));
+            if ((init->value != nullptr) != needsStore ||
+                (needsStore && (!VerifyValue(relation, function, locals, *init->value) ||
+                                !Fits(relation, init->value->Type(), slot)))) {
                 return false;
             }
             continue;

@@ -3122,7 +3122,10 @@ TEST_F(GlobalObjectTypeTest, TypedConstructorsInitializeFieldsAfterSuperExactlyO
         } else {
             ASSERT_EQ(steps.size(), 4U);
             ASSERT_NE(std::get<tir::InitializeField>(steps[1]).value, nullptr);
-            ASSERT_EQ(std::get<tir::InitializeField>(steps[2]).value, nullptr);
+            auto *defaultValue = std::get<tir::InitializeField>(steps[2]).value;
+            ASSERT_NE(defaultValue, nullptr);
+            EXPECT_TRUE(std::holds_alternative<tir::Constant>(defaultValue->operation));
+            EXPECT_TRUE(defaultValue->Type()->IsUndefinedType());
             std::swap(steps[1], steps[2]);
             EXPECT_FALSE(tir::VerifyBody(relation, function, copy));
             std::swap(steps[1], steps[2]);
@@ -4245,8 +4248,9 @@ TEST_F(GlobalObjectTypeTest, TypedLocalsInitializeTheirStorageBeforeWrites)
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         auto const &init = std::get<tir::Evaluate>(body->code.statements.front());
         auto *slot = std::get<varbinder::LocalVariable *>(init.destination);
-        EXPECT_TRUE(std::holds_alternative<tir::DefaultValue>(init.value->operation));
-        EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(init.value->Type(), slot->TsType()));
+        EXPECT_TRUE(std::holds_alternative<tir::Constant>(init.value->operation));
+        EXPECT_TRUE(init.value->Type()->IsUndefinedType());
+        EXPECT_TRUE(Checker()->Relation()->IsSubtypeOf(init.value->Type(), slot->TsType()));
         return;
     }
     FAIL() << "Missing typed body with default local storage";

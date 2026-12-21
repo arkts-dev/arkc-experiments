@@ -362,11 +362,10 @@ static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> co
         }
         if (auto *init = std::get_if<tir::InitializeField>(&statement)) {
             RegScope temps(etsg);
-            if (init->value == nullptr) {
-                etsg->InitializeDefaultField(init->field);
-            } else {
+            if (init->value != nullptr) {
                 etsg->EmitValue(*init->value);
-                if (etsg->GetAccumulatorType()->IsNeverType()) {
+                if (etsg->GetAccumulatorType()->IsNeverType() &&
+                    !std::holds_alternative<tir::UninitializedReference>(init->value->operation)) {
                     return false;
                 }
                 auto receiver =
