@@ -77,8 +77,6 @@ public:
 
 private:
     void CompileCast(const ir::TSAsExpression *expr, checker::Type const *targetType) const;
-    bool HandleTopLevelGetter(const ir::Identifier *expr, CodeGen *etsg) const;
-    bool HandleStaticProperties(const ir::MemberExpression *expr, CodeGen *etsg) const;
 };
 
 // Invalid or already lowered nodes must never reach this stage.

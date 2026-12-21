@@ -843,8 +843,8 @@ static bool IsStaticQualifier(ir::Expression const *expr)
 {
     auto *binding = expr->IsIdentifier() ? expr->AsIdentifier()->Variable() : nullptr;
     auto *decl = binding != nullptr ? binding->Declaration() : nullptr;
-    return decl != nullptr &&
-           (decl->IsClassDecl() || (decl->Node() != nullptr && decl->Node()->IsImportNamespaceSpecifier()));
+    return decl != nullptr && (decl->IsClassDecl() || decl->IsTypeAliasDecl() ||
+                               (decl->Node() != nullptr && decl->Node()->IsImportNamespaceSpecifier()));
 }
 
 static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression const *call)
@@ -896,6 +896,19 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
     return BuildSourceCall(body, source);
 }
 
+static std::optional<tir::Field> BuildStaticField(checker::TypeRelation *relation, varbinder::Variable const *field,
+                                                  checker::Type const *type)
+{
+    auto *slot = field->IsLocalVariable() ? tir::FieldStorage(field) : nullptr;
+    // The checked binding can already carry its type before the storage
+    // declaration is lowered, including for fields owned by imports.
+    if (slot == nullptr || !slot->HasAnyModifier(ir::ModifierFlags::STATIC) ||
+        !relation->IsIdenticalTo(type, slot->Id()->Variable()->TsType())) {
+        return std::nullopt;
+    }
+    return tir::Field {nullptr, field->AsLocalVariable()};
+}
+
 static std::optional<tir::Field> BuildField(BodyBuilder const &body, ir::MemberExpression const *member)
 {
     if (member->IsOptional() || !member->GetComponentTypeMemberAccessors().empty()) {
@@ -905,20 +918,17 @@ static std::optional<tir::Field> BuildField(BodyBuilder const &body, ir::MemberE
     if (field == nullptr) {
         return std::nullopt;
     }
+    auto *type = member->TsType();
+    if (checker::Checker::IsVariableStatic(field)) {
+        if (member->IsComputed() || member->UncheckedType() != nullptr || !IsStaticQualifier(member->Object())) {
+            return std::nullopt;
+        }
+        return BuildStaticField(body.ctx->GetChecker()->Relation(), field, type);
+    }
     // Bound method groups have no storage.
     auto *slot = tir::FieldStorage(field);
     if (slot == nullptr) {
         return std::nullopt;
-    }
-    auto *type = member->TsType();
-    if (checker::Checker::IsVariableStatic(field)) {
-        // Imported fields can have a checked binding before their declaration
-        // is lowered to a storage type. The qualifier has no runtime value.
-        if (member->IsComputed() || member->UncheckedType() != nullptr ||
-            !body.ctx->GetChecker()->Relation()->IsIdenticalTo(type, slot->Id()->Variable()->TsType())) {
-            return std::nullopt;
-        }
-        return tir::Field {nullptr, field};
     }
     auto *receiver = body.Operand(member->Object(), GetMemberReceiverType(member));
     if (receiver == nullptr) {
@@ -927,23 +937,31 @@ static std::optional<tir::Field> BuildField(BodyBuilder const &body, ir::MemberE
     return tir::Field {receiver, field, type == slot->Id()->Variable()->TsType() ? nullptr : type};
 }
 
-static tir::Value const *BuildAccessor(BodyBuilder const &body, ir::MemberExpression const *member,
+static tir::Value const *BuildAccessor(BodyBuilder const &body, ir::Expression const *access,
                                        ir::AssignmentExpression const *assignment = nullptr)
 {
-    auto *accessors = member->Accessors();
+    auto *member = access->IsMemberExpression() ? access->AsMemberExpression() : nullptr;
+    auto *accessors = member != nullptr ? member->Accessors() : access->AsIdentifier()->Accessors();
     auto *target = assignment != nullptr ? accessors->Setter() : accessors->Getter();
-    if (target == nullptr || member->IsOptional() || !member->GetComponentTypeMemberAccessors().empty()) {
+    if (target == nullptr || !target->HasFunction()) {
         return nullptr;
     }
-    if (!member->IsComputed() && !target->IsExtensionAccessor() &&
-        target->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
+    if (member != nullptr) {
+        if (member->IsOptional() || !member->GetComponentTypeMemberAccessors().empty()) {
+            return nullptr;
+        }
+        if (!member->IsComputed() && !target->IsExtensionAccessor() &&
+            target->HasSignatureFlag(checker::SignatureFlags::STATIC) && !IsStaticQualifier(member->Object())) {
+            return nullptr;
+        }
+    } else if (!target->HasSignatureFlag(checker::SignatureFlags::STATIC) || target->IsExtensionAccessor()) {
         return nullptr;
     }
     if (assignment == nullptr &&
-        !body.ctx->GetChecker()->Relation()->IsIdenticalTo(target->ReturnType(), member->TsType())) {
+        !body.ctx->GetChecker()->Relation()->IsIdenticalTo(target->ReturnType(), access->TsType())) {
         return nullptr;
     }
-    tir::AccessorCall operation(member, target, assignment);
+    tir::AccessorCall operation(access, target, assignment);
     return BuildSourceCall(body, operation.View());
 }
 
@@ -1225,14 +1243,17 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         // Numeric promotions and enum conversions still require their source lowering.
         return nullptr;
     }
-    if (expr->IsAssignmentExpression() && expr->AsAssignmentExpression()->Left()->IsMemberExpression()) {
+    if (expr->IsAssignmentExpression() &&
+        expr->AsAssignmentExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
         auto *assignment = expr->AsAssignmentExpression();
-        if (assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-            return nullptr;
+        auto *left = assignment->Left();
+        if (left->IsMemberExpression()) {
+            return left->AsMemberExpression()->Accessors() != nullptr ? BuildAccessor(*this, left, assignment)
+                                                                      : BuildArrayStore(*this, assignment);
         }
-        auto *member = assignment->Left()->AsMemberExpression();
-        return member->Accessors() != nullptr ? BuildAccessor(*this, member, assignment)
-                                              : BuildArrayStore(*this, assignment);
+        if (left->IsIdentifier() && left->AsIdentifier()->Accessors() != nullptr) {
+            return BuildAccessor(*this, left, assignment);
+        }
     }
     if (expr->IsAssignmentExpression() || expr->IsUpdateExpression()) {
         return BuildLocalWrite(*this, expr);
@@ -1272,8 +1293,16 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     if (!expr->IsIdentifier()) {
         return nullptr;
     }
-    auto binding = adaptation != nullptr ? adaptation->Lookup(expr->Variable())
-                                         : LocalBinding {LocalSlot(function->Scope(), expr)};
+    auto *variable = expr->Variable();
+    if (variable != nullptr && checker::Checker::IsVariableStatic(variable)) {
+        if (expr->AsIdentifier()->Accessors() != nullptr) {
+            return BuildAccessor(*this, expr);
+        }
+        auto field = BuildStaticField(relation, variable, expr->TsType());
+        return field ? ctx->Allocator()->New<tir::Value>(tir::Value {expr, *field}) : nullptr;
+    }
+    auto binding =
+        adaptation != nullptr ? adaptation->Lookup(variable) : LocalBinding {LocalSlot(function->Scope(), expr)};
     if (binding.projected != nullptr) {
         return nullptr;
     }

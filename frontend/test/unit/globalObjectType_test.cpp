@@ -15,6 +15,7 @@
 
 #include "assembler/assembly-program.h"
 #include "assembler/assembly-type.h"
+#include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
@@ -2536,6 +2537,45 @@ TEST_F(GlobalObjectTypeTest, TypedStaticFieldsUseTheirDefiningStorageWithoutARec
         ++seen;
     }
     EXPECT_EQ(seen, 2U);
+}
+
+TEST_F(GlobalObjectTypeTest, TypedGlobalIdentifiersKeepTheSelectedStorageAndGetter)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("global_identifiers.ets", R"(
+        let stored: int = 17;
+        get current(): int { return stored; }
+        function inspect(parameter: int): void {
+            stored;
+            current;
+            parameter;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    auto found = std::find_if(context->bodies.begin(), context->bodies.end(),
+                              [](auto const &entry) { return entry.first->Id()->Name() == "inspect"; });
+    ASSERT_NE(found, context->bodies.end());
+    auto const &[function, body] = *found;
+    ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+    ASSERT_EQ(body->code.statements.size(), 3U);
+    auto *read = std::get<tir::Evaluate>(body->code.statements[0]).value;
+    auto *field = std::get_if<tir::Field>(&read->operation);
+    ASSERT_NE(field, nullptr);
+    EXPECT_EQ(field->receiver, nullptr);
+    EXPECT_EQ(field->variable, read->origin->AsIdentifier()->Variable());
+    ASSERT_NE(tir::FieldStorage(field->variable), nullptr);
+    EXPECT_EQ(tir::FieldStorage(field->variable)->Parent(), Program()->GlobalClass());
+    auto *access = std::get<tir::Evaluate>(body->code.statements[1]).value;
+    auto *call = std::get_if<tir::Call>(&access->operation);
+    ASSERT_NE(call, nullptr);
+    EXPECT_EQ(call->site.kind, tir::CallSite::Kind::STATIC);
+    EXPECT_EQ(call->site.target->Function(), access->origin->AsIdentifier()->Accessors()->Getter()->Function());
+    EXPECT_TRUE(call->inputs.empty());
+    auto *parameter = std::get<tir::Evaluate>(body->code.statements[2]).value;
+    auto *local = std::get_if<tir::LocalRead>(&parameter->operation);
+    ASSERT_NE(local, nullptr);
+    EXPECT_EQ(local->variable, checker::GetParameterBinding(function->Signature()->Params().front()));
 }
 
 TEST_F(GlobalObjectTypeTest, LiftedLambdaReadsItsCaptureAndParameterFromDistinctSlots)

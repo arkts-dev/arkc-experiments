@@ -248,7 +248,7 @@ static bool EmitSetter(CodeGen *codegen, ir::AssignmentExpression const *assignm
         return false;
     }
 
-    tir::AccessorCall operation(member, selected->Function()->Signature(), assignment);
+    tir::AccessorCall operation(left, selected->Function()->Signature(), assignment);
     codegen->EmitCall(operation.View());
     return true;
 }
@@ -503,26 +503,6 @@ void AstCompiler::Compile(const ir::ConditionalExpression *expr) const
     etsg->SetAccumulatorType(expr->TsType());
 }
 
-bool AstCompiler::HandleTopLevelGetter(const ir::Identifier *expr, CodeGen *etsg) const
-{
-    if (auto const *const variable = expr->Variable(); checker::Checker::IsVariableStatic(variable)) {
-        if (auto const *const varType = variable->TsType();
-            (varType->IsMethodType() && varType->AsMethodType()->IsAccessor())) {
-            ES2PANDA_ASSERT(expr->Accessors() != nullptr);
-            auto const *source = expr->Accessors()->Getter();
-            ES2PANDA_ASSERT(source != nullptr);
-            auto const *sig = source->Function()->Signature();
-            ES2PANDA_ASSERT(sig != nullptr);
-            etsg->CallExact(expr, sig->InternalName());
-            etsg->SetAccumulatorType(expr->TsType());
-
-            ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
-            return true;
-        }
-    }
-    return false;
-}
-
 void AstCompiler::Compile(const ir::Identifier *expr) const
 {
     CodeGen *etsg = GetCodeGen();
@@ -534,9 +514,9 @@ void AstCompiler::Compile(const ir::Identifier *expr) const
 
     ES2PANDA_ASSERT(expr->Variable() != nullptr);
 
-    // Top-level accessor
-    if (HandleTopLevelGetter(expr, etsg)) {
-        return;
+    if (auto *accessors = expr->Accessors(); accessors != nullptr && accessors->Getter() != nullptr) {
+        tir::AccessorCall operation(expr, accessors->Getter()->Function()->Signature());
+        return etsg->EmitCall(operation.View());
     }
     if (!expr->Variable()->HasFlag(varbinder::VariableFlags::TYPE_ALIAS)) {
         etsg->LoadVar(expr);
@@ -563,7 +543,7 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
     auto *etsg = GetCodeGen();
     auto *accessors = expr->Accessors();
     auto *getter = accessors == nullptr ? nullptr : accessors->Getter();
-    if (getter != nullptr && (getter->IsExtensionAccessor() || expr->IsComputed())) {
+    if (getter != nullptr && (getter->HasSignatureFlag(checker::SignatureFlags::STATIC) || expr->IsComputed())) {
         tir::AccessorCall operation(expr, getter);
         return etsg->EmitCall(operation.View());
     }
@@ -573,7 +553,11 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
     ES2PANDA_ASSERT(objectType != nullptr);
     bool const arrayLength = !expr->IsComputed() && objectType->IsArrayType() &&
                              expr->Property()->AsIdentifier()->Name().Is("length");
-    if (!expr->IsComputed() && !arrayLength && HandleStaticProperties(expr, etsg)) {
+    if (!expr->IsComputed() && !arrayLength && checker::Checker::IsVariableStatic(expr->PropVar())) {
+        auto target = TargetTypeContext(etsg, expr->TsType());
+        etsg->LoadField(expr, expr->PropVar());
+        etsg->ApplyConversion(expr, expr->TsType());
+        etsg->GuardUncheckedType(expr, expr->UncheckedType(), expr->TsType());
         return;
     }
 
@@ -629,34 +613,6 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
     }
 
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
-}
-
-bool AstCompiler::HandleStaticProperties(const ir::MemberExpression *expr, CodeGen *etsg) const
-{
-    if (auto const *const variable = expr->PropVar(); checker::Checker::IsVariableStatic(variable)) {
-        auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
-
-        if (auto const *const varType = variable->TsType();
-            (varType->IsMethodType() && varType->AsMethodType()->IsAccessor())) {
-            ES2PANDA_ASSERT(expr->Accessors() != nullptr);
-            auto const *source = expr->Accessors()->Getter();
-            ES2PANDA_ASSERT(source != nullptr);
-            auto const *sig = source->Function()->Signature();
-            ES2PANDA_ASSERT(sig != nullptr);
-            etsg->CallExact(expr, sig->InternalName());
-            etsg->SetAccumulatorType(expr->TsType());
-        } else {
-            etsg->LoadField(expr, variable);
-            etsg->ApplyConversion(expr, expr->TsType());
-        }
-
-        etsg->GuardUncheckedType(expr, expr->UncheckedType(), expr->TsType());
-        ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
-
-        return true;
-    }
-
-    return false;
 }
 
 void AstCompiler::Compile(const ir::ObjectExpression *expr) const

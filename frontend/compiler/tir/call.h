@@ -118,7 +118,7 @@ struct SourceCall {
 // call builder or emitter borrows its view.
 class AccessorCall {
 public:
-    AccessorCall(ir::MemberExpression const *member, checker::Signature const *target,
+    AccessorCall(ir::Expression const *access, checker::Signature const *target,
                  ir::AssignmentExpression const *assignment = nullptr);
 
     SourceCall View() const;

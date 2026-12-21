@@ -576,7 +576,8 @@ void CodeGen::EmitValue(tir::Value const &value)
     }
     if (auto *read = std::get_if<tir::Field>(&value.operation)) {
         if (read->receiver == nullptr) {
-            return LoadField(value.origin, read->variable);
+            LoadField(value.origin, read->variable);
+            return ApplyReadType(value.origin, GetAccumulatorType(), read->type);
         }
         RegScope scope(this);
         auto const &receiver = *read->receiver;

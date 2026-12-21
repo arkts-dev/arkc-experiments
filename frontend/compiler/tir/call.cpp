@@ -158,17 +158,20 @@ checker::Signature const *ProjectSourceCall(public_lib::Context *ctx, ir::CallEx
     return layout.Apply(source);
 }
 
-AccessorCall::AccessorCall(ir::MemberExpression const *member, checker::Signature const *target,
+AccessorCall::AccessorCall(ir::Expression const *access, checker::Signature const *target,
                            ir::AssignmentExpression const *assignment)
     : site_ {CallSite::Kind::STATIC,
-             assignment != nullptr ? static_cast<ir::AstNode const *>(assignment) : member,
-             assignment == nullptr ? member->TsType() : target->ReturnType(),
+             assignment != nullptr ? static_cast<ir::AstNode const *>(assignment) : access,
+             assignment == nullptr ? access->TsType() : target->ReturnType(),
              target,
-             assignment == nullptr ? member->UncheckedType() : nullptr,
+             nullptr,
              assignment == nullptr ? nullptr : assignment->TsType()},
-      member_(member)
+      member_(access->IsMemberExpression() ? access->AsMemberExpression() : nullptr)
 {
-    auto *object = member != nullptr ? member->Object() : nullptr;
+    if (member_ != nullptr && assignment == nullptr) {
+        site_.unchecked = member_->UncheckedType();
+    }
+    auto *object = member_ != nullptr ? member_->Object() : nullptr;
     if (!target->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
         ES2PANDA_ASSERT(object != nullptr);
         site_.kind = object->IsSuperExpression() ? CallSite::Kind::DIRECT : CallSite::Kind::VIRTUAL;
@@ -177,8 +180,8 @@ AccessorCall::AccessorCall(ir::MemberExpression const *member, checker::Signatur
     // the key before a stored value. A static enum indexer has no receiver.
     if (target->IsExtensionAccessor()) {
         arguments_[count_++] = object;
-    } else if (member != nullptr && member->IsComputed()) {
-        arguments_[count_++] = member->Property();
+    } else if (member_ != nullptr && member_->IsComputed()) {
+        arguments_[count_++] = member_->Property();
     }
     if (assignment != nullptr) {
         arguments_[count_++] = assignment->Right();
