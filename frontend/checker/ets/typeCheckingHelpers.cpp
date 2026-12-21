@@ -1306,7 +1306,7 @@ void Checker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::S
     }
 }
 
-Type *Checker::MaybeUnboxInRelation(Type *type)
+Type *Checker::MaybeUnboxInRelation(Type const *type)
 {
     auto const *bound = type == nullptr ? nullptr : Relation()->GetConversionBound(type);
     if (bound == nullptr || (!bound->IsPrimitiveType() && !bound->IsUnboxableObject())) {

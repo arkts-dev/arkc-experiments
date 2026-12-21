@@ -226,6 +226,36 @@ static std::optional<tir::Statement> BuildStore(public_lib::Context *context, va
     return tir::Evaluate {value, tir::Field {receiver, member->PropVar(), member->TsType()}};
 }
 
+static std::optional<tir::Condition> BuildNumericComparison(public_lib::Context *context,
+                                                            varbinder::FunctionScope *scope,
+                                                            ir::BinaryExpression const *test)
+{
+    auto *checker = context->GetChecker();
+    auto *lhs = checker->MaybeUnboxInRelation(test->Left()->TsType());
+    auto *rhs = checker->MaybeUnboxInRelation(test->Right()->TsType());
+    if (checker::PrimitiveNumericComparisonType(checker, lhs, rhs) != test->OperationType()) {
+        return std::nullopt;
+    }
+    auto operand = [&](ir::Expression const *expr, checker::Type *primitive) -> tir::Value const * {
+        auto *input = BuildValue(context, scope, expr, expr->TsType());
+        if (input == nullptr || input->Type() == primitive) {
+            return input;
+        }
+        // An erased parameter constrained by Long must enter the comparison
+        // as a long, even when the comparison also consumes a double.
+        return context->Allocator()->New<tir::Value>(tir::Value {expr, tir::Cast {input, primitive}});
+    };
+    auto *left = operand(test->Left(), lhs);
+    if (left == nullptr) {
+        return std::nullopt;
+    }
+    auto *right = operand(test->Right(), rhs);
+    if (right == nullptr) {
+        return std::nullopt;
+    }
+    return tir::Condition {test, tir::NumericComparison {test->OperatorType(), left, right, test->OperationType()}};
+}
+
 static std::optional<tir::Condition> BuildCondition(public_lib::Context *context, varbinder::FunctionScope *scope,
                                                     ir::Expression const *test)
 {
@@ -236,6 +266,11 @@ static std::optional<tir::Condition> BuildCondition(public_lib::Context *context
     if (test->IsBinaryExpression()) {
         auto const *binary = test->AsBinaryExpression();
         auto const op = binary->OperatorType();
+        auto *type = binary->OperationType();
+        if (tir::NumericComparison::Supports(op) && type != nullptr &&
+            type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR)) {
+            return BuildNumericComparison(context, scope, binary);
+        }
         if (op != lexer::TokenType::PUNCTUATOR_STRICT_EQUAL && op != lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL) {
             return std::nullopt;
         }
@@ -260,7 +295,7 @@ static std::optional<tir::Condition> BuildCondition(public_lib::Context *context
     if (value == nullptr) {
         return std::nullopt;
     }
-    return tir::Condition {kind, test, value};
+    return tir::Condition {test, tir::Condition::Predicate {kind, value}};
 }
 
 static tir::Value const *BuildConditional(public_lib::Context *context, varbinder::FunctionScope *scope,
@@ -415,7 +450,7 @@ static bool BuildBranch(public_lib::Context *ctx, ir::ScriptFunction *function, 
                         ir::IfStatement *statement)
 {
     auto condition = BuildCondition(ctx, function->Scope(), statement->Test());
-    if (!condition || condition->operand->Type()->IsNeverType()) {
+    if (!condition || condition->NeverCompletes()) {
         return false;
     }
     auto *allocator = ctx->Allocator();

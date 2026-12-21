@@ -116,12 +116,27 @@ struct Call {
     ArenaVector<Value const *> inputs;
 };
 
+struct NumericComparison {
+    lexer::TokenType op;
+    Value const *left;
+    Value const *right;
+    checker::Type const *type;
+
+    static bool Supports(lexer::TokenType op);
+};
+
 struct Condition {
     enum class Kind { BOOLEAN, IS_UNDEFINED, IS_NOT_UNDEFINED };
 
-    Kind kind;
+    struct Predicate {
+        Kind kind;
+        Value const *operand;
+    };
+
     ir::AstNode const *origin;
-    Value const *operand;
+    std::variant<Predicate, NumericComparison> operation;
+
+    bool NeverCompletes() const;
 };
 
 struct Conditional {

@@ -176,6 +176,9 @@ static bool CompileBranch(CodeGen *etsg, tir::If const &branch)
     auto *origin = branch.condition.origin;
     auto *otherwise = etsg->AllocLabel();
     etsg->EmitCondition(branch.condition, otherwise);
+    if (etsg->GetAccumulatorType()->IsNeverType()) {
+        return false;
+    }
     bool const thenContinues = CompileBlock(etsg, branch.consequent);
     if (branch.alternate.statements.empty()) {
         etsg->SetLabel(origin, otherwise);

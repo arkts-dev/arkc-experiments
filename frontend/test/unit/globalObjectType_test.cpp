@@ -2512,8 +2512,10 @@ TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
             auto const *conditional =
                 std::get_if<tir::Conditional>(&std::get<tir::Evaluate>(body->code.statements.front()).value->operation);
             ASSERT_NE(conditional, nullptr);
-            EXPECT_EQ(conditional->condition.kind, tir::Condition::Kind::IS_NOT_UNDEFINED);
-            EXPECT_TRUE(conditional->condition.operand->Type()->IsReferenceType());
+            auto const *predicate = std::get_if<tir::Condition::Predicate>(&conditional->condition.operation);
+            ASSERT_NE(predicate, nullptr);
+            EXPECT_EQ(predicate->kind, tir::Condition::Kind::IS_NOT_UNDEFINED);
+            EXPECT_TRUE(predicate->operand->Type()->IsReferenceType());
             if (name == "callbackDefault") {
                 EXPECT_TRUE(conditional->consequent->Type()->IsArrowType());
                 EXPECT_TRUE(conditional->alternate->Type()->IsArrowType());
@@ -2539,27 +2541,29 @@ TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
         auto invalidResult = *ReturnedValue(*body);
         auto *conditional = std::get_if<tir::Conditional>(&invalidResult.operation);
         ASSERT_NE(conditional, nullptr);
-        ASSERT_EQ(conditional->condition.kind, tir::Condition::Kind::BOOLEAN);
-        EXPECT_TRUE(conditional->condition.operand->Type()->IsBooleanType());
+        auto *predicate = std::get_if<tir::Condition::Predicate>(&conditional->condition.operation);
+        ASSERT_NE(predicate, nullptr);
+        ASSERT_EQ(predicate->kind, tir::Condition::Kind::BOOLEAN);
+        EXPECT_TRUE(predicate->operand->Type()->IsBooleanType());
         EXPECT_TRUE(conditional->type->IsIntType());
         std::get<tir::Return>(malformed.code.statements.back()).value = &invalidResult;
 
-        conditional->condition.kind = tir::Condition::Kind::IS_UNDEFINED;
+        predicate->kind = tir::Condition::Kind::IS_UNDEFINED;
         EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, malformed));
-        conditional->condition.kind = tir::Condition::Kind::BOOLEAN;
+        predicate->kind = tir::Condition::Kind::BOOLEAN;
 
         auto *consequent = conditional->consequent;
-        conditional->consequent = conditional->condition.operand;
+        conditional->consequent = predicate->operand;
         EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, malformed));
         conditional->consequent = consequent;
 
-        auto invalidRead = *conditional->condition.operand;
+        auto invalidRead = *predicate->operand;
         auto *read = std::get_if<tir::LocalRead>(&invalidRead.operation);
         auto const *intRead = std::get_if<tir::LocalRead>(&consequent->operation);
         ASSERT_NE(read, nullptr);
         ASSERT_NE(intRead, nullptr);
         read->variable = intRead->variable;
-        conditional->condition.operand = &invalidRead;
+        predicate->operand = &invalidRead;
         EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, malformed));
     }
     EXPECT_EQ(seen, 3U);
@@ -2602,6 +2606,64 @@ TEST_F(GlobalObjectTypeTest, TypedBranchesKeepLocalsInTheirOwnScopes)
         return;
     }
     FAIL() << "Missing typed body for choose";
+}
+
+TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("numeric_conditions.ets", R"(
+        function branch(left: long, right: double): int {
+            if (left < right) { return 1; }
+            return 0;
+        }
+        function generic<T extends long>(left: T, right: double): int {
+            if (left > right) { return 1; }
+            return 0;
+        }
+        function choose(left: int, right: float): int { return left === right ? 1 : 0; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto const name = function->Id()->Name();
+        tir::Condition *condition = nullptr;
+        if (name == "branch" || name == "generic") {
+            condition = &std::get<tir::If *>(body->code.statements.front())->condition;
+        } else if (name == "choose") {
+            auto *value = ReturnedValue(*body);
+            ASSERT_NE(value, nullptr);
+            auto const *conditional = std::get_if<tir::Conditional>(&value->operation);
+            ASSERT_NE(conditional, nullptr);
+            auto const *comparison = std::get_if<tir::NumericComparison>(&conditional->condition.operation);
+            ASSERT_NE(comparison, nullptr);
+            EXPECT_TRUE(comparison->left->Type()->IsIntType());
+            EXPECT_TRUE(comparison->right->Type()->IsFloatType());
+            EXPECT_TRUE(comparison->type->IsDoubleType());
+            EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+            ++seen;
+            continue;
+        } else {
+            continue;
+        }
+        ++seen;
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *comparison = std::get_if<tir::NumericComparison>(&condition->operation);
+        ASSERT_NE(comparison, nullptr);
+        EXPECT_TRUE(comparison->left->Type()->IsLongType());
+        EXPECT_TRUE(comparison->right->Type()->IsDoubleType());
+        auto const checked = *comparison;
+        comparison->type = Checker()->GlobalLongType();
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        *comparison = checked;
+        comparison->op = lexer::TokenType::PUNCTUATOR_PLUS;
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        *comparison = checked;
+        comparison->right = nullptr;
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        *comparison = checked;
+    }
+    EXPECT_EQ(seen, 3U);
 }
 
 TEST_F(GlobalObjectTypeTest, TypedCallsKeepReceiverAndDispatch)

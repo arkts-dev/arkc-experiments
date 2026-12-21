@@ -387,9 +387,37 @@ void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constan
 void CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
 {
     RegScope scope(this);
-    EmitValue(*condition.operand);
+    if (auto *comparison = std::get_if<tir::NumericComparison>(&condition.operation)) {
+        auto emit = [&](tir::Value const &operand) {
+            EmitValue(operand);
+            auto *type = GetAccumulatorType();
+            if (type->IsNeverType()) {
+                return false;
+            }
+            // The mixed Long/Double comparator needs the unrounded integer.
+            if (type != comparison->type && !(type->IsLongType() && comparison->type->IsDoubleType())) {
+                ApplyCast(operand.origin, comparison->type);
+            }
+            return true;
+        };
+        if (!emit(*comparison->left)) {
+            return;
+        }
+        auto lhs = MoveAccToReg(comparison->left->origin);
+        if (!emit(*comparison->right)) {
+            return;
+        }
+        TargetTypeContext target(this, comparison->type);
+        Condition(condition.origin, comparison->op, lhs, ifFalse);
+        return;
+    }
+    auto const &predicate = std::get<tir::Condition::Predicate>(condition.operation);
+    EmitValue(*predicate.operand);
+    if (GetAccumulatorType()->IsNeverType()) {
+        return;
+    }
     using Kind = tir::Condition::Kind;
-    switch (condition.kind) {
+    switch (predicate.kind) {
         case Kind::BOOLEAN:
             BranchIfFalse(condition.origin, ifFalse);
             break;
@@ -408,6 +436,9 @@ static void EmitConditional(CodeGen *codegen, ir::AstNode const *origin, tir::Co
     auto *ifFalse = codegen->AllocLabel();
     auto *end = codegen->AllocLabel();
     codegen->EmitCondition(condition, ifFalse);
+    if (codegen->GetAccumulatorType()->IsNeverType()) {
+        return;
+    }
     {
         RegScope scope(codegen);
         codegen->EmitValue(*conditional.consequent);

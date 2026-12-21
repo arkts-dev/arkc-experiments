@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
@@ -233,20 +234,67 @@ static bool VerifyField(checker::TypeRelation *relation, ir::ScriptFunction cons
            (type->IsReferenceType() ? field.type->IsReferenceType() : relation->IsIdenticalTo(type, field.type));
 }
 
+bool NumericComparison::Supports(lexer::TokenType op)
+{
+    using lexer::TokenType;
+    switch (op) {
+        case TokenType::PUNCTUATOR_EQUAL:
+        case TokenType::PUNCTUATOR_NOT_EQUAL:
+        case TokenType::PUNCTUATOR_STRICT_EQUAL:
+        case TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
+        case TokenType::PUNCTUATOR_LESS_THAN:
+        case TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
+        case TokenType::PUNCTUATOR_GREATER_THAN:
+        case TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
+            return true;
+        default:
+            return false;
+    }
+}
+
+bool Condition::NeverCompletes() const
+{
+    if (auto *predicate = std::get_if<Predicate>(&operation)) {
+        return predicate->operand->Type()->IsNeverType();
+    }
+    auto const &comparison = std::get<NumericComparison>(operation);
+    return comparison.left->Type()->IsNeverType() || comparison.right->Type()->IsNeverType();
+}
+
 static bool VerifyCondition(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                             std::unordered_set<varbinder::Variable const *> const &locals, Condition const &condition)
 {
-    if (condition.origin == nullptr || condition.operand == nullptr ||
-        !VerifyValue(relation, function, locals, *condition.operand)) {
+    if (condition.origin == nullptr) {
         return false;
     }
-    auto *test = condition.operand->Type();
-    switch (condition.kind) {
+    auto valid = [&](Value const *operand) {
+        return operand != nullptr && VerifyValue(relation, function, locals, *operand);
+    };
+    if (auto *comparison = std::get_if<NumericComparison>(&condition.operation)) {
+        if (!NumericComparison::Supports(comparison->op) || comparison->type == nullptr || !valid(comparison->left) ||
+            !valid(comparison->right)) {
+            return false;
+        }
+        // A nonreturning operand has no physical width. Use the checked
+        // comparison width in its place to validate the other operand.
+        auto width = [&](Value const *operand) {
+            auto *type = operand->Type();
+            return type->IsNeverType() ? comparison->type : type;
+        };
+        return checker::PrimitiveNumericComparisonType(relation->GetChecker(), width(comparison->left),
+                                                       width(comparison->right)) == comparison->type;
+    }
+    auto const &predicate = std::get<Condition::Predicate>(condition.operation);
+    if (!valid(predicate.operand)) {
+        return false;
+    }
+    auto *test = predicate.operand->Type();
+    switch (predicate.kind) {
         case Condition::Kind::BOOLEAN:
-            return test->IsBooleanType();
+            return test->IsBooleanType() || test->IsNeverType();
         case Condition::Kind::IS_UNDEFINED:
         case Condition::Kind::IS_NOT_UNDEFINED:
-            return test->IsReferenceType() && !test->IsNeverType();
+            return test->IsReferenceType();
     }
     return false;
 }
@@ -260,6 +308,9 @@ static bool VerifyConditional(checker::TypeRelation *relation, ir::ScriptFunctio
         !VerifyValue(relation, function, locals, *conditional.consequent) ||
         !VerifyValue(relation, function, locals, *conditional.alternate)) {
         return false;
+    }
+    if (conditional.condition.NeverCompletes()) {
+        return conditional.type->IsNeverType();
     }
     auto *consequent = conditional.consequent->Type();
     auto *alternate = conditional.alternate->Type();
@@ -326,7 +377,8 @@ bool Block::FallsThrough() const
     }
     auto const &last = statements.back();
     if (auto *branch = std::get_if<If *>(&last)) {
-        return (*branch)->consequent.FallsThrough() || (*branch)->alternate.FallsThrough();
+        return !(*branch)->condition.NeverCompletes() &&
+               ((*branch)->consequent.FallsThrough() || (*branch)->alternate.FallsThrough());
     }
     return !std::holds_alternative<Return>(last);
 }

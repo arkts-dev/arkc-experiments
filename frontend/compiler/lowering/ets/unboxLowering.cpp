@@ -961,10 +961,16 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value);
 
 static tir::Condition LowerCondition(UnboxContext *ctx, tir::Condition condition)
 {
-    auto *operand = LowerValue(ctx, condition.operand);
-    auto *type = condition.kind == tir::Condition::Kind::BOOLEAN ? ctx->checker->GlobalBooleanType()
+    if (auto *comparison = std::get_if<tir::NumericComparison>(&condition.operation)) {
+        comparison->left = LowerValue(ctx, comparison->left);
+        comparison->right = LowerValue(ctx, comparison->right);
+        return condition;
+    }
+    auto &predicate = std::get<tir::Condition::Predicate>(condition.operation);
+    auto *operand = LowerValue(ctx, predicate.operand);
+    auto *type = predicate.kind == tir::Condition::Kind::BOOLEAN ? ctx->checker->GlobalBooleanType()
                                                                  : ctx->checker->MaybeBoxType(operand->Type());
-    condition.operand = ConvertValue(ctx, operand, type);
+    predicate.operand = ConvertValue(ctx, operand, type);
     return condition;
 }
 
@@ -1023,8 +1029,9 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
 
     if (auto *conditional = std::get_if<tir::Conditional>(&value->operation)) {
         auto condition = LowerCondition(ctx, conditional->condition);
-        if (condition.operand->Type()->IsNeverType()) {
-            return condition.operand;
+        if (auto *predicate = std::get_if<tir::Condition::Predicate>(&condition.operation);
+            predicate != nullptr && predicate->operand->Type()->IsNeverType()) {
+            return predicate->operand;
         }
         auto *consequent = LowerValue(ctx, conditional->consequent);
         auto *alternate = LowerValue(ctx, conditional->alternate);
@@ -1033,6 +1040,9 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
                            : ctx->checker->MaybeUnboxType(conditional->type);
         consequent = ConvertValue(ctx, consequent, result);
         alternate = ConvertValue(ctx, alternate, result);
+        if (condition.NeverCompletes()) {
+            result = ctx->checker->GlobalNeverType();
+        }
         return ctx->allocator->New<tir::Value>(
             tir::Value {value->origin, tir::Conditional {condition, consequent, alternate, result}});
     }

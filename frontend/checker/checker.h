@@ -442,7 +442,7 @@ public:
     }
     void ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, ir::Expression const *expr);
     varbinder::VariableFlags GetAccessFlagFromNode(const ir::AstNode *node);
-    Type *MaybeUnboxInRelation(Type *objectType);
+    Type *MaybeUnboxInRelation(Type const *objectType);
     Type *MaybeUnboxConditionalInRelation(Type *objectType);
     Type *MaybeBoxInRelation(Type *objectType);
     Type *MaybeBoxExpression(ir::Expression *expr);

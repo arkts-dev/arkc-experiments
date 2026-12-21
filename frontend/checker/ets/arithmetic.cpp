@@ -114,7 +114,7 @@ bool Checker::CheckIfFloatingPoint(Type *type)
     return (unboxed != nullptr) && (unboxed->IsFloatType() || unboxed->IsDoubleType());
 }
 
-static Type *EffectivePrimitiveTypeOfNumericOp(Checker *checker, Type *left, Type *right)
+static Type *EffectivePrimitiveTypeOfNumericOp(const Checker *checker, const Type *left, const Type *right)
 {
     if (left->IsDoubleType() || right->IsDoubleType()) {
         return checker->GlobalDoubleType();
@@ -296,6 +296,25 @@ bool MayLosePrecision(const Type *source, const Type *target)
             (source->IsIntType() && target->IsFloatType()));
 }
 
+Type *PrimitiveNumericComparisonType(const Checker *checker, const Type *left, const Type *right)
+{
+    if (left == nullptr || right == nullptr) {
+        return nullptr;
+    }
+    if (left == right && left->IsCharType()) {
+        return checker->GlobalCharType();
+    }
+    if (!left->HasTypeFlag(TypeFlag::NUMERIC) || !right->HasTypeFlag(TypeFlag::NUMERIC)) {
+        return nullptr;
+    }
+    // Double represents all floats and all integers up to 32 bits.
+    // A long stays in its own register until the comparison.
+    if (MayLosePrecision(left, right) || MayLosePrecision(right, left)) {
+        return checker->GlobalDoubleType();
+    }
+    return EffectivePrimitiveTypeOfNumericOp(checker, left, right);
+}
+
 static Type *ComparisonType(Checker *checker, BinaryOperatorContext const &op)
 {
     auto *left = op.leftType;
@@ -305,18 +324,11 @@ static Type *ComparisonType(Checker *checker, BinaryOperatorContext const &op)
     }
     auto *a = op.unboxedL;
     auto *b = op.unboxedR;
-    if (a != nullptr && b != nullptr) {
-        if (a == b && (a->IsCharType() || a->IsBooleanType())) {
-            return a;
-        }
-        if (a->HasTypeFlag(TypeFlag::NUMERIC) && b->HasTypeFlag(TypeFlag::NUMERIC)) {
-            // Double represents all floats and all integers up to 32 bits.
-            // A long stays in its own register until the comparison.
-            if (MayLosePrecision(a, b) || MayLosePrecision(b, a)) {
-                return checker->GlobalDoubleType();
-            }
-            return EffectivePrimitiveTypeOfNumericOp(checker, a, b);
-        }
+    if (a != nullptr && a == b && a->IsBooleanType()) {
+        return a;
+    }
+    if (auto *type = PrimitiveNumericComparisonType(checker, a, b)) {
+        return type;
     }
     if (op.operationType == lexer::TokenType::PUNCTUATOR_EQUAL ||
         op.operationType == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
