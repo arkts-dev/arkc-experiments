@@ -44,7 +44,25 @@ function discard(callback: () => string): void {
     callback();
 }
 
+function invoke(callback: (x: int, y?: int) => int): int {
+    return callback(mark(3));
+}
+
+function abort(callback: (x: int, y?: int) => int): int {
+    return callback(raised(), mark(7));
+}
+
 function main(): void {
+    arktest.assertEQ(invoke(fixed()), 3);
+    arktest.assertEQ(digits, 133);
+    digits = 0;
+    try {
+        abort(fixed());
+        arktest.assertTrue(false);
+    } catch (e) {
+        arktest.assertEQ(digits, 14);
+    }
+    digits = 0;
     arktest.assertEQ(fixed()(mark(2)), 2);
     arktest.assertEQ(digits, 122);
     digits = 0;

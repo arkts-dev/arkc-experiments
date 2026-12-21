@@ -1164,4 +1164,4 @@
     }
   }
 }
-[lambda-type-inference-overloaded-3.ets:22:8] Semantic error ESE293850: Method 'foo' in 'Derived' conflicts with an inherited method at runtime.
+[lambda-type-inference-overloaded-3.ets:22:5] Semantic error ESE293850: Method 'foo' in 'Derived' conflicts with an inherited method at runtime.

@@ -2439,6 +2439,37 @@ TEST_F(GlobalObjectTypeTest, TypedMemberAccessPreservesStorageAndDispatch)
     EXPECT_EQ(seen, 4U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedCallbackChecksTheResultEvenWhenDiscarded)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("invoke.ets", R"(
+        function discard(callback: (text: string, count?: int) => string, text: string): void {
+            callback(text);
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "discard") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        ASSERT_EQ(body->code.statements.size(), 1U);
+        auto *result = std::get<tir::Evaluate>(body->code.statements.front()).value;
+        auto *guard = std::get_if<tir::Cast>(&result->operation);
+        ASSERT_NE(guard, nullptr);
+        EXPECT_TRUE(guard->type->IsStringType());
+        auto *call = std::get_if<tir::Call>(&guard->operand->operation);
+        ASSERT_NE(call, nullptr);
+        EXPECT_EQ(call->site.kind, tir::CallSite::Kind::VIRTUAL);
+        EXPECT_TRUE(call->site.target->ReturnType()->IsAnyType());
+        ASSERT_EQ(call->inputs.size(), 3U);
+        EXPECT_TRUE(call->inputs.back()->Type()->IsUndefinedType());
+        return;
+    }
+    FAIL() << "Missing typed callback invocation";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedCallsDistinguishOmittedAndExplicitUndefined)
 {
     public_lib::Context *context = nullptr;

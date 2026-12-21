@@ -17,6 +17,7 @@
 #include "checker/checker.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/tupleType.h"
@@ -372,9 +373,52 @@ static tir::Value const *BuildSourceCall(public_lib::Context *context, varbinder
     return BuildFixedCall(context, scope, source.site, source.arguments, receiver);
 }
 
+static tir::Value const *BuildInvocation(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                         ir::CallExpression const *expr)
+{
+    auto *arrow = expr->ArrowView();
+    auto *signature = arrow->ArrowSignature();
+    auto arity = signature->InvocationArity();
+    // Packed and spread calls still need argument array construction.
+    if (signature->HasRestParameter() || arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY ||
+        expr->Arguments().size() > arity || !expr->TsType()->IsReferenceType()) {
+        return nullptr;
+    }
+    auto *receiver = BuildValue(context, scope, expr->Callee(), arrow);
+    if (receiver == nullptr) {
+        return nullptr;
+    }
+    auto *allocator = context->Allocator();
+    auto *checker = context->GetChecker();
+    ArenaVector<tir::Value const *> inputs(allocator->Adapter());
+    inputs.reserve(arity + 1U);
+    inputs.push_back(receiver);
+    // Check each operand against the source slot before erasing the call to
+    // invoke(Any, ...). Conversions that still require syntax stay together.
+    for (auto *arg : expr->Arguments()) {
+        auto *input = BuildValue(context, scope, arg, signature->Params()[inputs.size() - 1U]->TsType());
+        if (input == nullptr) {
+            return nullptr;
+        }
+        inputs.push_back(input);
+    }
+    while (inputs.size() <= arity) {
+        auto omitted = tir::Constant {checker->GlobalUndefinedType(), std::monostate {}};
+        inputs.push_back(allocator->New<tir::Value>(tir::Value {expr, omitted}));
+    }
+
+    auto *entry = tir::InvocationEntry(checker, arity);
+    tir::CallSite site {tir::CallSite::Kind::VIRTUAL, expr, entry->ReturnType(), entry};
+    auto *call = allocator->New<tir::Value>(tir::Value {expr, tir::Call {site, std::move(inputs)}});
+    return allocator->New<tir::Value>(tir::Value {expr, tir::Cast {call, expr->TsType()}});
+}
+
 static tir::Value const *BuildCall(public_lib::Context *context, varbinder::FunctionScope *scope,
                                    ir::CallExpression const *call)
 {
+    if (call->ArrowView() != nullptr) {
+        return BuildInvocation(context, scope, call);
+    }
     auto *target = call->Signature();
     auto *callee = call->Callee();
     if (!HasTypedCallLayout(target, call->Arguments().size()) || callee->TsType() == nullptr) {

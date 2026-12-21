@@ -846,12 +846,7 @@ static tir::Invocation *BindInvocation(UnboxContext *ctx, checker::Signature con
 {
     auto *checker = ctx->checker;
     auto arity = signature->InvocationArity();
-    auto *owner = tir::InvocationInterface(checker, arity);
-    auto *method = owner->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "invoke");
-    auto const &entries = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
-    ES2PANDA_ASSERT(entries.size() == 1U);
-    auto *entry = entries.front();
-    ES2PANDA_ASSERT(entry->ReturnType()->IsAnyType());
+    auto *entry = tir::InvocationEntry(checker, arity);
     HandleDeclarationNode(ctx, entry->Function());
     bool const packed = arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
     ES2PANDA_ASSERT(entry->ArgCount() == (packed ? 1U : arity));

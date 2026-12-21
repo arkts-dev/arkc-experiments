@@ -87,6 +87,7 @@ struct CallSite {
 
 // Function objects implement the same erased interface that callers invoke.
 checker::ObjectType *InvocationInterface(checker::Checker *checker, size_t arity);
+checker::Signature const *InvocationEntry(checker::Checker *checker, size_t arity);
 
 // A boxed primitive can expose a static operation on its unboxed value.
 // Only a matching complete prototype can replace the selected instance entry.

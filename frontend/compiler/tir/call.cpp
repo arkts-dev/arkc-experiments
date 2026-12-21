@@ -58,6 +58,17 @@ checker::ObjectType *InvocationInterface(checker::Checker *checker, size_t arity
     return type->SubstituteArguments(checker->Relation(), arguments);
 }
 
+checker::Signature const *InvocationEntry(checker::Checker *checker, size_t arity)
+{
+    auto *owner = InvocationInterface(checker, arity);
+    auto *method = owner->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "invoke");
+    auto const &entries = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
+    ES2PANDA_ASSERT(entries.size() == 1U);
+    auto *entry = entries.front();
+    ES2PANDA_ASSERT(entry->ReturnType()->IsAnyType());
+    return entry;
+}
+
 checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpression const *call)
 {
     auto *target = call->Signature();
