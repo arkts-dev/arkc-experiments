@@ -44,12 +44,7 @@ public:
         return elements_.at(index);
     }
 
-    ArenaVector<Expression *> Elements()
-    {
-        return elements_;
-    }
-
-    ArenaVector<Expression *> Elements() const
+    ArenaVector<Expression *> const &Elements() const
     {
         return elements_;
     }

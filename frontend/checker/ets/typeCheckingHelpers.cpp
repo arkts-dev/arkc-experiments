@@ -207,23 +207,8 @@ static Type *GetTypeFromVarLikeVariableDeclaration(Checker *checker, varbinder::
     }
 
     auto *declNode = var->Declaration()->Node();
-    if (declNode->IsIdentifier()) {
+    if (declNode->IsIdentifier() || declNode->IsDestructuring()) {
         declNode = declNode->Parent();
-    } else if (declNode->IsDestructuring()) {
-        for (auto *const element : declNode->AsDestructuring()->Elements()) {
-            if (element->TsType() == nullptr) {
-                continue;
-            }
-            // NOTE(mozgovoykirill): not supported nested destructuring #275
-            if (element->IsArrayPattern()) {
-                checker->LogError(diagnostic::NOT_IMPLEMENTED, {}, element->Start());
-                return checker->GlobalTypeError();
-            }
-            ES2PANDA_ASSERT(element->IsIdentifier());
-            if (element->AsIdentifier()->Name().Is(var->Name().Utf8())) {
-                return element->TsType();
-            }
-        }
     }
     TypeStackElement tse(
         checker, var->Declaration(),

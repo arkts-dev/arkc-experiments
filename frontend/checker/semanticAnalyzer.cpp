@@ -2995,6 +2995,9 @@ static Type *CheckDestructuringTarget(Checker *checker, ir::Expression *target, 
         return nullptr;
     }
     if (declaration) {
+        if (target->IsIdentifier() && target->Variable() != nullptr) {
+            target->Variable()->SetTsType(element);
+        }
         return target->SetTsType(element);
     }
     if (target->IsMemberExpression()) {

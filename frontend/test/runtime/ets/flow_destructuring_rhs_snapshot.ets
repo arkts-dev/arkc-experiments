@@ -30,4 +30,13 @@ function main() {
     [sink.value, result] = source;
     arktest.assertEQ(result.read(), 2);
     arktest.assertEQ(source[1].read(), 4);
+    checkCapture();
+}
+
+function checkCapture(): void {
+    let count = 1;
+    const read = () => count;
+    const pair: [int] = [2];
+    [count] = pair;
+    arktest.assertEQ(read(), 2);
 }

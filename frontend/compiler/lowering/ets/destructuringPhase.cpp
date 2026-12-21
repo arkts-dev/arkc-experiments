@@ -140,6 +140,10 @@ static ir::AstNode *ProcessVariableDeclaration(public_lib::Context *ctx, ir::Var
 
 bool DestructuringPhase::PerformForProgram(parser::Program *program)
 {
+    // LEGACY: bodies still awaiting AST closure conversion must expose
+    // destructuring stores here. Capture boxing currently detects an
+    // ordinary assignment, so leaving [x] = rhs in those bodies would let
+    // an existing closure silently retain the old value of x.
     program->Ast()->TransformChildrenRecursivelyPreorder([ctx = Context()](ir::AstNode *node) {
         if (node->IsAssignmentExpression()) {
             return ProcessAssignmentExpression(ctx, node->AsAssignmentExpression());
