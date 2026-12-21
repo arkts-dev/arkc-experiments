@@ -468,7 +468,8 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
     if (literal != nullptr) {
         AddMethodsFromLiteral(ctx, classBody, literal);
     }
-    classBody.emplace_back(CreateFieldConstructor(checker, readonlyFields));
+    auto *constructor = CreateFieldConstructor(checker, readonlyFields);
+    classBody.emplace_back(constructor);
 
     classDef->AddProperties(std::move(classBody));
 
@@ -477,6 +478,10 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
 
     CheckImplementation(checker, classDecl, templateSource);
     RefineSourceRanges(classDecl);
+    if (!checker->IsAnyError() && ctx->ShouldEmit(constructor->Function()) &&
+        !BuildFieldConstructorBody(ctx, constructor->Function(), readonlyFields)) {
+        checker->LogError(diagnostic::POSTCOND_FAILED, {"object constructor body"}, classDef->Start());
+    }
     if (!checker->IsAnyError()) {
         // Generated members enter the same body builder after their own check.
         for (auto *node : classDecl->Definition()->Body()) {

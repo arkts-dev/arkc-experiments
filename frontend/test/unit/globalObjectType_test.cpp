@@ -2909,6 +2909,46 @@ TEST_F(GlobalObjectTypeTest, TypedBranchesKeepLocalsInTheirOwnScopes)
     FAIL() << "Missing typed body for choose";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedFieldStoresCopyBigInt)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("bigint_field.ets", R"(
+        class Holder {
+            value: BigInt = 0n;
+            replace(value: BigInt): void { this.value = value; }
+        }
+        function capture(value: BigInt): () => BigInt {
+            return (): BigInt => value;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t stores = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto *owner = function->Signature()->Owner()->GetDeclNode();
+        bool const captureConstructor = function->IsConstructor() && owner->IsClassDefinition() &&
+                                        !owner->AsClassDefinition()->Implements().empty();
+        if (!captureConstructor && !function->Id()->Name().Is("replace")) {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        for (auto const &statement : body->code.statements) {
+            auto *write = std::get_if<tir::Evaluate>(&statement);
+            if (write == nullptr || !std::holds_alternative<tir::Field>(write->destination)) {
+                continue;
+            }
+            auto *copy = std::get_if<tir::Call>(&write->value->operation);
+            ASSERT_NE(copy, nullptr);
+            EXPECT_EQ(copy->site.kind, tir::CallSite::Kind::CONSTRUCT);
+            EXPECT_EQ(copy->site.target->Owner(), Checker()->GlobalBuiltinBigIntType());
+            ASSERT_EQ(copy->inputs.size(), 1U);
+            EXPECT_TRUE(copy->inputs[0]->Type()->IsBigIntType());
+            ++stores;
+        }
+    }
+    EXPECT_EQ(stores, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedClosureUsesCapturedFieldsAndTheSelectedMethod)
 {
     public_lib::Context *context = nullptr;
@@ -2952,7 +2992,15 @@ TEST_F(GlobalObjectTypeTest, TypedClosureUsesCapturedFieldsAndTheSelectedMethod)
         } else {
             EXPECT_EQ(call->site.kind, tir::CallSite::Kind::STATIC);
             EXPECT_EQ(call->inputs.size(), 1U);
-            EXPECT_EQ(field->variable->Name(), "value");
+            auto const &constructors = function->Signature()->Owner()->ConstructSignatures(Checker());
+            ASSERT_EQ(constructors.size(), 1U);
+            auto const &code = context->bodies.at(constructors.front()->Function())->code;
+            ASSERT_FALSE(code.statements.empty());
+            auto *store = std::get_if<tir::Evaluate>(&code.statements.back());
+            ASSERT_NE(store, nullptr);
+            auto *initialized = std::get_if<tir::Field>(&store->destination);
+            ASSERT_NE(initialized, nullptr);
+            EXPECT_EQ(field->variable, initialized->variable);
             ++lifted;
         }
     }

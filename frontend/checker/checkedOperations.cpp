@@ -736,9 +736,15 @@ FunctionExits CheckedOperations::Exits(ir::ScriptFunction *function)
 
 FunctionExits CheckFunctionBody(Checker *checker, ir::ScriptFunction *function)
 {
-    ES2PANDA_ASSERT(function->HasBody());
-    CheckedOperations operations(checker, *function->Body());
-    checker->Analyzer().CheckNode(function->Body());
+    auto *body = function->Body();
+    ES2PANDA_ASSERT(body != nullptr);
+    // An empty function block has no operations or return exits. Declaration
+    // checks and the program's reachability and initialization checks still run.
+    if (body->IsBlockStatement() && body->AsBlockStatement()->Statements().empty()) {
+        return {};
+    }
+    CheckedOperations operations(checker, *body);
+    checker->Analyzer().CheckNode(body);
     return operations.Exits(function);
 }
 

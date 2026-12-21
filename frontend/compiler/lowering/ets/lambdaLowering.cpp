@@ -697,13 +697,6 @@ static ir::MethodDefinition *CreateCallee(public_lib::Context *ctx, ir::ArrowFun
     return CreateCalleeStackfull(ctx, lambda, info);
 }
 
-// The name "=t" used in extension methods has special meaning for the code generator;
-// avoid it as parameter and field name in our generated code.
-static util::StringView AvoidMandatoryThis(util::StringView name)
-{
-    return (name == varbinder::Binder::MANDATORY_PARAM_THIS) ? "$extensionThis" : name;
-}
-
 static std::vector<ir::ClassProperty *> CreateLambdaStorage(public_lib::Context *ctx, ir::ClassDefinition *definition,
                                                             LambdaInfo const *info, checker::Substitution *substitution)
 {
@@ -729,11 +722,11 @@ static std::vector<ir::ClassProperty *> CreateLambdaStorage(public_lib::Context 
         capture("$this", owner);
     }
     for (auto *var : *info->capturedVars) {
-        capture(AvoidMandatoryThis(var->Name()), var->TsType());
+        // Field identity follows the capture order and cannot collide with an
+        // inherited method or with another lexically distinct binding.
+        util::UString name("$" + std::to_string(fields.size()), allocator);
+        capture(name.View(), var->TsType());
     }
-    auto *ctor = CreateFieldConstructor(checker, fields);
-    definition->EmplaceBody(ctor);
-    ctor->SetParent(definition);
     return fields;
 }
 
@@ -924,6 +917,9 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     classDefinition->SetReferencedMethod(info->reference);
 
     auto captures = CreateLambdaStorage(ctx, classDefinition, info, &substitution);
+    auto *constructor = CreateFieldConstructor(checker, captures);
+    classDefinition->EmplaceBody(constructor);
+    constructor->SetParent(classDefinition);
 
     LambdaClassInvokeInfo invoke {signature, callee, classDefinition, &substitution};
     auto *invokeFunction = CreateLambdaClassInvokeMethod(ctx, info, &invoke);
@@ -935,6 +931,10 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     ScopesInitPhase::RunExternalNode(classDeclaration, varBinder);
     varBinder->ResolveReferencesForScopeWithContext(classDeclaration, varBinder->TopScope());
     checker->Analyzer().CheckNode(classDeclaration);
+    if (!checker->IsAnyError() && !BuildFieldConstructorBody(ctx, constructor->Function(), captures)) {
+        checker->LogError(diagnostic::POSTCOND_FAILED, {"closure constructor body"}, classDefinition->Start());
+        return classDeclaration;
+    }
     if (!checker->IsAnyError()) {
         auto *target = InvokeTarget(checker, invoke);
         // A bound super reference captures the same instance as a virtual
@@ -998,7 +998,6 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
         return nullptr;
     }
     checker->ValidateSignatureAccessibility(constructedType, constructors.front(), lambdaOrFuncRef);
-    BuildTypedBody(ctx, constructors.front()->Function());
 
     auto *newExpr = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(constructedType, allocator), std::move(args));

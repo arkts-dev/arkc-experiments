@@ -47,23 +47,15 @@ using checker::ObjectType;
 ir::MethodDefinition *CreateFieldConstructor(checker::Checker *checker, std::vector<ir::ClassProperty *> const &fields)
 {
     auto *allocator = checker->Allocator();
-    ArenaVector<ir::Statement *> statements(allocator->Adapter());
     ArenaVector<ir::Expression *> params(allocator->Adapter());
     for (auto *property : fields) {
         auto name = property->Id()->Name();
         auto *parameter = checker->ProgramAllocNode<ir::Identifier>(name, allocator);
         parameter->SetTypeAnnotation(property->TypeAnnotation()->Clone(allocator, parameter));
         params.push_back(checker->ProgramAllocNode<ir::ParameterExpression>(parameter, false, allocator));
-
-        auto *field = checker->ProgramAllocNode<ir::MemberExpression>(
-            checker->ProgramAllocNode<ir::ThisExpression>(), checker->ProgramAllocNode<ir::Identifier>(name, allocator),
-            ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-        auto *write = checker->ProgramAllocNode<ir::AssignmentExpression>(
-            field, checker->ProgramAllocNode<ir::Identifier>(name, allocator),
-            lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
-        statements.push_back(checker->ProgramAllocNode<ir::ExpressionStatement>(write));
     }
-    auto *body = checker->ProgramAllocNode<ir::BlockStatement>(allocator, std::move(statements));
+    auto *body =
+        checker->ProgramAllocNode<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()));
     auto *id = checker->ProgramAllocNode<ir::Identifier>(Signatures::CTOR, allocator);
     auto signature = ir::FunctionSignature(nullptr, std::move(params), nullptr);
     auto flags = ir::ScriptFunctionFlags::CONSTRUCTOR | ir::ScriptFunctionFlags::EXPRESSION;

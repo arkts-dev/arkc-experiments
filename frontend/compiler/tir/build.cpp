@@ -56,6 +56,7 @@
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
+#include <algorithm>
 #include <optional>
 #include <unordered_map>
 #include <unordered_set>
@@ -536,16 +537,40 @@ static tir::Value const *BuildMemberRead(public_lib::Context *context, varbinder
     return context->Allocator()->New<tir::Value>(tir::Value {origin, *field});
 }
 
+static tir::Value const *CopyAssignmentInput(public_lib::Context *context, tir::Value const *value)
+{
+    if (value == nullptr || !value->Type()->IsBigIntType()) {
+        return value;
+    }
+    auto *checker = context->GetChecker();
+    auto *type = checker->GlobalBuiltinBigIntType();
+    auto const &constructors = type->ConstructSignatures(checker);
+    auto copy = std::find_if(constructors.begin(), constructors.end(), [checker, type](auto *signature) {
+        return signature->ArgCount() == 1U && signature->MinArgCount() == 1U && !signature->HasRestParameter() &&
+               checker->Relation()->IsIdenticalTo(signature->Params()[0]->TsType(), type);
+    });
+    if (copy == constructors.end()) {
+        return nullptr;
+    }
+    auto *allocator = context->Allocator();
+    ArenaVector<tir::Value const *> inputs({value}, allocator->Adapter());
+    tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, value->origin, type, *copy};
+    return allocator->New<tir::Value>(tir::Value {value->origin, tir::Call {site, std::move(inputs)}});
+}
+
 static std::optional<tir::Statement> BuildStore(public_lib::Context *context, varbinder::FunctionScope *scope,
                                                  ir::AssignmentExpression const *assignment)
 {
-    // Compound stores and BigInt copies still have distinct source lowerings.
     if (assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION ||
-        !assignment->Left()->IsMemberExpression() || assignment->Right()->TsType()->IsBigIntType()) {
+        !assignment->Left()->IsMemberExpression()) {
         return std::nullopt;
     }
     auto *member = assignment->Left()->AsMemberExpression();
     if (member->Accessors() != nullptr) {
+        // Setter emission applies the parameter conversion before copying.
+        if (assignment->Right()->TsType()->IsBigIntType()) {
+            return std::nullopt;
+        }
         auto *call = BuildAccessor(context, scope, member, assignment);
         return call != nullptr ? std::optional<tir::Statement> {tir::Evaluate {call}} : std::nullopt;
     }
@@ -553,7 +578,7 @@ static std::optional<tir::Statement> BuildStore(public_lib::Context *context, va
     if (!field) {
         return std::nullopt;
     }
-    auto *value = BuildValue(context, scope, assignment->Right(), member->TsType());
+    auto *value = CopyAssignmentInput(context, BuildValue(context, scope, assignment->Right(), member->TsType()));
     if (value == nullptr) {
         return std::nullopt;
     }
@@ -911,6 +936,51 @@ static bool BuildConstructor(public_lib::Context *ctx, ir::ScriptFunction *funct
             return false;
         }
     }
+    return true;
+}
+
+bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *function,
+                               std::vector<ir::ClassProperty *> const &fields)
+{
+    auto *signature = function->Signature();
+    auto *scope = function->Scope();
+    auto *body = function->Body();
+    if (signature == nullptr || scope == nullptr || !function->IsConstructor() || body == nullptr ||
+        !body->IsBlockStatement() || !body->AsBlockStatement()->Statements().empty() || signature->HasRestParameter() ||
+        signature->ArgCount() != fields.size() || scope->ParamScope()->Params().size() != signature->ArgCount() + 1U) {
+        return false;
+    }
+
+    auto *checker = ctx->GetChecker();
+    auto *self = ReadThis(ctx, scope, function);
+    tir::Block code {scope, ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
+    if (self == nullptr ||
+        (signature->Owner()->SuperType() != nullptr && checker->ImplicitSuperConstructor(function) == nullptr) ||
+        !BuildConstructor(ctx, function, code)) {
+        return false;
+    }
+
+    // The constructor parameters follow the selected fields, which can
+    // be a subset of the fields initialized by the common prologue.
+    for (size_t i = 0; i < fields.size(); ++i) {
+        auto *field = fields[i];
+        auto *binding = field->Id()->Variable();
+        if (field->Parent() != signature->Owner()->GetDeclNode() || binding == nullptr || !binding->IsLocalVariable() ||
+            tir::FieldStorage(binding) != field) {
+            return false;
+        }
+        auto *value = ReadParameter(ctx, function, i);
+        if (!checker->Relation()->IsIdenticalTo(value->Type(), field->TsType())) {
+            return false;
+        }
+        auto *input = CopyAssignmentInput(ctx, value);
+        if (input == nullptr) {
+            return false;
+        }
+        code.statements.emplace_back(
+            tir::Evaluate {input, tir::Field {self, binding->AsLocalVariable(), field->TsType()}});
+    }
+    tir::InstallBody(ctx, function, std::move(code));
     return true;
 }
 
