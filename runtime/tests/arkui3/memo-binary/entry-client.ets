@@ -39,7 +39,7 @@ function main(): void {
         const n = renders < 2 ? 40 : 41;
         arktest.assertEQ(tracked(context, 51, n), n + 1);
         arktest.assertEQ(invokeBinary(context, 101, n), 2 * n);
-        arktest.assertEQ(invokeNestedBinary(context, 111, n), 2 * n);
+        arktest.assertEQ(invokeNestedBinary(context, 111, n), n + 15);
         arktest.assertEQ(invokeOwned(context, 91, n), 2 * (n + (renders >= 3 ? 5 : 0)));
         // The second argument is first read on the third render.
         arktest.assertEQ(conditional(context, 61, renders >= 2, renders), renders >= 2 ? renders : 0);

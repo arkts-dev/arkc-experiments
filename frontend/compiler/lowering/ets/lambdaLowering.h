@@ -51,11 +51,14 @@ struct PreparedClosure {
     checker::ArrowType *physical;
     Span<varbinder::LocalVariable *const> leading;
     Span<varbinder::LocalVariable *const> parameters;
+    // Capture fields, constructor operands and callee parameters use this order.
+    ArenaSet<varbinder::Variable *> captures;
 };
 
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,
                                               Span<checker::Type *const> leadingTypes);
-tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code);
+tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
+                                Span<tir::Value const *const> captureOperands = {});
 
 class LambdaConversionPhase final : public PhaseForProgramsToBeEmitted {
 public:

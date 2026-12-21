@@ -75,6 +75,7 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 
 struct PlannedCalls;
+struct PreparedClosure;
 
 // Adaptations build a prologue and then emit the checked source into the
 // same unpublished body. Only returns from the source need to be wrapped.
@@ -83,6 +84,8 @@ public:
     using ReturnMapper = std::function<tir::Value const *(tir::Value const *)>;
     FunctionBody(public_lib::Context *context, ir::ScriptFunction *source, tir::Block &code, PlannedCalls &calls,
                  Span<varbinder::LocalVariable *const> prefix, Span<varbinder::LocalVariable *const> params);
+
+    FunctionBody(public_lib::Context *context, PreparedClosure const &closure, tir::Block &code, PlannedCalls &calls);
 
     public_lib::Context *const ctx;
     tir::ValueBuilder const values;
@@ -102,6 +105,7 @@ private:
     ir::ScriptFunction *const source_;
     tir::Block &code_;
     PlannedCalls &calls_;
+    PreparedClosure const *closure_ {};
 };
 
 struct CallbackArgument {

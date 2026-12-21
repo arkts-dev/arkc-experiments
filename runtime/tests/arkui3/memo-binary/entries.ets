@@ -29,7 +29,11 @@ export function invokeBinary(__memo_context: StateContext, __memo_id: int, n: in
 
 @memo_entry
 export function invokeNestedBinary(__memo_context: StateContext, __memo_id: int, n: int): int {
-    return memoEntry1<int, int>(__memo_context, __memo_id, (value: int): int => twice(value), n);
+    const left = n + 7;
+    const right = n - 4;
+    return memoEntry1<int, int>(__memo_context, __memo_id, (value: int): int => {
+        return twice(value) + left - 2 * right;
+    }, n);
 }
 
 @memo

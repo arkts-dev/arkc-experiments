@@ -3239,8 +3239,17 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     public_lib::Context *context = nullptr;
     ASSERT_TRUE(CheckSource("physical_callback.ets", R"(
         function source(captured: int): void {
-            const rejected = (): int => captured;
+            let changed = captured;
+            const rejected = (): int => ++changed;
             const accepted = (): int => 7;
+            const copy = captured;
+            const reader = (): int => copy;
+            const changingParameter = (): int => captured;
+            captured++;
+        }
+
+        function unchanged(parameter: int): void {
+            const stable = (): int => parameter;
         }
     )",
                             [&](public_lib::Context *ctx) { context = ctx; }));
@@ -3251,7 +3260,7 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
             arrows.push_back(node->AsArrowFunctionExpression());
         }
     });
-    ASSERT_EQ(arrows.size(), 2U);
+    ASSERT_EQ(arrows.size(), 5U);
     auto *source = arrows[1];
     auto *sourceType = source->TsType();
     auto *sourceSignature = source->Function()->Signature();
@@ -3264,6 +3273,24 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     auto const members = Program()->GlobalClass()->Body().size();
     auto const temporary = context->Names().NextTemporary();
     EXPECT_FALSE(compiler::PrepareClosure(context, arrows[0], {prefix.data(), prefix.size()}));
+    EXPECT_FALSE(compiler::PrepareClosure(context, arrows[3], {prefix.data(), prefix.size()}));
+    EXPECT_TRUE(compiler::PrepareClosure(context, arrows[4], {prefix.data(), prefix.size()}));
+    auto reader = compiler::PrepareClosure(context, arrows[2], {prefix.data(), prefix.size()});
+    ASSERT_TRUE(reader);
+    ASSERT_EQ(reader->captures.size(), 1U);
+    EXPECT_EQ((*reader->captures.begin())->Name().Utf8(), "copy");
+    auto const &slots = reader->implementation->Scope()->ParamScope()->Params();
+    ASSERT_EQ(slots.size(), 3U);
+    EXPECT_EQ(slots[0]->TsType(), (*reader->captures.begin())->TsType());
+    EXPECT_EQ(slots[1], reader->leading[0]);
+    EXPECT_EQ(slots[2], reader->leading[1]);
+    EXPECT_EQ(reader->physical->ArrowSignature()->InvocationArity(), 2U);
+
+    tir::Block invalid {reader->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
+    auto *read = tir::ValueBuilder(context, arrows[2]).Read(slots[0]);
+    invalid.statements.emplace_back(tir::Return {arrows[2], read});
+    // A missing constructor operand must fail before publishing either method.
+    EXPECT_EQ(compiler::CommitClosure(context, *reader, std::move(invalid)), nullptr);
     auto prepared = compiler::PrepareClosure(context, source, {prefix.data(), prefix.size()});
     ASSERT_TRUE(prepared);
     ASSERT_EQ(prepared->leading.Size(), 2U);

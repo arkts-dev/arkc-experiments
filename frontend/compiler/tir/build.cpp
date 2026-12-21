@@ -27,6 +27,7 @@
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/base/lreference.h"
+#include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/transform.h"
 #include "compiler/tir/value.h"
@@ -152,13 +153,13 @@ struct BodyBuilder {
     LoopScope const *loops {};
 
     struct Adaptation {
-        std::unordered_map<varbinder::LocalVariable const *, tir::Value const *> reads;
+        std::unordered_map<varbinder::Variable const *, tir::Value const *> reads;
         FunctionBody::ReturnMapper const &map;
         Span<varbinder::LocalVariable *const> leading;
         varbinder::Scope *scope;
-        std::unordered_map<varbinder::LocalVariable const *, varbinder::LocalVariable *> locals {};
+        std::unordered_map<varbinder::Variable const *, varbinder::LocalVariable *> locals {};
 
-        varbinder::LocalVariable const *Local(varbinder::LocalVariable const *source) const
+        varbinder::LocalVariable const *Local(varbinder::Variable const *source) const
         {
             auto it = locals.find(source);
             return it == locals.end() ? nullptr : it->second;
@@ -1036,20 +1037,20 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     if (expr->IsBinaryExpression()) {
         return BuildArithmetic(*this, expr->AsBinaryExpression());
     }
-    auto *slot = LocalSlot(function->Scope(), expr);
-    if (slot == nullptr || !relation->IsSubtypeOf(expr->TsType(), slot->TsType())) {
+    if (!expr->IsIdentifier()) {
         return nullptr;
     }
+    auto *binding = expr->Variable();
     if (adaptation != nullptr) {
-        auto it = adaptation->reads.find(slot);
+        auto it = adaptation->reads.find(binding);
         if (it != adaptation->reads.end()) {
             // A read with a flow refinement needs a checked conversion at this use.
             return relation->IsIdenticalTo(expr->TsType(), it->second->Type()) ? it->second : nullptr;
         }
-        slot = adaptation->Local(slot);
-        if (slot == nullptr) {
-            return nullptr;
-        }
+    }
+    auto *slot = adaptation != nullptr ? adaptation->Local(binding) : LocalSlot(function->Scope(), expr);
+    if (slot == nullptr || !relation->IsSubtypeOf(expr->TsType(), slot->TsType())) {
+        return nullptr;
     }
     auto *refinement = expr->TsType() == slot->TsType() ? nullptr : expr->TsType();
     return tir::ValueBuilder(ctx, expr).Read(slot, refinement);
@@ -1441,6 +1442,13 @@ bool FunctionBody::EmitSource(Span<tir::Value const *const> reads, ReturnMapper 
     // Read through the selected state at the use, not at entry. A skipped
     // branch must not subscribe the frame to a parameter it never used.
     BodyBuilder::Adaptation adaptation {{}, map, leading, code_.scope};
+    if (closure_ != nullptr) {
+        auto const &slots = closure_->implementation->Scope()->ParamScope()->Params();
+        size_t index = 0;
+        for (auto *source : closure_->captures) {
+            adaptation.locals.emplace(source, slots[index++]);
+        }
+    }
     for (size_t i = 0; i < reads.Size(); ++i) {
         auto *param = source_->Signature()->Params()[i];
         if (reads[i] == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(param->TsType(), reads[i]->Type())) {

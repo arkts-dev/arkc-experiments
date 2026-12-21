@@ -56,6 +56,13 @@ FunctionBody::FunctionBody(public_lib::Context *context, ir::ScriptFunction *sou
 {
 }
 
+FunctionBody::FunctionBody(public_lib::Context *context, PreparedClosure const &closure, tir::Block &code,
+                           PlannedCalls &calls)
+    : FunctionBody(context, closure.source->Function(), code, calls, closure.leading, closure.parameters)
+{
+    closure_ = &closure;
+}
+
 bool FunctionBody::ReturnIf(tir::Value const *condition, tir::Value const *value) const
 {
     if (condition == nullptr || value == nullptr ||
@@ -77,6 +84,7 @@ struct DeferredClosure {
     tir::Block code;
     tir::Call *call;
     size_t index;
+    std::vector<tir::Value const *> captures;
 };
 
 static bool BindCallback(checker::TypeRelation *relation, tir::EntryLayout &layout, size_t index, checker::Type *type)
@@ -91,7 +99,7 @@ static bool BindCallback(checker::TypeRelation *relation, tir::EntryLayout &layo
 }
 
 static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &arg, ir::Expression *expr,
-                            tir::Call &call, tir::EntryLayout &layout, PlannedCalls &calls,
+                            PlannedCall const &plan, tir::EntryLayout &layout, PlannedCalls &calls,
                             std::vector<DeferredClosure> &pending)
 {
     if (!arg.transform || !expr->IsArrowFunctionExpression() || arg.leading.empty()) {
@@ -108,12 +116,22 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
         return false;
     }
 
-    tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
-    if (!arg.transform({ctx, lambda->Function(), code, calls, prepared->leading, prepared->parameters}) ||
-        code.FallsThrough()) {
+    std::vector<tir::Value const *> captures;
+    auto &call = *plan.call;
+    // A transformed caller can read a parameter through the state manager.
+    // Only an ordinary caller still uses the original slots for captures.
+    if (!plan.leading.Empty() && !prepared->captures.empty()) {
         return false;
     }
-    pending.push_back({*prepared, std::move(code), &call, layout.leading.size() + arg.index});
+    for (auto *source : prepared->captures) {
+        captures.push_back(tir::ValueBuilder(ctx, lambda).Read(source->AsLocalVariable()));
+    }
+    tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
+    if (!arg.transform({ctx, *prepared, code, calls}) || code.FallsThrough()) {
+        return false;
+    }
+    pending.push_back(
+        {std::move(*prepared), std::move(code), &call, layout.leading.size() + arg.index, std::move(captures)});
     return true;
 }
 
@@ -327,7 +345,7 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
         if (arg.index >= expr->Arguments().size() || arg.index >= signature->ArgCount() ||
             arg.index >= target->Signature()->ArgCount() || !seen.insert(arg.index).second ||
             !target->Signature()->Params()[arg.index]->TsType()->IsArrowType() ||
-            !PrepareCallback(ctx, arg, expr->Arguments()[arg.index], call, layout, calls, pending)) {
+            !PrepareCallback(ctx, arg, expr->Arguments()[arg.index], plan, layout, calls, pending)) {
             return false;
         }
     }
@@ -458,7 +476,8 @@ bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls
     // Only now can generated declarations become visible. A rejected plan
     // consumes neither closure names nor slots in an imported entry.
     for (auto &item : pending) {
-        auto *operand = CommitClosure(context, item.closure, std::move(item.code));
+        auto *operand =
+            CommitClosure(context, item.closure, std::move(item.code), {item.captures.data(), item.captures.size()});
         if (operand == nullptr) {
             if (!context->GetChecker()->IsAnyError()) {
                 context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"typed closure"},
