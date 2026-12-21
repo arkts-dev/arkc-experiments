@@ -387,6 +387,17 @@ static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> co
             }
             continue;
         }
+        if (auto *label = std::get_if<tir::Labelled *>(&statement)) {
+            auto const &region = **label;
+            auto *exit = etsg->AllocLabel();
+            JumpLabels current {region.origin, LabelTarget(exit, LabelTarget::BREAK_LABEL), targets};
+            bool const fallsThrough = CompileBlock(etsg, region.body, &current);
+            etsg->SetLabel(region.origin, exit);
+            if (!fallsThrough && !region.hasBreak) {
+                return false;
+            }
+            continue;
+        }
         if (auto *loop = std::get_if<tir::Loop *>(&statement)) {
             if (!CompileLoop(etsg, **loop, targets)) {
                 return false;

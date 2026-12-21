@@ -279,7 +279,11 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
         bool const needsGuard =
             !relation->IsRuntimeSubtypeOf(declared, site.result) ||
             (!relation->IsDisjointFromUndefined(declared) && relation->IsDisjointFromUndefined(site.result));
-        if (!relation->IsSubtypeOf(checker->MaybeBoxType(site.result), checker->MaybeBoxType(target->ReturnType())) ||
+        auto *result = checker->MaybeBoxType(site.result);
+        auto *applied = checker->MaybeBoxType(target->ReturnType());
+        // A projected call can expose the upper bound of a captured result.
+        // Narrower views still require a guard where the declaration erases.
+        if ((!relation->IsSubtypeOf(result, applied) && !relation->IsSubtypeOf(applied, result)) ||
             (needsGuard && (site.unchecked == nullptr || !relation->IsIdenticalTo(site.unchecked, declared)))) {
             return false;
         }
@@ -826,6 +830,9 @@ bool FallsThrough(Statement const &last)
     if (auto *block = std::get_if<Block *>(&last)) {
         return (*block)->FallsThrough();
     }
+    if (auto *label = std::get_if<Labelled *>(&last)) {
+        return (*label)->hasBreak || (*label)->body.FallsThrough();
+    }
     if (auto *loop = std::get_if<Loop *>(&last)) {
         return (*loop)->FallsThrough();
     }
@@ -938,6 +945,15 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             if (*nested == nullptr || !VerifyBlock(relation, function, **nested, locals, targets)) {
                 return false;
             }
+            continue;
+        }
+        if (auto *label = std::get_if<Labelled *>(&operation)) {
+            if (*label == nullptr || (*label)->origin == nullptr || !(*label)->origin->IsLabelledStatement() ||
+                !targets.jumps.emplace((*label)->origin, JumpTarget {(*label)->hasBreak, false}).second ||
+                !VerifyBlock(relation, function, (*label)->body, locals, targets)) {
+                return false;
+            }
+            targets.jumps.erase((*label)->origin);
             continue;
         }
         if (auto *loop = std::get_if<Loop *>(&operation)) {

@@ -3279,7 +3279,8 @@ TEST_F(GlobalObjectTypeTest, TypedLoopExitsRequireAnEnclosingTarget)
         }
         auto *relation = Checker()->Relation();
         ASSERT_TRUE(tir::VerifyBody(relation, function, *body));
-        auto *outer = std::get<tir::Loop *>(body->code.statements.front());
+        auto *label = std::get<tir::Labelled *>(body->code.statements.front());
+        auto *outer = std::get<tir::Loop *>(label->body.statements.front());
         auto *inner = std::get<tir::Loop *>(outer->body.statements.front());
         EXPECT_EQ(outer->test, tir::Loop::Test::BEFORE_BODY);
         EXPECT_EQ(inner->test, tir::Loop::Test::AFTER_BODY);
@@ -3289,10 +3290,10 @@ TEST_F(GlobalObjectTypeTest, TypedLoopExitsRequireAnEnclosingTarget)
         EXPECT_EQ(next.target, outer->origin);
         EXPECT_EQ(std::get<tir::Jump>(inner->body.statements.back()).target, inner->origin);
         auto &exit = std::get<tir::Jump>(outer->body.statements.back());
-        EXPECT_EQ(exit.target, outer->origin);
+        EXPECT_EQ(exit.target, label->origin);
         exit.target = inner->origin;
         EXPECT_FALSE(tir::VerifyBody(relation, function, *body));
-        exit.target = outer->origin;
+        exit.target = label->origin;
         ++seen;
     }
     EXPECT_EQ(seen, 2U);
@@ -4479,9 +4480,11 @@ TEST_F(GlobalObjectTypeTest, TypedLabelledBreaksAndInfiniteLoopsKeepTheirExitEdg
         }
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         if (name == "choose") {
-            auto *loop = std::get<tir::Loop *>(body->code.statements.front());
-            EXPECT_TRUE(loop->hasBreak);
-            EXPECT_TRUE(loop->FallsThrough());
+            auto *label = std::get<tir::Labelled *>(body->code.statements.front());
+            EXPECT_TRUE(label->hasBreak);
+            auto *loop = std::get<tir::Loop *>(label->body.statements.front());
+            EXPECT_FALSE(loop->hasBreak);
+            EXPECT_FALSE(loop->FallsThrough());
         } else {
             auto *loop = std::get<tir::Loop *>(body->code.statements.back());
             EXPECT_FALSE(loop->condition.has_value());
@@ -4515,10 +4518,12 @@ TEST_F(GlobalObjectTypeTest, TypedLoopAndSwitchKeepTheirActualDestinations)
             EXPECT_TRUE(loop->body.statements.empty());
             EXPECT_FALSE(loop->FallsThrough());
         } else if (function->Id()->Name() == "select") {
-            auto *selection = std::get<tir::Switch *>(body->code.statements.front());
-            EXPECT_TRUE(selection->hasBreak);
+            auto *label = std::get<tir::Labelled *>(body->code.statements.front());
+            EXPECT_TRUE(label->hasBreak);
+            auto *selection = std::get<tir::Switch *>(label->body.statements.front());
+            EXPECT_FALSE(selection->hasBreak);
             auto const &jump = std::get<tir::Jump>(selection->cases.front().body.statements.front());
-            EXPECT_EQ(jump.target, selection->origin);
+            EXPECT_EQ(jump.target, label->origin);
             EXPECT_TRUE(selection->cases[1].miss->NeverCompletes());
         } else {
             continue;
@@ -4849,10 +4854,19 @@ TEST_F(GlobalObjectTypeTest, TypedFunctionNPacksTheErasedArguments)
         auto const *call = std::get_if<tir::Call>(&cast->operand->operation);
         ASSERT_NE(call, nullptr);
         ASSERT_EQ(call->inputs.size(), 2U);
-        auto const &packed = std::get<tir::ArrayLiteral>(call->inputs[1]->operation);
-        ASSERT_EQ(packed.elements.size(), checker::GlobalTypesHolder::FUNCTION_N_ARITY);
+        auto const &pack = std::get<tir::Sequence>(call->inputs[1]->operation);
+        ASSERT_EQ(pack.code.statements.size(), checker::GlobalTypesHolder::FUNCTION_N_ARITY);
+        auto const &packed = std::get<tir::ArrayLiteral>(pack.result->operation);
+        ASSERT_EQ(packed.elements.size(), pack.code.statements.size());
         EXPECT_TRUE(packed.type->AsArrayType()->ElementType()->IsAnyType());
-        auto const &rest = std::get<tir::ArrayLiteral>(packed.elements.back()->operation);
+        auto const &last = std::get<tir::Evaluate>(pack.code.statements.back());
+        auto const &read = std::get<tir::LocalRead>(packed.elements.back()->operation);
+        EXPECT_EQ(read.variable, std::get<varbinder::LocalVariable *>(last.destination));
+        auto *value = last.value;
+        if (auto const *view = std::get_if<tir::Cast>(&value->operation)) {
+            value = view->operand;
+        }
+        auto const &rest = std::get<tir::ArrayLiteral>(value->operation);
         EXPECT_EQ(rest.elements.size(), 2U);
         return;
     }
@@ -4896,6 +4910,7 @@ TEST_F(GlobalObjectTypeTest, TypedCallsEndBeforeArgumentsWithoutAnEvaluationPath
         function stop<T extends never>(): T { throw new Error("stop"); }
         function consume(arg: Any, action: () => void): void {}
         function run(): never { consume(stop<never>(), () => {}); }
+        function conditional() { return stop<never>() == 1 ? conditional() : conditional(); }
         function choose(): string { if (false) { return 7; } return "selected"; }
     )",
                       [&](public_lib::Context *ctx) { context = ctx; });
@@ -4912,6 +4927,12 @@ TEST_F(GlobalObjectTypeTest, TypedCallsEndBeforeArgumentsWithoutAnEvaluationPath
             ASSERT_EQ(call.inputs.size(), 1U);
             EXPECT_TRUE(call.inputs[0]->Type()->IsNeverType());
             EXPECT_TRUE(exit.result->Type()->IsNeverType());
+        } else if (function->Id()->Name() == "conditional") {
+            auto *result = ReturnedValue(*body);
+            ASSERT_NE(result, nullptr);
+            auto const &conditional = std::get<tir::Conditional>(result->operation);
+            EXPECT_TRUE(conditional.condition.NeverCompletes());
+            EXPECT_TRUE(conditional.type->IsNeverType());
         } else if (function->Id()->Name() == "choose") {
             ASSERT_EQ(body->code.statements.size(), 1U);
             EXPECT_TRUE(std::holds_alternative<tir::Return>(body->code.statements.front()));
@@ -4921,7 +4942,7 @@ TEST_F(GlobalObjectTypeTest, TypedCallsEndBeforeArgumentsWithoutAnEvaluationPath
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         ++seen;
     }
-    EXPECT_EQ(seen, 2U);
+    EXPECT_EQ(seen, 3U);
 }
 
 TEST_F(GlobalObjectTypeTest, TypedIterableSpreadTestsDoneBeforeReadingTheValue)
@@ -5065,6 +5086,55 @@ TEST_F(GlobalObjectTypeTest, TypedReturnEffectsFollowTheCheckedFinallyPaths)
         ++seen;
     }
     EXPECT_EQ(seen, 2U);
+}
+
+TEST_F(GlobalObjectTypeTest, TypedUnionIndexKeepsTheCheckedIndexMethod)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("union_index_method.ets", R"(
+        function read(value: Array<int> | Array<string>, index: () => int): int | string {
+            return value[index()];
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "read") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const &sequence = std::get<tir::Sequence>(result->operation);
+        EXPECT_EQ(sequence.code.statements.size(), 2U);
+        EXPECT_TRUE(sequence.result->Type()->IsUnionType());
+        return;
+    }
+    FAIL() << "Missing typed union index";
+}
+
+TEST_F(GlobalObjectTypeTest, TypedNestedArrayIndexExposesTheCapturedResult)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("nested_array_index.ets", R"(
+        function read(i: int): boolean {
+            let nested = [[1], [1.0]];
+            return nested[i][0] instanceof Int;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "read") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        EXPECT_TRUE(result->Type()->IsBooleanType());
+        return;
+    }
+    FAIL() << "Missing typed nested array index";
 }
 
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)

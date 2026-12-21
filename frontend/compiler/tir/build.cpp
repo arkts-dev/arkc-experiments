@@ -1097,10 +1097,20 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
         ES2PANDA_ASSERT(receiver != nullptr && site.ParameterCount() == 1U &&
                         inputs.size() == arrow->InvocationArity() + 1U);
         auto *storage = site.ParameterAt(0).type;
-        ArenaVector<tir::Value const *> elements(inputs.begin() + 1, inputs.end(), allocator->Adapter());
+        auto *element = tir::ArrayElementType(checker, storage);
+        tir::Sequence pack {allocator};
+        ArenaVector<tir::Value const *> elements(allocator->Adapter());
+        elements.reserve(inputs.size() - 1U);
+        // Evaluate and convert the arguments before allocating the invocation array.
+        for (size_t i = 1U; i < inputs.size(); ++i) {
+            auto *slot = tir::NewLocal(body.ctx, pack.code.scope, element);
+            pack.code.statements.emplace_back(tir::Evaluate {inputs[i], slot});
+            elements.push_back(values.Read(slot));
+        }
+        pack.result =
+            allocator->New<tir::Value>(tir::Value {site.origin, tir::ArrayLiteral {storage, std::move(elements)}});
         inputs.resize(1U);
-        inputs.push_back(
-            allocator->New<tir::Value>(tir::Value {site.origin, tir::ArrayLiteral {storage, std::move(elements)}}));
+        inputs.push_back(allocator->New<tir::Value>(tir::Value {site.origin, std::move(pack)}));
     }
     if (discarded) {
         site.assignmentType = nullptr;
@@ -1435,8 +1445,13 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
     auto *calleeType = callee->TsType();
     // A selector can expose both a method group and extensions. The checker
     // has already selected the entry, and the selector type is not an operand.
-    if ((!calleeType->IsMethodType() && !calleeType->IsExtensionFuncHelperType()) ||
-        !body.ctx->GetChecker()->Relation()->IsSubtypeOf(call->TsType(), target->ReturnType())) {
+    if (!calleeType->IsMethodType() && !calleeType->IsExtensionFuncHelperType()) {
+        return nullptr;
+    }
+    auto *relation = body.ctx->GetChecker()->Relation();
+    // A read from a projected generic receiver can expose the captured return's bound.
+    if (!relation->IsSubtypeOf(call->TsType(), target->ReturnType()) &&
+        !relation->IsSubtypeOf(target->ReturnType(), call->TsType())) {
         return nullptr;
     }
     if (!callee->IsIdentifier() && !callee->IsIntrinsicNode()) {
@@ -1772,6 +1787,12 @@ static tir::Value const *BuildBoolean(BodyBuilder const &body, ir::Expression co
 static tir::Value const *BuildConditional(BodyBuilder const &body, ir::ConditionalExpression const *expr)
 {
     auto condition = BuildCondition(body, expr->Test());
+    if (condition && condition->NeverCompletes()) {
+        auto *allocator = body.ctx->Allocator();
+        auto *type = body.ctx->GetChecker()->GlobalNeverType();
+        auto *trap = allocator->New<tir::Value>(tir::Value {expr, tir::Trap {type}});
+        return allocator->New<tir::Value>(tir::Value {expr, tir::Conditional {*condition, trap, trap, type}});
+    }
     // LEGACY conditional simplification can leave a statically skipped arm
     // unbound. Keep its treatment of type-known nullish tests on one path.
     if (!condition || checker::TryResolveConditionalTestValue(body.ctx->GetChecker(), expr->Test()).has_value()) {
@@ -2044,9 +2065,22 @@ static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberEx
         auto *type = index == nullptr ? checker->GlobalIntType() : tir::ArrayElementType(checker, arm.receiver);
         tir::ArrayAccess read {receiver, arm.receiver, type, tir::ArrayAccess::Length {}};
         if (index != nullptr) {
-            read.operation = tir::ArrayAccess::Element {index, member->UncheckedType()};
+            auto *width = checker->MaybeUnboxType(index->Type());
+            if (!tir::ArrayAccess::IsIndexType(width)) {
+                return nullptr;
+            }
+            read.operation = tir::ArrayAccess::Element {PrimitiveOperand(body, index, width), member->UncheckedType()};
         }
         return allocator->New<tir::Value>(tir::Value {member, read});
+    }
+    if (auto *match = std::get_if<checker::SignatureMatch const *>(&operation)) {
+        auto const &selection = arm.projectedMethod ? *arm.projectedMethod : **match;
+        auto *method = selection.applied;
+        if (index == nullptr || method->ArgCount() != 1U) {
+            return nullptr;
+        }
+        auto *argument = ConvertForAssignment(body, index, method->Params()[0]->TsType());
+        return values.VirtualCall(method, receiver, {&argument, 1});
     }
     if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
         auto *getter = (*accessors)->Getter();
@@ -2056,6 +2090,10 @@ static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberEx
         if (arm.receiver != facet) {
             auto application = checker::BuildApplicationSubstitution(arm.receiver->AsObjectType());
             getter = getter->Function()->Signature()->Substitute(checker->Relation(), &application);
+        }
+        if (index != nullptr && getter->ArgCount() == 1U) {
+            auto *argument = ConvertForAssignment(body, index, getter->Params()[0]->TsType());
+            return values.VirtualCall(getter, receiver, {&argument, 1});
         }
         return values.VirtualCall(getter, receiver);
     }
@@ -2130,11 +2168,17 @@ static tir::Value const *BuildUnionRead(BodyBuilder const &body, ir::MemberExpre
     tir::Sequence sequence {allocator};
     object = BindSequenceValue(body, sequence, object);
     tir::Value const *index = nullptr;
-    if (member->IsComputed() &&
-        std::any_of(plan->begin(), plan->end(), [](auto const &arm) { return arm.receiver->IsArrayType(); })) {
-        index = BuildArrayIndex(body, member->Property());
-        if (index == nullptr || index->Type()->IsNeverType()) {
+    if (member->IsComputed() && std::any_of(plan->begin(), plan->end(), [&](auto const &arm) {
+            return !member->GetComponentTypeMemberAccessors()[arm.binding].first->IsTupleType();
+        })) {
+        auto *key = member->Property();
+        index = body.Operand(key, key->TsType());
+        if (index == nullptr) {
             return nullptr;
+        }
+        if (index->Type()->IsNeverType()) {
+            sequence.result = index;
+            return allocator->New<tir::Value>(tir::Value {member, std::move(sequence)});
         }
         index = BindSequenceValue(body, sequence, index);
     }
@@ -2996,11 +3040,9 @@ bool BodyBuilder::Jump(tir::Block &block, ir::Statement *statement) const
 {
     auto isBreak = statement->IsBreakStatement();
     auto *target = isBreak ? statement->AsBreakStatement()->Target() : statement->AsContinueStatement()->Target();
-    while (target != nullptr && target->IsLabelledStatement()) {
-        auto *label = target->AsLabelledStatement();
-        // A labelled switch can break. For a lowered loop the continue
-        // destination may lie inside a wrapper surrounding the loop.
-        target = isBreak ? label->Body() : label->ContinueTarget();
+    if (!isBreak && target != nullptr && target->IsLabelledStatement()) {
+        // A rewritten loop can put its continuation inside the labelled body.
+        target = target->AsLabelledStatement()->ContinueTarget();
     }
     for (auto *scope = targets; scope != nullptr; scope = scope->parent) {
         if (scope->target == target) {
@@ -3049,8 +3091,15 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
         block.statements.emplace_back(tir::Evaluate {trap});
         return true;
     }
-    while (statement->IsLabelledStatement()) {
-        statement = statement->AsLabelledStatement()->Body();
+    if (statement->IsLabelledStatement()) {
+        auto *region = ctx->Allocator()->New<tir::Labelled>(tir::Labelled {statement, NewBlock(block.scope)});
+        JumpScope scope {statement, targets, region->hasBreak};
+        BodyBuilder builder {ctx, function, root, calls, &scope, adaptation};
+        if (!builder.FillBlock(region->body, statement->AsLabelledStatement()->Body())) {
+            return false;
+        }
+        block.statements.emplace_back(region);
+        return true;
     }
     if (statement->IsSwitchStatement()) {
         return Switch(block, statement->AsSwitchStatement());

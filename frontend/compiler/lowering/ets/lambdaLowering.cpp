@@ -60,6 +60,7 @@
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
+#include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsClassImplements.h"
@@ -500,6 +501,12 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker
         if (node->IsVariableDeclarator()) {
             auto *id = node->AsVariableDeclarator()->Id();
             id->Variable()->SetTsType(id->Variable()->TsType()->Substitute(checker->Relation(), &substitution));
+        }
+        if (node->IsReturnStatement()) {
+            auto *statement = node->AsReturnStatement();
+            if (auto *type = statement->ReturnType()) {
+                statement->SetReturnType(type->Substitute(checker->Relation(), &substitution));
+            }
         }
     });
 }

@@ -327,6 +327,7 @@ struct InitializeField {
 
 struct Block;
 struct If;
+struct Labelled;
 struct Loop;
 struct Switch;
 struct Try;
@@ -338,7 +339,8 @@ struct Jump {
     Kind kind;
 };
 
-using Statement = std::variant<Evaluate, Return, Throw, InitializeField, Block *, If *, Loop *, Switch *, Try *, Jump>;
+using Statement =
+    std::variant<Evaluate, Return, Throw, InitializeField, Block *, If *, Labelled *, Loop *, Switch *, Try *, Jump>;
 
 bool FallsThrough(Statement const &statement);
 
@@ -411,6 +413,12 @@ struct StaticInitializerPlan {
 };
 
 StaticInitializerPlan PlanStaticInitializer(ir::ScriptFunction const *function);
+
+struct Labelled {
+    ir::AstNode const *origin;
+    Block body;
+    bool hasBreak {};
+};
 
 struct If {
     Condition condition;

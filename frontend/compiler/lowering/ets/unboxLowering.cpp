@@ -2083,6 +2083,10 @@ static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const
             }
             continue;
         }
+        if (auto *label = std::get_if<tir::Labelled *>(&operation)) {
+            LowerBlock(ctx, (*label)->body, resultType);
+            continue;
+        }
         if (auto *loop = std::get_if<tir::Loop *>(&operation)) {
             if ((*loop)->condition) {
                 (*loop)->condition = LowerCondition(ctx, *(*loop)->condition);

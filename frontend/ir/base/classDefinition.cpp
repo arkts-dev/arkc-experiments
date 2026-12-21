@@ -358,9 +358,13 @@ void ClassDefinition::DumpGlobalClass(ir::SrcDumper *dumper) const
         return;
     }
 
-    auto bodyStmts =
-        classStaticBlock->Value()->AsFunctionExpression()->Function()->Body()->AsBlockStatement()->Statements();
-    for (auto statement : bodyStmts) {
+    auto *body = classStaticBlock->Value()->AsFunctionExpression()->Function()->Body();
+    if (body == nullptr) {
+        // The module initializer can already have a typed body at this phase.
+        return;
+    }
+    auto const &bodyStmts = body->AsBlockStatement()->Statements();
+    for (auto *statement : bodyStmts) {
         if (statement->IsExpressionStatement() &&
             statement->AsExpressionStatement()->GetExpression()->IsAssignmentExpression() &&
             statement->AsExpressionStatement()->GetExpression()->AsAssignmentExpression()->IsIgnoreConstAssign()) {
