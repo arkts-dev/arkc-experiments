@@ -17,10 +17,10 @@ module memo_entry_client
 
 import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode, testTick } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
-import { invokeBinary, selected, again } from 'memo_entries';
+import { invokeBinary, invokeNestedBinary, selected, again } from 'memo_entries';
 import { invokeInferred, invokeText, callbackRuns, tracked, trackedRuns, conditional, conditionalRuns, perform, effectCount } from 'memo_inferred_entry';
 import { invokeReference } from 'memo_method_reference';
-import { invokeOwned, ownedRuns, setOwnedOffset } from 'memo_owned_declaration';
+import { invokeOwned, ownedRuns, setOwnedOffset, twiceRuns } from 'memo_owned_declaration';
 
 function main(): void {
     initCurrentStateManager(true);
@@ -39,7 +39,8 @@ function main(): void {
         const n = renders < 2 ? 40 : 41;
         arktest.assertEQ(tracked(context, 51, n), n + 1);
         arktest.assertEQ(invokeBinary(context, 101, n), 2 * n);
-        arktest.assertEQ(invokeOwned(context, 91, n), n + (renders >= 3 ? 5 : 0));
+        arktest.assertEQ(invokeNestedBinary(context, 111, n), 2 * n);
+        arktest.assertEQ(invokeOwned(context, 91, n), 2 * (n + (renders >= 3 ? 5 : 0)));
         // The second argument is first read on the third render.
         arktest.assertEQ(conditional(context, 61, renders >= 2, renders), renders >= 2 ? renders : 0);
         perform(context, 71, renders < 2);
@@ -49,17 +50,20 @@ function main(): void {
     });
     testTick(root);
     arktest.assertEQ(renders, 1);
+    arktest.assertEQ(twiceRuns(), 3);
     arktest.assertEQ(ownedRuns(), 1);
     arktest.assertEQ(callbackRuns(), 1);
     pulse.value = 1;
     testTick(root);
     arktest.assertEQ(renders, 2);
+    arktest.assertEQ(twiceRuns(), 3);
     arktest.assertEQ(ownedRuns(), 1);
     arktest.assertEQ(trackedRuns(), 1);
     arktest.assertEQ(conditionalRuns(), 1);
     pulse.value = 2;
     testTick(root);
     arktest.assertEQ(renders, 3);
+    arktest.assertEQ(twiceRuns(), 6);
     arktest.assertEQ(ownedRuns(), 2);
     arktest.assertEQ(trackedRuns(), 2);
     arktest.assertEQ(conditionalRuns(), 2);
@@ -67,6 +71,7 @@ function main(): void {
     pulse.value = 3;
     testTick(root);
     arktest.assertEQ(renders, 4);
+    arktest.assertEQ(twiceRuns(), 7);
     arktest.assertEQ(ownedRuns(), 3);
     arktest.assertEQ(trackedRuns(), 2);
     arktest.assertEQ(conditionalRuns(), 3);

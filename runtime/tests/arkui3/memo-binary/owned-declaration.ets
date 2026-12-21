@@ -20,22 +20,29 @@ import { StateContext, mutableState } from 'arkui.incremental.runtime';
 
 const offset = mutableState<int>(0);
 let executions = 0;
+let doublings = 0;
 
 export function setOwnedOffset(value: int): void { offset.value = value; }
 export function ownedRuns(): int { return executions; }
+export function twiceRuns(): int { return doublings; }
 
 function evaluate(value: int): int {
     executions++;
     return value + offset.value;
 }
 
-@memo
-export function trackOwned(value: int): int {
-    return evaluate(value);
+function countDouble(value: int): int {
+    doublings++;
+    return value * 2;
 }
 
 @memo
-export function twice(value: int): int { return value * 2; }
+export function trackOwned(value: int): int {
+    return twice(evaluate(value));
+}
+
+@memo
+export function twice(value: int): int { return countDouble(value); }
 
 @memo_entry
 export function invokeOwned(__memo_context: StateContext, __memo_id: int, value: int): int {

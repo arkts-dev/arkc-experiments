@@ -154,6 +154,7 @@ struct BodyBuilder {
     struct Adaptation {
         std::unordered_map<varbinder::LocalVariable const *, tir::Value const *> reads;
         FunctionBody::ReturnMapper const &map;
+        Span<varbinder::LocalVariable *const> leading;
         varbinder::Scope *scope;
         std::unordered_map<varbinder::LocalVariable const *, varbinder::LocalVariable *> locals {};
 
@@ -628,8 +629,8 @@ static tir::Value const *BuildSourceCall(BodyBuilder const &body, tir::SourceCal
     PlannedCall *plan = nullptr;
     Span<CallbackArgument const> deferred {};
     if (body.calls != nullptr && source.site.origin->IsCallExpression()) {
-        auto it = body.calls->find(source.site.origin->AsCallExpression());
-        if (it != body.calls->end()) {
+        auto it = body.calls->sites.find(source.site.origin->AsCallExpression());
+        if (it != body.calls->sites.end()) {
             plan = &it->second;
             if (plan->edit->caller != body.function || plan->call != nullptr ||
                 source.site.kind != tir::CallSite::Kind::STATIC || !plan->edit->call->Callee()->IsIdentifier()) {
@@ -642,6 +643,10 @@ static tir::Value const *BuildSourceCall(BodyBuilder const &body, tir::SourceCal
     auto *value = BuildCallOperands(body, source.site, source.arguments, receiver, nullptr, deferred);
     if (value != nullptr && plan != nullptr) {
         plan->call = &std::get<tir::Call>(value->operation);
+        if (body.adaptation != nullptr) {
+            plan->leading = body.adaptation->leading;
+        }
+        body.calls->ready.push_back(plan);
     }
     return value;
 }
@@ -1435,7 +1440,7 @@ bool FunctionBody::EmitSource(Span<tir::Value const *const> reads, ReturnMapper 
     }
     // Read through the selected state at the use, not at entry. A skipped
     // branch must not subscribe the frame to a parameter it never used.
-    BodyBuilder::Adaptation adaptation {{}, map, code_.scope};
+    BodyBuilder::Adaptation adaptation {{}, map, leading, code_.scope};
     for (size_t i = 0; i < reads.Size(); ++i) {
         auto *param = source_->Signature()->Params()[i];
         if (reads[i] == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(param->TsType(), reads[i]->Type())) {
@@ -1443,7 +1448,7 @@ bool FunctionBody::EmitSource(Span<tir::Value const *const> reads, ReturnMapper 
         }
         adaptation.reads.emplace(checker::GetParameterBinding(param), reads[i]);
     }
-    if (!BodyBuilder {ctx, source_, nullptr, nullptr, &adaptation}.FillBlock(code_, body->AsBlockStatement())) {
+    if (!BodyBuilder {ctx, source_, &calls_, nullptr, &adaptation}.FillBlock(code_, body->AsBlockStatement())) {
         return false;
     }
     if (!code_.FallsThrough()) {

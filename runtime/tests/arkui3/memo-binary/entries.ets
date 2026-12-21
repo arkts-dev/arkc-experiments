@@ -16,8 +16,9 @@
 module memo_entries
 
 import { twice } from 'memo_owned_declaration';
-import { memo_entry } from 'arkui.incremental.runtime.annotations';
+import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
 import { StateContext } from 'arkui.incremental.runtime.state';
+import { memoEntry1 } from 'arkui.incremental.runtime.memo.entry';
 import { contextNode } from 'arkui.incremental.runtime.memo.node';
 import { TestNode } from 'arkui.incremental.runtime.memo.testing';
 
@@ -27,9 +28,17 @@ export function invokeBinary(__memo_context: StateContext, __memo_id: int, n: in
 }
 
 @memo_entry
+export function invokeNestedBinary(__memo_context: StateContext, __memo_id: int, n: int): int {
+    return memoEntry1<int, int>(__memo_context, __memo_id, (value: int): int => twice(value), n);
+}
+
+@memo
+function currentNode(): TestNode { return contextNode<TestNode>(1, "selected"); }
+
+@memo_entry
 export function selected(__memo_context: StateContext, __memo_id: int): TestNode {
     contextNode<TestNode>();
-    const node = contextNode<TestNode>(1, "selected");
+    const node = currentNode();
     return node;
 }
 

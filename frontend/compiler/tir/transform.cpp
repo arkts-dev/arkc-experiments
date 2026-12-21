@@ -43,14 +43,16 @@
 namespace ark::es2panda::compiler {
 
 FunctionBody::FunctionBody(public_lib::Context *context, ir::ScriptFunction *source, tir::Block &code,
-                           Span<varbinder::LocalVariable *const> prefix, Span<varbinder::LocalVariable *const> params)
+                           PlannedCalls &calls, Span<varbinder::LocalVariable *const> prefix,
+                           Span<varbinder::LocalVariable *const> params)
     : ctx(context),
       values(context, source),
       leading(prefix),
       parameters(params),
       result(source->Signature()->ReturnType()),
       source_(source),
-      code_(code)
+      code_(code),
+      calls_(calls)
 {
 }
 
@@ -89,7 +91,8 @@ static bool BindCallback(checker::TypeRelation *relation, tir::EntryLayout &layo
 }
 
 static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &arg, ir::Expression *expr,
-                            tir::Call &call, tir::EntryLayout &layout, std::vector<DeferredClosure> &pending)
+                            tir::Call &call, tir::EntryLayout &layout, PlannedCalls &calls,
+                            std::vector<DeferredClosure> &pending)
 {
     if (!arg.transform || !expr->IsArrowFunctionExpression() || arg.leading.empty()) {
         return false;
@@ -106,7 +109,7 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
     }
 
     tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
-    if (!arg.transform({ctx, lambda->Function(), code, prepared->leading, prepared->parameters}) ||
+    if (!arg.transform({ctx, lambda->Function(), code, calls, prepared->leading, prepared->parameters}) ||
         code.FallsThrough()) {
         return false;
     }
@@ -173,13 +176,13 @@ static bool IsExternalStatic(public_lib::Context *ctx, ir::ScriptFunction const 
 using Bodies = std::unordered_map<ir::ScriptFunction *, tir::Block>;
 
 static bool PrepareFunction(public_lib::Context *ctx, FunctionAdaptation const &edit, EntryParameters &entries,
-                            Bodies &bodies)
+                            Bodies &bodies, PlannedCalls &calls)
 {
     auto *function = edit.function;
     if (function == nullptr || !edit.transform || edit.leading.empty() || !IsFixedStatic(function) ||
-        !ctx->ShouldEmit(function) || function->Body() == nullptr || !function->Body()->IsBlockStatement() ||
-        function->IsArrow() || function->IsConstructor() || function->IsOverload() ||
-        ctx->bodies.count(function) != 0 || entries.count(function) != 0) {
+        function->Body() == nullptr || !function->Body()->IsBlockStatement() || function->IsArrow() ||
+        function->IsConstructor() || function->IsOverload() || ctx->bodies.count(function) != 0 ||
+        entries.count(function) != 0) {
         return false;
     }
     auto *signature = function->Signature();
@@ -190,7 +193,7 @@ static bool PrepareFunction(public_lib::Context *ctx, FunctionAdaptation const &
     if (owner == nullptr || owner->GetDeclNode() == nullptr || !owner->GetDeclNode()->IsClassDefinition() ||
         !owner->GetDeclNode()->AsClassDefinition()->IsGlobal() || binding == nullptr || binding->TsType() == nullptr ||
         !binding->TsType()->IsMethodType() || binding->TsType()->AsMethodType()->CallSignatures().size() != 1U ||
-        signature->MinArgCount() != signature->ArgCount()) {
+        signature->MinArgCount() != signature->ArgCount() || !ctx->ShouldEmit(function)) {
         return false;
     }
     auto &layout = LayoutFor(ctx, entries, function);
@@ -202,8 +205,12 @@ static bool PrepareFunction(public_lib::Context *ctx, FunctionAdaptation const &
         params.push_back(checker::GetParameterBinding(formal));
     }
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
-    if (!edit.transform(
-            {ctx, function, code, {layout.leading.data(), layout.leading.size()}, {params.data(), params.size()}}) ||
+    if (!edit.transform({ctx,
+                         function,
+                         code,
+                         calls,
+                         {layout.leading.data(), layout.leading.size()},
+                         {params.data(), params.size()}}) ||
         code.FallsThrough()) {
         return false;
     }
@@ -272,12 +279,15 @@ bool AdaptExternalReferences(public_lib::Context *context, Span<ReferenceArgumen
     return true;
 }
 
-static bool PrepareCall(public_lib::Context *ctx, CallAdaptation const &edit, tir::Call &call, EntryParameters &entries,
-                        std::vector<DeferredClosure> &pending)
+static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, EntryParameters &entries,
+                        PlannedCalls &calls, std::vector<DeferredClosure> &pending)
 {
+    auto const &edit = *plan.edit;
+    auto &call = *plan.call;
+    auto inputs = edit.inputs ? edit.inputs(plan.leading) : CallAdaptation::Inputs {};
     auto *expr = edit.call;
     auto *signature = expr->Signature();
-    if (signature == nullptr || !signature->HasFunction() || (edit.inputs.empty() && edit.callbacks.empty())) {
+    if (signature == nullptr || !signature->HasFunction() || (inputs.empty() && edit.callbacks.empty())) {
         return false;
     }
     auto *target = signature->Function();
@@ -296,12 +306,12 @@ static bool PrepareCall(public_lib::Context *ctx, CallAdaptation const &edit, ti
         return false;
     }
     auto &layout = LayoutFor(ctx, entries, target);
-    if (!first && (layout.leading.size() != edit.inputs.size() || layout.callbacks.size() != edit.callbacks.size())) {
+    if (!first && (layout.leading.size() != inputs.size() || layout.callbacks.size() != edit.callbacks.size())) {
         return false;
     }
     std::vector<checker::Type *> leading;
-    call.inputs.insert(call.inputs.begin(), edit.inputs.size(), nullptr);
-    for (auto const &[type, input] : edit.inputs) {
+    call.inputs.insert(call.inputs.begin(), inputs.size(), nullptr);
+    for (auto const &[type, input] : inputs) {
         if (input == nullptr || type == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(input->Type(), type)) {
             return false;
         }
@@ -317,7 +327,7 @@ static bool PrepareCall(public_lib::Context *ctx, CallAdaptation const &edit, ti
         if (arg.index >= expr->Arguments().size() || arg.index >= signature->ArgCount() ||
             arg.index >= target->Signature()->ArgCount() || !seen.insert(arg.index).second ||
             !target->Signature()->Params()[arg.index]->TsType()->IsArrowType() ||
-            !PrepareCallback(ctx, arg, expr->Arguments()[arg.index], call, layout, pending)) {
+            !PrepareCallback(ctx, arg, expr->Arguments()[arg.index], call, layout, calls, pending)) {
             return false;
         }
     }
@@ -392,7 +402,7 @@ static bool CheckImportedCalls(public_lib::Context *context, EntryParameters con
             }
             if (node->IsCallExpression()) {
                 auto *call = node->AsCallExpression();
-                return !supported(call->Signature(), requested.count(call) != 0);
+                return !supported(call->Signature(), requested.sites.count(call) != 0);
             }
             return node->IsNewClassInstanceExpression() ||
                    (node->IsArrowFunctionExpression() && callbacks.count(node) == 0);
@@ -412,33 +422,36 @@ bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls
     PlannedCalls requested;
     std::vector<DeferredClosure> pending;
     Bodies bodies;
-    for (auto const &edit : functions) {
-        if (!PrepareFunction(context, edit, entries, bodies)) {
+    for (auto const &edit : calls) {
+        if (edit.caller == nullptr || context->bodies.count(edit.caller) != 0 || edit.call == nullptr ||
+            !requested.sites.emplace(edit.call, PlannedCall {&edit}).second) {
             return false;
         }
     }
-    for (auto const &edit : calls) {
-        if (edit.caller == nullptr || context->bodies.count(edit.caller) != 0 || edit.call == nullptr ||
-            !requested.emplace(edit.call, PlannedCall {&edit}).second) {
+    for (auto const &edit : functions) {
+        if (!PrepareFunction(context, edit, entries, bodies, requested)) {
             return false;
         }
     }
     // Locate the actual operands during ordinary body construction. Nested
     // calls must work independently of the order in which the plugin lists them.
     for (auto const &edit : calls) {
-        if (bodies.count(edit.caller) == 0) {
+        if (!edit.caller->IsArrow() && bodies.count(edit.caller) == 0) {
             auto body = TryBuildBody(context, edit.caller, &requested);
             if (!body) {
                 return false;
             }
             bodies.emplace(edit.caller, std::move(*body));
         }
-        auto *call = requested.at(edit.call).call;
-        if (call == nullptr || !PrepareCall(context, edit, *call, entries, pending)) {
+    }
+    // Preparing a callback builds its body and can expose more calls.
+    // Every requested source site must produce exactly one typed instruction.
+    for (size_t i = 0; i < requested.ready.size(); ++i) {
+        if (!PrepareCall(context, *requested.ready[i], entries, requested, pending)) {
             return false;
         }
     }
-    if (!CheckImportedCalls(context, entries, requested, pending)) {
+    if (requested.ready.size() != calls.Size() || !CheckImportedCalls(context, entries, requested, pending)) {
         return false;
     }
 

@@ -27,8 +27,13 @@ namespace ark::es2panda::compiler {
 struct PlannedCall {
     CallAdaptation const *edit;
     tir::Call *call {};
+    Span<varbinder::LocalVariable *const> leading {};
 };
-using PlannedCalls = std::unordered_map<ir::CallExpression const *, PlannedCall>;
+
+struct PlannedCalls {
+    std::unordered_map<ir::CallExpression const *, PlannedCall> sites;
+    std::vector<PlannedCall *> ready;
+};
 
 std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function,
                                        PlannedCalls *calls = nullptr);

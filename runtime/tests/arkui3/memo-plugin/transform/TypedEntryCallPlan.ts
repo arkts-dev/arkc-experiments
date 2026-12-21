@@ -39,14 +39,17 @@ interface RecipeOwner {
 }
 
 // The native consumer resolves and validates the checked call and all its slots.
-interface MemoEntryCall extends RecipeOwner {
+interface MemoCall extends RecipeOwner {
     readonly call: arkts.KNativePointer
+}
+
+interface MemoEntryCall extends MemoCall {
     readonly contextParameter: arkts.KNativePointer
     readonly idParameter: arkts.KNativePointer
     readonly callback?: arkts.KNativePointer
 }
 
-type PendingRecipe = RecipeOwner | MemoEntryCall
+type PendingRecipe = RecipeOwner | MemoCall | MemoEntryCall
 export type MemoEntryCallRecipe = PendingRecipe & {readonly position: number}
 
 interface ImportedSignatures {
@@ -62,7 +65,6 @@ export interface MemoEntryCallAdapter {
 }
 
 interface Entry {
-    readonly fn: arkts.ScriptFunction
     readonly contextParameter: arkts.KNativePointer
     readonly idParameter: arkts.KNativePointer
 }
@@ -92,7 +94,7 @@ function checkedEntry(peer: arkts.KNativePointer, descriptor: MemoFunctionDescri
     if (context.length !== 1 || id.length !== 1) {
         return undefined
     }
-    return {fn, contextParameter: context[0].peer, idParameter: id[0].peer}
+    return {contextParameter: context[0].peer, idParameter: id[0].peer}
 }
 
 function canPlanDeclaration(fn: arkts.ScriptFunction, descriptor: MemoFunctionDescriptor): boolean {
@@ -107,10 +109,10 @@ function canPlanDeclaration(fn: arkts.ScriptFunction, descriptor: MemoFunctionDe
             parameter.isRestParameter) && !needsMemoBodyRewrite(body)
 }
 
-function entryForCall(entries: ReadonlyMap<arkts.KNativePointer, Entry>, call: arkts.CallExpression): Entry | undefined {
+function callerOf(call: arkts.CallExpression): arkts.KNativePointer | undefined {
     for (let parent = call.parent; parent !== undefined; parent = parent.parent) {
         if (arkts.isScriptFunction(parent)) {
-            return entries.get(parent.peer)
+            return parent.peer
         }
     }
     return undefined
@@ -143,7 +145,7 @@ function planTypedEntries(context: arkts.PluginContext, visits: readonly Checked
             return undefined
         }
         const entries = new Map<arkts.KNativePointer, Entry>()
-        // The body pass allocates every memo scope in declaration descriptor order.
+        // The function pass allocates every memo scope in declaration descriptor order.
         // A callback's call recipe fills its slot once we reach the call pass.
         const scopes = new Map<arkts.KNativePointer, PendingRecipe | undefined>()
         const parameters = new Set(info.ParamRewrites?.keys())
@@ -171,26 +173,32 @@ function planTypedEntries(context: arkts.PluginContext, visits: readonly Checked
             }
             entries.set(peer, entry)
         }
-        const calls: MemoEntryCall[] = []
+        const calls: MemoCall[] = []
         for (const [peer, descriptor] of info.CallExpressionDescriptors ?? []) {
-            if (descriptor.enclosingKind !== MemoFunctionKind.ENTRY || descriptor.argumentsInfo.some(Boolean)) {
+            if (descriptor.argumentsInfo.some(Boolean)) {
                 return undefined
             }
             const call = new arkts.CallExpression(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_CALL_EXPRESSION)
-            const entry = entryForCall(entries, call)
-            if (!entry) {
+            const caller = callerOf(call)
+            if (caller === undefined) {
                 return undefined
             }
-            const recipe = {program: program.peer, caller: entry.fn.peer, call: peer,
-                contextParameter: entry.contextParameter, idParameter: entry.idParameter}
-            // The selected entry must match an owned rewrite or a binary prototype.
+            const site = {program: program.peer, caller, call: peer}
+            const entry = entries.get(caller)
+            const nested = descriptor.enclosingKind === MemoFunctionKind.MEMO && scopes.has(caller)
+            if (!nested && (descriptor.enclosingKind !== MemoFunctionKind.ENTRY || !entry)) {
+                return undefined
+            }
+            // A nested call reads the leading parameters of its physical entry.
+            // At a source entry they belong to the explicit parameter list.
             if (descriptor.kind === MemoFunctionKind.INTRINSIC || descriptor.kind === MemoFunctionKind.MEMO) {
-                calls.push(recipe)
+                calls.push(nested ? site : {...site, ...entry})
                 continue
             }
-            if (descriptor.kind !== MemoFunctionKind.ENTRY) {
+            if (!entry || descriptor.kind !== MemoFunctionKind.ENTRY) {
                 return undefined
             }
+            const recipe = {...site, ...entry}
             const arrows = call.arguments.filter(arkts.isArrowFunctionExpression)
             if (arrows.length !== 1) {
                 return undefined

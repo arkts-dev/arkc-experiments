@@ -74,12 +74,14 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
                                              std::vector<ir::ClassProperty *> const &fields);
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 
+struct PlannedCalls;
+
 // Adaptations build a prologue and then emit the checked source into the
 // same unpublished body. Only returns from the source need to be wrapped.
 class FunctionBody final {
 public:
     using ReturnMapper = std::function<tir::Value const *(tir::Value const *)>;
-    FunctionBody(public_lib::Context *context, ir::ScriptFunction *source, tir::Block &code,
+    FunctionBody(public_lib::Context *context, ir::ScriptFunction *source, tir::Block &code, PlannedCalls &calls,
                  Span<varbinder::LocalVariable *const> prefix, Span<varbinder::LocalVariable *const> params);
 
     public_lib::Context *const ctx;
@@ -99,6 +101,7 @@ public:
 private:
     ir::ScriptFunction *const source_;
     tir::Block &code_;
+    PlannedCalls &calls_;
 };
 
 struct CallbackArgument {
@@ -110,7 +113,9 @@ struct CallbackArgument {
 struct CallAdaptation {
     ir::ScriptFunction *caller;
     ir::CallExpression const *call;
-    std::vector<std::pair<checker::Type *, tir::Value const *>> inputs;
+    // A lifted caller's physical parameters exist only during body construction.
+    using Inputs = std::vector<std::pair<checker::Type *, tir::Value const *>>;
+    std::function<Inputs(Span<varbinder::LocalVariable *const>)> inputs;
     std::vector<CallbackArgument> callbacks;
 };
 

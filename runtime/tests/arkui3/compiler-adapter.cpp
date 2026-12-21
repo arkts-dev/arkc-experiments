@@ -198,11 +198,11 @@ static bool Memoize(compiler::FunctionBody const &body, int32_t position)
            });
 }
 
-using Callers = std::unordered_map<void const *, ir::ScriptFunction *>;
+using Sites = std::unordered_map<void const *, ir::AstNode *>;
 
 static Type *MemoContext(public_lib::Context *ctx, ir::ScriptFunction const *fn);
 
-static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Callers const &owners, napi_value recipe,
+static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &sites, napi_value recipe,
                            std::vector<compiler::CallAdaptation> &calls,
                            std::vector<compiler::FunctionAdaptation> &functions)
 {
@@ -210,13 +210,14 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Callers const
         napi_value value;
         return napi_get_named_property(env, recipe, key, &value) == napi_ok ? ReadPeer(env, value) : nullptr;
     };
-    auto it = owners.find(peer("caller"));
-    if (it == owners.end()) {
+    auto it = sites.find(peer("caller"));
+    if (it == sites.end() || !it->second->IsScriptFunction()) {
         return false;
     }
-    auto *function = it->second;
-    if (function->Scope()->DeclaringProgram() != peer("program") || function->Body() == nullptr ||
-        !function->Signature()->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
+    auto *function = it->second->AsScriptFunction();
+    if (function->Scope() == nullptr || function->Scope()->DeclaringProgram() != peer("program") ||
+        function->Body() == nullptr || function->Signature() == nullptr ||
+        (!function->IsArrow() && !function->Signature()->HasSignatureFlag(checker::SignatureFlags::STATIC))) {
         return false;
     }
     napi_value number;
@@ -241,20 +242,25 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Callers const
         functions.push_back({function, {type, intType}, [offset](auto const &body) { return Memoize(body, offset); }});
         return true;
     }
-    auto *callPeer = peer("call");
-    auto *node = function->Body()->FindChild([callPeer](auto *child) { return child == callPeer; });
-    auto *context = Parameter(function, peer("contextParameter"));
-    auto *key = Parameter(function, peer("idParameter"));
-    if (node == nullptr || !node->IsCallExpression() || context == nullptr || key == nullptr || context == key ||
-        context->TsType() == nullptr || !context->TsType()->IsReferenceType() || key->TsType() == nullptr ||
-        ctx->GetChecker()->MaybeUnboxType(key->TsType()) != intType) {
+    auto site = sites.find(peer("call"));
+    if (site == sites.end() || !site->second->IsCallExpression()) {
         return false;
     }
-    auto *call = node->AsCallExpression();
+    auto *call = site->second->AsCallExpression();
+    auto *contextPeer = peer("contextParameter");
+    auto *keyPeer = peer("idParameter");
+    auto *context = Parameter(function, contextPeer);
+    auto *key = Parameter(function, keyPeer);
+    if ((contextPeer != nullptr || keyPeer != nullptr) &&
+        (context == nullptr || key == nullptr || context == key || context->TsType() == nullptr ||
+         !context->TsType()->IsReferenceType() || key->TsType() == nullptr ||
+         ctx->GetChecker()->MaybeUnboxType(key->TsType()) != intType)) {
+        return false;
+    }
     if (auto *callback = peer("callback"); callback != nullptr) {
         auto const &args = call->Arguments();
         auto it = std::find(args.begin(), args.end(), callback);
-        if (it == args.end() || !(*it)->IsArrowFunctionExpression()) {
+        if (context == nullptr || it == args.end() || !(*it)->IsArrowFunctionExpression()) {
             return false;
         }
         // The callback receives the provider's context. A more specific
@@ -273,9 +279,24 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Callers const
                                                [offset](auto const &body) { return Memoize(body, offset); }};
         calls.push_back({function, call, {}, {std::move(adaptation)}});
     } else {
-        tir::ValueBuilder builder(ctx, call);
-        auto *sum = AddPosition(builder, key, offset, intType);
-        calls.push_back({function, call, {{context->TsType(), builder.Read(context)}, {intType, sum}}, {}});
+        auto inputs = [=](auto leading) -> compiler::CallAdaptation::Inputs {
+            // An entry supplies its own context and ID. A memo function
+            // receives both in its projected signature, including lifted bodies.
+            auto *receiver = context;
+            auto *base = key;
+            if (context == nullptr) {
+                if (leading.Size() != 2) {
+                    return {};
+                }
+                receiver = leading[0];
+                base = leading[1];
+            } else if (!leading.Empty()) {
+                return {};
+            }
+            tir::ValueBuilder values(ctx, call);
+            return {{receiver->TsType(), values.Read(receiver)}, {intType, AddPosition(values, base, offset, intType)}};
+        };
+        calls.push_back({function, call, std::move(inputs), {}});
     }
     return true;
 }
@@ -298,19 +319,21 @@ static napi_value ApplyMemoEntryCalls(napi_env env, napi_callback_info info)
 
     // Treat node handles as identities. Only follow nodes reached through the
     // current compilation and its checked parameter and call bindings.
-    Callers owners;
-    for (auto *scope : ctx->parserProgram->Binder()->FunctionScopes()) {
-        auto *function = scope->Node()->AsScriptFunction();
-        if (function->Signature() != nullptr && ctx->ShouldEmit(function)) {
-            owners.emplace(function, function);
-        }
-    }
+    Sites sites;
+    compiler::ProgramsToBeEmittedSelector::Apply(ctx, [&](parser::Program *program) {
+        program->Ast()->IterateRecursively([&](ir::AstNode *node) {
+            if (node->IsScriptFunction() || node->IsCallExpression()) {
+                sites.emplace(node, node);
+            }
+        });
+        return true;
+    });
     std::vector<compiler::CallAdaptation> calls;
     std::vector<compiler::FunctionAdaptation> functions;
     for (uint32_t i = 0; i < count; ++i) {
         napi_value recipe;
         if (napi_get_element(env, args[1], i, &recipe) != napi_ok ||
-            !ReadAdaptation(env, ctx, owners, recipe, calls, functions)) {
+            !ReadAdaptation(env, ctx, sites, recipe, calls, functions)) {
             break;
         }
     }
