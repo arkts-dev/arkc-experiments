@@ -450,10 +450,9 @@ static std::optional<tir::Field> BuildField(public_lib::Context *context, varbin
     if (field == nullptr || checker::Checker::IsVariableStatic(field)) {
         return std::nullopt;
     }
-    // Bound method groups have no storage. Definite assignment fields still
-    // acquire a guard in late initialization.
+    // Bound method groups have no storage.
     auto *slot = tir::FieldStorage(field);
-    if (slot == nullptr || slot->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+    if (slot == nullptr) {
         return std::nullopt;
     }
     auto *object = member->Object();
@@ -877,7 +876,7 @@ static bool BuildInitializers(public_lib::Context *ctx, ir::ScriptFunction *func
             continue;
         }
         auto *field = node->AsClassProperty();
-        if (field->TsType() == nullptr || field->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+        if (field->TsType() == nullptr) {
             return false;
         }
         auto *value = BuildValue(ctx, function->Scope(), field->Value(), field->TsType());

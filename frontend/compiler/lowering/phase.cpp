@@ -40,7 +40,6 @@
 #include "compiler/lowering/ets/interfacePropertyDeclarations.h"
 #include "compiler/lowering/ets/internalAPICheck.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
-#include "compiler/lowering/ets/lateInitialization.h"
 #include "compiler/lowering/ets/mapLiteralLowering.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "compiler/lowering/ets/objectIterator.h"
@@ -138,7 +137,6 @@ std::vector<Phase *> GetPhaseList()
         new RestArgsLowering,
         new DestructuringPhase,
         new BigIntLowering,
-        new LateInitializationConvert,
         new ObjectIteratorLowering,
         new ArrayForOfLowering,
         // Iteration and destructuring must expose their stores before capture boxing.

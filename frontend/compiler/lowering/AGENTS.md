@@ -74,7 +74,7 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
 **3. Code injection**: UnboxPhase, BoxingForLocals, ObjectLiteralLowering, InterfaceObjectLiteralLowering, UnionLowering.
 **4. Restructuring**: LambdaConversionPhase, AsyncMethodLowering, EnumLoweringPhase, GenericBridgesPhase.
 **5. Special/optimization**: ConstantExpressionLowering, ResizableArrayConvert, StringConstantsLowering.
-**6. Language features**: ObjectIteratorLowering, LateInitializationConvert.
+**6. Language features**: ObjectIteratorLowering.
 
 ## Responsibilities
 

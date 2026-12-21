@@ -566,7 +566,7 @@ private:
 
     const VReg dummyReg_ = VReg::RegStart();
 
-    std::pair<util::StringView, checker::Type const *> FieldReference(varbinder::Variable const *field, VReg receiver);
+    util::StringView FieldReference(ir::ClassProperty const *property, VReg receiver);
     util::StringView AssemblerReference(util::StringView ref);
 
     util::StringView AssemblerSignatureReference(util::StringView ref);

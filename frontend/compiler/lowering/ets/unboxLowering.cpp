@@ -363,6 +363,11 @@ static void HandleClassProperty(UnboxContext *uctx, ir::ClassProperty *prop)
     if (propType == nullptr) {
         return;
     }
+    // The slot of a late-initialized field must represent undefined even
+    // for a numeric field. Its declared value type still governs every use.
+    if (prop->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+        propType = checker::CreateUnionType(uctx->checker, {propType, uctx->checker->GlobalUndefinedType()});
+    }
     if (IsUnboxingApplicable(propType) && prop->Key()->IsIdentifier()) {
         propType = MaybeRecursivelyUnboxType(uctx, propType);
     }
@@ -982,7 +987,8 @@ static tir::Field LowerField(UnboxContext *ctx, tir::Field const &field)
     HandleDeclarationNode(ctx, slot);
     auto *receiver = LowerValue(ctx, field.receiver);
     receiver = ConvertValue(ctx, receiver, util::Helpers::GetContainingObjectType(slot));
-    auto *type = field.type == nullptr ? slot->TsType() : LowerReadType(ctx, field.type, slot->TsType());
+    auto *type =
+        LowerReadType(ctx, field.type != nullptr ? field.type : slot->Id()->Variable()->TsType(), slot->TsType());
     return {receiver, field.variable, type};
 }
 

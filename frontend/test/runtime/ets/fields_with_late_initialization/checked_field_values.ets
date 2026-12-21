@@ -35,7 +35,28 @@ function expectUninitialized(read: () => void): void {
 
 function one(): int { return 1; }
 
+function discard(field: GenericField<int>): void {
+    field.value;
+}
+
+function read(field: GenericField<int>): int { return field.value; }
+
+function write(field: GenericField<int>, value: int): void {
+    field.value = value;
+}
+
 function main(): void {
+    const numberField = new GenericField<int>();
+    expectUninitialized(() => { discard(numberField); });
+    expectUninitialized(() => { read(numberField); });
+    write(numberField, 0);
+    discard(numberField);
+    arktest.assertEQ(read(numberField), 0);
+    const wrong = new GenericField<string>();
+    wrong.value = "bad";
+    const unchecked = wrong as Object as GenericField<int>;
+    arktest.expectThrow(() => { discard(unchecked); }, (e) => e instanceof ClassCastError);
+
     const fields = new Fields();
     expectUninitialized(() => { const value = fields.text; });
     expectUninitialized(() => { const value = fields.numeric; });

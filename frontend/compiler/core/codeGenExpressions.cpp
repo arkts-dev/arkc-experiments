@@ -789,22 +789,22 @@ util::StringView CodeGen::AssemblerReference(checker::Signature const *sig)
     return AssemblerSignatureReference(sig->InternalName());  // simplify
 }
 
-std::pair<util::StringView, checker::Type const *> CodeGen::FieldReference(varbinder::Variable const *field,
-                                                                         [[maybe_unused]] VReg receiver)
+util::StringView CodeGen::FieldReference(ir::ClassProperty const *property, [[maybe_unused]] VReg receiver)
 {
-    auto const *property = tir::FieldStorage(field);
     ES2PANDA_ASSERT(property != nullptr);
     ES2PANDA_ASSERT(receiver.IsInvalid() == property->HasAnyModifier(ir::ModifierFlags::STATIC));
     ES2PANDA_ASSERT(property->TsType() != nullptr);
     Emitter()->AddDependence(Dependencies(), property);
     std::string ref(ToAssemblerType(util::Helpers::GetContainingObjectType(property)).Utf8());
     ref.append(Signatures::METHOD_SEPARATOR).append(property->Id()->Name().Utf8());
-    return {util::StringView(*ProgElement()->Strings().emplace(std::move(ref)).first), property->TsType()};
+    return util::StringView(*ProgElement()->Strings().emplace(std::move(ref)).first);
 }
 
 void CodeGen::StoreField(ir::AstNode const *node, varbinder::Variable const *field, VReg receiver)
 {
-    auto const [name, type] = FieldReference(field, receiver);
+    auto *property = tir::FieldStorage(field);
+    auto name = FieldReference(property, receiver);
+    auto *type = property->TsType();
     ApplyConversion(node, type);
     if (receiver.IsInvalid()) {
         if (type->IsReferenceType()) {
@@ -841,7 +841,9 @@ static bool StaticAccessRequiresReferenceSafetyCheck(checker::TypeRelation *rela
 
 void CodeGen::LoadField(ir::AstNode const *node, varbinder::Variable const *field, VReg receiver)
 {
-    auto const [name, type] = FieldReference(field, receiver);
+    auto *property = tir::FieldStorage(field);
+    auto name = FieldReference(property, receiver);
+    auto *type = property->TsType();
     if (Checker()->Relation()->IsSubtypeOf(type, Checker()->GlobalNeverType())) {
         EmitNeverError(node);
     } else if (receiver.IsInvalid()) {
@@ -863,6 +865,18 @@ void CodeGen::LoadField(ir::AstNode const *node, varbinder::Variable const *fiel
         Ra().Emit<Ldobj>(node, receiver, name);
     }
     SetAccumulatorType(type);
+    if (property->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+        // Check the physical slot before an applied generic read can cast
+        // or unbox the value. Even a discarded load must throw here.
+        RegScope scope(this);
+        auto value = MoveAccToReg(node);
+        auto *defined = AllocLabel();
+        BranchIfNotUndefined(node, defined);
+        EmitNullishException(node);
+        SetLabel(node, defined);
+        LoadAccumulator(node, value);
+        SetAccumulatorType(property->Id()->Variable()->TsType());
+    }
 }
 
 void CodeGen::LoadThis(const ir::AstNode *node)
