@@ -17,11 +17,13 @@
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/tir/value.h"
+#include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "lexer/token/number.h"
 #include "public/public.h"
+#include "util/helpers.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
@@ -42,6 +44,20 @@ Constant Constant::Number(checker::Type const *type, lexer::Number const &number
     return {type, number.GetDouble()};
 }
 
+ir::ClassProperty const *FieldStorage(varbinder::Variable const *field)
+{
+    auto *decl = field->Declaration();
+    auto *node = decl != nullptr ? decl->Node() : nullptr;
+    if (node == nullptr || !node->IsClassProperty()) {
+        return nullptr;
+    }
+    auto *property = node->AsClassProperty();
+    while (property->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
+        property = property->BasePropertyVar()->Declaration()->Node()->AsClassProperty();
+    }
+    return property;
+}
+
 checker::Type const *Value::Type() const
 {
     if (auto *constant = std::get_if<Constant>(&operation)) {
@@ -49,6 +65,9 @@ checker::Type const *Value::Type() const
     }
     if (auto *read = std::get_if<LocalRead>(&operation)) {
         return read->refinement != nullptr ? read->refinement : read->variable->TsType();
+    }
+    if (auto *read = std::get_if<FieldRead>(&operation)) {
+        return read->type;
     }
     if (auto *cast = std::get_if<Cast>(&operation)) {
         return cast->type;
@@ -184,6 +203,20 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
                                      : relation->IsIdenticalTo(slot, type);
         return sameStorage && (std::find(params.begin(), params.end(), read->variable) != params.end() ||
                                locals.count(read->variable) != 0);
+    }
+    if (auto *read = std::get_if<FieldRead>(&value.operation)) {
+        if (read->field == nullptr || read->receiver == nullptr || read->type == nullptr ||
+            !VerifyValue(relation, function, locals, *read->receiver)) {
+            return false;
+        }
+        auto *slot = FieldStorage(read->field);
+        if (slot == nullptr || slot->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+            return false;
+        }
+        auto *type = slot->TsType();
+        return type != nullptr &&
+               Fits(relation, read->receiver->Type(), util::Helpers::GetContainingObjectType(slot)) &&
+               (type->IsReferenceType() ? read->type->IsReferenceType() : relation->IsIdenticalTo(type, read->type));
     }
     if (auto *conditional = std::get_if<Conditional>(&value.operation)) {
         return VerifyConditional(relation, function, locals, *conditional);

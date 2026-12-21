@@ -22,6 +22,8 @@
 
 namespace ark::es2panda::compiler {
 
+void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
+
 class BuildTypedBodies final : public Phase {
 public:
     std::string_view Name() const override

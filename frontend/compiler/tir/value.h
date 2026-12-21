@@ -29,6 +29,7 @@ class TypeRelation;
 
 namespace ark::es2panda::ir {
 class BlockStatement;
+class ClassProperty;
 class ScriptFunction;
 class VariableDeclarator;
 }
@@ -43,6 +44,7 @@ struct Context;
 
 namespace ark::es2panda::varbinder {
 class LocalVariable;
+class Variable;
 }
 
 namespace ark::es2panda::tir {
@@ -71,6 +73,16 @@ struct LocalRead {
     // A plain read follows the local's storage when the declaration is
     // lowered. Only a flow refinement has a distinct use-site type.
     checker::Type const *refinement {};
+};
+
+// A field override initializes the inherited slot. Substitution changes
+// the type exposed by a read, not the declaration that owns the storage.
+ir::ClassProperty const *FieldStorage(varbinder::Variable const *field);
+
+struct FieldRead {
+    Value const *receiver;
+    varbinder::LocalVariable const *field;
+    checker::Type const *type;
 };
 
 struct Cast {
@@ -102,7 +114,7 @@ struct Conditional {
 
 struct Value {
     ir::AstNode const *origin;
-    std::variant<LocalRead, Constant, Cast, Call, Conditional> operation;
+    std::variant<LocalRead, FieldRead, Constant, Cast, Call, Conditional> operation;
 
     checker::Type const *Type() const;
 };

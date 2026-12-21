@@ -13,14 +13,17 @@
  * limitations under the License.
  */
 
+#include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/base/lreference.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/value.h"
 #include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -129,6 +132,48 @@ static tir::Value const *BuildCall(public_lib::Context *context, varbinder::Func
     return allocator->New<tir::Value>(tir::Value {call, tir::Call {source.site, std::move(inputs)}});
 }
 
+static tir::Value const *BuildMemberRead(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                         ir::MemberExpression const *member)
+{
+    if (member->IsComputed() || member->IsOptional() || !member->GetComponentTypeMemberAccessors().empty()) {
+        return nullptr;
+    }
+    auto *field = member->PropVar();
+    if (field == nullptr || checker::Checker::IsVariableStatic(field)) {
+        return nullptr;
+    }
+    // Bound method groups are values, but have no storage declaration.
+    // Definite assignment fields still acquire a guard in late initialization.
+    auto *accessors = member->Accessors();
+    if (accessors == nullptr) {
+        auto *slot = tir::FieldStorage(field);
+        if (slot == nullptr || slot->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+            return nullptr;
+        }
+    }
+    auto *object = member->Object();
+    auto *receiver = object->IsSuperExpression() ? ReadThis(context, scope, object)
+                                                  : BuildValue(context, scope, object, GetMemberReceiverType(member));
+    if (receiver == nullptr) {
+        return nullptr;
+    }
+
+    auto *allocator = context->Allocator();
+    if (accessors != nullptr) {
+        auto *getter = accessors->Getter();
+        if (getter == nullptr || getter->IsExtensionAccessor() || getter->ArgCount() != 0 ||
+            !context->GetChecker()->Relation()->IsIdenticalTo(member->TsType(), getter->ReturnType())) {
+            return nullptr;
+        }
+        using Kind = tir::CallSite::Kind;
+        auto kind = object->IsSuperExpression() ? Kind::DIRECT : Kind::VIRTUAL;
+        tir::CallSite site {kind, member, member->TsType(), getter, member->UncheckedType()};
+        ArenaVector<tir::Value const *> inputs({receiver}, allocator->Adapter());
+        return allocator->New<tir::Value>(tir::Value {member, tir::Call {site, std::move(inputs)}});
+    }
+    return allocator->New<tir::Value>(tir::Value {member, tir::FieldRead {receiver, field, member->TsType()}});
+}
+
 static std::optional<tir::Condition> BuildCondition(public_lib::Context *context, varbinder::FunctionScope *scope,
                                                     ir::Expression const *test)
 {
@@ -193,7 +238,7 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
 {
     if (expr == nullptr || expr->TsType() == nullptr ||
         (!expr->IsIdentifier() && !expr->IsCallExpression() && !expr->IsThisExpression() && !expr->IsLiteral() &&
-         !expr->IsConditionalExpression())) {
+         !expr->IsConditionalExpression() && !expr->IsMemberExpression())) {
         return nullptr;
     }
     auto *relation = context->GetChecker()->Relation();
@@ -206,6 +251,9 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
     }
     if (expr->IsCallExpression()) {
         return BuildCall(context, scope, expr->AsCallExpression());
+    }
+    if (expr->IsMemberExpression()) {
+        return BuildMemberRead(context, scope, expr->AsMemberExpression());
     }
     if (expr->IsThisExpression()) {
         return ReadThis(context, scope, expr);
@@ -227,7 +275,7 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
 
 // Convert only complete bodies before any lowering can rewrite their operands.
 // A body with unsupported operations stays with the AST pipeline as a whole.
-static void BuildBody(public_lib::Context *context, ir::ScriptFunction *function)
+void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
 {
     auto *block = function->Body();
     if (block == nullptr || !block->IsBlockStatement() || function->IsConstructor() || function->IsStaticBlock() ||
@@ -285,7 +333,7 @@ bool BuildTypedBodies::Perform()
 {
     auto *context = Context();
     for (auto *scope : context->parserProgram->Binder()->FunctionScopes()) {
-        BuildBody(context, scope->Node()->AsScriptFunction());
+        BuildTypedBody(context, scope->Node()->AsScriptFunction());
     }
     return true;
 }

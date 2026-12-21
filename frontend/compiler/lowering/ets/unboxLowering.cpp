@@ -969,6 +969,14 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         }
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::LocalRead {read->variable, type}});
     }
+    if (auto *read = std::get_if<tir::FieldRead>(&value->operation)) {
+        auto *slot = const_cast<ir::ClassProperty *>(tir::FieldStorage(read->field));
+        HandleDeclarationNode(ctx, slot);
+        auto *receiver = LowerValue(ctx, read->receiver);
+        receiver = ConvertValue(ctx, receiver, util::Helpers::GetContainingObjectType(slot));
+        auto *type = LowerReadType(ctx, read->type, slot->TsType());
+        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::FieldRead {receiver, read->field, type}});
+    }
     if (auto *constant = std::get_if<tir::Constant>(&value->operation)) {
         auto *type = ctx->checker->MaybeUnboxType(constant->type);
         if (type == constant->type) {

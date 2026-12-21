@@ -431,6 +431,23 @@ void CodeGen::EmitValue(tir::Value const &value)
         ApplyReadType(value.origin, read->variable->TsType(), value.Type());
         return;
     }
+    if (auto *read = std::get_if<tir::FieldRead>(&value.operation)) {
+        RegScope scope(this);
+        auto const &receiver = *read->receiver;
+        VReg reg;
+        if (auto *local = std::get_if<tir::LocalRead>(&receiver.operation); local != nullptr && local->refinement == nullptr) {
+            reg = RegisterFor(local->variable);
+        } else {
+            EmitValue(receiver);
+            if (GetAccumulatorType()->IsNeverType()) {
+                return;
+            }
+            reg = MoveAccToReg(receiver.origin);
+        }
+        LoadField(value.origin, read->field, reg);
+        ApplyReadType(value.origin, GetAccumulatorType(), read->type);
+        return;
+    }
     if (auto *conditional = std::get_if<tir::Conditional>(&value.operation)) {
         return EmitConditional(this, value.origin, *conditional);
     }
@@ -681,11 +698,8 @@ util::StringView CodeGen::AssemblerReference(checker::Signature const *sig)
 std::pair<util::StringView, checker::Type const *> CodeGen::FieldReference(varbinder::Variable const *field,
                                                                          [[maybe_unused]] VReg receiver)
 {
-    // A receiver substitution changes the source type, never the field slot.
-    auto const *property = field->Declaration()->Node()->AsClassProperty();
-    while (property->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
-        property = property->BasePropertyVar()->Declaration()->Node()->AsClassProperty();
-    }
+    auto const *property = tir::FieldStorage(field);
+    ES2PANDA_ASSERT(property != nullptr);
     ES2PANDA_ASSERT(receiver.IsInvalid() == property->HasAnyModifier(ir::ModifierFlags::STATIC));
     ES2PANDA_ASSERT(property->TsType() != nullptr);
     Emitter()->AddDependence(Dependencies(), property);

@@ -26,6 +26,7 @@
 #include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
+#include "compiler/tir/build.h"
 #include "generated/signatures.h"
 #include "interfaceObjectLiteralLowering.h"
 #include "ir/astNode.h"
@@ -507,6 +508,18 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
 
     CheckImplementation(checker, classDecl, templateSource);
     RefineSourceRanges(classDecl);
+    if (!checker->IsAnyError()) {
+        // Generated members enter the same body builder after their own check.
+        for (auto *node : classDecl->Definition()->Body()) {
+            if (node->IsMethodDefinition()) {
+                auto *method = node->AsMethodDefinition();
+                BuildTypedBody(ctx, method->Function());
+                for (auto *overload : method->Overloads()) {
+                    BuildTypedBody(ctx, overload->Function());
+                }
+            }
+        }
+    }
     return classDecl;
 }
 

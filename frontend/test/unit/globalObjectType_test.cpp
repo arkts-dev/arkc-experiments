@@ -2314,6 +2314,44 @@ TEST_F(GlobalObjectTypeTest, TypedStatementsRespectBindingOrderAndDiscardedResul
     FAIL() << "Missing typed body for discard";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedMemberReadsPreserveStorageAndDispatch)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("member_reads.ets", R"(
+        class Cell<T> {
+            value: T;
+            constructor(value: T) { this.value = value; }
+            get current(): T { return this.value; }
+        }
+        function fromField(cell: Cell<string>): string { return cell.value; }
+        function fromGetter(cell: Cell<string>): string { return cell.current; }
+    )", [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto name = function->Id()->Name();
+        if (name == "fromField") {
+            ASSERT_NE(body->result, nullptr);
+            auto const *read = std::get_if<tir::FieldRead>(&body->result->operation);
+            ASSERT_NE(read, nullptr);
+            EXPECT_TRUE(read->type->IsStringType());
+            EXPECT_TRUE(tir::FieldStorage(read->field)->TsType()->IsTypeParameter());
+        } else if (name == "fromGetter") {
+            ASSERT_NE(body->result, nullptr);
+            auto const *call = std::get_if<tir::Call>(&body->result->operation);
+            ASSERT_NE(call, nullptr);
+            EXPECT_EQ(call->site.kind, tir::CallSite::Kind::VIRTUAL);
+            EXPECT_TRUE(call->site.target->Function()->IsGetter());
+        } else {
+            continue;
+        }
+        ++seen;
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedCallsDistinguishOmittedAndExplicitUndefined)
 {
     public_lib::Context *context = nullptr;
