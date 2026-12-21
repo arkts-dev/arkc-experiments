@@ -23,6 +23,7 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
@@ -1086,11 +1087,11 @@ static ir::ClassDefinition *CallbackOwner(public_lib::Context *ctx, ir::ArrowFun
     if (program == nullptr || !ctx->IsCompilationInput(program) || program->IsASTLowered() || owner == nullptr ||
         owner != util::Helpers::GetContainingClassDefinition(source) || enclosing == nullptr || enclosing->IsArrow() ||
         enclosing->TypeParams() != nullptr || function->IsDeclaredAsync() || function->TypeParams() != nullptr ||
-        function->Params().size() != signature->ArgCount() || signature->MinArgCount() != signature->ArgCount() ||
-        signature->HasRestParameter() || signature->IsExtensionFunction() || body == nullptr ||
-        !body->IsBlockStatement() || declared == nullptr || !declared->HasFunction() ||
-        declared->ArgCount() != signature->ArgCount() || declared->HasRestParameter() ||
-        declared->MinArgCount() != declared->ArgCount() || signature->ReturnType()->IsTypeError() ||
+        function->Params().size() != signature->ArgCount() || signature->HasRestParameter() ||
+        signature->IsExtensionFunction() || body == nullptr || !body->IsBlockStatement() || declared == nullptr ||
+        !declared->HasFunction() || declared->ArgCount() != signature->ArgCount() || declared->HasRestParameter() ||
+        declared->MinArgCount() != signature->MinArgCount() || HasDefaultParameters(function) ||
+        signature->ReturnType()->IsTypeError() ||
         !ctx->GetChecker()->Relation()->IsIdenticalTo(declared->ReturnType(), signature->ReturnType()) ||
         FindIfNeedThis(source, ctx->GetChecker()) != nullptr) {
         return nullptr;
@@ -1148,6 +1149,8 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
     for (auto *type : leadingTypes) {
         addSlot(type);
     }
+    // The projected arrow retains optional arity. Its fixed invoke adapter
+    // always supplies every callee slot, including undefined for an omission.
     for (auto *param : sourceSignature->Params()) {
         addSlot(param->TsType());
     }

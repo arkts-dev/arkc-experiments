@@ -30,10 +30,24 @@
 #include "ir/statements/variableDeclarator.h"
 #include "ir/typeNode.h"
 
+#include <algorithm>
 #include <utility>
 #include <vector>
 
 namespace ark::es2panda::compiler {
+
+bool HasDefaultParameters(ir::ScriptFunction const *function)
+{
+    auto const &parameters = function->Params();
+    return std::any_of(parameters.begin(), parameters.end(), [](auto const *node) {
+        auto const *parameter = node->AsParameterExpression();
+        // Default initialization must precede any installed prologue that
+        // observes the parameter. Lowering retains the initializer here.
+        auto const *original = parameter->OriginalNode();
+        return parameter->Initializer() != nullptr || (original != nullptr && original->IsParameterExpression() &&
+                                                       original->AsParameterExpression()->Initializer() != nullptr);
+    });
+}
 
 static ir::Statement *TransformInitializer(public_lib::Context *ctx, ir::ParameterExpression *param)
 {

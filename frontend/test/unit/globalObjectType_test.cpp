@@ -3331,6 +3331,64 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     EXPECT_EQ(forwarding->inputs.size(), 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, PreparedClosurePreservesOptionalInvocationArity)
+{
+    public_lib::Context *context = nullptr;
+    ASSERT_TRUE(CheckSource("optional_callback.ets", R"(
+        function source(): void {
+            const optional = (value: int, extra?: string): int => value;
+            const defaulted = (value: int, extra: string = "default"): int => value;
+        }
+    )",
+                            [&](public_lib::Context *ctx) { context = ctx; }));
+    context->state = ES2PANDA_STATE_CHECKED;
+    std::vector<ir::ArrowFunctionExpression *> arrows;
+    Program()->Ast()->IterateRecursively([&](ir::AstNode *node) {
+        if (node->IsArrowFunctionExpression()) {
+            arrows.push_back(node->AsArrowFunctionExpression());
+        }
+    });
+    ASSERT_EQ(arrows.size(), 2U);
+    std::array<checker::Type *, 2U> prefix {Checker()->GlobalBuiltinStringType(), Checker()->GlobalIntType()};
+    auto *source = arrows.front();
+    auto *signature = source->Function()->Signature();
+    ASSERT_EQ(signature->MinArgCount(), 1U);
+    ASSERT_EQ(signature->ArgCount(), 2U);
+    EXPECT_FALSE(compiler::PrepareClosure(context, arrows.back(), {prefix.data(), prefix.size()}));
+    auto prepared = compiler::PrepareClosure(context, source, {prefix.data(), prefix.size()});
+    ASSERT_TRUE(prepared);
+    EXPECT_EQ(prepared->physical->ArrowSignature()->MinArgCount(), 3U);
+    EXPECT_EQ(prepared->physical->ArrowSignature()->InvocationArity(), 4U);
+    ASSERT_EQ(prepared->parameters.Size(), 2U);
+    EXPECT_EQ(prepared->parameters[1]->TsType(), signature->Params()[1]->TsType());
+    EXPECT_TRUE(
+        Checker()->Relation()->IsSubtypeOf(Checker()->GlobalUndefinedType(), prepared->parameters[1]->TsType()));
+
+    tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
+    auto *value = tir::ValueBuilder(context, source).Read(prepared->parameters[0]);
+    code.statements.emplace_back(tir::Return {source, value});
+    auto *closure = compiler::CommitClosure(context, *prepared, std::move(code), {});
+    ASSERT_NE(closure, nullptr);
+    EXPECT_EQ(source->Function()->Signature(), signature);
+    EXPECT_EQ(prepared->implementation->Signature()->MinArgCount(), 4U);
+    EXPECT_EQ(prepared->implementation->Signature()->ArgCount(), 4U);
+
+    varbinder::LocalVariable *unsafe = closure->Type()->AsObjectType()->InstanceMethods(Checker()).at("unsafeCall");
+    auto *adapter = unsafe->Declaration()->Node()->AsMethodDefinition()->Function();
+    compiler::UnboxPhase unbox;
+    ASSERT_TRUE(unbox.Apply(context));
+    auto *body = context->bodies.at(adapter);
+    ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), adapter, *body));
+    ASSERT_FALSE(body->code.statements.empty());
+    auto const &pack = std::get<tir::Evaluate>(body->code.statements.front());
+    auto const &call = std::get<tir::Call>(pack.value->operation);
+    EXPECT_EQ(call.site.target->Function()->Id()->Name(), "packArguments");
+    ASSERT_EQ(call.inputs.size(), 4U);
+    EXPECT_EQ(std::get<int64_t>(std::get<tir::Constant>(call.inputs[1]->operation).data), 3);
+    EXPECT_EQ(std::get<int64_t>(std::get<tir::Constant>(call.inputs[2]->operation).data), 4);
+    EXPECT_FALSE(std::get<bool>(std::get<tir::Constant>(call.inputs[3]->operation).data));
+}
+
 static tir::EntryLayout *TestEntryLayout(public_lib::Context *ctx)
 {
     auto *allocator = ctx->Allocator();

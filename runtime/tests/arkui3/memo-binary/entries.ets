@@ -15,7 +15,8 @@
 
 module memo_entries
 
-import { twice } from 'memo_owned_declaration';
+import { renderOptional } from 'memo_callbacks_producer';
+import { optionalValue, twice } from 'memo_owned_declaration';
 import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import { memoEntry1 } from 'arkui.incremental.runtime.memo.entry';
@@ -24,7 +25,7 @@ import { TestNode } from 'arkui.incremental.runtime.memo.testing';
 
 @memo_entry
 export function invokeBinary(__memo_context: StateContext, __memo_id: int, n: int): int {
-    return twice(n);
+    return twice(n) + optionalValue() + optionalValue("present");
 }
 
 @memo_entry
@@ -51,4 +52,20 @@ function identity(value: TestNode): TestNode { return value; }
 @memo_entry
 export function again(__memo_context: StateContext, __memo_id: int): TestNode | undefined {
     return __memo_id < 0 ? identity(contextNode<TestNode>(1)) : undefined;
+}
+
+let runs = 0;
+function record(value: int): int { ++runs; return value; }
+export function optionalRuns(): int { return runs; }
+
+@memo_entry
+export function renderPadded(__memo_context: StateContext, __memo_id: int, bias: int): int {
+    return renderOptional(__memo_context, __memo_id, (value: int): int => record(value + bias));
+}
+
+@memo_entry
+export function renderExplicit(__memo_context: StateContext, __memo_id: int, bias: int): int {
+    return renderOptional(__memo_context, __memo_id, (value: int, extra?: string): int => {
+        return record(value + bias + (extra === undefined ? 0 : 100));
+    });
 }

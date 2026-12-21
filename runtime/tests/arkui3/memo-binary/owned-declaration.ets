@@ -44,6 +44,11 @@ export function trackOwned(value: int): int {
 @memo
 export function twice(value: int): int { return countDouble(value); }
 
+@memo
+export function optionalValue(value?: string): int {
+    return value === undefined ? 5 : 6;
+}
+
 @memo_entry
 export function invokeOwned(__memo_context: StateContext, __memo_id: int, value: int): int {
     return trackOwned(value);

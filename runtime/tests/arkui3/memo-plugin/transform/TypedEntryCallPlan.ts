@@ -97,7 +97,7 @@ function checkedEntry(peer: arkts.KNativePointer, descriptor: MemoFunctionDescri
     return {contextParameter: context[0].peer, idParameter: id[0].peer}
 }
 
-function canPlanDeclaration(fn: arkts.ScriptFunction, descriptor: MemoFunctionDescriptor): boolean {
+function canPlanDeclaration(fn: arkts.ScriptFunction): boolean {
     const parent = fn.parent
     const method = arkts.isFunctionExpression(parent) ? parent.parent : undefined
     const owner = method?.parent
@@ -105,8 +105,7 @@ function canPlanDeclaration(fn: arkts.ScriptFunction, descriptor: MemoFunctionDe
     return arkts.isMethodDefinition(method) && method.isStatic &&
         arkts.isClassDefinition(owner) &&
         fn.returnTypeAnnotation !== undefined && arkts.isBlockStatement(body) &&
-        !descriptor.paramsInfo.params.some(parameter => parameter.isOptional || parameter.initializer !== undefined ||
-            parameter.isRestParameter) && !needsMemoBodyRewrite(body)
+        !needsMemoBodyRewrite(body)
 }
 
 function callerOf(call: arkts.CallExpression): arkts.KNativePointer | undefined {
@@ -160,7 +159,7 @@ function planTypedEntries(context: arkts.PluginContext, visits: readonly Checked
                 const fn = new arkts.ScriptFunction(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_SCRIPT_FUNCTION)
                 if (arkts.isArrowFunctionExpression(fn.parent)) {
                     scopes.set(peer, undefined)
-                } else if (canPlanDeclaration(fn, descriptor)) {
+                } else if (canPlanDeclaration(fn)) {
                     scopes.set(peer, {program: program.peer, caller: peer})
                 } else {
                     return undefined

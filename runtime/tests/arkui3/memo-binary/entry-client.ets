@@ -17,7 +17,8 @@ module memo_entry_client
 
 import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode, testTick } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
-import { invokeBinary, invokeNestedBinary, selected, again } from 'memo_entries';
+import { undefinedReads } from 'memo_callbacks_producer';
+import { renderPadded, renderExplicit, optionalRuns, invokeBinary, invokeNestedBinary, selected, again } from 'memo_entries';
 import { invokeInferred, invokeText, callbackRuns, tracked, trackedRuns, conditional, conditionalRuns, perform, effectCount } from 'memo_inferred_entry';
 import { invokeReference } from 'memo_method_reference';
 import { invokeOwned, ownedRuns, setOwnedOffset, twiceRuns } from 'memo_owned_declaration';
@@ -38,7 +39,9 @@ function main(): void {
         arktest.assertEQ(invokeText(context, 31), "text");
         const n = renders < 2 ? 40 : 41;
         arktest.assertEQ(tracked(context, 51, n), n + 1);
-        arktest.assertEQ(invokeBinary(context, 101, n), 2 * n);
+        arktest.assertEQ(renderPadded(context, 121, 10), 36);
+        arktest.assertEQ(renderExplicit(context, 131, 10), 136);
+        arktest.assertEQ(invokeBinary(context, 101, n), 2 * n + 11);
         arktest.assertEQ(invokeNestedBinary(context, 111, n), n + 15);
         arktest.assertEQ(invokeOwned(context, 91, n), 2 * (n + (renders >= 3 ? 5 : 0)));
         // The second argument is first read on the third render.
@@ -50,6 +53,8 @@ function main(): void {
     });
     testTick(root);
     arktest.assertEQ(renders, 1);
+    arktest.assertEQ(optionalRuns(), 6);
+    arktest.assertEQ(undefinedReads(), 2);
     arktest.assertEQ(twiceRuns(), 3);
     arktest.assertEQ(ownedRuns(), 1);
     arktest.assertEQ(callbackRuns(), 1);
@@ -71,6 +76,9 @@ function main(): void {
     pulse.value = 3;
     testTick(root);
     arktest.assertEQ(renders, 4);
+    // Argument evaluation still runs when the callback reads its cached result.
+    arktest.assertEQ(optionalRuns(), 6);
+    arktest.assertEQ(undefinedReads(), 8);
     arktest.assertEQ(twiceRuns(), 7);
     arktest.assertEQ(ownedRuns(), 3);
     arktest.assertEQ(trackedRuns(), 2);

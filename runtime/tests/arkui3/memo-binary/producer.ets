@@ -15,7 +15,8 @@
 
 module memo_callbacks_producer
 
-import { memo } from 'arkui.incremental.runtime.annotations';
+import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
+import { StateContext } from 'arkui.incremental.runtime.state';
 
 let evaluations = 0;
 
@@ -42,4 +43,14 @@ export class Plain {
 
 export function ordinary(@memo callback?: () => int): int {
     return callback === undefined ? 31 : 32;
+}
+
+let reads = 0;
+function explicitUndefined(): undefined { ++reads; return undefined; }
+export function undefinedReads(): int { return reads; }
+
+@memo_entry
+export function renderOptional(__memo_context: StateContext, __memo_id: int,
+                              @memo callback: (value: int, extra?: string) => int): int {
+    return callback(1) + callback(2, explicitUndefined()) + callback(3, "present");
 }

@@ -22,6 +22,7 @@
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/core/runtimeTypeEncoding.h"
+#include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/tir/transform.h"
 #include "ir/base/classDefinition.h"
@@ -211,7 +212,7 @@ static bool PrepareFunction(public_lib::Context *ctx, FunctionAdaptation const &
     if (owner == nullptr || owner->GetDeclNode() == nullptr || !owner->GetDeclNode()->IsClassDefinition() ||
         !owner->GetDeclNode()->AsClassDefinition()->IsGlobal() || binding == nullptr || binding->TsType() == nullptr ||
         !binding->TsType()->IsMethodType() || binding->TsType()->AsMethodType()->CallSignatures().size() != 1U ||
-        signature->MinArgCount() != signature->ArgCount() || !ctx->ShouldEmit(function)) {
+        HasDefaultParameters(function) || !ctx->ShouldEmit(function)) {
         return false;
     }
     auto &layout = LayoutFor(ctx, entries, function);
