@@ -526,25 +526,6 @@ ir::Expression *Parser::CreateFormattedExpression(std::string_view const sourceC
     return lexer;
 }
 
-ir::Statement *Parser::CreateTopLevelStatement(std::string_view const sourceCode)
-{
-    auto const isp = InnerSourceParser(this);
-    auto const lexer = InitFormattedLexer(GetContext().FormattingFileName(), sourceCode);
-
-    lexer->NextToken();
-
-    return ParseTopLevelStatement();
-}
-
-ir::Statement *Parser::CreateFormattedTopLevelStatement(std::string_view const sourceCode,
-                                                        std::vector<ir::AstNode *> &insertingNodes)
-{
-    insertingNodes_.swap(insertingNodes);
-    auto const statement = CreateTopLevelStatement(sourceCode);
-    insertingNodes_.swap(insertingNodes);
-    return statement;
-}
-
 ir::TypeNode *Parser::CreateTypeAnnotation(TypeAnnotationParsingOptions *options, std::string_view const sourceCode)
 {
     auto const isp = InnerSourceParser(this);

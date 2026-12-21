@@ -91,15 +91,6 @@ ir::AstNode *CreateFormattedClassMethodDefinition(std::string_view const sourceC
 }
 
 template <typename... Args>
-ir::Statement *CreateFormattedTopLevelStatement(std::string_view sourceCode, Args &&...args)
-{
-    std::vector<ir::AstNode *> insertingNodes {};
-    insertingNodes.reserve(sizeof...(Args));
-    (ProcessFormattedArg(insertingNodes, std::forward<Args>(args)), ...);
-    return CreateFormattedTopLevelStatement(sourceCode, insertingNodes);
-}
-
-template <typename... Args>
 ir::TypeNode *CreateFormattedTypeAnnotation(std::string_view const sourceCode, Args &&...args)
 {
     std::vector<ir::AstNode *> insertingNodes {};

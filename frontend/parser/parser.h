@@ -553,8 +553,6 @@ public:
                                                    bool allowStatic = false);
     ir::AstNode *CreateFormattedClassMethodDefinition(std::string_view sourceCode,
                                                       std::vector<ir::AstNode *> &insertingNodes);
-    ir::Statement *CreateFormattedTopLevelStatement(std::string_view sourceCode,
-                                                    std::vector<ir::AstNode *> &insertingNodes);
     void ApplyAnnotationsToNode(ir::AstNode *node, ArenaVector<ir::AnnotationUsage *> &&annotations,
                                 lexer::SourcePosition pos,
                                 TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::NO_OPTS);
@@ -592,7 +590,6 @@ private:
     // NOLINTNEXTLINE(google-default-arguments)
     void ValidateGetterSetter(ir::MethodDefinitionKind methodDefinition, const ir::ScriptFunction *func,
                               bool hasReceiver = false);
-    ir::Statement *CreateTopLevelStatement(std::string_view const sourceCode);
 
     //============================================================================================//
     //  END: Methods to create AST node(s)...

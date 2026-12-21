@@ -66,6 +66,7 @@
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsAsExpression.h"
+#include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsNonNullExpression.h"
@@ -723,13 +724,12 @@ static std::vector<ir::ClassProperty *> CreateLambdaStorage(public_lib::Context 
     auto *allocator = ctx->Allocator();
     auto *checker = ctx->GetChecker();
     std::vector<ir::ClassProperty *> fields;
-    auto capture = [&](util::StringView name, checker::Type *type, ir::AstNode const *origin) {
+    auto capture = [&](util::StringView name, checker::Type *type) {
         auto *id = ctx->AllocNode<ir::Identifier>(name, allocator);
         auto *applied = type->Substitute(checker->Relation(), substitution);
         auto *annotation = ctx->AllocNode<ir::OpaqueTypeNode>(applied, allocator);
         auto *field =
             ctx->AllocNode<ir::ClassProperty>(id, nullptr, annotation, ir::ModifierFlags::PUBLIC, allocator, false);
-        SetSourceRangesRecursively(field, origin->Range());
         definition->EmplaceBody(field);
         field->SetParent(definition);
         fields.push_back(field);
@@ -740,10 +740,10 @@ static std::vector<ir::ClassProperty *> CreateLambdaStorage(public_lib::Context 
             owner = info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType()
                                                  : info->calleeInterface->TsType();
         }
-        capture("$this", owner, info->callReceiver);
+        capture("$this", owner);
     }
     for (auto *var : *info->capturedVars) {
-        capture(AvoidMandatoryThis(var->Name()), var->TsType(), var->Declaration()->Node());
+        capture(AvoidMandatoryThis(var->Name()), var->TsType());
     }
     auto *ctor = CreateFieldConstructor(checker, fields);
     definition->EmplaceBody(ctor);
@@ -967,25 +967,21 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
                                                                ir::TSTypeParameterDeclaration *newTypeParams,
                                                                checker::ObjectType *fnInterface)
 {
-    auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser;
+    auto *allocator = ctx->Allocator();
     auto *varBinder = ctx->GetChecker()->Binder();
-
-    auto lambdaClassName = util::UString {
-        std::string_view {util::NameMangler::CreateMangledNameForLambdaObject(info->name)}, allocator};
-
-    auto *classIdent = allocator->New<ir::Identifier>(lambdaClassName.View(), allocator);
-    auto *statement =
-        parser->CreateFormattedTopLevelStatement("final class @@I1 implements @@T2 {}", classIdent, fnInterface);
-    auto *classDeclaration = statement->AsClassDeclaration();
-    auto *classDefinition = classDeclaration->Definition();
+    util::UString name(util::NameMangler::CreateMangledNameForLambdaObject(info->name), allocator);
+    auto *classIdent = ctx->AllocNode<ir::Identifier>(name.View(), allocator);
+    auto *classDefinition =
+        ctx->AllocNode<ir::ClassDefinition>(allocator, classIdent, ir::ClassDefinitionModifiers::CLASS_DECL,
+                                            ir::ModifierFlags::PUBLIC | ir::ModifierFlags::FINAL);
+    auto *implements =
+        ctx->AllocNode<ir::TSClassImplements>(ctx->AllocNode<ir::OpaqueTypeNode>(fnInterface, allocator));
+    implements->SetParent(classDefinition);
+    classDefinition->EmplaceImplements(implements);
+    auto *classDeclaration = ctx->AllocNode<ir::ClassDeclaration>(classDefinition, allocator);
     if (info->isFunctionAsync) {
         classDefinition->EmplaceAnnotation(CreateArkruntimeAnnotation(ctx, Signatures::ASYNC_FUNCTION_OBJECT));
     }
-
-    // Adjust the class definition compared to what the parser gives.
-    classDefinition->ClearBody();  // remove the default empty constructor
-    classDefinition->AddModifiers(ir::ModifierFlags::PUBLIC);
     if (newTypeParams != nullptr) {
         classDefinition->SetTypeParams(newTypeParams);
         newTypeParams->SetParent(classDefinition);
@@ -1027,7 +1023,8 @@ static checker::Signature const *InvokeTarget(checker::Checker *checker, LambdaC
 }
 
 static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker::ArrowType *fntype,
-                                               ir::MethodDefinition *callee, const LambdaInfo *info)
+                                               ir::MethodDefinition *callee, const LambdaInfo *info,
+                                               lexer::SourceRange const &range)
 {
     auto *checker = ctx->GetChecker();
     auto *varBinder = ctx->GetChecker()->Binder();
@@ -1046,6 +1043,9 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     LambdaClassInvokeInfo invoke {signature, callee, classDefinition, &substitution};
     auto *invokeFunction = CreateLambdaClassInvokeMethod(ctx, info, &invoke);
     AddUnsafeCall(ctx, classDefinition, signature);
+    // Constructing and invoking the adapter belongs to the closure expression.
+    // The declaration of a captured variable may be in another source file.
+    SetSourceRangesRecursively(classDeclaration, range);
 
     ScopesInitPhase::RunExternalNode(classDeclaration, varBinder);
     varBinder->ResolveReferencesForScopeWithContext(classDeclaration, varBinder->TopScope());
@@ -1143,7 +1143,7 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
 
     auto *callee = CreateCallee(ctx, lambda, &info);
     auto *lambdaType = lambda->TsType()->AsArrowType();
-    auto *lambdaClass = CreateLambdaClass(ctx, lambdaType, callee, &info);
+    auto *lambdaClass = CreateLambdaClass(ctx, lambdaType, callee, &info, lambda->Range());
     return CreateConstructorCall(ctx, lambda, lambdaClass, &info);
 }
 
@@ -1317,7 +1317,7 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     const LambdaInfo info = GenerateLambdaInfoForFunctionReference(ctx, funcRef, method);
 
     auto *funcRefType = MethodReferenceValueType(funcRef);
-    auto *lambdaClass = CreateLambdaClass(ctx, funcRefType, method, &info);
+    auto *lambdaClass = CreateLambdaClass(ctx, funcRefType, method, &info, funcRef->Range());
     auto *constructorCall = CreateConstructorCall(ctx, funcRef, lambdaClass, &info);
     ES2PANDA_ASSERT(constructorCall);
 

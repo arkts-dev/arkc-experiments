@@ -2701,6 +2701,8 @@ TEST_F(GlobalObjectTypeTest, TypedClosureUsesCapturedFieldsAndTheSelectedMethod)
         auto const *field = std::get_if<tir::Field>(&call->inputs.front()->operation);
         ASSERT_NE(field, nullptr);
         EXPECT_TRUE(std::holds_alternative<tir::LocalRead>(field->receiver->operation));
+        EXPECT_EQ(function->Start().line + 1U, call->site.HasReceiver() ? 6U : 9U);
+        EXPECT_EQ(call->inputs.front()->origin->Start().line, function->Start().line);
         if (call->site.HasReceiver()) {
             EXPECT_EQ(call->site.kind, tir::CallSite::Kind::VIRTUAL);
             EXPECT_EQ(call->site.target->Function()->Id()->Name(), "read");
