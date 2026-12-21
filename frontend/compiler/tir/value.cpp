@@ -193,6 +193,7 @@ bool Arithmetic::Supports(lexer::TokenType op, checker::Type const *type)
         case TokenType::PUNCTUATOR_BITWISE_AND:
         case TokenType::PUNCTUATOR_BITWISE_OR:
         case TokenType::PUNCTUATOR_BITWISE_XOR:
+            return type->IsBooleanType() || type->IsIntType() || type->IsLongType();
         case TokenType::PUNCTUATOR_LEFT_SHIFT:
         case TokenType::PUNCTUATOR_RIGHT_SHIFT:
         case TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT:

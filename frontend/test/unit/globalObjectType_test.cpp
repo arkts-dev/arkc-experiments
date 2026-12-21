@@ -4661,6 +4661,33 @@ TEST_F(GlobalObjectTypeTest, TypedIndexedSpreadKeepsArrayAccessorCalls)
     FAIL() << "Missing typed array accessor copy";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedLogicalExpressionCanYieldItsLeftValue)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("logic_values.ets", R"(
+        function choose(x: int): int | string { return x || "none"; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "choose") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const &sequence = std::get<tir::Sequence>(result->operation);
+        ASSERT_EQ(sequence.steps.size(), 1U);
+        auto const &value = std::get<tir::Conditional>(sequence.result->operation);
+        auto const &predicate = std::get<tir::Condition::Predicate>(value.condition.operation);
+        EXPECT_EQ(predicate.kind, tir::Condition::Kind::TRUTHY);
+        EXPECT_TRUE(value.consequent->Type()->IsReferenceType());
+        EXPECT_TRUE(value.alternate->Type()->IsStringType());
+        return;
+    }
+    FAIL() << "Missing typed logical value";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

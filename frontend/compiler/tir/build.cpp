@@ -63,6 +63,7 @@
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
+#include "ir/expressions/sequenceExpression.h"
 #include "ir/expressions/templateLiteral.h"
 #include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
@@ -1400,10 +1401,11 @@ static tir::Value const *BuildCoalesce(BodyBuilder const &body, ir::BinaryExpres
     return tir::ValueBuilder(body.ctx, expr).Coalesce(body.Scope(), left, right, expr->TsType());
 }
 
-static tir::Value const *BuildNumericOperand(BodyBuilder const &body, ir::Expression const *expr)
+static tir::Value const *BuildScalarOperand(BodyBuilder const &body, ir::Expression const *expr)
 {
     auto *type = body.ctx->GetChecker()->MaybeUnboxInRelation(expr->TsType());
-    if (type == nullptr || !(type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR))) {
+    if (type == nullptr ||
+        !type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR | checker::TypeFlag::BOOLEAN)) {
         return nullptr;
     }
     return PrimitiveOperand(body, body.Operand(expr, expr->TsType()), type);
@@ -1419,7 +1421,7 @@ static tir::Value const *BuildArithmetic(BodyBuilder const &body, ir::BinaryExpr
         return nullptr;
     }
     auto operand = [&](ir::Expression const *source) {
-        return type->IsBigIntType() ? BuildBigIntOperand(body, source, false) : BuildNumericOperand(body, source);
+        return type->IsBigIntType() ? BuildBigIntOperand(body, source, false) : BuildScalarOperand(body, source);
     };
     auto *left = operand(expr->Left());
     if (left == nullptr || left->Type()->IsNeverType()) {
@@ -1524,7 +1526,7 @@ static tir::Value const *BuildUpdateValue(BodyBuilder const &body, ir::Expressio
     auto *left = PrimitiveOperand(body, previous, from);
     tir::Value const *input;
     if (assignment != nullptr) {
-        input = BuildNumericOperand(body, assignment->Right());
+        input = BuildScalarOperand(body, assignment->Right());
         if (input == nullptr) {
             return nullptr;
         }
@@ -1584,6 +1586,26 @@ static tir::Value const *BindSequenceValue(BodyBuilder const &body, tir::Sequenc
     auto *slot = tir::NewLocal(body.ctx, body.Scope(), input->Type());
     sequence.steps.push_back({input, slot});
     return tir::ValueBuilder(body.ctx, input->origin).Read(slot);
+}
+
+static tir::Value const *BuildLogicalValue(BodyBuilder const &body, ir::BinaryExpression const *expr)
+{
+    auto *left = body.Operand(expr->Left(), expr->Left()->TsType());
+    if (left == nullptr || left->Type()->IsNeverType()) {
+        return left;
+    }
+    auto *right = body.Operand(expr->Right(), expr->Right()->TsType());
+    if (right == nullptr) {
+        return nullptr;
+    }
+    auto *allocator = body.ctx->Allocator();
+    tir::Sequence sequence {ArenaVector<tir::Evaluate>(allocator->Adapter()), nullptr};
+    auto *saved = BindSequenceValue(body, sequence, left);
+    tir::Condition test {expr->Left(), tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, saved}};
+    bool const isAnd = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND;
+    tir::Conditional result {test, isAnd ? right : saved, isAnd ? saved : right, expr->TsType()};
+    sequence.result = allocator->New<tir::Value>(tir::Value {expr, result});
+    return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
 }
 
 static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberExpression const *member,
@@ -1990,6 +2012,26 @@ static tir::Value const *BuildSequence(BodyBuilder const &body, ir::BlockExpress
     return allocator->New<tir::Value>(tir::Value {expr, tir::Sequence {std::move(steps), result, scope}});
 }
 
+static tir::Value const *BuildSequence(BodyBuilder const &body, ir::SequenceExpression const *expr)
+{
+    auto const &operands = expr->Sequence();
+    auto *allocator = body.ctx->Allocator();
+    tir::Sequence sequence {ArenaVector<tir::Evaluate>(allocator->Adapter()), nullptr};
+    for (size_t i = 0; i + 1U < operands.size(); ++i) {
+        auto *operand = body.Operand(operands[i], operands[i]->TsType(), true);
+        if (operand == nullptr) {
+            return nullptr;
+        }
+        if (operand->Type()->IsNeverType()) {
+            sequence.result = operand;
+            return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
+        }
+        sequence.steps.push_back({operand});
+    }
+    sequence.result = body.Operand(operands.back(), expr->TsType());
+    return sequence.result == nullptr ? nullptr : allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
+}
+
 static tir::Value const *BuildAssertion(BodyBuilder const &body, ir::TSAsExpression const *expr)
 {
     auto *source = expr->Expr();
@@ -2164,6 +2206,9 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         auto const *intrinsic = ir::IntrinsicInfo::For(node);
         return intrinsic->Lower(ctx, node, [this](auto *input, auto *type) { return Operand(input, type); });
     }
+    if (expr->IsSequenceExpression()) {
+        return BuildSequence(*this, expr->AsSequenceExpression());
+    }
     if (expr->IsBlockExpression()) {
         return BuildSequence(*this, expr->AsBlockExpression());
     }
@@ -2225,9 +2270,13 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             return BuildCoalesce(*this, binary);
         }
-        if (binary->IsEquality() || binary->IsOrderedComparison() ||
-            (binary->IsLogicalExtended() && ctx->GetChecker()->MaybeUnboxType(expr->TsType())->IsBooleanType())) {
+        if (binary->IsEquality() || binary->IsOrderedComparison()) {
             return BuildBoolean(*this, binary);
+        }
+        if (binary->IsLogicalExtended()) {
+            return ctx->GetChecker()->MaybeUnboxType(expr->TsType())->IsBooleanType()
+                       ? BuildBoolean(*this, binary)
+                       : BuildLogicalValue(*this, binary);
         }
         return BuildArithmetic(*this, binary);
     }
