@@ -25,6 +25,7 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -40,6 +41,7 @@
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/ifStatement.h"
 #include "ir/statements/returnStatement.h"
+#include "ir/statements/throwStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "varbinder/binder.h"
@@ -139,15 +141,56 @@ static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expressi
     return nullptr;
 }
 
+static bool HasTypedCallLayout(checker::Signature const *target, size_t supplied)
+{
+    return target != nullptr && target->HasFunction() && !target->HasRestParameter() &&
+           supplied >= target->MinArgCount() && supplied <= target->ArgCount();
+}
+
+static tir::Value const *BuildFixedCall(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                        tir::CallSite site, tir::Operands arguments,
+                                        tir::Value const *receiver = nullptr)
+{
+    auto *allocator = context->Allocator();
+    ArenaVector<tir::Value const *> inputs(allocator->Adapter());
+    inputs.reserve(arguments.Size() + static_cast<size_t>(receiver != nullptr));
+    if (receiver != nullptr) {
+        inputs.push_back(receiver);
+    }
+    // A primitive static entry takes the original receiver as its first argument.
+    auto const first = receiver != nullptr && !site.HasReceiver() ? 1U : 0U;
+    for (size_t i = 0; i < arguments.Size(); ++i) {
+        auto *input = BuildValue(context, scope, arguments[i], site.ParameterAt(i + first).type);
+        if (input == nullptr) {
+            return nullptr;
+        }
+        inputs.push_back(input);
+    }
+    return allocator->New<tir::Value>(tir::Value {site.origin, tir::Call {site, std::move(inputs)}});
+}
+
+static tir::Value const *BuildConstruction(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                           ir::NewClassInstanceExpression const *expr)
+{
+    auto *type = expr->TsType();
+    auto *target = expr->Signature();
+    auto arguments = tir::Operands(expr->GetArguments());
+    // Native arrays and String/primitive construction have their own lowering.
+    if (!type->IsObjectType() || type->IsStringType() || type->IsResizableArrayType() ||
+        type->AsObjectType()->IsBoxedPrimitive() || !HasTypedCallLayout(target, arguments.Size()) ||
+        !target->Function()->IsConstructor()) {
+        return nullptr;
+    }
+    return BuildFixedCall(context, scope, {tir::CallSite::Kind::CONSTRUCT, expr, type, target}, arguments);
+}
+
 static tir::Value const *BuildCall(public_lib::Context *context, varbinder::FunctionScope *scope,
                                    ir::CallExpression const *call)
 {
     auto *target = call->Signature();
     auto *callee = call->Callee();
-    auto const supplied = call->Arguments().size();
-    if (target == nullptr || !target->HasFunction() || callee->TsType() == nullptr ||
-        !callee->TsType()->IsMethodType() || target->HasRestParameter() ||
-        supplied < target->MinArgCount() || supplied > target->ArgCount() ||
+    if (!HasTypedCallLayout(target, call->Arguments().size()) || callee->TsType() == nullptr ||
+        !callee->TsType()->IsMethodType() ||
         !context->GetChecker()->Relation()->IsIdenticalTo(call->TsType(), target->ReturnType())) {
         return nullptr;
     }
@@ -161,29 +204,20 @@ static tir::Value const *BuildCall(public_lib::Context *context, varbinder::Func
         }
     }
     auto source = tir::SourceCall::From(call);
-    auto *allocator = context->Allocator();
-    ArenaVector<tir::Value const *> inputs(allocator->Adapter());
+    tir::Value const *receiver = nullptr;
     if (source.site.HasReceiver()) {
         auto *object = source.receiver;
-        auto *receiver = object == nullptr || object->IsSuperExpression()
-                             ? ReadThis(context, scope, callee)
-                             : BuildValue(context, scope, object, source.receiverType);
+        receiver = object == nullptr || object->IsSuperExpression()
+                       ? ReadThis(context, scope, callee)
+                       : BuildValue(context, scope, object, source.receiverType);
         if (receiver == nullptr) {
             return nullptr;
         }
-        inputs.push_back(receiver);
         if (auto *entry = tir::PrimitiveEntry(context->GetChecker(), call)) {
             source.site = {tir::CallSite::Kind::STATIC, call, call->TsType(), entry};
         }
     }
-    for (size_t i = 0; i < supplied; ++i) {
-        auto *input = BuildValue(context, scope, call->Arguments()[i], source.site.ParameterAt(i).type);
-        if (input == nullptr) {
-            return nullptr;
-        }
-        inputs.push_back(input);
-    }
-    return allocator->New<tir::Value>(tir::Value {call, tir::Call {source.site, std::move(inputs)}});
+    return BuildFixedCall(context, scope, source.site, source.arguments, receiver);
 }
 
 static tir::Value const *BuildMemberReceiver(public_lib::Context *context, varbinder::FunctionScope *scope,
@@ -510,6 +544,9 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
     if (expr->IsCallExpression()) {
         return BuildCall(context, scope, expr->AsCallExpression());
     }
+    if (expr->IsNewClassInstanceExpression()) {
+        return BuildConstruction(context, scope, expr->AsNewClassInstanceExpression());
+    }
     if (expr->IsMemberExpression()) {
         return BuildMemberRead(context, scope, expr->AsMemberExpression());
     }
@@ -582,6 +619,15 @@ static bool BuildStatement(public_lib::Context *ctx, ir::ScriptFunction *functio
             return false;
         }
         block.statements.emplace_back(tir::Return {statement, result});
+        return true;
+    }
+    if (statement->IsThrowStatement()) {
+        auto *argument = statement->AsThrowStatement()->Argument();
+        auto *thrown = BuildValue(ctx, scope, argument, ctx->GetChecker()->GlobalBuiltinThrowableType());
+        if (thrown == nullptr) {
+            return false;
+        }
+        block.statements.emplace_back(tir::Throw {statement, thrown});
         return true;
     }
     if (statement->IsExpressionStatement()) {

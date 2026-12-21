@@ -179,7 +179,10 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
         return false;
     }
     if (site.kind == CallSite::Kind::CONSTRUCT) {
-        if (!target->Function()->IsConstructor() || !Fits(relation, target->Owner(), site.result)) {
+        auto *owner = target->Owner();
+        if (!target->Function()->IsConstructor() || owner == nullptr || !site.result->IsObjectType() ||
+            owner->GetConstOriginalBaseType() != site.result->AsObjectType()->GetConstOriginalBaseType() ||
+            site.unchecked != nullptr) {
             return false;
         }
     } else if (site.result != target->ReturnType()) {
@@ -423,7 +426,7 @@ bool Block::FallsThrough() const
         return !(*branch)->condition.NeverCompletes() &&
                ((*branch)->consequent.FallsThrough() || (*branch)->alternate.FallsThrough());
     }
-    return !std::holds_alternative<Return>(last);
+    return !std::holds_alternative<Return>(last) && !std::holds_alternative<Throw>(last);
 }
 
 void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
@@ -457,6 +460,15 @@ static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction cons
             if (ret->origin == nullptr || (ret->value == nullptr && !type->IsVoidType()) ||
                 (ret->value != nullptr && (!VerifyValue(relation, function, locals, *ret->value) ||
                                            (!type->IsVoidType() && !Fits(relation, ret->value->Type(), type))))) {
+                return false;
+            }
+            continue;
+        }
+        if (auto *thrown = std::get_if<Throw>(&operation)) {
+            auto *type = relation->GetChecker()->GlobalBuiltinThrowableType();
+            if (thrown->origin == nullptr || thrown->value == nullptr ||
+                !VerifyValue(relation, function, locals, *thrown->value) ||
+                !Fits(relation, thrown->value->Type(), type)) {
                 return false;
             }
             continue;

@@ -2631,6 +2631,64 @@ TEST_F(GlobalObjectTypeTest, TypedArraysKeepPhysicalReadSlots)
     EXPECT_EQ(seen, 4U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedConstructionAndThrowKeepPhysicalContracts)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("typed_construction.ets", R"(
+        class Payload<T> {
+            constructor(value: T, label?: string) {}
+        }
+        function allocate<T>(value: T): void { new Payload<T>(value); }
+        function raise(message: string): never { throw new RangeError(message); }
+        function specialString(value: Object): string { return new String(value); }
+        function specialArray(size: int): FixedArray<int | undefined> { return new FixedArray<int | undefined>(size); }
+        function specialBox(value: int): Int { return new Int(value); }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto const name = function->Id()->Name();
+        EXPECT_NE(name, "specialString");
+        EXPECT_NE(name, "specialArray");
+        EXPECT_NE(name, "specialBox");
+        if (name != "allocate" && name != "raise") {
+            continue;
+        }
+        ++seen;
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto copy = *body;
+        ASSERT_EQ(copy.code.statements.size(), 1U);
+        auto &statement = copy.code.statements.front();
+        if (name == "allocate") {
+            auto &eval = std::get<tir::Evaluate>(statement);
+            auto result = *eval.value;
+            eval.value = &result;
+            auto *call = std::get_if<tir::Call>(&result.operation);
+            ASSERT_NE(call, nullptr);
+            EXPECT_EQ(call->site.kind, tir::CallSite::Kind::CONSTRUCT);
+            EXPECT_TRUE(call->site.target->Function()->IsConstructor());
+            EXPECT_EQ(call->site.target->ArgCount(), 2U);
+            EXPECT_EQ(call->inputs.size(), 1U);
+            call->site.result = Checker()->GlobalObjectType();
+            EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, copy));
+            continue;
+        }
+        auto &thrown = std::get<tir::Throw>(statement);
+        EXPECT_FALSE(copy.code.FallsThrough());
+        ASSERT_NE(thrown.value, nullptr);
+        auto const *call = std::get_if<tir::Call>(&thrown.value->operation);
+        ASSERT_NE(call, nullptr);
+        EXPECT_EQ(call->site.kind, tir::CallSite::Kind::CONSTRUCT);
+        EXPECT_EQ(call->site.target->ArgCount(), 2U);
+        EXPECT_EQ(call->inputs.size(), 1U);
+        tir::Value integer {thrown.origin, tir::Constant {Checker()->GlobalIntType(), int64_t {1}}};
+        thrown.value = &integer;
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, copy));
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedBranchesKeepLocalsInTheirOwnScopes)
 {
     public_lib::Context *context = nullptr;

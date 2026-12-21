@@ -2744,9 +2744,14 @@ void CodeGen::ThrowException(const ir::Expression *expr)
     RegScope rs(this);
 
     Compile(expr);
-    VReg arg = AllocReg();
-    StoreAccumulator(expr, arg);
-    EmitThrow(expr, arg);
+    ThrowAccumulator(expr);
+}
+
+void CodeGen::ThrowAccumulator(const ir::AstNode *node)
+{
+    if (!GetAccumulatorType()->IsNeverType()) {
+        EmitThrow(node, MoveAccToReg(node));
+    }
 }
 
 bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, ir::AstNode const *originalNode)

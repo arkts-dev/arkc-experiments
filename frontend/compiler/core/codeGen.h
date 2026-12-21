@@ -372,6 +372,7 @@ public:
     void EmitNullishException(const ir::AstNode *node);
     void EmitNeverError(const ir::AstNode *node);
     void ThrowException(const ir::Expression *expr);
+    void ThrowAccumulator(const ir::AstNode *node);
     bool ExtendWithFinalizer(ir::AstNode const *node, ir::AstNode const *originalNode);
 
     void LogicalNot(const ir::AstNode *node);

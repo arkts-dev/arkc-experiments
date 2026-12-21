@@ -172,7 +172,8 @@ static checker::Type *MaybeRecursivelyUnboxUnionType(UnboxContext *uctx, checker
     return anyChange ? checker::CreateUnionType(uctx->checker, std::move(newTps)) : t;
 }
 
-static checker::Type *MaybeRecursivelyUnboxObjectType(UnboxContext *uctx, checker::Type *t)
+template <class Type>
+static Type *MaybeRecursivelyUnboxObjectType(UnboxContext *uctx, Type *t)
 {
     bool anyChange = false;
 
@@ -1073,7 +1074,9 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     auto *function = site.target->Function();
     HandleDeclarationNode(ctx, function);
     site.target = LowerCallSignature(ctx, site.target, function);
-    if (site.kind != tir::CallSite::Kind::CONSTRUCT) {
+    if (site.kind == tir::CallSite::Kind::CONSTRUCT) {
+        site.result = MaybeRecursivelyUnboxObjectType(ctx, site.result);
+    } else {
         site.result = site.target->ReturnType();
         site.unchecked = ctx->checker->GuaranteedTypeForUncheckedCast(function->Signature()->ReturnType(),
                                                                      site.target->ReturnType());
@@ -1837,6 +1840,11 @@ static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const
             if (ret->value != nullptr) {
                 ret->value = ConvertValue(ctx, LowerValue(ctx, ret->value), resultType);
             }
+            continue;
+        }
+        if (auto *thrown = std::get_if<tir::Throw>(&operation)) {
+            auto *type = ctx->checker->GlobalBuiltinThrowableType();
+            thrown->value = ConvertValue(ctx, LowerValue(ctx, thrown->value), type);
             continue;
         }
         auto &statement = std::get<tir::Evaluate>(operation);

@@ -213,6 +213,12 @@ static bool CompileBlock(CodeGen *etsg, tir::Block const &block)
             }
             continue;
         }
+        if (auto *thrown = std::get_if<tir::Throw>(&statement)) {
+            RegScope temps(etsg);
+            etsg->EmitValue(*thrown->value);
+            etsg->ThrowAccumulator(thrown->value->origin);
+            return false;
+        }
         auto const &ret = std::get<tir::Return>(statement);
         if (ret.value != nullptr) {
             etsg->EmitValue(*ret.value);

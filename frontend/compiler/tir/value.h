@@ -185,8 +185,13 @@ struct Return {
     Value const *value;
 };
 
+struct Throw {
+    ir::AstNode const *origin;
+    Value const *value;
+};
+
 struct If;
-using Statement = std::variant<Evaluate, Return, If *>;
+using Statement = std::variant<Evaluate, Return, Throw, If *>;
 
 struct Block {
     varbinder::Scope *scope;
