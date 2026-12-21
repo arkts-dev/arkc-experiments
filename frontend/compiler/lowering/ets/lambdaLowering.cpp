@@ -14,9 +14,9 @@
  */
 
 #include "checker/checker.h"
+#include "checker/declarations.h"
 #include "checker/objectMembers.h"
 #include "checker/scopeContext.h"
-#include "checker/typeErasure.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/methodType.h"
@@ -391,6 +391,7 @@ inline static varbinder::Variable *InitNewParameterVariable(varbinder::Binder *v
     var->SetTsType(newParamType);
     param->SetVariable(var);
     param->SetTsType(newParamType);
+    param->Ident()->SetTsType(newParamType);
     return var;
 }
 
@@ -431,7 +432,6 @@ static ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir
 
         newParam->SetTypeAnnotation(allocator->New<ir::OpaqueTypeNode>(newParamType, allocator));
         auto *var = InitNewParameterVariable(varBinder, newParam, newParamType);
-        newParam->Ident()->SetTsType(newParamType);
         if (newParam->IsRestParameter()) {
             newParam->TypeAnnotation()->SetParent(newParam->Spread());
             newParam->Spread()->SetTsType(newParamType);
@@ -461,7 +461,6 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker
             auto *id = node->AsIdentifier();
             if (auto ref = varMap.find(id->Variable()); ref != varMap.end()) {
                 id->SetVariable(ref->second);
-                checker->Analyzer().CheckNode(id);
             }
         }
         if (substitution.empty()) {
@@ -544,9 +543,12 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
             .Insert(objType, checker::PropertyType::STATIC_METHOD, var->AsLocalVariable());
     }
 
-    varBinder->ResolveReferencesForScopeWithContext(func, func->Scope());
-    checker::FlowScope flow(ctx->GetChecker()->Analyzer());
-    ctx->GetChecker()->Analyzer().CheckNode(method);
+    // The original body keeps its scope and checked references. Only its
+    // captures and parameters have moved to new slots.
+    varBinder->RegisterFunction(func);
+    checker::ScopeContext scope(ctx->GetChecker(), scopeForMethod);
+    checker::BuildMethodSignature(ctx->GetChecker(), method);
+    BuildTypedBody(ctx, func);
     return method;
 }
 
@@ -606,9 +608,6 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
     auto *funcScope = cmInfo->body == nullptr ? allocator->New<varbinder::FunctionScope>(allocator, paramScope)
                                               : cmInfo->body->Scope()->AsFunctionScope();
     ES2PANDA_ASSERT(funcScope);
-    auto *tsType =
-        info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType() : info->calleeInterface->TsType();
-    funcScope->BindName(checker::RuntimeTypeQuery(tsType->AsObjectType()->Domain()).Get(tsType->AsObjectType()).name);
     func->SetScope(funcScope);
     ProcessCalleeMethodBody(cmInfo->body, checker, paramScope, substitution, varMap);
 

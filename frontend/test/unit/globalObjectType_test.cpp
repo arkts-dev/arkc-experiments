@@ -2439,6 +2439,34 @@ TEST_F(GlobalObjectTypeTest, TypedMemberAccessPreservesStorageAndDispatch)
     EXPECT_EQ(seen, 4U);
 }
 
+TEST_F(GlobalObjectTypeTest, LiftedLambdaReadsItsCaptureAndParameterFromDistinctSlots)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("lift.ets", R"(
+        function add(offset: int): (n: int) => int {
+            return (n: int): int => offset + n;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        auto const &slots = function->Scope()->ParamScope()->Params();
+        if (slots.size() != 2U || slots.front()->Name() != "offset" || slots.back()->Name() != "n") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        ASSERT_EQ(body->code.statements.size(), 1U);
+        auto const *result = std::get_if<tir::Return>(&body->code.statements.front());
+        ASSERT_NE(result, nullptr);
+        auto const *sum = std::get_if<tir::Arithmetic>(&result->value->operation);
+        ASSERT_NE(sum, nullptr);
+        EXPECT_EQ(std::get<tir::LocalRead>(sum->left->operation).variable, slots.front());
+        EXPECT_EQ(std::get<tir::LocalRead>(sum->right->operation).variable, slots.back());
+        return;
+    }
+    FAIL() << "Missing lifted lambda body";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedCallbackChecksTheResultEvenWhenDiscarded)
 {
     public_lib::Context *context = nullptr;

@@ -84,7 +84,7 @@ void Binder::RegisterRecord(ir::AnnotationDeclaration *declaration)
     declaration->Scope()->DeclaringProgram()->Records().annotations_.insert(declaration);
 }
 
-bool Binder::BuildInternalName(ir::ScriptFunction *function)
+bool Binder::RegisterFunction(ir::ScriptFunction *function)
 {
     auto *program = function->Scope()->DeclaringProgram();
     const bool external = !GetContext()->IsCompilationInput(program);
@@ -95,6 +95,14 @@ bool Binder::BuildInternalName(ir::ScriptFunction *function)
         return true;
     }
     function->Scope()->BindName(EnclosingRecordName(function));
-    return function->Body() != nullptr && !external;
+    if (external || function->Body() == nullptr) {
+        return false;
+    }
+    // A stackful async function has a separate implementation method.
+    if (!function->HasAnyModifier(ir::ModifierFlags::DECLARE) &&
+        (!function->IsAsyncFunc() || GetContext()->config->options->IsStacklessCoros())) {
+        functionScopes_.push_back(function->Scope());
+    }
+    return true;
 }
 }  // namespace ark::es2panda::varbinder

@@ -367,11 +367,6 @@ void Binder::BuildTypeAliasDeclaration(ir::TSTypeAliasDeclaration *const typeAli
     ResolveReferences(typeAliasDecl);
 }
 
-void Binder::AddCompilableFunctionScope(varbinder::FunctionScope *funcScope)
-{
-    functionScopes_.push_back(funcScope);
-}
-
 void Binder::VisitScriptFunction(ir::ScriptFunction *func)
 {
     auto *funcScope = func->Scope();
@@ -391,7 +386,7 @@ void Binder::VisitScriptFunction(ir::ScriptFunction *func)
         ResolveReference(func->ReturnTypeAnnotation());
     }
 
-    if (!BuildInternalName(func)) {
+    if (!RegisterFunction(func)) {
         if (func->Body() == nullptr) {
             return;
         }
@@ -404,10 +399,6 @@ void Binder::VisitScriptFunction(ir::ScriptFunction *func)
         };
         doNode(func->Body());
         return;
-    }
-
-    if (!func->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        AddCompilableFunction(func);
     }
 
     auto scopeCtx = LexicalScope<FunctionScope>::Enter(this, funcScope);

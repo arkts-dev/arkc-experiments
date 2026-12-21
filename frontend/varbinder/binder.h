@@ -232,8 +232,6 @@ private:
     void VisitScriptFunction(ir::ScriptFunction *func);
     [[nodiscard]] util::StringView BuildFunctionName(util::StringView name, uint32_t idx);
 
-    void AddCompilableFunctionScope(varbinder::FunctionScope *funcScope);
-
     void InitializeClassBinding(ir::ClassDefinition *classDef);
     void InitializeClassIdent(ir::ClassDefinition *classDef);
 
@@ -267,7 +265,10 @@ public:
     void BuildTypeReference(ir::TypeReference *typeRef);
     void BuildClassProperty(const ir::ClassProperty *prop);
     void LookupIdentReference(ir::Identifier *ident);
-    void AddCompilableFunction(ir::ScriptFunction *func);
+
+    // Record the owner and emission scope. Return whether source binding
+    // should visit the body. Lifted lambdas already have bound bodies.
+    bool RegisterFunction(ir::ScriptFunction *function);
 
     static bool IsSpecialName(const util::StringView &name);
     void LookupTypeReference(ir::Identifier *ident);
@@ -324,7 +325,6 @@ public:
     }
 
 private:
-    [[nodiscard]] bool BuildInternalName(ir::ScriptFunction *scriptFunc);
     void RegisterRecord(ir::ClassDefinition *definition);
     void RegisterRecord(ir::TSInterfaceDeclaration *declaration);
     void RegisterRecord(ir::AnnotationDeclaration *declaration);

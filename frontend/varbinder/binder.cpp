@@ -979,23 +979,6 @@ void Binder::HandleCustomNodes(ir::AstNode *childNode)
     }
 }
 
-void Binder::AddCompilableFunction(ir::ScriptFunction *func)
-{
-    /*
-     * NOTE(knazarov) Here it is important to leave IsAsyncFunc, since
-     * for stackless we need to omit compilation of these 'native' funcs
-     */
-    if (!GetContext()->config->options->IsStacklessCoros() && func->IsAsyncFunc()) {
-        return;
-    }
-
-    if (func->IsArrow()) {
-        return;
-    }
-
-    AddCompilableFunctionScope(func->Scope());
-}
-
 static void AppendSignatureName(checker::Signature const *signature, std::stringstream &stream)
 {
     checker::RuntimeTypeQuery runtime(signature->Domain());
