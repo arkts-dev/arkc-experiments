@@ -130,36 +130,6 @@ void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg, const ir::BlockStatem
     }
 }
 
-static void CompileEvaluation(CodeGen *etsg, tir::Evaluate const &statement)
-{
-    auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination);
-    if (local != nullptr && (*local)->Declaration() == nullptr) {
-        // Source locals are allocated on scope entry. Reserve an unnamed
-        // slot in the block before opening the initializer's temporary scope.
-        etsg->AllocateLocal(*local);
-    }
-    RegScope scope(etsg);
-    auto *field = std::get_if<tir::Field>(&statement.destination);
-    VReg receiver;
-    if (field != nullptr) {
-        etsg->EmitValue(*field->receiver);
-        if (etsg->GetAccumulatorType()->IsNeverType()) {
-            return;
-        }
-        receiver = etsg->MoveAccToReg(field->receiver->origin);
-    }
-    etsg->EmitValue(*statement.value);
-    if (etsg->GetAccumulatorType()->IsNeverType()) {
-        return;
-    }
-    if (field != nullptr) {
-        etsg->StoreField(statement.value->origin, field->variable, receiver);
-    } else if (local != nullptr) {
-        auto *decl = (*local)->Declaration();
-        etsg->StoreAccumulator(decl != nullptr ? decl->Node() : statement.value->origin, etsg->RegisterFor(*local));
-    }
-}
-
 struct LoopLabels {
     tir::Loop const *loop;
     LabelTarget labels;
@@ -271,7 +241,7 @@ static bool CompileBlock(CodeGen *etsg, tir::Block const &block, LoopLabels cons
             continue;
         }
         if (auto *eval = std::get_if<tir::Evaluate>(&statement)) {
-            CompileEvaluation(etsg, *eval);
+            etsg->EmitEvaluation(*eval);
             if (etsg->GetAccumulatorType()->IsNeverType()) {
                 return false;
             }

@@ -285,7 +285,13 @@ static void LowerImplicitConversions(public_lib::Context *ctx, ir::AstNode *node
         }
         case ir::AstNodeType::PROPERTY: {
             auto *property = node->AsProperty();
-            property->SetValue(AdjustAssignedValue(ctx, property->Value(), property->TsType()));
+            if (auto *entry = std::get_if<ir::Property::EntryInitializer>(&property->InitTarget())) {
+                auto const &params = entry->method->Params();
+                property->SetKey(AdjustAssignedValue(ctx, property->Key(), params[0]->TsType()));
+                property->SetValue(AdjustAssignedValue(ctx, property->Value(), params[1]->TsType()));
+            } else {
+                property->SetValue(AdjustAssignedValue(ctx, property->Value(), property->TsType()));
+            }
             break;
         }
         case ir::AstNodeType::RETURN_STATEMENT: {

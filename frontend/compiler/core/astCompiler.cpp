@@ -105,6 +105,7 @@
 #include "util/helpers.h"
 #include "util/options.h"
 
+#include <array>
 #include <type_traits>
 #include <variant>
 #include <vector>
@@ -690,6 +691,17 @@ void AstCompiler::Compile(const ir::ObjectExpression *expr) const
         }
         RegScope temps(etsg);
         auto *value = property->Value();
+        if (auto *entry = std::get_if<ir::Property::EntryInitializer>(&destination)) {
+            std::array<ir::Expression const *, 2U> entryArguments {property->Key(), value};
+            auto *method = entry->method;
+            etsg->EmitCall(
+                {{tir::CallSite::Kind::VIRTUAL, element, method->ReturnType(), method}, tir::Operands(entryArguments)},
+                receiver);
+            if (etsg->GetAccumulatorType()->IsNeverType()) {
+                return;
+            }
+            continue;
+        }
         auto *setter = std::get_if<checker::Signature const *>(&destination);
         auto parameter = setter == nullptr
                              ? tir::Parameter {value->TsType(), nullptr}

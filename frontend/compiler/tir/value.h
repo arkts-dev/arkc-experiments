@@ -195,15 +195,6 @@ struct Conditional {
     checker::Type const *type;
 };
 
-struct Value {
-    ir::AstNode const *origin;
-    std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
-                 Arithmetic, Cast, Call, Conditional>
-        operation;
-
-    checker::Type const *Type() const;
-};
-
 struct Evaluate {
     Value const *value;
     // Without a destination the value is still evaluated, including any
@@ -211,6 +202,22 @@ struct Evaluate {
     // A local destination introduces the binding. Generated locals have
     // the same identity and lifetime rules without a source declaration.
     std::variant<std::monostate, varbinder::LocalVariable *, Field> destination {};
+};
+
+// Steps execute in order and introduce locals visible only in this
+// expression. A step that exits abruptly also skips the result.
+struct Sequence {
+    ArenaVector<Evaluate> steps;
+    Value const *result;
+};
+
+struct Value {
+    ir::AstNode const *origin;
+    std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
+                 Arithmetic, Cast, Call, Conditional, Sequence>
+        operation;
+
+    checker::Type const *Type() const;
 };
 
 struct Return {

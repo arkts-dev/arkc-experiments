@@ -879,26 +879,25 @@ static tir::Invocation *BindInvocation(UnboxContext *ctx, checker::Signature con
     return ctx->allocator->New<tir::Invocation>(tir::Invocation {signature, entry, array, std::move(fields)});
 }
 
-static void AdjustCallArgsForCallee(UnboxContext *uctx, ir::ScriptFunction *func, checker::Signature const *callSig,
+static ir::Expression *AdjustCallArgument(UnboxContext *uctx, checker::Signature const *callSig,
+                                          ir::Expression *argument, size_t index)
+{
+    auto const &slots = callSig->Function()->Signature()->Params();
+    if (index >= slots.size()) {
+        if (callSig->HasRestParameter() && !argument->IsSpreadElement()) {
+            return AdjustType(uctx, argument, checker::GetCallParameterType(uctx->checker, callSig, index, false));
+        }
+        return argument;
+    }
+    auto *slot = slots[index]->TsType();
+    return AdjustType(uctx, argument, slot->IsPrimitiveType() ? slot : callSig->Params()[index]->TsType());
+}
+
+static void AdjustCallArgsForCallee(UnboxContext *uctx, checker::Signature const *callSig,
                                     ArenaVector<ir::Expression *> &arguments)
 {
-    // NOLINTNEXTLINE(modernize-loop-convert)
-    for (size_t i = 0; i < arguments.size(); i++) {
-        auto *arg = arguments[i];
-
-        if (i >= func->Signature()->Params().size()) {
-            if (callSig->HasRestParameter() && !arg->IsSpreadElement()) {
-                auto *element = checker::GetCallParameterType(uctx->checker, callSig, i, false);
-                arguments[i] = AdjustType(uctx, arg, element);
-            }
-        } else {
-            auto *origSigType = func->Signature()->Params()[i]->TsType();
-            if (origSigType->IsPrimitiveType()) {
-                arguments[i] = AdjustType(uctx, arg, origSigType);
-            } else {
-                arguments[i] = AdjustType(uctx, arg, callSig->Params()[i]->TsType());
-            }
-        }
+    for (size_t i = 0; i < arguments.size(); ++i) {
+        arguments[i] = AdjustCallArgument(uctx, callSig, arguments[i], i);
     }
 }
 
@@ -1030,8 +1029,31 @@ static tir::Value const *LowerRestArray(UnboxContext *ctx, ir::AstNode const *or
     return ctx->allocator->New<tir::Value>(tir::Value {origin, rest});
 }
 
+static void LowerEvaluation(UnboxContext *ctx, tir::Evaluate &statement)
+{
+    statement.value = LowerValue(ctx, statement.value);
+    if (auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination)) {
+        auto *slot = *local;
+        LowerLocalSlot(ctx, slot);
+        statement.value = ConvertValue(ctx, statement.value, slot->TsType());
+    } else if (auto *field = std::get_if<tir::Field>(&statement.destination)) {
+        *field = LowerField(ctx, *field);
+        auto *slot = tir::FieldStorage(field->variable);
+        statement.value = ConvertValue(ctx, statement.value, field->type);
+        statement.value = ConvertValue(ctx, statement.value, slot->TsType());
+    }
+}
+
 static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
 {
+    if (auto *sequence = std::get_if<tir::Sequence>(&value->operation)) {
+        auto steps = sequence->steps;
+        for (auto &step : steps) {
+            LowerEvaluation(ctx, step);
+        }
+        auto *result = LowerValue(ctx, sequence->result);
+        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::Sequence {std::move(steps), result}});
+    }
     if (auto *read = std::get_if<tir::LocalRead>(&value->operation)) {
         if (read->refinement == nullptr) {
             return value;
@@ -1264,7 +1286,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         auto *func = source->Function();
         HandleDeclarationNode(uctx_, func);
         call->SetSignature(LowerCallSignature(uctx_, source, func));
-        AdjustCallArgsForCallee(uctx_, func, call->Signature(), call->Arguments());
+        AdjustCallArgsForCallee(uctx_, call->Signature(), call->Arguments());
 
         if (call->Signature()->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
             // Checking already bound the receiver, including super calls. The
@@ -1288,6 +1310,15 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             auto *property = element->AsProperty();
             auto const &target = property->InitTarget();
             checker::Type *type;
+            if (auto *entry = std::get_if<ir::Property::EntryInitializer>(&target)) {
+                auto *function = entry->method->Function();
+                HandleDeclarationNode(uctx_, function);
+                auto *method = LowerCallSignature(uctx_, entry->method, function);
+                property->SetInitTarget(ir::Property::EntryInitializer {method});
+                property->SetKey(AdjustCallArgument(uctx_, method, property->Key(), 0));
+                property->SetValue(AdjustCallArgument(uctx_, method, property->Value(), 1));
+                continue;
+            }
             if (auto *index = std::get_if<size_t>(&target)) {
                 type = expr->ConstructorSignature()->Params()[*index]->TsType();
             } else if (auto *setter = std::get_if<checker::Signature const *>(&target)) {
@@ -1328,7 +1359,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         // an erased parameter would allocate a box just to read it back.
         if (!call->TsType()->IsStringType() || call->Signature()->ArgCount() != 1 ||
             !call->Signature()->Params().front()->TsType()->IsAnyType()) {
-            AdjustCallArgsForCallee(uctx_, func, call->Signature(), call->GetArguments());
+            AdjustCallArgsForCallee(uctx_, call->Signature(), call->GetArguments());
         }
 
         // Closure allocations keep the checked arrow view until its uses
@@ -1973,18 +2004,7 @@ static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const
             }
             continue;
         }
-        auto &statement = std::get<tir::Evaluate>(operation);
-        statement.value = LowerValue(ctx, statement.value);
-        if (auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination)) {
-            auto *slot = *local;
-            LowerLocalSlot(ctx, slot);
-            statement.value = ConvertValue(ctx, statement.value, slot->TsType());
-        } else if (auto *field = std::get_if<tir::Field>(&statement.destination)) {
-            *field = LowerField(ctx, *field);
-            auto *slot = tir::FieldStorage(field->variable);
-            statement.value = ConvertValue(ctx, statement.value, field->type);
-            statement.value = ConvertValue(ctx, statement.value, slot->TsType());
-        }
+        LowerEvaluation(ctx, std::get<tir::Evaluate>(operation));
     }
 }
 

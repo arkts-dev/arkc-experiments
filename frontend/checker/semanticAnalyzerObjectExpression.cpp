@@ -78,15 +78,48 @@ static bool IsMap(Checker *checker, const ObjectType *type)
                                       checker->GetGlobalTypesHolder()->GlobalMapBuiltinType());
 }
 
+static bool CheckLiteralConstructor(Checker *checker, ir::ObjectExpression *expr, ObjectType *type)
+{
+    auto const &constructors = type->ConstructSignatures(checker);
+    ArenaVector<ir::Expression *> arguments(checker->Allocator()->Adapter());
+    auto selected =
+        checker->MatchOrderSignatures(Span<Signature const *const>(constructors), arguments, expr, "construct");
+    if (!selected || !CheckRestArrayClass(checker, selected->applied, expr)) {
+        return false;
+    }
+    checker->ValidateSignatureAccessibility(type, selected->applied, expr);
+    expr->SetConstructorSignature(selected->applied);
+    return true;
+}
+
+static Signature const *CheckMapLiteralInitializer(Checker *checker, ir::ObjectExpression *expr, ObjectType *type)
+{
+    if (!std::all_of(expr->Properties().begin(), expr->Properties().end(),
+                     [](auto *entry) { return entry->IsProperty(); }) ||
+        !CheckLiteralConstructor(checker, expr, type) || expr->Properties().empty()) {
+        return nullptr;
+    }
+    auto *member = type->GetOwnProperty(checker, PropertyType::INSTANCE_METHOD, "set");
+    ES2PANDA_ASSERT(member != nullptr && member->TsType()->IsMethodType());
+    auto const &signatures = member->TsType()->AsMethodType()->CallSignatures();
+    ES2PANDA_ASSERT(signatures.size() == 1 && signatures.front()->ArgCount() == 2 &&
+                    !signatures.front()->HasRestParameter());
+    auto *signature = signatures.front();
+    checker->ValidateSignatureAccessibility(type, signature, expr);
+    return BindMethodResult(signature, type);
+}
+
 static void CheckMapLiteral(Checker *checker, ir::ObjectExpression *expr, ObjectType *type)
 {
+    auto *initializer = CheckMapLiteralInitializer(checker, expr, type);
     const auto &args = type->TypeArguments();
     auto *relation = checker->Relation();
     auto checkArgument = [&](ir::Expression *argument, size_t index) {
-        argument->SetPreferredType(args[index]);
+        auto *target = initializer != nullptr ? initializer->Params()[index]->TsType() : args[index];
+        argument->SetPreferredType(target);
         Type *source = checker->Analyzer().CheckNode(argument);
-        AssignmentContext(relation, argument, source, args[index], argument->Start(),
-                          {{diagnostic::TYPE_MISMATCH_AT_IDX, {source, args[index], index + 1}}});
+        AssignmentContext(relation, argument, source, target, argument->Start(),
+                          {{diagnostic::TYPE_MISMATCH_AT_IDX, {source, target, index + 1}}});
     };
     for (auto *entry : expr->Properties()) {
         if (entry->IsProperty()) {
@@ -97,6 +130,9 @@ static void CheckMapLiteral(Checker *checker, ir::ObjectExpression *expr, Object
                 checker->LogError(diagnostic::INVALID_MAP_KEY, key->Start());
             }
             checkArgument(entry->AsProperty()->Value(), 1);
+            if (initializer != nullptr) {
+                entry->AsProperty()->SetInitTarget(ir::Property::EntryInitializer {initializer});
+            }
             continue;
         }
         if (!entry->IsSpreadElement()) {
@@ -272,14 +308,9 @@ static checker::Type *CheckObjectExprBaseOnObjectType(Checker *checker, ir::Obje
         return expr->TsType();
     }
 
-    auto const &constructors = objType->ConstructSignatures(checker);
-    ArenaVector<ir::Expression *> arguments(checker->Allocator()->Adapter());
-    auto selected = checker->MatchOrderSignatures(Span<Signature const *const>(constructors), arguments, expr, "construct");
-    if (!selected || !CheckRestArrayClass(checker, selected->applied, expr)) {
+    if (!CheckLiteralConstructor(checker, expr, objType)) {
         return checker->GlobalTypeError();
     }
-    checker->ValidateSignatureAccessibility(objType, selected->applied, expr);
-    expr->SetConstructorSignature(selected->applied);
     CheckObjectExprProps(checker, expr, objType,
                          checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
                              checker::PropertySearchFlags::SEARCH_IN_BASE |

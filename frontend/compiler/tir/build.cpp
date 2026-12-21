@@ -32,6 +32,7 @@
 #include "compiler/tir/value.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
@@ -47,6 +48,7 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/expressions/objectExpression.h"
 #include "ir/expressions/updateExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
@@ -66,6 +68,7 @@
 #include "varbinder/variable.h"
 
 #include <algorithm>
+#include <array>
 #include <optional>
 #include <utility>
 
@@ -76,18 +79,19 @@ Value const *ValueBuilder::Read(varbinder::LocalVariable const *variable, checke
     return ctx_->Allocator()->New<Value>(Value {origin_, LocalRead {variable, refinement}});
 }
 
-static varbinder::LocalVariable *NewLocal(public_lib::Context *ctx, Block const &block, checker::Type *type)
+static varbinder::LocalVariable *NewLocal(public_lib::Context *ctx, varbinder::Scope *scope, checker::Type const *type)
 {
     auto *slot = ctx->Allocator()->New<varbinder::LocalVariable>(varbinder::VariableFlags::LOCAL);
-    slot->SetScope(block.scope);
-    slot->SetTsType(type);
+    slot->SetScope(scope);
+    // A binder slot still stores Type *, even for a borrowed checked type.
+    slot->SetTsType(const_cast<checker::Type *>(type));
     return slot;
 }
 
 Value const *ValueBuilder::Bind(Block &block, checker::Type *type, Value const *initializer) const
 {
     ES2PANDA_ASSERT(initializer->Type() == type);
-    auto *slot = NewLocal(ctx_, block, type);
+    auto *slot = NewLocal(ctx_, block.scope, type);
     block.statements.emplace_back(Evaluate {initializer, slot});
     return Read(slot);
 }
@@ -520,6 +524,48 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
         return nullptr;
     }
     return allocator->New<tir::Value>(tir::Value {site.origin, tir::Call {site, std::move(inputs)}});
+}
+
+static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::ObjectExpression const *expr)
+{
+    auto *constructor = expr->ConstructorSignature();
+    auto *checker = body.ctx->GetChecker();
+    if (!HasTypedCallLayout(constructor, 0) || constructor->HasRestParameter() ||
+        !checker->IsTypeIdenticalTo(constructor->Owner()->GetOriginalBaseType(),
+                                    checker->GetGlobalTypesHolder()->GlobalMapBuiltinType())) {
+        return nullptr;
+    }
+    auto *construction =
+        BuildCallOperands(body, {tir::CallSite::Kind::CONSTRUCT, expr, expr->TsType(), constructor}, {});
+    if (expr->Properties().empty()) {
+        return construction;
+    }
+    auto *allocator = body.ctx->Allocator();
+    auto *scope = body.callback == nullptr ? body.function->Scope() : body.callback->scope;
+    auto *slot = tir::NewLocal(body.ctx, scope, expr->TsType());
+    auto *receiver = tir::ValueBuilder(body.ctx, expr).Read(slot);
+    ArenaVector<tir::Evaluate> steps(allocator->Adapter());
+    steps.reserve(expr->Properties().size() + 1U);
+    steps.push_back({construction, slot});
+    for (auto *element : expr->Properties()) {
+        if (!element->IsProperty()) {
+            return nullptr;
+        }
+        auto *property = element->AsProperty();
+        auto *entry = std::get_if<ir::Property::EntryInitializer>(&property->InitTarget());
+        if (entry == nullptr) {
+            return nullptr;
+        }
+        std::array<ir::Expression const *, 2U> arguments {property->Key(), property->Value()};
+        auto *method = entry->method;
+        auto *call = BuildCallOperands(body, {tir::CallSite::Kind::VIRTUAL, element, method->ReturnType(), method},
+                                       tir::Operands(arguments), receiver);
+        if (call == nullptr) {
+            return nullptr;
+        }
+        steps.push_back({call});
+    }
+    return allocator->New<tir::Value>(tir::Value {expr, tir::Sequence {std::move(steps), receiver}});
 }
 
 static tir::Value const *BuildArrayIndex(BodyBuilder const &body, ir::Expression const *expr)
@@ -968,6 +1014,9 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     if (expr->IsNewClassInstanceExpression()) {
         return BuildConstruction(*this, expr->AsNewClassInstanceExpression());
     }
+    if (expr->IsObjectExpression()) {
+        return BuildObjectInitialization(*this, expr->AsObjectExpression());
+    }
     if (expr->IsMemberExpression()) {
         return BuildMemberRead(*this, expr->AsMemberExpression());
     }
@@ -1197,7 +1246,7 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
         if (callback != nullptr) {
             // The source declaration belongs to the original lambda. Give
             // each binding its own storage in the lifted implementation.
-            binding = tir::NewLocal(ctx, block, slot->TsType());
+            binding = tir::NewLocal(ctx, block.scope, slot->TsType());
             callback->locals.emplace(slot->AsLocalVariable(), binding);
         }
         block.statements.emplace_back(tir::Evaluate {value, binding});

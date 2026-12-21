@@ -38,9 +38,14 @@ private:
     struct Tag final {};
 
 public:
-    // A literal initializes a field, calls a selected setter, or supplies
+    struct EntryInitializer {
+        checker::Signature const *method;
+    };
+
+    // A literal initializes a field, calls a selected method, or supplies
     // a readonly parameter of a generated implementation constructor.
-    using Initializer = std::variant<std::monostate, varbinder::LocalVariable *, checker::Signature const *, size_t>;
+    using Initializer =
+        std::variant<std::monostate, varbinder::LocalVariable *, checker::Signature const *, size_t, EntryInitializer>;
 
     Initializer const &InitTarget() const noexcept
     {

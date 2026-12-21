@@ -167,6 +167,8 @@ checker::Type const *Value::Type() const
                 return op.type != nullptr ? op.type : op.variable->TsType();
             } else if constexpr (std::is_same_v<Op, LocalWrite>) {
                 return op.variable->TsType();
+            } else if constexpr (std::is_same_v<Op, Sequence>) {
+                return op.result->Type();
             } else if constexpr (std::is_same_v<Op, Call>) {
                 return op.site.result;
             } else {
@@ -424,11 +426,43 @@ static bool VerifyConditional(checker::TypeRelation *relation, ir::ScriptFunctio
            Fits(relation, alternate, conditional.type);
 }
 
+static bool VerifyEvaluation(checker::TypeRelation *relation, ir::ScriptFunction const *function,
+                             std::unordered_set<varbinder::Variable const *> &locals, Evaluate const &statement,
+                             varbinder::Scope const *scope)
+{
+    if (statement.value == nullptr || !VerifyValue(relation, function, locals, *statement.value)) {
+        return false;
+    }
+    if (auto *field = std::get_if<Field>(&statement.destination)) {
+        if (!VerifyField(relation, function, locals, *field) ||
+            !Fits(relation, statement.value->Type(), FieldStorage(field->variable)->TsType())) {
+            return false;
+        }
+    } else if (auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination)) {
+        auto *slot = *local;
+        if (slot == nullptr || slot->TsType() == nullptr ||
+            (scope != nullptr ? slot->GetScope() != scope : slot->Declaration() != nullptr) ||
+            !locals.insert(slot).second || !Fits(relation, statement.value->Type(), slot->TsType())) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                         std::unordered_set<varbinder::Variable const *> const &locals, Value const &value)
 {
     if (value.origin == nullptr) {
         return false;
+    }
+    if (auto *sequence = std::get_if<Sequence>(&value.operation)) {
+        auto inner = locals;
+        for (auto const &step : sequence->steps) {
+            if (!VerifyEvaluation(relation, function, inner, step, nullptr)) {
+                return false;
+            }
+        }
+        return sequence->result != nullptr && VerifyValue(relation, function, inner, *sequence->result);
     }
     if (auto *constant = std::get_if<Constant>(&value.operation)) {
         return VerifyConstant(relation->GetChecker(), *constant);
@@ -627,21 +661,8 @@ static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction cons
             }
             continue;
         }
-        auto const &statement = std::get<Evaluate>(operation);
-        if (statement.value == nullptr || !VerifyValue(relation, function, locals, *statement.value)) {
+        if (!VerifyEvaluation(relation, function, locals, std::get<Evaluate>(operation), block.scope)) {
             return false;
-        }
-        if (auto *field = std::get_if<Field>(&statement.destination)) {
-            if (!VerifyField(relation, function, locals, *field) ||
-                !Fits(relation, statement.value->Type(), FieldStorage(field->variable)->TsType())) {
-                return false;
-            }
-        } else if (auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination)) {
-            auto *slot = *local;
-            if (slot == nullptr || slot->TsType() == nullptr || slot->GetScope() != block.scope ||
-                !locals.insert(slot).second || !Fits(relation, statement.value->Type(), slot->TsType())) {
-                return false;
-            }
         }
     }
     if (locals.size() != outerCount) {

@@ -257,8 +257,9 @@ void CodeGen::CopyAssignedBigInt(ir::AstNode const *origin, ir::Expression const
     }
 }
 
-void CodeGen::EmitCall(tir::SourceCall const &call)
+void CodeGen::EmitCall(tir::SourceCall const &call, std::optional<VReg> receiver)
 {
+    ES2PANDA_ASSERT(!receiver || (call.site.HasReceiver() && call.receiver == nullptr));
     if (IsPrimitiveCast(call.site)) {
         auto *operand = call.arguments[0];
         Compile(operand);
@@ -276,7 +277,9 @@ void CodeGen::EmitCall(tir::SourceCall const &call)
     if (hasReceiver) {
         auto dest = AllocReg();
         RegScope temps(this);
-        if (call.receiver == nullptr) {
+        if (receiver) {
+            LoadAccumulator(node, *receiver);
+        } else if (call.receiver == nullptr) {
             LoadThis(node);
         } else {
             Compile(call.receiver);
@@ -343,10 +346,10 @@ void CodeGen::EmitCall(tir::SourceCall const &call)
         if (GetAccumulatorType()->IsNeverType()) {
             return;
         }
-        auto receiver = MoveAccToReg(tuple);
+        auto tupleReceiver = MoveAccToReg(tuple);
         size_t index = direct;
         for (auto *field : invoke->tupleFields) {
-            LoadField(tuple, field, receiver);
+            LoadField(tuple, field, tupleReceiver);
             ApplyReadType(tuple, GetAccumulatorType(), field->TsType());
             StoreAccumulator(tuple, inputs - index++);
         }
@@ -492,8 +495,48 @@ static void EmitArrayAccess(CodeGen *codegen, ir::AstNode const *origin, tir::Ar
     codegen->LoadArrayLength(origin, receiver);
 }
 
+void CodeGen::EmitEvaluation(tir::Evaluate const &statement)
+{
+    auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination);
+    if (local != nullptr && (*local)->Declaration() == nullptr) {
+        // Source locals are allocated on scope entry. Reserve an unnamed
+        // slot in the block before opening the initializer's temporary scope.
+        AllocateLocal(*local);
+    }
+    RegScope scope(this);
+    auto *field = std::get_if<tir::Field>(&statement.destination);
+    VReg receiver;
+    if (field != nullptr) {
+        EmitValue(*field->receiver);
+        if (GetAccumulatorType()->IsNeverType()) {
+            return;
+        }
+        receiver = MoveAccToReg(field->receiver->origin);
+    }
+    EmitValue(*statement.value);
+    if (GetAccumulatorType()->IsNeverType()) {
+        return;
+    }
+    if (field != nullptr) {
+        StoreField(statement.value->origin, field->variable, receiver);
+    } else if (local != nullptr) {
+        auto *decl = (*local)->Declaration();
+        StoreAccumulator(decl != nullptr ? decl->Node() : statement.value->origin, RegisterFor(*local));
+    }
+}
+
 void CodeGen::EmitValue(tir::Value const &value)
 {
+    if (auto *sequence = std::get_if<tir::Sequence>(&value.operation)) {
+        RegScope scope(this);
+        for (auto const &step : sequence->steps) {
+            EmitEvaluation(step);
+            if (GetAccumulatorType()->IsNeverType()) {
+                return;
+            }
+        }
+        return EmitValue(*sequence->result);
+    }
     if (auto *constant = std::get_if<tir::Constant>(&value.operation)) {
         return EmitConstant(value.origin, *constant);
     }

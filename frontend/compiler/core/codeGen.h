@@ -31,6 +31,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string_view>
 #include <tuple>
 #include <type_traits>
@@ -49,6 +50,7 @@ class ClassProperty;
 namespace ark::es2panda::tir {
 struct Arithmetic;
 struct Condition;
+struct Evaluate;
 struct Constant;
 struct SourceCall;
 struct CallSite;
@@ -454,7 +456,8 @@ public:
     void ToString(const ir::Expression *node, VReg arg);
     bool EmitBigIntBinary(ir::BinaryExpression const *node, Label *ifFalse = nullptr);
     void BuildTemplateString(const ir::TemplateLiteral *node);
-    void EmitCall(tir::SourceCall const &call);
+    void EmitCall(tir::SourceCall const &call, std::optional<VReg> receiver = std::nullopt);
+    void EmitEvaluation(tir::Evaluate const &statement);
     void CopyAssignedBigInt(ir::AstNode const *origin, ir::Expression const *value);
     void EmitCondition(tir::Condition const &condition, Label *ifFalse);
     void EmitValue(tir::Value const &value);

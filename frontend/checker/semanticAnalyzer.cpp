@@ -3942,7 +3942,7 @@ static Type *HandleNonMethodAndCallSite(Checker *checker, ir::Expression *use, T
 // Binding a method fixes its receiver-dependent result. The declaration stays
 // unchanged; the value contract names the actual captured receiver, including a
 // symbolic membership or the derived object denoted by super.
-static Signature const *BindMethodResult(Signature const *signature, Type *receiver)
+Signature const *BindMethodResult(Signature const *signature, Type *receiver)
 {
     if (!signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
         return signature;

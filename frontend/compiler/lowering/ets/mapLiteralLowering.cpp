@@ -73,7 +73,10 @@ bool MapLiteralLowering::PerformForProgram(parser::Program *program)
         }
         auto *expr = node->AsObjectExpression();
         auto *type = expr->TsType();
-        if (type == nullptr || !type->IsObjectType() ||
+        // LEGACY: a spread still requires a checked callback. An override
+        // of forEach can retain it and mutate the destination after the
+        // literal returns. A loop over entries would lose that behavior.
+        if (expr->ConstructorSignature() != nullptr || type == nullptr || !type->IsObjectType() ||
             !checker->IsTypeIdenticalTo(type->AsObjectType()->GetOriginalBaseType(), map)) {
             return node;
         }

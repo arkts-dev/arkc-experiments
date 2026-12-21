@@ -288,20 +288,11 @@ final class %%lambda-lambda_invoke-0 implements arkruntime.Function0<Any> {
 
 Calls keep the checked arrow signature. Code generation invokes the matching functional interface directly and packs arguments for `FunctionN` after evaluating them in order.
 
-- `MapLiteralLowering`: lower map literals to construction and ordered calls to `Map.set`
-```
-    let x : Map<number, string> = {
-        1:"hello",
-        2:"hello2",
-    };
-```
-converts to
-```
-	let x: Map<number, string> = ({let gensym$_2 = new Map<Double, String>();
-      gensym$_2.set(1, "hello")
-      gensym$_2.set(2, "hello2")
-      gensym$_2});
-```
+- The checker selects the constructor and `Map.set` for ordinary map literals.
+  A typed sequence binds the new map once, evaluates each key before its value
+  and returns the same map. Bodies still using syntax share those call targets.
+  `MapLiteralLowering` handles literals with spreads. A spread invokes the source
+  map's virtual `forEach` with a callback that writes to the destination.
 
 In
 ```
