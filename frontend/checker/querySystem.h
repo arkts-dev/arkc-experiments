@@ -39,16 +39,12 @@ class ArrowType;
 class TupleType;
 class ArrayType;
 class UnionType;
-class Signature;
-struct RuntimeArrayConstructor;
 
 using ComputedAbstracts =
     std::unordered_map<ObjectType *, std::pair<std::vector<MethodType *>, std::unordered_set<ObjectType *>>>;
 using ObjectInstantiationMap = std::unordered_map<ObjectType *, std::unordered_map<std::string, ObjectType *>>;
-using GlobalArraySignatureMap = std::unordered_map<RuntimeArrayConstructor const *, Signature const *>;
 
-// Compilation-owned semantic caches and backend registrations. Recheck clears
-// semantic answers; backend registrations for unchanged lowered types survive.
+// Compilation-owned semantic caches.
 // Dependency-tracked queries and concurrent publication are not implemented yet.
 // Relation attempts and constraint worklists belong to checking execution.
 class QuerySystem final {
@@ -85,7 +81,6 @@ private:
         }
     };
     std::unordered_map<std::pair<Type *, Type *>, Type *, DifferenceKeyHash> differences_;
-    GlobalArraySignatureMap globalArraySignatures_;
     ComputedAbstracts cachedComputedAbstracts_;
     std::unordered_map<ir::ScriptFunction const *, std::vector<ir::ScriptFunction const *>> overrides_;
 };

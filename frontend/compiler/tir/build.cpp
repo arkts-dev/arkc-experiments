@@ -449,6 +449,16 @@ static tir::Value *BuildCallOperands(public_lib::Context *ctx, varbinder::Functi
     return allocator->New<tir::Value>(tir::Value {site.origin, tir::Call {site, std::move(inputs)}});
 }
 
+static tir::Value const *BuildArrayIndex(public_lib::Context *ctx, varbinder::FunctionScope *scope,
+                                         ir::Expression const *expr)
+{
+    if (expr == nullptr || expr->TsType() == nullptr) {
+        return nullptr;
+    }
+    auto *primitive = ctx->GetChecker()->MaybeUnboxType(expr->TsType());
+    return tir::ArrayAccess::IsIndexType(primitive) ? BuildPrimitiveOperand(ctx, scope, expr, primitive) : nullptr;
+}
+
 static tir::Value const *BuildConstruction(public_lib::Context *context, varbinder::FunctionScope *scope,
                                            ir::NewClassInstanceExpression const *expr)
 {
@@ -458,7 +468,20 @@ static tir::Value const *BuildConstruction(public_lib::Context *context, varbind
     auto *type = view->IsArrowType() ? expr->GetTypeRef()->TsType() : view;
     auto *target = expr->Signature();
     auto arguments = tir::Operands(expr->GetArguments());
-    // Native arrays and String/primitive construction have their own lowering.
+    if (type->IsArrayType()) {
+        if (arguments.Empty() || arguments.Size() > 2U) {
+            return nullptr;
+        }
+        auto *length = BuildArrayIndex(context, scope, arguments[0]);
+        auto *fill = arguments.Size() == 1U
+                         ? nullptr
+                         : BuildValue(context, scope, arguments[1], type->AsArrayType()->ElementType());
+        if (length == nullptr || (arguments.Size() == 2U && fill == nullptr)) {
+            return nullptr;
+        }
+        return context->Allocator()->New<tir::Value>(tir::Value {expr, tir::ArrayAllocation {type, length, fill}});
+    }
+    // String and primitive construction have their own lowering.
     if (!type->IsObjectType() || type->IsStringType() || type->IsResizableArrayType() ||
         type->AsObjectType()->IsBoxedPrimitive() || !HasTypedCallLayout(target, arguments.Size()) ||
         !target->Function()->IsConstructor()) {
@@ -597,16 +620,7 @@ static tir::Value const *BuildArrayAccess(public_lib::Context *context, varbinde
     }
     tir::ArrayAccess access {receiver, arrayType, member->TsType(), tir::ArrayAccess::Length {}};
     if (member->IsComputed()) {
-        auto *index = member->Property();
-        auto *type = index->TsType();
-        if (type == nullptr) {
-            return nullptr;
-        }
-        auto *primitive = context->GetChecker()->MaybeUnboxType(type);
-        if (!tir::ArrayAccess::IsIndexType(primitive)) {
-            return nullptr;
-        }
-        auto *input = BuildPrimitiveOperand(context, scope, index, primitive);
+        auto *input = BuildArrayIndex(context, scope, member->Property());
         if (input == nullptr) {
             return nullptr;
         }

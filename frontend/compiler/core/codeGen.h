@@ -445,6 +445,8 @@ public:
     void GuardUncheckedType(const ir::AstNode *node, const checker::Type *unchecked, const checker::Type *target);
 
     // Call, Construct
+    void EmitArrayAllocation(const ir::AstNode *node, const checker::Type *type,
+                             Span<ir::Expression const *const> arguments);
     void EmitArray(const ir::AstNode *node, const checker::Type *type, Span<ir::Expression const *const> elements);
     void NewArray(const ir::AstNode *node, VReg arr, VReg dim, const checker::Type *arrType);
     void NewObject(const ir::AstNode *node, util::StringView name, VReg athis);
@@ -652,6 +654,13 @@ private:
     void LoadNumber(const ir::AstNode *node, checker::TypeFlag typeKind, T number);
     void InitializeContainingClass();
 
+    template <class Element>
+    void EmitArrayInput(Element const *value, checker::Type const *target);
+    template <class Element>
+    void EmitArrayAllocation(ir::AstNode const *node, checker::Type const *type, Element const *length,
+                             Element const *fill);
+    template <class Load>
+    void InitializeArray(ir::AstNode const *node, checker::Type const *type, VReg array, VReg length, Load load);
     template <class Element>
     void EmitArrayElements(ir::AstNode const *node, checker::Type const *type, Span<Element const *const> elements);
     void AllocateArrayStorage(const ir::AstNode *node, VReg array, VReg length, const checker::Type *type);

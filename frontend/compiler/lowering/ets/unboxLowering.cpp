@@ -1050,6 +1050,13 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     if (auto *field = std::get_if<tir::Field>(&value->operation)) {
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, LowerField(ctx, *field)});
     }
+    if (auto *array = std::get_if<tir::ArrayAllocation>(&value->operation)) {
+        auto *length = LowerValue(ctx, array->length);
+        auto *element = tir::ArrayElementType(ctx->checker, array->type);
+        auto *fill = array->fill == nullptr ? nullptr : ConvertValue(ctx, LowerValue(ctx, array->fill), element);
+        return ctx->allocator->New<tir::Value>(
+            tir::Value {value->origin, tir::ArrayAllocation {array->type, length, fill}});
+    }
     if (auto *literal = std::get_if<tir::ArrayLiteral>(&value->operation)) {
         auto *element = tir::ArrayElementType(ctx->checker, literal->type);
         ArenaVector<tir::Value const *> inputs(ctx->allocator->Adapter());
@@ -1298,6 +1305,14 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
     void VisitNewClassInstanceExpression(ir::NewClassInstanceExpression *call) override
     {
+        if (call->TsType()->IsArrayType()) {
+            auto &args = call->GetArguments();
+            args[0] = AdjustType(uctx_, args[0], uctx_->checker->GlobalIntType());
+            if (args.size() == 2U) {
+                args[1] = AdjustType(uctx_, args[1], call->TsType()->AsArrayType()->ElementType());
+            }
+            return;
+        }
         if (call->Signature() == nullptr) {
             uctx_->checker->LogError(diagnostic::NO_MATCHING_SIG_2, {"constructor"}, call->Start());
             return;

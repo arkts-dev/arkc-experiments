@@ -55,7 +55,6 @@ class ClassDefinition;
 namespace ark::es2panda::checker {
 class ObjectType;
 struct RuntimeType;
-struct RuntimeArrayConstructor;
 }  // namespace ark::es2panda::checker
 
 namespace ark::pandasm {
@@ -160,8 +159,6 @@ private:
     void EmitRecordsImpl(parser::Program *owner);
     void EmitRecordTable(detail::EmitterDependencies *dependencies, const parser::Program *owner,
                          bool programIsExternal, bool traverseExternals);
-    void GenGlobalArrayConstructor(detail::EmitterDependencies *dependencies,
-                                   checker::RuntimeArrayConstructor const &constructor);
     void GenGlobalArrayRecord(detail::EmitterDependencies *dependencies, checker::RuntimeType const &view);
     void GenClassRecord(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef, bool external);
     pandasm::AnnotationElement GenCustomAnnotationElement(const ir::ClassProperty *prop, std::string &baseName);

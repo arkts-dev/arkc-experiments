@@ -56,12 +56,6 @@ struct RuntimeType final {
     bool SameDescriptor(RuntimeType const &other) const;
 };
 
-struct RuntimeArrayConstructor final {
-    RuntimeType const *type;
-    uint32_t dimensions;
-    util::StringView name;
-};
-
 // RETURN describes a lowered header. DECLARATION_* project an original source
 // header before primitive lowering, without unboxing erased type-parameter bounds.
 enum class RuntimeTypeUse { VALUE, RETURN, DECLARATION_PARAMETER, DECLARATION_RETURN };
@@ -90,12 +84,9 @@ public:
     RuntimeType const &GetForEmission(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
     RuntimeType const &GetArrayElement(Type const *array);
     bool HasKnownArrayClass(ArrayType const *array) const;
-    RuntimeArrayConstructor const &GetArrayConstructor(Type const *type, uint32_t dimensions);
-    RuntimeArrayConstructor const &GetArrayConstructorForEmission(Type const *type, uint32_t dimensions);
     // Enumeration requires the code-generation join barrier; emission may register
     // entries concurrently before that barrier. Values themselves are immutable.
     std::vector<RuntimeType const *> const &Records() const;
-    std::vector<RuntimeArrayConstructor const *> const &ArrayConstructors() const;
     void Invalidate();
 
 private:

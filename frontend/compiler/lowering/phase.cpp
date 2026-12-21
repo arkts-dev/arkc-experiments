@@ -33,7 +33,6 @@
 #include "compiler/lowering/ets/exportAnonymousConst.h"
 #include "compiler/lowering/ets/expressionLambdaLowering.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
-#include "compiler/lowering/ets/fixedarrayLowering.h"
 #include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/ets/initModuleLowering.h"
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
@@ -126,7 +125,6 @@ std::vector<Phase *> GetPhaseList()
         new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
         new BuildTypedBodies,
         new SwitchLoweringPhase,
-        new FixedArrayLowering,
         new OpAssignmentLowering,
         new AnnotationCopyPostLowering,
         new AsyncMethodLowering,

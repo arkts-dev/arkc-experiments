@@ -183,6 +183,9 @@ void AstCompiler::Compile(const ir::NewClassInstanceExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
 
+    if (expr->TsType()->IsArrayType()) {
+        return etsg->EmitArrayAllocation(expr, expr->TsType(), tir::Operands(expr->GetArguments()));
+    }
     if (expr->TsType()->IsStringType() && expr->Signature()->ArgCount() == 1) {
         auto *parameter = expr->Signature()->Params().front()->TsType();
         if (!parameter->IsArrayType() || !parameter->AsArrayType()->IsValueArray()) {

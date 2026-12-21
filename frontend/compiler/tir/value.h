@@ -106,6 +106,14 @@ struct Field {
 
 checker::Type const *ArrayElementType(checker::Checker const *checker, checker::Type const *array);
 
+// The fill expression is evaluated once, before allocation, even for
+// zero elements. No fill means the storage keeps its default values.
+struct ArrayAllocation {
+    checker::Type const *type;
+    Value const *length;
+    Value const *fill;
+};
+
 struct ArrayLiteral {
     checker::Type const *type;
     ArenaVector<Value const *> elements;
@@ -188,8 +196,8 @@ struct Conditional {
 
 struct Value {
     ir::AstNode const *origin;
-    std::variant<LocalRead, LocalWrite, Field, ArrayLiteral, ArrayAccess, RestArray, Constant, Arithmetic, Cast, Call,
-                 Conditional>
+    std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
+                 Arithmetic, Cast, Call, Conditional>
         operation;
 
     checker::Type const *Type() const;

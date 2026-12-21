@@ -446,8 +446,6 @@ void Emitter::EmitRecordsImpl(parser::Program *owner)
                 else
                     GenSyntheticRuntimeTypeRecord(dependencies, view->name);
             }
-            for (auto *constructor : query.ArrayConstructors())
-                GenGlobalArrayConstructor(dependencies, *constructor);
             GenSyntheticRuntimeTypeRecord(dependencies, Signatures::ANY_ASSEMBLY_TYPE);
             GenSyntheticRuntimeTypeRecord(dependencies, Signatures::UNDEFINED_ASSEMBLY_TYPE);
         }
@@ -641,24 +639,6 @@ void Emitter::GenGlobalArrayRecord(detail::EmitterDependencies *dependencies, ch
     record.metadata->SetAttribute(Signatures::EXTERNAL);
     Program()->AddToRecordTable(std::move(record));
     Program()->arrayTypes.emplace(EncodeRuntimeType(view));
-}
-
-void Emitter::GenGlobalArrayConstructor(detail::EmitterDependencies *dependencies,
-                                        checker::RuntimeArrayConstructor const &constructor)
-{
-    auto name = constructor.name.Mutf8();
-    if (dependencies->IsNotRequired(constructor.type->name.Mutf8()) ||
-        Program()->functionInstanceTable.find(name) != Program()->functionInstanceTable.end())
-        return;
-    auto ctor = pandasm::Function(name, EXTENSION);
-    auto const &view = *constructor.type;
-    ctor.params.emplace_back(EncodeRuntimeType(view), EXTENSION);
-    for (uint32_t i = 0; i < constructor.dimensions; ++i)
-        ctor.params.emplace_back(pandasm::Type(std::string(Signatures::PRIMITIVE_INT), 0), EXTENSION);
-    ctor.returnType = pandasm::Type(std::string(Signatures::PRIMITIVE_VOID), 0);
-    ctor.metadata->SetAttribute(Signatures::CONSTRUCTOR);
-    ctor.metadata->SetAttribute(Signatures::EXTERNAL);
-    Program()->AddToFunctionTable(std::move(ctor));
 }
 
 void Emitter::GenSyntheticRuntimeTypeRecord(detail::EmitterDependencies *dependencies, util::StringView assemblerType)

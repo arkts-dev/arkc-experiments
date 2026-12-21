@@ -302,7 +302,6 @@ public:
 
     ObjectType *CreateObjectType(ir::AstNode *declNode, ObjectFlags flags,
                                  ObjectType *base = nullptr, bool readonlyArray = false);
-    Signature const *CreateBuiltinArraySignature(const ArrayType *arrayType, uint32_t allocatedDimensions);
     ObjectType *CreatePromiseOf(Type *type);
 
     Signature const *CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunction *func,

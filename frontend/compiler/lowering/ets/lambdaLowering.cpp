@@ -481,8 +481,10 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker
             }
         }
         if (node->IsNewClassInstanceExpression()) {
-            node->AsNewClassInstanceExpression()->SetSignature(
-                node->AsNewClassInstanceExpression()->Signature()->Substitute(checker->Relation(), &substitution));
+            auto *allocation = node->AsNewClassInstanceExpression();
+            if (!allocation->TsType()->IsArrayType()) {
+                allocation->SetSignature(allocation->Signature()->Substitute(checker->Relation(), &substitution));
+            }
         }
         if (node->IsScriptFunction()) {
             node->AsScriptFunction()->SetSignature(

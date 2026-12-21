@@ -1281,7 +1281,6 @@ checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
             }
         }
         expr->SetTsType(type);
-        checker->CreateBuiltinArraySignature(expr->TsType()->AsArrayType(), 1);
         return type;
     }
     auto *calleeType = CheckInstantiatedNewType(checker, expr);

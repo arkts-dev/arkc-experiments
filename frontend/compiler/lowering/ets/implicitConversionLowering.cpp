@@ -18,6 +18,7 @@
 #include "checker/ets/typeRelationContext.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/signature.h"
@@ -196,6 +197,9 @@ static void AdjustConstructArguments(public_lib::Context *ctx, ir::NewClassInsta
     }
     if (type->IsArrayType()) {
         args.front() = AdjustDimension(ctx, args.front());
+        if (args.size() == 2U) {
+            args[1] = AdjustAssignedValue(ctx, args[1], type->AsArrayType()->ElementType());
+        }
         return;
     }
     if (type->IsResizableArrayType() && args.size() == 2U && args[1]->IsArrowFunctionExpression()) {

@@ -533,6 +533,9 @@ void CodeGen::EmitValue(tir::Value const &value)
         ApplyReadType(value.origin, GetAccumulatorType(), read->type);
         return;
     }
+    if (auto *array = std::get_if<tir::ArrayAllocation>(&value.operation)) {
+        return EmitArrayAllocation(value.origin, array->type, array->length, array->fill);
+    }
     if (auto *literal = std::get_if<tir::ArrayLiteral>(&value.operation)) {
         return EmitArrayElements<tir::Value>(value.origin, literal->type,
                                              {literal->elements.data(), literal->elements.size()});
@@ -2649,6 +2652,51 @@ void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir:
 }
 
 template <class Element>
+void CodeGen::EmitArrayInput(Element const *value, checker::Type const *target)
+{
+    if constexpr (std::is_same_v<Element, tir::Value>) {
+        EmitValue(*value);
+    } else {
+        TargetTypeContext context(this, target);
+        Compile(value);
+        ApplyConversion(value, target);
+    }
+}
+
+void CodeGen::EmitArrayAllocation(ir::AstNode const *node, checker::Type const *type, tir::Operands arguments)
+{
+    ES2PANDA_ASSERT(arguments.Size() == 1U || arguments.Size() == 2U);
+    EmitArrayAllocation(node, type, arguments[0], arguments.Size() == 1U ? nullptr : arguments[1]);
+}
+
+template <class Element>
+void CodeGen::EmitArrayAllocation(ir::AstNode const *node, checker::Type const *type, Element const *length,
+                                  Element const *fill)
+{
+    RegScope scope(this);
+    EmitArrayInput(length, Checker()->GlobalIntType());
+    if (GetAccumulatorType()->IsNeverType()) {
+        return;
+    }
+    auto size = MoveAccToReg(node);
+    auto array = AllocReg();
+    if (fill == nullptr) {
+        NewArray(node, array, size, type);
+        LoadAccumulator(node, array);
+        return;
+    }
+    // Both constructor arguments are evaluated before allocation. In
+    // particular, a zero length must not skip the second argument.
+    EmitArrayInput(fill, tir::ArrayElementType(Checker(), type));
+    if (GetAccumulatorType()->IsNeverType()) {
+        return;
+    }
+    auto value = MoveAccToReg(node);
+    NewArray(node, array, size, type);
+    InitializeArray(node, type, array, size, [&]() { LoadAccumulator(node, value); });
+}
+
+template <class Element>
 void CodeGen::EmitArrayElements(ir::AstNode const *node, checker::Type const *type, Span<Element const *const> elements)
 {
     RegScope scope(this);
@@ -2667,14 +2715,11 @@ void CodeGen::EmitArrayElements(ir::AstNode const *node, checker::Type const *ty
         auto *value = elements[i];
         LoadNumber(node, checker::TypeFlag::INT, i);
         StoreAccumulator(node, index);
+        EmitArrayInput(value, elementType);
         ir::AstNode const *origin;
         if constexpr (std::is_same_v<Element, tir::Value>) {
-            EmitValue(*value);
             origin = value->origin;
         } else {
-            TargetTypeContext target(this, elementType);
-            Compile(value);
-            ApplyConversion(value, elementType);
             origin = value;
         }
         if (GetAccumulatorType()->IsNeverType()) {
@@ -2698,15 +2743,7 @@ void CodeGen::EmitRestArray(const ir::AstNode *node, tir::RestArray const &rest)
     auto result = AllocReg();
     AllocateArrayStorage(node, result, length, rest.type);
 
-    auto index = AllocReg();
-    MoveImmediateToRegister(node, index, checker::TypeFlag::INT, int32_t {0});
-    auto *next = AllocLabel();
-    auto *end = AllocLabel();
-    SetLabel(node, next);
-    LoadAccumulator(node, index);
-    JumpCompareRegister<Jge>(node, length, end);
-    {
-        RegScope temps(this);
+    InitializeArray(node, rest.type, result, length, [&]() {
         auto *element = tir::ArrayElementType(Checker(), rest.type);
         LoadArrayElement(node, source, Checker()->GlobalAnyType(), nullptr);
         if (rest.unbox != nullptr) {
@@ -2716,7 +2753,23 @@ void CodeGen::EmitRestArray(const ir::AstNode *node, tir::RestArray const &rest)
         } else {
             CheckedReferenceNarrowing(node, element);
         }
-        InitializeArrayElement(node, result, index, element);
+    });
+}
+
+template <class Load>
+void CodeGen::InitializeArray(ir::AstNode const *node, checker::Type const *type, VReg result, VReg length, Load load)
+{
+    auto index = AllocReg();
+    MoveImmediateToRegister(node, index, checker::TypeFlag::INT, int32_t {0});
+    auto *next = AllocLabel();
+    auto *end = AllocLabel();
+    SetLabel(node, next);
+    LoadAccumulator(node, index);
+    JumpCompareRegister<Jge>(node, length, end);
+    {
+        RegScope temps(this);
+        load();
+        InitializeArrayElement(node, result, index, tir::ArrayElementType(Checker(), type));
     }
     LoadAccumulator(node, index);
     EmitImmediate(node, lexer::TokenType::PUNCTUATOR_PLUS, 1);
@@ -2724,7 +2777,7 @@ void CodeGen::EmitRestArray(const ir::AstNode *node, tir::RestArray const &rest)
     JumpTo(node, next);
     SetLabel(node, end);
     LoadAccumulator(node, result);
-    SetAccumulatorType(rest.type);
+    SetAccumulatorType(type);
 }
 
 void CodeGen::NewArray(const ir::AstNode *const node, const VReg arr, const VReg dim,

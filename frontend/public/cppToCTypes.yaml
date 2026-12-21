@@ -2640,29 +2640,6 @@ change_types:
   - es2panda_arg:
       name: '|arg_name|'
       type:
-        name: 'GlobalArraySignatureMap'
-        namespace: 'checker'
-    new_args:
-    - type:
-        name: "ArenaUnorderedMap"
-        ptr_depth: '|es2panda_arg.type.ptr_depth_int|'
-        template_args:
-        - type:
-            name: ArrayType
-            ptr_depth: 1
-            namespace: checker
-            const: const
-        - type:
-            name: Signature
-            ptr_depth: 1
-            namespace: checker
-      name: '|arg_name|'
-    cast:
-        reverse_cast: ''
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
         name: 'Signature'
         namespace: 'checker'
       min_ptr_depth: 1

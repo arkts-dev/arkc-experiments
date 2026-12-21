@@ -2194,7 +2194,8 @@ TEST_F(GlobalObjectTypeTest, RecheckDiscardsExecutionButPreservesStorage)
     auto *checker = Checker();
     auto *element = checker->GlobalIntType();
     auto *array = checker->Types().InternArray(element, true).first;
-    auto *signature = checker->CreateBuiltinArraySignature(array, 1U);
+    checker::RuntimeTypeQuery query(checker->Types());
+    auto const *descriptor = &query.Get(array);
     auto *object = Allocator()->New<checker::ObjectType>(checker->Types(), Allocator(), "A", "A", nullptr,
                                                          checker::ObjectFlags::CLASS);
     checker->Types().CacheObjectInstantiation(object, "stale", object);
@@ -2206,12 +2207,13 @@ TEST_F(GlobalObjectTypeTest, RecheckDiscardsExecutionButPreservesStorage)
     checker->ResetForRecheck();
 
     EXPECT_EQ(checker->GlobalIntType(), element);
-    EXPECT_EQ(checker->CreateBuiltinArraySignature(array, 1U), signature);
+    auto *rechecked = checker->Types().InternArray(element, true).first;
+    EXPECT_EQ(&query.Get(rechecked), descriptor);
     EXPECT_EQ(checker->Types().FindObjectInstantiation(object, "stale"), nullptr);
     EXPECT_EQ(entry.GetElementType(), nullptr);
     EXPECT_TRUE(checker->Analyzer().State().HasNormalContinuation());
     std::stringstream assembly;
-    assembly << checker::RuntimeTypeQuery(array->Domain()).Get(array).name;
+    assembly << descriptor->name;
     EXPECT_EQ(assembly.str(), "i32[]");
 }
 
@@ -2779,7 +2781,6 @@ TEST_F(GlobalObjectTypeTest, TypedConstructionAndThrowKeepPhysicalContracts)
         function allocate<T>(value: T): void { new Payload<T>(value); }
         function raise(message: string): never { throw new RangeError(message); }
         function specialString(value: Object): string { return new String(value); }
-        function specialArray(size: int): FixedArray<int | undefined> { return new FixedArray<int | undefined>(size); }
         function specialBox(value: int): Int { return new Int(value); }
     )",
                       [&](public_lib::Context *ctx) { context = ctx; });
@@ -2788,7 +2789,6 @@ TEST_F(GlobalObjectTypeTest, TypedConstructionAndThrowKeepPhysicalContracts)
     for (auto const &[function, body] : context->bodies) {
         auto const name = function->Id()->Name();
         EXPECT_NE(name, "specialString");
-        EXPECT_NE(name, "specialArray");
         EXPECT_NE(name, "specialBox");
         if (name != "allocate" && name != "raise") {
             continue;
@@ -2825,6 +2825,50 @@ TEST_F(GlobalObjectTypeTest, TypedConstructionAndThrowKeepPhysicalContracts)
         EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, copy));
     }
     EXPECT_EQ(seen, 2U);
+}
+
+TEST_F(GlobalObjectTypeTest, TypedArrayAllocationChecksLengthAndFillStorage)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("allocation.ets", R"(
+        function objects(n: int, i: int): FixedArray<int> { return new FixedArray<int>(n, i); }
+        function values(n: short, i: long): ValueArray<long> { return new ValueArray<long>(n, i); }
+        function matrix(n: int, row: FixedArray<int>): FixedArray<FixedArray<int>> {
+            return new FixedArray<FixedArray<int>>(n, row);
+        }
+        function empty(n: int): FixedArray<string | undefined> { return new FixedArray<string | undefined>(n); }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto name = function->Id()->Name();
+        if (name != "objects" && name != "values" && name != "empty" && name != "matrix") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *value = ReturnedValue(*body);
+        ASSERT_NE(value, nullptr);
+        auto *array = std::get_if<tir::ArrayAllocation>(&value->operation);
+        ASSERT_NE(array, nullptr) << name;
+        checker::RuntimeTypeQuery query(Checker()->Types());
+        EXPECT_EQ(query.Get(array->type).rank, name == "matrix" ? 2U : 1U);
+        ASSERT_EQ(array->fill == nullptr, name == "empty");
+        if (array->fill != nullptr) {
+            EXPECT_EQ(array->fill->Type()->IsPrimitiveType(), name == "values");
+            auto copy = *body;
+            auto allocation = *value;
+            std::get<tir::Return>(copy.code.statements.back()).value = &allocation;
+            auto &op = std::get<tir::ArrayAllocation>(allocation.operation);
+            op.fill = nullptr;
+            EXPECT_EQ(tir::VerifyBody(Checker()->Relation(), function, copy), name == "values");
+            op.fill = array->fill;
+            op.length = array->fill;
+            EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, copy));
+        }
+        ++seen;
+    }
+    EXPECT_EQ(seen, 4U);
 }
 
 TEST_F(GlobalObjectTypeTest, TypedArrayConstructionUsesElementStorage)
@@ -4364,23 +4408,6 @@ TEST_F(GlobalObjectTypeTest, RecursiveArrayProjectionIsFiniteAndIndependentOfQue
     EXPECT_EQ(array->ElementType(), &recursive);
 }
 
-TEST_F(GlobalObjectTypeTest, ArrayConstructorArityIsIndependentOfRepresentationRank)
-{
-    auto *checker = Checker();
-    auto *row = checker->Types().InternArray(checker->GlobalIntType(), true).first;
-    auto *matrix = checker->Types().InternArray(row, false).first;
-    auto *outerOnly = checker->CreateBuiltinArraySignature(matrix, 1U);
-    auto *allDimensions = checker->CreateBuiltinArraySignature(matrix, 2U);
-    EXPECT_NE(outerOnly, allDimensions);
-    EXPECT_EQ(outerOnly->Params().size(), 1U);
-    EXPECT_EQ(allDimensions->Params().size(), 2U);
-    EXPECT_NE(outerOnly->InternalName(), allDimensions->InternalName());
-    EXPECT_EQ(checker->CreateBuiltinArraySignature(matrix, 1U), outerOnly);
-    checker::RuntimeTypeQuery query(checker->Types());
-    EXPECT_EQ(query.Get(matrix).rank, 2U);
-    EXPECT_EQ(query.GetArrayConstructor(matrix, 1U).type, &query.Get(matrix));
-    EXPECT_EQ(query.GetArrayConstructor(matrix, 2U).type, &query.Get(matrix));
-}
 
 TEST_F(GlobalObjectTypeTest, RuntimeProjectionDoesNotReuseAnEarlierDeclarationHierarchy)
 {
@@ -4452,7 +4479,6 @@ TEST_F(GlobalObjectTypeTest, RuntimeQueryNamesDoNotAllocateInFrontendHeap)
     auto const &first = query.Get(arrays.front());
     for (auto *array : arrays) {
         query.Get(array);
-        query.GetArrayConstructor(array, 1U);
     }
     // Code-generation queries run under their own lock while other workers
     // can allocate checker metadata. Their cache must own its names without
@@ -4467,14 +4493,12 @@ TEST_F(GlobalObjectTypeTest, RuntimeQueriesPublishOnceDuringParallelCodeGenerati
     auto *row = types.InternArray(types.GlobalTypes()->GlobalIntType(), true).first;
     auto *matrix = types.InternArray(row, false).first;
     std::array<checker::RuntimeType const *, 8> views {};
-    std::array<checker::RuntimeArrayConstructor const *, 8> constructors {};
     std::vector<std::thread> workers;
     for (size_t i = 0; i < views.size(); ++i) {
         workers.emplace_back([&, i]() {
             checker::RuntimeTypeQuery query(types);
             for (size_t repeat = 0; repeat < 100; ++repeat) {
                 views[i] = &query.Get(matrix);
-                constructors[i] = &query.GetArrayConstructor(matrix, 1U);
             }
         });
     }
@@ -4482,10 +4506,8 @@ TEST_F(GlobalObjectTypeTest, RuntimeQueriesPublishOnceDuringParallelCodeGenerati
         worker.join();
     for (size_t i = 0; i < views.size(); ++i) {
         EXPECT_EQ(views[i], views[0]);
-        EXPECT_EQ(constructors[i], constructors[0]);
     }
     EXPECT_EQ(views[0]->name.Mutf8(), "i32[][]");
-    EXPECT_EQ(constructors[0]->dimensions, 1U);
 }
 
 TEST_F(GlobalObjectTypeTest, RuntimeHierarchyQueriesTerminateOnUnpublishedInheritanceCycles)

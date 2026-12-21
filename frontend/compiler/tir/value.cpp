@@ -425,6 +425,24 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (auto *field = std::get_if<Field>(&value.operation)) {
         return VerifyField(relation, function, locals, *field);
     }
+    if (auto *array = std::get_if<ArrayAllocation>(&value.operation)) {
+        if (array->type == nullptr || !array->type->IsArrayType() || array->length == nullptr ||
+            !VerifyValue(relation, function, locals, *array->length) ||
+            !ArrayAccess::IsIndexType(array->length->Type())) {
+            return false;
+        }
+        auto *checker = relation->GetChecker();
+        auto *storage = array->type->AsArrayType();
+        if (!checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(storage)) {
+            return false;
+        }
+        auto *element = ArrayElementType(checker, storage);
+        if (array->fill == nullptr) {
+            return storage->IsValueArray() ||
+                   relation->IsIdenticalTo(element, checker::EffectiveTypeQuery(checker).GetErasedType(element));
+        }
+        return VerifyValue(relation, function, locals, *array->fill) && Fits(relation, array->fill->Type(), element);
+    }
     if (auto *literal = std::get_if<ArrayLiteral>(&value.operation)) {
         if (literal->type == nullptr || (!literal->type->IsArrayType() && !literal->type->IsResizableArrayType())) {
             return false;

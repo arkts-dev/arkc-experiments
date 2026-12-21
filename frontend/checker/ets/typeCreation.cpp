@@ -16,7 +16,6 @@
 #include "checker/checker.h"
 #include "checker/queryCacheScope.h"
 #include "checker/typeCreation.h"
-#include "checker/typeErasure.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/differenceType.h"
@@ -786,27 +785,6 @@ ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags, 
     objectType = allocator->New<ObjectType>(Types(), allocator, name, internalName, declNode, flags, TypeFlag::NONE, base);
 
     return objectType;
-}
-
-Signature const *Checker::CreateBuiltinArraySignature(const ArrayType *arrayType, uint32_t allocatedDimensions)
-{
-    QueryCacheScope publication;
-    auto const &constructor = RuntimeTypeQuery(Types()).GetArrayConstructor(arrayType, allocatedDimensions);
-    auto &cache = Queries().globalArraySignatures_;
-    if (auto it = cache.find(&constructor); it != cache.end())
-        return it->second;
-    auto *info = CreateSignatureInfo();
-    info->minArgCount = allocatedDimensions;
-    for (uint32_t i = 0; i < allocatedDimensions; ++i) {
-        auto name = util::UString(std::to_string(i), Allocator()).View();
-        auto *param = varbinder::Scope::CreateVar(Allocator(), name, varbinder::VariableFlags::NONE, nullptr);
-        param->SetTsType(GlobalIntType());
-        info->params.push_back(Allocator()->New<SignatureParameter>(param));
-    }
-    auto *signature = CreateSignature(info, GlobalUndefinedType(), ir::ScriptFunctionFlags::NONE, false,
-                                      nullptr, constructor.name);
-    publication.CacheResult(cache, &constructor, signature);
-    return signature;
 }
 
 ObjectType *Checker::CreatePromiseOf(Type *type)

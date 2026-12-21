@@ -54,19 +54,6 @@ public:
     std::unordered_map<Type const *, bool> layoutCycles;
     std::vector<RuntimeType const *> records;
     std::unordered_set<RuntimeType const *> registered;
-    using ConstructorKey = std::pair<RuntimeType const *, uint32_t>;
-    struct ConstructorKeyHash {
-        size_t operator()(ConstructorKey const &key) const
-        {
-            return std::hash<RuntimeType const *> {}(key.first) ^ (std::hash<uint32_t> {}(key.second) << 1U);
-        }
-    };
-    struct ConstructorEntry final {
-        std::string name;
-        RuntimeArrayConstructor value;
-    };
-    std::unordered_map<ConstructorKey, ConstructorEntry, ConstructorKeyHash> arrayConstructors;
-    std::vector<RuntimeArrayConstructor const *> constructors;
 };
 
 RuntimeTypeStorage::RuntimeTypeStorage(GlobalTypeContext const &types) : impl_(std::make_unique<Impl>(types)) {}
@@ -646,50 +633,6 @@ RuntimeType const &RuntimeTypeQuery::ReadForUse(Type const *type, RuntimeTypeUse
 std::vector<RuntimeType const *> const &RuntimeTypeQuery::Records() const
 {
     return storage_.records;
-}
-
-RuntimeArrayConstructor const &RuntimeTypeQuery::GetArrayConstructor(Type const *type, uint32_t dimensions)
-{
-    auto lock = Lock();
-    auto const &view = Get(type);
-    ES2PANDA_ASSERT(view.kind == Kind::ARRAY && dimensions > 0 && dimensions <= view.rank);
-    auto key = std::make_pair(&view, dimensions);
-    if (auto found = storage_.arrayConstructors.find(key); found != storage_.arrayConstructors.end()) {
-        return found->second.value;
-    }
-    // Allocation arity is operation-specific: new T[n] can allocate only the
-    // outer dimension of an array whose element is itself an array. It must
-    // never be inferred from rank or cached solely by the source array type.
-    auto name = view.name.Mutf8() + std::string(compiler::Signatures::METHOD_SEPARATOR) +
-                std::string(compiler::Signatures::CTOR) + std::string(compiler::Signatures::MANGLE_BEGIN) +
-                view.name.Mutf8() + std::string(compiler::Signatures::MANGLE_SEPARATOR);
-    for (uint32_t i = 0; i < dimensions; ++i)
-        name += std::string(compiler::Signatures::PRIMITIVE_INT) + std::string(compiler::Signatures::MANGLE_SEPARATOR);
-    name += std::string(compiler::Signatures::PRIMITIVE_VOID) + std::string(compiler::Signatures::MANGLE_SEPARATOR);
-    auto entry = RuntimeTypeStorage::Impl::ConstructorEntry {std::move(name), {&view, dimensions, util::StringView {}}};
-    auto &stored = storage_.arrayConstructors.emplace(key, std::move(entry)).first->second;
-    stored.value.name = util::StringView(stored.name);
-    return stored.value;
-}
-
-RuntimeArrayConstructor const &RuntimeTypeQuery::GetArrayConstructorForEmission(Type const *type, uint32_t dimensions)
-{
-    auto lock = Lock();
-    QueryCacheScope cacheScope;
-    auto const &constructor = GetArrayConstructor(type, dimensions);
-    if (!provisional_ && cacheScope.IsComplete()) {
-        Register(*constructor.type);
-        if (std::find(storage_.constructors.begin(), storage_.constructors.end(), &constructor) ==
-            storage_.constructors.end()) {
-            storage_.constructors.push_back(&constructor);
-        }
-    }
-    return constructor;
-}
-
-std::vector<RuntimeArrayConstructor const *> const &RuntimeTypeQuery::ArrayConstructors() const
-{
-    return storage_.constructors;
 }
 
 void RuntimeTypeQuery::Invalidate()

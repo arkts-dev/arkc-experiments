@@ -806,22 +806,11 @@ TEST_F(GlobalObjectTypeTest, ProvisionalRuntimeDescriptorsAreNotRegisteredForEmi
     auto *array = checker->CreateArrayType(pending);
     auto initialRecords = query.Records();
     auto count = initialRecords.size();
-    auto constructors = query.ArrayConstructors().size();
-    auto const *provisionalConstructor = &query.GetArrayConstructorForEmission(array, 1U);
-    EXPECT_EQ(query.ArrayConstructors().size(), constructors);
     auto const *provisional = &query.GetForEmission(array);
     EXPECT_EQ(query.Records().size(), count);
     pending->SetConstraintType(checker->GlobalBuiltinStringType());
     auto const *completed = &query.Get(array);
-    auto const *completedConstructor = &query.GetArrayConstructor(array, 1U);
     EXPECT_EQ(query.Records().size(), count);
-    EXPECT_EQ(query.ArrayConstructors().size(), constructors);
-    EXPECT_EQ(&query.GetArrayConstructorForEmission(array, 1U), completedConstructor);
-    EXPECT_NE(provisionalConstructor, completedConstructor);
-    EXPECT_NE(std::find(query.ArrayConstructors().begin(), query.ArrayConstructors().end(), completedConstructor),
-              query.ArrayConstructors().end());
-    EXPECT_EQ(std::find(query.ArrayConstructors().begin(), query.ArrayConstructors().end(), provisionalConstructor),
-              query.ArrayConstructors().end());
     EXPECT_NE(provisional, completed);
     EXPECT_EQ(&query.GetForEmission(array), completed);
     EXPECT_NE(std::find(query.Records().begin(), query.Records().end(), completed), query.Records().end());
