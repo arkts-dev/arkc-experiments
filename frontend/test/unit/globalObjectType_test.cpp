@@ -4128,6 +4128,42 @@ TEST_F(GlobalObjectTypeTest, TypedConstructionRetainsStringAndArrayContracts)
     EXPECT_EQ(seen, 3U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedTryRetainsHandlersAndFinalizer)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("exception_region.ets", R"(
+        function recover(fail: boolean): string {
+            try {
+                if (fail) { throw new Error("error"); }
+                return "ok";
+            } catch (e) {
+                return e.message;
+            } finally {
+                console.log("finally");
+            }
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "recover") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *region = std::get<tir::Try *>(body->code.statements.front());
+        ASSERT_EQ(region->handlers.size(), 1U);
+        EXPECT_TRUE(region->handlers.front().binding->Name().Is("e"));
+        EXPECT_TRUE(region->finalizer.has_value());
+        EXPECT_FALSE(region->FallsThrough());
+        auto &handler = region->handlers.front();
+        auto *binding = std::exchange(handler.binding, nullptr);
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        handler.binding = binding;
+        return;
+    }
+    FAIL() << "Missing typed exception region";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

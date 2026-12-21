@@ -2084,6 +2084,17 @@ static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const
             LowerBlock(ctx, (*loop)->body, resultType);
             continue;
         }
+        if (auto *region = std::get_if<tir::Try *>(&operation)) {
+            LowerBlock(ctx, (*region)->body, resultType);
+            for (auto &handler : (*region)->handlers) {
+                LowerLocalSlot(ctx, handler.binding);
+                LowerBlock(ctx, handler.body, resultType);
+            }
+            if ((*region)->finalizer) {
+                LowerBlock(ctx, *(*region)->finalizer, resultType);
+            }
+            continue;
+        }
         if (std::holds_alternative<tir::Jump>(operation)) {
             continue;
         }

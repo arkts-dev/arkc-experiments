@@ -112,7 +112,6 @@ public:
     CatchTable *AddNewCathTable(util::StringView assemblerType);
     CatchTable *AddNewCathTable(util::StringView assemblerType, LabelPair tryLabelPair);
 
-protected:
     explicit CatchContext(CodeGen *cg, SArenaAllocator *allocator)
         : ControlFlowContext(cg, {}), catchTables_(allocator->Adapter())
     {

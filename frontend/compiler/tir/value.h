@@ -342,6 +342,7 @@ struct Block;
 struct If;
 struct Loop;
 struct Switch;
+struct Try;
 
 struct Jump {
     enum class Kind { BREAK, CONTINUE };
@@ -350,7 +351,7 @@ struct Jump {
     Kind kind;
 };
 
-using Statement = std::variant<Evaluate, Return, Throw, InitializeField, Block *, If *, Loop *, Switch *, Jump>;
+using Statement = std::variant<Evaluate, Return, Throw, InitializeField, Block *, If *, Loop *, Switch *, Try *, Jump>;
 
 struct Block {
     varbinder::Scope *scope;
@@ -382,6 +383,22 @@ struct Switch {
     ArenaVector<Case> cases;
     bool exhaustive;
     bool hasBreak {};
+
+    bool FallsThrough() const;
+};
+
+struct Try {
+    struct Catch {
+        ir::AstNode const *origin;
+        varbinder::LocalVariable *binding;
+        checker::Type const *type;
+        Block body;
+    };
+
+    ir::AstNode const *origin;
+    Block body;
+    ArenaVector<Catch> handlers;
+    std::optional<Block> finalizer;
 
     bool FallsThrough() const;
 };

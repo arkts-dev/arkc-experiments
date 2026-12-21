@@ -36,6 +36,7 @@
 #include "compiler/tir/stringConcat.h"
 #include "compiler/tir/transform.h"
 #include "compiler/tir/value.h"
+#include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/property.h"
@@ -73,6 +74,7 @@
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/statements/switchStatement.h"
 #include "ir/statements/throwStatement.h"
+#include "ir/statements/tryStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
@@ -256,6 +258,7 @@ struct BodyBuilder {
               tir::Loop::Test position, ir::Expression *update = nullptr) const;
     bool For(tir::Block &block, ir::ForUpdateStatement *statement) const;
     bool Switch(tir::Block &block, ir::SwitchStatement *statement) const;
+    bool Try(tir::Block &block, ir::TryStatement *statement) const;
     bool Jump(tir::Block &block, ir::Statement *statement) const;
 };
 
@@ -1855,6 +1858,39 @@ bool BodyBuilder::Switch(tir::Block &block, ir::SwitchStatement *statement) cons
     return true;
 }
 
+bool BodyBuilder::Try(tir::Block &block, ir::TryStatement *statement) const
+{
+    if (adaptation != nullptr) {
+        return false;
+    }
+    auto *allocator = ctx->Allocator();
+    auto *region = allocator->New<tir::Try>(
+        tir::Try {statement, NewBlock(block.scope), ArenaVector<tir::Try::Catch>(allocator->Adapter()), std::nullopt});
+    if (!FillBlock(region->body, statement->Block())) {
+        return false;
+    }
+    for (auto *clause : statement->CatchClauses()) {
+        auto *binding = clause->Param()->Variable();
+        if (binding == nullptr || !binding->IsLocalVariable() || binding->LexicalBound() ||
+            clause->Scope() == nullptr || binding->GetScope() != clause->Scope()->ParamScope()) {
+            return false;
+        }
+        auto &handler = region->handlers.emplace_back(
+            tir::Try::Catch {clause, binding->AsLocalVariable(), clause->TsType(), NewBlock(block.scope)});
+        if (!FillBlock(handler.body, clause->Body())) {
+            return false;
+        }
+    }
+    if (auto *finalizer = statement->FinallyBlock()) {
+        region->finalizer = NewBlock(block.scope);
+        if (!FillBlock(*region->finalizer, finalizer)) {
+            return false;
+        }
+    }
+    block.statements.emplace_back(region);
+    return true;
+}
+
 bool BodyBuilder::Jump(tir::Block &block, ir::Statement *statement) const
 {
     auto isBreak = statement->IsBreakStatement();
@@ -1902,6 +1938,9 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
     }
     if (statement->IsSwitchStatement()) {
         return Switch(block, statement->AsSwitchStatement());
+    }
+    if (statement->IsTryStatement()) {
+        return Try(block, statement->AsTryStatement());
     }
     if (statement->IsForUpdateStatement()) {
         return For(block, statement->AsForUpdateStatement());

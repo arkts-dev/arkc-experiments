@@ -14,10 +14,12 @@
  */
 
 #include "checker/checker.h"
+#include "checker/typeErasure.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/base/catchTable.h"
 #include "compiler/core/codeGen.h"
+#include "compiler/core/controlFlowContext.h"
 #include "compiler/core/functionCompiler.h"
 #include "compiler/core/labelTarget.h"
 #include "compiler/tir/value.h"
@@ -123,10 +125,19 @@ void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg, const ir::BlockStatem
     }
 }
 
+struct PendingExit {
+    ir::AstNode const *origin;
+    tir::Jump const *jump;
+    checker::Type const *result;
+    Label *entry;
+};
+
 struct JumpLabels {
     ir::AstNode const *origin;
     LabelTarget labels;
     JumpLabels const *parent;
+    std::vector<PendingExit> *pending {};
+    Label *nonCompletingFinalizer {};
 };
 
 static bool CompileStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &statements, JumpLabels const *targets);
@@ -213,18 +224,123 @@ static bool CompileSwitch(CodeGen *etsg, tir::Switch const &sw, JumpLabels const
     return sw.FallsThrough();
 }
 
-static void CompileJump(CodeGen *etsg, tir::Jump const &jump, JumpLabels const *targets)
+static void CompileExit(CodeGen *etsg, PendingExit exit, JumpLabels const *targets)
 {
     for (auto *scope = targets; scope != nullptr; scope = scope->parent) {
-        if (scope->origin == jump.target) {
-            auto *target =
-                jump.kind == tir::Jump::Kind::BREAK ? scope->labels.BreakTarget() : scope->labels.ContinueTarget();
+        if (exit.jump != nullptr && scope->origin == exit.jump->target) {
+            auto *target = exit.jump->kind == tir::Jump::Kind::BREAK ? scope->labels.BreakTarget()
+                                                                     : scope->labels.ContinueTarget();
             ES2PANDA_ASSERT(target != nullptr);
-            etsg->Branch(jump.origin, target);
+            etsg->Branch(exit.origin, target);
+            return;
+        }
+        if (scope->nonCompletingFinalizer != nullptr) {
+            etsg->Branch(exit.origin, scope->nonCompletingFinalizer);
+            return;
+        }
+        if (scope->pending != nullptr) {
+            exit.entry = etsg->AllocLabel();
+            scope->pending->push_back(exit);
+            etsg->Branch(exit.origin, exit.entry);
             return;
         }
     }
-    ES2PANDA_UNREACHABLE();
+    ES2PANDA_ASSERT(exit.jump == nullptr);
+    if (etsg->ReturnType()->IsVoidType()) {
+        etsg->EmitReturnVoid(exit.origin);
+    } else {
+        etsg->ReturnAcc(exit.origin);
+    }
+}
+
+static bool CompileTry(CodeGen *etsg, tir::Try const &region, JumpLabels const *parent)
+{
+    auto *origin = region.origin;
+    auto *normal = etsg->AllocLabel();
+    std::vector<PendingExit> pending;
+    bool const resumes = region.finalizer && region.finalizer->FallsThrough();
+    auto *replacement = region.finalizer && !resumes ? normal : nullptr;
+    JumpLabels inside {origin, LabelTarget {}, parent, resumes ? &pending : nullptr, replacement};
+    CatchTable *cleanup = nullptr;
+    bool fallsThrough;
+    {
+        CatchContext scope(etsg, etsg->Allocator());
+        LabelPair range(etsg->AllocLabel(), etsg->AllocLabel());
+        std::vector<CatchTable *> handlers;
+        handlers.reserve(region.handlers.size());
+        for (auto const &handler : region.handlers) {
+            auto const &type = checker::RuntimeTypeQuery(handler.type->Domain()).Get(handler.type);
+            handlers.push_back(scope.AddNewCathTable(type.name, range));
+        }
+        if (region.finalizer) {
+            cleanup = scope.AddNewCathTable("", LabelPair(range.Begin(), normal));
+        }
+        etsg->SetLabel(origin, range.Begin());
+        fallsThrough = CompileBlock(etsg, region.body, &inside);
+        if (fallsThrough) {
+            etsg->Branch(origin, normal);
+        }
+        etsg->SetLabel(origin, range.End());
+        for (size_t i = 0; i < handlers.size(); ++i) {
+            auto const &handler = region.handlers[i];
+            etsg->SetLabel(handler.origin, handlers[i]->LabelSet().CatchBegin());
+            LocalRegScope params(etsg, handler.binding->GetScope());
+            etsg->SetAccumulatorType(handler.type);
+            etsg->StoreAccumulator(handler.origin, etsg->RegisterFor(handler.binding));
+            if (CompileBlock(etsg, handler.body, &inside)) {
+                fallsThrough = true;
+                etsg->Branch(origin, normal);
+            }
+            etsg->SetLabel(handler.origin, handlers[i]->LabelSet().CatchEnd());
+        }
+    }
+    etsg->SetLabel(origin, normal);
+    if (cleanup == nullptr) {
+        return fallsThrough;
+    }
+
+    auto const &finalizer = *region.finalizer;
+    auto *end = cleanup->LabelSet().CatchEnd();
+    // Finalizers run outside their own exception range. Each entry holds
+    // either a pending return value, a jump target, or the thrown exception.
+    if (fallsThrough || replacement != nullptr) {
+        bool const completed = CompileBlock(etsg, finalizer, parent);
+        fallsThrough = fallsThrough && completed;
+        if (completed) {
+            ES2PANDA_ASSERT(resumes);
+            etsg->Branch(origin, end);
+        }
+    }
+    for (auto const &exit : pending) {
+        RegScope temps(etsg);
+        etsg->SetLabel(exit.origin, exit.entry);
+        VReg result;
+        if (exit.result != nullptr) {
+            etsg->SetAccumulatorType(exit.result);
+            result = etsg->MoveAccToReg(exit.origin);
+        }
+        if (!CompileBlock(etsg, finalizer, parent)) {
+            continue;
+        }
+        if (exit.result != nullptr) {
+            etsg->LoadAccumulator(exit.origin, result);
+        }
+        CompileExit(etsg, exit, parent);
+    }
+    {
+        RegScope temps(etsg);
+        etsg->SetLabel(origin, cleanup->LabelSet().CatchBegin());
+        VReg exception;
+        if (resumes) {
+            exception = etsg->StoreError(origin);
+        }
+        if (CompileBlock(etsg, finalizer, parent)) {
+            ES2PANDA_ASSERT(resumes);
+            etsg->EmitThrow(origin, exception);
+        }
+    }
+    etsg->SetLabel(origin, end);
+    return fallsThrough;
 }
 
 static bool CompileBranch(CodeGen *etsg, tir::If const &branch, JumpLabels const *targets)
@@ -271,8 +387,14 @@ static bool CompileStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &
             continue;
         }
         if (auto *jump = std::get_if<tir::Jump>(&statement)) {
-            CompileJump(etsg, *jump, targets);
+            CompileExit(etsg, {jump->origin, jump, nullptr, nullptr}, targets);
             return false;
+        }
+        if (auto *region = std::get_if<tir::Try *>(&statement)) {
+            if (!CompileTry(etsg, **region, targets)) {
+                return false;
+            }
+            continue;
         }
         if (auto *branch = std::get_if<tir::If *>(&statement)) {
             if (!CompileBranch(etsg, **branch, targets)) {
@@ -315,11 +437,8 @@ static bool CompileStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &
                 return false;
             }
         }
-        if (etsg->ReturnType()->IsVoidType()) {
-            etsg->EmitReturnVoid(ret.origin);
-        } else {
-            etsg->ReturnAcc(ret.origin);
-        }
+        auto *result = etsg->ReturnType()->IsVoidType() ? nullptr : etsg->GetAccumulatorType();
+        CompileExit(etsg, {ret.origin, nullptr, result, nullptr}, targets);
         return false;
     }
     return true;

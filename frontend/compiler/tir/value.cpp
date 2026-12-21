@@ -701,6 +701,15 @@ bool Switch::FallsThrough() const
     return !exhaustive || hasBreak || (!cases.empty() && cases.back().body.FallsThrough());
 }
 
+bool Try::FallsThrough() const
+{
+    if (finalizer && !finalizer->FallsThrough()) {
+        return false;
+    }
+    return body.FallsThrough() || std::any_of(handlers.begin(), handlers.end(),
+                                              [](auto const &handler) { return handler.body.FallsThrough(); });
+}
+
 bool Block::FallsThrough() const
 {
     if (statements.empty()) {
@@ -712,6 +721,9 @@ bool Block::FallsThrough() const
     }
     if (auto *selection = std::get_if<Switch *>(&last)) {
         return (*selection)->FallsThrough();
+    }
+    if (auto *region = std::get_if<Try *>(&last)) {
+        return (*region)->FallsThrough();
     }
     if (auto *branch = std::get_if<If *>(&last)) {
         return !(*branch)->condition.NeverCompletes() &&
@@ -786,6 +798,26 @@ static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction cons
     return true;
 }
 
+static bool VerifyTry(checker::TypeRelation *relation, ir::ScriptFunction const *function, Try const &region,
+                      Locals &locals, JumpTargets &targets)
+{
+    if (region.origin == nullptr || (region.handlers.empty() && !region.finalizer) ||
+        !VerifyBlock(relation, function, region.body, locals, targets)) {
+        return false;
+    }
+    auto *error = relation->GetChecker()->GlobalBuiltinThrowableType();
+    for (auto const &handler : region.handlers) {
+        if (handler.origin == nullptr || handler.binding == nullptr || handler.type == nullptr ||
+            !handler.type->IsObjectType() || !Fits(relation, handler.type, error) ||
+            !Fits(relation, handler.type, handler.binding->TsType()) || !locals.insert(handler.binding).second ||
+            !VerifyBlock(relation, function, handler.body, locals, targets)) {
+            return false;
+        }
+        locals.erase(handler.binding);
+    }
+    return !region.finalizer || VerifyBlock(relation, function, *region.finalizer, locals, targets);
+}
+
 static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
                              Locals &locals, JumpTargets &targets)
 {
@@ -812,6 +844,12 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
         }
         if (auto *selection = std::get_if<Switch *>(&operation)) {
             if (*selection == nullptr || !VerifySwitch(relation, function, **selection, locals, targets)) {
+                return false;
+            }
+            continue;
+        }
+        if (auto *region = std::get_if<Try *>(&operation)) {
+            if (*region == nullptr || !VerifyTry(relation, function, **region, locals, targets)) {
                 return false;
             }
             continue;
