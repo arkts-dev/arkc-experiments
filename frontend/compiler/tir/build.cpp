@@ -2250,7 +2250,7 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
         return std::nullopt;
     }
     auto *owner = function->Signature()->Owner()->GetDeclNode();
-    if (!owner->IsClassDefinition() || owner->AsClassDefinition()->IsLocal()) {
+    if (owner->IsClassDefinition() ? owner->AsClassDefinition()->IsLocal() : !owner->IsTSInterfaceDeclaration()) {
         return std::nullopt;
     }
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(context->Allocator()->Adapter())};

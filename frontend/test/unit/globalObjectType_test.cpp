@@ -4237,6 +4237,30 @@ TEST_F(GlobalObjectTypeTest, TypedLocalsInitializeTheirStorageBeforeWrites)
     FAIL() << "Missing typed body with default local storage";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedDefaultMethodRetainsInterfaceOwner)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("default_method.ets", R"(
+        interface Counter {
+            count(): int;
+            incremented(): int { return this.count() + 1; }
+        }
+        class Concrete implements Counter {
+            count(): int { return 7; }
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() == "incremented" &&
+            function->Signature()->Owner()->GetDeclNode()->IsTSInterfaceDeclaration()) {
+            EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+            return;
+        }
+    }
+    FAIL() << "Missing typed default method on the interface";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;
