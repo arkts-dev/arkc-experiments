@@ -2984,6 +2984,38 @@ TEST_F(GlobalObjectTypeTest, TypedArrayAllocationChecksLengthAndFillStorage)
     EXPECT_EQ(seen, 4U);
 }
 
+TEST_F(GlobalObjectTypeTest, ObjectLiteralUsesCheckedInitializers)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("typed_initializer.ets", R"(
+        class Parent<T> {
+            field: T | undefined;
+            set item(value: T) { this.field = value; }
+        }
+        class Child extends Parent<string> {}
+        function create(s: string): Child { return {field: s, item: s}; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "create") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = std::get<tir::Return>(body->code.statements.back()).value;
+        auto sequence = std::get<tir::Sequence>(result->operation);
+        ASSERT_EQ(sequence.steps.size(), 3U);
+        EXPECT_TRUE(std::holds_alternative<varbinder::LocalVariable *>(sequence.steps[0].destination));
+        auto &field = std::get<tir::Field>(sequence.steps[1].destination);
+        auto &setter = std::get<tir::Call>(sequence.steps[2].value->operation);
+        EXPECT_EQ(field.receiver, sequence.result);
+        EXPECT_EQ(setter.inputs.front(), sequence.result);
+        EXPECT_TRUE(setter.site.target->HasSignatureFlag(checker::SignatureFlags::SETTER));
+        return;
+    }
+    FAIL() << "Missing typed object literal";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedStoresReturnTheConvertedValue)
 {
     public_lib::Context *context = nullptr;

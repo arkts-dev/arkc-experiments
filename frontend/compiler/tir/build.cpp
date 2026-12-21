@@ -614,18 +614,52 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
     return allocator->New<tir::Value>(tir::Value {site.origin, tir::Call {site, std::move(inputs)}});
 }
 
+static std::optional<tir::Evaluate> BuildPropertyInitializer(BodyBuilder const &body, ir::Property const *property,
+                                                             tir::Value const *receiver)
+{
+    auto const &target = property->InitTarget();
+    if (auto *entry = std::get_if<ir::Property::EntryInitializer>(&target)) {
+        auto *method = entry->method;
+        std::array<ir::Expression const *, 2U> arguments {property->Key(), property->Value()};
+        auto *call = BuildCallOperands(body, {tir::CallSite::Kind::VIRTUAL, property, method->ReturnType(), method},
+                                       tir::Operands(arguments), receiver);
+        return call == nullptr ? std::nullopt : std::optional {tir::Evaluate {call}};
+    }
+    if (std::holds_alternative<std::monostate>(target)) {
+        return std::nullopt;
+    }
+    // A concrete literal already carries the exact selected field or setter,
+    // including the substitution made through an inherited declaration.
+    auto *input = BuildStoredValue(body, property->Value(), property->TsType());
+    if (input == nullptr) {
+        return std::nullopt;
+    }
+    if (auto *field = std::get_if<varbinder::LocalVariable *>(&target)) {
+        if (tir::FieldStorage(*field) == nullptr || checker::Checker::IsVariableStatic(*field)) {
+            return std::nullopt;
+        }
+        return tir::Evaluate {input, tir::Field {receiver, *field, property->TsType()}};
+    }
+    auto *setter = std::get_if<checker::Signature const *>(&target);
+    if (setter == nullptr || (*setter)->IsExtensionAccessor()) {
+        return std::nullopt;
+    }
+    auto *call = tir::ValueBuilder(body.ctx, property).VirtualCall(*setter, receiver, {&input, 1});
+    return call == nullptr ? std::nullopt : std::optional {tir::Evaluate {call}};
+}
+
 static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::ObjectExpression const *expr)
 {
     auto *constructor = expr->ConstructorSignature();
-    auto *checker = body.ctx->GetChecker();
-    if (!HasTypedCallLayout(constructor, 0) || constructor->HasRestParameter() ||
-        !checker->IsTypeIdenticalTo(constructor->Owner()->GetOriginalBaseType(),
-                                    checker->GetGlobalTypesHolder()->GlobalMapBuiltinType())) {
+    if (!HasTypedCallLayout(constructor, 0) || constructor->HasRestParameter() || expr->HasMethodDefinition() ||
+        !expr->TsType()->IsObjectType() ||
+        expr->TsType()->AsObjectType()->HasObjectFlag(checker::ObjectFlags::ABSTRACT |
+                                                      checker::ObjectFlags::INTERFACE)) {
         return nullptr;
     }
     auto *construction =
         BuildCallOperands(body, {tir::CallSite::Kind::CONSTRUCT, expr, expr->TsType(), constructor}, {});
-    if (expr->Properties().empty()) {
+    if (construction == nullptr || expr->Properties().empty()) {
         return construction;
     }
     auto *allocator = body.ctx->Allocator();
@@ -638,19 +672,11 @@ static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::
         if (!element->IsProperty()) {
             return nullptr;
         }
-        auto *property = element->AsProperty();
-        auto *entry = std::get_if<ir::Property::EntryInitializer>(&property->InitTarget());
-        if (entry == nullptr) {
+        auto init = BuildPropertyInitializer(body, element->AsProperty(), receiver);
+        if (!init) {
             return nullptr;
         }
-        std::array<ir::Expression const *, 2U> arguments {property->Key(), property->Value()};
-        auto *method = entry->method;
-        auto *call = BuildCallOperands(body, {tir::CallSite::Kind::VIRTUAL, element, method->ReturnType(), method},
-                                       tir::Operands(arguments), receiver);
-        if (call == nullptr) {
-            return nullptr;
-        }
-        steps.push_back({call});
+        steps.push_back(*init);
     }
     return allocator->New<tir::Value>(tir::Value {expr, tir::Sequence {std::move(steps), receiver}});
 }
