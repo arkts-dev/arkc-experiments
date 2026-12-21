@@ -3554,6 +3554,26 @@ static ir::Identifier *ClassCallIdentifier(ir::Expression *callee)
                : nullptr;
 }
 
+static Signature const *ResolveFactoryConstructor(Checker *checker, ir::Expression *use, ObjectType *type)
+{
+    if (type->HasObjectFlag(ObjectFlags::ABSTRACT)) {
+        checker->LogError(diagnostic::ABSTRACT_INSTANTIATION, {type->Name()}, use->Start());
+        return nullptr;
+    }
+    if (type->IsInterface()) {
+        checker->LogError(diagnostic::INTERFACE_INSTANTIATION, {type->Name()}, use->Start());
+        return nullptr;
+    }
+    auto const &constructors = type->ConstructSignatures(checker);
+    ArenaVector<ir::Expression *> const arguments(checker->Allocator()->Adapter());
+    auto match = checker->MatchOrderSignatures(Span<Signature const *const>(constructors), arguments, use, "construct");
+    if (!match || !CheckCallRestArrayClass(checker, match->applied, use, arguments)) {
+        return nullptr;
+    }
+    checker->ValidateSignatureAccessibility(type, match->applied, use);
+    return match->applied;
+}
+
 static Type *CheckClassCall(Checker *checker, ir::CallExpression *call, ObjectType *target)
 {
     auto *ident = ClassCallIdentifier(call->Callee());
@@ -3581,7 +3601,7 @@ static Type *CheckClassCall(Checker *checker, ir::CallExpression *call, ObjectTy
     }
     ES2PANDA_ASSERT(method->IsMethodType());
     ObjectType *factoryClass = nullptr;
-    Type *factory = nullptr;
+    ArrowType *factory = nullptr;
     if (constructs) {
         // A type alias already supplied its class arguments. A class name
         // uses the same default arguments as its ordinary type reference.
@@ -3602,7 +3622,13 @@ static Type *CheckClassCall(Checker *checker, ir::CallExpression *call, ObjectTy
     }
     checker->ValidateSignatureAccessibility(target, match->applied, call);
     call->SetSignature(match->applied);
-    ir::SetFactoryClass(call, factoryClass);
+    if (factoryClass != nullptr) {
+        auto *constructor = ResolveFactoryConstructor(checker, call->Callee(), factoryClass);
+        if (constructor == nullptr) {
+            return checker->GlobalTypeError();
+        }
+        call->SetFactory(checker->Allocator()->New<ir::ClassFactory>(ir::ClassFactory {factory, constructor}));
+    }
     return match->applied->ReturnType();
 }
 
@@ -3740,7 +3766,7 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     ES2PANDA_ASSERT(!expr->IsOptional());
     expr->SetSignature(nullptr);
     expr->SetArrowView(nullptr);
-    ir::SetFactoryClass(expr, nullptr);
+    expr->SetFactory(nullptr);
     expr->SetUncheckedType(nullptr);
 
     checker::Type *calleeType = checker->GetMemberLookupType(checker->Analyzer().CheckNode(expr->Callee()));

@@ -1053,7 +1053,8 @@ static bool AppendIterableSpread(BodyBuilder const &body, tir::Block &block, ir:
 }
 
 static tir::Value const *BuildArraySpreads(BodyBuilder const &body, ir::AstNode const *origin, tir::Operands elements,
-                                           checker::Type const *elementType, checker::Type const *layout)
+                                           checker::Type const *elementType, checker::Type const *layout,
+                                           tir::Value const *first)
 {
     auto *checker = body.ctx->GetChecker();
     auto *allocator = body.ctx->Allocator();
@@ -1079,6 +1080,9 @@ static tir::Value const *BuildArraySpreads(BodyBuilder const &body, ir::AstNode 
         sequence.code.statements.emplace_back(tir::Evaluate {call});
         return true;
     };
+    if (first != nullptr && !append(first)) {
+        return nullptr;
+    }
     for (auto *element : elements) {
         if (element == nullptr) {
             return nullptr;
@@ -1119,7 +1123,8 @@ static tir::Value const *BuildArraySpreads(BodyBuilder const &body, ir::AstNode 
 }
 
 static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *origin, checker::Type const *type,
-                                    tir::Operands elements, checker::Type const *storage = nullptr)
+                                    tir::Operands elements, checker::Type const *storage = nullptr,
+                                    tir::Value const *first = nullptr)
 {
     if (!type->IsArrayType() && !type->IsResizableArrayType() && !type->IsReadonlyArrayType()) {
         return nullptr;
@@ -1135,16 +1140,19 @@ static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *
         // Readonly array views are backed by the same fresh mutable storage.
         layout = checker->CreateResizableArrayType(const_cast<checker::Type *>(elementType));
     }
-    if (elements.Size() == 1U && elements[0] != nullptr && elements[0]->IsSpreadElement() &&
+    if (first == nullptr && elements.Size() == 1U && elements[0] != nullptr && elements[0]->IsSpreadElement() &&
         elements[0]->AsSpreadElement()->GetResolvedSpreadKind() == ir::SpreadElement::ResolvedSpreadKind::INDEXABLE) {
         return BuildIndexedSpread(body, elements[0]->AsSpreadElement(), elementType, layout);
     }
     if (std::any_of(elements.begin(), elements.end(),
                     [](auto *element) { return element != nullptr && element->IsSpreadElement(); })) {
-        return BuildArraySpreads(body, origin, elements, elementType, layout);
+        return BuildArraySpreads(body, origin, elements, elementType, layout, first);
     }
     ArenaVector<tir::Value const *> values(allocator->Adapter());
-    values.reserve(elements.Size());
+    values.reserve(elements.Size() + (first != nullptr ? 1U : 0U));
+    if (first != nullptr) {
+        values.push_back(first);
+    }
     for (auto *element : elements) {
         if (element == nullptr) {
             return nullptr;
@@ -1159,7 +1167,7 @@ static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *
 }
 
 static tir::Value const *BuildTuple(BodyBuilder const &body, ir::AstNode const *origin, checker::TupleType const *tuple,
-                                    tir::Operands elements)
+                                    tir::Operands elements, tir::Value const *first = nullptr)
 {
     auto *checker = body.ctx->GetChecker();
     auto *wrapper = tuple->GetWrapperType();
@@ -1182,6 +1190,9 @@ static tir::Value const *BuildTuple(BodyBuilder const &body, ir::AstNode const *
         inputs.push_back(spread ? values.Read(values.Bind(sequence.code, value)) : value);
         return true;
     };
+    if (first != nullptr && (count == 0 || !append(first))) {
+        return nullptr;
+    }
     for (auto *element : elements) {
         if (element == nullptr) {
             return nullptr;
@@ -1270,11 +1281,14 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
     auto append = [&](tir::Value const *input) {
         inputs.push_back(spreadsTuple ? values.Read(values.Bind(sequence.code, input)) : input);
     };
-    if (receiver != nullptr) {
+    // A static call can take a checked implicit argument, such as a primitive
+    // receiver or a class factory. It belongs in the rest container if there
+    // are no fixed parameters.
+    size_t const first = receiver != nullptr && !site.HasReceiver() ? 1U : 0U;
+    auto *restPrefix = first > fixed ? receiver : nullptr;
+    if (receiver != nullptr && restPrefix == nullptr) {
         append(receiver);
     }
-    // A primitive static entry takes the original receiver as its first argument.
-    size_t const first = receiver != nullptr && !site.HasReceiver() ? 1U : 0U;
     size_t supplied = 0;
     for (size_t i = first; i < fixed; ++i) {
         if (supplied == arguments.Size()) {
@@ -1347,8 +1361,9 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
         // An arrow receives a single erased array for an open rest. A
         // method receives the container described by its declaration.
         auto *storage = arrow != nullptr ? checker->CreateArrayType(checker->GlobalAnyType()) : nullptr;
-        auto *rest = container->IsTupleType() ? BuildTuple(body, site.origin, container->AsTupleType(), elements)
-                                              : BuildArray(body, site.origin, container, elements, storage);
+        auto *rest = container->IsTupleType()
+                         ? BuildTuple(body, site.origin, container->AsTupleType(), elements, restPrefix)
+                         : BuildArray(body, site.origin, container, elements, storage, restPrefix);
         if (rest == nullptr) {
             return nullptr;
         }
@@ -1774,6 +1789,32 @@ static bool IsStaticQualifier(ir::Expression const *expr)
 static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpression const *call,
                                         ir::MemberExpression const *member);
 
+static tir::Value const *BuildFactoryArgument(BodyBuilder const &body, ir::CallExpression const *call,
+                                              checker::Signature const *target)
+{
+    auto const &factory = *call->Factory();
+    auto *checker = body.ctx->GetChecker();
+    auto *allocator = body.ctx->Allocator();
+    auto *arrow = factory.arrow;
+    auto *parameter = checker::GetCallParameterType(checker, target, 0, false);
+    auto prepared = PrepareGeneratedClosure(body.ctx, call, body.function, arrow, {});
+    if (parameter == nullptr || !prepared) {
+        return nullptr;
+    }
+    auto *scope = prepared->implementation->Scope();
+    tir::Block code {scope, ArenaVector<tir::Statement>(allocator->Adapter())};
+    BodyBuilder builder {body.ctx, prepared->implementation, code, body.calls};
+    auto *type = arrow->ArrowSignature()->ReturnType();
+    auto *instance = BuildCallOperands(builder, {tir::CallSite::Kind::CONSTRUCT, call, type, factory.constructor}, {});
+    if (instance == nullptr) {
+        return nullptr;
+    }
+    code.statements.emplace_back(tir::Return {call, instance});
+    auto *closure = allocator->New<tir::Value>(tir::Value {call, tir::ClosureAllocation {arrow}});
+    body.calls->closures.emplace_back(DeferredClosure {std::move(*prepared), std::move(code), closure});
+    return ConvertForAssignment(body, closure, parameter);
+}
+
 static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression const *call)
 {
     if (call->ArrowView() != nullptr) {
@@ -1787,13 +1828,24 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
         return BuildUnionCall(body, call, callee->AsMemberExpression());
     }
     auto *target = tir::ProjectSourceCall(body.ctx, call);
-    if (!HasTypedCallLayout(target, call->Arguments().size()) || callee->TsType() == nullptr) {
+    auto const supplied = call->Arguments().size() + (call->Factory() != nullptr ? 1U : 0U);
+    if (!HasTypedCallLayout(target, supplied) || callee->TsType() == nullptr) {
         return nullptr;
     }
     if (call->IsConstructorCall()) {
         return BuildSourceCall(body, tir::SourceCall::From(call));
     }
     auto *calleeType = callee->TsType();
+    if (calleeType->IsObjectType() && target->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
+        IsStaticQualifier(callee)) {
+        tir::CallSite const site {tir::CallSite::Kind::STATIC, call, call->TsType(), target, call->UncheckedType()};
+        auto *factory =
+            call->Factory() == nullptr || body.calls == nullptr ? nullptr : BuildFactoryArgument(body, call, target);
+        if (call->Factory() != nullptr && factory == nullptr) {
+            return nullptr;
+        }
+        return BuildCallOperands(body, site, tir::Operands(call->Arguments()), factory);
+    }
     // A selector can expose both a method group and extensions. The checker
     // has already selected the entry, and the selector type is not an operand.
     if (!calleeType->IsMethodType() && !calleeType->IsExtensionFuncHelperType()) {

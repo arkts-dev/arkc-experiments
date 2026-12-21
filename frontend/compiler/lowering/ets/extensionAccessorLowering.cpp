@@ -19,6 +19,7 @@
 #include "checker/semanticAnalyzer.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
+#include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/objectType.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
@@ -72,9 +73,14 @@ static void LowerClassCall(public_lib::Context *context, ir::CallExpression *cal
         call->ArrowView() != nullptr || calleeType == nullptr || !checker->GetMemberLookupType(calleeType)->IsObjectType()) {
         return;
     }
+    auto const *construction = call->Factory();
+    // LEGACY: the checked plugin hook receives explicit selectors and factory
+    // arguments. Ordinary checked bodies carry both selected declarations.
+    if (context->plugins != nullptr && context->plugins->empty()) {
+        return;
+    }
     auto *source = call->Callee();
-    auto *constructed = ir::GetFactoryClass(call);
-    auto name = constructed == nullptr ? Signatures::STATIC_INVOKE_METHOD : Signatures::STATIC_INSTANTIATE_METHOD;
+    auto name = construction == nullptr ? Signatures::STATIC_INVOKE_METHOD : Signatures::STATIC_INSTANTIATE_METHOD;
     auto *property = context->AllocNode<ir::Identifier>(name, context->Allocator());
     property->SetRange(source->Range());
     // Keep the callable group intact for plugin rechecking. The selected
@@ -85,15 +91,16 @@ static void LowerClassCall(public_lib::Context *context, ir::CallExpression *cal
     call->SetCallee(callee);
     checker::ScopeContext scope(checker, ir::EnclosingScope(call));
     checker->Analyzer().CheckNode(callee);
-    if (constructed != nullptr) {
-        auto *type = context->AllocNode<ir::OpaqueTypeNode>(constructed, context->Allocator());
+    if (construction != nullptr) {
+        auto *type = context->AllocNode<ir::OpaqueTypeNode>(construction->arrow->ArrowSignature()->ReturnType(),
+                                                            context->Allocator());
         auto *factory = context->parser->CreateFormattedExpression("() => { return new @@T1(); }", type);
         factory->SetParent(call);
         factory->SetRange(call->Callee()->Range());
         factory->SetPreferredType(checker::GetCallParameterType(checker, signature, 0, false));
         CheckLoweredNode(checker->Binder(), checker, factory);
         call->Arguments().insert(call->Arguments().begin(), factory);
-        ir::SetFactoryClass(call, nullptr);
+        call->SetFactory(nullptr);
     }
 }
 
@@ -105,7 +112,7 @@ static void LowerTrailingArgument(public_lib::Context *context, ir::CallExpressi
     }
     auto *checker = context->GetChecker();
     auto &args = call->Arguments();
-    auto count = call->Signature()->ArgCount();
+    auto count = call->Signature()->ArgCount() - (call->Factory() != nullptr ? 1U : 0U);
     ES2PANDA_ASSERT(args.size() < count);
     while (args.size() + 1U < count) {
         auto *missing = context->AllocNode<ir::UndefinedLiteral>();

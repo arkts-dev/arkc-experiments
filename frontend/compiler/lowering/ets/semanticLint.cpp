@@ -236,7 +236,7 @@ public:
         if (receiver != nullptr) {
             CheckConversion(receiver, checker::GetCallParameterType(checker_, signature, 0, false));
         }
-        CheckArguments(signature, node->Arguments(), receiver != nullptr || ir::GetFactoryClass(node) != nullptr);
+        CheckArguments(signature, node->Arguments(), receiver != nullptr || node->Factory() != nullptr);
         Iterate(node);
     }
 

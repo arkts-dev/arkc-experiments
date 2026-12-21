@@ -44,16 +44,6 @@ Expression *GetExtensionReceiver(CallExpression *call)
     return const_cast<Expression *>(GetExtensionReceiver(static_cast<CallExpression const *>(call)));
 }
 
-checker::ObjectType *GetFactoryClass(CallExpression const *call)
-{
-    return call->factoryClass_;
-}
-
-void SetFactoryClass(CallExpression *call, checker::ObjectType *type)
-{
-    call->factoryClass_ = type;
-}
-
 void CallExpression::SetArguments(ArenaVector<Expression *> &&argumentsList)
 {
     auto &arguments = this->Arguments();
@@ -159,7 +149,7 @@ CallExpression::CallExpression(CallExpression const &other, ArenaAllocator *cons
       arguments_(allocator->Adapter()),
       signature_(other.signature_),
       arrowView_(other.arrowView_),
-      factoryClass_(other.factoryClass_),
+      factory_(other.factory_),
       uncheckedType_(other.uncheckedType_),
       hasTrailingComma_(other.hasTrailingComma_)
 {

@@ -32,6 +32,11 @@ namespace ark::es2panda::ir {
 class ArrowFunctionExpression;
 class TSTypeParameterInstantiation;
 
+struct ClassFactory {
+    checker::ArrowType *const arrow;
+    checker::Signature const *const constructor;
+};
+
 class CallExpression final : public MaybeOptionalExpression {
 public:
     CallExpression() = delete;
@@ -126,6 +131,16 @@ public:
         arrowView_ = type;
     }
 
+    ClassFactory const *Factory() const noexcept
+    {
+        return factory_;
+    }
+
+    void SetFactory(ClassFactory const *factory) noexcept
+    {
+        factory_ = factory;
+    }
+
     void SetTypeParams(TSTypeParameterInstantiation *typeParams) noexcept;
 
     [[nodiscard]] checker::Type *UncheckedType() const noexcept
@@ -170,21 +185,18 @@ public:
         AstNode::CleanUp();
         signature_ = nullptr;
         arrowView_ = nullptr;
-        factoryClass_ = nullptr;
+        factory_ = nullptr;
         uncheckedType_ = nullptr;
     }
 
 protected:
-    friend checker::ObjectType *GetFactoryClass(CallExpression const *call);
-    friend void SetFactoryClass(CallExpression *call, checker::ObjectType *type);
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     EPtr<Expression> callee_;
     EPtr<TSTypeParameterInstantiation> typeParams_;
     ArenaVector<Expression *> arguments_;
     EPtr<const checker::Signature> signature_ {};
     EPtr<const checker::ArrowType> arrowView_ {};
-    // The class constructed by an implicit factory argument of a class call.
-    EPtr<checker::ObjectType> factoryClass_ {};
+    EPtr<ClassFactory const> factory_ {};
     // for trailing lambda feature in ets
     EPtr<ArrowFunctionExpression> trailingLambda_ {};
     EPtr<checker::Type> uncheckedType_ {};
