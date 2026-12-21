@@ -1667,7 +1667,18 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         return BuildLocalWrite(*this, expr, target, discarded);
     }
     if (expr->IsArrayExpression()) {
-        return BuildArray(*this, expr, expr->TsType(), tir::Operands(expr->AsArrayExpression()->Elements()));
+        auto elements = tir::Operands(expr->AsArrayExpression()->Elements());
+        auto *type = expr->TsType();
+        if (type->IsTupleType()) {
+            auto *wrapper = type->AsTupleType()->GetWrapperType();
+            auto const &constructors = wrapper->ConstructSignatures(ctx->GetChecker());
+            if (constructors.size() != 1U || constructors.front()->ArgCount() != elements.Size()) {
+                return nullptr;
+            }
+            return BuildCallOperands(*this, {tir::CallSite::Kind::CONSTRUCT, expr, wrapper, constructors.front()},
+                                     elements);
+        }
+        return BuildArray(*this, expr, type, elements);
     }
     if (expr->IsLiteral()) {
         return BuildLiteral(ctx, expr);

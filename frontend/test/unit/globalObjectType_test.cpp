@@ -4324,6 +4324,31 @@ TEST_F(GlobalObjectTypeTest, TypedAssertionChecksTheErasedCarrierBeforeUnboxing)
     FAIL() << "Missing typed assertion";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedTupleLiteralCallsItsSelectedWrapperConstructor)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("tuple_literal.ets", R"(
+        function pair(value: string): [int, string] { return [1, value]; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "pair") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const *call = std::get_if<tir::Call>(&result->operation);
+        ASSERT_NE(call, nullptr);
+        EXPECT_EQ(call->site.kind, tir::CallSite::Kind::CONSTRUCT);
+        ASSERT_EQ(call->inputs.size(), 2U);
+        EXPECT_TRUE(Checker()->Relation()->IsRuntimeIdenticalTo(result->Type(), function->Signature()->ReturnType()));
+        return;
+    }
+    FAIL() << "Missing typed tuple construction";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;
