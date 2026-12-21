@@ -99,7 +99,8 @@ TEST_F(MethodBridgeTest, RecursiveBoundsBelongToTheBridgeBinderScope)
                               EXPECT_EQ(second->GetConstraintType(), first);
                               EXPECT_EQ(second->GetDefaultType(), first);
                               auto *body = context->bodies.at(function);
-                              auto const &call = std::get<tir::Call>(body->result->operation);
+                              auto const &call = std::get<tir::Call>(
+                                  std::get<tir::Return>(body->code.statements.back()).value->operation);
                               auto *target = call.site.target;
                               EXPECT_EQ(target->Function(), original->Function());
                               ASSERT_EQ(call.inputs.size(), 3U);
@@ -168,7 +169,8 @@ TEST_F(MethodBridgeTest, InterfaceBridgesKeepSourceGroupsAndInheritedBodies)
             ASSERT_NE(adapter, nullptr);
             EXPECT_EQ(adapter->Bridge()->implementation, original);
             auto *body = context->bodies.at(adapter->Function());
-            auto const &call = std::get<tir::Call>(body->result->operation);
+            auto const &call =
+                std::get<tir::Call>(std::get<tir::Return>(body->code.statements.back()).value->operation);
             EXPECT_EQ(call.site.kind, tir::CallSite::Kind::VIRTUAL);
             EXPECT_EQ(call.site.target->Function(), original->Function());
             for (auto name : {"Reader", "Child"}) {
@@ -206,11 +208,12 @@ TEST_F(MethodBridgeTest, VerifyAdapterOperandsBeforeEmission)
         auto const &[function, body] = *context->bodies.begin();
         auto *relation = checker->Relation();
         ASSERT_TRUE(tir::VerifyBody(relation, function, *body));
-        auto const &call = std::get<tir::Call>(body->result->operation);
+        auto const &call = std::get<tir::Call>(std::get<tir::Return>(body->code.statements.back()).value->operation);
         EXPECT_FALSE(tir::VerifyBody(relation, call.site.target->Function(), *body));
         ArenaVector<tir::Value const *> empty(context->Allocator()->Adapter());
         tir::Value missingReceiver {function, tir::Call {call.site, std::move(empty)}};
-        tir::Body invalid {body->source, ArenaVector<tir::Statement>(context->Allocator()->Adapter()), &missingReceiver};
+        auto invalid = *body;
+        std::get<tir::Return>(invalid.code.statements.back()).value = &missingReceiver;
         EXPECT_FALSE(tir::VerifyBody(relation, function, invalid));
         visited = true;
     });

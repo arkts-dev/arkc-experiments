@@ -959,6 +959,15 @@ static Type *LowerReadType(UnboxContext *ctx, Type *checked, checker::Type *slot
 
 static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value);
 
+static tir::Condition LowerCondition(UnboxContext *ctx, tir::Condition condition)
+{
+    auto *operand = LowerValue(ctx, condition.operand);
+    auto *type = condition.kind == tir::Condition::Kind::BOOLEAN ? ctx->checker->GlobalBooleanType()
+                                                                 : ctx->checker->MaybeBoxType(operand->Type());
+    condition.operand = ConvertValue(ctx, operand, type);
+    return condition;
+}
+
 static tir::Field LowerField(UnboxContext *ctx, tir::Field const &field)
 {
     auto *slot = const_cast<ir::ClassProperty *>(tir::FieldStorage(field.variable));
@@ -1013,14 +1022,10 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     }
 
     if (auto *conditional = std::get_if<tir::Conditional>(&value->operation)) {
-        auto condition = conditional->condition;
-        auto *operand = LowerValue(ctx, condition.operand);
-        if (operand->Type()->IsNeverType()) {
-            return operand;
+        auto condition = LowerCondition(ctx, conditional->condition);
+        if (condition.operand->Type()->IsNeverType()) {
+            return condition.operand;
         }
-        auto *type = condition.kind == tir::Condition::Kind::BOOLEAN ? ctx->checker->GlobalBooleanType()
-                                                                     : ctx->checker->MaybeBoxType(operand->Type());
-        condition.operand = ConvertValue(ctx, operand, type);
         auto *consequent = LowerValue(ctx, conditional->consequent);
         auto *alternate = LowerValue(ctx, conditional->alternate);
         auto *result = consequent->Type()->IsNeverType() && alternate->Type()->IsNeverType()
@@ -1788,6 +1793,35 @@ static void RecordLoweredExits(public_lib::Context *context, ir::AstNode const *
     });
 }
 
+static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const *resultType)
+{
+    for (auto &operation : block.statements) {
+        if (auto *branch = std::get_if<tir::If *>(&operation)) {
+            (*branch)->condition = LowerCondition(ctx, (*branch)->condition);
+            LowerBlock(ctx, (*branch)->consequent, resultType);
+            LowerBlock(ctx, (*branch)->alternate, resultType);
+            continue;
+        }
+        if (auto *ret = std::get_if<tir::Return>(&operation)) {
+            if (ret->value != nullptr) {
+                ret->value = ConvertValue(ctx, LowerValue(ctx, ret->value), resultType);
+            }
+            continue;
+        }
+        auto &statement = std::get<tir::Evaluate>(operation);
+        statement.value = LowerValue(ctx, statement.value);
+        if (auto *decl = std::get_if<ir::VariableDeclarator *>(&statement.destination)) {
+            HandleDeclarationNode(ctx, *decl);
+            statement.value = ConvertValue(ctx, statement.value, (*decl)->Id()->Variable()->TsType());
+        } else if (auto *field = std::get_if<tir::Field>(&statement.destination)) {
+            *field = LowerField(ctx, *field);
+            auto *slot = tir::FieldStorage(field->variable);
+            statement.value = ConvertValue(ctx, statement.value, field->type);
+            statement.value = ConvertValue(ctx, statement.value, slot->TsType());
+        }
+    }
+}
+
 bool UnboxPhase::PerformForProgram(parser::Program *program)
 {
     RecordLoweredExits(Context(), program->Ast());
@@ -1813,21 +1847,7 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
         if (auto it = bodies.find(function); it != bodies.end()) {
             auto &body = *it->second;
             sources.emplace_back(function, body.source);
-            for (auto &statement : body.statements) {
-                statement.value = LowerValue(&uctx_, statement.value);
-                if (auto *decl = std::get_if<ir::VariableDeclarator *>(&statement.destination)) {
-                    HandleDeclarationNode(&uctx_, *decl);
-                    statement.value = ConvertValue(&uctx_, statement.value, (*decl)->Id()->Variable()->TsType());
-                } else if (auto *field = std::get_if<tir::Field>(&statement.destination)) {
-                    *field = LowerField(&uctx_, *field);
-                    auto *slot = tir::FieldStorage(field->variable);
-                    statement.value = ConvertValue(&uctx_, statement.value, field->type);
-                    statement.value = ConvertValue(&uctx_, statement.value, slot->TsType());
-                }
-            }
-            if (body.result != nullptr) {
-                body.result = ConvertValue(&uctx_, LowerValue(&uctx_, body.result), function->Signature()->ReturnType());
-            }
+            LowerBlock(&uctx_, body.code, function->Signature()->ReturnType());
             if (!tir::VerifyBody(uctx_.checker->Relation(), function, body)) {
                 uctx_.checker->LogError(diagnostic::POSTCOND_FAILED, {"typed function body"}, function->Start());
                 return false;

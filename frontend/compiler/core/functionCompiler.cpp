@@ -146,42 +146,94 @@ void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg, const ir::BlockStatem
     }
 }
 
+static void CompileEvaluation(CodeGen *etsg, tir::Evaluate const &statement)
+{
+    RegScope scope(etsg);
+    auto *field = std::get_if<tir::Field>(&statement.destination);
+    VReg receiver;
+    if (field != nullptr) {
+        etsg->EmitValue(*field->receiver);
+        if (etsg->GetAccumulatorType()->IsNeverType()) {
+            return;
+        }
+        receiver = etsg->MoveAccToReg(field->receiver->origin);
+    }
+    etsg->EmitValue(*statement.value);
+    if (etsg->GetAccumulatorType()->IsNeverType()) {
+        return;
+    }
+    if (field != nullptr) {
+        etsg->StoreField(statement.value->origin, field->variable, receiver);
+    } else if (auto *decl = std::get_if<ir::VariableDeclarator *>(&statement.destination)) {
+        etsg->StoreVar((*decl)->Id()->AsIdentifier());
+    }
+}
+
+static bool CompileBlock(CodeGen *etsg, tir::Block const &block);
+
+static bool CompileBranch(CodeGen *etsg, tir::If const &branch)
+{
+    auto *origin = branch.condition.origin;
+    auto *otherwise = etsg->AllocLabel();
+    etsg->EmitCondition(branch.condition, otherwise);
+    bool const thenContinues = CompileBlock(etsg, branch.consequent);
+    if (branch.alternate.statements.empty()) {
+        etsg->SetLabel(origin, otherwise);
+        return true;
+    }
+    auto *join = thenContinues ? etsg->AllocLabel() : nullptr;
+    if (join != nullptr) {
+        etsg->Branch(origin, join);
+    }
+    etsg->SetLabel(origin, otherwise);
+    bool const elseContinues = CompileBlock(etsg, branch.alternate);
+    if (join != nullptr) {
+        etsg->SetLabel(origin, join);
+    }
+    return thenContinues || elseContinues;
+}
+
+static bool CompileBlock(CodeGen *etsg, tir::Block const &block)
+{
+    LocalRegScope scope(etsg, block.scope);
+    for (auto const &statement : block.statements) {
+        if (auto *branch = std::get_if<tir::If *>(&statement)) {
+            if (!CompileBranch(etsg, **branch)) {
+                return false;
+            }
+            continue;
+        }
+        if (auto *eval = std::get_if<tir::Evaluate>(&statement)) {
+            CompileEvaluation(etsg, *eval);
+            if (etsg->GetAccumulatorType()->IsNeverType()) {
+                return false;
+            }
+            continue;
+        }
+        auto const &ret = std::get<tir::Return>(statement);
+        if (ret.value != nullptr) {
+            etsg->EmitValue(*ret.value);
+            if (etsg->GetAccumulatorType()->IsNeverType()) {
+                return false;
+            }
+        }
+        if (etsg->ReturnType()->IsVoidType()) {
+            etsg->EmitReturnVoid(ret.origin);
+        } else {
+            etsg->ReturnAcc(ret.origin);
+        }
+        return false;
+    }
+    return true;
+}
+
 static void CompileTypedBody(CodeGen *etsg, tir::Body const &body)
 {
     auto const &statements = body.source->Statements();
     etsg->SetFirstStmt(statements.empty() ? body.source : statements.front());
-    for (auto const &statement : body.statements) {
-        RegScope scope(etsg);
-        auto *field = std::get_if<tir::Field>(&statement.destination);
-        VReg receiver;
-        if (field != nullptr) {
-            etsg->EmitValue(*field->receiver);
-            if (etsg->GetAccumulatorType()->IsNeverType()) {
-                return;
-            }
-            receiver = etsg->MoveAccToReg(field->receiver->origin);
-        }
-        etsg->EmitValue(*statement.value);
-        if (etsg->GetAccumulatorType()->IsNeverType()) {
-            return;
-        }
-        if (field != nullptr) {
-            etsg->StoreField(statement.value->origin, field->variable, receiver);
-        } else if (auto *decl = std::get_if<ir::VariableDeclarator *>(&statement.destination)) {
-            etsg->StoreVar((*decl)->Id()->AsIdentifier());
-        }
-    }
-    if (body.result != nullptr) {
-        etsg->EmitValue(*body.result);
-        if (etsg->GetAccumulatorType()->IsNeverType()) {
-            return;
-        }
-    }
-    auto const *exit = statements.empty() ? body.source : statements.back();
-    if (etsg->ReturnType()->IsVoidType()) {
-        etsg->EmitReturnVoid(exit);
-    } else {
-        etsg->ReturnAcc(exit);
+    if (CompileBlock(etsg, body.code)) {
+        ES2PANDA_ASSERT(etsg->ReturnType()->IsVoidType());
+        etsg->EmitReturnVoid(statements.empty() ? body.source : statements.back());
     }
 }
 

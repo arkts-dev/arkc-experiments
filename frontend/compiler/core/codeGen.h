@@ -44,6 +44,7 @@ struct ReferenceCastCheck;
 
 namespace ark::es2panda::tir {
 struct Arithmetic;
+struct Condition;
 struct Constant;
 struct SourceCall;
 struct CallSite;
@@ -446,6 +447,7 @@ public:
     void CallBigIntBinaryComparison(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
     void BuildTemplateString(const ir::TemplateLiteral *node);
     void EmitCall(tir::SourceCall const &call);
+    void EmitCondition(tir::Condition const &condition, Label *ifFalse);
     void EmitValue(tir::Value const &value);
 
     bool IsDevirtualizedSignature(checker::Signature const *signature)

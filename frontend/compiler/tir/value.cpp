@@ -233,34 +233,38 @@ static bool VerifyField(checker::TypeRelation *relation, ir::ScriptFunction cons
            (type->IsReferenceType() ? field.type->IsReferenceType() : relation->IsIdenticalTo(type, field.type));
 }
 
+static bool VerifyCondition(checker::TypeRelation *relation, ir::ScriptFunction const *function,
+                            std::unordered_set<varbinder::Variable const *> const &locals, Condition const &condition)
+{
+    if (condition.origin == nullptr || condition.operand == nullptr ||
+        !VerifyValue(relation, function, locals, *condition.operand)) {
+        return false;
+    }
+    auto *test = condition.operand->Type();
+    switch (condition.kind) {
+        case Condition::Kind::BOOLEAN:
+            return test->IsBooleanType();
+        case Condition::Kind::IS_UNDEFINED:
+        case Condition::Kind::IS_NOT_UNDEFINED:
+            return test->IsReferenceType() && !test->IsNeverType();
+    }
+    return false;
+}
+
 static bool VerifyConditional(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                               std::unordered_set<varbinder::Variable const *> const &locals,
                               Conditional const &conditional)
 {
-    auto const &condition = conditional.condition;
-    if (condition.origin == nullptr || condition.operand == nullptr || conditional.consequent == nullptr ||
-        conditional.alternate == nullptr || conditional.type == nullptr ||
-        !VerifyValue(relation, function, locals, *condition.operand) ||
+    if (conditional.consequent == nullptr || conditional.alternate == nullptr || conditional.type == nullptr ||
+        !VerifyCondition(relation, function, locals, conditional.condition) ||
         !VerifyValue(relation, function, locals, *conditional.consequent) ||
         !VerifyValue(relation, function, locals, *conditional.alternate)) {
         return false;
     }
-    auto *test = condition.operand->Type();
-    using Kind = Condition::Kind;
-    bool validTest = false;
-    switch (condition.kind) {
-        case Kind::BOOLEAN:
-            validTest = test->IsBooleanType();
-            break;
-        case Kind::IS_UNDEFINED:
-        case Kind::IS_NOT_UNDEFINED:
-            validTest = test->IsReferenceType() && !test->IsNeverType();
-            break;
-    }
     auto *consequent = conditional.consequent->Type();
     auto *alternate = conditional.alternate->Type();
     const bool never = consequent->IsNeverType() && alternate->IsNeverType();
-    return validTest && never == conditional.type->IsNeverType() && Fits(relation, consequent, conditional.type) &&
+    return never == conditional.type->IsNeverType() && Fits(relation, consequent, conditional.type) &&
            Fits(relation, alternate, conditional.type);
 }
 
@@ -315,20 +319,54 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     return VerifyCall(relation, call);
 }
 
-void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, ArenaVector<Statement> &&statements,
-                 Value const *result)
+bool Block::FallsThrough() const
+{
+    if (statements.empty()) {
+        return true;
+    }
+    auto const &last = statements.back();
+    if (auto *branch = std::get_if<If *>(&last)) {
+        return (*branch)->consequent.FallsThrough() || (*branch)->alternate.FallsThrough();
+    }
+    return !std::holds_alternative<Return>(last);
+}
+
+void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
 {
     auto *source = function->Body()->AsBlockStatement();
-    auto *body = context->Allocator()->New<Body>(Body {source, std::move(statements), result});
+    auto *body = context->Allocator()->New<Body>(Body {source, std::move(code)});
     [[maybe_unused]] auto const inserted = context->bodies.emplace(function, body);
     ES2PANDA_ASSERT(inserted.second);
     function->SetBody(nullptr);
 }
 
-bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body)
+static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
+                        std::unordered_set<varbinder::Variable const *> &locals)
 {
-    std::unordered_set<varbinder::Variable const *> locals;
-    for (auto const &statement : body.statements) {
+    auto const outerCount = locals.size();
+    if (block.scope == nullptr) {
+        return false;
+    }
+    for (auto const &operation : block.statements) {
+        if (auto *branch = std::get_if<If *>(&operation)) {
+            // Neither arm can publish its declarations to its sibling or to the join.
+            if (*branch == nullptr || !VerifyCondition(relation, function, locals, (*branch)->condition) ||
+                !VerifyBlock(relation, function, (*branch)->consequent, locals) ||
+                !VerifyBlock(relation, function, (*branch)->alternate, locals)) {
+                return false;
+            }
+            continue;
+        }
+        if (auto *ret = std::get_if<Return>(&operation)) {
+            auto *type = function->Signature()->ReturnType();
+            if (ret->origin == nullptr || (ret->value == nullptr && !type->IsVoidType()) ||
+                (ret->value != nullptr && (!VerifyValue(relation, function, locals, *ret->value) ||
+                                           (!type->IsVoidType() && !Fits(relation, ret->value->Type(), type))))) {
+                return false;
+            }
+            continue;
+        }
+        auto const &statement = std::get<Evaluate>(operation);
         if (statement.value == nullptr || !VerifyValue(relation, function, locals, *statement.value)) {
             return false;
         }
@@ -342,18 +380,29 @@ bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *funct
                 return false;
             }
             auto *slot = (*decl)->Id()->Variable();
-            if (slot->GetScope() != function->Scope() || !locals.insert(slot).second ||
+            if (slot == nullptr || slot->GetScope() != block.scope || !locals.insert(slot).second ||
                 !Fits(relation, statement.value->Type(), slot->TsType())) {
                 return false;
             }
         }
     }
-    auto *result = function->Signature()->ReturnType();
-    if (body.result == nullptr) {
-        return result->IsVoidType();
+    if (locals.size() != outerCount) {
+        for (auto const &operation : block.statements) {
+            if (auto *eval = std::get_if<Evaluate>(&operation)) {
+                if (auto *decl = std::get_if<ir::VariableDeclarator *>(&eval->destination)) {
+                    locals.erase((*decl)->Id()->Variable());
+                }
+            }
+        }
     }
-    return VerifyValue(relation, function, locals, *body.result) &&
-           (result->IsVoidType() || Fits(relation, body.result->Type(), result));
+    return true;
+}
+
+bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body)
+{
+    std::unordered_set<varbinder::Variable const *> locals;
+    return body.code.scope == function->Scope() && VerifyBlock(relation, function, body.code, locals) &&
+           (function->Signature()->ReturnType()->IsVoidType() || !body.code.FallsThrough());
 }
 
 }  // namespace ark::es2panda::tir

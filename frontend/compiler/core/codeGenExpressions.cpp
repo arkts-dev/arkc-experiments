@@ -384,27 +384,30 @@ void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constan
     }
 }
 
+void CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
+{
+    RegScope scope(this);
+    EmitValue(*condition.operand);
+    using Kind = tir::Condition::Kind;
+    switch (condition.kind) {
+        case Kind::BOOLEAN:
+            BranchIfFalse(condition.origin, ifFalse);
+            break;
+        case Kind::IS_UNDEFINED:
+            BranchIfNotUndefined(condition.origin, ifFalse);
+            break;
+        case Kind::IS_NOT_UNDEFINED:
+            BranchIfUndefined(condition.origin, ifFalse);
+            break;
+    }
+}
+
 static void EmitConditional(CodeGen *codegen, ir::AstNode const *origin, tir::Conditional const &conditional)
 {
     auto const &condition = conditional.condition;
     auto *ifFalse = codegen->AllocLabel();
     auto *end = codegen->AllocLabel();
-    {
-        RegScope scope(codegen);
-        codegen->EmitValue(*condition.operand);
-        using Kind = tir::Condition::Kind;
-        switch (condition.kind) {
-            case Kind::BOOLEAN:
-                codegen->BranchIfFalse(condition.origin, ifFalse);
-                break;
-            case Kind::IS_UNDEFINED:
-                codegen->BranchIfNotUndefined(condition.origin, ifFalse);
-                break;
-            case Kind::IS_NOT_UNDEFINED:
-                codegen->BranchIfUndefined(condition.origin, ifFalse);
-                break;
-        }
-    }
+    codegen->EmitCondition(condition, ifFalse);
     {
         RegScope scope(codegen);
         codegen->EmitValue(*conditional.consequent);

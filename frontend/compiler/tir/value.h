@@ -45,6 +45,7 @@ struct Context;
 
 namespace ark::es2panda::varbinder {
 class LocalVariable;
+class Scope;
 class Variable;
 }
 
@@ -137,23 +138,41 @@ struct Value {
     checker::Type const *Type() const;
 };
 
-struct Statement {
+struct Evaluate {
     Value const *value;
     // Without a destination the value is still evaluated, including any
     // runtime check at the read or call that produced it.
     std::variant<std::monostate, ir::VariableDeclarator *, Field> destination {};
 };
 
-// A source block supplies locations for the entire body. It stays outside
-// AST lowering while its operations are lowered here.
-struct Body {
-    ir::BlockStatement *source;
-    ArenaVector<Statement> statements;
-    Value const *result;  // Null for a return without an operand.
+struct Return {
+    ir::AstNode const *origin;
+    Value const *value;
 };
 
-void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, ArenaVector<Statement> &&statements,
-                 Value const *result);
+struct If;
+using Statement = std::variant<Evaluate, Return, If *>;
+
+struct Block {
+    varbinder::Scope *scope;
+    ArenaVector<Statement> statements;
+
+    bool FallsThrough() const;
+};
+
+struct If {
+    Condition condition;
+    Block consequent;
+    Block alternate;
+};
+
+// The source stays outside AST lowering while its operations are lowered here.
+struct Body {
+    ir::BlockStatement *source;
+    Block code;
+};
+
+void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code);
 bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body);
 
 }  // namespace ark::es2panda::tir

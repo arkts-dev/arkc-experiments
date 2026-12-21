@@ -38,6 +38,7 @@
 #include "ir/expressions/updateExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
+#include "ir/statements/ifStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
@@ -216,13 +217,13 @@ static std::optional<tir::Statement> BuildStore(public_lib::Context *context, va
         if (input == nullptr) {
             return std::nullopt;
         }
-        return tir::Statement {BuildAccessor(context, member, setter, receiver, input)};
+        return tir::Evaluate {BuildAccessor(context, member, setter, receiver, input)};
     }
     auto *value = BuildValue(context, scope, assignment->Right(), member->TsType());
     if (value == nullptr) {
         return std::nullopt;
     }
-    return tir::Statement {value, tir::Field {receiver, member->PropVar(), member->TsType()}};
+    return tir::Evaluate {value, tir::Field {receiver, member->PropVar(), member->TsType()}};
 }
 
 static std::optional<tir::Condition> BuildCondition(public_lib::Context *context, varbinder::FunctionScope *scope,
@@ -316,7 +317,8 @@ static varbinder::LocalVariable const *LocalSlot(varbinder::FunctionScope *scope
     // Fields and imported constants can also be represented by LocalVariable.
     auto *variable = expr->Variable();
     if (variable == nullptr || !variable->IsLocalVariable() || variable->LexicalBound() ||
-        (variable->GetScope() != scope && variable->GetScope() != scope->ParamScope())) {
+        variable->GetScope() == nullptr ||
+        (variable->GetScope() != scope->ParamScope() && variable->GetScope()->EnclosingVariableScope() != scope)) {
         return nullptr;
     }
     return variable->AsLocalVariable();
@@ -406,6 +408,93 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
     return context->Allocator()->New<tir::Value>(tir::Value {expr, tir::LocalRead {slot, refinement}});
 }
 
+static bool BuildStatement(public_lib::Context *ctx, ir::ScriptFunction *function, tir::Block &block,
+                           ir::Statement *statement);
+
+static bool BuildBranch(public_lib::Context *ctx, ir::ScriptFunction *function, tir::Block &block,
+                        ir::IfStatement *statement)
+{
+    auto condition = BuildCondition(ctx, function->Scope(), statement->Test());
+    if (!condition || condition->operand->Type()->IsNeverType()) {
+        return false;
+    }
+    auto *allocator = ctx->Allocator();
+    tir::Block consequent {block.scope, ArenaVector<tir::Statement>(allocator->Adapter())};
+    tir::Block alternate {block.scope, ArenaVector<tir::Statement>(allocator->Adapter())};
+    if (!BuildStatement(ctx, function, consequent, statement->Consequent()) ||
+        (statement->Alternate() != nullptr && !BuildStatement(ctx, function, alternate, statement->Alternate()))) {
+        return false;
+    }
+    block.statements.emplace_back(
+        allocator->New<tir::If>(tir::If {*condition, std::move(consequent), std::move(alternate)}));
+    return true;
+}
+
+static bool BuildStatement(public_lib::Context *ctx, ir::ScriptFunction *function, tir::Block &block,
+                           ir::Statement *statement)
+{
+    if (statement->IsBlockStatement()) {
+        auto *source = statement->AsBlockStatement();
+        if (source != function->Body()) {
+            block.scope = source->Scope();
+            if (block.scope == nullptr) {
+                return false;
+            }
+        }
+        for (auto *child : source->Statements()) {
+            if (child->IsBlockStatement() || !BuildStatement(ctx, function, block, child)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    if (statement->IsIfStatement()) {
+        return BuildBranch(ctx, function, block, statement->AsIfStatement());
+    }
+    auto *scope = function->Scope();
+    if (statement->IsReturnStatement()) {
+        auto *argument = statement->AsReturnStatement()->Argument();
+        auto *type = function->Signature()->ReturnType();
+        auto *result = BuildValue(ctx, scope, argument, type);
+        if (result == nullptr && (argument != nullptr || (!type->IsVoidType() && !type->IsUndefinedType()))) {
+            return false;
+        }
+        block.statements.emplace_back(tir::Return {statement, result});
+        return true;
+    }
+    if (statement->IsExpressionStatement()) {
+        auto *expr = statement->AsExpressionStatement()->GetExpression();
+        if (expr->IsAssignmentExpression() && expr->AsAssignmentExpression()->Left()->IsMemberExpression()) {
+            auto store = BuildStore(ctx, scope, expr->AsAssignmentExpression());
+            if (!store) {
+                return false;
+            }
+            block.statements.push_back(*store);
+            return true;
+        }
+        auto *value = BuildValue(ctx, scope, expr, expr->TsType());
+        if (value == nullptr) {
+            return false;
+        }
+        block.statements.emplace_back(tir::Evaluate {value});
+        return true;
+    }
+    if (!statement->IsVariableDeclaration()) {
+        return false;
+    }
+    for (auto *decl : statement->AsVariableDeclaration()->Declarators()) {
+        if (!decl->Id()->IsIdentifier() || decl->Id()->Variable()->GetScope() != block.scope) {
+            return false;
+        }
+        auto *value = BuildValue(ctx, scope, decl->Init(), decl->Id()->Variable()->TsType());
+        if (value == nullptr) {
+            return false;
+        }
+        block.statements.emplace_back(tir::Evaluate {value, decl});
+    }
+    return true;
+}
+
 // Convert only complete bodies before any lowering can rewrite their operands.
 // A body with unsupported operations stays with the AST pipeline as a whole.
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
@@ -420,53 +509,13 @@ void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
     if (!owner->IsClassDefinition() || owner->AsClassDefinition()->IsLocal()) {
         return;
     }
-    auto const &source = block->AsBlockStatement()->Statements();
-    auto *resultType = function->Signature()->ReturnType();
-    tir::Value const *result = nullptr;
-    ArenaVector<tir::Statement> statements(context->Allocator()->Adapter());
-    for (auto *statement : source) {
-        if (statement->IsReturnStatement() && statement == source.back()) {
-            if (auto *argument = statement->AsReturnStatement()->Argument()) {
-                result = BuildValue(context, function->Scope(), argument, resultType);
-                if (result == nullptr) {
-                    return;
-                }
-            }
-            break;
-        }
-        if (statement->IsExpressionStatement()) {
-            auto *expr = statement->AsExpressionStatement()->GetExpression();
-            if (expr->IsAssignmentExpression() && expr->AsAssignmentExpression()->Left()->IsMemberExpression()) {
-                auto store = BuildStore(context, function->Scope(), expr->AsAssignmentExpression());
-                if (!store) {
-                    return;
-                }
-                statements.push_back(*store);
-                continue;
-            }
-            auto *value = BuildValue(context, function->Scope(), expr, expr->TsType());
-            if (value == nullptr) {
-                return;
-            }
-            statements.push_back({value});
-            continue;
-        }
-        if (!statement->IsVariableDeclaration()) {
-            return;
-        }
-        for (auto *decl : statement->AsVariableDeclaration()->Declarators()) {
-            if (!decl->Id()->IsIdentifier() || decl->Id()->Variable()->GetScope() != function->Scope()) {
-                return;
-            }
-            auto *value = BuildValue(context, function->Scope(), decl->Init(), decl->Id()->Variable()->TsType());
-            if (value == nullptr) {
-                return;
-            }
-            statements.push_back({value, decl});
-        }
+    tir::Block code {function->Scope(), ArenaVector<tir::Statement>(context->Allocator()->Adapter())};
+    if (!BuildStatement(context, function, code, block->AsBlockStatement())) {
+        return;
     }
-    if (result != nullptr || resultType->IsVoidType() || resultType->IsUndefinedType()) {
-        tir::InstallBody(context, function, std::move(statements), result);
+    auto *resultType = function->Signature()->ReturnType();
+    if (!code.FallsThrough() || resultType->IsVoidType() || resultType->IsUndefinedType()) {
+        tir::InstallBody(context, function, std::move(code));
     }
 }
 

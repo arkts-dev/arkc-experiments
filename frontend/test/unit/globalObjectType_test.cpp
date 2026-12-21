@@ -2243,6 +2243,15 @@ TEST_F(GlobalObjectTypeTest, FunctionBodiesSeeParametersWithoutOwningTheirBindin
     EXPECT_EQ(visited, 2U);
 }
 
+static tir::Value const *ReturnedValue(tir::Body const &body)
+{
+    if (body.code.statements.empty()) {
+        return nullptr;
+    }
+    auto const *ret = std::get_if<tir::Return>(&body.code.statements.back());
+    return ret != nullptr ? ret->value : nullptr;
+}
+
 TEST_F(GlobalObjectTypeTest, TypedBodyKeepsTheAppliedTargetAndTheSourceLocal)
 {
     public_lib::Context *context = nullptr;
@@ -2275,14 +2284,17 @@ TEST_F(GlobalObjectTypeTest, TypedBodyKeepsTheAppliedTargetAndTheSourceLocal)
     auto const &body = *context->bodies.at(owner);
     EXPECT_EQ(body.source, source);
     EXPECT_EQ(owner->Body(), source);
-    ASSERT_EQ(body.statements.size(), 1U);
-    ASSERT_TRUE(std::holds_alternative<tir::Call>(body.result->operation));
-    auto const &call = std::get<tir::Call>(body.result->operation);
+    ASSERT_EQ(body.code.statements.size(), 2U);
+    ASSERT_NE(ReturnedValue(body), nullptr);
+    ASSERT_TRUE(std::holds_alternative<tir::Call>(ReturnedValue(body)->operation));
+    auto const &call = std::get<tir::Call>(ReturnedValue(body)->operation);
     EXPECT_EQ(call.site.target->Function(), target);
     EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(call.site.result, Checker()->GlobalBuiltinStringType()));
     ASSERT_EQ(call.inputs.size(), 1U);
     EXPECT_EQ(std::get<tir::LocalRead>(call.inputs[0]->operation).variable,
-              std::get<ir::VariableDeclarator *>(body.statements.front().destination)->Id()->Variable());
+              std::get<ir::VariableDeclarator *>(std::get<tir::Evaluate>(body.code.statements.front()).destination)
+                  ->Id()
+                  ->Variable());
 }
 
 TEST_F(GlobalObjectTypeTest, TypedStatementsRespectBindingOrderAndDiscardedResults)
@@ -2301,14 +2313,16 @@ TEST_F(GlobalObjectTypeTest, TypedStatementsRespectBindingOrderAndDiscardedResul
         if (function->Id()->Name() != "discard") {
             continue;
         }
-        ASSERT_EQ(body->statements.size(), 2U);
-        EXPECT_TRUE(std::holds_alternative<ir::VariableDeclarator *>(body->statements[0].destination));
-        EXPECT_TRUE(std::holds_alternative<std::monostate>(body->statements[1].destination));
-        EXPECT_EQ(body->result, nullptr);
+        ASSERT_EQ(body->code.statements.size(), 3U);
+        EXPECT_TRUE(std::holds_alternative<ir::VariableDeclarator *>(
+            std::get<tir::Evaluate>(body->code.statements[0]).destination));
+        EXPECT_TRUE(
+            std::holds_alternative<std::monostate>(std::get<tir::Evaluate>(body->code.statements[1]).destination));
+        EXPECT_EQ(ReturnedValue(*body), nullptr);
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
-        std::swap(body->statements[0], body->statements[1]);
+        std::swap(body->code.statements[0], body->code.statements[1]);
         EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, *body));
-        std::swap(body->statements[0], body->statements[1]);
+        std::swap(body->code.statements[0], body->code.statements[1]);
         return;
     }
     FAIL() << "Missing typed body for discard";
@@ -2330,8 +2344,8 @@ TEST_F(GlobalObjectTypeTest, TypedArithmeticUsesTheCheckedOperandWidth)
             continue;
         }
         ++seen;
-        ASSERT_NE(body->result, nullptr);
-        auto const *binary = std::get_if<tir::Arithmetic>(&body->result->operation);
+        ASSERT_NE(ReturnedValue(*body), nullptr);
+        auto const *binary = std::get_if<tir::Arithmetic>(&ReturnedValue(*body)->operation);
         ASSERT_NE(binary, nullptr);
         EXPECT_TRUE(name == "increment" ? binary->type->IsIntType() : binary->type->IsDoubleType());
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
@@ -2356,12 +2370,13 @@ TEST_F(GlobalObjectTypeTest, TypedLocalUpdatesPreserveTheResultAndSlot)
         if (function->Id()->Name() != "change") {
             continue;
         }
-        ASSERT_EQ(body->statements.size(), 3U);
-        ASSERT_NE(body->result, nullptr);
-        auto const *write = std::get_if<tir::LocalWrite>(&body->result->operation);
+        ASSERT_EQ(body->code.statements.size(), 4U);
+        ASSERT_NE(ReturnedValue(*body), nullptr);
+        auto const *write = std::get_if<tir::LocalWrite>(&ReturnedValue(*body)->operation);
         ASSERT_NE(write, nullptr);
         EXPECT_TRUE(write->postfix);
-        auto *decl = std::get<ir::VariableDeclarator *>(body->statements.front().destination);
+        auto *decl =
+            std::get<ir::VariableDeclarator *>(std::get<tir::Evaluate>(body->code.statements.front()).destination);
         EXPECT_EQ(write->variable, decl->Id()->Variable());
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         return;
@@ -2388,20 +2403,20 @@ TEST_F(GlobalObjectTypeTest, TypedMemberAccessPreservesStorageAndDispatch)
     for (auto const &[function, body] : context->bodies) {
         auto name = function->Id()->Name();
         if (name == "fromField") {
-            ASSERT_NE(body->result, nullptr);
-            auto const *read = std::get_if<tir::Field>(&body->result->operation);
+            ASSERT_NE(ReturnedValue(*body), nullptr);
+            auto const *read = std::get_if<tir::Field>(&ReturnedValue(*body)->operation);
             ASSERT_NE(read, nullptr);
             EXPECT_TRUE(read->type->IsStringType());
             EXPECT_TRUE(tir::FieldStorage(read->variable)->TsType()->IsTypeParameter());
         } else if (name == "fromGetter") {
-            ASSERT_NE(body->result, nullptr);
-            auto const *call = std::get_if<tir::Call>(&body->result->operation);
+            ASSERT_NE(ReturnedValue(*body), nullptr);
+            auto const *call = std::get_if<tir::Call>(&ReturnedValue(*body)->operation);
             ASSERT_NE(call, nullptr);
             EXPECT_EQ(call->site.kind, tir::CallSite::Kind::VIRTUAL);
             EXPECT_TRUE(call->site.target->Function()->IsGetter());
         } else if (name == "store") {
-            ASSERT_EQ(body->statements.size(), 1U);
-            auto const &statement = body->statements.front();
+            ASSERT_EQ(body->code.statements.size(), 1U);
+            auto const &statement = std::get<tir::Evaluate>(body->code.statements.front());
             auto const *field = std::get_if<tir::Field>(&statement.destination);
             ASSERT_NE(field, nullptr);
             EXPECT_TRUE(tir::FieldStorage(field->variable)->TsType()->IsTypeParameter());
@@ -2443,8 +2458,8 @@ TEST_F(GlobalObjectTypeTest, TypedCallsDistinguishOmittedAndExplicitUndefined)
             continue;
         }
         ++calls;
-        ASSERT_NE(body->result, nullptr);
-        auto const *call = std::get_if<tir::Call>(&body->result->operation);
+        ASSERT_NE(ReturnedValue(*body), nullptr);
+        auto const *call = std::get_if<tir::Call>(&ReturnedValue(*body)->operation);
         ASSERT_NE(call, nullptr);
         auto const kind = name == "throughSuper" ? tir::CallSite::Kind::DIRECT : tir::CallSite::Kind::VIRTUAL;
         EXPECT_EQ(call->site.kind, kind);
@@ -2452,7 +2467,7 @@ TEST_F(GlobalObjectTypeTest, TypedCallsDistinguishOmittedAndExplicitUndefined)
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
 
         bool const explicitArgument = name == "throughExplicit" || name == "throughLiteral";
-        EXPECT_EQ(body->result->origin->AsCallExpression()->Arguments().size(), explicitArgument ? 2U : 1U);
+        EXPECT_EQ(ReturnedValue(*body)->origin->AsCallExpression()->Arguments().size(), explicitArgument ? 2U : 1U);
         ASSERT_EQ(call->inputs.size(), explicitArgument ? 3U : 2U);
         if (explicitArgument) {
             auto const &input = *call->inputs.back();
@@ -2493,8 +2508,9 @@ TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
         ++seen;
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         if (name != "choose") {
-            ASSERT_EQ(body->statements.size(), 1U);
-            auto const *conditional = std::get_if<tir::Conditional>(&body->statements.front().value->operation);
+            ASSERT_EQ(body->code.statements.size(), 2U);
+            auto const *conditional =
+                std::get_if<tir::Conditional>(&std::get<tir::Evaluate>(body->code.statements.front()).value->operation);
             ASSERT_NE(conditional, nullptr);
             EXPECT_EQ(conditional->condition.kind, tir::Condition::Kind::IS_NOT_UNDEFINED);
             EXPECT_TRUE(conditional->condition.operand->Type()->IsReferenceType());
@@ -2518,15 +2534,15 @@ TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
             continue;
         }
 
-        ASSERT_NE(body->result, nullptr);
+        ASSERT_NE(ReturnedValue(*body), nullptr);
         auto malformed = *body;
-        auto invalidResult = *body->result;
+        auto invalidResult = *ReturnedValue(*body);
         auto *conditional = std::get_if<tir::Conditional>(&invalidResult.operation);
         ASSERT_NE(conditional, nullptr);
         ASSERT_EQ(conditional->condition.kind, tir::Condition::Kind::BOOLEAN);
         EXPECT_TRUE(conditional->condition.operand->Type()->IsBooleanType());
         EXPECT_TRUE(conditional->type->IsIntType());
-        malformed.result = &invalidResult;
+        std::get<tir::Return>(malformed.code.statements.back()).value = &invalidResult;
 
         conditional->condition.kind = tir::Condition::Kind::IS_UNDEFINED;
         EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, malformed));
@@ -2549,6 +2565,45 @@ TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
     EXPECT_EQ(seen, 3U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedBranchesKeepLocalsInTheirOwnScopes)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("branches.ets", R"(
+        function choose(flag: boolean, value: int | undefined): int {
+            if (flag) {
+                if (value === undefined) { return 0; }
+                const local = value;
+                return local;
+            } else {
+                const local = 1;
+                return local;
+            }
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "choose") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        EXPECT_FALSE(body->code.FallsThrough());
+        ASSERT_EQ(body->code.statements.size(), 1U);
+        auto *branch = std::get<tir::If *>(body->code.statements.front());
+        ASSERT_EQ(branch->consequent.statements.size(), 3U);
+        ASSERT_EQ(branch->alternate.statements.size(), 2U);
+        auto &first = branch->consequent.statements.back();
+        auto &second = branch->alternate.statements.back();
+        std::swap(first, second);
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        std::swap(first, second);
+        branch->alternate.statements.pop_back();
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        return;
+    }
+    FAIL() << "Missing typed body for choose";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedCallsKeepReceiverAndDispatch)
 {
     public_lib::Context *context = nullptr;
@@ -2566,10 +2621,10 @@ TEST_F(GlobalObjectTypeTest, TypedCallsKeepReceiverAndDispatch)
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
     size_t calls = 0;
     for (auto const &[function, body] : context->bodies) {
-        if (body->result == nullptr) {
+        if (ReturnedValue(*body) == nullptr) {
             continue;
         }
-        auto const *call = std::get_if<tir::Call>(&body->result->operation);
+        auto const *call = std::get_if<tir::Call>(&ReturnedValue(*body)->operation);
         if (call == nullptr) {
             continue;
         }
