@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Assemble the pinned development SDK around existing Ark artifacts; never rebuild Ark."""
-import argparse, hashlib, json, os, pathlib, re, shlex, shutil, stat, subprocess, zipfile
+import argparse, hashlib, json, os, pathlib, re, shlex, shutil, stat, subprocess, tempfile, zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 BASE = ROOT / 'build'
 VERSION = '0.4.13'
@@ -382,9 +382,36 @@ def adapt_resource_generator(sdk):
     generator.write_bytes(text)
 
 
-def main():
-    from arkui3_memo_diagnostics import adapt_memo_diagnostics
+def build_memo_plugin(nested):
+    source = REPO.parent / 'memo-plugin'
+    tools = nested / '@panda/sdk/driver/build_system/node_modules'
+    bindings = nested / '@koalaui/libarkts/lib/types/src/index.d.ts'
+    with tempfile.TemporaryDirectory(dir=BASE) as tmp:
+        output = pathlib.Path(tmp) / 'lib'
+        config = output.parent / 'tsconfig.json'
+        config.write_text(json.dumps({
+            'compilerOptions': {
+                'target': 'ES2018', 'module': 'CommonJS', 'lib': ['ESNext'],
+                'strict': True, 'noUnusedLocals': True, 'skipLibCheck': True, 'esModuleInterop': True,
+                'typeRoots': [str(tools / '@types')], 'types': ['node'],
+                'paths': {'@koalaui/libarkts': [str(bindings)]},
+                'rootDir': str(source), 'outDir': str(output),
+            },
+            'files': [str(source / 'entry.ts')],
+        }))
+        subprocess.run(['node', tools / 'typescript/bin/tsc', '--project', config], check=True)
 
+        # Each driver resolves libarkts relative to its own node_modules.
+        destinations = [root / '@koalaui/memo-plugin-ng/lib' for root in (BOOT / 'node_modules', nested)]
+        for dest in destinations:
+            if not dest.is_dir() or dest.resolve() != dest:
+                raise RuntimeError(f'Missing or redirected memo plugin directory: {dest}')
+        for dest in destinations:
+            shutil.copytree(output, dest, dirs_exist_ok=True)
+    return [str(dest.relative_to(BOOT)) for dest in destinations]
+
+
+def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--clean',action='store_true',help='Re-extract the cached archive and reassemble the development SDK')
     args=ap.parse_args()
@@ -426,7 +453,7 @@ def main():
     adapt_test_runner(BOOT)
     adapted_runtime_exit = adapt_runtime_exit_status(BOOT)
     adapted_diagnostics = adapt_diagnostic_failure(BOOT)
-    memo_diagnostics = adapt_memo_diagnostics(BOOT)
+    memo_plugins = build_memo_plugin(nested)
     adapt_resource_generator(BOOT)
     subprocess.run(['bash',str(pathlib.Path(__file__).resolve().parent/'prepare-arkui3-toolchain.sh')],check=True)
     SDK.mkdir(exist_ok=True)
@@ -478,7 +505,7 @@ def main():
         suppressed.replace('value as string', 'value'), 'Warning W326047')
     artifacts={str(p.relative_to(build)):digest(p) for p in [build/'bin/es2panda',build/'lib/libes2panda-lib.so',build/'lib/libes2panda-public.so',build/'bin/ark']}
     manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'static_frontend_bindings':adapted_bindings,'runtime_exit_status_adapter':adapted_runtime_exit,'diagnostic_failure_adapters':adapted_diagnostics,'diagnostic_failure_probe':diagnostic_probe,'type_query_adapter':adapted_type_queries}
-    manifest['memo_diagnostic_adapters'] = memo_diagnostics
+    manifest['memo_plugins'] = memo_plugins
     manifest['warning_as_error_probe'] = warning_probe
     manifest['suppressed_warning_probe'] = suppressed_probe
     manifest['per_file_warning_probe'] = per_file_probe

@@ -15,7 +15,7 @@
 
 module memo_plain
 
-import { Plain } from 'memo-api';
+import { Plain } from 'memo_callbacks_producer';
 
 export function read(): int {
     return new Plain().value;

@@ -16,8 +16,10 @@
 module memo_callbacks_consumer
 
 import { read } from 'memo_plain';
-import { defaultEvaluations, produced } from 'memo-api';
+import { defaultEvaluations, produced } from 'memo_callbacks_producer';
 import { initCurrentStateManager, TestNode, testTick } from 'arkui.incremental.runtime';
+import { __context } from 'arkui.incremental.runtime.internals';
+import { contextNode } from 'arkui.incremental.runtime.memo.node';
 
 function offset(): int {
     return 11;
@@ -28,7 +30,11 @@ function main(): void {
     initCurrentStateManager(true);
     const delta = offset();
     let renders = 0;
-    const root = TestNode.create((_node): void => {
+    const root = TestNode.create((node): void => {
+        arktest.assertTrue(contextNode<TestNode>() === node);
+        __context();
+        const context = __context();
+        arktest.assertTrue(context === __context());
         arktest.assertEQ(produced(), 20);
         arktest.assertEQ(produced(29), 32);
         arktest.assertEQ(produced(undefined), 20);

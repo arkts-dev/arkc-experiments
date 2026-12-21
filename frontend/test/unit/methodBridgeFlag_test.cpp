@@ -298,14 +298,20 @@ TEST_F(MethodBridgeImportTest, RecheckBindsPreviouslyUnusedBinaryMembers)
     auto *accept = findFunction(sources.begin()->second, "accept");
     ASSERT_NE(accept, nullptr);
 
-    char cold[] = "Cold";
-    char input[] = "input";
+    static char cold[] = "Cold";
+    static char input[] = "input";
     auto *name = api->CreateIdentifier2(context.get(), cold, nullptr);
     auto *part = api->CreateETSTypeReferencePart(context.get(), name, nullptr, nullptr);
     auto *type = api->CreateETSTypeReference(context.get(), part);
-    auto *parameter = api->CreateETSParameterExpression(context.get(), api->CreateIdentifier2(context.get(), input, type),
-                                                       false);
-    api->ScriptFunctionSetParams(context.get(), reinterpret_cast<es2panda_AstNode *>(accept), &parameter, 1);
+    auto *id = api->CreateIdentifier2(context.get(), input, type);
+    auto *parameter = api->CreateETSParameterExpression(context.get(), id, false);
+    auto *function = reinterpret_cast<es2panda_AstNode *>(accept);
+    api->AstNodeSetParent(context.get(), name, part);
+    api->AstNodeSetParent(context.get(), part, type);
+    api->AstNodeSetParent(context.get(), type, id);
+    api->AstNodeSetParent(context.get(), id, parameter);
+    api->AstNodeSetParent(context.get(), parameter, function);
+    api->ScriptFunctionSetParams(context.get(), function, &parameter, 1);
     api->AstNodeRecheck(context.get(), api->ProgramAst(context.get(), api->ContextProgram(context.get())));
 
     ASSERT_EQ(api->ContextState(context.get()), ES2PANDA_STATE_CHECKED);
