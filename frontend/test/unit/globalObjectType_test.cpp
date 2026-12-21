@@ -2690,6 +2690,30 @@ TEST_F(GlobalObjectTypeTest, TypedCallsDistinguishOmittedAndExplicitUndefined)
     EXPECT_EQ(calls, 4U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedNonNullPreservesTheCheckedOperand)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("assertion.ets", R"(
+        function source(s: string | null | undefined): string | null | undefined { return s; }
+        function read(s: string | null | undefined): string { return source(s)!; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "read") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = std::get<tir::Return>(body->code.statements.back()).value;
+        auto const &check = std::get<tir::NonNull>(result->operation);
+        EXPECT_TRUE(std::holds_alternative<tir::Call>(check.operand->operation));
+        EXPECT_FALSE(Checker()->Relation()->IsDisjointFromNullish(check.operand->Type()));
+        EXPECT_TRUE(Checker()->Relation()->IsDisjointFromNullish(check.type));
+        return;
+    }
+    FAIL() << "Missing typed body for read";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedCoalescingTestsAndReturnsTheSameValue)
 {
     public_lib::Context *context = nullptr;

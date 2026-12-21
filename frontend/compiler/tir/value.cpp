@@ -557,6 +557,17 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (auto *conditional = std::get_if<Conditional>(&value.operation)) {
         return VerifyConditional(relation, function, locals, *conditional);
     }
+    if (auto *check = std::get_if<NonNull>(&value.operation)) {
+        if (check->operand == nullptr || check->type == nullptr ||
+            !VerifyValue(relation, function, locals, *check->operand)) {
+            return false;
+        }
+        auto *input = check->operand->Type();
+        return (input->IsReferenceType() || input->IsVoidType()) &&
+               (relation->IsNullishOnly(input)
+                    ? check->type->IsNeverType()
+                    : relation->IsDisjointFromNullish(check->type) && relation->IsRuntimeSubtypeOf(check->type, input));
+    }
     if (auto *cast = std::get_if<Cast>(&value.operation)) {
         return cast->type != nullptr && cast->type->IsReferenceType() && cast->operand != nullptr &&
                VerifyValue(relation, function, locals, *cast->operand) &&

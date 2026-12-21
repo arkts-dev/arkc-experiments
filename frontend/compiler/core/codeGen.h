@@ -366,6 +366,7 @@ public:
 
     void BranchIfNullish(const ir::AstNode *node, Label *ifNullish);
     void BranchIfNotNullish(const ir::AstNode *node, Label *ifNotNullish);
+    void AssertNonNullish(const ir::AstNode *node, checker::Type const *type);
     void AssumeNonNullish(const ir::AstNode *node, checker::Type const *targetType);
 
     void JumpTo(const ir::AstNode *node, Label *labelTo)

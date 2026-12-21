@@ -614,6 +614,10 @@ void CodeGen::EmitValue(tir::Value const &value)
     if (auto *conditional = std::get_if<tir::Conditional>(&value.operation)) {
         return EmitConditional(this, value.origin, *conditional);
     }
+    if (auto *check = std::get_if<tir::NonNull>(&value.operation)) {
+        EmitValue(*check->operand);
+        return AssertNonNullish(value.origin, check->type);
+    }
     if (auto *cast = std::get_if<tir::Cast>(&value.operation)) {
         EmitValue(*cast->operand);
         if (GetAccumulatorType()->IsNeverType()) {
@@ -2029,6 +2033,39 @@ void CodeGen::BranchIfNotNullish(const ir::AstNode *node, Label *ifNotNullish)
     BranchIfNullish(node, notTaken);
     JumpTo(node, ifNotNullish);
     SetLabel(node, notTaken);
+}
+
+void CodeGen::AssertNonNullish(ir::AstNode const *node, checker::Type const *type)
+{
+    if (GetAccumulatorType()->IsNeverType()) {
+        return;
+    }
+    if (GetAccumulatorType()->IsVoidType()) {
+        LoadAccumulatorUndefined(node);
+    }
+    auto *relation = Checker()->Relation();
+    if (!relation->IsDisjointFromNullish(GetAccumulatorType())) {
+        if (relation->IsDisjointFromNull(GetAccumulatorType())) {
+            EmitNullcheck(node);
+        } else {
+            RegScope scope(this);
+            auto value = MoveAccToReg(node);
+            auto *defined = AllocLabel();
+            BranchIfNotNullish(node, defined);
+            EmitNullishException(node);
+            SetLabel(node, defined);
+            LoadAccumulator(node, value);
+            if (!type->IsNeverType()) {
+                AssumeNonNullish(node, type);
+            }
+        }
+    }
+    // A check can still appear to fall through to the bytecode verifier.
+    // Close that edge before a join with a scalar accumulator.
+    if (type->IsNeverType()) {
+        EmitNeverError(node);
+    }
+    SetAccumulatorType(type);
 }
 
 void CodeGen::AssumeNonNullish(const ir::AstNode *node, checker::Type const *targetType)

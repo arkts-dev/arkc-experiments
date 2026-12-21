@@ -15,6 +15,7 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
+#include "checker/controlFlow.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
@@ -65,6 +66,7 @@
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
+#include "ir/ts/tsNonNullExpression.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
@@ -1283,6 +1285,19 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     // for direct dispatch to the selected base method.
     if (expr->IsThisExpression() || expr->IsSuperExpression()) {
         return ReadThis(ctx, function->Scope(), expr);
+    }
+    if (expr->IsTSNonNullExpression()) {
+        auto *source = expr->AsTSNonNullExpression()->Expr();
+        auto *input = Operand(source, source->TsType());
+        if (input == nullptr || relation->IsDisjointFromNullish(source->TsType())) {
+            return input;
+        }
+        // The checker may recover a member lookup type after an assertion
+        // that always throws. There is no value on that path.
+        auto *checker = ctx->GetChecker();
+        auto *result =
+            checker::CanCompleteNormally(checker, expr, expr->TsType()) ? expr->TsType() : checker->GlobalNeverType();
+        return ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::NonNull {input, result}});
     }
     if (expr->IsConditionalExpression()) {
         return BuildConditional(*this, expr->AsConditionalExpression());

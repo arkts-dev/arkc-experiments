@@ -1132,6 +1132,13 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         }
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::Constant {type, constant->data}});
     }
+    if (auto *check = std::get_if<tir::NonNull>(&value->operation)) {
+        auto *operand = LowerValue(ctx, check->operand);
+        if (operand->Type()->IsNeverType()) {
+            return operand;
+        }
+        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::NonNull {operand, check->type}});
+    }
     if (auto *cast = std::get_if<tir::Cast>(&value->operation)) {
         auto *operand = LowerValue(ctx, cast->operand);
         // A source cast can check undefined or function arity even when

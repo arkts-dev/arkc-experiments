@@ -1231,45 +1231,14 @@ void AstCompiler::Compile([[maybe_unused]] const ir::TSInterfaceDeclaration *st)
 
 void AstCompiler::Compile(const ir::TSNonNullExpression *expr) const
 {
-    CodeGen *etsg = GetCodeGen();
-    compiler::RegScope rs(etsg);
-
+    auto *etsg = GetCodeGen();
+    compiler::RegScope scope(etsg);
     etsg->CompileAndCheck(expr->Expr());
-    if (etsg->GetAccumulatorType()->IsVoidType()) {
-        etsg->ApplyConversion(expr->Expr(), etsg->Checker()->GlobalUndefinedType());
-    }
-
-    // The result retains the operand's symbolic membership. A lookup view can
-    // erase T to its upper bound and cannot replace the checked expression type.
-    auto const *resultType = expr->TsType();
-
-    if (!etsg->Checker()->Relation()->IsDisjointFromNullish(etsg->GetAccumulatorType())) {
-        if (etsg->Checker()->Relation()->IsDisjointFromNull(etsg->GetAccumulatorType())) {
-            etsg->EmitNullcheck(expr);
-            etsg->SetAccumulatorType(resultType);
-        } else {
-            auto arg = etsg->AllocReg();
-            etsg->StoreAccumulator(expr, arg);
-
-            auto endLabel = etsg->AllocLabel();
-
-            etsg->BranchIfNotNullish(expr, endLabel);
-            etsg->EmitNullishException(expr);
-
-            etsg->SetLabel(expr, endLabel);
-            etsg->LoadAccumulator(expr, arg);
-            etsg->AssumeNonNullish(expr, resultType);
-        }
-    }
-
-    // A null check can still appear to fall through in bytecode analysis.
-    // Terminate that edge after the actual assertion so it cannot contribute
-    // a reference accumulator to a join that accepts only scalar values.
-    if (!checker::CanCompleteNormally(etsg->Checker(), expr, resultType)) {
-        etsg->EmitNeverError(expr);
-    }
-    ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsSubtypeOf(resultType, expr->Expr()->TsType()));
-    etsg->SetAccumulatorType(resultType);
+    auto *checker = etsg->Checker();
+    auto *result =
+        checker::CanCompleteNormally(checker, expr, expr->TsType()) ? expr->TsType() : checker->GlobalNeverType();
+    etsg->AssertNonNullish(expr, result);
+    etsg->SetAccumulatorType(expr->TsType());
 }
 
 void AstCompiler::Compile([[maybe_unused]] const ir::TSTypeAliasDeclaration *st) const {}

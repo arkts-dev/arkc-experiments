@@ -163,6 +163,11 @@ struct Arithmetic {
     static bool Supports(lexer::TokenType op, checker::Type const *type);
 };
 
+struct NonNull {
+    Value const *operand;
+    checker::Type const *type;
+};
+
 struct Cast {
     Value const *operand;
     checker::Type const *type;
@@ -243,7 +248,7 @@ struct ClosureAllocation {
 struct Value {
     ir::AstNode const *origin;
     std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
-                 Arithmetic, Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation>
+                 Arithmetic, NonNull, Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation>
         operation;
 
     checker::Type const *Type() const;
