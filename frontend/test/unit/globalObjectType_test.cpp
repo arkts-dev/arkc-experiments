@@ -2282,7 +2282,7 @@ TEST_F(GlobalObjectTypeTest, TypedBodyKeepsTheAppliedTargetAndTheSourceLocal)
     EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(call.site.result, Checker()->GlobalBuiltinStringType()));
     ASSERT_EQ(call.inputs.size(), 1U);
     EXPECT_EQ(std::get<tir::LocalRead>(call.inputs[0]->operation).variable,
-              body.statements.front().destination->Id()->Variable());
+              std::get<ir::VariableDeclarator *>(body.statements.front().destination)->Id()->Variable());
 }
 
 TEST_F(GlobalObjectTypeTest, TypedStatementsRespectBindingOrderAndDiscardedResults)
@@ -2302,8 +2302,8 @@ TEST_F(GlobalObjectTypeTest, TypedStatementsRespectBindingOrderAndDiscardedResul
             continue;
         }
         ASSERT_EQ(body->statements.size(), 2U);
-        EXPECT_NE(body->statements[0].destination, nullptr);
-        EXPECT_EQ(body->statements[1].destination, nullptr);
+        EXPECT_TRUE(std::holds_alternative<ir::VariableDeclarator *>(body->statements[0].destination));
+        EXPECT_TRUE(std::holds_alternative<std::monostate>(body->statements[1].destination));
         EXPECT_EQ(body->result, nullptr);
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         std::swap(body->statements[0], body->statements[1]);
@@ -2339,7 +2339,7 @@ TEST_F(GlobalObjectTypeTest, TypedArithmeticUsesTheCheckedOperandWidth)
     EXPECT_EQ(seen, 2U);
 }
 
-TEST_F(GlobalObjectTypeTest, TypedMemberReadsPreserveStorageAndDispatch)
+TEST_F(GlobalObjectTypeTest, TypedMemberAccessPreservesStorageAndDispatch)
 {
     public_lib::Context *context = nullptr;
     InitializeChecker("member_reads.ets", R"(
@@ -2350,6 +2350,7 @@ TEST_F(GlobalObjectTypeTest, TypedMemberReadsPreserveStorageAndDispatch)
         }
         function fromField(cell: Cell<string>): string { return cell.value; }
         function fromGetter(cell: Cell<string>): string { return cell.current; }
+        function store(cell: Cell<int>, value: int): void { cell.value = value; }
     )", [&](public_lib::Context *ctx) { context = ctx; });
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
 
@@ -2358,23 +2359,30 @@ TEST_F(GlobalObjectTypeTest, TypedMemberReadsPreserveStorageAndDispatch)
         auto name = function->Id()->Name();
         if (name == "fromField") {
             ASSERT_NE(body->result, nullptr);
-            auto const *read = std::get_if<tir::FieldRead>(&body->result->operation);
+            auto const *read = std::get_if<tir::Field>(&body->result->operation);
             ASSERT_NE(read, nullptr);
             EXPECT_TRUE(read->type->IsStringType());
-            EXPECT_TRUE(tir::FieldStorage(read->field)->TsType()->IsTypeParameter());
+            EXPECT_TRUE(tir::FieldStorage(read->variable)->TsType()->IsTypeParameter());
         } else if (name == "fromGetter") {
             ASSERT_NE(body->result, nullptr);
             auto const *call = std::get_if<tir::Call>(&body->result->operation);
             ASSERT_NE(call, nullptr);
             EXPECT_EQ(call->site.kind, tir::CallSite::Kind::VIRTUAL);
             EXPECT_TRUE(call->site.target->Function()->IsGetter());
+        } else if (name == "store") {
+            ASSERT_EQ(body->statements.size(), 1U);
+            auto const &statement = body->statements.front();
+            auto const *field = std::get_if<tir::Field>(&statement.destination);
+            ASSERT_NE(field, nullptr);
+            EXPECT_TRUE(tir::FieldStorage(field->variable)->TsType()->IsTypeParameter());
+            EXPECT_TRUE(statement.value->Type()->IsReferenceType());
         } else {
             continue;
         }
         ++seen;
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
     }
-    EXPECT_EQ(seen, 2U);
+    EXPECT_EQ(seen, 3U);
 }
 
 TEST_F(GlobalObjectTypeTest, TypedCallsDistinguishOmittedAndExplicitUndefined)

@@ -151,12 +151,24 @@ static void CompileTypedBody(CodeGen *etsg, tir::Body const &body)
     auto const &statements = body.source->Statements();
     etsg->SetFirstStmt(statements.empty() ? body.source : statements.front());
     for (auto const &statement : body.statements) {
+        RegScope scope(etsg);
+        auto *field = std::get_if<tir::Field>(&statement.destination);
+        VReg receiver;
+        if (field != nullptr) {
+            etsg->EmitValue(*field->receiver);
+            if (etsg->GetAccumulatorType()->IsNeverType()) {
+                return;
+            }
+            receiver = etsg->MoveAccToReg(field->receiver->origin);
+        }
         etsg->EmitValue(*statement.value);
         if (etsg->GetAccumulatorType()->IsNeverType()) {
             return;
         }
-        if (statement.destination != nullptr) {
-            etsg->StoreVar(statement.destination->Id()->AsIdentifier());
+        if (field != nullptr) {
+            etsg->StoreField(statement.value->origin, field->variable, receiver);
+        } else if (auto *decl = std::get_if<ir::VariableDeclarator *>(&statement.destination)) {
+            etsg->StoreVar((*decl)->Id()->AsIdentifier());
         }
     }
     if (body.result != nullptr) {

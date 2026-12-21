@@ -172,6 +172,22 @@ static bool VerifyConstant(Constant const &constant)
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                         std::unordered_set<varbinder::Variable const *> const &locals, Value const &value);
 
+static bool VerifyField(checker::TypeRelation *relation, ir::ScriptFunction const *function,
+                        std::unordered_set<varbinder::Variable const *> const &locals, Field const &field)
+{
+    if (field.variable == nullptr || field.receiver == nullptr || field.type == nullptr ||
+        !VerifyValue(relation, function, locals, *field.receiver)) {
+        return false;
+    }
+    auto *slot = FieldStorage(field.variable);
+    if (slot == nullptr || slot->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+        return false;
+    }
+    auto *type = slot->TsType();
+    return type != nullptr && Fits(relation, field.receiver->Type(), util::Helpers::GetContainingObjectType(slot)) &&
+           (type->IsReferenceType() ? field.type->IsReferenceType() : relation->IsIdenticalTo(type, field.type));
+}
+
 static bool VerifyConditional(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                               std::unordered_set<varbinder::Variable const *> const &locals,
                               Conditional const &conditional)
@@ -225,19 +241,8 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         return sameStorage && (std::find(params.begin(), params.end(), read->variable) != params.end() ||
                                locals.count(read->variable) != 0);
     }
-    if (auto *read = std::get_if<FieldRead>(&value.operation)) {
-        if (read->field == nullptr || read->receiver == nullptr || read->type == nullptr ||
-            !VerifyValue(relation, function, locals, *read->receiver)) {
-            return false;
-        }
-        auto *slot = FieldStorage(read->field);
-        if (slot == nullptr || slot->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-            return false;
-        }
-        auto *type = slot->TsType();
-        return type != nullptr &&
-               Fits(relation, read->receiver->Type(), util::Helpers::GetContainingObjectType(slot)) &&
-               (type->IsReferenceType() ? read->type->IsReferenceType() : relation->IsIdenticalTo(type, read->type));
+    if (auto *field = std::get_if<Field>(&value.operation)) {
+        return VerifyField(relation, function, locals, *field);
     }
     if (auto *binary = std::get_if<Arithmetic>(&value.operation)) {
         auto valid = [&](Value const *input) {
@@ -281,8 +286,16 @@ bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *funct
         if (statement.value == nullptr || !VerifyValue(relation, function, locals, *statement.value)) {
             return false;
         }
-        if (statement.destination != nullptr) {
-            auto *slot = statement.destination->Id()->Variable();
+        if (auto *field = std::get_if<Field>(&statement.destination)) {
+            if (!VerifyField(relation, function, locals, *field) ||
+                !Fits(relation, statement.value->Type(), FieldStorage(field->variable)->TsType())) {
+                return false;
+            }
+        } else if (auto *decl = std::get_if<ir::VariableDeclarator *>(&statement.destination)) {
+            if (*decl == nullptr) {
+                return false;
+            }
+            auto *slot = (*decl)->Id()->Variable();
             if (slot->GetScope() != function->Scope() || !locals.insert(slot).second ||
                 !Fits(relation, statement.value->Type(), slot->TsType())) {
                 return false;

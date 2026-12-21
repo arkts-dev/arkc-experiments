@@ -19,6 +19,7 @@ class Cell<T> {
     value: T;
     constructor(value: T) { this.value = value; }
     get current(): T { return this.value; }
+    set current(next: T) { this.value = next; }
 }
 
 let reads = 0;
@@ -30,6 +31,16 @@ function receiver<T>(value: Cell<T>): Cell<T> {
 function read(cell: Cell<string>): string { return receiver(cell).value; }
 function discard(cell: Cell<string>): void { receiver(cell).value; }
 function discardGetter(cell: Cell<string>): void { receiver(cell).current; }
+
+let evaluations = 0;
+function next(): int {
+    evaluations++;
+    return reads;
+}
+function write(cell: Cell<int>): void { receiver(cell).value = next(); }
+function update(cell: Cell<int>): void { receiver(cell).current = next(); }
+function fail(): Cell<int> { throw new Error(); }
+function unreachableStore(): void { fail().value = next(); }
 
 class Base {
     n: int = 1;
@@ -60,6 +71,18 @@ function main(): void {
         arktest.assertTrue(e instanceof ClassCastError);
     }
     arktest.assertEQ(reads, 3);
+    const numbers = new Cell<int>(0);
+    write(numbers);
+    arktest.assertEQ(numbers.value, 4);
+    update(numbers);
+    arktest.assertEQ(numbers.value, 5);
+    try {
+        unreachableStore();
+        arktest.assertTrue(false);
+    } catch (e) {
+        arktest.assertTrue(e instanceof Error);
+    }
+    arktest.assertEQ(evaluations, 2);
     const child = new Derived();
     arktest.assertEQ(virtualRead(child), 2);
     arktest.assertEQ(child.original(), 1);

@@ -957,6 +957,17 @@ static Type *LowerReadType(UnboxContext *ctx, Type *checked, checker::Type *slot
     return slot->IsPrimitiveType() ? slot : ctx->checker->MaybeBoxType(checked);
 }
 
+static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value);
+
+static tir::Field LowerField(UnboxContext *ctx, tir::Field const &field)
+{
+    auto *slot = const_cast<ir::ClassProperty *>(tir::FieldStorage(field.variable));
+    HandleDeclarationNode(ctx, slot);
+    auto *receiver = LowerValue(ctx, field.receiver);
+    receiver = ConvertValue(ctx, receiver, util::Helpers::GetContainingObjectType(slot));
+    return {receiver, field.variable, LowerReadType(ctx, field.type, slot->TsType())};
+}
+
 static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
 {
     if (auto *read = std::get_if<tir::LocalRead>(&value->operation)) {
@@ -969,13 +980,8 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         }
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::LocalRead {read->variable, type}});
     }
-    if (auto *read = std::get_if<tir::FieldRead>(&value->operation)) {
-        auto *slot = const_cast<ir::ClassProperty *>(tir::FieldStorage(read->field));
-        HandleDeclarationNode(ctx, slot);
-        auto *receiver = LowerValue(ctx, read->receiver);
-        receiver = ConvertValue(ctx, receiver, util::Helpers::GetContainingObjectType(slot));
-        auto *type = LowerReadType(ctx, read->type, slot->TsType());
-        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::FieldRead {receiver, read->field, type}});
+    if (auto *field = std::get_if<tir::Field>(&value->operation)) {
+        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, LowerField(ctx, *field)});
     }
     if (auto *binary = std::get_if<tir::Arithmetic>(&value->operation)) {
         auto *type = ctx->checker->MaybeUnboxType(binary->type);
@@ -1804,10 +1810,14 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
             sources.emplace_back(function, body.source);
             for (auto &statement : body.statements) {
                 statement.value = LowerValue(&uctx_, statement.value);
-                if (statement.destination != nullptr) {
-                    HandleDeclarationNode(&uctx_, statement.destination);
-                    auto *slot = statement.destination->Id()->Variable()->TsType();
-                    statement.value = ConvertValue(&uctx_, statement.value, slot);
+                if (auto *decl = std::get_if<ir::VariableDeclarator *>(&statement.destination)) {
+                    HandleDeclarationNode(&uctx_, *decl);
+                    statement.value = ConvertValue(&uctx_, statement.value, (*decl)->Id()->Variable()->TsType());
+                } else if (auto *field = std::get_if<tir::Field>(&statement.destination)) {
+                    *field = LowerField(&uctx_, *field);
+                    auto *slot = tir::FieldStorage(field->variable);
+                    statement.value = ConvertValue(&uctx_, statement.value, field->type);
+                    statement.value = ConvertValue(&uctx_, statement.value, slot->TsType());
                 }
             }
             if (body.result != nullptr) {

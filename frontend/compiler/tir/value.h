@@ -77,12 +77,12 @@ struct LocalRead {
 };
 
 // A field override initializes the inherited slot. Substitution changes
-// the type exposed by a read, not the declaration that owns the storage.
+// the type exposed at the use site. The storage declaration stays the same.
 ir::ClassProperty const *FieldStorage(varbinder::Variable const *field);
 
-struct FieldRead {
+struct Field {
     Value const *receiver;
-    varbinder::LocalVariable const *field;
+    varbinder::LocalVariable const *variable;
     checker::Type const *type;
 };
 
@@ -124,7 +124,7 @@ struct Conditional {
 
 struct Value {
     ir::AstNode const *origin;
-    std::variant<LocalRead, FieldRead, Constant, Arithmetic, Cast, Call, Conditional> operation;
+    std::variant<LocalRead, Field, Constant, Arithmetic, Cast, Call, Conditional> operation;
 
     checker::Type const *Type() const;
 };
@@ -133,7 +133,7 @@ struct Statement {
     Value const *value;
     // Without a destination the value is still evaluated, including any
     // runtime check at the read or call that produced it.
-    ir::VariableDeclarator *destination {};
+    std::variant<std::monostate, ir::VariableDeclarator *, Field> destination {};
 };
 
 // A source block supplies locations for the entire body. It stays outside

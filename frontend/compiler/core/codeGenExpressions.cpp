@@ -431,7 +431,7 @@ void CodeGen::EmitValue(tir::Value const &value)
         ApplyReadType(value.origin, read->variable->TsType(), value.Type());
         return;
     }
-    if (auto *read = std::get_if<tir::FieldRead>(&value.operation)) {
+    if (auto *read = std::get_if<tir::Field>(&value.operation)) {
         RegScope scope(this);
         auto const &receiver = *read->receiver;
         VReg reg;
@@ -444,7 +444,7 @@ void CodeGen::EmitValue(tir::Value const &value)
             }
             reg = MoveAccToReg(receiver.origin);
         }
-        LoadField(value.origin, read->field, reg);
+        LoadField(value.origin, read->variable, reg);
         ApplyReadType(value.origin, GetAccumulatorType(), read->type);
         return;
     }

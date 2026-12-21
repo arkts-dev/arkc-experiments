@@ -25,6 +25,7 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
@@ -132,8 +133,8 @@ static tir::Value const *BuildCall(public_lib::Context *context, varbinder::Func
     return allocator->New<tir::Value>(tir::Value {call, tir::Call {source.site, std::move(inputs)}});
 }
 
-static tir::Value const *BuildMemberRead(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                         ir::MemberExpression const *member)
+static tir::Value const *BuildMemberReceiver(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                             ir::MemberExpression const *member)
 {
     if (member->IsComputed() || member->IsOptional() || !member->GetComponentTypeMemberAccessors().empty()) {
         return nullptr;
@@ -152,26 +153,75 @@ static tir::Value const *BuildMemberRead(public_lib::Context *context, varbinder
         }
     }
     auto *object = member->Object();
-    auto *receiver = object->IsSuperExpression() ? ReadThis(context, scope, object)
-                                                  : BuildValue(context, scope, object, GetMemberReceiverType(member));
+    return object->IsSuperExpression() ? ReadThis(context, scope, object)
+                                        : BuildValue(context, scope, object, GetMemberReceiverType(member));
+}
+
+static tir::Value const *BuildAccessor(public_lib::Context *context, ir::MemberExpression const *member,
+                                       checker::Signature const *target, tir::Value const *receiver,
+                                       tir::Value const *argument = nullptr)
+{
+    using Kind = tir::CallSite::Kind;
+    auto kind = member->Object()->IsSuperExpression() ? Kind::DIRECT : Kind::VIRTUAL;
+    tir::CallSite site {kind, member, target->ReturnType(), target};
+    auto *allocator = context->Allocator();
+    ArenaVector<tir::Value const *> inputs({receiver}, allocator->Adapter());
+    if (argument != nullptr) {
+        inputs.push_back(argument);
+    } else {
+        site.unchecked = member->UncheckedType();
+    }
+    return allocator->New<tir::Value>(tir::Value {member, tir::Call {site, std::move(inputs)}});
+}
+
+static tir::Value const *BuildMemberRead(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                         ir::MemberExpression const *member)
+{
+    auto *receiver = BuildMemberReceiver(context, scope, member);
     if (receiver == nullptr) {
         return nullptr;
     }
-
-    auto *allocator = context->Allocator();
-    if (accessors != nullptr) {
+    if (auto *accessors = member->Accessors()) {
         auto *getter = accessors->Getter();
         if (getter == nullptr || getter->IsExtensionAccessor() || getter->ArgCount() != 0 ||
             !context->GetChecker()->Relation()->IsIdenticalTo(member->TsType(), getter->ReturnType())) {
             return nullptr;
         }
-        using Kind = tir::CallSite::Kind;
-        auto kind = object->IsSuperExpression() ? Kind::DIRECT : Kind::VIRTUAL;
-        tir::CallSite site {kind, member, member->TsType(), getter, member->UncheckedType()};
-        ArenaVector<tir::Value const *> inputs({receiver}, allocator->Adapter());
-        return allocator->New<tir::Value>(tir::Value {member, tir::Call {site, std::move(inputs)}});
+        return BuildAccessor(context, member, getter, receiver);
     }
-    return allocator->New<tir::Value>(tir::Value {member, tir::FieldRead {receiver, field, member->TsType()}});
+    tir::Field field {receiver, member->PropVar(), member->TsType()};
+    return context->Allocator()->New<tir::Value>(tir::Value {member, field});
+}
+
+static std::optional<tir::Statement> BuildStore(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                                 ir::AssignmentExpression const *assignment)
+{
+    // Compound stores and BigInt copies still have distinct source lowerings.
+    if (assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION ||
+        !assignment->Left()->IsMemberExpression() || assignment->Right()->TsType()->IsBigIntType()) {
+        return std::nullopt;
+    }
+    auto *member = assignment->Left()->AsMemberExpression();
+    auto *receiver = BuildMemberReceiver(context, scope, member);
+    if (receiver == nullptr) {
+        return std::nullopt;
+    }
+    if (auto *accessors = member->Accessors()) {
+        auto *setter = accessors->Setter();
+        if (setter == nullptr || setter->IsExtensionAccessor() || setter->ArgCount() != 1) {
+            return std::nullopt;
+        }
+        auto *input = BuildValue(context, scope, assignment->Right(), setter->Params().front()->TsType());
+        if (input == nullptr) {
+            return std::nullopt;
+        }
+        return tir::Statement {BuildAccessor(context, member, setter, receiver, input)};
+    }
+    auto *value = BuildValue(context, scope, assignment->Right(), member->TsType());
+    if (value == nullptr) {
+        return std::nullopt;
+    }
+    return tir::Statement {value, tir::Field {receiver, member->PropVar(), member->TsType()}};
 }
 
 static std::optional<tir::Condition> BuildCondition(public_lib::Context *context, varbinder::FunctionScope *scope,
@@ -331,6 +381,14 @@ void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
         }
         if (statement->IsExpressionStatement()) {
             auto *expr = statement->AsExpressionStatement()->GetExpression();
+            if (expr->IsAssignmentExpression()) {
+                auto store = BuildStore(context, function->Scope(), expr->AsAssignmentExpression());
+                if (!store) {
+                    return;
+                }
+                statements.push_back(*store);
+                continue;
+            }
             auto *value = BuildValue(context, function->Scope(), expr, expr->TsType());
             if (value == nullptr) {
                 return;
