@@ -87,6 +87,7 @@ struct DeferredClosure {
     using Caller = std::variant<tir::Call *, ir::CallExpression *>;
     Caller call;
     size_t index;
+    CallbackArgument const *argument;
 
     bool Install(public_lib::Context *ctx)
     {
@@ -99,6 +100,9 @@ struct DeferredClosure {
             captures.push_back(values.Read(variable->AsLocalVariable()));
         }
         auto *operand = CommitClosure(ctx, closure, std::move(code), {captures.data(), captures.size()});
+        if (operand != nullptr && argument->wrap) {
+            operand = argument->wrap(operand);
+        }
         if (operand == nullptr) {
             return false;
         }
@@ -123,10 +127,12 @@ static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, C
                          size_t index)
 {
     tir::Block code {prepared.implementation->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
-    if (!arg.transform({ctx, prepared, code, calls}) || code.FallsThrough()) {
+    FunctionBody body {ctx, prepared, code, calls};
+    bool built = arg.transform ? arg.transform(body) : body.EmitSource({}, {});
+    if (!built || code.FallsThrough()) {
         return false;
     }
-    pending.push_back({std::move(prepared), std::move(code), call, index});
+    pending.push_back({std::move(prepared), std::move(code), call, index, &arg});
     return true;
 }
 
@@ -134,7 +140,7 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
                             PlannedCall const &plan, tir::EntryLayout &layout, PlannedCalls &calls,
                             std::vector<DeferredClosure> &pending)
 {
-    if (!arg.transform || !expr->IsArrowFunctionExpression() || arg.leading.empty()) {
+    if (!expr->IsArrowFunctionExpression() || (arg.leading.empty() ? !arg.wrap : !arg.transform)) {
         return false;
     }
     auto *lambda = expr->AsArrowFunctionExpression();
@@ -142,10 +148,12 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
     if (!prepared) {
         return false;
     }
-    auto *invoke = prepared->physical->ArrowSignature();
-    auto *slot = tir::InvocationInterface(ctx->GetChecker(), invoke->InvocationArity());
-    if (!BindCallback(ctx->GetChecker()->Relation(), layout, arg.index, slot)) {
-        return false;
+    if (!arg.leading.empty()) {
+        auto *invoke = prepared->physical->ArrowSignature();
+        auto *slot = tir::InvocationInterface(ctx->GetChecker(), invoke->InvocationArity());
+        if (!BindCallback(ctx->GetChecker()->Relation(), layout, arg.index, slot)) {
+            return false;
+        }
     }
 
     // A transformed caller can read a parameter through the state manager.
@@ -263,7 +271,8 @@ static bool PrepareReference(public_lib::Context *ctx, EntryParameters &entries,
     auto const &arg = site.callback;
     auto *signature = call->Signature();
     if (signature == nullptr || !signature->HasFunction() || !IsExternalStatic(ctx, signature->Function()) ||
-        arg.leading.empty() || arg.index >= signature->ArgCount() || arg.index >= call->Arguments().size()) {
+        arg.wrap || arg.leading.empty() || arg.index >= signature->ArgCount() ||
+        arg.index >= call->Arguments().size()) {
         return false;
     }
     auto *formal = signature->Params()[arg.index]->TsType();
@@ -340,7 +349,9 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
         return false;
     }
     auto &layout = LayoutFor(ctx, entries, target);
-    if (!first && (layout.leading.size() != inputs.size() || layout.callbacks.size() != edit.callbacks.size())) {
+    size_t projected = std::count_if(edit.callbacks.begin(), edit.callbacks.end(),
+                                     [](auto const &arg) { return !arg.leading.empty(); });
+    if (!first && (layout.leading.size() != inputs.size() || layout.callbacks.size() != projected)) {
         return false;
     }
     std::vector<checker::Type *> leading;
@@ -365,7 +376,7 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
             return false;
         }
     }
-    if (layout.callbacks.size() != edit.callbacks.size()) {
+    if (layout.callbacks.size() != projected) {
         return false;
     }
     call.site.target = layout.Apply(signature);

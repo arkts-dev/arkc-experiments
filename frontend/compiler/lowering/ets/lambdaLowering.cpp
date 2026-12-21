@@ -1102,7 +1102,7 @@ static ir::ClassDefinition *CallbackOwner(public_lib::Context *ctx, ir::ArrowFun
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,
                                               Span<checker::Type *const> leadingTypes)
 {
-    if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr || leadingTypes.Empty()) {
+    if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr) {
         return std::nullopt;
     }
     auto *checker = ctx->GetChecker();

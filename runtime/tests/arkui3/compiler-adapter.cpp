@@ -19,6 +19,7 @@
 #include "checker/signatureMatch.h"
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
@@ -127,8 +128,11 @@ static checker::Signature const *InstanceMethod(checker::Checker *checker, Type 
     if (type == nullptr || !type->IsMethodType()) {
         return nullptr;
     }
+    if (getter) {
+        return checker::ResolveOrdinaryGetter(checker, type->AsMethodType(), member->Declaration()->Node()->Start());
+    }
     auto const &methods = type->AsMethodType()->CallSignatures();
-    if (methods.size() != 1 || methods.front()->HasSignatureFlag(checker::SignatureFlags::GETTER) != getter) {
+    if (methods.size() != 1 || methods.front()->HasSignatureFlag(checker::SignatureFlags::GETTER)) {
         return nullptr;
     }
     return methods.front();
@@ -140,8 +144,6 @@ static tir::Value const *AddPosition(tir::ValueBuilder const &values, varbinder:
     return values.Binary(lexer::TokenType::PUNCTUATOR_PLUS, values.Read(key), values.Int32(position), intType);
 }
 
-// A memo callback owns a scope even when it has no tracked parameters.
-// Read the cache on an unchanged frame and record the result on each normal exit.
 static checker::Signature const *ApplyMethod(checker::Checker *checker, Type *owner, util::StringView name, Type *type)
 {
     auto *method = InstanceMethod(checker, owner, name);
@@ -156,7 +158,47 @@ static checker::Signature const *ApplyMethod(checker::Checker *checker, Type *ow
     return method->ApplyTypeArguments(checker->Relation(), &substitution);
 }
 
-static bool Memoize(compiler::FunctionBody const &body, int32_t position)
+// Each frame owns a fixed set of slots. Reuse an existing lambda or create
+// it on the first execution of that argument, even in a conditional branch.
+struct LambdaCache {
+    int32_t count {};
+    std::unordered_set<int32_t> slots;
+    tir::Value const *array {};
+    Type *element {};
+
+    bool Open(compiler::FunctionBody const &body, Type *owner, tir::Value const *frame)
+    {
+        auto *checker = body.ctx->GetChecker();
+        auto *getter = InstanceMethod(checker, owner, "lambdas", true);
+        if (getter == nullptr) {
+            return false;
+        }
+        auto *type = checker->GetNonNullishType(getter->ReturnType());
+        auto *value = body.values.Cast(body.values.VirtualCall(getter, frame), type);
+        if (value == nullptr || !type->IsArrayType() || type->HasTypeFlag(checker::TypeFlag::READONLY)) {
+            return false;
+        }
+        auto *slot = type->AsArrayType()->ElementType();
+        if (!checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), slot) ||
+            !checker->Relation()->IsSubtypeOf(checker->GlobalObjectType(), slot)) {
+            return false;
+        }
+        element = checker->GetNonNullishType(slot);
+        array = body.Bind(type, value);
+        return true;
+    }
+
+    tir::Value const *Load(tir::ValueBuilder const &values, varbinder::Scope *scope, int32_t slot,
+                           tir::Value const *create, Type *type) const
+    {
+        auto *index = values.Int32(slot);
+        auto *hit = values.Element(array, index);
+        auto *miss = values.Element(array, index, create);
+        return values.Cast(values.Coalesce(scope, hit, miss, element), type);
+    }
+};
+
+static bool Memoize(compiler::FunctionBody const &body, int32_t position, LambdaCache *cache = nullptr)
 {
     auto *checker = body.ctx->GetChecker();
     auto *context = body.leading[0];
@@ -173,7 +215,8 @@ static bool Memoize(compiler::FunctionBody const &body, int32_t position)
     }
     auto const &values = body.values;
     auto *id = AddPosition(values, body.leading[1], position, checker->GlobalIntType());
-    std::array args {id, values.Int32(static_cast<int32_t>(body.parameters.Size())), values.Int32(0)};
+    std::array args {id, values.Int32(static_cast<int32_t>(body.parameters.Size())),
+                     values.Int32(cache == nullptr ? 0 : cache->count)};
     auto *open = values.VirtualCall(scope, values.Read(context), {args.data(), args.size()});
     if (open == nullptr) {
         return false;
@@ -194,6 +237,9 @@ static bool Memoize(compiler::FunctionBody const &body, int32_t position)
         auto *local = body.Bind(method->ReturnType(), state);
         reads.push_back(values.VirtualCall(getter, local));
     }
+    if (cache != nullptr && cache->count != 0 && !cache->Open(body, owner, frame)) {
+        return false;
+    }
     return body.ReturnIf(values.VirtualCall(unchanged, frame), values.VirtualCall(cached, frame)) &&
            body.EmitSource({reads.data(), reads.size()}, [&](auto *value) {
                return value == nullptr ? values.VirtualCall(recache, frame)
@@ -206,10 +252,74 @@ using Sites = std::unordered_map<void const *, ir::AstNode *>;
 static Type *MemoContext(public_lib::Context *ctx, ir::ScriptFunction const *fn);
 
 struct MemoEdits {
+    std::unordered_map<ir::ScriptFunction *, LambdaCache> caches;
     std::vector<compiler::CallAdaptation> calls;
     std::vector<compiler::FunctionAdaptation> functions;
     std::unordered_map<ir::Expression const *, int32_t> callbacks;
 };
+
+template <typename F>
+static bool ReadArray(napi_env env, napi_value array, F read)
+{
+    uint32_t length;
+    if (napi_get_array_length(env, array, &length) != napi_ok) {
+        return false;
+    }
+    for (uint32_t i = 0; i < length; ++i) {
+        napi_value item;
+        if (napi_get_element(env, array, i, &item) != napi_ok || !read(item)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool ReadInt(napi_env env, napi_value value, int32_t &result)
+{
+    double number;
+    if (napi_get_value_double(env, value, &number) != napi_ok || !std::isfinite(number) ||
+        std::trunc(number) != number || number < std::numeric_limits<int32_t>::min() ||
+        number > std::numeric_limits<int32_t>::max()) {
+        return false;
+    }
+    result = static_cast<int32_t>(number);
+    return true;
+}
+
+static bool ReadCached(napi_env env, public_lib::Context *ctx, napi_value recipe, compiler::CallAdaptation &edit,
+                       MemoEdits &edits)
+{
+    bool present;
+    if (napi_has_named_property(env, recipe, "cached", &present) != napi_ok) {
+        return false;
+    }
+    if (!present) {
+        return true;
+    }
+    auto it = edits.caches.find(edit.caller);
+    napi_value cached;
+    if (it == edits.caches.end() || napi_get_named_property(env, recipe, "cached", &cached) != napi_ok) {
+        return false;
+    }
+    auto *cache = &it->second;
+    return ReadArray(env, cached, [&](napi_value pair) {
+        napi_value item;
+        int32_t index;
+        int32_t slot;
+        auto const &args = edit.call->Arguments();
+        if (napi_get_element(env, pair, 0, &item) != napi_ok || !ReadInt(env, item, index) || index < 0 ||
+            static_cast<size_t>(index) >= args.size() || !args[index]->IsArrowFunctionExpression() ||
+            napi_get_element(env, pair, 1, &item) != napi_ok || !ReadInt(env, item, slot) || slot < 0 ||
+            slot >= cache->count || !cache->slots.insert(slot).second) {
+            return false;
+        }
+        auto *source = args[index];
+        auto *scope = edit.caller->Scope();
+        auto wrap = [=](auto *create) { return cache->Load({ctx, source}, scope, slot, create, source->TsType()); };
+        edit.callbacks.push_back({static_cast<size_t>(index), {}, {}, std::move(wrap)});
+        return true;
+    });
+}
 
 static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &sites, napi_value recipe,
                            MemoEdits &edits)
@@ -229,14 +339,10 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
         return false;
     }
     napi_value number;
-    double position;
-    if (napi_get_named_property(env, recipe, "position", &number) != napi_ok ||
-        napi_get_value_double(env, number, &position) != napi_ok || !std::isfinite(position) ||
-        std::trunc(position) != position || position < std::numeric_limits<int32_t>::min() ||
-        position > std::numeric_limits<int32_t>::max()) {
+    int32_t offset;
+    if (napi_get_named_property(env, recipe, "position", &number) != napi_ok || !ReadInt(env, number, offset)) {
         return false;
     }
-    auto offset = static_cast<int32_t>(position);
     auto *intType = ctx->GetChecker()->GlobalIntType();
     bool hasCall;
     if (napi_has_named_property(env, recipe, "call", &hasCall) != napi_ok) {
@@ -247,8 +353,13 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
         if (type == nullptr) {
             return false;
         }
+        auto *cache = &edits.caches[function];
+        if (napi_get_named_property(env, recipe, "lambdaCount", &number) != napi_ok ||
+            !ReadInt(env, number, cache->count) || cache->count < 0) {
+            return false;
+        }
         edits.functions.push_back(
-            {function, {type, intType}, [offset](auto const &body) { return Memoize(body, offset); }});
+            {function, {type, intType}, [offset, cache](auto const &body) { return Memoize(body, offset, cache); }});
         return true;
     }
     auto site = sites.find(peer("call"));
@@ -312,6 +423,7 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
             return {{receiver->TsType(), values.Read(receiver)}, {intType, AddPosition(values, base, offset, intType)}};
         };
         edits.calls.push_back({function, call, std::move(inputs), {}});
+        return ReadCached(env, ctx, recipe, edits.calls.back(), edits);
     }
     return true;
 }
@@ -402,22 +514,6 @@ struct ImportedSignatures {
     }
 };
 
-template <typename F>
-static bool ReadArray(napi_env env, napi_value array, F read)
-{
-    uint32_t length;
-    if (napi_get_array_length(env, array, &length) != napi_ok) {
-        return false;
-    }
-    for (uint32_t i = 0; i < length; ++i) {
-        napi_value item;
-        if (napi_get_element(env, array, i, &item) != napi_ok || !read(item)) {
-            return false;
-        }
-    }
-    return true;
-}
-
 static bool ReadImports(napi_env env, napi_value value, ImportedSignatures &imports)
 {
     auto read = [&](char const *name, auto &set) {
@@ -482,6 +578,13 @@ public:
     {
         // A nested call can only use the inputs of its own projected
         // callback. Verify the selected overload at both ends.
+        for (auto const &edit : edits_.functions) {
+            auto const &cache = edits_.caches.at(edit.function);
+            if (cache.slots.size() != static_cast<size_t>(cache.count) ||
+                !frames_.emplace(edit.function, edit.leading.front()).second) {
+                return false;
+            }
+        }
         for (auto const &edit : edits_.calls) {
             if (!planned_.emplace(edit.call, edit.caller).second) {
                 return false;

@@ -86,6 +86,7 @@ def main(package_config, ark_build):
             producer_support = [inferred]
             if binary_runtime:
                 producer_support.append(fixture / 'method-reference-provider.ets')
+                producer_support.append(fixture / 'cached-provider.ets')
                 producer_support.extend(modules.values())
             producer = compile_module(driver, directory / 'producer', fixture / 'producer.ets', source_options,
                                       producer_support, emit_declaration=True)
@@ -97,6 +98,7 @@ def main(package_config, ark_build):
             support = [fixture / 'plain.ets']
             if binary_runtime:
                 dependencies['memo_inferred_producer'] = binary
+                dependencies['memo_cached_provider'] = binary
                 dependencies.update(dict.fromkeys(modules, binary))
                 dependencies.update({key: {**binary, 'mainFile': 'index'} for key in packages})
             else:
@@ -112,9 +114,17 @@ def main(package_config, ark_build):
                 omitted = compile_module(driver, directory / 'omitted', fixture / 'mixed.ets', options, (),
                                          expect_no_recheck=False)
                 run_modules(ark_build, stdlib, directory / 'omitted', 'memo_mixed', producer, omitted)
-                # Callback frames and the owned declaration share one checked plan.
+                cached_source = {**options,
+                                 'paths': {**client_paths, 'memo_cached_provider':
+                                           [str(fixture / 'cached-provider.ets')]},
+                                 'dependencies': {key: value for key, value in dependencies.items()
+                                                  if key != 'memo_cached_provider'}}
+                compile_module(driver, directory / 'cached-source', fixture / 'cached-declaration.ets',
+                               cached_source, (), expect_no_recheck=True)
+                # Callback frames and named declarations share one checked plan.
                 owned = compile_module(driver, directory / 'owned', fixture / 'owned-declaration.ets', options,
-                                       (fixture / 'inferred-entry.ets',), emit_declaration=True, expect_no_recheck=True)
+                                       (fixture / 'inferred-entry.ets', fixture / 'cached-declaration.ets'),
+                                       emit_declaration=True, expect_no_recheck=True)
                 owned.with_suffix('.ets').unlink()
                 # Import the memo function through the published declaration only.
                 with_owned = {**options, 'dependencies': {
@@ -162,6 +172,7 @@ def main(package_config, ark_build):
                     'memo_owned_declaration': {'path': str(owned)},
                     'memo_method_reference': {'path': str(reference)},
                     'memo_method_reference_provider': binary,
+                    'memo_cached_declaration': {'path': str(owned)},
                 }
                 client = {**options, 'dependencies': harness_dependencies}
                 harness = compile_module(driver, directory / 'entry-client', fixture / 'entry-client.ets', client, ())

@@ -50,6 +50,10 @@ public:
     Value const *Read(varbinder::LocalVariable const *variable, checker::Type const *refinement = nullptr) const;
     Value const *VirtualCall(checker::Signature const *method, Value const *receiver,
                              Span<Value const *const> arguments = {}) const;
+    Value const *Element(Value const *array, Value const *index, Value const *store = nullptr) const;
+    Value const *Cast(Value const *input, checker::Type const *type) const;
+    Value const *Coalesce(varbinder::Scope *scope, Value const *left, Value const *right,
+                          checker::Type const *type) const;
     Value const *Bind(Block &block, checker::Type *type, Value const *initializer) const;
     Value const *Int32(int32_t value) const;
     Value const *Binary(lexer::TokenType op, Value const *left, Value const *right, checker::Type const *type) const;
@@ -112,6 +116,9 @@ struct CallbackArgument {
     size_t index;
     std::vector<checker::Type *> leading;
     std::function<bool(FunctionBody const &)> transform;
+    // Wrap the allocation at its original evaluation point, including inside
+    // short-circuiting expressions. An empty prefix retains the source ABI.
+    std::function<tir::Value const *(tir::Value const *)> wrap {};
 };
 
 struct CallAdaptation {

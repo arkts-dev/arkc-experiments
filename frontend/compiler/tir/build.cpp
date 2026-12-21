@@ -125,6 +125,59 @@ Value const *ValueBuilder::VirtualCall(checker::Signature const *method, Value c
     return ctx_->Allocator()->New<Value>(Value {origin_, Call {site, std::move(inputs)}});
 }
 
+Value const *ValueBuilder::Element(Value const *array, Value const *index, Value const *store) const
+{
+    if (array == nullptr || !array->Type()->IsArrayType() || index == nullptr ||
+        !ArrayAccess::IsIndexType(index->Type())) {
+        return nullptr;
+    }
+    auto *type = array->Type();
+    auto *element = ArrayElementType(ctx_->GetChecker(), type);
+    ArrayAccess access {array, type, element, ArrayAccess::Element {index, nullptr}};
+    if (store != nullptr) {
+        if (type->HasTypeFlag(checker::TypeFlag::READONLY) ||
+            !ctx_->GetChecker()->Relation()->IsSubtypeOf(store->Type(), element)) {
+            return nullptr;
+        }
+        access.type = store->Type();
+        access.operation = ArrayAccess::Store {index, store};
+    }
+    return ctx_->Allocator()->New<Value>(Value {origin_, access});
+}
+
+Value const *ValueBuilder::Cast(Value const *input, checker::Type const *type) const
+{
+    if (input == nullptr || type == nullptr || !input->Type()->IsReferenceType() || !type->IsReferenceType()) {
+        return nullptr;
+    }
+    return ctx_->Allocator()->New<Value>(Value {origin_, tir::Cast {input, type}});
+}
+
+Value const *ValueBuilder::Coalesce(varbinder::Scope *scope, Value const *left, Value const *right,
+                                    checker::Type const *resultType) const
+{
+    if (left == nullptr || right == nullptr || resultType == nullptr) {
+        return nullptr;
+    }
+    auto *checker = ctx_->GetChecker();
+    auto *type = left->Type();
+    auto *allocator = ctx_->Allocator();
+    ArenaVector<Evaluate> steps(allocator->Adapter());
+    if (type->IsVoidType() || checker->Relation()->IsNullishOnly(type)) {
+        steps.push_back({left});
+        return allocator->New<Value>(Value {origin_, Sequence {std::move(steps), right}});
+    }
+
+    // Test the value produced by the left operand once. A getter, a captured
+    // slot or a state read may return a different value on a second access.
+    auto *slot = NewLocal(ctx_, scope, type);
+    steps.push_back({left, slot});
+    auto *present = Read(slot, checker->GetNonNullishType(slot->TsType()));
+    Condition test {origin_, Condition::Predicate {Condition::Kind::IS_NOT_NULLISH, Read(slot)}};
+    auto *result = allocator->New<Value>(Value {origin_, Conditional {test, present, right, resultType}});
+    return allocator->New<Value>(Value {origin_, Sequence {std::move(steps), result}});
+}
+
 Value const *ValueBuilder::Int32(int32_t value) const
 {
     Constant literal {ctx_->GetChecker()->GlobalIntType(), static_cast<int64_t>(value)};
@@ -252,11 +305,8 @@ static tir::Value const *ReadParameter(public_lib::Context *ctx, ir::ScriptFunct
 
 static tir::Value const *ReadArgument(public_lib::Context *ctx, tir::Value const *array, size_t index)
 {
-    auto *checker = ctx->GetChecker();
-    auto *allocator = ctx->Allocator();
-    auto *key = tir::ValueBuilder(ctx, array->origin).Int32(static_cast<int32_t>(index));
-    tir::ArrayAccess access {array, array->Type(), checker->GlobalAnyType(), tir::ArrayAccess::Element {key, nullptr}};
-    return allocator->New<tir::Value>(tir::Value {array->origin, access});
+    tir::ValueBuilder values(ctx, array->origin);
+    return values.Element(array, values.Int32(static_cast<int32_t>(index)));
 }
 
 static void AddInvokeArguments(public_lib::Context *ctx, ir::ScriptFunction *function, size_t arity, tir::Block &code,
@@ -972,23 +1022,7 @@ static tir::Value const *BuildCoalesce(BodyBuilder const &body, ir::BinaryExpres
     if (right == nullptr) {
         return nullptr;
     }
-    auto *allocator = body.ctx->Allocator();
-    ArenaVector<tir::Evaluate> steps(allocator->Adapter());
-    if (type->IsVoidType() || checker->Relation()->IsNullishOnly(type)) {
-        steps.push_back({left});
-        return allocator->New<tir::Value>(tir::Value {expr, tir::Sequence {std::move(steps), right}});
-    }
-
-    // Test the value produced by the left operand once. A getter, a captured
-    // slot or a state read may return a different value on a second access.
-    auto *slot = tir::NewLocal(body.ctx, body.Scope(), type);
-    steps.push_back({left, slot});
-    tir::ValueBuilder values(body.ctx, expr->Left());
-    auto *present = values.Read(slot, checker->GetNonNullishType(slot->TsType()));
-    tir::Condition test {expr, tir::Condition::Predicate {tir::Condition::Kind::IS_NOT_NULLISH, values.Read(slot)}};
-    auto *result =
-        allocator->New<tir::Value>(tir::Value {expr, tir::Conditional {test, present, right, expr->TsType()}});
-    return allocator->New<tir::Value>(tir::Value {expr, tir::Sequence {std::move(steps), result}});
+    return tir::ValueBuilder(body.ctx, expr).Coalesce(body.Scope(), left, right, expr->TsType());
 }
 
 static tir::Value const *BuildArithmetic(BodyBuilder const &body, ir::BinaryExpression const *expr)
@@ -1291,7 +1325,7 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
         if (result == nullptr && (argument != nullptr || (!type->IsVoidType() && !type->IsUndefinedType()))) {
             return false;
         }
-        if (adaptation != nullptr) {
+        if (adaptation != nullptr && adaptation->map) {
             result = adaptation->map(result);
             if (result == nullptr ||
                 !ctx->GetChecker()->Relation()->IsSubtypeOf(result->Type(), ctx->GetChecker()->MaybeBoxType(type))) {
@@ -1527,7 +1561,7 @@ void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
 bool FunctionBody::EmitSource(Span<tir::Value const *const> reads, ReturnMapper const &map) const
 {
     auto *body = source_->Body();
-    if (!map || body == nullptr || !body->IsBlockStatement() || reads.Size() != parameters.Size()) {
+    if (body == nullptr || !body->IsBlockStatement() || reads.Size() != parameters.Size()) {
         return false;
     }
     // Read through the selected state at the use, not at entry. A skipped
@@ -1555,6 +1589,10 @@ bool FunctionBody::EmitSource(Span<tir::Value const *const> reads, ReturnMapper 
     }
     if (!result->IsVoidType() && !result->IsUndefinedType()) {
         return false;
+    }
+    if (!map) {
+        code_.statements.emplace_back(tir::Return {body, nullptr});
+        return true;
     }
     auto *exit = map(nullptr);
     if (exit == nullptr || !exit->Type()->IsUndefinedType()) {

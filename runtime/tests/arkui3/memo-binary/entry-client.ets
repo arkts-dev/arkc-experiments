@@ -17,6 +17,8 @@ module memo_entry_client
 
 import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode, testTick } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
+import { renderCached } from 'memo_cached_declaration';
+import { cachedSingleRuns, cachedPairRuns } from 'memo_cached_provider';
 import { undefinedReads } from 'memo_callbacks_producer';
 import { renderPadded, renderExplicit, optionalRuns, invokeBinary, invokeNestedBinary, selected, again } from 'memo_entries';
 import { invokeInferred, invokeText, callbackRuns, tracked, trackedRuns, conditional, conditionalRuns, perform, effectCount } from 'memo_inferred_entry';
@@ -44,6 +46,11 @@ function main(): void {
         arktest.assertEQ(invokeBinary(context, 101, n), 2 * n + 11);
         arktest.assertEQ(invokeNestedBinary(context, 111, n), n + 15);
         arktest.assertEQ(invokeOwned(context, 91, n), 2 * (n + (renders >= 3 ? 5 : 0)));
+        // The pair is first called on the second render. The provider checks
+        // that all three callbacks keep their identity on later renders.
+        arktest.assertEQ(renderCached(context, 151, renders), renders == 0 ? 7 : 49 + 2 * renders);
+        arktest.assertEQ(cachedSingleRuns(), renders + 1);
+        arktest.assertEQ(cachedPairRuns(), renders);
         // The second argument is first read on the third render.
         arktest.assertEQ(conditional(context, 61, renders >= 2, renders), renders >= 2 ? renders : 0);
         perform(context, 71, renders < 2);

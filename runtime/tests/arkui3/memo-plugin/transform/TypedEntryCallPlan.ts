@@ -18,6 +18,7 @@ import * as path from 'node:path'
 import {
     functionIsEntry,
     globalMemoPluginContextFromContext,
+    MemoCallsiteDescriptor,
     MemoFunctionDescriptor,
     MemoInferenceInfo,
     MemoFunctionKind,
@@ -42,6 +43,7 @@ interface RecipeOwner {
 // The native consumer resolves and validates the checked call and all its slots.
 interface MemoCall extends RecipeOwner {
     readonly call: arkts.KNativePointer
+    readonly cached?: readonly CachedArgument[]
 }
 
 interface MemoEntryCall extends MemoCall {
@@ -54,7 +56,9 @@ interface MemoCallbackCall extends MemoCall {
     readonly callback: arkts.KNativePointer
 }
 
-type PendingRecipe = RecipeOwner | MemoCall | MemoEntryCall | MemoCallbackCall
+type CachedArgument = readonly [argument: number, slot: number]
+type FrameSite = RecipeOwner | MemoEntryCall | MemoCallbackCall
+type PendingRecipe = MemoCall | MemoEntryCall | (FrameSite & {readonly lambdaCount: number})
 export type MemoEntryCallRecipe = PendingRecipe & {readonly position: number}
 
 interface ImportedSignatures {
@@ -79,6 +83,11 @@ interface ProgramPlan {
     readonly visit: number
     readonly filename: string
     readonly recipes: PendingRecipe[]
+}
+
+interface FramePlan {
+    readonly lambdaCount: number
+    site: FrameSite | undefined
 }
 
 function needsMemoBodyRewrite(node: arkts.AstNode): boolean {
@@ -147,6 +156,32 @@ function mayAllocateIds(info: MemoPluginContext): boolean {
         })
 }
 
+function cachedArguments(
+    call: arkts.CallExpression, descriptor: MemoCallsiteDescriptor, info: MemoPluginContext, frame?: FramePlan,
+): CachedArgument[] | undefined {
+    const cached: CachedArgument[] = []
+    let slot = descriptor.lambdaRange
+    const args = call.arguments
+    for (const [index, wrap] of descriptor.argumentsInfo.entries()) {
+        if (!wrap) continue
+        const arg = args[index]
+        if (!frame || !arkts.isArrowFunctionExpression(arg)) {
+            // A compute wrapper allocates an extra position before the call.
+            return undefined
+        }
+        const fn = arg.function
+        // createLambdaCacheExpression also leaves an arrow in place when
+        // deduceArrowWrapperType has no return type for its cast.
+        if (info.ScriptFunctionDescriptors?.has(fn.peer) || fn.params.length !== 0 ||
+            (!fn.returnTypeAnnotation && !fn.getPreferredReturnTypePointer())) {
+            return undefined
+        }
+        // Match rewriteCallExpression. Arguments use descending slots within a call.
+        cached.push([index, --slot])
+    }
+    return cached
+}
+
 function planTypedEntries(
     contexts: ReadonlyMap<arkts.KNativePointer, MemoPluginContext>, visits: readonly CheckedProgramVisit[],
 ): ProgramPlan[] | undefined {
@@ -163,11 +198,11 @@ function planTypedEntries(
         const entries = new Map<arkts.KNativePointer, Entry>()
         // The function pass allocates every memo scope in declaration descriptor order.
         // A callback's call recipe fills its slot once we reach the call pass.
-        const scopes = new Map<arkts.KNativePointer, PendingRecipe | undefined>()
+        const scopes = new Map<arkts.KNativePointer, FramePlan>()
         const parameters = new Set(info.ParamRewrites?.keys())
         for (const [peer, descriptor] of info.ScriptFunctionDescriptors ?? []) {
             if (descriptor.kind === MemoFunctionKind.MEMO && !descriptor.paramsInfo.implicitThis &&
-                !descriptor.lambdaCount && !descriptor.memoInferenceInfo?.some(Boolean)) {
+                !descriptor.memoInferenceInfo?.some(Boolean)) {
                 const tracked = selectTrackableParams(descriptor.paramsInfo)
                 if (tracked.length !== descriptor.paramsInfo.params.length ||
                     !tracked.every(parameter => parameters.delete(parameter.originalPeer))) {
@@ -175,16 +210,19 @@ function planTypedEntries(
                 }
                 const fn = new arkts.ScriptFunction(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_SCRIPT_FUNCTION)
                 const arrow = fn.parent
+                let site: FrameSite | undefined
                 if (arkts.isArrowFunctionExpression(arrow)) {
-                    if (!arkts.isBlockStatement(fn.body) || needsMemoBodyRewrite(fn.body)) {
+                    if (descriptor.lambdaCount !== 0 || !arkts.isBlockStatement(fn.body) ||
+                        needsMemoBodyRewrite(fn.body)) {
                         return undefined
                     }
-                    scopes.set(peer, ordinaryCallback(program.peer, arrow, info))
+                    site = ordinaryCallback(program.peer, arrow, info)
                 } else if (canPlanDeclaration(fn)) {
-                    scopes.set(peer, {program: program.peer, caller: peer})
+                    site = {program: program.peer, caller: peer}
                 } else {
                     return undefined
                 }
+                scopes.set(peer, {lambdaCount: descriptor.lambdaCount, site})
                 continue
             }
             const entry = checkedEntry(peer, descriptor)
@@ -195,9 +233,6 @@ function planTypedEntries(
         }
         const calls: MemoCall[] = []
         for (const [peer, descriptor] of info.CallExpressionDescriptors ?? []) {
-            if (descriptor.argumentsInfo.some(Boolean)) {
-                return undefined
-            }
             const call = new arkts.CallExpression(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_CALL_EXPRESSION)
             const caller = callerOf(call)
             if (caller === undefined) {
@@ -205,17 +240,22 @@ function planTypedEntries(
             }
             const site = {program: program.peer, caller, call: peer}
             const entry = entries.get(caller)
-            const nested = descriptor.enclosingKind === MemoFunctionKind.MEMO && scopes.has(caller)
-            if (!nested && (descriptor.enclosingKind !== MemoFunctionKind.ENTRY || !entry)) {
+            const frame = descriptor.enclosingKind === MemoFunctionKind.MEMO ? scopes.get(caller) : undefined
+            if (!frame && (descriptor.enclosingKind !== MemoFunctionKind.ENTRY || !entry)) {
                 return undefined
             }
             // A nested call reads the leading parameters of its physical entry.
             // At a source entry they belong to the explicit parameter list.
             if (descriptor.kind === MemoFunctionKind.INTRINSIC || descriptor.kind === MemoFunctionKind.MEMO) {
-                calls.push(nested ? site : {...site, ...entry})
+                const cached = cachedArguments(call, descriptor, info, frame)
+                if (!cached) {
+                    return undefined
+                }
+                const recipe = frame ? site : {...site, ...entry}
+                calls.push(cached.length ? {...recipe, cached} : recipe)
                 continue
             }
-            if (!entry || descriptor.kind !== MemoFunctionKind.ENTRY) {
+            if (!entry || descriptor.kind !== MemoFunctionKind.ENTRY || descriptor.argumentsInfo.some(Boolean)) {
                 return undefined
             }
             const recipe = {...site, ...entry}
@@ -224,15 +264,21 @@ function planTypedEntries(
                 return undefined
             }
             const callback = arrows[0]
-            const callbackPeer = callback.function.peer
-            if (!scopes.has(callbackPeer) || scopes.get(callbackPeer) !== undefined) {
+            const callbackFrame = scopes.get(callback.function.peer)
+            if (!callbackFrame || callbackFrame.site !== undefined) {
                 return undefined
             }
-            scopes.set(callbackPeer, {...recipe, callback: callback.peer})
+            callbackFrame.site = {...recipe, callback: callback.peer}
         }
-        const frames = [...scopes.values()].filter((recipe): recipe is PendingRecipe => recipe !== undefined)
-        if (frames.length !== scopes.size || parameters.size) {
+        if (parameters.size) {
             return undefined
+        }
+        const frames: PendingRecipe[] = []
+        for (const {site, lambdaCount} of scopes.values()) {
+            if (!site) {
+                return undefined
+            }
+            frames.push({...site, lambdaCount})
         }
         if (frames.length || calls.length) {
             plans.push({visit: index, filename: path.basename(program.relativeFilePath), recipes: [...frames, ...calls]})
@@ -269,7 +315,8 @@ function importedSignatures(
                 consumer(fn, desc.memoInferenceInfo ?? [])
             } else {
                 result.changed.push(fn)
-                if (desc.kind === MemoFunctionKind.MEMO && !desc.memoInferenceInfo?.some(Boolean)) {
+                if ((desc.kind === MemoFunctionKind.MEMO || desc.kind === MemoFunctionKind.INTRINSIC) &&
+                    !desc.memoInferenceInfo?.some(Boolean)) {
                     result.references.push(fn)
                 }
             }
