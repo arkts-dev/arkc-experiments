@@ -119,7 +119,7 @@ std::vector<Phase *> GetPhaseList()
         new BoxingForLocals,
         new InterfaceObjectLiteralLowering(true),
         new UnionLowering,
-        new LambdaConversionPhase,
+        new StackfulClosureLowering,
         new InterfaceObjectLiteralLowering,
         // Pending bodies have concrete entries for closures, dispatch, and literal construction.
         new BuildTypedBodies("BuildLoweredBodies"),

@@ -36,6 +36,7 @@
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/astNodeHelpers.h"
+#include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
@@ -654,8 +655,8 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
     return SetUpCalleeMethod(ctx, info, cmInfo, func, scopeForMethod);
 }
 
-static ir::MethodDefinition *CreateCalleeStackfull(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda,
-                                                   LambdaInfo const *info)
+static ir::MethodDefinition *CreateStackfulCallee(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda,
+                                                  LambdaInfo const *info)
 {
     ES2PANDA_ASSERT(!ctx->config->options->IsStacklessCoros());
 
@@ -696,37 +697,6 @@ static ir::MethodDefinition *CreateCalleeStackfull(public_lib::Context *ctx, ir:
     }
 
     return method;
-}
-
-static ir::MethodDefinition *CreateCalleeStackless(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda,
-                                                   LambdaInfo const *info)
-{
-    ES2PANDA_ASSERT(ctx->config->options->IsStacklessCoros());
-
-    auto calleeName = info->name;
-    CalleeMethodInfo cmInfo;
-    cmInfo.calleeName = calleeName;
-    cmInfo.body = lambda->Function()->Body()->AsBlockStatement();
-    cmInfo.forcedReturnType = nullptr;
-    if (lambda->Function()->IsAsyncFunc()) {
-        cmInfo.auxFunctionFlags = ir::ScriptFunctionFlags::ASYNC;
-    }
-
-    auto *method = CreateCalleeMethod(ctx, lambda, info, &cmInfo);
-
-    ES2PANDA_ASSERT(method);
-
-    return method;
-}
-
-static ir::MethodDefinition *CreateCallee(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda,
-                                          LambdaInfo const *info)
-{
-    if (ctx->config->options->IsStacklessCoros()) {
-        return CreateCalleeStackless(ctx, lambda, info);
-    }
-
-    return CreateCalleeStackfull(ctx, lambda, info);
 }
 
 static std::vector<ir::ClassProperty *> CreateLambdaStorage(public_lib::Context *ctx, ir::ClassDefinition *definition,
@@ -1071,15 +1041,20 @@ static ir::AstNode const *ChildWithin(ir::AstNode const *node, ir::AstNode const
     return node;
 }
 
-// A deferred callback may be prepared after its enclosing body. Its
-// capture must be initialized where the callback is created, even if a
-// later declaration already has a slot in the completed body.
-static bool InitializedBeforeCapture(varbinder::Variable const *binding, ir::ScriptFunction const *enclosing,
-                                     ir::Expression const *source)
+// A deferred callback can be prepared after its enclosing body. Only a
+// preceding declaration has executed at the creation site. A declaration
+// without an explicit initializer still establishes its storage.
+static bool DeclaredBeforeCapture(varbinder::Variable const *binding, ir::ScriptFunction const *enclosing,
+                                  ir::Expression const *source)
 {
     auto *decl = binding->Declaration();
     if (decl->IsParameterDecl()) {
-        return binding->GetScope() == enclosing->Scope()->ParamScope();
+        auto *scope = binding->GetScope();
+        if (scope->IsCatchParamScope()) {
+            auto *clause = scope->Node()->AsCatchClause();
+            return ChildWithin(source, clause) == clause->Body();
+        }
+        return scope == enclosing->Scope()->ParamScope();
     }
     auto *id = decl->Node();
     auto *var = id == nullptr ? nullptr : id->Parent();
@@ -1092,29 +1067,29 @@ static bool InitializedBeforeCapture(varbinder::Variable const *binding, ir::Scr
     if (block != nullptr && block->IsForOfStatement() && block->AsForOfStatement()->Left() == statement) {
         return ChildWithin(source, block) == block->AsForOfStatement()->Body();
     }
-    if (var->AsVariableDeclarator()->Init() == nullptr) {
+    if (binding->TsType()->IsNeverType() || binding->TsType()->IsVoidType()) {
         return false;
     }
-    if (block != nullptr && block->IsForUpdateStatement() && block->AsForUpdateStatement()->Init() == statement) {
-        auto *use = ChildWithin(source, block);
-        if (use != statement) {
-            return use != nullptr;
-        }
-        use = ChildWithin(source, statement);
-        if (use == nullptr || use == var) {
-            return false;
-        }
-        auto const &declarators = statement->AsVariableDeclaration()->Declarators();
-        auto first = std::find_if(declarators.begin(), declarators.end(),
-                                  [&](auto *item) { return item == use || item == var; });
-        return first != declarators.end() && *first == var;
+    if (block == nullptr) {
+        return false;
     }
-    if (block == nullptr || !block->IsBlockStatement()) {
+    bool const loop = block->IsForUpdateStatement() && block->AsForUpdateStatement()->Init() == statement;
+    if (!loop && !block->IsBlockStatement()) {
         return false;
     }
     auto *use = ChildWithin(source, block);
-    if (use == nullptr || use == statement) {
+    if (use == nullptr) {
         return false;
+    }
+    if (use == statement) {
+        use = ChildWithin(source, statement);
+        auto const &declarators = statement->AsVariableDeclaration()->Declarators();
+        auto first = std::find_if(declarators.begin(), declarators.end(),
+                                  [&](auto *item) { return item == use || item == var; });
+        return use != nullptr && use != var && first != declarators.end() && *first == var;
+    }
+    if (loop) {
+        return true;
     }
     auto const &body = block->AsBlockStatement()->Statements();
     auto first = std::find_if(body.begin(), body.end(), [&](auto *item) { return item == use || item == statement; });
@@ -1158,7 +1133,7 @@ static bool CanCapture(ArenaSet<varbinder::Variable *> const &captures, ir::Scri
             }
             continue;
         }
-        if (!InitializedBeforeCapture(capture, enclosing, source)) {
+        if (!DeclaredBeforeCapture(capture, enclosing, source)) {
             return false;
         }
         checkWrites |= !snapshot && !declaration->IsConstDecl();
@@ -1355,8 +1330,10 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
     auto *body = function->Body();
     auto *signature = source->TsType()->AsArrowType()->ArrowSignature();
     auto *declared = function->Signature();
+    auto const count = checker::RuntimeParameterCount(signature);
+    auto const written = function->Params().size();
     if (function->Scope() == nullptr || (function->IsDeclaredAsync() && !ctx->config->options->IsStacklessCoros()) ||
-        function->TypeParams() != nullptr || function->Params().size() != checker::RuntimeParameterCount(signature) ||
+        function->TypeParams() != nullptr || written > count || (written < count && signature->HasRestParameter()) ||
         body == nullptr || !body->IsBlockStatement() || declared == nullptr || !declared->HasFunction() ||
         declared->ArgCount() != signature->ArgCount() || declared->MinArgCount() != signature->MinArgCount() ||
         declared->HasRestParameter() != signature->HasRestParameter() ||
@@ -1527,7 +1504,7 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     }
     info.isFunctionAsync = lambda->Function()->IsAsyncFunc();
 
-    auto *callee = CreateCallee(ctx, lambda, &info);
+    auto *callee = CreateStackfulCallee(ctx, lambda, &info);
     auto *lambdaType = lambda->TsType()->AsArrowType();
     auto [typeParams, substitution] =
         CloneTypeParameters(ctx, &info, ctx->GetChecker()->Binder()->Program()->GlobalClassScope());
@@ -1737,8 +1714,13 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
     return node;
 }
 
-bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
+bool StackfulClosureLowering::PerformForProgram(parser::Program *program)
 {
+    // LEGACY: the explicit stackful mode still creates an async native
+    // entry paired with an implementation made from source syntax.
+    if (Options()->IsStacklessCoros()) {
+        return true;
+    }
     auto *varBinder = Context()->GetChecker()->Binder();
     varbinder::GlobalScopeContext global(varBinder, program);
 
@@ -1748,9 +1730,9 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
     return true;
 }
 
-bool LambdaConversionPhase::PostconditionForProgram(parser::Program const *program)
+bool StackfulClosureLowering::PostconditionForProgram(parser::Program const *program)
 {
-    return !program->Ast()->IsAnyChild([](ir::AstNode const *node) {
+    return Options()->IsStacklessCoros() || !program->Ast()->IsAnyChild([](ir::AstNode const *node) {
         return node->IsArrowFunctionExpression() && !IsMethodInLiteral(node->AsArrowFunctionExpression());
     });
 }

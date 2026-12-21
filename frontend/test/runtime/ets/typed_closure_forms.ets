@@ -15,6 +15,19 @@
 
 module typed_closure_forms
 
+interface Counter {
+    read(): int;
+}
+
+function sharedCapture(): void {
+    let count = 0;
+    const read = (): int => count;
+    const counter: Counter = { read(): int { return count; } };
+    count = 7;
+    arktest.assertEQ(read(), 7);
+    arktest.assertEQ(counter.read(), 7);
+}
+
 async function main(): Promise<void> {
     let count = 0;
     const advance = async (): Promise<void> => {
@@ -27,4 +40,22 @@ async function main(): Promise<void> {
     arktest.assertEQ(open(1, 2, 3), 6);
     const fixed = (...pair: [int, int]): int => pair[0] * pair[1];
     arktest.assertEQ(fixed(3, 5), 15);
+
+    let initial: int | undefined;
+    const readInitial = (): int | undefined => initial;
+    arktest.assertTrue(readInitial() === undefined);
+
+    const fallThrough = (): int | undefined => {};
+    arktest.assertTrue(fallThrough() === undefined);
+
+    let preceding = 7, readPreceding = (): int => preceding;
+    arktest.assertEQ(readPreceding(), 7);
+    sharedCapture();
+
+    try {
+        throw new Error("caught");
+    } catch (error) {
+        const message = (): string => error.message;
+        arktest.assertEQ(message(), "caught");
+    }
 }

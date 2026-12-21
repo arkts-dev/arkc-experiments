@@ -401,7 +401,7 @@ TEST_F(GlobalObjectTypeTest, ReferenceAssertionsDoNotPredictPossibleSuccess)
     EXPECT_FALSE(checker->IsAnyError());
 }
 
-TEST_F(GlobalObjectTypeTest, LambdaConversionKeepsSourceArrowShapeConsistent)
+TEST_F(GlobalObjectTypeTest, TypedBodyKeepsSourceArrowShapeConsistent)
 {
     bool checked = false;
     InitializeChecker("arrow_annotation_projection.ets", R"(
@@ -418,8 +418,8 @@ TEST_F(GlobalObjectTypeTest, LambdaConversionKeepsSourceArrowShapeConsistent)
         auto *signature = function->Signature();
         ASSERT_TRUE(signature->Params()[0]->TsType()->IsArrowType());
         ASSERT_TRUE(signature->ReturnType()->IsArrowType());
-        compiler::LambdaConversionPhase phase;
-        ASSERT_TRUE(phase.Apply(context));
+        compiler::BuildTypedBody(context, function);
+        ASSERT_EQ(context->bodies.count(function), 1U);
         ExpectValidParents(context->parserProgram->Ast());
         EXPECT_EQ(function->Signature(), signature);
         EXPECT_EQ(function->Params()[0]->AsParameterExpression()->Ident()->TypeAnnotation()->TsType(),
@@ -430,6 +430,34 @@ TEST_F(GlobalObjectTypeTest, LambdaConversionKeepsSourceArrowShapeConsistent)
         checked = true;
     });
     EXPECT_TRUE(checked);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, TypedClosureUsesImplicitEntryParameters)
+{
+    public_lib::Context *context = nullptr;
+    ASSERT_TRUE(CheckSource("implicit_closure_parameters.ets", R"(
+        function main(): int {
+            const read: (first: int, second: int) => int = () => 7;
+            return read(1, 2);
+        }
+    )",
+                            [&](public_lib::Context *ctx) { context = ctx; }));
+    context->state = ES2PANDA_STATE_CHECKED;
+    auto *entry = Program()->Ast()->FindChild([](auto *candidate) {
+        return candidate->IsScriptFunction() && candidate->AsScriptFunction()->Id() != nullptr &&
+               candidate->AsScriptFunction()->Id()->Name().Is("main");
+    });
+    ASSERT_NE(entry, nullptr);
+    auto *owner = entry->AsScriptFunction();
+    auto *node = owner->FindChild([](auto *candidate) { return candidate->IsArrowFunctionExpression(); });
+    ASSERT_NE(node, nullptr);
+    auto *source = node->AsArrowFunctionExpression()->Function();
+    ASSERT_TRUE(source->Params().empty());
+    ASSERT_EQ(source->Signature()->ArgCount(), 2U);
+    compiler::BuildTypedBody(context, owner);
+    ASSERT_EQ(context->bodies.count(owner), 1U);
+    EXPECT_TRUE(source->Params().empty());
     EXPECT_FALSE(Checker()->IsAnyError());
 }
 

@@ -1016,7 +1016,10 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
     program->Ast()->PreTransformChildrenRecursively(
         [this](ir::AstNode *node) { return NormalizeNodeType(&uctx_, node); },
         [&declarations](ir::AstNode *node) {
-            if (node->IsClassProperty() || node->IsScriptFunction() || node->IsVariableDeclarator()) {
+            if (node->IsClassProperty() || node->IsVariableDeclarator() ||
+                (node->IsScriptFunction() && !node->AsScriptFunction()->IsArrow())) {
+                // A source arrow has no emitted signature. Its lifted
+                // implementation and invocation entry own their parameters.
                 declarations.push_back(node);
             } else if (node->IsClassDefinition()) {
                 ir::MethodDefinition *target = node->AsClassDefinition()->ReferencedMethod().method;

@@ -92,11 +92,11 @@ tir::Value const *BuildMethodReference(public_lib::Context *ctx, parser::Program
                                        ir::Expression const *expression, ir::MethodDefinition *target,
                                        tir::Value const *receiver, tir::EntryLayout const *layout);
 
-class LambdaConversionPhase final : public PhaseForProgramsToBeEmitted {
+class StackfulClosureLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {
-        return "LambdaObjectConversion";
+        return "StackfulClosureLowering";
     }
 
     bool PerformForProgram(parser::Program *program) override;

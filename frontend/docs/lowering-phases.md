@@ -239,7 +239,7 @@ function f() {
 }
 ```
 
-- `LambdaObjectConversion`: convert lambdas into classes that implement functional interfaces.
+- `StackfulClosureLowering`: build lambda classes for the explicit stackful mode. Stackless closures are lowered from checked bodies.
 ```
 class C {
   private p = 1;

@@ -3151,8 +3151,17 @@ static tir::Value const *BuildDestructuringAssignment(BodyBuilder const &body, i
 }
 
 static tir::Value const *QueueMethodReference(BodyBuilder const &body, ir::Expression const *expr,
-                                              ir::MethodDefinition *target)
+                                              ir::MethodDefinition *target, checker::Type const *expected)
 {
+    auto *type = expr->TsType()->AsArrowType();
+    auto *checker = body.ctx->GetChecker();
+    auto const &entries = body.ctx->entryLayouts;
+    if (auto entry = entries.find(target->Function()); entry != entries.end()) {
+        type = checker->CreateArrowType(entry->second->Apply(type->ArrowSignature()));
+    }
+    if (!checker->Relation()->IsSubtypeOf(type, expected)) {
+        return nullptr;
+    }
     tir::Value const *receiver = nullptr;
     if (!target->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         auto *source = expr->IsGenericInstantiatedNode() ? expr->AsGenericInstantiatedNode()->GetExpression() : expr;
@@ -3165,7 +3174,7 @@ static tir::Value const *QueueMethodReference(BodyBuilder const &body, ir::Expre
             return receiver;
         }
     }
-    auto *value = body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::ClosureAllocation {expr->TsType()}});
+    auto *value = body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::ClosureAllocation {type}});
     body.calls->closures.emplace_back(
         DeferredMethodReference {body.function->Scope()->DeclaringProgram(), value, target, receiver});
     return value;
@@ -3177,6 +3186,11 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         return nullptr;
     }
     auto *relation = ctx->GetChecker()->Relation();
+    if (calls != nullptr && expr->TsType()->IsArrowType()) {
+        if (auto *reference = ReferencedMethod(expr)) {
+            return QueueMethodReference(*this, expr, reference, expected);
+        }
+    }
     if (!relation->IsSubtypeOf(expr->TsType(), expected)) {
         if (!checker::CanCompleteNormally(ctx->GetChecker(), expr, expr->TsType())) {
             return Operand(expr, expr->TsType(), discarded);
@@ -3235,11 +3249,6 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     }
     if (expr->IsLiteral()) {
         return BuildLiteral(ctx, expr);
-    }
-    if (calls != nullptr && expr->TsType()->IsArrowType()) {
-        if (auto *reference = ReferencedMethod(expr)) {
-            return QueueMethodReference(*this, expr, reference);
-        }
     }
     if (expr->IsArrowFunctionExpression() && calls != nullptr) {
         auto inputs = adaptation == nullptr ? Span<varbinder::LocalVariable *const> {} : adaptation->leading;
@@ -4243,7 +4252,9 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
 {
     auto *signature = source->Signature();
     auto const count = checker::RuntimeParameterCount(signature);
-    if (source->Params().size() != count || (closure != nullptr && closure->parameters.Size() != count)) {
+    auto const written = source->Params().size();
+    if (written > count || (written < count && (closure == nullptr || transform || signature->HasRestParameter())) ||
+        (closure != nullptr && closure->parameters.Size() != count)) {
         return false;
     }
     auto [it, inserted] = calls.bindings.try_emplace(source);
@@ -4259,8 +4270,10 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
     }
     Span<ir::Statement *const> statements(source->Body()->AsBlockStatement()->Statements());
     std::vector<FunctionBody::Parameter> bindings;
-    bindings.reserve(count);
-    for (size_t i = 0; i < count; ++i) {
+    bindings.reserve(written);
+    // Contextually inferred parameters still occupy physical entry slots.
+    // Without a source declaration, there is no local binding to remap.
+    for (size_t i = 0; i < written; ++i) {
         auto *parameter = i < signature->ArgCount() ? signature->Params()[i] : signature->RestVar();
         // A contextual signature may borrow parameter entries. The
         // materialized parameter owns the binding used by this body.
@@ -4330,14 +4343,20 @@ bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const
     if (!code_.FallsThrough()) {
         return true;
     }
+    tir::Value const *implicit = nullptr;
     if (!builder_.function->IsDeclaredAsync() && !result->IsVoidType() && !result->IsUndefinedType()) {
-        return false;
+        auto *checker = ctx->GetChecker();
+        auto *undefined = checker->GlobalUndefinedType();
+        if (!checker->Relation()->IsSubtypeOf(undefined, result)) {
+            return false;
+        }
+        implicit = ctx->Allocator()->New<tir::Value>(tir::Value {body, tir::Constant {undefined, std::monostate {}}});
     }
     if (!map) {
-        code_.statements.emplace_back(tir::Return {body, nullptr});
+        code_.statements.emplace_back(tir::Return {body, implicit});
         return true;
     }
-    auto *exit = map(nullptr);
+    auto *exit = map(implicit);
     if (exit == nullptr || !exit->Type()->IsUndefinedType()) {
         return false;
     }

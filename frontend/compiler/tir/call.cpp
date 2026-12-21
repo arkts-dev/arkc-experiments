@@ -142,19 +142,6 @@ checker::Signature const *ProjectSourceCall(public_lib::Context *ctx, ir::CallEx
         ctx->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"projected source call"}, call->Start());
         return nullptr;
     }
-    for (auto [index, slot] : layout.callbacks) {
-        if (index >= call->Arguments().size()) {
-            return nullptr;
-        }
-        auto *arg = call->Arguments()[index];
-        if (arg == nullptr || !arg->IsNewClassInstanceExpression()) {
-            return nullptr;
-        }
-        auto *type = arg->AsNewClassInstanceExpression()->GetTypeRef()->TsType();
-        if (type == nullptr || !ctx->GetChecker()->Relation()->IsRuntimeSubtypeOf(type, slot)) {
-            return nullptr;
-        }
-    }
     return layout.Apply(source);
 }
 
