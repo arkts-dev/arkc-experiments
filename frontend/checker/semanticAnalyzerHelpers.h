@@ -30,7 +30,7 @@
 namespace ark::es2panda::checker {
 struct FunctionExits;
 bool MayLosePrecision(const Type *source, const Type *target);
-Type *PrimitiveNumericComparisonType(const Checker *checker, const Type *left, const Type *right);
+Type *PrimitiveComparisonType(const Checker *checker, const Type *left, const Type *right);
 Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *literal, Type *expected);
 Signature const *BindMethodResult(Signature const *signature, Type *receiver);
 Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr);

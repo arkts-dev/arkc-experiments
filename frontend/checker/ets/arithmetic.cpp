@@ -296,10 +296,13 @@ bool MayLosePrecision(const Type *source, const Type *target)
             (source->IsIntType() && target->IsFloatType()));
 }
 
-Type *PrimitiveNumericComparisonType(const Checker *checker, const Type *left, const Type *right)
+Type *PrimitiveComparisonType(const Checker *checker, const Type *left, const Type *right)
 {
     if (left == nullptr || right == nullptr) {
         return nullptr;
+    }
+    if (left == right && left->IsBooleanType()) {
+        return checker->GlobalBooleanType();
     }
     if (left == right && left->IsCharType()) {
         return checker->GlobalCharType();
@@ -324,10 +327,7 @@ static Type *ComparisonType(Checker *checker, BinaryOperatorContext const &op)
     }
     auto *a = op.unboxedL;
     auto *b = op.unboxedR;
-    if (a != nullptr && a == b && a->IsBooleanType()) {
-        return a;
-    }
-    if (auto *type = PrimitiveNumericComparisonType(checker, a, b)) {
+    if (auto *type = PrimitiveComparisonType(checker, a, b)) {
         return type;
     }
     if (op.operationType == lexer::TokenType::PUNCTUATOR_EQUAL ||

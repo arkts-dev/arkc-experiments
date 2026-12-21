@@ -2040,6 +2040,16 @@ static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const
             LowerBlock(ctx, **nested, resultType);
             continue;
         }
+        if (auto *selection = std::get_if<tir::Switch *>(&operation)) {
+            LowerEvaluation(ctx, (*selection)->discriminant);
+            for (auto &clause : (*selection)->cases) {
+                if (clause.miss) {
+                    clause.miss = LowerCondition(ctx, *clause.miss);
+                }
+                LowerBlock(ctx, clause.body, resultType);
+            }
+            continue;
+        }
         if (auto *loop = std::get_if<tir::Loop *>(&operation)) {
             if ((*loop)->condition) {
                 (*loop)->condition = LowerCondition(ctx, *(*loop)->condition);

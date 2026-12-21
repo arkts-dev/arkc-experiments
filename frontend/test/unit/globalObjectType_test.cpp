@@ -3185,6 +3185,63 @@ TEST_F(GlobalObjectTypeTest, TypedConstructionAndThrowKeepPhysicalContracts)
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedSwitchPreservesSearchOrderAndTargets)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("switch.ets", R"(
+        function select(tag: long, key: double): int {
+            switch (tag) {
+                case key: return 1;
+                default: return 2;
+                case "other": return 3;
+            }
+        }
+        function exitCase(tag: int): int {
+            switch (tag) {
+                case 0: break;
+                default: return 2;
+            }
+            return 1;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto name = function->Id()->Name();
+        if (name != "select" && name != "exitCase") {
+            continue;
+        }
+        ++seen;
+        auto *relation = Checker()->Relation();
+        ASSERT_TRUE(tir::VerifyBody(relation, function, *body));
+        auto *selection = std::get<tir::Switch *>(body->code.statements.front());
+        auto &cases = selection->cases;
+        ASSERT_TRUE(selection->exhaustive);
+        if (name == "select") {
+            ASSERT_EQ(cases.size(), 3U);
+            EXPECT_FALSE(selection->FallsThrough());
+            auto const &numeric = std::get<tir::Comparison>(cases[0].miss->operation);
+            EXPECT_TRUE(numeric.left->Type()->IsLongType());
+            EXPECT_TRUE(numeric.type->IsDoubleType());
+            EXPECT_FALSE(cases[1].miss.has_value());
+            EXPECT_TRUE(std::get<tir::Comparison>(cases[2].miss->operation).type->IsReferenceType());
+            auto saved = std::exchange(cases[2].miss, std::nullopt);
+            EXPECT_FALSE(tir::VerifyBody(relation, function, *body));
+            cases[2].miss = saved;
+        } else {
+            EXPECT_TRUE(selection->FallsThrough());
+            auto &jump = std::get<tir::Jump>(cases.front().body.statements.front());
+            EXPECT_EQ(jump.target, selection->origin);
+            jump.kind = tir::Jump::Kind::CONTINUE;
+            EXPECT_FALSE(tir::VerifyBody(relation, function, *body));
+            jump.kind = tir::Jump::Kind::BREAK;
+        }
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedLoopExitsRequireAnEnclosingTarget)
 {
     public_lib::Context *context = nullptr;
@@ -3229,13 +3286,13 @@ TEST_F(GlobalObjectTypeTest, TypedLoopExitsRequireAnEnclosingTarget)
         auto *branch = std::get<tir::If *>(inner->body.statements.front());
         auto const &next = std::get<tir::Jump>(branch->consequent.statements.front());
         EXPECT_EQ(next.kind, tir::Jump::Kind::CONTINUE);
-        EXPECT_EQ(next.target, outer);
-        EXPECT_EQ(std::get<tir::Jump>(inner->body.statements.back()).target, inner);
+        EXPECT_EQ(next.target, outer->origin);
+        EXPECT_EQ(std::get<tir::Jump>(inner->body.statements.back()).target, inner->origin);
         auto &exit = std::get<tir::Jump>(outer->body.statements.back());
-        EXPECT_EQ(exit.target, outer);
-        exit.target = inner;
+        EXPECT_EQ(exit.target, outer->origin);
+        exit.target = inner->origin;
         EXPECT_FALSE(tir::VerifyBody(relation, function, *body));
-        exit.target = outer;
+        exit.target = outer->origin;
         ++seen;
     }
     EXPECT_EQ(seen, 2U);

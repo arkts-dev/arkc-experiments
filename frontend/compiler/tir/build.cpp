@@ -68,6 +68,8 @@
 #include "ir/statements/ifStatement.h"
 #include "ir/statements/labelledStatement.h"
 #include "ir/statements/returnStatement.h"
+#include "ir/statements/switchCaseStatement.h"
+#include "ir/statements/switchStatement.h"
 #include "ir/statements/throwStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
@@ -209,11 +211,12 @@ struct BodyBuilder {
     tir::Block &root;
     PlannedCalls *calls {};
 
-    struct LoopScope {
-        tir::Loop *loop;
-        LoopScope const *parent;
+    struct JumpScope {
+        ir::AstNode const *target;
+        JumpScope const *parent;
+        tir::Switch *selection {};
     };
-    LoopScope const *loops {};
+    JumpScope const *targets {};
 
     struct Adaptation {
         LocalBindings &locals;
@@ -250,17 +253,17 @@ struct BodyBuilder {
     bool Loop(tir::Block &block, ir::LoopStatement *source, ir::Expression *test, ir::Statement *body,
               tir::Loop::Test position, ir::Expression *update = nullptr) const;
     bool For(tir::Block &block, ir::ForUpdateStatement *statement) const;
+    bool Switch(tir::Block &block, ir::SwitchStatement *statement) const;
     bool Jump(tir::Block &block, ir::Statement *statement) const;
 };
 
-static tir::Value const *BuildPrimitiveOperand(BodyBuilder const &body, ir::Expression const *expr,
-                                               checker::Type const *primitive)
+static tir::Value const *PrimitiveOperand(BodyBuilder const &body, tir::Value const *input,
+                                          checker::Type const *primitive)
 {
-    auto *input = body.Operand(expr, expr->TsType());
     if (input == nullptr || input->Type() == primitive) {
         return input;
     }
-    return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::Cast {input, primitive}});
+    return body.ctx->Allocator()->New<tir::Value>(tir::Value {input->origin, tir::Cast {input, primitive}});
 }
 
 static tir::Value const *ReadThis(public_lib::Context *context, varbinder::FunctionScope *scope, ir::AstNode const *origin)
@@ -559,7 +562,7 @@ static tir::Value const *BuildStoredValue(BodyBuilder const &body, ir::Expressio
         !to->HasTypeFlag(checker::TypeFlag::NUMERIC)) {
         return nullptr;
     }
-    auto *input = BuildPrimitiveOperand(body, source, from);
+    auto *input = PrimitiveOperand(body, body.Operand(source, source->TsType()), from);
     return input == nullptr ? nullptr
                             : body.ctx->Allocator()->New<tir::Value>(tir::Value {source, tir::Cast {input, to}});
 }
@@ -742,7 +745,9 @@ static tir::Value const *BuildArrayIndex(BodyBuilder const &body, ir::Expression
         return nullptr;
     }
     auto *primitive = body.ctx->GetChecker()->MaybeUnboxType(expr->TsType());
-    return tir::ArrayAccess::IsIndexType(primitive) ? BuildPrimitiveOperand(body, expr, primitive) : nullptr;
+    return tir::ArrayAccess::IsIndexType(primitive)
+               ? PrimitiveOperand(body, body.Operand(expr, expr->TsType()), primitive)
+               : nullptr;
 }
 
 static tir::Value const *BuildConstruction(BodyBuilder const &body, ir::NewClassInstanceExpression const *expr)
@@ -1122,7 +1127,7 @@ static std::optional<tir::Condition> BuildComparison(BodyBuilder const &body, ir
         }
         // Primitive promotion happens after each operand is unboxed at its own width.
         auto *primitive = body.ctx->GetChecker()->MaybeUnboxInRelation(expr->TsType());
-        return primitive == nullptr ? nullptr : BuildPrimitiveOperand(body, expr, primitive);
+        return primitive == nullptr ? nullptr : PrimitiveOperand(body, body.Operand(expr, expr->TsType()), primitive);
     };
     auto *left = operand(test->Left(), test->Right());
     if (left == nullptr) {
@@ -1689,7 +1694,7 @@ bool BodyBuilder::Loop(tir::Block &block, ir::LoopStatement *source, ir::Express
     }
     auto *allocator = ctx->Allocator();
     auto *loop = allocator->New<tir::Loop>(tir::Loop {source, position, condition, NewBlock(source->Scope()), step});
-    LoopScope scope {loop, loops};
+    JumpScope scope {source, targets};
     if (!BodyBuilder {ctx, function, root, calls, &scope, adaptation}.FillBlock(loop->body, body)) {
         return false;
     }
@@ -1726,6 +1731,54 @@ bool BodyBuilder::For(tir::Block &block, ir::ForUpdateStatement *statement) cons
     return true;
 }
 
+bool BodyBuilder::Switch(tir::Block &block, ir::SwitchStatement *statement) const
+{
+    auto *source = statement->Discriminant();
+    auto *tag = Operand(source, source->TsType());
+    if (tag == nullptr || tag->Type()->IsNeverType() || statement->Scope() == nullptr) {
+        return false;
+    }
+
+    auto *allocator = ctx->Allocator();
+    auto *scope = adaptation == nullptr ? statement->Scope() : adaptation->scope;
+    auto *slot = tir::NewLocal(ctx, scope, tag->Type());
+    auto *selection = allocator->New<tir::Switch>(tir::Switch {statement,
+                                                               scope,
+                                                               {tag, slot},
+                                                               ArenaVector<tir::Switch::Case>(allocator->Adapter()),
+                                                               statement->IsExhaustive()});
+    JumpScope region {statement, targets, selection};
+    BodyBuilder builder {ctx, function, root, calls, &region, adaptation};
+    auto *checker = ctx->GetChecker();
+    auto *saved = tir::ValueBuilder(ctx, source).Read(slot);
+    auto *left = checker->MaybeUnboxInRelation(slot->TsType());
+    for (auto *clause : statement->Cases()) {
+        auto &entry = selection->cases.emplace_back(tir::Switch::Case {clause, std::nullopt, NewBlock(scope)});
+        if (auto *test = clause->Test()) {
+            auto *value = Operand(test, test->TsType());
+            if (value == nullptr || value->Type()->IsNeverType()) {
+                return false;
+            }
+            // Each case compares against the original value. A preceding
+            // case can overwrite the source variable or compare at a different width.
+            auto *right = checker->MaybeUnboxInRelation(test->TsType());
+            auto *width = checker::PrimitiveComparisonType(checker, left, right);
+            auto *lhs = width == nullptr ? saved : PrimitiveOperand(*this, saved, left);
+            auto *rhs = width == nullptr ? value : PrimitiveOperand(*this, value, right);
+            auto *type = width == nullptr ? checker->GlobalAnyType() : width;
+            entry.miss =
+                tir::Condition {test, tir::Comparison {lexer::TokenType::PUNCTUATOR_NOT_EQUAL, lhs, rhs, type}};
+        }
+        for (auto *child : clause->Consequent()) {
+            if (!builder.Statement(entry.body, child)) {
+                return false;
+            }
+        }
+    }
+    block.statements.emplace_back(selection);
+    return true;
+}
+
 bool BodyBuilder::Jump(tir::Block &block, ir::Statement *statement) const
 {
     auto isBreak = statement->IsBreakStatement();
@@ -1735,10 +1788,14 @@ bool BodyBuilder::Jump(tir::Block &block, ir::Statement *statement) const
     if (target != nullptr && target->IsLabelledStatement()) {
         target = target->AsLabelledStatement()->Body();
     }
-    for (auto *scope = loops; scope != nullptr; scope = scope->parent) {
-        if (scope->loop->origin == target) {
+    for (auto *scope = targets; scope != nullptr; scope = scope->parent) {
+        if (scope->target == target) {
+            if (scope->selection != nullptr) {
+                ES2PANDA_ASSERT(isBreak);
+                scope->selection->hasBreak = true;
+            }
             block.statements.emplace_back(
-                tir::Jump {statement, scope->loop, isBreak ? tir::Jump::Kind::BREAK : tir::Jump::Kind::CONTINUE});
+                tir::Jump {statement, target, isBreak ? tir::Jump::Kind::BREAK : tir::Jump::Kind::CONTINUE});
             return true;
         }
     }
@@ -1762,9 +1819,13 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
 {
     if (statement->IsLabelledStatement()) {
         statement = statement->AsLabelledStatement()->Body();
-        if (!statement->IsWhileStatement() && !statement->IsDoWhileStatement() && !statement->IsForUpdateStatement()) {
+        if (!statement->IsWhileStatement() && !statement->IsDoWhileStatement() && !statement->IsForUpdateStatement() &&
+            !statement->IsSwitchStatement()) {
             return false;
         }
+    }
+    if (statement->IsSwitchStatement()) {
+        return Switch(block, statement->AsSwitchStatement());
     }
     if (statement->IsForUpdateStatement()) {
         return For(block, statement->AsForUpdateStatement());

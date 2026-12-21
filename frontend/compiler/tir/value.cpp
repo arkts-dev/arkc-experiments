@@ -39,6 +39,7 @@
 
 #include <algorithm>
 #include <type_traits>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 
@@ -428,8 +429,8 @@ static bool VerifyCondition(checker::TypeRelation *relation, ir::ScriptFunction 
             auto *type = operand->Type();
             return type->IsNeverType() ? comparison->type : type;
         };
-        return checker::PrimitiveNumericComparisonType(relation->GetChecker(), width(comparison->left),
-                                                       width(comparison->right)) == comparison->type;
+        return checker::PrimitiveComparisonType(relation->GetChecker(), width(comparison->left),
+                                                width(comparison->right)) == comparison->type;
     }
     auto const &predicate = std::get<Condition::Predicate>(condition.operation);
     if (!valid(predicate.operand)) {
@@ -636,6 +637,13 @@ ConstructorPlan PlanConstructor(checker::Checker const *checker, ir::ScriptFunct
     ES2PANDA_UNREACHABLE();
 }
 
+bool Switch::FallsThrough() const
+{
+    // Earlier bodies either exit or continue into the next body. The
+    // unmatched edge of an exhaustive switch terminates with NeverError.
+    return !exhaustive || hasBreak || (!cases.empty() && cases.back().body.FallsThrough());
+}
+
 bool Block::FallsThrough() const
 {
     if (statements.empty()) {
@@ -644,6 +652,9 @@ bool Block::FallsThrough() const
     auto const &last = statements.back();
     if (auto *block = std::get_if<Block *>(&last)) {
         return (*block)->FallsThrough();
+    }
+    if (auto *selection = std::get_if<Switch *>(&last)) {
+        return (*selection)->FallsThrough();
     }
     if (auto *branch = std::get_if<If *>(&last)) {
         return !(*branch)->condition.NeverCompletes() &&
@@ -662,34 +673,96 @@ void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Blo
     function->SetBody(nullptr);
 }
 
+using Locals = std::unordered_set<varbinder::Variable const *>;
+using JumpTargets = std::unordered_map<ir::AstNode const *, Switch const *>;
+
+static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
+                             Locals &locals, JumpTargets &targets);
+
+static bool VerifySwitch(checker::TypeRelation *relation, ir::ScriptFunction const *function, Switch const &selection,
+                         Locals locals, JumpTargets &targets)
+{
+    if (selection.origin == nullptr || selection.scope == nullptr ||
+        !std::holds_alternative<varbinder::LocalVariable *>(selection.discriminant.destination) ||
+        !VerifyEvaluation(relation, function, locals, selection.discriminant, selection.scope) ||
+        !targets.emplace(selection.origin, &selection).second) {
+        return false;
+    }
+    bool hasDefault = false;
+    for (auto const &clause : selection.cases) {
+        if (clause.miss) {
+            if (!VerifyCondition(relation, function, locals, *clause.miss)) {
+                return false;
+            }
+        } else if (std::exchange(hasDefault, true)) {
+            return false;
+        }
+    }
+    // Case tests cannot see declarations from the bodies. The bodies
+    // themselves share one lexical scope across fallthrough edges.
+    for (auto const &clause : selection.cases) {
+        if (clause.origin == nullptr || clause.body.scope != selection.scope ||
+            !VerifyStatements(relation, function, clause.body, locals, targets)) {
+            return false;
+        }
+    }
+    targets.erase(selection.origin);
+    return !hasDefault || selection.exhaustive;
+}
+
 static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
-                        std::unordered_set<varbinder::Variable const *> &locals,
-                        std::unordered_set<Loop const *> &loops)
+                        Locals &locals, JumpTargets &targets)
 {
     auto const outerCount = locals.size();
+    if (!VerifyStatements(relation, function, block, locals, targets)) {
+        return false;
+    }
+    if (locals.size() != outerCount) {
+        for (auto const &operation : block.statements) {
+            if (auto *eval = std::get_if<Evaluate>(&operation)) {
+                if (auto *local = std::get_if<varbinder::LocalVariable *>(&eval->destination)) {
+                    locals.erase(*local);
+                }
+            }
+        }
+    }
+    return true;
+}
+
+static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
+                             Locals &locals, JumpTargets &targets)
+{
     if (block.scope == nullptr) {
         return false;
     }
     for (auto const &operation : block.statements) {
         if (auto *nested = std::get_if<Block *>(&operation)) {
-            if (*nested == nullptr || !VerifyBlock(relation, function, **nested, locals, loops)) {
+            if (*nested == nullptr || !VerifyBlock(relation, function, **nested, locals, targets)) {
                 return false;
             }
             continue;
         }
         if (auto *loop = std::get_if<Loop *>(&operation)) {
-            if (*loop == nullptr || (*loop)->origin == nullptr || !loops.insert(*loop).second ||
+            if (*loop == nullptr || (*loop)->origin == nullptr || !targets.emplace((*loop)->origin, nullptr).second ||
                 ((*loop)->test == Loop::Test::AFTER_BODY && (!(*loop)->condition || (*loop)->update != nullptr)) ||
                 ((*loop)->condition && !VerifyCondition(relation, function, locals, *(*loop)->condition)) ||
                 ((*loop)->update != nullptr && !VerifyValue(relation, function, locals, *(*loop)->update)) ||
-                !VerifyBlock(relation, function, (*loop)->body, locals, loops)) {
+                !VerifyBlock(relation, function, (*loop)->body, locals, targets)) {
                 return false;
             }
-            loops.erase(*loop);
+            targets.erase((*loop)->origin);
+            continue;
+        }
+        if (auto *selection = std::get_if<Switch *>(&operation)) {
+            if (*selection == nullptr || !VerifySwitch(relation, function, **selection, locals, targets)) {
+                return false;
+            }
             continue;
         }
         if (auto *jump = std::get_if<Jump>(&operation)) {
-            if (jump->origin == nullptr || loops.count(jump->target) == 0) {
+            auto target = targets.find(jump->target);
+            if (jump->origin == nullptr || target == targets.end() ||
+                (target->second != nullptr && (jump->kind != Jump::Kind::BREAK || !target->second->hasBreak))) {
                 return false;
             }
             continue;
@@ -697,8 +770,8 @@ static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction cons
         if (auto *branch = std::get_if<If *>(&operation)) {
             // Neither arm can publish its declarations to its sibling or to the join.
             if (*branch == nullptr || !VerifyCondition(relation, function, locals, (*branch)->condition) ||
-                !VerifyBlock(relation, function, (*branch)->consequent, locals, loops) ||
-                !VerifyBlock(relation, function, (*branch)->alternate, locals, loops)) {
+                !VerifyBlock(relation, function, (*branch)->consequent, locals, targets) ||
+                !VerifyBlock(relation, function, (*branch)->alternate, locals, targets)) {
                 return false;
             }
             continue;
@@ -734,15 +807,6 @@ static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction cons
         }
         if (!VerifyEvaluation(relation, function, locals, std::get<Evaluate>(operation), block.scope)) {
             return false;
-        }
-    }
-    if (locals.size() != outerCount) {
-        for (auto const &operation : block.statements) {
-            if (auto *eval = std::get_if<Evaluate>(&operation)) {
-                if (auto *local = std::get_if<varbinder::LocalVariable *>(&eval->destination)) {
-                    locals.erase(*local);
-                }
-            }
         }
     }
     return true;
@@ -795,9 +859,9 @@ static bool VerifyConstructor(ir::ScriptFunction const *function, Block const &c
 
 bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body)
 {
-    std::unordered_set<varbinder::Variable const *> locals;
-    std::unordered_set<Loop const *> loops;
-    return body.code.scope == function->Scope() && VerifyBlock(relation, function, body.code, locals, loops) &&
+    Locals locals;
+    JumpTargets targets;
+    return body.code.scope == function->Scope() && VerifyBlock(relation, function, body.code, locals, targets) &&
            (!function->IsConstructor() || VerifyConstructor(function, body.code)) &&
            (function->Signature()->ReturnType()->IsVoidType() || !body.code.FallsThrough());
 }

@@ -36,6 +36,9 @@
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
+#include <optional>
+#include <vector>
+
 namespace ark::es2panda::compiler {
 
 static void CompileInstanceFieldInitializers(CodeGen *etsg)
@@ -130,17 +133,23 @@ void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg, const ir::BlockStatem
     }
 }
 
-struct LoopLabels {
-    tir::Loop const *loop;
+struct JumpLabels {
+    ir::AstNode const *origin;
     LabelTarget labels;
-    LoopLabels const *parent;
+    JumpLabels const *parent;
 };
 
-static bool CompileBlock(CodeGen *etsg, tir::Block const &block, LoopLabels const *loops);
+static bool CompileStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &statements, JumpLabels const *targets);
 
-static void CompileLoop(CodeGen *etsg, tir::Loop const &loop, LoopLabels const *parent)
+static bool CompileBlock(CodeGen *etsg, tir::Block const &block, JumpLabels const *targets)
 {
-    LoopLabels current {&loop, LabelTarget(etsg), parent};
+    LocalRegScope scope(etsg, block.scope);
+    return CompileStatements(etsg, block.statements, targets);
+}
+
+static void CompileLoop(CodeGen *etsg, tir::Loop const &loop, JumpLabels const *parent)
+{
+    JumpLabels current {loop.origin, LabelTarget(etsg), parent};
     auto *next = current.labels.ContinueTarget();
     auto *exit = current.labels.BreakTarget();
     bool const postTest = loop.test == tir::Loop::Test::AFTER_BODY;
@@ -165,12 +174,62 @@ static void CompileLoop(CodeGen *etsg, tir::Loop const &loop, LoopLabels const *
     etsg->SetLabel(loop.origin, exit);
 }
 
-static void CompileJump(CodeGen *etsg, tir::Jump const &jump, LoopLabels const *loops)
+static bool CompileSwitch(CodeGen *etsg, tir::Switch const &sw, JumpLabels const *parent)
 {
-    for (auto *scope = loops; scope != nullptr; scope = scope->parent) {
-        if (scope->loop == jump.target) {
+    auto *origin = sw.origin;
+    LocalRegScope scope(etsg, sw.scope);
+    etsg->EmitEvaluation(sw.discriminant);
+    if (etsg->GetAccumulatorType()->IsNeverType()) {
+        return false;
+    }
+
+    auto *exit = etsg->AllocLabel();
+    JumpLabels current {origin, LabelTarget(exit, LabelTarget::BREAK_LABEL), parent};
+    std::vector<Label *> caseLabels(sw.cases.size());
+    for (auto *&label : caseLabels) {
+        label = etsg->AllocLabel();
+    }
+
+    std::optional<size_t> defaultIndex;
+    bool searchCompletes = true;
+    for (size_t i = 0; i < sw.cases.size(); ++i) {
+        auto const &clause = sw.cases[i];
+        if (!clause.miss) {
+            defaultIndex = i;
+            continue;
+        }
+        if (!etsg->EmitCondition(*clause.miss, caseLabels[i])) {
+            searchCompletes = false;
+            break;
+        }
+    }
+    if (searchCompletes) {
+        if (defaultIndex) {
+            etsg->Branch(sw.cases[*defaultIndex].origin, caseLabels[*defaultIndex]);
+        } else if (sw.exhaustive) {
+            etsg->EmitNeverError(origin);
+        } else {
+            etsg->Branch(origin, exit);
+        }
+    }
+
+    // Fallthrough follows the source order, including the default body.
+    for (size_t i = 0; i < sw.cases.size(); ++i) {
+        auto const &clause = sw.cases[i];
+        etsg->SetLabel(clause.origin, caseLabels[i]);
+        CompileStatements(etsg, clause.body.statements, &current);
+    }
+    etsg->SetLabel(origin, exit);
+    return sw.FallsThrough();
+}
+
+static void CompileJump(CodeGen *etsg, tir::Jump const &jump, JumpLabels const *targets)
+{
+    for (auto *scope = targets; scope != nullptr; scope = scope->parent) {
+        if (scope->origin == jump.target) {
             auto *target =
                 jump.kind == tir::Jump::Kind::BREAK ? scope->labels.BreakTarget() : scope->labels.ContinueTarget();
+            ES2PANDA_ASSERT(target != nullptr);
             etsg->Branch(jump.origin, target);
             return;
         }
@@ -178,14 +237,14 @@ static void CompileJump(CodeGen *etsg, tir::Jump const &jump, LoopLabels const *
     ES2PANDA_UNREACHABLE();
 }
 
-static bool CompileBranch(CodeGen *etsg, tir::If const &branch, LoopLabels const *loops)
+static bool CompileBranch(CodeGen *etsg, tir::If const &branch, JumpLabels const *targets)
 {
     auto *origin = branch.condition.origin;
     auto *otherwise = etsg->AllocLabel();
     if (!etsg->EmitCondition(branch.condition, otherwise)) {
         return false;
     }
-    bool const thenContinues = CompileBlock(etsg, branch.consequent, loops);
+    bool const thenContinues = CompileBlock(etsg, branch.consequent, targets);
     if (branch.alternate.statements.empty()) {
         etsg->SetLabel(origin, otherwise);
         return true;
@@ -195,33 +254,38 @@ static bool CompileBranch(CodeGen *etsg, tir::If const &branch, LoopLabels const
         etsg->Branch(origin, join);
     }
     etsg->SetLabel(origin, otherwise);
-    bool const elseContinues = CompileBlock(etsg, branch.alternate, loops);
+    bool const elseContinues = CompileBlock(etsg, branch.alternate, targets);
     if (join != nullptr) {
         etsg->SetLabel(origin, join);
     }
     return thenContinues || elseContinues;
 }
 
-static bool CompileBlock(CodeGen *etsg, tir::Block const &block, LoopLabels const *loops)
+static bool CompileStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &statements, JumpLabels const *targets)
 {
-    LocalRegScope scope(etsg, block.scope);
-    for (auto const &statement : block.statements) {
+    for (auto const &statement : statements) {
         if (auto *nested = std::get_if<tir::Block *>(&statement)) {
-            if (!CompileBlock(etsg, **nested, loops)) {
+            if (!CompileBlock(etsg, **nested, targets)) {
                 return false;
             }
             continue;
         }
         if (auto *loop = std::get_if<tir::Loop *>(&statement)) {
-            CompileLoop(etsg, **loop, loops);
+            CompileLoop(etsg, **loop, targets);
+            continue;
+        }
+        if (auto *sw = std::get_if<tir::Switch *>(&statement)) {
+            if (!CompileSwitch(etsg, **sw, targets)) {
+                return false;
+            }
             continue;
         }
         if (auto *jump = std::get_if<tir::Jump>(&statement)) {
-            CompileJump(etsg, *jump, loops);
+            CompileJump(etsg, *jump, targets);
             return false;
         }
         if (auto *branch = std::get_if<tir::If *>(&statement)) {
-            if (!CompileBranch(etsg, **branch, loops)) {
+            if (!CompileBranch(etsg, **branch, targets)) {
                 return false;
             }
             continue;

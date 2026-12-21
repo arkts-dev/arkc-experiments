@@ -305,15 +305,16 @@ struct InitializeField {
 struct Block;
 struct If;
 struct Loop;
+struct Switch;
 
 struct Jump {
     enum class Kind { BREAK, CONTINUE };
     ir::AstNode const *origin;
-    Loop const *target;
+    ir::AstNode const *target;
     Kind kind;
 };
 
-using Statement = std::variant<Evaluate, Return, Throw, InitializeField, Block *, If *, Loop *, Jump>;
+using Statement = std::variant<Evaluate, Return, Throw, InitializeField, Block *, If *, Loop *, Switch *, Jump>;
 
 struct Block {
     varbinder::Scope *scope;
@@ -329,6 +330,24 @@ struct If {
     Condition condition;
     Block consequent;
     Block alternate;
+};
+
+struct Switch {
+    struct Case {
+        ir::AstNode const *origin;
+        // A miss continues the search. An absent test denotes default.
+        std::optional<Condition> miss;
+        Block body;
+    };
+
+    ir::AstNode const *origin;
+    varbinder::Scope *scope;
+    Evaluate discriminant;
+    ArenaVector<Case> cases;
+    bool exhaustive;
+    bool hasBreak {};
+
+    bool FallsThrough() const;
 };
 
 struct Loop {
