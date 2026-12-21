@@ -634,7 +634,9 @@ void CodeGen::EmitValue(tir::Value const &value)
     }
     if (auto *cast = std::get_if<tir::Cast>(&value.operation)) {
         EmitValue(*cast->operand);
-        if (GetAccumulatorType()->IsNeverType()) {
+        auto *source = GetAccumulatorType();
+        if (source->IsNeverType() || (cast->mode == tir::Cast::Mode::SOURCE_ASSERTION &&
+                                      Checker()->Relation()->IsIdenticalTo(source, cast->type))) {
             return;
         }
         // A void invocation leaves the accumulator undefined. Materialize

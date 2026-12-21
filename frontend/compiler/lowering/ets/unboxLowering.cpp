@@ -1171,7 +1171,8 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         // A source cast can check undefined or function arity even when
         // both sides erase to the same VM class.
         if (operand->Type()->IsReferenceType() && cast->type->IsReferenceType()) {
-            return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::Cast {operand, cast->type}});
+            return ctx->allocator->New<tir::Value>(
+                tir::Value {value->origin, tir::Cast {operand, cast->type, cast->mode}});
         }
         return ConvertValue(ctx, operand, cast->type);
     }

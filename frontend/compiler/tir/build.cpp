@@ -67,6 +67,7 @@
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
+#include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
@@ -1303,6 +1304,26 @@ static tir::Value const *BuildSequence(BodyBuilder const &body, ir::BlockExpress
     return allocator->New<tir::Value>(tir::Value {expr, tir::Sequence {std::move(steps), result, scope}});
 }
 
+static tir::Value const *BuildReferenceAssertion(BodyBuilder const &body, ir::TSAsExpression const *expr)
+{
+    auto *source = expr->Expr();
+    auto *type = expr->TsType();
+    auto *checker = body.ctx->GetChecker();
+    if (source->TsType() == nullptr || !source->TsType()->IsReferenceType() || !type->IsReferenceType() ||
+        checker->MaybeUnboxType(source->TsType())->IsPrimitiveType() ||
+        checker->MaybeUnboxType(type)->IsPrimitiveType()) {
+        return nullptr;
+    }
+    // The checker has already contextualized the operand, including any
+    // literal. Build its own checked type before applying the assertion.
+    auto *input = body.Operand(source, source->TsType());
+    if (input == nullptr || input->Type()->IsNeverType()) {
+        return input;
+    }
+    return body.ctx->Allocator()->New<tir::Value>(
+        tir::Value {expr, tir::Cast {input, type, tir::Cast::Mode::SOURCE_ASSERTION}});
+}
+
 tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type const *expected) const
 {
     if (expr == nullptr || expr->TsType() == nullptr) {
@@ -1356,6 +1377,9 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     }
     if (expr->IsBlockExpression()) {
         return BuildSequence(*this, expr->AsBlockExpression());
+    }
+    if (expr->IsTSAsExpression()) {
+        return BuildReferenceAssertion(*this, expr->AsTSAsExpression());
     }
     if (expr->IsTSNonNullExpression()) {
         auto *source = expr->AsTSNonNullExpression()->Expr();

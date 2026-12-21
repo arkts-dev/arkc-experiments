@@ -2416,6 +2416,43 @@ TEST_F(GlobalObjectTypeTest, TypedLocalUpdatesPreserveTheResultAndSlot)
     FAIL() << "Missing typed body for change";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedAssertionsPreserveTheOperandAndCheckDiscardedResults)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("assertions.ets", R"(
+        interface Item { name: string; }
+        function select(value: Any): Item {
+            let item = { name: "before" } as Item;
+            value as Item;
+            item = { name: "after" };
+            return item;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "select") {
+            continue;
+        }
+        ASSERT_EQ(body->code.statements.size(), 4U);
+        for (size_t i : {0U, 1U}) {
+            auto *value = std::get<tir::Evaluate>(body->code.statements[i]).value;
+            auto *cast = std::get_if<tir::Cast>(&value->operation);
+            ASSERT_NE(cast, nullptr);
+            EXPECT_EQ(cast->mode, tir::Cast::Mode::SOURCE_ASSERTION);
+            EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(cast->type, function->Signature()->ReturnType()));
+        }
+        auto *store = std::get<tir::Evaluate>(body->code.statements[2]).value;
+        auto *write = std::get_if<tir::LocalWrite>(&store->operation);
+        ASSERT_NE(write, nullptr);
+        EXPECT_FALSE(Checker()->Relation()->IsIdenticalTo(write->value->Type(), write->variable->TsType()));
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        return;
+    }
+    FAIL() << "Missing typed body for select";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedMemberAccessPreservesStorageAndDispatch)
 {
     public_lib::Context *context = nullptr;

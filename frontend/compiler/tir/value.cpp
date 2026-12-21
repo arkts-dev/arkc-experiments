@@ -523,7 +523,7 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (auto *write = std::get_if<LocalWrite>(&value.operation)) {
         return IsLocal(function, locals, write->variable) && write->value != nullptr &&
                VerifyValue(relation, function, locals, *write->value) &&
-               relation->IsIdenticalTo(write->value->Type(), write->variable->TsType());
+               Fits(relation, write->value->Type(), write->variable->TsType());
     }
     if (auto *field = std::get_if<Field>(&value.operation)) {
         return VerifyField(relation, function, locals, *field);

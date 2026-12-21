@@ -70,7 +70,7 @@ function calculate(value: int): int {
     const shared = create(seed());
     const add = (delta: int): void => { shared.total = shared.total + delta; };
     const read = (): int => { return shared.total; };
-    const apply = (delta: int): int => { add(delta); return read(); };
+    const apply = ((delta) => { add(delta); return read(); }) as ((delta: int) => int);
     const first = apply(2);
     return first * 100 + apply(4);
 }

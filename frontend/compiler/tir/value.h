@@ -169,8 +169,13 @@ struct NonNull {
 };
 
 struct Cast {
+    // Source assertions use the emitted operand type. Other casts also
+    // represent required checks at erased or otherwise unchecked boundaries.
+    enum class Mode { REQUIRED, SOURCE_ASSERTION };
+
     Value const *operand;
     checker::Type const *type;
+    Mode mode {Mode::REQUIRED};
 };
 
 // The receiver, if any, is the first input. Inputs are evaluated once in order.
