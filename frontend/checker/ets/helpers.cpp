@@ -327,7 +327,10 @@ PropertySearchFlags GetInitialSearchFlags(const ir::Expression *const expr)
             break;
         }
         case ir::AstNodeType::MEMBER_EXPRESSION: {
-            return PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL | GETTER_FLAGS;
+            if (expr->Parent()->AsMemberExpression()->Object() == expr) {
+                return PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL | GETTER_FLAGS;
+            }
+            break;
         }
         case ir::AstNodeType::UPDATE_EXPRESSION: {
             return PropertySearchFlags::SEARCH_FIELD | GETTER_FLAGS | SETTER_FLAGS;

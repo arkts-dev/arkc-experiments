@@ -15,7 +15,6 @@
 
 #include "checker/checker.h"
 #include "checker/typeCreation.h"
-#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
@@ -29,7 +28,6 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/nullLiteral.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
-#include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/variableDeclaration.h"
@@ -161,24 +159,12 @@ static ir::Expression *AccessBox(public_lib::Context *ctx, varbinder::Variable *
     auto *owner = box->TsType()->AsObjectType();
     auto *method =
         owner->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, value == nullptr ? "get" : "set");
-    auto const &entries = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
-    ES2PANDA_ASSERT(entries.size() == 1U);
-    auto *entry = entries.front();
-    auto *member = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
-        ctx->allocator, Reference(ctx, box, source), Reference(ctx, method, source),
-        ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-    member->SetReceiverType(owner);
-    member->SetTsType(method->TsType());
-    member->SetRange(source->Range());
     ArenaVector<ir::Expression *> args {ctx->allocator->Adapter()};
     if (value != nullptr) {
         args.push_back(value);
     }
-    auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(ctx->allocator, member, std::move(args),
-                                                                         nullptr, false);
-    call->SetParent(source->Parent());
-    call->SetRange(source->Range());
-    call->SetSignature(entry);
+    auto *call = CreateBoundInstanceCall(ctx, source, Reference(ctx, box, source), method, std::move(args));
+    auto *entry = call->Signature();
     // Guard the checked use directly from the declaration slot. The cell's
     // element type may be wider than either the read or the assigned value.
     auto *result = source->TsType();

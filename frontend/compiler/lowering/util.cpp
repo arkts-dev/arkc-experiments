@@ -463,6 +463,31 @@ ir::CallExpression *CreateCallExpression(public_lib::Context *ctx, ir::Expressio
                                                                    typeArgumentNodes, false);
 }
 
+ir::CallExpression *CreateBoundInstanceCall(public_lib::Context *ctx, ir::AstNode *source, ir::Expression *receiver,
+                                            varbinder::LocalVariable *method, ArenaVector<ir::Expression *> arguments)
+{
+    auto *parent = source->Parent();
+    auto *methodType = ctx->GetChecker()->GetTypeOfVariable(method)->AsMethodType();
+    auto const &entries = methodType->CallSignatures();
+    ES2PANDA_ASSERT(entries.size() == 1U && !entries.front()->HasSignatureFlag(checker::SignatureFlags::STATIC));
+    auto *entry = entries.front();
+    auto *name = ctx->AllocNode<ir::Identifier>(method->Name(), ctx->Allocator());
+    name->SetVariable(method);
+    name->SetTsType(methodType);
+    name->SetRange(source->Range());
+    auto *member =
+        ctx->AllocNode<ir::MemberExpression>(receiver, name, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+    member->SetReceiverType(entry->Owner());
+    member->SetTsType(methodType);
+    member->SetRange(source->Range());
+    auto *call = CreateCallExpression(ctx, member, std::move(arguments), {});
+    call->SetParent(parent);
+    call->SetRange(source->Range());
+    call->SetSignature(entry);
+    call->SetTsType(entry->ReturnType());
+    return call;
+}
+
 ir::Identifier *CaptureLoweredInput(public_lib::Context *ctx, ir::Expression *input,
                                     ArenaVector<ir::Statement *> &statements, CheckedInitializers &initializers)
 {

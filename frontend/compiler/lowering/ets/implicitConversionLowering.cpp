@@ -51,19 +51,17 @@ namespace ark::es2panda::compiler {
 
 static ir::Expression *ExtractValue(public_lib::Context *ctx, ir::Expression *expression)
 {
-    auto *allocator = ctx->Allocator();
-    auto *parent = expression->Parent();
-    auto *method = ctx->AllocNode<ir::Identifier>(checker::EnumType::VALUE_OF_METHOD_NAME, allocator);
-    auto *callee = ctx->AllocNode<ir::MemberExpression>(expression, method, ir::MemberExpressionKind::PROPERTY_ACCESS,
-                                                       false, false);
-    auto *call = ctx->AllocNode<ir::CallExpression>(callee, ArenaVector<ir::Expression *> {allocator->Adapter()},
-                                                   nullptr, false);
-    call->SetParent(parent);
-    call->SetRange(expression->Range());
-
     auto *checker = ctx->GetChecker();
-    CheckLoweredNode(checker->Binder(), checker, call);
-    return call;
+    auto *bound = checker->Relation()->GetConversionBound(expression->TsType());
+    ES2PANDA_ASSERT(bound->IsEnumType());
+    auto *owner = bound->AsEnumType();
+    // The enum's own instance binding supplies the payload. Its same-named
+    // static declaration is a lookup by name and cannot be invoked here.
+    auto *method =
+        owner->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, checker::EnumType::VALUE_OF_METHOD_NAME);
+    ES2PANDA_ASSERT(method != nullptr);
+    return CreateBoundInstanceCall(ctx, expression, expression, method,
+                                   ArenaVector<ir::Expression *> {ctx->Allocator()->Adapter()});
 }
 
 static ir::Expression *AdjustAssignedValue(public_lib::Context *ctx, ir::Expression *expression, checker::Type *target);

@@ -150,34 +150,6 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
     std::ignore = TypeError(ident, diagnostic::EXPR_NOT_CALLABLE, {}, ident->Start());
 }
 
-static void ValidateNewClassInstanceIdentifier(Checker *checker, ir::Identifier *const ident)
-{
-    auto const resolved = ident->Variable();
-    ES2PANDA_ASSERT_POS(resolved != nullptr, checker->GetPositionForDiagnostic());
-
-    if (ident->Parent()->AsNewClassInstanceExpression()->GetTypeRef() == ident &&
-        !resolved->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE) && !resolved->TsType()->IsTypeError()) {
-        checker->LogError(diagnostic::REF_INVALID, {ident->Name()}, ident->Start());
-    }
-}
-
-static void ValidateMemberIdentifier(Checker *checker, ir::Identifier *const ident)
-{
-    auto const resolved = ident->Variable();
-    // Handles Enum[enumVar] MemberExpression
-    if (resolved->Declaration()->Node()->IsClassDefinition() &&
-        resolved->Declaration()->Node()->AsClassDefinition()->TsType()->IsEnumType() &&
-        ident->Parent()->AsMemberExpression()->HasMemberKind(ir::MemberExpressionKind::ELEMENT_ACCESS)) {
-        return;
-    }
-    if (ident->Parent()->AsMemberExpression()->IsComputed()) {
-        if ((resolved != nullptr) && !resolved->Declaration()->PossibleTDZ()) {
-            checker->WrongContextErrorClassifyByType(ident);
-        }
-        return;
-    }
-}
-
 static void ValidateAssignmentIdentifier(Checker *checker, ir::Identifier *const ident, Type *const type)
 {
     auto const resolved = ident->Variable();
@@ -248,15 +220,31 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident, Type *type
         !(resolvedType->IsMethodType() && !resolved->Declaration()->Node()->IsTSTypeAliasDeclaration());
     switch (ident->Parent()->Type()) {
         case ir::AstNodeType::CALL_EXPRESSION:
-
             ValidateCallExpressionIdentifier(ident, resolvedType);
             break;
-        case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION:
-            ValidateNewClassInstanceIdentifier(this, ident);
+        case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION: {
+            auto *target = ident->Parent()->AsNewClassInstanceExpression()->GetTypeRef();
+            if (target == ident) {
+                if (!resolved->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE) && !type->IsTypeError()) {
+                    LogError(diagnostic::REF_INVALID, {ident->Name()}, ident->Start());
+                }
+            } else if (isValidResolved && target->TsType() != nullptr && target->TsType()->IsArrayType()) {
+                // Array dimensions and fills bypass constructor overload resolution,
+                // which checks that each argument denotes a value.
+                WrongContextErrorClassifyByType(ident);
+            }
             break;
-        case ir::AstNodeType::MEMBER_EXPRESSION:
-            ValidateMemberIdentifier(this, ident);
+        }
+        case ir::AstNodeType::MEMBER_EXPRESSION: {
+            auto *member = ident->Parent()->AsMemberExpression();
+            // Code[value] indexes an enum by its type name. The index itself
+            // must denote a value, including in an ordinary array access.
+            if (member->IsComputed() && !resolved->Declaration()->PossibleTDZ() &&
+                !(member->Object() == ident && resolved->HasFlag(varbinder::VariableFlags::ENUM_LITERAL))) {
+                WrongContextErrorClassifyByType(ident);
+            }
             break;
+        }
         case ir::AstNodeType::BINARY_EXPRESSION:
             if (ValidateBinaryExpressionIdentifier(this, ident, resolvedType)) {
                 return;

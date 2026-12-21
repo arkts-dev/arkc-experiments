@@ -68,6 +68,11 @@ ir::CallExpression *CreateCallExpression(public_lib::Context *ctx, ir::Expressio
                                          ArenaVector<ir::Expression *> arguments,
                                          Span<checker::Type *const> typeArguments);
 
+// Build a replacement for a uniquely bound instance method. The provided
+// receiver view can differ from the source expression's checked type.
+ir::CallExpression *CreateBoundInstanceCall(public_lib::Context *ctx, ir::AstNode *source, ir::Expression *receiver,
+                                            varbinder::LocalVariable *method, ArenaVector<ir::Expression *> arguments);
+
 ir::Identifier *CaptureLoweredInput(public_lib::Context *ctx, ir::Expression *input,
                                      ArenaVector<ir::Statement *> &statements, CheckedInitializers &initializers);
 
