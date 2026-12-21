@@ -17,6 +17,7 @@ module memo_owned_declaration
 
 import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
 import { StateContext, mutableState } from 'arkui.incremental.runtime';
+import { view } from 'memo_omitted_provider';
 
 const offset = mutableState<int>(0);
 let executions = 0;
@@ -52,4 +53,30 @@ export function optionalValue(value?: string): int {
 @memo_entry
 export function invokeOwned(__memo_context: StateContext, __memo_id: int, value: int): int {
     return trackOwned(value);
+}
+
+let visits = 0;
+
+function absent(): undefined {
+    visits++;
+    return undefined;
+}
+
+function checkVisits(expected: int): void {
+    arktest.assertEQ(visits, expected);
+    visits = 0;
+}
+
+@memo
+function omitted(value: int): int {
+    const first = view(value);
+    checkVisits(0);
+    const second = view(value, undefined, absent());
+    checkVisits(1);
+    return first + second;
+}
+
+@memo_entry
+export function invokeOmitted(__memo_context: StateContext, __memo_id: int, value: int): int {
+    return omitted(value);
 }

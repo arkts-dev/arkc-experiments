@@ -70,7 +70,7 @@ export type MemoEntryCallRecipe = RecipeSite & {readonly wrapped: ArgumentWrap[]
 interface ImportedSignatures {
     readonly changed: arkts.KNativePointer[]
     readonly references: arkts.KNativePointer[]
-    readonly consumers: [arkts.KNativePointer, number[]][]
+    readonly consumers: [declaration: arkts.KNativePointer, slots: number[], hasMemoPrefix: boolean][]
 }
 
 export interface MemoEntryCallAdapter {
@@ -310,12 +310,14 @@ function importedSignatures(
             if (!functionIsEntry(desc.kind)) types.add(type)
         }
     }
-    const result: ImportedSignatures = {changed: [...types], references: [], consumers: []}
-    function consumer(fn: arkts.KNativePointer, parameters: MemoInferenceInfo) {
+    const changed = new Set(types)
+    const references: arkts.KNativePointer[] = []
+    const consumers: ImportedSignatures['consumers'] = []
+    function consumer(fn: arkts.KNativePointer, parameters: MemoInferenceInfo, hasMemoPrefix = false) {
         const slots = parameters.flatMap((type, i) => type && types.has(type.peer) ? [i] : [])
         if (slots.length) {
-            result.changed.push(fn)
-            result.consumers.push([fn, slots])
+            changed.add(fn)
+            consumers.push([fn, slots, hasMemoPrefix])
         }
     }
     for (const [peer, info] of contexts) {
@@ -324,10 +326,13 @@ function importedSignatures(
             if (functionIsEntry(desc.kind)) {
                 consumer(fn, desc.memoInferenceInfo ?? [])
             } else {
-                result.changed.push(fn)
-                if ((desc.kind === MemoFunctionKind.MEMO || desc.kind === MemoFunctionKind.INTRINSIC) &&
-                    !desc.memoInferenceInfo?.some(Boolean)) {
-                    result.references.push(fn)
+                changed.add(fn)
+                if (desc.kind === MemoFunctionKind.MEMO || desc.kind === MemoFunctionKind.INTRINSIC) {
+                    if (desc.memoInferenceInfo?.some(Boolean)) {
+                        consumer(fn, desc.memoInferenceInfo, true)
+                    } else {
+                        references.push(fn)
+                    }
                 }
             }
         }
@@ -335,7 +340,7 @@ function importedSignatures(
             consumer(fn, parameters)
         }
     }
-    return result
+    return {changed: [...changed], references, consumers}
 }
 
 export function tryRewriteTypedEntries(

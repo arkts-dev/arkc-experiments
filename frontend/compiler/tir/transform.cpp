@@ -123,6 +123,24 @@ static bool BindCallback(checker::TypeRelation *relation, tir::EntryLayout &layo
     return true;
 }
 
+static checker::Type *ProjectCallbackSlot(checker::Checker *checker, checker::Type *type, size_t leading)
+{
+    auto *undefined = checker->GlobalUndefinedType();
+    bool const optional = checker->Relation()->IsSubtypeOf(undefined, type);
+    auto *arrow = checker->GetNormalizedType(optional ? checker->RemoveUndefinedType(type) : type);
+    if (!arrow->IsArrowType()) {
+        return nullptr;
+    }
+    auto *signature = arrow->AsArrowType()->ArrowSignature();
+    auto const arity = signature->InvocationArity() + leading;
+    if (signature->IsExtensionFunction() || signature->HasRestParameter() || !signature->TypeParams().empty() ||
+        arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
+        return nullptr;
+    }
+    auto *slot = tir::InvocationInterface(checker, arity);
+    return optional ? checker::CreateUnionType(checker, {slot, undefined}) : slot;
+}
+
 static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, CallbackArgument const &arg,
                          PlannedCalls &calls, std::vector<DeferredClosure> &pending, DeferredClosure::Caller call,
                          size_t index)
@@ -146,7 +164,7 @@ static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, C
 }
 
 static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &arg, ir::Expression *expr,
-                            PlannedCall const &plan, tir::EntryLayout &layout, PlannedCalls &calls,
+                            PlannedCall const &plan, size_t inputIndex, checker::Type const *slot, PlannedCalls &calls,
                             std::vector<DeferredClosure> &pending)
 {
     auto bindings = calls.bindings.find(plan.edit->caller);
@@ -161,18 +179,12 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
         prepared =
             PrepareClosure(ctx, expr->AsArrowFunctionExpression(), {arg.leading.data(), arg.leading.size()}, outer);
     }
-    if (!prepared) {
+    if (!prepared ||
+        (slot != nullptr && !ctx->GetChecker()->Relation()->IsRuntimeSubtypeOf(prepared->physical, slot))) {
         return false;
     }
-    if (!arg.leading.empty()) {
-        auto *invoke = prepared->physical->ArrowSignature();
-        auto *slot = tir::InvocationInterface(ctx->GetChecker(), invoke->InvocationArity());
-        if (!BindCallback(ctx->GetChecker()->Relation(), layout, arg.index, slot)) {
-            return false;
-        }
-    }
 
-    return QueueClosure(ctx, std::move(*prepared), arg, calls, pending, plan.call, layout.leading.size() + arg.index);
+    return QueueClosure(ctx, std::move(*prepared), arg, calls, pending, plan.call, inputIndex);
 }
 
 using EntryParameters = decltype(public_lib::Context::entryLayouts);
@@ -381,11 +393,37 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
     }
 
     std::unordered_set<size_t> seen;
+    auto *checker = ctx->GetChecker();
+    auto *relation = checker->Relation();
     for (auto const &arg : edit.callbacks) {
-        if (arg.index >= expr->Arguments().size() || arg.index >= signature->ArgCount() ||
-            arg.index >= target->Signature()->ArgCount() || !seen.insert(arg.index).second ||
-            (arg.thunk == nullptr && !target->Signature()->Params()[arg.index]->TsType()->IsArrowType()) ||
-            !PrepareCallback(ctx, arg, expr->Arguments()[arg.index], plan, layout, calls, pending)) {
+        if (arg.index >= signature->ArgCount() || arg.index >= target->Signature()->ArgCount() ||
+            !seen.insert(arg.index).second) {
+            return false;
+        }
+        auto *declaration = target->Signature()->Params()[arg.index]->TsType();
+        checker::Type *slot = nullptr;
+        if (!arg.leading.empty()) {
+            slot = ProjectCallbackSlot(checker, declaration, arg.leading.size());
+            if (slot == nullptr || !BindCallback(relation, layout, arg.index, slot)) {
+                return false;
+            }
+        } else if (arg.thunk == nullptr && !declaration->IsArrowType()) {
+            return false;
+        }
+        if (!arg.transform && !arg.wrap) {
+            // No closure is needed for undefined. An explicit expression must
+            // still be evaluated, while an omitted slot uses normal call padding.
+            auto *input = arg.index < expr->Arguments().size() ? expr->Arguments()[arg.index]->TsType()
+                                                               : checker->GlobalUndefinedType();
+            if (slot == nullptr || arg.thunk != nullptr || !input->IsUndefinedType() ||
+                !relation->IsSubtypeOf(input, slot)) {
+                return false;
+            }
+            continue;
+        }
+        if (arg.index >= expr->Arguments().size() ||
+            !PrepareCallback(ctx, arg, expr->Arguments()[arg.index], plan, layout.leading.size() + arg.index, slot,
+                             calls, pending)) {
             return false;
         }
     }

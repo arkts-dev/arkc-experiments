@@ -584,7 +584,8 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
         }
         // Lifted callbacks are materialized only after the provider's
         // physical entry and the complete group of callers have been checked.
-        if (std::any_of(deferred.begin(), deferred.end(), [i](auto const &arg) { return arg.index == i; })) {
+        if (std::any_of(deferred.begin(), deferred.end(),
+                        [i](auto const &arg) { return arg.index == i && (arg.transform || arg.wrap); })) {
             inputs.push_back(nullptr);
             continue;
         }

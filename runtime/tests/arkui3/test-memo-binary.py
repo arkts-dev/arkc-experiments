@@ -88,6 +88,7 @@ def main(package_config, ark_build):
                 producer_support.append(fixture / 'method-reference-provider.ets')
                 producer_support.append(fixture / 'cached-provider.ets')
                 producer_support.append(fixture / 'computed-provider.ets')
+                producer_support.append(fixture / 'omitted-provider.ets')
                 producer_support.extend(modules.values())
             producer = compile_module(driver, directory / 'producer', fixture / 'producer.ets', source_options,
                                       producer_support, emit_declaration=True)
@@ -101,6 +102,7 @@ def main(package_config, ark_build):
                 dependencies['memo_inferred_producer'] = binary
                 dependencies['memo_cached_provider'] = binary
                 dependencies['memo_computed_provider'] = binary
+                dependencies['memo_omitted_provider'] = binary
                 dependencies.update(dict.fromkeys(modules, binary))
                 dependencies.update({key: {**binary, 'mainFile': 'index'} for key in packages})
             else:
@@ -118,11 +120,12 @@ def main(package_config, ark_build):
                 run_modules(ark_build, stdlib, directory / 'omitted', 'memo_mixed', producer, omitted)
                 cached_source = {**options,
                                  'paths': {**client_paths, 'memo_cached_provider':
-                                           [str(fixture / 'cached-provider.ets')]},
+                                           [str(fixture / 'cached-provider.ets')],
+                                           'memo_omitted_provider': [str(fixture / 'omitted-provider.ets')]},
                                  'dependencies': {key: value for key, value in dependencies.items()
-                                                  if key != 'memo_cached_provider'}}
+                                                  if key not in ('memo_cached_provider', 'memo_omitted_provider')}}
                 compile_module(driver, directory / 'cached-source', fixture / 'cached-declaration.ets',
-                               cached_source, (), expect_no_recheck=True)
+                               cached_source, (fixture / 'owned-declaration.ets',), expect_no_recheck=True)
                 # Callback frames and named declarations share one checked plan.
                 owned = compile_module(driver, directory / 'owned', fixture / 'owned-declaration.ets', options,
                                        (fixture / 'inferred-entry.ets', fixture / 'cached-declaration.ets',

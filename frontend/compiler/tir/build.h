@@ -141,6 +141,7 @@ struct CallbackArgument {
 
     size_t index;
     std::vector<checker::Type *> leading;
+    // A projected slot needs a body only when the caller supplies a callback.
     std::function<bool(FunctionBody const &)> transform;
     // Wrap the allocation at its original evaluation point, including inside
     // short-circuiting expressions. An empty prefix retains the source ABI.

@@ -468,9 +468,14 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
 // Declaration identities from the checked plugin. Only dereference a node
 // reached through the current compilation, never a peer supplied by JS.
 struct ImportedSignatures {
+    struct Consumer {
+        std::vector<uint32_t> slots;
+        bool hasMemoPrefix {};
+    };
+
     std::unordered_set<void const *> changed;
     std::unordered_set<void const *> references;
-    std::unordered_map<void const *, std::vector<uint32_t>> consumers;
+    std::unordered_map<void const *, Consumer> consumers;
 
     bool ChangesType(ir::AstNode const *root) const
     {
@@ -566,17 +571,25 @@ static bool ReadImports(napi_env env, napi_value value, ImportedSignatures &impo
            ReadArray(env, consumers, [&](auto pair) {
                napi_value fn;
                napi_value slots;
+               napi_value prefix;
                if (napi_get_element(env, pair, 0, &fn) != napi_ok ||
-                   napi_get_element(env, pair, 1, &slots) != napi_ok) {
+                   napi_get_element(env, pair, 1, &slots) != napi_ok ||
+                   napi_get_element(env, pair, 2, &prefix) != napi_ok) {
                    return false;
                }
                auto *peer = ReadPeer(env, fn);
-               return imports.changed.count(peer) && ReadArray(env, slots, [&](auto item) {
-                          uint32_t slot;
-                          if (napi_get_value_uint32(env, item, &slot) != napi_ok) {
+               if (!imports.changed.count(peer)) {
+                   return false;
+               }
+               auto [it, inserted] = imports.consumers.try_emplace(peer);
+               auto &entry = it->second;
+               return inserted && napi_get_value_bool(env, prefix, &entry.hasMemoPrefix) == napi_ok &&
+                      ReadArray(env, slots, [&](auto item) {
+                          int32_t slot;
+                          if (!ReadInt(env, item, slot) || slot < 0) {
                               return false;
                           }
-                          imports.consumers[peer].push_back(slot);
+                          entry.slots.push_back(static_cast<uint32_t>(slot));
                           return true;
                       });
            });
@@ -622,8 +635,8 @@ public:
                 return false;
             }
         }
-        for (auto const &edit : edits_.calls) {
-            if (!planned_.emplace(edit.call, edit.caller).second) {
+        for (auto &edit : edits_.calls) {
+            if (!planned_.emplace(edit.call, &edit).second) {
                 return false;
             }
         }
@@ -681,6 +694,25 @@ private:
                                                             [&](auto *interface) { return AcceptBase(interface); });
     }
 
+    bool ProjectMemoCallbacks(compiler::CallAdaptation &edit, ir::ScriptFunction const *consumer,
+                              parser::Program const *owner, std::vector<uint32_t> const &indices)
+    {
+        auto *call = edit.call;
+        auto *context = MemoContext(ctx_, consumer);
+        auto *checker = ctx_->GetChecker();
+        auto frame = frames_.find(edit.caller);
+        if (!call->Callee()->IsIdentifier() || context == nullptr ||
+            (!owner->GetImportInfo().ReferencesABC() &&
+             (frame == frames_.end() || !checker->Relation()->IsIdenticalTo(context, frame->second)))) {
+            return false;
+        }
+        for (auto index : indices) {
+            edit.callbacks.emplace_back(index, std::vector<Type *> {context, checker->GlobalIntType()}, nullptr);
+        }
+        accepted_.insert(call->Callee());
+        return true;
+    }
+
     bool AcceptCall(ir::CallExpression *call)
     {
         if (call->ArrowView() != nullptr) {
@@ -695,6 +727,12 @@ private:
         auto *consumer = signature->Function();
         auto planned = planned_.find(call);
         auto *owner = consumer->Scope() == nullptr ? nullptr : consumer->Scope()->DeclaringProgram();
+        auto it = imports_.consumers.find(consumer);
+        if (it != imports_.consumers.end() && it->second.hasMemoPrefix) {
+            return planned != planned_.end() && planned->second->inputs && owner != nullptr &&
+                   !ctx_->IsCompilationInput(owner) &&
+                   ProjectMemoCallbacks(*planned->second, consumer, owner, it->second.slots);
+        }
         if (planned != planned_.end() && owner != nullptr &&
             (ctx_->IsCompilationInput(owner) || owner->GetImportInfo().ReferencesABC())) {
             // The compiler requires the projected implementation in the batch
@@ -702,7 +740,6 @@ private:
             accepted_.insert(call->Callee());
             return true;
         }
-        auto it = imports_.consumers.find(consumer);
         if (it == imports_.consumers.end()) {
             if (!imports_.Changes(signature)) {
                 return true;
@@ -711,7 +748,7 @@ private:
                 consumer->Scope() == nullptr) {
                 return false;
             }
-            auto frame = frames_.find(planned->second);
+            auto frame = frames_.find(planned->second->caller);
             auto *context = MemoContext(ctx_, consumer);
             if (frame == frames_.end() || context == nullptr ||
                 !ctx_->GetChecker()->Relation()->IsIdenticalTo(context, frame->second)) {
@@ -728,7 +765,7 @@ private:
             return false;
         }
         accepted_.insert(call->Callee());
-        for (auto index : it->second) {
+        for (auto index : it->second.slots) {
             auto *arg = index < call->Arguments().size() ? call->Arguments()[index] : nullptr;
             auto callback = edits_.callbacks.find(arg);
             if (callback != edits_.callbacks.end()) {
@@ -809,7 +846,7 @@ private:
     public_lib::Context *ctx_;
     ImportedSignatures const &imports_;
     MemoEdits &edits_;
-    std::unordered_map<ir::CallExpression const *, ir::ScriptFunction const *> planned_;
+    std::unordered_map<ir::CallExpression const *, compiler::CallAdaptation *> planned_;
     std::unordered_map<ir::ScriptFunction const *, Type *> frames_;
     std::unordered_set<checker::ObjectType const *> bases_;
     std::unordered_set<ir::AstNode const *> accepted_;
