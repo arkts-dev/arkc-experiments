@@ -25,7 +25,7 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "compiler/lowering/util.h"
-#include "compiler/tir/value.h"
+#include "compiler/tir/build.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
@@ -487,32 +487,6 @@ static checker::Substitution BindAdapterTypeParameters(public_lib::Context *cont
     return substitution;
 }
 
-static tir::Value const *BuildAdapterBody(public_lib::Context *context, ir::ScriptFunction *function,
-                                          Signature const *target)
-{
-    auto *allocator = context->Allocator();
-    auto const &parameters = function->Scope()->ParamScope()->Params();
-    ES2PANDA_ASSERT(!parameters.empty() && parameters.front()->Name() == varbinder::Binder::MANDATORY_PARAM_THIS);
-    tir::CallSite site {tir::CallSite::Kind::VIRTUAL, function, target->ReturnType(), target};
-    ES2PANDA_ASSERT(IsInstanceEntry(target) && parameters.size() == 1 + site.ParameterCount());
-    ArenaVector<tir::Value const *> inputs(allocator->Adapter());
-    inputs.reserve(parameters.size());
-    auto *receiver = parameters.front();
-    inputs.push_back(allocator->New<tir::Value>(tir::Value {function, tir::LocalRead {receiver}}));
-    for (size_t i = 0; i < site.ParameterCount(); ++i) {
-        auto *parameter = function->Params()[i];
-        auto *variable = parameters[i + 1];
-        auto *local = allocator->New<tir::Value>(tir::Value {parameter, tir::LocalRead {variable}});
-        auto *type = site.ParameterAt(i).type;
-        if (context->GetChecker()->Relation()->IsIdenticalTo(local->Type(), type)) {
-            inputs.push_back(local);
-        } else {
-            inputs.push_back(allocator->New<tir::Value>(tir::Value {parameter, tir::Cast {local, type}}));
-        }
-    }
-    return allocator->New<tir::Value>(tir::Value {function, tir::Call {site, std::move(inputs)}});
-}
-
 static void CreateAdapter(public_lib::Context *context, ir::AstNode *definition, BridgePlan const &plan)
 {
     auto *implementation = plan.implementation.signature;
@@ -541,11 +515,8 @@ static void CreateAdapter(public_lib::Context *context, ir::AstNode *definition,
     }
     if (hasBody) {
         auto *target = implementation->ApplyTypeArguments(checker->Relation(), &substitution);
-        auto *function = method->Function();
-        auto *result = BuildAdapterBody(context, function, target);
-        tir::Block code {function->Scope(), ArenaVector<tir::Statement>(context->Allocator()->Adapter())};
-        code.statements.emplace_back(tir::Return {function, result});
-        tir::InstallBody(context, function, std::move(code));
+        ES2PANDA_ASSERT(IsInstanceEntry(target));
+        BuildForwardingBody(context, method->Function(), target, {});
     }
     ES2PANDA_ASSERT(checker->IsAnyError() || checker::RuntimeSignatureIsIdenticalTo(method->BridgeDeclaration(),
                                                                                 method->Function()->Signature()));

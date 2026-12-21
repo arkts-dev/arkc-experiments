@@ -980,7 +980,8 @@ static tir::Field LowerField(UnboxContext *ctx, tir::Field const &field)
     HandleDeclarationNode(ctx, slot);
     auto *receiver = LowerValue(ctx, field.receiver);
     receiver = ConvertValue(ctx, receiver, util::Helpers::GetContainingObjectType(slot));
-    return {receiver, field.variable, LowerReadType(ctx, field.type, slot->TsType())};
+    auto *type = field.type == nullptr ? slot->TsType() : LowerReadType(ctx, field.type, slot->TsType());
+    return {receiver, field.variable, type};
 }
 
 static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)

@@ -126,6 +126,8 @@ checker::Type const *Value::Type() const
             using Op = std::decay_t<decltype(op)>;
             if constexpr (std::is_same_v<Op, LocalRead>) {
                 return op.refinement != nullptr ? op.refinement : op.variable->TsType();
+            } else if constexpr (std::is_same_v<Op, Field>) {
+                return op.type != nullptr ? op.type : op.variable->TsType();
             } else if constexpr (std::is_same_v<Op, LocalWrite>) {
                 return op.variable->TsType();
             } else if constexpr (std::is_same_v<Op, Call>) {

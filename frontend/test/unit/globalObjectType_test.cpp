@@ -2393,6 +2393,10 @@ TEST_F(GlobalObjectTypeTest, TypedMemberAccessPreservesStorageAndDispatch)
             constructor(value: T) { this.value = value; }
             get current(): T { return this.value; }
         }
+        class Bytes {
+            data: ValueArray<byte> = new ValueArray<byte>(1);
+            load(): ValueArray<byte> { return this.data; }
+        }
         function fromField(cell: Cell<string>): string { return cell.value; }
         function fromGetter(cell: Cell<string>): string { return cell.current; }
         function store(cell: Cell<int>, value: int): void { cell.value = value; }
@@ -2402,7 +2406,12 @@ TEST_F(GlobalObjectTypeTest, TypedMemberAccessPreservesStorageAndDispatch)
     size_t seen = 0;
     for (auto const &[function, body] : context->bodies) {
         auto name = function->Id()->Name();
-        if (name == "fromField") {
+        if (name == "load") {
+            ASSERT_NE(ReturnedValue(*body), nullptr);
+            auto const *read = std::get_if<tir::Field>(&ReturnedValue(*body)->operation);
+            ASSERT_NE(read, nullptr);
+            EXPECT_EQ(read->type, tir::FieldStorage(read->variable)->TsType());
+        } else if (name == "fromField") {
             ASSERT_NE(ReturnedValue(*body), nullptr);
             auto const *read = std::get_if<tir::Field>(&ReturnedValue(*body)->operation);
             ASSERT_NE(read, nullptr);
@@ -2427,7 +2436,7 @@ TEST_F(GlobalObjectTypeTest, TypedMemberAccessPreservesStorageAndDispatch)
         ++seen;
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
     }
-    EXPECT_EQ(seen, 3U);
+    EXPECT_EQ(seen, 4U);
 }
 
 TEST_F(GlobalObjectTypeTest, TypedCallsDistinguishOmittedAndExplicitUndefined)
@@ -2606,6 +2615,55 @@ TEST_F(GlobalObjectTypeTest, TypedBranchesKeepLocalsInTheirOwnScopes)
         return;
     }
     FAIL() << "Missing typed body for choose";
+}
+
+TEST_F(GlobalObjectTypeTest, TypedClosureUsesCapturedFieldsAndTheSelectedMethod)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("closure.ets", R"(
+        class Reader {
+            read<T>(text: T): T { return text; }
+        }
+        function bound(reader: Reader): (value: string) => string {
+            return reader.read<string>;
+        }
+        function capture(value: string): () => string {
+            return () => value;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t bound = 0;
+    size_t lifted = 0;
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "invoke") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const *call = std::get_if<tir::Call>(&result->operation);
+        ASSERT_NE(call, nullptr);
+        ASSERT_FALSE(call->inputs.empty());
+        auto const *field = std::get_if<tir::Field>(&call->inputs.front()->operation);
+        ASSERT_NE(field, nullptr);
+        EXPECT_TRUE(std::holds_alternative<tir::LocalRead>(field->receiver->operation));
+        if (call->site.HasReceiver()) {
+            EXPECT_EQ(call->site.kind, tir::CallSite::Kind::VIRTUAL);
+            EXPECT_EQ(call->site.target->Function()->Id()->Name(), "read");
+            EXPECT_TRUE(call->site.target->Params()[0]->TsType()->IsStringType());
+            ASSERT_EQ(call->inputs.size(), 2U);
+            EXPECT_TRUE(std::holds_alternative<tir::Cast>(call->inputs[1]->operation));
+            ++bound;
+        } else {
+            EXPECT_EQ(call->site.kind, tir::CallSite::Kind::STATIC);
+            EXPECT_EQ(call->inputs.size(), 1U);
+            EXPECT_EQ(field->variable->Name(), "value");
+            ++lifted;
+        }
+    }
+    EXPECT_EQ(bound, 1U);
+    EXPECT_EQ(lifted, 1U);
 }
 
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)

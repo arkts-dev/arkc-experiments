@@ -64,6 +64,47 @@ static tir::Value const *ReadThis(public_lib::Context *context, varbinder::Funct
     return context->Allocator()->New<tir::Value>(tir::Value {origin, tir::LocalRead {receiver}});
 }
 
+// A bridge forwards its own receiver. A closure stores the bound receiver
+// (if any) before its other captures, in constructor argument order.
+void BuildForwardingBody(public_lib::Context *context, ir::ScriptFunction *function, checker::Signature const *target,
+                         std::vector<ir::ClassProperty *> const &captures)
+{
+    auto *allocator = context->Allocator();
+    auto *scope = function->Scope();
+    auto const &parameters = scope->ParamScope()->Params();
+    using Kind = tir::CallSite::Kind;
+    auto kind = target->HasSignatureFlag(checker::SignatureFlags::STATIC) ? Kind::STATIC : Kind::VIRTUAL;
+    tir::CallSite site {kind, function, target->ReturnType(), target};
+    ArenaVector<tir::Value const *> inputs(allocator->Adapter());
+    inputs.reserve(site.ParameterCount() + site.HasReceiver());
+    if (site.HasReceiver() || !captures.empty()) {
+        auto *self = ReadThis(context, scope, function);
+        ES2PANDA_ASSERT(self != nullptr);
+        if (captures.empty()) {
+            inputs.push_back(self);
+        }
+        for (auto *field : captures) {
+            auto *slot = field->Id()->Variable()->AsLocalVariable();
+            inputs.push_back(allocator->New<tir::Value>(tir::Value {field, tir::Field {self, slot}}));
+        }
+    }
+    ES2PANDA_ASSERT(inputs.size() + parameters.size() - 1 == site.ParameterCount() + site.HasReceiver());
+    for (size_t i = 1; i < parameters.size(); ++i) {
+        auto *parameter = function->Params()[i - 1];
+        auto *local = allocator->New<tir::Value>(tir::Value {parameter, tir::LocalRead {parameters[i]}});
+        auto *type = site.ParameterAt(inputs.size() - site.HasReceiver()).type;
+        if (context->GetChecker()->Relation()->IsIdenticalTo(local->Type(), type)) {
+            inputs.push_back(local);
+        } else {
+            inputs.push_back(allocator->New<tir::Value>(tir::Value {parameter, tir::Cast {local, type}}));
+        }
+    }
+    auto *result = allocator->New<tir::Value>(tir::Value {function, tir::Call {site, std::move(inputs)}});
+    tir::Block code {scope, ArenaVector<tir::Statement>(allocator->Adapter())};
+    code.statements.emplace_back(tir::Return {function, result});
+    tir::InstallBody(context, function, std::move(code));
+}
+
 static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expression const *expr)
 {
     auto *type = expr->TsType();
@@ -176,6 +217,15 @@ static tir::Value const *BuildAccessor(public_lib::Context *context, ir::MemberE
     return allocator->New<tir::Value>(tir::Value {member, tir::Call {site, std::move(inputs)}});
 }
 
+static tir::Field MemberField(ir::MemberExpression const *member, tir::Value const *receiver)
+{
+    auto *field = member->PropVar();
+    auto *declaration = tir::FieldStorage(field);
+    auto *declared = declaration->Id()->Variable()->TsType();
+    auto *type = member->TsType();
+    return {receiver, field, type == declared ? nullptr : type};
+}
+
 static tir::Value const *BuildMemberRead(public_lib::Context *context, varbinder::FunctionScope *scope,
                                          ir::MemberExpression const *member)
 {
@@ -191,8 +241,7 @@ static tir::Value const *BuildMemberRead(public_lib::Context *context, varbinder
         }
         return BuildAccessor(context, member, getter, receiver);
     }
-    tir::Field field {receiver, member->PropVar(), member->TsType()};
-    return context->Allocator()->New<tir::Value>(tir::Value {member, field});
+    return context->Allocator()->New<tir::Value>(tir::Value {member, MemberField(member, receiver)});
 }
 
 static std::optional<tir::Statement> BuildStore(public_lib::Context *context, varbinder::FunctionScope *scope,
@@ -223,7 +272,7 @@ static std::optional<tir::Statement> BuildStore(public_lib::Context *context, va
     if (value == nullptr) {
         return std::nullopt;
     }
-    return tir::Evaluate {value, tir::Field {receiver, member->PropVar(), member->TsType()}};
+    return tir::Evaluate {value, MemberField(member, receiver)};
 }
 
 static std::optional<tir::Condition> BuildNumericComparison(public_lib::Context *context,

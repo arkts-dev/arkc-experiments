@@ -19,9 +19,20 @@
 #include "compiler/lowering/phase.h"
 
 #include <string_view>
+#include <vector>
+
+namespace ark::es2panda::checker {
+class Signature;
+}
+
+namespace ark::es2panda::ir {
+class ClassProperty;
+}
 
 namespace ark::es2panda::compiler {
 
+void BuildForwardingBody(public_lib::Context *context, ir::ScriptFunction *function, checker::Signature const *target,
+                         std::vector<ir::ClassProperty *> const &captures);
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 
 class BuildTypedBodies final : public Phase {

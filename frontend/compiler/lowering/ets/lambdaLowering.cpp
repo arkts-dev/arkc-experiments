@@ -30,6 +30,7 @@
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
+#include "compiler/tir/build.h"
 #include "compiler/tir/call.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -114,6 +115,12 @@ struct LambdaClassInvokeInfo final {
     ir::MethodDefinition *callee = nullptr;
     ir::ClassDefinition *classDefinition = nullptr;
     checker::Substitution *substitution = nullptr;
+
+    bool NeedsPacking() const
+    {
+        return lambdaSignature->HasRestParameter() ||
+               lambdaSignature->InvocationArity() >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
+    }
 };
 
 static std::pair<ir::AstNode *, ir::ScriptFunction *> FindEnclosingClassAndFunction(ir::AstNode *ast)
@@ -710,8 +717,8 @@ static util::StringView AvoidMandatoryThis(util::StringView name)
     return (name == varbinder::Binder::MANDATORY_PARAM_THIS) ? "$extensionThis" : name;
 }
 
-static void CreateLambdaStorage(public_lib::Context *ctx, ir::ClassDefinition *definition, LambdaInfo const *info,
-                                checker::Substitution *substitution)
+static std::vector<ir::ClassProperty *> CreateLambdaStorage(public_lib::Context *ctx, ir::ClassDefinition *definition,
+                                                            LambdaInfo const *info, checker::Substitution *substitution)
 {
     auto *allocator = ctx->Allocator();
     auto *checker = ctx->GetChecker();
@@ -741,6 +748,7 @@ static void CreateLambdaStorage(public_lib::Context *ctx, ir::ClassDefinition *d
     auto *ctor = CreateFieldConstructor(checker, fields);
     definition->EmplaceBody(ctor);
     ctor->SetParent(definition);
+    return fields;
 }
 
 // An open rest occupies one invocation argument. The body needs storage for
@@ -823,37 +831,31 @@ static ir::CallExpression *CreateCallForLambdaClassInvoke(public_lib::Context *c
     return call;
 }
 
-static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo const *info,
-                                          LambdaClassInvokeInfo *lciInfo)
+// LEGACY Packed calls still require an arity guard and rest calls can
+// require allocating and filling a container. Their bodies use the source
+// checker until these operations are represented in typed bodies.
+static void BuildPackedOrRestInvoke(public_lib::Context *ctx, LambdaInfo const *info, LambdaClassInvokeInfo *lciInfo,
+                                    ArenaVector<ir::Statement *> &body, ArenaVector<ir::Expression *> const &params)
 {
-    auto *allocator = ctx->allocator;
+    auto *allocator = ctx->Allocator();
     auto *checker = ctx->GetChecker();
     auto *parser = ctx->parser;
-    auto *anyType = checker->GlobalAnyType();
-    auto *typeParams = CloneTypeParamsForSignature(ctx, lciInfo, info->funcRefTypeParams != nullptr);
     auto *signature = lciInfo->lambdaSignature;
     auto arity = signature->InvocationArity();
     bool packed = arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
-    ArenaVector<ir::Expression *> params(allocator->Adapter());
-    ArenaVector<ir::Statement *> body(allocator->Adapter());
     ArenaVector<ir::Expression *> arguments(allocator->Adapter());
     AddCapturedVarsToCallArguments(ctx, info, arguments);
-    auto parameter = [&](checker::Type *type) {
-        auto name = GenName(ctx).View();
-        auto *id = ctx->AllocNode<ir::Identifier>(name, ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator), allocator);
-        params.push_back(ctx->AllocNode<ir::ParameterExpression>(id, false, allocator));
-        return name;
-    };
     util::StringView array;
     if (packed) {
-        array = parameter(checker->CreateArrayType(anyType));
+        array = params.front()->AsParameterExpression()->Ident()->Name();
         body.push_back(parser->CreateFormattedStatement("if (@@I1.length != " + std::to_string(arity) +
                                                             ") { throw new RangeError(\"Wrong argument count\"); }",
                                                         array));
     }
     auto input = [&](size_t index) -> ir::Expression * {
-        return packed ? parser->CreateFormattedExpression("@@I1[" + std::to_string(index) + "]", array)
-                      : ctx->AllocNode<ir::Identifier>(parameter(anyType), allocator);
+        return packed
+                   ? parser->CreateFormattedExpression("@@I1[" + std::to_string(index) + "]", array)
+                   : ctx->AllocNode<ir::Identifier>(params[index]->AsParameterExpression()->Ident()->Name(), allocator);
     };
     ArenaVector<ir::Expression *> suffix(allocator->Adapter());
     for (size_t i = 0; i < signature->FixedParameterCount(); ++i) {
@@ -875,6 +877,35 @@ static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo c
         result = ctx->AllocNode<ir::UndefinedLiteral>();
     }
     body.push_back(util::NodeAllocator::ForceSetParent<ir::ReturnStatement>(allocator, result));
+}
+
+static ir::ScriptFunction *CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo const *info,
+                                                         LambdaClassInvokeInfo *lciInfo)
+{
+    auto *allocator = ctx->allocator;
+    auto *checker = ctx->GetChecker();
+    auto *anyType = checker->GlobalAnyType();
+    auto *typeParams = CloneTypeParamsForSignature(ctx, lciInfo, info->funcRefTypeParams != nullptr);
+    auto *signature = lciInfo->lambdaSignature;
+    ArenaVector<ir::Expression *> params(allocator->Adapter());
+    ArenaVector<ir::Statement *> body(allocator->Adapter());
+    auto parameter = [&](checker::Type *type) {
+        auto name = GenName(ctx).View();
+        auto *id = ctx->AllocNode<ir::Identifier>(name, ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator), allocator);
+        params.push_back(ctx->AllocNode<ir::ParameterExpression>(id, false, allocator));
+    };
+    auto const arity = signature->InvocationArity();
+    bool const packed = arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
+    if (packed) {
+        parameter(checker->CreateArrayType(anyType));
+    } else {
+        for (size_t i = 0; i < arity; ++i) {
+            parameter(anyType);
+        }
+    }
+    if (lciInfo->NeedsPacking()) {
+        BuildPackedOrRestInvoke(ctx, info, lciInfo, body, params);
+    }
 
     // An extension receiver is one ordinary argument here. Only the source
     // method binds it as 'this'. The invocation method owns its own receiver.
@@ -896,6 +927,7 @@ static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo c
 
     lciInfo->classDefinition->EmplaceBody(invokeMethod);
     invokeMethod->SetParent(lciInfo->classDefinition);
+    return func;
 }
 
 static void AddUnsafeCall(public_lib::Context *ctx, ir::ClassDefinition *definition,
@@ -966,6 +998,34 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
     return classDeclaration;
 }
 
+static checker::Signature const *InvokeTarget(checker::Checker *checker, LambdaClassInvokeInfo const &invoke)
+{
+    auto *function = invoke.callee->Function();
+    auto *selected = invoke.lambdaSignature;
+    if (invoke.classDefinition->ReferencedMethod().method == invoke.callee) {
+        // Arrow types keep the applied signature and its binding, but do not
+        // carry an implementation. Reattach the selected method without
+        // resolving the call against its overload group a second time.
+        auto *applied = selected->Substitute(checker->Relation(), invoke.substitution);
+        return checker->Allocator()->New<checker::Signature>(applied->GetSignatureInfo(), applied->ReturnType(),
+                                                             function, applied->Flags(), applied->Owner(),
+                                                             applied->OwnerVar(), util::StringView {});
+    }
+    // A lifted lambda and its closure have separate copies of the enclosing
+    // type parameters. Pass the closure's parameters to its implementation.
+    auto *target = function->Signature();
+    if (target->TypeParams().empty()) {
+        return target;
+    }
+    auto const &arguments = invoke.classDefinition->TsType()->AsObjectType()->TypeArguments();
+    ES2PANDA_ASSERT(arguments.size() == target->TypeParams().size());
+    checker::Substitution substitution;
+    for (size_t i = 0; i < arguments.size(); ++i) {
+        substitution.emplace(target->TypeParams()[i]->AsTypeParameter(), arguments[i]);
+    }
+    return target->ApplyTypeArguments(checker->Relation(), &substitution);
+}
+
 static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker::ArrowType *fntype,
                                                ir::MethodDefinition *callee, const LambdaInfo *info)
 {
@@ -981,15 +1041,19 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     auto classDefinition = classDeclaration->Definition();
     classDefinition->SetReferencedMethod(info->reference);
 
-    CreateLambdaStorage(ctx, classDefinition, info, &substitution);
+    auto captures = CreateLambdaStorage(ctx, classDefinition, info, &substitution);
 
     LambdaClassInvokeInfo invoke {signature, callee, classDefinition, &substitution};
-    CreateLambdaClassInvokeMethod(ctx, info, &invoke);
+    auto *invokeFunction = CreateLambdaClassInvokeMethod(ctx, info, &invoke);
     AddUnsafeCall(ctx, classDefinition, signature);
 
     ScopesInitPhase::RunExternalNode(classDeclaration, varBinder);
     varBinder->ResolveReferencesForScopeWithContext(classDeclaration, varBinder->TopScope());
     checker->Analyzer().CheckNode(classDeclaration);
+    if (!checker->IsAnyError() && !invoke.NeedsPacking()) {
+        auto *target = InvokeTarget(checker, invoke);
+        BuildForwardingBody(ctx, invokeFunction, target, captures);
+    }
     return classDeclaration;
 }
 

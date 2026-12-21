@@ -91,7 +91,9 @@ ir::ClassProperty const *FieldStorage(varbinder::Variable const *field);
 struct Field {
     Value const *receiver;
     varbinder::LocalVariable const *variable;
-    checker::Type const *type;
+    // A direct read of the declared field follows its storage through
+    // unboxing. An applied receiver may supply a distinct use-site type.
+    checker::Type const *type {};
 };
 
 struct Arithmetic {
