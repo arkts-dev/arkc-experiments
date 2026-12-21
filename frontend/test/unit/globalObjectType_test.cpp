@@ -2827,6 +2827,62 @@ TEST_F(GlobalObjectTypeTest, TypedConstructionAndThrowKeepPhysicalContracts)
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedLoopExitsRequireAnEnclosingTarget)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("loops.ets", R"(
+        function count(n: int): int {
+            let sum = 0;
+            for (let i = 0; i < n; ++i) { sum = sum + i; }
+            return sum;
+        }
+        function run(test: boolean, repeat: boolean): int {
+            outer: while (test) {
+                do {
+                    if (repeat) { continue outer; }
+                    break;
+                } while (test);
+                break outer;
+            }
+            return 0;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() == "count") {
+            ++seen;
+            ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+            auto *region = std::get<tir::Block *>(body->code.statements.at(1));
+            auto *loop = std::get<tir::Loop *>(region->statements.back());
+            ASSERT_NE(loop->update, nullptr);
+            EXPECT_TRUE(loop->condition.has_value());
+        }
+        if (function->Id()->Name() != "run") {
+            continue;
+        }
+        auto *relation = Checker()->Relation();
+        ASSERT_TRUE(tir::VerifyBody(relation, function, *body));
+        auto *outer = std::get<tir::Loop *>(body->code.statements.front());
+        auto *inner = std::get<tir::Loop *>(outer->body.statements.front());
+        EXPECT_EQ(outer->test, tir::Loop::Test::BEFORE_BODY);
+        EXPECT_EQ(inner->test, tir::Loop::Test::AFTER_BODY);
+        auto *branch = std::get<tir::If *>(inner->body.statements.front());
+        auto const &next = std::get<tir::Jump>(branch->consequent.statements.front());
+        EXPECT_EQ(next.kind, tir::Jump::Kind::CONTINUE);
+        EXPECT_EQ(next.target, outer);
+        EXPECT_EQ(std::get<tir::Jump>(inner->body.statements.back()).target, inner);
+        auto &exit = std::get<tir::Jump>(outer->body.statements.back());
+        EXPECT_EQ(exit.target, outer);
+        exit.target = inner;
+        EXPECT_FALSE(tir::VerifyBody(relation, function, *body));
+        exit.target = outer;
+        ++seen;
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedArrayAllocationChecksLengthAndFillStorage)
 {
     public_lib::Context *context = nullptr;

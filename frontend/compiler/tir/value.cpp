@@ -512,11 +512,15 @@ bool Block::FallsThrough() const
         return true;
     }
     auto const &last = statements.back();
+    if (auto *block = std::get_if<Block *>(&last)) {
+        return (*block)->FallsThrough();
+    }
     if (auto *branch = std::get_if<If *>(&last)) {
         return !(*branch)->condition.NeverCompletes() &&
                ((*branch)->consequent.FallsThrough() || (*branch)->alternate.FallsThrough());
     }
-    return !std::holds_alternative<Return>(last) && !std::holds_alternative<Throw>(last);
+    return !std::holds_alternative<Return>(last) && !std::holds_alternative<Throw>(last) &&
+           !std::holds_alternative<Jump>(last);
 }
 
 void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
@@ -529,18 +533,42 @@ void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Blo
 }
 
 static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
-                        std::unordered_set<varbinder::Variable const *> &locals)
+                        std::unordered_set<varbinder::Variable const *> &locals,
+                        std::unordered_set<Loop const *> &loops)
 {
     auto const outerCount = locals.size();
     if (block.scope == nullptr) {
         return false;
     }
     for (auto const &operation : block.statements) {
+        if (auto *nested = std::get_if<Block *>(&operation)) {
+            if (*nested == nullptr || !VerifyBlock(relation, function, **nested, locals, loops)) {
+                return false;
+            }
+            continue;
+        }
+        if (auto *loop = std::get_if<Loop *>(&operation)) {
+            if (*loop == nullptr || (*loop)->origin == nullptr || !loops.insert(*loop).second ||
+                ((*loop)->test == Loop::Test::AFTER_BODY && (!(*loop)->condition || (*loop)->update != nullptr)) ||
+                ((*loop)->condition && !VerifyCondition(relation, function, locals, *(*loop)->condition)) ||
+                ((*loop)->update != nullptr && !VerifyValue(relation, function, locals, *(*loop)->update)) ||
+                !VerifyBlock(relation, function, (*loop)->body, locals, loops)) {
+                return false;
+            }
+            loops.erase(*loop);
+            continue;
+        }
+        if (auto *jump = std::get_if<Jump>(&operation)) {
+            if (jump->origin == nullptr || loops.count(jump->target) == 0) {
+                return false;
+            }
+            continue;
+        }
         if (auto *branch = std::get_if<If *>(&operation)) {
             // Neither arm can publish its declarations to its sibling or to the join.
             if (*branch == nullptr || !VerifyCondition(relation, function, locals, (*branch)->condition) ||
-                !VerifyBlock(relation, function, (*branch)->consequent, locals) ||
-                !VerifyBlock(relation, function, (*branch)->alternate, locals)) {
+                !VerifyBlock(relation, function, (*branch)->consequent, locals, loops) ||
+                !VerifyBlock(relation, function, (*branch)->alternate, locals, loops)) {
                 return false;
             }
             continue;
@@ -651,7 +679,8 @@ static bool VerifyConstructor(ir::ScriptFunction const *function, Block const &c
 bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body)
 {
     std::unordered_set<varbinder::Variable const *> locals;
-    return body.code.scope == function->Scope() && VerifyBlock(relation, function, body.code, locals) &&
+    std::unordered_set<Loop const *> loops;
+    return body.code.scope == function->Scope() && VerifyBlock(relation, function, body.code, locals, loops) &&
            (!function->IsConstructor() || VerifyConstructor(function, body.code)) &&
            (function->Signature()->ReturnType()->IsVoidType() || !body.code.FallsThrough());
 }

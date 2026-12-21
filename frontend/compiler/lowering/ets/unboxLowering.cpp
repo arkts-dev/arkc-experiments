@@ -1919,6 +1919,23 @@ static void RecordLoweredExits(public_lib::Context *context, ir::AstNode const *
 static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const *resultType)
 {
     for (auto &operation : block.statements) {
+        if (auto *nested = std::get_if<tir::Block *>(&operation)) {
+            LowerBlock(ctx, **nested, resultType);
+            continue;
+        }
+        if (auto *loop = std::get_if<tir::Loop *>(&operation)) {
+            if ((*loop)->condition) {
+                (*loop)->condition = LowerCondition(ctx, *(*loop)->condition);
+            }
+            if ((*loop)->update != nullptr) {
+                (*loop)->update = LowerValue(ctx, (*loop)->update);
+            }
+            LowerBlock(ctx, (*loop)->body, resultType);
+            continue;
+        }
+        if (std::holds_alternative<tir::Jump>(operation)) {
+            continue;
+        }
         if (auto *branch = std::get_if<tir::If *>(&operation)) {
             (*branch)->condition = LowerCondition(ctx, (*branch)->condition);
             LowerBlock(ctx, (*branch)->consequent, resultType);

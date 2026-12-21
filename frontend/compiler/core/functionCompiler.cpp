@@ -19,6 +19,7 @@
 #include "compiler/base/catchTable.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/functionCompiler.h"
+#include "compiler/core/labelTarget.h"
 #include "compiler/tir/value.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
@@ -159,9 +160,55 @@ static void CompileEvaluation(CodeGen *etsg, tir::Evaluate const &statement)
     }
 }
 
-static bool CompileBlock(CodeGen *etsg, tir::Block const &block);
+struct LoopLabels {
+    tir::Loop const *loop;
+    LabelTarget labels;
+    LoopLabels const *parent;
+};
 
-static bool CompileBranch(CodeGen *etsg, tir::If const &branch)
+static bool CompileBlock(CodeGen *etsg, tir::Block const &block, LoopLabels const *loops);
+
+static void CompileLoop(CodeGen *etsg, tir::Loop const &loop, LoopLabels const *parent)
+{
+    LoopLabels current {&loop, LabelTarget(etsg), parent};
+    auto *next = current.labels.ContinueTarget();
+    auto *exit = current.labels.BreakTarget();
+    bool const postTest = loop.test == tir::Loop::Test::AFTER_BODY;
+    auto *start = postTest || loop.update != nullptr ? etsg->AllocLabel() : next;
+    etsg->SetLabel(loop.origin, start);
+    if (!postTest && loop.condition) {
+        etsg->EmitCondition(*loop.condition, exit);
+    }
+    bool const repeats = CompileBlock(etsg, loop.body, &current);
+    if (next != start) {
+        etsg->SetLabel(loop.origin, next);
+        if (postTest) {
+            etsg->EmitCondition(*loop.condition, exit);
+        } else {
+            RegScope temps(etsg);
+            etsg->EmitValue(*loop.update);
+        }
+    }
+    if (next != start || repeats) {
+        etsg->Branch(loop.origin, start);
+    }
+    etsg->SetLabel(loop.origin, exit);
+}
+
+static void CompileJump(CodeGen *etsg, tir::Jump const &jump, LoopLabels const *loops)
+{
+    for (auto *scope = loops; scope != nullptr; scope = scope->parent) {
+        if (scope->loop == jump.target) {
+            auto *target =
+                jump.kind == tir::Jump::Kind::BREAK ? scope->labels.BreakTarget() : scope->labels.ContinueTarget();
+            etsg->Branch(jump.origin, target);
+            return;
+        }
+    }
+    ES2PANDA_UNREACHABLE();
+}
+
+static bool CompileBranch(CodeGen *etsg, tir::If const &branch, LoopLabels const *loops)
 {
     auto *origin = branch.condition.origin;
     auto *otherwise = etsg->AllocLabel();
@@ -169,7 +216,7 @@ static bool CompileBranch(CodeGen *etsg, tir::If const &branch)
     if (etsg->GetAccumulatorType()->IsNeverType()) {
         return false;
     }
-    bool const thenContinues = CompileBlock(etsg, branch.consequent);
+    bool const thenContinues = CompileBlock(etsg, branch.consequent, loops);
     if (branch.alternate.statements.empty()) {
         etsg->SetLabel(origin, otherwise);
         return true;
@@ -179,19 +226,33 @@ static bool CompileBranch(CodeGen *etsg, tir::If const &branch)
         etsg->Branch(origin, join);
     }
     etsg->SetLabel(origin, otherwise);
-    bool const elseContinues = CompileBlock(etsg, branch.alternate);
+    bool const elseContinues = CompileBlock(etsg, branch.alternate, loops);
     if (join != nullptr) {
         etsg->SetLabel(origin, join);
     }
     return thenContinues || elseContinues;
 }
 
-static bool CompileBlock(CodeGen *etsg, tir::Block const &block)
+static bool CompileBlock(CodeGen *etsg, tir::Block const &block, LoopLabels const *loops)
 {
     LocalRegScope scope(etsg, block.scope);
     for (auto const &statement : block.statements) {
+        if (auto *nested = std::get_if<tir::Block *>(&statement)) {
+            if (!CompileBlock(etsg, **nested, loops)) {
+                return false;
+            }
+            continue;
+        }
+        if (auto *loop = std::get_if<tir::Loop *>(&statement)) {
+            CompileLoop(etsg, **loop, loops);
+            continue;
+        }
+        if (auto *jump = std::get_if<tir::Jump>(&statement)) {
+            CompileJump(etsg, *jump, loops);
+            return false;
+        }
         if (auto *branch = std::get_if<tir::If *>(&statement)) {
-            if (!CompileBranch(etsg, **branch)) {
+            if (!CompileBranch(etsg, **branch, loops)) {
                 return false;
             }
             continue;
@@ -243,7 +304,7 @@ static void CompileTypedBody(CodeGen *etsg, tir::Body const &body)
 {
     auto const &statements = body.source->Statements();
     etsg->SetFirstStmt(statements.empty() ? body.source : statements.front());
-    if (CompileBlock(etsg, body.code)) {
+    if (CompileBlock(etsg, body.code, nullptr)) {
         ES2PANDA_ASSERT(etsg->ReturnType()->IsVoidType());
         etsg->EmitReturnVoid(statements.empty() ? body.source : statements.back());
     }

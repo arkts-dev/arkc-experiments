@@ -64,6 +64,14 @@ bool ClosureBody::MapReturns(std::function<tir::Value const *(tir::Value const *
                     return false;
                 }
                 ret->value = replacement;
+            } else if (auto *nested = std::get_if<tir::Block *>(&statement)) {
+                if (!self(self, **nested)) {
+                    return false;
+                }
+            } else if (auto *loop = std::get_if<tir::Loop *>(&statement)) {
+                if (!self(self, (*loop)->body)) {
+                    return false;
+                }
             } else if (auto *branch = std::get_if<tir::If *>(&statement)) {
                 if (!self(self, (*branch)->consequent) || !self(self, (*branch)->alternate)) {
                     return false;

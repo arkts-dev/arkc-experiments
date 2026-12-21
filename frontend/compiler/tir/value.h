@@ -237,8 +237,18 @@ struct InitializeField {
     Value const *value;  // A missing initializer uses the field's storage default.
 };
 
+struct Block;
 struct If;
-using Statement = std::variant<Evaluate, Return, Throw, InitializeField, If *>;
+struct Loop;
+
+struct Jump {
+    enum class Kind { BREAK, CONTINUE };
+    ir::AstNode const *origin;
+    Loop const *target;
+    Kind kind;
+};
+
+using Statement = std::variant<Evaluate, Return, Throw, InitializeField, Block *, If *, Loop *, Jump>;
 
 struct Block {
     varbinder::Scope *scope;
@@ -251,6 +261,15 @@ struct If {
     Condition condition;
     Block consequent;
     Block alternate;
+};
+
+struct Loop {
+    enum class Test { BEFORE_BODY, AFTER_BODY };
+    ir::AstNode const *origin;
+    Test test;
+    std::optional<Condition> condition;
+    Block body;
+    Value const *update;
 };
 
 // The source stays outside AST lowering while its operations are lowered here.

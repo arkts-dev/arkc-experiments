@@ -47,12 +47,18 @@
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/updateExpression.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/statements/breakStatement.h"
+#include "ir/statements/continueStatement.h"
+#include "ir/statements/doWhileStatement.h"
 #include "ir/statements/expressionStatement.h"
+#include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/ifStatement.h"
+#include "ir/statements/labelledStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/throwStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
+#include "ir/statements/whileStatement.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
@@ -919,9 +925,25 @@ struct BodyBuilder {
     ir::ScriptFunction *function;
     CallReplacements *calls;
 
+    struct LoopScope {
+        tir::Loop *loop;
+        LoopScope const *parent;
+    };
+    LoopScope const *loops {};
+
     tir::Value const *Operand(ir::Expression const *expr, checker::Type const *expected) const;
+    tir::Block NewBlock(varbinder::Scope *scope) const
+    {
+        return {scope, ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
+    }
+
+    bool FillBlock(tir::Block &block, ir::Statement *source) const;
     bool Statement(tir::Block &block, ir::Statement *statement) const;
     bool Branch(tir::Block &block, ir::IfStatement *statement) const;
+    bool Loop(tir::Block &block, ir::LoopStatement *source, ir::Expression *test, ir::Statement *body,
+              tir::Loop::Test position, ir::Expression *update = nullptr) const;
+    bool For(tir::Block &block, ir::ForUpdateStatement *statement) const;
+    bool Jump(tir::Block &block, ir::Statement *statement) const;
 };
 
 tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type const *expected) const
@@ -947,10 +969,10 @@ bool BodyBuilder::Branch(tir::Block &block, ir::IfStatement *statement) const
         return false;
     }
     auto *allocator = ctx->Allocator();
-    tir::Block consequent {block.scope, ArenaVector<tir::Statement>(allocator->Adapter())};
-    tir::Block alternate {block.scope, ArenaVector<tir::Statement>(allocator->Adapter())};
-    if (!Statement(consequent, statement->Consequent()) ||
-        (statement->Alternate() != nullptr && !Statement(alternate, statement->Alternate()))) {
+    auto consequent = NewBlock(block.scope);
+    auto alternate = NewBlock(block.scope);
+    if (!FillBlock(consequent, statement->Consequent()) ||
+        (statement->Alternate() != nullptr && !FillBlock(alternate, statement->Alternate()))) {
         return false;
     }
     block.statements.emplace_back(
@@ -958,21 +980,119 @@ bool BodyBuilder::Branch(tir::Block &block, ir::IfStatement *statement) const
     return true;
 }
 
+bool BodyBuilder::Loop(tir::Block &block, ir::LoopStatement *source, ir::Expression *test, ir::Statement *body,
+                       tir::Loop::Test position, ir::Expression *update) const
+{
+    std::optional<tir::Condition> condition;
+    if (test != nullptr) {
+        condition = BuildCondition(ctx, function->Scope(), test);
+        if (!condition || condition->NeverCompletes()) {
+            return false;
+        }
+    }
+    auto *step = update != nullptr ? Operand(update, update->TsType()) : nullptr;
+    if (update != nullptr && step == nullptr) {
+        return false;
+    }
+    auto *allocator = ctx->Allocator();
+    auto *loop = allocator->New<tir::Loop>(tir::Loop {source, position, condition, NewBlock(source->Scope()), step});
+    LoopScope scope {loop, loops};
+    if (!BodyBuilder {ctx, function, calls, &scope}.FillBlock(loop->body, body)) {
+        return false;
+    }
+    block.statements.emplace_back(loop);
+    return true;
+}
+
+bool BodyBuilder::For(tir::Block &block, ir::ForUpdateStatement *statement) const
+{
+    auto *decls = statement->Scope()->DeclScope();
+    if (decls->NeedLexEnv()) {
+        return false;
+    }
+    auto *allocator = ctx->Allocator();
+    auto *region = allocator->New<tir::Block>(NewBlock(decls->InitScope()));
+    auto *init = statement->Init();
+    if (init != nullptr && init->IsVariableDeclaration()) {
+        if (!Statement(*region, init->AsVariableDeclaration())) {
+            return false;
+        }
+    } else if (init != nullptr) {
+        auto *expr = init->AsExpression();
+        auto *value = Operand(expr, expr->TsType());
+        if (value == nullptr) {
+            return false;
+        }
+        region->statements.emplace_back(tir::Evaluate {value});
+    }
+    if (!Loop(*region, statement, statement->Test(), statement->Body(), tir::Loop::Test::BEFORE_BODY,
+              statement->Update())) {
+        return false;
+    }
+    block.statements.emplace_back(region);
+    return true;
+}
+
+bool BodyBuilder::Jump(tir::Block &block, ir::Statement *statement) const
+{
+    auto isBreak = statement->IsBreakStatement();
+    auto *target = isBreak ? statement->AsBreakStatement()->Target() : statement->AsContinueStatement()->Target();
+    // A break can name the labelled region around a loop. A continue
+    // already denotes the loop whose test must execute next.
+    if (target != nullptr && target->IsLabelledStatement()) {
+        target = target->AsLabelledStatement()->Body();
+    }
+    for (auto *scope = loops; scope != nullptr; scope = scope->parent) {
+        if (scope->loop->origin == target) {
+            block.statements.emplace_back(
+                tir::Jump {statement, scope->loop, isBreak ? tir::Jump::Kind::BREAK : tir::Jump::Kind::CONTINUE});
+            return true;
+        }
+    }
+    return false;
+}
+
+bool BodyBuilder::FillBlock(tir::Block &block, ir::Statement *source) const
+{
+    if (!source->IsBlockStatement()) {
+        return Statement(block, source);
+    }
+    auto *body = source->AsBlockStatement();
+    if (body != function->Body()) {
+        block.scope = body->Scope();
+    }
+    return block.scope != nullptr && std::all_of(body->Statements().begin(), body->Statements().end(),
+                                                 [&](auto *child) { return Statement(block, child); });
+}
+
 bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
 {
+    if (statement->IsLabelledStatement()) {
+        statement = statement->AsLabelledStatement()->Body();
+        if (!statement->IsWhileStatement() && !statement->IsDoWhileStatement() && !statement->IsForUpdateStatement()) {
+            return false;
+        }
+    }
+    if (statement->IsForUpdateStatement()) {
+        return For(block, statement->AsForUpdateStatement());
+    }
+    if (statement->IsWhileStatement()) {
+        auto *loop = statement->AsWhileStatement();
+        return Loop(block, loop, loop->Test(), loop->Body(), tir::Loop::Test::BEFORE_BODY);
+    }
+    if (statement->IsDoWhileStatement()) {
+        auto *loop = statement->AsDoWhileStatement();
+        return Loop(block, loop, loop->Test(), loop->Body(), tir::Loop::Test::AFTER_BODY);
+    }
+    if (statement->IsBreakStatement() || statement->IsContinueStatement()) {
+        return Jump(block, statement);
+    }
     if (statement->IsBlockStatement()) {
-        auto *source = statement->AsBlockStatement();
-        if (source != function->Body()) {
-            block.scope = source->Scope();
-            if (block.scope == nullptr) {
-                return false;
-            }
+        auto *nested = ctx->Allocator()->New<tir::Block>(NewBlock(statement->AsBlockStatement()->Scope()));
+        if (!FillBlock(*nested, statement)) {
+            return false;
         }
-        for (auto *child : source->Statements()) {
-            if (child->IsBlockStatement() || !Statement(block, child)) {
-                return false;
-            }
-        }
+        block.statements.emplace_back(nested);
         return true;
     }
     if (statement->IsIfStatement()) {
@@ -1073,8 +1193,7 @@ static bool BuildConstructor(public_lib::Context *ctx, ir::ScriptFunction *funct
         if (plan.fieldIndex == i && !BuildInitializers(ctx, function, code)) {
             return false;
         }
-        if (i < statements.size() && (statements[i]->IsBlockStatement() ||
-                                      !BodyBuilder {ctx, function, nullptr}.Statement(code, statements[i]))) {
+        if (i < statements.size() && !BodyBuilder {ctx, function, nullptr}.Statement(code, statements[i])) {
             return false;
         }
     }
@@ -1189,7 +1308,7 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(context->Allocator()->Adapter())};
     bool built = function->IsConstructor()
                      ? BuildConstructor(context, function, code)
-                     : BodyBuilder {context, function, calls}.Statement(code, block->AsBlockStatement());
+                     : BodyBuilder {context, function, calls}.FillBlock(code, block->AsBlockStatement());
     if (!built) {
         return std::nullopt;
     }
@@ -1216,7 +1335,7 @@ bool BuildClosureCode(public_lib::Context *ctx, ir::ScriptFunction *source, tir:
         })) {
         return false;
     }
-    return BodyBuilder {ctx, source, nullptr}.Statement(code, source->Body()->AsBlockStatement()) &&
+    return BodyBuilder {ctx, source, nullptr}.FillBlock(code, source->Body()->AsBlockStatement()) &&
            !code.FallsThrough();
 }
 
