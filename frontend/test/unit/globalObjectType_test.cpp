@@ -3053,6 +3053,57 @@ TEST_F(GlobalObjectTypeTest, TypedClosureUsesCapturedFieldsAndTheSelectedMethod)
     EXPECT_EQ(lifted, 1U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedClosureConstructionKeepsSourceAndAllocatedTypes)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("closure_construction.ets", R"(
+        class Reader {
+            read<T>(text: T): T { return text; }
+        }
+        function receiver(reader: Reader): Reader { return reader; }
+        function bound(reader: Reader): (value: string) => string {
+            return receiver(reader).read<string>;
+        }
+        function capture(value: string): () => string {
+            return () => value;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto const name = function->Id()->Name();
+        if (name != "bound" && name != "capture") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto *call = std::get_if<tir::Call>(&result->operation);
+        ASSERT_NE(call, nullptr);
+        EXPECT_EQ(call->site.kind, tir::CallSite::Kind::CONSTRUCT);
+        ASSERT_TRUE(call->site.origin->IsNewClassInstanceExpression());
+        auto *source = call->site.origin->AsNewClassInstanceExpression();
+        EXPECT_TRUE(source->TsType()->IsArrowType());
+        EXPECT_TRUE(Checker()->Relation()->IsRuntimeSubtypeOf(call->site.result, source->TsType()));
+        EXPECT_EQ(call->site.result, call->site.target->Owner());
+        ASSERT_EQ(call->inputs.size(), 1U);
+        if (name == "bound") {
+            auto *receiver = std::get_if<tir::Call>(&call->inputs.front()->operation);
+            ASSERT_NE(receiver, nullptr);
+            EXPECT_EQ(receiver->site.target->Function()->Id()->Name(), "receiver");
+            ASSERT_EQ(receiver->inputs.size(), 1U);
+            EXPECT_TRUE(std::holds_alternative<tir::LocalRead>(receiver->inputs[0]->operation));
+        } else {
+            auto *read = std::get_if<tir::LocalRead>(&call->inputs.front()->operation);
+            ASSERT_NE(read, nullptr);
+            EXPECT_EQ(read->variable, function->Params()[0]->AsParameterExpression()->Variable());
+        }
+        ++seen;
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

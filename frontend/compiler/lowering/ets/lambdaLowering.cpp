@@ -79,6 +79,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace ark::es2panda::compiler {
@@ -955,8 +956,8 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     return classDeclaration;
 }
 
-static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context *ctx,
-                                                             ir::TypedAstNode *lambdaOrFuncRef,
+static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context *ctx, ir::AstNode *origin,
+                                                             checker::ArrowType *view,
                                                              ir::ClassDeclaration *lambdaClass, const LambdaInfo *info)
 {
     auto *allocator = ctx->allocator;
@@ -994,21 +995,20 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
                     [&](auto *argument, auto *parameter) {
                         return checker->Relation()->IsSubtypeOf(argument->TsType(), parameter->TsType());
                     })) {
-        checker->LogError(diagnostic::POSTCOND_FAILED, {"closure constructor operands"}, lambdaOrFuncRef->Start());
+        checker->LogError(diagnostic::POSTCOND_FAILED, {"closure constructor operands"}, origin->Start());
         return nullptr;
     }
-    checker->ValidateSignatureAccessibility(constructedType, constructors.front(), lambdaOrFuncRef);
+    checker->ValidateSignatureAccessibility(constructedType, constructors.front(), origin);
 
     auto *newExpr = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(constructedType, allocator), std::move(args));
-    auto *parent = lambdaOrFuncRef->Parent();
+    auto *parent = origin->Parent();
     newExpr->SetParent(parent);
-    newExpr->SetRange(parent != nullptr ? parent->Range() : lambdaOrFuncRef->Range());
+    newExpr->SetRange(parent != nullptr ? parent->Range() : origin->Range());
     newExpr->SetSignature(constructors.front());
     // The source value still has its checked arrow view. The type reference
     // records the distinct class allocated for it when Unbox lowers the call.
-    ES2PANDA_ASSERT(lambdaOrFuncRef->TsType()->IsArrowType());
-    newExpr->SetTsType(lambdaOrFuncRef->TsType());
+    newExpr->SetTsType(view);
     return newExpr;
 }
 
@@ -1051,7 +1051,7 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     auto *callee = CreateCallee(ctx, lambda, &info);
     auto *lambdaType = lambda->TsType()->AsArrowType();
     auto *closure = CreateLambdaClass(ctx, lambdaType, callee, &info, lambda->Range());
-    auto *construction = CreateConstructorCall(ctx, lambda, closure, &info);
+    auto *construction = CreateConstructorCall(ctx, lambda, lambdaType, closure, &info);
     return construction == nullptr ? static_cast<ir::AstNode *>(lambda) : construction;
 }
 
@@ -1111,7 +1111,8 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
                      funcRef->AsMemberExpression()->Property()->IsIdentifier()));
     // The checked arrow retains the selected source operation's identity. The
     // lookup group may be synthetic and has no single declaration to borrow.
-    auto *selected = MethodReferenceValueType(funcRef)->ArrowSignature();
+    auto *funcRefType = MethodReferenceValueType(funcRef);
+    auto *selected = funcRefType->ArrowSignature();
     auto *binding = selected->OwnerVar();
     ES2PANDA_ASSERT(binding != nullptr && binding->Declaration() != nullptr &&
                     binding->Declaration()->Node()->IsMethodDefinition());
@@ -1119,9 +1120,8 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
 
     const LambdaInfo info = GenerateLambdaInfoForFunctionReference(ctx, funcRef, method);
 
-    auto *funcRefType = MethodReferenceValueType(funcRef);
     auto *closure = CreateLambdaClass(ctx, funcRefType, method, &info, funcRef->Range());
-    auto *construction = CreateConstructorCall(ctx, funcRef, closure, &info);
+    auto *construction = CreateConstructorCall(ctx, funcRef, funcRefType, closure, &info);
     return construction == nullptr ? funcRef : construction;
 }
 
@@ -1213,8 +1213,24 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
         Context()->Names().ResetLambda();
     }
 
-    program->Ast()->TransformChildrenRecursivelyPostorder(
-        [ctx = Context()](ir::AstNode *node) { return BuildLambdaClassWhenNeeded(ctx, node); });
+    // Keep source available for capture boxing. Finish the enclosing body
+    // once all the closures it constructs have concrete classes and slots.
+    std::unordered_set<ir::ScriptFunction const *> consumers;
+    program->Ast()->TransformChildrenRecursivelyPostorder([ctx = Context(), &consumers](ir::AstNode *node) {
+        if (node->IsScriptFunction() && consumers.erase(node->AsScriptFunction()) != 0U) {
+            BuildTypedBody(ctx, node->AsScriptFunction());
+            return node;
+        }
+        auto *replacement = BuildLambdaClassWhenNeeded(ctx, node);
+        if (replacement != node && replacement->IsNewClassInstanceExpression() &&
+            replacement->AsNewClassInstanceExpression()->TsType()->IsArrowType()) {
+            auto *function = util::Helpers::GetContainingFunction(node);
+            if (function != nullptr && !function->IsArrow()) {
+                consumers.insert(function);
+            }
+        }
+        return replacement;
+    });
 
     return true;
 }

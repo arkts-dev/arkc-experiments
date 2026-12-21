@@ -401,13 +401,19 @@ static tir::Value const *BuildCallOperands(public_lib::Context *ctx, varbinder::
 static tir::Value const *BuildConstruction(public_lib::Context *context, varbinder::FunctionScope *scope,
                                            ir::NewClassInstanceExpression const *expr)
 {
-    auto *type = expr->TsType();
+    // BuildValue checked assignability with the source arrow. The
+    // constructor must name the actual class allocated at this point.
+    auto *view = expr->TsType();
+    auto *type = view->IsArrowType() ? expr->GetTypeRef()->TsType() : view;
     auto *target = expr->Signature();
     auto arguments = tir::Operands(expr->GetArguments());
     // Native arrays and String/primitive construction have their own lowering.
     if (!type->IsObjectType() || type->IsStringType() || type->IsResizableArrayType() ||
         type->AsObjectType()->IsBoxedPrimitive() || !HasTypedCallLayout(target, arguments.Size()) ||
         !target->Function()->IsConstructor()) {
+        return nullptr;
+    }
+    if (view->IsArrowType() && !context->GetChecker()->Relation()->IsRuntimeSubtypeOf(type, view)) {
         return nullptr;
     }
     return BuildCallOperands(context, scope, {tir::CallSite::Kind::CONSTRUCT, expr, type, target}, arguments);
@@ -419,9 +425,8 @@ static tir::Value const *BuildSourceCall(public_lib::Context *context, varbinder
     tir::Value const *receiver = nullptr;
     if (source.site.HasReceiver()) {
         auto *object = source.receiver;
-        receiver = object == nullptr || object->IsSuperExpression()
-                       ? ReadThis(context, scope, source.site.origin)
-                       : BuildValue(context, scope, object, source.receiverType);
+        receiver = object == nullptr ? ReadThis(context, scope, source.site.origin)
+                                     : BuildValue(context, scope, object, source.receiverType);
         if (receiver == nullptr) {
             return nullptr;
         }
@@ -500,9 +505,7 @@ static std::optional<tir::Field> BuildField(public_lib::Context *context, varbin
     if (slot == nullptr) {
         return std::nullopt;
     }
-    auto *object = member->Object();
-    auto *receiver = object->IsSuperExpression() ? ReadThis(context, scope, object)
-                                                 : BuildValue(context, scope, object, GetMemberReceiverType(member));
+    auto *receiver = BuildValue(context, scope, member->Object(), GetMemberReceiverType(member));
     if (receiver == nullptr) {
         return std::nullopt;
     }
@@ -827,7 +830,9 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
     if (expr->IsMemberExpression()) {
         return BuildMemberRead(context, scope, expr->AsMemberExpression());
     }
-    if (expr->IsThisExpression()) {
+    // A bound super method captures this. Its invoke entry is responsible
+    // for direct dispatch to the selected base method.
+    if (expr->IsThisExpression() || expr->IsSuperExpression()) {
         return ReadThis(context, scope, expr);
     }
     if (expr->IsConditionalExpression()) {
