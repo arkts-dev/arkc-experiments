@@ -553,7 +553,10 @@ static tir::Value const *ConvertAssignedValue(BodyBuilder const &body, tir::Valu
 static checker::Signature const *ArrayMethod(checker::Checker *checker, checker::ObjectType *owner,
                                              util::StringView name, size_t count)
 {
-    auto *member = owner->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, name);
+    using Flags = checker::PropertySearchFlags;
+    auto *member = owner->GetProperty(checker, name,
+                                      Flags::SEARCH_INSTANCE_METHOD | Flags::SEARCH_IN_BASE |
+                                          Flags::SEARCH_IN_INTERFACES | Flags::DISALLOW_SYNTHETIC_METHOD_CREATION);
     if (member == nullptr) {
         return nullptr;
     }
