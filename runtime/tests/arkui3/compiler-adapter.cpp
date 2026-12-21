@@ -19,7 +19,6 @@
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
 #include "compiler/tir/build.h"
-#include "compiler/tir/value.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -119,11 +118,10 @@ static bool ReadCall(napi_env env, public_lib::Context *ctx, Callers const &owne
         return false;
     }
     auto *call = node->AsCallExpression();
-    auto make = [&](auto operation) { return ctx->Allocator()->New<tir::Value>(tir::Value {call, operation}); };
-    auto *id = make(tir::LocalRead {key});
-    auto *offset = make(tir::Constant {intType, static_cast<int64_t>(position)});
-    auto *sum = make(tir::Arithmetic {lexer::TokenType::PUNCTUATOR_PLUS, id, offset, intType});
-    calls.push_back({function, call, {{context->TsType(), make(tir::LocalRead {context})}, {intType, sum}}});
+    tir::ValueBuilder builder(ctx, call);
+    auto *offset = builder.Int32(static_cast<int32_t>(position));
+    auto *sum = builder.Binary(lexer::TokenType::PUNCTUATOR_PLUS, builder.Read(key), offset, intType);
+    calls.push_back({function, call, {{context->TsType(), builder.Read(context)}, {intType, sum}}});
     return true;
 }
 
@@ -160,7 +158,8 @@ static napi_value ApplyMemoEntryCalls(napi_env env, napi_callback_info info)
         }
     }
     napi_value result;
-    napi_get_boolean(env, calls.size() == count && compiler::AdaptExternalCalls(ctx, calls), &result);
+    napi_get_boolean(env, calls.size() == count && compiler::AdaptExternalCalls(ctx, {calls.data(), calls.size()}),
+                     &result);
     return result;
 }
 

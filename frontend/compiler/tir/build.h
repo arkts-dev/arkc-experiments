@@ -17,7 +17,10 @@
 #define ES2PANDA_COMPILER_TIR_BUILD_H
 
 #include "compiler/lowering/phase.h"
+#include "generated/tokenType.h"
+#include "libarkbase/utils/span.h"
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -35,7 +38,22 @@ class CallExpression;
 namespace ark::es2panda::tir {
 struct CallSite;
 struct Value;
-}
+
+// Keep allocation and the operation variant inside the compiler. An
+// out-of-tree adapter only needs opaque references to the operands it builds.
+class ValueBuilder final {
+public:
+    ValueBuilder(public_lib::Context *ctx, ir::AstNode const *origin) : ctx_(ctx), origin_(origin) {}
+
+    Value const *Read(varbinder::LocalVariable const *variable, checker::Type const *refinement = nullptr) const;
+    Value const *Int32(int32_t value) const;
+    Value const *Binary(lexer::TokenType op, Value const *left, Value const *right, checker::Type const *type) const;
+
+private:
+    public_lib::Context *ctx_;
+    ir::AstNode const *origin_;
+};
+}  // namespace ark::es2panda::tir
 
 namespace ark::es2panda::compiler {
 
@@ -59,7 +77,7 @@ struct CallPrefix {
     std::vector<std::pair<checker::Type *, tir::Value const *>> inputs;
 };
 
-bool AdaptExternalCalls(public_lib::Context *context, std::vector<CallPrefix> const &calls);
+bool AdaptExternalCalls(public_lib::Context *context, Span<CallPrefix const> calls);
 
 class BuildTypedBodies final : public Phase {
 public:

@@ -64,6 +64,27 @@
 #include <unordered_set>
 #include <utility>
 
+namespace ark::es2panda::tir {
+
+Value const *ValueBuilder::Read(varbinder::LocalVariable const *variable, checker::Type const *refinement) const
+{
+    return ctx_->Allocator()->New<Value>(Value {origin_, LocalRead {variable, refinement}});
+}
+
+Value const *ValueBuilder::Int32(int32_t value) const
+{
+    Constant literal {ctx_->GetChecker()->GlobalIntType(), static_cast<int64_t>(value)};
+    return ctx_->Allocator()->New<Value>(Value {origin_, literal});
+}
+
+Value const *ValueBuilder::Binary(lexer::TokenType op, Value const *left, Value const *right,
+                                  checker::Type const *type) const
+{
+    return ctx_->Allocator()->New<Value>(Value {origin_, Arithmetic {op, left, right, type}});
+}
+
+}  // namespace ark::es2panda::tir
+
 namespace ark::es2panda::compiler {
 
 static tir::Value const *BuildValue(public_lib::Context *context, varbinder::FunctionScope *scope,
@@ -85,8 +106,7 @@ static tir::Value const *ReadThis(public_lib::Context *context, varbinder::Funct
     if (parameters.empty() || parameters.front()->Name() != varbinder::Binder::MANDATORY_PARAM_THIS) {
         return nullptr;
     }
-    auto *receiver = parameters.front();
-    return context->Allocator()->New<tir::Value>(tir::Value {origin, tir::LocalRead {receiver}});
+    return tir::ValueBuilder(context, origin).Read(parameters.front());
 }
 
 // Only FunctionN has a packed outer array. Check it before any argument
@@ -99,8 +119,7 @@ static void CheckInvocationArity(public_lib::Context *ctx, tir::Block &code, tir
     auto *integer = checker->GlobalIntType();
     auto *length = allocator->New<tir::Value>(
         tir::Value {origin, tir::ArrayAccess {array, array->Type(), integer, tir::ArrayAccess::Length {}}});
-    auto *expected =
-        allocator->New<tir::Value>(tir::Value {origin, tir::Constant {integer, static_cast<int64_t>(arity)}});
+    auto *expected = tir::ValueBuilder(ctx, origin).Int32(static_cast<int32_t>(arity));
     tir::Condition test {origin,
                          tir::NumericComparison {lexer::TokenType::PUNCTUATOR_NOT_EQUAL, length, expected, integer}};
 
@@ -130,15 +149,14 @@ static tir::Value const *ReadParameter(public_lib::Context *ctx, ir::ScriptFunct
 {
     auto *parameter = function->Params()[index];
     auto *local = function->Scope()->ParamScope()->Params()[index + 1U];
-    return ctx->Allocator()->New<tir::Value>(tir::Value {parameter, tir::LocalRead {local}});
+    return tir::ValueBuilder(ctx, parameter).Read(local);
 }
 
 static tir::Value const *ReadArgument(public_lib::Context *ctx, tir::Value const *array, size_t index)
 {
     auto *checker = ctx->GetChecker();
     auto *allocator = ctx->Allocator();
-    auto *key = allocator->New<tir::Value>(
-        tir::Value {array->origin, tir::Constant {checker->GlobalIntType(), static_cast<int64_t>(index)}});
+    auto *key = tir::ValueBuilder(ctx, array->origin).Int32(static_cast<int32_t>(index));
     tir::ArrayAccess access {array, array->Type(), checker->GlobalAnyType(), tir::ArrayAccess::Element {key, nullptr}};
     return allocator->New<tir::Value>(tir::Value {array->origin, access});
 }
@@ -234,8 +252,7 @@ void BuildInvokeBody(public_lib::Context *ctx, ir::ScriptFunction *function, tir
 static void BuildArityGetter(public_lib::Context *ctx, ir::ScriptFunction *function, size_t arity)
 {
     auto *allocator = ctx->Allocator();
-    auto *value = allocator->New<tir::Value>(
-        tir::Value {function, tir::Constant {ctx->GetChecker()->GlobalIntType(), static_cast<int64_t>(arity)}});
+    auto *value = tir::ValueBuilder(ctx, function).Int32(static_cast<int32_t>(arity));
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(allocator->Adapter())};
     code.statements.emplace_back(tir::Return {function, value});
     tir::InstallBody(ctx, function, std::move(code));
@@ -249,15 +266,12 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
     auto *allocator = ctx->Allocator();
     auto *checker = ctx->GetChecker();
     auto *scope = function->Scope();
-    auto integer = [&](size_t value) {
-        return allocator->New<tir::Value>(
-            tir::Value {function, tir::Constant {checker->GlobalIntType(), static_cast<int64_t>(value)}});
-    };
+    tir::ValueBuilder builder(ctx, function);
     ArenaVector<tir::Value const *> args(allocator->Adapter());
     auto *arguments = ReadParameter(ctx, function, 0);
     args.push_back(arguments);
-    args.push_back(integer(source->MinimumParameterCount()));
-    args.push_back(integer(source->FixedParameterCount()));
+    args.push_back(builder.Int32(static_cast<int32_t>(source->MinimumParameterCount())));
+    args.push_back(builder.Int32(static_cast<int32_t>(source->FixedParameterCount())));
     args.push_back(allocator->New<tir::Value>(
         tir::Value {function, tir::Constant {checker->GlobalBooleanType(), source->HasOpenRest()}}));
     tir::CallSite pack {Kind::STATIC, function, packer->ReturnType(), packer};
@@ -279,7 +293,7 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
         slot->SetScope(scope);
         slot->SetTsType(packer->ReturnType());
         code.statements.emplace_back(tir::Evaluate {packed, slot});
-        auto *array = allocator->New<tir::Value>(tir::Value {function, tir::LocalRead {slot}});
+        auto *array = builder.Read(slot);
         for (size_t i = 0; i < arity; ++i) {
             call.inputs.push_back(ReadArgument(ctx, array, i));
         }
@@ -739,7 +753,7 @@ static tir::Value const *BuildArithmetic(public_lib::Context *context, varbinder
     if (right == nullptr) {
         return nullptr;
     }
-    return context->Allocator()->New<tir::Value>(tir::Value {expr, tir::Arithmetic {op, left, right, expr->TsType()}});
+    return tir::ValueBuilder(context, expr).Binary(op, left, right, expr->TsType());
 }
 
 static varbinder::LocalVariable const *LocalSlot(varbinder::FunctionScope *scope, ir::Expression const *expr)
@@ -794,8 +808,8 @@ static tir::Value const *BuildLocalWrite(public_lib::Context *context, varbinder
             }
             input = allocator->New<tir::Value>(tir::Value {expr, one});
         }
-        auto *left = allocator->New<tir::Value>(tir::Value {target, tir::LocalRead {slot}});
-        input = allocator->New<tir::Value>(tir::Value {expr, tir::Arithmetic {op, left, input, type}});
+        auto *left = tir::ValueBuilder(context, target).Read(slot);
+        input = tir::ValueBuilder(context, expr).Binary(op, left, input, type);
     }
     bool const postfix = update != nullptr && !update->IsPrefix() && !expr->Parent()->IsExpressionStatement();
     return allocator->New<tir::Value>(tir::Value {expr, tir::LocalWrite {slot, input, postfix}});
@@ -846,7 +860,7 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
         return nullptr;
     }
     auto *refinement = expr->TsType() == slot->TsType() ? nullptr : expr->TsType();
-    return context->Allocator()->New<tir::Value>(tir::Value {expr, tir::LocalRead {slot, refinement}});
+    return tir::ValueBuilder(context, expr).Read(slot, refinement);
 }
 
 static bool BuildStatement(public_lib::Context *ctx, ir::ScriptFunction *function, tir::Block &block,
@@ -1236,9 +1250,9 @@ static bool CheckImportedCalls(public_lib::Context *context, EntryParameters con
     });
 }
 
-bool AdaptExternalCalls(public_lib::Context *context, std::vector<CallPrefix> const &calls)
+bool AdaptExternalCalls(public_lib::Context *context, Span<CallPrefix const> calls)
 {
-    if (context->state != ES2PANDA_STATE_CHECKED || calls.empty() || !context->externalParameters.empty()) {
+    if (context->state != ES2PANDA_STATE_CHECKED || calls.Empty() || !context->externalParameters.empty()) {
         return false;
     }
     // Stage complete bodies. A rejected batch must leave every source body
@@ -1279,7 +1293,7 @@ bool AdaptExternalCalls(public_lib::Context *context, std::vector<CallPrefix> co
             ++adapted;
         }
     }
-    if (adapted != calls.size()) {
+    if (adapted != calls.Size()) {
         return false;
     }
 

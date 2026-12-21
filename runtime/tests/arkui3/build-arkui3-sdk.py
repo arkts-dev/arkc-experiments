@@ -104,8 +104,17 @@ def adapt_compiler_api(sdk, build):
     # The SDK opens its public library lazily. Loading the core via this addon
     # first splits legacy inline annotation state between the two DSOs. Defer the
     # addon until a live Type is requested, after the SDK has initialized them.
+    # Resolve all compiler symbols when loading the adapter. A stale build
+    # should fail at import, before it processes any checked declarations.
     lines = [begin_marker, '    let compilerAdapter;',
-             '    const getCompilerAdapter = () => compilerAdapter || (compilerAdapter = require(' + json.dumps(str(output)) + '));']
+             '    function getCompilerAdapter() {',
+             '        if (!compilerAdapter) {',
+             '            const addon = {exports: {}};',
+             f"            process.dlopen(addon, {json.dumps(str(output))}, require('node:os').constants.dlopen.RTLD_NOW);",
+             '            compilerAdapter = addon.exports;',
+             '        }',
+             '        return compilerAdapter;',
+             '    }']
     for method, mode in [('ToString', 0), ('ToStringPrecise', 1), ('ToStringAsSrc', 0),
                          ('ToAssemblerType', 3), ('ToAssemblerTypeWithRank', 2)]:
         lines.append(f'    instance._Type{method}Const = (_context, type) => getCompilerAdapter().render(type, {mode});')
