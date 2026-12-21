@@ -4570,6 +4570,41 @@ TEST_F(GlobalObjectTypeTest, TypedIndexedSpreadUsesTheCheckedDestinationArray)
     FAIL() << "Missing typed indexed spread";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedCapturedWriteKeepsTheCheckedResultType)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("captured_write.ets", R"(
+        function update(): int {
+            let value: int | undefined = undefined;
+            const store = (): int => value = 5;
+            const read = (): int | undefined => value;
+            const written = store();
+            read();
+            return written;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (!function->Id()->Name().StartsWith("lambda_invoke")) {
+            continue;
+        }
+        auto *result = ReturnedValue(*body);
+        if (result == nullptr || !result->Type()->IsIntType()) {
+            continue;
+        }
+        auto const &unbox = std::get<tir::Call>(result->operation);
+        ASSERT_EQ(unbox.inputs.size(), 1U);
+        auto const &write = std::get<tir::Call>(unbox.inputs.front()->operation);
+        EXPECT_TRUE(write.site.target->ReturnType()->IsUnionType());
+        EXPECT_TRUE(Checker()->MaybeUnboxType(write.site.result)->IsIntType());
+        EXPECT_NE(write.site.unchecked, nullptr);
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        return;
+    }
+    FAIL() << "Missing typed captured write";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

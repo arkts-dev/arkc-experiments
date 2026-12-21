@@ -271,7 +271,15 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
             return false;
         }
     } else if (site.result != target->ReturnType()) {
-        return false;
+        auto *checker = relation->GetChecker();
+        auto *declared = target->Function()->Signature()->ReturnType();
+        bool const needsGuard =
+            !relation->IsRuntimeSubtypeOf(declared, site.result) ||
+            (!relation->IsDisjointFromUndefined(declared) && relation->IsDisjointFromUndefined(site.result));
+        if (!relation->IsSubtypeOf(checker->MaybeBoxType(site.result), checker->MaybeBoxType(target->ReturnType())) ||
+            (needsGuard && (site.unchecked == nullptr || !relation->IsIdenticalTo(site.unchecked, declared)))) {
+            return false;
+        }
     }
     if (site.assignmentType != nullptr &&
         (supplied == 0 || supplied != count || site.kind == CallSite::Kind::CONSTRUCT ||

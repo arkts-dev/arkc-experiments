@@ -968,7 +968,7 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
         return BuildSourceCall(body, tir::SourceCall::From(call));
     }
     if (!callee->TsType()->IsMethodType() ||
-        !body.ctx->GetChecker()->Relation()->IsIdenticalTo(call->TsType(), target->ReturnType())) {
+        !body.ctx->GetChecker()->Relation()->IsSubtypeOf(call->TsType(), target->ReturnType())) {
         return nullptr;
     }
     if (!callee->IsIdentifier()) {

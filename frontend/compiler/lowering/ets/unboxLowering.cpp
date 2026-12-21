@@ -1255,14 +1255,22 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     auto const &call = std::get<tir::Call>(value->operation);
     auto site = call.site;
     auto *function = site.target->Function();
+    bool const refined = !ctx->checker->Relation()->IsIdenticalTo(site.result, site.target->ReturnType());
     HandleDeclarationNode(ctx, function);
     site.target = LowerCallSignature(ctx, site.target, function);
     if (site.kind == tir::CallSite::Kind::CONSTRUCT) {
         site.result = MaybeRecursivelyUnboxObjectType(ctx, site.result);
     } else {
-        site.result = site.target->ReturnType();
-        site.unchecked = ctx->checker->GuaranteedTypeForUncheckedCast(function->Signature()->ReturnType(),
-                                                                     site.target->ReturnType());
+        // A checked use of a captured local can be narrower than the cell's
+        // get or set result. Guard that use from the physical declaration.
+        auto *result = site.target->ReturnType();
+        if (refined && result->IsReferenceType()) {
+            // The invoke still returns a reference. A primitive consumer
+            // unboxes its checked carrier as a separate typed operation.
+            result = ctx->checker->MaybeBoxType(const_cast<checker::Type *>(site.result));
+        }
+        site.result = result;
+        site.unchecked = ctx->checker->GuaranteedTypeForUncheckedCast(function->Signature()->ReturnType(), result);
     }
     size_t const offset = site.HasReceiver() ? 1U : 0U;
     ES2PANDA_ASSERT(call.inputs.size() >= offset && call.inputs.size() <= site.ParameterCount() + offset);

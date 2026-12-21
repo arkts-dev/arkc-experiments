@@ -477,7 +477,9 @@ ir::CallExpression *CreateBoundInstanceCall(public_lib::Context *ctx, ir::AstNod
     name->SetRange(source->Range());
     auto *member =
         ctx->AllocNode<ir::MemberExpression>(receiver, name, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-    member->SetReceiverType(entry->Owner());
+    // The entry owner identifies the runtime declaration. The receiver
+    // retains its checked type, including the arguments of a generic cell.
+    member->SetReceiverType(receiver->TsType());
     member->SetTsType(methodType);
     member->SetRange(source->Range());
     auto *call = CreateCallExpression(ctx, member, std::move(arguments), {});
