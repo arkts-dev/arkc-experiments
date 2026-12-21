@@ -4381,6 +4381,47 @@ TEST_F(GlobalObjectTypeTest, TypedBigIntOrderingKeepsIntegralAndFloatingRepresen
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedQualifiedMembersUseTheirSelectedStaticEntries)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("static_members.ets", R"(
+        namespace Lib {
+            export namespace Inner {
+                export enum Mode { On = 3, Off }
+                export class Source {
+                    static get(): int { return 7; }
+                }
+            }
+        }
+        function read(): Lib.Inner.Mode { return Lib.Inner.Mode.On; }
+        function call(): int { return Lib.Inner.Source.get(); }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto name = function->Id()->Name();
+        if (name != "read" && name != "call") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        if (name == "read") {
+            auto *field = std::get_if<tir::Field>(&result->operation);
+            ASSERT_NE(field, nullptr);
+            EXPECT_EQ(field->receiver, nullptr);
+        } else {
+            auto *call = std::get_if<tir::Call>(&result->operation);
+            ASSERT_NE(call, nullptr);
+            EXPECT_EQ(call->site.kind, tir::CallSite::Kind::STATIC);
+            EXPECT_TRUE(call->inputs.empty());
+        }
+        ++seen;
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

@@ -894,9 +894,17 @@ static tir::Value const *BuildInvocation(BodyBuilder const &body, ir::CallExpres
 
 static bool IsStaticQualifier(ir::Expression const *expr)
 {
-    auto *binding = expr->IsIdentifier() ? expr->AsIdentifier()->Variable() : nullptr;
-    auto *decl = binding != nullptr ? binding->Declaration() : nullptr;
-    return decl != nullptr && (decl->IsClassDecl() || decl->IsTypeAliasDecl() ||
+    varbinder::Variable const *binding = nullptr;
+    if (expr->IsIdentifier()) {
+        binding = expr->Variable();
+    } else if (expr->IsMemberExpression()) {
+        auto const *member = expr->AsMemberExpression();
+        if (!member->IsComputed() && !member->IsOptional() && IsStaticQualifier(member->Object())) {
+            binding = member->PropVar();
+        }
+    }
+    auto const *decl = binding != nullptr ? binding->Declaration() : nullptr;
+    return decl != nullptr && (decl->IsClassDecl() || decl->IsTypeAliasDecl() || decl->IsNameSpaceDecl() ||
                                (decl->Node() != nullptr && decl->Node()->IsImportNamespaceSpecifier()));
 }
 
