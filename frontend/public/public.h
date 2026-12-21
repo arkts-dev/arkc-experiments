@@ -145,7 +145,7 @@ struct Context final {
     std::unordered_map<ir::ScriptFunction const *, tir::Body *> bodies;
     // Physical entries are keyed by declaration. Two parameters with the
     // same source arrow type need not have the same invocation interface.
-    std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout *> externalEntries;
+    std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout *> entryLayouts;
     std::unordered_map<checker::ArrowType const *, tir::Invocation *> invocations;
     // A dead return is never entered. An entered return can still lose
     // its continuation when a finally block replaces the pending exit.

@@ -23,6 +23,7 @@
 #include "libarkfile/class_data_accessor-inl.h"
 #include "libarkfile/proto_data_accessor-inl.h"
 #include "util/es2pandaMacros.h"
+#include "util/nameMangler.h"
 
 #include <vector>
 
@@ -62,17 +63,17 @@ static bool MatchesPrototype(panda_file::MethodDataAccessor &method, std::vector
     return matches && index == expected.size();
 }
 
-bool HasStaticEntry(panda_file::File const &file, checker::Signature const *source)
+bool HasMethodEntry(panda_file::File const &file, checker::Signature const *source)
 {
     auto *function = source->Function();
-    if (source->Owner() == nullptr || function->Id() == nullptr ||
-        !source->HasSignatureFlag(checker::SignatureFlags::STATIC) || source->HasRestParameter() ||
-        function->IsConstructor() || function->IsGetter() || function->IsSetter()) {
+    if (source->Owner() == nullptr || function->Id() == nullptr || source->HasRestParameter() ||
+        function->IsConstructor()) {
         return false;
     }
 
     using Use = checker::RuntimeTypeUse;
-    auto record = AbiType(source->Owner(), Use::VALUE).GetDescriptor();
+    auto receiver = AbiType(source->Owner(), Use::VALUE);
+    auto record = receiver.GetDescriptor();
     if (record.empty()) {
         return false;
     }
@@ -81,17 +82,22 @@ bool HasStaticEntry(panda_file::File const &file, checker::Signature const *sour
         return false;
     }
 
+    bool isStatic = source->HasSignatureFlag(checker::SignatureFlags::STATIC);
     std::vector<pandasm::Type> expected;
-    expected.reserve(source->ArgCount() + 1U);
+    expected.reserve(source->ArgCount() + (isStatic ? 1U : 2U));
     expected.push_back(AbiType(source->ReturnType(), Use::DECLARATION_RETURN));
+    if (!isStatic) {
+        expected.push_back(std::move(receiver));
+    }
     for (auto *parameter : source->Params()) {
         expected.push_back(AbiType(parameter->TsType(), Use::DECLARATION_PARAMETER));
     }
 
-    auto const name = function->Id()->Name().Mutf8();
+    auto name = util::NameMangler::MethodName(function, function->Id()->Name());
     size_t matches = 0;
     panda_file::ClassDataAccessor {file, classId}.EnumerateMethods([&](panda_file::MethodDataAccessor &method) {
-        if (!method.IsExternal() && method.IsStatic() && !method.IsVarArgs() && method.GetCodeId().has_value() &&
+        if (!method.IsExternal() && method.IsStatic() == isStatic && !method.IsVarArgs() &&
+            (method.GetCodeId().has_value() || method.IsAbstract()) &&
             name == utf::Mutf8AsCString(method.GetName().data) && MatchesPrototype(method, expected)) {
             ++matches;
         }

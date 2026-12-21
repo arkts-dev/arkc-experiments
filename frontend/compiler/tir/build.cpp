@@ -151,9 +151,9 @@ struct BodyBuilder {
     };
     LoopScope const *loops {};
 
-    struct Callback {
+    struct Adaptation {
         std::unordered_map<varbinder::LocalVariable const *, tir::Value const *> reads;
-        ClosureBody::ReturnMapper const &map;
+        FunctionBody::ReturnMapper const &map;
         varbinder::Scope *scope;
         std::unordered_map<varbinder::LocalVariable const *, varbinder::LocalVariable *> locals {};
 
@@ -163,12 +163,12 @@ struct BodyBuilder {
             return it == locals.end() ? nullptr : it->second;
         }
     };
-    Callback *callback {};
+    Adaptation *adaptation {};
 
     tir::Value const *Operand(ir::Expression const *expr, checker::Type const *expected) const;
     tir::Block NewBlock(varbinder::Scope *scope) const
     {
-        return {callback == nullptr ? scope : callback->scope,
+        return {adaptation == nullptr ? scope : adaptation->scope,
                 ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
     }
 
@@ -541,7 +541,7 @@ static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::
         return construction;
     }
     auto *allocator = body.ctx->Allocator();
-    auto *scope = body.callback == nullptr ? body.function->Scope() : body.callback->scope;
+    auto *scope = body.adaptation == nullptr ? body.function->Scope() : body.adaptation->scope;
     auto *slot = tir::NewLocal(body.ctx, scope, expr->TsType());
     auto *receiver = tir::ValueBuilder(body.ctx, expr).Read(slot);
     ArenaVector<tir::Evaluate> steps(allocator->Adapter());
@@ -949,8 +949,8 @@ static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression
     auto *assignment = update == nullptr ? expr->AsAssignmentExpression() : nullptr;
     auto *target = update != nullptr ? update->Argument() : assignment->Left();
     auto *slot = LocalSlot(body.function->Scope(), target);
-    if (body.callback != nullptr) {
-        slot = body.callback->Local(slot);
+    if (body.adaptation != nullptr) {
+        slot = body.adaptation->Local(slot);
     }
     auto *type = target->TsType();
     // A refinement can have a different representation from its storage.
@@ -1035,13 +1035,13 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     if (slot == nullptr || !relation->IsSubtypeOf(expr->TsType(), slot->TsType())) {
         return nullptr;
     }
-    if (callback != nullptr) {
-        auto it = callback->reads.find(slot);
-        if (it != callback->reads.end()) {
+    if (adaptation != nullptr) {
+        auto it = adaptation->reads.find(slot);
+        if (it != adaptation->reads.end()) {
             // A read with a flow refinement needs a checked conversion at this use.
             return relation->IsIdenticalTo(expr->TsType(), it->second->Type()) ? it->second : nullptr;
         }
-        slot = callback->Local(slot);
+        slot = adaptation->Local(slot);
         if (slot == nullptr) {
             return nullptr;
         }
@@ -1085,7 +1085,7 @@ bool BodyBuilder::Loop(tir::Block &block, ir::LoopStatement *source, ir::Express
     auto *allocator = ctx->Allocator();
     auto *loop = allocator->New<tir::Loop>(tir::Loop {source, position, condition, NewBlock(source->Scope()), step});
     LoopScope scope {loop, loops};
-    if (!BodyBuilder {ctx, function, calls, &scope, callback}.FillBlock(loop->body, body)) {
+    if (!BodyBuilder {ctx, function, calls, &scope, adaptation}.FillBlock(loop->body, body)) {
         return false;
     }
     block.statements.emplace_back(loop);
@@ -1146,7 +1146,7 @@ bool BodyBuilder::FillBlock(tir::Block &block, ir::Statement *source) const
         return Statement(block, source);
     }
     auto *body = source->AsBlockStatement();
-    if (body != function->Body() && callback == nullptr) {
+    if (body != function->Body() && adaptation == nullptr) {
         block.scope = body->Scope();
     }
     return block.scope != nullptr && std::all_of(body->Statements().begin(), body->Statements().end(),
@@ -1193,8 +1193,8 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
         if (result == nullptr && (argument != nullptr || (!type->IsVoidType() && !type->IsUndefinedType()))) {
             return false;
         }
-        if (callback != nullptr) {
-            result = callback->map(result);
+        if (adaptation != nullptr) {
+            result = adaptation->map(result);
             if (result == nullptr ||
                 !ctx->GetChecker()->Relation()->IsSubtypeOf(result->Type(), ctx->GetChecker()->MaybeBoxType(type))) {
                 return false;
@@ -1235,7 +1235,7 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
     for (auto *decl : statement->AsVariableDeclaration()->Declarators()) {
         auto *slot = decl->Id()->Variable();
         if (!decl->Id()->IsIdentifier() || slot == nullptr || !slot->IsLocalVariable() ||
-            (callback == nullptr && slot->GetScope() != block.scope)) {
+            (adaptation == nullptr && slot->GetScope() != block.scope)) {
             return false;
         }
         auto *value = Operand(decl->Init(), slot->TsType());
@@ -1243,11 +1243,11 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
             return false;
         }
         auto *binding = slot->AsLocalVariable();
-        if (callback != nullptr) {
-            // The source declaration belongs to the original lambda. Give
-            // each binding its own storage in the lifted implementation.
+        if (adaptation != nullptr) {
+            // The transformed body may live in a different function. Keep
+            // its storage independent of the source scope.
             binding = tir::NewLocal(ctx, block.scope, slot->TsType());
-            callback->locals.emplace(slot->AsLocalVariable(), binding);
+            adaptation->locals.emplace(slot->AsLocalVariable(), binding);
         }
         block.statements.emplace_back(tir::Evaluate {value, binding});
     }
@@ -1427,7 +1427,7 @@ void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
     }
 }
 
-bool ClosureBody::EmitSource(Span<tir::Value const *const> reads, ReturnMapper const &map) const
+bool FunctionBody::EmitSource(Span<tir::Value const *const> reads, ReturnMapper const &map) const
 {
     auto *body = source_->Body();
     if (!map || body == nullptr || !body->IsBlockStatement() || reads.Size() != parameters.Size()) {
@@ -1435,15 +1435,15 @@ bool ClosureBody::EmitSource(Span<tir::Value const *const> reads, ReturnMapper c
     }
     // Read through the selected state at the use, not at entry. A skipped
     // branch must not subscribe the frame to a parameter it never used.
-    BodyBuilder::Callback callback {{}, map, code_.scope};
+    BodyBuilder::Adaptation adaptation {{}, map, code_.scope};
     for (size_t i = 0; i < reads.Size(); ++i) {
         auto *param = source_->Signature()->Params()[i];
         if (reads[i] == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(param->TsType(), reads[i]->Type())) {
             return false;
         }
-        callback.reads.emplace(checker::GetParameterBinding(param), reads[i]);
+        adaptation.reads.emplace(checker::GetParameterBinding(param), reads[i]);
     }
-    if (!BodyBuilder {ctx, source_, nullptr, nullptr, &callback}.FillBlock(code_, body->AsBlockStatement())) {
+    if (!BodyBuilder {ctx, source_, nullptr, nullptr, &adaptation}.FillBlock(code_, body->AsBlockStatement())) {
         return false;
     }
     if (!code_.FallsThrough()) {

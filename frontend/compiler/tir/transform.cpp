@@ -13,8 +13,10 @@
  * limitations under the License.
  */
 
+#include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
@@ -29,6 +31,7 @@
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "parser/parser.h"
 #include "varbinder/binder.h"
@@ -39,18 +42,19 @@
 
 namespace ark::es2panda::compiler {
 
-ClosureBody::ClosureBody(public_lib::Context *context, PreparedClosure const &closure, tir::Block &code)
+FunctionBody::FunctionBody(public_lib::Context *context, ir::ScriptFunction *source, tir::Block &code,
+                           Span<varbinder::LocalVariable *const> prefix, Span<varbinder::LocalVariable *const> params)
     : ctx(context),
-      values(context, closure.source),
-      leading(closure.leading),
-      parameters(closure.parameters),
-      result(closure.physical->ArrowSignature()->ReturnType()),
-      source_(closure.source->Function()),
+      values(context, source),
+      leading(prefix),
+      parameters(params),
+      result(source->Signature()->ReturnType()),
+      source_(source),
       code_(code)
 {
 }
 
-bool ClosureBody::ReturnIf(tir::Value const *condition, tir::Value const *value) const
+bool FunctionBody::ReturnIf(tir::Value const *condition, tir::Value const *value) const
 {
     if (condition == nullptr || value == nullptr ||
         !ctx->GetChecker()->MaybeUnboxType(condition->Type())->IsBooleanType() ||
@@ -102,14 +106,15 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
     }
 
     tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
-    if (!arg.transform({ctx, *prepared, code}) || code.FallsThrough()) {
+    if (!arg.transform({ctx, lambda->Function(), code, prepared->leading, prepared->parameters}) ||
+        code.FallsThrough()) {
         return false;
     }
     pending.push_back({*prepared, std::move(code), &call, layout.leading.size() + arg.index});
     return true;
 }
 
-using EntryParameters = decltype(public_lib::Context::externalEntries);
+using EntryParameters = decltype(public_lib::Context::entryLayouts);
 
 static tir::EntryLayout &LayoutFor(public_lib::Context *ctx, EntryParameters &entries, ir::ScriptFunction const *target)
 {
@@ -150,14 +155,60 @@ static bool BindLeading(public_lib::Context *ctx, tir::EntryLayout &layout, ir::
     return true;
 }
 
+static bool IsFixedStatic(ir::ScriptFunction const *function)
+{
+    auto *signature = function->Signature();
+    return signature != nullptr && signature->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
+           !signature->HasRestParameter() && signature->TypeParams().empty() && !function->IsDeclaredAsync() &&
+           function->ReturnTypeAnnotation() != nullptr;
+}
+
 static bool IsExternalStatic(public_lib::Context *ctx, ir::ScriptFunction const *function)
 {
     auto *owner = function->Scope() == nullptr ? nullptr : function->Scope()->DeclaringProgram();
-    auto *signature = function->Signature();
     return owner != nullptr && !ctx->IsCompilationInput(owner) && !owner->GetImportInfo().ReferencesABC() &&
-           signature != nullptr && signature->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
-           !signature->HasRestParameter() && signature->TypeParams().empty() && !function->IsDeclaredAsync() &&
-           function->ReturnTypeAnnotation() != nullptr;
+           IsFixedStatic(function);
+}
+
+using Bodies = std::unordered_map<ir::ScriptFunction *, tir::Block>;
+
+static bool PrepareFunction(public_lib::Context *ctx, FunctionAdaptation const &edit, EntryParameters &entries,
+                            Bodies &bodies)
+{
+    auto *function = edit.function;
+    if (function == nullptr || !edit.transform || edit.leading.empty() || !IsFixedStatic(function) ||
+        !ctx->ShouldEmit(function) || function->Body() == nullptr || !function->Body()->IsBlockStatement() ||
+        function->IsArrow() || function->IsConstructor() || function->IsOverload() ||
+        ctx->bodies.count(function) != 0 || entries.count(function) != 0) {
+        return false;
+    }
+    auto *signature = function->Signature();
+    auto *owner = signature->Owner();
+    auto *binding = signature->OwnerVar();
+    // Changing a virtual or overloaded declaration requires checking the
+    // projections of every related entry for collisions first.
+    if (owner == nullptr || owner->GetDeclNode() == nullptr || !owner->GetDeclNode()->IsClassDefinition() ||
+        !owner->GetDeclNode()->AsClassDefinition()->IsGlobal() || binding == nullptr || binding->TsType() == nullptr ||
+        !binding->TsType()->IsMethodType() || binding->TsType()->AsMethodType()->CallSignatures().size() != 1U ||
+        signature->MinArgCount() != signature->ArgCount()) {
+        return false;
+    }
+    auto &layout = LayoutFor(ctx, entries, function);
+    if (!BindLeading(ctx, layout, function, {edit.leading.data(), edit.leading.size()})) {
+        return false;
+    }
+    std::vector<varbinder::LocalVariable *> params;
+    for (auto *formal : signature->Params()) {
+        params.push_back(checker::GetParameterBinding(formal));
+    }
+    tir::Block code {function->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
+    if (!edit.transform(
+            {ctx, function, code, {layout.leading.data(), layout.leading.size()}, {params.data(), params.size()}}) ||
+        code.FallsThrough()) {
+        return false;
+    }
+    bodies.emplace(function, std::move(code));
+    return true;
 }
 
 static bool PrepareReference(public_lib::Context *ctx, EntryParameters &entries, ReferenceArgument const &arg)
@@ -208,7 +259,7 @@ static bool PrepareReference(public_lib::Context *ctx, EntryParameters &entries,
 
 bool AdaptExternalReferences(public_lib::Context *context, Span<ReferenceArgument const> references)
 {
-    if (context->state != ES2PANDA_STATE_CHECKED || references.Empty() || !context->externalEntries.empty()) {
+    if (context->state != ES2PANDA_STATE_CHECKED || references.Empty() || !context->entryLayouts.empty()) {
         return false;
     }
     EntryParameters entries;
@@ -217,7 +268,7 @@ bool AdaptExternalReferences(public_lib::Context *context, Span<ReferenceArgumen
             return false;
         }
     }
-    context->externalEntries = std::move(entries);
+    context->entryLayouts = std::move(entries);
     return true;
 }
 
@@ -231,11 +282,19 @@ static bool PrepareCall(public_lib::Context *ctx, CallAdaptation const &edit, ti
     }
     auto *target = signature->Function();
     auto *program = target->Scope() == nullptr ? nullptr : target->Scope()->DeclaringProgram();
-    if (program == nullptr || target->Signature() == nullptr || target->Body() != nullptr ||
-        ctx->IsCompilationInput(program) || !program->GetImportInfo().ReferencesABC()) {
+    if (program == nullptr || target->Signature() == nullptr) {
         return false;
     }
+    // Only a binary provider can already implement the projected signature.
+    // For owned code the same batch must also supply the implementation.
     bool first = entries.count(target) == 0;
+    if (ctx->IsCompilationInput(program)) {
+        if (first) {
+            return false;
+        }
+    } else if (target->Body() != nullptr || !program->GetImportInfo().ReferencesABC()) {
+        return false;
+    }
     auto &layout = LayoutFor(ctx, entries, target);
     if (!first && (layout.leading.size() != edit.inputs.size() || layout.callbacks.size() != edit.callbacks.size())) {
         return false;
@@ -282,14 +341,13 @@ static bool CheckImportedCalls(public_lib::Context *context, EntryParameters con
     }
     auto *imports = context->parser->GetImportPathManager();
     std::unordered_set<ir::ScriptFunction const *> checked;
-    auto supported = [&](ir::CallExpression const *call) {
-        auto *signature = call->Signature();
+    auto supported = [&](checker::Signature const *signature, bool adapted) {
         if (signature == nullptr || !signature->HasFunction()) {
             return false;
         }
         auto *target = signature->Function();
         auto it = entries.find(target);
-        if ((it != entries.end()) != (requested.count(call) != 0)) {
+        if ((it != entries.end()) != adapted) {
             return false;
         }
         if (!checked.insert(target).second) {
@@ -299,8 +357,11 @@ static bool CheckImportedCalls(public_lib::Context *context, EntryParameters con
             return false;
         }
         auto *owner = target->Scope()->DeclaringProgram();
-        if (owner == nullptr || !owner->GetImportInfo().ReferencesABC()) {
-            return it == entries.end();
+        if (owner == nullptr) {
+            return false;
+        }
+        if (!owner->GetImportInfo().ReferencesABC()) {
+            return it == entries.end() || context->IsCompilationInput(owner);
         }
         auto *file = imports->GetAbcFile(owner->GetImportInfo());
         // Use the declaration for the binary result, even if a generic
@@ -309,13 +370,12 @@ static bool CheckImportedCalls(public_lib::Context *context, EntryParameters con
         if (it != entries.end()) {
             entry = it->second->Apply(entry);
         }
-        return file != nullptr && HasStaticEntry(*file, entry);
+        return file != nullptr && HasMethodEntry(*file, entry);
     };
     return ProgramsToBeEmittedSelector::Apply(context, [&](parser::Program *program) {
         return !program->Ast()->IsAnyChild([&](ir::AstNode const *node) {
-            // Only direct calls are covered here. Member accesses, closures
-            // and class definitions can also consume changed callback slots
-            // through fields, method references and override contracts.
+            // Fields, method references and overrides can consume modified
+            // entries without a direct call. Require an explicit selection.
             if (node->IsClassDefinition()) {
                 return !node->AsClassDefinition()->IsGlobal();
             }
@@ -323,23 +383,40 @@ static bool CheckImportedCalls(public_lib::Context *context, EntryParameters con
                 auto *type = node->AsIdentifier()->TsType();
                 return type != nullptr && type->IsArrowType();
             }
-            return node->IsMemberExpression() || node->IsNewClassInstanceExpression() ||
-                   (node->IsArrowFunctionExpression() && callbacks.count(node) == 0) ||
-                   (node->IsCallExpression() && !supported(node->AsCallExpression()));
+            if (node->IsMemberExpression()) {
+                auto *member = node->AsMemberExpression();
+                auto *access = member->Accessors();
+                return access == nullptr || member->IsComputed() ||
+                       (access->Getter() != nullptr && !supported(access->Getter(), false)) ||
+                       (access->Setter() != nullptr && !supported(access->Setter(), false));
+            }
+            if (node->IsCallExpression()) {
+                auto *call = node->AsCallExpression();
+                return !supported(call->Signature(), requested.count(call) != 0);
+            }
+            return node->IsNewClassInstanceExpression() ||
+                   (node->IsArrowFunctionExpression() && callbacks.count(node) == 0);
         });
     });
 }
 
-bool AdaptExternalCalls(public_lib::Context *context, Span<CallAdaptation const> calls)
+bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls,
+                  Span<FunctionAdaptation const> functions)
 {
-    if (context->state != ES2PANDA_STATE_CHECKED || calls.Empty() || !context->externalEntries.empty()) {
+    if (context->state != ES2PANDA_STATE_CHECKED || (calls.Empty() && functions.Empty()) ||
+        !context->entryLayouts.empty()) {
         return false;
     }
 
     EntryParameters entries;
     PlannedCalls requested;
     std::vector<DeferredClosure> pending;
-    std::unordered_map<ir::ScriptFunction *, tir::Block> bodies;
+    Bodies bodies;
+    for (auto const &edit : functions) {
+        if (!PrepareFunction(context, edit, entries, bodies)) {
+            return false;
+        }
+    }
     for (auto const &edit : calls) {
         if (edit.caller == nullptr || context->bodies.count(edit.caller) != 0 || edit.call == nullptr ||
             !requested.emplace(edit.call, PlannedCall {&edit}).second) {
@@ -378,7 +455,7 @@ bool AdaptExternalCalls(public_lib::Context *context, Span<CallAdaptation const>
         }
         item.call->inputs[item.index] = operand;
     }
-    context->externalEntries = std::move(entries);
+    context->entryLayouts = std::move(entries);
     for (auto &[function, code] : bodies) {
         auto *source = function->Body()->AsBlockStatement();
         context->bodies.emplace(function, context->Allocator()->New<tir::Body>(tir::Body {source, std::move(code)}));

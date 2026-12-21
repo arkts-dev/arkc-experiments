@@ -110,12 +110,17 @@ def main(package_config, ark_build):
                 omitted = compile_module(driver, directory / 'omitted', fixture / 'mixed.ets', options, (),
                                          expect_no_recheck=False)
                 run_modules(ark_build, stdlib, directory / 'omitted', 'memo_mixed', producer, omitted)
-                entries = compile_module(driver, directory / 'entries', fixture / 'entries.ets', options, (),
+                # Callback frames and the owned declaration share one checked plan.
+                owned = compile_module(driver, directory / 'owned', fixture / 'owned-declaration.ets', options,
+                                       (fixture / 'inferred-entry.ets',), emit_declaration=True, expect_no_recheck=True)
+                owned.with_suffix('.ets').unlink()
+                # Import the memo function through the published declaration only.
+                with_owned = {**options, 'dependencies': {
+                    **dependencies, 'memo_owned_declaration': {'path': str(owned)},
+                }}
+                entries = compile_module(driver, directory / 'entries', fixture / 'entries.ets', with_owned, (),
                                          emit_declaration=True, expect_no_recheck=True)
                 entries.with_suffix('.ets').unlink()
-                callbacks = compile_module(driver, directory / 'callbacks', fixture / 'inferred-entry.ets', options, (),
-                                           emit_declaration=True, expect_no_recheck=True)
-                callbacks.with_suffix('.ets').unlink()
                 # This client has no memo rewrite of its own. Its reference and
                 # callback slot still depend on the imported source signatures.
                 reference_paths = {**client_paths, 'memo_method_reference_provider':
@@ -139,15 +144,18 @@ def main(package_config, ark_build):
                 harness_dependencies = {
                     **dependencies,
                     'memo_entries': {'path': str(entries)},
-                    'memo_inferred_entry': {'path': str(callbacks)},
+                    'memo_inferred_entry': {'path': str(owned)},
+                    'memo_owned_declaration': {'path': str(owned)},
                     'memo_method_reference': {'path': str(reference)},
                     'memo_method_reference_provider': binary,
                 }
                 client = {**options, 'dependencies': harness_dependencies}
                 harness = compile_module(driver, directory / 'entry-client', fixture / 'entry-client.ets', client, ())
-                run_modules(ark_build, stdlib, directory, 'memo_entry_client', producer, entries, callbacks, reference, harness)
+                run_modules(ark_build, stdlib, directory, 'memo_entry_client',
+                            producer, entries, owned, reference, harness)
                 mixed = compile_module(driver, directory / 'mixed', fixture / 'mixed.ets', options,
-                                       [fixture / 'entries.ets', fixture / 'inferred-entry.ets'])
+                                       [fixture / 'entries.ets', fixture / 'inferred-entry.ets',
+                                        fixture / 'owned-declaration.ets'], expect_no_recheck=False)
                 run_modules(ark_build, stdlib, directory, 'memo_mixed', producer, mixed)
             consumer = compile_module(driver, directory / 'consumer', fixture / 'consumer.ets', options, support)
             run_modules(ark_build, stdlib, directory, 'memo_callbacks_consumer', producer, consumer)

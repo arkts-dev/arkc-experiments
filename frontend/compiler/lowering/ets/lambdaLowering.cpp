@@ -1278,7 +1278,7 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     auto *method = binding->Declaration()->Node()->AsMethodDefinition();
 
     auto *physical = funcRefType;
-    if (auto it = ctx->externalEntries.find(method->Function()); it != ctx->externalEntries.end()) {
+    if (auto it = ctx->entryLayouts.find(method->Function()); it != ctx->entryLayouts.end()) {
         // The adapter and its invoke body must agree with the selected
         // declaration even though the source arrow has no hidden parameters.
         physical = ctx->GetChecker()->CreateArrowType(it->second->Apply(selected));

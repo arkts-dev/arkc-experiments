@@ -15,10 +15,16 @@
 
 module memo_entries
 
+import { twice } from 'memo_owned_declaration';
 import { memo_entry } from 'arkui.incremental.runtime.annotations';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import { contextNode } from 'arkui.incremental.runtime.memo.node';
 import { TestNode } from 'arkui.incremental.runtime.memo.testing';
+
+@memo_entry
+export function invokeBinary(__memo_context: StateContext, __memo_id: int, n: int): int {
+    return twice(n);
+}
 
 @memo_entry
 export function selected(__memo_context: StateContext, __memo_id: int): TestNode {

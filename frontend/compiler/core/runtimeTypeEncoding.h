@@ -32,6 +32,6 @@ pandasm::Type EncodeRuntimeType(checker::RuntimeType const &type);
 
 // Check a proposed binary implementation against the same ABC snapshot
 // that supplied the source declaration. The return type is part of the key.
-bool HasStaticEntry(panda_file::File const &file, checker::Signature const *source);
+bool HasMethodEntry(panda_file::File const &file, checker::Signature const *source);
 }  // namespace ark::es2panda::compiler
 #endif

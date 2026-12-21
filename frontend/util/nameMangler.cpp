@@ -15,7 +15,20 @@
 
 #include "nameMangler.h"
 
+#include "ir/base/scriptFunction.h"
+
 namespace ark::es2panda::util {
+std::string NameMangler::MethodName(ir::ScriptFunction const *function, util::StringView name)
+{
+    if (function->IsGetter()) {
+        return CreateMangledNameByTypeAndName(GET, name);
+    }
+    if (function->IsSetter()) {
+        return CreateMangledNameByTypeAndName(SET, name);
+    }
+    return name.Mutf8();
+}
+
 std::string NameMangler::CreateMangledNameByTypeAndName(LangFeatureType type, const util::StringView &nodeName)
 {
     ES2PANDA_ASSERT(!nodeName.Empty());

@@ -74,14 +74,13 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
                                              std::vector<ir::ClassProperty *> const &fields);
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 
-struct PreparedClosure;
-
 // Adaptations build a prologue and then emit the checked source into the
 // same unpublished body. Only returns from the source need to be wrapped.
-class ClosureBody final {
+class FunctionBody final {
 public:
     using ReturnMapper = std::function<tir::Value const *(tir::Value const *)>;
-    ClosureBody(public_lib::Context *context, PreparedClosure const &closure, tir::Block &code);
+    FunctionBody(public_lib::Context *context, ir::ScriptFunction *source, tir::Block &code,
+                 Span<varbinder::LocalVariable *const> prefix, Span<varbinder::LocalVariable *const> params);
 
     public_lib::Context *const ctx;
     tir::ValueBuilder const values;
@@ -105,7 +104,7 @@ private:
 struct CallbackArgument {
     size_t index;
     std::vector<checker::Type *> leading;
-    std::function<bool(ClosureBody const &)> transform;
+    std::function<bool(FunctionBody const &)> transform;
 };
 
 struct CallAdaptation {
@@ -115,7 +114,14 @@ struct CallAdaptation {
     std::vector<CallbackArgument> callbacks;
 };
 
-bool AdaptExternalCalls(public_lib::Context *context, Span<CallAdaptation const> calls);
+struct FunctionAdaptation {
+    ir::ScriptFunction *function;
+    std::vector<checker::Type *> leading;
+    std::function<bool(FunctionBody const &)> transform;
+};
+
+bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls,
+                  Span<FunctionAdaptation const> functions);
 
 struct ReferenceArgument {
     ir::CallExpression const *call;

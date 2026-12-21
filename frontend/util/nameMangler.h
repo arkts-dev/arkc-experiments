@@ -20,6 +20,10 @@
 
 #include <string>
 
+namespace ark::es2panda::ir {
+class ScriptFunction;
+}
+
 namespace ark::es2panda::util {
 
 inline constexpr auto *LAMBDA_CLASS_PREFIX = "%%lambda-";
@@ -32,6 +36,7 @@ public:
         SET,
     };
 
+    static std::string MethodName(ir::ScriptFunction const *function, util::StringView name);
     static std::string CreateMangledNameByTypeAndName(LangFeatureType type, const util::StringView &nodeName);
     static std::string CreateMangledNameForLambdaInvoke(size_t invokeCounter);
     static std::string CreateMangledNameForLambdaObject(const util::StringView &lambdaInvokeName);

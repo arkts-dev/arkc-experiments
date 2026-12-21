@@ -1009,19 +1009,10 @@ void Binder::BuildFunctionName(const ir::ScriptFunction *func) const
         ss << compiler::Signatures::CCTOR;
     } else if (func->IsConstructor() && funcName.Is(compiler::Signatures::CONSTRUCTOR_NAME)) {
         ss << compiler::Signatures::CTOR;
+    } else if (func->IsGetterOrSetter()) {
+        ss << util::NameMangler::MethodName(func, funcName);
     } else {
-        std::string newName;
-        if (func->IsGetter()) {
-            newName = util::NameMangler::CreateMangledNameByTypeAndName(
-                util::NameMangler::GET, util::Helpers::FunctionName(Allocator(), func));
-            ss << newName;
-        } else if (func->IsSetter()) {
-            newName = util::NameMangler::CreateMangledNameByTypeAndName(
-                util::NameMangler::SET, util::Helpers::FunctionName(Allocator(), func));
-            ss << newName;
-        } else {
-            ss << funcName;
-        }
+        ss << funcName;
     }
 
     AppendSignatureName(signature, ss);

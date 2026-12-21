@@ -3324,7 +3324,7 @@ static tir::EntryLayout *TestPrefixEntry(public_lib::Context *ctx, ir::ScriptFun
         slot->SetTsType(type);
         layout->leading.push_back(slot);
     }
-    ctx->externalEntries.emplace(target, layout);
+    ctx->entryLayouts.emplace(target, layout);
     return layout;
 }
 
@@ -3368,7 +3368,7 @@ TEST_F(GlobalObjectTypeTest, TypedStaticReferenceSuppliesTheProjectedCallbackSlo
                           slot = Checker()->CreateArrowType(
                               tir::PrependParameters(formal, {reference->leading.data(), reference->leading.size()}));
                           entry->callbacks.emplace_back(0U, slot);
-                          ctx->externalEntries.emplace(consumer, entry);
+                          ctx->entryLayouts.emplace(consumer, entry);
                       });
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
     EXPECT_EQ(source->TsType(), logical);

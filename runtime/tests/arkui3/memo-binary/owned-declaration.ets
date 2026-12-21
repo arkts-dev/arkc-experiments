@@ -1,0 +1,43 @@
+/**
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+module memo_owned_declaration
+
+import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
+import { StateContext, mutableState } from 'arkui.incremental.runtime';
+
+const offset = mutableState<int>(0);
+let executions = 0;
+
+export function setOwnedOffset(value: int): void { offset.value = value; }
+export function ownedRuns(): int { return executions; }
+
+function evaluate(value: int): int {
+    executions++;
+    return value + offset.value;
+}
+
+@memo
+export function trackOwned(value: int): int {
+    return evaluate(value);
+}
+
+@memo
+export function twice(value: int): int { return value * 2; }
+
+@memo_entry
+export function invokeOwned(__memo_context: StateContext, __memo_id: int, value: int): int {
+    return trackOwned(value);
+}

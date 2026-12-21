@@ -153,7 +153,7 @@ static checker::Signature const *ApplyMethod(checker::Checker *checker, Type *ow
     return method->ApplyTypeArguments(checker->Relation(), &substitution);
 }
 
-static bool Memoize(compiler::ClosureBody const &body, int32_t position)
+static bool Memoize(compiler::FunctionBody const &body, int32_t position)
 {
     auto *checker = body.ctx->GetChecker();
     auto *context = body.leading[0];
@@ -200,8 +200,11 @@ static bool Memoize(compiler::ClosureBody const &body, int32_t position)
 
 using Callers = std::unordered_map<void const *, ir::ScriptFunction *>;
 
-static bool ReadCall(napi_env env, public_lib::Context *ctx, Callers const &owners, napi_value recipe,
-                     std::vector<compiler::CallAdaptation> &calls)
+static Type *MemoContext(public_lib::Context *ctx, ir::ScriptFunction const *fn);
+
+static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Callers const &owners, napi_value recipe,
+                           std::vector<compiler::CallAdaptation> &calls,
+                           std::vector<compiler::FunctionAdaptation> &functions)
 {
     auto peer = [&](char const *key) -> void * {
         napi_value value;
@@ -216,16 +219,6 @@ static bool ReadCall(napi_env env, public_lib::Context *ctx, Callers const &owne
         !function->Signature()->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
         return false;
     }
-    auto *callPeer = peer("call");
-    auto *node = function->Body()->FindChild([callPeer](auto *child) { return child == callPeer; });
-    auto *context = Parameter(function, peer("contextParameter"));
-    auto *key = Parameter(function, peer("idParameter"));
-    auto *intType = ctx->GetChecker()->GlobalIntType();
-    if (node == nullptr || !node->IsCallExpression() || context == nullptr || key == nullptr || context == key ||
-        context->TsType() == nullptr || !context->TsType()->IsReferenceType() || key->TsType() == nullptr ||
-        ctx->GetChecker()->MaybeUnboxType(key->TsType()) != intType) {
-        return false;
-    }
     napi_value number;
     double position;
     if (napi_get_named_property(env, recipe, "position", &number) != napi_ok ||
@@ -234,8 +227,30 @@ static bool ReadCall(napi_env env, public_lib::Context *ctx, Callers const &owne
         position > std::numeric_limits<int32_t>::max()) {
         return false;
     }
-    auto *call = node->AsCallExpression();
     auto offset = static_cast<int32_t>(position);
+    auto *intType = ctx->GetChecker()->GlobalIntType();
+    bool hasCall;
+    if (napi_has_named_property(env, recipe, "call", &hasCall) != napi_ok) {
+        return false;
+    }
+    if (!hasCall) {
+        auto *type = MemoContext(ctx, function);
+        if (type == nullptr) {
+            return false;
+        }
+        functions.push_back({function, {type, intType}, [offset](auto const &body) { return Memoize(body, offset); }});
+        return true;
+    }
+    auto *callPeer = peer("call");
+    auto *node = function->Body()->FindChild([callPeer](auto *child) { return child == callPeer; });
+    auto *context = Parameter(function, peer("contextParameter"));
+    auto *key = Parameter(function, peer("idParameter"));
+    if (node == nullptr || !node->IsCallExpression() || context == nullptr || key == nullptr || context == key ||
+        context->TsType() == nullptr || !context->TsType()->IsReferenceType() || key->TsType() == nullptr ||
+        ctx->GetChecker()->MaybeUnboxType(key->TsType()) != intType) {
+        return false;
+    }
+    auto *call = node->AsCallExpression();
     if (auto *callback = peer("callback"); callback != nullptr) {
         auto const &args = call->Arguments();
         auto it = std::find(args.begin(), args.end(), callback);
@@ -291,15 +306,18 @@ static napi_value ApplyMemoEntryCalls(napi_env env, napi_callback_info info)
         }
     }
     std::vector<compiler::CallAdaptation> calls;
+    std::vector<compiler::FunctionAdaptation> functions;
     for (uint32_t i = 0; i < count; ++i) {
         napi_value recipe;
-        if (napi_get_element(env, args[1], i, &recipe) != napi_ok || !ReadCall(env, ctx, owners, recipe, calls)) {
+        if (napi_get_element(env, args[1], i, &recipe) != napi_ok ||
+            !ReadAdaptation(env, ctx, owners, recipe, calls, functions)) {
             break;
         }
     }
-    bool installed = calls.size() == count && compiler::AdaptExternalCalls(ctx, {calls.data(), calls.size()});
+    bool installed = calls.size() + functions.size() == count &&
+                     compiler::AdaptEntries(ctx, {calls.data(), calls.size()}, {functions.data(), functions.size()});
     if (ctx->GetChecker()->IsAnyError()) {
-        napi_throw_error(env, nullptr, "Failed to generate a checked callback implementation");
+        napi_throw_error(env, nullptr, "Failed to generate a memo implementation");
         return nullptr;
     }
     napi_value result;

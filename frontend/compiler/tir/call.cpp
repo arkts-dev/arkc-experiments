@@ -123,11 +123,11 @@ checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpr
 checker::Signature const *ProjectSourceCall(public_lib::Context *ctx, ir::CallExpression const *call)
 {
     auto *source = call->Signature();
-    if (source == nullptr || ctx->externalEntries.empty() || !source->HasFunction()) {
+    if (source == nullptr || ctx->entryLayouts.empty() || !source->HasFunction()) {
         return source;
     }
-    auto it = ctx->externalEntries.find(source->Function());
-    if (it == ctx->externalEntries.end()) {
+    auto it = ctx->entryLayouts.find(source->Function());
+    if (it == ctx->entryLayouts.end()) {
         return source;
     }
     // Calls requiring additional operands must already be typed. A checked

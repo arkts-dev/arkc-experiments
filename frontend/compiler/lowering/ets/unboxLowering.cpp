@@ -330,7 +330,7 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
             }
             return normalizeSlot(type, declaration->ReturnType(), checker::RuntimeTypeUse::DECLARATION_RETURN);
         });
-    auto const &entries = uctx->varbinder->GetContext()->externalEntries;
+    auto const &entries = uctx->varbinder->GetContext()->entryLayouts;
     size_t leading = 0;
     if (auto it = entries.find(func); it != entries.end()) {
         auto const &slots = it->second->leading;
