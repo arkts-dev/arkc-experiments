@@ -36,9 +36,9 @@ inline bool IsInSubtree(AstNode const *node, AstNode const *root) noexcept
     return false;
 }
 
-// True only for writes to the binding itself; member receivers and computed keys
-// remain reads. Includes destructuring targets, but not default initializers.
-bool IsBindingWrite(Identifier const *identifier) noexcept;
+// Returns the operation that writes this binding. Member receivers, computed
+// keys and default initializers are reads.
+AstNode const *BindingWrite(Identifier const *identifier) noexcept;
 
 Expression *GetExtensionReceiver(CallExpression *call);
 Expression const *GetExtensionReceiver(CallExpression const *call);

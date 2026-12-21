@@ -33,32 +33,32 @@
 
 namespace ark::es2panda::ir {
 
-bool IsBindingWrite(Identifier const *identifier) noexcept
+AstNode const *BindingWrite(Identifier const *identifier) noexcept
 {
     AstNode const *child = identifier;
     for (auto *parent = child->Parent(); parent != nullptr; child = parent, parent = parent->Parent()) {
         if (parent->IsAssignmentExpression()) {
-            return parent->AsAssignmentExpression()->Left() == child;
+            return parent->AsAssignmentExpression()->Left() == child ? parent : nullptr;
         }
         if (parent->IsUpdateExpression()) {
-            return parent->AsUpdateExpression()->Argument() == child;
+            return parent->AsUpdateExpression()->Argument() == child ? parent : nullptr;
         }
         if (parent->IsForOfStatement()) {
-            return parent->AsForOfStatement()->Left() == child;
+            return parent->AsForOfStatement()->Left() == child ? parent : nullptr;
         }
         if (parent->IsAssignmentPattern()) {
             if (parent->AsAssignmentPattern()->Left() != child) {
-                return false;
+                return nullptr;
             }
         } else if (parent->IsRestElement()) {
             if (parent->AsRestElement()->Argument() != child) {
-                return false;
+                return nullptr;
             }
-        } else if (!parent->IsDestructuring() && !parent->IsArrayPattern()) {
-            return false;
+        } else if (!parent->IsDestructuring() && !parent->IsArrayPattern() && !parent->IsTSNonNullExpression()) {
+            return nullptr;
         }
     }
-    return false;
+    return nullptr;
 }
 
 bool Identifier::IsLabel() const noexcept

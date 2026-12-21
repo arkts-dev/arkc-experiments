@@ -47,7 +47,7 @@ ArenaSet<varbinder::Variable *> FindSharedLocals(ArenaAllocator *allocator, ir::
 {
     auto modified = ArenaSet<varbinder::Variable *>(allocator->Adapter());
     func->IterateRecursively([&](ir::AstNode *node) {
-        if (!node->IsIdentifier() || !ir::IsBindingWrite(node->AsIdentifier())) {
+        if (!node->IsIdentifier() || ir::BindingWrite(node->AsIdentifier()) == nullptr) {
             return;
         }
         auto *var = node->AsIdentifier()->Variable();

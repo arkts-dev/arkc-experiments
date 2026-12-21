@@ -2301,7 +2301,7 @@ static tir::Value const *BuildStringConcat(BodyBuilder const &body, ir::Expressi
 {
     auto *allocator = body.ctx->Allocator();
     ArenaVector<tir::Value const *> parts(allocator->Adapter());
-    auto const *type = expr->TsType();
+    auto const *type = previous == nullptr ? expr->TsType() : expr->AsAssignmentExpression()->OperationType();
     auto const op = expr->IsTemplateLiteral() ? tir::StringOperation::INTERPOLATION : tir::StringOperation::ADDITION;
     auto add = [&](ir::Expression const *item) {
         if (item->TsType() == nullptr) {
@@ -2343,15 +2343,24 @@ static tir::Value const *BuildUpdateValue(BodyBuilder const &body, ir::Expressio
     auto *checker = body.ctx->GetChecker();
     auto *width = checker->MaybeUnboxType(type);
     auto op = tir::Arithmetic::UpdateOperator(update != nullptr ? update->OperatorType() : assignment->OperatorType());
-    if (assignment != nullptr && op == lexer::TokenType::PUNCTUATOR_PLUS && type->IsStringType() &&
-        previous->Type()->IsStringType() && assignment->OperationType() != nullptr &&
+    if (assignment != nullptr && op == lexer::TokenType::PUNCTUATOR_PLUS && assignment->OperationType() != nullptr &&
         assignment->OperationType()->IsStringType()) {
-        return BuildStringConcat(body, assignment, previous);
+        auto *concat = BuildStringConcat(body, assignment, previous);
+        return concat == nullptr ? nullptr : ConvertForAssignment(body, concat, type);
     }
     auto *checked = assignment == nullptr ? type : assignment->OperationType();
     auto *operation = checked == nullptr ? nullptr : checker->MaybeUnboxType(checked);
-    if (operation == nullptr || !tir::Arithmetic::Supports(op, operation) ||
-        !width->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR)) {
+    if (operation == nullptr || !tir::Arithmetic::Supports(op, operation)) {
+        return nullptr;
+    }
+    if (type->IsBigIntType() && operation->IsBigIntType() && previous->Type()->IsBigIntType()) {
+        auto *allocator = body.ctx->Allocator();
+        tir::Value one {expr, tir::Constant {checker->GlobalLongType(), int64_t {1}}};
+        auto *right = assignment == nullptr ? ConstructBigInt(body.ctx, allocator->New<tir::Value>(one))
+                                            : BuildBigIntOperand(body, assignment->Right(), false);
+        return right == nullptr ? nullptr : tir::ValueBuilder(body.ctx, expr).Binary(op, previous, right, operation);
+    }
+    if (!width->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR)) {
         return nullptr;
     }
     auto *from = checker->MaybeUnboxInRelation(previous->Type());
@@ -2372,7 +2381,9 @@ static tir::Value const *BuildUpdateValue(BodyBuilder const &body, ir::Expressio
         }
         input = body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, one});
     }
-    auto *result = tir::ValueBuilder(body.ctx, expr).Binary(op, left, input, operation);
+    auto *result =
+        tir::ValueBuilder(body.ctx, expr)
+            .Binary(op, PrimitiveOperand(body, left, operation), PrimitiveOperand(body, input, operation), operation);
     return PrimitiveOperand(body, result, width);
 }
 
@@ -2397,10 +2408,31 @@ static tir::Value const *StoreLocal(BodyBuilder const &body, ir::AstNode const *
                : body.ctx->Allocator()->New<tir::Value>(tir::Value {origin, tir::LocalWrite {binding.slot, input}});
 }
 
+static ir::Expression const *UpdateStorage(ir::Expression const *target)
+{
+    while (target->IsTSNonNullExpression()) {
+        target = target->AsTSNonNullExpression()->Expr();
+    }
+    return target;
+}
+
+static tir::Value const *CheckUpdateRead(BodyBuilder const &body, ir::Expression const *expr, tir::Value const *value)
+{
+    auto *target =
+        expr->IsUpdateExpression() ? expr->AsUpdateExpression()->Argument() : expr->AsAssignmentExpression()->Left();
+    auto *checker = body.ctx->GetChecker();
+    if (!target->IsTSNonNullExpression() || checker->Relation()->IsDisjointFromNullish(value->Type())) {
+        return value;
+    }
+    auto *type =
+        checker::CanCompleteNormally(checker, target, target->TsType()) ? target->TsType() : checker->GlobalNeverType();
+    return body.ctx->Allocator()->New<tir::Value>(tir::Value {target, tir::NonNull {value, type}});
+}
+
 static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression const *expr,
                                          ir::Expression const *target, bool discarded)
 {
-    auto binding = body.Binding(target);
+    auto binding = body.Binding(UpdateStorage(target));
     auto *type = target->TsType();
     if (binding.slot == nullptr || type == nullptr || binding.projected != nullptr ||
         (binding.getter != nullptr && binding.setter == nullptr)) {
@@ -2413,17 +2445,23 @@ static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression
     tir::Value const *previous = nullptr;
     tir::Value const *input;
     bool const plain = assignment != nullptr && assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION;
+    bool const widerSlot = !body.ctx->GetChecker()->Relation()->IsIdenticalTo(expr->TsType(), binding.Type());
     if (plain) {
         input = BuildStoredValue(body, assignment->Right(), expr->TsType());
     } else {
         // The operation still uses the checked read width, which may be
         // narrower than the variable's storage type after flow analysis.
         auto *read = body.Operand(target, type);
-        if (read == nullptr || expr->TsType() != type || type->IsBigIntType() ||
-            (binding.setter == nullptr && type != binding.Type())) {
+        if (read == nullptr || expr->TsType() != type) {
             return nullptr;
         }
-        if (binding.setter != nullptr && ReturnsPrevious(expr, discarded)) {
+        // LEGACY: an update through an assertion on a definitely nullish
+        // local is diagnosed by the generated assignment. Keep that
+        // diagnostic until source checking defines the rejected write.
+        if (read->Type()->IsNeverType() && target->IsTSNonNullExpression()) {
+            return nullptr;
+        }
+        if ((binding.setter != nullptr || widerSlot) && ReturnsPrevious(expr, discarded)) {
             previous = values.Read(values.Bind(sequence.code, read));
         }
         input = BuildUpdateValue(body, expr, previous == nullptr ? read : previous);
@@ -2434,8 +2472,7 @@ static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression
     if (discarded) {
         return StoreLocal(body, expr, binding, input);
     }
-    if (binding.setter != nullptr ||
-        (plain && !body.ctx->GetChecker()->Relation()->IsIdenticalTo(expr->TsType(), binding.Type()))) {
+    if (binding.setter != nullptr || widerSlot) {
         // Assignment yields its converted operand and postfix yields the old
         // operand, independently of the cell's erased return representation.
         auto *saved = previous == nullptr ? values.Read(values.Bind(sequence.code, input)) : input;
@@ -2583,7 +2620,7 @@ static tir::Value const *BuildUnionDispatch(BodyBuilder const &body, ir::AstNode
     return allocator->New<tir::Value>(tir::Value {origin, std::move(sequence)});
 }
 
-static tir::Value const *BuildUnionStoreArm(BodyBuilder const &body, ir::AssignmentExpression const *assignment,
+static tir::Value const *BuildUnionStoreArm(BodyBuilder const &body, ir::Expression const *assignment,
                                             ir::MemberExpression const *member, UnionDispatchArm const &arm,
                                             tir::Value const *object, tir::Value const *input)
 {
@@ -2891,6 +2928,90 @@ static tir::Value const *BuildMemberRead(BodyBuilder const &body, ir::MemberExpr
     return body.ctx->Allocator()->New<tir::Value>(tir::Value {origin, *field});
 }
 
+template <class Store>
+static tir::Value const *FinishUpdate(BodyBuilder const &body, ir::Expression const *expr, tir::Sequence sequence,
+                                      tir::Value const *read, bool discarded, Store store)
+{
+    if (read == nullptr) {
+        return nullptr;
+    }
+    auto *old = CheckUpdateRead(body, expr, read);
+    auto finish = [&](auto *value) {
+        sequence.result = value;
+        return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, std::move(sequence)});
+    };
+    if (old->Type()->IsNeverType()) {
+        return finish(old);
+    }
+    auto *previous = ReturnsPrevious(expr, discarded) ? BindSequenceValue(body, sequence, old) : nullptr;
+    auto *input = BuildUpdateValue(body, expr, previous == nullptr ? old : previous);
+    if (input == nullptr) {
+        return nullptr;
+    }
+    if (input->Type()->IsNeverType()) {
+        return finish(input);
+    }
+    if (previous == nullptr) {
+        input = BindSequenceValue(body, sequence, input);
+    }
+    if (!store(sequence.code, input)) {
+        return nullptr;
+    }
+    return finish(previous == nullptr ? input : previous);
+}
+
+static tir::Value const *BuildUnionUpdate(BodyBuilder const &body, ir::Expression const *expr,
+                                          ir::MemberExpression const *member, bool discarded)
+{
+    auto *checker = body.ctx->GetChecker();
+    auto *allocator = body.ctx->Allocator();
+    auto *source = member->Object();
+    auto *object = body.Operand(source, source->TsType());
+    if (object == nullptr || object->Type()->IsNeverType()) {
+        return object;
+    }
+
+    auto bindings = member->GetComponentTypeMemberAccessors();
+    // Computed union writes are currently admitted only for tuple slots.
+    // Other index operations have no checked setter to dispatch.
+    if (member->IsComputed() && std::any_of(bindings.begin(), bindings.end(),
+                                            [](auto const &binding) { return !binding.first->IsTupleType(); })) {
+        return nullptr;
+    }
+    for (auto const &[receiver, operation] : bindings) {
+        (void)receiver;
+        if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
+            auto *getter = (*accessors)->Getter();
+            auto *setter = (*accessors)->Setter();
+            if (getter == nullptr || setter == nullptr ||
+                !checker->Relation()->IsIdenticalTo(getter->ReturnType(), setter->Params().back()->TsType())) {
+                return nullptr;
+            }
+        }
+    }
+
+    auto loads = PlanMemberDispatch(checker, member, false);
+    auto stores = PlanMemberDispatch(checker, member, true);
+    if (!loads || !stores) {
+        return nullptr;
+    }
+    tir::Sequence sequence {allocator};
+    object = BindSequenceValue(body, sequence, object);
+    auto *left =
+        BuildUnionDispatch(body, member, member->TsType(), *loads, object, tir::Sequence {allocator},
+                           [&](auto const &arm) { return BuildUnionReadArm(body, member, arm, object, nullptr); });
+    return FinishUpdate(body, expr, std::move(sequence), left, discarded, [&](tir::Block &code, auto *input) {
+        auto *store = BuildUnionDispatch(
+            body, expr, expr->TsType(), *stores, object, tir::Sequence {allocator},
+            [&](auto const &arm) { return BuildUnionStoreArm(body, expr, member, arm, object, input); });
+        if (store == nullptr) {
+            return false;
+        }
+        code.statements.emplace_back(tir::Evaluate {store});
+        return true;
+    });
+}
+
 static tir::Value const *BuildArrayUpdate(BodyBuilder const &body, ir::Expression const *expr,
                                           ir::MemberExpression const *member, bool discarded)
 {
@@ -2917,22 +3038,12 @@ static tir::Value const *BuildArrayUpdate(BodyBuilder const &body, ir::Expressio
         return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
     }
     index = BindSequenceValue(body, sequence, index);
-    tir::Value const *old = allocator->New<tir::Value>(tir::Value {member, read});
-    bool const post = ReturnsPrevious(expr, discarded);
-    if (post) {
-        old = BindSequenceValue(body, sequence, old);
-    }
-    auto *value = BuildUpdateValue(body, expr, old);
-    if (value == nullptr) {
-        return nullptr;
-    }
-    auto *store = allocator->New<tir::Value>(tir::Value {
-        expr, tir::ArrayAccess {read.receiver, read.arrayType, read.type, tir::ArrayAccess::Store {index, value}}});
-    if (post) {
-        sequence.code.statements.emplace_back(tir::Evaluate {store});
-    }
-    sequence.result = post ? old : store;
-    return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
+    auto *old = allocator->New<tir::Value>(tir::Value {member, read});
+    return FinishUpdate(body, expr, std::move(sequence), old, discarded, [&](tir::Block &code, auto *value) {
+        tir::ArrayAccess store {read.receiver, read.arrayType, expr->TsType(), tir::ArrayAccess::Store {index, value}};
+        code.statements.emplace_back(tir::Evaluate {allocator->New<tir::Value>(tir::Value {expr, store})});
+        return true;
+    });
 }
 
 static tir::Value const *BuildFieldWrite(BodyBuilder const &body, ir::Expression const *expr, tir::Field field,
@@ -2946,18 +3057,16 @@ static tir::Value const *BuildFieldWrite(BodyBuilder const &body, ir::Expression
         }
         field.receiver = BindSequenceValue(body, sequence, field.receiver);
     }
-    tir::Value const *previous = nullptr;
     if (input == nullptr) {
         auto *read = allocator->New<tir::Value>(tir::Value {expr, field});
-        previous = ReturnsPrevious(expr, discarded) ? BindSequenceValue(body, sequence, read) : nullptr;
-        input = BuildUpdateValue(body, expr, previous != nullptr ? previous : read);
-        if (input == nullptr) {
-            return nullptr;
-        }
+        return FinishUpdate(body, expr, std::move(sequence), read, discarded, [&](tir::Block &code, auto *value) {
+            code.statements.emplace_back(tir::Evaluate {value, field});
+            return true;
+        });
     }
-    auto *stored = previous == nullptr ? BindSequenceValue(body, sequence, input) : input;
+    auto *stored = BindSequenceValue(body, sequence, input);
     sequence.code.statements.emplace_back(tir::Evaluate {stored, field});
-    sequence.result = previous != nullptr ? previous : stored;
+    sequence.result = stored;
     return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
 }
 
@@ -2967,8 +3076,7 @@ static tir::Value const *BuildAccessorUpdate(BodyBuilder const &body, ir::Expres
 {
     auto *getter = accessors.Getter();
     auto *setter = accessors.Setter();
-    if (!CanBuildAccessor(access, getter) || !CanBuildAccessor(access, setter) || getter->IsExtensionAccessor() ||
-        setter->IsExtensionAccessor() || (access->IsMemberExpression() && access->AsMemberExpression()->IsComputed())) {
+    if (!CanBuildAccessor(access, getter) || !CanBuildAccessor(access, setter)) {
         return nullptr;
     }
     tir::AccessorCall read(access, getter);
@@ -2978,10 +3086,9 @@ static tir::Value const *BuildAccessorUpdate(BodyBuilder const &body, ir::Expres
     auto *checker = body.ctx->GetChecker();
     auto *relation = checker->Relation();
     auto *width = checker->MaybeUnboxType(type);
-    auto *storeWidth = checker->MaybeUnboxType(write.ParameterAt(0).type);
-    if (source.site.kind != write.kind || !relation->IsIdenticalTo(access->TsType(), type) ||
-        !relation->IsIdenticalTo(getter->ReturnType(), type) ||
-        (width != storeWidth && !storeWidth->HasTypeFlag(checker::TypeFlag::NUMERIC))) {
+    auto *storeType = write.ParameterAt(write.ParameterCount() - 1U).type;
+    auto *storeWidth = checker->MaybeUnboxType(storeType);
+    if (!relation->IsIdenticalTo(getter->ReturnType(), type) && relation->IsDisjointFromNullish(getter->ReturnType())) {
         return nullptr;
     }
 
@@ -2990,15 +3097,65 @@ static tir::Value const *BuildAccessorUpdate(BodyBuilder const &body, ir::Expres
     auto cast = [&](tir::Value const *inputValue, checker::Type const *targetType) {
         return allocator->New<tir::Value>(tir::Value {expr, tir::Cast {inputValue, targetType}});
     };
-    ArenaVector<tir::Value const *> prefix(allocator->Adapter());
-    if (source.receiver != nullptr) {
-        auto *receiver = body.Operand(source.receiver, source.receiverType);
-        if (receiver == nullptr || receiver->Type()->IsNeverType()) {
-            return receiver;
+    tir::Value const *receiver = nullptr;
+    tir::Value const *key = nullptr;
+    if (access->IsMemberExpression()) {
+        auto *member = access->AsMemberExpression();
+        if (source.site.HasReceiver() || write.HasReceiver() || getter->IsExtensionAccessor() ||
+            setter->IsExtensionAccessor()) {
+            receiver = body.Operand(member->Object(), member->Object()->TsType());
+            if (receiver == nullptr || receiver->Type()->IsNeverType()) {
+                return receiver;
+            }
+            receiver = BindSequenceValue(body, sequence, receiver);
         }
-        prefix.push_back(BindSequenceValue(body, sequence, receiver));
+        if (member->IsComputed()) {
+            key = body.Operand(member->Property(), member->Property()->TsType());
+            if (key == nullptr) {
+                return nullptr;
+            }
+            if (key->Type()->IsNeverType()) {
+                sequence.result = key;
+                return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
+            }
+            key = BindSequenceValue(body, sequence, key);
+        }
     }
-    auto *left = allocator->New<tir::Value>(tir::Value {access, tir::Call {source.site, prefix}});
+    auto prefix = [&](tir::CallSite const &site) -> std::optional<ArenaVector<tir::Value const *>> {
+        ArenaVector<tir::Value const *> values(allocator->Adapter());
+        size_t parameter = 0;
+        if (site.HasReceiver()) {
+            values.push_back(receiver);
+        } else if (site.target->IsExtensionAccessor()) {
+            auto *value = ConvertForAssignment(body, receiver, site.ParameterAt(parameter++).type);
+            if (value == nullptr) {
+                return std::nullopt;
+            }
+            values.push_back(value);
+        }
+        if (key != nullptr) {
+            auto *value = ConvertForAssignment(body, key, site.ParameterAt(parameter).type);
+            if (value == nullptr) {
+                return std::nullopt;
+            }
+            values.push_back(value);
+        }
+        return values;
+    };
+    auto inputs = prefix(source.site);
+    auto outputs = prefix(write);
+    if (!inputs || !outputs) {
+        return nullptr;
+    }
+    auto *left = CheckUpdateRead(
+        body, expr, allocator->New<tir::Value>(tir::Value {access, tir::Call {source.site, std::move(*inputs)}}));
+    if (left->Type()->IsNeverType()) {
+        sequence.result = left;
+        return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
+    }
+    if (!relation->IsIdenticalTo(left->Type(), type)) {
+        return nullptr;
+    }
     auto *previous = ReturnsPrevious(expr, discarded) ? BindSequenceValue(body, sequence, left) : nullptr;
     auto *computed = BuildUpdateValue(body, expr, previous != nullptr ? previous : left);
     if (computed == nullptr) {
@@ -3007,7 +3164,12 @@ static tir::Value const *BuildAccessorUpdate(BodyBuilder const &body, ir::Expres
     if (!discarded && expr->IsUpdateExpression() && previous == nullptr) {
         computed = BindSequenceValue(body, sequence, computed);
     }
-    auto *argument = width == storeWidth ? computed : cast(computed, storeWidth);
+    auto *argument = width != storeWidth && storeWidth->HasTypeFlag(checker::TypeFlag::NUMERIC)
+                         ? cast(computed, storeWidth)
+                         : ConvertForAssignment(body, computed, storeType);
+    if (argument == nullptr) {
+        return nullptr;
+    }
     if (!discarded && expr->IsAssignmentExpression() && width == storeWidth) {
         // The result is the actual argument, including any boxing for an
         // erased setter declaration.
@@ -3015,8 +3177,8 @@ static tir::Value const *BuildAccessorUpdate(BodyBuilder const &body, ir::Expres
     } else if (!discarded && expr->IsAssignmentExpression()) {
         argument = BindSequenceValue(body, sequence, argument);
     }
-    prefix.push_back(argument);
-    auto *store = allocator->New<tir::Value>(tir::Value {expr, tir::Call {write, std::move(prefix)}});
+    outputs->push_back(argument);
+    auto *store = allocator->New<tir::Value>(tir::Value {expr, tir::Call {write, std::move(*outputs)}});
     if (discarded) {
         sequence.result = store;
     } else if (write.assignmentType != nullptr) {
@@ -3045,8 +3207,8 @@ static tir::Value const *BuildSequence(BodyBuilder const &body, ir::BlockExpress
     auto *scope = body.adaptation == nullptr ? expr->Scope() : nullptr;
     auto *allocator = body.ctx->Allocator();
     tir::Sequence sequence {allocator, scope};
-    // LEGACY: remaining source lowerings introduce blocks for expressions
-    // such as iterable spreads. The block owns its jumps and its locals.
+    // The block owns its jumps and locals, including temporaries introduced
+    // by the remaining syntax lowering for compound assignments.
     BodyBuilder builder {body.ctx, body.function, body.root, body.calls, nullptr, body.adaptation};
     for (size_t i = 0; i + 1 < statements.size(); ++i) {
         if (!builder.Statement(sequence.code, statements[i])) {
@@ -3359,13 +3521,18 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
                 return BuildFieldWrite(*this, expr, std::get<tir::Field>(store->destination), store->value, discarded);
             }
         } else {
-            if (auto *accessors = Accessors(target)) {
-                return BuildAccessorUpdate(*this, expr, target, *accessors, discarded);
+            auto *storage = UpdateStorage(target);
+            if (storage->IsMemberExpression() &&
+                !storage->AsMemberExpression()->GetComponentTypeMemberAccessors().empty()) {
+                return BuildUnionUpdate(*this, expr, storage->AsMemberExpression(), discarded);
             }
-            if (target->IsMemberExpression() && IsWritableArrayElement(target->AsMemberExpression())) {
-                return BuildArrayUpdate(*this, expr, target->AsMemberExpression(), discarded);
+            if (auto *accessors = Accessors(storage)) {
+                return BuildAccessorUpdate(*this, expr, storage, *accessors, discarded);
             }
-            if (auto field = BuildWriteField(*this, target)) {
+            if (storage->IsMemberExpression() && IsWritableArrayElement(storage->AsMemberExpression())) {
+                return BuildArrayUpdate(*this, expr, storage->AsMemberExpression(), discarded);
+            }
+            if (auto field = BuildWriteField(*this, storage)) {
                 if (!relation->IsIdenticalTo(target->TsType(), expr->TsType())) {
                     return nullptr;
                 }

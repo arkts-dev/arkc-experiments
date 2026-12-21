@@ -39,11 +39,11 @@
 
 namespace ark::es2panda::compiler {
 
-// LEGACY Bodies still handled by the syntax lowerings need separate read
-// and write expressions for accessor, index and union dispatch. Keep the
-// checked receiver and index outside that reconstruction. Even a chain of
-// identifiers can invoke a getter, and evaluating the index can replace the
-// receiver. Both accesses must use the original pair.
+// LEGACY: object literal method bodies still go through generated syntax.
+// Computed updates can also reach this path when the checked getter and
+// setter have different argument types. Rechecking may choose a different
+// operation width in that case. Keep the original receiver and index for
+// both accesses until those contracts can be carried into typed IR.
 static ir::Expression *PrepareTarget(public_lib::Context *ctx, ir::Expression *target,
                                      ArenaVector<ir::Statement *> &statements, CheckedInitializers &inputs)
 {

@@ -1147,7 +1147,7 @@ static bool CanCapture(ArenaSet<varbinder::Variable *> const &captures, ir::Scri
         auto *identifier = node->AsIdentifier();
         return captures.count(identifier->Variable()) != 0 &&
                !identifier->Variable()->HasFlag(varbinder::VariableFlags::PER_ITERATION) &&
-               !hasCell(identifier->Variable()) && ir::IsBindingWrite(identifier);
+               !hasCell(identifier->Variable()) && ir::BindingWrite(identifier) != nullptr;
     });
 }
 

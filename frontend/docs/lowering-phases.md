@@ -176,35 +176,16 @@ becomes
 
 - `plugins-after-check` runs after call normalization so plugins see trailing lambdas in the argument list.
 
-- `BuildTypedBodies` translates complete straight-line functions with local reads, initializers, calls and returns.
-  A statement may discard its result. Checks on an erased result still run before the next statement.
-  A typed call evaluates each supplied argument, including an explicit `undefined`, then fills any omitted
-  trailing slots with `undefined`. Integer constants keep their integer value up to emission. The checked
-  numeric type determines the instruction width independently of the surrounding expression.
-  Virtual calls evaluate their receiver before any arguments. Calls through `super` retain the selected direct target.
-  For built-in primitive wrappers, a parameterless instance operation can have a matching static implementation
-  taking its receiver as the only argument. Both lowering paths use the full signature to select that implementation.
-  The typed body retains the selected signature and its applied types. Other bodies still use the AST pipeline.
-  While AST lowerings run, intermediate AST dumps omit bodies owned by typed IR.
-  `Unbox` assigns physical slots and verifies typed operations before making the original syntax visible again.
-  Emission uses the verified body. Method bridges enter this path directly with their selected virtual target.
+- `BuildTypedBodies` translates checked functions to typed IR. It preserves the
+  selected overload and applied types, evaluates receivers before arguments, and
+  gives a compound update one receiver and key for both its read and its write.
+  A discarded result still performs runtime checks. `Unbox` assigns physical
+  slots and verifies the body before emission. Method bridges enter this path
+  with their selected virtual target.
 
-  BigInt literals construct the value from their digits, including in field initializers.
-  Ordered comparisons convert an integral operand to BigInt. With a floating-point operand,
-  both values are compared as doubles. Neither conversion changes the source operands.
-
-- `OpAssignmentLowering`: convert compound assignments to simple ones
-```
-f()[h()]++
-```
-gets converted to
-```
- ({const gensym$_1 = f() as int[];
-   const gensym$_2 = h() as int;
-   const gensym$_3 = gensym$_1[gensym$_2] as int;
-   gensym$_1[gensym$_2] = (gensym$_3 + 1) as int
-   gensym$_3})
-```
+- `OpAssignmentLowering` expands updates still represented as source after
+  typed body construction. These include object literal methods and indexers
+  whose getter and setter require different conversions.
 
 - `ConstStringToCharLowering`: convert single-char string constants to char constants where appropriate
 ```

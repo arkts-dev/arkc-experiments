@@ -280,7 +280,7 @@ void Binder::ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *scop
 static void RecordCapturedWrite(Scope const *scope, ir::Identifier const *identifier)
 {
     auto *variable = identifier->Variable();
-    if (variable == nullptr || !ir::IsBindingWrite(identifier) || !variable->HasFlag(VariableFlags::LOCAL) ||
+    if (variable == nullptr || ir::BindingWrite(identifier) == nullptr || !variable->HasFlag(VariableFlags::LOCAL) ||
         variable->IsGlobalVariable() || variable->HasFlag(VariableFlags::PROPERTY)) {
         return;
     }

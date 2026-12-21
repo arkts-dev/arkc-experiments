@@ -417,7 +417,11 @@ static Type *GetIdentifierReferenceType(Checker *checker, ir::Identifier *ident,
 static Type *GetIdentifierReadType(Checker *checker, ir::Identifier *ident, Type *type)
 {
     auto *parent = ident->Parent();
-    if (parent == nullptr || !ident->IsReference() || (ir::IsBindingWrite(ident) && !parent->IsUpdateExpression())) {
+    if (parent == nullptr || !ident->IsReference()) {
+        return type;
+    }
+    auto *write = ir::BindingWrite(ident);
+    if (write != nullptr && !write->IsUpdateExpression() && !parent->IsTSNonNullExpression()) {
         return type;
     }
     auto *refined = checker->Analyzer().State().GetSmartCast(ident);

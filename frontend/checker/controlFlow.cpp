@@ -758,7 +758,7 @@ private:
 
     FlowPoint UnknownWrites(ir::AstNode const *node, FlowPoint next)
     {
-        if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier())) {
+        if (node->IsIdentifier() && ir::BindingWrite(node->AsIdentifier()) != nullptr) {
             return Add(FlowOperation::UNKNOWN_WRITE, node, {next});
         }
         node->Iterate([&](auto *child) { next = UnknownWrites(child, next); });

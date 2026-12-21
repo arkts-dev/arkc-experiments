@@ -4350,6 +4350,66 @@ static Type *FindIndexMethod(Checker *checker, ObjectType *object, std::string_v
     return indexers.empty() ? nullptr : type->AsMethodType()->WithSignatures(std::move(indexers));
 }
 
+static Signature const *BindIndexGetter(ir::MemberExpression *expr, Signature const *signature)
+{
+    signature = BindMethodResult(signature, MethodReceiverType(expr));
+    return signature->WithReturnType(WildcardReadType(signature->ReturnType()));
+}
+
+static Signature const *FindUpdateAccessor(Checker *checker, ir::MemberExpression *expr, Signature const *selected,
+                                           bool writes)
+{
+    if (expr->Object()->IsSuperExpression() || expr->ObjType()->IsReadonlyArrayType()) {
+        return nullptr;
+    }
+    auto const *target = static_cast<ir::Expression const *>(expr);
+    auto const *parent = target->Parent();
+    while (parent->IsTSNonNullExpression()) {
+        target = parent->AsTSNonNullExpression();
+        parent = target->Parent();
+    }
+    bool const update = parent->IsUpdateExpression() && parent->AsUpdateExpression()->Argument() == target;
+    bool const compound = writes && parent->IsAssignmentExpression() &&
+                          parent->AsAssignmentExpression()->Left() == target &&
+                          parent->AsAssignmentExpression()->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION;
+    if (!update && !compound) {
+        return nullptr;
+    }
+    auto name = writes ? compiler::Signatures::GET_INDEX_METHOD : compiler::Signatures::SET_INDEX_METHOD;
+    auto *method = FindIndexMethod(checker, expr->ObjType(), name);
+    if (method == nullptr || method->IsTypeError()) {
+        return nullptr;
+    }
+    auto const &signatures = method->AsMethodType()->CallSignatures();
+    auto *key = selected->Params()[0]->TsType();
+    auto *relation = checker->Relation();
+    auto compatible = [&](Signature const *candidate) {
+        auto *parameter = candidate->Params()[0]->TsType();
+        // Keep a contextual numeric literal out of a second overload search.
+        // Another numeric parameter could accept the literal at a different width.
+        return !candidate->TypeParams().empty() || relation->IsAssignableTo(expr->Property()->TsType(), parameter) ||
+               (expr->Property()->IsNumberLiteral() && checker->MaybeUnboxInRelation(parameter) != nullptr);
+    };
+    auto match = std::find_if(signatures.begin(), signatures.end(), compatible);
+    if (match == signatures.end()) {
+        return nullptr;
+    }
+    auto *signature = *match;
+    if (!signature->TypeParams().empty() || checker->IsClassStaticMethod(expr->ObjType(), signature) ||
+        !IsSignatureAccessible(signature, util::Helpers::GetContainingObjectType(expr), relation) ||
+        !relation->IsIdenticalTo(signature->Params()[0]->TsType(), key)) {
+        return nullptr;
+    }
+    // Preserve the established operation width. A protocol with different
+    // getter and setter types still requires the separate compound-access rules.
+    auto *getter = writes ? BindIndexGetter(expr, ResolveInferredReturnType(checker, signature)) : selected;
+    auto *setter = writes ? selected : signature;
+    if (!relation->IsIdenticalTo(getter->ReturnType(), GetCallParameterType(checker, setter, 1, false))) {
+        return nullptr;
+    }
+    return writes ? getter : setter;
+}
+
 static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpression *expr, Type *extracted)
 {
     bool const enumReceiver = expr->ObjType()->IsEnumType();
@@ -4415,15 +4475,15 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
         }
     }
     if (writes) {
-        expr->SetAccessors(checker->Allocator()->New<AccessorResolution>(nullptr, signature));
+        auto *getter = FindUpdateAccessor(checker, expr, signature, true);
+        expr->SetAccessors(checker->Allocator()->New<AccessorResolution>(getter, signature));
         return GetCallParameterType(checker, signature, 1, false);
     }
-    // A computed read has already selected its method, including the static
-    // operation on an enum type name. Bind the read result to the receiver
-    // before recording the same call contract used by named accessors.
-    signature = BindMethodResult(signature, MethodReceiverType(expr));
-    signature = signature->WithReturnType(WildcardReadType(signature->ReturnType()));
-    expr->SetAccessors(checker->Allocator()->New<AccessorResolution>(signature, nullptr));
+    // A computed read binds its result to the receiver before the access is
+    // consumed by the ordinary call and storage machinery.
+    signature = BindIndexGetter(expr, signature);
+    auto *setter = enumReceiver ? nullptr : FindUpdateAccessor(checker, expr, signature, false);
+    expr->SetAccessors(checker->Allocator()->New<AccessorResolution>(signature, setter));
     return signature->ReturnType();
 }
 

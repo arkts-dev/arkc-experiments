@@ -116,7 +116,7 @@ std::vector<Phase *> GetPhaseList()
         new InterfaceObjectLiteralLowering(true),
         new StackfulClosureLowering,
         new InterfaceObjectLiteralLowering,
-        // Pending bodies have concrete entries for closures, dispatch, and literal construction.
+        // Build bodies still represented as syntax after the compatibility lowerings.
         new BuildTypedBodies("BuildLoweredBodies"),
         new MethodBridgesPhase,
         new UnboxPhase,
