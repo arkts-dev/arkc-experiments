@@ -204,7 +204,8 @@ export function OnQaSpecServer(): void {
     // Bare instantiation would strand the old server (with its lastResult and
     // running-spec state) while the @memo_skip OnGrasp handler keeps serving
     // the first closure forever: a completed run would then report "idle".
-    const server = remember((): QaSpecServer => startQaSpecServer(AmbientContext()))
+    const context = AmbientContext()
+    const server = remember((): QaSpecServer => startQaSpecServer(context))
     OnGrasp((data: jsonx.JsonElement): jsonx.JsonElement | undefined => {
         return server.handleMessage(data)
     })

@@ -372,7 +372,8 @@ function screenExtentY(boxes: MeasuredBox[]): double {
 export function OnAestheticsServer(): void {
     // Stateful server — remember() keeps ONE instance across recompositions
     // (same reasoning as qa's OnQaSpecServer).
-    const server = remember((): AestheticsGraspServer => startAestheticsServer(AmbientContext()))
+    const context = AmbientContext()
+    const server = remember((): AestheticsGraspServer => startAestheticsServer(context))
     OnGrasp((data: jsonx.JsonElement): jsonx.JsonElement | undefined => {
         return server.handleMessage(data)
     })
