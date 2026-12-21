@@ -322,6 +322,9 @@ static bool VerifyConstant(checker::Checker const *checker, Constant const &cons
         return type == checker->GlobalBuiltinClassType() && *reflected != nullptr &&
                &(*reflected)->Domain() == &type->Domain();
     }
+    if (auto *token = std::get_if<Constant::ClassToken>(&constant.data)) {
+        return type == checker->GlobalBuiltinClassType() && !token->name.Empty();
+    }
     if (std::holds_alternative<util::StringView>(constant.data)) {
         return type->IsStringType();
     }
@@ -579,6 +582,9 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (auto *constant = std::get_if<Constant>(&value.operation)) {
         return VerifyConstant(relation->GetChecker(), *constant);
     }
+    if (auto *trap = std::get_if<Trap>(&value.operation)) {
+        return trap->type != nullptr && trap->type->IsNeverType();
+    }
     if (auto *initial = std::get_if<DefaultValue>(&value.operation)) {
         auto *type = initial->type;
         return type != nullptr && !type->IsVoidType() && !type->IsNeverType() &&
@@ -602,19 +608,27 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         return VerifyField(relation, function, locals, *field);
     }
     if (auto *array = std::get_if<ArrayAllocation>(&value.operation)) {
-        if (array->type == nullptr || !array->type->IsArrayType() || array->length == nullptr ||
+        if (array->type == nullptr || array->length == nullptr ||
             !VerifyValue(relation, function, locals, *array->length) ||
             !ArrayAccess::IsIndexType(array->length->Type())) {
             return false;
         }
         auto *checker = relation->GetChecker();
+        bool const raw = array->kind == ArrayAllocation::Kind::RAW;
+        if (raw && array->type->IsResizableArrayType()) {
+            return array->fill != nullptr && VerifyValue(relation, function, locals, *array->fill) &&
+                   Fits(relation, array->fill->Type(), checker->GlobalAnyType());
+        }
+        if (!array->type->IsArrayType()) {
+            return false;
+        }
         auto *storage = array->type->AsArrayType();
         if (!checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(storage)) {
             return false;
         }
         auto *element = ArrayElementType(checker, storage);
         if (array->fill == nullptr) {
-            return storage->IsValueArray() ||
+            return raw || storage->IsValueArray() ||
                    relation->IsIdenticalTo(element, checker::EffectiveTypeQuery(checker).GetErasedType(element));
         }
         return VerifyValue(relation, function, locals, *array->fill) && Fits(relation, array->fill->Type(), element);
@@ -793,6 +807,9 @@ static bool FallsThrough(Statement const &last)
     if (auto *branch = std::get_if<If *>(&last)) {
         return !(*branch)->condition.NeverCompletes() &&
                ((*branch)->consequent.FallsThrough() || (*branch)->alternate.FallsThrough());
+    }
+    if (auto *step = std::get_if<Evaluate>(&last)) {
+        return !step->value->Type()->IsNeverType();
     }
     return !std::holds_alternative<Return>(last) && !std::holds_alternative<Throw>(last) &&
            !std::holds_alternative<Jump>(last);

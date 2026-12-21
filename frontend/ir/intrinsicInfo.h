@@ -3,7 +3,13 @@
 #include "ir/ets/intrinsicNode.h"
 #include "checker/checker.h"
 #include "compiler/core/codeGen.h"
+#include <functional>
 #include <memory>
+
+namespace ark::es2panda::tir {
+struct Value;
+}
+
 namespace ark::es2panda::ir {
 class IntrinsicInfo {
 public:
@@ -25,6 +31,15 @@ public:
     virtual checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const = 0;
 
     virtual checker::Type *ExpectedTypeAt([[maybe_unused]] checker::Checker *checker, [[maybe_unused]] size_t idx) const
+    {
+        return nullptr;
+    }
+
+    using BuildOperand = std::function<tir::Value const *(ir::Expression const *, checker::Type const *)>;
+
+    virtual tir::Value const *Lower([[maybe_unused]] public_lib::Context *ctx,
+                                    [[maybe_unused]] IntrinsicNode const *intrin,
+                                    [[maybe_unused]] BuildOperand const &operand) const
     {
         return nullptr;
     }

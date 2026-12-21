@@ -397,6 +397,9 @@ void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constan
     } else if (auto *reflected = std::get_if<checker::Type const *>(&data)) {
         EmitLdaType(node, checker::RuntimeTypeQuery((*reflected)->Domain()).GetForEmission(*reflected).name);
         SetAccumulatorType(constant.type);
+    } else if (auto *token = std::get_if<tir::Constant::ClassToken>(&data)) {
+        EmitLdaType(node, token->name);
+        SetAccumulatorType(constant.type);
     } else if (constant.type->IsNullType()) {
         LoadAccumulatorNull(node);
     } else {
@@ -580,6 +583,9 @@ void CodeGen::EmitValue(tir::Value const &value)
     }
     if (auto *constant = std::get_if<tir::Constant>(&value.operation)) {
         return EmitConstant(value.origin, *constant);
+    }
+    if (std::holds_alternative<tir::Trap>(value.operation)) {
+        return EmitNeverError(value.origin);
     }
     if (auto *initial = std::get_if<tir::DefaultValue>(&value.operation)) {
         LoadDefaultValue(value.origin, initial->type);
@@ -2857,6 +2863,15 @@ void CodeGen::EmitArrayAllocation(ir::AstNode const *node, checker::Type const *
         return;
     }
     auto size = MoveAccToReg(node);
+    if (type->IsResizableArrayType()) {
+        ES2PANDA_ASSERT(fill != nullptr);
+        EmitArrayInput(fill, Checker()->GlobalAnyType());
+        if (!GetAccumulatorType()->IsNeverType()) {
+            CallExact(node, Signatures::BUILTIN_ARRAY_CREATE, size, MoveAccToReg(node));
+            SetAccumulatorType(type);
+        }
+        return;
+    }
     auto array = AllocReg();
     if (fill == nullptr) {
         NewArray(node, array, size, type);

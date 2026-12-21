@@ -75,15 +75,24 @@ struct Invocation {
 };
 
 struct Constant {
+    struct ClassToken {
+        util::StringView name;
+    };
+
     checker::Type const *type;
     // The type distinguishes null from undefined and selects numeric width.
-    std::variant<std::monostate, bool, char16_t, int64_t, double, util::StringView, checker::Type const *> data;
+    std::variant<std::monostate, bool, char16_t, int64_t, double, util::StringView, checker::Type const *, ClassToken>
+        data;
 
     static std::optional<Constant> ReflectedType(checker::Checker const *checker, ir::CallExpression const *call);
     static Constant Number(checker::Type const *type, lexer::Number const &number);
 };
 
 struct DefaultValue {
+    checker::Type const *type;
+};
+
+struct Trap {
     checker::Type const *type;
 };
 
@@ -119,9 +128,14 @@ checker::Type const *ArrayElementType(checker::Checker const *checker, checker::
 // The fill expression is evaluated once, before allocation, even for
 // zero elements. No fill means the storage keeps its default values.
 struct ArrayAllocation {
+    // Internal storage allocation can leave reference slots uninitialized
+    // while the following operations populate the result.
+    enum class Kind { CONSTRUCT, RAW };
+
     checker::Type const *type;
     Value const *length;
     Value const *fill;
+    Kind kind {Kind::CONSTRUCT};
 };
 
 struct ArrayLiteral {
@@ -318,8 +332,8 @@ struct ClosureAllocation {
 struct Value {
     ir::AstNode const *origin;
     std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, ArrayCopy, Constant,
-                 DefaultValue, Arithmetic, Unary, BigIntToDouble, InstanceOf, TypeOf, StringConversion, Await, NonNull,
-                 Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>
+                 DefaultValue, Trap, Arithmetic, Unary, BigIntToDouble, InstanceOf, TypeOf, StringConversion, Await,
+                 NonNull, Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>
         operation;
 
     checker::Type const *Type() const;

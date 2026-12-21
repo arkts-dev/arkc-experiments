@@ -66,6 +66,7 @@
 #include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/expressions/updateExpression.h"
+#include "ir/intrinsicInfo.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/continueStatement.h"
@@ -971,7 +972,7 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
         !body.ctx->GetChecker()->Relation()->IsSubtypeOf(call->TsType(), target->ReturnType())) {
         return nullptr;
     }
-    if (!callee->IsIdentifier()) {
+    if (!callee->IsIdentifier() && !callee->IsIntrinsicNode()) {
         // A union member can have several selected targets. It still needs
         // dispatch lowering, even if they happen to have identical signatures.
         if (!callee->IsMemberExpression() || callee->AsMemberExpression()->IsComputed() ||
@@ -1977,6 +1978,11 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     // for direct dispatch to the selected base method.
     if (expr->IsThisExpression() || expr->IsSuperExpression()) {
         return ReadThis(ctx, function->Scope(), expr);
+    }
+    if (expr->IsIntrinsicNode()) {
+        auto const *node = expr->AsIntrinsicNode();
+        auto const *intrinsic = ir::IntrinsicInfo::For(node);
+        return intrinsic->Lower(ctx, node, [this](auto *input, auto *type) { return Operand(input, type); });
     }
     if (expr->IsBlockExpression()) {
         return BuildSequence(*this, expr->AsBlockExpression());

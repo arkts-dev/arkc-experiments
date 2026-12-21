@@ -19,6 +19,7 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/core/codeGen.h"
+#include "compiler/tir/value.h"
 #include "generated/signatures.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
@@ -133,6 +134,14 @@ public:
         return intrin->SetTsType(checker->GlobalBuiltinClassType());
     }
 
+    tir::Value const *Lower(public_lib::Context *ctx, IntrinsicNode const *intrin,
+                            [[maybe_unused]] BuildOperand const &operand) const override
+    {
+        tir::Constant token {intrin->TsType(),
+                             tir::Constant::ClassToken {intrin->Arguments()[0]->AsStringLiteral()->Str()}};
+        return ctx->Allocator()->New<tir::Value>(tir::Value {intrin, token});
+    }
+
     void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
     {
         etsg->EmitLdaType(intrin, intrin->Arguments()[0]->AsStringLiteral()->Str());
@@ -244,14 +253,38 @@ public:
                                          : InvalidateIntrinsic(checker, node);
     }
 
+    tir::Value const *Lower(public_lib::Context *ctx, IntrinsicNode const *intrin,
+                            [[maybe_unused]] BuildOperand const &operand) const override
+    {
+        return ctx->Allocator()->New<tir::Value>(tir::Value {intrin, tir::Trap {intrin->TsType()}});
+    }
+
     void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *node) const override
     {
         etsg->EmitNeverError(node);
     }
 };
 
-// A successful late-initialization guard excludes undefined, not null. The
-// result type follows the checked operation; no source assertion is involved.
+static tir::Value const *LowerRawArray(public_lib::Context *ctx, IntrinsicNode const *intrin,
+                                       IntrinsicInfo::BuildOperand const &operand)
+{
+    auto *checker = ctx->GetChecker();
+    auto *type = intrin->TsType();
+    auto *length = operand(intrin->Arguments()[0], checker->GlobalIntType());
+    if (length == nullptr || length->Type()->IsNeverType()) {
+        return length;
+    }
+    tir::Value const *fill = nullptr;
+    if (type->IsResizableArrayType()) {
+        fill = operand(intrin->Arguments()[1], checker->GlobalAnyType());
+        if (fill == nullptr) {
+            return nullptr;
+        }
+    }
+    return ctx->Allocator()->New<tir::Value>(
+        tir::Value {intrin, tir::ArrayAllocation {type, length, fill, tir::ArrayAllocation::Kind::RAW}});
+}
+
 class IntrinsicCreateRawFixedArray final : public IntrinsicInfo {
 public:
     util::StringView Name() const override
@@ -273,6 +306,12 @@ public:
             return InvalidateIntrinsic(checker, intrin);
         }
         return intrin->SetTsType(intrin->Arguments()[1U]->TsType());
+    }
+
+    tir::Value const *Lower(public_lib::Context *ctx, IntrinsicNode const *intrin,
+                            BuildOperand const &operand) const override
+    {
+        return LowerRawArray(ctx, intrin, operand);
     }
 
     void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
@@ -314,6 +353,12 @@ public:
         }
 
         return intrin->SetTsType(intrin->Arguments()[2U]->TsType());
+    }
+
+    tir::Value const *Lower(public_lib::Context *ctx, IntrinsicNode const *intrin,
+                            BuildOperand const &operand) const override
+    {
+        return LowerRawArray(ctx, intrin, operand);
     }
 
     void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override

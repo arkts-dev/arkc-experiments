@@ -1133,10 +1133,11 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     }
     if (auto *array = std::get_if<tir::ArrayAllocation>(&value->operation)) {
         auto *length = LowerValue(ctx, array->length);
-        auto *element = tir::ArrayElementType(ctx->checker, array->type);
+        auto *element = array->type->IsResizableArrayType() ? ctx->checker->GlobalAnyType()
+                                                            : tir::ArrayElementType(ctx->checker, array->type);
         auto *fill = array->fill == nullptr ? nullptr : ConvertValue(ctx, LowerValue(ctx, array->fill), element);
         return ctx->allocator->New<tir::Value>(
-            tir::Value {value->origin, tir::ArrayAllocation {array->type, length, fill}});
+            tir::Value {value->origin, tir::ArrayAllocation {array->type, length, fill, array->kind}});
     }
     if (auto *literal = std::get_if<tir::ArrayLiteral>(&value->operation)) {
         auto *element = tir::ArrayElementType(ctx->checker, literal->type);
@@ -1190,6 +1191,9 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         auto *right = ConvertValue(ctx, LowerValue(ctx, binary->right), type);
         tir::Arithmetic result {binary->op, left, right, type};
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, result});
+    }
+    if (std::holds_alternative<tir::Trap>(value->operation)) {
+        return value;
     }
     if (auto *constant = std::get_if<tir::Constant>(&value->operation)) {
         auto *type = ctx->checker->MaybeUnboxType(constant->type);
