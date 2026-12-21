@@ -47,11 +47,14 @@ checker::Type const *Value::Type() const
     if (auto *constant = std::get_if<Constant>(&operation)) {
         return constant->type;
     }
-    if (auto *local = std::get_if<varbinder::LocalVariable const *>(&operation)) {
-        return (*local)->TsType();
+    if (auto *read = std::get_if<LocalRead>(&operation)) {
+        return read->type;
     }
     if (auto *cast = std::get_if<Cast>(&operation)) {
         return cast->type;
+    }
+    if (auto *conditional = std::get_if<Conditional>(&operation)) {
+        return conditional->type;
     }
     return std::get<Call>(operation).site.result;
 }
@@ -69,7 +72,8 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
     auto const &site = call.site;
     auto *target = site.target;
     auto const offset = static_cast<size_t>(site.HasReceiver());
-    if (site.origin == nullptr || target == nullptr || !target->HasFunction() || call.inputs.size() < offset) {
+    if (site.origin == nullptr || site.result == nullptr || target == nullptr || !target->HasFunction() ||
+        call.inputs.size() < offset) {
         return false;
     }
     auto const supplied = call.inputs.size() - offset;
@@ -107,6 +111,9 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
 static bool VerifyConstant(Constant const &constant)
 {
     auto *type = constant.type;
+    if (type == nullptr) {
+        return false;
+    }
     if (std::holds_alternative<std::monostate>(constant.data)) {
         return type->IsNullType() || type->IsUndefinedType();
     }
@@ -123,6 +130,40 @@ static bool VerifyConstant(Constant const &constant)
 }
 
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
+                        std::unordered_set<varbinder::Variable const *> const &locals, Value const &value);
+
+static bool VerifyConditional(checker::TypeRelation *relation, ir::ScriptFunction const *function,
+                              std::unordered_set<varbinder::Variable const *> const &locals,
+                              Conditional const &conditional)
+{
+    auto const &condition = conditional.condition;
+    if (condition.origin == nullptr || condition.operand == nullptr || conditional.consequent == nullptr ||
+        conditional.alternate == nullptr || conditional.type == nullptr ||
+        !VerifyValue(relation, function, locals, *condition.operand) ||
+        !VerifyValue(relation, function, locals, *conditional.consequent) ||
+        !VerifyValue(relation, function, locals, *conditional.alternate)) {
+        return false;
+    }
+    auto *test = condition.operand->Type();
+    using Kind = Condition::Kind;
+    bool validTest = false;
+    switch (condition.kind) {
+        case Kind::BOOLEAN:
+            validTest = test->IsBooleanType();
+            break;
+        case Kind::IS_UNDEFINED:
+        case Kind::IS_NOT_UNDEFINED:
+            validTest = test->IsReferenceType() && !test->IsNeverType();
+            break;
+    }
+    auto *consequent = conditional.consequent->Type();
+    auto *alternate = conditional.alternate->Type();
+    const bool never = consequent->IsNeverType() && alternate->IsNeverType();
+    return validTest && never == conditional.type->IsNeverType() && Fits(relation, consequent, conditional.type) &&
+           Fits(relation, alternate, conditional.type);
+}
+
+static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                         std::unordered_set<varbinder::Variable const *> const &locals, Value const &value)
 {
     if (value.origin == nullptr) {
@@ -131,17 +172,29 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (auto *constant = std::get_if<Constant>(&value.operation)) {
         return VerifyConstant(*constant);
     }
-    if (auto *local = std::get_if<varbinder::LocalVariable const *>(&value.operation)) {
+    if (auto *read = std::get_if<LocalRead>(&value.operation)) {
+        if (read->variable == nullptr || read->type == nullptr || read->variable->TsType() == nullptr) {
+            return false;
+        }
         auto const &params = function->Scope()->ParamScope()->Params();
-        return std::find(params.begin(), params.end(), *local) != params.end() || locals.count(*local) != 0;
+        auto *slot = read->variable->TsType();
+        bool const sameStorage = slot->IsReferenceType()
+                                     ? read->type->IsReferenceType() && relation->IsRuntimeSubtypeOf(read->type, slot)
+                                     : relation->IsIdenticalTo(slot, read->type);
+        return sameStorage && (std::find(params.begin(), params.end(), read->variable) != params.end() ||
+                               locals.count(read->variable) != 0);
+    }
+    if (auto *conditional = std::get_if<Conditional>(&value.operation)) {
+        return VerifyConditional(relation, function, locals, *conditional);
     }
     if (auto *cast = std::get_if<Cast>(&value.operation)) {
-        return cast->type->IsReferenceType() && VerifyValue(relation, function, locals, *cast->operand) &&
+        return cast->type != nullptr && cast->type->IsReferenceType() && cast->operand != nullptr &&
+               VerifyValue(relation, function, locals, *cast->operand) &&
                (cast->operand->Type()->IsReferenceType() || cast->operand->Type()->IsVoidType());
     }
     auto const &call = std::get<Call>(value.operation);
     for (auto *input : call.inputs) {
-        if (!VerifyValue(relation, function, locals, *input)) {
+        if (input == nullptr || !VerifyValue(relation, function, locals, *input)) {
             return false;
         }
     }

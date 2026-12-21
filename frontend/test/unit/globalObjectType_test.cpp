@@ -2281,7 +2281,7 @@ TEST_F(GlobalObjectTypeTest, TypedBodyKeepsTheAppliedTargetAndTheSourceLocal)
     EXPECT_EQ(call.site.target->Function(), target);
     EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(call.site.result, Checker()->GlobalBuiltinStringType()));
     ASSERT_EQ(call.inputs.size(), 1U);
-    EXPECT_EQ(std::get<varbinder::LocalVariable const *>(call.inputs[0]->operation),
+    EXPECT_EQ(std::get<tir::LocalRead>(call.inputs[0]->operation).variable,
               body.statements.front().destination->Id()->Variable());
 }
 
@@ -2367,6 +2367,86 @@ TEST_F(GlobalObjectTypeTest, TypedCallsDistinguishOmittedAndExplicitUndefined)
     EXPECT_EQ(calls, 4U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("typed_conditionals.ets", R"(
+        function choose(flag: boolean, left: int, right: int): int {
+            return flag ? left : right;
+        }
+        function fallback(): int { return 73; }
+        function defaulted(value: int = fallback()): int { return value; }
+        type Callback = (value: int) => int;
+        function makeCallback(): Callback { return (value: int): int => value; }
+        function callbackDefault(callback: Callback = makeCallback()): Callback { return callback; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto const name = function->Id()->Name();
+        if (name != "choose" && name != "defaulted" && name != "callbackDefault") {
+            continue;
+        }
+        ++seen;
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        if (name != "choose") {
+            ASSERT_EQ(body->statements.size(), 1U);
+            auto const *conditional = std::get_if<tir::Conditional>(&body->statements.front().value->operation);
+            ASSERT_NE(conditional, nullptr);
+            EXPECT_EQ(conditional->condition.kind, tir::Condition::Kind::IS_NOT_UNDEFINED);
+            EXPECT_TRUE(conditional->condition.operand->Type()->IsReferenceType());
+            if (name == "callbackDefault") {
+                EXPECT_TRUE(conditional->consequent->Type()->IsArrowType());
+                EXPECT_TRUE(conditional->alternate->Type()->IsArrowType());
+                continue;
+            }
+
+            EXPECT_TRUE(conditional->consequent->Type()->IsIntType());
+            EXPECT_TRUE(conditional->alternate->Type()->IsIntType());
+
+            auto const *unbox = std::get_if<tir::Call>(&conditional->consequent->operation);
+            ASSERT_NE(unbox, nullptr);
+            ASSERT_EQ(unbox->inputs.size(), 1U);
+            auto const *refined = std::get_if<tir::LocalRead>(&unbox->inputs.front()->operation);
+            ASSERT_NE(refined, nullptr);
+            EXPECT_TRUE(refined->type->IsObjectType());
+            EXPECT_NE(refined->type, refined->variable->TsType());
+            continue;
+        }
+
+        ASSERT_NE(body->result, nullptr);
+        auto malformed = *body;
+        auto invalidResult = *body->result;
+        auto *conditional = std::get_if<tir::Conditional>(&invalidResult.operation);
+        ASSERT_NE(conditional, nullptr);
+        ASSERT_EQ(conditional->condition.kind, tir::Condition::Kind::BOOLEAN);
+        EXPECT_TRUE(conditional->condition.operand->Type()->IsBooleanType());
+        EXPECT_TRUE(conditional->type->IsIntType());
+        malformed.result = &invalidResult;
+
+        conditional->condition.kind = tir::Condition::Kind::IS_UNDEFINED;
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, malformed));
+        conditional->condition.kind = tir::Condition::Kind::BOOLEAN;
+
+        auto *consequent = conditional->consequent;
+        conditional->consequent = conditional->condition.operand;
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, malformed));
+        conditional->consequent = consequent;
+
+        auto invalidRead = *conditional->condition.operand;
+        auto *read = std::get_if<tir::LocalRead>(&invalidRead.operation);
+        auto const *intRead = std::get_if<tir::LocalRead>(&consequent->operation);
+        ASSERT_NE(read, nullptr);
+        ASSERT_NE(intRead, nullptr);
+        read->variable = intRead->variable;
+        conditional->condition.operand = &invalidRead;
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, malformed));
+    }
+    EXPECT_EQ(seen, 3U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedCallsKeepReceiverAndDispatch)
 {
     public_lib::Context *context = nullptr;
@@ -2403,7 +2483,7 @@ TEST_F(GlobalObjectTypeTest, TypedCallsKeepReceiverAndDispatch)
         EXPECT_EQ(call->site.kind, name == "read" ? tir::CallSite::Kind::DIRECT : tir::CallSite::Kind::VIRTUAL);
         ASSERT_EQ(call->inputs.size(), 2U);
         auto const &params = function->Scope()->ParamScope()->Params();
-        EXPECT_EQ(std::get<varbinder::LocalVariable const *>(call->inputs[0]->operation), params.front());
+        EXPECT_EQ(std::get<tir::LocalRead>(call->inputs[0]->operation).variable, params.front());
     }
     EXPECT_EQ(calls, 4U);
 }

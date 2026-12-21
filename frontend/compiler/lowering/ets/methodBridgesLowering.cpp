@@ -497,10 +497,12 @@ static tir::Value const *BuildAdapterBody(public_lib::Context *context, ir::Scri
     ES2PANDA_ASSERT(IsInstanceEntry(target) && parameters.size() == 1 + site.ParameterCount());
     ArenaVector<tir::Value const *> inputs(allocator->Adapter());
     inputs.reserve(parameters.size());
-    inputs.push_back(allocator->New<tir::Value>(tir::Value {function, parameters.front()}));
+    auto *receiver = parameters.front();
+    inputs.push_back(allocator->New<tir::Value>(tir::Value {function, tir::LocalRead {receiver, receiver->TsType()}}));
     for (size_t i = 0; i < site.ParameterCount(); ++i) {
         auto *parameter = function->Params()[i];
-        auto *local = allocator->New<tir::Value>(tir::Value {parameter, parameters[i + 1]});
+        auto *variable = parameters[i + 1];
+        auto *local = allocator->New<tir::Value>(tir::Value {parameter, tir::LocalRead {variable, variable->TsType()}});
         auto *type = site.ParameterAt(i).type;
         if (context->GetChecker()->Relation()->IsIdenticalTo(local->Type(), type)) {
             inputs.push_back(local);

@@ -57,6 +57,11 @@ struct Constant {
     static Constant Number(checker::Type const *type, lexer::Number const &number);
 };
 
+struct LocalRead {
+    varbinder::LocalVariable const *variable;
+    checker::Type const *type;
+};
+
 struct Cast {
     Value const *operand;
     checker::Type const *type;
@@ -69,9 +74,24 @@ struct Call {
     ArenaVector<Value const *> inputs;
 };
 
+struct Condition {
+    enum class Kind { BOOLEAN, IS_UNDEFINED, IS_NOT_UNDEFINED };
+
+    Kind kind;
+    ir::AstNode const *origin;
+    Value const *operand;
+};
+
+struct Conditional {
+    Condition condition;
+    Value const *consequent;
+    Value const *alternate;
+    checker::Type const *type;
+};
+
 struct Value {
     ir::AstNode const *origin;
-    std::variant<varbinder::LocalVariable const *, Constant, Cast, Call> operation;
+    std::variant<LocalRead, Constant, Cast, Call, Conditional> operation;
 
     checker::Type const *Type() const;
 };

@@ -14,6 +14,7 @@
  */
 
 #include "checker/checker.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
@@ -21,7 +22,9 @@
 #include "compiler/tir/value.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/literals/charLiteral.h"
@@ -37,6 +40,7 @@
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
+#include <optional>
 #include <utility>
 
 namespace ark::es2panda::compiler {
@@ -50,7 +54,8 @@ static tir::Value const *ReadThis(public_lib::Context *context, varbinder::Funct
     if (parameters.empty() || parameters.front()->Name() != varbinder::Binder::MANDATORY_PARAM_THIS) {
         return nullptr;
     }
-    return context->Allocator()->New<tir::Value>(tir::Value {origin, parameters.front()});
+    auto *receiver = parameters.front();
+    return context->Allocator()->New<tir::Value>(tir::Value {origin, tir::LocalRead {receiver, receiver->TsType()}});
 }
 
 static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expression const *expr)
@@ -124,11 +129,71 @@ static tir::Value const *BuildCall(public_lib::Context *context, varbinder::Func
     return allocator->New<tir::Value>(tir::Value {call, tir::Call {source.site, std::move(inputs)}});
 }
 
+static std::optional<tir::Condition> BuildCondition(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                                    ir::Expression const *test)
+{
+    using Kind = tir::Condition::Kind;
+    auto *checker = context->GetChecker();
+    auto const *operand = test;
+    auto kind = Kind::BOOLEAN;
+    if (test->IsBinaryExpression()) {
+        auto const *binary = test->AsBinaryExpression();
+        auto const op = binary->OperatorType();
+        if (op != lexer::TokenType::PUNCTUATOR_STRICT_EQUAL && op != lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL) {
+            return std::nullopt;
+        }
+        if (binary->Left()->IsUndefinedLiteral()) {
+            operand = binary->Right();
+        } else if (binary->Right()->IsUndefinedLiteral()) {
+            operand = binary->Left();
+        } else {
+            return std::nullopt;
+        }
+        if (operand->TsType() == nullptr || !operand->TsType()->IsReferenceType() ||
+            binary->OperationType() == nullptr || !binary->OperationType()->IsReferenceType()) {
+            return std::nullopt;
+        }
+        kind = op == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ? Kind::IS_UNDEFINED : Kind::IS_NOT_UNDEFINED;
+    } else if (test->TsType() == nullptr ||
+               (!checker->MaybeUnboxType(test->TsType())->IsBooleanType() && !test->TsType()->IsNeverType())) {
+        return std::nullopt;
+    }
+
+    auto *value = BuildValue(context, scope, operand, operand->TsType());
+    if (value == nullptr) {
+        return std::nullopt;
+    }
+    return tir::Condition {kind, test, value};
+}
+
+static tir::Value const *BuildConditional(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                          ir::ConditionalExpression const *expr)
+{
+    auto condition = BuildCondition(context, scope, expr->Test());
+    // LEGACY conditional simplification can leave a statically skipped arm
+    // unbound. Keep its treatment of type-known nullish tests on one path.
+    if (!condition || checker::TryResolveConditionalTestValue(context->GetChecker(), expr->Test()).has_value()) {
+        return nullptr;
+    }
+    auto *type = expr->TsType();
+    auto *consequent = BuildValue(context, scope, expr->Consequent(), type);
+    if (consequent == nullptr) {
+        return nullptr;
+    }
+    auto *alternate = BuildValue(context, scope, expr->Alternate(), type);
+    if (alternate == nullptr) {
+        return nullptr;
+    }
+    tir::Conditional conditional {*condition, consequent, alternate, type};
+    return context->Allocator()->New<tir::Value>(tir::Value {expr, conditional});
+}
+
 static tir::Value const *BuildValue(public_lib::Context *context, varbinder::FunctionScope *scope,
                                     ir::Expression const *expr, checker::Type const *expected)
 {
     if (expr == nullptr || expr->TsType() == nullptr ||
-        (!expr->IsIdentifier() && !expr->IsCallExpression() && !expr->IsThisExpression() && !expr->IsLiteral())) {
+        (!expr->IsIdentifier() && !expr->IsCallExpression() && !expr->IsThisExpression() && !expr->IsLiteral() &&
+         !expr->IsConditionalExpression())) {
         return nullptr;
     }
     auto *relation = context->GetChecker()->Relation();
@@ -145,14 +210,18 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
     if (expr->IsThisExpression()) {
         return ReadThis(context, scope, expr);
     }
+    if (expr->IsConditionalExpression()) {
+        return BuildConditional(context, scope, expr->AsConditionalExpression());
+    }
     auto *variable = expr->Variable();
     // Fields and imported constants can also be represented by LocalVariable.
     if (variable == nullptr || !variable->IsLocalVariable() || variable->LexicalBound() ||
         (variable->GetScope() != scope && variable->GetScope() != scope->ParamScope()) ||
-        !relation->IsIdenticalTo(variable->TsType(), expr->TsType())) {
+        !relation->IsSubtypeOf(expr->TsType(), variable->TsType())) {
         return nullptr;
     }
-    return context->Allocator()->New<tir::Value>(tir::Value {expr, variable->AsLocalVariable()});
+    return context->Allocator()->New<tir::Value>(
+        tir::Value {expr, tir::LocalRead {variable->AsLocalVariable(), expr->TsType()}});
 }
 
 // Convert only complete bodies before any lowering can rewrite their operands.

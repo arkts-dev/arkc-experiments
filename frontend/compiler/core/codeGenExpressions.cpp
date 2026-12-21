@@ -333,15 +333,55 @@ void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constan
     }
 }
 
+static void EmitConditional(CodeGen *codegen, ir::AstNode const *origin, tir::Conditional const &conditional)
+{
+    auto const &condition = conditional.condition;
+    auto *ifFalse = codegen->AllocLabel();
+    auto *end = codegen->AllocLabel();
+    {
+        RegScope scope(codegen);
+        codegen->EmitValue(*condition.operand);
+        using Kind = tir::Condition::Kind;
+        switch (condition.kind) {
+            case Kind::BOOLEAN:
+                codegen->BranchIfFalse(condition.origin, ifFalse);
+                break;
+            case Kind::IS_UNDEFINED:
+                codegen->BranchIfNotUndefined(condition.origin, ifFalse);
+                break;
+            case Kind::IS_NOT_UNDEFINED:
+                codegen->BranchIfUndefined(condition.origin, ifFalse);
+                break;
+        }
+    }
+    {
+        RegScope scope(codegen);
+        codegen->EmitValue(*conditional.consequent);
+        if (!codegen->GetAccumulatorType()->IsNeverType()) {
+            codegen->Branch(origin, end);
+        }
+    }
+    codegen->SetLabel(origin, ifFalse);
+    {
+        RegScope scope(codegen);
+        codegen->EmitValue(*conditional.alternate);
+    }
+    codegen->SetLabel(origin, end);
+    codegen->SetAccumulatorType(conditional.type);
+}
+
 void CodeGen::EmitValue(tir::Value const &value)
 {
     if (auto *constant = std::get_if<tir::Constant>(&value.operation)) {
         return EmitConstant(value.origin, *constant);
     }
-    if (auto *local = std::get_if<varbinder::LocalVariable const *>(&value.operation)) {
-        LoadAccumulator(value.origin, RegisterFor(*local));
-        ApplyReadType(value.origin, (*local)->TsType(), value.Type());
+    if (auto *read = std::get_if<tir::LocalRead>(&value.operation)) {
+        LoadAccumulator(value.origin, RegisterFor(read->variable));
+        ApplyReadType(value.origin, read->variable->TsType(), read->type);
         return;
+    }
+    if (auto *conditional = std::get_if<tir::Conditional>(&value.operation)) {
+        return EmitConditional(this, value.origin, *conditional);
     }
     if (auto *cast = std::get_if<tir::Cast>(&value.operation)) {
         EmitValue(*cast->operand);

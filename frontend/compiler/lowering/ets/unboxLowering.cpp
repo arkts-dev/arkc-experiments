@@ -918,10 +918,22 @@ static tir::Value const *ConvertValue(UnboxContext *ctx, tir::Value const *input
     return relation->IsRuntimeSubtypeOf(input->Type(), type) ? input : cast(input, type);
 }
 
+// Flow refinement changes the type observed on a read, never the register
+// holding the local. The runtime type query projects nested array elements.
+template <typename Type>
+static Type *LowerReadType(UnboxContext *ctx, Type *checked, checker::Type *slot)
+{
+    return slot->IsPrimitiveType() ? slot : ctx->checker->MaybeBoxType(checked);
+}
+
 static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
 {
-    if (std::holds_alternative<varbinder::LocalVariable const *>(value->operation)) {
-        return value;
+    if (auto *read = std::get_if<tir::LocalRead>(&value->operation)) {
+        auto *type = LowerReadType(ctx, read->type, read->variable->TsType());
+        if (type == read->type) {
+            return value;
+        }
+        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::LocalRead {read->variable, type}});
     }
     if (auto *constant = std::get_if<tir::Constant>(&value->operation)) {
         auto *type = ctx->checker->MaybeUnboxType(constant->type);
@@ -938,6 +950,26 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
             return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::Cast {operand, cast->type}});
         }
         return ConvertValue(ctx, operand, cast->type);
+    }
+
+    if (auto *conditional = std::get_if<tir::Conditional>(&value->operation)) {
+        auto condition = conditional->condition;
+        auto *operand = LowerValue(ctx, condition.operand);
+        if (operand->Type()->IsNeverType()) {
+            return operand;
+        }
+        auto *type = condition.kind == tir::Condition::Kind::BOOLEAN ? ctx->checker->GlobalBooleanType()
+                                                                     : ctx->checker->MaybeBoxType(operand->Type());
+        condition.operand = ConvertValue(ctx, operand, type);
+        auto *consequent = LowerValue(ctx, conditional->consequent);
+        auto *alternate = LowerValue(ctx, conditional->alternate);
+        auto *result = consequent->Type()->IsNeverType() && alternate->Type()->IsNeverType()
+                           ? ctx->checker->GlobalNeverType()
+                           : ctx->checker->MaybeUnboxType(conditional->type);
+        consequent = ConvertValue(ctx, consequent, result);
+        alternate = ConvertValue(ctx, alternate, result);
+        return ctx->allocator->New<tir::Value>(
+            tir::Value {value->origin, tir::Conditional {condition, consequent, alternate, result}});
     }
 
     auto const &call = std::get<tir::Call>(value->operation);
@@ -1535,13 +1567,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             }
             return;
         }
-        if (bindingType->IsPrimitiveType()) {
-            expr->SetTsType(bindingType);
-        } else if (expr->TsType()->IsPrimitiveType()) {
-            expr->SetTsType(uctx_->checker->MaybeBoxType(expr->TsType()));
-        } else {
-            expr->SetTsType(NormalizeType(uctx_, expr->TsType()));
-        }
+        expr->SetTsType(LowerReadType(uctx_, expr->TsType(), bindingType));
     }
 
     void VisitIdentifier(ir::Identifier *id) override
