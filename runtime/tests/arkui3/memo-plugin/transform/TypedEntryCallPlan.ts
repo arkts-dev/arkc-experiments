@@ -1,0 +1,178 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import * as arkts from '@koalaui/libarkts'
+import * as path from 'node:path'
+import {
+    globalMemoPluginContextFromContext,
+    MemoFunctionDescriptor,
+    MemoFunctionKind,
+    memoPluginOptionsFromContext,
+    RuntimeNames,
+} from '../common'
+import { memoInternalCall } from './BodiesTransformer'
+import { PositionalIdTracker } from './utils'
+
+export interface CheckedProgramVisit {
+    readonly program: arkts.Program
+    readonly owned: boolean
+}
+
+// The native consumer resolves and validates the checked call and all its slots.
+export interface MemoEntryCallRecipe {
+    readonly program: arkts.KNativePointer
+    readonly caller: arkts.KNativePointer
+    readonly call: arkts.KNativePointer
+    readonly contextParameter: arkts.KNativePointer
+    readonly idParameter: arkts.KNativePointer
+    readonly position: number
+}
+
+export interface MemoEntryCallAdapter {
+    // False means no checked syntax or compiler-owned body was changed.
+    _ApplyMemoEntryCalls?(context: arkts.KNativePointer, recipes: readonly MemoEntryCallRecipe[]): boolean
+}
+
+interface Entry {
+    readonly fn: arkts.ScriptFunction
+    readonly contextParameter: arkts.KNativePointer
+    readonly idParameter: arkts.KNativePointer
+}
+
+type PendingRecipe = Omit<MemoEntryCallRecipe, 'position'>
+
+interface ProgramPlan {
+    readonly filename: string
+    readonly calls: PendingRecipe[]
+}
+
+function needsEntryBodyRewrite(node: arkts.AstNode): boolean {
+    return arkts.isScriptFunction(node) || memoInternalCall(node) !== undefined ||
+        node.getChildren().some(needsEntryBodyRewrite)
+}
+
+function checkedEntry(peer: arkts.KNativePointer, descriptor: MemoFunctionDescriptor): Entry | undefined {
+    if (descriptor.kind !== MemoFunctionKind.ENTRY || descriptor.paramsInfo.implicitThis ||
+        descriptor.memoInferenceInfo?.some(Boolean) || descriptor.lambdaCount !== 0) {
+        return undefined
+    }
+    const fn = new arkts.ScriptFunction(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_SCRIPT_FUNCTION)
+    const body = fn.body
+    if (!arkts.isBlockStatement(body) || needsEntryBodyRewrite(body)) {
+        return undefined
+    }
+    const context = descriptor.paramsInfo.params.filter(it => it.name === RuntimeNames.CONTEXT)
+    const id = descriptor.paramsInfo.params.filter(it => it.name === RuntimeNames.ID)
+    if (context.length !== 1 || id.length !== 1) {
+        return undefined
+    }
+    return {fn, contextParameter: context[0].peer, idParameter: id[0].peer}
+}
+
+function entryForCall(entries: ReadonlyMap<arkts.KNativePointer, Entry>, call: arkts.CallExpression): Entry | undefined {
+    for (let parent = call.parent; parent !== undefined; parent = parent.parent) {
+        if (arkts.isScriptFunction(parent)) {
+            return entries.get(parent.peer)
+        }
+    }
+    return undefined
+}
+
+function planTypedEntries(context: arkts.PluginContext, visits: readonly CheckedProgramVisit[]): ProgramPlan[] | undefined {
+    const opts = memoPluginOptionsFromContext(context)
+    if (opts.stableForTests || opts.addLogging || opts.keepTransformed || opts.skipDiagnostics) {
+        return undefined
+    }
+    const contexts = globalMemoPluginContextFromContext(context).PerProgramContexts
+    const plans: ProgramPlan[] = []
+    const visited = new Set<arkts.KNativePointer>()
+    for (const {program, owned} of visits) {
+        if (visited.has(program.peer)) {
+            return undefined
+        }
+        visited.add(program.peer)
+        const info = contexts.get(program.peer)
+        if (!info) {
+            continue
+        }
+        if (!owned) {
+            // A dependency with executable memo work may allocate IDs or change
+            // behavior before an owned program. The supported provider is ABC-only.
+            if (info.CallExpressionDescriptors?.size || [...info.ScriptFunctionDescriptors?.keys() ?? []].some(peer =>
+                new arkts.ScriptFunction(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_SCRIPT_FUNCTION).body)) {
+                return undefined
+            }
+            continue
+        }
+        if (info.ParamRewrites?.size || info.ETSFunctionTypeDescriptors?.size ||
+            info.NonMemoScriptFunctionDescriptors?.size || info.NonMemoETSFunctionTypeDescriptors?.size) {
+            return undefined
+        }
+        const entries = new Map<arkts.KNativePointer, Entry>()
+        for (const [peer, descriptor] of info.ScriptFunctionDescriptors ?? []) {
+            const entry = checkedEntry(peer, descriptor)
+            if (!entry) {
+                return undefined
+            }
+            entries.set(peer, entry)
+        }
+        const calls: PendingRecipe[] = []
+        for (const [peer, descriptor] of info.CallExpressionDescriptors ?? []) {
+            if (descriptor.kind !== MemoFunctionKind.INTRINSIC || descriptor.enclosingKind !== MemoFunctionKind.ENTRY ||
+                descriptor.argumentsInfo.some(Boolean)) {
+                return undefined
+            }
+            const call = new arkts.CallExpression(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_CALL_EXPRESSION)
+            const entry = entryForCall(entries, call)
+            if (!entry) {
+                return undefined
+            }
+            calls.push({program: program.peer, caller: entry.fn.peer, call: peer,
+                contextParameter: entry.contextParameter, idParameter: entry.idParameter})
+        }
+        if (calls.length > 0) {
+            plans.push({filename: path.basename(program.relativeFilePath), calls})
+        }
+    }
+    return plans.length > 0 && [...contexts.keys()].every(peer => visited.has(peer)) ? plans : undefined
+}
+
+export function tryRewriteTypedEntries(
+    context: arkts.PluginContext,
+    visits: readonly CheckedProgramVisit[],
+    install: NonNullable<MemoEntryCallAdapter['_ApplyMemoEntryCalls']>,
+): boolean {
+    const plans = planTypedEntries(context, visits)
+    if (!plans) {
+        return false
+    }
+
+    // Program order and descriptor insertion order are the same as the legacy
+    // call pass. Preflight rules exclude other work that consumes positional IDs.
+    const firstId = PositionalIdTracker.callCount
+    let installed = false
+    try {
+        const recipes = plans.flatMap(({filename, calls}) => {
+            const tracker = new PositionalIdTracker(filename)
+            return calls.map(call => ({...call, position: tracker.numericId()}))
+        })
+        installed = install(arkts.global.context, recipes)
+        return installed
+    } finally {
+        if (!installed) {
+            PositionalIdTracker.callCount = firstId
+        }
+    }
+}

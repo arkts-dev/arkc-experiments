@@ -266,6 +266,7 @@ public:
     }
 
     const ProjectSources &Sources() const;
+    const panda_file::File *GetAbcFile(const ImportInfo &info) const;
     const ProjectSources::Module *ModuleForFile(std::string_view path) const;
     const ProjectSources::Module *FindModule(std::string_view name) const;
 

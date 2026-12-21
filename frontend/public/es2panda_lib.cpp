@@ -665,10 +665,13 @@ static bool CanModifyAst(es2panda_Context *context, es2panda_AstNode *modified =
         ctx->errorMessage = "The compiler context has been released.";
         return false;
     }
-    if (ctx->state >= ES2PANDA_STATE_LOWERED) {
+    if (ctx->state >= ES2PANDA_STATE_LOWERED || !ctx->externalParameters.empty()) {
+        auto const *message = ctx->state >= ES2PANDA_STATE_LOWERED
+                                  ? "The syntax tree is read-only after lowering."
+                                  : "The syntax tree is read-only after a typed transformation.";
         ctx->state = ES2PANDA_STATE_ERROR;
         auto pos = modified != nullptr ? reinterpret_cast<ir::AstNode *>(modified)->Start() : lexer::SourcePosition {};
-        ctx->GetChecker()->LogTypeError("The syntax tree is read-only after lowering.", pos);
+        ctx->GetChecker()->LogTypeError(message, pos);
         return false;
     }
     return true;

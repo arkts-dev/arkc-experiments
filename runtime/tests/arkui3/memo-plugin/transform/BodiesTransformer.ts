@@ -55,6 +55,21 @@ function getDeclResolveGensymForParametesWithDefaultValue(node: arkts.Identifier
     return decl
 }
 
+export function memoInternalCall(node: arkts.AstNode) {
+    if (!arkts.isCallExpression(node) || !arkts.isIdentifier(node.callee)) {
+        return undefined
+    }
+    const name = node.callee.name
+    switch (name) {
+        case RuntimeNames.__CONTEXT:
+        case RuntimeNames.__ID:
+        case RuntimeNames.__KEY:
+            return name
+        default:
+            return undefined
+    }
+}
+
 export class BodiesTransformer extends arkts.AbstractVisitor {
     constructor(
         private memoPluginContext: MemoPluginContext,
@@ -121,15 +136,14 @@ export class BodiesTransformer extends arkts.AbstractVisitor {
             return node
         }
 
-        if (options.transformInternals && arkts.isCallExpression(node) && arkts.isIdentifier(node.callee)) {
-            if (node.callee.name == RuntimeNames.__CONTEXT) {
-                return arkts.factory.createIdentifier(RuntimeNames.CONTEXT)
-            }
-            if (node.callee.name == RuntimeNames.__ID) {
-                return arkts.factory.createIdentifier(RuntimeNames.ID)
-            }
-            if (node.callee.name == RuntimeNames.__KEY) {
-                return this.positionalIdTracker.id(RuntimeNames.__KEY)
+        if (options.transformInternals) {
+            switch (memoInternalCall(node)) {
+                case RuntimeNames.__CONTEXT:
+                    return arkts.factory.createIdentifier(RuntimeNames.CONTEXT)
+                case RuntimeNames.__ID:
+                    return arkts.factory.createIdentifier(RuntimeNames.ID)
+                case RuntimeNames.__KEY:
+                    return this.positionalIdTracker.id(RuntimeNames.__KEY)
             }
         }
 

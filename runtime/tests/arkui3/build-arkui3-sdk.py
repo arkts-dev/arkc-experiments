@@ -82,10 +82,10 @@ def adapt_static_frontend(sdk):
         raise RuntimeError('Pinned SDK libarkts bindings not found')
     return patched
 
-def adapt_type_queries(sdk, build):
-    """Keep retired Type presentation slots in the pinned plugin's adapter only."""
-    source = pathlib.Path(__file__).with_name('type-query-adapter.cpp')
-    output = BASE / 'arkui3-type-query-adapter.node'
+def adapt_compiler_api(sdk, build):
+    """Install SDK type formatting and the checked memo call adapter."""
+    source = pathlib.Path(__file__).with_name('compiler-adapter.cpp')
+    output = BASE / 'arkui3-compiler-adapter.node'
     commands = json.loads((build / 'compile_commands.json').read_text())
     command = next(c for c in commands if c['file'].endswith('/checker/typeErasure.cpp'))
     args = shlex.split(command['command'])
@@ -104,12 +104,14 @@ def adapt_type_queries(sdk, build):
     # The SDK opens its public library lazily. Loading the core via this addon
     # first splits legacy inline annotation state between the two DSOs. Defer the
     # addon until a live Type is requested, after the SDK has initialized them.
-    lines = [begin_marker, '    let typeQueries;',
-             '    const getTypeQueries = () => typeQueries || (typeQueries = require(' + json.dumps(str(output)) + '));']
+    lines = [begin_marker, '    let compilerAdapter;',
+             '    const getCompilerAdapter = () => compilerAdapter || (compilerAdapter = require(' + json.dumps(str(output)) + '));']
     for method, mode in [('ToString', 0), ('ToStringPrecise', 1), ('ToStringAsSrc', 0),
                          ('ToAssemblerType', 3), ('ToAssemblerTypeWithRank', 2)]:
-        lines.append(f'    instance._Type{method}Const = (_context, type) => getTypeQueries().render(type, {mode});')
-    lines += ['    instance._TypeRankConst = (_context, type) => getTypeQueries().rank(type);', end_marker]
+        lines.append(f'    instance._Type{method}Const = (_context, type) => getCompilerAdapter().render(type, {mode});')
+    lines += ['    instance._TypeRankConst = (_context, type) => getCompilerAdapter().rank(type);',
+              '    instance._ApplyMemoEntryCalls = (context, calls) => getCompilerAdapter().applyMemoEntryCalls(context, calls);',
+              end_marker]
     adapter = '\n'.join(lines) + '\n'
     patched = []
     for path in sorted(sdk.rglob('libarkts.js')):
@@ -135,7 +137,7 @@ def adapt_type_queries(sdk, build):
         path.write_text(text)
         patched.append(str(path.relative_to(sdk)))
     if not patched:
-        raise RuntimeError('Pinned SDK type query adapter targets not found')
+        raise RuntimeError('Pinned SDK compiler adapter targets not found')
     return {'bindings': patched, 'native_adapter': str(output), 'sha256': digest(output)}
 
 def adapt_diagnostic_failure(sdk):
@@ -491,7 +493,7 @@ def main():
     if rc.exists() and rc.read_text()!=desired: raise RuntimeError('Existing .apmrc differs; preserve and reconcile it')
     rc.write_text(desired)
     build=pathlib.Path(os.environ.get('ARKC_BUILD',str(BASE/'default'))).resolve()
-    adapted_type_queries = adapt_type_queries(BOOT, build)
+    compiler_adapter = adapt_compiler_api(BOOT, build)
     diagnostic_probe = validate_diagnostics(BOOT, build, 'diagnostic-failure',
         'function main(): void { let value: int = "invalid"; }\n', 'Semantic error ESE0318')
     cast = 'function redundantCast(value: string): string {\n    return value as string;\n}\n'
@@ -504,7 +506,7 @@ def main():
     unused_probe = validate_diagnostics(BOOT, build, 'unused-suppression',
         suppressed.replace('value as string', 'value'), 'Warning W326047')
     artifacts={str(p.relative_to(build)):digest(p) for p in [build/'bin/es2panda',build/'lib/libes2panda-lib.so',build/'lib/libes2panda-public.so',build/'bin/ark']}
-    manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'static_frontend_bindings':adapted_bindings,'runtime_exit_status_adapter':adapted_runtime_exit,'diagnostic_failure_adapters':adapted_diagnostics,'diagnostic_failure_probe':diagnostic_probe,'type_query_adapter':adapted_type_queries}
+    manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'static_frontend_bindings':adapted_bindings,'runtime_exit_status_adapter':adapted_runtime_exit,'diagnostic_failure_adapters':adapted_diagnostics,'diagnostic_failure_probe':diagnostic_probe,'compiler_adapter':compiler_adapter}
     manifest['memo_plugins'] = memo_plugins
     manifest['warning_as_error_probe'] = warning_probe
     manifest['suppressed_warning_probe'] = suppressed_probe

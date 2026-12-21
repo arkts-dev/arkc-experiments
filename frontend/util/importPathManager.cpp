@@ -831,6 +831,15 @@ struct ImportPathManager::AbcFile {
 
 ImportPathManager::~ImportPathManager() = default;
 
+const panda_file::File *ImportPathManager::GetAbcFile(const ImportInfo &info) const
+{
+    if (!info.ReferencesABC()) {
+        return nullptr;
+    }
+    auto it = abcFiles_.find(info.AbcPath());
+    return it == abcFiles_.end() ? nullptr : it->second->file.get();
+}
+
 static std::string ReadDeclaration(const panda_file::File &file, uint32_t id)
 {
     std::string text;

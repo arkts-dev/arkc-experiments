@@ -39,3 +39,7 @@ export function defaultEvaluations(): int {
 export class Plain {
     value: int = 17;
 }
+
+export function ordinary(@memo callback?: () => int): int {
+    return callback === undefined ? 31 : 32;
+}

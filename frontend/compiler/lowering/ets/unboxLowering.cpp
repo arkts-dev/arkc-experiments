@@ -343,6 +343,13 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
         parameter->Ident()->SetTsType(lowered->RestVar()->TsType());
         parameter->Variable()->SetTsType(lowered->RestVar()->TsType());
     }
+    auto const &entries = uctx->varbinder->GetContext()->externalParameters;
+    if (auto it = entries.find(func); it != entries.end()) {
+        auto const &slots = it->second;
+        auto &params = func->Scope()->ParamScope()->Params();
+        params.insert(params.begin(), slots.begin(), slots.end());
+        func->SetSignature(tir::PrependParameters(lowered, {slots.data(), slots.size()}));
+    }
     uctx->varbinder->BuildFunctionName(func);
 }
 

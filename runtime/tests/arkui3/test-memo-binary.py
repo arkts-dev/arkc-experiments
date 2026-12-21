@@ -36,19 +36,26 @@ def memo_paths(package_config):
     return paths
 
 
-def compile_module(driver, directory, source, options, support, emit_declaration=False):
+def compile_module(driver, directory, source, options, support, emit_declaration=False, *, memo=True, expect_typed=False):
     directory.mkdir()
     copied = directory / source.name
     shutil.copyfile(source, copied)
     config = directory / 'arktsconfig.json'
-    config.write_text(json.dumps({'compilerOptions': options, 'plugins': {'memo': '@koalaui/memo-plugin-ng'}}))
+    plugins = {'memo': '@koalaui/memo-plugin-ng'} if memo else {}
+    config.write_text(json.dumps({'compilerOptions': options, 'plugins': plugins, 'memoPluginOptions': {'verbose': True}}))
     inputs = directory / 'inputs.rsp'
     inputs.write_text(' '.join(map(str, (copied, *support))))
     output = copied.with_suffix('.abc')
     command = ['node', driver, '--simultaneous', '--arktsconfig', config, '--output', output]
     if emit_declaration:
         command.append('--emit-declaration')
-    run([*command, '@' + str(inputs)], directory)
+    command.append('@' + str(inputs))
+    if expect_typed:
+        result = subprocess.run(command, cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if result.returncode or 'Emitted typed memo calls' not in result.stdout:
+            raise RuntimeError(f'Typed memo call transformation failed\n{result.stdout}')
+    else:
+        run(command, directory)
     return output
 
 
@@ -94,12 +101,25 @@ def main(package_config, ark_build):
             options = {'baseUrl': '.', 'dependencies': dependencies, 'paths': client_paths}
             if binary_runtime:
                 compile_module(driver, directory / 'lazy', fixture / 'lazy.ets', options, ())
+                entries = compile_module(driver, directory / 'entries', fixture / 'entries.ets', options, (),
+                                         emit_declaration=True, expect_typed=True)
+                entries.with_suffix('.ets').unlink()
+                client = {**options, 'dependencies': {**dependencies, 'memo_entries': {'path': str(entries)}}}
+                harness = compile_module(driver, directory / 'entry-client', fixture / 'entry-client.ets', client, (),
+                                         memo=False)
+                run_modules(ark_build, stdlib, directory, 'memo_entry_client', producer, entries, harness)
+                mixed = compile_module(driver, directory / 'mixed', fixture / 'mixed.ets', options,
+                                       [fixture / 'entries.ets'])
+                run_modules(ark_build, stdlib, directory, 'memo_mixed', producer, mixed)
             consumer = compile_module(driver, directory / 'consumer', fixture / 'consumer.ets', options, support)
-            linked = directory / 'linked.abc'
-            run([ark_build / 'bin/ark_link', '--output', linked, '--', producer, consumer], directory)
-            run([ark_build / 'bin/ark', f'--boot-panda-files={stdlib}', '--load-runtimes=ets',
-                 '--compiler-enable-jit=false', '--compiler-enable-osr=false', linked, 'memo_callbacks_consumer::main'],
-                directory)
+            run_modules(ark_build, stdlib, directory, 'memo_callbacks_consumer', producer, consumer)
+
+
+def run_modules(ark_build, stdlib, directory, module, *inputs):
+    linked = directory / (module + '.abc')
+    run([ark_build / 'bin/ark_link', '--output', linked, '--', *inputs], directory)
+    run([ark_build / 'bin/ark', f'--boot-panda-files={stdlib}', '--load-runtimes=ets',
+         '--compiler-enable-jit=false', '--compiler-enable-osr=false', linked, f'{module}::main'], directory)
 
 
 if __name__ == '__main__':

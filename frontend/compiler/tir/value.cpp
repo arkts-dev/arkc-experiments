@@ -170,6 +170,10 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
         call.inputs.size() < offset) {
         return false;
     }
+    if (target->Function()->Signature() == nullptr ||
+        target->ArgCount() != target->Function()->Signature()->ArgCount()) {
+        return false;
+    }
     auto const supplied = call.inputs.size() - offset;
     auto const count = site.ParameterCount();
     if (supplied < target->MinArgCount() || supplied > count || (target->HasRestParameter() && supplied != count)) {

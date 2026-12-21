@@ -34,9 +34,16 @@ class MemberExpression;
 class Expression;
 }  // namespace ark::es2panda::ir
 
+namespace ark::es2panda::varbinder {
+class LocalVariable;
+}
+
 namespace ark::es2panda::tir {
 
 struct Invocation;
+
+checker::Signature const *PrependParameters(checker::Signature const *source,
+                                            Span<varbinder::LocalVariable *const> parameters);
 
 using Operands = Span<ir::Expression const *const>;
 

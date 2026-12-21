@@ -47,23 +47,21 @@ export class PositionalIdTracker {
         return `${PositionalIdTracker.callCount++}_${callName}_${fileName}`
     }
 
+    numericId(callName: string = ""): number {
+        return parseInt(this.sha1Id(callName, this.filename), 16)
+    }
+
     id(callName: string = ""): arkts.Expression {
-
-        const positionId = (this.stableForTests) ?
-            this.stringId(callName, this.filename) :
-            this.sha1Id(callName, this.filename)
-
-
         return this.stableForTests
             ? arkts.factory.createCallExpression(
                 arkts.factory.createIdentifier(RuntimeNames.HASH),
-                [arkts.factory.createStringLiteral(positionId)],
+                [arkts.factory.createStringLiteral(this.stringId(callName, this.filename))],
                 undefined,
                 false,
                 false,
                 undefined
             )
-            : arkts.factory.createNumberLiteral(parseInt(positionId, 16))
+            : arkts.factory.createNumberLiteral(this.numericId(callName))
     }
 }
 

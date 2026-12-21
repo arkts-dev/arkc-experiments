@@ -19,14 +19,21 @@
 #include "compiler/lowering/phase.h"
 
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace ark::es2panda::checker {
 class Signature;
+class Type;
 }
 
 namespace ark::es2panda::ir {
 class ClassProperty;
+class CallExpression;
+}  // namespace ark::es2panda::ir
+
+namespace ark::es2panda::tir {
+struct Value;
 }
 
 namespace ark::es2panda::compiler {
@@ -38,6 +45,16 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
                            checker::Signature const *source, checker::Signature const *invoke,
                            checker::Signature const *packer);
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
+
+// A plugin can supply extra leading inputs to a selected binary implementation.
+// The source parameters and their substitutions still belong to the checked call.
+struct CallPrefix {
+    ir::ScriptFunction *caller;
+    ir::CallExpression const *call;
+    std::vector<std::pair<checker::Type *, tir::Value const *>> inputs;
+};
+
+bool AdaptExternalCalls(public_lib::Context *context, std::vector<CallPrefix> const &calls);
 
 class BuildTypedBodies final : public Phase {
 public:

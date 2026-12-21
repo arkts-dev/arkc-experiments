@@ -30,6 +30,7 @@ import { checkedAnalysis } from './analysis/Analysis';
 import { checkedPostAnalysis } from './analysis/PostAnalysis';
 import { checkedRewriteTransformer } from './transform/MemoTransformer';
 import { checkedDiagnostics } from './diagnostics/DiagnosticVisitor';
+import { CheckedProgramVisit, MemoEntryCallAdapter, tryRewriteTypedEntries } from './transform/TypedEntryCallPlan';
 
 const name = "memo"
 
@@ -57,7 +58,7 @@ function parsedTransform(context: arkts.PluginContext) {
     arkts.debugDump(context.getProjectConfig()?.cachePath, state, name, true, program);
 }
 
-function checkedTransform(context: arkts.PluginContext) {
+function checkedTransform(context: arkts.PluginContext): boolean {
     arkts.Tracer.pushContext('memo-plugin');
 
     const options = memoPluginOptionsFromContext(context);
@@ -70,7 +71,15 @@ function checkedTransform(context: arkts.PluginContext) {
     globalMemoPluginContext.collectMemoInfoFromPerProgramContexts()
     arkts.runTransformer(program, state, checkedAnalysis(), context, true)
     globalMemoPluginContext.collectNonMemoInfoFromPerProgramContexts()
-    arkts.runTransformer(program, state, checkedPostAnalysis(), context, true)
+    const visits: CheckedProgramVisit[] = []
+    const native = arkts.global.es2panda as typeof arkts.global.es2panda & MemoEntryCallAdapter
+    const postAnalysis = checkedPostAnalysis()
+    arkts.runTransformer(program, state, (current, compilation, pluginContext) => {
+        if (native._ApplyMemoEntryCalls) {
+            visits.push({program: current, owned: compilation.isProgramForCodegeneration})
+        }
+        return postAnalysis(current, compilation, pluginContext)
+    }, context, true)
     timeAnalysis += Date.now()
 
     if (options.verbose) {
@@ -95,7 +104,14 @@ function checkedTransform(context: arkts.PluginContext) {
 
     arkts.debugDump(context.getProjectConfig()?.cachePath, state, name, false, program);
     let timeTransformation = - Date.now()
-    arkts.runTransformer(program, state, checkedRewriteTransformer(), context, true)
+    const installed = native._ApplyMemoEntryCalls !== undefined &&
+        tryRewriteTypedEntries(context, visits, native._ApplyMemoEntryCalls.bind(native))
+    if (installed && options.verbose) {
+        arkts.traceGlobal(() => "Emitted typed memo calls", true)
+    }
+    if (!installed) {
+        arkts.runTransformer(program, state, checkedRewriteTransformer(), context, true)
+    }
     timeTransformation += Date.now()
     arkts.debugDump(context.getProjectConfig()?.cachePath, state, name, true, program);
 
@@ -108,6 +124,7 @@ function checkedTransform(context: arkts.PluginContext) {
     arkts.Tracer.popContext();
 
     context.setParameter(MEMO_PLUGIN_CONTEXT_PARAMETER_NAME, undefined)
+    return installed
 }
 
 export function init() {
@@ -118,10 +135,10 @@ export function init() {
             parsedTransform(this)
         },
         checked(this: arkts.PluginContextImpl) {
-            checkedTransform(this)
-            // LEGACY The transformer rewrites checked signatures and bodies.
-            // Callers still need fresh bindings until it emits typed operations.
-            arkts.recheckContext()
+            if (!checkedTransform(this)) {
+                // The legacy transformer changes checked syntax and needs fresh bindings.
+                arkts.recheckContext()
+            }
         },
     }
 }

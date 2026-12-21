@@ -35,6 +35,20 @@
 
 namespace ark::es2panda::tir {
 
+checker::Signature const *PrependParameters(checker::Signature const *source,
+                                            Span<varbinder::LocalVariable *const> parameters)
+{
+    auto *allocator = source->Domain().Allocator();
+    auto *info = allocator->New<checker::SignatureInfo>(source->GetSignatureInfo());
+    info->minArgCount += parameters.Size();
+    info->params.insert(info->params.begin(), parameters.Size(), nullptr);
+    for (size_t i = 0; i < parameters.Size(); ++i) {
+        info->params[i] = allocator->New<checker::SignatureParameter>(parameters[i]);
+    }
+    return allocator->New<checker::Signature>(info, source->ReturnType(), source->Function(), source->Flags(),
+                                              source->Owner(), source->OwnerVar());
+}
+
 checker::ObjectType *InvocationInterface(checker::Checker *checker, size_t arity)
 {
     auto *type = checker->GetGlobalTypesHolder()->GlobalFunctionBuiltinType(arity)->AsObjectType();

@@ -48,6 +48,9 @@ class GlobalTypeContext;
 class ObjectType;
 class MethodType;
 }  // namespace ark::es2panda::checker
+namespace ark::es2panda::varbinder {
+class LocalVariable;
+}
 namespace ark::es2panda::tir {
 struct Body;
 struct Invocation;
@@ -139,6 +142,9 @@ struct Context final {
     std::vector<util::Plugin> const *plugins = nullptr;
     std::vector<compiler::LiteralBuffer> contextLiterals;
     std::unordered_map<ir::ScriptFunction const *, tir::Body *> bodies;
+    // Extra leading slots on imported implementations. Their published
+    // declarations retain the parameter list used for source checking.
+    std::unordered_map<ir::ScriptFunction const *, std::vector<varbinder::LocalVariable *>> externalParameters;
     std::unordered_map<checker::ArrowType const *, tir::Invocation *> invocations;
     // A dead return is never entered. An entered return can still lose
     // its continuation when a finally block replaces the pending exit.

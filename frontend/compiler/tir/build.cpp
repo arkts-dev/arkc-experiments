@@ -24,11 +24,13 @@
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/base/lreference.h"
+#include "compiler/core/runtimeTypeEncoding.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/value.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
@@ -48,11 +50,14 @@
 #include "ir/statements/throwStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
+#include "parser/parser.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
 #include <optional>
+#include <unordered_map>
+#include <unordered_set>
 #include <utility>
 
 namespace ark::es2panda::compiler {
@@ -826,33 +831,222 @@ static bool BuildStatement(public_lib::Context *ctx, ir::ScriptFunction *functio
 
 // Convert only complete bodies before any lowering can rewrite their operands.
 // A body with unsupported operations stays with the AST pipeline as a whole.
-void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
+static std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function)
 {
     auto *block = function->Body();
     if (block == nullptr || !block->IsBlockStatement() || function->IsConstructor() || function->IsStaticBlock() ||
         function->IsArrow() || function->IsDeclaredAsync() || function->Signature() == nullptr ||
         !context->ShouldEmit(function)) {
-        return;
+        return std::nullopt;
     }
     auto *owner = function->Signature()->Owner()->GetDeclNode();
     if (!owner->IsClassDefinition() || owner->AsClassDefinition()->IsLocal()) {
-        return;
+        return std::nullopt;
     }
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(context->Allocator()->Adapter())};
     if (!BuildStatement(context, function, code, block->AsBlockStatement())) {
-        return;
+        return std::nullopt;
     }
     auto *resultType = function->Signature()->ReturnType();
     if (!code.FallsThrough() || resultType->IsVoidType() || resultType->IsUndefinedType()) {
-        tir::InstallBody(context, function, std::move(code));
+        return code;
     }
+    return std::nullopt;
+}
+
+void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
+{
+    if (auto code = TryBuildBody(context, function)) {
+        tir::InstallBody(context, function, std::move(*code));
+    }
+}
+
+static bool AddCallPrefix(public_lib::Context *ctx, CallPrefix const &prefix, tir::Value const *&value,
+                          std::vector<varbinder::LocalVariable *> &slots)
+{
+    auto *call = std::get_if<tir::Call>(&value->operation);
+    if (call == nullptr || call->site.kind != tir::CallSite::Kind::STATIC ||
+        call->site.target != prefix.call->Signature() || prefix.inputs.empty()) {
+        return false;
+    }
+    auto *target = call->site.target->Function();
+    auto *program = target->Scope() == nullptr ? nullptr : target->Scope()->DeclaringProgram();
+    if (program == nullptr || target->Body() != nullptr || ctx->IsCompilationInput(program) ||
+        !program->GetImportInfo().ReferencesABC()) {
+        return false;
+    }
+
+    auto *allocator = ctx->Allocator();
+    bool first = slots.empty();
+    if (!first && slots.size() != prefix.inputs.size()) {
+        return false;
+    }
+    ArenaVector<tir::Value const *> inputs(allocator->Adapter());
+    auto *relation = ctx->GetChecker()->Relation();
+    for (auto const &[type, input] : prefix.inputs) {
+        if (input == nullptr || type == nullptr || type->IsVoidType() ||
+            !relation->IsIdenticalTo(input->Type(), type)) {
+            return false;
+        }
+        if (first) {
+            auto *decl = allocator->New<varbinder::ParameterDecl>(util::StringView {});
+            auto *slot = allocator->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
+            slot->SetScope(target->Scope()->ParamScope());
+            slot->SetTsType(type);
+            slots.push_back(slot);
+        } else if (!relation->IsIdenticalTo(type, slots[inputs.size()]->TsType())) {
+            return false;
+        }
+        inputs.push_back(input);
+    }
+    inputs.insert(inputs.end(), call->inputs.begin(), call->inputs.end());
+    auto site = call->site;
+    site.target = tir::PrependParameters(site.target, {slots.data(), slots.size()});
+    value = allocator->New<tir::Value>(tir::Value {value->origin, tir::Call {site, std::move(inputs)}});
+    return true;
+}
+
+static tir::Value const **StatementOperand(tir::Statement &statement)
+{
+    if (auto *ret = std::get_if<tir::Return>(&statement)) {
+        return &ret->value;
+    }
+    if (auto *eval = std::get_if<tir::Evaluate>(&statement)) {
+        return &eval->value;
+    }
+    return nullptr;
+}
+
+using RequestedCalls = std::unordered_map<ir::AstNode const *, CallPrefix const *>;
+using EntryParameters = decltype(public_lib::Context::externalParameters);
+
+static bool CheckImportedCalls(public_lib::Context *context, EntryParameters const &entries,
+                               RequestedCalls const &requested)
+{
+    // A plugin can change a slot even on a call with no supplied operands.
+    // For example, an omitted callback can occupy Function2 in the binary
+    // while the published declaration describes a Function0. Check every
+    // imported target in the group against the provider before committing.
+    auto *imports = context->parser->GetImportPathManager();
+    std::unordered_set<ir::ScriptFunction const *> checked;
+    auto supported = [&](ir::CallExpression const *call) {
+        auto *signature = call->Signature();
+        if (signature == nullptr || !signature->HasFunction()) {
+            return false;
+        }
+        auto *target = signature->Function();
+        auto it = entries.find(target);
+        if ((it != entries.end()) != (requested.count(call) != 0)) {
+            return false;
+        }
+        if (!checked.insert(target).second) {
+            return true;
+        }
+        if (target->Scope() == nullptr || target->Signature() == nullptr) {
+            return false;
+        }
+        auto *owner = target->Scope()->DeclaringProgram();
+        if (owner == nullptr || !owner->GetImportInfo().ReferencesABC()) {
+            return it == entries.end();
+        }
+        auto *file = imports->GetAbcFile(owner->GetImportInfo());
+        // Use the declaration for the binary result, even if a generic
+        // substitution makes the source call return a narrower type.
+        auto *entry = target->Signature();
+        if (it != entries.end()) {
+            auto const &slots = it->second;
+            entry = tir::PrependParameters(entry, {slots.data(), slots.size()});
+        }
+        return file != nullptr && HasStaticEntry(*file, entry);
+    };
+    return ProgramsToBeEmittedSelector::Apply(context, [&](parser::Program *program) {
+        return !program->Ast()->IsAnyChild([&](ir::AstNode const *node) {
+            // Only direct calls are covered here. Member accesses, closures
+            // and class definitions can also consume changed callback slots
+            // through fields, method references and override contracts.
+            if (node->IsClassDefinition()) {
+                return !node->AsClassDefinition()->IsGlobal();
+            }
+            if (node->IsIdentifier() && node->AsIdentifier()->IsReference()) {
+                auto *type = node->AsIdentifier()->TsType();
+                return type != nullptr && type->IsArrowType();
+            }
+            return node->IsMemberExpression() || node->IsNewClassInstanceExpression() ||
+                   node->IsArrowFunctionExpression() || (node->IsCallExpression() && !supported(node->AsCallExpression()));
+        });
+    });
+}
+
+bool AdaptExternalCalls(public_lib::Context *context, std::vector<CallPrefix> const &calls)
+{
+    if (context->state != ES2PANDA_STATE_CHECKED || calls.empty() || !context->externalParameters.empty()) {
+        return false;
+    }
+    // Stage complete bodies. A rejected batch must leave every source body
+    // and every imported signature available for ordinary lowering.
+    EntryParameters entries;
+    std::unordered_map<ir::ScriptFunction *, tir::Block> bodies;
+    RequestedCalls requested;
+    for (auto const &prefix : calls) {
+        if (prefix.caller == nullptr || prefix.call == nullptr || prefix.call->Signature() == nullptr ||
+            !prefix.call->Signature()->HasFunction() || !requested.emplace(prefix.call, &prefix).second) {
+            return false;
+        }
+        if (bodies.count(prefix.caller) == 0) {
+            auto code = TryBuildBody(context, prefix.caller);
+            if (!code) {
+                return false;
+            }
+            bodies.emplace(prefix.caller, std::move(*code));
+        }
+    }
+
+    size_t adapted = 0;
+    for (auto &[function, code] : bodies) {
+        for (auto &statement : code.statements) {
+            auto **value = StatementOperand(statement);
+            if (value == nullptr || *value == nullptr) {
+                continue;
+            }
+            auto it = requested.find((*value)->origin);
+            if (it == requested.end()) {
+                continue;
+            }
+            auto const &prefix = *it->second;
+            if (prefix.caller != function ||
+                !AddCallPrefix(context, prefix, *value, entries[prefix.call->Signature()->Function()])) {
+                return false;
+            }
+            ++adapted;
+        }
+    }
+    if (adapted != calls.size()) {
+        return false;
+    }
+
+    if (!CheckImportedCalls(context, entries, requested)) {
+        return false;
+    }
+
+    context->externalParameters = std::move(entries);
+    for (auto &[function, code] : bodies) {
+        auto *source = function->Body()->AsBlockStatement();
+        context->bodies.emplace(function, context->Allocator()->New<tir::Body>(tir::Body {source, std::move(code)}));
+    }
+    return true;
 }
 
 bool BuildTypedBodies::Perform()
 {
     auto *context = Context();
     for (auto *scope : context->parserProgram->Binder()->FunctionScopes()) {
-        BuildTypedBody(context, scope->Node()->AsScriptFunction());
+        auto *function = scope->Node()->AsScriptFunction();
+        if (context->bodies.count(function) != 0) {
+            // Checked plugins inspect source until the typed phase takes ownership.
+            function->SetBody(nullptr);
+        } else {
+            BuildTypedBody(context, function);
+        }
     }
     return true;
 }
