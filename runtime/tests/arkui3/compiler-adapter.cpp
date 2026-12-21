@@ -754,10 +754,11 @@ private:
                 return false;
             }
             auto *target = decl->AsMethodDefinition()->Function();
-            if (!imports_.references.count(target) || target->Scope() == nullptr) {
+            auto frame = frames_.find(target);
+            if (frame == frames_.end() && (!imports_.references.count(target) || target->Scope() == nullptr)) {
                 return false;
             }
-            auto *actual = MemoContext(ctx_, target);
+            auto *actual = frame != frames_.end() ? frame->second : MemoContext(ctx_, target);
             if (actual == nullptr || !ctx_->GetChecker()->Relation()->IsIdenticalTo(actual, context)) {
                 return false;
             }

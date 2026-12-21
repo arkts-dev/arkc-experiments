@@ -17,9 +17,14 @@ module memo_contextual_callback
 
 import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode, testTick } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
-import { runMeasure, measure, measurementCount, measurementValue } from 'memo_method_reference_provider';
+import { memo } from 'arkui.incremental.runtime.annotations';
+import { run, runMeasure, measure, measurementCount, measurementValue } from 'memo_method_reference_provider';
+
+@memo
+function twice(n: int): int { return n * 2; }
 
 function render(context: StateContext, value: int, width: int, height: int): void {
+    arktest.assertEQ(run(context, twice), 82);
     const horizontal = width;
     const vertical = height;
     runMeasure((n: int) => measure(n, horizontal, vertical), context, value);

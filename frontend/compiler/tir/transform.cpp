@@ -324,7 +324,9 @@ static bool PrepareReference(public_lib::Context *ctx, EntryParameters &entries,
         return false;
     }
     auto *target = binding->Declaration()->Node()->AsMethodDefinition()->Function();
-    if (!IsExternalStatic(ctx, target) || target == signature->Function()) {
+    // A reference to an owned function must reuse the layout of its
+    // implementation. Only a dependency can be projected from a declaration.
+    if (target == signature->Function() || (entries.count(target) == 0 && !IsExternalStatic(ctx, target))) {
         return false;
     }
     auto &ref = LayoutFor(ctx, entries, target);
@@ -470,13 +472,13 @@ bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls
             return false;
         }
     }
-    for (auto const &site : references) {
-        if (site.call == nullptr || !PrepareReference(context, entries, site, requested, pending)) {
+    for (auto const &edit : functions) {
+        if (!PrepareFunction(context, edit, entries, bodies, requested)) {
             return false;
         }
     }
-    for (auto const &edit : functions) {
-        if (!PrepareFunction(context, edit, entries, bodies, requested)) {
+    for (auto const &site : references) {
+        if (site.call == nullptr || !PrepareReference(context, entries, site, requested, pending)) {
             return false;
         }
     }
