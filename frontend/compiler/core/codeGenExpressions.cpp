@@ -440,25 +440,7 @@ void CodeGen::EmitValue(tir::Value const &value)
         return;
     }
     if (auto *read = std::get_if<tir::Field>(&value.operation)) {
-        if (read->receiver == nullptr) {
-            LoadField(value.origin, read->variable);
-            return ApplyReadType(value.origin, GetAccumulatorType(), read->type);
-        }
-        RegScope scope(this);
-        auto const &receiver = *read->receiver;
-        VReg reg;
-        if (auto *local = std::get_if<tir::LocalRead>(&receiver.operation); local != nullptr && local->refinement == nullptr) {
-            reg = RegisterFor(local->variable);
-        } else {
-            EmitValue(receiver);
-            if (GetAccumulatorType()->IsNeverType()) {
-                return;
-            }
-            reg = MoveAccToReg(receiver.origin);
-        }
-        LoadField(value.origin, read->variable, reg);
-        ApplyReadType(value.origin, GetAccumulatorType(), read->type);
-        return;
+        return EmitField(value.origin, *read);
     }
     if (auto *array = std::get_if<tir::ArrayAllocation>(&value.operation)) {
         return EmitArrayAllocation(value.origin, array->type, array->length, array->fill);
@@ -748,65 +730,57 @@ void CodeGen::StoreField(ir::AstNode const *node, varbinder::Variable const *fie
     }
 }
 
-static bool StaticAccessRequiresReferenceSafetyCheck(checker::TypeRelation *relation, const ir::AstNode *const node,
-                                                     const checker::Type *propType)
+void CodeGen::EmitField(ir::AstNode const *origin, tir::Field const &read)
 {
-    if (!relation->IsDisjointFromUndefined(propType)) {
-        return false;
+    RegScope scope(this);
+    auto receiver = VReg::Invalid();
+    if (read.receiver != nullptr) {
+        auto const *local = std::get_if<tir::LocalRead>(&read.receiver->operation);
+        if (local != nullptr && local->refinement == nullptr) {
+            receiver = RegisterFor(local->variable);
+        } else {
+            EmitValue(*read.receiver);
+            if (GetAccumulatorType()->IsNeverType()) {
+                return;
+            }
+            receiver = MoveAccToReg(read.receiver->origin);
+        }
     }
-    auto parent = node->Parent();
-    if (parent->IsMemberExpression()) {
-        return false;
-    }
-    if (parent->IsCallExpression() && parent->AsCallExpression()->Callee() == node) {
-        return false;
-    }
-    return true;
-}
 
-void CodeGen::LoadField(ir::AstNode const *node, varbinder::Variable const *field, VReg receiver)
-{
-    auto *property = tir::FieldStorage(field);
+    auto *property = tir::FieldStorage(read.variable);
     auto name = FieldReference(property, receiver);
     auto *type = property->TsType();
-    if (Checker()->Relation()->IsSubtypeOf(type, Checker()->GlobalNeverType())) {
-        EmitNeverError(node);
-    } else if (receiver.IsInvalid()) {
+    if (receiver.IsInvalid()) {
         if (type->IsReferenceType()) {
-            Sa().Emit<LdstaticObj>(node, name);
-            if (StaticAccessRequiresReferenceSafetyCheck(Checker()->Relation(), node, type)) {
-                EmitNullcheck(node);
-            }
+            Sa().Emit<LdstaticObj>(origin, name);
         } else if (IsWidePrimitiveType(type)) {
-            Sa().Emit<LdstaticWide>(node, name);
+            Sa().Emit<LdstaticWide>(origin, name);
         } else {
-            Sa().Emit<Ldstatic>(node, name);
+            Sa().Emit<Ldstatic>(origin, name);
         }
     } else if (type->IsReferenceType()) {
-        Ra().Emit<LdobjObj>(node, receiver, name);
+        Ra().Emit<LdobjObj>(origin, receiver, name);
     } else if (IsWidePrimitiveType(type)) {
-        Ra().Emit<LdobjWide>(node, receiver, name);
+        Ra().Emit<LdobjWide>(origin, receiver, name);
     } else {
-        Ra().Emit<Ldobj>(node, receiver, name);
+        Ra().Emit<Ldobj>(origin, receiver, name);
     }
+
     SetAccumulatorType(type);
-    if (property->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+    if (read.readCheck == tir::Field::ReadCheck::STATIC_INITIALIZATION) {
+        EmitNullcheck(origin);
+    } else if (read.readCheck == tir::Field::ReadCheck::DEFINITE_ASSIGNMENT) {
         // Check the physical slot before an applied generic read can cast
         // or unbox the value. Even a discarded load must throw here.
-        RegScope scope(this);
-        auto value = MoveAccToReg(node);
+        auto value = MoveAccToReg(origin);
         auto *defined = AllocLabel();
-        BranchIfNotUndefined(node, defined);
-        EmitNullishException(node);
-        SetLabel(node, defined);
-        LoadAccumulator(node, value);
+        BranchIfNotUndefined(origin, defined);
+        EmitNullishException(origin);
+        SetLabel(origin, defined);
+        LoadAccumulator(origin, value);
         SetAccumulatorType(property->Id()->Variable()->TsType());
     }
-}
-
-void CodeGen::LoadThis(const ir::AstNode *node)
-{
-    LoadAccumulator(node, GetThisReg());
+    ApplyReadType(origin, GetAccumulatorType(), read.type);
 }
 
 void CodeGen::CreateBigIntObject(const ir::AstNode *node, VReg arg0, std::string_view signature)
@@ -1027,7 +1001,7 @@ void CodeGen::CheckFunctionArity(const ir::AstNode *node, const checker::Referen
     auto actual = MoveAccToReg(node);
     for (auto expected : check.functionArities) {
         LoadNumber(node, checker::TypeFlag::INT, static_cast<int32_t>(expected));
-        JumpCompareRegister<Jeq>(node, actual, success);
+        Ra().Emit<Jeq>(node, actual, success);
     }
     CallExact(node, Signatures::BUILTIN_RUNTIME_THROW_FUNCTION_ARITY_ERROR);
     SetLabel(node, success);
@@ -2313,12 +2287,6 @@ void CodeGen::EmitStringParts(ir::AstNode const *node, checker::Type const *type
     SetAccumulatorType(type);
 }
 
-void CodeGen::NewObject(const ir::AstNode *const node, const util::StringView name, VReg athis)
-{
-    Ra().Emit<Newobj>(node, athis, AssemblerReference(name));
-    SetVRegType(athis, Checker()->GlobalObjectType());
-}
-
 void CodeGen::AllocateArrayStorage(const ir::AstNode *node, VReg array, VReg length, const checker::Type *type)
 {
     if (type->IsArrayType()) {
@@ -2458,7 +2426,7 @@ void CodeGen::InitializeArray(ir::AstNode const *node, checker::Type const *type
         RegScope temps(this);
         auto length = limit();
         LoadAccumulator(node, index);
-        JumpCompareRegister<Jge>(node, length, end);
+        Ra().Emit<Jge>(node, length, end);
         load();
         InitializeArrayElement(node, result, index, tir::ArrayElementType(Checker(), type));
     }

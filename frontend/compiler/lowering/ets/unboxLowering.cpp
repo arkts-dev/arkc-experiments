@@ -1018,6 +1018,39 @@ static tir::Field LowerField(UnboxContext *ctx, tir::Field const &field)
     return {receiver, field.variable, type};
 }
 
+static tir::Value const *LowerFieldRead(UnboxContext *ctx, ir::AstNode const *origin, tir::Field const &field)
+{
+    auto read = LowerField(ctx, field);
+    auto *slot = tir::FieldStorage(field.variable);
+    auto *type = slot->TsType();
+    auto *relation = ctx->checker->Relation();
+    if (relation->IsSubtypeOf(type, ctx->checker->GlobalNeverType())) {
+        auto *trap = ctx->allocator->New<tir::Value>(tir::Value {origin, tir::Trap {ctx->checker->GlobalNeverType()}});
+        if (read.receiver == nullptr) {
+            return trap;
+        }
+        tir::Sequence sequence {ctx->allocator};
+        sequence.code.statements.emplace_back(tir::Evaluate {read.receiver});
+        sequence.result = trap;
+        return ctx->allocator->New<tir::Value>(tir::Value {origin, std::move(sequence)});
+    }
+
+    auto *parent = origin->Parent();
+    // LEGACY a selector used inside another selector defers its undefined
+    // check to the consuming operation. Keep the existing exception order.
+    bool const checkedByUse =
+        parent != nullptr && (parent->IsMemberExpression() ||
+                              (parent->IsCallExpression() && parent->AsCallExpression()->Callee() == origin));
+    if (type->IsReferenceType()) {
+        if (read.receiver == nullptr && !checkedByUse && relation->IsDisjointFromUndefined(type)) {
+            read.readCheck = tir::Field::ReadCheck::STATIC_INITIALIZATION;
+        } else if (slot->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+            read.readCheck = tir::Field::ReadCheck::DEFINITE_ASSIGNMENT;
+        }
+    }
+    return ctx->allocator->New<tir::Value>(tir::Value {origin, read});
+}
+
 static tir::Value const *LowerArrayAccess(UnboxContext *ctx, ir::AstNode const *origin, tir::ArrayAccess access)
 {
     auto *receiver = LowerValue(ctx, access.receiver);
@@ -1134,7 +1167,7 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, result});
     }
     if (auto *field = std::get_if<tir::Field>(&value->operation)) {
-        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, LowerField(ctx, *field)});
+        return LowerFieldRead(ctx, value->origin, *field);
     }
     if (auto *array = std::get_if<tir::ArrayAllocation>(&value->operation)) {
         auto *length = LowerValue(ctx, array->length);

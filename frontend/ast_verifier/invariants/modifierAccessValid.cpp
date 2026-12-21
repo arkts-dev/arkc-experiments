@@ -202,6 +202,11 @@ static bool ValidateMemberAccess(checker::Checker *checker, ir::MemberExpression
 
 static bool ValidateCallAccess(ir::CallExpression const *ast, ir::MemberExpression const *memberExpression)
 {
+    // An arrow invocation calls the result of reading the member. The member
+    // expression check validates the getter or field that produced it.
+    if (ast->ArrowView() != nullptr) {
+        return true;
+    }
     auto *receiver = memberExpression->ReceiverType();
     if (receiver != nullptr && receiver->IsUnionType()) {
         for (auto const &[type, binding] : memberExpression->GetComponentTypeMemberAccessors()) {

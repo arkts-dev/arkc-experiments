@@ -39,7 +39,17 @@ function text(value: string): Pair<string> {
     return { first: value, second: value };
 }
 
+type Transform = (value: string) => string;
+
+interface Options {
+    label: string;
+    transform: Transform;
+}
+
 function main() {
+    const options: Options = { label: "tag", transform: (value: string): string => value + value };
+    arktest.assertEQ(options.transform("a"), "aa");
+
     const outer = build();
     arktest.assertEQ(order, 123);
     arktest.assertEQ(outer.pair.first, 1);

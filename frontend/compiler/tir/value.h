@@ -106,12 +106,15 @@ struct LocalWrite {
 ir::ClassProperty const *FieldStorage(varbinder::Variable const *field);
 
 struct Field {
+    enum class ReadCheck { NONE, STATIC_INITIALIZATION, DEFINITE_ASSIGNMENT };
+
     // Absent only for a static slot. The binding identifies its defining owner.
     Value const *receiver;
     varbinder::LocalVariable const *variable;
     // A direct read of the declared field follows its storage through
     // unboxing. An applied receiver may supply a distinct use-site type.
     checker::Type const *type {};
+    ReadCheck readCheck {ReadCheck::NONE};
 };
 
 checker::Type const *ArrayElementType(checker::Checker const *checker, checker::Type const *array);

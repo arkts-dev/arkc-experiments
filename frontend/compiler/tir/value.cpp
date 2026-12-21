@@ -378,6 +378,17 @@ static bool VerifyField(checker::TypeRelation *relation, ir::ScriptFunction cons
         return false;
     }
     auto *type = slot->TsType();
+    if (field.readCheck != Field::ReadCheck::NONE && !type->IsReferenceType()) {
+        return false;
+    }
+    if (field.readCheck == Field::ReadCheck::STATIC_INITIALIZATION &&
+        (field.receiver != nullptr || !relation->IsDisjointFromUndefined(type))) {
+        return false;
+    }
+    if (field.readCheck == Field::ReadCheck::DEFINITE_ASSIGNMENT &&
+        !slot->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+        return false;
+    }
     if (slot->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         return field.receiver == nullptr && relation->IsIdenticalTo(type, field.type);
     }
@@ -575,7 +586,7 @@ static bool VerifyEvaluation(checker::TypeRelation *relation, ir::ScriptFunction
         return false;
     }
     if (auto *field = std::get_if<Field>(&statement.destination)) {
-        if (!VerifyField(relation, function, locals, *field)) {
+        if (field->readCheck != Field::ReadCheck::NONE || !VerifyField(relation, function, locals, *field)) {
             return false;
         }
         auto *slot = FieldStorage(field->variable);

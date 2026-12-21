@@ -48,6 +48,7 @@ namespace ark::es2panda::tir {
 struct Arithmetic;
 struct Condition;
 struct Evaluate;
+struct Field;
 struct Constant;
 struct SourceCall;
 struct CallSite;
@@ -268,11 +269,9 @@ public:
     [[nodiscard]] VReg RegisterFor(const varbinder::LocalVariable *variable) const;
 
 
-    void LoadField(const ir::AstNode *node, const varbinder::Variable *field, VReg receiver = VReg::Invalid());
     void InitializeDefaultField(ir::ClassProperty const *field);
     void StoreField(const ir::AstNode *node, const varbinder::Variable *field, VReg receiver = VReg::Invalid());
 
-    void LoadThis(const ir::AstNode *node);
     [[nodiscard]] VReg GetThisReg() const;
 
     const checker::Type *LoadDefaultValue(const ir::AstNode *node, const checker::Type *type);
@@ -366,12 +365,6 @@ public:
 
     void LoadAccumulatorChar(const ir::AstNode *node, char16_t value);
 
-    void ApplyConversion(const ir::AstNode *node)
-    {
-        if (targetType_ != nullptr) {
-            ApplyConversion(node, targetType_);
-        }
-    }
     void ApplyReadType(const ir::AstNode *node, const checker::Type *slot, const checker::Type *type);
     void ApplyConversionCast(const ir::AstNode *node, const checker::Type *targetType);
     void ApplyConversion(const ir::AstNode *node, const checker::Type *targetType);
@@ -385,12 +378,6 @@ public:
 
     template <typename T>
     void MoveImmediateToRegister(const ir::AstNode *node, VReg reg, const checker::TypeFlag valueType, T const value);
-
-    template <typename IntCompare>
-    void JumpCompareRegister(const ir::AstNode *node, VReg lhs, Label *ifFalse)
-    {
-        Ra().Emit<IntCompare>(node, lhs, ifFalse);
-    }
 
     void FloatIsNaN(const ir::AstNode *node);
     void DoubleIsNaN(const ir::AstNode *node);
@@ -411,7 +398,6 @@ public:
 
     // Call, Construct
     void NewArray(const ir::AstNode *node, VReg arr, VReg dim, const checker::Type *arrType);
-    void NewObject(const ir::AstNode *node, util::StringView name, VReg athis);
     void EmitStringConversion(ir::AstNode const *origin, checker::Type const *parameter);
     void ToString(const ir::AstNode *node, VReg arg);
     void EmitEvaluation(tir::Evaluate const &statement);
@@ -605,7 +591,6 @@ private:
 
     template <typename T>
     void LoadNumber(const ir::AstNode *node, checker::TypeFlag typeKind, T number);
-    void InitializeContainingClass();
 
     void EmitArrayAllocation(ir::AstNode const *node, checker::Type const *type, tir::Value const *length,
                              tir::Value const *fill);
@@ -615,6 +600,7 @@ private:
     void AllocateArrayStorage(const ir::AstNode *node, VReg array, VReg length, const checker::Type *type);
     void InitializeArrayElement(const ir::AstNode *node, VReg array, VReg index, const checker::Type *element);
     void EmitArrayCopy(const ir::AstNode *node, tir::ArrayCopy const &copy);
+    void EmitField(ir::AstNode const *origin, tir::Field const &field);
     void EmitSequence(tir::Sequence const &sequence);
 
     friend class TargetTypeContext;
