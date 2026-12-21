@@ -67,26 +67,33 @@ def main(package_config, ark_build):
                 modules[f'{package}.{name}'] = file
     source_options = {'baseUrl': '.', 'paths': {key: [str(path)] for key, path in paths.items()}}
     fixture = HERE / 'memo-binary'
+    inferred = fixture / 'inferred.ets'
     for binary_runtime in (False, True):
         # Exercise the same inferred callback with source and binary declarations of TestNode.create.
         with TemporaryDirectory(prefix='arkui3-memo-binary-') as tmp:
             directory = Path(tmp)
+            producer_support = [inferred]
+            if binary_runtime:
+                producer_support.extend(modules.values())
             producer = compile_module(driver, directory / 'producer', fixture / 'producer.ets', source_options,
-                                      modules.values() if binary_runtime else (), emit_declaration=True)
+                                      producer_support, emit_declaration=True)
             producer.with_suffix('.ets').unlink()
             binary = {'path': str(producer)}
             dependencies = {'memo_callbacks_producer': binary}
-            if binary_runtime:
-                dependencies.update(dict.fromkeys(modules, binary))
-                dependencies.update({key: {**binary, 'mainFile': 'index'} for key in packages})
-            options = {'baseUrl': '.', 'dependencies': dependencies}
-            # The plugin rewrites imported declarations while plain.ets keeps its original source.
+            # Link the same implementation for both sources of the re-exported declaration.
+            client_paths = {'memo_inferred_reexport': [str(fixture / 'inferred-reexport.ets')]}
             support = [fixture / 'plain.ets']
             if binary_runtime:
-                compile_module(driver, directory / 'lazy', fixture / 'lazy.ets', options, ())
+                dependencies['memo_inferred_producer'] = binary
+                dependencies.update(dict.fromkeys(modules, binary))
+                dependencies.update({key: {**binary, 'mainFile': 'index'} for key in packages})
             else:
-                options.update(source_options)
+                client_paths.update(source_options['paths'])
+                client_paths['memo_inferred_producer'] = [str(inferred)]
                 support.extend(modules.values())
+            options = {'baseUrl': '.', 'dependencies': dependencies, 'paths': client_paths}
+            if binary_runtime:
+                compile_module(driver, directory / 'lazy', fixture / 'lazy.ets', options, ())
             consumer = compile_module(driver, directory / 'consumer', fixture / 'consumer.ets', options, support)
             linked = directory / 'linked.abc'
             run([ark_build / 'bin/ark_link', '--output', linked, '--', producer, consumer], directory)

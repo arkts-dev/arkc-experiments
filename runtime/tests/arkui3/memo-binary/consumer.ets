@@ -15,6 +15,7 @@
 
 module memo_callbacks_consumer
 
+import { Service, Visible } from 'memo_inferred_reexport';
 import { read } from 'memo_plain';
 import { defaultEvaluations, produced } from 'memo_callbacks_producer';
 import { initCurrentStateManager, TestNode, testTick } from 'arkui.incremental.runtime';
@@ -35,6 +36,9 @@ function main(): void {
         __context();
         const context = __context();
         arktest.assertTrue(context === __context());
+        // Source imports infer the inherited callback's return from its body.
+        const service: Visible = new Service();
+        arktest.assertEQ(service.callback(), 7);
         arktest.assertEQ(produced(), 20);
         arktest.assertEQ(produced(29), 32);
         arktest.assertEQ(produced(undefined), 20);
