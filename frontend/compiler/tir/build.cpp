@@ -629,6 +629,45 @@ static tir::Value const *BuildIndexedSpread(BodyBuilder const &body, ir::SpreadE
     return BuildArrayCopy(body.ctx, body.Scope(), spread, input, storage, convert, calls);
 }
 
+template <class Append>
+static bool ReadTupleSpread(BodyBuilder const &body, tir::Block &block, ir::SpreadElement const *spread, Append append)
+{
+    auto *source = spread->GetResolvedSpreadSourceType();
+    if (source == nullptr || spread->GetResolvedSpreadKind() != ir::SpreadElement::ResolvedSpreadKind::TUPLE) {
+        return false;
+    }
+    auto *checker = body.ctx->GetChecker();
+    auto *view = checker->NormalizeSpreadType(source);
+    if (!view->IsTupleType()) {
+        return false;
+    }
+    auto *input = body.Operand(spread->Argument(), view);
+    if (input == nullptr || input->Type()->IsNeverType()) {
+        return false;
+    }
+
+    auto *tuple = view->AsTupleType();
+    auto *allocator = body.ctx->Allocator();
+    tir::ValueBuilder values {body.ctx, spread};
+    auto *saved = values.Read(values.Bind(block, ForwardAs(body.ctx, input, view)));
+    for (size_t i = 0; i < tuple->GetTupleSize(); ++i) {
+        tir::Field read {saved, GetTupleField(checker, tuple, i), tuple->GetTypeAtIndex(i)};
+        if (!append(allocator->New<tir::Value>(tir::Value {spread, read}))) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static tir::Value const *ConvertForAssignment(BodyBuilder const &body, tir::Value const *value,
+                                              checker::Type const *destination)
+{
+    auto const conversion = body.ctx->GetChecker()->Relation()->CheckAssignment(value->Type(), destination);
+    return conversion.result == checker::AssignmentResult::ACCEPTED
+               ? ConvertAssignedValue(body, value, value->Type(), conversion.destination)
+               : nullptr;
+}
+
 static bool AppendIndexedSpread(BodyBuilder const &body, tir::Block &block, ir::SpreadElement const *spread,
                                 tir::Value const *buffer, checker::Signature const *push)
 {
@@ -687,8 +726,8 @@ static bool AppendIndexedSpread(BodyBuilder const &body, tir::Block &block, ir::
     return true;
 }
 
-static tir::Value const *BuildIndexedSpreads(BodyBuilder const &body, ir::AstNode const *origin, tir::Operands elements,
-                                             checker::Type const *elementType, checker::Type const *layout)
+static tir::Value const *BuildArraySpreads(BodyBuilder const &body, ir::AstNode const *origin, tir::Operands elements,
+                                           checker::Type const *elementType, checker::Type const *layout)
 {
     auto *checker = body.ctx->GetChecker();
     if (layout->IsArrayType() &&
@@ -709,21 +748,32 @@ static tir::Value const *BuildIndexedSpreads(BodyBuilder const &body, ir::AstNod
     auto *buffer = allocator->New<tir::Value>(tir::Value {
         origin, tir::ArrayAllocation {bufferType, values.Int32(0), absent, tir::ArrayAllocation::Kind::RAW}});
     auto *receiver = values.Read(values.Bind(sequence.code, buffer));
+    auto append = [&](tir::Value const *value) {
+        auto *call = values.VirtualCall(push, receiver, {&value, 1});
+        if (call == nullptr) {
+            return false;
+        }
+        sequence.code.statements.emplace_back(tir::Evaluate {call});
+        return true;
+    };
     for (auto *element : elements) {
         if (element == nullptr) {
             return nullptr;
         }
-        if (element->IsSpreadElement()) {
-            if (!AppendIndexedSpread(body, sequence.code, element->AsSpreadElement(), receiver, push)) {
+        if (!element->IsSpreadElement()) {
+            if (!append(body.Operand(element, elementType))) {
                 return nullptr;
             }
-        } else {
-            auto *value = body.Operand(element, elementType);
-            auto *append = values.VirtualCall(push, receiver, {&value, 1});
-            if (append == nullptr) {
+            continue;
+        }
+        auto *spread = element->AsSpreadElement();
+        if (spread->GetResolvedSpreadKind() == ir::SpreadElement::ResolvedSpreadKind::TUPLE) {
+            if (!ReadTupleSpread(body, sequence.code, spread,
+                                 [&](auto *value) { return append(ConvertForAssignment(body, value, elementType)); })) {
                 return nullptr;
             }
-            sequence.code.statements.emplace_back(tir::Evaluate {append});
+        } else if (!AppendIndexedSpread(body, sequence.code, spread, receiver, push)) {
+            return nullptr;
         }
     }
 
@@ -748,12 +798,13 @@ static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *
     auto *allocator = body.ctx->Allocator();
     auto *elementType = body.ctx->GetChecker()->GetElementTypeOfArray(type);
     auto *layout = storage != nullptr ? storage : type;
-    if (elements.Size() == 1U && elements[0] != nullptr && elements[0]->IsSpreadElement()) {
+    if (elements.Size() == 1U && elements[0] != nullptr && elements[0]->IsSpreadElement() &&
+        elements[0]->AsSpreadElement()->GetResolvedSpreadKind() == ir::SpreadElement::ResolvedSpreadKind::INDEXABLE) {
         return BuildIndexedSpread(body, elements[0]->AsSpreadElement(), elementType, layout);
     }
     if (std::any_of(elements.begin(), elements.end(),
                     [](auto *element) { return element != nullptr && element->IsSpreadElement(); })) {
-        return BuildIndexedSpreads(body, origin, elements, elementType, layout);
+        return BuildArraySpreads(body, origin, elements, elementType, layout);
     }
     ArenaVector<tir::Value const *> values(allocator->Adapter());
     values.reserve(elements.Size());
@@ -804,32 +855,11 @@ static tir::Value const *BuildTuple(BodyBuilder const &body, ir::AstNode const *
             }
             continue;
         }
-        auto *operand = element->AsSpreadElement();
-        auto *source = operand->GetResolvedSpreadSourceType();
-        if (source == nullptr || operand->GetResolvedSpreadKind() != ir::SpreadElement::ResolvedSpreadKind::TUPLE) {
+        if (!ReadTupleSpread(body, sequence.code, element->AsSpreadElement(), [&](auto *value) {
+                return inputs.size() != count &&
+                       append(ConvertForAssignment(body, value, tuple->GetTypeAtIndex(inputs.size())));
+            })) {
             return nullptr;
-        }
-        auto *view = checker->NormalizeSpreadType(source);
-        if (!view->IsTupleType() || view->AsTupleType()->GetTupleSize() > count - inputs.size()) {
-            return nullptr;
-        }
-        auto *input = body.Operand(operand->Argument(), view);
-        if (input == nullptr || input->Type()->IsNeverType()) {
-            return nullptr;
-        }
-        auto *saved = values.Read(values.Bind(sequence.code, ForwardAs(body.ctx, input, view)));
-        auto *spreadTuple = view->AsTupleType();
-        for (size_t i = 0; i < spreadTuple->GetTupleSize(); ++i) {
-            auto *type = spreadTuple->GetTypeAtIndex(i);
-            auto const conversion = checker->Relation()->CheckAssignment(type, tuple->GetTypeAtIndex(inputs.size()));
-            if (conversion.result != checker::AssignmentResult::ACCEPTED) {
-                return nullptr;
-            }
-            tir::Field read {saved, GetTupleField(checker, spreadTuple, i), type};
-            auto *value = allocator->New<tir::Value>(tir::Value {element, read});
-            if (!append(ConvertAssignedValue(body, value, type, conversion.destination))) {
-                return nullptr;
-            }
         }
     }
     if (inputs.size() != count) {
@@ -878,15 +908,23 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
     auto *allocator = body.ctx->Allocator();
     auto *checker = body.ctx->GetChecker();
     auto *source = arrow != nullptr ? arrow : site.target;
-    auto const fixed = arrow != nullptr ? source->FixedParameterCount() : source->ArgCount();
+    bool const spreadsTuple = arrow != nullptr && arrow->HasRestParameter() && !arrow->HasOpenRest() &&
+                              arguments.Size() == source->ArgCount() + 1U && arguments[source->ArgCount()] != nullptr &&
+                              arguments[source->ArgCount()]->IsSpreadElement();
+    auto const fixed = arrow != nullptr && !spreadsTuple ? source->FixedParameterCount() : source->ArgCount();
     bool const packed = arrow != nullptr && arrow->InvocationArity() >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
-    if (packed && plan != nullptr) {
+    if ((packed || spreadsTuple) && plan != nullptr) {
         return nullptr;
     }
+    tir::Sequence sequence {allocator};
+    tir::ValueBuilder values {body.ctx, site.origin};
     ArenaVector<tir::Value const *> inputs(allocator->Adapter());
     inputs.reserve(site.ParameterCount() + static_cast<size_t>(site.HasReceiver()));
+    auto append = [&](tir::Value const *input) {
+        inputs.push_back(spreadsTuple ? values.Read(values.Bind(sequence.code, input)) : input);
+    };
     if (receiver != nullptr) {
-        inputs.push_back(receiver);
+        append(receiver);
     }
     // A primitive static entry takes the original receiver as its first argument.
     size_t const first = receiver != nullptr && !site.HasReceiver() ? 1U : 0U;
@@ -897,7 +935,7 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
                 break;  // Ordinary trailing omissions are part of the call layout.
             }
             auto omitted = tir::Constant {checker->GlobalUndefinedType(), std::monostate {}};
-            inputs.push_back(allocator->New<tir::Value>(tir::Value {site.origin, omitted}));
+            append(allocator->New<tir::Value>(tir::Value {site.origin, omitted}));
             continue;
         }
         auto *argument = arguments[supplied++];
@@ -918,9 +956,26 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
         if (input == nullptr) {
             return nullptr;
         }
-        inputs.push_back(input);
+        append(input);
     }
-    if (source->HasOpenRest() || (arrow == nullptr && source->HasRestParameter())) {
+    if (spreadsTuple) {
+        auto *spread = arguments[supplied]->AsSpreadElement();
+        size_t index = fixed;
+        if (!ReadTupleSpread(body, sequence.code, spread,
+                             [&](auto *input) {
+                                 auto *type = checker::GetCallParameterType(checker, source, index, false);
+                                 auto *value = type != nullptr ? ConvertForAssignment(body, input, type) : nullptr;
+                                 if (value == nullptr) {
+                                     return false;
+                                 }
+                                 inputs.push_back(value);
+                                 ++index;
+                                 return true;
+                             }) ||
+            index != source->InvocationArity()) {
+            return nullptr;
+        }
+    } else if (source->HasOpenRest() || (arrow == nullptr && source->HasRestParameter())) {
         auto elements = supplied == arguments.Size() ? tir::Operands {} : arguments.SubSpan(supplied);
         auto *container = source->RestContainer();
         // An arrow receives a single erased array for an open rest. A
@@ -950,6 +1005,10 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
         site.assignmentType = nullptr;
     }
     auto *value = allocator->New<tir::Value>(tir::Value {site.origin, tir::Call {site, std::move(inputs)}});
+    if (spreadsTuple) {
+        sequence.result = value;
+        return allocator->New<tir::Value>(tir::Value {site.origin, std::move(sequence)});
+    }
     if (plan != nullptr) {
         plan->call = &std::get<tir::Call>(value->operation);
         if (body.adaptation != nullptr) {

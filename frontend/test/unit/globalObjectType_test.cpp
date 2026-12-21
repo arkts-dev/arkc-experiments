@@ -4793,6 +4793,36 @@ TEST_F(GlobalObjectTypeTest, TypedMethodRestRebuildsTheSpreadTuple)
     FAIL() << "Missing typed tuple rest";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedTupleRestArrowEvaluatesItsCalleeBeforeTheSpread)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("arrow_tuple_spread.ets", R"(
+        type Pair = [string, string];
+        type Reader = (...values: Pair) => string;
+        function read(select: () => Reader, input: () => Pair): string {
+            return select()(...input());
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "read") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const *cast = std::get_if<tir::Cast>(&result->operation);
+        ASSERT_NE(cast, nullptr);
+        auto const &sequence = std::get<tir::Sequence>(cast->operand->operation);
+        ASSERT_EQ(sequence.code.statements.size(), 2U);
+        auto const &invoke = std::get<tir::Call>(sequence.result->operation);
+        EXPECT_EQ(invoke.inputs.size(), 3U);
+        return;
+    }
+    FAIL() << "Missing typed tuple spread invocation";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedFunctionNPacksTheErasedArguments)
 {
     public_lib::Context *context = nullptr;
