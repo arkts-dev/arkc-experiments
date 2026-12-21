@@ -17,7 +17,9 @@
 #include "ast_verifier/helpers.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsEnumDeclaration.h"
@@ -29,8 +31,7 @@ public:
     explicit ExceptionsMatcher(ir::Identifier const *ast) : ast_(ast) {}
     bool Match()
     {
-        auto res = IsLengthProp() || IsEmptyName() || IsInObjectExpr() || IsBuiltinType() ||
-                   IsUnionMemberAccess();
+        auto res = IsLengthProp() || IsEmptyName() || IsInObjectExpr() || IsBuiltinType() || IsCheckedSelector();
         return res;
     }
 
@@ -70,17 +71,22 @@ private:
                name.Is(compiler::Signatures::RETURN_TYPE_TYPE_NAME);
     }
 
-    bool IsUnionMemberAccess()
+    bool IsCheckedSelector()
     {
         auto const *parent = ast_->Parent();
         if (parent == nullptr || !parent->IsMemberExpression()) {
             return false;
         }
         auto const *member = parent->AsMemberExpression();
-        // Checked union syntax retains one binding per alternative. Typed
-        // emission may preserve this source without picking one binding here.
-        return !member->IsComputed() && member->Property() == ast_ &&
-               !member->GetComponentTypeMemberAccessors().empty();
+        if (member->IsComputed() || member->Property() != ast_) {
+            return false;
+        }
+        if (!member->GetComponentTypeMemberAccessors().empty()) {
+            return true;
+        }
+        auto const *use = member->Parent();
+        return use != nullptr && use->IsCallExpression() && use->AsCallExpression()->Callee() == member &&
+               ir::GetExtensionReceiver(use->AsCallExpression()) != nullptr;
     }
 
 private:

@@ -1721,7 +1721,24 @@ checker::ArrowType *PresentCallbackArrow(checker::Checker *checker, checker::Typ
     return present->IsArrowType() ? present->AsArrowType() : nullptr;
 }
 
-static tir::Value const *BuildInvocation(BodyBuilder const &body, ir::CallExpression const *expr)
+static tir::Operands CallArguments(ir::CallExpression const *call, ArenaVector<ir::Expression const *> &slots)
+{
+    auto const &arguments = call->Arguments();
+    auto *trailing = call->TrailingLambda();
+    if (trailing == nullptr) {
+        return tir::Operands(arguments);
+    }
+    auto *signature = call->Signature();
+    size_t const implicit = call->Factory() != nullptr || ir::GetExtensionReceiver(call) != nullptr ? 1U : 0U;
+    ES2PANDA_ASSERT(!signature->HasRestParameter() && signature->ArgCount() > arguments.size() + implicit);
+    slots.assign(arguments.begin(), arguments.end());
+    slots.resize(signature->ArgCount() - implicit - 1U, nullptr);
+    slots.push_back(trailing);
+    return tir::Operands(slots);
+}
+
+static tir::Value const *BuildInvocation(BodyBuilder const &body, ir::CallExpression const *expr,
+                                         tir::Operands arguments)
 {
     auto *arrow = expr->ArrowView();
     auto *signature = arrow->ArrowSignature();
@@ -1763,7 +1780,7 @@ static tir::Value const *BuildInvocation(BodyBuilder const &body, ir::CallExpres
     }
     auto *entry = tir::InvocationEntry(body.ctx->GetChecker(), arity);
     tir::CallSite site {tir::CallSite::Kind::VIRTUAL, expr, entry->ReturnType(), entry};
-    auto *value = BuildCallOperands(body, site, tir::Operands(expr->Arguments()), receiver, signature, plan);
+    auto *value = BuildCallOperands(body, site, arguments, receiver, signature, plan);
     if (value == nullptr) {
         return nullptr;
     }
@@ -1787,7 +1804,7 @@ static bool IsStaticQualifier(ir::Expression const *expr)
 }
 
 static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpression const *call,
-                                        ir::MemberExpression const *member);
+                                        ir::MemberExpression const *member, tir::Operands operands);
 
 static tir::Value const *BuildFactoryArgument(BodyBuilder const &body, ir::CallExpression const *call,
                                               checker::Signature const *target)
@@ -1817,34 +1834,47 @@ static tir::Value const *BuildFactoryArgument(BodyBuilder const &body, ir::CallE
 
 static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression const *call)
 {
+    ArenaVector<ir::Expression const *> slots(body.ctx->Allocator()->Adapter());
+    auto const arguments = CallArguments(call, slots);
     if (call->ArrowView() != nullptr) {
-        return BuildInvocation(body, call);
+        return BuildInvocation(body, call, arguments);
     }
     if (auto type = tir::Constant::ReflectedType(body.ctx->GetChecker(), call)) {
         return body.ctx->Allocator()->New<tir::Value>(tir::Value {call, *type});
     }
     auto *callee = call->Callee();
     if (callee->IsMemberExpression() && !callee->AsMemberExpression()->GetComponentTypeMemberAccessors().empty()) {
-        return BuildUnionCall(body, call, callee->AsMemberExpression());
+        return BuildUnionCall(body, call, callee->AsMemberExpression(), arguments);
     }
     auto *target = tir::ProjectSourceCall(body.ctx, call);
-    auto const supplied = call->Arguments().size() + (call->Factory() != nullptr ? 1U : 0U);
+    auto *extension = ir::GetExtensionReceiver(call);
+    auto const supplied = arguments.Size() + (call->Factory() != nullptr || extension != nullptr ? 1U : 0U);
     if (!HasTypedCallLayout(target, supplied) || callee->TsType() == nullptr) {
         return nullptr;
     }
     if (call->IsConstructorCall()) {
-        return BuildSourceCall(body, tir::SourceCall::From(call));
+        auto source = tir::SourceCall::From(call);
+        source.arguments = arguments;
+        return BuildSourceCall(body, source);
     }
     auto *calleeType = callee->TsType();
-    if (calleeType->IsObjectType() && target->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
-        IsStaticQualifier(callee)) {
+    if (extension != nullptr ||
+        (calleeType->IsObjectType() && target->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
+         IsStaticQualifier(callee))) {
         tir::CallSite const site {tir::CallSite::Kind::STATIC, call, call->TsType(), target, call->UncheckedType()};
+        if (extension != nullptr) {
+            auto *parameter = checker::GetCallParameterType(body.ctx->GetChecker(), target, 0, false);
+            auto *receiver = parameter == nullptr ? nullptr : body.Operand(extension, parameter);
+            return receiver == nullptr || receiver->Type()->IsNeverType()
+                       ? receiver
+                       : BuildCallOperands(body, site, arguments, receiver);
+        }
         auto *factory =
             call->Factory() == nullptr || body.calls == nullptr ? nullptr : BuildFactoryArgument(body, call, target);
         if (call->Factory() != nullptr && factory == nullptr) {
             return nullptr;
         }
-        return BuildCallOperands(body, site, tir::Operands(call->Arguments()), factory);
+        return BuildCallOperands(body, site, arguments, factory);
     }
     // A selector can expose both a method group and extensions. The checker
     // has already selected the entry, and the selector type is not an operand.
@@ -1881,6 +1911,7 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
         }
     }
     auto source = tir::SourceCall::From(call);
+    source.arguments = arguments;
     source.site.target = target;
     return BuildSourceCall(body, source);
 }
@@ -2874,11 +2905,11 @@ static tir::Value const *BuildUnionCallArm(BodyBuilder const &body, ir::CallExpr
 }
 
 static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpression const *call,
-                                        ir::MemberExpression const *member)
+                                        ir::MemberExpression const *member, tir::Operands operands)
 {
     auto *signature = call->Signature();
     if (member->IsComputed() || member->IsOptional() || FindCallPlan(body, call) != nullptr ||
-        !HasTypedCallLayout(signature, call->Arguments().size())) {
+        !HasTypedCallLayout(signature, operands.Size())) {
         return nullptr;
     }
     auto *checker = body.ctx->GetChecker();
@@ -2895,9 +2926,14 @@ static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpress
     tir::Sequence sequence {allocator};
     object = BindSequenceValue(body, sequence, object);
     ArenaVector<tir::Value const *> arguments(allocator->Adapter());
-    auto const fixed = std::min<size_t>(call->Arguments().size(), signature->ArgCount());
+    auto const fixed = std::min<size_t>(operands.Size(), signature->ArgCount());
     for (size_t i = 0; i < fixed; ++i) {
-        auto *argument = call->Arguments()[i];
+        auto *argument = operands[i];
+        if (argument == nullptr) {
+            arguments.push_back(allocator->New<tir::Value>(
+                tir::Value {call, tir::Constant {checker->GlobalUndefinedType(), std::monostate {}}}));
+            continue;
+        }
         if (argument->IsSpreadElement()) {
             return nullptr;
         }
@@ -2939,7 +2975,6 @@ static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpress
             arguments.push_back(allocator->New<tir::Value>(
                 tir::Value {call, tir::Constant {checker->GlobalUndefinedType(), std::monostate {}}}));
         }
-        auto operands = tir::Operands(call->Arguments());
         auto tail = fixed == operands.Size() ? tir::Operands {} : operands.SubSpan(fixed);
         auto *container = signature->RestContainer();
         auto *rest = container->IsTupleType() ? BuildTuple(body, call, container->AsTupleType(), tail)

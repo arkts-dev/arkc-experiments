@@ -74,11 +74,6 @@ static void LowerClassCall(public_lib::Context *context, ir::CallExpression *cal
         return;
     }
     auto const *construction = call->Factory();
-    // LEGACY: the checked plugin hook receives explicit selectors and factory
-    // arguments. Ordinary checked bodies carry both selected declarations.
-    if (context->plugins != nullptr && context->plugins->empty()) {
-        return;
-    }
     auto *source = call->Callee();
     auto name = construction == nullptr ? Signatures::STATIC_INVOKE_METHOD : Signatures::STATIC_INSTANTIATE_METHOD;
     auto *property = context->AllocNode<ir::Identifier>(name, context->Allocator());
@@ -112,7 +107,7 @@ static void LowerTrailingArgument(public_lib::Context *context, ir::CallExpressi
     }
     auto *checker = context->GetChecker();
     auto &args = call->Arguments();
-    auto count = call->Signature()->ArgCount() - (call->Factory() != nullptr ? 1U : 0U);
+    auto count = call->Signature()->ArgCount();
     ES2PANDA_ASSERT(args.size() < count);
     while (args.size() + 1U < count) {
         auto *missing = context->AllocNode<ir::UndefinedLiteral>();
@@ -170,18 +165,23 @@ static ir::AstNode *LowerExtensionReceiverReference(public_lib::Context *context
 
 bool CallTargetPhase::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->TransformChildrenRecursivelyPreorder([context = Context()](ir::AstNode *node) -> ir::AstNode * {
-        if (node->IsCallExpression()) {
-            LowerExtensionCall(context, node->AsCallExpression());
-            LowerClassCall(context, node->AsCallExpression());
-            LowerTrailingArgument(context, node->AsCallExpression());
-        } else if (node->IsArrowFunctionExpression()) {
-            MaterializeArrowParameters(context, node->AsArrowFunctionExpression()->Function());
-        } else if (node->IsThisExpression()) {
-            return LowerExtensionReceiverReference(context, node->AsThisExpression());
-        }
-        return node;
-    });
+    auto const *plugins = Context()->plugins;
+    // LEGACY: the checked native hook receives an explicit receiver and
+    // argument list. The typed builder consumes both from checked source.
+    bool const checkedSyntax = plugins == nullptr || !plugins->empty();
+    program->Ast()->TransformChildrenRecursivelyPreorder(
+        [context = Context(), checkedSyntax](ir::AstNode *node) -> ir::AstNode * {
+            if (node->IsCallExpression() && checkedSyntax) {
+                LowerExtensionCall(context, node->AsCallExpression());
+                LowerClassCall(context, node->AsCallExpression());
+                LowerTrailingArgument(context, node->AsCallExpression());
+            } else if (node->IsArrowFunctionExpression()) {
+                MaterializeArrowParameters(context, node->AsArrowFunctionExpression()->Function());
+            } else if (node->IsThisExpression()) {
+                return LowerExtensionReceiverReference(context, node->AsThisExpression());
+            }
+            return node;
+        });
     return true;
 }
 
