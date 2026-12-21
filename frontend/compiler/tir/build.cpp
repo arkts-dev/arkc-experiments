@@ -35,6 +35,7 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/expressions/updateExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/returnStatement.h"
@@ -307,6 +308,64 @@ static tir::Value const *BuildArithmetic(public_lib::Context *context, varbinder
     return context->Allocator()->New<tir::Value>(tir::Value {expr, tir::Arithmetic {op, left, right, expr->TsType()}});
 }
 
+static varbinder::LocalVariable const *LocalSlot(varbinder::FunctionScope *scope, ir::Expression const *expr)
+{
+    if (!expr->IsIdentifier()) {
+        return nullptr;
+    }
+    // Fields and imported constants can also be represented by LocalVariable.
+    auto *variable = expr->Variable();
+    if (variable == nullptr || !variable->IsLocalVariable() || variable->LexicalBound() ||
+        (variable->GetScope() != scope && variable->GetScope() != scope->ParamScope())) {
+        return nullptr;
+    }
+    return variable->AsLocalVariable();
+}
+
+static tir::Value const *BuildLocalWrite(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                          ir::Expression const *expr)
+{
+    auto *update = expr->IsUpdateExpression() ? expr->AsUpdateExpression() : nullptr;
+    auto *assignment = update == nullptr ? expr->AsAssignmentExpression() : nullptr;
+    auto *target = update != nullptr ? update->Argument() : assignment->Left();
+    auto *slot = LocalSlot(scope, target);
+    auto *type = target->TsType();
+    // A refinement can have a different representation from its storage.
+    if (slot == nullptr || type == nullptr || type != slot->TsType() || expr->TsType() != type || type->IsBigIntType()) {
+        return nullptr;
+    }
+    auto *allocator = context->Allocator();
+    auto *width = context->GetChecker()->MaybeUnboxType(type);
+    auto op = update != nullptr ? update->OperatorType() : assignment->OperatorType();
+    tir::Value const *input = nullptr;
+    if (assignment != nullptr) {
+        if (assignment->Right()->TsType() != type) {
+            return nullptr;
+        }
+        input = BuildValue(context, scope, assignment->Right(), type);
+        if (input == nullptr) {
+            return nullptr;
+        }
+    }
+    if (op != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+        op = tir::Arithmetic::UpdateOperator(op);
+        if (!tir::Arithmetic::Supports(op, width) || (assignment != nullptr && assignment->OperationType() != type)) {
+            return nullptr;
+        }
+        if (update != nullptr) {
+            tir::Constant one {type, int64_t {1}};
+            if (width->IsFloatType() || width->IsDoubleType()) {
+                one.data = 1.0;
+            }
+            input = allocator->New<tir::Value>(tir::Value {expr, one});
+        }
+        auto *left = allocator->New<tir::Value>(tir::Value {target, tir::LocalRead {slot}});
+        input = allocator->New<tir::Value>(tir::Value {expr, tir::Arithmetic {op, left, input, type}});
+    }
+    bool const postfix = update != nullptr && !update->IsPrefix() && !expr->Parent()->IsExpressionStatement();
+    return allocator->New<tir::Value>(tir::Value {expr, tir::LocalWrite {slot, input, postfix}});
+}
+
 static tir::Value const *BuildValue(public_lib::Context *context, varbinder::FunctionScope *scope,
                                     ir::Expression const *expr, checker::Type const *expected)
 {
@@ -317,6 +376,9 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
     if (!relation->IsSubtypeOf(expr->TsType(), expected)) {
         // Numeric promotions and enum conversions still require their source lowering.
         return nullptr;
+    }
+    if (expr->IsAssignmentExpression() || expr->IsUpdateExpression()) {
+        return BuildLocalWrite(context, scope, expr);
     }
     if (expr->IsLiteral()) {
         return BuildLiteral(context, expr);
@@ -336,19 +398,12 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
     if (expr->IsBinaryExpression()) {
         return BuildArithmetic(context, scope, expr->AsBinaryExpression());
     }
-    if (!expr->IsIdentifier()) {
+    auto *slot = LocalSlot(scope, expr);
+    if (slot == nullptr || !relation->IsSubtypeOf(expr->TsType(), slot->TsType())) {
         return nullptr;
     }
-    auto *variable = expr->Variable();
-    // Fields and imported constants can also be represented by LocalVariable.
-    if (variable == nullptr || !variable->IsLocalVariable() || variable->LexicalBound() ||
-        (variable->GetScope() != scope && variable->GetScope() != scope->ParamScope()) ||
-        !relation->IsSubtypeOf(expr->TsType(), variable->TsType())) {
-        return nullptr;
-    }
-    auto *refinement = expr->TsType() == variable->TsType() ? nullptr : expr->TsType();
-    return context->Allocator()->New<tir::Value>(
-        tir::Value {expr, tir::LocalRead {variable->AsLocalVariable(), refinement}});
+    auto *refinement = expr->TsType() == slot->TsType() ? nullptr : expr->TsType();
+    return context->Allocator()->New<tir::Value>(tir::Value {expr, tir::LocalRead {slot, refinement}});
 }
 
 // Convert only complete bodies before any lowering can rewrite their operands.
@@ -381,7 +436,7 @@ void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
         }
         if (statement->IsExpressionStatement()) {
             auto *expr = statement->AsExpressionStatement()->GetExpression();
-            if (expr->IsAssignmentExpression()) {
+            if (expr->IsAssignmentExpression() && expr->AsAssignmentExpression()->Left()->IsMemberExpression()) {
                 auto store = BuildStore(context, function->Scope(), expr->AsAssignmentExpression());
                 if (!store) {
                     return;

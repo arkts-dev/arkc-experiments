@@ -76,6 +76,13 @@ struct LocalRead {
     checker::Type const *refinement {};
 };
 
+struct LocalWrite {
+    varbinder::LocalVariable const *variable;
+    Value const *value;
+    // A postfix update yields the value read before the write.
+    bool postfix {};
+};
+
 // A field override initializes the inherited slot. Substitution changes
 // the type exposed at the use site. The storage declaration stays the same.
 ir::ClassProperty const *FieldStorage(varbinder::Variable const *field);
@@ -92,6 +99,7 @@ struct Arithmetic {
     Value const *right;
     checker::Type const *type;
 
+    static lexer::TokenType UpdateOperator(lexer::TokenType op);
     static bool Supports(lexer::TokenType op, checker::Type const *type);
 };
 
@@ -124,7 +132,7 @@ struct Conditional {
 
 struct Value {
     ir::AstNode const *origin;
-    std::variant<LocalRead, Field, Constant, Arithmetic, Cast, Call, Conditional> operation;
+    std::variant<LocalRead, LocalWrite, Field, Constant, Arithmetic, Cast, Call, Conditional> operation;
 
     checker::Type const *Type() const;
 };

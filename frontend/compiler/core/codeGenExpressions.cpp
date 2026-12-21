@@ -431,6 +431,23 @@ void CodeGen::EmitValue(tir::Value const &value)
         ApplyReadType(value.origin, read->variable->TsType(), value.Type());
         return;
     }
+    if (auto *write = std::get_if<tir::LocalWrite>(&value.operation)) {
+        RegScope scope(this);
+        auto slot = RegisterFor(write->variable);
+        VReg previous;
+        if (write->postfix) {
+            LoadAccumulator(value.origin, slot);
+            previous = MoveAccToReg(value.origin);
+        }
+        EmitValue(*write->value);
+        if (!GetAccumulatorType()->IsNeverType()) {
+            StoreAccumulator(value.origin, slot);
+            if (write->postfix) {
+                LoadAccumulator(value.origin, previous);
+            }
+        }
+        return;
+    }
     if (auto *read = std::get_if<tir::Field>(&value.operation)) {
         RegScope scope(this);
         auto const &receiver = *read->receiver;

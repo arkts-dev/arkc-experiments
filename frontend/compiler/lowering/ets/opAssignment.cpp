@@ -13,524 +13,160 @@
  * limitations under the License.
  */
 
-//
-// This is a sample lowering, of little value by itself.
-//
-// desc: A compound assignment expression of the form E1 op= E2 is equivalent to E1 =
-//   	 ((E1) op (E2)) as T, where T is the type of E1, except that E1 is evaluated only
-//   	 once.
-//
-
 #include "checker/checker.h"
-#include "checker/scopeContext.h"
-#include "checker/typePrinter.h"
 #include "checker/types/ets/objectType.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/ets/opAssignment.h"
 #include "compiler/lowering/util.h"
-#include "ir/astNode.h"
-#include "ir/expression.h"
+#include "compiler/tir/value.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/blockExpression.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/bigIntLiteral.h"
+#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/updateExpression.h"
 #include "ir/opaqueTypeNode.h"
-#include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/statements/variableDeclarator.h"
+#include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
-#include "opAssignment.h"
-#include "parser/parser.h"
-#include "util/helpers.h"
-#include "varbinder/binder.h"
+
+#include <string>
+#include <utility>
 
 namespace ark::es2panda::compiler {
 
-static constexpr size_t TEMP_VARIABLE_PAIR_INDEX_INCREMENT = 2;
-
-struct Conversion final {
-    lexer::TokenType from;
-    lexer::TokenType to;
-};
-
-// NOLINTNEXTLINE(readability-magic-numbers)
-static constexpr std::array<Conversion, 18> OP_TRANSLATION {{
-    {lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT_EQUAL, lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT},
-    {lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT_EQUAL, lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT},
-    {lexer::TokenType::PUNCTUATOR_LEFT_SHIFT_EQUAL, lexer::TokenType::PUNCTUATOR_LEFT_SHIFT},
-    {lexer::TokenType::PUNCTUATOR_PLUS_EQUAL, lexer::TokenType::PUNCTUATOR_PLUS},
-    {lexer::TokenType::PUNCTUATOR_MINUS_EQUAL, lexer::TokenType::PUNCTUATOR_MINUS},
-    {lexer::TokenType::PUNCTUATOR_MULTIPLY_EQUAL, lexer::TokenType::PUNCTUATOR_MULTIPLY},
-    {lexer::TokenType::PUNCTUATOR_DIVIDE_EQUAL, lexer::TokenType::PUNCTUATOR_DIVIDE},
-    {lexer::TokenType::PUNCTUATOR_MOD_EQUAL, lexer::TokenType::PUNCTUATOR_MOD},
-    {lexer::TokenType::PUNCTUATOR_BITWISE_AND_EQUAL, lexer::TokenType::PUNCTUATOR_BITWISE_AND},
-    {lexer::TokenType::PUNCTUATOR_BITWISE_OR_EQUAL, lexer::TokenType::PUNCTUATOR_BITWISE_OR},
-    {lexer::TokenType::PUNCTUATOR_BITWISE_XOR_EQUAL, lexer::TokenType::PUNCTUATOR_BITWISE_XOR},
-    {lexer::TokenType::PUNCTUATOR_LOGICAL_AND_EQUAL, lexer::TokenType::PUNCTUATOR_LOGICAL_AND},
-    {lexer::TokenType::PUNCTUATOR_LOGICAL_OR_EQUAL, lexer::TokenType::PUNCTUATOR_LOGICAL_OR},
-    {lexer::TokenType::PUNCTUATOR_LOGICAL_NULLISH_EQUAL, lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING},
-    {lexer::TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL, lexer::TokenType::PUNCTUATOR_EXPONENTIATION},
-    {lexer::TokenType::PUNCTUATOR_PLUS_PLUS, lexer::TokenType::PUNCTUATOR_PLUS},
-    {lexer::TokenType::PUNCTUATOR_MINUS_MINUS, lexer::TokenType::PUNCTUATOR_MINUS},
-}};
-
-static lexer::TokenType CombinedOpToOp(const lexer::TokenType combinedOp)
+// LEGACY Bodies still handled by the syntax lowerings need separate read
+// and write expressions for accessor, index and union dispatch. Keep the
+// checked receiver and index outside that reconstruction. Even a chain of
+// identifiers can invoke a getter, and evaluating the index can replace the
+// receiver. Both accesses must use the original pair.
+static ir::Expression *PrepareTarget(public_lib::Context *ctx, ir::Expression *target,
+                                     ArenaVector<ir::Statement *> &statements, CheckedInitializers &inputs)
 {
-    for (const auto &conv : OP_TRANSLATION) {
-        if (conv.from == combinedOp) {
-            return conv.to;
-        }
+    if (target->IsTSNonNullExpression()) {
+        target = target->AsTSNonNullExpression()->Expr();
     }
-    ES2PANDA_UNREACHABLE();
+    if (target->IsIdentifier()) {
+        return target->Clone(ctx->Allocator(), nullptr)->AsExpression();
+    }
+    auto *member = target->AsMemberExpression();
+    auto *receiver = member->Object();
+    auto *key = member->Property();
+    bool const isStatic = member->PropVar() != nullptr && checker::Checker::IsVariableStatic(member->PropVar());
+    if (!isStatic && !receiver->IsThisExpression() && !receiver->IsSuperExpression()) {
+        receiver = CaptureLoweredInput(ctx, receiver, statements, inputs);
+    }
+    if (member->IsComputed() && !key->IsLiteral()) {
+        key = CaptureLoweredInput(ctx, key, statements, inputs);
+    }
+    return ctx->AllocNode<ir::MemberExpression>(receiver->Clone(ctx->Allocator(), nullptr)->AsExpression(),
+                                                key->Clone(ctx->Allocator(), nullptr)->AsExpression(), member->Kind(),
+                                                member->IsComputed(), false);
 }
 
-static std::string GenFormatForExpression(ir::Expression *expr, size_t ix1, size_t ix2)
-{
-    std::string res = "@@I" + std::to_string(ix1);
-
-    if (expr->IsTSNonNullExpression()) {
-        expr = expr->AsTSNonNullExpression()->Expr();
-    }
-
-    if (expr->IsMemberExpression()) {
-        auto const kind = expr->AsMemberExpression()->Kind();
-        if ((kind & ir::MemberExpressionKind::PROPERTY_ACCESS) != 0) {
-            res += ".@@I" + std::to_string(ix2);
-        } else if (kind == ir::MemberExpressionKind::ELEMENT_ACCESS) {
-            res += "[@@E" + std::to_string(ix2) + "]";
-        }
-    }
-    return res;
-}
-
-static ir::Expression *GetClone(ArenaAllocator *allocator, ir::Expression *node)
-{
-    return node == nullptr ? nullptr : node->Clone(allocator, nullptr)->AsExpression();
-}
-
-static std::string GetFormatPlaceholder(const ir::Expression *expr, const size_t counter)
-{
-    if (expr->IsIdentifier()) {
-        return "@@I" + std::to_string(counter);
-    }
-
-    return "@@E" + std::to_string(counter);
-}
-
-static std::string UpdateStatementToAccessPropertyOrElement(const ir::MemberExpression *expr, std::string statement)
-{
-    if (auto const kind = expr->Kind();
-        kind != ir::MemberExpressionKind::NONE && kind != ir::MemberExpressionKind::ELEMENT_ACCESS) {
-        statement = "." + statement;
-    } else if (kind == ir::MemberExpressionKind::ELEMENT_ACCESS) {
-        statement = "[" + statement + "]";
-    }
-
-    return statement;
-}
-
-static std::tuple<std::string, std::vector<ir::Expression *>> GenerateNestedMemberAccess(
-    ir::MemberExpression *expr, ArenaAllocator *const allocator, size_t counter = 1)
-{
-    // Generate a formatString and a vector of expressions(same order as the format string)
-    // The formatString will look like this: "@@I1K@@I2...K@@IN"
-    // Where K is either "." or "["
-    // If "[", then after the number there will be a "]".
-    // Where N is the number of nested member accesses (N == newAssignmentExpressions.size())
-    auto member = expr->Object();
-    std::vector<ir::Expression *> newAssignmentExpressions {};
-    newAssignmentExpressions.push_back(expr->Property());
-
-    while (member->IsMemberExpression()) {
-        newAssignmentExpressions.push_back(member->AsMemberExpression()->Property());
-        member = member->AsMemberExpression()->Object();
-    }
-
-    newAssignmentExpressions.push_back(member);
-    // This is done because the vector is built from the innermost member access to the outermost,
-    // but the format string is built from the outermost to the innermost
-    std::reverse(newAssignmentExpressions.begin(), newAssignmentExpressions.end());
-
-    // It is outside the loop to avoid calling `UpdateStringToAccessPropertyOrElement` for the first element
-    std::string newAssignmentStatements = GetFormatPlaceholder(newAssignmentExpressions[0], counter);
-    newAssignmentExpressions[0] = newAssignmentExpressions[0]->Clone(allocator, nullptr)->AsExpression();
-
-    for (size_t i = 1; i < newAssignmentExpressions.size(); i++) {
-        const std::string statement = GetFormatPlaceholder(newAssignmentExpressions[i], i + counter);
-        newAssignmentStatements += UpdateStatementToAccessPropertyOrElement(
-            newAssignmentExpressions[i]->Parent()->AsMemberExpression(), statement);
-        newAssignmentExpressions[i] = newAssignmentExpressions[i]->Clone(allocator, nullptr)->AsExpression();
-    }
-
-    return {newAssignmentStatements, newAssignmentExpressions};
-}
-
-static std::tuple<std::string, std::vector<ir::Expression *>> GenerateStringForAssignment(
-    const lexer::TokenType opEqual, ir::MemberExpression *expr, ArenaAllocator *const allocator, size_t counter)
-{
-    // Note: Handle "A `opAssign` B" to "A = (A `operation` B) as T"
-    // opAssign is the operation like: "+=", "-=", "*=", "/=", etc.,
-    // operation is the operation like: "+", "-", "*", "/", etc.
-    auto [retStr, retVec] = GenerateNestedMemberAccess(expr, allocator, counter);
-    counter += retVec.size();
-    auto result = GenerateNestedMemberAccess(expr, allocator, counter);
-    counter += std::get<1>(result).size();
-    retStr += " = ( " + std::get<0>(result) + ' ' + std::string {lexer::TokenToString(CombinedOpToOp(opEqual))} +
-              " (@@E" + std::to_string(counter) + "))";
-    retVec.insert(retVec.end(), std::get<1>(result).begin(), std::get<1>(result).end());
-    return {retStr, retVec};
-}
-
-static std::string GetCastString(checker::Checker *checker, ir::Expression *expr, std::vector<ir::Expression *> &vec,
-                                 size_t placeholderOffset = 0)
-{
-    auto type = expr->TsType();
-    if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
-        return ".to" + checker::TypePrinter::ToString(type) + "()";
-    }
-
-    vec.push_back(checker->AllocNode<ir::OpaqueTypeNode>(expr->TsType(), checker->Allocator()));
-
-    return " as @@T" + std::to_string(placeholderOffset + vec.size());
-}
-
-static std::string GetCastString(ir::Expression *expr)
-{
-    auto type = expr->TsType();
-    if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
-        return ".to" + checker::TypePrinter::ToString(type) + "()";
-    }
-    return "";
-}
-
-static bool IsSimpleIdentifierOrNamespaceAccess(ir::Expression *expr)
-{
-    if (expr->IsIdentifier() || expr->IsThisExpression() || expr->IsSuperExpression()) {
-        return true;
-    }
-    if (expr->IsMemberExpression()) {
-        auto *memberExpr = expr->AsMemberExpression();
-        if (memberExpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS) {
-            ir::Expression *objectExpr = memberExpr->Object();
-            ir::Expression *propertyExpr = memberExpr->Property();
-            bool isSimpleElementAccess =
-                IsSimpleIdentifierOrNamespaceAccess(objectExpr) &&
-                (propertyExpr->IsLiteral() || IsSimpleIdentifierOrNamespaceAccess(propertyExpr));
-            return isSimpleElementAccess;
-        }
-        return IsSimpleIdentifierOrNamespaceAccess(memberExpr->Object());
-    }
-
-    return false;
-}
-
-static ir::Identifier *CreateTempVarIfNeeded(ir::Expression *expr, public_lib::Context *ctx,
-                                             std::vector<ir::Expression *> &tempDeclExpressions,
-                                             std::string &tempDeclStr, size_t &counter)
+static ir::Expression *ConvertResult(public_lib::Context *ctx, ir::Expression *value, checker::Type *type)
 {
     auto *allocator = ctx->Allocator();
-    auto *tempId = Gensym(ctx);
-    tempDeclStr += "const @@I" + std::to_string(counter) + " = @@E" + std::to_string(counter + 1) + ";\n";
-    tempDeclExpressions.emplace_back(tempId);
-    auto *clonedExpr = expr->Clone(allocator, nullptr)->AsExpression();
-    tempDeclExpressions.emplace_back(clonedExpr);
-    ClearTypesVariablesAndScopes(clonedExpr);
-    counter += TEMP_VARIABLE_PAIR_INDEX_INCREMENT;
-    return tempId;
+    if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
+        util::UString name("to" + std::string(type->AsObjectType()->Name().Utf8()), allocator);
+        auto *method = ctx->AllocNode<ir::Identifier>(name.View(), allocator);
+        auto *callee = ctx->AllocNode<ir::MemberExpression>(value, method, ir::MemberExpressionKind::PROPERTY_ACCESS,
+                                                            false, false);
+        return ctx->AllocNode<ir::CallExpression>(callee, ArenaVector<ir::Expression *> {allocator->Adapter()}, nullptr,
+                                                  false);
+    }
+    return ctx->AllocNode<ir::TSAsExpression>(value, ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator), false);
 }
 
-static void ReplaceExpressionInMember(ir::MemberExpression *expr, ir::Expression *oldExpr, ir::Identifier *tempId,
-                                      bool isProperty, ArenaAllocator *allocator)
+static ir::Identifier *SaveResult(public_lib::Context *ctx, ir::Expression *value,
+                                  ArenaVector<ir::Statement *> &statements)
 {
-    oldExpr->SetParent(nullptr);
-    if (isProperty) {
-        auto *newPropertyExpr = tempId->Clone(allocator, expr)->AsExpression();
-        expr->SetProperty(newPropertyExpr);
-        newPropertyExpr->SetParent(expr);
+    auto *id = Gensym(ctx);
+    auto *allocator = ctx->Allocator();
+    ArenaVector<ir::VariableDeclarator *> decls(allocator->Adapter());
+    decls.push_back(ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::CONST, id, value));
+    statements.push_back(ctx->AllocNode<ir::VariableDeclaration>(
+        ir::VariableDeclaration::VariableDeclarationKind::CONST, allocator, std::move(decls)));
+    return id;
+}
+
+static ir::Expression *LowerUpdate(public_lib::Context *ctx, ir::Expression *expr)
+{
+    auto *scope = NearestScope(expr);
+    auto *parent = expr->Parent();
+    bool const discarded =
+        parent->IsExpressionStatement() && parent->Parent() != nullptr && parent->Parent()->IsBlockStatement();
+    auto *allocator = ctx->Allocator();
+    ArenaVector<ir::Statement *> statements(allocator->Adapter());
+    CheckedInitializers inputs;
+    auto *update = expr->IsUpdateExpression() ? expr->AsUpdateExpression() : nullptr;
+    auto *lhs = update != nullptr ? update->Argument() : expr->AsAssignmentExpression()->Left();
+    auto op = tir::Arithmetic::UpdateOperator(update != nullptr ? update->OperatorType()
+                                                                : expr->AsAssignmentExpression()->OperatorType());
+    auto *target = PrepareTarget(ctx, lhs, statements, inputs);
+    auto *read = target->Clone(allocator, nullptr)->AsExpression();
+    if (lhs->IsTSNonNullExpression()) {
+        read = ctx->AllocNode<ir::TSNonNullExpression>(read);
+    }
+    auto *type = lhs->TsType();
+    ir::Expression *right = nullptr;
+    ir::Identifier *result = nullptr;
+    if (update == nullptr) {
+        right = expr->AsAssignmentExpression()->Right();
     } else {
-        expr->SetObject(tempId->Clone(allocator, expr)->AsExpression());
-    }
-}
-
-static ir::Expression *GenerateElementAccessLowering(const lexer::TokenType opEqual, ir::MemberExpression *expr,
-                                                     checker::Checker *const checker, parser::Parser *parser,
-                                                     ir::Expression *additionalAssignmentExpression)
-{
-    auto *allocator = checker->Allocator();
-    std::vector<ir::Expression *> tempDeclExpressions {};
-    std::string tempDeclStr;
-    size_t counter = 1;
-
-    ir::Expression *objectExpr = expr->Object();
-    ir::Expression *propertyExpr = expr->Property();
-
-    if (!IsSimpleIdentifierOrNamespaceAccess(objectExpr)) {
-        ir::Identifier *objectId =
-            CreateTempVarIfNeeded(objectExpr, checker->Binder()->GetContext(), tempDeclExpressions, tempDeclStr, counter);
-        ReplaceExpressionInMember(expr, objectExpr, objectId, false, allocator);
-    }
-
-    if (!propertyExpr->IsLiteral() && !IsSimpleIdentifierOrNamespaceAccess(propertyExpr)) {
-        ir::Identifier *propertyId =
-            CreateTempVarIfNeeded(propertyExpr, checker->Binder()->GetContext(), tempDeclExpressions, tempDeclStr, counter);
-        ReplaceExpressionInMember(expr, propertyExpr, propertyId, true, allocator);
-    }
-
-    auto [retStr, retVec] = GenerateStringForAssignment(opEqual, expr, allocator, counter);
-    retVec.push_back(additionalAssignmentExpression);
-    retStr += GetCastString(checker, expr, retVec, tempDeclExpressions.size());
-
-    retVec.insert(retVec.begin(), tempDeclExpressions.begin(), tempDeclExpressions.end());
-    retStr = tempDeclStr + retStr;
-
-    return parser->CreateFormattedExpression(retStr, retVec);
-}
-
-static ir::Expression *GeneratePropertyAccessLowering(const lexer::TokenType opEqual, ir::MemberExpression *expr,
-                                                      checker::Checker *const checker, parser::Parser *parser,
-                                                      ir::Expression *additionalAssignmentExpression)
-{
-    auto *allocator = checker->Allocator();
-    std::vector<ir::Expression *> tempDeclExpressions {};
-    std::string tempDeclStr;
-    size_t counter = 1;
-
-    ir::Expression *objectExpr = expr->Object();
-    if (!IsSimpleIdentifierOrNamespaceAccess(objectExpr)) {
-        ir::Identifier *objectId =
-            CreateTempVarIfNeeded(objectExpr, checker->Binder()->GetContext(), tempDeclExpressions, tempDeclStr, counter);
-        ReplaceExpressionInMember(expr, objectExpr, objectId, false, allocator);
-    }
-
-    auto [retStr, retVec] = GenerateStringForAssignment(opEqual, expr, allocator, counter);
-    retVec.push_back(additionalAssignmentExpression);
-    retStr += GetCastString(checker, expr, retVec, tempDeclExpressions.size());
-
-    retVec.insert(retVec.begin(), tempDeclExpressions.begin(), tempDeclExpressions.end());
-    retStr = tempDeclStr + retStr;
-
-    return parser->CreateFormattedExpression(retStr, retVec);
-}
-
-static ir::Expression *GenerateLoweredResultForLoweredAssignment(const lexer::TokenType opEqual,
-                                                                 ir::MemberExpression *expr,
-                                                                 checker::Checker *const checker,
-                                                                 parser::Parser *parser,
-                                                                 ir::Expression *additionalAssignmentExpression)
-{
-    // Generated a formatString for the new lowered assignment expression
-    // The formatString will look like this: "A = (A `operation` B) as T"
-    // Where A is a member access
-    // `operation` is the operation of the assignment like: "+", "-", "*", "/", etc.,
-    // B is the right hand side of the assignment
-    // T is the type of the left hand side of the assignment
-    if (expr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS) {
-        return GenerateElementAccessLowering(opEqual, expr, checker, parser, additionalAssignmentExpression);
-    }
-
-    return GeneratePropertyAccessLowering(opEqual, expr, checker, parser, additionalAssignmentExpression);
-}
-
-static ir::Expression *ConstructOpAssignmentResult(public_lib::Context *ctx, ir::AssignmentExpression *assignment)
-{
-    auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser;
-    auto *checker = ctx->GetChecker();
-
-    const auto opEqual = assignment->OperatorType();
-    ES2PANDA_ASSERT(opEqual != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
-
-    auto *const left = assignment->Left();
-    auto *const right = assignment->Right();
-
-    ir::Expression *retVal = nullptr;
-
-    // Create temporary variable(s) if left hand of assignment is not defined by simple identifier[s]
-    if (left->IsIdentifier()) {
-        std::string formatString =
-            "@@I1 = (@@I2 " + std::string(lexer::TokenToString(CombinedOpToOp(opEqual))) + " (@@E3))";
-        std::vector<ir::Expression *> retVec {};
-        retVec.push_back(GetClone(allocator, left->AsIdentifier()));
-        retVec.push_back(GetClone(allocator, left->AsIdentifier()));
-        retVec.push_back(right);
-        formatString += GetCastString(checker, left, retVec);
-        retVal = parser->CreateFormattedExpression(formatString, retVec);
-    } else if (left->IsMemberExpression()) {
-        // Generate ArkTS code string for new lowered assignment expression:
-        retVal = GenerateLoweredResultForLoweredAssignment(opEqual, left->AsMemberExpression(), checker, parser, right);
-    } else {
-        ES2PANDA_UNREACHABLE();
-    }
-
-    return retVal;
-}
-
-static ir::AstNode *HandleOpAssignment(public_lib::Context *ctx, ir::AssignmentExpression *assignment)
-{
-    auto *checker = ctx->GetChecker();
-
-    auto *loweringResult = ConstructOpAssignmentResult(ctx, assignment);
-
-    loweringResult->SetParent(assignment->Parent());
-    // NOTE(dslynko, #19200): required for correct debug-info
-    auto rng = assignment->Range();
-    loweringResult->SetRange(rng);
-    loweringResult->TransformChildrenRecursively(
-        [rng](auto *node) {
-            node->SetRange(rng);
-            return node;
-        });
-
-    auto *const scope = NearestScope(assignment);
-
-    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
-    ScopesInitPhase::RunExternalNode(loweringResult, ctx->parserProgram->Binder());
-    checker->Binder()->ResolveReferencesForScopeWithContext(loweringResult, scope);
-
-    checker::FlowScope flow(checker->Analyzer());
-    checker::ScopeContext sc {checker, scope};
-
-    checker->Analyzer().CheckNode(loweringResult);
-    return loweringResult;
-}
-
-struct ArgumentInfo final {
-    std::string newAssignmentStatements {};
-    ir::Identifier *id1 = nullptr;
-    ir::Expression *id2 = nullptr;
-    ir::Identifier *id3 = nullptr;
-    ir::Expression *object = nullptr;
-    ir::Expression *property = nullptr;
-    checker::Type *objType = nullptr;
-    checker::Type *propType = nullptr;
-};
-
-static void ParseArgument(public_lib::Context *ctx, ir::Expression *argument, ArgumentInfo &info)
-{
-    auto *allocator = ctx->allocator;
-
-    if (argument->IsTSNonNullExpression()) {
-        argument = argument->AsTSNonNullExpression()->Expr();
-    }
-
-    if (argument->IsIdentifier()) {
-        info.id1 = GetClone(allocator, argument->AsIdentifier())->AsIdentifier();
-    } else if (argument->IsMemberExpression()) {
-        auto *memberExpression = argument->AsMemberExpression();
-
-        if (info.object = memberExpression->Object(); info.object != nullptr && info.object->IsIdentifier()) {
-            info.id1 = GetClone(allocator, info.object->AsIdentifier())->AsIdentifier();
-        } else if (info.object != nullptr) {
-            info.id1 = Gensym(ctx);
-            info.newAssignmentStatements = "const @@I1 = (@@E2) as @@T3; ";
-            info.objType = info.object->TsType();
+        if (type->IsBigIntType()) {
+            right = ctx->AllocNode<ir::BigIntLiteral>("1");
+        } else {
+            right = ctx->AllocNode<ir::NumberLiteral>(lexer::Number(int32_t {1}));
         }
-
-        if (info.property = memberExpression->Property(); info.property != nullptr && info.property->IsIdentifier()) {
-            info.id2 = GetClone(allocator, info.property->AsIdentifier());
-        } else if (info.property != nullptr && info.property->IsLiteral()) {
-            // Be careful not to disturb tuple element access
-            info.id2 = GetClone(allocator, info.property);
-        } else if (info.property != nullptr) {
-            info.id2 = Gensym(ctx);
-            info.newAssignmentStatements += "const @@I4 = (@@E5) as @@T6;";
-            info.newAssignmentStatements += ";";
-            info.propType = info.property->TsType();
+        if (!update->IsPrefix() && !discarded) {
+            result = SaveResult(ctx, read, statements);
+            read = ctx->AllocNode<ir::Identifier>(result->Name(), allocator);
         }
     }
-}
 
-static ir::Expression *ConstructUpdateResult(public_lib::Context *ctx, ir::UpdateExpression *upd)
-{
-    auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser;
-    auto *argument = upd->Argument();
-    auto *checker = ctx->GetChecker();
-
-    ArgumentInfo argInfo {};
-    argInfo.objType = checker->GlobalUndefinedType();
-    argInfo.propType = checker->GlobalUndefinedType();
-    argInfo.id3 = Gensym(ctx);
-
-    // Parse ArkTS code string and create the corresponding AST node(s)
-    // We have to use extra caution with types and `as` conversions because of smart types, which we cannot reproduce in
-    // re-checking.
-    ParseArgument(ctx, argument, argInfo);
-    std::string opSign = lexer::TokenToString(CombinedOpToOp(upd->OperatorType()));
-
-    std::string suffix = argument->TsType()->IsBigIntType() ? "n" : "";
-
-    // NOLINTBEGIN(readability-magic-numbers)
-    if (upd->IsPrefix()) {
-        argInfo.newAssignmentStatements += "const @@I7 = (" + GenFormatForExpression(argument, 8U, 9U) +
-                                           (argument->IsTSNonNullExpression() ? "!" : "") + opSign + " 1" + suffix +
-                                           ")" + GetCastString(argument) + ";\n";
-
-        argInfo.newAssignmentStatements += GenFormatForExpression(argument, 10U, 11U) + " = @@I12; @@I13";
-        return parser->CreateFormattedExpression(
-            argInfo.newAssignmentStatements, argInfo.id1, argInfo.object, argInfo.objType, argInfo.id2,
-            argInfo.property, argInfo.propType, argInfo.id3, GetClone(allocator, argInfo.id1),
-            GetClone(allocator, argInfo.id2), GetClone(allocator, argInfo.id1), GetClone(allocator, argInfo.id2),
-            GetClone(allocator, argInfo.id3), GetClone(allocator, argInfo.id3));
+    auto *binary = ctx->AllocNode<ir::BinaryExpression>(read, right, op);
+    auto *value = ConvertResult(ctx, binary, type);
+    if (update != nullptr && update->IsPrefix() && !discarded) {
+        result = SaveResult(ctx, value, statements);
+        value = ctx->AllocNode<ir::Identifier>(result->Name(), allocator);
     }
-
-    // upd is postfix
-    argInfo.newAssignmentStatements += "const @@I7 = " + GenFormatForExpression(argument, 8, 9) +
-                                       (argument->IsTSNonNullExpression() ? "!" : "") + GetCastString(argument) + ";" +
-                                       GenFormatForExpression(argument, 10U, 11U) + " = (@@I12 " + opSign + " 1" +
-                                       suffix + ")" + GetCastString(argument) + "; @@I13\n;";
-
-    return parser->CreateFormattedExpression(
-        argInfo.newAssignmentStatements, argInfo.id1, argInfo.object, argInfo.objType, argInfo.id2, argInfo.property,
-        argInfo.propType, argInfo.id3, GetClone(allocator, argInfo.id1), GetClone(allocator, argInfo.id2),
-        GetClone(allocator, argInfo.id1), GetClone(allocator, argInfo.id2), GetClone(allocator, argInfo.id3),
-        GetClone(allocator, argInfo.id3));
-    // NOLINTEND(readability-magic-numbers)
-}
-
-static ir::AstNode *HandleUpdate(public_lib::Context *ctx, ir::UpdateExpression *upd)
-{
-    auto *const scope = NearestScope(upd);
-
-    ir::Expression *loweringResult = ConstructUpdateResult(ctx, upd);
-
+    ir::Expression *out =
+        ctx->AllocNode<ir::AssignmentExpression>(target, value, lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+    if (!statements.empty()) {
+        statements.push_back(ctx->AllocNode<ir::ExpressionStatement>(out));
+        if (result != nullptr) {
+            auto *ref = ctx->AllocNode<ir::Identifier>(result->Name(), allocator);
+            statements.push_back(ctx->AllocNode<ir::ExpressionStatement>(ref));
+        }
+        out = ctx->AllocNode<ir::BlockExpression>(std::move(statements));
+    }
+    out->SetRange(expr->Range());
+    out->SetParent(parent);
     auto *checker = ctx->GetChecker();
-
-    auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
-    checker::FlowScope flow(checker->Analyzer());
-    checker::ScopeContext sc {checker, scope};
-
-    loweringResult->SetParent(upd->Parent());
-    // NOTE(dslynko, #19200): required for correct debug-info
-    auto rng = upd->Range();
-    loweringResult->SetRange(rng);
-    loweringResult->TransformChildrenRecursively(
-        [rng](auto *node) {
-            node->SetRange(rng);
-            return node;
-        });
-
-    ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
-
-    checker->Binder()->ResolveReferencesForScopeWithContext(loweringResult, NearestScope(loweringResult));
-    checker->Analyzer().CheckNode(loweringResult);
-    return loweringResult;
+    auto lexicalScope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
+    CheckLoweredNode(checker->Binder(), checker, out, inputs);
+    return out;
 }
 
 bool OpAssignmentLowering::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->TransformChildrenRecursively(
-        [ctx = Context()](ir::AstNode *ast) {
-            if (ast->IsAssignmentExpression() &&
-                ast->AsAssignmentExpression()->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-                return HandleOpAssignment(ctx, ast->AsAssignmentExpression());
-            }
+    program->Ast()->TransformChildrenRecursively([ctx = Context()](ir::AstNode *ast) -> ir::AstNode * {
+        if (ast->IsAssignmentExpression() &&
+            ast->AsAssignmentExpression()->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+            return LowerUpdate(ctx, ast->AsAssignmentExpression());
+        }
 
-            if (ast->IsUpdateExpression()) {
-                return HandleUpdate(ctx, ast->AsUpdateExpression());
-            }
+        if (ast->IsUpdateExpression()) {
+            return LowerUpdate(ctx, ast->AsUpdateExpression());
+        }
 
-            return ast;
-        });
+        return ast;
+    });
 
     return true;
 }

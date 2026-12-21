@@ -59,6 +59,41 @@ ir::ClassProperty const *FieldStorage(varbinder::Variable const *field)
     return property;
 }
 
+lexer::TokenType Arithmetic::UpdateOperator(lexer::TokenType op)
+{
+    using lexer::TokenType;
+    switch (op) {
+        case TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT_EQUAL:
+            return TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT;
+        case TokenType::PUNCTUATOR_RIGHT_SHIFT_EQUAL:
+            return TokenType::PUNCTUATOR_RIGHT_SHIFT;
+        case TokenType::PUNCTUATOR_LEFT_SHIFT_EQUAL:
+            return TokenType::PUNCTUATOR_LEFT_SHIFT;
+        case TokenType::PUNCTUATOR_PLUS_EQUAL:
+        case TokenType::PUNCTUATOR_PLUS_PLUS:
+            return TokenType::PUNCTUATOR_PLUS;
+        case TokenType::PUNCTUATOR_MINUS_EQUAL:
+        case TokenType::PUNCTUATOR_MINUS_MINUS:
+            return TokenType::PUNCTUATOR_MINUS;
+        case TokenType::PUNCTUATOR_MULTIPLY_EQUAL:
+            return TokenType::PUNCTUATOR_MULTIPLY;
+        case TokenType::PUNCTUATOR_DIVIDE_EQUAL:
+            return TokenType::PUNCTUATOR_DIVIDE;
+        case TokenType::PUNCTUATOR_MOD_EQUAL:
+            return TokenType::PUNCTUATOR_MOD;
+        case TokenType::PUNCTUATOR_BITWISE_AND_EQUAL:
+            return TokenType::PUNCTUATOR_BITWISE_AND;
+        case TokenType::PUNCTUATOR_BITWISE_OR_EQUAL:
+            return TokenType::PUNCTUATOR_BITWISE_OR;
+        case TokenType::PUNCTUATOR_BITWISE_XOR_EQUAL:
+            return TokenType::PUNCTUATOR_BITWISE_XOR;
+        case TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL:
+            return TokenType::PUNCTUATOR_EXPONENTIATION;
+        default:
+            ES2PANDA_UNREACHABLE();
+    }
+}
+
 bool Arithmetic::Supports(lexer::TokenType op, checker::Type const *type)
 {
     using lexer::TokenType;
@@ -90,6 +125,8 @@ checker::Type const *Value::Type() const
             using Op = std::decay_t<decltype(op)>;
             if constexpr (std::is_same_v<Op, LocalRead>) {
                 return op.refinement != nullptr ? op.refinement : op.variable->TsType();
+            } else if constexpr (std::is_same_v<Op, LocalWrite>) {
+                return op.variable->TsType();
             } else if constexpr (std::is_same_v<Op, Call>) {
                 return op.site.result;
             } else {
@@ -169,6 +206,14 @@ static bool VerifyConstant(Constant const &constant)
     return type->IsPrimitiveType() && type->HasTypeFlag(checker::TypeFlag::NUMERIC);
 }
 
+static bool IsLocal(ir::ScriptFunction const *function, std::unordered_set<varbinder::Variable const *> const &locals,
+                    varbinder::LocalVariable const *variable)
+{
+    auto const &params = function->Scope()->ParamScope()->Params();
+    return variable != nullptr && variable->TsType() != nullptr &&
+           (locals.count(variable) != 0 || std::find(params.begin(), params.end(), variable) != params.end());
+}
+
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                         std::unordered_set<varbinder::Variable const *> const &locals, Value const &value);
 
@@ -229,17 +274,18 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         return VerifyConstant(*constant);
     }
     if (auto *read = std::get_if<LocalRead>(&value.operation)) {
-        if (read->variable == nullptr || read->variable->TsType() == nullptr) {
+        if (!IsLocal(function, locals, read->variable)) {
             return false;
         }
-        auto const &params = function->Scope()->ParamScope()->Params();
         auto *slot = read->variable->TsType();
         auto *type = value.Type();
-        bool const sameStorage = slot->IsReferenceType()
-                                     ? type->IsReferenceType() && relation->IsRuntimeSubtypeOf(type, slot)
-                                     : relation->IsIdenticalTo(slot, type);
-        return sameStorage && (std::find(params.begin(), params.end(), read->variable) != params.end() ||
-                               locals.count(read->variable) != 0);
+        return slot->IsReferenceType() ? type->IsReferenceType() && relation->IsRuntimeSubtypeOf(type, slot)
+                                       : relation->IsIdenticalTo(slot, type);
+    }
+    if (auto *write = std::get_if<LocalWrite>(&value.operation)) {
+        return IsLocal(function, locals, write->variable) && write->value != nullptr &&
+               VerifyValue(relation, function, locals, *write->value) &&
+               relation->IsIdenticalTo(write->value->Type(), write->variable->TsType());
     }
     if (auto *field = std::get_if<Field>(&value.operation)) {
         return VerifyField(relation, function, locals, *field);

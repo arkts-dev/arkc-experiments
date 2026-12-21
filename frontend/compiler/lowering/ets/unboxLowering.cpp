@@ -980,6 +980,11 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         }
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::LocalRead {read->variable, type}});
     }
+    if (auto *write = std::get_if<tir::LocalWrite>(&value->operation)) {
+        auto *input = ConvertValue(ctx, LowerValue(ctx, write->value), write->variable->TsType());
+        tir::LocalWrite result {write->variable, input, write->postfix};
+        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, result});
+    }
     if (auto *field = std::get_if<tir::Field>(&value->operation)) {
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, LowerField(ctx, *field)});
     }

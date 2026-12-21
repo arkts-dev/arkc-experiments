@@ -2339,6 +2339,36 @@ TEST_F(GlobalObjectTypeTest, TypedArithmeticUsesTheCheckedOperandWidth)
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedLocalUpdatesPreserveTheResultAndSlot)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("updates.ets", R"(
+        function change(x: int): int {
+            let y = x;
+            y = ++x;
+            y += x++;
+            return y--;
+        }
+    )", [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "change") {
+            continue;
+        }
+        ASSERT_EQ(body->statements.size(), 3U);
+        ASSERT_NE(body->result, nullptr);
+        auto const *write = std::get_if<tir::LocalWrite>(&body->result->operation);
+        ASSERT_NE(write, nullptr);
+        EXPECT_TRUE(write->postfix);
+        auto *decl = std::get<ir::VariableDeclarator *>(body->statements.front().destination);
+        EXPECT_EQ(write->variable, decl->Id()->Variable());
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        return;
+    }
+    FAIL() << "Missing typed body for change";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedMemberAccessPreservesStorageAndDispatch)
 {
     public_lib::Context *context = nullptr;
