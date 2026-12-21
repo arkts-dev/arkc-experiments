@@ -18,5 +18,6 @@ module memo_plain
 import { Plain } from 'memo_callbacks_producer';
 
 export function read(): int {
-    return new Plain().value;
+    const values = new FixedArray<Plain>(1, new Plain());
+    return values[0].value;
 }

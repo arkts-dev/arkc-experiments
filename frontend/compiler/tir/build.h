@@ -126,7 +126,9 @@ private:
 };
 
 struct CallbackArgument {
-    using Wrapper = std::function<tir::Value const *(tir::Value const *)>;
+    // A cached closure must be read back with the same invocation signature
+    // as a newly allocated one, including any leading parameters.
+    using Wrapper = std::function<tir::Value const *(tir::Value const *, checker::ArrowType *)>;
 
     CallbackArgument(size_t index, std::vector<checker::Type *> leading,
                      std::function<bool(FunctionBody const &)> transform)

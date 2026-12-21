@@ -24,7 +24,9 @@ import { renderComputed, checkComputed } from 'memo_computed_declaration';
 import { renderPadded, renderExplicit, optionalRuns, invokeBinary, invokeNestedBinary, selected, again } from 'memo_entries';
 import { invokeInferred, invokeText, callbackRuns, tracked, trackedRuns, conditional, conditionalRuns, perform, effectCount } from 'memo_inferred_entry';
 import { invokeReference } from 'memo_method_reference';
-import { invokeColumn, invokeOmitted, invokeOwned, measurementRuns, ownedRuns, setOwnedOffset, twiceRuns } from 'memo_owned_declaration';
+import {
+    invokeColumn, invokeOmitted, invokeOwned, measurementRuns, ownedRuns, renderSkipped, setOwnedOffset, twiceRuns
+} from 'memo_owned_declaration';
 
 function main(): void {
     initCurrentStateManager(true);
@@ -50,6 +52,10 @@ function main(): void {
         arktest.assertEQ(invokeOmitted(context, 201, n), 2 * (n * 10 + 3));
         arktest.assertEQ(invokeColumn(context, 211, n), n * 100 + 8);
         arktest.assertEQ(measurementRuns(), 1);
+        // Changing only the skipped input keeps the cached result. A change to
+        // either tracked input must read the current value of all three.
+        const skipped = renderSkipped(context, 221, renders >= 3 ? 2 : 1, renders, renders >= 2 ? 5 : 4);
+        arktest.assertEQ(skipped, renders < 2 ? 104 : (renders == 2 ? 125 : 235));
         // The pair is first called on the second render. The provider checks
         // that all three callbacks keep their identity on later renders.
         arktest.assertEQ(renderCached(context, 151, renders), renders == 0 ? 7 : 49 + 3 * renders);

@@ -102,7 +102,7 @@ struct DeferredClosure {
         }
         auto *operand = CommitClosure(ctx, closure, std::move(code), {captures.data(), captures.size()});
         if (operand != nullptr && argument->wrap) {
-            operand = argument->wrap(operand);
+            operand = argument->wrap(operand, closure.physical);
         }
         if (operand == nullptr) {
             return false;

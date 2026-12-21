@@ -126,6 +126,11 @@ def main(package_config, ark_build):
                                                   if key not in ('memo_cached_provider', 'memo_omitted_provider')}}
                 compile_module(driver, directory / 'cached-source', fixture / 'cached-declaration.ets',
                                cached_source, (fixture / 'owned-declaration.ets',), expect_no_recheck=True)
+                # The key callback and the memo callback occupy distinct cache
+                # slots and have different physical invocation signatures.
+                repeated = compile_module(driver, directory / 'repeat', fixture / 'repeat.ets', options, (),
+                                          expect_no_recheck=True)
+                run_modules(ark_build, stdlib, directory / 'repeat', 'memo_repeat', producer, repeated)
                 # Callback frames and named declarations share one checked plan.
                 owned = compile_module(driver, directory / 'owned', fixture / 'owned-declaration.ets', options,
                                        (fixture / 'inferred-entry.ets', fixture / 'cached-declaration.ets',

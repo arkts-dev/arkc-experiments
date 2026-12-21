@@ -165,6 +165,7 @@ struct MemoFrame {
     int32_t position {};
     varbinder::LocalVariable *context {};
     varbinder::LocalVariable *id {};
+    std::vector<bool> tracked;
     int32_t count {};
     std::unordered_set<int32_t> slots;
     varbinder::LocalVariable const *array {};
@@ -221,20 +222,31 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache)
     }
     auto const &values = body.values;
     auto *id = AddPosition(values, body.leading[1], cache.position, checker->GlobalIntType());
-    std::array args {id, values.Int32(static_cast<int32_t>(body.parameters.Size())), values.Int32(cache.count)};
+    if (cache.tracked.size() != body.parameters.Size()) {
+        return false;
+    }
+    auto count = std::count(cache.tracked.begin(), cache.tracked.end(), true);
+    std::array args {id, values.Int32(static_cast<int32_t>(count)), values.Int32(cache.count)};
     auto *open = values.VirtualCall(scope, values.Read(context), {args.data(), args.size()});
     if (open == nullptr) {
         return false;
     }
     auto *frame = values.Read(body.Bind(open));
     std::vector<compiler::LocalBinding> reads;
+    // State slots are dense. A skipped parameter keeps its invocation
+    // value and contributes neither a dependency nor a slot.
+    int32_t index = 0;
     for (auto *slot : body.parameters) {
+        if (!cache.tracked[reads.size()]) {
+            reads.push_back({slot});
+            continue;
+        }
         auto *method = ApplyMethod(checker, owner, "param", slot->TsType());
         if (method == nullptr) {
             return false;
         }
         auto *getter = InstanceMethod(checker, method->ReturnType(), "value", true);
-        std::array inputs {values.Int32(static_cast<int32_t>(reads.size())), values.Read(slot)};
+        std::array inputs {values.Int32(index++), values.Read(slot)};
         auto *state = values.VirtualCall(method, frame, {inputs.data(), inputs.size()});
         if (getter == nullptr || state == nullptr) {
             return false;
@@ -308,10 +320,10 @@ static bool WrapCompute(public_lib::Context *ctx, compiler::CallAdaptation &edit
         return false;
     }
     auto *factory = compute->Params()[1]->TsType()->AsArrowType();
-    auto wrap = [=](auto *create) {
+    auto wrap = [=](auto *create, auto *physical) {
         tir::ValueBuilder values(ctx, source);
         auto *id = AddPosition(values, frame->id, position, checker->GlobalIntType());
-        std::array args {id, values.Cast(create, factory)};
+        std::array args {id, values.Cast(create, physical)};
         return values.VirtualCall(compute, values.Read(frame->context), {args.data(), args.size()});
     };
     edit.callbacks.emplace_back(index, std::move(wrap), factory);
@@ -350,8 +362,16 @@ static bool ReadWrapped(napi_env env, public_lib::Context *ctx, napi_value recip
             return length == 3 && napi_get_element(env, entry, 2, &item) == napi_ok && ReadInt(env, item, position) &&
                    WrapCompute(ctx, edit, frame, static_cast<size_t>(index), position);
         }
-        auto wrap = [=](auto *create) { return frame->Load({ctx, source}, slot, create, source->TsType()); };
-        edit.callbacks.emplace_back(static_cast<size_t>(index), std::move(wrap));
+        auto wrap = [=](auto *create, auto *physical) { return frame->Load({ctx, source}, slot, create, physical); };
+        auto callback = edits.callbacks.find(source);
+        if (callback != edits.callbacks.end()) {
+            if (callback->second.wrap) {
+                return false;
+            }
+            callback->second.wrap = std::move(wrap);
+        } else {
+            edit.callbacks.emplace_back(static_cast<size_t>(index), std::move(wrap));
+        }
         return length == 2;
     });
 }
@@ -388,6 +408,18 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
         auto &frame = it->second;
         if (!inserted || type == nullptr || napi_get_named_property(env, recipe, "lambdaCount", &number) != napi_ok ||
             !ReadInt(env, number, frame.count) || frame.count < 0) {
+            return nullptr;
+        }
+        napi_value tracked;
+        if (napi_get_named_property(env, recipe, "tracked", &tracked) != napi_ok ||
+            !ReadArray(env, tracked, [&](auto item) {
+                bool track;
+                if (napi_get_value_bool(env, item, &track) != napi_ok) {
+                    return false;
+                }
+                frame.tracked.push_back(track);
+                return true;
+            })) {
             return nullptr;
         }
         frame.contextType = type;
@@ -838,7 +870,12 @@ private:
             return !imports_.Changes(member->PropVar()) && !imports_.Changes(member->Accessors());
         }
         if (node->IsNewClassInstanceExpression()) {
-            auto *signature = node->AsNewClassInstanceExpression()->Signature();
+            auto *allocation = node->AsNewClassInstanceExpression();
+            if (allocation->TsType() != nullptr && allocation->TsType()->IsArrayType()) {
+                // Array allocation has no constructor entry to project.
+                return !imports_.ChangesType(allocation->GetTypeRef());
+            }
+            auto *signature = allocation->Signature();
             return signature != nullptr && signature->HasFunction() && !imports_.Changes(signature);
         }
         if (node->IsProperty()) {

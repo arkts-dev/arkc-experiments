@@ -15,7 +15,7 @@
 
 module memo_owned_declaration
 
-import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
+import { memo, memo_entry, memo_skip } from 'arkui.incremental.runtime.annotations';
 import { StateContext, mutableState, remember } from 'arkui.incremental.runtime';
 import { Policy, Theme, column, measured, view } from 'memo_omitted_provider';
 
@@ -101,4 +101,15 @@ function compose(value: int): int {
 @memo_entry
 export function invokeColumn(__memo_context: StateContext, __memo_id: int, value: int): int {
     return compose(value);
+}
+
+@memo
+function skipMiddle(first: int, @memo_skip extra: int, last: int): int {
+    return first * 100 + extra * 10 + last;
+}
+
+@memo_entry
+export function renderSkipped(__memo_context: StateContext, __memo_id: int,
+                              first: int, extra: int, last: int): int {
+    return skipMiddle(first, extra, last);
 }

@@ -63,7 +63,7 @@ interface PendingArgument {
 
 type ArgumentWrap = readonly [index: number, slot: number, position?: number]
 type FrameSite = RecipeOwner | MemoEntryCall | MemoCallbackCall
-type RecipeSite = MemoCall | MemoEntryCall | (FrameSite & {readonly lambdaCount: number})
+type RecipeSite = MemoCall | MemoEntryCall | (FrameSite & FrameParameters)
 type PendingRecipe = RecipeSite & {readonly wrapped?: PendingArgument[]}
 export type MemoEntryCallRecipe = RecipeSite & {readonly wrapped: ArgumentWrap[], readonly position: number}
 
@@ -91,8 +91,12 @@ interface ProgramPlan {
     readonly recipes: PendingRecipe[]
 }
 
-interface FramePlan {
+interface FrameParameters {
     readonly lambdaCount: number
+    readonly tracked: boolean[]
+}
+
+interface FramePlan extends FrameParameters {
     site: FrameSite | undefined
 }
 
@@ -150,8 +154,7 @@ function directCallback(
     if (descriptor && descriptor.kind !== MemoFunctionKind.MEMO && descriptor.kind !== MemoFunctionKind.INTRINSIC) {
         return undefined
     }
-    const index = call.arguments.findIndex(arg => arg.peer === arrow.peer)
-    if (index < 0 || descriptor?.argumentsInfo[index]) {
+    if (!call.arguments.some(arg => arg.peer === arrow.peer)) {
         return undefined
     }
     const caller = callerOf(call)
@@ -169,7 +172,7 @@ function mayAllocateIds(info: MemoPluginContext): boolean {
 }
 
 function argumentWraps(
-    call: arkts.CallExpression, descriptor: MemoCallsiteDescriptor, info: MemoPluginContext, frame?: FramePlan,
+    call: arkts.CallExpression, descriptor: MemoCallsiteDescriptor, frame?: FramePlan,
 ): PendingArgument[] | undefined {
     const wrapped: PendingArgument[] = []
     let slot = descriptor.lambdaRange
@@ -189,8 +192,7 @@ function argumentWraps(
         const fn = arg.function
         // createLambdaCacheExpression also leaves an arrow in place when
         // deduceArrowWrapperType has no return type for its cast.
-        if (info.ScriptFunctionDescriptors?.has(fn.peer) ||
-            (!fn.returnTypeAnnotation && !fn.getPreferredReturnTypePointer())) {
+        if (!fn.returnTypeAnnotation && !fn.getPreferredReturnTypePointer()) {
             return undefined
         }
         wrapped.push({index, slot, compute: false})
@@ -219,10 +221,11 @@ function planTypedEntries(
         for (const [peer, descriptor] of info.ScriptFunctionDescriptors ?? []) {
             if (descriptor.kind === MemoFunctionKind.MEMO && !descriptor.paramsInfo.implicitThis &&
                 !descriptor.memoInferenceInfo?.some(Boolean)) {
-                const tracked = selectTrackableParams(descriptor.paramsInfo)
-                if (tracked.length !== descriptor.paramsInfo.params.length ||
-                    !tracked.every(parameter => parameters.delete(parameter.originalPeer))) {
-                    return undefined
+                const tracked = new Set(selectTrackableParams(descriptor.paramsInfo).map(p => p.originalPeer))
+                for (const parameter of tracked) {
+                    if (!parameters.delete(parameter)) {
+                        return undefined
+                    }
                 }
                 const fn = new arkts.ScriptFunction(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_SCRIPT_FUNCTION)
                 const arrow = fn.parent
@@ -237,7 +240,11 @@ function planTypedEntries(
                 } else {
                     return undefined
                 }
-                scopes.set(peer, {lambdaCount: descriptor.lambdaCount, site})
+                scopes.set(peer, {
+                    lambdaCount: descriptor.lambdaCount,
+                    tracked: descriptor.paramsInfo.params.map(parameter => tracked.has(parameter.originalPeer)),
+                    site,
+                })
                 continue
             }
             const entry = checkedEntry(peer, descriptor)
@@ -249,6 +256,12 @@ function planTypedEntries(
         const calls: PendingRecipe[] = []
         for (const [peer, descriptor] of info.CallExpressionDescriptors ?? []) {
             const call = new arkts.CallExpression(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_CALL_EXPRESSION)
+            // Calls to entries already supply their own context and ID.
+            // Only a callback with a memo body needs an implementation here.
+            if (functionIsEntry(descriptor.kind) && !call.arguments.some(arg =>
+                arkts.isArrowFunctionExpression(arg) && scopes.has(arg.function.peer))) {
+                continue
+            }
             const caller = callerOf(call)
             if (caller === undefined) {
                 return undefined
@@ -262,7 +275,7 @@ function planTypedEntries(
             // A nested call reads the leading parameters of its physical entry.
             // At a source entry they belong to the explicit parameter list.
             if (descriptor.kind === MemoFunctionKind.INTRINSIC || descriptor.kind === MemoFunctionKind.MEMO) {
-                const wraps = argumentWraps(call, descriptor, info, frame)
+                const wraps = argumentWraps(call, descriptor, frame)
                 if (!wraps) {
                     return undefined
                 }
@@ -289,11 +302,11 @@ function planTypedEntries(
             return undefined
         }
         const frames: PendingRecipe[] = []
-        for (const {site, lambdaCount} of scopes.values()) {
+        for (const {site, ...parameters} of scopes.values()) {
             if (!site) {
                 return undefined
             }
-            frames.push({...site, lambdaCount})
+            frames.push({...site, ...parameters})
         }
         if (frames.length || calls.length) {
             plans.push({visit: index, filename: path.basename(program.relativeFilePath), recipes: [...frames, ...calls]})
